@@ -8178,24 +8178,6 @@ testing.testcasesketch.upgrade-command-unified-flow-a-dr-folder-that-only-holds-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.upgrade-command-unified-flow-a-checkout-without-the-spec-reference-1168-dr-validate-says-so-in-one-52de0963:
-  id: 88d1fac2-6f31-4c57-ba74-698b4dae9e3f
-  path: testing.testcasesketch.upgrade-command-unified-flow-a-checkout-without-the-spec-reference-1168-dr-validate-says-so-in-one-52de0963
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: upgrade command - unified flow > A checkout without the spec reference (#1168) > dr validate says so in one line with the fix, and validates all the same
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/integration/upgrade-command.test.ts
-        symbol: upgrade command - unified flow > A checkout without the spec reference (#1168) > dr validate says so in one line with the fix, and validates all the same
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
 testing.testcasesketch.upgrade-command-unified-flow-a-checkout-without-the-spec-reference-1168-dr-validate-says-when-the-d8df3d79:
   id: aa491775-2b87-47cb-99b1-3279ff7884fd
   path: testing.testcasesketch.upgrade-command-unified-flow-a-checkout-without-the-spec-reference-1168-dr-validate-says-when-the-d8df3d79
@@ -9236,42 +9218,6 @@ testing.testcasesketch.dr-validate-and-the-models-spec-version-1168-says-when-th
     locations:
       - file: cli/tests/integration/validate-spec-version.test.ts
         symbol: dr validate and the model's spec version (#1168) > says when the model is ahead of this dr
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
-testing.testcasesketch.dr-validate-in-a-checkout-without-the-spec-reference-1168-says-nothing-with-quiet:
-  id: fab110ce-33e6-4b7e-81cd-b41a31ea8ffb
-  path: testing.testcasesketch.dr-validate-in-a-checkout-without-the-spec-reference-1168-says-nothing-with-quiet
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: dr validate in a checkout without the spec reference (#1168) > says nothing with --quiet
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/integration/validate-spec-version.test.ts
-        symbol: dr validate in a checkout without the spec reference (#1168) > says nothing with --quiet
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
-testing.testcasesketch.dr-validate-in-a-checkout-without-the-spec-reference-1168-says-so-in-one-line-and-validates-as-afce6689:
-  id: a480f5e0-eb6f-4eae-bb76-431b4c472ae1
-  path: testing.testcasesketch.dr-validate-in-a-checkout-without-the-spec-reference-1168-says-so-in-one-line-and-validates-as-afce6689
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: dr validate in a checkout without the spec reference (#1168) > says so in one line and validates as usual, as in a fresh worktree where .dr/ is gitignored
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/integration/validate-spec-version.test.ts
-        symbol: dr validate in a checkout without the spec reference (#1168) > says so in one line and validates as usual, as in a fresh worktree where .dr/ is gitignored
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
@@ -35642,24 +35588,6 @@ testing.testcasesketch.mcp-model-tools-model-validate-returns-a-structured-error
     locations:
       - file: cli/tests/unit/mcp/model-tools.test.ts
         symbol: MCP model tools > model_validate > returns a structured error instead of a false valid:true for an unknown layer
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
-testing.testcasesketch.mcp-model-tools-model-validate-says-in-one-line-when-the-checkout-has-no-spec-reference-and-that-d52b38b2:
-  id: 83643248-6e13-42b7-9be6-5d31fc336802
-  path: testing.testcasesketch.mcp-model-tools-model-validate-says-in-one-line-when-the-checkout-has-no-spec-reference-and-that-d52b38b2
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: MCP model tools > model_validate > says in one line when the checkout has no spec reference, and that validation is unaffected (#1168)
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/model-tools.test.ts
-        symbol: MCP model tools > model_validate > says in one line when the checkout has no spec reference, and that validation is unaffected (#1168)
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
@@ -74087,4 +74015,184 @@ testing.testcasesketch.a-successful-answer-reads-in-cli-terms-2150-run-changeset
   metadata:
     created_at: 2026-12-15T02:00:32.965Z
     updated_at: 2026-12-15T02:00:32.965Z
+    version: 1
+testing.testcasesketch.the-detail-argument-2148-tool-name-accepts-every-level-of-the-shared-vocabulary-and-refuses-another-0677c2e1:
+  id: 0e0d81ab-d3f2-498e-822a-e6358d41e979
+  path: testing.testcasesketch.the-detail-argument-2148-tool-name-accepts-every-level-of-the-shared-vocabulary-and-refuses-another-0677c2e1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the detail argument (#2148) > ${tool.name} accepts every level of the shared vocabulary and refuses another one by naming them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/detail-vocabulary.test.ts
+        symbol: the detail argument (#2148) > ${tool.name} accepts every level of the shared vocabulary and refuses another one by naming them
+  metadata:
+    created_at: 2026-12-15T01:55:32.372Z
+    updated_at: 2026-12-15T01:55:32.372Z
+    version: 1
+testing.testcasesketch.the-detail-argument-2148-detail-field-lists-a-tools-extra-levels-and-its-aliases-in-the-refusal:
+  id: 96b05c64-21b6-4d95-904a-7ef1b22ed723
+  path: testing.testcasesketch.the-detail-argument-2148-detail-field-lists-a-tools-extra-levels-and-its-aliases-in-the-refusal
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the detail argument (#2148) > detailField lists a tool's extra levels and its aliases in the refusal
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/detail-vocabulary.test.ts
+        symbol: the detail argument (#2148) > detailField lists a tool's extra levels and its aliases in the refusal
+  metadata:
+    created_at: 2026-12-15T01:55:32.372Z
+    updated_at: 2026-12-15T01:55:32.372Z
+    version: 1
+testing.testcasesketch.the-detail-argument-2148-is-taken-by-the-tools-that-read-as-many-or-as-few-details-as-the-model-has:
+  id: c095f2d1-0742-4a87-820d-ac0faa361b85
+  path: testing.testcasesketch.the-detail-argument-2148-is-taken-by-the-tools-that-read-as-many-or-as-few-details-as-the-model-has
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the detail argument (#2148) > is taken by the tools that read as many or as few details as the model has
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/detail-vocabulary.test.ts
+        symbol: the detail argument (#2148) > is taken by the tools that read as many or as few details as the model has
+  metadata:
+    created_at: 2026-12-15T01:55:32.372Z
+    updated_at: 2026-12-15T01:55:32.372Z
+    version: 1
+testing.testcasesketch.the-detail-argument-2148-model-validate-reads-summary-as-compact-and-model-list-and-changeset-show-927f4045:
+  id: 02585c4a-a478-4cd8-b68e-805c47a129ba
+  path: testing.testcasesketch.the-detail-argument-2148-model-validate-reads-summary-as-compact-and-model-list-and-changeset-show-927f4045
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the detail argument (#2148) > model_validate reads summary as compact, and model_list and changeset_show keep the levels of their own
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/detail-vocabulary.test.ts
+        symbol: the detail argument (#2148) > model_validate reads summary as compact, and model_list and changeset_show keep the levels of their own
+  metadata:
+    created_at: 2026-12-15T01:55:32.372Z
+    updated_at: 2026-12-15T01:55:32.372Z
+    version: 1
+testing.testcasesketch.model-validate-summary-by-default-1215-reads-detail-compact-and-detail-summary-as-the-default-2148:
+  id: 43b99c73-8962-4988-b757-30714ab568db
+  path: testing.testcasesketch.model-validate-summary-by-default-1215-reads-detail-compact-and-detail-summary-as-the-default-2148
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_validate: summary by default (#1215) > reads detail: compact and detail: summary as the default (#2148)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/model-read-tools.test.ts
+        symbol: "model_validate: summary by default (#1215) > reads detail: compact and detail: summary as the default (#2148)"
+  metadata:
+    created_at: 2026-12-15T01:55:32.372Z
+    updated_at: 2026-12-15T01:55:32.372Z
+    version: 1
+testing.testcasesketch.mcp-model-tools-model-validate-says-nothing-of-a-checkout-with-no-spec-reference-and-one-line-when-fa9e8d6d:
+  id: d702eb3b-db27-4c9b-9432-f0cb03f9120e
+  path: testing.testcasesketch.mcp-model-tools-model-validate-says-nothing-of-a-checkout-with-no-spec-reference-and-one-line-when-fa9e8d6d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "MCP model tools > model_validate > says nothing of a checkout with no spec reference, and one line when the reference is behind the model (#1168, #2143)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/model-tools.test.ts
+        symbol: "MCP model tools > model_validate > says nothing of a checkout with no spec reference, and one line when the reference is behind the model (#1168, #2143)"
+  metadata:
+    created_at: 2026-12-15T01:55:32.372Z
+    updated_at: 2026-12-15T01:55:32.372Z
+    version: 1
+testing.testcasesketch.spec-installer-spec-reference-standing-1168-says-something-about-the-reference-only-when-it-is-d4dc1abc:
+  id: df069fbf-b280-4bb9-a0a2-b15ce472de8b
+  path: testing.testcasesketch.spec-installer-spec-reference-standing-1168-says-something-about-the-reference-only-when-it-is-d4dc1abc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: spec-installer > specReferenceStanding (#1168) > says something about the reference only when it is behind the model, when it is given the model's spec (#2143)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/utils/spec-installer.test.ts
+        symbol: spec-installer > specReferenceStanding (#1168) > says something about the reference only when it is behind the model, when it is given the model's spec (#2143)
+  metadata:
+    created_at: 2026-12-15T01:55:32.372Z
+    updated_at: 2026-12-15T01:55:32.372Z
+    version: 1
+testing.testcasesketch.dr-validate-and-the-spec-reference-1168-2143-says-nothing-in-a-checkout-with-none-as-in-a-fresh-ed450c6e:
+  id: ecefc998-d942-481c-b4aa-93ddf2723d00
+  path: testing.testcasesketch.dr-validate-and-the-spec-reference-1168-2143-says-nothing-in-a-checkout-with-none-as-in-a-fresh-ed450c6e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr validate and the spec reference (#1168, #2143) > says nothing in a checkout with none, as in a fresh worktree where .dr/ is gitignored, and one line when it is behind the model"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/integration/validate-spec-version.test.ts
+        symbol: "dr validate and the spec reference (#1168, #2143) > says nothing in a checkout with none, as in a fresh worktree where .dr/ is gitignored, and one line when it is behind the model"
+  metadata:
+    created_at: 2026-12-15T01:55:32.372Z
+    updated_at: 2026-12-15T01:55:32.372Z
+    version: 1
+testing.testcasesketch.dr-validate-and-the-spec-reference-1168-2143-says-nothing-with-quiet:
+  id: ac113747-5ac4-4364-8ae6-b4eb6b14b9b7
+  path: testing.testcasesketch.dr-validate-and-the-spec-reference-1168-2143-says-nothing-with-quiet
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr validate and the spec reference (#1168, #2143) > says nothing with --quiet"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/integration/validate-spec-version.test.ts
+        symbol: "dr validate and the spec reference (#1168, #2143) > says nothing with --quiet"
+  metadata:
+    created_at: 2026-12-15T01:55:32.372Z
+    updated_at: 2026-12-15T01:55:32.372Z
+    version: 1
+testing.testcasesketch.upgrade-command-unified-flow-a-checkout-without-the-spec-reference-1168-dr-validate-says-nothing-of-ea41f172:
+  id: 568f6ff9-7f33-448f-b147-d178a76768d2
+  path: testing.testcasesketch.upgrade-command-unified-flow-a-checkout-without-the-spec-reference-1168-dr-validate-says-nothing-of-ea41f172
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: upgrade command - unified flow > A checkout without the spec reference (#1168) > dr validate says nothing of it, validates all the same, and says so in one line once the reference is behind the model (#2143)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-command.test.ts
+        symbol: upgrade command - unified flow > A checkout without the spec reference (#1168) > dr validate says nothing of it, validates all the same, and says so in one line once the reference is behind the model (#2143)
+  metadata:
+    created_at: 2026-12-15T02:13:32.076Z
+    updated_at: 2026-12-15T02:13:32.076Z
     version: 1

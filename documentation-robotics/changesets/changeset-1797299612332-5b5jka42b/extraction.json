@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797299612332-5b5jka42b",
+  "changesetName": "extract-26c00b8..ca70b5c",
+  "gitHead": "ca70b5cd0a2ed2934fc666b0ecdfe2b05d065a9b",
+  "since": "26c00b85f2f00bd3b2875f9b80da2b47ef1c2399",
+  "layers": null,
+  "writtenAt": "2026-12-15T01:54:26.201Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.registered-tools",
+      "file": "cli/src/mcp/tool-registry.ts",
+      "symbol": "registeredTools",
+      "name": "registeredTools",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.detail-field",
+      "file": "cli/src/mcp/tools/shared.ts",
+      "symbol": "detailField",
+      "name": "detailField",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-validate-and-the-spec-reference-1168-2143-says-nothing-in-a-checkout-with-none-as-in-a-fresh-ed450c6e",
+      "file": "cli/tests/integration/validate-spec-version.test.ts",
+      "symbol": "dr validate and the spec reference (#1168, #2143) > says nothing in a checkout with none, as in a fresh worktree where .dr/ is gitignored, and one line when it is behind the model",
+      "name": "dr validate and the spec reference (#1168, #2143) > says nothing in a checkout with none, as in a fresh worktree where .dr/ is gitignored, and one line when it is behind the model",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-validate-and-the-spec-reference-1168-2143-says-nothing-with-quiet",
+      "file": "cli/tests/integration/validate-spec-version.test.ts",
+      "symbol": "dr validate and the spec reference (#1168, #2143) > says nothing with --quiet",
+      "name": "dr validate and the spec reference (#1168, #2143) > says nothing with --quiet",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-detail-argument-2148-tool-name-accepts-every-level-of-the-shared-vocabulary-and-refuses-another-0677c2e1",
+      "file": "cli/tests/unit/mcp/detail-vocabulary.test.ts",
+      "symbol": "the detail argument (#2148) > ${tool.name} accepts every level of the shared vocabulary and refuses another one by naming them",
+      "name": "the detail argument (#2148) > ${tool.name} accepts every level of the shared vocabulary and refuses another one by naming them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-detail-argument-2148-detail-field-lists-a-tools-extra-levels-and-its-aliases-in-the-refusal",
+      "file": "cli/tests/unit/mcp/detail-vocabulary.test.ts",
+      "symbol": "the detail argument (#2148) > detailField lists a tool's extra levels and its aliases in the refusal",
+      "name": "the detail argument (#2148) > detailField lists a tool's extra levels and its aliases in the refusal",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-detail-argument-2148-is-taken-by-the-tools-that-read-as-many-or-as-few-details-as-the-model-has",
+      "file": "cli/tests/unit/mcp/detail-vocabulary.test.ts",
+      "symbol": "the detail argument (#2148) > is taken by the tools that read as many or as few details as the model has",
+      "name": "the detail argument (#2148) > is taken by the tools that read as many or as few details as the model has",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-detail-argument-2148-model-validate-reads-summary-as-compact-and-model-list-and-changeset-show-927f4045",
+      "file": "cli/tests/unit/mcp/detail-vocabulary.test.ts",
+      "symbol": "the detail argument (#2148) > model_validate reads summary as compact, and model_list and changeset_show keep the levels of their own",
+      "name": "the detail argument (#2148) > model_validate reads summary as compact, and model_list and changeset_show keep the levels of their own",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-validate-summary-by-default-1215-reads-detail-compact-and-detail-summary-as-the-default-2148",
+      "file": "cli/tests/unit/mcp/model-read-tools.test.ts",
+      "symbol": "model_validate: summary by default (#1215) > reads detail: compact and detail: summary as the default (#2148)",
+      "name": "model_validate: summary by default (#1215) > reads detail: compact and detail: summary as the default (#2148)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.mcp-model-tools-model-validate-says-nothing-of-a-checkout-with-no-spec-reference-and-one-line-when-fa9e8d6d",
+      "file": "cli/tests/unit/mcp/model-tools.test.ts",
+      "symbol": "MCP model tools > model_validate > says nothing of a checkout with no spec reference, and one line when the reference is behind the model (#1168, #2143)",
+      "name": "MCP model tools > model_validate > says nothing of a checkout with no spec reference, and one line when the reference is behind the model (#1168, #2143)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.spec-installer-spec-reference-standing-1168-says-something-about-the-reference-only-when-it-is-d4dc1abc",
+      "file": "cli/tests/unit/utils/spec-installer.test.ts",
+      "symbol": "spec-installer > specReferenceStanding (#1168) > says something about the reference only when it is behind the model, when it is given the model's spec (#2143)",
+      "name": "spec-installer > specReferenceStanding (#1168) > says something about the reference only when it is behind the model, when it is given the model's spec (#2143)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.dr-validate-in-a-checkout-without-the-spec-reference-1168-says-nothing-with-quiet",
+    "testing.testcasesketch.dr-validate-in-a-checkout-without-the-spec-reference-1168-says-so-in-one-line-and-validates-as-afce6689",
+    "testing.testcasesketch.mcp-model-tools-model-validate-says-in-one-line-when-the-checkout-has-no-spec-reference-and-that-d52b38b2"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.registered-tools::accesses::data-model.objectschema.mcp-tool-definition",
+    "testing.testcasesketch.mcp-model-tools-model-validate-says-nothing-of-a-checkout-with-no-spec-reference-and-one-line-when-fa9e8d6d::tests::application.applicationservice.model-validate-handler",
+    "testing.testcasesketch.model-validate-summary-by-default-1215-reads-detail-compact-and-detail-summary-as-the-default-2148::tests::application.applicationservice.model-validate-handler",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.get-cli-bundled-spec-version",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.model-init",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.model-load",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.spec-version-get-cli-version",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.staging-area-manager-commit",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.changeset-create-handler",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.changeset-deactivate-handler",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.model-add-handler",
+    "testing.testcasesketch.spec-installer-spec-reference-standing-1168-says-something-about-the-reference-only-when-it-is-d4dc1abc::tests::application.applicationfunction.spec-reference-notice",
+    "testing.testcasesketch.the-detail-argument-2148-detail-field-lists-a-tools-extra-levels-and-its-aliases-in-the-refusal::tests::application.applicationfunction.detail-field"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.dr-validate-in-a-checkout-without-the-spec-reference-1168-says-nothing-with-quiet",
+    "testing.testcasesketch.dr-validate-in-a-checkout-without-the-spec-reference-1168-says-so-in-one-line-and-validates-as-afce6689",
+    "testing.testcasesketch.mcp-model-tools-model-validate-says-in-one-line-when-the-checkout-has-no-spec-reference-and-that-d52b38b2"
+  ]
+}

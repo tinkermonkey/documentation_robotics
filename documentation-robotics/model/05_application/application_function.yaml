@@ -22104,7 +22104,7 @@ application.applicationfunction.spec-reference-notice:
   type: applicationfunction
   layer_id: application
   name: specReferenceNotice
-  description: One line when the spec reference isn't the one this dr carries, saying validation is unaffected and how to install it.
+  description: "One line when the spec reference isn't the one this dr carries, saying validation is unaffected and how to install it. Given the model's spec version, it speaks only when the reference is behind it: a checkout with no reference, or one at or past the model's spec, gets nothing (#2143)."
   source_reference:
     provenance: extracted
     locations:
@@ -38172,4 +38172,38 @@ application.applicationfunction.answer-in-cli-terms:
   metadata:
     created_at: 2026-12-15T02:00:32.964Z
     updated_at: 2026-12-15T02:00:32.964Z
+    version: 1
+application.applicationfunction.detail-field:
+  id: c0896e14-15bf-4e35-a7e7-ad4db032c2af
+  path: application.applicationfunction.detail-field
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: detailField
+  description: "The one `detail` argument vocabulary every tool that takes `detail` declares: compact and full, plus the extra levels a tool adds (model_list summary, changeset_show summary and ids) and the aliases it reads as compact (model_validate summary). A refused value names the accepted ones."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/shared.ts
+        symbol: detailField
+  metadata:
+    created_at: 2026-12-15T01:47:47.012Z
+    updated_at: 2026-12-15T01:47:47.012Z
+    version: 1
+application.applicationfunction.registered-tools:
+  id: a3cf1abf-dff6-4468-8534-19bf7dbd6975
+  path: application.applicationfunction.registered-tools
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: registeredTools
+  description: Every tool the registry registers, with its input schema (what a contract test walks).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tool-registry.ts
+        symbol: registeredTools
+  metadata:
+    created_at: 2026-12-15T01:55:32.372Z
+    updated_at: 2026-12-15T01:55:32.372Z
     version: 1

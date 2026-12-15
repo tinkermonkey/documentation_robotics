@@ -7198,6 +7198,7 @@ data-model.objectschema.spec-section:
   type: objectschema
   layer_id: data-model
   name: SpecSection
+  description: "project_status's spec section: status, the model's spec version, bundledSpec (the spec version the running CLI bundles; not the CLI's own version) and cli, its deprecated alias for this release, upgradeNeeded, and the migration."
   attributes:
     type: object
   source_reference:
