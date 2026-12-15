@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797365824870-q4y365906",
+  "changesetName": "extract-6b0fcd1..6193dd9",
+  "gitHead": "6193dd9814616f38840bd51bbf4be24f5f39dadf",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-15T20:19:01.897Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.merge-model-command",
+      "file": "cli/src/commands/merge-model.ts",
+      "symbol": "mergeModelCommand",
+      "name": "mergeModelCommand",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.merge-model-file",
+      "file": "cli/src/core/model-file-merge.ts",
+      "symbol": "mergeModelFile",
+      "name": "mergeModelFile",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-falls-back-to-gits-line-merge-for-a-file-it-cant-parse-and-2d18010b",
+      "file": "cli/tests/integration/merge-model-driver.test.ts",
+      "symbol": "dr merge-model as git's merge driver (#1937) > falls back to git's line merge for a file it can't parse, and exits with its result",
+      "name": "dr merge-model as git's merge driver (#1937) > falls back to git's line merge for a file it can't parse, and exits with its result",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-leaves-markers-around-a-relationship-row-both-branches-a11c0241",
+      "file": "cli/tests/integration/merge-model-driver.test.ts",
+      "symbol": "dr merge-model as git's merge driver (#1937) > leaves markers around a relationship row both branches changed",
+      "name": "dr merge-model as git's merge driver (#1937) > leaves markers around a relationship row both branches changed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-leaves-markers-around-the-one-entry-whose-field-both-a34ad3d8",
+      "file": "cli/tests/integration/merge-model-driver.test.ts",
+      "symbol": "dr merge-model as git's merge driver (#1937) > leaves markers around the one entry whose field both branches changed, merges the rest and reports a conflict",
+      "name": "dr merge-model as git's merge driver (#1937) > leaves markers around the one entry whose field both branches changed, merges the rest and reports a conflict",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-merges-relationships-yaml-by-row-both-branches-new-rows-9c47943f",
+      "file": "cli/tests/integration/merge-model-driver.test.ts",
+      "symbol": "dr merge-model as git's merge driver (#1937) > merges relationships.yaml by row: both branches' new rows, and a row one branch removed",
+      "name": "dr merge-model as git's merge driver (#1937) > merges relationships.yaml by row: both branches' new rows, and a row one branch removed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-merges-two-branches-that-add-different-elements-at-the-end-40888f69",
+      "file": "cli/tests/integration/merge-model-driver.test.ts",
+      "symbol": "dr merge-model as git's merge driver (#1937) > merges two branches that add different elements at the end of a layer file",
+      "name": "dr merge-model as git's merge driver (#1937) > merges two branches that add different elements at the end of a layer file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-takes-an-element-one-branch-removed-and-merges-different-53d8b946",
+      "file": "cli/tests/integration/merge-model-driver.test.ts",
+      "symbol": "dr merge-model as git's merge driver (#1937) > takes an element one branch removed, and merges different fields of one element field by field",
+      "name": "dr merge-model as git's merge driver (#1937) > takes an element one branch removed, and merges different fields of one element field by field",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-model-file-1937-does-not-merge-what-doesnt-read-as-a-model-file-and-says-why",
+      "file": "cli/tests/unit/core/model-file-merge.test.ts",
+      "symbol": "mergeModelFile (#1937) > does not merge what doesn't read as a model file, and says why",
+      "name": "mergeModelFile (#1937) > does not merge what doesn't read as a model file, and says why",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-model-file-1937-drops-a-last-updated-header-line-on-a-relationships-yaml-conflict-as-the-b80ceb52",
+      "file": "cli/tests/unit/core/model-file-merge.test.ts",
+      "symbol": "mergeModelFile (#1937) > drops a `# Last updated` header line on a relationships.yaml conflict, as the clean write does",
+      "name": "mergeModelFile (#1937) > drops a `# Last updated` header line on a relationships.yaml conflict, as the clean write does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-model-file-1937-falls-back-to-gits-line-merge-on-an-error-of-its-own-exiting-non-zero-when-7b7cb92c",
+      "file": "cli/tests/unit/core/model-file-merge.test.ts",
+      "symbol": "mergeModelFile (#1937) > falls back to git's line merge on an error of its own, exiting non-zero when that fails too",
+      "name": "mergeModelFile (#1937) > falls back to git's line merge on an error of its own, exiting non-zero when that fails too",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-model-file-1937-is-a-conflict-when-one-side-removed-an-entry-the-other-changed-with-an-empty-8296385a",
+      "file": "cli/tests/unit/core/model-file-merge.test.ts",
+      "symbol": "mergeModelFile (#1937) > is a conflict when one side removed an entry the other changed, with an empty side in the markers",
+      "name": "mergeModelFile (#1937) > is a conflict when one side removed an entry the other changed, with an empty side in the markers",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-model-file-1937-keeps-crlf-line-breaks",
+      "file": "cli/tests/unit/core/model-file-merge.test.ts",
+      "symbol": "mergeModelFile (#1937) > keeps CRLF line breaks",
+      "name": "mergeModelFile (#1937) > keeps CRLF line breaks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-model-file-1937-keeps-our-bytes-for-entries-it-doesnt-change-and-places-theirs-by-key",
+      "file": "cli/tests/unit/core/model-file-merge.test.ts",
+      "symbol": "mergeModelFile (#1937) > keeps our bytes for entries it doesn't change and places theirs by key",
+      "name": "mergeModelFile (#1937) > keeps our bytes for entries it doesn't change and places theirs by key",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-model-file-1937-leaves-a-model-file-that-is-neither-a-layer-file-nor-relationships-yaml-to-33fb329b",
+      "file": "cli/tests/unit/core/model-file-merge.test.ts",
+      "symbol": "mergeModelFile (#1937) > leaves a model file that is neither a layer file nor relationships.yaml to git's line merge",
+      "name": "mergeModelFile (#1937) > leaves a model file that is neither a layer file nor relationships.yaml to git's line merge",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-model-file-1937-marks-the-conflicted-entry-in-place-in-a-file-not-in-key-order",
+      "file": "cli/tests/unit/core/model-file-merge.test.ts",
+      "symbol": "mergeModelFile (#1937) > marks the conflicted entry in place in a file not in key order",
+      "name": "mergeModelFile (#1937) > marks the conflicted entry in place in a file not in key order",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-model-file-1937-merges-a-file-both-sides-added-an-empty-base",
+      "file": "cli/tests/unit/core/model-file-merge.test.ts",
+      "symbol": "mergeModelFile (#1937) > merges a file both sides added (an empty base)",
+      "name": "mergeModelFile (#1937) > merges a file both sides added (an empty base)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-model-file-1937-merges-an-entry-both-sides-added-with-different-fields-and-conflicts-on-a-6e47c391",
+      "file": "cli/tests/unit/core/model-file-merge.test.ts",
+      "symbol": "mergeModelFile (#1937) > merges an entry both sides added with different fields, and conflicts on a field both added differently",
+      "name": "mergeModelFile (#1937) > merges an entry both sides added with different fields, and conflicts on a field both added differently",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-model-file-1937-merges-attributes-key-by-key-and-takes-the-later-metadata-stamps",
+      "file": "cli/tests/unit/core/model-file-merge.test.ts",
+      "symbol": "mergeModelFile (#1937) > merges attributes key by key, and takes the later metadata stamps",
+      "name": "mergeModelFile (#1937) > merges attributes key by key, and takes the later metadata stamps",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-model-file-1937-merges-relationship-rows-by-source-predicate-and-target-sorted-keeping-our-04c680b7",
+      "file": "cli/tests/unit/core/model-file-merge.test.ts",
+      "symbol": "mergeModelFile (#1937) > merges relationship rows by source, predicate and target, sorted, keeping our header",
+      "name": "mergeModelFile (#1937) > merges relationship rows by source, predicate and target, sorted, keeping our header",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-model-file-1937-takes-an-entry-both-sides-added-the-same-way-once-and-conflicts-on-one-they-e040934c",
+      "file": "cli/tests/unit/core/model-file-merge.test.ts",
+      "symbol": "mergeModelFile (#1937) > takes an entry both sides added the same way once, and conflicts on one they added differently",
+      "name": "mergeModelFile (#1937) > takes an entry both sides added the same way once, and conflicts on one they added differently",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-model-file-1937-takes-the-later-metadata-stamp-only-when-both-sides-hold-one-of-its-kind-a4ec1a55",
+      "file": "cli/tests/unit/core/model-file-merge.test.ts",
+      "symbol": "mergeModelFile (#1937) > takes the later metadata stamp only when both sides hold one of its kind; anything else in metadata conflicts",
+      "name": "mergeModelFile (#1937) > takes the later metadata stamp only when both sides hold one of its kind; anything else in metadata conflicts",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

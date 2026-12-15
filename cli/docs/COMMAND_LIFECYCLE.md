@@ -26,6 +26,7 @@ Commands that execute deterministic workflows and terminate immediately.
 - `dr catalog` - Display catalogs
 - `dr conformance` - Check spec conformance
 - `dr upgrade` - Upgrade spec version
+- `dr merge-model` - Merge a model file three ways (git's merge driver)
 - `dr stats` - Display statistics
 - `dr changeset` - Manage changesets
 - `dr element` - Element operations

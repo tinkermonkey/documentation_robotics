@@ -1,0 +1,14 @@
+id: changeset-1797365824870-q4y365906
+name: extract-6b0fcd1..6193dd9
+description: as-built for 1937-merge-command
+created: 2026-12-15T20:17:04.940Z
+modified: 2026-12-15T20:20:55.049Z
+status: recorded
+baseSnapshot: v2:sha256:a208d0485dea396a04fdda3f2fd342b69dc30f49ba274ec2f923aeb7e90b5f38
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797365248395-gge7h8udr
+scope:
+  since: origin/main
+  codeCommit: 6193dd9814616f38840bd51bbf4be24f5f39dadf

@@ -23608,11 +23608,6 @@
   layer: application
   targetLayer: data-model
   category: structural
-- source: application.applicationfunction.landing-file-name-pattern
-  target: application.applicationfunction.landing-file-name
-  predicate: depends-on
-  layer: application
-  category: structural
 - source: application.applicationfunction.landing-file-names
   target: application.applicationfunction.landings-dir
   predicate: depends-on
@@ -25129,6 +25124,38 @@
   category: structural
 - source: application.applicationfunction.merge-consequence
   target: motivation.requirement.drift-is-known-before-landing
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.merge-model-command
+  target: application.applicationfunction.get-error-message
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.merge-model-command
+  target: application.applicationfunction.merge-model-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.merge-model-command
+  target: motivation.requirement.model-files-from-parallel-branches-merge-cleanly
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.merge-model-file
+  target: application.applicationfunction.layer-file-text
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.merge-model-file
+  target: application.applicationfunction.merge-fields
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.merge-model-file
+  target: motivation.requirement.model-files-from-parallel-branches-merge-cleanly
   predicate: satisfies
   layer: application
   targetLayer: motivation
@@ -29630,21 +29657,6 @@
   predicate: realizes
   layer: application
   category: structural
-- source: application.applicationfunction.preview-files-to-commit
-  target: application.applicationfunction.files-to-commit
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.preview-files-to-commit
-  target: application.applicationfunction.landing-file-name-pattern
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.preview-files-to-commit
-  target: application.applicationfunction.staging-area-manager-verifications-of
-  predicate: depends-on
-  layer: application
-  category: structural
 - source: application.applicationfunction.preview-interface-writes
   target: application.applicationfunction.get-error-message
   predicate: depends-on
@@ -31266,11 +31278,6 @@
   category: structural
 - source: application.applicationfunction.reconciliation-stamp
   target: application.applicationfunction.purpose-of
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.reconciliation-stamp
-  target: application.applicationfunction.stampable-commit
   predicate: depends-on
   layer: application
   category: structural
@@ -71662,6 +71669,42 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-falls-back-to-gits-line-merge-for-a-file-it-cant-parse-and-2d18010b
+  target: application.applicationfunction.merge-model-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-leaves-markers-around-a-relationship-row-both-branches-a11c0241
+  target: application.applicationfunction.merge-model-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-leaves-markers-around-the-one-entry-whose-field-both-a34ad3d8
+  target: application.applicationfunction.merge-model-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-merges-relationships-yaml-by-row-both-branches-new-rows-9c47943f
+  target: application.applicationfunction.merge-model-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-merges-two-branches-that-add-different-elements-at-the-end-40888f69
+  target: application.applicationfunction.merge-model-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-takes-an-element-one-branch-removed-and-merges-different-53d8b946
+  target: application.applicationfunction.merge-model-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.dr-project-status-is-listed-under-dr-help-and-has-its-own-help
   target: application.applicationservice.project-status-command
   predicate: tests
@@ -80490,6 +80533,90 @@
   category: structural
 - source: testing.testcasesketch.merge-fields-takes-what-only-the-plan-changed-keeps-what-only-the-base-changed-and-conflicts-on-the-c4283fe9
   target: application.applicationfunction.merge-staged-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-model-file-1937-does-not-merge-what-doesnt-read-as-a-model-file-and-says-why
+  target: application.applicationfunction.merge-model-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-model-file-1937-drops-a-last-updated-header-line-on-a-relationships-yaml-conflict-as-the-b80ceb52
+  target: application.applicationfunction.merge-model-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-model-file-1937-falls-back-to-gits-line-merge-on-an-error-of-its-own-exiting-non-zero-when-7b7cb92c
+  target: application.applicationfunction.merge-model-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-model-file-1937-is-a-conflict-when-one-side-removed-an-entry-the-other-changed-with-an-empty-8296385a
+  target: application.applicationfunction.merge-model-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-model-file-1937-keeps-crlf-line-breaks
+  target: application.applicationfunction.merge-model-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-model-file-1937-keeps-our-bytes-for-entries-it-doesnt-change-and-places-theirs-by-key
+  target: application.applicationfunction.merge-model-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-model-file-1937-leaves-a-model-file-that-is-neither-a-layer-file-nor-relationships-yaml-to-33fb329b
+  target: application.applicationfunction.merge-model-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-model-file-1937-marks-the-conflicted-entry-in-place-in-a-file-not-in-key-order
+  target: application.applicationfunction.merge-model-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-model-file-1937-merges-a-file-both-sides-added-an-empty-base
+  target: application.applicationfunction.merge-model-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-model-file-1937-merges-an-entry-both-sides-added-with-different-fields-and-conflicts-on-a-6e47c391
+  target: application.applicationfunction.merge-model-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-model-file-1937-merges-attributes-key-by-key-and-takes-the-later-metadata-stamps
+  target: application.applicationfunction.merge-model-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-model-file-1937-merges-relationship-rows-by-source-predicate-and-target-sorted-keeping-our-04c680b7
+  target: application.applicationfunction.merge-model-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-model-file-1937-takes-an-entry-both-sides-added-the-same-way-once-and-conflicts-on-one-they-e040934c
+  target: application.applicationfunction.merge-model-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-model-file-1937-takes-the-later-metadata-stamp-only-when-both-sides-hold-one-of-its-kind-a4ec1a55
+  target: application.applicationfunction.merge-model-file
   predicate: tests
   layer: testing
   targetLayer: application

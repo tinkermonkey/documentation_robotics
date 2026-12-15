@@ -1872,7 +1872,7 @@ application.applicationfunction.reconciliation-stamp:
   type: applicationfunction
   layer_id: application
   name: reconciliationStamp
-  description: "The stamp a reconciling landing writes, or null when the changeset's purpose (purposeOf) is not `bootstrap` or `reconcile`. Its code_commit is the commit the base branch keeps (stampableCommit, #2079)."
+  description: The stamp a reconciling landing writes, or null when the changeset's purpose (purposeOf) is not `bootstrap` or `reconcile`
   source_reference:
     provenance: extracted
     locations:
@@ -28782,7 +28782,7 @@ application.applicationfunction.files-to-commit:
   type: applicationfunction
   layer_id: application
   name: files-to-commit
-  description: "The paths a landing puts in the commit (#1367, #2188): the model files written (a layer file in a new layer folder included), relationships.yaml, manifest.yaml, the landing record, the changeset's folder, annotations landed and as-built records marked recorded. The preview and the landing share it."
+  description: "The paths a landing puts in the commit: the model files written, manifest.yaml, the changeset's folder (#1367) and the README and reports folder it regenerates when git keeps them (#1649)."
   source_reference:
     provenance: manual
     locations:
@@ -38667,71 +38667,37 @@ application.applicationfunction.unsorted-layer-files:
     created_at: 2026-12-15T17:39:27.545Z
     updated_at: 2026-12-15T17:39:27.545Z
     version: 1
-application.applicationfunction.stampable-commit:
-  id: 0dc081b6-0216-46b5-83f9-bccdaade4bdb
-  path: application.applicationfunction.stampable-commit
+application.applicationfunction.merge-model-file:
+  id: 1313e880-e386-4994-8e25-46d0a5383f8d
+  path: application.applicationfunction.merge-model-file
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: stampableCommit
-  description: "The commit a reconcile landing stamps (#2079): the commit extraction read when the base branch has it, else the commit the branch left the base at, which a squash merge keeps on main."
+  name: mergeModelFile
+  description: "Merges one model YAML file three ways as git's merge driver does: a layer file by element key and relationships.yaml by row (source, predicate, target). An entry added or removed on one side is taken; different fields of one entry changed on the two sides merge field by field (mergeFields), and metadata stamps take the later. A field both sides changed to different values, or an edit beside a removal, is never decided: that one entry is written between git conflict markers and the merge reports a conflict. The result is written by the sorted per-entry writers. A file that doesn't parse as a model file is left to git's line merge."
   source_reference:
-    provenance: extracted
+    provenance: manual
     locations:
-      - file: cli/src/core/reconciliation.ts
-        symbol: stampableCommit
+      - file: cli/src/core/model-file-merge.ts
+        symbol: mergeModelFile
   metadata:
-    created_at: 2026-12-15T20:16:10.888Z
-    updated_at: 2026-12-15T20:16:10.888Z
+    created_at: 2026-12-15T20:07:37.306Z
+    updated_at: 2026-12-15T20:07:37.306Z
     version: 1
-application.applicationfunction.preview-files-to-commit:
-  id: 50100586-5f23-45f4-8eef-c173592bc4d1
-  path: application.applicationfunction.preview-files-to-commit
+application.applicationfunction.merge-model-command:
+  id: fb247d0c-5373-4f33-9226-574d9b08a305
+  path: application.applicationfunction.merge-model-command
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: previewFilesToCommit
-  description: "filesToCommit for the preview (#2188): adds the landing record by pattern, the annotations the plan stages and the as-built records the landing would mark recorded."
+  name: mergeModelCommand
+  description: "dr merge-model %O %A %B [%P]: the command git calls as a custom merge driver for model files. Writes the merge into %A and exits 0 when clean, 1 when an entry is left between conflict markers for the agent to decide; a file it can't parse (or any error) falls back to git merge-file, exiting with its result. Registration in each clone is #2287."
   source_reference:
-    provenance: extracted
+    provenance: manual
     locations:
-      - file: cli/src/mcp/tools/changeset-landed.ts
-        symbol: previewFilesToCommit
+      - file: cli/src/commands/merge-model.ts
+        symbol: mergeModelCommand
   metadata:
-    created_at: 2026-12-15T20:16:10.888Z
-    updated_at: 2026-12-15T20:16:10.888Z
-    version: 1
-application.applicationfunction.landing-file-name-pattern:
-  id: 1d40fa42-7242-4e9d-a230-c7caa1929c83
-  path: application.applicationfunction.landing-file-name-pattern
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: landingFileNamePattern
-  description: The file name a landing of a changeset will have with its time not yet known, for the preview's filesToCommit.
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/core/landings.ts
-        symbol: landingFileNamePattern
-  metadata:
-    created_at: 2026-12-15T20:16:10.888Z
-    updated_at: 2026-12-15T20:16:10.888Z
-    version: 1
-application.applicationfunction.staging-area-manager-verifications-of:
-  id: 860c09ab-3e5d-49a2-84f9-8c73b6d527f8
-  path: application.applicationfunction.staging-area-manager-verifications-of
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: StagingAreaManager verificationsOf
-  description: "The staged as-built records of a plan that a landing would mark recorded: read-only, for the preview's file list."
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/core/staging-area.ts
-        symbol: StagingAreaManager.verificationsOf
-  metadata:
-    created_at: 2026-12-15T20:24:29.427Z
-    updated_at: 2026-12-15T20:24:29.427Z
+    created_at: 2026-12-15T20:07:37.306Z
+    updated_at: 2026-12-15T20:07:37.306Z
     version: 1
