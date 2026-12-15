@@ -18,15 +18,16 @@ import { atomicWrite } from "../utils/file-io.js";
 export const EXTRACTION_SUMMARY_FILE = "extraction.json";
 
 /**
- * Keep a record's working files out of git (#2298). A verification record is never landed, so its
- * `base-index.json` (the whole base model, tens of thousands of lines) and `extraction.json` are not
- * something to review or keep: a `git add -A` leaves them out, and `metadata.yaml` and `changes.yaml`
- * stay. A plan is different: it lands from them, so they are committed with it.
+ * Keep a record's base index out of git (#2298). A verification or upgrade record is never landed, so its
+ * `base-index.json` (the whole base model, tens of thousands of lines) is not something to review or keep:
+ * a `git add -A` leaves it out. `extraction.json` stays, since it travels with the record to the checkout
+ * that verifies it (#1431), and so do `metadata.yaml` and `changes.yaml`. A plan lands from its base index,
+ * so it is committed with it.
  */
-export async function ignoreRecordWorkingFiles(rootPath: string, changesetId: string): Promise<void> {
+export async function ignoreRecordBaseIndex(rootPath: string, changesetId: string): Promise<void> {
   const dir = path.join(rootPath, "documentation-robotics", "changesets", changesetId);
   try {
-    await writeFile(path.join(dir, ".gitignore"), `base-index.json\n${EXTRACTION_SUMMARY_FILE}\n`, "utf-8");
+    await writeFile(path.join(dir, ".gitignore"), "base-index.json\n", "utf-8");
   } catch {
     // A record that git would pick up is a nuisance, not a failure of the run.
   }

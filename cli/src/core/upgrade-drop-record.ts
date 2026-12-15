@@ -22,6 +22,7 @@
  * what they want in a changeset of their own, then discards the record.
  */
 
+import { ignoreRecordBaseIndex } from "./extraction-summary.js";
 import type { Change } from "./changeset.js";
 import type { CatalogMigrationResult } from "./catalog-migration.js";
 import type { Relationship } from "./relationships.js";
@@ -275,6 +276,7 @@ export async function writeDropRecord(
     { kind: "upgrade", detail: `spec ${versions.fromVersion} -> ${versions.toVersion}` },
     { purpose: "upgrade-record" }
   );
+  await ignoreRecordBaseIndex(model.rootPath, changeset.id);
   const timestamp = new Date().toISOString();
   await new StagedChangesetStorage(model.rootPath).addChanges(
     changeset.id,

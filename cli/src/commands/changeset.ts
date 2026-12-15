@@ -2,6 +2,8 @@
  * Changeset Commands - Manage model change tracking and versioning
  */
 
+import { ignoreRecordBaseIndex } from "../core/extraction-summary.js";
+import { isRecordPurpose } from "../core/changeset-purpose.js";
 import ansis from "ansis";
 import { Model } from "../core/model.js";
 import { StagingAreaManager } from "../core/staging-area.js";
@@ -98,6 +100,7 @@ export async function changesetCreateCommand(
 
     // Made from the CLI, unless DrBot (in `dr visualize`) runs this command.
     const changeset = await manager.create(name, description || undefined, resolveOrigin("cli"));
+    if (isRecordPurpose(changeset.purpose ?? "plan")) await ignoreRecordBaseIndex(model.rootPath, changeset.id);
 
     // Activate immediately so add/update/delete commands stage into this changeset
     const previouslyActive = await manager.getActiveId();

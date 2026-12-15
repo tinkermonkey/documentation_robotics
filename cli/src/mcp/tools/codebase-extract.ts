@@ -63,7 +63,7 @@
  */
 
 import { readDecisionsText, writeDecisionsText } from "../../core/extraction-decisions.js";
-import { ignoreRecordWorkingFiles, writeExtractionSummary } from "../../core/extraction-summary.js";
+import { ignoreRecordBaseIndex, writeExtractionSummary } from "../../core/extraction-summary.js";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -2406,7 +2406,7 @@ async function keepPendingAsRecord(projectRoot: string, manager: StagingAreaMana
     staged: [],
   };
   await writeCardsRecord(projectRoot, named.id, record);
-  await declareExtractionPurpose(manager, named, record);
+  await declareExtractionPurpose(projectRoot, manager, named, record);
 }
 
 /**
@@ -2416,6 +2416,7 @@ async function keepPendingAsRecord(projectRoot: string, manager: StagingAreaMana
  * made otherwise, or before purposes were declared, that a run stages into.
  */
 async function declareExtractionPurpose(
+  rootPath: string,
   manager: StagingAreaManager,
   changeset: Changeset,
   record: Pick<StoredCards, "since" | "gitHead" | "previousActive" | "purpose" | "verifies">
@@ -2424,6 +2425,7 @@ async function declareExtractionPurpose(
   const declared = record.purpose && EXTRACTION_PURPOSES.has(record.purpose) ? readPurpose({ purpose: record.purpose, verifies: record.verifies, scope: record.since ? { since: record.since, codeCommit: record.gitHead } : undefined }) : undefined;
   const declaration = extractionPurpose({ ...record, declared });
   await manager.declarePurpose(changeset.id!, declaration);
+  if (isRecordPurpose(declaration.purpose)) await ignoreRecordBaseIndex(rootPath, changeset.id!);
   Object.assign(changeset, { purpose: declaration.purpose, verifies: declaration.verifies, scope: declaration.scope });
 }
 
@@ -5928,7 +5930,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               purposeDecision?.declaration ?? extractionPurpose({ since, gitHead: head, previousActive: recordedPrevious })
             );
             created = true;
-            if (isRecordPurpose((await purposeOf(projectRoot, changeset)).purpose)) await ignoreRecordWorkingFiles(projectRoot, changeset.id!);
+            if (isRecordPurpose((await purposeOf(projectRoot, changeset)).purpose)) await ignoreRecordBaseIndex(projectRoot, changeset.id!);
           }
           try {
             // The founding rule at the write: nothing is staged without the agent's decision (#1492).
@@ -6095,7 +6097,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           };
           await writeCardsRecord(projectRoot, changeset.id!, record);
           // The record makes a changeset this run didn't create extraction's: it declares so.
-          await declareExtractionPurpose(manager, changeset, record);
+          await declareExtractionPurpose(projectRoot, manager, changeset, record);
           // Waiting cards this changeset now holds.
           if (pending?.changesetName === changeset.name) await rm(pendingPath, { force: true });
         } else if (undecided.length || plan.candidateDeletes.length || suggestedLinks.length || plan.suggestedUpdates.length || storeCandidates.length || contentChanges.length) {
