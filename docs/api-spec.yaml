@@ -118,8 +118,8 @@ components:
         blocksCommit:
           type: boolean
           description:
-            "True when a commit would be refused for the drift: the plan and
-            the base both changed the same field of an element (see
+            "True when the drift read shows a commit would be refused: the plan
+            and the base both changed the same field of an element (see
             overlapping[].merge.conflicts). False otherwise: drift warns at a
             commit and does not refuse it"
         message:
@@ -161,8 +161,8 @@ components:
         blocksCommit:
           type: boolean
           description:
-            "True when a commit would be refused for the drift: the plan and
-            the base both changed the same field of an element (see
+            "True when the drift read shows a commit would be refused: the plan
+            and the base both changed the same field of an element (see
             overlapping[].merge.conflicts). False otherwise: drift warns at a
             commit and does not refuse it"
         message:
@@ -595,6 +595,17 @@ components:
           description:
             "Tier 1: agent (the agent accepted the band with acceptTier1); auto
             only in changesets an earlier CLI staged in stage mode"
+        suggestedBy:
+          type: string
+          description:
+            "agent: the suggestion the agent accepted (edge:CALLS for a
+            relationship suggested from a call, candidate-delete:file-deleted
+            for a suggested delete)"
+        reason:
+          type: string
+          description:
+            "agent: why the agent made the decision, as it gave it (an
+            acceptLinks item's reason)"
       required:
         - by
       description:

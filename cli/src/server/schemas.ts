@@ -856,6 +856,10 @@ export const ChangeOriginSchema = z.object({
   }).optional().describe('Tier 1: the probabilities of the chosen layer and type'),
   confirmed: z.enum(['auto', 'agent'] as const).optional()
     .describe('Tier 1: agent (the agent accepted the band with acceptTier1); auto only in changesets an earlier CLI staged in stage mode'),
+  suggestedBy: z.string().optional()
+    .describe('agent: the suggestion the agent accepted (edge:CALLS for a relationship suggested from a call, candidate-delete:file-deleted for a suggested delete)'),
+  reason: z.string().optional()
+    .describe('agent: why the agent made the decision, as it gave it (an acceptLinks item\'s reason)'),
 }).describe('Who decided this change (codebase_extract, and the relationship deletes of an upgrade record); absent on changes staged otherwise and in older changesets')
   .openapi('ChangeOrigin');
 

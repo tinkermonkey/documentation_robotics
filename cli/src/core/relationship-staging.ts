@@ -17,6 +17,7 @@ import type { ChangesetGraph, GraphRelationship } from "./changeset-graph.js";
 import type { Changeset, StagedChange } from "./changeset.js";
 import type { StagingAreaManager } from "./staging-area.js";
 import { RelationshipCatalog } from "./relationship-catalog.js";
+import { cardinalityConflict, cardinalityLimits, limitDescription, type CardinalityConflict, type CardinalityLimits } from "./cardinality.js";
 import {
   relationshipNotInDeclaredSpec,
   specAheadNote,
@@ -32,6 +33,9 @@ import {
 import { normalizeNodeType } from "../generated/node-types.js";
 import { findSimilar } from "../utils/errors.js";
 import { compactId } from "../utils/id-generator.js";
+
+/** The cardinality check lives in core/cardinality.ts; relationship staging and its tests have always imported it from here. */
+export { cardinalityConflict };
 
 export interface RelationshipTriple {
   source: string;
@@ -218,44 +222,22 @@ export function predicatesBetweenLine(source: string, target: string): string {
   return `Between these types the catalog allows: ${parts.join("; ")}`;
 }
 
-/**
- * The relationship that already holds a slot a cardinality limits, when adding `triple` would take
- * it a second time: `one-to-many` lets a target receive one `predicate`, `many-to-one` lets a source
- * give one, `one-to-one` both. The same rule the model validator applies at commit (#1563), applied
- * at staging so the add is refused with the holder named. `live` is what the projection holds and
- * what the same batch has already planned; the link being added, and any other between the same two
- * elements, is not a second one.
- */
-export function cardinalityConflict(
-  cardinality: string,
-  triple: RelationshipTriple,
-  live: Iterable<RelationshipTriple>
-): { holder: RelationshipTriple; end: "source" | "target" } | undefined {
-  const limitsTarget = cardinality === "one-to-many" || cardinality === "one-to-one";
-  const limitsSource = cardinality === "many-to-one" || cardinality === "one-to-one";
-  for (const rel of live) {
-    if (rel.predicate !== triple.predicate) continue;
-    if (limitsTarget && rel.target === triple.target && rel.source !== triple.source) return { holder: rel, end: "target" };
-    if (limitsSource && rel.source === triple.source && rel.target !== triple.target) return { holder: rel, end: "source" };
-  }
-  return undefined;
-}
-
 /** What refusing an add for its cardinality says, and what to do instead. */
 function cardinalityRefusal(
-  cardinality: string,
+  limits: CardinalityLimits,
   triple: RelationshipTriple,
-  conflict: { holder: RelationshipTriple; end: "source" | "target" },
+  conflict: CardinalityConflict,
   sourceSpec: string,
   targetSpec: string,
   inThisCall: boolean
 ): { reason: string; suggestions: string[] } {
   const { holder, end } = conflict;
   const where = inThisCall ? "earlier in this call" : "in the model or this changeset";
+  const limit = limitDescription(limits, triple.predicate, end);
   const reason =
     end === "target"
-      ? `${triple.target} already has a "${triple.predicate}" parent, ${holder.source} (${where}): "${triple.predicate}" is ${cardinality}, so a target takes one`
-      : `${triple.source} already has a "${triple.predicate}" link to ${holder.target} (${where}): "${triple.predicate}" is ${cardinality}, so a source gives one`;
+      ? `${triple.target} already has a "${triple.predicate}" parent, ${holder.source} (${where}): ${limit}, so a target takes one`
+      : `${triple.source} already has a "${triple.predicate}" link to ${holder.target} (${where}): ${limit}, so a source gives one`;
   const held = `${holder.source} --[${holder.predicate}]--> ${holder.target}`;
   return {
     reason,
@@ -803,21 +785,22 @@ export async function planRelationshipBatch(
       results.push({ ...resolved, status: "restored" });
       return;
     }
-    // A slot the spec's cardinality limits is taken: refused here, not only when the changeset lands.
-    const cardinality = getValidRelationships(sourceSpec, item.predicate, targetSpec)[0]?.cardinality;
-    if (cardinality && cardinality !== "many-to-many") {
+    // A slot the catalog's cardinality limits is taken: refused here, not only when the changeset lands.
+    // The limits are every entry for the target's type, not only this link's own (#2047).
+    const limits = cardinalityLimits(sourceSpec, item.predicate, targetSpec);
+    if (limits && (limits.limitsTarget || limits.limitsSource)) {
       const inProjection = graph.relationships().filter((rel) => rel.status !== "deleted");
-      const conflict = cardinalityConflict(cardinality, triple, inProjection);
+      const conflict = cardinalityConflict(limits, triple, inProjection);
       const batch = conflict
         ? undefined
         : cardinalityConflict(
-            cardinality,
+            limits,
             triple,
             changes.map((c) => c.after as unknown as RelationshipTriple)
           );
       const found = conflict ?? batch;
       if (found) {
-        const refusal = cardinalityRefusal(cardinality, triple, found, sourceSpec, targetSpec, !!batch);
+        const refusal = cardinalityRefusal(limits, triple, found, sourceSpec, targetSpec, !!batch);
         return invalid(refusal.reason, refusal.suggestions);
       }
     }

@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { cardinalityConflict } from "../../../src/core/relationship-staging.js";
+import { cardinalityLimits, effectiveCardinality, suggestedLinkConflicts } from "../../../src/core/cardinality.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
@@ -80,6 +81,89 @@ describe("relationship_add cardinality at staging (#1563)", () => {
   it("reports the same link again as unchanged, not as a second parent", async () => {
     await addAll([compose(LIST)]);
     expect((await addAll([compose(LIST)]))[0].status).toBe("unchanged");
+  });
+});
+
+describe("relationship_add: a target takes one parent whatever type holds it (#2047)", () => {
+  const INSPECTOR = "ux.subview.inspector";
+  const FORM = "ux.subview.form";
+  beforeEach(async () => {
+    const added = parse(
+      await modelAddHandler({
+        verbose: true,
+        elements: [
+          { layer: "ux", type: "subview", name: "inspector" },
+          { layer: "ux", type: "subview", name: "form" },
+        ],
+        rootPath,
+      } as any)
+    );
+    expect(added.elements.counts).toEqual({ staged: 2 });
+  });
+
+  it("refuses a second parent after a subview's, naming it (the subview's own entry is many-to-many)", async () => {
+    expect((await addAll([compose(INSPECTOR)]))[0].status).toBe("staged");
+    const [view] = await addAll([compose(LIST)]);
+    expect(view.status).toBe("invalid");
+    expect(view.reason).toContain(`${ACTION} already has a "composes" parent, ${INSPECTOR}`);
+    const [other] = await addAll([compose(FORM)]);
+    expect(other.status).toBe("invalid");
+    expect(other.reason).toContain(`${ACTION} already has a "composes" parent, ${INSPECTOR} (in the model or this changeset)`);
+    expect(other.reason).toContain('"composes" is one-to-many for ux.view --[composes]--> ux.actioncomponent');
+    expect(other.suggestions.join("\n")).toContain(`relationship_delete ${INSPECTOR} --[composes]--> ${ACTION}`);
+  });
+
+  it("refuses a subview after a view, and a second subview in the same call", async () => {
+    expect((await addAll([compose(LIST)]))[0].status).toBe("staged");
+    const [second] = await addAll([compose(INSPECTOR)]);
+    expect(second.status).toBe("invalid");
+    expect(second.reason).toContain(`already has a "composes" parent, ${LIST}`);
+    parse(await relationshipDeleteHandler({ ...compose(LIST), rootPath } as any));
+    const [a, b] = await addAll([compose(INSPECTOR), compose(FORM)]);
+    expect([a.status, b.status]).toEqual(["staged", "invalid"]);
+    expect(b.reason).toContain("earlier in this call");
+  });
+
+  it("takes a subview's link to another action: the limit is the target's", async () => {
+    await addAll([compose(INSPECTOR)]);
+    const other = { source: INSPECTOR, predicate: "composes", target: "ux.actioncomponent.other" };
+    parse(await modelAddHandler({ elements: [{ layer: "ux", type: "actioncomponent", name: "other", attributes: { type: "button" } }], rootPath } as any));
+    expect((await addAll([other]))[0].status).toBe("staged");
+  });
+});
+
+describe("cardinalityLimits and suggestedLinkConflicts (#2047)", () => {
+  it("reads the limit from every catalog entry for the target type", () => {
+    const own = cardinalityLimits("ux.subview", "composes", "ux.actioncomponent")!;
+    expect(own.cardinality).toBe("many-to-many");
+    expect(own.limitsTarget).toBe(true);
+    expect(own.targetVia).toMatchObject({ sourceSpec: "ux.view", cardinality: "one-to-many" });
+    expect(effectiveCardinality(own)).toBe("one-to-many");
+    const view = cardinalityLimits("ux.view", "composes", "ux.actioncomponent")!;
+    expect(view.limitsTarget).toBe(true);
+    expect(view.targetVia).toBeUndefined();
+    // A target no entry limits, and a link the catalog does not have.
+    expect(effectiveCardinality(cardinalityLimits("application.applicationcomponent", "composes", "application.applicationcomponent")!)).toBe("many-to-many");
+    expect(cardinalityLimits("ux.view", "composes", "motivation.goal")).toBeUndefined();
+  });
+
+  it("finds the suggested links that would be a second parent, against the model and against earlier ones in the call", () => {
+    const spec = (id: string) => id.split(".").slice(0, 2).join(".");
+    const held = { source: "ux.subview.inspector", predicate: "composes", target: ACTION };
+    const links = [
+      { source: LIST, predicate: "composes", target: ACTION },
+      { source: DETAIL, predicate: "composes", target: ACTION },
+      { source: LIST, predicate: "composes", target: "ux.actioncomponent.other" },
+    ];
+    const fromModel = suggestedLinkConflicts(links, [held], spec);
+    expect([...fromModel.keys()]).toEqual([`${LIST}::composes::${ACTION}`, `${DETAIL}::composes::${ACTION}`]);
+    expect(fromModel.get(`${LIST}::composes::${ACTION}`)).toMatchObject({ where: "model-or-changeset", holder: held, end: "target" });
+    // With no parent in the model, the first accepted link takes the slot and the second is the conflict.
+    const inCall = suggestedLinkConflicts(links, [], spec, new Set(links.map((l) => `${l.source}::${l.predicate}::${l.target}`)));
+    expect([...inCall.keys()]).toEqual([`${DETAIL}::composes::${ACTION}`]);
+    expect(inCall.get(`${DETAIL}::composes::${ACTION}`)?.where).toBe("this-call");
+    // A suggestion nobody accepts takes no slot.
+    expect(suggestedLinkConflicts(links, [], spec, new Set([`${DETAIL}::composes::${ACTION}`])).size).toBe(0);
   });
 });
 

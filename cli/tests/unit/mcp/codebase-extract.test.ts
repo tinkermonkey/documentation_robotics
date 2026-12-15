@@ -17,8 +17,10 @@ import { join, resolve } from "node:path";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { Model } from "../../../src/core/model.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
+import { originLabel } from "../../../src/core/changeset.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 import { modelDeleteHandler } from "../../../src/mcp/tools/model-delete.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { changesetVerifyHandler } from "../../../src/mcp/tools/changeset-verify.js";
@@ -4728,5 +4730,131 @@ describe("codebase_extract: a re-run into a large changeset narrows inside its r
     const firstSlow = fail(await slow({ since: "main", changeset: "fresh-one", rootPath }));
     expect(firstSlow.suggestions.join(" ")).toContain('layers: ["<layer>"]');
     expect(handler).toBeDefined();
+  }, SLOW);
+});
+
+describe("codebase_extract acceptLinks: one parent per target (#2047) and the items it takes (#2252)", () => {
+  const SLOW = 120_000;
+  const VIEW = (name: string) => `ux.view.${name}`;
+  const CHIP = "ux.actioncomponent.chip";
+
+  /** Two views and a subview that each render a Chip, and the elements of them in the model: a suggested composes link from each. */
+  async function renderedBy() {
+    await indexed();
+    const h = harness();
+    const fn = (file: string, name: string) => ({
+      label: "Function",
+      name,
+      qualified_name: `${P}.${file.replace(/\.tsx?$/, "").replace(/\//g, ".")}.${name}`,
+      file_path: file,
+      start_line: 1,
+      end_line: 9,
+      source: `export function ${name}() {}`,
+    });
+    const panel = fn("src/ui/Panel.tsx", "Panel");
+    const sheet = fn("src/ui/Sheet.tsx", "Sheet");
+    const chip = fn("src/ui/Chip.tsx", "Chip");
+    h.project.nodes.push(panel, sheet, chip);
+    const jsx = { strategy: "lsp_ts_jsx_import", confidence: 0.95, candidates: 1, callee: "Chip", importance: 4 };
+    h.project.edges.push(
+      { type: "CALLS", from: panel.qualified_name, to: chip.qualified_name, evidence: jsx },
+      { type: "CALLS", from: sheet.qualified_name, to: chip.qualified_name, evidence: jsx }
+    );
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    const created = ok(await changesetCreateHandler({ name: "render-links", rootPath }));
+    const first = { changeset: { id: created.id as string, name: "render-links" } };
+    const element = (type: string, name: string, file: string, attributes?: Record<string, unknown>) => ({
+      layer: "ux",
+      type,
+      name,
+      ...(attributes ? { attributes } : {}),
+      sourceFile: file,
+      sourceSymbol: name,
+      sourceProvenance: "extracted" as const,
+    });
+    ok(
+      await modelAddHandler({
+        elements: [
+          element("view", "Panel", panel.file_path, { type: "page" }),
+          element("view", "Sheet", sheet.file_path, { type: "page" }),
+          element("actioncomponent", "Chip", chip.file_path, { type: "button" }),
+        ],
+        rootPath,
+      })
+    );
+    clearModelCache();
+    return { handler, first };
+  }
+
+  it("does not stage a second composes parent: it stays a suggestion with the parent it has on its card", async () => {
+    const { handler, first } = await renderedBy();
+    const run = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ predicate: "composes" }], detail: "full", rootPath }));
+    // One of the two views is staged; the other would be a second parent of the chip.
+    expect(run.staged.relationships).toBe(1);
+    const staged = (await relationshipIds(first.changeset.id))[0];
+    const conflicting = staged.startsWith(VIEW("panel")) ? VIEW("sheet") : VIEW("panel");
+    const held = staged.split("::")[0];
+    const link = run.suggested.links.items.find((l: any) => l.key === `${conflicting}::composes::${CHIP}`);
+    expect(link.conflict.holder).toBe(`${held} --[composes]--> ${CHIP}`);
+    expect(link.conflict.message).toContain(`${CHIP} already has a "composes" parent, ${held} (accepted earlier in this call)`);
+    expect(link.conflict.message).toContain("Not staged");
+    expect(link.conflict.message).toContain("reject this suggestion");
+    expect(run.suggested.accepted.links.notStaged.count).toBe(1);
+    expect(run.suggested.accepted.links.notStaged.note).toContain("Nothing was rejected");
+    // Nothing is recorded as rejected: the suggestion is still offered on the next run.
+    clearModelCache();
+    const again = ok(await handler({ changeset: first.changeset.name, detail: "full", rootPath }));
+    expect(again.suggested.links.items.map((l: any) => l.key)).toContain(`${conflicting}::composes::${CHIP}`);
+  }, SLOW);
+
+  it("names a parent the model or the changeset already has, whatever type it is, before anything is accepted", async () => {
+    const { handler, first } = await renderedBy();
+    // A subview composes the chip: its own entry is many-to-many, but the chip has its parent.
+    ok(await modelAddHandler({ elements: [{ layer: "ux", type: "subview", name: "inspector" }], rootPath }));
+    const added = parse(await relationshipAddHandler({ relationships: [{ source: "ux.subview.inspector", predicate: "composes", target: CHIP }], verbose: true, rootPath } as any));
+    expect(added.results[0].status).toBe("staged");
+    clearModelCache();
+    const looked = ok(await handler({ changeset: first.changeset.name, detail: "full", rootPath }));
+    for (const view of ["panel", "sheet"]) {
+      const link = looked.suggested.links.items.find((l: any) => l.key === `${VIEW(view)}::composes::${CHIP}`);
+      expect(link.conflict.holder).toBe(`ux.subview.inspector --[composes]--> ${CHIP}`);
+      expect(link.conflict.message).toContain('"composes" is one-to-many, so a target takes one');
+    }
+    clearModelCache();
+    const run = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ all: true }], rootPath }));
+    expect(run.staged.relationships).toBe(0);
+    expect(run.suggested.accepted.links.notStaged.count).toBe(2);
+    expect(await relationshipIds(first.changeset.id)).toEqual(["ux.subview.inspector::composes::" + CHIP]);
+  }, SLOW);
+
+  it("an acceptLinks item takes a reason and keeps it on the staged link's origin (#2252)", async () => {
+    const { handler, first } = await renderedBy();
+    const run = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ edge: "CALLS", predicate: "composes", reason: "the views render the chip" }], rootPath }));
+    expect(run.staged.relationships).toBe(1);
+    const change = (await changesetOf(first.changeset.id)).changes.find((c) => c.type === "relationship-add")!;
+    expect(change.origin).toMatchObject({ by: "agent", reason: "the views render the chip" });
+    // changeset_show and the brief say it in the origin's line.
+    expect(originLabel(change.origin!)).toBe("agent accepted edge:CALLS: the views render the chip");
+  }, SLOW);
+
+  it("an item with an unknown key names it and the keys an item takes, sent as an object or as JSON text (#2252)", async () => {
+    const { handler, first } = await renderedBy();
+    const schema = registeredInputSchema("codebase_extract", codebaseExtractTool.inputSchema);
+    const refused = schema.safeParse({ acceptLinks: [{ predicate: "composes", why: "x" }] });
+    expect(refused.success).toBe(false);
+    expect(JSON.stringify(refused.error?.issues)).toContain("An acceptLinks[] item doesn't take 'why'");
+    expect(schema.safeParse({ acceptLinks: [{ predicate: "composes", reason: "the views render it" }] }).success).toBe(true);
+    const asText = fail(await handler({ changeset: first.changeset.name, acceptLinks: JSON.stringify([{ predicate: "composes", why: "x" }]), rootPath }));
+    expect(asText.error).toContain("An acceptLinks[] item doesn't take 'why'");
+    expect(asText.error).toContain("It takes: edge, predicate, files, source, target, minConfidence, keys, all, reason");
+    expect(asText.suggestions.join(" ")).toContain("reason");
+    // JSON text that is a valid item is read as the item.
+    clearModelCache();
+    const run = ok(await handler({ changeset: first.changeset.name, acceptLinks: JSON.stringify([{ edge: "CALLS", predicate: "composes", reason: "rendered" }]), rootPath }));
+    expect(run.staged.relationships).toBe(1);
+    // A string that is neither says what an item takes, reason included.
+    const bad = fail(await handler({ changeset: first.changeset.name, acceptLinks: "composes", rootPath }));
+    expect(bad.error).toContain("'composes' is not an item");
+    expect(bad.suggestions.join(" ")).toContain("minConfidence, keys, all, reason");
   }, SLOW);
 });

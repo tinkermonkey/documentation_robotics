@@ -47,6 +47,8 @@ export interface ChangeOrigin {
    * this says what it rested on (#1492).
    */
   suggestedBy?: string;
+  /** `agent` only: why the agent made the decision, in its own words (an acceptLinks item's `reason`, #2252). */
+  reason?: string;
 }
 
 /**
@@ -81,14 +83,18 @@ export function assertAgentDecided(changes: ReadonlyArray<{ type: string; elemen
  * An origin in one short line, for the changeset views (`changeset_show`'s summary,
  * `changeset_brief`, `dr changeset staged`): `tier0 node-mapping:Route`, `agent`, or
  * `tier1 clef p=0.82/0.71` (the chosen layer's and type's probabilities, `-` for a type not asked),
- * with ` via <upstream>` for OpenRouter and ` confirmed=agent|auto` when it was confirmed. The
+ * with ` via <upstream>` for OpenRouter and ` confirmed=agent|auto` when it was confirmed, and `: <reason>` after an agent's own reason (#2252). The
  * model is the short name users configure (`clef`): the stored `model` is the provider's id
  * (`@cf/cloudflare/clef`), mapped through the decision-model registry, else shown as stored.
  */
 export function originLabel(origin: ChangeOrigin): string {
   // Read from changes.yaml, so a hand-edited origin may lack fields.
   const by = typeof origin.by === "string" ? origin.by : "unknown";
-  if (by !== "tier1") return origin.rule ? `${by} ${origin.rule}` : origin.suggestedBy ? `${by} accepted ${origin.suggestedBy}` : by;
+  if (by !== "tier1") {
+    const label = origin.rule ? `${by} ${origin.rule}` : origin.suggestedBy ? `${by} accepted ${origin.suggestedBy}` : by;
+    // The agent's own reason for the decision (an acceptLinks item's), said in its words (#2252).
+    return typeof origin.reason === "string" && origin.reason ? `${label}: ${origin.reason}` : label;
+  }
   const p = (n: number | null | undefined) => (typeof n === "number" ? n.toFixed(2) : "-");
   const model =
     typeof origin.model === "string" && typeof origin.provider === "string"

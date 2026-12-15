@@ -20,6 +20,8 @@ export interface AcceptLinkItem {
   minConfidence?: number;
   keys?: string[];
   all?: true;
+  /** Why the agent accepts them: kept on each staged link's origin (#2252). */
+  reason?: string;
 }
 
 export interface AcceptDeleteItem {
@@ -91,8 +93,17 @@ function linkMatches(item: AcceptLinkItem, r: PlannedRelationship, ignoreConfide
 export function acceptedLinks(
   items: readonly AcceptLinkItem[],
   suggested: readonly PlannedRelationship[]
-): { accepted: PlannedRelationship[]; matched: number[]; unmatched: number[]; empty: number[]; noConfidence: Array<{ index: number; links: number }> } {
+): {
+  accepted: PlannedRelationship[];
+  matched: number[];
+  unmatched: number[];
+  empty: number[];
+  noConfidence: Array<{ index: number; links: number }>;
+  /** Each accepted link's key to the reasons of the items that accepted it (#2252). */
+  reasons: Map<string, string>;
+} {
   const accepted = new Map<string, PlannedRelationship>();
+  const reasons = new Map<string, string[]>();
   const matched = items.map(() => 0);
   const empty: number[] = [];
   const noConfidence: Array<{ index: number; links: number }> = [];
@@ -105,6 +116,10 @@ export function acceptedLinks(
       if (!linkMatches(item, r)) continue;
       matched[i]++;
       accepted.set(linkKey(r), r);
+      if (item.reason) {
+        const given = reasons.get(linkKey(r)) ?? [];
+        if (!given.includes(item.reason)) reasons.set(linkKey(r), [...given, item.reason]);
+      }
     }
     if (matched[i] === 0 && item.minConfidence !== undefined) {
       const links = suggested.filter((r) => r.evidence?.confidence === undefined && linkMatches(item, r, true)).length;
@@ -117,6 +132,7 @@ export function acceptedLinks(
     unmatched: matched.flatMap((n, i) => (n === 0 && !empty.includes(i) ? [i] : [])),
     empty,
     noConfidence,
+    reasons: new Map([...reasons].map(([key, given]) => [key, given.join("; ")])),
   };
 }
 
