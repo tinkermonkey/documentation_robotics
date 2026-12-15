@@ -5,6 +5,7 @@
 import { describe, it, expect } from "bun:test";
 import yaml from "yaml";
 import { mergeModelFile } from "../../../src/core/model-file-merge.js";
+import { mergeModelCommand } from "../../../src/commands/merge-model.js";
 
 const text = (data: unknown) => yaml.stringify(data, { lineWidth: 0 });
 
@@ -96,5 +97,52 @@ describe("mergeModelFile (#1937)", () => {
     // Conflict markers left by an earlier merge don't parse either
     const marked = mergeModelFile({ base: "", ours: "<<<<<<< ours\na: 1\n=======\na: 2\n>>>>>>> theirs\n", theirs: "" });
     expect(marked.merged).toBe(false);
+  });
+  it("takes the later metadata stamp only when both sides hold one of its kind; anything else in metadata conflicts", () => {
+    const entry = (metadata: object) => text({ "a.x": { name: "A", metadata } });
+    const base = entry({ version: 1, constructor: "b" });
+    const removed = merged(mergeModelFile({ base, ours: entry({ version: 2, constructor: "b" }), theirs: entry({ constructor: "b" }) }));
+    expect(removed.conflicts).toEqual([{ key: "a.x", fields: ["metadata.version"], ours: "edited", theirs: "edited" }]);
+    const strings = merged(mergeModelFile({ base, ours: entry({ version: "1.0.10", constructor: "b" }), theirs: entry({ version: "1.0.9", constructor: "b" }) }));
+    expect(strings.conflicts.map((c) => c.fields)).toEqual([["metadata.version"]]);
+    const inherited = merged(mergeModelFile({ base, ours: entry({ version: 1, constructor: "o" }), theirs: entry({ version: 1, constructor: "t" }) }));
+    expect(inherited.conflicts.map((c) => c.fields)).toEqual([["metadata.constructor"]]);
+  });
+
+  it("merges an entry both sides added with different fields, and conflicts on a field both added differently", () => {
+    const result = merged(
+      mergeModelFile({ base: "", ours: text({ "a.x": { name: "A", description: "mine" } }), theirs: text({ "a.x": { name: "A", documentation: "theirs" } }) })
+    );
+    expect(result.conflicts).toEqual([]);
+    expect(yaml.parse(result.text)["a.x"]).toEqual({ name: "A", description: "mine", documentation: "theirs" });
+  });
+
+  it("marks the conflicted entry in place in a file not in key order", () => {
+    const base = "m.x:\n  name: M\na.x:\n  name: A\n";
+    const result = merged(mergeModelFile({ base, ours: base.replace("name: A", "name: A1"), theirs: `${base.replace("name: A", "name: A2")}b.x:\n  name: B\n` }));
+    expect(result.text).toBe("m.x:\n  name: M\n<<<<<<< ours\na.x:\n  name: A1\n=======\na.x:\n  name: A2\n>>>>>>> theirs\nb.x:\n  name: B\n");
+  });
+
+  it("drops a `# Last updated` header line on a relationships.yaml conflict, as the clean write does", () => {
+    const row = (category: string) => [{ source: "a", target: "b", predicate: "uses", category }];
+    const header = "# Rows\n# Last updated: 2026-01-01\n\n";
+    const result = merged(
+      mergeModelFile({ base: header + text(row("x")), ours: header + text(row("y")), theirs: header + text(row("z")), path: "relationships.yaml" })
+    );
+    expect(result.conflicts).toHaveLength(1);
+    expect(result.text.startsWith("# Rows\n\n<<<<<<< ours\n- source: a\n")).toBe(true);
+  });
+
+  it("leaves a model file that is neither a layer file nor relationships.yaml to git's line merge", () => {
+    const same = text({ project: { name: "p" } });
+    for (const file of ["documentation-robotics/model/manifest.yaml", "documentation-robotics/model/landings/x.yaml"]) {
+      expect(mergeModelFile({ base: same, ours: same, theirs: same, path: file })).toMatchObject({ merged: false });
+    }
+    expect(mergeModelFile({ base: same, ours: same, theirs: same, path: "documentation-robotics/model/01_motivation/goal.yaml" }).merged).toBe(true);
+  });
+
+  it("falls back to git's line merge on an error of its own, exiting non-zero when that fails too", async () => {
+    const missing = "/nonexistent/dr-merge-model-test.yaml";
+    expect(await mergeModelCommand(missing, missing, missing, "documentation-robotics/model/relationships.yaml")).not.toBe(0);
   });
 });

@@ -13,8 +13,8 @@
  *   each top-level key is a field, each key of `attributes` (and of `metadata`) its own. A
  *   metadata stamp both sides moved (`updated_at`, `version`) takes the later, since it is
  *   bookkeeping, not content.
- * - A field both sides changed to different values, an edit on one side beside a removal on the
- *   other, or an entry both sides added differently is never decided here: the merge writes that
+ * - A field both sides changed (or both added) with different values, or an edit on one side
+ *   beside a removal on the other, is never decided here: the merge writes that
  *   one entry between git's conflict markers, ours above and theirs below (each with every field
  *   that did merge), writes the rest of the file merged, and reports the conflict so git stops and
  *   the agent decides.
@@ -23,8 +23,10 @@
  * unchanged entries keep their bytes and theirs go in their place by key (layer-file-text.ts), and
  * relationships.yaml sorted (relationships-file.ts).
  *
- * A text that doesn't read as a model file (a YAML error, another shape, a row without its key, a
- * key twice with different rows) is not merged here: the result says why, and the caller hands
+ * A file that isn't a model file (with a path: neither relationships.yaml nor a file in a
+ * `NN_layer/` folder, so not the manifest or a landing record), or a text that doesn't read as one
+ * (a YAML error, another shape, a row without its key, a key twice with different rows), is not
+ * merged here: the result says why, and the caller hands
  * the file to git's line merge, so that fallback lives in one place.
  */
 
@@ -44,7 +46,7 @@ type Entry = Record<string, unknown>;
 export interface ModelFileConflict {
   /** The entry's key: an element's path (else id), or a row's `source predicate target`. */
   key: string;
-  /** The fields both sides changed to different values; empty for an edit beside a removal or an entry both sides added differently with nothing to merge. */
+  /** The fields both sides changed (or added) with different values; empty for an edit beside a removal. */
   fields: string[];
   /** What happened on each side, in a few words: `edited`, `removed`, `added`. */
   ours: "edited" | "removed" | "added";
@@ -76,11 +78,15 @@ export interface ModelFileMergeInput {
 
 const ATTRIBUTES = "attributes";
 const METADATA = "metadata";
-/** Metadata stamps both sides move on every edit: the later wins, never a conflict. */
-const STAMPS: Record<string, (a: unknown, b: unknown) => unknown> = {
-  updated_at: (a, b) => (String(a ?? "") >= String(b ?? "") ? a : b),
-  version: (a, b) => (Number(a) >= Number(b) ? a : b),
-};
+/**
+ * Metadata stamps both sides move on every edit: the later one wins, since they are bookkeeping,
+ * not content (as the landing stamps metadata instead of merging it). Only when both sides hold a
+ * stamp of the expected kind; anything else (one side removed it, a string version) is a conflict.
+ */
+const STAMPS = new Map<string, (a: unknown, b: unknown) => unknown>([
+  ["updated_at", (a, b) => (typeof a === "string" && typeof b === "string" ? (a >= b ? a : b) : undefined)],
+  ["version", (a, b) => (typeof a === "number" && typeof b === "number" && Number.isFinite(a) && Number.isFinite(b) ? Math.max(a, b) : undefined)],
+]);
 
 function isPlainObject(value: unknown): value is Entry {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -144,8 +150,9 @@ function mergeEntry(base: unknown, ours: unknown, theirs: unknown): EntryMerge {
   for (const name of merge.plan) setField(merged, name, theirsFields.get(name));
   const conflicts: string[] = [];
   for (const name of merge.conflicts) {
-    const stamp = name.startsWith(`${METADATA}.`) ? STAMPS[name.slice(METADATA.length + 1)] : undefined;
-    if (stamp) setField(merged, name, stamp(oursFields.get(name), theirsFields.get(name)));
+    const stamp = name.startsWith(`${METADATA}.`) ? STAMPS.get(name.slice(METADATA.length + 1)) : undefined;
+    const later = stamp?.(oursFields.get(name), theirsFields.get(name));
+    if (later !== undefined) setField(merged, name, later);
     else conflicts.push(name);
   }
   if (conflicts.length === 0) return { status: "take", value: merged, fromTheirs: merge.plan.length > 0 };
@@ -278,11 +285,24 @@ function mergeRelationshipsFile(input: Required<Omit<ModelFileMergeInput, "path"
         return markers(rowText(result.ours), rowText(result.theirs), input.oursLabel, input.theirsLabel);
       })
       .join("");
-    const kept = header.replace(/\n+$/, "");
+    // The header as relationshipsFileText keeps it: no `# Last updated` line
+    const kept = header
+      .split("\n")
+      .filter((line) => !/^# Last updated:/.test(line.trim()))
+      .join("\n")
+      .replace(/\n+$/, "");
     text = (kept.trim() === "" ? RELATIONSHIPS_HEADER : `${kept}\n\n`) + body;
   }
   const crlf = input.ours.includes("\r\n");
   return { merged: true, kind: "relationships", text: crlf ? text.replace(/\r?\n/g, "\r\n") : text, conflicts, fromTheirs };
+}
+
+/** Which model file a repository path is: relationships.yaml, a layer file (`NN_layer/<type>.yaml`), or neither. */
+function kindOfPath(file: string): "layer" | "relationships" | undefined {
+  const normal = file.replace(/\\/g, "/");
+  if (path.posix.basename(normal) === "relationships.yaml") return "relationships";
+  if (/(^|\/)\d{2}_[^/]+\/[^/]+\.ya?ml$/.test(normal)) return "layer";
+  return undefined;
 }
 
 /** Merges one model file's three versions; see the module doc. */
@@ -294,13 +314,16 @@ export function mergeModelFile(input: ModelFileMergeInput): ModelFileMerge {
     oursLabel: input.oursLabel ?? "ours",
     theirsLabel: input.theirsLabel ?? "theirs",
   };
+  const kind = input.path === undefined ? undefined : kindOfPath(input.path);
+  if (input.path !== undefined && !kind) {
+    return { merged: false, reason: "not a layer file or relationships.yaml (merged by element or row only)" };
+  }
   const values: unknown[] = [];
   for (const [name, text] of [["base", input.base], ["ours", input.ours], ["theirs", input.theirs]] as const) {
     const parsed = parse(text);
     if (!parsed.ok) return { merged: false, reason: `${name} doesn't parse as YAML (${parsed.reason})` };
     values.push(parsed.value);
   }
-  const isRelationships =
-    input.path !== undefined ? path.basename(input.path) === "relationships.yaml" : values.some((value) => Array.isArray(value));
+  const isRelationships = kind !== undefined ? kind === "relationships" : values.some((value) => Array.isArray(value));
   return isRelationships ? mergeRelationshipsFile(full, values) : mergeLayerFile(full, values);
 }
