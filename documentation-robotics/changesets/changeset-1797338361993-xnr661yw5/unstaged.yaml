@@ -1,0 +1,2 @@
+- {"sequence":13,"removedAt":31,"change":{"type":"relationship-add","elementId":"application.applicationfunction.stamp-updated-metadata::realizes::application.applicationservice.model-update-handler","layerName":"application","after":{"source":"application.applicationfunction.stamp-updated-metadata","target":"application.applicationservice.model-update-handler","predicate":"realizes","layer":"application","category":"structural"},"timestamp":"2026-12-15T12:40:01.301Z"}}
+#

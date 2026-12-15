@@ -1,0 +1,14 @@
+id: changeset-1797341492920-wm19omqmy
+name: extract-pr2266-review
+description: As-built record at the PR 2266 review fixes, verified against the model gaps plan
+created: 2026-12-15T13:31:32.998Z
+modified: 2026-12-15T13:32:18.895Z
+status: recorded
+baseSnapshot: v2:sha256:d87305db0430c484624d8a5cccf4532a59ec3a9c55cbfba6d476e6876a981ecd
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797341404548-682325ydg
+scope:
+  since: origin/main
+  codeCommit: 579e3d61697d43acb1c0c92a0383a0a30d6cb87d

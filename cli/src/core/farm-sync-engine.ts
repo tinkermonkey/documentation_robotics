@@ -363,8 +363,9 @@ export class FarmSyncEngine {
           type: "update",
           elementId: element.elementId,
           layerName: element.layer,
+          // The file this sync saw change is what the update records, so it is not in `before`: two
+          // modified files of one element then fold into one update that names the last (#2238)
           before: {
-            sourceFile: filePath,
             syncSource: "codebase",
           },
           after: {

@@ -1,0 +1,10 @@
+id: changeset-1797341404548-682325ydg
+name: close-model-gaps-pr-2266
+description: "Close the model gaps found reviewing PR #2266: foldIntoSnapshot's description still says it folds into an add only, and stampUpdatedMetadata's says nothing of when the direct base path applies it."
+created: 2026-12-15T13:30:04.639Z
+modified: 2026-12-15T13:32:18.737Z
+status: committed
+baseSnapshot: v2:sha256:d87305db0430c484624d8a5cccf4532a59ec3a9c55cbfba6d476e6876a981ecd
+origin:
+  kind: plan
+purpose: plan

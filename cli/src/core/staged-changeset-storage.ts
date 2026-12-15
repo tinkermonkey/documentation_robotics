@@ -33,6 +33,7 @@ import type { ChangesetOrigin, ChangesetReview, ReviewDecision } from "./changes
 import { REVIEW_FILE, readOrigin, readReview, withLastReviewed } from "./changeset-review.js";
 import { trackModelWrite } from "./model-write-tracker.js";
 import { stringifyDrYaml } from "./dr-yaml.js";
+import { foldIntoSnapshot } from "./staged-snapshot-fold.js";
 import type { PurposeDeclaration } from "./changeset-purpose.js";
 import { purposeFields, readPurpose } from "./changeset-purpose.js";
 import { ensureChangesetMergeRule } from "./git-attributes.js";
@@ -130,6 +131,49 @@ function addTombstones(changeset: Changeset, tombstones: UnstagedChange[]): void
     changeset.unstaged = changeset.unstaged.slice(-MAX_UNSTAGED_TOMBSTONES);
     changeset.unstagedPrunedThrough = Math.max(changeset.unstagedPrunedThrough ?? -1, ...dropped.map((t) => t.removedAt));
   }
+}
+
+/**
+ * When `change` is an update of an element the changeset already updates (once, and only that), rewrites
+ * that update in place instead of letting a second one stack: its `before` stays the first one's (the
+ * base element's), its `after` takes the fields this update changed, and the version it had is kept as a
+ * tombstone, as {@link StagedChangesetStorage.updateChange} does. One element is one staged update
+ * whichever caller staged it, so a count of changes and a count of elements agree (#2053, #2238).
+ * The fold takes what the new update changed (its `before` against its `after`) and leaves the rest of
+ * the staged snapshot as it is, so it holds for a `before` that is the base element's or the projected
+ * one; a snapshot whose `before` already says what the update sets has changed nothing to fold.
+ * `unsaved` are sequence numbers staged in the write now under way: an update folded into one of those
+ * was never on disk, so it leaves no tombstone and no revision.
+ * Returns the folded change's sequence number, or null when nothing was folded (not an update, no update
+ * to fold into, an add or delete or several changes already, or a snapshot missing its before or after).
+ */
+function foldIntoStagedUpdate(
+  changeset: Changeset,
+  change: Omit<StagedChange, "sequenceNumber">,
+  unsaved: ReadonlySet<number> = new Set()
+): number | null {
+  if (change.type !== "update" || !change.before || !change.after) return null;
+  const own = (changeset.changes as StagedChange[]).filter(
+    (c) => !c.type.startsWith("relationship-") && c.elementId === change.elementId
+  );
+  if (own.length !== 1) return null;
+  const existing = own[0];
+  if (existing.type !== "update" || !existing.before || !existing.after) return null;
+  if (!unsaved.has(existing.sequenceNumber)) {
+    const rewrittenAt = nextSequenceNumber(changeset);
+    changeset.lastSequence = rewrittenAt;
+    addTombstones(changeset, [
+      { sequence: existing.sequenceNumber, removedAt: rewrittenAt, change: compactChange(existing), rewritten: true },
+    ]);
+  }
+  changeset.changes[changeset.changes.indexOf(existing)] = {
+    ...existing,
+    ...change,
+    before: existing.before,
+    after: foldIntoSnapshot(existing.after, change.before, change.after),
+    sequenceNumber: existing.sequenceNumber,
+  } as StagedChange;
+  return existing.sequenceNumber;
 }
 
 /** The file holding a changeset's tombstones, beside metadata.yaml (#1705). */
@@ -722,6 +766,15 @@ export class StagedChangesetStorage {
         };
 
         changeset.changes = withSequenceNumbers(changeset.changes);
+        // A repeat update of one element rewrites its staged update instead of stacking (#2238)
+        const folded = foldIntoStagedUpdate(changeset, change);
+        if (folded !== null) {
+          changeset.updateModified();
+          await this.save(changeset);
+          await recordChangesetWrite(this.rootPath, id);
+          return folded;
+        }
+
         changeset.changes.push(stagedChange);
         changeset.lastSequence = sequenceNumber;
         changeset.updateModified();
@@ -767,7 +820,7 @@ export class StagedChangesetStorage {
    * keeps its change's number and leaves a tombstone, as {@link updateChange} does; additions take
    * the next sequence numbers in order.
    *
-   * @returns The sequence numbers assigned to the additions, in order
+   * @returns The sequence numbers assigned to the additions, in order (an update folded into another is not one)
    */
   async addChanges(
     id: string,
@@ -810,6 +863,10 @@ export class StagedChangesetStorage {
         }
         const numbers: number[] = [];
         for (const change of changes) {
+          // A repeat update of one element (staged earlier, or earlier in this batch) rewrites its
+          // staged update instead of stacking (#2238)
+          const folded = foldIntoStagedUpdate(changeset, change, new Set(numbers));
+          if (folded !== null) continue;
           const sequenceNumber = nextSequenceNumber(changeset);
           const staged: StagedChange = { ...change, sequenceNumber };
           changeset.changes.push(staged);
