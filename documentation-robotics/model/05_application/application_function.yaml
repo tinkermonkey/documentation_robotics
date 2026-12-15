@@ -9828,23 +9828,6 @@ application.applicationfunction.perform-discover:
     created_at: 2026-11-20T15:06:32.643Z
     updated_at: 2026-11-20T15:06:32.643Z
     version: 1
-application.applicationfunction.docs-commands:
-  id: d763b4f3-57bc-44f9-bd6f-9e06e657dec7
-  path: application.applicationfunction.docs-commands
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: docsCommands
-  description: Register docs commands with Commander
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/commands/docs.ts
-        symbol: docsCommands
-  metadata:
-    created_at: 2026-11-20T15:06:32.643Z
-    updated_at: 2026-11-20T15:06:32.643Z
-    version: 1
 application.applicationfunction.element-commands:
   id: 82a3339e-30d6-4df9-890c-5faa17e5418a
   path: application.applicationfunction.element-commands
@@ -36323,7 +36306,7 @@ application.applicationfunction.report-top-level-error:
   type: applicationfunction
   layer_id: application
   name: reportTopLevelError
-  description: "The CLI's last-resort error report: in --json mode prints one error object on stdout unless handleError already printed that error, otherwise prints the text form on stderr."
+  description: "The CLI's last-resort error report: in --json mode prints one error object on stdout unless handleError already printed that error; in text mode prints the error on stderr unless handleError already printed it."
   source_reference:
     provenance: manual
     locations:
@@ -36391,7 +36374,7 @@ application.applicationfunction.run-changeset-analysis:
   type: applicationfunction
   layer_id: application
   name: runChangesetAnalysis
-  description: "Runs the handler of an MCP tool for a CLI command (changeset_brief, changeset_impact, project_status): the model root from --model, the answer printed as the tool returns it. The handler runs as the CLI surface, so a refusal prints no [mcp] stderr line and is reported as the CLI's own error (JSON with --json, exit code 1) with its message and suggestions in CLI terms: each MCP tool name becomes the command from the tool-to-command table, or says no CLI command does it, and rootPath reads --model."
+  description: "Runs the handler of an MCP tool for a CLI command (changeset_brief, changeset_impact, project_status): the model root from --model, the answer printed as the tool returns it, with the prose of a successful answer (fix, summary, info, more, note) in CLI terms through answerInCliTerms. The handler runs as the CLI surface, so a refusal prints no [mcp] stderr line and is reported as the CLI's own error (JSON with --json, exit code 1) with its message and suggestions in CLI terms: each MCP tool name becomes the command from the tool-to-command table, or says no CLI command does it, and rootPath reads --model."
   source_reference:
     provenance: manual
     locations:
@@ -38121,4 +38104,72 @@ application.applicationfunction.verification-record-behind-warnings:
   metadata:
     created_at: 2026-12-14T23:37:28.043Z
     updated_at: 2026-12-14T23:37:28.043Z
+    version: 1
+application.applicationfunction.create-export-manager:
+  id: a24a72df-c5be-4d0e-a9ba-6f04811d6a6d
+  path: application.applicationfunction.create-export-manager
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: createExportManager
+  description: An ExportManager with every format `dr export` offers; the command's help text lists the formats from it, so a format registered here shows there.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/commands/export.ts
+        symbol: createExportManager
+  metadata:
+    created_at: 2026-12-15T02:00:32.964Z
+    updated_at: 2026-12-15T02:00:32.964Z
+    version: 1
+application.applicationfunction.export-formats-help:
+  id: c93ad5c0-9f3c-4d20-a488-a7e3ba76e05d
+  path: application.applicationfunction.export-formats-help
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: exportFormatsHelp
+  description: The `Supported formats:` lines of `dr export --help`, one per registered format with its layers, built from createExportManager.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/commands/export.ts
+        symbol: exportFormatsHelp
+  metadata:
+    created_at: 2026-12-15T02:00:32.964Z
+    updated_at: 2026-12-15T02:00:32.964Z
+    version: 1
+application.applicationfunction.no-elements-of-type-hint:
+  id: 1a9f83d1-fbab-4016-9ac1-39b2f8e88dfd
+  path: application.applicationfunction.no-elements-of-type-hint
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: noElementsOfTypeHint
+  description: "What `dr list <layer> --type <type>` says when nothing matched the type: the types the layer has, so a near miss such as `component` for `applicationcomponent` is one read away."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/commands/list.ts
+        symbol: noElementsOfTypeHint
+  metadata:
+    created_at: 2026-12-15T02:00:32.964Z
+    updated_at: 2026-12-15T02:00:32.964Z
+    version: 1
+application.applicationfunction.answer-in-cli-terms:
+  id: 25c79d90-f0f2-49e5-85ee-6bea08e2011f
+  path: application.applicationfunction.answer-in-cli-terms
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: answerInCliTerms
+  description: "A tool's successful answer as a CLI user should read it: the prose in it (fix, summary, info, more, note) goes through inCliTerms, keeping the answer's layout and leaving tool, args and data alone."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/commands/mcp-command.ts
+        symbol: answerInCliTerms
+  metadata:
+    created_at: 2026-12-15T02:00:32.964Z
+    updated_at: 2026-12-15T02:00:32.964Z
     version: 1

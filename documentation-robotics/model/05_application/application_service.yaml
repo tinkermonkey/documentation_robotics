@@ -488,44 +488,6 @@ application.applicationservice.delete-command:
     created_at: 2026-11-20T15:05:23.844Z
     updated_at: 2026-11-20T15:05:23.844Z
     version: 1
-application.applicationservice.docs-generate-command:
-  id: 7e2431bb-ce40-47ea-befc-d404583b93fe
-  path: application.applicationservice.docs-generate-command
-  spec_node_id: application.applicationservice
-  type: applicationservice
-  layer_id: application
-  name: docsGenerateCommand
-  description: Generate documentation from schema definitions
-  attributes:
-    serviceType: synchronous
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/commands/docs.ts
-        symbol: docsGenerateCommand
-  metadata:
-    created_at: 2026-11-20T15:05:23.844Z
-    updated_at: 2026-11-20T15:05:23.844Z
-    version: 1
-application.applicationservice.docs-validate-command:
-  id: d9e73d2e-7241-43b7-9f4e-019cd87bab77
-  path: application.applicationservice.docs-validate-command
-  spec_node_id: application.applicationservice
-  type: applicationservice
-  layer_id: application
-  name: docsValidateCommand
-  description: Validate that documentation is in sync with schemas
-  attributes:
-    serviceType: synchronous
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/commands/docs.ts
-        symbol: docsValidateCommand
-  metadata:
-    created_at: 2026-11-20T15:05:23.844Z
-    updated_at: 2026-11-20T15:05:23.844Z
-    version: 1
 application.applicationservice.export-command:
   id: 6914eec1-970f-4d4b-bae2-c120b2584679
   path: application.applicationservice.export-command
