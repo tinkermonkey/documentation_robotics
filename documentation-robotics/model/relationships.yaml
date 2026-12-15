@@ -59684,7 +59684,19 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.check-setup-1740-1987-names-the-dist-build-when-dist-is-asked-and-dist-is-missing-offline-safe-2236
+  target: application.applicationfunction.setup-problem
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.check-setup-1740-1987-names-the-fs-compatibility-suites-own-install-when-suite-is-asked-and-it-is-b63cdeee
+  target: application.applicationfunction.setup-problem
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.check-setup-1740-1987-offers-the-build-that-skips-the-viewer-download-for-the-generated-sources-too-734e56ae
   target: application.applicationfunction.setup-problem
   predicate: tests
   layer: testing
@@ -82978,6 +82990,12 @@
   category: structural
 - source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-stays-current-naming-the-37d9f237
   target: application.applicationfunction.spec-version-get-cli-version
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-stays-current-when-cli-was-b4b14160
+  target: application.applicationfunction.project-status
   predicate: tests
   layer: testing
   targetLayer: application
