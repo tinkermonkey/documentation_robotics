@@ -1482,6 +1482,12 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
     h.changes.value = { ...h.changes.value!, base: "abc123" };
     const sameRange = ok(await handler({ changeset: first.changeset.name, page: 2, pageSize: 1, since: "origin/main", rootPath }));
     expect(sameRange.scope.since).toBe("main");
+    // A ref that is no commit says so, not only that it is another run's.
+    h.deps.codeChanges = async () => {
+      throw new Error("since is not a commit in this repository: typo");
+    };
+    const typo = fail(await handler({ changeset: first.changeset.name, page: 2, since: "typo", rootPath }));
+    expect(typo.error).toContain("since: typo (its run had since: main, which starts at abc123; since is not a commit in this repository: typo)");
   });
 
   it("with since, marks cards whose lines changed in the range and puts them first", async () => {
@@ -2602,6 +2608,12 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const read = ok(await handler({ view: {}, rootPath }));
     expect(read.pending).toContain("No changeset yet");
     expect(read.pending).toContain('codebase_extract again with changeset: "extract-1111111" and intent');
+    // The advised path is not refused: changeset_create with the run's name makes the as-built changeset (the waiting cards give it the run's purpose),
+    // and a call that names it stages into it.
+    const made = ok(await changesetCreateHandler({ name: "extract-1111111", rootPath }));
+    const staged = await handler({ changeset: "extract-1111111", intent: "extract the code", rootPath });
+    expect(staged.isError, JSON.stringify(staged)).toBeFalsy();
+    expect(ok(staged).changeset.id).toBe(made.id);
   });
 
   it("track D: isExtractionChangeset tells an extraction changeset from a plan, waiting cards included", async () => {
@@ -4060,6 +4072,9 @@ describe("helpers", () => {
     const stale = git("rev-parse", "HEAD");
     // Two PRs merged to main since the local main was last pulled.
     await writeFile(join(repo, "src", "earlier-1.ts"), "export const e1 = 1;\n");
+    // DR's own folder is no part of a range, so no part of the counts the warning gives.
+    await mkdir(join(repo, "documentation-robotics", "model"), { recursive: true });
+    await writeFile(join(repo, "documentation-robotics", "model", "x.yaml"), "a: 1\n");
     git("add", ".");
     git("commit", "-q", "-m", "earlier PR 1");
     await writeFile(join(repo, "src", "earlier-2.ts"), "export const e2 = 1;\n");
@@ -4091,6 +4106,15 @@ describe("helpers", () => {
     git("config", "branch.main.merge", "refs/heads/trunk");
     expect((await codeChangesSince(dir, "main")).behindUpstream).toMatchObject({ upstream: "upstream/trunk", behind: 2 });
 
+    // A branch that has diverged from its upstream (it has commits of its own) says nothing: it is not merely behind.
+    git("branch", "-f", "main", stale);
+    git("checkout", "-q", "main");
+    await writeFile(join(repo, "src", "main-only.ts"), "export const mo = 1;\n");
+    git("add", ".");
+    git("commit", "-q", "-m", "a commit only the local main has");
+    git("checkout", "-q", "feature");
+    expect((await codeChangesSince(dir, "main")).behindUpstream).toBeUndefined();
+
     // A branch level with its upstream, or ahead of it, says nothing; nor does a tag or a commit.
     git("branch", "-f", "main", upstreamTip);
     expect((await codeChangesSince(dir, "main")).behindUpstream).toBeUndefined();
@@ -4108,7 +4132,7 @@ describe("helpers", () => {
     const stale = ok(await handler({ since: "main", intent: "extract my work", rootPath }));
     expect(stale.scope.base).toBe("abc1234567890abc");
     expect(stale.sinceWarning).toContain("since: main is a local branch 4 commit(s) behind origin/main");
-    expect(stale.sinceWarning).toContain("reads 40 file(s) from earlier work");
+    expect(stale.sinceWarning).toContain("and reads 40 file(s), earlier work included");
     expect(stale.sinceWarning).toContain("merge base def4567) it reads 9");
     expect(stale.sinceWarning).toContain('call again with since: "origin/main"');
     expect(stale.changeset.name).toBe("extract-abc1234..1111111");

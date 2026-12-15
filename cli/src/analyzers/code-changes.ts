@@ -31,9 +31,9 @@ export interface BehindUpstream {
   upstreamBase: string;
   /** Commits the upstream has that the local branch lacks. */
   behind: number;
-  /** Files the range changes now, and files it would change from the upstream's merge base. */
-  files: number;
-  upstreamFiles: number;
+  /** Files the range changes now, and files it would change from the upstream's merge base (null when git couldn't count them). */
+  files: number | null;
+  upstreamFiles: number | null;
 }
 
 export type { LineRanges };
@@ -154,7 +154,6 @@ export async function codeChangesSince(codebaseRoot: string, since: string): Pro
   }
   const mergeBase = git(["merge-base", commit.out.trim(), "HEAD"], codebaseRoot);
   const base = mergeBase.ok && mergeBase.out.trim() ? mergeBase.out.trim() : commit.out.trim();
-  const behindUpstream = behindItsUpstream(codebaseRoot, since, commit.out.trim(), base);
 
   const repo = { changed: new Set<string>(), deleted: new Map<string, string | null>() };
   for (const args of [
@@ -189,6 +188,7 @@ export async function codeChangesSince(codebaseRoot: string, since: string): Pro
     const l = !prefix ? f : f.startsWith(prefix + "/") ? f.slice(prefix.length + 1) : null;
     return l && !inDirs(l, DR_OWN_DIRS) ? l : null;
   };
+  const behindUpstream = behindItsUpstream(codebaseRoot, since, commit.out.trim(), base, local);
   const changed = new Set<string>();
   for (const f of repo.changed) {
     const l = local(f);
@@ -214,10 +214,10 @@ export async function codeChangesSince(codebaseRoot: string, since: string): Pro
   return { base, changed, deleted, hunks, ...(hunksError ? { hunksError } : {}), ...(behindUpstream ? { behindUpstream } : {}), fileAtBase };
 }
 
-/** The files `git diff base HEAD` names: how many a range from `base` reads. */
-function filesBetween(codebaseRoot: string, base: string): number | null {
-  const r = git(["diff", "--name-only", "-z", base, "HEAD"], codebaseRoot);
-  return r.ok ? r.out.split("\0").filter(Boolean).length : null;
+/** The files `git diff base HEAD` names that a range reads (`local`: inside the codebase root, outside DR's own folders), or null when git can't say. */
+function filesBetween(codebaseRoot: string, base: string, local: (file: string) => string | null): number | null {
+  const r = git(["diff", "--name-only", "-z", "-M", base, "HEAD"], codebaseRoot);
+  return r.ok ? r.out.split("\0").filter((f) => f && local(f)).length : null;
 }
 
 /**
@@ -225,7 +225,13 @@ function filesBetween(codebaseRoot: string, base: string): number | null {
  * gives reaches back past commits the upstream already has: a `main` not pulled in a while widens the range to earlier PRs, silently (#2191).
  * Undefined for anything else (a tag, a SHA, a remote ref, a branch level with or ahead of its upstream) and when git can't say.
  */
-function behindItsUpstream(codebaseRoot: string, since: string, sinceCommit: string, base: string): BehindUpstream | undefined {
+function behindItsUpstream(
+  codebaseRoot: string,
+  since: string,
+  sinceCommit: string,
+  base: string,
+  local: (file: string) => string | null
+): BehindUpstream | undefined {
   const isBranch = git(["rev-parse", "--verify", "--quiet", `refs/heads/${since}^{commit}`], codebaseRoot);
   if (!isBranch.ok || isBranch.out.trim() !== sinceCommit) return undefined;
   const tracked = git(["rev-parse", "--abbrev-ref", "--symbolic-full-name", `${since}@{upstream}`], codebaseRoot);
@@ -237,15 +243,15 @@ function behindItsUpstream(codebaseRoot: string, since: string, sinceCommit: str
   const upstreamBase = git(["merge-base", upstreamCommit.out.trim(), "HEAD"], codebaseRoot);
   if (!upstreamBase.ok || !upstreamBase.out.trim() || upstreamBase.out.trim() === base) return undefined;
   const behind = git(["rev-list", "--count", `${sinceCommit}..${upstreamCommit.out.trim()}`], codebaseRoot);
-  const files = filesBetween(codebaseRoot, base);
-  const upstreamFiles = filesBetween(codebaseRoot, upstreamBase.out.trim());
+  const files = filesBetween(codebaseRoot, base, local);
+  const upstreamFiles = filesBetween(codebaseRoot, upstreamBase.out.trim(), local);
   return {
     branch: since,
     upstream,
     upstreamBase: upstreamBase.out.trim(),
     behind: behind.ok ? Number(behind.out.trim()) || 0 : 0,
-    files: files ?? 0,
-    upstreamFiles: upstreamFiles ?? 0,
+    files,
+    upstreamFiles,
   };
 }
 

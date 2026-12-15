@@ -608,7 +608,7 @@ const inputSchema = {
   view: strictItem("view", {
     files: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("A file, a folder or a glob from the codebase root, or a list."),
     label: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("Function, Method, Class, Interface, Type, Enum, Route, ..."),
-    visibility: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("exported, local, public, private, protected, none (a card with no visibility), or nested (a function declared inside another function, as the cards report it)."),
+    visibility: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("exported, local, public, private, protected, none (a card with no visibility), or nested (a function declared inside another function, as the cards report it). local also matches a nested function's own visibility, so a preview of local can count more than the cards that report local."),
     kind: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("no-rule, narrowed, ambiguous, needs-attributes, unhandled-route, decision-record."),
     nested: z.boolean().optional().describe("Declared inside another function."),
     changed: z.boolean().optional().describe("With a since run: true for symbols the range changed (the default pile), false for the ones it did not touch."),
@@ -2451,9 +2451,10 @@ function nextStepToStage(name: string): string {
  * gives, and what to pass to get that one. The range asked for is the one used: the ref the agent named is its decision.
  */
 function behindUpstreamWarning(b: BehindUpstream, changes: Pick<CodeChangesResult, "base">): string {
+  const reads = (n: number | null): string => (n === null ? "" : ` and reads ${n} file(s)`);
   return (
-    `since: ${b.branch} is a local branch ${b.behind} commit(s) behind ${b.upstream}, so this range starts at ${changes.base.slice(0, 7)} and reads ${b.files} file(s) from earlier work; ` +
-    `from ${b.upstream} (merge base ${b.upstreamBase.slice(0, 7)}) it reads ${b.upstreamFiles}. If the work started from ${b.upstream}, call again with since: "${b.upstream}" ` +
+    `since: ${b.branch} is a local branch ${b.behind} commit(s) behind ${b.upstream}, so this range starts at ${changes.base.slice(0, 7)}${reads(b.files)}, earlier work included; ` +
+    `from ${b.upstream} (merge base ${b.upstreamBase.slice(0, 7)}) it ${b.upstreamFiles === null ? "starts later" : `reads ${b.upstreamFiles}`}. If the work started from ${b.upstream}, call again with since: "${b.upstream}" ` +
     `(a new run, so its default changeset name is made from that base).`
   );
 }
@@ -3557,10 +3558,16 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const conflicts: string[] = [];
         if (args.since !== undefined && args.since !== (stored.since ?? undefined)) {
           // Another name for the same range (origin/main for a main that was not behind it) is the same run: the run's since stays (#2191).
-          const asked = stored.base ? await (deps.codeChanges ?? codeChangesSince)(codebaseRoot, args.since).catch(() => null) : null;
+          let askedError: string | undefined;
+          const asked = stored.base
+            ? await (deps.codeChanges ?? codeChangesSince)(codebaseRoot, args.since).catch((e: unknown) => {
+                askedError = e instanceof Error ? e.message : String(e);
+                return null;
+              })
+            : null;
           if (!(asked && asked.base === stored.base)) {
             conflicts.push(
-              `since: ${args.since} (its run had since: ${stored.since ?? "none"}${stored.base ? `, which starts at ${stored.base.slice(0, 7)}` : ""}${asked ? `; ${args.since} starts at ${asked.base.slice(0, 7)}` : ""})`
+              `since: ${args.since} (its run had since: ${stored.since ?? "none"}${stored.base ? `, which starts at ${stored.base.slice(0, 7)}` : ""}${asked ? `; ${args.since} starts at ${asked.base.slice(0, 7)}` : askedError ? `; ${askedError}` : ""})`
             );
           }
         }
