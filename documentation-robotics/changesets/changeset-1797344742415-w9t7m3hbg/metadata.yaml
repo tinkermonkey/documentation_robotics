@@ -1,0 +1,10 @@
+id: changeset-1797344742415-w9t7m3hbg
+name: close-model-gaps-pr-2272
+description: "Close model gaps found reviewing PR #2272: setupProblem's description names the --dist check, and the dr-viewer bundle's names the build:dist build that skips its download and its current version."
+created: 2026-12-15T14:25:42.480Z
+modified: 2026-12-15T14:26:04.140Z
+status: committed
+baseSnapshot: v2:sha256:deb4bbbef052d8b00ca0716bcbbedfe608bb34c41bbfb463f22e2235ef6bea5e
+origin:
+  kind: plan
+purpose: plan
