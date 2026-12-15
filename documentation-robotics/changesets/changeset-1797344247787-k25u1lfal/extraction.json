@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797344247787-k25u1lfal",
+  "changesetName": "extract-a27b552..bfcaa72",
+  "gitHead": "bfcaa72a7641cac7232c031b1a256e5203df4c72",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-15T14:17:57.863Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-stays-current-when-cli-was-b4b14160",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > a dr server older than the checkout's own cli/ code (#1588) > stays current when cli/ was committed before the server started, at the same version",
+      "name": "project_status > a dr server older than the checkout's own cli/ code (#1588) > stays current when cli/ was committed before the server started, at the same version",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.check-setup-1740-1987-names-the-dist-build-when-dist-is-asked-and-dist-is-missing-offline-safe-2236",
+      "file": "cli/tests/unit/scripts/check-setup.test.ts",
+      "symbol": "check-setup (#1740, #1987) > names the dist build when --dist is asked and dist/ is missing, offline-safe (#2236)",
+      "name": "check-setup (#1740, #1987) > names the dist build when --dist is asked and dist/ is missing, offline-safe (#2236)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.check-setup-1740-1987-offers-the-build-that-skips-the-viewer-download-for-the-generated-sources-too-734e56ae",
+      "file": "cli/tests/unit/scripts/check-setup.test.ts",
+      "symbol": "check-setup (#1740, #1987) > offers the build that skips the viewer download for the generated sources too (#2236)",
+      "name": "check-setup (#1740, #1987) > offers the build that skips the viewer download for the generated sources too (#2236)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "testing.testcasesketch.check-setup-1740-1987-names-the-dist-build-when-dist-is-asked-and-dist-is-missing-offline-safe-2236::tests::application.applicationfunction.setup-problem",
+    "testing.testcasesketch.check-setup-1740-1987-offers-the-build-that-skips-the-viewer-download-for-the-generated-sources-too-734e56ae::tests::application.applicationfunction.setup-problem",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.get-cli-bundled-spec-version",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.model-init",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.model-load",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.spec-version-get-cli-version",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.staging-area-manager-commit",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.changeset-create-handler",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.changeset-deactivate-handler",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.model-add-handler"
+  ],
+  "suggestedDeletes": []
+}

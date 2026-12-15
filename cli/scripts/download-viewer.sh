@@ -21,7 +21,11 @@ if [ -f "$VERSION_FILE" ]; then
 fi
 
 echo "  Downloading dr-viewer-bundle v${VIEWER_VERSION}..."
-curl -fsSL "$DOWNLOAD_URL" -o "$TMP_ZIP"
+if ! curl -fsSL "$DOWNLOAD_URL" -o "$TMP_ZIP"; then
+  echo "  Could not download $DOWNLOAD_URL (offline, or a sandbox without network access?)." >&2
+  echo "  Run \`npm run build:dist\` for a build without the viewer: it is all the unit tests need." >&2
+  exit 1
+fi
 
 echo "  Extracting..."
 rm -rf "$TMP_EXTRACT"

@@ -1,0 +1,10 @@
+id: changeset-1797344161487-kotmt0340
+name: fresh-worktree-tests-2236
+description: "#2236 build:dist script and a --dist setup check so a fresh worktree can run the unit tests without the viewer download; #2271 project_status takes an injectable startedAt so the behind-checkout test doesn't depend on process age."
+created: 2026-12-15T14:16:01.611Z
+modified: 2026-12-15T14:21:56.427Z
+status: committed
+baseSnapshot: v2:sha256:cd4e4b0778588b0ff7fca1c5a0486c8066dcb6d9486319e641bf257190a45ec7
+origin:
+  kind: plan
+purpose: plan
