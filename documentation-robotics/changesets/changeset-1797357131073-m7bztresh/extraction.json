@@ -1,0 +1,300 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797357131073-m7bztresh",
+  "changesetName": "extract-99b9fdc..a67ed2a",
+  "gitHead": "a67ed2a6f054ba4895ee27e1653f0f75b89a2603",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-15T17:53:07.040Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.layer-file-text",
+      "file": "cli/src/core/layer-file-text.ts",
+      "symbol": "layerFileText",
+      "name": "layerFileText",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.layer-keys-in-order",
+      "file": "cli/src/core/layer-file-text.ts",
+      "symbol": "layerKeysInOrder",
+      "name": "layerKeysInOrder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.unsorted-layer-files",
+      "file": "cli/src/core/model-relayout.ts",
+      "symbol": "unsortedLayerFiles",
+      "name": "unsortedLayerFiles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-landing-on-a-file-not-in-id-order-2118-deletes-one-element-in-place-no-refusal-no-reorder-only-35d20497",
+      "file": "cli/tests/unit/core/layer-file-text.test.ts",
+      "symbol": "a landing on a file not in id order (#2118) > deletes one element in place: no refusal, no reorder, only its lines go",
+      "name": "a landing on a file not in id order (#2118) > deletes one element in place: no refusal, no reorder, only its lines go",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-file-text-2286-drops-undefined-fields-as-the-yaml-writer-does-so-an-unchanged-entry-stays-134544d2",
+      "file": "cli/tests/unit/core/layer-file-text.test.ts",
+      "symbol": "layerFileText (#2286) > drops undefined fields as the YAML writer does, so an unchanged entry stays unchanged",
+      "name": "layerFileText (#2286) > drops undefined fields as the YAML writer does, so an unchanged entry stays unchanged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-file-text-2286-edits-a-file-not-in-order-in-place-keeps-its-order-and-appends-a-new-entry",
+      "file": "cli/tests/unit/core/layer-file-text.test.ts",
+      "symbol": "layerFileText (#2286) > edits a file not in order in place: keeps its order and appends a new entry",
+      "name": "layerFileText (#2286) > edits a file not in order in place: keeps its order and appends a new entry",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-file-text-2286-keeps-a-comment-only-files-comments-and-writes-the-entries-after-them",
+      "file": "cli/tests/unit/core/layer-file-text.test.ts",
+      "symbol": "layerFileText (#2286) > keeps a comment-only file's comments and writes the entries after them",
+      "name": "layerFileText (#2286) > keeps a comment-only file's comments and writes the entries after them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-file-text-2286-keeps-a-leading-comment-block-and-a-comment-between-entries-it-does-not-change",
+      "file": "cli/tests/unit/core/layer-file-text.test.ts",
+      "symbol": "layerFileText (#2286) > keeps a leading comment block and a comment between entries it does not change",
+      "name": "layerFileText (#2286) > keeps a leading comment block and a comment between entries it does not change",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-file-text-2286-keeps-a-leading-document-marker-and-edits-per-entry-after-it",
+      "file": "cli/tests/unit/core/layer-file-text.test.ts",
+      "symbol": "layerFileText (#2286) > keeps a leading document marker and edits per entry after it",
+      "name": "layerFileText (#2286) > keeps a leading document marker and edits per entry after it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-file-text-2286-keeps-the-bytes-of-an-earlier-drs-folded-entries-it-does-not-change",
+      "file": "cli/tests/unit/core/layer-file-text.test.ts",
+      "symbol": "layerFileText (#2286) > keeps the bytes of an earlier dr's folded entries it does not change",
+      "name": "layerFileText (#2286) > keeps the bytes of an earlier dr's folded entries it does not change",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-file-text-2286-orders-keys-by-code-unit-the-same-everywhere",
+      "file": "cli/tests/unit/core/layer-file-text.test.ts",
+      "symbol": "layerFileText (#2286) > orders keys by code unit, the same everywhere",
+      "name": "layerFileText (#2286) > orders keys by code unit, the same everywhere",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-file-text-2286-places-a-new-entry-by-its-key-in-a-sorted-file-leaving-every-other-line-as-it-40f6ac2e",
+      "file": "cli/tests/unit/core/layer-file-text.test.ts",
+      "symbol": "layerFileText (#2286) > places a new entry by its key in a sorted file, leaving every other line as it was",
+      "name": "layerFileText (#2286) > places a new entry by its key in a sorted file, leaving every other line as it was",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-file-text-2286-reads-quoted-keys-when-checking-the-order",
+      "file": "cli/tests/unit/core/layer-file-text.test.ts",
+      "symbol": "layerFileText (#2286) > reads quoted keys when checking the order",
+      "name": "layerFileText (#2286) > reads quoted keys when checking the order",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-file-text-2286-rewrites-a-changed-entry-where-it-is-and-drops-a-removed-one",
+      "file": "cli/tests/unit/core/layer-file-text.test.ts",
+      "symbol": "layerFileText (#2286) > rewrites a changed entry where it is and drops a removed one",
+      "name": "layerFileText (#2286) > rewrites a changed entry where it is and drops a removed one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-file-text-2286-writes-a-new-file-in-key-order",
+      "file": "cli/tests/unit/core/layer-file-text.test.ts",
+      "symbol": "layerFileText (#2286) > writes a new file in key order",
+      "name": "layerFileText (#2286) > writes a new file in key order",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-file-text-2286-writes-the-whole-file-when-the-text-cant-be-cut-per-entry-an-anchor-shared-01e20fbc",
+      "file": "cli/tests/unit/core/layer-file-text.test.ts",
+      "symbol": "layerFileText (#2286) > writes the whole file when the text can't be cut per entry (an anchor shared between entries)",
+      "name": "layerFileText (#2286) > writes the whole file when the text can't be cut per entry (an anchor shared between entries)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-save-layer-writes-in-id-order-2286-writes-elements-added-in-any-order-sorted-by-key",
+      "file": "cli/tests/unit/core/layer-file-text.test.ts",
+      "symbol": "Model.saveLayer writes in id order (#2286) > writes elements added in any order sorted by key",
+      "name": "Model.saveLayer writes in id order (#2286) > writes elements added in any order sorted by key",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.two-branches-adding-elements-to-a-sorted-layer-file-merge-in-git-2286-merges-without-a-conflict-0f494a25",
+      "file": "cli/tests/unit/core/layer-file-text.test.ts",
+      "symbol": "two branches adding elements to a sorted layer file merge in git (#2286) > merges without a conflict, every element kept and the file still in order",
+      "name": "two branches adding elements to a sorted layer file merge in git (#2286) > merges without a conflict, every element kept and the file still in order",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.relayout-sorts-2286-lists-a-file-in-drs-layout-but-not-in-id-order-then-sorts-it-data-unchanged",
+      "file": "cli/tests/unit/core/model-relayout.test.ts",
+      "symbol": "relayout sorts (#2286) > lists a file in dr's layout but not in id order, then sorts it, data unchanged",
+      "name": "relayout sorts (#2286) > lists a file in dr's layout but not in id order, then sorts it, data unchanged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.relayout-sorts-2286-says-which-of-the-files-are-out-of-order-and-which-only-in-an-earlier-layout",
+      "file": "cli/tests/unit/core/model-relayout.test.ts",
+      "symbol": "relayout sorts (#2286) > says which of the files are out of order and which only in an earlier layout",
+      "name": "relayout sorts (#2286) > says which of the files are out of order and which only in an earlier layout",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.relayout-sorts-2286-sorts-and-lays-out-a-file-folded-at-80-columns-in-one-step",
+      "file": "cli/tests/unit/core/model-relayout.test.ts",
+      "symbol": "relayout sorts (#2286) > sorts and lays out a file folded at 80 columns in one step",
+      "name": "relayout sorts (#2286) > sorts and lays out a file folded at 80 columns in one step",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.relayout-sorts-2286-still-refuses-a-sort-whose-writer-would-change-the-data",
+      "file": "cli/tests/unit/core/model-relayout.test.ts",
+      "symbol": "relayout sorts (#2286) > still refuses a sort whose writer would change the data",
+      "name": "relayout sorts (#2286) > still refuses a sort whose writer would change the data",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.relayout-model-files-1439-does-nothing-for-a-project-with-no-model",
+      "file": "cli/tests/unit/core/model-relayout.test.ts",
+      "symbol": "relayoutModelFiles (#1439) > does nothing for a project with no model",
+      "name": "relayoutModelFiles (#1439) > does nothing for a project with no model",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.relayout-model-files-1439-lists-the-files-not-in-drs-layout-with-dry-run-then-lays-them-out-data-f8aa4263",
+      "file": "cli/tests/unit/core/model-relayout.test.ts",
+      "symbol": "relayoutModelFiles (#1439) > lists the files not in dr's layout with dryRun, then lays them out, data unchanged",
+      "name": "relayoutModelFiles (#1439) > lists the files not in dr's layout with dryRun, then lays them out, data unchanged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-save-removes-or-replaces-only-files-whose-every-entry-the-model-loaded-pr-1266-re-review-writes-a-78418b3f",
+      "file": "cli/tests/unit/core/model-write-unchanged.test.ts",
+      "symbol": "a save removes or replaces only files whose every entry the model loaded (PR 1266 re-review) > writes a type's elements into an empty file, and into a comment-only one, keeping its comment (#2286)",
+      "name": "a save removes or replaces only files whose every entry the model loaded (PR 1266 re-review) > writes a type's elements into an empty file, and into a comment-only one, keeping its comment (#2286)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-on-a-file-an-earlier-dr-wrote-2118-accepts-relayout-with-landing-and-ignores-it",
+      "file": "cli/tests/unit/mcp/changeset-commit-relayout-reland.test.ts",
+      "symbol": "changeset_commit on a file an earlier dr wrote (#2118) > accepts relayout: with-landing and ignores it",
+      "name": "changeset_commit on a file an earlier dr wrote (#2118) > accepts relayout: with-landing and ignores it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-on-a-file-an-earlier-dr-wrote-2118-lands-without-refusing-and-changes-only-its-own-7d1634e9",
+      "file": "cli/tests/unit/mcp/changeset-commit-relayout-reland.test.ts",
+      "symbol": "changeset_commit on a file an earlier dr wrote (#2118) > lands without refusing and changes only its own entries, keeping the file's layout and order",
+      "name": "changeset_commit on a file an earlier dr wrote (#2118) > lands without refusing and changes only its own entries, keeping the file's layout and order",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.files-not-in-id-order-2286-project-status-counts-them-in-model-layout-and-names-the-relayout",
+      "file": "cli/tests/unit/mcp/upgrade-kind-and-relayout.test.ts",
+      "symbol": "files not in id order (#2286) > project_status counts them in model.layout and names the relayout",
+      "name": "files not in id order (#2286) > project_status counts them in model.layout and names the relayout",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.files-not-in-id-order-2286-project-upgrades-scan-flags-them-and-its-relayout-sorts-them",
+      "file": "cli/tests/unit/mcp/upgrade-kind-and-relayout.test.ts",
+      "symbol": "files not in id order (#2286) > project_upgrade's scan flags them, and its relayout sorts them",
+      "name": "files not in id order (#2286) > project_upgrade's scan flags them, and its relayout sorts them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.relayout-as-an-upgrade-step-1439-changeset-commit-preview-says-nothing-about-layout-a-landing-c1c333e9",
+      "file": "cli/tests/unit/mcp/upgrade-kind-and-relayout.test.ts",
+      "symbol": "relayout as an upgrade step (#1439) > changeset_commit_preview says nothing about layout: a landing changes only its own entries (#2118)",
+      "name": "relayout as an upgrade step (#1439) > changeset_commit_preview says nothing about layout: a landing changes only its own entries (#2118)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.relayout-as-an-upgrade-step-1439-with-relayout-true-previews-then-lays-out-files-an-earlier-dr-efcdbb65",
+      "file": "cli/tests/unit/mcp/upgrade-kind-and-relayout.test.ts",
+      "symbol": "relayout as an upgrade step (#1439) > with relayout: true, previews, then lays out, files an earlier dr wrote on a model already on this spec",
+      "name": "relayout as an upgrade step (#1439) > with relayout: true, previews, then lays out, files an earlier dr wrote on a model already on this spec",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "application.applicationfunction.files-a-landing-relays-out",
+    "application.applicationfunction.landing-relayout-note",
+    "testing.testcasesketch.a-save-removes-or-replaces-only-files-whose-every-entry-the-model-loaded-pr-1266-re-review-writes-a-52038092",
+    "testing.testcasesketch.changeset-commit-and-files-a-landing-lays-out-1651-lands-as-before-when-no-file-would-be-laid-out",
+    "testing.testcasesketch.changeset-commit-and-files-a-landing-lays-out-1651-refuses-with-the-previews-text-and-the-call-to-62a05a8b"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

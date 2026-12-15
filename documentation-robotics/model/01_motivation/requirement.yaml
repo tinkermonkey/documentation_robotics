@@ -693,3 +693,18 @@ motivation.requirement.a-checkout-build-never-starts-or-takes-over-the-shared-dr
     created_at: 2026-12-15T14:39:31.455Z
     updated_at: 2026-12-15T14:39:31.455Z
     version: 1
+motivation.requirement.model-files-from-parallel-branches-merge-cleanly:
+  id: 12b8a528-b2f4-474d-a941-7eea9d7b2741
+  path: motivation.requirement.model-files-from-parallel-branches-merge-cleanly
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Model files from parallel branches merge cleanly
+  description: "Two branches that each add or change different elements of a layer change different places in its file, so git merges them without a conflict: layer files are kept in id order, and a landing changes only the entries it touches (decision 'Model files for parallel branches', #2286, #2118). A landing never re-lays out a whole file; only the relayout reorders one, as a commit of its own."
+  attributes:
+    requirementType: non-functional
+    priority: high
+  metadata:
+    created_at: 2026-12-15T17:39:38.366Z
+    updated_at: 2026-12-15T17:39:38.366Z
+    version: 1
