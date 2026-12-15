@@ -9,7 +9,7 @@
  */
 
 import { LayerFileConflictError, Model } from "./model.js";
-import { Element } from "./element.js";
+import { Element, stampUpdatedMetadata } from "./element.js";
 import { elementIdentifiers } from "./relationships.js";
 import { stagedAddKeysOf } from "./relationship-staging.js";
 import { StagingAreaManager } from "./staging-area.js";
@@ -19,36 +19,8 @@ import { trackModelWrite } from "./model-write-tracker.js";
 import { getErrorMessage } from "../utils/errors.js";
 import type { Changeset, StagedChange } from "./changeset.js";
 import { changedFields } from "./changeset-summary.js";
+import { foldIntoSnapshot } from "./staged-snapshot-fold.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
-
-/**
- * An element snapshot staged by an add, with an update applied: the top-level keys the update
- * changed (before vs after) take their new value, and a key the update cleared is removed. Keys the
- * update did not touch keep the add's own value, so the add's shape is preserved.
- */
-export function foldIntoSnapshot(
-  addAfter: Record<string, unknown>,
-  before: Record<string, unknown> | undefined,
-  after: Record<string, unknown> | undefined
-): Record<string, unknown> {
-  const folded = { ...addAfter };
-  const b = before ?? {};
-  const a = after ?? {};
-  for (const key of new Set([...Object.keys(b), ...Object.keys(a)])) {
-    if (JSON.stringify(b[key]) === JSON.stringify(a[key])) continue;
-    if (a[key] === undefined) {
-      delete folded[key];
-    } else {
-      folded[key] = a[key];
-    }
-  }
-  // A cleared source reference is written as `source_reference: null`; drop the legacy camelCase key
-  // so it cannot shadow it.
-  if ("source_reference" in a && JSON.stringify(b.source_reference) !== JSON.stringify(a.source_reference)) {
-    delete folded.sourceReference;
-  }
-  return folded;
-}
 
 export type MutationType = "add" | "update" | "delete";
 
@@ -462,6 +434,15 @@ export class MutationHandler {
     // This ensures they stay in sync
     await mutator(this.context.element, this.context.after);
     this.changedFields = changedFields(this.context.before, this.context.after);
+
+    // An update that changed something records it on the element, as a landing does (#2238). The
+    // fields it reports are read first: the stamp is the record, not one of the changes.
+    if (type === undefined && this.changedFields.length > 0) {
+      this.context.element.metadata = stampUpdatedMetadata(this.context.element.getMetadata());
+      this.context.after.metadata = this.context.element.metadata;
+      // The mutator wrote the element through to its layer already: write the stamp through too
+      (await this.context.model.getLayer(this.context.layerName))?.updateElement(this.context.element);
+    }
 
     // Persist changes to disk
     await this._persistChanges(type);

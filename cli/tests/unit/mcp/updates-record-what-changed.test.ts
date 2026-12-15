@@ -5,7 +5,9 @@
  *   count it the same (#2053);
  * - the brief's changedFields name a source-location change, with counts and the files that came and
  *   went (#2192);
- * - model_update's renameId renames to the id the new name derives, in one call (#2052).
+ * - model_update's renameId renames to the id the new name derives, in one call (#2052);
+ * - a direct base update (no changeset active) bumps the same metadata a landing does, and a repeat
+ *   update staged outside MutationHandler folds into the first, whichever caller staged it (#2238).
  */
 
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
@@ -14,6 +16,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
+import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
 import { summarizeChangeset } from "../../../src/core/changeset-summary.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
@@ -238,5 +241,170 @@ describe("model_update renameId (#2052)", () => {
         } as any)
       ).error
     ).toContain("both say what the id becomes");
+  });
+});
+
+const baseElement = async () => {
+  clearModelCache();
+  return (await (await Model.load(rootPath, { lazyLoad: false })).getBaseLayer("application"))!.getElement(SERVICE)!;
+};
+
+describe("a direct base update bumps the element's metadata (#2238)", () => {
+  it("sets updated_at and increments version when no changeset is active, keeping created_at", async () => {
+    await addService();
+    const baseline = (await baseElement()).getMetadata()!;
+    expect(baseline.version).toBe(1);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+
+    const result = await update({ description: "Takes and confirms the order" });
+    // The stamp is the record, not one of the fields the update changed
+    expect(result.changedFields).toEqual(["description"]);
+
+    const metadata = (await baseElement()).getMetadata()!;
+    expect(metadata.version).toBe(2);
+    expect(metadata.created_at).toBe(baseline.created_at);
+    expect(Date.parse(metadata.updated_at!)).toBeGreaterThan(Date.parse(baseline.updated_at!));
+
+    await update({ attributePatch: { serviceType: "asynchronous" } });
+    expect((await baseElement()).getMetadata()!.version).toBe(3);
+  });
+
+  it("leaves the metadata alone when the update changes nothing", async () => {
+    await addService();
+    const baseline = (await baseElement()).getMetadata()!;
+    await update({ description: "Takes the order" });
+    expect((await baseElement()).getMetadata()).toEqual(baseline);
+  });
+});
+
+describe("a repeat update staged outside MutationHandler is one staged update (#2238)", () => {
+  /** What a caller that stages directly holds: the element as the base has it, and a changed copy. */
+  const snapshots = async (changes: Record<string, unknown>) => {
+    const element = await baseElement();
+    const before = element.toJSON() as unknown as Record<string, unknown>;
+    return { before, after: { ...structuredClone(before), ...changes } };
+  };
+  const updateChange = (before: Record<string, unknown>, after: Record<string, unknown>) => ({
+    type: "update" as const,
+    elementId: SERVICE,
+    layerName: "application",
+    before,
+    after,
+    timestamp: new Date().toISOString(),
+  });
+
+  /** changeset_show and changeset_brief count the plan's one element once, and the update says all it changed. */
+  const expectOneUpdate = async (fields: Record<string, unknown>) => {
+    const shown = parse(await changesetShowHandler({ changeset: "plan", detail: "summary", rootPath }));
+    expect(shown.totals.update).toBe(1);
+    expect(shown.changes).toHaveLength(1);
+    const brief = parse(await changesetBriefHandler({ changeset: "plan", rootPath }));
+    expect(brief.summary.elementsUpdated).toBe(shown.totals.update);
+
+    const model = await Model.load(rootPath, { lazyLoad: false });
+    const manager = new StagingAreaManager(model.rootPath, model);
+    const plan = (await manager.load("plan"))!;
+    const staged = plan.changes[0] as any;
+    expect(staged.type).toBe("update");
+    for (const [key, value] of Object.entries(fields)) expect(staged.after[key]).toEqual(value);
+    return { manager, plan, model };
+  };
+
+  const stageFirst = async (manager: StagingAreaManager, planId: string) => {
+    const { before, after } = await snapshots({ description: "Takes and confirms the order" });
+    await manager.stage(planId, updateChange(before, after));
+    return before;
+  };
+
+  it("StagingAreaManager.stage folds a second update (farm-sync-engine, codebase-extract)", async () => {
+    await addService();
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    const model = await Model.load(rootPath, { lazyLoad: false });
+    const manager = new StagingAreaManager(model.rootPath, model);
+    const plan = (await manager.load("plan"))!;
+    const firstBefore = await stageFirst(manager, plan.id!);
+    // The second update starts from the base too (it never saw the first), as a direct caller's does
+    const { before, after } = await snapshots({ name: "checkout-v2" });
+    await manager.stage(plan.id!, updateChange(before, after));
+
+    const { plan: reread } = await expectOneUpdate({ description: "Takes and confirms the order", name: "checkout-v2" });
+    expect((reread.changes[0] as any).before).toEqual(firstBefore);
+
+    // Landing applies both fields once, and the element is version 2
+    const landModel = await Model.load(rootPath, { lazyLoad: false });
+    const landManager = new StagingAreaManager(landModel.rootPath, landModel);
+    expect((await landManager.commit(landModel, plan.id!, { validate: false })).committed).toBe(1);
+    const landed = await baseElement();
+    expect(landed.description).toBe("Takes and confirms the order");
+    expect(landed.name).toBe("checkout-v2");
+    expect(landed.getMetadata()!.version).toBe(2);
+  });
+
+  it("StagingAreaManager.stageMany folds across calls and within one batch (workflow-step-insert, model-merge, codebase-extract)", async () => {
+    await addService();
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    const model = await Model.load(rootPath, { lazyLoad: false });
+    const manager = new StagingAreaManager(model.rootPath, model);
+    const plan = (await manager.load("plan"))!;
+    const a = await snapshots({ description: "Takes and confirms the order" });
+    const b = await snapshots({ name: "checkout-v2" });
+    const c = await snapshots({ attributes: { ...((a.before.attributes as object) ?? {}), serviceType: "asynchronous" } });
+    await manager.stageMany(plan.id!, [updateChange(a.before, a.after)]);
+    // One batch holding two more updates of the same element
+    await manager.stageMany(plan.id!, [updateChange(b.before, b.after), updateChange(c.before, c.after)]);
+
+    await expectOneUpdate({ description: "Takes and confirms the order", name: "checkout-v2" });
+  });
+
+  it("StagedChangesetStorage.addChanges folds within and across batches (upgrade-fills)", async () => {
+    await addService();
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    const model = await Model.load(rootPath, { lazyLoad: false });
+    const manager = new StagingAreaManager(model.rootPath, model);
+    const plan = (await manager.load("plan"))!;
+    const storage = new StagedChangesetStorage(model.rootPath);
+    const a = await snapshots({ description: "Takes and confirms the order" });
+    const b = await snapshots({ name: "checkout-v2" });
+    await storage.addChanges(plan.id!, [updateChange(a.before, a.after), updateChange(b.before, b.after)]);
+
+    await expectOneUpdate({ description: "Takes and confirms the order", name: "checkout-v2" });
+  });
+
+  it("keeps the sequence number and records the earlier version as a rewrite, as an unstage-and-restage would", async () => {
+    await addService();
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    const model = await Model.load(rootPath, { lazyLoad: false });
+    const manager = new StagingAreaManager(model.rootPath, model);
+    const plan = (await manager.load("plan"))!;
+    await stageFirst(manager, plan.id!);
+    const first = ((await manager.load("plan"))!.changes[0] as any).sequenceNumber;
+    const { before, after } = await snapshots({ name: "checkout-v2" });
+    await manager.stage(plan.id!, updateChange(before, after));
+
+    const reread = (await manager.load("plan"))!;
+    expect((reread.changes[0] as any).sequenceNumber).toBe(first);
+    expect(reread.unstaged.some((t: any) => t.sequence === first && t.rewritten)).toBe(true);
+  });
+
+  it("does not fold an update into a delete, an add or an update of another element", async () => {
+    await addService();
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    const model = await Model.load(rootPath, { lazyLoad: false });
+    const manager = new StagingAreaManager(model.rootPath, model);
+    const plan = (await manager.load("plan"))!;
+    const { before, after } = await snapshots({ description: "Takes and confirms the order" });
+    await manager.stage(plan.id!, updateChange(before, after));
+    await manager.stage(plan.id!, { ...updateChange(before, after), elementId: "application.applicationservice.other" });
+    await manager.stage(plan.id!, { type: "delete", elementId: SERVICE, layerName: "application", before, timestamp: "t" });
+    // Now the element has an update and a delete: a further update stacks rather than guess
+    await manager.stage(plan.id!, updateChange(before, { ...after, name: "x" }));
+
+    const reread = (await manager.load("plan"))!;
+    expect(reread.changes.map((c) => `${c.type}:${c.elementId}`)).toEqual([
+      `update:${SERVICE}`,
+      "update:application.applicationservice.other",
+      `delete:${SERVICE}`,
+      `update:${SERVICE}`,
+    ]);
   });
 });
