@@ -187,9 +187,12 @@ export async function collectModel(ctx: StatusContext): Promise<ModelSection> {
 // spec version
 
 export type SpecSection = {
-  /** current: same as the CLI's; behind: project_upgrade moves it; ahead: the CLI is older than the model. */
+  /** current: same as the bundled spec; behind: project_upgrade moves it; ahead: the bundled spec is older than the model. */
   status: "current" | "behind" | "ahead" | "no-model";
   model: string | null;
+  /** The spec version the running CLI bundles. It is a spec version, not the CLI's own (that is server.version). */
+  bundledSpec: string;
+  /** Deprecated alias of bundledSpec, kept for this release for callers that read it; it never held the CLI's version (#2143). */
   cli: string;
   upgradeNeeded: boolean;
   /**
@@ -205,8 +208,8 @@ export type SpecSection = {
 };
 
 export async function collectSpec(ctx: StatusContext): Promise<SpecSection> {
-  const cli = getCliBundledSpecVersion();
-  if (!ctx.modelDir) return { status: "no-model", model: null, cli, upgradeNeeded: false };
+  const bundledSpec = getCliBundledSpecVersion();
+  if (!ctx.modelDir) return { status: "no-model", model: null, bundledSpec, cli: bundledSpec, upgradeNeeded: false };
 
   const declared = await getModelSpecVersion(ctx.modelDir);
   // A manifest without spec_version is read as 0.6.0 by Model.load and dr upgrade; say the same.
@@ -215,8 +218,8 @@ export async function collectSpec(ctx: StatusContext): Promise<SpecSection> {
     ? {}
     : { assumed: true as const, note: `manifest.yaml has no spec_version; assumed ${ASSUMED_SPEC_VERSION}, as dr upgrade does` };
 
-  const order = compareVersions(modelVersion, cli);
-  if (order === 0) return { status: "current", model: modelVersion, cli, upgradeNeeded: false, ...assumed };
+  const order = compareVersions(modelVersion, bundledSpec);
+  if (order === 0) return { status: "current", model: modelVersion, bundledSpec, cli: bundledSpec, upgradeNeeded: false, ...assumed };
   if (order > 0) {
     // "Ahead" has two causes with different fixes: the CLI on disk is too old (update it), or it is
     // new enough and this server process predates its upgrade (restart the server).
@@ -225,31 +228,33 @@ export async function collectSpec(ctx: StatusContext): Promise<SpecSection> {
     return {
       status: "ahead",
       model: modelVersion,
-      cli,
+      bundledSpec,
+      cli: bundledSpec,
       upgradeNeeded: false,
       reason: restart
-        ? `the model is on spec ${modelVersion}, newer than the ${cli} this dr server is running, but the dr CLI installed ` +
+        ? `the model is on spec ${modelVersion}, newer than the ${bundledSpec} this dr server is running, but the dr CLI installed ` +
           `now (${stale.installed.version}) carries ${stale.installed.spec}. ${restartServer(stale.changedAt ? { reason: "rewritten" } : null)}; the CLI needs no update`
-        : `the model is on spec ${modelVersion}, newer than this CLI's ${cli}; update the dr CLI. ${restartServer()}`,
+        : `the model is on spec ${modelVersion}, newer than this CLI's ${bundledSpec}; update the dr CLI. ${restartServer()}`,
       ...assumed,
     };
   }
 
   const registry = new MigrationRegistry();
-  const steps = registry.getMigrationPath(modelVersion, cli);
-  const reaches = steps.length > 0 && steps[steps.length - 1].toVersion === cli;
-  const kind = reaches ? registry.migrationKind(modelVersion, cli) : null;
+  const steps = registry.getMigrationPath(modelVersion, bundledSpec);
+  const reaches = steps.length > 0 && steps[steps.length - 1].toVersion === bundledSpec;
+  const kind = reaches ? registry.migrationKind(modelVersion, bundledSpec) : null;
   return {
     status: "behind",
     model: modelVersion,
-    cli,
+    bundledSpec,
+    cli: bundledSpec,
     upgradeNeeded: true,
     migration: {
       available: reaches,
       steps: steps.map((step) => `${step.fromVersion} → ${step.toVersion}`),
       ...(kind ? { kind } : {}),
     },
-    ...(reaches ? {} : { reason: `no migration path from ${modelVersion} to ${cli}` }),
+    ...(reaches ? {} : { reason: `no migration path from ${modelVersion} to ${bundledSpec}` }),
     ...assumed,
   };
 }

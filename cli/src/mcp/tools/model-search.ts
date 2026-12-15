@@ -33,7 +33,7 @@ import { NODE_TYPES } from "../../generated/node-types.js";
 import { CLIError, ErrorCategory, findSimilar, formatValidOptions } from "../../utils/errors.js";
 import { countByLayerAndType } from "./model-view.js";
 import { shortDescription } from "./model-list.js";
-import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 
 /** Results per page by default: compact entries are about 250 bytes, full ones carry the whole description. */
 export const SEARCH_LIMITS = { compact: 50, full: 20 } as const;
@@ -84,9 +84,7 @@ const inputSchema = {
       "Find elements whose source_reference points at this file, at a file under this folder (cli/src/mcp), or at a " +
         "file this glob matches (cli/src/**/*.ts), as changeset_show's sourceFile and codebase_extract's files read it."
     ),
-  detail: z
-    .enum(["compact", "full"])
-    .optional()
+  detail: detailField()
     .describe(
       `"compact" (default): each result's id, name, layer, type, the first sentence of its description and its ` +
         `source file, ${SEARCH_LIMITS.compact} a page. "full": the whole description, ${SEARCH_LIMITS.full} a page.`

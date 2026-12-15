@@ -452,8 +452,8 @@ export async function validateCommand(options: ValidateOptions): Promise<void> {
     const model = await Model.load(options.model, options.layers ? { layers: options.layers } : {});
     if (!options.quiet) {
       printSpecVersionNotice(model.manifest.specVersion);
-      // A checkout without .dr/spec validates the same: say so in one line, with the fix (#1168)
-      const referenceNotice = specReferenceNotice(await specReferenceStanding(model.rootPath));
+      // A .dr/spec behind the model validates the same: say so in one line, with the fix (#1168, #2143)
+      const referenceNotice = specReferenceNotice(await specReferenceStanding(model.rootPath), "cli", model.manifest.specVersion);
       if (referenceNotice) {
         console.log(ansis.dim(`ℹ ${referenceNotice}`));
       }

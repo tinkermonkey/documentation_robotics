@@ -94,7 +94,7 @@ import { removeGeneratedReports } from "../../core/generated-reports.js";
 import { isDebug, isVerbose } from "../../utils/globals.js";
 import { unfilledRequired, validationSummary, type UnfilledRequired } from "../../core/upgrade-validation.js";
 import { currentProjectRoot, whenProjectRootSettled } from "../project-root.js";
-import { clearModelCache, jsonResult, reloadModel, runTool, withProjectWriteLock, type McpToolDefinition } from "./shared.js";
+import { detailField, clearModelCache, jsonResult, reloadModel, runTool, withProjectWriteLock, type McpToolDefinition } from "./shared.js";
 import { withRunningCodeChecked } from "../../utils/running-code.js";
 
 /** The MCP server's stdout carries the protocol: progress lines go to stderr. */
@@ -319,9 +319,7 @@ const upgradeInputSchema = {
     .describe(
       "Only with apply: true, and only the user's choice. When git tracks files under .dr/ (the preview's gitignore.wouldIgnoreTracked), an ignore rule alone leaves them tracked and unstageable, so nothing is changed until this is passed: untrack removes them from git's index and ignores .dr/; keep-tracked ignores the rest of .dr/ and keeps them tracked; skip leaves .gitignore and the index as they are."
     ),
-  detail: z
-    .enum(["compact", "full"])
-    .optional()
+  detail: detailField()
     .describe(
       'compact (default): each long list holds its first items, with its true count, how many it shows and leaves out, and how to get the rest. full: every item of every list. Counts and the validation verdict always cover the whole model, whichever is asked for.'
     ),

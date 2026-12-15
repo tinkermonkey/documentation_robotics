@@ -20,7 +20,7 @@ import { findElementLayer } from "../../utils/element-utils.js";
 import { activeStagedChangeset } from "./changeset-shared.js";
 import { elementCard, graphConnections, CARD_CONNECTIONS, type CardConnection } from "./element-card.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
-import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 
 /** Elements per page of an ids read by default: compact cards, or whole elements with their relationships. */
 export const SHOW_IDS_LIMITS = { compact: 25, full: 5 } as const;
@@ -39,9 +39,7 @@ const inputSchema = {
         "description, change status, connections as `predicate → id` lines, a few per predicate and the rest " +
         'counted), or with detail: "full" each as id returns it. Ids not in the model are listed in notFound.'
     ),
-  detail: z
-    .enum(["compact", "full"])
-    .optional()
+  detail: detailField()
     .describe(
       `With ids: "compact" (default, ${SHOW_IDS_LIMITS.compact} a page) or "full" (${SHOW_IDS_LIMITS.full} a page). ` +
         'With id: "full" (default) or "compact", the card.'

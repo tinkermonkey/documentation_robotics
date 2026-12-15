@@ -16,7 +16,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { Element } from "../../core/element.js";
 import { CANONICAL_LAYER_NAMES } from "../../core/layers.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
-import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { modelView, orphanIds } from "./model-view.js";
 import { nextPageHint, pageOf, pagingFields } from "../../core/paging.js";
 
@@ -33,16 +33,13 @@ const inputSchema = {
       "List only orphaned elements: those with no relationship and no cross-layer reference, in either direction. " +
         "Combines with layer, type and detail."
     ),
-  detail: z
-    .enum(["summary", "compact", "full"])
-    .optional()
-    .describe(
-      "Omit for the default: compact when 150 elements or fewer match, summary when more do. " +
-        "summary: element counts by layer and type, no elements. compact: one entry per element with its id " +
-        "(layer.type.name), name and the first sentence of its description (160 characters at most), 150 a page. " +
-        "full: every element whole (description, attributes, source reference, metadata), about 1 KB each, 30 a " +
-        "page. A listing longer than a page says so and gives nextOffset."
-    ),
+  detail: detailField({ extra: ["summary"] }).describe(
+    "Omit for the default: compact when 150 elements or fewer match, summary when more do. " +
+      "summary: element counts by layer and type, no elements. compact: one entry per element with its id " +
+      "(layer.type.name), name and the first sentence of its description (160 characters at most), 150 a page. " +
+      "full: every element whole (description, attributes, source reference, metadata), about 1 KB each, 30 a " +
+      "page. A listing longer than a page says so and gives nextOffset."
+  ),
   ...pagingFields("elements of a compact or full listing", "150 compact, 30 full"),
   rootPath: rootPathSchema,
 };

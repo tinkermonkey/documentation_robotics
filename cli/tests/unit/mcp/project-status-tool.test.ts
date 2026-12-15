@@ -178,7 +178,13 @@ describe("project_status", () => {
 
     expect(data.project).toEqual({ root: rootPath, resolvedBy: "rootPath", projectRoot: null });
     expect(data.model.status).toBe("absent");
-    expect(data.spec).toEqual({ status: "no-model", model: null, cli: getCliBundledSpecVersion(), upgradeNeeded: false });
+    expect(data.spec).toEqual({
+      status: "no-model",
+      model: null,
+      bundledSpec: getCliBundledSpecVersion(),
+      cli: getCliBundledSpecVersion(),
+      upgradeNeeded: false,
+    });
     expect(data.changesets).toEqual({ status: "no-model" });
     expect(data.codeDrift).toEqual({ status: "no-model" });
     expect(data.codeIndex.status).toBe("absent");
@@ -210,6 +216,9 @@ describe("project_status", () => {
 
     expect(data.model.status).toBe("present");
     expect(data.spec.status).toBe("behind");
+    // bundledSpec is the spec version this CLI carries, named for what it is; cli is its alias for this release (#2143)
+    expect(data.spec.bundledSpec).toBe(getCliBundledSpecVersion());
+    expect(data.spec.cli).toBe(data.spec.bundledSpec);
     expect(data.spec.model).toBe("0.10.0");
     expect(data.spec.upgradeNeeded).toBe(true);
     expect(data.spec.migration.available).toBe(true);
@@ -2057,7 +2066,7 @@ describe("changesSpecVersion (round 2, bug 2)", () => {
 describe("suggestNextStep", () => {
   const base = {
     model: { status: "present", path: "/p/documentation-robotics/model" },
-    spec: { status: "current", model: "0.11.0", cli: "0.11.0", upgradeNeeded: false },
+    spec: { status: "current", model: "0.11.0", bundledSpec: "0.11.0", cli: "0.11.0", upgradeNeeded: false },
     changesets: { status: "ok", active: null, staged: [], committed: 0, discarded: 0 },
     codeIndex: { status: "absent", analyzer: null, reason: "none" },
     codeDrift: { status: "in-step" },
@@ -2240,7 +2249,7 @@ describe("suggestNextStep", () => {
 describe("suggestNextStep on base drift and a stale server", () => {
   const fresh = {
     model: { status: "present", path: "/p/documentation-robotics/model" },
-    spec: { status: "current", model: "0.14.0", cli: "0.14.0", upgradeNeeded: false },
+    spec: { status: "current", model: "0.14.0", bundledSpec: "0.14.0", cli: "0.14.0", upgradeNeeded: false },
     server: { status: "current", version: "0.6.0" },
     changesets: { status: "ok", active: null, staged: [], committed: 0, discarded: 0 },
     codeIndex: { status: "fresh", analyzer: "cbm" },

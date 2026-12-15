@@ -31,7 +31,7 @@ import { StagingAreaManager } from "../../core/staging-area.js";
 import type { Changeset } from "../../core/changeset.js";
 import { reviewForAgent } from "../../core/changeset-review.js";
 import { nextPageCall } from "../../core/paging.js";
-import { compactJson, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { detailField, compactJson, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { elementCard, graphConnections } from "./element-card.js";
 import { assertChangesetsExist, changesetArg, changesetArgFields, loadChangesetGraph, milestoneArgs, milestoneField } from "./changeset-shared.js";
 
@@ -47,9 +47,7 @@ export const IMPACT_LIMITS = { compact: 200, full: 50 } as const;
 const impactInputSchema = {
   ...changesetFields,
   depth: z.number().int().min(1).max(6).optional().describe("Hops to walk out from the changed elements (default 2)."),
-  detail: z
-    .enum(["compact", "full"])
-    .optional()
+  detail: detailField()
     .describe(
       `"compact" (default): byLayer lists the reached elements' ids, nearest first, ${IMPACT_LIMITS.compact} a page ` +
         `(an id the changeset itself changes is marked). "full": each with its name, type, hop, the relationship ` +
@@ -177,9 +175,7 @@ const briefInputSchema = {
     .array(z.string())
     .optional()
     .describe("Only show unwired connections whose other end is in these layers (and list them)."),
-  detail: z
-    .enum(["compact", "full"])
-    .optional()
+  detail: detailField()
     .describe(
       "compact (default): counts by layer, reach, gaps one line each, intent as counts and the untraced ids, drift, " +
         "unwired counts per layer, and each changed element with its connections as `predicate → id` lines. full: " +

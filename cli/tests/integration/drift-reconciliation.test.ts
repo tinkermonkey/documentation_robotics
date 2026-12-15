@@ -587,7 +587,7 @@ describe("project_status wording for a reconciled model (#1094)", () => {
   const sections = (codeDrift: Record<string, unknown>) =>
     ({
       model: { status: "present", path: "/p/documentation-robotics/model" },
-      spec: { status: "current", model: "0.12.0", cli: "0.12.0", upgradeNeeded: false },
+      spec: { status: "current", model: "0.12.0", bundledSpec: "0.12.0", cli: "0.12.0", upgradeNeeded: false },
       changesets: { status: "ok", active: null, staged: [], committed: 0, discarded: 0 },
       codeIndex: { status: "fresh", analyzer: "cbm" },
       codeDrift,

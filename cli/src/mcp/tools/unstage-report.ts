@@ -10,7 +10,7 @@
  * MAX_UNSTAGED_TOMBSTONES of them).
  */
 
-import { z } from "zod";
+import { detailField } from "./shared.js";
 import type { StagedChange } from "../../core/changeset.js";
 import { changeLine } from "../../core/changeset-summary.js";
 import { stagedRelationshipTriple } from "../../core/relationship-staging.js";
@@ -19,10 +19,7 @@ import { MAX_UNSTAGED_TOMBSTONES } from "../../core/staged-changeset-storage.js"
 /** Removed changes listed as lines per call (shared across the items of a list); the rest are counted. */
 export const UNSTAGE_LINES = 25;
 
-export const unstageDetailField = z
-  .enum(["compact", "full"])
-  .optional()
-  .describe(
+export const unstageDetailField = detailField().describe(
     `"compact" (default): what was removed as counts per operation and one line per change (the first ` +
       `${UNSTAGE_LINES} of the whole call, the rest counted). "full": each removed change as an object.`
   );

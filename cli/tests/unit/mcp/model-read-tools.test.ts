@@ -14,7 +14,7 @@
  */
 
 import { describe, it, expect, spyOn } from "bun:test";
-import { mkdir, rm } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DependencyTracker, TraceDirection } from "../../../src/core/dependency-tracker.js";
@@ -627,16 +627,33 @@ describe("model_validate: summary by default (#1215)", () => {
     });
   });
 
+  it("reads detail: compact and detail: summary as the default (#2148)", async () => {
+    await withProject(async (rootPath) => {
+      await mixedModel(rootPath);
+      await installSpecReference(rootPath, false);
+      const byDefault = parse(await modelValidateHandler({ rootPath }));
+      expect(byDefault.warnings).toBeUndefined();
+      expect(parse(await modelValidateHandler({ detail: "compact", rootPath }))).toEqual(byDefault);
+      expect(parse(await modelValidateHandler({ detail: "summary", rootPath }))).toEqual(byDefault);
+    });
+  });
+
   it("returns counts by kind, layer and type, and no warning list", async () => {
     await withProject(async (rootPath) => {
       await mixedModel(rootPath);
 
-      // A fresh clone or worktree has no .dr/: the summary adds one specReference line and stays small (#1168)
+      // A fresh clone or worktree has no .dr/spec: that is nothing behind the model, and the summary says nothing of it (#2143)
       const fresh = await modelValidateHandler({ rootPath });
-      const freshData = parse(fresh);
-      expect(freshData.specReference).toContain("Spec reference not installed");
-      expect(text(fresh).length).toBeLessThan(1_200 + freshData.specReference.length + 30);
+      expect(parse(fresh).specReference).toBeUndefined();
       expect(text(fresh).length).toBeLessThan(1_800);
+
+      // A reference for an older spec than the model's is behind it: one line, and the summary stays small (#1168)
+      await installSpecReference(rootPath, false);
+      await writeFile(join(rootPath, ".dr", "manifest.json"), JSON.stringify({ specVersion: "0.1.0" }));
+      const behind = await modelValidateHandler({ rootPath });
+      const behindData = parse(behind);
+      expect(behindData.specReference).toContain("The spec reference in .dr/ is for spec v0.1.0");
+      expect(text(behind).length).toBeLessThan(1_200 + behindData.specReference.length + 30);
 
       // The rest is of a set-up checkout, without that line
       await installSpecReference(rootPath, false);
