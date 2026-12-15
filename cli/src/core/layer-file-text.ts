@@ -128,6 +128,16 @@ function splitEntries(text: string): { preamble: string; blocks: Block[]; data: 
   return { preamble, blocks, data };
 }
 
+/**
+ * A layer file's text (LF line breaks) cut into its leading lines and one block of text per
+ * top-level entry, in file order, or null when it doesn't cut that way (see splitEntries). The
+ * merge driver uses it to put conflict markers around one entry (#1937).
+ */
+export function layerFileEntries(text: string): { preamble: string; entries: Array<{ key: string; text: string }> } | null {
+  const cut = splitEntries(text);
+  return cut ? { preamble: cut.preamble, entries: cut.blocks.map((block) => ({ key: block.key, text: block.text })) } : null;
+}
+
 /** A value with its undefined fields dropped, as dr's YAML writer leaves them out. */
 function withoutUndefined(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(withoutUndefined);

@@ -1,0 +1,10 @@
+id: changeset-1797365248395-gge7h8udr
+name: 1937-merge-command
+description: "#1937: dr merge-model, a git merge driver that merges model YAML 3-way by element key (layer files) and by row (relationships.yaml), field by field through mergeFields, writing through the sorted per-entry writer; a field both sides changed differently gets conflict markers on that one entry and a non-zero exit; an unparseable file falls back to git merge-file."
+created: 2026-12-15T20:07:28.477Z
+modified: 2026-12-15T20:20:54.971Z
+status: committed
+baseSnapshot: v2:sha256:a208d0485dea396a04fdda3f2fd342b69dc30f49ba274ec2f923aeb7e90b5f38
+origin:
+  kind: plan
+purpose: plan

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`dr merge-model %O %A %B [%P]`, a git merge driver for model files (#1937):** it merges a layer file by element key and `relationships.yaml` by row (source, predicate, target), three ways. An entry added or removed on one side is taken; different fields of one entry changed on the two sides merge field by field (the landing's `mergeFields`), and the metadata stamps take the later. A field both sides changed to different values, or an edit beside a removal, is never decided: that one entry is left between git's conflict markers, the rest of the file is written merged, and the command exits 1 so git reports a conflict. The result is written sorted, entry by entry. A file it can't parse, or one that isn't a layer file or `relationships.yaml` (the manifest, landing records), falls back to `git merge-file` and exits with its result. Registering the driver in a clone is #2287.
+
 ### Changed
 
 - **Layer files are written in id order (#2286):** a layer's element file keeps its entries sorted by key (the element's path, else its id), so two branches that add different elements to one layer change different places in the file and git merges them. Every write goes per entry (`cli/src/core/layer-file-text.ts`): an entry whose data did not change keeps its bytes, a changed one is rewritten where it is, and a new one goes in its place by key. A new file is written sorted. The spec migrations that rewrite layer files write them the same way.
@@ -16,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A command's own exit code survives a telemetry build (#2310):** with telemetry built in, the CLI exited 0 after any command that didn't throw, overriding a `process.exitCode` the command set, such as the chat permission hook's.
 - **`crossing: "include"` says what it adds (#2168):** the part preview (`changeset_commit_preview`) now lists each element `include` lands, with the links that pulled it in (`includedBecause`) and the links of its own that stay staged because the other end is not landing, which is what can make an included element fail validation. Could not be reproduced; the preview is the safe fix.
 - **A boolean sent as `"true"`/`"false"` is read as a boolean (#2173):** every tool reads the string for a field that takes a boolean (`changeset_update` `rebaseline: "true"` was refused); a field that takes the string is unchanged.
 - **A verification or upgrade record's `base-index.json` stays out of git (#2298):** `codebase_extract` with `since` and `intent` made an as-built changeset even when nothing was staged, and `git add -A` committed it with a 25k-line `base-index.json`. A record never lands, so its folder now carries a `.gitignore` for that file, whichever way it was made (`codebase_extract`, `changeset_create` and `dr changeset create` with waiting cards, an upgrade). Records already tracked in git stay tracked. `metadata.yaml`, `changes.yaml` and `extraction.json` are still committed, and a plan still commits its own base index.
