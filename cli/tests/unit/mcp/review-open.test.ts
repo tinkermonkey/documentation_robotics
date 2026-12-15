@@ -237,3 +237,96 @@ describe("review_open and an older central process", () => {
     expect(ensure.calls).toHaveLength(0);
   });
 });
+
+describe("review_open from an in-process dr mcp (a checkout build, #2270)", () => {
+  /** A handler for a session serving in process, with the checkout's CLI at `cliVersion` and the installed dr at `installed`. */
+  function inProcess(cliVersion: string, options: { running?: string | null; installed?: string[]; ensureOnVersion?: string } = {}) {
+    const running = options.running ? { record: serverRecord(farm.farmRoot, { cliVersion: options.running }), token: "tok-abc" } : null;
+    return handlerFor({
+      inProcess: () => true,
+      installedVersions: async () => options.installed ?? [],
+      findRunningServer: fakeFind(running),
+      cliVersion,
+    });
+  }
+
+  const farmYaml = () => readFile(path.join(farm.farmRoot, "farm.yaml"), "utf8");
+
+  it("refuses when the checkout is newer than the running shared process: registers nothing, starts nothing", async () => {
+    await changesetCreateHandler({ name: "export-orders", rootPath });
+    const before = await farmYaml();
+    const { handler, ensure, stops } = inProcess("0.21.0", { running: "0.20.0" });
+
+    const result = await handler({ rootPath });
+    expect(result.isError).toBe(true);
+    const error = parse(result);
+    expect(error.error).toContain("newer than the running shared DR process");
+    expect(error.error).toContain("Nothing was registered or started");
+    expect(error.suggestions.join(" ")).toContain("installed dr");
+    expect(error.suggestions.join(" ")).toContain("DR_MCP_IN_PROCESS=0");
+    expect(ensure.calls).toHaveLength(0);
+    expect(stops).toHaveLength(0);
+    expect(await farmYaml()).toBe(before);
+    expect(await (await farm.openRegistry(rootPath)).resolvePath(rootPath)).toBeNull();
+  });
+
+  it("refuses when no process runs and the checkout is newer than the installed dr", async () => {
+    await changesetCreateHandler({ name: "export-orders", rootPath });
+    const before = await farmYaml();
+    const { handler, ensure } = inProcess("0.21.0", { running: null, installed: ["0.20.0"] });
+
+    const result = await handler({ rootPath });
+    expect(result.isError).toBe(true);
+    expect(parse(result).error).toContain("newer than the installed dr");
+    expect(ensure.calls).toHaveLength(0);
+    expect(await farmYaml()).toBe(before);
+  });
+
+  it("registers and opens when the checkout is not newer than the running shared process", async () => {
+    await changesetCreateHandler({ name: "export-orders", rootPath });
+    for (const running of ["0.21.0", "0.22.0"]) {
+      const { handler, ensure } = inProcess("0.21.0", { running });
+      const result = parse(await handler({ rootPath }));
+      expect(result.url).toContain("token=tok-abc");
+      expect(ensure.calls).toEqual([{ cwd: rootPath }]);
+    }
+    expect(await farmYaml()).toContain("project");
+  });
+
+  it("registers and opens when no process runs and the checkout is not newer than the installed dr, or no dr is installed", async () => {
+    await changesetCreateHandler({ name: "export-orders", rootPath });
+    for (const installed of [["0.21.0"], ["0.19.0", "0.21.0"], []]) {
+      const { handler, ensure } = inProcess("0.21.0", { running: null, installed });
+      expect(parse(await handler({ rootPath })).url).toContain("tok-abc");
+      expect(ensure.calls).toHaveLength(1);
+    }
+  });
+
+  it("refuses restart: true in process, however the versions compare", async () => {
+    await changesetCreateHandler({ name: "export-orders", rootPath });
+    const before = await farmYaml();
+    const { handler, ensure, stops } = inProcess("0.21.0", { running: "0.22.0" });
+
+    const result = await handler({ rootPath, restart: true });
+    expect(result.isError).toBe(true);
+    expect(parse(result).error).toContain("would replace the shared DR process");
+    expect(stops).toHaveLength(0);
+    expect(ensure.calls).toHaveLength(0);
+    expect(await farmYaml()).toBe(before);
+  });
+
+  it("leaves a bridged session as it was: the same versions register, start and restart", async () => {
+    await changesetCreateHandler({ name: "export-orders", rootPath });
+    const running = { record: serverRecord(farm.farmRoot, { pid: 31337, cliVersion: "0.20.0" }), token: "old" };
+    const { handler, ensure, stops } = handlerFor({
+      inProcess: () => false,
+      installedVersions: async () => ["0.19.0"],
+      findRunningServer: fakeFind(running),
+      cliVersion: "0.21.0",
+    });
+    expect(parse(await handler({ rootPath })).url).toContain("token=tok-abc");
+    expect(parse(await handler({ rootPath, restart: true })).replaced).toMatchObject({ pid: 31337 });
+    expect(ensure.calls).toHaveLength(2);
+    expect(stops).toHaveLength(1);
+  });
+});

@@ -4,7 +4,10 @@
  * `dr mcp` started from the installed `dr` bridges to the shared central process, which every
  * session of the farm uses. Started from any other binary (`node <checkout>/cli/dist/cli.js mcp`)
  * it serves in process: the tools answer with that binary's own code and the session's own
- * environment (Tier 1 credentials included), and its tools register no root in the user farm (the viewer tools, `review_open` and `viewer_link`, still do: the viewer is the central process). The
+ * environment (Tier 1 credentials included), and its tools register no root in the user farm. The
+ * viewer tools (`review_open`, `viewer_link`) do register and may start the shared process, but only when
+ * this build is not newer than the shared process, or than the installed `dr` when none runs (#2270):
+ * a checkout build never starts or takes over the process the installed `dr` shares. The
  * installed `dr` is found from the `dr` the PATH names and from the global node_modules next to
  * the running node, each resolved through symlinks to a package named `@documentation-robotics/cli`:
  * this process is the installed one when its own package folder is one of them.
@@ -140,7 +143,7 @@ export function describeMcpServing(decision: McpServingDecision, version: string
   const where = `CLI ${version} (spec ${spec}) from ${decision.packageRoot}`;
   switch (decision.reason) {
     case "override-in-process":
-      return `serving in process: ${where}; ${MCP_IN_PROCESS_ENV}=1 asked for it. Its tools register no root in the user farm.`;
+      return `serving in process: ${where}; ${MCP_IN_PROCESS_ENV}=1 asked for it. Its tools register no root in the user farm, and its viewer tools (review_open, viewer_link) leave the shared process alone when this build is newer than it.`;
     case "override-bridge":
       return `bridging, as ${MCP_IN_PROCESS_ENV}=0 asked, though this binary is not known to be the installed dr (${where}).`;
     case "installed-dr":
@@ -149,7 +152,8 @@ export function describeMcpServing(decision: McpServingDecision, version: string
       const installed = decision.installed.length > 0 ? `the installed dr is at ${decision.installed.join(", ")}` : "no installed dr was found";
       return (
         `serving in process: ${where}, started from a binary other than the installed dr (${installed}), so its tools answer ` +
-        `with its own code and its tools register no root in the user farm. ${MCP_IN_PROCESS_ENV}=0 bridges to the shared DR process instead.`
+        `with its own code and its tools register no root in the user farm. Its viewer tools (review_open, viewer_link) register a root and start the shared DR process only when this build is not newer than the shared process (or than the installed dr, when none runs); ` +
+        `otherwise they say so and open nothing. ${MCP_IN_PROCESS_ENV}=0 bridges to the shared DR process instead.`
       );
     }
   }
@@ -187,6 +191,25 @@ export function isServingInProcess(): boolean {
   return serving.inProcess;
 }
 
+/**
+ * The CLI versions of the installed dr's package folders this process found when it decided to serve
+ * in process (none when it bridges or found no installed dr). A folder whose package.json can't be
+ * read is left out.
+ */
+export async function installedCliVersions(): Promise<string[]> {
+  if (!serving.inProcess || !serving.decision) return [];
+  const versions: string[] = [];
+  for (const root of serving.decision.installed) {
+    try {
+      const manifest = JSON.parse(await readFile(path.join(root, "package.json"), "utf-8")) as { version?: unknown };
+      if (typeof manifest.version === "string") versions.push(manifest.version);
+    } catch {
+      // Not readable: it says nothing about the installed version.
+    }
+  }
+  return versions;
+}
+
 /** What answers a session here, for project_status's `server.serving`. */
 export function servingInfo(): ServingInfo {
   if (serving.inProcess && serving.decision) {
@@ -197,7 +220,8 @@ export function servingInfo(): ServingInfo {
         "Serving in process, not through the shared DR process: " +
         (serving.decision.reason === "override-in-process"
           ? `${MCP_IN_PROCESS_ENV}=1 asked for it.`
-          : `started from a binary other than the installed dr (${MCP_IN_PROCESS_ENV}=0 bridges).`),
+          : `started from a binary other than the installed dr (${MCP_IN_PROCESS_ENV}=0 bridges).`) +
+        " Its viewer tools (review_open, viewer_link) start or register nothing on the shared DR process when this build is newer than it.",
     };
   }
   return {

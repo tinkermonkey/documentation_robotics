@@ -177,3 +177,20 @@ describe("viewer_link", () => {
     expect(result.notice).toContain("No element api.operation.not-there");
   });
 });
+
+describe("viewer_link from an in-process dr mcp (a checkout build, #2270)", () => {
+  it("registers and starts nothing when the checkout is newer than the shared process, and links when it is not", async () => {
+    const running = (cliVersion: string) => fakeFind({ record: serverRecord(farm.farmRoot, { cliVersion }), token: "tok" });
+
+    const newer = handlerFor({ inProcess: () => true, installedVersions: async () => [], findRunningServer: running("0.20.0"), cliVersion: "0.21.0" });
+    const refused = await newer.handler({ rootPath });
+    expect(refused.isError).toBe(true);
+    expect(parse(refused).error).toContain("newer than the running shared DR process");
+    expect(newer.ensure.calls).toHaveLength(0);
+    expect(await (await farm.openRegistry(rootPath)).resolvePath(rootPath)).toBeNull();
+
+    const same = handlerFor({ inProcess: () => true, installedVersions: async () => [], findRunningServer: running("0.21.0"), cliVersion: "0.21.0" });
+    expect(parse(await same.handler({ rootPath })).url).toBe(`${BASE}?token=tok`);
+    expect(same.ensure.calls).toEqual([{ cwd: rootPath }]);
+  });
+});

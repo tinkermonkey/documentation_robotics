@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797345666519-9h936ixyb",
+  "changesetName": "extract-99a0efa..aec7c77",
+  "gitHead": "aec7c77fff40f52699facf468a8012d1bdb1d095",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-15T14:41:59.722Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.checkout-viewer-context",
+      "file": "cli/src/mcp/tools/central-viewer.ts",
+      "symbol": "CheckoutViewerContext",
+      "name": "CheckoutViewerContext",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.checkout-viewer-refusal",
+      "file": "cli/src/mcp/tools/central-viewer.ts",
+      "symbol": "checkoutViewerRefusal",
+      "name": "checkoutViewerRefusal",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.installed-cli-versions",
+      "file": "cli/src/utils/serving-mode.ts",
+      "symbol": "installedCliVersions",
+      "name": "installedCliVersions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-leaves-a-bridged-session-as-it-was-the-2d368251",
+      "file": "cli/tests/unit/mcp/review-open.test.ts",
+      "symbol": "review_open from an in-process dr mcp (a checkout build, #2270) > leaves a bridged session as it was: the same versions register, start and restart",
+      "name": "review_open from an in-process dr mcp (a checkout build, #2270) > leaves a bridged session as it was: the same versions register, start and restart",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-refuses-restart-true-in-process-however-528698d4",
+      "file": "cli/tests/unit/mcp/review-open.test.ts",
+      "symbol": "review_open from an in-process dr mcp (a checkout build, #2270) > refuses restart: true in process, however the versions compare",
+      "name": "review_open from an in-process dr mcp (a checkout build, #2270) > refuses restart: true in process, however the versions compare",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-refuses-when-no-process-runs-and-the-dce95533",
+      "file": "cli/tests/unit/mcp/review-open.test.ts",
+      "symbol": "review_open from an in-process dr mcp (a checkout build, #2270) > refuses when no process runs and the checkout is newer than the installed dr",
+      "name": "review_open from an in-process dr mcp (a checkout build, #2270) > refuses when no process runs and the checkout is newer than the installed dr",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-refuses-when-the-checkout-is-newer-than-0b142950",
+      "file": "cli/tests/unit/mcp/review-open.test.ts",
+      "symbol": "review_open from an in-process dr mcp (a checkout build, #2270) > refuses when the checkout is newer than the running shared process: registers nothing, starts nothing",
+      "name": "review_open from an in-process dr mcp (a checkout build, #2270) > refuses when the checkout is newer than the running shared process: registers nothing, starts nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-registers-and-opens-when-no-process-fd2c455e",
+      "file": "cli/tests/unit/mcp/review-open.test.ts",
+      "symbol": "review_open from an in-process dr mcp (a checkout build, #2270) > registers and opens when no process runs and the checkout is not newer than the installed dr, or no dr is installed",
+      "name": "review_open from an in-process dr mcp (a checkout build, #2270) > registers and opens when no process runs and the checkout is not newer than the installed dr, or no dr is installed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.review-open-from-an-in-process-dr-mcp-a-checkout-build-2270-registers-and-opens-when-the-checkout-0cacf36a",
+      "file": "cli/tests/unit/mcp/review-open.test.ts",
+      "symbol": "review_open from an in-process dr mcp (a checkout build, #2270) > registers and opens when the checkout is not newer than the running shared process",
+      "name": "review_open from an in-process dr mcp (a checkout build, #2270) > registers and opens when the checkout is not newer than the running shared process",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.viewer-link-from-an-in-process-dr-mcp-a-checkout-build-2270-registers-and-starts-nothing-when-the-de438363",
+      "file": "cli/tests/unit/mcp/viewer-link-tool.test.ts",
+      "symbol": "viewer_link from an in-process dr mcp (a checkout build, #2270) > registers and starts nothing when the checkout is newer than the shared process, and links when it is not",
+      "name": "viewer_link from an in-process dr mcp (a checkout build, #2270) > registers and starts nothing when the checkout is newer than the shared process, and links when it is not",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.decide-mcp-serving-serves-in-process-when-this-binary-is-not-the-installed-dr-and-says-which-one-is",
+      "file": "cli/tests/unit/utils/serving-mode.test.ts",
+      "symbol": "decideMcpServing > serves in process when this binary is not the installed dr, and says which one is",
+      "name": "decideMcpServing > serves in process when this binary is not the installed dr, and says which one is",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-this-process-serves-as-reads-the-installed-drs-version-from-its-package-folder-and-says-none-77ae6ca9",
+      "file": "cli/tests/unit/utils/serving-mode.test.ts",
+      "symbol": "what this process serves as > reads the installed dr's version from its package folder, and says none when it bridges",
+      "name": "what this process serves as > reads the installed dr's version from its package folder, and says none when it bridges",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-this-process-serves-as-says-in-process-with-the-serving-version-the-spec-it-bundles-and-why",
+      "file": "cli/tests/unit/utils/serving-mode.test.ts",
+      "symbol": "what this process serves as > says in process, with the serving version, the spec it bundles and why",
+      "name": "what this process serves as > says in process, with the serving version, the spec it bundles and why",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.checkout-viewer-refusal::accesses::data-model.objectschema.checkout-viewer-context",
+    "application.applicationfunction.checkout-viewer-refusal::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.checkout-viewer-refusal::depends-on::application.applicationfunction.compare-cli-versions",
+    "application.applicationfunction.checkout-viewer-refusal::depends-on::application.applicationfunction.is-older-viewer",
+    "testing.testcasesketch.decide-mcp-serving-serves-in-process-when-this-binary-is-not-the-installed-dr-and-says-which-one-is::tests::application.applicationfunction.serving-mode",
+    "testing.testcasesketch.what-this-process-serves-as-reads-the-installed-drs-version-from-its-package-folder-and-says-none-77ae6ca9::tests::application.applicationfunction.installed-cli-versions",
+    "testing.testcasesketch.what-this-process-serves-as-says-in-process-with-the-serving-version-the-spec-it-bundles-and-why::tests::application.applicationfunction.serving-mode"
+  ],
+  "suggestedDeletes": []
+}
