@@ -63,7 +63,8 @@
  */
 
 import { readDecisionsText, writeDecisionsText } from "../../core/extraction-decisions.js";
-import { ignoreRecordBaseIndex, writeExtractionSummary } from "../../core/extraction-summary.js";
+import { writeExtractionSummary } from "../../core/extraction-summary.js";
+import { ignoreRecordBaseIndex } from "../../core/changeset-base-index.js";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";

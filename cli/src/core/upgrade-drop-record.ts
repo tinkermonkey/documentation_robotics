@@ -22,7 +22,7 @@
  * what they want in a changeset of their own, then discards the record.
  */
 
-import { ignoreRecordBaseIndex } from "./extraction-summary.js";
+import { ignoreRecordBaseIndex } from "./changeset-base-index.js";
 import type { Change } from "./changeset.js";
 import type { CatalogMigrationResult } from "./catalog-migration.js";
 import type { Relationship } from "./relationships.js";

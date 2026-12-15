@@ -2,9 +2,9 @@
  * Changeset Commands - Manage model change tracking and versioning
  */
 
-import { ignoreRecordBaseIndex } from "../core/extraction-summary.js";
-import { isRecordPurpose } from "../core/changeset-purpose.js";
 import ansis from "ansis";
+import { ignoreRecordBaseIndex } from "../core/changeset-base-index.js";
+import { isRecordPurpose } from "../core/changeset-purpose.js";
 import { Model } from "../core/model.js";
 import { StagingAreaManager } from "../core/staging-area.js";
 import { conflictMessage, conflictsOfOverlaps, mergeSummary } from "../core/landing-merge.js";

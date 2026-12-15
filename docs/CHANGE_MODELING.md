@@ -1118,7 +1118,7 @@ The full brief:
   either: a staged change is compared with the base through the `before` it recorded. Staged
   adds the base already has are counted as `alreadyInBase`, apart from the adds, for elements and
   relationships alike. New changesets record the base index (`base-index.json` in the changeset's directory);
-  older ones report `baseIndex: "not-recorded"`. Only an overlap is a drift warning, and no drift
+  older ones report `baseIndex: "not-recorded"`. A record that never lands (a verification or upgrade record) keeps its `base-index.json` out of git with a `.gitignore` in its folder; a plan commits it, and a record still commits `extraction.json`. Only an overlap is a drift warning, and no drift
   refuses a landing: a commit lands the changeset and reports `overlapping`, and any other base
   change (another plan landing that adds, edits or removes other elements) is content-free. Without
   a base index a changed base hash warns without a full list, since the two can't be told apart.

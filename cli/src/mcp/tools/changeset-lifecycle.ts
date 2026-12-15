@@ -10,7 +10,7 @@
  * changeset-editing.ts. See docs/CHANGE_MODELING.md.
  */
 
-import { ignoreRecordBaseIndex } from "../../core/extraction-summary.js";
+import { ignoreRecordBaseIndex } from "../../core/changeset-base-index.js";
 import { isRecordPurpose } from "../../core/changeset-purpose.js";
 import { z } from "zod";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";

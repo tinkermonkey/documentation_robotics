@@ -11,27 +11,11 @@
  * cards, which are most of the record's size.
  */
 
-import { access, readFile, writeFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import { atomicWrite } from "../utils/file-io.js";
 
 export const EXTRACTION_SUMMARY_FILE = "extraction.json";
-
-/**
- * Keep a record's base index out of git (#2298). A verification or upgrade record is never landed, so its
- * `base-index.json` (the whole base model, tens of thousands of lines) is not something to review or keep:
- * a `git add -A` leaves it out. `extraction.json` stays, since it travels with the record to the checkout
- * that verifies it (#1431), and so do `metadata.yaml` and `changes.yaml`. A plan lands from its base index,
- * so it is committed with it.
- */
-export async function ignoreRecordBaseIndex(rootPath: string, changesetId: string): Promise<void> {
-  const dir = path.join(rootPath, "documentation-robotics", "changesets", changesetId);
-  try {
-    await writeFile(path.join(dir, ".gitignore"), "base-index.json\n", "utf-8");
-  } catch {
-    // A record that git would pick up is a nuisance, not a failure of the run.
-  }
-}
 
 /** An element extraction staged: the symbol it came from and what verify must not compare. */
 export interface SummaryStaged {

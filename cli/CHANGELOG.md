@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **A verification or upgrade record's `base-index.json` stays out of git (#2298):** `codebase_extract` with `since` and `intent` made an as-built changeset even when nothing was staged, and `git add -A` committed it with a 25k-line `base-index.json`. A record never lands, so its folder now carries a `.gitignore` for that file, whichever way it was made (`codebase_extract`, `changeset_create` with waiting cards, an upgrade). `metadata.yaml`, `changes.yaml` and `extraction.json` are still committed, and a plan still commits its own base index.
+- **A verification or upgrade record's `base-index.json` stays out of git (#2298):** `codebase_extract` with `since` and `intent` made an as-built changeset even when nothing was staged, and `git add -A` committed it with a 25k-line `base-index.json`. A record never lands, so its folder now carries a `.gitignore` for that file, whichever way it was made (`codebase_extract`, `changeset_create` and `dr changeset create` with waiting cards, an upgrade). Records already tracked in git stay tracked. `metadata.yaml`, `changes.yaml` and `extraction.json` are still committed, and a plan still commits its own base index.
 - **`codebase_extract` reject works without a run in this worktree (#2281):** a card named `file#symbol` is recorded as named; any other name now fails with what to run (`codebase_extract` with `since` here) instead of "no cards recorded".
 
 ## [0.21.0] - 2026-12-15
