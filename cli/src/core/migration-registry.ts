@@ -7,7 +7,7 @@
 
 import type { Model } from "./model.js";
 import { getErrorMessage } from "../utils/errors.js";
-import { stringifyDrYaml } from "./dr-yaml.js";
+import { layerFileText } from "./layer-file-text.js";
 import { applyCatalogMigrations } from "./catalog-migration.js";
 import { migrateInterface, type InterfaceMigration } from "./interface-protocol.js";
 import { migrateRenamedValues, summarizeRenamedValues } from "./attribute-value-migration.js";
@@ -908,7 +908,7 @@ async function migrateObjectSchemaRequiredFiles(
       }
 
       if (modified) {
-        await fs.writeFile(filePath, stringifyDrYaml(doc), "utf-8");
+        await fs.writeFile(filePath, layerFileText(content, doc), "utf-8");
         filesModified++;
       }
     } catch (error) {
@@ -986,7 +986,8 @@ export async function migrateInterfaceProtocols(
     if (!file.endsWith(".yaml") && !file.endsWith(".yml")) continue;
     const filePath = pathModule.join(applicationDir, file);
     try {
-      const doc = YAML.parse(await fs.readFile(filePath, "utf-8"));
+      const content = await fs.readFile(filePath, "utf-8");
+      const doc = YAML.parse(content);
       if (!doc || typeof doc !== "object") continue;
       let modified = false;
       for (const [key, element] of Object.entries(doc)) {
@@ -1002,7 +1003,7 @@ export async function migrateInterfaceProtocols(
         changes.set(id, describeInterfaceChange(id, migration));
       }
       if (modified && !options.dryRun) {
-        await fs.writeFile(filePath, stringifyDrYaml(doc), "utf-8");
+        await fs.writeFile(filePath, layerFileText(content, doc), "utf-8");
         filesModified++;
       }
     } catch (error) {

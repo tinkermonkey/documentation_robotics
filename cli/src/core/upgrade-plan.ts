@@ -262,9 +262,8 @@ export async function scanUpgrades(projectRoot: string, options: UpgradeScanOpti
   const generatedReports = await findGeneratedReports(projectRoot);
   if (generatedReports.length > 0) actions.push(reportsAction(generatedReports, targetSpecVersion));
 
-  // Model files an earlier dr laid out (long strings folded at 80 columns): counted, and with the
-  // relayout option laid out as a step of their own, so the next landing that touches one carries
-  // only its own changes (#1439)
+  // Model files not in id order or in an earlier dr's layout (long strings folded at 80 columns):
+  // counted, and with the relayout option sorted and laid out as a step of their own (#1439, #2286)
   // A file that can't be read is the relayout's to report, not a reason to stop the upgrade.
   try {
     const relayout = await relayoutModelFiles(projectRoot, { dryRun: true });
@@ -344,11 +343,12 @@ function relayoutAction(relayout: RelayoutResult, toVersion: string): UpgradeAct
   const { files } = relayout;
   return {
     type: "relayout",
-    description: `Lay out ${files.length} model file(s) as this dr writes them (data unchanged)`,
+    description: `Sort and lay out ${files.length} model file(s) as this dr writes them (data unchanged)`,
     toVersion,
     details: [
-      `${files.length} of ${relayout.total} element files are in an earlier dr's layout (long strings folded at 80 ` +
-        "columns). Data unchanged as YAML reads it: each is written only when its new text parses to the same " +
+      `${files.length} of ${relayout.total} element files are not in id order (${relayout.unsorted.length}) or in an earlier ` +
+        "dr's layout (long strings folded at 80 columns). Each file's entries are sorted by id, so branches that add " +
+        "elements to it merge. Data unchanged as YAML reads it: each is written only when its new text parses to the same " +
         "data; comments are dropped, and a value YAML reads as a number is written as that number (1.10 becomes " +
         "1.1). Commit it on its own, apart from any plan, so later landings carry only their own changes.",
       ...files.slice(0, RELAYOUT_FILES_NAMED),

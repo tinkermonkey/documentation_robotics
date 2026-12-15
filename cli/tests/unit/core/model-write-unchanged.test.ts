@@ -474,7 +474,7 @@ describe("a save removes or replaces only files whose every entry the model load
     }, getCliBundledSpecVersion());
   });
 
-  it.serial("writes a type's elements into an empty file, and into a comment-only one with a warning", async () => {
+  it.serial("writes a type's elements into an empty file, and into a comment-only one, keeping its comment (#2286)", async () => {
     await withModel(async (root) => {
       const dir = motivationDir(root);
       await writeFile(join(dir, "principle.yaml"), "");
@@ -501,7 +501,7 @@ describe("a save removes or replaces only files whose every entry the model load
         }
         await model.saveDirtyLayers();
         const warnings = warn.mock.calls.map((call) => String(call[0])).join("\n");
-        expect(warnings).toContain("01_motivation/outcome.yaml held only comments; dr writes the layer's elements into it and does not keep them");
+        expect(warnings).not.toContain("outcome.yaml");
         expect(warnings).not.toContain("principle.yaml");
       } finally {
         warn.mockRestore();
@@ -512,6 +512,7 @@ describe("a save removes or replaces only files whose every entry the model load
       expect(Object.keys(YAML.parse(await readFile(join(dir, "outcome.yaml"), "utf-8")))).toEqual([
         "motivation.outcome.fewer-refusals-seen",
       ]);
+      expect(await readFile(join(dir, "outcome.yaml"), "utf-8")).toStartWith("# outcomes go here\n");
     }, getCliBundledSpecVersion());
   });
 

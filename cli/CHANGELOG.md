@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Layer files are written in id order (#2286):** a layer's element file keeps its entries sorted by key (the element's path, else its id), so two branches that add different elements to one layer change different places in the file and git merges them. Every write goes per entry (`cli/src/core/layer-file-text.ts`): an entry whose data did not change keeps its bytes, a changed one is rewritten where it is, and a new one goes in its place by key. A new file is written sorted. The spec migrations that rewrite layer files write them the same way.
+- **A landing edits a file not yet in id order in place (#2118):** it changes only the entries it touches and keeps their order, appending new ones, and never re-lays out a whole file, an earlier dr's folded strings included. `changeset_commit` no longer refuses a landing that would have re-laid out a file, and no longer warns about it; `relayout: "with-landing"` is accepted and ignored. A one-element delete is that element's lines.
+- **`dr upgrade --relayout` and `project_upgrade` with `relayout: true` sort (#2286):** they sort each layer file's entries as well as laying it out, still writing a file only when its new text parses to the same data. The upgrade scan counts the files not in id order (`relayout.unsorted`) and says to run the relayout, and `project_status` counts them in `model.layout`.
+
 ## [0.21.0] - 2026-12-15
 
 Safe upgrades and safe writes: an upgrade no longer blocks a session or lets a checkout build take over the shared DR process, and a landing, an update or a repeat staging keeps another PR's edit and records what changed. `codebase_extract`, `changeset_verify` and `changeset_adopt_source_references` also say more about what they could not confirm. The spec is unchanged (v0.21.0).

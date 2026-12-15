@@ -203,9 +203,9 @@ describe("relayout as an upgrade step (#1439)", () => {
     const preview = parse(await projectUpgradeHandler({ rootPath: dir, relayout: true }));
     expect(preview.status).toBe("preview");
     expect(preview.relayout).toMatchObject({ count: 1, dataUnchanged: true });
-    expect(preview.relayout.note).toContain("The relayout step lays out these 1 file(s) as this dr writes them, data unchanged");
+    expect(preview.relayout.note).toContain("The relayout step sorts and lays out these 1 file(s) as this dr writes them, data unchanged");
     const relayout = preview.actions.find((action: any) => action.type === "relayout");
-    expect(relayout.description).toContain("Lay out 1 model file(s)");
+    expect(relayout.description).toContain("Sort and lay out 1 model file(s)");
     expect(relayout.details).toContain("documentation-robotics/model/01_motivation/goal.yaml");
     expect(await readFile(goal, "utf8")).toBe(before);
 
@@ -224,7 +224,7 @@ describe("relayout as an upgrade step (#1439)", () => {
     expect(after2.relayout).toBeUndefined();
   });
 
-  it("changeset_commit_preview names the files a landing would lay out, and how to do it first", async () => {
+  it("changeset_commit_preview says nothing about layout: a landing changes only its own entries (#2118)", async () => {
     await Model.init(dir, { name: "Folded", version: "0.1.0" });
     await writeFoldedGoal(dir);
     await changesetCreateHandler({ name: "reword-goal", rootPath: dir });
@@ -232,11 +232,8 @@ describe("relayout as an upgrade step (#1439)", () => {
     expect(updated.isError).toBeFalsy();
 
     const preview = parse(await changesetCommitPreviewHandler({ rootPath: dir, changeset: "reword-goal" }));
-    const summary = JSON.stringify(preview);
-    expect(summary).toContain("lays out 1 model file(s) an earlier dr wrote");
-    expect(summary).toContain("documentation-robotics/model/01_motivation/goal.yaml");
-    expect(summary).toContain("Run the relayout first, on its own: project_upgrade with relayout: true");
-    expect(summary).toContain("commit it apart from this plan");
+    expect(JSON.stringify(preview)).not.toContain("lays out");
+    expect(preview.status).toBe("ready-to-commit");
   });
 
   it("changeset_commit_preview says nothing about layout when the files are in dr's layout", async () => {
@@ -249,5 +246,52 @@ describe("relayout as an upgrade step (#1439)", () => {
 
     const preview = parse(await changesetCommitPreviewHandler({ rootPath: dir, changeset: "reword-goal" }));
     expect(JSON.stringify(preview)).not.toContain("earlier dr wrote");
+  });
+});
+
+describe("files not in id order (#2286)", () => {
+  /** A goal file in dr's layout, entries in the order an earlier dr added them (not sorted). */
+  async function writeUnsortedGoals(root: string): Promise<string> {
+    const file = join(root, "documentation-robotics/model/01_motivation/goal.yaml");
+    const goal = (name: string, n: number) => ({
+      id: `00000000-0000-4000-8000-00000000000${n}`,
+      path: `motivation.goal.${name}`,
+      spec_node_id: "motivation.goal",
+      type: "goal",
+      layer_id: "motivation",
+      name,
+      attributes: { priority: "high" },
+    });
+    await writeFile(file, stringifyDrYaml({ "motivation.goal.zeta": goal("zeta", 1), "motivation.goal.alpha": goal("alpha", 2) }));
+    return file;
+  }
+
+  it("project_upgrade's scan flags them, and its relayout sorts them", async () => {
+    await Model.init(dir, { name: "Unsorted", version: "0.1.0" });
+    const file = await writeUnsortedGoals(dir);
+
+    const preview = parse(await projectUpgradeHandler({ rootPath: dir }));
+    expect(preview.relayout).toMatchObject({ count: 1, unsorted: 1 });
+    expect(preview.relayout.note).toContain("1 not in id order");
+    expect(preview.relayout.note).toContain("relayout: true");
+
+    const applied = parse(await projectUpgradeHandler({ rootPath: dir, apply: true, modelOnly: true, relayout: true }));
+    expect(applied.applied).toContainEqual(expect.objectContaining({ type: "relayout", files: 1 }));
+    expect(Object.keys(yaml.parse(await readFile(file, "utf8")))).toEqual(["motivation.goal.alpha", "motivation.goal.zeta"]);
+  });
+
+  it("project_status counts them in model.layout and names the relayout", async () => {
+    await Model.init(dir, { name: "Unsorted", version: "0.1.0" });
+    await writeUnsortedGoals(dir);
+    const status = await projectStatus({ rootPath: dir });
+    expect(status.model.status).toBe("present");
+    const layout = (status.model as { layout?: { unsorted: number; note: string } }).layout;
+    expect(layout?.unsorted).toBe(1);
+    expect(layout?.note).toContain("project_upgrade with relayout: true");
+
+    await projectUpgradeHandler({ rootPath: dir, apply: true, modelOnly: true, relayout: true });
+    clearModelCache();
+    const after = await projectStatus({ rootPath: dir });
+    expect((after.model as { layout?: unknown }).layout).toBeUndefined();
   });
 });

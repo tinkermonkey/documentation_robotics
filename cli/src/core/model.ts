@@ -17,6 +17,7 @@ import { assertBaseModelWritable } from "./changeset-only-guard.js";
 import { assertRunningCodeInstalled } from "../utils/running-code.js";
 import { trackModelWrite } from "./model-write-tracker.js";
 import { stringifyDrYaml } from "./dr-yaml.js";
+import { layerFileText } from "./layer-file-text.js";
 import { relationshipsFileText } from "./relationships-file.js";
 import { getNodeType } from "../generated/node-types.js";
 import type { SpecNodeId } from "../generated/node-types.js";
@@ -790,7 +791,12 @@ export class Model {
         };
       }
 
-      outputs.set(filename, stringifyDrYaml(yamlData));
+      // Per entry over what is on disk (a case variant of the name is the same file where letter
+      // case doesn't matter): in id order, changing only the entries that changed (#2286, #2118)
+      const onDisk =
+        existingFiles.get(filename) ??
+        [...existingFiles].find(([file]) => file.toLowerCase() === filename.toLowerCase())?.[1];
+      outputs.set(filename, layerFileText(onDisk, yamlData));
     }
 
     // A file named like a wanted one but for letter case is renamed to it first: on a
@@ -867,11 +873,6 @@ export class Model {
       const onDisk = existingFiles.get(filename);
       if (onDisk !== undefined && sameYamlData(onDisk, text, yaml.parse)) {
         continue;
-      }
-      if (onDisk !== undefined && records?.get(filename)?.commentsOnly) {
-        console.warn(
-          `Warning: ${filePath(layerPath, filename)} held only comments; dr writes the layer's elements into it and does not keep them.`
-        );
       }
       if (onDisk === undefined) await this.noteCreation(`${layerPath}/${filename}`);
       await writeFile(`${layerPath}/${filename}`, text);

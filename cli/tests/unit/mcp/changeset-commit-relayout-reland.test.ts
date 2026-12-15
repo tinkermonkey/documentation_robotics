@@ -1,13 +1,14 @@
 /**
- * changeset_commit refuses a landing that would also lay out files the plan does not change, unless
- * relayout: "with-landing" (#1651); and on a committed changeset whose changes are not in the base,
- * says so and offers reland: true (#1662).
+ * changeset_commit lands on a file an earlier dr wrote without re-laying it out or refusing (#2118;
+ * it refused before, #1651); and on a committed changeset whose changes are not in the base, says
+ * so and offers reland: true (#1662).
  */
 
 import { describe, it, expect } from "bun:test";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { randomUUID } from "node:crypto";
 import yaml from "yaml";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
@@ -34,38 +35,33 @@ async function withProject(test: (rootPath: string) => Promise<void>): Promise<v
 const driverFile = (root: string) => join(root, "documentation-robotics", "model", "01_motivation", "driver.yaml");
 const goalFile = (root: string) => join(root, "documentation-robotics", "model", "01_motivation", "goal.yaml");
 
-describe("changeset_commit and files a landing lays out (#1651)", () => {
-  it("refuses with the preview's text and the call to run first, and lands with relayout: with-landing", async () => {
+describe("changeset_commit on a file an earlier dr wrote (#2118)", () => {
+  it("lands without refusing and changes only its own entries, keeping the file's layout and order", async () => {
     await withProject(async (rootPath) => {
-      await changesetCreateHandler({ name: "add-goal", rootPath });
-      await modelAddHandler({ layer: "motivation", type: "goal", name: "Clear wording", attributes: { priority: "high" }, rootPath });
-      // A goal file an earlier dr wrote (folded at 80 columns), which landing a goal add lays out anew.
-      await writeFile(
-        goalFile(rootPath),
-        yaml.stringify({ "motivation.goal.old": { id: "old-uuid", path: "motivation.goal.old", spec_node_id: "motivation.goal", type: "goal", layer_id: "motivation", name: "old", description: LONG } })
-      ).catch(() => undefined);
+      // A goal file an earlier dr wrote: folded at 80 columns, entries in the order they were added
+      const entry = (name: string) => ({ id: randomUUID(), path: `motivation.goal.${name}`, spec_node_id: "motivation.goal", type: "goal", layer_id: "motivation", name, description: LONG, attributes: { priority: "high" } });
+      const folded = yaml.stringify({ "motivation.goal.zeta": entry("zeta"), "motivation.goal.alpha": entry("alpha") });
+      await writeFile(goalFile(rootPath), folded);
       clearModelCache();
 
-      const refused = await changesetCommitHandler({ changeset: "add-goal", rootPath });
-      expect(refused.isError).toBe(true);
-      const body = JSON.parse(refused.content[0].text!);
-      const text = `${body.error} ${body.suggestions.join(" ")}`;
-      expect(text).toContain("lays out");
-      expect(text).toContain("project_upgrade with relayout: true");
-      expect(text).toContain('relayout: "with-landing"');
-      // Nothing landed.
-      expect(await readFile(goalFile(rootPath), "utf8")).not.toContain("clear-wording");
-
-      const landed = parse(await changesetCommitHandler({ changeset: "add-goal", relayout: "with-landing", rootPath }));
+      await changesetCreateHandler({ name: "add-goal", rootPath });
+      await modelAddHandler({ layer: "motivation", type: "goal", name: "Clear wording", attributes: { priority: "high" }, rootPath });
+      const landed = parse(await changesetCommitHandler({ changeset: "add-goal", rootPath }));
       expect(landed.status).toBe("committed");
+      expect(JSON.stringify(landed.warnings ?? [])).not.toContain("lays out");
+
+      const text = await readFile(goalFile(rootPath), "utf8");
+      // The two old entries keep their bytes and order; the new one is appended
+      expect(text.startsWith(folded)).toBe(true);
+      expect(text.slice(folded.length)).toContain("motivation.goal.clear-wording:");
     });
   });
 
-  it("lands as before when no file would be laid out", async () => {
+  it("accepts relayout: with-landing and ignores it", async () => {
     await withProject(async (rootPath) => {
       await changesetCreateHandler({ name: "add-goal", rootPath });
       await modelAddHandler({ layer: "motivation", type: "goal", name: "Clear wording", attributes: { priority: "high" }, rootPath });
-      expect(parse(await changesetCommitHandler({ changeset: "add-goal", rootPath })).status).toBe("committed");
+      expect(parse(await changesetCommitHandler({ changeset: "add-goal", relayout: "with-landing", rootPath })).status).toBe("committed");
     });
   });
 });

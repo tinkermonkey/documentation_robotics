@@ -1022,8 +1022,8 @@ program
   .option("--full", "List every file, element and derived value; long lists otherwise show their first entries with the total")
   .option(
     "--relayout",
-    "Also lay out the model files an earlier dr wrote (long strings folded at 80 columns) as this dr writes them, " +
-      "data unchanged"
+    "Also sort the model files whose entries are not in id order, and lay out the ones an earlier dr wrote (long " +
+      "strings folded at 80 columns), as this dr writes them, data unchanged"
   )
   .addHelpText(
     "after",
@@ -1034,7 +1034,7 @@ Examples:
   $ dr upgrade --dry-run --full  # The same, with no list shortened
   $ dr upgrade --yes        # Upgrade without prompting
   $ dr upgrade --model-only # Migrate the model; leave integrations, reports and ignore files alone
-  $ dr upgrade --relayout   # Also lay out an earlier dr's model files as this one writes them (commit it on its own)
+  $ dr upgrade --relayout   # Also sort the model files and lay them out as this dr writes them (commit it on its own)
   $ dr upgrade --force      # Force all upgrades, ignoring version checks`
   )
   .action(async (options) => {

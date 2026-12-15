@@ -75,7 +75,6 @@ import { StagedChangesetStorage } from "../../core/staged-changeset-storage.js";
 import { assertDependenciesInOrder, overlapsForLanding } from "./changeset-landing-check.js";
 import { alreadyLandedResult, changesMissingFromBase, filesToCommit, notInBaseResult } from "./changeset-landed.js";
 import { isExtractionChangeset } from "./codebase-extract.js";
-import { landingRelayoutNote } from "../../core/model-relayout.js";
 import { choosesPart, landPart, partFields, previewPart } from "./changeset-commit-part.js";
 
 /**
@@ -415,24 +414,17 @@ async function emptyReconcileLine(target: LandingTarget): Promise<string | undef
 
 /**
  * What the person should know before landing: an as-built changeset landing while the plan is
- * staged (the plan should land instead), the files the landing would re-lay out, and evidence that
- * something is still writing into it.
+ * staged (the plan should land instead), and evidence that something is still writing into it.
  */
 async function landingWarnings(target: LandingTarget): Promise<string[]> {
   const uncommitted = await uncommittedCodeWarning(target);
   const asBuiltFirst = await asBuiltFirstWarning(target.manager, target.rootPath, target.changeset);
-  // Files an earlier dr laid out, which the landing lays out anew (#1439): never refuses it
-  const relayout = await landingRelayoutNote(target.rootPath, target.changeset.changes).catch((error) => {
-    console.error(`[mcp] could not check the layout of the files the landing writes: ${getErrorMessage(error)}`);
-    return null;
-  });
   const stillWriting = await target.manager.writeActivityWarning(target.changeset);
   const recordsBehind = await verificationRecordBehindWarnings(target);
   return [
     ...(uncommitted ? [uncommitted] : []),
     ...(asBuiltFirst ? [asBuiltFirst] : []),
     ...recordsBehind,
-    ...(relayout ? [relayout] : []),
     ...(stillWriting ? [stillWriting] : []),
   ];
 }
@@ -568,8 +560,8 @@ const inputSchema = {
     .literal("with-landing")
     .optional()
     .describe(
-      "Land even though the landing also lays out model files an earlier dr wrote, so its diff shows every line of them (the refusal names them and the call to run first: project_upgrade with relayout: true). " +
-        "Pass \"with-landing\" to land both together."
+      "Deprecated and ignored: a landing changes only the entries it touches in each model file, never re-laying out a whole file, " +
+        "so there is nothing to accept (#2118). project_upgrade with relayout: true sorts and lays out whole files, as a commit of its own."
     ),
   reland: z
     .boolean()
@@ -611,17 +603,8 @@ export async function landOne(
   const target = prepared.landing;
   const { rootPath, changeset } = target;
   const warnings = await landingWarnings(target);
-  // Files an earlier dr laid out would be laid out anew by this landing, and its diff shows every line of them:
-  // refuse, with the preview's text and the call to run first, unless the call accepts it (#1651).
-  if (options.relayout !== "with-landing") {
-    const relayout = await landingRelayoutNote(rootPath, changeset.changes).catch(() => null);
-    if (relayout) {
-      throw refusal(`Not landed: ${relayout}`, [
-        `Run project_upgrade with relayout: true (preview, then apply: true with the user's approval), commit it, then land '${changeset.name}' again`,
-        `Or land both in one commit: changeset_commit with changeset: "${changeset.name}" and relayout: "with-landing"`,
-      ]);
-    }
-  }
+  // A landing writes each layer file per entry, so it never re-lays out a whole file and is never
+  // refused for one (#2118): relayout: "with-landing" is accepted and ignored.
 
   // Hold the project's write lock from the fresh read through the landing: no other tool's write
   // lands between them, and none saves a model it read before the landing over it.
@@ -862,9 +845,9 @@ export async function changesetCommitHandler(
 export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
   name: "changeset_commit",
   description:
-    "Land one or several staged changesets: write their changes to the base model and mark them committed. A landing that would also " +
-    "lay out model files an earlier dr wrote is refused, with the files and the call to run first (project_upgrade with relayout: true), " +
-    "unless relayout: \"with-landing\". A changeset marked landed whose changes are not in the base answers landed-not-in-base and offers reland: true. Call it " +
+    "Land one or several staged changesets: write their changes to the base model and mark them committed. A landing changes only the " +
+    "entries it touches in each model file, in id order in a sorted file and in place in one not yet sorted; it never re-lays out a whole " +
+    "file dr can read entry by entry (relayout is ignored). A changeset marked landed whose changes are not in the base answers landed-not-in-base and offers reland: true. Call it " +
     "when the user asks to land the change; git and the pull request are the gate, not a dialog or a token. Give " +
     "changeset, or changesets to land several in order (stopping at the first refusal; the ones before it stay " +
     "landed). Validation errors the changeset introduces refuse it, as do changeset-only sessions (DrBot) and " +
