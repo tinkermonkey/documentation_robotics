@@ -21,7 +21,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { atomicWrite, fileExists } from "../utils/file-io.js";
 import { getErrorMessage } from "../utils/errors.js";
@@ -460,6 +460,23 @@ export interface ChangesetDrift {
 
 function indexPath(rootPath: string, changesetId: string): string {
   return path.join(rootPath, "documentation-robotics", "changesets", changesetId, BASE_INDEX_FILE);
+}
+
+/**
+ * Keep a record's base index out of git (#2298). A verification or upgrade record is never landed, so its
+ * `base-index.json` (the whole base model, tens of thousands of lines) is not something to review or keep:
+ * a `git add -A` leaves it out. `extraction.json` stays, since it travels with the record to the checkout
+ * that verifies it (#1431), and so do `metadata.yaml` and `changes.yaml`. A plan lands from its base index,
+ * so it is committed with it.
+ */
+export async function ignoreRecordBaseIndex(rootPath: string, changesetId: string): Promise<void> {
+  const dir = path.join(rootPath, "documentation-robotics", "changesets", changesetId);
+  try {
+    await writeFile(path.join(dir, ".gitignore"), "base-index.json\n", "utf-8");
+  } catch (error) {
+    // Not fatal, but said: the base index would be committed with the record.
+    console.warn(`Warning: could not keep the base index of changeset '${changesetId}' out of git: ${getErrorMessage(error)}.`);
+  }
 }
 
 export function contentHash(element: GraphElement): string {
