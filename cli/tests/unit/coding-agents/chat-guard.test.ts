@@ -72,7 +72,6 @@ describe("rule 1, forbidden stays forbidden: DrBot writes only into a changeset"
       "dr changeset import",
       "dr changeset export",
       "dr catalog docs",
-      "dr docs generate",
       "dr reports regenerate",
       "dr claude install",
       "dr copilot install",

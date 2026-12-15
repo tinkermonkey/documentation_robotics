@@ -75,7 +75,6 @@ describe("the read-only dr commands every mode allows (#1238)", () => {
       // Its --adopt-source-references writes the plan.
       "dr changeset verify",
       "dr catalog docs",
-      "dr docs generate",
       "dr reports regenerate",
       "dr claude install",
       "dr visualize",

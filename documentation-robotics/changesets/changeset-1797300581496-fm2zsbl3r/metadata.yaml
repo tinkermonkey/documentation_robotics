@@ -1,0 +1,15 @@
+id: changeset-1797300581496-fm2zsbl3r
+name: close-model-gaps-pr-2253
+description: |-
+  Review fix for PR #2253: `createExportManager` moves to `cli/src/export/default-exporters.ts` so `dr export` and the `model_export` MCP tool register one set of formats; `inCliTerms`'s description now covers successful answers too.
+
+  **In scope:** `application.applicationfunction.create-export-manager` (source file), `application.applicationfunction.in-cli-terms` (description).
+
+  **Done when:** the model names the file the function is in.
+created: 2026-12-15T02:09:41.555Z
+modified: 2026-12-15T02:13:09.021Z
+status: committed
+baseSnapshot: v2:sha256:b3ea1295234d257ee7285619e10e8cf3246ed99f98d808dde916ceb69763b5d7
+origin:
+  kind: plan
+purpose: plan

@@ -198,8 +198,12 @@ export class InvalidJSONError extends CLIError {
   }
 }
 
-/** The errors handleError already printed as JSON, so the top-level report does not print them twice. */
+/**
+ * The errors handleError already printed, as JSON (--json) or as text, so the top-level report does
+ * not print them twice.
+ */
 const printedAsJson = new WeakSet<object>();
+const printedAsText = new WeakSet<object>();
 
 /** The JSON object a failed `--json` command prints on stdout. */
 function jsonErrorOutput(error: unknown): Record<string, unknown> {
@@ -252,6 +256,7 @@ export function handleError(error: unknown): never {
       printedAsJson.add(error);
     } else {
       console.error(error.format());
+      printedAsText.add(error);
     }
     // Don't call process.exit() - rethrow so CLI wrapper can handle telemetry shutdown
     throw error;
@@ -264,6 +269,7 @@ export function handleError(error: unknown): never {
       if (process.env.DEBUG) {
         console.error(ansis.dim(error.stack));
       }
+      printedAsText.add(error);
     }
     // Rethrow to allow CLI wrapper to handle shutdown
     throw error;
@@ -279,6 +285,7 @@ export function handleError(error: unknown): never {
     // Create proper error to throw
     const thrown = new Error(String(error));
     printedAsJson.add(thrown);
+    printedAsText.add(thrown);
     throw thrown;
   }
 }
@@ -287,7 +294,8 @@ export function handleError(error: unknown): never {
  * The CLI's last-resort report of an error that ended a command. In --json mode it prints one
  * error object on stdout, so a command that threw without calling handleError (analyzer status,
  * #2015) is not silent, and prints nothing for an error handleError already printed. In text
- * mode it prints what handleError does not: a CLIError's formatted text, or an Error's message.
+ * mode it prints what handleError did not (an error thrown without it): a CLIError's formatted
+ * text, or an Error's message; one handleError printed is not printed again.
  */
 export function reportTopLevelError(error: unknown): void {
   if (isJson()) {
@@ -295,6 +303,7 @@ export function reportTopLevelError(error: unknown): void {
     console.log(JSON.stringify(jsonErrorOutput(error)));
     return;
   }
+  if (typeof error === "object" && error !== null && printedAsText.has(error)) return;
   if (error instanceof CLIError) {
     console.error(error.format());
   } else if (error instanceof Error) {

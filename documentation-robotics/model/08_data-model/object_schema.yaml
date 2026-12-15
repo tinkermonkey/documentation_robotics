@@ -11368,42 +11368,6 @@ data-model.objectschema.no-usable-analyzers-report:
     created_at: 2026-11-20T15:07:03.798Z
     updated_at: 2026-11-20T15:07:03.798Z
     version: 1
-data-model.objectschema.generate-options:
-  id: 7b1fa9db-009c-4b65-b9eb-ecfc8413c503
-  path: data-model.objectschema.generate-options
-  spec_node_id: data-model.objectschema
-  type: objectschema
-  layer_id: data-model
-  name: GenerateOptions
-  attributes:
-    type: object
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/commands/docs.ts
-        symbol: GenerateOptions
-  metadata:
-    created_at: 2026-11-20T15:07:03.798Z
-    updated_at: 2026-11-20T15:07:03.798Z
-    version: 1
-data-model.objectschema.docs-validate-options:
-  id: 21fd71b3-7898-4f28-a0c9-76f20515f2ff
-  path: data-model.objectschema.docs-validate-options
-  spec_node_id: data-model.objectschema
-  type: objectschema
-  layer_id: data-model
-  name: docs ValidateOptions
-  attributes:
-    type: object
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/commands/docs.ts
-        symbol: ValidateOptions
-  metadata:
-    created_at: 2026-11-20T15:07:03.798Z
-    updated_at: 2026-11-20T15:07:03.798Z
-    version: 1
 data-model.objectschema.export-export-options:
   id: 13b3e5f1-b53a-4d7c-a173-bd7b919e5af7
   path: data-model.objectschema.export-export-options

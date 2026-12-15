@@ -73872,3 +73872,219 @@ testing.testcasesketch.unverifiable-classification-does-not-take-a-chained-call-
     created_at: 2026-12-14T23:44:29.320Z
     updated_at: 2026-12-14T23:44:29.320Z
     version: 1
+testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-1-dr-docs-generate-and-dr-docs-validate-are-removed-lists-1a57a825:
+  id: 19cbb0ac-3a18-4d62-9678-fd46c6e5a185
+  path: testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-1-dr-docs-generate-and-dr-docs-validate-are-removed-lists-1a57a825
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "CLI fixes from the README check (#2120) > item 1: dr docs generate and dr docs validate are removed > lists no docs command, and the removed ones are unknown"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-readme-fixes.test.ts
+        symbol: "CLI fixes from the README check (#2120) > item 1: dr docs generate and dr docs validate are removed > lists no docs command, and the removed ones are unknown"
+  metadata:
+    created_at: 2026-12-15T02:00:32.964Z
+    updated_at: 2026-12-15T02:00:32.964Z
+    version: 1
+testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-2-an-error-prints-once-in-text-mode-prints-a-not-found-41898f08:
+  id: c4fea5db-2a80-4a31-8829-aadf4b3426c6
+  path: testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-2-an-error-prints-once-in-text-mode-prints-a-not-found-41898f08
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "CLI fixes from the README check (#2120) > item 2: an error prints once in text mode > prints a not-found error and its suggestions once"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-readme-fixes.test.ts
+        symbol: "CLI fixes from the README check (#2120) > item 2: an error prints once in text mode > prints a not-found error and its suggestions once"
+  metadata:
+    created_at: 2026-12-15T02:00:32.964Z
+    updated_at: 2026-12-15T02:00:32.964Z
+    version: 1
+testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-2-an-error-prints-once-in-text-mode-prints-an-invalid-bc7a2378:
+  id: d56e6466-6b55-4e53-b252-8d96a1e1473c
+  path: testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-2-an-error-prints-once-in-text-mode-prints-an-invalid-bc7a2378
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "CLI fixes from the README check (#2120) > item 2: an error prints once in text mode > prints an invalid relationship once"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-readme-fixes.test.ts
+        symbol: "CLI fixes from the README check (#2120) > item 2: an error prints once in text mode > prints an invalid relationship once"
+  metadata:
+    created_at: 2026-12-15T02:00:32.964Z
+    updated_at: 2026-12-15T02:00:32.964Z
+    version: 1
+testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-2-an-error-prints-once-in-text-mode-still-prints-one-json-1f74dd7a:
+  id: ba80e6ab-3e4f-4b14-8907-a9cb535db756
+  path: testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-2-an-error-prints-once-in-text-mode-still-prints-one-json-1f74dd7a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "CLI fixes from the README check (#2120) > item 2: an error prints once in text mode > still prints one JSON error object with --json"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-readme-fixes.test.ts
+        symbol: "CLI fixes from the README check (#2120) > item 2: an error prints once in text mode > still prints one JSON error object with --json"
+  metadata:
+    created_at: 2026-12-15T02:00:32.964Z
+    updated_at: 2026-12-15T02:00:32.964Z
+    version: 1
+testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-4-dr-list-type-with-no-match-names-the-layers-types-names-d5edd414:
+  id: ffa5ea8f-3a87-4b75-acb6-c2b5c4bc88c0
+  path: testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-4-dr-list-type-with-no-match-names-the-layers-types-names-d5edd414
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "CLI fixes from the README check (#2120) > item 4: dr list --type with no match names the layer's types > names applicationcomponent for --type component"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-readme-fixes.test.ts
+        symbol: "CLI fixes from the README check (#2120) > item 4: dr list --type with no match names the layer's types > names applicationcomponent for --type component"
+  metadata:
+    created_at: 2026-12-15T02:00:32.965Z
+    updated_at: 2026-12-15T02:00:32.965Z
+    version: 1
+testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-4-dr-list-type-with-no-match-names-the-layers-types-f80238f9:
+  id: 1088e791-946e-4147-b6cb-38580463900a
+  path: testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-4-dr-list-type-with-no-match-names-the-layers-types-f80238f9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "CLI fixes from the README check (#2120) > item 4: dr list --type with no match names the layer's types > points an all-layers --type at the per-layer form"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-readme-fixes.test.ts
+        symbol: "CLI fixes from the README check (#2120) > item 4: dr list --type with no match names the layer's types > points an all-layers --type at the per-layer form"
+  metadata:
+    created_at: 2026-12-15T02:00:32.965Z
+    updated_at: 2026-12-15T02:00:32.965Z
+    version: 1
+testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-4-dr-list-type-with-no-match-names-the-layers-types-says-2dcdcb3f:
+  id: 30672944-aa22-498d-818a-a54ef798c368
+  path: testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-4-dr-list-type-with-no-match-names-the-layers-types-says-2dcdcb3f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "CLI fixes from the README check (#2120) > item 4: dr list --type with no match names the layer's types > says a type of the layer is one, and one that is not is not"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-readme-fixes.test.ts
+        symbol: "CLI fixes from the README check (#2120) > item 4: dr list --type with no match names the layer's types > says a type of the layer is one, and one that is not is not"
+  metadata:
+    created_at: 2026-12-15T02:00:32.965Z
+    updated_at: 2026-12-15T02:00:32.965Z
+    version: 1
+testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-5-dr-export-help-lists-the-formats-the-command-registers-3a7df0de:
+  id: 6ea1725c-96d4-445a-b6e9-f09f9e9fc756
+  path: testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-5-dr-export-help-lists-the-formats-the-command-registers-3a7df0de
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "CLI fixes from the README check (#2120) > item 5: dr export --help lists the formats the command registers > lists every registered format, mermaid-markdown included"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-readme-fixes.test.ts
+        symbol: "CLI fixes from the README check (#2120) > item 5: dr export --help lists the formats the command registers > lists every registered format, mermaid-markdown included"
+  metadata:
+    created_at: 2026-12-15T02:00:32.965Z
+    updated_at: 2026-12-15T02:00:32.965Z
+    version: 1
+testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-5-dr-export-help-lists-the-formats-the-command-registers-1771dd1f:
+  id: d2dde8ff-a951-45eb-8e0c-d5fb919ec0f6
+  path: testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-5-dr-export-help-lists-the-formats-the-command-registers-1771dd1f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "CLI fixes from the README check (#2120) > item 5: dr export --help lists the formats the command registers > lists only formats the command accepts"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-readme-fixes.test.ts
+        symbol: "CLI fixes from the README check (#2120) > item 5: dr export --help lists the formats the command registers > lists only formats the command accepts"
+  metadata:
+    created_at: 2026-12-15T02:00:32.965Z
+    updated_at: 2026-12-15T02:00:32.965Z
+    version: 1
+testing.testcasesketch.a-successful-answer-reads-in-cli-terms-2150-keeps-the-answers-layout-and-returns-text-that-is-not-b4a70354:
+  id: c7052393-4559-49cd-bf99-46b5fa8e378c
+  path: testing.testcasesketch.a-successful-answer-reads-in-cli-terms-2150-keeps-the-answers-layout-and-returns-text-that-is-not-b4a70354
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a successful answer reads in CLI terms (#2150) > keeps the answer's layout, and returns text that is not JSON as it is
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/mcp-command.test.ts
+        symbol: a successful answer reads in CLI terms (#2150) > keeps the answer's layout, and returns text that is not JSON as it is
+  metadata:
+    created_at: 2026-12-15T02:00:32.965Z
+    updated_at: 2026-12-15T02:00:32.965Z
+    version: 1
+testing.testcasesketch.a-successful-answer-reads-in-cli-terms-2150-maps-model-fix-next-step-summary-more-and-note-and-b0985070:
+  id: 5c65bc65-df24-4c09-9974-42eb2e8b8749
+  path: testing.testcasesketch.a-successful-answer-reads-in-cli-terms-2150-maps-model-fix-next-step-summary-more-and-note-and-b0985070
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a successful answer reads in CLI terms (#2150) > maps model.fix, nextStep.summary, more and note, and leaves tool, args and data alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/mcp-command.test.ts
+        symbol: a successful answer reads in CLI terms (#2150) > maps model.fix, nextStep.summary, more and note, and leaves tool, args and data alone
+  metadata:
+    created_at: 2026-12-15T02:00:32.965Z
+    updated_at: 2026-12-15T02:00:32.965Z
+    version: 1
+testing.testcasesketch.a-successful-answer-reads-in-cli-terms-2150-run-changeset-analysis-prints-it-so-while-the-handlers-6ccbade8:
+  id: 15810f0f-f7c8-46ff-90a8-8b6a7c2cc21a
+  path: testing.testcasesketch.a-successful-answer-reads-in-cli-terms-2150-run-changeset-analysis-prints-it-so-while-the-handlers-6ccbade8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a successful answer reads in CLI terms (#2150) > runChangesetAnalysis prints it so, while the handler's own answer is unchanged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/mcp-command.test.ts
+        symbol: a successful answer reads in CLI terms (#2150) > runChangesetAnalysis prints it so, while the handler's own answer is unchanged
+  metadata:
+    created_at: 2026-12-15T02:00:32.965Z
+    updated_at: 2026-12-15T02:00:32.965Z
+    version: 1

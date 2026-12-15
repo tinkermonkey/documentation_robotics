@@ -307,7 +307,7 @@ dr trace business.businessservice.order-management
 ```bash
 dr visualize                             # Interactive web UI
 dr export <format>                       # Export model
-  # Formats: archimate, openapi, jsonschema, plantuml, markdown, graphml
+  # Formats: archimate, openapi, json-schema, plantuml, markdown, mermaid-markdown, graphml
 ```
 
 ### AI-Powered Features

@@ -8571,6 +8571,26 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.answer-in-cli-terms
+  target: application.applicationfunction.in-cli-terms
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.answer-in-cli-terms
+  target: application.applicationservice.changeset-brief-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.answer-in-cli-terms
+  target: application.applicationservice.changeset-impact-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.answer-in-cli-terms
+  target: application.applicationservice.project-status-command
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.answered-stages-of
   target: data-model.objectschema.answered-stage
   predicate: accesses
@@ -16555,6 +16575,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.create-export-manager
+  target: application.applicationservice.export-command
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.create-open-router-model
   target: data-model.objectschema.open-router-options
   predicate: accesses
@@ -19157,6 +19182,16 @@
   category: structural
 - source: application.applicationfunction.explain-denied-tool-call
   target: application.applicationservice.visualize-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.export-formats-help
+  target: application.applicationfunction.create-export-manager
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.export-formats-help
+  target: application.applicationservice.export-command
   predicate: realizes
   layer: application
   category: structural
@@ -26762,6 +26797,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.no-elements-of-type-hint
+  target: application.applicationservice.list-command
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.no-model-at-root-message
   target: application.applicationfunction.nearest-checkouts
   predicate: depends-on
@@ -33323,6 +33363,11 @@
   category: structural
 - source: application.applicationfunction.run-calibration
   target: application.applicationfunction.rule-decided
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-changeset-analysis
+  target: application.applicationfunction.answer-in-cli-terms
   predicate: depends-on
   layer: application
   category: structural
@@ -43497,18 +43542,6 @@
   predicate: serves
   layer: application
   category: structural
-- source: application.applicationservice.docs-generate-command
-  target: data-model.objectschema.generate-options
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationservice.docs-validate-command
-  target: data-model.objectschema.docs-validate-options
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
 - source: application.applicationservice.dr-bot-conversation
   target: data-model.objectschema.dr-bot-session-key
   predicate: accesses
@@ -49901,6 +49934,24 @@
   category: structural
 - source: testing.testcasesketch.a-subsets-counts-1346-with-layers-a-slice-that-is-not-built-counts-its-elements-as-missing
   target: application.applicationfunction.narrow-verify-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-successful-answer-reads-in-cli-terms-2150-keeps-the-answers-layout-and-returns-text-that-is-not-b4a70354
+  target: application.applicationfunction.answer-in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-successful-answer-reads-in-cli-terms-2150-maps-model-fix-next-step-summary-more-and-note-and-b0985070
+  target: application.applicationfunction.answer-in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-successful-answer-reads-in-cli-terms-2150-run-changeset-analysis-prints-it-so-while-the-handlers-6ccbade8
+  target: application.applicationfunction.answer-in-cli-terms
   predicate: tests
   layer: testing
   targetLayer: application
@@ -59861,6 +59912,54 @@
   category: structural
 - source: testing.testcasesketch.cli-error-hints-keep-flags-and-commands-validate-source-reference-options-names-cli-flags-by-default
   target: application.applicationfunction.validate-source-reference-options
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-2-an-error-prints-once-in-text-mode-prints-a-not-found-41898f08
+  target: application.applicationfunction.handle-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-2-an-error-prints-once-in-text-mode-prints-an-invalid-bc7a2378
+  target: application.applicationfunction.handle-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-2-an-error-prints-once-in-text-mode-still-prints-one-json-1f74dd7a
+  target: application.applicationfunction.handle-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-4-dr-list-type-with-no-match-names-the-layers-types-f80238f9
+  target: application.applicationfunction.no-elements-of-type-hint
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-4-dr-list-type-with-no-match-names-the-layers-types-names-d5edd414
+  target: application.applicationfunction.no-elements-of-type-hint
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-4-dr-list-type-with-no-match-names-the-layers-types-says-2dcdcb3f
+  target: application.applicationfunction.no-elements-of-type-hint
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-5-dr-export-help-lists-the-formats-the-command-registers-1771dd1f
+  target: application.applicationfunction.export-formats-help
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-5-dr-export-help-lists-the-formats-the-command-registers-3a7df0de
+  target: application.applicationfunction.export-formats-help
   predicate: tests
   layer: testing
   targetLayer: application

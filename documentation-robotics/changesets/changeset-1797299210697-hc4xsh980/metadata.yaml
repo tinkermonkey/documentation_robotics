@@ -1,0 +1,20 @@
+id: changeset-1797299210697-hc4xsh980
+name: cli-readme-fixes-and-project-status-cli-terms
+description: |-
+  Fixes the CLI command bugs found while checking the README (#2120) and makes `dr project status` speak CLI terms (#2150).
+
+  **In scope:**
+  - Remove `dr docs generate` and `dr docs validate` (the script they ran is gone): delete `application.applicationservice.docs-generate-command`, `docs-validate-command`, `application.applicationfunction.docs-commands` and their option types.
+  - Text-mode errors print once: `handleError` records what it printed (as `printedAsJson` does for `--json`) so `reportTopLevelError` skips it.
+  - `dr list --type` that matches nothing hints the layer's real types.
+  - `dr export --help` lists the formats the command registers (incl. `mermaid-markdown`), derived from the registry.
+  - `runChangesetAnalysis` maps `model.fix`, `nextStep.summary`, `more` and `note` of a successful answer through `inCliTerms`; MCP answers unchanged.
+
+  **Done when:** each report has a test, the removed commands leave the model, and `codebase_extract` since the base shows nothing the plan did not stage.
+created: 2026-12-15T01:46:50.747Z
+modified: 2026-12-15T02:02:29.460Z
+status: committed
+baseSnapshot: v2:sha256:02cde36d8e650381f89bef9da1cc21dc033867c0925102263cd9d017d9150768
+origin:
+  kind: plan
+purpose: plan

@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797299869926-4g4wdhavp",
+  "changesetName": "extract-26c00b8..b29d090",
+  "gitHead": "b29d090eb895e919124636a37307c2dd31f649ab",
+  "since": "26c00b85f2f00bd3b2875f9b80da2b47ef1c2399",
+  "layers": null,
+  "writtenAt": "2026-12-15T01:59:38.390Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-1-dr-docs-generate-and-dr-docs-validate-are-removed-lists-1a57a825",
+      "file": "cli/tests/integration/cli-readme-fixes.test.ts",
+      "symbol": "CLI fixes from the README check (#2120) > item 1: dr docs generate and dr docs validate are removed > lists no docs command, and the removed ones are unknown",
+      "name": "CLI fixes from the README check (#2120) > item 1: dr docs generate and dr docs validate are removed > lists no docs command, and the removed ones are unknown",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-2-an-error-prints-once-in-text-mode-prints-a-not-found-41898f08",
+      "file": "cli/tests/integration/cli-readme-fixes.test.ts",
+      "symbol": "CLI fixes from the README check (#2120) > item 2: an error prints once in text mode > prints a not-found error and its suggestions once",
+      "name": "CLI fixes from the README check (#2120) > item 2: an error prints once in text mode > prints a not-found error and its suggestions once",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-2-an-error-prints-once-in-text-mode-prints-an-invalid-bc7a2378",
+      "file": "cli/tests/integration/cli-readme-fixes.test.ts",
+      "symbol": "CLI fixes from the README check (#2120) > item 2: an error prints once in text mode > prints an invalid relationship once",
+      "name": "CLI fixes from the README check (#2120) > item 2: an error prints once in text mode > prints an invalid relationship once",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-2-an-error-prints-once-in-text-mode-still-prints-one-json-1f74dd7a",
+      "file": "cli/tests/integration/cli-readme-fixes.test.ts",
+      "symbol": "CLI fixes from the README check (#2120) > item 2: an error prints once in text mode > still prints one JSON error object with --json",
+      "name": "CLI fixes from the README check (#2120) > item 2: an error prints once in text mode > still prints one JSON error object with --json",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-4-dr-list-type-with-no-match-names-the-layers-types-names-d5edd414",
+      "file": "cli/tests/integration/cli-readme-fixes.test.ts",
+      "symbol": "CLI fixes from the README check (#2120) > item 4: dr list --type with no match names the layer's types > names applicationcomponent for --type component",
+      "name": "CLI fixes from the README check (#2120) > item 4: dr list --type with no match names the layer's types > names applicationcomponent for --type component",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-4-dr-list-type-with-no-match-names-the-layers-types-f80238f9",
+      "file": "cli/tests/integration/cli-readme-fixes.test.ts",
+      "symbol": "CLI fixes from the README check (#2120) > item 4: dr list --type with no match names the layer's types > points an all-layers --type at the per-layer form",
+      "name": "CLI fixes from the README check (#2120) > item 4: dr list --type with no match names the layer's types > points an all-layers --type at the per-layer form",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-4-dr-list-type-with-no-match-names-the-layers-types-says-2dcdcb3f",
+      "file": "cli/tests/integration/cli-readme-fixes.test.ts",
+      "symbol": "CLI fixes from the README check (#2120) > item 4: dr list --type with no match names the layer's types > says a type of the layer is one, and one that is not is not",
+      "name": "CLI fixes from the README check (#2120) > item 4: dr list --type with no match names the layer's types > says a type of the layer is one, and one that is not is not",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-5-dr-export-help-lists-the-formats-the-command-registers-3a7df0de",
+      "file": "cli/tests/integration/cli-readme-fixes.test.ts",
+      "symbol": "CLI fixes from the README check (#2120) > item 5: dr export --help lists the formats the command registers > lists every registered format, mermaid-markdown included",
+      "name": "CLI fixes from the README check (#2120) > item 5: dr export --help lists the formats the command registers > lists every registered format, mermaid-markdown included",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-5-dr-export-help-lists-the-formats-the-command-registers-1771dd1f",
+      "file": "cli/tests/integration/cli-readme-fixes.test.ts",
+      "symbol": "CLI fixes from the README check (#2120) > item 5: dr export --help lists the formats the command registers > lists only formats the command accepts",
+      "name": "CLI fixes from the README check (#2120) > item 5: dr export --help lists the formats the command registers > lists only formats the command accepts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-successful-answer-reads-in-cli-terms-2150-keeps-the-answers-layout-and-returns-text-that-is-not-b4a70354",
+      "file": "cli/tests/unit/commands/mcp-command.test.ts",
+      "symbol": "a successful answer reads in CLI terms (#2150) > keeps the answer's layout, and returns text that is not JSON as it is",
+      "name": "a successful answer reads in CLI terms (#2150) > keeps the answer's layout, and returns text that is not JSON as it is",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-successful-answer-reads-in-cli-terms-2150-maps-model-fix-next-step-summary-more-and-note-and-b0985070",
+      "file": "cli/tests/unit/commands/mcp-command.test.ts",
+      "symbol": "a successful answer reads in CLI terms (#2150) > maps model.fix, nextStep.summary, more and note, and leaves tool, args and data alone",
+      "name": "a successful answer reads in CLI terms (#2150) > maps model.fix, nextStep.summary, more and note, and leaves tool, args and data alone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-successful-answer-reads-in-cli-terms-2150-run-changeset-analysis-prints-it-so-while-the-handlers-6ccbade8",
+      "file": "cli/tests/unit/commands/mcp-command.test.ts",
+      "symbol": "a successful answer reads in CLI terms (#2150) > runChangesetAnalysis prints it so, while the handler's own answer is unchanged",
+      "name": "a successful answer reads in CLI terms (#2150) > runChangesetAnalysis prints it so, while the handler's own answer is unchanged",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "application.applicationfunction.docs-commands",
+    "application.applicationservice.docs-generate-command",
+    "application.applicationservice.docs-validate-command",
+    "data-model.objectschema.docs-validate-options",
+    "data-model.objectschema.generate-options"
+  ],
+  "suggestedLinks": [
+    "application.applicationcomponent.validator::realizes::application.applicationservice.export-command",
+    "application.applicationfunction.end-span::realizes::application.applicationservice.export-command",
+    "application.applicationfunction.get-active-span::realizes::application.applicationservice.list-command",
+    "application.applicationfunction.start-span::realizes::application.applicationservice.export-command",
+    "application.applicationfunction.validator-validate-model::realizes::application.applicationservice.export-command",
+    "application.applicationfunction.write-file::realizes::application.applicationservice.export-command",
+    "testing.testcasesketch.a-successful-answer-reads-in-cli-terms-2150-run-changeset-analysis-prints-it-so-while-the-handlers-6ccbade8::tests::application.applicationfunction.run-changeset-analysis",
+    "testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-4-dr-list-type-with-no-match-names-the-layers-types-says-2dcdcb3f::tests::application.applicationservice.list-command",
+    "testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-5-dr-export-help-lists-the-formats-the-command-registers-1771dd1f::tests::application.applicationservice.export-command",
+    "testing.testcasesketch.cli-fixes-from-the-readme-check-2120-item-5-dr-export-help-lists-the-formats-the-command-registers-3a7df0de::tests::application.applicationservice.export-command"
+  ],
+  "suggestedDeletes": []
+}

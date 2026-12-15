@@ -4,16 +4,7 @@
 
 import ansis from "ansis";
 import { Model } from "../core/model.js";
-import {
-  ExportManager,
-  ArchiMateExporter,
-  OpenAPIExporter,
-  JsonSchemaExporter,
-  PlantUMLExporter,
-  GraphMLExporter,
-  MarkdownExporter,
-  MermaidMarkdownExporter,
-} from "../export/index.js";
+import { createExportManager } from "../export/default-exporters.js";
 import { Validator } from "../validators/validator.js";
 import { writeFile } from "../utils/file-io.js";
 import * as path from "path";
@@ -31,6 +22,15 @@ export interface ExportOptions {
   includeSources?: boolean;
 }
 
+/** The `Supported formats:` lines of `dr export --help`, one per registered format. */
+export function exportFormatsHelp(): string {
+  const formats = createExportManager().getAllFormats();
+  const width = Math.max(...formats.map((info) => info.format.length));
+  return formats
+    .map((info) => `  ${info.format.padEnd(width)}  ${info.description} (layers: ${info.supportedLayers.join(", ")})`)
+    .join("\n");
+}
+
 export async function exportCommand(options: ExportOptions): Promise<void> {
   const span = isTelemetryEnabled
     ? startSpan("export.execute", {
@@ -44,49 +44,7 @@ export async function exportCommand(options: ExportOptions): Promise<void> {
     // Load model
     const model = await Model.load(options.model);
 
-    // Initialize ExportManager and register all exporters
-    const manager = new ExportManager();
-
-    manager.register("archimate", new ArchiMateExporter(), {
-      description: "ArchiMate 3.2 XML format",
-      mimeType: "application/xml",
-    });
-
-    manager.register("openapi", new OpenAPIExporter(), {
-      description: "OpenAPI 3.0 specification",
-      mimeType: "application/json",
-    });
-
-    manager.register("json-schema", new JsonSchemaExporter(), {
-      description: "JSON Schema Draft 7",
-      mimeType: "application/json",
-    });
-
-    // Register alias for jsonschema (without hyphen)
-    manager.register("jsonschema", new JsonSchemaExporter(), {
-      description: "JSON Schema Draft 7",
-      mimeType: "application/json",
-    });
-
-    manager.register("plantuml", new PlantUMLExporter(), {
-      description: "PlantUML diagram format",
-      mimeType: "text/plain",
-    });
-
-    manager.register("graphml", new GraphMLExporter(), {
-      description: "GraphML graph format",
-      mimeType: "application/xml",
-    });
-
-    manager.register("markdown", new MarkdownExporter(), {
-      description: "Markdown documentation",
-      mimeType: "text/markdown",
-    });
-
-    manager.register("mermaid-markdown", new MermaidMarkdownExporter(), {
-      description: "Markdown with Mermaid diagrams and formatted tables",
-      mimeType: "text/markdown",
-    });
+    const manager = createExportManager();
 
     // Validate format
     const format = options.format.toLowerCase();

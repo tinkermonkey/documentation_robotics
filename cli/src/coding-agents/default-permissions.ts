@@ -55,7 +55,7 @@ export interface ToolPermission {
  *
  * Left out on purpose:
  * - `dr analyzer`: the code index is the user's to build and query, as with the codebase_* MCP tools.
- * - `dr catalog docs` and `dr docs generate`: they write files.
+ * - `dr catalog docs`: it writes files.
  * - `dr chat`: it starts another agent, and `dr chat <client> with-danger` an unrestricted one.
  * - `dr changeset verify`: its `--adopt-source-references` writes the plan (the MCP
  *   `changeset_verify` reads, and adopting is its own staging tool).
@@ -89,7 +89,6 @@ export const READ_SAFE_DR_COMMANDS: readonly string[] = Object.freeze([
   "dr catalog info",
   "dr catalog search",
   "dr catalog validate",
-  "dr docs validate",
   "dr changeset list",
   "dr changeset status",
   "dr changeset staged",
