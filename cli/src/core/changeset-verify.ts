@@ -3389,7 +3389,12 @@ async function extractionRule(
 const EXTRACTION_MARKER = /Staged by codebase_extract/;
 
 /** Whether a source file under the codebase root exists and names the symbol (its last segment). */
-function fileHoldsSymbol(root: string, file: string, symbol: string): boolean {
+/**
+ * Whether the file under the codebase root holds the symbol's name (its last segment) as text. A plain
+ * text check: it says nothing of a symbol a language declares in another way, so a miss is "not
+ * confirmed here", for the agent to check.
+ */
+export function fileHoldsSymbol(root: string, file: string, symbol: string): boolean {
   try {
     const abs = path.resolve(root, file);
     if (path.relative(root, abs).startsWith("..")) return false;

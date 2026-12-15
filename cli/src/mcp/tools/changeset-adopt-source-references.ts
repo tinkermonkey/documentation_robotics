@@ -16,6 +16,8 @@ import { milestoneFilter, runVerify, verifyComparisonInputs } from "./changeset-
 import { narrowVerifyReport } from "../../core/changeset-verify.js";
 import { assertChangesetsExist, changesetArg, milestoneField, resolveChangeset } from "./changeset-shared.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
+import type { StagedChange } from "../../core/changeset.js";
+import { readStagedSourceReference } from "../../core/staged-source-reference.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { strictItem } from "../strict-schema.js";
 
@@ -26,7 +28,7 @@ const inputSchema = {
     .optional()
     .describe(
       'What was built: the as-built changeset\'s name or id, or {"changeset": "..."} or {"base": true} (with "extracted": true after an extraction landed), as for changeset_verify. ' +
-        "Required unless you pass references and no ids: references you confirmed in the code are set on the plan without a comparison."
+        "Optional: with only the plan (and references, or nothing) there is no comparison, and a plan whose elements already carry source references says so."
     ),
   ids: z
     .array(z.string())
@@ -113,16 +115,18 @@ export async function changesetAdoptSourceReferencesHandler(
  */
 async function adoptConfirmedOnly(args: ChangesetAdoptSourceReferencesArgs): Promise<CallToolResult> {
   const references = flattenReferences(args.references);
-  if (!references?.length || args.ids?.length) {
-    throw new CLIError("Nothing to verify against", ErrorCategory.USER, [
-      'Pass "against": {"changeset": "<as-built changeset>"} or {"base": true} to copy references from what was built (ids confirm probable matches there)',
-      "Or pass references alone ({id, sourceFile, sourceSymbol}) to set the references you confirmed in the code, with no against",
+  if (args.ids?.length) {
+    throw new CLIError("ids confirm matches found by comparing the plan with what was built, and this call has no against", ErrorCategory.USER, [
+      'Pass "against": {"changeset": "<as-built changeset>"} or {"base": true} to compare, then ids names the probable matches you confirmed in the code',
+      "Or pass references ({id, sourceFile, sourceSymbol}) to set the references you confirmed in the code, with no against",
     ]);
   }
   await assertChangesetsExist(args.rootPath, [changesetArg(args, { alias: "planned" })]);
   const model = await reloadModel(args.rootPath);
   const manager = new StagingAreaManager(model.rootPath, model);
   const planned = await resolveChangeset(manager, changesetArg(args, { alias: "planned" }), "changeset");
+  // The plan alone: nothing to copy from and nothing confirmed to set, so say where its references stand (#2255).
+  if (!references?.length) return jsonResult(planReferencesStanding(planned));
   const result = await adoptVerifiedSourceReferences(model, manager, {
     planned,
     report: { sourceReferences: { missing: [], unreferenced: [] } } as unknown as VerifiedAdoptionInputs["report"],
@@ -131,6 +135,53 @@ async function adoptConfirmedOnly(args: ChangesetAdoptSourceReferencesArgs): Pro
   });
   if (result.written.fromReferences > 0) await reloadModel(args.rootPath);
   return jsonResult(adoptionResult(result, { limit: args.limit, verbose: args.verbose, references: references.length }));
+}
+
+/** Layers whose elements are not code: a goal, a process, a feature carries no source reference. */
+const NO_CODE_LAYERS = new Set(["motivation", "business", "product", "testing"]);
+
+/**
+ * Where a plan's own source references stand, for a call that names the plan and nothing to compare it
+ * with or set: the code-level elements it adds or updates that carry a reference, and those that have
+ * none. A plan whose updates already set sourceFile and sourceSymbol has nothing to copy, and says so
+ * instead of asking for `against`; the elements with none are listed for the agent to check.
+ */
+export function planReferencesStanding(planned: { id?: string; name: string; changes: unknown[] }): Record<string, unknown> {
+  const latest = new Map<string, { layer: string; after: Record<string, unknown> }>();
+  for (const change of planned.changes as StagedChange[]) {
+    if ((change.type !== "add" && change.type !== "update") || !change.after) continue;
+    latest.set(change.elementId, { layer: change.layerName, after: change.after });
+  }
+  const referenced: string[] = [];
+  const without: string[] = [];
+  for (const [id, { layer, after }] of latest) {
+    if (NO_CODE_LAYERS.has(layer)) continue;
+    const reference = readStagedSourceReference(after).value;
+    const named = (reference?.locations ?? []).some((l) => typeof l?.file === "string" && l.file.length > 0);
+    (named ? referenced : without).push(id);
+  }
+  const total = referenced.length + without.length;
+  const list = (ids: string[]) => ({ count: ids.length, ids: ids.slice(0, ADOPT_LIST_LIMIT), ...(ids.length > ADOPT_LIST_LIMIT ? { notListed: ids.length - ADOPT_LIST_LIMIT } : {}) });
+  const lead =
+    total === 0
+      ? `The plan "${planned.name}" adds or updates no code-level element, so it has no source reference to set or copy.`
+      : without.length === 0
+        ? `The plan "${planned.name}" already sets the source references: all ${total} code-level element(s) it adds or updates carry a sourceFile (referenced). Nothing to copy, and nothing is written.`
+        : `The plan "${planned.name}" already sets the source reference of ${referenced.length} of its ${total} code-level element(s) (referenced); nothing is written for them.`;
+  const rest =
+    without.length > 0
+      ? ` ${without.length} have none (unreferenced): for each one the build has code for, confirm the file in the code and pass it in references ({id, sourceFile, sourceSymbol}), or pass against to copy from an as-built changeset.`
+      : total > 0
+        ? ' Pass against ({"changeset": "<as-built changeset>"}) only to check the plan\'s references against what extraction read.'
+        : "";
+  return {
+    plannedChangeset: { id: planned.id, name: planned.name },
+    total: 0,
+    counts: { adopted: 0, confirmed: 0, written: 0, alreadyPresent: referenced.length, skipped: 0, unknownIds: 0, ...(without.length > 0 ? { unreferenced: without.length } : {}) },
+    referenced: list(referenced),
+    ...(without.length > 0 ? { unreferenced: list(without) } : {}),
+    next: `${lead}${rest}`,
+  };
 }
 
 /** The call's references as one location per entry: an item's sourceFile and each of its locations. */
@@ -247,11 +298,11 @@ export const changesetAdoptSourceReferencesTool: McpToolDefinition<typeof inputS
   description:
     "Copy onto a planned changeset the source references changeset_verify lists in sourceReferences.missing: " +
     "as-built matches that name a source file and symbol the plan's element lacks. Takes the same changeset (the plan) and " +
-    "against as changeset_verify (against is optional when you pass references and no ids: references you confirmed in the code are set with no comparison), compares them again, and stages the copies into the plan in one write (an add " +
+    "against as changeset_verify (against is optional: with references and no ids, what you confirmed in the code is set with no comparison; with only the plan, it says which of the plan's elements already carry a source reference and which have none), compares them again, and stages the copies into the plan in one write (an add " +
     "is rewritten in place, an update gets one more update). Do it before the plan lands, so the landed model ties " +
     "those elements to the code. It takes the matches changeset_verify lists in sourceReferences.missing: every exact one, and a probable one, or one against an element extraction didn't stage (builtByAgent: a type no extraction rule makes, staged with decide), only when its planned id is in ids (once you have confirmed it in the code); an id that names none of them comes back in unknownIds with unknownIdReasons saying why. " +
     "An agent-staged one is copied with provenance manual. " +
-    "skipped says why each one wasn't copied. For a planned element extraction can't see (it has no as-built match: a " +
+    "skipped says why each one wasn't copied, and lists for you to check a reference whose location no longer resolves in the current code (a moved or renamed symbol in an as-built read before the move), or whose file changed since the as-built was read while the plan's own reference resolves: nothing is copied over a reference that resolves unless its planned id is in ids. For a planned element extraction can't see (it has no as-built match: a " +
     "feature, a requirement, a tool the code registers by a name string), pass the reference you confirmed in the code in " +
     "references ({id, sourceFile, sourceSymbol}); changeset_verify lists candidates under sourceReferences.unreferenced. " +
     "The result gives total and counts over everything, then each list in full up to limit (default 50): past it a copied " +

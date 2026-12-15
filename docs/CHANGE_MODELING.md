@@ -1296,7 +1296,13 @@ writes itself proves little: a copy of the plan matches by definition.
   copied only once the agent confirms it in the code and passes its planned id in `ids`, since its
   reference is the agent's reading, not extraction's evidence; it is written with provenance `manual`. An extracted
   element edited only elsewhere (a description) still counts. A plan that is no longer staged is not
-  written; the reason says to use `model_update`. A planned add extraction can't see (a feature, a
+  written; the reason says to use `model_update`. A listed reference is also left in `skipped`, for
+  the agent to check, when the code no longer holds it (#2275): its file is gone or no longer has the
+  symbol's name (the as-built record was read before the symbol moved), or its file changed since the
+  record was read while the plan's own reference resolves. Nothing is copied over a reference that
+  resolves on a text check alone; the planned id in `ids` copies it once the agent has looked. A call
+  with only the plan (no `against`, `references` or `ids`) copies nothing and says which of the plan's
+  code-level elements already carry a source reference and which have none (#2255). A planned add extraction can't see (a feature, a
   requirement, a tool registered by name) has no as-built match to copy from: verify lists it under
   `sourceReferences.unreferenced`, with `candidates` when files of the build name it (a file that
   names it, a file named after it, files that carry the words of its name), and

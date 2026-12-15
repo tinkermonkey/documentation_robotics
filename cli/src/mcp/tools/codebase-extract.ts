@@ -3656,8 +3656,12 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         stored = (changeset ? await readJson<StoredCards>(cardsPath(projectRoot, changeset.id!)) : null) ?? pendingFor(name);
       }
       if (changeset && changeset.status !== "staged") {
+        // A decided or landed record is kept as it was read; the code may have moved since (#2275). Name a free one to read it again into.
+        let again = `${changeset.name}-2`;
+        for (let n = 3; await manager.load(again); n++) again = `${changeset.name}-${n}`;
         throw new CLIError(`Changeset '${changeset.name}' is ${changeset.status} and can't take the extraction`, ErrorCategory.USER, [
-          "Pass another name in changeset",
+          `To read the code as it is now, run codebase_extract again with changeset: "${again}"${since ? ` and since: "${since}"` : ""}: '${changeset.name}' stays as the record of what was read when it was made, so a run into it would stage nothing new`,
+          "Then changeset_verify against that new changeset, and changeset_adopt_source_references from it: its references are read from the code as it stands, not from the older record",
         ]);
       }
       // A plan is never the as-built side (#2050): staging into it would declare it a verification record and drop what it plans from what can land.

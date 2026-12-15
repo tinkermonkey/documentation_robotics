@@ -25,8 +25,9 @@ import { stagedSourceReference } from "../../src/core/staged-source-reference.js
 import { clearModelCache } from "../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../src/mcp/tools/model-add.js";
 import { modelUpdateHandler } from "../../src/mcp/tools/model-update.js";
-import { changesetCreateHandler, changesetDeactivateHandler } from "../../src/mcp/tools/changeset-lifecycle.js";
+import { changesetActivateHandler, changesetCreateHandler, changesetDeactivateHandler } from "../../src/mcp/tools/changeset-lifecycle.js";
 import { changesetVerifyHandler } from "../../src/mcp/tools/changeset-verify.js";
+import { adoptSourceReferences } from "../../src/core/source-reference-adoption.js";
 import { changesetAdoptSourceReferencesHandler } from "../../src/mcp/tools/changeset-adopt-source-references.js";
 import { createCodebaseExtractHandler as createRealCodebaseExtractHandler } from "../../src/mcp/tools/codebase-extract.js";
 import { acceptingAgent } from "../helpers/accept-suggestions.js";
@@ -132,6 +133,9 @@ beforeEach(async () => {
   await Model.init(rootPath, { name: "Source Reference Adoption", version: "0.1.0" });
   await writeSession({ active_analyzer: "cbm", selected_at: new Date().toISOString() }, rootPath);
   await writeIndexMeta(META, rootPath, "cbm");
+  // The code the fake graph describes is on disk: adopt copies only references that resolve in the current code (#2275).
+  await mkdirAsync(join(rootPath, "src", "util"), { recursive: true });
+  await writeFile(join(rootPath, HELPERS_FILE), "public class Helpers {\n}\n");
 });
 
 afterEach(async () => {
@@ -998,6 +1002,84 @@ async function plannedReference(planName: string) {
   const plan = (await m.load(planName))!;
   return stagedSourceReference(plan.changes.find((c) => c.type === "add")!.after as any);
 }
+
+describe("adopt and an as-built older than the code (#2275)", () => {
+  it("lists an as-built reference that no longer resolves instead of copying it beside the plan's own, and ids copies it", async () => {
+    const { asBuiltId } = await planAndExtract();
+    // The agent's plan already names where the code is now; the as-built record was read before the move.
+    await writeFile(join(rootPath, "src/util/Strings.java"), "public class Helpers {\n}\n");
+    await writeFile(join(rootPath, HELPERS_FILE), "public class Renamed {\n}\n");
+    ok(await changesetActivateHandler({ changeset: "add-helpers", rootPath }));
+    ok(await modelUpdateHandler({ id: HELPERS, sourceFile: "src/util/Strings.java", sourceSymbol: "Helpers", sourceProvenance: "manual", rootPath } as any));
+    ok(await changesetDeactivateHandler({ rootPath }));
+
+    const result = ok(await changesetAdoptSourceReferencesHandler({ changeset: "add-helpers", against: { changeset: asBuiltId }, rootPath }));
+    expect(result.adopted).toEqual([]);
+    expect(result.counts).toMatchObject({ adopted: 0, written: 0, skipped: 1 });
+    expect(result.skipped).toHaveLength(1);
+    expect(result.skipped[0].planned).toBe(HELPERS);
+    expect(result.skipped[0].reason).toContain(`${HELPERS_FILE}#Helpers no longer resolves in the current code`);
+    expect(result.skipped[0].reason).toContain("the plan's own reference src/util/Strings.java#Helpers does resolve");
+    expect(result.skipped[0].reason).toContain("ids");
+    // Nothing was written: the plan keeps the one that resolves.
+    {
+      const { manager: m } = await manager();
+      const add = (await m.load("add-helpers"))!.changes.find((c) => c.type === "add")!;
+      expect(stagedSourceReference(add.after as any)?.locations).toEqual([{ file: "src/util/Strings.java", symbol: "Helpers" }]);
+    }
+
+    // The agent checked and wants the as-built's reference too: ids copies it.
+    const confirmed = ok(await changesetAdoptSourceReferencesHandler({ changeset: "add-helpers", against: { changeset: asBuiltId }, ids: [HELPERS], rootPath }));
+    expect(confirmed.adopted.map((g: any) => g.planned)).toEqual([HELPERS]);
+  }, 120_000);
+
+  it("lists a reference whose file is gone, and copies one that resolves", async () => {
+    const { asBuiltId } = await planAndExtract();
+    await rm(join(rootPath, HELPERS_FILE));
+    const gone = ok(await changesetAdoptSourceReferencesHandler({ changeset: "add-helpers", against: { changeset: asBuiltId }, rootPath }));
+    expect(gone.adopted).toEqual([]);
+    expect(gone.skipped[0].reason).toContain("no longer resolves in the current code");
+
+    await writeFile(join(rootPath, HELPERS_FILE), "public class Helpers {\n}\n");
+    const back = ok(await changesetAdoptSourceReferencesHandler({ changeset: "add-helpers", against: { changeset: asBuiltId }, rootPath }));
+    expect(back.adopted.map((g: any) => g.planned)).toEqual([HELPERS]);
+  }, 120_000);
+
+  it("lists an as-built reference whose file changed since the record read it when the plan's own reference resolves", async () => {
+    const { asBuiltId } = await planAndExtract();
+    await writeFile(join(rootPath, "src/util/Strings.java"), "public class Helpers {\n}\n");
+    ok(await changesetActivateHandler({ changeset: "add-helpers", rootPath }));
+    ok(await modelUpdateHandler({ id: HELPERS, sourceFile: "src/util/Strings.java", sourceSymbol: "Helpers", sourceProvenance: "manual", rootPath } as any));
+    ok(await changesetDeactivateHandler({ rootPath }));
+    const report = ok(await changesetVerifyHandler({ detail: "full", changeset: "add-helpers", against: { changeset: asBuiltId }, rootPath }));
+    const gaps = report.sourceReferences.missing;
+    expect(gaps).toHaveLength(1);
+
+    const { model, manager: m } = await manager();
+    const plan = (await m.load("add-helpers"))!;
+    const changedSinceRead = { commit: "a".repeat(40), files: (files: string[]) => new Set(files.filter((f) => f === HELPERS_FILE)) };
+    const held = await adoptSourceReferences(model, m, plan, gaps, { changedSinceRead });
+    expect(held.adopted).toEqual([]);
+    expect(held.skipped[0].reason).toContain(`${HELPERS_FILE} changed since the as-built record read it (at aaaaaaa)`);
+    expect(held.skipped[0].reason).toContain("src/util/Strings.java#Helpers resolves");
+
+    // No file changed since: it is copied as before. Nor is a reference held that the plan has no own, resolving reference to compare with.
+    const copied = await adoptSourceReferences(model, m, plan, gaps, { changedSinceRead: { commit: "a".repeat(40), files: () => new Set() } });
+    expect(copied.adopted.map((g) => g.planned)).toEqual([HELPERS]);
+  }, 120_000);
+
+  it("codebase_extract into a decided as-built changeset says which name to run it under next", async () => {
+    const { planId, asBuiltId } = await planAndExtract();
+    await landPlan(planId, asBuiltId);
+    // The plan landed: the changeset is kept as a record of what was read, and a run into it by name is refused.
+    const refused = await extract({ changeset: "add-helpers" });
+    expect(refused.isError).toBe(true);
+    const text = refused.content[0].text;
+    expect(text).toContain("can't take the extraction");
+    expect(text).toContain('changeset: \\"add-helpers-2\\"');
+    expect(text).toContain("changeset_adopt_source_references");
+  }, 120_000);
+});
 
 describe("dr changeset verify --adopt-source-references (the CLI's changeset_adopt_source_references)", () => {
   it("plain verify stays read-only and points at the flag", async () => {
