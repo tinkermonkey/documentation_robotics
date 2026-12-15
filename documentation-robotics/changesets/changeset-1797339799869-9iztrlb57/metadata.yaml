@@ -1,0 +1,14 @@
+id: changeset-1797339799869-9iztrlb57
+name: extract-161f529..86256e0
+description: "As-built record of #2238 for verification against the plan"
+created: 2026-12-15T13:03:20.212Z
+modified: 2026-12-15T13:18:46.978Z
+status: recorded
+baseSnapshot: v2:sha256:33a1a2fbfae916b4b7b4fd01bf307f88e585f500902d6918d8303ba86f4df8b9
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797338361993-xnr661yw5
+scope:
+  since: origin/main
+  codeCommit: 86256e030f966eb5b0214cb07a6da81078d39e01

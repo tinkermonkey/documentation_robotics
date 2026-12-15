@@ -1638,7 +1638,7 @@ application.applicationfunction.fold-into-snapshot:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/core/mutation-handler.ts
+      - file: cli/src/core/staged-snapshot-fold.ts
         symbol: foldIntoSnapshot
   metadata:
     created_at: 2026-11-20T15:04:10.839Z
@@ -1736,7 +1736,7 @@ application.applicationfunction.mutation-handler-execute-update:
   type: applicationfunction
   layer_id: application
   name: MutationHandler executeUpdate
-  description: Execute mutation for update operation. A second update to a base element the changeset already updates is folded into that staged update (its before kept, its after the newer snapshot), as an update to an added element is folded into the add, so one element is one staged update (#2053).
+  description: "Execute mutation for update operation: stage it (folding a repeat into the changeset's add or update of the element), or with no changeset active write the base and stamp metadata.updated_at and version (#2238)."
   source_reference:
     provenance: extracted
     locations:
@@ -3019,7 +3019,7 @@ application.applicationfunction.staged-changeset-storage-add-change:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage addChange
-  description: Add or update a change in the changeset's changes.yaml
+  description: Add a change to the changeset's changes.yaml; an update of an element that already has one staged update rewrites that update (foldIntoStagedUpdate) instead of stacking.
   source_reference:
     provenance: extracted
     locations:
@@ -3036,7 +3036,7 @@ application.applicationfunction.staged-changeset-storage-add-changes:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage addChanges
-  description: Add several changes, and rewrite some staged ones in place, in one write
+  description: Add several changes, and rewrite some staged ones in place, in one write; an update of an element that already has one staged update (earlier, or earlier in the batch) folds into it (foldIntoStagedUpdate).
   source_reference:
     provenance: extracted
     locations:
@@ -38240,4 +38240,38 @@ application.applicationfunction.suggested-link-conflicts:
   metadata:
     created_at: 2026-12-15T01:50:16.251Z
     updated_at: 2026-12-15T01:50:16.251Z
+    version: 1
+application.applicationfunction.stamp-updated-metadata:
+  id: b61436e4-d695-4a94-8c91-46675b25db88
+  path: application.applicationfunction.stamp-updated-metadata
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: stampUpdatedMetadata
+  description: "The element metadata an update leaves: the base's own record carried forward with `updated_at` now and `version` one more. One rule for a landing and for a direct base update (#2136, #2238)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/element.ts
+        symbol: stampUpdatedMetadata
+  metadata:
+    created_at: 2026-12-15T12:39:30.545Z
+    updated_at: 2026-12-15T12:39:30.545Z
+    version: 1
+application.applicationfunction.fold-into-staged-update:
+  id: 4df4adcc-7ea2-4de4-8606-d11777db5f6f
+  path: application.applicationfunction.fold-into-staged-update
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: foldIntoStagedUpdate
+  description: Inside the changeset's write lock, rewrite the element's one staged update when another update of it arrives (its before kept, the new update's changed fields folded into its after), so one element is one staged update whichever caller staged it (#2238).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: foldIntoStagedUpdate
+  metadata:
+    created_at: 2026-12-15T12:39:30.545Z
+    updated_at: 2026-12-15T12:39:30.545Z
     version: 1
