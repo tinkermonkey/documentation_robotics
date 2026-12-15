@@ -44,6 +44,7 @@ import { auditCommand } from "./commands/audit.js";
 import { auditDiffCommand } from "./commands/audit-diff.js";
 import { auditSnapshotsCommand } from "./commands/audit-snapshots.js";
 import { repairAttributeCollisionCommand } from "./commands/repair.js";
+import { mergeModelCommand } from "./commands/merge-model.js";
 import { initTelemetry, startActiveSpan, shutdownTelemetry } from "./telemetry/index.js";
 import { installConsoleInterceptor } from "./telemetry/console-interceptor.js";
 import { getErrorMessage, CLIError } from "./utils/errors.js";
@@ -1073,6 +1074,27 @@ Examples:
     });
   });
 
+// git's custom merge driver for model files (#1937): registered in a clone by #2287
+program
+  .command("merge-model <base> <ours> <theirs> [path]")
+  .description("Merge a model YAML file three ways, as git's merge driver (%O %A %B %P)")
+  .addHelpText(
+    "after",
+    `
+Merges a layer file by element and relationships.yaml by row, field by field, and writes the result
+into <ours>. Exits 0 when the merge is clean; 1 when an entry both sides changed differently is left
+between conflict markers, for you (or the agent) to decide. A file it can't read as a model file
+falls back to git merge-file and exits with its result.
+
+Git configuration (a clone's .git/config, with a .gitattributes line marking the files):
+  [merge "dr-model"]
+    name = Documentation Robotics model merge
+    driver = dr merge-model %O %A %B %P`
+  )
+  .action(async (base: string, ours: string, theirs: string, filePath: string | undefined) => {
+    process.exitCode = await mergeModelCommand(base, ours, theirs, filePath);
+  });
+
 // Changeset subcommands
 changesetCommands(program);
 
@@ -1163,8 +1185,9 @@ analyzerCommands(program);
       // Shutdown telemetry after execution completes
       await shutdownTelemetry();
 
-      // Exit with exit code (keepAlive disabled in exporters prevents hanging)
-      process.exit(exitCode);
+      // Exit with exit code (keepAlive disabled in exporters prevents hanging); a command that
+      // set process.exitCode itself (the merge driver, the chat hook) keeps it
+      process.exit(exitCode !== 0 ? exitCode : Number(process.exitCode ?? 0));
     } else {
       // No telemetry - just parse normally with error handling
       try {

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`dr merge-model %O %A %B [%P]`, a git merge driver for model files (#1937):** it merges a layer file by element key and `relationships.yaml` by row (source, predicate, target), three ways. An entry added or removed on one side is taken; different fields of one entry changed on the two sides merge field by field (0.21.0's `mergeFields`), and the metadata stamps take the later. A field both sides changed to different values, or an edit beside a removal, is never decided: that one entry is left between git's conflict markers, the rest of the file is written merged, and the command exits 1 so git reports a conflict. The result is written sorted, entry by entry. A file it can't parse falls back to `git merge-file` and exits with its result. Registering the driver in a clone is #2287.
+
 ### Changed
 
 - **Layer files are written in id order (#2286):** a layer's element file keeps its entries sorted by key (the element's path, else its id), so two branches that add different elements to one layer change different places in the file and git merges them. Every write goes per entry (`cli/src/core/layer-file-text.ts`): an entry whose data did not change keeps its bytes, a changed one is rewritten where it is, and a new one goes in its place by key. A new file is written sorted. The spec migrations that rewrite layer files write them the same way.
@@ -16,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A command's own exit code survives a telemetry build:** with telemetry built in, the CLI exited 0 after any command that didn't throw, overriding a `process.exitCode` the command set (the chat permission hook's 2, and now the merge driver's conflict).
 - **A verification or upgrade record's `base-index.json` stays out of git (#2298):** `codebase_extract` with `since` and `intent` made an as-built changeset even when nothing was staged, and `git add -A` committed it with a 25k-line `base-index.json`. A record never lands, so its folder now carries a `.gitignore` for that file, whichever way it was made (`codebase_extract`, `changeset_create` and `dr changeset create` with waiting cards, an upgrade). Records already tracked in git stay tracked. `metadata.yaml`, `changes.yaml` and `extraction.json` are still committed, and a plan still commits its own base index.
 - **`codebase_extract` reject works without a run in this worktree (#2281):** a card named `file#symbol` is recorded as named; any other name now fails with what to run (`codebase_extract` with `since` here) instead of "no cards recorded".
 - **Parts of one plan landed on parallel branches merge cleanly (#2167):** a part is named `<plan>-landed-<hash of its changes>`, not the next free `-landed-N`, so two branches no longer give different parts the same name. Each part's record is a file of its own, `landed/<part id>.yaml` in the plan's folder, holding the sequence and content hash of each change that left the plan and the sequence number the removal took; the plan's `metadata.yaml` (`landed:`, `lastSequence`) and its base (`baseSnapshot`, `base-index.json`) are no longer rewritten by a part landing, so the rest reads the landing as content-free drift unless it overlaps what stays. A landed change that git's union merge of `changes.yaml` brings back is dropped on load. Plans whose parts landed before keep their `landed:` list and `-landed-N` names, which still read.
