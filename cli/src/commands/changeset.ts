@@ -3,8 +3,6 @@
  */
 
 import ansis from "ansis";
-import { ignoreRecordBaseIndex } from "../core/changeset-base-index.js";
-import { isRecordPurpose } from "../core/changeset-purpose.js";
 import { Model } from "../core/model.js";
 import { StagingAreaManager } from "../core/staging-area.js";
 import { conflictMessage, conflictsOfOverlaps, mergeSummary } from "../core/landing-merge.js";
@@ -100,7 +98,6 @@ export async function changesetCreateCommand(
 
     // Made from the CLI, unless DrBot (in `dr visualize`) runs this command.
     const changeset = await manager.create(name, description || undefined, resolveOrigin("cli"));
-    if (isRecordPurpose(changeset.purpose ?? "plan")) await ignoreRecordBaseIndex(model.rootPath, changeset.id);
 
     // Activate immediately so add/update/delete commands stage into this changeset
     const previouslyActive = await manager.getActiveId();

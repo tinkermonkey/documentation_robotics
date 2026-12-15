@@ -10,8 +10,6 @@
  * changeset-editing.ts. See docs/CHANGE_MODELING.md.
  */
 
-import { ignoreRecordBaseIndex } from "../../core/changeset-base-index.js";
-import { isRecordPurpose } from "../../core/changeset-purpose.js";
 import { z } from "zod";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
@@ -63,7 +61,6 @@ export async function changesetCreateHandler(args: ChangesetCreateArgs): Promise
     // StagingAreaManager.create: `plan`, `chat` for DrBot, or the extraction's when it is the
     // changeset codebase_extract's waiting cards name.
     const created = await manager.create(args.name, intent, resolveOrigin("plan"));
-    if (isRecordPurpose(created.purpose ?? "plan")) await ignoreRecordBaseIndex(model.rootPath, created.id);
     const changeset = args.dependsOn?.length
       ? await manager.declareDependsOn(created.id, args.dependsOn).catch(async (error) => {
           // A refused declaration leaves no half-made changeset behind.

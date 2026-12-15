@@ -63,6 +63,7 @@ import type { ChangesetOrigin } from "./changeset-review.js";
 import {
   creationPurpose,
   extractionOrigin,
+  isRecordPurpose,
   purposeOf,
   VerificationRecordLandingError,
   UpgradeRecordLandingError,
@@ -384,7 +385,7 @@ export class StagingAreaManager {
     }
     const id = this.generateChangesetId();
     // The base hash is the hash of the base index, so both come from one read of the base.
-    const { captureBaseIndex, writeBaseIndex, snapshotOfIndex } = await import("./changeset-base-index.js");
+    const { captureBaseIndex, writeBaseIndex, ignoreRecordBaseIndex, snapshotOfIndex } = await import("./changeset-base-index.js");
     const baseIndex = await captureBaseIndex(this.model);
     const baseSnapshotId = snapshotOfIndex(baseIndex);
     const declared = purpose ?? (await creationPurpose(this.rootPath, name, origin));
@@ -407,6 +408,9 @@ export class StagingAreaManager {
           "Verify and brief will fall back to what they can tell without it."
       );
     }
+
+    // A record never lands, so its base index stays out of git (#2298).
+    if (isRecordPurpose(declared.purpose)) await ignoreRecordBaseIndex(this.rootPath, changeset.id);
 
     return changeset;
   }

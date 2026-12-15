@@ -5931,7 +5931,6 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               purposeDecision?.declaration ?? extractionPurpose({ since, gitHead: head, previousActive: recordedPrevious })
             );
             created = true;
-            if (isRecordPurpose((await purposeOf(projectRoot, changeset)).purpose)) await ignoreRecordBaseIndex(projectRoot, changeset.id!);
           }
           try {
             // The founding rule at the write: nothing is staged without the agent's decision (#1492).
