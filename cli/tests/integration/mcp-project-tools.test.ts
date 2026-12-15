@@ -563,7 +563,8 @@ describe("project_status over MCP", () => {
     expect(refused.isError).toBe(true);
 
     // It opens every session: the whole answer stays small.
-    expect(JSON.stringify(status).length).toBeLessThan(5000);
+    // The temp folder's absolute path appears in the answer; a macOS one (/private/var/folders/...) is long, so measure without it.
+    expect(JSON.stringify(status).split(testDir).join("").length).toBeLessThan(5000);
     expectCleanStdout(state);
   }, 120000);
 });

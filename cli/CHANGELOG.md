@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-15
+
+Safe upgrades and safe writes: an upgrade no longer blocks a session or lets a checkout build take over the shared DR process, and a landing, an update or a repeat staging keeps another PR's edit and records what changed. `codebase_extract`, `changeset_verify` and `changeset_adopt_source_references` also say more about what they could not confirm. The spec is unchanged (v0.21.0).
+
+**Specification Support:** v0.21.0
+
 ### Added
 
 - **`codebase_extract`'s `acceptLinks` items take a `reason` (#2252):** as a decide item's, it says why you accept the links. It is kept on each staged link's origin (`origin.reason` in the changeset), so the record shows the decision was yours and why. `ChangeOrigin` and its API schema also list `suggestedBy`, which was stored but not described.
