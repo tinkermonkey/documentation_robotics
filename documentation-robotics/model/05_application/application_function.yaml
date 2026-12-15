@@ -30862,7 +30862,7 @@ application.applicationfunction.create-viewer-link-opener:
   type: applicationfunction
   layer_id: application
   name: createViewerLinkOpener
-  description: "Builds the opener the link tools share: it resolves the call's checkout through the registry (registering a repository no project owns yet), starts or finds the central process, honours `restart`, and returns the authenticated link `resolveTarget` chose. Tests inject the regis..."
+  description: "Builds the opener the link tools share: it loads the model, refuses (in an in-process dr mcp, a checkout build) when its CLI is newer than the shared process, before registering anything; resolves the call's checkout through the registry (registering a repository no project owns yet), starts or finds the central process, honours `restart` (never in process), and returns the authenticated link `resolveTarget` chose. Tests inject the registry, the central process, the stop and what this process serves as."
   source_reference:
     provenance: extracted
     locations:
@@ -38316,7 +38316,7 @@ application.applicationfunction.decide-mcp-serving:
   type: applicationfunction
   layer_id: application
   name: decideMcpServing
-  description: "Whether `dr mcp` serves in process or bridges: DR_MCP_IN_PROCESS decides when set (1 in process, 0 bridges), else the binary running it is compared with the installed dr (below), and anything else serves in process."
+  description: "Whether `dr mcp` serves in process or bridges: DR_MCP_IN_PROCESS decides when set (1 in process, 0 bridges), else the binary running it is compared with the installed dr (below), and anything else serves in process. Its startup line says that the viewer tools register and start the shared process only when this build is not newer than it (#2270)."
   source_reference:
     provenance: extracted
     locations:
@@ -38350,7 +38350,7 @@ application.applicationfunction.serving-mode:
   type: applicationfunction
   layer_id: application
   name: servingMode
-  description: "What this process serves as (in process for one `dr mcp` client, or the shared central process), set once at start: project_status reports it as server.serving and the restart advice names the right way to restart."
+  description: "What this process serves as (in process for one `dr mcp` client, or the shared central process), set once at start: project_status reports it as server.serving and the restart advice names the right way to restart; the viewer tools read it to leave the shared process alone when this checkout build is newer (#2270)."
   source_reference:
     provenance: extracted
     locations:
@@ -38427,4 +38427,38 @@ application.applicationfunction.fold-into-staged-update:
   metadata:
     created_at: 2026-12-15T12:39:30.545Z
     updated_at: 2026-12-15T12:39:30.545Z
+    version: 1
+application.applicationfunction.checkout-viewer-refusal:
+  id: b7989af0-54bd-44e1-ae04-ca635337ab28
+  path: application.applicationfunction.checkout-viewer-refusal
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: checkoutViewerRefusal
+  description: "Why an in-process dr mcp must not register its root or start the shared process: the refusal (with how to proceed) when its CLI is newer than the running shared process or, with none running, than the installed dr, and for restart: true; null for a bridged session or a build that is not newer. Registers and starts nothing itself."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/central-viewer.ts
+        symbol: checkoutViewerRefusal
+  metadata:
+    created_at: 2026-12-15T14:39:31.455Z
+    updated_at: 2026-12-15T14:39:31.455Z
+    version: 1
+application.applicationfunction.installed-cli-versions:
+  id: 618c534e-43a5-4acf-9ad2-8069488da0bd
+  path: application.applicationfunction.installed-cli-versions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: installedCliVersions
+  description: The CLI versions of the installed dr's package folders an in-process dr mcp found when it decided to serve in process; what the viewer tools compare a checkout build with when no shared process runs.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/serving-mode.ts
+        symbol: installedCliVersions
+  metadata:
+    created_at: 2026-12-15T14:39:31.455Z
+    updated_at: 2026-12-15T14:39:31.455Z
     version: 1
