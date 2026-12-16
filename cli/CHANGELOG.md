@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-16
+
+Parallel branches merge cleanly: two branches that each land a plan now merge without hand-edited model files. Layer files are written in id order, parts of one plan land in parallel, `dr merge-model` is a git merge driver that each clone registers itself, and a merge that still leaves conflict markers says how to finish. Review fixes after a plan lands go into a second plan. The spec is unchanged (v0.21.0).
+
+**Specification Support:** v0.21.0
+
 ### Added
 
 - **`dr merge-model %O %A %B [%P]`, a git merge driver for model files (#1937):** it merges a layer file by element key and `relationships.yaml` by row (source, predicate, target), three ways. An entry added or removed on one side is taken; different fields of one entry changed on the two sides merge field by field (the landing's `mergeFields`), and the metadata stamps take the later. A field both sides changed to different values, or an edit beside a removal, is never decided: that one entry is left between git's conflict markers, the rest of the file is written merged, and the command exits 1 so git reports a conflict. The result is written sorted, entry by entry. A file it can't parse, or one that isn't a layer file or `relationships.yaml` (the manifest, landing records), falls back to `git merge-file` and exits with its result. See the next entry for registering it.
