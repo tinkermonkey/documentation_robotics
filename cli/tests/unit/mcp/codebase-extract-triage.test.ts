@@ -515,8 +515,17 @@ describe("codebase_extract since: the range's pile", () => {
     changedPlanFile(h);
     const handler = createCodebaseExtractHandler(h.deps);
     const refused = fail(await handler({ reject: [{ files: "src/app/plan.ts", reason: "x" }], preview: true, rootPath }));
-    expect(refused.error).toContain("no cards to reject from");
+    expect(refused.error).toContain("to reject from");
     expect(refused.error).toContain("Run codebase_extract with since");
+  }, SLOW);
+
+  it("a preview of a reject ignores a preview of another range (#2322)", async () => {
+    const h = harness();
+    changedPlanFile(h);
+    const handler = createCodebaseExtractHandler(h.deps);
+    ok(await handler({ since: "main", preview: true, rootPath }));
+    const refused = fail(await handler({ since: "other", reject: [{ files: "src/app/plan.ts", reason: "x" }], preview: true, rootPath }));
+    expect(refused.error).toContain("to reject from");
   }, SLOW);
 
   it("reject by files covers the cards the range changed, and the untouched symbols only with untouched: true (#1648)", async () => {

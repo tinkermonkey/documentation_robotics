@@ -3010,7 +3010,7 @@ function filesReject(
         status: "no-match",
         message: cards.length
           ? `no undecided card of '${changesetName}' is in '${ref.files}'`
-          : `no cards to reject from: '${changesetName}' has no run in this worktree, and no preview at this commit showed cards. ` +
+          : `no cards of '${changesetName}' to reject from: no run in this worktree, and no preview at this commit and range, has shown cards. ` +
             "Run codebase_extract with since (the base commit) and no reject first (or with preview: true and no reject, to see the cards without staging), then reject",
       });
       continue;
@@ -3857,9 +3857,11 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         let elementCodeResolver: (entry: string) => string[] | null = () => null;
         // A preview of a reject with no run's cards in this worktree reads the cards the last preview at this commit showed (#2322):
         // those are the cards the agent was looking at, and nothing is recorded either way.
-        if (rejects && preview && !stored?.cards?.length) {
+        // Only for a reject-only call on no changeset: a call that also runs, or names a changeset, is not about the preview's cards.
+        if (rejects && preview && decisionsOnly && !changeset && !args.changeset && !stored?.cards?.length) {
           const shown = await readJson<StoredCards>(path.join(extractDir(projectRoot), PREVIEW_FILE));
-          if (shown && shown.gitHead === head && shown.cards?.length) stored = shown;
+          const sameRange = args.since === undefined || args.since === (shown?.since ?? undefined);
+          if (shown && shown.gitHead === head && shown.cards?.length && sameRange) stored = shown;
         }
         if (rejects) {
           const changesetLabel = changeset?.name ?? stored?.changesetName ?? name;
