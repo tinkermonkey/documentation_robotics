@@ -1,0 +1,2 @@
+# Documentation Robotics: merge the model files by element and by row (dr merge-model); the clone registers the driver
+model/**/*.yaml merge=dr-model
