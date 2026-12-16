@@ -23734,3 +23734,22 @@ data-model.objectschema.landed-part:
     created_at: 2026-12-15T17:41:08.427Z
     updated_at: 2026-12-15T17:41:08.427Z
     version: 1
+data-model.objectschema.model-merge-conflicts:
+  id: 69fec66c-bb4d-4672-b034-6e3b07e5371f
+  path: data-model.objectschema.model-merge-conflicts
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ModelMergeConflicts
+  description: The model files a merge left with conflict markers, the ones git still holds as unmerged, the merge, rebase or cherry-pick in progress, and this clone's merge driver, attribute and dr-on-PATH state.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/model-merge-conflicts.ts
+        symbol: ModelMergeConflicts
+  metadata:
+    created_at: 2026-12-16T14:44:30.278Z
+    updated_at: 2026-12-16T14:44:30.278Z
+    version: 1

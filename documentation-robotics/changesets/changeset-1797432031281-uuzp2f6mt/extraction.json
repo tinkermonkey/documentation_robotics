@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797432031281-uuzp2f6mt",
+  "changesetName": "extract-ec093ef..25e81af",
+  "gitHead": "25e81af77435b64f4aec9bebf15fc2bad98c6160",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-16T14:41:59.381Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.remove-landings-of",
+      "file": "cli/src/core/landings.ts",
+      "symbol": "removeLandingsOf",
+      "name": "removeLandingsOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.finish-model-merge-steps",
+      "file": "cli/src/core/model-merge-conflicts.ts",
+      "symbol": "finishModelMergeSteps",
+      "name": "finishModelMergeSteps",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.model-merge-conflicts",
+      "file": "cli/src/core/model-merge-conflicts.ts",
+      "symbol": "modelMergeConflicts",
+      "name": "modelMergeConflicts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.model-unparsed-layer-files",
+      "file": "cli/src/core/model.ts",
+      "symbol": "Model.unparsedLayerFiles",
+      "name": "Model.unparsedLayerFiles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.refuse-while-merge-conflicts",
+      "file": "cli/src/mcp/tools/changeset-commit.ts",
+      "symbol": "refuseWhileMergeConflicts",
+      "name": "refuseWhileMergeConflicts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.with-unparsed-note",
+      "file": "cli/src/mcp/tools/project-status.ts",
+      "symbol": "withUnparsedNote",
+      "name": "withUnparsedNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.model-merge-conflicts",
+      "file": "cli/src/core/model-merge-conflicts.ts",
+      "symbol": "ModelMergeConflicts",
+      "name": "ModelMergeConflicts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-keeps-the-earlier-landing-record-when-the-reland-is-6bb1eb88",
+      "file": "cli/tests/unit/mcp/changeset-commit-relayout-reland.test.ts",
+      "symbol": "changeset_commit on a committed changeset (#1662) > keeps the earlier landing record when the reland is refused (#2240)",
+      "name": "changeset_commit on a committed changeset (#1662) > keeps the earlier landing record when the reland is refused (#2240)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-replaces-the-plans-earlier-landing-record-with-the-dee62ee1",
+      "file": "cli/tests/unit/mcp/changeset-commit-relayout-reland.test.ts",
+      "symbol": "changeset_commit on a committed changeset (#1662) > replaces the plan's earlier landing record with the reland's, and names its removal to commit (#2240)",
+      "name": "changeset_commit on a committed changeset (#1662) > replaces the plan's earlier landing record with the reland's, and names its removal to commit (#2240)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-counts-a-file-as-conflicted-only-when-it-has-an-17d38a4b",
+      "file": "cli/tests/unit/mcp/model-merge-conflicts.test.ts",
+      "symbol": "model files a merge left with conflict markers (#2240) > counts a file as conflicted only when it has an opening and a closing marker at line starts",
+      "name": "model files a merge left with conflict markers (#2240) > counts a file as conflicted only when it has an opening and a closing marker at line starts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-finds-the-files-the-merge-in-progress-and-this-d63ab417",
+      "file": "cli/tests/unit/mcp/model-merge-conflicts.test.ts",
+      "symbol": "model files a merge left with conflict markers (#2240) > finds the files, the merge in progress and this clone's driver state",
+      "name": "model files a merge left with conflict markers (#2240) > finds the files, the merge in progress and this clone's driver state",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-gives-the-steps-register-the-driver-re-merge-830a4495",
+      "file": "cli/tests/unit/mcp/model-merge-conflicts.test.ts",
+      "symbol": "model files a merge left with conflict markers (#2240) > gives the steps: register the driver, re-merge with git checkout -m, finish, then check the landing",
+      "name": "model files a merge left with conflict markers (#2240) > gives the steps: register the driver, re-merge with git checkout -m, finish, then check the landing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-makes-finishing-the-merge-project-statuss-next-134e00be",
+      "file": "cli/tests/unit/mcp/model-merge-conflicts.test.ts",
+      "symbol": "model files a merge left with conflict markers (#2240) > makes finishing the merge project_status's next step, and doesn't call the file's order a relayout",
+      "name": "model files a merge left with conflict markers (#2240) > makes finishing the merge project_status's next step, and doesn't call the file's order a relayout",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-names-a-layer-file-that-doesnt-parse-for-ed01f2b6",
+      "file": "cli/tests/unit/mcp/model-merge-conflicts.test.ts",
+      "symbol": "model files a merge left with conflict markers (#2240) > names a layer file that doesn't parse for another reason, whatever the step",
+      "name": "model files a merge left with conflict markers (#2240) > names a layer file that doesn't parse for another reason, whatever the step",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-refuses-a-landing-until-the-merge-is-finished-34b21818",
+      "file": "cli/tests/unit/mcp/model-merge-conflicts.test.ts",
+      "symbol": "model files a merge left with conflict markers (#2240) > refuses a landing until the merge is finished, with the same steps",
+      "name": "model files a merge left with conflict markers (#2240) > refuses a landing until the merge is finished, with the same steps",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-refuses-a-landing-with-the-steps-when-the-d396569e",
+      "file": "cli/tests/unit/mcp/model-merge-conflicts.test.ts",
+      "symbol": "model files a merge left with conflict markers (#2240) > refuses a landing with the steps when the manifest holds markers, which the model can't load with",
+      "name": "model files a merge left with conflict markers (#2240) > refuses a landing with the steps when the manifest holds markers, which the model can't load with",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-registers-the-driver-when-the-models-d2d0df9d",
+      "file": "cli/tests/unit/mcp/model-merge-conflicts.test.ts",
+      "symbol": "model files a merge left with conflict markers (#2240) > registers the driver when the model's .gitattributes doesn't give the files it, even with the driver in .git/config",
+      "name": "model files a merge left with conflict markers (#2240) > registers the driver when the model's .gitattributes doesn't give the files it, even with the driver in .git/config",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-says-markers-git-no-longer-holds-as-unmerged-1418ce2c",
+      "file": "cli/tests/unit/mcp/model-merge-conflicts.test.ts",
+      "symbol": "model files a merge left with conflict markers (#2240) > says markers git no longer holds as unmerged need editing by hand",
+      "name": "model files a merge left with conflict markers (#2240) > says markers git no longer holds as unmerged need editing by hand",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-says-nothing-when-no-model-file-holds-markers",
+      "file": "cli/tests/unit/mcp/model-merge-conflicts.test.ts",
+      "symbol": "model files a merge left with conflict markers (#2240) > says nothing when no model file holds markers",
+      "name": "model files a merge left with conflict markers (#2240) > says nothing when no model file holds markers",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

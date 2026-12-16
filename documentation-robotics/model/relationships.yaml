@@ -4574,6 +4574,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.model
+  target: application.applicationfunction.model-unparsed-layer-files
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.model
   target: application.applicationfunction.model-validate-models-field
   predicate: assigned-to
   layer: application
@@ -15114,12 +15119,27 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collect-model
+  target: application.applicationfunction.finish-model-merge-steps
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-model
   target: application.applicationfunction.get-error-message
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.collect-model
   target: application.applicationfunction.mcp-session-root-checkouts-under
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-model
+  target: application.applicationfunction.model-merge-conflicts
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-model
+  target: application.applicationfunction.model-unparsed-layer-files
   predicate: depends-on
   layer: application
   category: structural
@@ -20002,6 +20022,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.files-to-commit
+  target: application.applicationfunction.landing-file-name-pattern
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.files-to-commit
   target: application.applicationservice.changeset-commit-handler
   predicate: realizes
   layer: application
@@ -20501,6 +20526,18 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.finish-model-merge-steps
+  target: data-model.objectschema.model-merge-conflicts
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.finish-model-merge-steps
+  target: motivation.requirement.model-files-from-parallel-branches-merge-cleanly
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.fit-verify-report
   target: application.applicationfunction.compact-verify-report
@@ -23507,6 +23544,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.land-one
+  target: application.applicationfunction.remove-landings-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.land-one
   target: application.applicationfunction.staging-area-manager-commit
   predicate: depends-on
   layer: application
@@ -26306,6 +26348,23 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.model-merge-conflicts
+  target: data-model.objectschema.model-merge-conflicts
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.model-merge-conflicts
+  target: application.applicationfunction.model-merge-status
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-merge-conflicts
+  target: motivation.requirement.model-files-from-parallel-branches-merge-cleanly
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.model-merge-status
   target: application.applicationfunction.model-git-attributes-path
@@ -29504,6 +29563,18 @@
   layer: application
   category: structural
 - source: application.applicationfunction.prepare-landing
+  target: data-model.objectschema.landing-target
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.prepare-landing
+  target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.prepare-landing
   target: application.applicationfunction.assert-changesets-exist
   predicate: depends-on
   layer: application
@@ -29540,6 +29611,11 @@
   category: structural
 - source: application.applicationfunction.prepare-landing
   target: application.applicationfunction.purpose-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.prepare-landing
+  target: application.applicationfunction.refuse-while-merge-conflicts
   predicate: depends-on
   layer: application
   category: structural
@@ -31511,6 +31587,38 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.refuse-while-merge-conflicts
+  target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.refuse-while-merge-conflicts
+  target: application.applicationfunction.finish-model-merge-steps
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.refuse-while-merge-conflicts
+  target: application.applicationfunction.model-merge-conflicts
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.refuse-while-merge-conflicts
+  target: application.applicationfunction.write-lock-root
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.refuse-while-merge-conflicts
+  target: application.applicationservice.changeset-commit-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.refuse-while-merge-conflicts
+  target: motivation.requirement.model-files-from-parallel-branches-merge-cleanly
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.refused-visualize-options
   target: data-model.objectschema.visualize-options
   predicate: accesses
@@ -32390,6 +32498,33 @@
   target: application.applicationservice.upgrade-command
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.remove-landings-of
+  target: data-model.objectschema.changeset-history-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.remove-landings-of
+  target: application.applicationfunction.landings-dir
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.remove-landings-of
+  target: application.applicationfunction.read-changeset-history-entry
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.remove-landings-of
+  target: application.applicationfunction.read-reconciled-stamp
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.remove-landings-of
+  target: motivation.requirement.model-files-from-parallel-branches-merge-cleanly
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.remove-server-record
   target: data-model.objectschema.remove-server-record-options
@@ -35334,6 +35469,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.set-back-to-staged
+  target: application.dataobject.changeset
+  predicate: accesses
+  layer: application
   category: structural
 - source: application.applicationfunction.set-back-to-staged
   target: application.applicationfunction.model-save-manifest
@@ -38903,6 +39043,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.suggest-next-step
+  target: application.applicationfunction.with-unparsed-note
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.suggest-node-types
   target: application.applicationfunction.find-similar
   predicate: depends-on
@@ -42462,6 +42607,24 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.with-unparsed-note
+  target: data-model.objectschema.next-step
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.with-unparsed-note
+  target: data-model.objectschema.sections
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.with-unparsed-note
+  target: motivation.requirement.model-files-from-parallel-branches-merge-cleanly
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.with-writing-tool
   target: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
@@ -56059,6 +56222,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-keeps-the-earlier-landing-record-when-the-reland-is-6bb1eb88
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-replaces-the-plans-earlier-landing-record-with-the-dee62ee1
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-says-already-landed-when-its-changes-are-in-the-base
   target: application.applicationservice.changeset-commit-handler
   predicate: tests
@@ -56066,6 +56241,18 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-says-its-changes-are-missing-and-offers-reland-then-29241aa3
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-commit-on-a-file-an-earlier-dr-wrote-2118-accepts-relayout-with-landing-and-ignores-it
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-commit-on-a-file-an-earlier-dr-wrote-2118-lands-without-refusing-and-changes-only-its-own-7d1634e9
   target: application.applicationservice.changeset-commit-handler
   predicate: tests
   layer: testing
@@ -81229,6 +81416,66 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-counts-a-file-as-conflicted-only-when-it-has-an-17d38a4b
+  target: application.applicationfunction.model-merge-conflicts
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-finds-the-files-the-merge-in-progress-and-this-d63ab417
+  target: application.applicationfunction.model-merge-conflicts
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-gives-the-steps-register-the-driver-re-merge-830a4495
+  target: application.applicationfunction.finish-model-merge-steps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-makes-finishing-the-merge-project-statuss-next-134e00be
+  target: application.applicationfunction.suggest-next-step
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-names-a-layer-file-that-doesnt-parse-for-ed01f2b6
+  target: application.applicationfunction.with-unparsed-note
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-refuses-a-landing-until-the-merge-is-finished-34b21818
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-refuses-a-landing-with-the-steps-when-the-d396569e
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-registers-the-driver-when-the-models-d2d0df9d
+  target: application.applicationfunction.finish-model-merge-steps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-says-markers-git-no-longer-holds-as-unmerged-1418ce2c
+  target: application.applicationfunction.finish-model-merge-steps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-says-nothing-when-no-model-file-holds-markers
+  target: application.applicationfunction.model-merge-conflicts
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.model-list-orphans-only-lists-the-elements-with-no-relationship-by-layer-and-type-and-nothing-else
   target: application.applicationfunction.model-init
   predicate: tests
@@ -85233,6 +85480,12 @@
   category: structural
 - source: testing.testcasesketch.project-status-reports-the-active-changeset-with-its-change-counts-and-points-at-changeset-brief
   target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-reports-the-viewer
+  target: application.applicationfunction.suggest-next-step
   predicate: tests
   layer: testing
   targetLayer: application

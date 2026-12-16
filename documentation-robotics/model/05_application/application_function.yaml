@@ -38854,3 +38854,105 @@ application.applicationfunction.ensure-merge-rules-for-write:
     created_at: 2026-12-16T12:08:55.177Z
     updated_at: 2026-12-16T12:08:55.177Z
     version: 1
+application.applicationfunction.model-merge-conflicts:
+  id: 0ada3aa1-c2a4-45d9-9858-1a05d8650ab9
+  path: application.applicationfunction.model-merge-conflicts
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: modelMergeConflicts
+  description: "The model files (documentation-robotics/model/**/*.yaml) that hold git conflict markers, whether a git merge or rebase is in progress, and this clone's model merge driver state: what a merge of main left for the agent to finish (#2240)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/model-merge-conflicts.ts
+        symbol: modelMergeConflicts
+  metadata:
+    created_at: 2026-12-16T14:22:22.303Z
+    updated_at: 2026-12-16T14:22:22.303Z
+    version: 1
+application.applicationfunction.finish-model-merge-steps:
+  id: a14059c7-0fd2-472e-9eae-8bb16d85113f
+  path: application.applicationfunction.finish-model-merge-steps
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: finishModelMergeSteps
+  description: "The steps that finish a merge that left conflict markers in model files: register the merge driver when the clone lacks it (project_upgrade with apply: true), re-merge the files with it (git checkout -m), decide each entry still between markers, commit the merge, then changeset_commit_preview on the plan (already-landed: nothing to do; landed-not-in-base: changeset_commit with reland: true). Says to merge main locally, since GitHub's merge button runs no custom driver (#2240)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/model-merge-conflicts.ts
+        symbol: finishModelMergeSteps
+  metadata:
+    created_at: 2026-12-16T14:22:22.303Z
+    updated_at: 2026-12-16T14:22:22.303Z
+    version: 1
+application.applicationfunction.remove-landings-of:
+  id: 7d874038-d489-4f57-9d88-04acb7a49aea
+  path: application.applicationfunction.remove-landings-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: removeLandingsOf
+  description: Removes a changeset's own earlier landing records (its committed entries, and the set-back marker an earlier reland wrote) from model/landings/ and the in-memory history, so a reland replaces its landing record instead of leaving the stale one beside the new (#2240).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landings.ts
+        symbol: removeLandingsOf
+  metadata:
+    created_at: 2026-12-16T14:22:22.303Z
+    updated_at: 2026-12-16T14:22:22.303Z
+    version: 1
+application.applicationfunction.model-unparsed-layer-files:
+  id: 29f9a700-a3a9-4073-94df-e80f709464c9
+  path: application.applicationfunction.model-unparsed-layer-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Model.unparsedLayerFiles
+  description: "The layer files that did not parse when they were loaded (#2240), relative to the project root, with the parser's message: their elements are not in the model. Empty when every file parsed."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/model.ts
+        symbol: Model.unparsedLayerFiles
+  metadata:
+    created_at: 2026-12-16T14:44:30.278Z
+    updated_at: 2026-12-16T14:44:30.278Z
+    version: 1
+application.applicationfunction.refuse-while-merge-conflicts:
+  id: 02f9427d-9b04-44c1-b1f3-ef336733adb4
+  path: application.applicationfunction.refuse-while-merge-conflicts
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: refuseWhileMergeConflicts
+  description: "Refuses changeset_commit and changeset_commit_preview while model files hold git conflict markers (#2240): the model reads without those files' elements (a manifest with markers doesn't load at all), so neither a landing nor the check of a landed plan can be trusted. Checked before anything reads the model, with the steps to finish the merge."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/changeset-commit.ts
+        symbol: refuseWhileMergeConflicts
+  metadata:
+    created_at: 2026-12-16T14:44:30.278Z
+    updated_at: 2026-12-16T14:44:30.278Z
+    version: 1
+application.applicationfunction.with-unparsed-note:
+  id: d1a31ced-e117-454a-8096-d41d02500ec8
+  path: application.applicationfunction.with-unparsed-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withUnparsedNote
+  description: "Layer files that didn't parse (#2240), whatever the step: their elements are missing from every answer until each is fixed."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status.ts
+        symbol: withUnparsedNote
+  metadata:
+    created_at: 2026-12-16T14:44:30.278Z
+    updated_at: 2026-12-16T14:44:30.278Z
+    version: 1

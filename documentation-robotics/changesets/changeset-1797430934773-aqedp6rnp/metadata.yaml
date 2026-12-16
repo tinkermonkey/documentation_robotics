@@ -1,0 +1,10 @@
+id: changeset-1797430934773-aqedp6rnp
+name: finish-model-merge-and-reland
+description: "#2240: an agent whose PR's landing conflicts with main is told exactly what to do. project_status and the landing tools notice model files left with git conflict markers and give the steps to finish the merge with DR's merge driver (register it, re-merge the files with git checkout -m, decide the entries still marked, commit, then preview the plan: already-landed or reland). A reland replaces the plan's own earlier landing record instead of leaving it beside the new one."
+created: 2026-12-16T14:22:14.843Z
+modified: 2026-12-16T14:46:27.400Z
+status: committed
+baseSnapshot: v2:sha256:16a99cb07d0e88b11659f0b76f7f15d56964f450a6b1b5b65fc6dc4654165022
+origin:
+  kind: plan
+purpose: plan
