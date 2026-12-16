@@ -78,7 +78,7 @@ export async function ensureChangesetMergeRule(projectRoot: string): Promise<Mer
  * merge a PR themselves (GitHub's merge button) run no custom driver, so those merges rely on the
  * sorted layout alone.
  *
- * The attribute is a `.gitattributes` inside `documentation-robotics/model/`, which travels with the
+ * The attribute is a `.gitattributes` in `documentation-robotics/` (not in `model/`, whose files an upgrade rehearsal lists), which travels with the
  * model. The registration is per clone: dr writes it wherever it already writes the changesets
  * rule (`project_init`, `project_upgrade`/`dr upgrade`, the first changeset write in a clone), so a
  * fresh clone or worktree gets it on its first write, and `dr upgrade` flags a clone that has the
@@ -86,20 +86,20 @@ export async function ensureChangesetMergeRule(projectRoot: string): Promise<Mer
  * covers them all.
  */
 export const MODEL_DRIVER_NAME = "dr-model";
-export const MODEL_MERGE_RULES = [`*.yaml merge=${MODEL_DRIVER_NAME}`] as const;
+export const MODEL_MERGE_RULES = [`model/**/*.yaml merge=${MODEL_DRIVER_NAME}`] as const;
 
 /**
  * The registered driver: `dr merge-model` when `dr` is on the PATH of the shell git runs the merge
- * in and has the `merge-model` command (an older dr that lacks it would report a conflict with no markers), else git's own line merge of the same three files (`git merge-file`, which writes into %A and
+ * in and has the `merge-model` command (an older dr that lacks it would report a conflict with no markers; it prints its root help for `merge-model --help`, so the probe looks for the command's own usage line), else git's own line merge of the same three files (`git merge-file`, which writes into %A and
  * exits with the number of conflicts), so a machine without dr merges as it did before the driver.
  * Git quotes %O, %A, %B and %P itself.
  */
 export const MODEL_MERGE_DRIVER =
-  "if command -v dr >/dev/null 2>&1 && dr merge-model --help >/dev/null 2>&1; then dr merge-model %O %A %B %P; else git merge-file -L ours -L base -L theirs %A %O %B; fi";
+  "if command -v dr >/dev/null 2>&1 && dr merge-model --help 2>/dev/null | grep -q 'dr merge-model'; then dr merge-model %O %A %B %P; else git merge-file -L ours -L base -L theirs %A %O %B; fi";
 const MODEL_DRIVER_LABEL = "Documentation Robotics model merge";
 
 export function modelGitAttributesPath(projectRoot: string): string {
-  return path.join(projectRoot, "documentation-robotics", "model", ".gitattributes");
+  return path.join(projectRoot, "documentation-robotics", ".gitattributes");
 }
 
 export interface ModelMergeStatus {

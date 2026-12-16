@@ -697,7 +697,8 @@ async function keepDotDrOutOfGit(projectRoot: string, options: UpgradeOptions): 
 
 /**
  * dr writes the files in documentation-robotics/ in its own layout: when the project uses
- * prettier, list the folder in .prettierignore so prettier doesn't reformat them (#1155, #1246).
+ * prettier, list the folder in .prettierignore so prettier doesn't reformat them (#1155, #1246). Also writes the
+ * git merge rules (the changesets union rule, the model merge driver and its registration in this clone).
  */
 async function keepPrettierOffDrFiles(projectRoot: string): Promise<void> {
   try {

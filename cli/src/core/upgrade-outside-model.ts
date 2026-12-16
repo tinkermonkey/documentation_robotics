@@ -57,7 +57,7 @@ export interface OutsideModel {
   /**
    * The model merge driver (#2287): what the upgrade would write so git merges the model files by
    * element and row in this clone. `flagged` is a clone that has the attribute and no (or another)
-   * driver registered: its merges fall back to git's line merge until it is.
+   * driver registered: its merges fall back to git's line merge until it is. A project with neither is listed to add but not flagged.
    */
   mergeDriver?: { attribute?: string; driver?: string; flagged: boolean };
   /** Checks that failed; the upgrade goes on without them */
@@ -135,7 +135,7 @@ export async function scanOutsideModel(
     const missingDriver = merge.driver === "missing" || merge.driver === "stale";
     if (!merge.attribute || missingDriver) {
       outside.mergeDriver = {
-        ...(merge.attribute ? {} : { attribute: "documentation-robotics/model/.gitattributes" }),
+        ...(merge.attribute ? {} : { attribute: "documentation-robotics/.gitattributes" }),
         ...(missingDriver ? { driver: `merge.dr-model.driver = ${MODEL_MERGE_DRIVER}` } : {}),
         flagged: merge.attribute && missingDriver,
       };

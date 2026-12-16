@@ -86,26 +86,26 @@ describe("ensureModelMergeDriver", () => {
   it("writes the attribute and registers the driver, and a second call writes nothing", async () => {
     const first = await ensureModelMergeDriver(root);
     expect(first?.wrote.sort()).toEqual(["attribute", "driver"]);
-    const attrs = await readFile(join(root, "documentation-robotics/model/.gitattributes"), "utf-8");
-    expect(attrs).toContain("*.yaml merge=dr-model");
+    const attrs = await readFile(join(root, "documentation-robotics/.gitattributes"), "utf-8");
+    expect(attrs).toContain("model/**/*.yaml merge=dr-model");
     expect(git(root, "config", "--local", "--get", "merge.dr-model.driver").out.trim()).toBe(MODEL_MERGE_DRIVER);
     expect(git(root, "config", "--local", "--get", "merge.dr-model.name").out.trim()).toBe("Documentation Robotics model merge");
 
     const second = await ensureModelMergeDriver(root);
     expect(second?.wrote).toEqual([]);
-    expect(await readFile(join(root, "documentation-robotics/model/.gitattributes"), "utf-8")).toBe(attrs);
+    expect(await readFile(join(root, "documentation-robotics/.gitattributes"), "utf-8")).toBe(attrs);
     expect(git(root, "config", "--local", "--get-all", "merge.dr-model.driver").out.trim().split("\n")).toHaveLength(1);
   });
 
   it("keeps other lines in the attributes file and replaces a stale driver", async () => {
-    await write("documentation-robotics/model/.gitattributes", "*.md -diff\n");
+    await write("documentation-robotics/.gitattributes", "*.md -diff\n");
     git(root, "config", "merge.dr-model.driver", "dr merge-model %O %A %B");
     expect((await modelMergeStatus(root)).driver).toBe("stale");
     const result = await ensureModelMergeDriver(root);
     expect(result?.wrote.sort()).toEqual(["attribute", "driver"]);
-    const attrs = await readFile(join(root, "documentation-robotics/model/.gitattributes"), "utf-8");
+    const attrs = await readFile(join(root, "documentation-robotics/.gitattributes"), "utf-8");
     expect(attrs).toContain("*.md -diff");
-    expect(attrs).toContain("*.yaml merge=dr-model");
+    expect(attrs).toContain("model/**/*.yaml merge=dr-model");
     expect((await modelMergeStatus(root)).driver).toBe("registered");
   });
 
@@ -190,7 +190,7 @@ describe("git merge through the registered driver", () => {
     await ensureModelMergeDriver(root);
     const bin = join(scratch, "old-bin");
     await mkdir(bin);
-    await writeFile(join(bin, "dr"), "#!/bin/sh\necho \"error: unknown command\" >&2\nexit 1\n");
+    await writeFile(join(bin, "dr"), "#!/bin/sh\necho \"Usage: dr [options] [command]\"\nexit 0\n");
     await chmod(join(bin, "dr"), 0o755);
     const r = await mergeTwoAdds({ ...process.env, PATH: `${bin}:${process.env.PATH}` });
     expect(r.status).not.toBe(0);
