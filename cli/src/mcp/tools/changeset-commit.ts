@@ -647,7 +647,7 @@ export async function landOne(
     // Apply) is an answer, not a failure (#1441).
     const current = await manager.load(changeset.id);
     if (!current) throw refusal(`Changeset '${changeset.name}' is gone.`, ['Use "changeset_list" to find a staged changeset']);
-    if (current.status === "committed") return { already: await alreadyLandedResult(model, current) };
+    if (current.status === "committed") return { already: await alreadyLandedResult(model, current, undefined, options.reland === true) };
     // In the central process, the checkout's open viewers see the commit's progress (issue 1361).
     const progress = createCommitProgressReporter(model.rootPath, changeset.id);
     let landed;

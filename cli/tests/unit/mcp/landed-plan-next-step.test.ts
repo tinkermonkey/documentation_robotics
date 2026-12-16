@@ -14,7 +14,9 @@ import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tool
 import { changesetActivateHandler, changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { changesetUnstageHandler, changesetUpdateHandler } from "../../../src/mcp/tools/changeset-editing.js";
 import { changesetCommitHandler } from "../../../src/mcp/tools/changeset-commit.js";
-import { LANDED_PLAN_NEXT_STEP } from "../../../src/core/changeset-write-refusal.js";
+import { adoptConfirmedReferences } from "../../../src/core/source-reference-adoption.js";
+import { StagingAreaManager } from "../../../src/core/staging-area.js";
+import { ChangesetClosedToWritesError, changesetNotStagedError, LANDED_PLAN_NEXT_STEP } from "../../../src/core/changeset-write-refusal.js";
 
 const text = (result: { content: Array<{ text?: string }> }) => result.content[0].text!;
 /** A refusal: the tool's error answer, with the suggestions it gives. */
@@ -54,6 +56,47 @@ describe("a landed plan's refusals say to start a new plan (#2327)", () => {
     await withLandedPlan(async (rootPath) => {
       const result = await changesetUpdateHandler({ changeset: "first-plan", intent: "more", rootPath });
       expect(refusal(result).suggestions).toContain(LANDED_PLAN_NEXT_STEP);
+    });
+  });
+
+  it("changeset_update refuses a rename and an intent edit, and leaves the landed plan as it was", async () => {
+    await withLandedPlan(async (rootPath) => {
+      const result = await changesetUpdateHandler({ changeset: "first-plan", name: "renamed", rootPath });
+      expect(refusal(result).suggestions).toContain(LANDED_PLAN_NEXT_STEP);
+      clearModelCache();
+      const model = await Model.load(rootPath);
+      const manager = new StagingAreaManager(rootPath, model);
+      expect((await manager.load("first-plan"))?.name).toBe("first-plan");
+    });
+  });
+
+  it("StagingAreaManager.setActive (dr changeset activate) on a landed plan", async () => {
+    await withLandedPlan(async (rootPath) => {
+      const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+      const landed = await manager.load("first-plan");
+      const error = await manager.setActive(landed!.id!).catch((e) => e);
+      expect(error.suggestions).toContain(LANDED_PLAN_NEXT_STEP);
+    });
+  });
+
+  it("a write naming a landed plan that is not the active one (changesetNotStagedError)", () => {
+    const error = changesetNotStagedError({ name: "first-plan", status: "committed" });
+    expect(error).toBeInstanceOf(ChangesetClosedToWritesError);
+    expect(error.suggestions).toContain(LANDED_PLAN_NEXT_STEP);
+  });
+
+  it("a discarded changeset's refusal does not claim it landed", () => {
+    const error = changesetNotStagedError({ name: "gone", status: "discarded" });
+    expect(error.suggestions).not.toContain(LANDED_PLAN_NEXT_STEP);
+  });
+
+  it("changeset_adopt_source_references skips a landed plan with the step", async () => {
+    await withLandedPlan(async (rootPath) => {
+      const model = await Model.load(rootPath);
+      const manager = new StagingAreaManager(rootPath, model);
+      const landed = (await manager.load("first-plan"))!;
+      const result = await adoptConfirmedReferences(model, manager, landed, [{ id: "motivation.goal.clear-wording", sourceFile: "a.ts", sourceSymbol: "a" }] as never);
+      expect(result.skipped[0].reason).toContain(LANDED_PLAN_NEXT_STEP);
     });
   });
 

@@ -42,7 +42,7 @@ export class ChangesetClosedToWritesError extends CLIError {
     /** landing: its landing holds it now; landed: committed; closed: any other status that is not staged. */
     readonly state: "landing" | "landed" | "closed"
   ) {
-    super(message, ErrorCategory.USER, state === "landed" ? [LANDED_PLAN_NEXT_STEP, ...NEXT_STEPS] : NEXT_STEPS);
+    super(message, ErrorCategory.USER, state === "landed" ? [LANDED_PLAN_NEXT_STEP, NEXT_STEPS[0]] : NEXT_STEPS);
     this.name = "ChangesetClosedToWritesError";
   }
 }

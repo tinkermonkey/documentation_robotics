@@ -325,7 +325,7 @@ describe("landing a changeset while writes stage into it (#1437)", () => {
         expect(refusal.isError).toBe(true);
         expect(text(refusal)).toContain("Changeset 'plan' was landed");
         expect(text(refusal)).toContain("another staged");
-        expect(text(refusal)).toContain("changeset_deactivate");
+        expect(text(refusal)).toContain("A landed plan stays a fixed record");
       }
       expect(await baseGoals(rootPath)).toEqual(["motivation.goal.kept"]);
 

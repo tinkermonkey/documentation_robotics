@@ -230,7 +230,7 @@ export const changesetUpdateTool: McpToolDefinition<typeof updateInputSchema> = 
     "Rename a changeset, change its intent (markdown, stored as its description) or its dependsOn (the staged changesets it builds on), or re-baseline it (rebaseline: true): " +
     "take the base model as it is now as its base and get back what moved under it. rebaseline: \"preview\" returns " +
     `the same and writes nothing. What moved is listed ${DRIFT_LIST_LIMIT} entries per list by default (limit, offset; ` +
-    "moved.page has the true totals). Staged changes are untouched. Defaults to the active changeset.",
+    "moved.page has the true totals). Staged changes are untouched. A landed plan is a fixed record and is refused: fixes after it go in a new plan (changeset_create). Defaults to the active changeset.",
   inputSchema: updateInputSchema,
   handler: changesetUpdateHandler,
 };

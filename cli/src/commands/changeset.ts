@@ -1857,7 +1857,7 @@ export async function changesetCommitCommand(
           }
           if (target.status !== "staged") {
             throw new CLIError(
-              `Changeset '${target.name}' is ${target.status}; only a staged changeset can be committed`,
+              `Changeset '${target.name}' is ${target.status === "committed" ? "landed (committed)" : target.status}; only a staged changeset can be committed`,
               ErrorCategory.USER,
               [target.status === "committed" ? LANDED_PLAN_NEXT_STEP : 'Run "dr changeset list" to find a staged changeset']
             );
