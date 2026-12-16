@@ -1,0 +1,10 @@
+id: changeset-1797431201578-7vodte10b
+name: extract-preview-reject-2322
+description: "Fix #2322: a `codebase_extract` reject with `preview: true` reads the cards the last preview showed, else says what to run first. Changes no element's design; adds the two test case sketches that cover it."
+created: 2026-12-16T14:26:41.646Z
+modified: 2026-12-16T14:31:15.862Z
+status: committed
+baseSnapshot: v2:sha256:16a99cb07d0e88b11659f0b76f7f15d56964f450a6b1b5b65fc6dc4654165022
+origin:
+  kind: plan
+purpose: plan

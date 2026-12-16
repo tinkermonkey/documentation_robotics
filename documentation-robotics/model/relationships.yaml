@@ -66152,6 +66152,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-preview-of-a-files-reject-with-no-run-and-no-preview-says-0b66663a
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-preview-of-a-files-reject-works-against-the-cards-the-last-060b02c6
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-preview-of-a-reject-ignores-a-preview-of-another-range-2322
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-since-the-ranges-pile-lists-every-card-when-the-ranges-changed-lines-could-not-be-90ccdaf1
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
