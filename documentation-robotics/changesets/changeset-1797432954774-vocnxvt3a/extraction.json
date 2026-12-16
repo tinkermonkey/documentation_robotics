@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797432954774-vocnxvt3a",
+  "changesetName": "extract-e4b94f0..d7c9e54",
+  "gitHead": "d7c9e5411f34bf6f28b1f37f7525faf964afe8f2",
+  "since": "e4b94f09",
+  "layers": null,
+  "writtenAt": "2026-12-16T14:57:30.537Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.merge-conflict-refusal",
+      "file": "cli/src/core/model-merge-conflicts.ts",
+      "symbol": "mergeConflictRefusal",
+      "name": "mergeConflictRefusal",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-refuses-dr-changeset-commit-with-the-same-steps-89af66f1",
+      "file": "cli/tests/unit/mcp/model-merge-conflicts.test.ts",
+      "symbol": "model files a merge left with conflict markers (#2240) > refuses dr changeset commit with the same steps, before it reads the model",
+      "name": "model files a merge left with conflict markers (#2240) > refuses dr changeset commit with the same steps, before it reads the model",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-refuses-the-landing-the-viewers-apply-makes-a41650c2",
+      "file": "cli/tests/unit/mcp/model-merge-conflicts.test.ts",
+      "symbol": "model files a merge left with conflict markers (#2240) > refuses the landing the viewer's Apply makes (StagingAreaManager.commit), with the same steps",
+      "name": "model files a merge left with conflict markers (#2240) > refuses the landing the viewer's Apply makes (StagingAreaManager.commit), with the same steps",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.staging-area-manager::assigned-to::application.applicationfunction.staging-area-manager-verifications-of",
+    "application.applicationfunction.find-project-root::realizes::application.applicationservice.changeset-commit-command",
+    "application.applicationfunction.lands-empty::realizes::application.applicationservice.changeset-commit-command",
+    "testing.testcasesketch.codebase-extract-decide-and-reject-1896-1867-1877-1870-1861-1907-1861-a-files-reject-leaves-cards-324e39a7::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.codebase-extract-decide-and-reject-1896-1867-1877-1870-1861-1907-1896-a-typed-item-that-names-files-09a1e139::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.codebase-extract-decide-and-reject-1896-1867-1877-1870-1861-1907-1907-decide-with-no-changeset-49769fc5::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-a-bulk-decide-with-attributes-status-91f53de8::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.codebase-extract-intent-and-plan-coverage-plan-compares-with-the-named-plan-and-leaves-the-active-c03d978a::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.codebase-extract-intent-and-plan-coverage-plan-says-the-plan-itself-is-still-active-when-it-was-1761::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.codebase-extract-output-and-decide-cli-0-9-0-a-reject-or-clear-rejected-with-preview-records-clears-3ac6278c::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.codebase-extract-output-and-decide-cli-0-9-0-decide-passes-a-types-required-attributes-and-says-66eee943::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.codebase-extract-output-and-decide-cli-0-9-0-with-a-plans-decide-in-the-same-call-decide-applies-604e9b38::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-refuses-the-landing-the-viewers-apply-makes-a41650c2::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.staging-area-manager-commit"
+  ],
+  "suggestedDeletes": []
+}

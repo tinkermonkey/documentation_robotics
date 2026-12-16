@@ -25189,6 +25189,27 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.merge-conflict-refusal
+  target: application.applicationfunction.finish-model-merge-steps
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.merge-conflict-refusal
+  target: application.applicationfunction.model-merge-conflicts
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.merge-conflict-refusal
+  target: application.applicationservice.changeset-commit-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.merge-conflict-refusal
+  target: motivation.requirement.model-files-from-parallel-branches-merge-cleanly
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.merge-consequence
   target: motivation.requirement.drift-is-known-before-landing
   predicate: satisfies
@@ -26641,6 +26662,12 @@
   target: application.dataobject.graph-model
   predicate: accesses
   layer: application
+  category: structural
+- source: application.applicationfunction.model-unparsed-layer-files
+  target: motivation.requirement.model-files-from-parallel-branches-merge-cleanly
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.model-view
   target: data-model.objectschema.model-view
@@ -31595,6 +31622,11 @@
   category: structural
 - source: application.applicationfunction.refuse-while-merge-conflicts
   target: application.applicationfunction.finish-model-merge-steps
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.refuse-while-merge-conflicts
+  target: application.applicationfunction.merge-conflict-refusal
   predicate: depends-on
   layer: application
   category: structural
@@ -37547,6 +37579,16 @@
   category: structural
 - source: application.applicationfunction.staging-area-manager-commit
   target: application.applicationfunction.landing-merges
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-commit
+  target: application.applicationfunction.merge-conflict-refusal
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-commit
+  target: application.applicationfunction.staging-area-manager-load
   predicate: depends-on
   layer: application
   category: structural
@@ -81472,6 +81514,18 @@
   category: structural
 - source: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-refuses-a-landing-with-the-steps-when-the-d396569e
   target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-refuses-dr-changeset-commit-with-the-same-steps-89af66f1
+  target: application.applicationservice.changeset-commit-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-refuses-the-landing-the-viewers-apply-makes-a41650c2
+  target: application.applicationfunction.staging-area-manager-commit
   predicate: tests
   layer: testing
   targetLayer: application

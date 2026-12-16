@@ -38956,3 +38956,20 @@ application.applicationfunction.with-unparsed-note:
     created_at: 2026-12-16T14:44:30.278Z
     updated_at: 2026-12-16T14:44:30.278Z
     version: 1
+application.applicationfunction.merge-conflict-refusal:
+  id: 5f9c890b-be2e-4977-9df7-b7ffa4e4daf5
+  path: application.applicationfunction.merge-conflict-refusal
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: mergeConflictRefusal
+  description: "Why a landing can't go ahead while model files hold git conflict markers, or nothing when none do (#2240): the one text every landing path refuses with (changeset_commit and its preview, dr changeset commit, the viewer's Apply through StagingAreaManager.commit)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/model-merge-conflicts.ts
+        symbol: mergeConflictRefusal
+  metadata:
+    created_at: 2026-12-16T14:57:53.181Z
+    updated_at: 2026-12-16T14:57:53.181Z
+    version: 1

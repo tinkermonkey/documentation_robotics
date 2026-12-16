@@ -1,0 +1,10 @@
+id: changeset-1797433067698-214enylri
+name: refuse-merge-markers-in-every-landing
+description: "#2240 review fixes after finish-model-merge-and-reland landed: every landing path (changeset_commit and its preview, dr changeset commit, the viewer's Apply through StagingAreaManager.commit) refuses over model files holding git conflict markers with one text, mergeConflictRefusal."
+created: 2026-12-16T14:57:47.767Z
+modified: 2026-12-16T14:58:46.472Z
+status: committed
+baseSnapshot: v2:sha256:263c1469eecd991942e0b53d135f31345ee8b468aadf800d22809f469cea8ece
+origin:
+  kind: plan
+purpose: plan
