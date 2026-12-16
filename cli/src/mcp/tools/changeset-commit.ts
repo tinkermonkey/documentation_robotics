@@ -466,7 +466,7 @@ export async function prepareLanding(
   if (changeset.status === "committed") {
     // A landing whose changes are not in the base (lost in a merge, say) says so and offers reland (#1662).
     const missing = changesMissingFromBase(model, changeset);
-    if (missing.length === 0) return { answer: { ...(await alreadyLandedResult(model, changeset)) } };
+    if (missing.length === 0) return { answer: { ...(await alreadyLandedResult(model, changeset, undefined, args.reland === true)) } };
     if (!args.reland) return { answer: notInBaseResult(changeset, missing) };
     await setBackToStaged(model, changeset, missing.length);
   }
@@ -647,7 +647,7 @@ export async function landOne(
     // Apply) is an answer, not a failure (#1441).
     const current = await manager.load(changeset.id);
     if (!current) throw refusal(`Changeset '${changeset.name}' is gone.`, ['Use "changeset_list" to find a staged changeset']);
-    if (current.status === "committed") return { already: await alreadyLandedResult(model, current) };
+    if (current.status === "committed") return { already: await alreadyLandedResult(model, current, undefined, options.reland === true) };
     // In the central process, the checkout's open viewers see the commit's progress (issue 1361).
     const progress = createCommitProgressReporter(model.rootPath, changeset.id);
     let landed;

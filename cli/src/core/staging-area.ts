@@ -24,6 +24,7 @@ import {
 } from "./active-changeset-marker.js";
 import {
   changesetNotStagedError,
+  LANDED_PLAN_NEXT_STEP,
   landedActiveChangesetError,
   landingLockOwner,
   refuseWhileLanding,
@@ -2124,7 +2125,9 @@ export class StagingAreaManager {
           "can't be made active: it takes no more writes",
         ErrorCategory.USER,
         [
-          'Create a changeset ("changeset_create"; dr changeset create) to keep planning',
+          ...(changeset.status === "committed"
+            ? [LANDED_PLAN_NEXT_STEP]
+            : ['Create a changeset ("changeset_create"; dr changeset create) to keep planning']),
           'Or activate another staged changeset ("changeset_list"; dr changeset list shows them)',
         ]
       );

@@ -19,6 +19,14 @@ import type { LandedNote } from "./active-changeset-marker.js";
 /** The purpose a landing records as its changeset lock's owner. */
 export const LANDING_LOCK_PURPOSE = "landing";
 
+/**
+ * What to do after a plan has landed, said the same everywhere a landed plan is refused (#2327): the
+ * landed plan stays a fixed record, and fixes made after it go into a new, small plan.
+ */
+export const LANDED_PLAN_NEXT_STEP =
+  'A landed plan stays a fixed record. Put fixes made after it landed in a new plan: start one with "changeset_create" ' +
+  "(dr changeset create), stage the fixes, verify it, and land it as the PR's last commit.";
+
 /** What to do instead, for every refusal here. */
 const NEXT_STEPS = [
   'To keep planning, create a changeset ("changeset_create"; dr changeset create), or activate another staged ' +
@@ -34,7 +42,7 @@ export class ChangesetClosedToWritesError extends CLIError {
     /** landing: its landing holds it now; landed: committed; closed: any other status that is not staged. */
     readonly state: "landing" | "landed" | "closed"
   ) {
-    super(message, ErrorCategory.USER, NEXT_STEPS);
+    super(message, ErrorCategory.USER, state === "landed" ? [LANDED_PLAN_NEXT_STEP, NEXT_STEPS[0]] : NEXT_STEPS);
     this.name = "ChangesetClosedToWritesError";
   }
 }

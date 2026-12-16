@@ -37,6 +37,7 @@ import { readStagedSourceReference } from "./staged-source-reference.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 import { existsSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
+import { LANDED_PLAN_NEXT_STEP } from "./changeset-write-refusal.js";
 
 export interface AdoptionResult {
   adopted: SourceReferenceGap[];
@@ -124,8 +125,8 @@ export async function adoptSourceReferences(
       skipped: gaps.map((g) => ({
         planned: g.planned,
         reason:
-          `the plan "${planned.name}" is ${planned.status}, so it can't be staged into: set sourceFile and sourceSymbol ` +
-          "on the element with model_update instead",
+          `the plan "${planned.name}" is ${planned.status === "committed" ? "landed" : planned.status}, so it can't be staged into: ` +
+          (planned.status === "committed" ? LANDED_PLAN_NEXT_STEP : "set sourceFile and sourceSymbol on the element with model_update instead"),
       })),
     };
   }
@@ -243,7 +244,7 @@ export async function adoptConfirmedReferences(
     return {
       confirmed,
       alreadyPresent,
-      skipped: references.map((r) => ({ planned: r.id, reason: `the plan "${planned.name}" is ${planned.status}, so it can't be staged into` })),
+      skipped: references.map((r) => ({ planned: r.id, reason: `the plan "${planned.name}" is ${planned.status === "committed" ? "landed" : planned.status}, so it can't be staged into${planned.status === "committed" ? `: ${LANDED_PLAN_NEXT_STEP}` : ""}` })),
     };
   }
   const graph = await ChangesetGraph.build(model, planned);

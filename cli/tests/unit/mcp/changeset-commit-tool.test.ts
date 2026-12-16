@@ -843,7 +843,7 @@ describe("changeset_commit drift and edge cases", () => {
     expect(parse(await commit(c)).status).toBe("committed");
     const refused = await changesetUpdateHandler({ changeset: "export-orders", rebaseline: true, rootPath } as any);
     expect(refused.isError).toBe(true);
-    expect(text(refused)).toContain("is committed");
+    expect(text(refused)).toContain("is landed (committed)");
     const nothing = await changesetUpdateHandler({ changeset: "export-orders", rootPath } as any);
     expect(text(nothing)).toContain("rebaseline: true");
   });

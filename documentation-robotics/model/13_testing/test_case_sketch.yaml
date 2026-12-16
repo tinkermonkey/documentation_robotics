@@ -76446,3 +76446,237 @@ testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-refus
     created_at: 2026-12-16T14:57:53.182Z
     updated_at: 2026-12-16T14:57:53.182Z
     version: 1
+testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-a-discarded-changesets-refusal-does-not-claim-ac47790f:
+  id: ec39c50a-50f9-4f95-baef-b8c369d2f7af
+  path: testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-a-discarded-changesets-refusal-does-not-claim-ac47790f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a landed plan's refusals say to start a new plan (#2327) > a discarded changeset's refusal does not claim it landed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/landed-plan-next-step.test.ts
+        symbol: a landed plan's refusals say to start a new plan (#2327) > a discarded changeset's refusal does not claim it landed
+  metadata:
+    created_at: 2026-12-16T17:58:33.830Z
+    updated_at: 2026-12-16T17:58:33.830Z
+    version: 1
+testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-a-write-naming-a-landed-plan-that-is-not-the-78b914d1:
+  id: 1d133252-e13f-4ca9-8b03-4b879906c3f6
+  path: testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-a-write-naming-a-landed-plan-that-is-not-the-78b914d1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a landed plan's refusals say to start a new plan (#2327) > a write naming a landed plan that is not the active one (changesetNotStagedError)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/landed-plan-next-step.test.ts
+        symbol: a landed plan's refusals say to start a new plan (#2327) > a write naming a landed plan that is not the active one (changesetNotStagedError)
+  metadata:
+    created_at: 2026-12-16T17:58:33.830Z
+    updated_at: 2026-12-16T17:58:33.830Z
+    version: 1
+testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-activate:
+  id: f8514a89-e460-447c-9b48-c31bd26b6be0
+  path: testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-activate
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a landed plan's refusals say to start a new plan (#2327) > changeset_activate
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/landed-plan-next-step.test.ts
+        symbol: a landed plan's refusals say to start a new plan (#2327) > changeset_activate
+  metadata:
+    created_at: 2026-12-16T17:58:33.831Z
+    updated_at: 2026-12-16T17:58:33.831Z
+    version: 1
+testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-adopt-source-references-skips-a-502e5acd:
+  id: 344f95cf-c375-4fe7-9726-4f2e8f9d2f01
+  path: testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-adopt-source-references-skips-a-502e5acd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a landed plan's refusals say to start a new plan (#2327) > changeset_adopt_source_references skips a landed plan with the step
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/landed-plan-next-step.test.ts
+        symbol: a landed plan's refusals say to start a new plan (#2327) > changeset_adopt_source_references skips a landed plan with the step
+  metadata:
+    created_at: 2026-12-16T17:58:33.831Z
+    updated_at: 2026-12-16T17:58:33.831Z
+    version: 1
+testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-commit-says-it-again-and-says-what-1af9a506:
+  id: f6a4a903-3196-4fc7-8440-0898e1fdb81c
+  path: testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-commit-says-it-again-and-says-what-1af9a506
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a landed plan's refusals say to start a new plan (#2327) > changeset_commit says it again, and says what to do for a fix, not a lost landing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/landed-plan-next-step.test.ts
+        symbol: a landed plan's refusals say to start a new plan (#2327) > changeset_commit says it again, and says what to do for a fix, not a lost landing
+  metadata:
+    created_at: 2026-12-16T17:58:33.831Z
+    updated_at: 2026-12-16T17:58:33.831Z
+    version: 1
+testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-commit-with-reland-true-refused-4858fff4:
+  id: fd3f0063-a713-4bfb-91ca-3e2d2251d052
+  path: testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-commit-with-reland-true-refused-4858fff4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a landed plan's refusals say to start a new plan (#2327) > changeset_commit with reland: true, refused because the landing is present"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/landed-plan-next-step.test.ts
+        symbol: "a landed plan's refusals say to start a new plan (#2327) > changeset_commit with reland: true, refused because the landing is present"
+  metadata:
+    created_at: 2026-12-16T17:58:33.831Z
+    updated_at: 2026-12-16T17:58:33.831Z
+    version: 1
+testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-commits-landed-not-in-base-answer-fc6dbaa9:
+  id: a138a303-db8a-4349-b742-f1564b23f1b0
+  path: testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-commits-landed-not-in-base-answer-fc6dbaa9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a landed plan's refusals say to start a new plan (#2327) > changeset_commit's landed-not-in-base answer separates a lost landing from a fix
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/landed-plan-next-step.test.ts
+        symbol: a landed plan's refusals say to start a new plan (#2327) > changeset_commit's landed-not-in-base answer separates a lost landing from a fix
+  metadata:
+    created_at: 2026-12-16T17:58:33.831Z
+    updated_at: 2026-12-16T17:58:33.831Z
+    version: 1
+testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-unstage:
+  id: 362e28e3-956f-44d4-8d0f-351f45da0e1d
+  path: testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-unstage
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a landed plan's refusals say to start a new plan (#2327) > changeset_unstage
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/landed-plan-next-step.test.ts
+        symbol: a landed plan's refusals say to start a new plan (#2327) > changeset_unstage
+  metadata:
+    created_at: 2026-12-16T17:58:33.831Z
+    updated_at: 2026-12-16T17:58:33.831Z
+    version: 1
+testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-update:
+  id: 4d2daff0-99af-439f-9944-0e0246cef455
+  path: testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-update
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a landed plan's refusals say to start a new plan (#2327) > changeset_update
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/landed-plan-next-step.test.ts
+        symbol: a landed plan's refusals say to start a new plan (#2327) > changeset_update
+  metadata:
+    created_at: 2026-12-16T17:58:33.831Z
+    updated_at: 2026-12-16T17:58:33.831Z
+    version: 1
+testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-update-refuses-a-rename-and-an-e821a5e1:
+  id: e3c0d861-6438-4fed-acba-40b3a5c4799f
+  path: testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-update-refuses-a-rename-and-an-e821a5e1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a landed plan's refusals say to start a new plan (#2327) > changeset_update refuses a rename and an intent edit, and leaves the landed plan as it was
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/landed-plan-next-step.test.ts
+        symbol: a landed plan's refusals say to start a new plan (#2327) > changeset_update refuses a rename and an intent edit, and leaves the landed plan as it was
+  metadata:
+    created_at: 2026-12-16T17:58:33.831Z
+    updated_at: 2026-12-16T17:58:33.831Z
+    version: 1
+testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-model-add-and-relationship-add-staging-into-944a213d:
+  id: e6f7d28e-ef21-4731-98ad-7b4bdf47b01e
+  path: testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-model-add-and-relationship-add-staging-into-944a213d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a landed plan's refusals say to start a new plan (#2327) > model_add and relationship_add staging into the landed active plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/landed-plan-next-step.test.ts
+        symbol: a landed plan's refusals say to start a new plan (#2327) > model_add and relationship_add staging into the landed active plan
+  metadata:
+    created_at: 2026-12-16T17:58:33.831Z
+    updated_at: 2026-12-16T17:58:33.831Z
+    version: 1
+testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-staging-area-manager-set-active-dr-changeset-4fd6ecfc:
+  id: f17c4db3-6521-4440-9909-5fc696b59665
+  path: testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-staging-area-manager-set-active-dr-changeset-4fd6ecfc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a landed plan's refusals say to start a new plan (#2327) > StagingAreaManager.setActive (dr changeset activate) on a landed plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/landed-plan-next-step.test.ts
+        symbol: a landed plan's refusals say to start a new plan (#2327) > StagingAreaManager.setActive (dr changeset activate) on a landed plan
+  metadata:
+    created_at: 2026-12-16T17:58:33.831Z
+    updated_at: 2026-12-16T17:58:33.831Z
+    version: 1
+testing.testcasesketch.landing-a-changeset-while-writes-stage-into-it-1437-refuses-writes-after-landing-the-active-555ba985:
+  id: 45edd3ec-fb22-4c1c-bb8f-5c9362a975a9
+  path: testing.testcasesketch.landing-a-changeset-while-writes-stage-into-it-1437-refuses-writes-after-landing-the-active-555ba985
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a changeset while writes stage into it (#1437) > refuses writes after landing the active changeset, until a changeset is created or the checkout deactivates
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/staging-area-landing-serializes-writes.test.ts
+        symbol: landing a changeset while writes stage into it (#1437) > refuses writes after landing the active changeset, until a changeset is created or the checkout deactivates
+  metadata:
+    created_at: 2026-12-16T17:58:33.831Z
+    updated_at: 2026-12-16T17:58:33.831Z
+    version: 1

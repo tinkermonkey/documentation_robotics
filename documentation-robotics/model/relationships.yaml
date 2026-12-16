@@ -23639,6 +23639,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.landed-plan-next-step
+  target: application.applicationservice.changeset-activate-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.landing-conflict-error
   target: application.applicationfunction.landing-conflicts
   predicate: depends-on

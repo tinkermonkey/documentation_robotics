@@ -18,6 +18,7 @@ import { CANONICAL_LAYER_NAMES } from "../../core/layers.js";
 import { AnnotationStore } from "../../core/annotation-store.js";
 import { landingFileNamePattern } from "../../core/landings.js";
 import type { StagingAreaManager } from "../../core/staging-area.js";
+import { LANDED_PLAN_NEXT_STEP } from "../../core/changeset-write-refusal.js";
 import { runGit, type GitRunner } from "./codebase-shared.js";
 
 export interface AlreadyLanded {
@@ -27,6 +28,10 @@ export interface AlreadyLanded {
   /** When it landed: the manifest's history, else the changeset's last change. */
   landedAt?: string;
   nothingToDo: string;
+  /** What to do for a fix made after the landing (#2327): a new plan, landed last. */
+  next: string;
+  /** Said when reland: true was passed: why it was not applied. */
+  relandRefused?: string;
   /** What was compared with the base to say so (#2259): each change checked, updates by the fields they changed. */
   compared: ComparedWithBase;
   /** The model files its changes are in, and its own folder, relative to the project root. */
@@ -128,7 +133,8 @@ function describeCompared(compared: ComparedWithBase): string {
 export async function alreadyLandedResult(
   model: Model,
   changeset: Changeset,
-  git: GitRunner = runGit
+  git: GitRunner = runGit,
+  reland = false
 ): Promise<AlreadyLanded> {
   const landedAt =
     [...(model.manifest.changeset_history ?? [])]
@@ -152,6 +158,14 @@ export async function alreadyLandedResult(
     nothingToDo:
       `'${changeset.name}' is already landed${landedAt ? ` (at ${landedAt})` : ""}: its changes are in the base model, so ` +
       `there is nothing to land. This is the changeset that was named, not a wrong one. Compared with the base: ${describeCompared(compared)}.`,
+    next: LANDED_PLAN_NEXT_STEP,
+    ...(reland
+      ? {
+          relandRefused:
+            `reland: true was not applied: the landing of '${changeset.name}' is present in the base model, and a reland lands a plan again ` +
+            `only when its changes are missing from the base. ${LANDED_PLAN_NEXT_STEP}`,
+        }
+      : {}),
     compared,
     files,
     git: !status.ok
@@ -292,6 +306,7 @@ export function notInBaseResult(changeset: Changeset, missing: string[], listed 
     next:
       `If they should be there, changeset_commit with changeset: "${changeset.name}" and reland: true sets it back to staged ` +
       "and lands it again, replacing its earlier landing record. Check the missing changes first: one a later change undid would be put back, and an update to a field the base has edited since is refused as a conflict, naming the field. " +
-      "A landing lost to a merge of main is usually a merge without DR's model merge driver: project_status says how to finish one that left conflict markers.",
+      "A landing lost to a merge of main is usually a merge without DR's model merge driver: project_status says how to finish one that left conflict markers. " +
+      `For a fix made after the landing, not a lost landing: ${LANDED_PLAN_NEXT_STEP}`,
   };
 }

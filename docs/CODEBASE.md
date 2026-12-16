@@ -267,6 +267,8 @@ The audit command outputs directly to console (text format) or to the specified 
 
 Key files: `cli/src/commands/changeset.ts`, `cli/src/core/staged-changeset-storage.ts`, `cli/src/core/staging-area.ts`
 
+**A landed plan is a fixed record (#2327).** Review fixes made after a plan lands go into a new, small plan (`changeset_create`, stage the fixes, verify it) landed as the PR's last commit; the landed plan is never reopened and `reland` never amends it. Every refusal on a landed plan says so with `LANDED_PLAN_NEXT_STEP` (`cli/src/core/changeset-write-refusal.ts`): `changeset_activate`, `changeset_update` (name, intent, `dependsOn` and re-baselining), `changeset_unstage`, staging from `model_add` / `relationship_add` and the rest (`changesetNotStagedError`, `landedActiveChangesetError`), and `dr changeset commit`. `changeset_commit` answers `already-landed` with the step in `next`; with `reland: true` and the landing present it adds `relandRefused`, since a reland is only for a landing missing from the base (`landed-not-in-base`, whose `next` separates the two cases).
+
 See `docs/CHANGE_MODELING.md` for how changesets are planned, verified and landed. For the tools, see the dr MCP server's changeset tools (`changeset_create` … `changeset_commit`) and `dr changeset --help`.
 
 ## Store Candidates (files that are not code)
