@@ -124,3 +124,50 @@ export async function writeLanding(
   existing?.add(name);
   return true;
 }
+
+/**
+ * Removes a changeset's earlier landing records once it has landed again (#2240): its `committed`
+ * files other than `keep` (the landing just written), and the `discarded` files older relands wrote
+ * after its first landing (a changeset is set back to staged only once it has landed, so a discard
+ * of the same name after that is the marker). A reland lands the plan again; leaving the earlier
+ * record beside the new one said it landed twice, and a record a merge of main brought back was
+ * removed by hand. A record carrying a `reconciled` stamp stays unless the new landing made one:
+ * it is the drift baseline. A file this CLI cannot read is left alone.
+ *
+ * @returns the removed files, relative to the project root
+ */
+export async function removeLandingsOf(
+  rootPath: string,
+  name: string,
+  options: { keep: string; restamped: boolean }
+): Promise<string[]> {
+  const dir = landingsDir(rootPath);
+  let names: string[];
+  try {
+    names = (await fs.readdir(dir)).filter((f) => f.endsWith(".yaml") && f !== options.keep).sort();
+  } catch {
+    return [];
+  }
+  const own: Array<{ file: string; entry: ChangesetHistoryEntry; stamped: boolean }> = [];
+  for (const file of names) {
+    try {
+      const data = parse(await fs.readFile(path.join(dir, file), "utf-8")) as Record<string, unknown> | null;
+      const entry = readChangesetHistoryEntry(data);
+      if (entry?.name === name) own.push({ file, entry, stamped: Boolean(readReconciledStamp(data?.reconciled)) });
+    } catch {
+      // A damaged file is left alone
+    }
+  }
+  const firstLanding = own
+    .filter((o) => o.entry.action === "committed")
+    .map((o) => o.entry.committed_at)
+    .sort()[0];
+  if (firstLanding === undefined) return [];
+  const removed = own.filter(
+    (o) =>
+      (o.entry.action === "committed" && (!o.stamped || options.restamped)) ||
+      (o.entry.action === "discarded" && o.entry.committed_at > firstLanding)
+  );
+  for (const { file } of removed) await fs.rm(path.join(dir, file), { force: true });
+  return removed.map((o) => path.relative(rootPath, path.join(dir, o.file)));
+}

@@ -338,8 +338,8 @@ export function suggestNextStep(s: Sections, ctx: { root: string; rootPath?: str
       ? driftAsInformation(s)
       : undefined;
   const informed = info ? { ...picked, info } : picked;
-  const step = withUnreadableNote(
-    withUntrackedNote(withLegacyMarkerNote(withServerNote(withIndexNote(informed, s), s), s), s),
+  const step = withUnparsedNote(
+    withUnreadableNote(withUntrackedNote(withLegacyMarkerNote(withServerNote(withIndexNote(informed, s), s), s), s), s),
     s
   );
   if (!ctx.rootPath) return step;
@@ -436,6 +436,18 @@ function withUnreadableNote(step: NextStep, s: Sections): NextStep {
   return { ...step, summary: `${step.summary} Also: changeset '${first.id}' could not be read and is not in the lists${more}: ${first.error.split("\n")[0]}` };
 }
 
+/** Layer files that didn't parse (#2240), whatever the step: their elements are missing from every answer until each is fixed. */
+function withUnparsedNote(step: NextStep, s: Sections): NextStep {
+  const unparsed = s.model.status === "present" ? s.model.unparsedFiles : undefined;
+  if (!unparsed?.length) return step;
+  const first = unparsed[0];
+  const more = unparsed.length > 1 ? ` (and ${unparsed.length - 1} more in model.unparsedFiles)` : "";
+  return {
+    ...step,
+    summary: `${step.summary} Also: ${first.file} doesn't parse${more}, so its elements are missing from the model: ${first.error}. Fix the file so it parses, then call project_status again.`,
+  };
+}
+
 /** The restart advice for the process answering (central, or in-process). */
 const restart = (stale?: { changedAt?: string } | null): string => restartServer(stale?.changedAt ? { reason: "rewritten" } : null);
 
@@ -478,6 +490,16 @@ function pickNextStep(s: Sections, root: string, task?: StatusTask): NextStep {
   }
   if (model.status === "error") {
     return { summary: `The model could not be read: ${model.error}`, tool: null };
+  }
+  // A merge that left conflict markers in model files comes first: until it is finished the model
+  // reads without those files' elements, so nothing else the status says can be trusted (#2240).
+  if (model.status === "present" && model.mergeConflicts) {
+    const { driver, attribute } = model.mergeConflicts;
+    const register = driver === "missing" || driver === "stale" || (driver !== "no-repo" && !attribute);
+    return {
+      summary: model.mergeConflicts.steps,
+      ...(register ? { tool: "project_upgrade", args: { apply: true } } : { tool: null }),
+    };
   }
 
   // A server process older than the installed CLI, when the spec versions disagree: the fix is a

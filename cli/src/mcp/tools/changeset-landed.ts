@@ -76,6 +76,8 @@ export interface LandingWrites {
   annotationsLanded?: boolean;
   /** Kept as-built changesets the landing marked recorded. */
   recordedChangesetIds?: string[];
+  /** A reland's earlier landing records it removed, relative to the project root (#2240). */
+  replacedLandings?: string[];
 }
 
 /**
@@ -95,6 +97,7 @@ export async function filesToCommit(rootPath: string, changeset: Changeset, writ
     files.add(path.join(landings, writes.landingFile === true ? landingFileNamePattern(changeset.name) : writes.landingFile));
   }
   for (const id of writes?.recordedChangesetIds ?? []) files.add(path.join("documentation-robotics", "changesets", id));
+  for (const file of writes?.replacedLandings ?? []) files.add(file);
   if (writes?.annotationsLanded) files.add(path.join("documentation-robotics", "annotations"));
   return [...files].sort();
 }
@@ -287,7 +290,8 @@ export function notInBaseResult(changeset: Changeset, missing: string[], listed 
       `'${changeset.name}' is marked landed, but ${missing.length} of its ${changeset.changes.length} change(s) are not in the base model ` +
       "(a landing lost in a merge or reset of the model files, or later changes that undid them: a field of an update edited since counts). Nothing was changed.",
     next:
-      `If they should be there, changeset_commit with changeset: "${changeset.name}" and reland: true sets it back to staged, ` +
-      "recording that in the history, and lands it again. Check the missing changes first: one a later change undid would be put back, and an update to a field the base has edited since is refused as a conflict, naming the field.",
+      `If they should be there, changeset_commit with changeset: "${changeset.name}" and reland: true sets it back to staged ` +
+      "and lands it again, replacing its earlier landing record. Check the missing changes first: one a later change undid would be put back, and an update to a field the base has edited since is refused as a conflict, naming the field. " +
+      "A landing lost to a merge of main is usually a merge without DR's model merge driver: project_status says how to finish one that left conflict markers.",
   };
 }

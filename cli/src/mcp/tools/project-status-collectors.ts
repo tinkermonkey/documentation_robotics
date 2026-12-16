@@ -7,6 +7,7 @@
  */
 
 import { unsortedLayerFiles } from "../../core/model-relayout.js";
+import { finishModelMergeSteps, modelMergeConflicts, type ModelMergeConflicts } from "../../core/model-merge-conflicts.js";
 import { acceptedGapInfo } from "../../validators/accepted-gap-info.js";
 import { readdir, realpath } from "node:fs/promises";
 import path from "node:path";
@@ -157,6 +158,13 @@ export type ModelSection =
        * branches that add elements to one collide where it ends. Absent when every file is in order.
        */
       layout?: { unsorted: number; note: string };
+      /**
+       * Model files a git merge left with conflict markers (#2240): such a file doesn't parse, so the
+       * model reads without its elements. `steps` says how to finish the merge; nextStep gives them first.
+       */
+      mergeConflicts?: ModelMergeConflicts & { steps: string };
+      /** Layer files that didn't parse for another reason (#2240): their elements are missing from the model until each is fixed. */
+      unparsedFiles?: Array<{ file: string; error: string }>;
       loadError?: string;
     };
 
@@ -192,8 +200,24 @@ export async function collectModel(ctx: StatusContext): Promise<ModelSection> {
   } catch (error) {
     section.loadError = getErrorMessage(error);
   }
+  const projectRoot = path.dirname(path.dirname(ctx.modelDir));
   try {
-    const unsorted = await unsortedLayerFiles(path.dirname(path.dirname(ctx.modelDir)));
+    const conflicts = await modelMergeConflicts(projectRoot);
+    if (conflicts) section.mergeConflicts = { ...conflicts, steps: finishModelMergeSteps(conflicts) };
+  } catch {
+    // The check is advice: a model folder it can't read leaves the section without it
+  }
+  try {
+    const conflicted = new Set(section.mergeConflicts?.files ?? []);
+    const unparsed = (await ctx.model()).unparsedLayerFiles().filter((u) => !conflicted.has(u.file));
+    if (unparsed.length > 0) section.unparsedFiles = unparsed.map((u) => ({ file: u.file, error: u.error.split("\n")[0] }));
+  } catch {
+    // A model that doesn't load says so in loadError
+  }
+  try {
+    // A file with conflict markers reads as out of order; the merge, not a relayout, is its fix.
+    const conflicted = new Set(section.mergeConflicts?.files ?? []);
+    const unsorted = (await unsortedLayerFiles(projectRoot)).filter((file) => !conflicted.has(file));
     if (unsorted.length > 0) {
       section.layout = {
         unsorted: unsorted.length,

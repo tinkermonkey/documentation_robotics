@@ -1,11 +1,11 @@
 /**
  * changeset_commit lands on a file an earlier dr wrote without re-laying it out or refusing (#2118;
  * it refused before, #1651); and on a committed changeset whose changes are not in the base, says
- * so and offers reland: true (#1662).
+ * so and offers reland: true (#1662), whose landing replaces the plan's earlier landing record (#2240).
  */
 
 import { describe, it, expect } from "bun:test";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
@@ -33,6 +33,7 @@ async function withProject(test: (rootPath: string) => Promise<void>): Promise<v
 }
 
 const driverFile = (root: string) => join(root, "documentation-robotics", "model", "01_motivation", "driver.yaml");
+const landingsDir = (root: string) => join(root, "documentation-robotics", "model", "landings");
 const goalFile = (root: string) => join(root, "documentation-robotics", "model", "01_motivation", "goal.yaml");
 
 describe("changeset_commit on a file an earlier dr wrote (#2118)", () => {
@@ -99,6 +100,52 @@ describe("changeset_commit on a committed changeset (#1662)", () => {
       expect(await readFile(goalFile(rootPath), "utf8")).toContain("clear-wording");
       clearModelCache();
       expect(parse(await changesetCommitHandler({ changeset: "add-goal", rootPath })).status).toBe("already-landed");
+    });
+  });
+  it("replaces the plan's earlier landing record with the reland's, and names its removal to commit (#2240)", async () => {
+    await withProject(async (rootPath) => {
+      await landed(rootPath);
+      const before = (await readdir(landingsDir(rootPath))).filter((f) => f.includes("add-goal"));
+      expect(before).toHaveLength(1);
+      // A record an earlier reland wrote (dr before 0.22.0 set the plan back with a discarded entry).
+      const marker = "29991231T000000000Z-discarded-add-goal.yaml";
+      await writeFile(join(landingsDir(rootPath), marker), "name: add-goal\ncommitted_at: 2999-12-31T00:00:00.000Z\naction: discarded\n");
+      // Another plan's record stays.
+      const other = "20000101T000000000Z-committed-other-plan.yaml";
+      await writeFile(join(landingsDir(rootPath), other), "name: other-plan\ncommitted_at: 2000-01-01T00:00:00.000Z\naction: committed\n");
+      await writeFile(goalFile(rootPath), "{}\n");
+      clearModelCache();
+
+      const again = parse(await changesetCommitHandler({ changeset: "add-goal", reland: true, rootPath }));
+      expect(again.status).toBe("committed");
+      const after = (await readdir(landingsDir(rootPath))).filter((f) => f.includes("add-goal"));
+      expect(after).toHaveLength(1);
+      expect(after[0]).toContain("-committed-add-goal");
+      expect(after[0]).not.toBe(before[0]);
+      expect(await readdir(landingsDir(rootPath))).toContain(other);
+
+      const removed = [before[0], marker].map((f) => join("documentation-robotics", "model", "landings", f));
+      expect(again.replacedLandings.files.sort()).toEqual(removed.sort());
+      for (const file of removed) expect(again.filesToCommit).toContain(file);
+      expect(again.filesToCommit).toContain(join("documentation-robotics", "model", "landings", after[0]));
+
+      clearModelCache();
+      const model = await Model.load(rootPath);
+      const history = (model.manifest.changeset_history ?? []).filter((e) => e.name === "add-goal");
+      expect(history.map((e) => e.action)).toEqual(["committed"]);
+    });
+  });
+  it("keeps the earlier landing record when the reland is refused (#2240)", async () => {
+    await withProject(async (rootPath) => {
+      await landed(rootPath);
+      const before = (await readdir(landingsDir(rootPath))).filter((f) => f.includes("add-goal"));
+      await writeFile(goalFile(rootPath), "{}\n");
+      // The goal's layer can't be written: the reland's landing fails validation-free, at the save.
+      await writeFile(join(rootPath, "documentation-robotics", "model", "01_motivation", "goal.yaml"), "motivation.goal.x: [unclosed\n");
+      clearModelCache();
+      const refused = await changesetCommitHandler({ changeset: "add-goal", reland: true, rootPath });
+      expect(refused.isError).toBe(true);
+      expect((await readdir(landingsDir(rootPath))).filter((f) => f.includes("add-goal"))).toEqual(before);
     });
   });
 });

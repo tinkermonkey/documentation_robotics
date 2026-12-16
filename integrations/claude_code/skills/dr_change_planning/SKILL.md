@@ -355,6 +355,19 @@ A changeset is for a change to the model; a change to behavior only, which leave
    A model with none yet counts drift from its last commit, so committing the landed plan resets
    it. `changeset_commit`'s `codeDrift` says which applies.
 
+   **When main moves after the landing.** Another PR's landing into the same model files is
+   normal while several branches build at once. Merge main into the branch locally (GitHub's merge
+   button runs no custom merge driver), and keep the landing commit: don't drop or skip it to get
+   past a conflict, since it carries the plan's folder and landing record. With DR's merge driver
+   (`dr merge-model`, registered in each clone by the first dr write, with a dr 0.22.0 or later on
+   the PATH) the model files merge by element and the landing survives. If the merge stops with
+   conflict markers in model files, `project_status` gives the steps that finish it (register the
+   driver, `git checkout -m -- <files>`, decide what is still marked), and `changeset_commit` and
+   `changeset_commit_preview` refuse until then. After the merge, `changeset_commit_preview` on each plan the branch landed:
+   `already-landed` means nothing more to do; `landed-not-in-base` means `changeset_commit` with
+   `reland: true`, which lands it again and replaces its earlier landing record (commit the
+   removal with the rest of `filesToCommit`).
+
 ## Bootstrap and reconcile
 
 These say the same as Verify. A bootstrap (`codebase_extract` with no `since`) and a reconcile of code
