@@ -21,11 +21,12 @@
  */
 
 import { createHash } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { atomicWrite, fileExists } from "../utils/file-io.js";
 import { getErrorMessage } from "../utils/errors.js";
 import { Changeset } from "./changeset.js";
+import { BASE_INDEX_IGNORE, writeBaseIndexIgnore } from "./changeset-base-index-ignore.js";
 import { BaseSnapshotManager, CONTENT_SNAPSHOT_PREFIX, isContentSnapshot } from "./base-snapshot-manager.js";
 import { ChangesetGraph, elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
 import type { Model } from "./model.js";
@@ -470,13 +471,7 @@ function indexPath(rootPath: string, changesetId: string): string {
  * so it is committed with it.
  */
 export async function ignoreRecordBaseIndex(rootPath: string, changesetId: string): Promise<void> {
-  const dir = path.join(rootPath, "documentation-robotics", "changesets", changesetId);
-  try {
-    await writeFile(path.join(dir, ".gitignore"), "base-index.json\n", "utf-8");
-  } catch (error) {
-    // Not fatal, but said: the base index would be committed with the record.
-    console.warn(`Warning: could not keep the base index of changeset '${changesetId}' out of git: ${getErrorMessage(error)}.`);
-  }
+  await writeBaseIndexIgnore(rootPath, changesetId, BASE_INDEX_IGNORE);
 }
 
 export function contentHash(element: GraphElement): string {
