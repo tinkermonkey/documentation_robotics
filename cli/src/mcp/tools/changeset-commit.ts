@@ -448,15 +448,15 @@ export async function refuseWhileMergeConflicts(rootArg: string | undefined, cha
 
 /**
  * Finds the staged changeset to land and reads its drift, which never refuses the landing. Returns
- * a result instead when there is nothing to commit. Refuses while model files hold git conflict
- * markers, with the steps that finish the merge (#2240). Writes nothing, but for a reland: that
+ * a result instead when there is nothing to commit. Its callers refuse model files holding git
+ * conflict markers first (refuseWhileMergeConflicts, #2240). Writes nothing, but for a reland: that
  * sets the changeset back to staged.
  */
 export async function prepareLanding(
   args: { changeset: string; rootPath?: string; reland?: boolean }
 ): Promise<{ landing: LandingTarget } | { answer: Record<string, unknown> }> {
   // The cached model names the project; the commit runs on a fresh read, like the viewer's.
-  await refuseWhileMergeConflicts(args.rootPath, args.changeset);
+  // Merge markers are refused by the handlers, once, before anything here reads the model.
   await assertChangesetsExist(args.rootPath, [args.changeset]);
   const rootPath = (await loadModel(args.rootPath)).rootPath;
   const model = await Model.load(rootPath, { lazyLoad: false });
@@ -940,7 +940,7 @@ export async function changesetCommitPreviewHandler(
   _context?: McpToolContext
 ): Promise<CallToolResult> {
   return runTool(async () => {
-    if (args.changeset) await refuseWhileMergeConflicts(args.rootPath, args.changeset);
+    await refuseWhileMergeConflicts(args.rootPath, args.changeset);
     if (choosesPart(args)) return previewPart(args);
     if (args.crossing) {
       throw refusal("crossing says what to do with links at the boundary of a part, and no part is chosen.", [

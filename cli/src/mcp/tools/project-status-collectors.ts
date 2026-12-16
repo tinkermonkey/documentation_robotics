@@ -209,7 +209,7 @@ export async function collectModel(ctx: StatusContext): Promise<ModelSection> {
   }
   try {
     const conflicted = new Set(section.mergeConflicts?.files ?? []);
-    const unparsed = (await ctx.model()).unparsedLayerFiles().filter((u) => !conflicted.has(u.file));
+    const unparsed = (await ctx.model()).unparsedLayerFiles().filter((u) => !conflicted.has(u.file.split(path.sep).join("/")));
     if (unparsed.length > 0) section.unparsedFiles = unparsed.map((u) => ({ file: u.file, error: u.error.split("\n")[0] }));
   } catch {
     // A model that doesn't load says so in loadError
@@ -217,7 +217,7 @@ export async function collectModel(ctx: StatusContext): Promise<ModelSection> {
   try {
     // A file with conflict markers reads as out of order; the merge, not a relayout, is its fix.
     const conflicted = new Set(section.mergeConflicts?.files ?? []);
-    const unsorted = (await unsortedLayerFiles(projectRoot)).filter((file) => !conflicted.has(file));
+    const unsorted = (await unsortedLayerFiles(projectRoot)).filter((file) => !conflicted.has(file.split(path.sep).join("/")));
     if (unsorted.length > 0) {
       section.layout = {
         unsorted: unsorted.length,

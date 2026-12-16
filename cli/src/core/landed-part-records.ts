@@ -21,6 +21,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import { hasConflictMarkers } from "./model-merge-conflicts.js";
 import yaml from "yaml";
 import { atomicWrite, ensureDir } from "../utils/file-io.js";
 import type { LandedPart, StagedChange } from "./changeset.js";
@@ -90,8 +91,6 @@ export async function writeLandedRecord(changesetPath: string, part: LandedPart)
   await atomicWrite(recordFile(changesetPath, part.id), yaml.stringify(part));
 }
 
-const CONFLICT_MARKER = /^(<{7}|={7}|>{7})( |$)/m;
-
 /**
  * A plan's landed-part records, oldest first. A record that can't be read or isn't a record throws,
  * naming the file and what to do: a record dropped from the read would bring the changes it names
@@ -117,7 +116,7 @@ export async function readLandedRecords(changesetPath: string): Promise<LandedPa
     } catch (error) {
       throw new Error(`the landed-part record ${name} could not be read (${file}): ${error instanceof Error ? error.message : String(error)}. ${next}`);
     }
-    if (CONFLICT_MARKER.test(text)) {
+    if (hasConflictMarkers(text)) {
       throw new Error(`the landed-part record ${name} has git conflict markers (${file}). ${next}`);
     }
     let parsed: LandedPart | null;

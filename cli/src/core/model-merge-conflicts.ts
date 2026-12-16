@@ -17,7 +17,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { modelMergeStatus, type ModelMergeStatus } from "./git-attributes.js";
+import { drMergeModelOnPath, MERGE_MODEL_SINCE, modelMergeStatus, type ModelMergeStatus } from "./git-attributes.js";
 
 /** A line git writes to open and to close a conflict: both have to be in a file for it to count. */
 const OPENS = /^<{7}(?: |$)/m;
@@ -60,7 +60,7 @@ async function modelYamlFiles(projectRoot: string): Promise<string[]> {
     for (const entry of entries) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) await walk(full);
-      else if (/\.ya?ml$/.test(entry.name)) out.push(path.relative(projectRoot, full));
+      else if (/\.ya?ml$/.test(entry.name)) out.push(path.relative(projectRoot, full).split(path.sep).join("/"));
     }
   };
   await walk(modelDir);
@@ -91,15 +91,6 @@ function unmergedOf(projectRoot: string, files: string[]): string[] {
   if (got.error || got.status !== 0) return [];
   const paths = new Set(got.stdout.split("\n").map((line) => line.split("\t")[1]).filter(Boolean));
   return files.filter((file) => paths.has(file.split(path.sep).join("/")));
-}
-
-/** Whether `dr merge-model` runs here: the same probe the registered driver makes before using it. */
-function drMergeModelOnPath(): boolean {
-  const probe = spawnSync("sh", ["-c", "command -v dr >/dev/null 2>&1 && dr merge-model --help 2>/dev/null | grep -q 'dr merge-model'"], {
-    encoding: "utf-8",
-    timeout: 5_000,
-  });
-  return !probe.error && probe.status === 0;
 }
 
 /**
@@ -157,9 +148,9 @@ export function finishModelMergeSteps(conflicts: ModelMergeConflicts): string {
   const why: string[] = [];
   if (driver === "missing" || driver === "stale") why.push("this clone has no merge driver registered (or an old one)");
   if (!attribute) why.push("documentation-robotics/.gitattributes doesn't give the model files the driver (model/**/*.yaml merge=dr-model)");
-  if (!drOnPath) why.push("no dr with `merge-model` (0.22.0 or later) is on the PATH this dr process has, so the driver falls back to git's line merge");
+  if (!drOnPath) why.push(`no dr with \`merge-model\` (${MERGE_MODEL_SINCE} or later) is on the PATH this dr process has, so the driver falls back to git's line merge`);
   if (unregistered) steps.push("register the driver: project_upgrade with apply: true (it writes nothing in a model that is current)");
-  if (!drOnPath) steps.push("put a dr 0.22.0 or later on the PATH of the shell git runs in (npm install -g @documentation-robotics/cli)");
+  if (!drOnPath) steps.push(`put a dr ${MERGE_MODEL_SINCE} or later on the PATH of the shell git runs in (npm install -g @documentation-robotics/cli)`);
   if (unmerged.length > 0) {
     steps.push(
       `re-merge the files with the driver: git checkout -m -- ${shellList(unmerged)}. What is left between markers is one entry ` +
