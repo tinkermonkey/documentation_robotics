@@ -19142,6 +19142,11 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.ensure-merge-rules-for-write
+  target: application.applicationfunction.keep-model-merge-driver
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.ensure-model-merge-driver
   target: application.applicationfunction.model-git-attributes-path
   predicate: depends-on

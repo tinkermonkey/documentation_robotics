@@ -1,0 +1,10 @@
+id: changeset-1797422931203-jtibtg0sw
+name: merge-rules-for-write
+description: "Review follow-up to register-merge-driver (#2287): ensureMergeRulesForWrite folds the changesets union rule and the model merge driver registration into one call for changeset writes. register-merge-driver is already landed, so this is a small plan of its own."
+created: 2026-12-16T12:08:51.256Z
+modified: 2026-12-16T12:09:48.199Z
+status: committed
+baseSnapshot: v2:sha256:f67c9f788a419a6fc1e16087494ca3c5844a1a740a2700e09836a9d6a4236d24
+origin:
+  kind: plan
+purpose: plan

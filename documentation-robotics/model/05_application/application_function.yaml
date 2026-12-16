@@ -38837,3 +38837,20 @@ application.applicationfunction.model-git-attributes-path:
     created_at: 2026-12-16T11:44:18.392Z
     updated_at: 2026-12-16T11:44:18.392Z
     version: 1
+application.applicationfunction.ensure-merge-rules-for-write:
+  id: ddc04d24-d415-4321-a66f-ae8c4f3029da
+  path: application.applicationfunction.ensure-merge-rules-for-write
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ensureMergeRulesForWrite
+  description: "What a changeset write keeps in place: the changesets' union merge rule and the model merge driver registration (best effort, debug-logged)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/git-attributes.ts
+        symbol: ensureMergeRulesForWrite
+  metadata:
+    created_at: 2026-12-16T12:08:55.177Z
+    updated_at: 2026-12-16T12:08:55.177Z
+    version: 1
