@@ -19142,6 +19142,21 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.ensure-merge-rules-for-write
+  target: application.applicationfunction.keep-model-merge-driver
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.ensure-model-merge-driver
+  target: application.applicationfunction.model-git-attributes-path
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.ensure-model-merge-driver
+  target: application.applicationfunction.model-merge-status
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.ensure-prettier-ignores-dr-files
   target: data-model.objectschema.prettier-ignore-result
   predicate: accesses
@@ -23424,6 +23439,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.keep-model-merge-driver
+  target: application.applicationfunction.ensure-model-merge-driver
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.keep-requested-layers
   target: application.applicationservice.validate-command
   predicate: realizes
@@ -26286,6 +26306,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.model-merge-status
+  target: application.applicationfunction.model-git-attributes-path
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.model-node-audit-orchestrator-run-audit
   target: application.dataobject.layer

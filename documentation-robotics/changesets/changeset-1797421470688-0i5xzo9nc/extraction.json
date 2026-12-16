@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797421470688-0i5xzo9nc",
+  "changesetName": "extract-85ba782..051d1cd",
+  "gitHead": "051d1cdf065a569bd3b1d46276f72eceb63fd527",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-16T11:44:55.909Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.ensure-model-merge-driver",
+      "file": "cli/src/core/git-attributes.ts",
+      "symbol": "ensureModelMergeDriver",
+      "name": "ensureModelMergeDriver",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.keep-model-merge-driver",
+      "file": "cli/src/core/git-attributes.ts",
+      "symbol": "keepModelMergeDriver",
+      "name": "keepModelMergeDriver",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.model-git-attributes-path",
+      "file": "cli/src/core/git-attributes.ts",
+      "symbol": "modelGitAttributesPath",
+      "name": "modelGitAttributesPath",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.model-merge-status",
+      "file": "cli/src/core/git-attributes.ts",
+      "symbol": "modelMergeStatus",
+      "name": "modelMergeStatus",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.ensure-model-merge-driver::depends-on::application.applicationfunction.model-git-attributes-path",
+    "application.applicationfunction.ensure-model-merge-driver::depends-on::application.applicationfunction.model-merge-status",
+    "application.applicationfunction.init-project::depends-on::application.applicationfunction.ensure-model-merge-driver",
+    "application.applicationfunction.keep-model-merge-driver::depends-on::application.applicationfunction.ensure-model-merge-driver",
+    "application.applicationfunction.model-merge-status::depends-on::application.applicationfunction.model-git-attributes-path",
+    "application.applicationfunction.scan-outside-model::depends-on::application.applicationfunction.model-merge-status"
+  ],
+  "suggestedDeletes": []
+}

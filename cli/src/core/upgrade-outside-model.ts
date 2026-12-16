@@ -12,6 +12,7 @@
  * tool reports on its own (integrationsReport). Nothing here writes.
  */
 
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { ensureDotDrIgnored, type DotDrDecision, type DotDrTrackedChoice } from "./dot-dr-ignore.js";
 import { ensurePrettierIgnoresDrFiles } from "./prettier-ignore.js";
@@ -19,6 +20,7 @@ import { commitHookNotes } from "./commit-hooks.js";
 import type { UpgradeScan } from "./upgrade-plan.js";
 import type { IntegrationUpgradePlan } from "../integrations/base-manager.js";
 import { getErrorMessage } from "../utils/errors.js";
+import { modelMergeStatus, MODEL_MERGE_DRIVER } from "./git-attributes.js";
 import { hasLegacyActiveMarker, LEGACY_ACTIVE_MARKER_PATH } from "./active-changeset-marker.js";
 
 /** What an upgrade says about the active-changeset marker left in its old place (#1273). */
@@ -52,6 +54,12 @@ export interface OutsideModel {
   commitHooks?: string[];
   /** The active-changeset marker in its old place, which the upgrade removes (#1273) */
   legacyMarker?: { path: string; note: string };
+  /**
+   * The model merge driver (#2287): what the upgrade would write so git merges the model files by
+   * element and row in this clone. `flagged` is a clone that has the attribute and no (or another)
+   * driver registered: its merges fall back to git's line merge until it is. A project with neither is listed to add but not flagged.
+   */
+  mergeDriver?: { attribute?: string; driver?: string; flagged: boolean };
   /** Checks that failed; the upgrade goes on without them */
   errors: string[];
 }
@@ -120,6 +128,22 @@ export async function scanOutsideModel(
     outside.legacyMarker = { path: LEGACY_ACTIVE_MARKER_PATH, note: LEGACY_MARKER_NOTE };
   }
 
+  try {
+    const merge = existsSync(path.join(projectRoot, "documentation-robotics", "model"))
+      ? await modelMergeStatus(projectRoot)
+      : { attribute: true, driver: "no-repo" as const };
+    const missingDriver = merge.driver === "missing" || merge.driver === "stale";
+    if (!merge.attribute || missingDriver) {
+      outside.mergeDriver = {
+        ...(merge.attribute ? {} : { attribute: "documentation-robotics/.gitattributes" }),
+        ...(missingDriver ? { driver: `merge.dr-model.driver = ${MODEL_MERGE_DRIVER}` } : {}),
+        flagged: merge.attribute && missingDriver,
+      };
+    }
+  } catch (error) {
+    outside.errors.push(`Could not check the model merge driver: ${getErrorMessage(error)}`);
+  }
+
   return outside;
 }
 
@@ -129,6 +153,7 @@ export function touchesOutsideModel(outside: OutsideModel, integrations: Integra
     outside.specReference ||
       outside.gitignore ||
       outside.prettierignore ||
+      outside.mergeDriver ||
       outside.legacyMarker ||
       integrations.some((plan) => plan.upgrade || plan.stale.length > 0 || plan.changed.length > 0)
   );
@@ -234,6 +259,18 @@ export function outsideModelLines(
     }
   }
   group("Ignore files and git's index", ignoreFiles);
+
+  if (outside.mergeDriver) {
+    const entries: string[] = [];
+    if (outside.mergeDriver.attribute) entries.push(`${"add".padEnd(9)} merge=dr-model to ${outside.mergeDriver.attribute}`);
+    if (outside.mergeDriver.driver) {
+      entries.push(`${"register".padEnd(9)} the dr-model merge driver in this clone's .git/config (git config is not committed)`);
+    }
+    if (outside.mergeDriver.flagged) {
+      entries.push("(this clone has the attribute and no driver: its merges are git's line merge until it is registered)");
+    }
+    group("Model merge driver", entries);
+  }
 
   if (outside.legacyMarker) {
     group("Old active-changeset marker", [
