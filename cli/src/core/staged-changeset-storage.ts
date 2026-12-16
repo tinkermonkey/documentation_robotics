@@ -36,6 +36,7 @@ import { stringifyDrYaml } from "./dr-yaml.js";
 import { foldIntoSnapshot } from "./staged-snapshot-fold.js";
 import type { PurposeDeclaration } from "./changeset-purpose.js";
 import { purposeFields, readPurpose } from "./changeset-purpose.js";
+import { releaseEmptyPlanIgnore } from "./changeset-base-index-ignore.js";
 import { ensureChangesetMergeRule } from "./git-attributes.js";
 import { dropLandedChanges, hasRecordFile, landedChangeHash, landedRevision, readLandedRecords, writeLandedRecord, changeContent } from "./landed-part-records.js";
 
@@ -525,6 +526,7 @@ export class StagedChangesetStorage {
     const sanitizedId = this.sanitizeId(changeset.id);
     const changesetPath = path.join(this.changesetsDir, sanitizedId);
     await ensureDir(changesetPath);
+    if (changeset.changes.length > 0) await releaseEmptyPlanIgnore(changesetPath);
 
     // A change staged in memory without a number gets the next unused one (never one an unstaged
     // change or unstage event took).
