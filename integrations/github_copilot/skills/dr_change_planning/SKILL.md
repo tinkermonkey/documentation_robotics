@@ -364,7 +364,7 @@ A changeset is for a change to the model; a change to behavior only, which leave
    the PATH) the model files merge by element and the landing survives. If the merge stops with
    conflict markers in model files, `project_status` gives the steps that finish it (register the
    driver, `git checkout -m -- <files>`, decide what is still marked), and every landing
-   (`changeset_commit`, its preview, `dr changeset commit`, the viewer's Apply) refuses until then. After the merge, `changeset_commit_preview` on each plan the branch landed:
+   (`changeset_commit`, its preview, the viewer's Apply) refuses until then. After the merge, `changeset_commit_preview` on each plan the branch landed:
    `already-landed` means nothing more to do; `landed-not-in-base` means `changeset_commit` with
    `reland: true`, which lands it again and replaces its earlier landing record (commit the
    removal with the rest of `filesToCommit`).
