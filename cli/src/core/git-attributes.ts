@@ -28,6 +28,7 @@ import { spawnSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { logDebug } from "../utils/globals.js";
 
 const HEADING =
   "# Documentation Robotics: two branches that stage into one changeset append entries to these files; keep both sides";
@@ -193,4 +194,15 @@ export async function keepModelMergeDriver(projectRoot: string): Promise<{ error
   } catch (error) {
     return { error: error instanceof Error ? error.message : String(error) };
   }
+}
+
+/**
+ * What a changeset write keeps in place on the way to something else: the changesets' union rule and
+ * the model merge driver. The union rule's failure throws, as it always did; the driver's is best effort
+ * and goes to the debug log.
+ */
+export async function ensureMergeRulesForWrite(projectRoot: string): Promise<void> {
+  await ensureChangesetMergeRule(projectRoot);
+  const { error } = await keepModelMergeDriver(projectRoot);
+  if (error) logDebug(`Registering the model merge driver failed (non-fatal): ${error}`);
 }

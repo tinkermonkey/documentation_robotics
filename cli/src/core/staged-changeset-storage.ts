@@ -37,8 +37,7 @@ import { foldIntoSnapshot } from "./staged-snapshot-fold.js";
 import type { PurposeDeclaration } from "./changeset-purpose.js";
 import { purposeFields, readPurpose } from "./changeset-purpose.js";
 import { releaseEmptyPlanIgnore } from "./changeset-base-index-ignore.js";
-import { ensureChangesetMergeRule, keepModelMergeDriver } from "./git-attributes.js";
-import { logDebug } from "../utils/globals.js";
+import { ensureMergeRulesForWrite } from "./git-attributes.js";
 import { dropLandedChanges, hasRecordFile, landedChangeHash, landedRevision, readLandedRecords, writeLandedRecord, changeContent } from "./landed-part-records.js";
 
 /**
@@ -370,10 +369,8 @@ export class StagedChangesetStorage {
     // Write empty changes.yaml: an empty file, not `[]`, so entries that two branches append
     // (merged by git's union rule, see git-attributes.ts) join into one list
     await atomicWrite(path.join(changesetPath, "changes.yaml"), "");
-    await ensureChangesetMergeRule(this.rootPath);
-    // The first write in a clone registers the model merge driver there (#2287); best effort
-    const { error: driverError } = await keepModelMergeDriver(this.rootPath);
-    if (driverError) logDebug(`Registering the model merge driver failed (non-fatal): ${driverError}`);
+    // The first write in a clone also registers the model merge driver there (#2287)
+    await ensureMergeRulesForWrite(this.rootPath);
 
     // Return constructed changeset object
     return new Changeset({
@@ -590,10 +587,8 @@ export class StagedChangesetStorage {
 
     // changes.yaml: an empty plan is an empty file, so appended entries from two branches join
     await atomicWrite(path.join(changesetPath, "changes.yaml"), stringifyEntries(numbered));
-    await ensureChangesetMergeRule(this.rootPath);
-    // The first write in a clone registers the model merge driver there (#2287); best effort
-    const { error: driverError } = await keepModelMergeDriver(this.rootPath);
-    if (driverError) logDebug(`Registering the model merge driver failed (non-fatal): ${driverError}`);
+    // The first write in a clone also registers the model merge driver there (#2287)
+    await ensureMergeRulesForWrite(this.rootPath);
   }
 
   /**

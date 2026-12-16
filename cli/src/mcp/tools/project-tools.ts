@@ -1318,7 +1318,7 @@ async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResu
         } catch (error) {
           warnings.push(`.prettierignore was not updated: ${getErrorMessage(error)}. Ask the user to add ${PRETTIER_IGNORE_BY_HAND} to it.`);
         }
-        await keepModelMergeable(projectRoot, warnings);
+        mergeDriver = await keepModelMergeable(projectRoot, warnings);
       } else if (!args.modelOnly) {
         if (outside.gitignore?.add) {
           gitignore = { gitignore: { path: join(projectRoot, outside.gitignore.path), missing: outside.gitignore.add } };
@@ -1508,6 +1508,7 @@ async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResu
     // choice, #1185) and prettier kept off the files dr writes (#1155, #1246). Not with modelOnly.
     let gitignore: Record<string, unknown> = {};
     let prettierignoreAdded: { path: string; added: string[] } | undefined;
+    let appliedMergeDriver: Record<string, unknown> = {};
     let legacyMarker: { legacyMarker?: Record<string, unknown> } = {};
     if (!args.modelOnly) {
       gitignore = await applyGitignore(projectRoot, args.gitignore, warnings);
@@ -1524,7 +1525,7 @@ async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResu
           `.prettierignore was not updated: ${getErrorMessage(error)}. Ask the user to add ${PRETTIER_IGNORE_BY_HAND} to it.`
         );
       }
-      await keepModelMergeable(projectRoot, warnings);
+      appliedMergeDriver = await keepModelMergeable(projectRoot, warnings);
     }
     const commitHooks = args.modelOnly ? [] : await hookNotes(projectRoot);
 
@@ -1549,6 +1550,7 @@ async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResu
           validation,
           ...gitignore,
           ...(prettierignoreAdded ? { prettierignore: prettierignoreAdded } : {}),
+          ...appliedMergeDriver,
           ...legacyMarker,
           ...(commitHooks.length > 0 ? { commitHooks } : {}),
           ...(warnings.length > 0 ? { warnings } : {}),
@@ -1569,6 +1571,7 @@ async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResu
           followUpError: `The migration was applied, but reloading or validating the model failed: ${getErrorMessage(error)}`,
           ...gitignore,
           ...(prettierignoreAdded ? { prettierignore: prettierignoreAdded } : {}),
+          ...appliedMergeDriver,
           ...legacyMarker,
           ...(warnings.length > 0 ? { warnings } : {}),
           ...(await integrationsReport(projectRoot, { upgrade: upgradesIntegrations(args) })),
@@ -1589,7 +1592,7 @@ export const projectUpgradeTool: McpToolDefinition<typeof upgradeInputSchema> = 
 };
 
 /** The merge rules: the union rule for the changesets folder (#1705) and the model merge driver (#2287). Best effort, a failure is a warning. */
-async function keepModelMergeable(projectRoot: string, warnings: string[]): Promise<void> {
+async function keepModelMergeable(projectRoot: string, warnings: string[]): Promise<{ mergeDriver?: { wrote: string[]; driver: string } }> {
   try {
     await ensureChangesetMergeRule(projectRoot);
   } catch (error) {
@@ -1598,10 +1601,12 @@ async function keepModelMergeable(projectRoot: string, warnings: string[]): Prom
     );
   }
   try {
-    await ensureModelMergeDriver(projectRoot);
+    const result = await ensureModelMergeDriver(projectRoot);
+    return result ? { mergeDriver: { wrote: result.wrote, driver: result.driver } } : {};
   } catch (error) {
     warnings.push(
       `The model merge driver was not registered: ${getErrorMessage(error)}. Without it, two branches that edit one model file merge by line.`
     );
+    return {};
   }
 }

@@ -282,6 +282,42 @@ describe("project_upgrade review fixes", () => {
     });
   });
 
+  it("registers the model merge driver on apply and says so (#2287)", async () => {
+    spawnSync("git", ["init", "-q"], { cwd: dir });
+    await Model.init(dir, { name: "Merge", version: "0.1.0", specVersion: getCliBundledSpecVersion() });
+    await setSpecVersion(dir, "0.4.0");
+
+    const applied = parse(await projectUpgradeHandler({ rootPath: dir, apply: true, force: true }));
+    expect(applied.mergeDriver).toMatchObject({ driver: "registered" });
+    expect(applied.mergeDriver.wrote).toEqual(expect.arrayContaining(["attribute", "driver"]));
+    expect(spawnSync("git", ["config", "--local", "--get", "merge.dr-model.driver"], { cwd: dir, encoding: "utf8" }).stdout).toContain("dr merge-model");
+  });
+
+  it("on a current model, flags a clone that has the attribute and no driver, and registers it on apply (#2287)", async () => {
+    spawnSync("git", ["init", "-q"], { cwd: dir });
+    await currentModel(dir);
+    await writeFile(join(dir, "documentation-robotics/.gitattributes"), "model/**/*.yaml merge=dr-model\n");
+
+    const preview = parse(await projectUpgradeHandler({ rootPath: dir }));
+    expect(preview.status).toBe("up-to-date");
+    expect(preview.mergeDriver.flagged).toBe(true);
+    expect(preview.next).toContain("merge driver");
+
+    const applied = parse(await projectUpgradeHandler({ rootPath: dir, apply: true }));
+    expect(applied.mergeDriver).toEqual({ wrote: ["driver"], driver: "registered" });
+    expect(parse(await projectUpgradeHandler({ rootPath: dir })).mergeDriver).toBeUndefined();
+  });
+
+  it("the first changeset write in a clone registers the model merge driver (#2287)", async () => {
+    spawnSync("git", ["init", "-q"], { cwd: dir });
+    await currentModel(dir);
+    const driver = () => spawnSync("git", ["config", "--local", "--get", "merge.dr-model.driver"], { cwd: dir, encoding: "utf8" }).stdout;
+    expect(driver()).toBe("");
+    expect((await changesetCreateHandler({ name: "plan", rootPath: dir })).isError).toBeFalsy();
+    expect(driver()).toContain("dr merge-model");
+    expect(await fileExists(join(dir, "documentation-robotics/.gitattributes"))).toBe(true);
+  });
+
   it("keeps a model newer than this dr an error, even with force", async () => {
     await Model.init(dir, { name: "Future", version: "0.1.0", specVersion: getCliBundledSpecVersion() });
     await setSpecVersion(dir, "99.0.0");
