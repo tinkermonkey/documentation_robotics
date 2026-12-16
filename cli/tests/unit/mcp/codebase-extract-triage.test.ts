@@ -499,6 +499,26 @@ describe("codebase_extract since: the range's pile", () => {
     expect(ok(await handler({ view: {}, rootPath })).undecided.untouched.total).toBe(3);
   }, SLOW);
 
+  it("a preview of a files reject works against the cards the last preview showed, and records nothing (#2322)", async () => {
+    const h = harness();
+    changedPlanFile(h);
+    const handler = createCodebaseExtractHandler(h.deps);
+    // No real run: only a preview has shown the cards.
+    ok(await handler({ since: "main", preview: true, rootPath }));
+    const would = ok(await handler({ reject: [{ files: "src/app/plan.ts", reason: "not elements" }], preview: true, rootPath }));
+    expect(would.reject.counts).toMatchObject({ "would-record": 1 });
+    expect(existsSync(decisionsFile())).toBe(false);
+  }, SLOW);
+
+  it("a preview of a files reject with no run and no preview says what to run first (#2322)", async () => {
+    const h = harness();
+    changedPlanFile(h);
+    const handler = createCodebaseExtractHandler(h.deps);
+    const refused = fail(await handler({ reject: [{ files: "src/app/plan.ts", reason: "x" }], preview: true, rootPath }));
+    expect(refused.error).toContain("no cards to reject from");
+    expect(refused.error).toContain("Run codebase_extract with since");
+  }, SLOW);
+
   it("reject by files covers the cards the range changed, and the untouched symbols only with untouched: true (#1648)", async () => {
     const h = harness();
     changedPlanFile(h);
