@@ -67,6 +67,7 @@ import {
   rootPathSchema,
   runTool,
   withProjectWriteLock,
+  writeLockRoot,
   type McpToolContext,
   type McpToolDefinition,
 } from "./shared.js";
@@ -76,6 +77,9 @@ import { assertDependenciesInOrder, overlapsForLanding } from "./changeset-landi
 import { alreadyLandedResult, changesMissingFromBase, filesToCommit, notInBaseResult, previewFilesToCommit } from "./changeset-landed.js";
 import { isExtractionChangeset } from "./codebase-extract.js";
 import { choosesPart, landPart, partFields, previewPart } from "./changeset-commit-part.js";
+import { mergeConflictRefusal } from "../../core/model-merge-conflicts.js";
+import { removeLandingsOf } from "../../core/landings.js";
+import { runGit } from "./codebase-shared.js";
 
 /**
  * How many overlaps of one kind the landing summary names by default. A display default, not a
@@ -430,13 +434,29 @@ async function landingWarnings(target: LandingTarget): Promise<string[]> {
 }
 
 /**
+ * Refuses while model files hold git conflict markers (#2240): the model reads without those files'
+ * elements (a manifest with markers doesn't load at all), so neither a landing nor the check of a
+ * landed plan can be trusted. Checked before anything reads the model, with the steps that finish the merge.
+ */
+export async function refuseWhileMergeConflicts(rootArg: string | undefined, changeset: string): Promise<void> {
+  const refusal = await mergeConflictRefusal(await writeLockRoot(rootArg), changeset);
+  if (!refusal) return;
+  throw new CLIError(refusal, ErrorCategory.USER, [
+    "Finish the merge as the message says, then call this again",
+  ]);
+}
+
+/**
  * Finds the staged changeset to land and reads its drift, which never refuses the landing. Returns
- * a result instead when there is nothing to commit. Writes nothing.
+ * a result instead when there is nothing to commit. Its callers refuse model files holding git
+ * conflict markers first (refuseWhileMergeConflicts, #2240). Writes nothing, but for a reland: that
+ * sets the changeset back to staged.
  */
 export async function prepareLanding(
   args: { changeset: string; rootPath?: string; reland?: boolean }
 ): Promise<{ landing: LandingTarget } | { answer: Record<string, unknown> }> {
   // The cached model names the project; the commit runs on a fresh read, like the viewer's.
+  // Merge markers are refused by the handlers, once, before anything here reads the model.
   await assertChangesetsExist(args.rootPath, [args.changeset]);
   const rootPath = (await loadModel(args.rootPath)).rootPath;
   const model = await Model.load(rootPath, { lazyLoad: false });
@@ -449,7 +469,6 @@ export async function prepareLanding(
     if (missing.length === 0) return { answer: { ...(await alreadyLandedResult(model, changeset)) } };
     if (!args.reland) return { answer: notInBaseResult(changeset, missing) };
     await setBackToStaged(model, changeset, missing.length);
-    changeset.status = "staged";
   }
   if (changeset.status !== "staged") {
     throw new CLIError(`Changeset '${changeset.name}' is ${changeset.status}; only a staged changeset can be committed`, ErrorCategory.USER, [
@@ -487,17 +506,28 @@ const EMPTY_PLAN_NEXT =
   "If it isn't, call changeset_discard and say in the PR that the model is unchanged: a changeset is for a change to the model, " +
   "and a change to behavior only needs none.";
 
-/** Sets a committed changeset back to staged for landing again, recording that the earlier landing did not hold (#1662). */
+/**
+ * Sets a committed changeset back to staged for landing again (#1662). Its earlier landing records
+ * stay until the new landing succeeds, which replaces them (landOne, #2240): a reland refused on the
+ * way leaves the record of the landing that did happen.
+ */
 async function setBackToStaged(model: Model, changeset: Changeset, missing: number): Promise<void> {
   changeset.status = "staged";
   changeset.updateModified();
   await new StagedChangesetStorage(model.rootPath).save(changeset);
-  model.manifest.changeset_history = [
-    ...(model.manifest.changeset_history ?? []),
-    { name: changeset.name, committed_at: new Date().toISOString(), action: "discarded" },
-  ];
-  await model.saveManifest();
   console.error(`[mcp] ${changeset.name} set back to staged to land again: ${missing} change(s) were not in the base`);
+}
+
+/**
+ * The removed landing records git tracks (#2240): their removal goes in the commit. One git never
+ * tracked is simply gone, and naming it would make `git add` of filesToCommit fail on it.
+ */
+async function trackedOrRemoved(rootPath: string, removed: string[]): Promise<string[]> {
+  if (removed.length === 0) return [];
+  const tracked = await runGit(["ls-files", "--", ...removed], rootPath);
+  if (!tracked.ok) return removed;
+  const known = new Set(tracked.stdout.split("\n").map((l) => l.trim()).filter(Boolean));
+  return removed.filter((file) => known.has(file.split(path.sep).join("/")));
 }
 
 /** What a landing summary reports before the changeset lands. */
@@ -567,7 +597,8 @@ const inputSchema = {
     .boolean()
     .optional()
     .describe(
-      "For a changeset marked landed whose changes are not in the base model (the answer says so): set it back to staged, recording that in the history, and land it again."
+      "For a changeset marked landed whose changes are not in the base model (the answer says so): set it back to staged and land it again. " +
+        "The new landing record replaces the changeset's earlier one, whose removal is in filesToCommit."
     ),
   force: z
     .boolean()
@@ -629,8 +660,21 @@ export async function landOne(
       progress.fail();
       throw commitError(error, changeset.name);
     }
-    progress.phase("reloading");
     // The changeset is landed from here on: a failure now is a warning, never "not landed".
+    // A reland's landing replaces the plan's earlier records (#2240); a first landing has none.
+    let replacedLandings: string[] = [];
+    let replaceError: string | undefined;
+    if (landed.landingFile) {
+      try {
+        replacedLandings = await trackedOrRemoved(
+          rootPath,
+          await removeLandingsOf(rootPath, changeset.name, { keep: landed.landingFile, restamped: Boolean(landed.reconciled) })
+        );
+      } catch (error) {
+        replaceError = getErrorMessage(error);
+      }
+    }
+    progress.phase("reloading");
     let reloadError: string | undefined;
     try {
       await reloadModel(rootArg);
@@ -639,10 +683,13 @@ export async function landOne(
     } finally {
       progress.finish();
     }
-    return { result: landed, model, current, reloadError };
+    return { result: landed, model, current, reloadError, replacedLandings, replaceError };
   });
   if ("already" in locked) return locked.already as unknown as LandedChangeset;
-  const { result, model, current, reloadError } = locked;
+  const { result, model, current, reloadError, replacedLandings, replaceError } = locked;
+  if (replaceError) {
+    warnings.push(`The changeset landed, but its earlier landing records could not be removed (${replaceError}): remove them from documentation-robotics/model/landings/ by hand.`);
+  }
   const { byOperation, layers } = summarizeChangeset(current);
   if (reloadError) {
     warnings.push(`The changeset landed, but the server's cached model could not be reloaded (${reloadError}); model_reload re-reads it.`);
@@ -715,7 +762,17 @@ export async function landOne(
       landingFile: result.landingFile,
       annotationsLanded: Boolean(result.annotationsLanded),
       recordedChangesetIds: result.recordedChangesetIds,
+      replacedLandings,
     }).catch(() => [path.join("documentation-robotics")]),
+    // A reland replaces the plan's earlier landing record (#2240): its removal goes in the commit too.
+    ...(replacedLandings.length
+      ? {
+          replacedLandings: {
+            files: replacedLandings,
+            note: "This reland removed the plan's earlier landing record(s), so the model records one landing of it: commit their removal (git add stages a deleted file).",
+          },
+        }
+      : {}),
     // Only an as-built landing reconciles the model with the code (code drift in project_status).
     ...(result.reconciled
       ? {
@@ -784,6 +841,7 @@ export async function changesetCommitHandler(
     }
     const forceIgnored = args.force !== undefined;
     let forceWarned = false;
+    await refuseWhileMergeConflicts(args.rootPath, names.join(", "));
 
     // Dependencies in order, and how the changesets overlap each other, read before the first lands.
     // A part is checked by the elements it needs instead (landPart, #2167): a plan it depends on
@@ -848,7 +906,7 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
   description:
     "Land one or several staged changesets: write their changes to the base model and mark them committed. A landing changes only the " +
     "entries it touches in each model file, in id order in a sorted file and in place in one not yet sorted; it never re-lays out a whole " +
-    "file dr can read entry by entry (relayout is ignored). A changeset marked landed whose changes are not in the base answers landed-not-in-base and offers reland: true. Call it " +
+    "file dr can read entry by entry (relayout is ignored). A changeset marked landed whose changes are not in the base answers landed-not-in-base and offers reland: true, whose landing replaces the earlier landing record. Model files a git merge left with conflict markers refuse it, with the steps that finish the merge. Call it " +
     "when the user asks to land the change; git and the pull request are the gate, not a dialog or a token. Give " +
     "changeset, or changesets to land several in order (stopping at the first refusal; the ones before it stay " +
     "landed). Validation errors the changeset introduces refuse it, as do changeset-only sessions (DrBot) and " +
@@ -882,6 +940,7 @@ export async function changesetCommitPreviewHandler(
   _context?: McpToolContext
 ): Promise<CallToolResult> {
   return runTool(async () => {
+    await refuseWhileMergeConflicts(args.rootPath, args.changeset);
     if (choosesPart(args)) return previewPart(args);
     if (args.crossing) {
       throw refusal("crossing says what to do with links at the boundary of a part, and no part is chosen.", [

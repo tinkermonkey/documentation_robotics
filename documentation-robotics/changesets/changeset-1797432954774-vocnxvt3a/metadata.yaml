@@ -1,0 +1,12 @@
+id: changeset-1797432954774-vocnxvt3a
+name: extract-e4b94f0..d7c9e54
+description: "Review fixes after the finish-model-merge-and-reland landing (#2240): the merge-marker refusal in every landing path, one probe, one marker check"
+created: 2026-12-16T14:55:54.842Z
+status: staged
+baseSnapshot: v2:sha256:263c1469eecd991942e0b53d135f31345ee8b468aadf800d22809f469cea8ece
+origin:
+  kind: extract
+purpose: verification
+scope:
+  since: e4b94f09
+  codeCommit: d7c9e5411f34bf6f28b1f37f7525faf964afe8f2

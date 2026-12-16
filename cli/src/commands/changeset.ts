@@ -21,6 +21,8 @@ import { ValidationFormatter } from "../validators/validation-formatter.js";
 import { Command, Option } from "commander";
 import * as prompts from "@clack/prompts";
 import path from "path";
+import { mergeConflictRefusal } from "../core/model-merge-conflicts.js";
+import { findProjectRoot } from "../utils/project-paths.js";
 import { isTelemetryEnabled, startSpan, endSpan, startActiveSpan } from "../telemetry/index.js";
 import { CLIError, ErrorCategory, getErrorMessage, handleSuccess, handleInfo, handleWarning } from "../utils/errors.js";
 import { isJson } from "../utils/globals.js";
@@ -1837,6 +1839,12 @@ export async function changesetCommitCommand(
     "changeset.commit",
     async (span) => {
       try {
+        // Before the model is read: a manifest with git conflict markers doesn't load (#2240).
+        const start = path.resolve(options?.model ?? process.cwd());
+        const refusal = await mergeConflictRefusal((await findProjectRoot(start)) ?? start, nameOrId ?? "the active changeset");
+        if (refusal) {
+          throw new CLIError(refusal, ErrorCategory.USER, ["Finish the merge as the message says, then run dr changeset commit again"]);
+        }
         if (nameOrId) {
           const probe = await Model.load(options?.model, { lazyLoad: true });
           const probeManager = new StagingAreaManager(probe.rootPath, probe);

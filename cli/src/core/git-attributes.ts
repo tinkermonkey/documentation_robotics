@@ -89,14 +89,25 @@ export async function ensureChangesetMergeRule(projectRoot: string): Promise<Mer
 export const MODEL_DRIVER_NAME = "dr-model";
 export const MODEL_MERGE_RULES = [`model/**/*.yaml merge=${MODEL_DRIVER_NAME}`] as const;
 
+/** The first dr release with `merge-model`, named in the guidance for a clone without it. */
+export const MERGE_MODEL_SINCE = "0.22.0";
+
+/** Whether a `dr` with the `merge-model` command is on the PATH: the shell test the driver makes before using it. */
+const DR_MERGE_MODEL_PROBE = "command -v dr >/dev/null 2>&1 && dr merge-model --help 2>/dev/null | grep -q 'dr merge-model'";
+
+/** Runs the driver's own probe here: whether a merge from this process's PATH would use `dr merge-model`. */
+export function drMergeModelOnPath(): boolean {
+  const probe = spawnSync("sh", ["-c", DR_MERGE_MODEL_PROBE], { encoding: "utf-8", timeout: 5_000 });
+  return !probe.error && probe.status === 0;
+}
+
 /**
  * The registered driver: `dr merge-model` when `dr` is on the PATH of the shell git runs the merge
  * in and has the `merge-model` command (an older dr that lacks it would report a conflict with no markers; it prints its root help for `merge-model --help`, so the probe looks for the command's own usage line), else git's own line merge of the same three files (`git merge-file`, which writes into %A and
  * exits with the number of conflicts), so a machine without dr merges as it did before the driver.
  * Git quotes %O, %A, %B and %P itself.
  */
-export const MODEL_MERGE_DRIVER =
-  "if command -v dr >/dev/null 2>&1 && dr merge-model --help 2>/dev/null | grep -q 'dr merge-model'; then dr merge-model %O %A %B %P; else git merge-file -L ours -L base -L theirs %A %O %B; fi";
+export const MODEL_MERGE_DRIVER = `if ${DR_MERGE_MODEL_PROBE}; then dr merge-model %O %A %B %P; else git merge-file -L ours -L base -L theirs %A %O %B; fi`;
 const MODEL_DRIVER_LABEL = "Documentation Robotics model merge";
 
 export function modelGitAttributesPath(projectRoot: string): string {

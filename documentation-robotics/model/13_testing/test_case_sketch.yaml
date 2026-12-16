@@ -76140,23 +76140,221 @@ testing.testcasesketch.merge-model-file-1937-takes-the-later-metadata-stamp-only
     created_at: 2026-12-15T20:20:02.599Z
     updated_at: 2026-12-15T20:20:02.599Z
     version: 1
-testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-preview-of-a-files-reject-works-against-the-cards-the-last-060b02c6:
-  id: 9a064fde-b0c4-42cc-ad7a-3787fcd1b397
-  path: testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-preview-of-a-files-reject-works-against-the-cards-the-last-060b02c6
+testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-keeps-the-earlier-landing-record-when-the-reland-is-6bb1eb88:
+  id: 4d7bfa93-105a-49d0-9be3-394dffe71280
+  path: testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-keeps-the-earlier-landing-record-when-the-reland-is-6bb1eb88
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "codebase_extract since: the range's pile > a preview of a files reject works against the cards the last preview showed, and records nothing (#2322)"
+  name: changeset_commit on a committed changeset (#1662) > keeps the earlier landing record when the reland is refused (#2240)
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
-        symbol: "codebase_extract since: the range's pile > a preview of a files reject works against the cards the last preview showed, and records nothing (#2322)"
+      - file: cli/tests/unit/mcp/changeset-commit-relayout-reland.test.ts
+        symbol: changeset_commit on a committed changeset (#1662) > keeps the earlier landing record when the reland is refused (#2240)
   metadata:
-    created_at: 2026-12-16T14:26:43.489Z
-    updated_at: 2026-12-16T14:26:43.489Z
+    created_at: 2026-12-16T14:44:30.278Z
+    updated_at: 2026-12-16T14:44:30.278Z
+    version: 1
+testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-replaces-the-plans-earlier-landing-record-with-the-dee62ee1:
+  id: 10b85dbe-34ab-451f-b2fd-4346f20bd0f1
+  path: testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-replaces-the-plans-earlier-landing-record-with-the-dee62ee1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_commit on a committed changeset (#1662) > replaces the plan's earlier landing record with the reland's, and names its removal to commit (#2240)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-relayout-reland.test.ts
+        symbol: changeset_commit on a committed changeset (#1662) > replaces the plan's earlier landing record with the reland's, and names its removal to commit (#2240)
+  metadata:
+    created_at: 2026-12-16T14:44:30.278Z
+    updated_at: 2026-12-16T14:44:30.278Z
+    version: 1
+testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-counts-a-file-as-conflicted-only-when-it-has-an-17d38a4b:
+  id: 0c3d1ce7-dc0a-4451-beae-b88ba8427ec3
+  path: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-counts-a-file-as-conflicted-only-when-it-has-an-17d38a4b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model files a merge left with conflict markers (#2240) > counts a file as conflicted only when it has an opening and a closing marker at line starts
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-merge-conflicts.test.ts
+        symbol: model files a merge left with conflict markers (#2240) > counts a file as conflicted only when it has an opening and a closing marker at line starts
+  metadata:
+    created_at: 2026-12-16T14:44:30.279Z
+    updated_at: 2026-12-16T14:44:30.279Z
+    version: 1
+testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-finds-the-files-the-merge-in-progress-and-this-d63ab417:
+  id: e6407664-99d6-4d77-ac16-33de94835fea
+  path: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-finds-the-files-the-merge-in-progress-and-this-d63ab417
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model files a merge left with conflict markers (#2240) > finds the files, the merge in progress and this clone's driver state
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-merge-conflicts.test.ts
+        symbol: model files a merge left with conflict markers (#2240) > finds the files, the merge in progress and this clone's driver state
+  metadata:
+    created_at: 2026-12-16T14:44:30.279Z
+    updated_at: 2026-12-16T14:44:30.279Z
+    version: 1
+testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-gives-the-steps-register-the-driver-re-merge-830a4495:
+  id: d276445e-f0ab-4122-a778-bf18e7ec5ced
+  path: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-gives-the-steps-register-the-driver-re-merge-830a4495
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model files a merge left with conflict markers (#2240) > gives the steps: register the driver, re-merge with git checkout -m, finish, then check the landing"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-merge-conflicts.test.ts
+        symbol: "model files a merge left with conflict markers (#2240) > gives the steps: register the driver, re-merge with git checkout -m, finish, then check the landing"
+  metadata:
+    created_at: 2026-12-16T14:44:30.279Z
+    updated_at: 2026-12-16T14:44:30.279Z
+    version: 1
+testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-makes-finishing-the-merge-project-statuss-next-134e00be:
+  id: 47dc1464-92fb-409a-a3f9-65cee205e4f0
+  path: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-makes-finishing-the-merge-project-statuss-next-134e00be
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model files a merge left with conflict markers (#2240) > makes finishing the merge project_status's next step, and doesn't call the file's order a relayout
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-merge-conflicts.test.ts
+        symbol: model files a merge left with conflict markers (#2240) > makes finishing the merge project_status's next step, and doesn't call the file's order a relayout
+  metadata:
+    created_at: 2026-12-16T14:44:30.279Z
+    updated_at: 2026-12-16T14:44:30.279Z
+    version: 1
+testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-names-a-layer-file-that-doesnt-parse-for-ed01f2b6:
+  id: d66167ce-a7f1-4d19-989a-f9de00d6202e
+  path: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-names-a-layer-file-that-doesnt-parse-for-ed01f2b6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model files a merge left with conflict markers (#2240) > names a layer file that doesn't parse for another reason, whatever the step
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-merge-conflicts.test.ts
+        symbol: model files a merge left with conflict markers (#2240) > names a layer file that doesn't parse for another reason, whatever the step
+  metadata:
+    created_at: 2026-12-16T14:44:30.279Z
+    updated_at: 2026-12-16T14:44:30.279Z
+    version: 1
+testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-refuses-a-landing-until-the-merge-is-finished-34b21818:
+  id: 48ede2cb-af64-4ba9-bb2f-6ac8e70f6f07
+  path: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-refuses-a-landing-until-the-merge-is-finished-34b21818
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model files a merge left with conflict markers (#2240) > refuses a landing until the merge is finished, with the same steps
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-merge-conflicts.test.ts
+        symbol: model files a merge left with conflict markers (#2240) > refuses a landing until the merge is finished, with the same steps
+  metadata:
+    created_at: 2026-12-16T14:44:30.279Z
+    updated_at: 2026-12-16T14:44:30.279Z
+    version: 1
+testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-refuses-a-landing-with-the-steps-when-the-d396569e:
+  id: 99356f48-7648-46c4-bd87-21e1ed3a27a1
+  path: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-refuses-a-landing-with-the-steps-when-the-d396569e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model files a merge left with conflict markers (#2240) > refuses a landing with the steps when the manifest holds markers, which the model can't load with
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-merge-conflicts.test.ts
+        symbol: model files a merge left with conflict markers (#2240) > refuses a landing with the steps when the manifest holds markers, which the model can't load with
+  metadata:
+    created_at: 2026-12-16T14:44:30.279Z
+    updated_at: 2026-12-16T14:44:30.279Z
+    version: 1
+testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-registers-the-driver-when-the-models-d2d0df9d:
+  id: 74b6e4ab-ce98-4987-90a1-980207b8f13c
+  path: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-registers-the-driver-when-the-models-d2d0df9d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model files a merge left with conflict markers (#2240) > registers the driver when the model's .gitattributes doesn't give the files it, even with the driver in .git/config
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-merge-conflicts.test.ts
+        symbol: model files a merge left with conflict markers (#2240) > registers the driver when the model's .gitattributes doesn't give the files it, even with the driver in .git/config
+  metadata:
+    created_at: 2026-12-16T14:44:30.279Z
+    updated_at: 2026-12-16T14:44:30.279Z
+    version: 1
+testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-says-markers-git-no-longer-holds-as-unmerged-1418ce2c:
+  id: 03bfef23-a5a9-4fef-856b-66427e53d216
+  path: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-says-markers-git-no-longer-holds-as-unmerged-1418ce2c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model files a merge left with conflict markers (#2240) > says markers git no longer holds as unmerged need editing by hand
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-merge-conflicts.test.ts
+        symbol: model files a merge left with conflict markers (#2240) > says markers git no longer holds as unmerged need editing by hand
+  metadata:
+    created_at: 2026-12-16T14:44:30.279Z
+    updated_at: 2026-12-16T14:44:30.279Z
+    version: 1
+testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-says-nothing-when-no-model-file-holds-markers:
+  id: e69cc44d-48bc-47d5-b828-7871557ff54f
+  path: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-says-nothing-when-no-model-file-holds-markers
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model files a merge left with conflict markers (#2240) > says nothing when no model file holds markers
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-merge-conflicts.test.ts
+        symbol: model files a merge left with conflict markers (#2240) > says nothing when no model file holds markers
+  metadata:
+    created_at: 2026-12-16T14:44:30.279Z
+    updated_at: 2026-12-16T14:44:30.279Z
     version: 1
 testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-preview-of-a-files-reject-with-no-run-and-no-preview-says-0b66663a:
   id: 2e527636-6282-4670-a26d-d1a539481b24
@@ -76172,6 +76370,24 @@ testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-preview-of-a-fil
     locations:
       - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
         symbol: "codebase_extract since: the range's pile > a preview of a files reject with no run and no preview says what to run first (#2322)"
+  metadata:
+    created_at: 2026-12-16T14:26:43.489Z
+    updated_at: 2026-12-16T14:26:43.489Z
+    version: 1
+testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-preview-of-a-files-reject-works-against-the-cards-the-last-060b02c6:
+  id: 9a064fde-b0c4-42cc-ad7a-3787fcd1b397
+  path: testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-preview-of-a-files-reject-works-against-the-cards-the-last-060b02c6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract since: the range's pile > a preview of a files reject works against the cards the last preview showed, and records nothing (#2322)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
+        symbol: "codebase_extract since: the range's pile > a preview of a files reject works against the cards the last preview showed, and records nothing (#2322)"
   metadata:
     created_at: 2026-12-16T14:26:43.489Z
     updated_at: 2026-12-16T14:26:43.489Z
@@ -76193,4 +76409,40 @@ testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-preview-of-a-rej
   metadata:
     created_at: 2026-12-16T14:30:46.881Z
     updated_at: 2026-12-16T14:30:46.881Z
+    version: 1
+testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-refuses-dr-changeset-commit-with-the-same-steps-89af66f1:
+  id: 1bdbeb86-d385-4b7d-a1a6-639f478dd632
+  path: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-refuses-dr-changeset-commit-with-the-same-steps-89af66f1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model files a merge left with conflict markers (#2240) > refuses dr changeset commit with the same steps, before it reads the model
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-merge-conflicts.test.ts
+        symbol: model files a merge left with conflict markers (#2240) > refuses dr changeset commit with the same steps, before it reads the model
+  metadata:
+    created_at: 2026-12-16T14:57:53.181Z
+    updated_at: 2026-12-16T14:57:53.181Z
+    version: 1
+testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-refuses-the-landing-the-viewers-apply-makes-a41650c2:
+  id: 7965d913-2a02-4a87-9137-d03404569bdd
+  path: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-refuses-the-landing-the-viewers-apply-makes-a41650c2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model files a merge left with conflict markers (#2240) > refuses the landing the viewer's Apply makes (StagingAreaManager commit), with the same steps
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-merge-conflicts.test.ts
+        symbol: model files a merge left with conflict markers (#2240) > refuses the landing the viewer's Apply makes (StagingAreaManager.commit), with the same steps
+  metadata:
+    created_at: 2026-12-16T14:57:53.182Z
+    updated_at: 2026-12-16T14:57:53.182Z
     version: 1

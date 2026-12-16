@@ -60,6 +60,7 @@ import {
   SeverityNumber,
 } from "../telemetry/index.js";
 import type { ChangesetOrigin } from "./changeset-review.js";
+import { mergeConflictRefusal } from "./model-merge-conflicts.js";
 import {
   creationPurpose,
   extractionOrigin,
@@ -1277,6 +1278,10 @@ export class StagingAreaManager {
     // The whole landing is one tracked write: a reader in this process doesn't read the model while
     // it is half landed (or being restored from the backup). A dry run writes nothing.
     if (options.dryRun === true) return this.commitUntracked(model, changesetId, options);
+    // A model file holding git conflict markers didn't load, so landing would write the model
+    // without its elements (#2240): every landing path (the CLI, the viewer's Apply) refuses here.
+    const refusal = await mergeConflictRefusal(this.rootPath, (await this.load(changesetId))?.name ?? changesetId);
+    if (refusal) throw new Error(refusal);
     return trackModelWrite(this.rootPath, undefined, () => this.commitLocked(model, changesetId, options));
   }
 

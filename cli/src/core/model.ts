@@ -278,6 +278,8 @@ export class Model {
    * from disk.
    */
   private layerFiles: Map<string, Map<string, LayerFileRecord>> = new Map();
+  /** Layer files that did not parse when loaded, by absolute path, with the parser's message (#2240). */
+  private unparsed: Map<string, string> = new Map();
   /**
    * While a landing writes (StagingAreaManager.commit), every file and folder the saves create
    * where nothing was, as absolute paths: what the landing's rollback removes, and nothing else.
@@ -452,6 +454,7 @@ export class Model {
       for (const file of files) {
         if (YAML_FILE.test(file)) {
           const filePath = `${layerPath}/${file}`;
+          this.unparsed.delete(path.resolve(filePath));
           let yamlContent = "";
           try {
             yamlContent = await fs.readFile(filePath, "utf-8");
@@ -556,6 +559,7 @@ export class Model {
             // Log YAML parsing errors but continue loading other files
             const errorMsg = fileError instanceof Error ? fileError.message : String(fileError);
             console.error(`Warning: Failed to parse ${filePath}: ${errorMsg}`);
+            this.unparsed.set(path.resolve(filePath), errorMsg);
             parseErrorCount++;
             fileRecords.set(file, { state: "failed", text: yamlContent });
             // Continue with next file
@@ -1032,6 +1036,16 @@ export class Model {
 
     await ensureDir(`${this.rootPath}/documentation-robotics/model`);
     await writeFile(manifestPath, stringifyDrYaml(yamlData));
+  }
+
+  /**
+   * The layer files that did not parse when they were loaded (#2240), relative to the project root,
+   * with the parser's message: their elements are not in the model. Empty when every file parsed.
+   */
+  unparsedLayerFiles(): Array<{ file: string; error: string }> {
+    return [...this.unparsed]
+      .map(([file, error]) => ({ file: path.relative(this.rootPath, file), error }))
+      .sort((a, b) => a.file.localeCompare(b.file));
   }
 
   /** Whether a landing file already carries this stamp (the stamp then needs no place in the manifest). */
