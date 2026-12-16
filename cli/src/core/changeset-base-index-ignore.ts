@@ -32,7 +32,8 @@ export async function writeBaseIndexIgnore(rootPath: string, changesetId: string
 export async function releaseEmptyPlanIgnore(changesetDir: string): Promise<void> {
   const file = path.join(changesetDir, ".gitignore");
   try {
-    if ((await readFile(file, "utf-8")) === EMPTY_PLAN_IGNORE) await rm(file, { force: true });
+    // Line endings may have been rewritten by git (autocrlf): compare without them.
+    if ((await readFile(file, "utf-8")).replace(/\r\n/g, "\n") === EMPTY_PLAN_IGNORE) await rm(file, { force: true });
   } catch {
     // No ignore file: nothing to lift.
   }
