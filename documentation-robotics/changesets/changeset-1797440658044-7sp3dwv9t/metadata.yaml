@@ -1,0 +1,14 @@
+id: changeset-1797440658044-7sp3dwv9t
+name: fixes-after-landing-second-plan
+description: |-
+  A landed plan is a fixed record; fixes made after it lands go into a new small plan landed as the PR's last commit (#2327). Every refusal on a landed plan says so with one wording.
+
+  **In scope:** `application.applicationfunction.landed-plan-next-step` (the shared wording), the landed refusals in `changeset-write-refusal.ts`, `StagingAreaManager.writeActive`, `changeset-editing.ts requireStaged`, `changeset_commit` already-landed and reland answers; docs, skills and changelog.
+
+  **Done when:** each refusal's text is tested and the docs, plugin skills and `/dr-plan` say the same.
+created: 2026-12-16T17:04:18.107Z
+status: staged
+baseSnapshot: v2:sha256:75babc68076b7be19e9c6c927f7a963c1ce3ce63a1b5088d06a8d936586ca1a8
+origin:
+  kind: plan
+purpose: plan

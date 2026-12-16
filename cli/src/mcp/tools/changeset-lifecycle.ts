@@ -14,6 +14,7 @@ import { z } from "zod";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { resolveOrigin } from "../../core/changeset-review.js";
+import { LANDED_PLAN_NEXT_STEP } from "../../core/changeset-write-refusal.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { collectSiblingPlans, matchSiblingPlans, siblingPlanFields } from "./sibling-plans.js";
@@ -127,9 +128,9 @@ export async function changesetActivateHandler(args: ChangesetActivateArgs): Pro
 
     if (changeset.status !== "staged") {
       throw new CLIError(
-        `Changeset '${changeset.name}' is ${changeset.status} and cannot accept changes`,
+        `Changeset '${changeset.name}' is ${changeset.status === "committed" ? "landed (committed)" : changeset.status} and cannot accept changes`,
         ErrorCategory.USER,
-        ['Use "changeset_create" to start a new one']
+        [changeset.status === "committed" ? LANDED_PLAN_NEXT_STEP : 'Use "changeset_create" to start a new one']
       );
     }
 

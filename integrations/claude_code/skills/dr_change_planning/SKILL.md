@@ -368,6 +368,8 @@ A changeset is for a change to the model; a change to behavior only, which leave
    `reland: true`, which lands it again and replaces its earlier landing record (commit the
    removal with the rest of `filesToCommit`).
 
+   A landed plan stays a fixed record. Fixes made after it landed (review fixes, say) go into a new, small plan: `changeset_create`, stage the fixes, verify it, and land it as the PR's last commit. Don't reactivate or edit the landed plan, and don't `reland` it to amend it: `changeset_activate`, `changeset_update`, `changeset_unstage` and staging into a landed plan are refused with this step, and `reland: true` lands a plan again only when its landing is missing from the base after a merge, answering `already-landed` (with this step) when the landing is there.
+
 ## Bootstrap and reconcile
 
 These say the same as Verify. A bootstrap (`codebase_extract` with no `since`) and a reconcile of code

@@ -21,6 +21,7 @@ import { Model } from "../../core/model.js";
 import type { Changeset, StagedChange } from "../../core/changeset.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { stagedRelationshipChangesAtEnds, stagedRelationshipTriple } from "../../core/relationship-staging.js";
+import { LANDED_PLAN_NEXT_STEP } from "../../core/changeset-write-refusal.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { assertChangesetsExist, changesetArg, changesetArgFields, dependsOnField, intentArg, intentFields, resolveChangeset } from "./changeset-shared.js";
@@ -30,9 +31,12 @@ const changesetFields = changesetArgFields("Changeset ID or name. Defaults to th
 
 function requireStaged(changeset: Changeset, action: string): void {
   if (changeset.status !== "staged") {
-    throw new CLIError(`Changeset '${changeset.name}' is ${changeset.status}; cannot ${action}`, ErrorCategory.USER, [
-      'Use "changeset_list" to find a staged changeset, or "changeset_create" to start a new one',
-    ]);
+    const landed = changeset.status === "committed";
+    throw new CLIError(
+      `Changeset '${changeset.name}' is ${landed ? "landed (committed)" : changeset.status}; cannot ${action}`,
+      ErrorCategory.USER,
+      [landed ? LANDED_PLAN_NEXT_STEP : 'Use "changeset_list" to find a staged changeset, or "changeset_create" to start a new one']
+    );
   }
 }
 
@@ -174,6 +178,8 @@ export async function changesetUpdateHandler(args: ChangesetUpdateArgs): Promise
     const model = await loadModel(args.rootPath);
     const manager = new StagingAreaManager(model.rootPath, model);
     const changeset = await resolveChangeset(manager, changesetArg(args));
+    // A landed plan is a fixed record: its name, intent and dependencies stay as landed (#2327).
+    if (changeset.status === "committed") requireStaged(changeset, "update it");
 
     // Checked before the rename is saved, so a refused dependsOn leaves nothing half-updated.
     if (args.dependsOn !== undefined) {

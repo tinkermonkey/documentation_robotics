@@ -1,0 +1,104 @@
+/**
+ * Every refusal on a landed plan says the same next step (#2327): the plan stays a fixed record, and
+ * fixes made after it landed go into a new plan, verified and landed as the PR's last commit.
+ */
+
+import { describe, it, expect } from "bun:test";
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Model } from "../../../src/core/model.js";
+import { clearModelCache } from "../../../src/mcp/tools/shared.js";
+import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
+import { changesetActivateHandler, changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
+import { changesetUnstageHandler, changesetUpdateHandler } from "../../../src/mcp/tools/changeset-editing.js";
+import { changesetCommitHandler } from "../../../src/mcp/tools/changeset-commit.js";
+import { LANDED_PLAN_NEXT_STEP } from "../../../src/core/changeset-write-refusal.js";
+
+const text = (result: { content: Array<{ text?: string }> }) => result.content[0].text!;
+/** A refusal: the tool's error answer, with the suggestions it gives. */
+const refusal = (result: { content: Array<{ text?: string }> }) => {
+  const body = JSON.parse(text(result));
+  expect(body.error).toBeDefined();
+  return body as { error: string; suggestions: string[] };
+};
+const parse = (result: { content: Array<{ text?: string }> }) => JSON.parse(text(result));
+
+async function withLandedPlan(test: (rootPath: string) => Promise<void>): Promise<void> {
+  clearModelCache();
+  const rootPath = join(tmpdir(), `dr-landed-next-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  await mkdir(rootPath, { recursive: true });
+  try {
+    await Model.init(rootPath, { name: "Landed next step", version: "0.1.0" });
+    await changesetCreateHandler({ name: "first-plan", rootPath });
+    await modelAddHandler({ layer: "motivation", type: "goal", name: "Clear wording", attributes: { priority: "high" }, rootPath });
+    expect(parse(await changesetCommitHandler({ changeset: "first-plan", rootPath })).status).toBe("committed");
+    clearModelCache();
+    await test(rootPath);
+  } finally {
+    clearModelCache();
+    await rm(rootPath, { recursive: true, force: true });
+  }
+}
+
+describe("a landed plan's refusals say to start a new plan (#2327)", () => {
+  it("changeset_activate", async () => {
+    await withLandedPlan(async (rootPath) => {
+      const result = await changesetActivateHandler({ changeset: "first-plan", rootPath });
+      expect(refusal(result).suggestions).toContain(LANDED_PLAN_NEXT_STEP);
+    });
+  });
+
+  it("changeset_update", async () => {
+    await withLandedPlan(async (rootPath) => {
+      const result = await changesetUpdateHandler({ changeset: "first-plan", intent: "more", rootPath });
+      expect(refusal(result).suggestions).toContain(LANDED_PLAN_NEXT_STEP);
+    });
+  });
+
+  it("changeset_unstage", async () => {
+    await withLandedPlan(async (rootPath) => {
+      const result = await changesetUnstageHandler({ changeset: "first-plan", elementId: "motivation.goal.clear-wording", rootPath });
+      expect(refusal(result).suggestions).toContain(LANDED_PLAN_NEXT_STEP);
+    });
+  });
+
+  it("model_add and relationship_add staging into the landed active plan", async () => {
+    await withLandedPlan(async (rootPath) => {
+      const add = await modelAddHandler({ layer: "motivation", type: "goal", name: "Another goal", attributes: { priority: "high" }, rootPath });
+      expect(refusal(add).suggestions).toContain(LANDED_PLAN_NEXT_STEP);
+      const link = await relationshipAddHandler({ source: "motivation.goal.clear-wording", target: "motivation.goal.clear-wording", predicate: "influences", rootPath });
+      expect(refusal(link).suggestions).toContain(LANDED_PLAN_NEXT_STEP);
+    });
+  });
+
+  it("changeset_commit says it again, and says what to do for a fix, not a lost landing", async () => {
+    await withLandedPlan(async (rootPath) => {
+      const answer = parse(await changesetCommitHandler({ changeset: "first-plan", rootPath }));
+      expect(answer.status).toBe("already-landed");
+      expect(answer.next).toBe(LANDED_PLAN_NEXT_STEP);
+      expect(answer.relandRefused).toBeUndefined();
+    });
+  });
+
+  it("changeset_commit with reland: true, refused because the landing is present", async () => {
+    await withLandedPlan(async (rootPath) => {
+      const answer = parse(await changesetCommitHandler({ changeset: "first-plan", reland: true, rootPath }));
+      expect(answer.status).toBe("already-landed");
+      expect(answer.relandRefused).toContain("reland: true was not applied");
+      expect(answer.relandRefused).toContain(LANDED_PLAN_NEXT_STEP);
+    });
+  });
+
+  it("changeset_commit's landed-not-in-base answer separates a lost landing from a fix", async () => {
+    await withLandedPlan(async (rootPath) => {
+      await writeFile(join(rootPath, "documentation-robotics", "model", "01_motivation", "goal.yaml"), "{}\n");
+      clearModelCache();
+      const answer = parse(await changesetCommitHandler({ changeset: "first-plan", rootPath }));
+      expect(answer.status).toBe("landed-not-in-base");
+      expect(answer.next).toContain("reland: true");
+      expect(answer.next).toContain(LANDED_PLAN_NEXT_STEP);
+    });
+  });
+});

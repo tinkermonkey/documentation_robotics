@@ -27,6 +27,7 @@ import { isTelemetryEnabled, startSpan, endSpan, startActiveSpan } from "../tele
 import { CLIError, ErrorCategory, getErrorMessage, handleSuccess, handleInfo, handleWarning } from "../utils/errors.js";
 import { isJson } from "../utils/globals.js";
 import { findElementLayer } from "../utils/element-utils.js";
+import { LANDED_PLAN_NEXT_STEP } from "../core/changeset-write-refusal.js";
 import { changesetVerifyCommand } from "./changeset-verify.js";
 import { registerChangesetAnalysisCommands } from "./changeset-analysis.js";
 
@@ -1858,7 +1859,7 @@ export async function changesetCommitCommand(
             throw new CLIError(
               `Changeset '${target.name}' is ${target.status}; only a staged changeset can be committed`,
               ErrorCategory.USER,
-              ['Run "dr changeset list" to find a staged changeset']
+              [target.status === "committed" ? LANDED_PLAN_NEXT_STEP : 'Run "dr changeset list" to find a staged changeset']
             );
           }
           // A record never lands: refuse it before it is made active for the commit.

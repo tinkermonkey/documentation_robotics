@@ -466,7 +466,7 @@ export async function prepareLanding(
   if (changeset.status === "committed") {
     // A landing whose changes are not in the base (lost in a merge, say) says so and offers reland (#1662).
     const missing = changesMissingFromBase(model, changeset);
-    if (missing.length === 0) return { answer: { ...(await alreadyLandedResult(model, changeset)) } };
+    if (missing.length === 0) return { answer: { ...(await alreadyLandedResult(model, changeset, undefined, args.reland === true)) } };
     if (!args.reland) return { answer: notInBaseResult(changeset, missing) };
     await setBackToStaged(model, changeset, missing.length);
   }
