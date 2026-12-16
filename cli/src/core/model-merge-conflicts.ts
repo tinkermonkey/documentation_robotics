@@ -176,3 +176,13 @@ export function finishModelMergeSteps(conflicts: ModelMergeConflicts): string {
     "GitHub's merge button runs no custom merge driver, so when a PR shows conflicts in model files there, merge main into the branch locally and push."
   );
 }
+
+/**
+ * Why a landing of `changeset` can't go ahead while model files hold markers, or undefined when none
+ * do: the same text every landing path refuses with (changeset_commit, `dr changeset commit`, the
+ * viewer's Apply through StagingAreaManager.commit).
+ */
+export async function mergeConflictRefusal(projectRoot: string, changeset: string): Promise<string | undefined> {
+  const conflicts = await modelMergeConflicts(projectRoot);
+  return conflicts ? `Not landing '${changeset}': ${finishModelMergeSteps(conflicts)}` : undefined;
+}

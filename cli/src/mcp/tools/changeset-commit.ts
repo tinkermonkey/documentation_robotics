@@ -77,7 +77,7 @@ import { assertDependenciesInOrder, overlapsForLanding } from "./changeset-landi
 import { alreadyLandedResult, changesMissingFromBase, filesToCommit, notInBaseResult, previewFilesToCommit } from "./changeset-landed.js";
 import { isExtractionChangeset } from "./codebase-extract.js";
 import { choosesPart, landPart, partFields, previewPart } from "./changeset-commit-part.js";
-import { finishModelMergeSteps, modelMergeConflicts } from "../../core/model-merge-conflicts.js";
+import { mergeConflictRefusal } from "../../core/model-merge-conflicts.js";
 import { removeLandingsOf } from "../../core/landings.js";
 import { runGit } from "./codebase-shared.js";
 
@@ -439,9 +439,9 @@ async function landingWarnings(target: LandingTarget): Promise<string[]> {
  * landed plan can be trusted. Checked before anything reads the model, with the steps that finish the merge.
  */
 export async function refuseWhileMergeConflicts(rootArg: string | undefined, changeset: string): Promise<void> {
-  const conflicts = await modelMergeConflicts(await writeLockRoot(rootArg));
-  if (!conflicts) return;
-  throw new CLIError(`Not landing '${changeset}': ${finishModelMergeSteps(conflicts)}`, ErrorCategory.USER, [
+  const refusal = await mergeConflictRefusal(await writeLockRoot(rootArg), changeset);
+  if (!refusal) return;
+  throw new CLIError(refusal, ErrorCategory.USER, [
     "Finish the merge as the message says, then call this again",
   ]);
 }

@@ -16,6 +16,20 @@ import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { changesetCommitHandler } from "../../../src/mcp/tools/changeset-commit.js";
 import { projectStatusHandler } from "../../../src/mcp/tools/project-status.js";
+import { StagingAreaManager } from "../../../src/core/staging-area.js";
+
+const CLI = join(import.meta.dir, "..", "..", "..", "dist", "cli.js");
+
+/** A plan staged in the conflicted repository, then the goal file re-merged by line: only the markers stand in its way. */
+async function stageBehindMarkers(rootPath: string): Promise<void> {
+  git(rootPath, "checkout", "--theirs", "--", GOALS);
+  await changesetCreateHandler({ name: "add-driver", rootPath });
+  expect((await modelAddHandler({ layer: "motivation", type: "driver", name: "Merge pressure", attributes: { category: "technical" }, rootPath })).isError).toBeFalsy();
+  // The changeset write registered the driver; take it out again so the re-merge is by line here too.
+  await rm(join(rootPath, "documentation-robotics", ".gitattributes"), { force: true });
+  git(rootPath, "checkout", "-m", "--", GOALS);
+  clearModelCache();
+}
 
 const parse = (result: { content: Array<{ text?: string }> }) => JSON.parse(result.content[0].text!);
 const GOALS = join("documentation-robotics", "model", "01_motivation", "goal.yaml");
@@ -165,6 +179,34 @@ describe("model files a merge left with conflict markers (#2240)", () => {
       const refused = await changesetCommitHandler({ changeset: "add-driver", rootPath });
       expect(refused.isError).toBe(true);
       expect(refused.content[0].text!).toContain("hold git conflict markers: documentation-robotics/model/manifest.yaml");
+    });
+  });
+
+  it("refuses the landing the viewer's Apply makes (StagingAreaManager.commit), with the same steps", async () => {
+    await withConflictedMerge(async (rootPath) => {
+      await stageBehindMarkers(rootPath);
+      const model = await Model.load(rootPath, { lazyLoad: false });
+      const manager = new StagingAreaManager(model.rootPath, model);
+      const target = await manager.load("add-driver");
+      await expect(manager.commit(model, target!.id!)).rejects.toThrow(/Not landing 'add-driver'.*git checkout -m/s);
+      expect((await manager.load("add-driver"))?.status).toBe("staged");
+    });
+  });
+  it("refuses dr changeset commit with the same steps, before it reads the model", async () => {
+    await withConflictedMerge(async (rootPath) => {
+      await stageBehindMarkers(rootPath);
+      let output = "";
+      let failed = false;
+      try {
+        execFileSync("node", [CLI, "changeset", "commit", "add-driver"], { cwd: rootPath, encoding: "utf-8", stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, DR_NO_TELEMETRY: "1" } });
+      } catch (error) {
+        failed = true;
+        const e = error as { stdout?: string; stderr?: string };
+        output = `${e.stdout ?? ""}${e.stderr ?? ""}`;
+      }
+      expect(failed).toBe(true);
+      expect(output).toContain("Not landing 'add-driver'");
+      expect(output).toContain("git checkout -m");
     });
   });
 });
