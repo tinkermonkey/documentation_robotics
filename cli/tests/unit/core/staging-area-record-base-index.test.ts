@@ -16,13 +16,17 @@ import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecyc
 
 async function newProject(): Promise<string> {
   clearModelCache();
-  const rootPath = join(tmpdir(), `dr-record-base-index-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  const rootPath = join(
+    tmpdir(),
+    `dr-record-base-index-${Date.now()}-${Math.random().toString(36).slice(2)}`
+  );
   await mkdir(rootPath, { recursive: true });
   await Model.init(rootPath, { name: "Record Base Index", version: "0.1.0" });
   return rootPath;
 }
 
-const ignoreFile = (rootPath: string, id: string) => join(rootPath, "documentation-robotics", "changesets", id, ".gitignore");
+const ignoreFile = (rootPath: string, id: string) =>
+  join(rootPath, "documentation-robotics", "changesets", id, ".gitignore");
 
 describe("a record's base index stays out of git", () => {
   for (const purpose of ["verification", "upgrade-record"] as const) {
@@ -30,9 +34,26 @@ describe("a record's base index stays out of git", () => {
       const rootPath = await newProject();
       const model = await Model.load(rootPath, { lazyLoad: false });
       const manager = new StagingAreaManager(model.rootPath, model);
-      const record = await manager.create(`a-${purpose}`, "a record", undefined, { purpose });
-      expect(await readFile(ignoreFile(rootPath, record.id!), "utf-8")).toBe("base-index.json\n");
-      expect(existsSync(join(rootPath, "documentation-robotics", "changesets", record.id!, "base-index.json"))).toBe(true);
+      const record = await manager.create(
+        `a-${purpose}`,
+        "a record",
+        undefined,
+        { purpose }
+      );
+      expect(await readFile(ignoreFile(rootPath, record.id!), "utf-8")).toBe(
+        "base-index.json\n"
+      );
+      expect(
+        existsSync(
+          join(
+            rootPath,
+            "documentation-robotics",
+            "changesets",
+            record.id!,
+            "base-index.json"
+          )
+        )
+      ).toBe(true);
     });
   }
 
@@ -41,7 +62,7 @@ describe("a record's base index stays out of git", () => {
     elementId: "motivation.goal.kept",
     layerName: "motivation",
     timestamp: new Date().toISOString(),
-    after: { type: "goal", name: "Kept", attributes: { priority: "high" } },
+    after: { type: "goal", name: "Kept", attributes: { priority: "high" } }
   };
 
   it("keeps an empty plan's base index out of git until its first change is staged (#2314)", async () => {
@@ -52,21 +73,47 @@ describe("a record's base index stays out of git", () => {
     const manager = new StagingAreaManager(model.rootPath, model);
     const plan = (await manager.load("a-plan"))!;
     // Written (drift reads it) but ignored while the plan is empty.
-    expect(existsSync(join(rootPath, "documentation-robotics", "changesets", plan.id!, "base-index.json"))).toBe(true);
-    expect(await readFile(ignoreFile(rootPath, plan.id!), "utf-8")).toContain("base-index.json");
+    expect(
+      existsSync(
+        join(
+          rootPath,
+          "documentation-robotics",
+          "changesets",
+          plan.id!,
+          "base-index.json"
+        )
+      )
+    ).toBe(true);
+    expect(await readFile(ignoreFile(rootPath, plan.id!), "utf-8")).toContain(
+      "base-index.json"
+    );
 
     await manager.stage(plan.id!, goal);
     // A plan with a change is committed with its base index, as landing needs.
     expect(existsSync(ignoreFile(rootPath, plan.id!))).toBe(false);
-    expect(existsSync(join(rootPath, "documentation-robotics", "changesets", plan.id!, "base-index.json"))).toBe(true);
+    expect(
+      existsSync(
+        join(
+          rootPath,
+          "documentation-robotics",
+          "changesets",
+          plan.id!,
+          "base-index.json"
+        )
+      )
+    ).toBe(true);
   });
 
   it("does not lift a record's ignore when the record stages a change", async () => {
     const rootPath = await newProject();
     const model = await Model.load(rootPath, { lazyLoad: false });
     const manager = new StagingAreaManager(model.rootPath, model);
-    const record = await manager.create("a-record", "a record", undefined, { purpose: "verification" });
+    const record = await manager.create("a-record", "a record", undefined, {
+      purpose: "verification"
+    });
     await manager.stage(record.id!, goal);
-    expect(await readFile(ignoreFile(rootPath, record.id!), "utf-8")).toBe("base-index.json\n");
+    expect(await readFile(ignoreFile(rootPath, record.id!), "utf-8")).toBe(
+      "base-index.json\n"
+    );
   });
 });
