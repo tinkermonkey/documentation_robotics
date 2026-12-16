@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797443807720-xcarc5jr6",
+  "changesetName": "extract-eaf015b..92c2ae9",
+  "gitHead": "92c2ae9a28cf7d9c0c8453ea4113ff126a5090a6",
+  "since": "origin/main",
+  "layers": null,
+  "writtenAt": "2026-12-16T17:57:43.082Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.landed-plan-next-step",
+      "file": "cli/src/core/changeset-write-refusal.ts",
+      "symbol": "LANDED_PLAN_NEXT_STEP",
+      "name": "LANDED_PLAN_NEXT_STEP",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-changeset-while-writes-stage-into-it-1437-refuses-writes-after-landing-the-active-555ba985",
+      "file": "cli/tests/unit/core/staging-area-landing-serializes-writes.test.ts",
+      "symbol": "landing a changeset while writes stage into it (#1437) > refuses writes after landing the active changeset, until a changeset is created or the checkout deactivates",
+      "name": "landing a changeset while writes stage into it (#1437) > refuses writes after landing the active changeset, until a changeset is created or the checkout deactivates",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-a-discarded-changesets-refusal-does-not-claim-ac47790f",
+      "file": "cli/tests/unit/mcp/landed-plan-next-step.test.ts",
+      "symbol": "a landed plan's refusals say to start a new plan (#2327) > a discarded changeset's refusal does not claim it landed",
+      "name": "a landed plan's refusals say to start a new plan (#2327) > a discarded changeset's refusal does not claim it landed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-a-write-naming-a-landed-plan-that-is-not-the-78b914d1",
+      "file": "cli/tests/unit/mcp/landed-plan-next-step.test.ts",
+      "symbol": "a landed plan's refusals say to start a new plan (#2327) > a write naming a landed plan that is not the active one (changesetNotStagedError)",
+      "name": "a landed plan's refusals say to start a new plan (#2327) > a write naming a landed plan that is not the active one (changesetNotStagedError)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-activate",
+      "file": "cli/tests/unit/mcp/landed-plan-next-step.test.ts",
+      "symbol": "a landed plan's refusals say to start a new plan (#2327) > changeset_activate",
+      "name": "a landed plan's refusals say to start a new plan (#2327) > changeset_activate",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-adopt-source-references-skips-a-502e5acd",
+      "file": "cli/tests/unit/mcp/landed-plan-next-step.test.ts",
+      "symbol": "a landed plan's refusals say to start a new plan (#2327) > changeset_adopt_source_references skips a landed plan with the step",
+      "name": "a landed plan's refusals say to start a new plan (#2327) > changeset_adopt_source_references skips a landed plan with the step",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-commit-says-it-again-and-says-what-1af9a506",
+      "file": "cli/tests/unit/mcp/landed-plan-next-step.test.ts",
+      "symbol": "a landed plan's refusals say to start a new plan (#2327) > changeset_commit says it again, and says what to do for a fix, not a lost landing",
+      "name": "a landed plan's refusals say to start a new plan (#2327) > changeset_commit says it again, and says what to do for a fix, not a lost landing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-commit-with-reland-true-refused-4858fff4",
+      "file": "cli/tests/unit/mcp/landed-plan-next-step.test.ts",
+      "symbol": "a landed plan's refusals say to start a new plan (#2327) > changeset_commit with reland: true, refused because the landing is present",
+      "name": "a landed plan's refusals say to start a new plan (#2327) > changeset_commit with reland: true, refused because the landing is present",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-commits-landed-not-in-base-answer-fc6dbaa9",
+      "file": "cli/tests/unit/mcp/landed-plan-next-step.test.ts",
+      "symbol": "a landed plan's refusals say to start a new plan (#2327) > changeset_commit's landed-not-in-base answer separates a lost landing from a fix",
+      "name": "a landed plan's refusals say to start a new plan (#2327) > changeset_commit's landed-not-in-base answer separates a lost landing from a fix",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-unstage",
+      "file": "cli/tests/unit/mcp/landed-plan-next-step.test.ts",
+      "symbol": "a landed plan's refusals say to start a new plan (#2327) > changeset_unstage",
+      "name": "a landed plan's refusals say to start a new plan (#2327) > changeset_unstage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-update",
+      "file": "cli/tests/unit/mcp/landed-plan-next-step.test.ts",
+      "symbol": "a landed plan's refusals say to start a new plan (#2327) > changeset_update",
+      "name": "a landed plan's refusals say to start a new plan (#2327) > changeset_update",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-update-refuses-a-rename-and-an-e821a5e1",
+      "file": "cli/tests/unit/mcp/landed-plan-next-step.test.ts",
+      "symbol": "a landed plan's refusals say to start a new plan (#2327) > changeset_update refuses a rename and an intent edit, and leaves the landed plan as it was",
+      "name": "a landed plan's refusals say to start a new plan (#2327) > changeset_update refuses a rename and an intent edit, and leaves the landed plan as it was",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-model-add-and-relationship-add-staging-into-944a213d",
+      "file": "cli/tests/unit/mcp/landed-plan-next-step.test.ts",
+      "symbol": "a landed plan's refusals say to start a new plan (#2327) > model_add and relationship_add staging into the landed active plan",
+      "name": "a landed plan's refusals say to start a new plan (#2327) > model_add and relationship_add staging into the landed active plan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-staging-area-manager-set-active-dr-changeset-4fd6ecfc",
+      "file": "cli/tests/unit/mcp/landed-plan-next-step.test.ts",
+      "symbol": "a landed plan's refusals say to start a new plan (#2327) > StagingAreaManager.setActive (dr changeset activate) on a landed plan",
+      "name": "a landed plan's refusals say to start a new plan (#2327) > StagingAreaManager.setActive (dr changeset activate) on a landed plan",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.changeset-commit-confirmation-ends-a-failed-commits-progress-with-failed-true-in-the-phase-it-2121255c",
+    "testing.testcasesketch.changeset-commit-confirmation-publishes-the-commits-progress-for-the-checkout-ending-with-applied-a4b7402b",
+    "testing.testcasesketch.changeset-commit-confirmation-says-a-plan-landing-doesnt-reset-drift-once-the-model-records-an-as-5db763bf"
+  ],
+  "suggestedLinks": [
+    "application.applicationcomponent.staging-area-manager::accesses::data-model.schemadefinition.error-category",
+    "application.applicationcomponent.staging-area-manager::assigned-to::application.applicationfunction.staging-area-manager-verifications-of",
+    "application.applicationfunction.find-project-root::realizes::application.applicationservice.changeset-commit-command",
+    "application.applicationfunction.lands-empty::realizes::application.applicationservice.changeset-commit-command",
+    "product.feature.changeset-re-baseline::depends-on::product.feature.unstage-and-discard-changes",
+    "testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-activate::tests::application.applicationservice.changeset-activate-handler",
+    "testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-adopt-source-references-skips-a-502e5acd::tests::application.applicationfunction.adopt-confirmed-references",
+    "testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-update::tests::product.feature.changeset-re-baseline",
+    "testing.testcasesketch.a-landed-plans-refusals-say-to-start-a-new-plan-2327-changeset-update-refuses-a-rename-and-an-e821a5e1::tests::product.feature.changeset-re-baseline",
+    "testing.testcasesketch.changeset-commit-drift-and-edge-cases-lands-once-the-plans-change-is-restaged-on-the-bases::tests::application.applicationservice.changeset-activate-handler",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.changeset-activate-handler"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.changeset-commit-confirmation-ends-a-failed-commits-progress-with-failed-true-in-the-phase-it-2121255c",
+    "testing.testcasesketch.changeset-commit-confirmation-publishes-the-commits-progress-for-the-checkout-ending-with-applied-a4b7402b",
+    "testing.testcasesketch.changeset-commit-confirmation-says-a-plan-landing-doesnt-reset-drift-once-the-model-records-an-as-5db763bf"
+  ]
+}

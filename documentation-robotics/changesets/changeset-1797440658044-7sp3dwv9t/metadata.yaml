@@ -7,7 +7,8 @@ description: |-
 
   **Done when:** each refusal's text is tested and the docs, plugin skills and `/dr-plan` say the same.
 created: 2026-12-16T17:04:18.107Z
-status: staged
+modified: 2026-12-16T17:59:15.721Z
+status: committed
 baseSnapshot: v2:sha256:75babc68076b7be19e9c6c927f7a963c1ce3ce63a1b5088d06a8d936586ca1a8
 origin:
   kind: plan
