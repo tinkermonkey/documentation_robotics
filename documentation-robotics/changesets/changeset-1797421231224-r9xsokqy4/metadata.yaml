@@ -1,0 +1,14 @@
+id: changeset-1797421231224-r9xsokqy4
+name: register-merge-driver
+description: |-
+  Register the dr-model merge driver (#2287). dr writes `merge=dr-model` for model files in documentation-robotics/model/.gitattributes and registers `dr merge-model` in each clone's .git/config at project_init, upgrade and the first changeset write; the driver line falls back to `git merge-file` when dr isn't on PATH; the upgrade scan flags a clone with the attribute and no driver.
+
+  **In scope:** core/git-attributes.ts, upgrade-outside-model scan, callers.
+  **Done when:** idempotent registration, a fresh clone merges through the driver, fallback works.
+created: 2026-12-16T11:40:31.283Z
+modified: 2026-12-16T11:45:38.179Z
+status: committed
+baseSnapshot: v2:sha256:9d16c28de9143745c68d0ab3f24f1c3bb13a7299213fa108541b3354ad290b15
+origin:
+  kind: plan
+purpose: plan

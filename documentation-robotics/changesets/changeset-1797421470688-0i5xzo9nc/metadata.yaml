@@ -1,0 +1,14 @@
+id: changeset-1797421470688-0i5xzo9nc
+name: extract-85ba782..051d1cd
+description: As-built record of the merge-driver registration (#2287). Never landed.
+created: 2026-12-16T11:44:30.753Z
+modified: 2026-12-16T11:45:38.207Z
+status: recorded
+baseSnapshot: v2:sha256:9d16c28de9143745c68d0ab3f24f1c3bb13a7299213fa108541b3354ad290b15
+origin:
+  kind: plan
+purpose: verification
+verifies: changeset-1797421231224-r9xsokqy4
+scope:
+  since: origin/main
+  codeCommit: 051d1cdf065a569bd3b1d46276f72eceb63fd527
