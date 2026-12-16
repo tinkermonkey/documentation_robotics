@@ -76140,3 +76140,57 @@ testing.testcasesketch.merge-model-file-1937-takes-the-later-metadata-stamp-only
     created_at: 2026-12-15T20:20:02.599Z
     updated_at: 2026-12-15T20:20:02.599Z
     version: 1
+testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-preview-of-a-files-reject-works-against-the-cards-the-last-060b02c6:
+  id: 9a064fde-b0c4-42cc-ad7a-3787fcd1b397
+  path: testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-preview-of-a-files-reject-works-against-the-cards-the-last-060b02c6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract since: the range's pile > a preview of a files reject works against the cards the last preview showed, and records nothing (#2322)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
+        symbol: "codebase_extract since: the range's pile > a preview of a files reject works against the cards the last preview showed, and records nothing (#2322)"
+  metadata:
+    created_at: 2026-12-16T14:26:43.489Z
+    updated_at: 2026-12-16T14:26:43.489Z
+    version: 1
+testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-preview-of-a-files-reject-with-no-run-and-no-preview-says-0b66663a:
+  id: 2e527636-6282-4670-a26d-d1a539481b24
+  path: testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-preview-of-a-files-reject-with-no-run-and-no-preview-says-0b66663a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract since: the range's pile > a preview of a files reject with no run and no preview says what to run first (#2322)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
+        symbol: "codebase_extract since: the range's pile > a preview of a files reject with no run and no preview says what to run first (#2322)"
+  metadata:
+    created_at: 2026-12-16T14:26:43.489Z
+    updated_at: 2026-12-16T14:26:43.489Z
+    version: 1
+testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-preview-of-a-reject-ignores-a-preview-of-another-range-2322:
+  id: 74ecb082-6956-4ec4-a5c5-2508f4114c87
+  path: testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-preview-of-a-reject-ignores-a-preview-of-another-range-2322
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract since: the range's pile > a preview of a reject ignores a preview of another range (#2322)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
+        symbol: "codebase_extract since: the range's pile > a preview of a reject ignores a preview of another range (#2322)"
+  metadata:
+    created_at: 2026-12-16T14:30:46.881Z
+    updated_at: 2026-12-16T14:30:46.881Z
+    version: 1
