@@ -15,7 +15,7 @@ import { getCliBundledSpecVersion } from "../utils/spec-version.js";
 import { getErrorMessage } from "../utils/errors.js";
 import { ensureDotDrIgnored, type DotDrIgnoreResult } from "./dot-dr-ignore.js";
 import { ensurePrettierIgnoresDrFiles, type PrettierIgnoreResult } from "./prettier-ignore.js";
-import { ensureChangesetMergeRule } from "./git-attributes.js";
+import { ensureChangesetMergeRule, ensureModelMergeDriver } from "./git-attributes.js";
 
 export interface ProjectInitOptions {
   name: string;
@@ -120,6 +120,14 @@ export async function initProject(rootPath: string, options: ProjectInitOptions)
     if (rule?.status === "added") logVerbose(`Wrote the changeset merge rule to ${rule.path}`);
   } catch (error) {
     logDebug(`Writing the changeset merge rule failed (non-fatal): ${getErrorMessage(error)}`);
+  }
+
+  // The model files merge by element and by row where git runs the driver this clone registers (#2287).
+  try {
+    const result = await ensureModelMergeDriver(rootPath);
+    if (result && result.wrote.length > 0) logVerbose(`Registered the model merge driver (${result.wrote.join(" and ")})`);
+  } catch (error) {
+    logDebug(`Registering the model merge driver failed (non-fatal): ${getErrorMessage(error)}`);
   }
 
   return {

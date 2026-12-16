@@ -37,7 +37,7 @@ import {
   type DotDrIgnoreResult,
 } from "../../core/dot-dr-ignore.js";
 import { PRETTIER_IGNORE_BY_HAND, ensurePrettierIgnoresDrFiles } from "../../core/prettier-ignore.js";
-import { ensureChangesetMergeRule } from "../../core/git-attributes.js";
+import { ensureChangesetMergeRule, ensureModelMergeDriver } from "../../core/git-attributes.js";
 import { commitHookNotes } from "../../core/commit-hooks.js";
 import { scanOutsideModel, type OutsideModel } from "../../core/upgrade-outside-model.js";
 import { retireLegacyActiveMarker, retiredMarkerClause } from "../../core/active-changeset-marker.js";
@@ -1191,6 +1191,7 @@ async function outsideModelReport(projectRoot: string, scan: UpgradeScan) {
           },
         }
       : {}),
+    ...(outside.mergeDriver ? { mergeDriver: outside.mergeDriver } : {}),
   };
   return {
     // Top level, where the up-to-date answer and the applied result put it too
@@ -1308,6 +1309,7 @@ async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResu
       const pending: string[] = [];
       let gitignore: Record<string, unknown> = {};
       let prettierignore: Record<string, unknown> = {};
+      let mergeDriver: Record<string, unknown> = {};
       if (args.apply && !args.modelOnly) {
         gitignore = await applyGitignore(projectRoot, args.gitignore, warnings);
         try {
@@ -1330,6 +1332,14 @@ async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResu
             `the project uses prettier, which reformats the files dr writes, and ${outside.prettierignore.path} doesn't ignore ${outside.prettierignore.add.join(" and ")}`
           );
         }
+        if (outside.mergeDriver) {
+          mergeDriver = { mergeDriver: outside.mergeDriver };
+          pending.push(
+            outside.mergeDriver.flagged
+              ? "this clone has the model's merge=dr-model attribute but no merge driver registered, so its merges are git's line merge"
+              : "the model's merge driver (merge=dr-model and its registration in this clone's .git/config) is not set up"
+          );
+        }
       }
       if (!args.modelOnly && outside.gitignore?.decision && !("gitignore" in gitignore)) {
         const ignore = await ensureDotDrIgnored(projectRoot, { dryRun: true });
@@ -1345,6 +1355,7 @@ async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResu
         message: `The model is at spec v${specVersion}, the version this dr carries. Nothing to upgrade.`,
         ...gitignore,
         ...prettierignore,
+        ...mergeDriver,
         ...legacyMarker,
         ...relayoutPending,
         ...(await integrationsReport(projectRoot, { upgrade: upgradesIntegrations(args) })),
@@ -1584,6 +1595,13 @@ async function keepChangesetsMergeable(projectRoot: string, warnings: string[]):
   } catch (error) {
     warnings.push(
       `The changesets folder's .gitattributes was not written: ${getErrorMessage(error)}. Without it, two branches that stage into one changeset conflict at git merge.`
+    );
+  }
+  try {
+    await ensureModelMergeDriver(projectRoot);
+  } catch (error) {
+    warnings.push(
+      `The model merge driver was not registered: ${getErrorMessage(error)}. Without it, two branches that edit one model file merge by line.`
     );
   }
 }
