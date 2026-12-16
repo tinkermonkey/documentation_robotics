@@ -246,7 +246,7 @@ describe("changeset commit with pre-existing validation errors", () => {
     // Committing a changeset that is not staged is refused, and the active one stays.
     const again = await runDr(["changeset", "commit", named, "--force"], { cwd: rootPath });
     expect(again.exitCode).not.toBe(0);
-    expect(again.stderr).toContain("is committed; only a staged changeset can be committed");
+    expect(again.stderr).toContain("is landed (committed); only a staged changeset can be committed");
     expect(await after.getActiveId()).toBe(other.id);
 
     const help = await runDr(["changeset", "commit", "--help"], { cwd: rootPath });
