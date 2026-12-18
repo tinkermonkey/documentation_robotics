@@ -1,3 +1,17 @@
+motivation.constraint.names-and-routes-stay-usable-across-projects:
+  id: 067dad95-88b3-4f03-965e-48d003ad1ac9
+  path: motivation.constraint.names-and-routes-stay-usable-across-projects
+  spec_node_id: motivation.constraint
+  type: constraint
+  layer_id: motivation
+  name: Names and routes stay usable across projects
+  description: "Project names are the names federated models use in @model/ references, and every id the API returns is project-qualified, so a later cross-project platform view can join projects without renaming anything (maintainer ruling 6: not now, not ruled out)."
+  attributes:
+    constraintType: technical
+  metadata:
+    created_at: 2026-11-21T17:14:10.880Z
+    updated_at: 2026-11-21T17:14:10.880Z
+    version: 1
 motivation.constraint.no-list-of-recognised-calls:
   id: 88ddcad5-79ba-4aff-9c6d-c40fc01a29a2
   path: motivation.constraint.no-list-of-recognised-calls
@@ -12,18 +26,4 @@ motivation.constraint.no-list-of-recognised-calls:
   metadata:
     created_at: 2026-11-18T18:04:53.570Z
     updated_at: 2026-11-18T18:04:53.570Z
-    version: 1
-motivation.constraint.names-and-routes-stay-usable-across-projects:
-  id: 067dad95-88b3-4f03-965e-48d003ad1ac9
-  path: motivation.constraint.names-and-routes-stay-usable-across-projects
-  spec_node_id: motivation.constraint
-  type: constraint
-  layer_id: motivation
-  name: Names and routes stay usable across projects
-  description: "Project names are the names federated models use in @model/ references, and every id the API returns is project-qualified, so a later cross-project platform view can join projects without renaming anything (maintainer ruling 6: not now, not ruled out)."
-  attributes:
-    constraintType: technical
-  metadata:
-    created_at: 2026-11-21T17:14:10.880Z
-    updated_at: 2026-11-21T17:14:10.880Z
     version: 1

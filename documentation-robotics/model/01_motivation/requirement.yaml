@@ -1,162 +1,151 @@
-motivation.requirement.developer-stays-in-the-conversation:
-  id: 13aed281-5f0d-454b-8dbc-f6310dc41221
-  path: motivation.requirement.developer-stays-in-the-conversation
+motivation.requirement.a-changeset-can-be-re-baselined:
+  id: 687301ac-59d9-41ac-8e34-030f71cef401
+  path: motivation.requirement.a-changeset-can-be-re-baselined
   spec_node_id: motivation.requirement
   type: requirement
   layer_id: motivation
-  name: Developer stays in the conversation
-  description: Every step of the DR use cases can be done by the developer's agent through dr mcp; the developer types no dr command. Verified by walking each use case in Claude Code with only the dr MCP tools and no Bash access to dr.
+  name: A changeset can be re-baselined
+  description: "A staged changeset whose base moved can take the base as it is now as its starting point: changeset_update with rebaseline records the current base hash and base index and returns what moved under the changeset since the last one. A re-baseline is a visible act and clears nothing a landing would act on: every element overlap is read from the base as it is now and from what the staged change recorded, so an update or delete made on older content, and a delete that would take a relationship the plan never saw, stay overlaps until the plan resolves them, and the landing summary still lists them and says when the changeset was re-baselined."
+  attributes:
+    requirementType: functional
+    priority: medium
+    documentation: "Acceptance: after a re-baseline the changeset's drift state is none unless a staged change still overlaps the base as it is now; the response lists what was added, removed and changed in the base since the previous base (a page with true totals; a preview returns the same and writes nothing, since what moved cannot be read again once applied), the overlaps that were cleared and the ones that remain with how to resolve each; the base index records when it was re-baselined, from which base hash and to which, and how many times, and the confirmation dialog and commit preview show it. A re-baseline followed by a preview still shows every overlap that is true against the base. A record (verification, upgrade) and a changeset that is no longer staged are refused."
+  metadata:
+    created_at: 2026-11-20T16:38:29.310Z
+    updated_at: 2026-11-20T16:38:29.310Z
+    version: 1
+motivation.requirement.a-checkout-build-never-starts-or-takes-over-the-shared-dr-process:
+  id: e25f0f4c-31b3-45fa-8319-279e684214f6
+  path: motivation.requirement.a-checkout-build-never-starts-or-takes-over-the-shared-dr-process
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A checkout build never starts or takes over the shared DR process
+  description: "An in-process dr mcp (a checkout build, not the installed dr) registers a root and starts the shared DR process through review_open and viewer_link only when its CLI is not newer than the running shared process, or than the installed dr when none runs. When it is newer it registers and starts nothing, says to open the viewer from the installed dr or set DR_MCP_IN_PROCESS=0, and refuses restart: sessions on the installed dr never hand over to a development build. Bridged sessions are unchanged. (#2270)"
+  attributes:
+    requirementType: functional
+    priority: high
+    obligation: must
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/central-viewer.ts
+        symbol: checkoutViewerRefusal
+  metadata:
+    created_at: 2026-12-15T14:39:31.455Z
+    updated_at: 2026-12-15T14:39:31.455Z
+    version: 1
+motivation.requirement.a-checkout-is-addressed-below-its-project:
+  id: 5b20734d-4b3b-4d68-8800-d0ba47810be0
+  path: motivation.requirement.a-checkout-is-addressed-below-its-project
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A checkout is addressed below its project
+  description: A checkout (the main checkout or a linked worktree) is named by a key that is unique within its project and derived from git, and is addressed as project plus checkout in MCP arguments, viewer URLs, API routes and CLI arguments.
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-11-21T17:14:10.880Z
+    updated_at: 2026-11-21T17:14:10.880Z
+    version: 1
+motivation.requirement.a-code-change-carries-its-model-check:
+  id: 99cecccd-830e-4adc-bf3c-c49c7db9ed5a
+  path: motivation.requirement.a-code-change-carries-its-model-check
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A code change carries its model check
+  description: A pull request that changes the code the model describes either changes the model or records a zero-card extract since its base, and drift on main past a threshold is surfaced as an open issue, so the model stays as-built without relying on each author to remember.
+  attributes:
+    priority: high
+    requirementType: quality
+  metadata:
+    created_at: 2026-12-12T19:01:44.703Z
+    updated_at: 2026-12-12T19:01:44.703Z
+motivation.requirement.a-decision-about-tracked-files-is-the-users:
+  id: e0d9e0fb-956e-4580-9d72-d7c29c49701b
+  path: motivation.requirement.a-decision-about-tracked-files-is-the-users
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A decision about tracked files is the user's
+  description: When git tracks files that an ignore rule would cover, the tool does not add the rule over them. It puts the choice to the person (untrack, keep tracked, or leave as is) with what each choice changes, and acts only on their answer.
+  attributes:
+    requirementType: functional
+    priority: high
+    documentation: "Issue #1185. Verified when dr upgrade and project_upgrade leave .gitignore and the index alone without a choice, and after untrack the next git add -A of the upgrade succeeds."
+  metadata:
+    created_at: 2026-11-20T18:10:01.964Z
+    updated_at: 2026-11-20T18:10:01.964Z
+    version: 1
+motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process:
+  id: b7c3216d-b6fa-4f80-adbc-f5c98c13e4a7
+  path: motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A dr mcp started from a binary other than the installed dr serves in process
+  description: "A checkout's own build (`node <checkout>/cli/dist/cli.js mcp`) answers with its own code and its session's credentials, not the shared central process's. The installed dr bridges; either way it says which, with the serving version, at startup and in project_status, and a root served in process is never registered in the user farm by the tools themselves; the viewer tools register one only when the build is not newer than the shared process. (#2042, #2270)"
+  attributes:
+    requirementType: functional
+    priority: high
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/mcp.ts
+        symbol: mcpCommand
+  metadata:
+    created_at: 2026-12-15T12:40:33.952Z
+    updated_at: 2026-12-15T12:40:33.952Z
+    version: 1
+motivation.requirement.a-limit-never-hides-part-of-an-answer:
+  id: fc5f8bf1-1a9d-45a8-b144-6b04526f0fda
+  path: motivation.requirement.a-limit-never-hides-part-of-an-answer
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A limit never hides part of an answer
+  description: "A count or size limit in a changeset_brief or changeset_impact answer is a default the caller can change, never a silent cut-off. A list too long for one tool result comes a page at a time, with its true total, how many items the answer holds and the call for the next page; counts and summaries are over the whole list, not the page. No answer reads as complete when it is not (#1183, #1232)."
   attributes:
     requirementType: non-functional
-    priority: critical
-    documentation: Every step of the DR use cases can be done by the developer's agent through dr mcp; the developer types no dr command. Verified by walking each use case in Claude Code with only the dr MCP tools and no Bash access to dr.
-  metadata:
-    created_at: 2026-11-09T22:04:37.956Z
-    updated_at: 2026-11-09T22:04:37.956Z
-    version: 1
-motivation.requirement.landing-a-change-needs-a-humans-confirmation:
-  id: de220664-6286-46c8-9741-94ab45f0c3c9
-  path: motivation.requirement.landing-a-change-needs-a-humans-confirmation
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: Landing a change needs a human's confirmation
-  description: "A changeset reaches the base model when the user asks for it in the conversation, and a person approves it in the pull request: the landing's files (the model and the changeset's folder) are committed with the code. changeset_commit asks for no dialog and no token. A session where no person can answer (DrBot, changeset-only mode) can't land; verification and upgrade records are never landed; a validation error refuses the landing. The viewer's Apply is the route for those sessions."
-  attributes:
-    requirementType: functional
-    priority: critical
-    documentation: "Decided 2026-11-26 (#1419), reversing the 2026-11-09 'always elicit' ruling: git and the pull request are the gate. A changeset lands from changeset_commit when the user asks in the conversation (one or several, in order, stopping at the first refusal), and the result names the files to commit. Acceptance: a plan lands from any client in one call after the user's ask; no one lands from a session where no person can answer; a person reviews the landed model in the PR."
-  metadata:
-    created_at: 2026-11-09T22:04:38.022Z
-    updated_at: 2026-11-09T22:04:38.022Z
-    version: 1
-motivation.requirement.extraction-writes-the-as-built-side:
-  id: 2265de5e-1a75-41ac-a6bf-d7511eb7c82a
-  path: motivation.requirement.extraction-writes-the-as-built-side
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: Extraction writes the as-built side
-  description: Extraction stages what it finds into a changeset, never into the base model, so the same output can bootstrap a model, keep it as-built, or be compared with a plan.
-  attributes:
-    requirementType: functional
     priority: high
-    documentation: Extraction stages what it finds into a changeset, never into the base model, so the same output can bootstrap a model, keep it as-built, or be compared with a plan.
+    documentation: "A count or size limit in a changeset_brief or changeset_impact answer is a default the caller can change, never a silent cut-off. A list too long for one tool result comes a page at a time, with its true total, how many items the answer holds and the call for the next page; counts and summaries are over the whole list, not the page. No answer reads as complete when it is not (#1183, #1232)."
   metadata:
-    created_at: 2026-11-09T22:04:38.033Z
-    updated_at: 2026-11-09T22:04:38.033Z
+    created_at: 2026-11-20T17:16:47.878Z
+    updated_at: 2026-11-20T17:16:47.878Z
     version: 1
-motivation.requirement.one-install-per-machine:
-  id: 142fcb7d-bbd3-4eae-a4c1-14dbcfbbc50b
-  path: motivation.requirement.one-install-per-machine
+motivation.requirement.a-long-extraction-resumes-and-loses-no-work:
+  id: 54426fed-2146-4dda-afe7-d1af5863fabd
+  path: motivation.requirement.a-long-extraction-resumes-and-loses-no-work
   spec_node_id: motivation.requirement
   type: requirement
   layer_id: motivation
-  name: One install per machine
-  description: After installing the dr CLI and the DR plugin once, any repository can use DR with no per-project configuration, copied files or API keys.
+  name: A long extraction resumes and loses no work
+  description: A since extraction whose expensive reads outlast the call's budget continues in the background, keeps its result, and tells the agent the exact next call; repeat calls over the same range, head and index do not pay for the read again.
   attributes:
-    requirementType: quality
+    requirementType: non-functional
     priority: high
-    documentation: After installing the dr CLI and the DR plugin once, any repository can use DR with no per-project configuration, copied files or API keys.
+    obligation: must
   metadata:
-    created_at: 2026-11-09T22:04:38.084Z
-    updated_at: 2026-11-09T22:04:38.084Z
+    created_at: 2026-12-12T19:01:23.778Z
+    updated_at: 2026-12-12T19:01:23.778Z
     version: 1
-motivation.requirement.accepted-gaps-are-recorded-with-a-reason:
-  id: 4c129e17-3920-42f8-a2a8-0155f847151f
-  path: motivation.requirement.accepted-gaps-are-recorded-with-a-reason
+motivation.requirement.a-long-lived-dr-process-never-writes-the-model-with-code-older-than-the-installed-cli:
+  id: 9f9b4cd1-6151-4ad5-a8a3-5e9fbaf3e977
+  path: motivation.requirement.a-long-lived-dr-process-never-writes-the-model-with-code-older-than-the-installed-cli
   spec_node_id: motivation.requirement
   type: requirement
   layer_id: motivation
-  name: Accepted gaps are recorded with a reason
-  description: A connection the spec models but the change deliberately leaves out is recorded with its reason, so the brief stops reporting it and verification can tell intent from omission (#1026).
+  name: A long-lived DR process never writes the model with code older than the installed CLI
+  description: Once the dr CLI installed where a long-lived DR process (the central process) was loaded from changes after the process started (another version, or its files rewritten), the process refuses every write to the base model and says to restart it, so a landing never stamps an old cli_version or writes the old file layout (#1427). A commit is checked once at its start, so a change partway through never half-lands it. Drift already there at start is reported, not refused. A process started detached with the default options restarts itself once nothing a restart would cut is using it; any other keeps running and says to restart it by hand.
   attributes:
-    requirementType: functional
-    priority: medium
-    documentation: A connection the spec models but the change deliberately leaves out is recorded with its reason, so the brief stops reporting it and verification can tell intent from omission (#1026).
-  metadata:
-    created_at: 2026-11-09T22:04:38.116Z
-    updated_at: 2026-11-09T22:04:38.116Z
-    version: 1
-motivation.requirement.a-refused-landing-says-why:
-  id: 829c1e18-29ab-4838-b6e0-9eab0ebf0a22
-  path: motivation.requirement.a-refused-landing-says-why
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: A refused landing says why
-  description: "When changeset_commit does not land a changeset, it says which of these happened: the person declined, no confirmation came back (the dialog may not have been shown), no person can confirm in this session, the changeset or base changed since the person saw it, validation failed, or the changeset is a record. It names the way forward that works from this client: the commit preview and its token in Claude Code's permission prompt, or the viewer's Apply. Drift is not a refusal, and no refusal leaves the dr CLI as the only way to land."
-  attributes:
-    requirementType: functional
+    requirementType: non-functional
     priority: high
-    documentation: "A decline that arrives within about a second of the request is reported as 'the confirmation dialog could not be shown', not as the person declining. Acceptance: in the desktop Code tab an elicitation-only commit reports that the dialog could not be shown and points to the viewer's Apply; a person's real decline is still reported as declined."
   metadata:
-    created_at: 2026-11-17T20:42:52.468Z
-    updated_at: 2026-11-17T20:42:52.468Z
-    version: 1
-motivation.requirement.extraction-offers-only-reported-declarations-as-candidates:
-  id: ccced842-9d54-4b36-a912-7ce78715cec8
-  path: motivation.requirement.extraction-offers-only-reported-declarations-as-candidates
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: Extraction offers only reported declarations as candidates
-  description: Extraction builds a candidate only from a declaration the code graph reports (a class, interface, function, method, route or type). It never offers a file. Relationships that were joined through a file's element are joined to declarations or dropped, and an element an existing model sourced at a whole file stays valid and is not reported as drift.
-  attributes:
-    requirementType: functional
-    priority: high
-    documentation: Extraction builds a candidate only from a declaration the code graph reports (a class, interface, function, method, route or type). It never offers a file. Relationships that were joined through a file's element (imports and test-file links) are joined to declarations or dropped, and an element an existing model sourced at a whole file stays valid and is not reported as drift. Verified when codebase_extract returns no file card on any corpus and the analyzer mapping has no entry for the code graph's Module node.
-  metadata:
-    created_at: 2026-11-18T18:04:53.571Z
-    updated_at: 2026-11-18T18:04:53.571Z
-    version: 1
-motivation.requirement.the-agent-models-what-the-code-graph-does-not-report:
-  id: b0b9c76e-dd71-44f9-9a61-22a2ac3fab9e
-  path: motivation.requirement.the-agent-models-what-the-code-graph-does-not-report
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: The agent models what the code graph does not report
-  description: "Content the code graph reports no declaration for is modelled by the calling agent, guided by the skills: entry points made of top-level statements, file-based routes, top-level constants such as stores and schemas, and buildable projects. Each element it stages names the file and, where there is one, the symbol."
-  attributes:
-    requirementType: functional
-    priority: medium
-    documentation: "Content the code graph reports no declaration for is modelled by the calling agent, guided by the skills: entry points made of top-level statements (Program.cs, main.tsx), file-based routes (a Next.js page), top-level constants such as stores and schemas, and buildable projects declared by a build manifest. Each element the agent stages names the file and, where there is one, the symbol. Verified when the layer skills say where to look for each of these and no longer tell the agent to model a file as an element."
-  metadata:
-    created_at: 2026-11-18T18:04:53.572Z
-    updated_at: 2026-11-18T18:04:53.572Z
-    version: 1
-motivation.requirement.drift-is-known-before-landing:
-  id: 6d3aed99-7cba-451a-8a2d-11515b661066
-  path: motivation.requirement.drift-is-known-before-landing
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: Drift is known before landing
-  description: "A person reviewing a staged changeset can see, before landing it, whether the base model changed under it, which staged changes the base overlaps, and what landing does about each overlap. Drift warns and does not block a landing, with one exception (#2072): a staged update whose element the base edited after the plan was staged lands by merging only the fields the plan changed onto the base's element, and is refused only when both sides changed the same field, naming the fields. It is shown where the person confirms (the dialog, the commit preview, the viewer before Apply) and again in the landing's result. What is shown never passes for more than was read: the count of overlaps is the true one, every kind of overlap is shown with what landing does about it, and a list shortened for display says how many it left out and names the call that returns them all. Drift that overlaps nothing the changeset stages, and drift under a record (which never lands), read as no warning."
-  attributes:
-    requirementType: functional
-    priority: high
-    documentation: "Acceptance: with no commit attempt, the viewer API reports for each changeset one of: nothing changed; the base changed but nothing the changeset was staged against did (content-free, #1169; not blocking); the base changed under it (blocking a commit without force, with the overlapping staged changes and the base's changes named); or not applicable (a verification record, #1171, or a changeset that is no longer staged). The answer agrees with what a commit would do: it is blocking exactly when POST /api/changesets/:id/commit would refuse for drift."
-  metadata:
-    created_at: 2026-11-18T19:52:37.508Z
-    updated_at: 2026-11-18T19:52:37.508Z
-    version: 1
-motivation.requirement.only-an-overlapping-base-change-blocks-a-landing:
-  id: 1214a779-73a8-463e-95cf-8ce4681faf4a
-  path: motivation.requirement.only-an-overlapping-base-change-blocks-a-landing
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: Only an overlapping base change warns at a landing
-  description: "Drift never refuses a landing. A staged changeset lands with a warning only when the base overlaps it in a way that could make the landing wrong: an element it stages a change for changed in the base after that change was staged, or was removed; an element it deletes gained a relationship the delete would remove; an element at an end of a relationship it adds or deletes was removed; the base already has what it adds, or lacks what it deletes. Each overlap is named with what landing does about it. Any other change to the base, a description, name or attribute edit on a link's end included, is not an overlap."
-  attributes:
-    requirementType: functional
-    priority: high
-    documentation: "Acceptance: a drifted changeset lands from changeset_commit and the viewer's Apply without force, and each shows what overlapped and what landing did about it. From the CLI it lands when a person at a terminal says yes to the listed overlaps, or with --force; with no terminal and a real overlap dr changeset commit refuses with a non-zero exit and the list, and with no overlap it lands and exits 0. A staged update or delete is compared with the base through the element state it recorded when it was staged, so an update restaged on the current base is not an overlap, and one staged on an older base still is after a re-baseline. A staged delete of an element the base has a relationship on that the plan stages no delete for is an overlap, read from the base as it is now. A change to an element at a link's end that keeps its id is not an overlap (the id carries its layer and type); a removed end is. Without a base index, what changed cannot be listed and the landing says so. The CLI, changeset_commit, the viewer's Apply, project_status and the viewer API's drift field all read the one rule (StagingAreaManager.detectDrift). Validation errors the changeset introduces and records (verification, upgrade) are still refused. Not covered, as before: fields outside the content hash (accepted gaps, metadata, references)."
-  metadata:
-    created_at: 2026-11-18T20:52:36.711Z
-    updated_at: 2026-11-18T20:52:36.711Z
+    created_at: 2026-11-25T16:09:06.759Z
+    updated_at: 2026-11-25T16:09:06.759Z
     version: 1
 motivation.requirement.a-migration-records-what-it-drops:
   id: ee6ddf29-29f2-492c-93c5-db3723f4aacc
@@ -190,85 +179,83 @@ motivation.requirement.a-migration-takes-the-route-the-catalog-offers:
     created_at: 2026-11-19T13:36:34.344Z
     updated_at: 2026-11-19T13:36:34.344Z
     version: 1
-motivation.requirement.model-reads-fit-one-result-and-agree:
-  id: 4c878843-c1f6-413a-81a9-0d310a9c4bb9
-  path: motivation.requirement.model-reads-fit-one-result-and-agree
+motivation.requirement.a-model-holds-only-what-its-declared-spec-defines:
+  id: f1d7c773-70c5-4354-9455-28b27f01c369
+  path: motivation.requirement.a-model-holds-only-what-its-declared-spec-defines
   spec_node_id: motivation.requirement
   type: requirement
   layer_id: motivation
-  name: Model reads fit one result and agree
-  description: "A read tool's default answer fits one tool result however large the model, puts errors and the few items that matter ahead of bulk listings, and two tools asked the same thing about the same view give the same answer and say which view it was. A limit is a page size, never a cut-off: a longer list is paged with its true total, and every count and verdict is of the whole set."
+  name: A model holds only what its declared spec defines
+  description: A type or relationship the spec the model declares does not define is refused when it is staged and when a change lands, naming the model's spec version, the version that has it and project_upgrade. A consumer that reads the model against its declared spec (Context Studio's import) then finds nothing it cannot resolve (#1411).
   attributes:
-    requirementType: quality
+    requirementType: functional
     priority: high
-    documentation: "Found by sister projects' agents (issues 1203, 1204, 1214, 1215, 1216), with the maintainer's rule on limits of 2026-11-20: limits are flexible boundaries, paged or pageable, and an answer never portrays completeness it does not have. The default of model_validate, model_stats, model_list and model_trace does not grow with the model: bulk is counted by kind, layer and type, and listed on request a page at a time (limit, offset, the true total, nextOffset, and the exact next call). Counts, summaries and verdicts are computed over the whole set, never the page. model_stats and model_validate report the same validity for the same view (the base model, or the active changeset's projection) and name the view. A trace answers what an element depends on by the predicate's meaning, and reports only the changeset edges it walked. Verified by the before and after response sizes on DR's own model in the pull request, and by tests that the pages together equal the whole list."
   metadata:
-    created_at: 2026-11-20T16:31:17.277Z
-    updated_at: 2026-11-20T16:31:17.277Z
+    created_at: 2026-11-25T16:09:15.076Z
+    updated_at: 2026-11-25T16:09:15.076Z
     version: 1
-motivation.requirement.a-limit-never-hides-part-of-an-answer:
-  id: fc5f8bf1-1a9d-45a8-b144-6b04526f0fda
-  path: motivation.requirement.a-limit-never-hides-part-of-an-answer
+motivation.requirement.a-paged-code-graph-read-comes-from-one-index:
+  id: f4f9accf-3601-48a4-a660-69c84d211b13
+  path: motivation.requirement.a-paged-code-graph-read-comes-from-one-index
   spec_node_id: motivation.requirement
   type: requirement
   layer_id: motivation
-  name: A limit never hides part of an answer
-  description: "A count or size limit in a changeset_brief or changeset_impact answer is a default the caller can change, never a silent cut-off. A list too long for one tool result comes a page at a time, with its true total, how many items the answer holds and the call for the next page; counts and summaries are over the whole list, not the page. No answer reads as complete when it is not (#1183, #1232)."
+  name: A paged code-graph read comes from one index
+  description: When CBM's auto-watch reindexes the project between the pages of one read (stale_cursor), the read restarts from its first page, without the cursor, and keeps nothing of the pass it dropped, so every row comes from one index and none is counted twice. Restarts are bounded; when they run out the error says to repeat the call. The agent never sees a single reindex as a failure.
   attributes:
     requirementType: non-functional
     priority: high
-    documentation: "A count or size limit in a changeset_brief or changeset_impact answer is a default the caller can change, never a silent cut-off. A list too long for one tool result comes a page at a time, with its true total, how many items the answer holds and the call for the next page; counts and summaries are over the whole list, not the page. No answer reads as complete when it is not (#1183, #1232)."
+    obligation: must
   metadata:
-    created_at: 2026-11-20T17:16:47.878Z
-    updated_at: 2026-11-20T17:16:47.878Z
+    created_at: 2026-12-13T20:38:20.889Z
+    updated_at: 2026-12-13T20:38:20.889Z
     version: 1
-motivation.requirement.a-changeset-can-be-re-baselined:
-  id: 687301ac-59d9-41ac-8e34-030f71cef401
-  path: motivation.requirement.a-changeset-can-be-re-baselined
+motivation.requirement.a-refused-landing-says-why:
+  id: 829c1e18-29ab-4838-b6e0-9eab0ebf0a22
+  path: motivation.requirement.a-refused-landing-says-why
   spec_node_id: motivation.requirement
   type: requirement
   layer_id: motivation
-  name: A changeset can be re-baselined
-  description: "A staged changeset whose base moved can take the base as it is now as its starting point: changeset_update with rebaseline records the current base hash and base index and returns what moved under the changeset since the last one. A re-baseline is a visible act and clears nothing a landing would act on: every element overlap is read from the base as it is now and from what the staged change recorded, so an update or delete made on older content, and a delete that would take a relationship the plan never saw, stay overlaps until the plan resolves them, and the landing summary still lists them and says when the changeset was re-baselined."
-  attributes:
-    requirementType: functional
-    priority: medium
-    documentation: "Acceptance: after a re-baseline the changeset's drift state is none unless a staged change still overlaps the base as it is now; the response lists what was added, removed and changed in the base since the previous base (a page with true totals; a preview returns the same and writes nothing, since what moved cannot be read again once applied), the overlaps that were cleared and the ones that remain with how to resolve each; the base index records when it was re-baselined, from which base hash and to which, and how many times, and the confirmation dialog and commit preview show it. A re-baseline followed by a preview still shows every overlap that is true against the base. A record (verification, upgrade) and a changeset that is no longer staged are refused."
-  metadata:
-    created_at: 2026-11-20T16:38:29.310Z
-    updated_at: 2026-11-20T16:38:29.310Z
-    version: 1
-motivation.requirement.extraction-decisions-are-made-by-rule-and-kept-with-the-model:
-  id: ff8e6b6c-a8b5-495c-83c8-46e0d4323633
-  path: motivation.requirement.extraction-decisions-are-made-by-rule-and-kept-with-the-model
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: Extraction decisions are made by rule and kept with the model
-  description: What extraction should stage or leave out is decided in bulk by a stated rule (which code, what it is, why), and the rules a project keeps are committed beside its model, so every checkout and every later run applies them without asking again.
+  name: A refused landing says why
+  description: "When changeset_commit does not land a changeset, it says which of these happened: the person declined, no confirmation came back (the dialog may not have been shown), no person can confirm in this session, the changeset or base changed since the person saw it, validation failed, or the changeset is a record. It names the way forward that works from this client: the commit preview and its token in Claude Code's permission prompt, or the viewer's Apply. Drift is not a refusal, and no refusal leaves the dr CLI as the only way to land."
   attributes:
     requirementType: functional
     priority: high
-    documentation: "A decision covers every card a rule names: by files, kind, visibility, nesting, name or the type of the owning class's element. A rule says an element type or 'not an element', with a reason. Kept rules live in documentation-robotics/extraction-rules.yaml and are applied before cards are made. Verified when a fresh clone of a project with rules is asked only for the cards no rule covers, and each run reports what every rule decided."
+    documentation: "A decline that arrives within about a second of the request is reported as 'the confirmation dialog could not be shown', not as the person declining. Acceptance: in the desktop Code tab an elicitation-only commit reports that the dialog could not be shown and points to the viewer's Apply; a person's real decline is still reported as declined."
   metadata:
-    created_at: 2026-11-20T16:56:25.745Z
-    updated_at: 2026-11-20T16:56:25.745Z
+    created_at: 2026-11-17T20:42:52.468Z
+    updated_at: 2026-11-17T20:42:52.468Z
     version: 1
-motivation.requirement.an-extraction-run-says-how-many-decisions-it-needs:
-  id: fea3d982-963d-458e-9815-8c16cdaf5dde
-  path: motivation.requirement.an-extraction-run-says-how-many-decisions-it-needs
+motivation.requirement.a-rule-never-silently-overrides-what-tier-0-decided:
+  id: 4dd2d678-8c89-4784-9301-8bcd979dbf5b
+  path: motivation.requirement.a-rule-never-silently-overrides-what-tier-0-decided
   spec_node_id: motivation.requirement
   type: requirement
   layer_id: motivation
-  name: An extraction run says how many decisions it needs
-  description: A run answers with the cards grouped and counted, and with the number of decisions left for the caller, before it lists any card. A since run asks only about the symbols its range changed.
+  name: A rule never silently overrides what Tier 0 decided
+  description: A project rule that says a symbol is not an element leaves a symbol Tier 0 decided as an element to Tier 0, unless the rule says it overrides Tier 0. Either way the run says, at its top level, which rule matched how many such symbols.
   attributes:
     requirementType: functional
     priority: high
-    documentation: Groups are by folder and file, kind and visibility, with what the model already has there and the folders no element names. preview returns the same groups without creating anything. Cards stay reachable by filter and page. In a since run, symbols the range did not touch are counted and listed on request, and with a plan active the run lists planned elements that have no as-built candidate. Verified by the decisions, calls and bytes a whole-codebase run and a 20-commit since run of this repository need, before and after.
+    documentation: "Verified when a none rule over a folder of test cases Tier 0 staged leaves them staged and the run's ruleWarnings name the rule and the count, and the same rule with overrideTier0: true takes them and says so. A Tier 0 decision that can't be staged (a needs-attributes or ambiguous card) is still decided by the rule."
   metadata:
-    created_at: 2026-11-20T16:56:25.762Z
-    updated_at: 2026-11-20T16:56:25.762Z
+    created_at: 2026-11-25T16:10:29.153Z
+    updated_at: 2026-11-25T16:10:29.153Z
+    version: 1
+motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working:
+  id: acb1f333-9ab8-43b9-b4ad-cfd4be65839c
+  path: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A session whose DR process predates a CLI upgrade keeps working
+  description: An upgrade of the CLI never blocks a session on the shared DR process (#2181). A landing is still refused by a process on old code, but changeset_commit_preview, which writes nothing, never is. A dr mcp session is handed to a process on the installed CLI on its next tool call, and the process it leaves keeps serving its open viewer tabs until they close, so two processes may run for a while. Until the handover a refused write names the installed CLI's command that finishes it (dr add, dr relationship add, dr changeset apply and the like), not only dr serve --stop, which stops a process other sessions share.
+  attributes:
+    requirementType: non-functional
+    priority: high
+  metadata:
+    created_at: 2026-12-14T21:16:50.909Z
+    updated_at: 2026-12-14T21:16:50.909Z
     version: 1
 motivation.requirement.a-shortened-or-filtered-extraction-answer-says-what-it-left-out:
   id: 4478fc3c-40e6-42d7-bf63-4a4eb62cfec3
@@ -286,21 +273,82 @@ motivation.requirement.a-shortened-or-filtered-extraction-answer-says-what-it-le
     created_at: 2026-11-20T16:56:25.762Z
     updated_at: 2026-11-20T16:56:25.762Z
     version: 1
-motivation.requirement.verification-says-what-it-could-not-check:
-  id: b78f9db9-77a1-4de5-8bcf-edee2ee5644c
-  path: motivation.requirement.verification-says-what-it-could-not-check
+motivation.requirement.a-spec-mapping-names-only-what-the-spec-defines:
+  id: d3eaf89f-c4c5-4b95-a063-d3a56a549664
+  path: motivation.requirement.a-spec-mapping-names-only-what-the-spec-defines
   spec_node_id: motivation.requirement
   type: requirement
   layer_id: motivation
-  name: Verification says what it could not check
-  description: "codebase_verify and changeset_verify never report an unchecked element as in step, drifted or missing. Each layer states one of three things: checked and in step, checked and drifted (with what), or not checked (with why and what would make it checkable). A list is never cut: it is a page with its true total."
+  name: A spec mapping names only what the spec defines
+  description: A node type, predicate, attribute or guard value a mapping rule names must exist in the spec; a spec change that orphans a rule fails the build that compiles it, so a mapping cannot drift behind the spec.
+  attributes:
+    priority: high
+    requirementType: quality
+  metadata:
+    created_at: 2026-12-03T15:15:51.577Z
+    updated_at: 2026-12-03T15:15:51.577Z
+    version: 1
+motivation.requirement.accepted-gaps-are-recorded-with-a-reason:
+  id: 4c129e17-3920-42f8-a2a8-0155f847151f
+  path: motivation.requirement.accepted-gaps-are-recorded-with-a-reason
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Accepted gaps are recorded with a reason
+  description: A connection the spec models but the change deliberately leaves out is recorded with its reason, so the brief stops reporting it and verification can tell intent from omission (#1026).
+  attributes:
+    requirementType: functional
+    priority: medium
+    documentation: A connection the spec models but the change deliberately leaves out is recorded with its reason, so the brief stops reporting it and verification can tell intent from omission (#1026).
+  metadata:
+    created_at: 2026-11-09T22:04:38.116Z
+    updated_at: 2026-11-09T22:04:38.116Z
+    version: 1
+motivation.requirement.agent-facing-text-states-the-rule:
+  id: 7c5f98c4-0ca1-45a5-b996-3d3d46241e35
+  path: motivation.requirement.agent-facing-text-states-the-rule
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Agent-facing text states the rule
+  description: Server instructions, skills (Claude Code and Copilot), /dr-plan, tool descriptions and hints say that extraction only suggests, the agent reads the code and the diff and decides, and verify is checked by reading the code; none describes a deterministic mapping as authoritative.
+  attributes:
+    priority: high
+    requirementType: functional
+  metadata:
+    created_at: 2026-11-28T17:22:39.237Z
+    updated_at: 2026-11-28T17:22:39.237Z
+    version: 1
+motivation.requirement.an-extraction-experiment-is-judged-on-what-an-agent-builds-not-only-on-per-card-accuracy:
+  id: 08e96998-baea-44fa-a5ce-314290c33698
+  path: motivation.requirement.an-extraction-experiment-is-judged-on-what-an-agent-builds-not-only-on-per-card-accuracy
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: An extraction experiment is judged on what an agent builds, not only on per-card accuracy
+  description: "Maintainer decision of 2026-12-13 (#1898, #1899): extraction improves when an agent given an experiment's extraction builds a model of each held-out corpus's whole repository that a judge agent finds complete against the corpus's completeness questions; per-card accuracy, calibration and cost are measured beside it. Agent runs happen only when required. Agent runs (the builder and the judge, test runs included) use Opus, and the agent model is part of an experiment's recorded configuration, so a result is compared only with a baseline on the same agent model. Baselines are keyed by configuration (decision backend plus flags): Tier 0 plus Clef, today's production cascade, is recorded now; #1593's Claude Haiku arm (claude-haiku --effort medium --kind-narrow --tier0) once a valid Anthropic API key exists (decisions of 2026-12-13)."
+  attributes:
+    priority: high
+    requirementType: functional
+  metadata:
+    created_at: 2026-12-13T13:48:18.953Z
+    updated_at: 2026-12-13T13:48:18.953Z
+    version: 1
+motivation.requirement.an-extraction-run-says-how-many-decisions-it-needs:
+  id: fea3d982-963d-458e-9815-8c16cdaf5dde
+  path: motivation.requirement.an-extraction-run-says-how-many-decisions-it-needs
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: An extraction run says how many decisions it needs
+  description: A run answers with the cards grouped and counted, and with the number of decisions left for the caller, before it lists any card. A since run asks only about the symbols its range changed.
   attributes:
     requirementType: functional
     priority: high
-    documentation: "Acceptance (issues 1180, 1226, 1159): a layer that compared nothing reads not_checked, never in_step; an operation sourced to a file the check can't read is not counted as lacking a source reference; a planned element extraction can't produce is unverifiable with its reason, and a clean match never rests on text evidence alone; recorded rejections are reported with how many were read and applied; every list gives its true total and the call for the rest."
+    documentation: Groups are by folder and file, kind and visibility, with what the model already has there and the folders no element names. preview returns the same groups without creating anything. Cards stay reachable by filter and page. In a since run, symbols the range did not touch are counted and listed on request, and with a plan active the run lists planned elements that have no as-built candidate. Verified by the decisions, calls and bytes a whole-codebase run and a 20-commit since run of this repository need, before and after.
   metadata:
-    created_at: 2026-11-20T18:09:28.129Z
-    updated_at: 2026-11-20T18:09:28.129Z
+    created_at: 2026-11-20T16:56:25.762Z
+    updated_at: 2026-11-20T16:56:25.762Z
     version: 1
 motivation.requirement.an-upgrade-changes-only-what-it-says:
   id: 04a8d749-4b94-43f8-9117-b2d9c525be78
@@ -334,96 +382,21 @@ motivation.requirement.derived-values-are-reviewed-before-they-reach-the-model:
     created_at: 2026-11-20T18:10:01.964Z
     updated_at: 2026-11-20T18:10:01.964Z
     version: 1
-motivation.requirement.a-decision-about-tracked-files-is-the-users:
-  id: e0d9e0fb-956e-4580-9d72-d7c29c49701b
-  path: motivation.requirement.a-decision-about-tracked-files-is-the-users
+motivation.requirement.developer-stays-in-the-conversation:
+  id: 13aed281-5f0d-454b-8dbc-f6310dc41221
+  path: motivation.requirement.developer-stays-in-the-conversation
   spec_node_id: motivation.requirement
   type: requirement
   layer_id: motivation
-  name: A decision about tracked files is the user's
-  description: When git tracks files that an ignore rule would cover, the tool does not add the rule over them. It puts the choice to the person (untrack, keep tracked, or leave as is) with what each choice changes, and acts only on their answer.
-  attributes:
-    requirementType: functional
-    priority: high
-    documentation: "Issue #1185. Verified when dr upgrade and project_upgrade leave .gitignore and the index alone without a choice, and after untrack the next git add -A of the upgrade succeeds."
-  metadata:
-    created_at: 2026-11-20T18:10:01.964Z
-    updated_at: 2026-11-20T18:10:01.964Z
-    version: 1
-motivation.requirement.one-central-process-per-user:
-  id: 1301f97a-e3f1-4924-846c-1b8d3a12088f
-  path: motivation.requirement.one-central-process-per-user
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: One central process per user
-  description: One back-end process per user serves the MCP interface and the multi-project viewer on one port with one token, and launches every DrBot sub-process (maintainer ruling 4).
-  attributes:
-    requirementType: functional
-    priority: high
-  metadata:
-    created_at: 2026-11-21T17:14:10.879Z
-    updated_at: 2026-11-21T17:14:10.879Z
-    version: 1
-motivation.requirement.every-api-call-names-its-project-and-checkout:
-  id: cb1efd63-80a8-4c4b-938f-899c0dca1568
-  path: motivation.requirement.every-api-call-names-its-project-and-checkout
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: Every API call names its project and checkout
-  description: Every viewer API route that reads or writes project data is scoped by project and checkout (/api/projects/:project/checkouts/:checkout/...). The unscoped /api routes are removed in the release whose bundled viewer uses the scoped ones, with no compatibility window (maintainer ruling 5).
-  attributes:
-    requirementType: functional
-    priority: high
-  metadata:
-    created_at: 2026-11-21T17:14:10.880Z
-    updated_at: 2026-11-21T17:14:10.880Z
-    version: 1
-motivation.requirement.per-checkout-state-never-leaks:
-  id: c61cbf29-75e4-4554-b5c2-aca360b977c6
-  path: motivation.requirement.per-checkout-state-never-leaks
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: Per-checkout state never leaks
-  description: Annotations, changesets, staging, drift, the active changeset, the websocket feed and DrBot conversations are held per checkout; nothing read or written for one checkout is visible through another's routes, links or feed.
+  name: Developer stays in the conversation
+  description: Every step of the DR use cases can be done by the developer's agent through dr mcp; the developer types no dr command. Verified by walking each use case in Claude Code with only the dr MCP tools and no Bash access to dr.
   attributes:
     requirementType: non-functional
     priority: critical
+    documentation: Every step of the DR use cases can be done by the developer's agent through dr mcp; the developer types no dr command. Verified by walking each use case in Claude Code with only the dr MCP tools and no Bash access to dr.
   metadata:
-    created_at: 2026-11-21T17:14:10.880Z
-    updated_at: 2026-11-21T17:14:10.880Z
-    version: 1
-motivation.requirement.a-checkout-is-addressed-below-its-project:
-  id: 5b20734d-4b3b-4d68-8800-d0ba47810be0
-  path: motivation.requirement.a-checkout-is-addressed-below-its-project
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: A checkout is addressed below its project
-  description: A checkout (the main checkout or a linked worktree) is named by a key that is unique within its project and derived from git, and is addressed as project plus checkout in MCP arguments, viewer URLs, API routes and CLI arguments.
-  attributes:
-    requirementType: functional
-    priority: high
-  metadata:
-    created_at: 2026-11-21T17:14:10.880Z
-    updated_at: 2026-11-21T17:14:10.880Z
-    version: 1
-motivation.requirement.links-into-the-shared-viewer-start-no-process:
-  id: 5f709fc2-6cb0-4b04-b875-5d1dea085491
-  path: motivation.requirement.links-into-the-shared-viewer-start-no-process
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: Links into the shared viewer start no process
-  description: review_open, project_status and every MCP tool that returns a viewer link return a deep link (project, checkout, changeset or element) into the one shared viewer and never start a per-project viewer.
-  attributes:
-    requirementType: functional
-    priority: high
-  metadata:
-    created_at: 2026-11-21T17:14:10.880Z
-    updated_at: 2026-11-21T17:14:10.880Z
+    created_at: 2026-11-09T22:04:37.956Z
+    updated_at: 2026-11-09T22:04:37.956Z
     version: 1
 motivation.requirement.dr-bot-runs-in-its-project-and-checkout:
   id: 6880e9b4-f7ba-4179-9cba-3000e983cb58
@@ -440,6 +413,162 @@ motivation.requirement.dr-bot-runs-in-its-project-and-checkout:
     created_at: 2026-11-21T17:14:10.880Z
     updated_at: 2026-11-21T17:14:10.880Z
     version: 1
+motivation.requirement.drift-is-known-before-landing:
+  id: 6d3aed99-7cba-451a-8a2d-11515b661066
+  path: motivation.requirement.drift-is-known-before-landing
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Drift is known before landing
+  description: "A person reviewing a staged changeset can see, before landing it, whether the base model changed under it, which staged changes the base overlaps, and what landing does about each overlap. Drift warns and does not block a landing, with one exception (#2072): a staged update whose element the base edited after the plan was staged lands by merging only the fields the plan changed onto the base's element, and is refused only when both sides changed the same field, naming the fields. It is shown where the person confirms (the dialog, the commit preview, the viewer before Apply) and again in the landing's result. What is shown never passes for more than was read: the count of overlaps is the true one, every kind of overlap is shown with what landing does about it, and a list shortened for display says how many it left out and names the call that returns them all. Drift that overlaps nothing the changeset stages, and drift under a record (which never lands), read as no warning."
+  attributes:
+    requirementType: functional
+    priority: high
+    documentation: "Acceptance: with no commit attempt, the viewer API reports for each changeset one of: nothing changed; the base changed but nothing the changeset was staged against did (content-free, #1169; not blocking); the base changed under it (blocking a commit without force, with the overlapping staged changes and the base's changes named); or not applicable (a verification record, #1171, or a changeset that is no longer staged). The answer agrees with what a commit would do: it is blocking exactly when POST /api/changesets/:id/commit would refuse for drift."
+  metadata:
+    created_at: 2026-11-18T19:52:37.508Z
+    updated_at: 2026-11-18T19:52:37.508Z
+    version: 1
+motivation.requirement.every-api-call-names-its-project-and-checkout:
+  id: cb1efd63-80a8-4c4b-938f-899c0dca1568
+  path: motivation.requirement.every-api-call-names-its-project-and-checkout
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Every API call names its project and checkout
+  description: Every viewer API route that reads or writes project data is scoped by project and checkout (/api/projects/:project/checkouts/:checkout/...). The unscoped /api routes are removed in the release whose bundled viewer uses the scoped ones, with no compatibility window (maintainer ruling 5).
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-11-21T17:14:10.880Z
+    updated_at: 2026-11-21T17:14:10.880Z
+    version: 1
+motivation.requirement.extraction-decisions-are-made-by-rule-and-kept-with-the-model:
+  id: ff8e6b6c-a8b5-495c-83c8-46e0d4323633
+  path: motivation.requirement.extraction-decisions-are-made-by-rule-and-kept-with-the-model
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Extraction decisions are made by rule and kept with the model
+  description: What extraction should stage or leave out is decided in bulk by a stated rule (which code, what it is, why), and the rules a project keeps are committed beside its model, so every checkout and every later run applies them without asking again.
+  attributes:
+    requirementType: functional
+    priority: high
+    documentation: "A decision covers every card a rule names: by files, kind, visibility, nesting, name or the type of the owning class's element. A rule says an element type or 'not an element', with a reason. Kept rules live in documentation-robotics/extraction-rules.yaml and are applied before cards are made. Verified when a fresh clone of a project with rules is asked only for the cards no rule covers, and each run reports what every rule decided."
+  metadata:
+    created_at: 2026-11-20T16:56:25.745Z
+    updated_at: 2026-11-20T16:56:25.745Z
+    version: 1
+motivation.requirement.extraction-offers-only-reported-declarations-as-candidates:
+  id: ccced842-9d54-4b36-a912-7ce78715cec8
+  path: motivation.requirement.extraction-offers-only-reported-declarations-as-candidates
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Extraction offers only reported declarations as candidates
+  description: Extraction builds a candidate only from a declaration the code graph reports (a class, interface, function, method, route or type). It never offers a file. Relationships that were joined through a file's element are joined to declarations or dropped, and an element an existing model sourced at a whole file stays valid and is not reported as drift.
+  attributes:
+    requirementType: functional
+    priority: high
+    documentation: Extraction builds a candidate only from a declaration the code graph reports (a class, interface, function, method, route or type). It never offers a file. Relationships that were joined through a file's element (imports and test-file links) are joined to declarations or dropped, and an element an existing model sourced at a whole file stays valid and is not reported as drift. Verified when codebase_extract returns no file card on any corpus and the analyzer mapping has no entry for the code graph's Module node.
+  metadata:
+    created_at: 2026-11-18T18:04:53.571Z
+    updated_at: 2026-11-18T18:04:53.571Z
+    version: 1
+motivation.requirement.extraction-stages-only-what-an-agent-decided:
+  id: 15885f3d-de50-45a4-8258-853648e3b272
+  path: motivation.requirement.extraction-stages-only-what-an-agent-decided
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Extraction stages only what an agent decided
+  description: A bootstrap or since extraction stages, rejects, hides, links or deletes nothing that an agent did not decide; every card carries its evidence and suggestions with where each came from.
+  attributes:
+    priority: high
+    requirementType: functional
+  metadata:
+    created_at: 2026-11-28T14:18:12.390Z
+    updated_at: 2026-11-28T14:18:12.390Z
+    version: 1
+motivation.requirement.extraction-writes-the-as-built-side:
+  id: 2265de5e-1a75-41ac-a6bf-d7511eb7c82a
+  path: motivation.requirement.extraction-writes-the-as-built-side
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Extraction writes the as-built side
+  description: Extraction stages what it finds into a changeset, never into the base model, so the same output can bootstrap a model, keep it as-built, or be compared with a plan.
+  attributes:
+    requirementType: functional
+    priority: high
+    documentation: Extraction stages what it finds into a changeset, never into the base model, so the same output can bootstrap a model, keep it as-built, or be compared with a plan.
+  metadata:
+    created_at: 2026-11-09T22:04:38.033Z
+    updated_at: 2026-11-09T22:04:38.033Z
+    version: 1
+motivation.requirement.landing-a-change-needs-a-humans-confirmation:
+  id: de220664-6286-46c8-9741-94ab45f0c3c9
+  path: motivation.requirement.landing-a-change-needs-a-humans-confirmation
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Landing a change needs a human's confirmation
+  description: "A changeset reaches the base model when the user asks for it in the conversation, and a person approves it in the pull request: the landing's files (the model and the changeset's folder) are committed with the code. changeset_commit asks for no dialog and no token. A session where no person can answer (DrBot, changeset-only mode) can't land; verification and upgrade records are never landed; a validation error refuses the landing. The viewer's Apply is the route for those sessions."
+  attributes:
+    requirementType: functional
+    priority: critical
+    documentation: "Decided 2026-11-26 (#1419), reversing the 2026-11-09 'always elicit' ruling: git and the pull request are the gate. A changeset lands from changeset_commit when the user asks in the conversation (one or several, in order, stopping at the first refusal), and the result names the files to commit. Acceptance: a plan lands from any client in one call after the user's ask; no one lands from a session where no person can answer; a person reviews the landed model in the PR."
+  metadata:
+    created_at: 2026-11-09T22:04:38.022Z
+    updated_at: 2026-11-09T22:04:38.022Z
+    version: 1
+motivation.requirement.links-into-the-shared-viewer-start-no-process:
+  id: 5f709fc2-6cb0-4b04-b875-5d1dea085491
+  path: motivation.requirement.links-into-the-shared-viewer-start-no-process
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Links into the shared viewer start no process
+  description: review_open, project_status and every MCP tool that returns a viewer link return a deep link (project, checkout, changeset or element) into the one shared viewer and never start a per-project viewer.
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-11-21T17:14:10.880Z
+    updated_at: 2026-11-21T17:14:10.880Z
+    version: 1
+motivation.requirement.model-files-from-parallel-branches-merge-cleanly:
+  id: 12b8a528-b2f4-474d-a941-7eea9d7b2741
+  path: motivation.requirement.model-files-from-parallel-branches-merge-cleanly
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Model files from parallel branches merge cleanly
+  description: "Two branches that each add or change different elements of a layer change different places in its file, so git merges them without a conflict: layer files are kept in id order, and a landing changes only the entries it touches (decision 'Model files for parallel branches', #2286, #2118). A landing never re-lays out a whole file; only the relayout reorders one, as a commit of its own. Where git's line merge would still collide, the dr merge-model driver merges a layer file by element and relationships.yaml by row, field by field, and leaves conflict markers on one entry only when both sides changed the same field differently: it never picks a side (#1937)."
+  attributes:
+    requirementType: non-functional
+    priority: high
+  metadata:
+    created_at: 2026-12-15T17:39:38.366Z
+    updated_at: 2026-12-15T17:39:38.366Z
+    version: 1
+motivation.requirement.model-reads-fit-one-result-and-agree:
+  id: 4c878843-c1f6-413a-81a9-0d310a9c4bb9
+  path: motivation.requirement.model-reads-fit-one-result-and-agree
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Model reads fit one result and agree
+  description: "A read tool's default answer fits one tool result however large the model, puts errors and the few items that matter ahead of bulk listings, and two tools asked the same thing about the same view give the same answer and say which view it was. A limit is a page size, never a cut-off: a longer list is paged with its true total, and every count and verdict is of the whole set."
+  attributes:
+    requirementType: quality
+    priority: high
+    documentation: "Found by sister projects' agents (issues 1203, 1204, 1214, 1215, 1216), with the maintainer's rule on limits of 2026-11-20: limits are flexible boundaries, paged or pageable, and an answer never portrays completeness it does not have. The default of model_validate, model_stats, model_list and model_trace does not grow with the model: bulk is counted by kind, layer and type, and listed on request a page at a time (limit, offset, the true total, nextOffset, and the exact next call). Counts, summaries and verdicts are computed over the whole set, never the page. model_stats and model_validate report the same validity for the same view (the base model, or the active changeset's projection) and name the view. A trace answers what an element depends on by the predicate's meaning, and reports only the changeset edges it walked. Verified by the before and after response sizes on DR's own model in the pull request, and by tests that the pages together equal the whole list."
+  metadata:
+    created_at: 2026-11-20T16:31:17.277Z
+    updated_at: 2026-11-20T16:31:17.277Z
+    version: 1
 motivation.requirement.models-load-lazily-and-are-evicted:
   id: b526c79c-8ed6-422f-b573-1e616505664e
   path: motivation.requirement.models-load-lazily-and-are-evicted
@@ -451,6 +580,85 @@ motivation.requirement.models-load-lazily-and-are-evicted:
   attributes:
     requirementType: non-functional
     priority: medium
+  metadata:
+    created_at: 2026-11-21T17:14:10.880Z
+    updated_at: 2026-11-21T17:14:10.880Z
+    version: 1
+motivation.requirement.one-central-process-per-user:
+  id: 1301f97a-e3f1-4924-846c-1b8d3a12088f
+  path: motivation.requirement.one-central-process-per-user
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: One central process per user
+  description: One back-end process per user serves the MCP interface and the multi-project viewer on one port with one token, and launches every DrBot sub-process (maintainer ruling 4).
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-11-21T17:14:10.879Z
+    updated_at: 2026-11-21T17:14:10.879Z
+    version: 1
+motivation.requirement.one-install-per-machine:
+  id: 142fcb7d-bbd3-4eae-a4c1-14dbcfbbc50b
+  path: motivation.requirement.one-install-per-machine
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: One install per machine
+  description: After installing the dr CLI and the DR plugin once, any repository can use DR with no per-project configuration, copied files or API keys.
+  attributes:
+    requirementType: quality
+    priority: high
+    documentation: After installing the dr CLI and the DR plugin once, any repository can use DR with no per-project configuration, copied files or API keys.
+  metadata:
+    created_at: 2026-11-09T22:04:38.084Z
+    updated_at: 2026-11-09T22:04:38.084Z
+    version: 1
+motivation.requirement.only-an-overlapping-base-change-blocks-a-landing:
+  id: 1214a779-73a8-463e-95cf-8ce4681faf4a
+  path: motivation.requirement.only-an-overlapping-base-change-blocks-a-landing
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Only an overlapping base change warns at a landing
+  description: "Drift never refuses a landing. A staged changeset lands with a warning only when the base overlaps it in a way that could make the landing wrong: an element it stages a change for changed in the base after that change was staged, or was removed; an element it deletes gained a relationship the delete would remove; an element at an end of a relationship it adds or deletes was removed; the base already has what it adds, or lacks what it deletes. Each overlap is named with what landing does about it. Any other change to the base, a description, name or attribute edit on a link's end included, is not an overlap."
+  attributes:
+    requirementType: functional
+    priority: high
+    documentation: "Acceptance: a drifted changeset lands from changeset_commit and the viewer's Apply without force, and each shows what overlapped and what landing did about it. From the CLI it lands when a person at a terminal says yes to the listed overlaps, or with --force; with no terminal and a real overlap dr changeset commit refuses with a non-zero exit and the list, and with no overlap it lands and exits 0. A staged update or delete is compared with the base through the element state it recorded when it was staged, so an update restaged on the current base is not an overlap, and one staged on an older base still is after a re-baseline. A staged delete of an element the base has a relationship on that the plan stages no delete for is an overlap, read from the base as it is now. A change to an element at a link's end that keeps its id is not an overlap (the id carries its layer and type); a removed end is. Without a base index, what changed cannot be listed and the landing says so. The CLI, changeset_commit, the viewer's Apply, project_status and the viewer API's drift field all read the one rule (StagingAreaManager.detectDrift). Validation errors the changeset introduces and records (verification, upgrade) are still refused. Not covered, as before: fields outside the content hash (accepted gaps, metadata, references)."
+  metadata:
+    created_at: 2026-11-18T20:52:36.711Z
+    updated_at: 2026-11-18T20:52:36.711Z
+    version: 1
+motivation.requirement.parallel-part-landings-merge-cleanly:
+  id: 5278b00d-f14e-46cf-91c7-ae646a87f399
+  path: motivation.requirement.parallel-part-landings-merge-cleanly
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Parallel part landings merge cleanly
+  description: Two branches that each land a part of the same staged plan merge in git without a conflict in the plan's files, and a part lands when the elements it needs are in the base, whatever the status of the plan it depends on.
+  attributes:
+    requirementType: functional
+    priority: high
+    obligation: must
+    documentation: "Acceptance (#2167): a part is named <plan>-landed-<short hash of its changes>, so two branches never pick the same name for different parts; each part's record is a file of its own in the plan's folder, so neither branch edits a file the other edits; old -landed-N names and landed: lists in metadata.yaml still read. A part of a plan whose dependency landed only in parts is refused only for the elements it links to or changes that are neither in the base nor in the part, named."
+  metadata:
+    created_at: 2026-12-15T17:41:08.427Z
+    updated_at: 2026-12-15T17:41:08.427Z
+    version: 1
+motivation.requirement.per-checkout-state-never-leaks:
+  id: c61cbf29-75e4-4554-b5c2-aca360b977c6
+  path: motivation.requirement.per-checkout-state-never-leaks
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Per-checkout state never leaks
+  description: Annotations, changesets, staging, drift, the active changeset, the websocket feed and DrBot conversations are held per checkout; nothing read or written for one checkout is visible through another's routes, links or feed.
+  attributes:
+    requirementType: non-functional
+    priority: critical
   metadata:
     created_at: 2026-11-21T17:14:10.880Z
     updated_at: 2026-11-21T17:14:10.880Z
@@ -485,243 +693,35 @@ motivation.requirement.telemetry-names-its-project-and-checkout:
     created_at: 2026-11-21T17:22:16.827Z
     updated_at: 2026-11-21T17:22:16.827Z
     version: 1
-motivation.requirement.a-long-lived-dr-process-never-writes-the-model-with-code-older-than-the-installed-cli:
-  id: 9f9b4cd1-6151-4ad5-a8a3-5e9fbaf3e977
-  path: motivation.requirement.a-long-lived-dr-process-never-writes-the-model-with-code-older-than-the-installed-cli
+motivation.requirement.the-agent-models-what-the-code-graph-does-not-report:
+  id: b0b9c76e-dd71-44f9-9a61-22a2ac3fab9e
+  path: motivation.requirement.the-agent-models-what-the-code-graph-does-not-report
   spec_node_id: motivation.requirement
   type: requirement
   layer_id: motivation
-  name: A long-lived DR process never writes the model with code older than the installed CLI
-  description: Once the dr CLI installed where a long-lived DR process (the central process) was loaded from changes after the process started (another version, or its files rewritten), the process refuses every write to the base model and says to restart it, so a landing never stamps an old cli_version or writes the old file layout (#1427). A commit is checked once at its start, so a change partway through never half-lands it. Drift already there at start is reported, not refused. A process started detached with the default options restarts itself once nothing a restart would cut is using it; any other keeps running and says to restart it by hand.
+  name: The agent models what the code graph does not report
+  description: "Content the code graph reports no declaration for is modelled by the calling agent, guided by the skills: entry points made of top-level statements, file-based routes, top-level constants such as stores and schemas, and buildable projects. Each element it stages names the file and, where there is one, the symbol."
   attributes:
-    requirementType: non-functional
-    priority: high
+    requirementType: functional
+    priority: medium
+    documentation: "Content the code graph reports no declaration for is modelled by the calling agent, guided by the skills: entry points made of top-level statements (Program.cs, main.tsx), file-based routes (a Next.js page), top-level constants such as stores and schemas, and buildable projects declared by a build manifest. Each element the agent stages names the file and, where there is one, the symbol. Verified when the layer skills say where to look for each of these and no longer tell the agent to model a file as an element."
   metadata:
-    created_at: 2026-11-25T16:09:06.759Z
-    updated_at: 2026-11-25T16:09:06.759Z
+    created_at: 2026-11-18T18:04:53.572Z
+    updated_at: 2026-11-18T18:04:53.572Z
     version: 1
-motivation.requirement.a-model-holds-only-what-its-declared-spec-defines:
-  id: f1d7c773-70c5-4354-9455-28b27f01c369
-  path: motivation.requirement.a-model-holds-only-what-its-declared-spec-defines
+motivation.requirement.verification-says-what-it-could-not-check:
+  id: b78f9db9-77a1-4de5-8bcf-edee2ee5644c
+  path: motivation.requirement.verification-says-what-it-could-not-check
   spec_node_id: motivation.requirement
   type: requirement
   layer_id: motivation
-  name: A model holds only what its declared spec defines
-  description: A type or relationship the spec the model declares does not define is refused when it is staged and when a change lands, naming the model's spec version, the version that has it and project_upgrade. A consumer that reads the model against its declared spec (Context Studio's import) then finds nothing it cannot resolve (#1411).
+  name: Verification says what it could not check
+  description: "codebase_verify and changeset_verify never report an unchecked element as in step, drifted or missing. Each layer states one of three things: checked and in step, checked and drifted (with what), or not checked (with why and what would make it checkable). A list is never cut: it is a page with its true total."
   attributes:
     requirementType: functional
     priority: high
+    documentation: "Acceptance (issues 1180, 1226, 1159): a layer that compared nothing reads not_checked, never in_step; an operation sourced to a file the check can't read is not counted as lacking a source reference; a planned element extraction can't produce is unverifiable with its reason, and a clean match never rests on text evidence alone; recorded rejections are reported with how many were read and applied; every list gives its true total and the call for the rest."
   metadata:
-    created_at: 2026-11-25T16:09:15.076Z
-    updated_at: 2026-11-25T16:09:15.076Z
-    version: 1
-motivation.requirement.a-rule-never-silently-overrides-what-tier-0-decided:
-  id: 4dd2d678-8c89-4784-9301-8bcd979dbf5b
-  path: motivation.requirement.a-rule-never-silently-overrides-what-tier-0-decided
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: A rule never silently overrides what Tier 0 decided
-  description: A project rule that says a symbol is not an element leaves a symbol Tier 0 decided as an element to Tier 0, unless the rule says it overrides Tier 0. Either way the run says, at its top level, which rule matched how many such symbols.
-  attributes:
-    requirementType: functional
-    priority: high
-    documentation: "Verified when a none rule over a folder of test cases Tier 0 staged leaves them staged and the run's ruleWarnings name the rule and the count, and the same rule with overrideTier0: true takes them and says so. A Tier 0 decision that can't be staged (a needs-attributes or ambiguous card) is still decided by the rule."
-  metadata:
-    created_at: 2026-11-25T16:10:29.153Z
-    updated_at: 2026-11-25T16:10:29.153Z
-    version: 1
-motivation.requirement.extraction-stages-only-what-an-agent-decided:
-  id: 15885f3d-de50-45a4-8258-853648e3b272
-  path: motivation.requirement.extraction-stages-only-what-an-agent-decided
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: Extraction stages only what an agent decided
-  description: A bootstrap or since extraction stages, rejects, hides, links or deletes nothing that an agent did not decide; every card carries its evidence and suggestions with where each came from.
-  attributes:
-    priority: high
-    requirementType: functional
-  metadata:
-    created_at: 2026-11-28T14:18:12.390Z
-    updated_at: 2026-11-28T14:18:12.390Z
-    version: 1
-motivation.requirement.agent-facing-text-states-the-rule:
-  id: 7c5f98c4-0ca1-45a5-b996-3d3d46241e35
-  path: motivation.requirement.agent-facing-text-states-the-rule
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: Agent-facing text states the rule
-  description: Server instructions, skills (Claude Code and Copilot), /dr-plan, tool descriptions and hints say that extraction only suggests, the agent reads the code and the diff and decides, and verify is checked by reading the code; none describes a deterministic mapping as authoritative.
-  attributes:
-    priority: high
-    requirementType: functional
-  metadata:
-    created_at: 2026-11-28T17:22:39.237Z
-    updated_at: 2026-11-28T17:22:39.237Z
-    version: 1
-motivation.requirement.a-spec-mapping-names-only-what-the-spec-defines:
-  id: d3eaf89f-c4c5-4b95-a063-d3a56a549664
-  path: motivation.requirement.a-spec-mapping-names-only-what-the-spec-defines
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: A spec mapping names only what the spec defines
-  description: A node type, predicate, attribute or guard value a mapping rule names must exist in the spec; a spec change that orphans a rule fails the build that compiles it, so a mapping cannot drift behind the spec.
-  attributes:
-    priority: high
-    requirementType: quality
-  metadata:
-    created_at: 2026-12-03T15:15:51.577Z
-    updated_at: 2026-12-03T15:15:51.577Z
-    version: 1
-motivation.requirement.a-code-change-carries-its-model-check:
-  id: 99cecccd-830e-4adc-bf3c-c49c7db9ed5a
-  path: motivation.requirement.a-code-change-carries-its-model-check
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: A code change carries its model check
-  description: A pull request that changes the code the model describes either changes the model or records a zero-card extract since its base, and drift on main past a threshold is surfaced as an open issue, so the model stays as-built without relying on each author to remember.
-  attributes:
-    priority: high
-    requirementType: quality
-  metadata:
-    created_at: 2026-12-12T19:01:44.703Z
-    updated_at: 2026-12-12T19:01:44.703Z
-motivation.requirement.a-long-extraction-resumes-and-loses-no-work:
-  id: 54426fed-2146-4dda-afe7-d1af5863fabd
-  path: motivation.requirement.a-long-extraction-resumes-and-loses-no-work
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: A long extraction resumes and loses no work
-  description: A since extraction whose expensive reads outlast the call's budget continues in the background, keeps its result, and tells the agent the exact next call; repeat calls over the same range, head and index do not pay for the read again.
-  attributes:
-    requirementType: non-functional
-    priority: high
-    obligation: must
-  metadata:
-    created_at: 2026-12-12T19:01:23.778Z
-    updated_at: 2026-12-12T19:01:23.778Z
-    version: 1
-motivation.requirement.an-extraction-experiment-is-judged-on-what-an-agent-builds-not-only-on-per-card-accuracy:
-  id: 08e96998-baea-44fa-a5ce-314290c33698
-  path: motivation.requirement.an-extraction-experiment-is-judged-on-what-an-agent-builds-not-only-on-per-card-accuracy
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: An extraction experiment is judged on what an agent builds, not only on per-card accuracy
-  description: "Maintainer decision of 2026-12-13 (#1898, #1899): extraction improves when an agent given an experiment's extraction builds a model of each held-out corpus's whole repository that a judge agent finds complete against the corpus's completeness questions; per-card accuracy, calibration and cost are measured beside it. Agent runs happen only when required. Agent runs (the builder and the judge, test runs included) use Opus, and the agent model is part of an experiment's recorded configuration, so a result is compared only with a baseline on the same agent model. Baselines are keyed by configuration (decision backend plus flags): Tier 0 plus Clef, today's production cascade, is recorded now; #1593's Claude Haiku arm (claude-haiku --effort medium --kind-narrow --tier0) once a valid Anthropic API key exists (decisions of 2026-12-13)."
-  attributes:
-    priority: high
-    requirementType: functional
-  metadata:
-    created_at: 2026-12-13T13:48:18.953Z
-    updated_at: 2026-12-13T13:48:18.953Z
-    version: 1
-motivation.requirement.a-paged-code-graph-read-comes-from-one-index:
-  id: f4f9accf-3601-48a4-a660-69c84d211b13
-  path: motivation.requirement.a-paged-code-graph-read-comes-from-one-index
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: A paged code-graph read comes from one index
-  description: When CBM's auto-watch reindexes the project between the pages of one read (stale_cursor), the read restarts from its first page, without the cursor, and keeps nothing of the pass it dropped, so every row comes from one index and none is counted twice. Restarts are bounded; when they run out the error says to repeat the call. The agent never sees a single reindex as a failure.
-  attributes:
-    requirementType: non-functional
-    priority: high
-    obligation: must
-  metadata:
-    created_at: 2026-12-13T20:38:20.889Z
-    updated_at: 2026-12-13T20:38:20.889Z
-    version: 1
-motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working:
-  id: acb1f333-9ab8-43b9-b4ad-cfd4be65839c
-  path: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: A session whose DR process predates a CLI upgrade keeps working
-  description: An upgrade of the CLI never blocks a session on the shared DR process (#2181). A landing is still refused by a process on old code, but changeset_commit_preview, which writes nothing, never is. A dr mcp session is handed to a process on the installed CLI on its next tool call, and the process it leaves keeps serving its open viewer tabs until they close, so two processes may run for a while. Until the handover a refused write names the installed CLI's command that finishes it (dr add, dr relationship add, dr changeset apply and the like), not only dr serve --stop, which stops a process other sessions share.
-  attributes:
-    requirementType: non-functional
-    priority: high
-  metadata:
-    created_at: 2026-12-14T21:16:50.909Z
-    updated_at: 2026-12-14T21:16:50.909Z
-    version: 1
-motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process:
-  id: b7c3216d-b6fa-4f80-adbc-f5c98c13e4a7
-  path: motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: A dr mcp started from a binary other than the installed dr serves in process
-  description: "A checkout's own build (`node <checkout>/cli/dist/cli.js mcp`) answers with its own code and its session's credentials, not the shared central process's. The installed dr bridges; either way it says which, with the serving version, at startup and in project_status, and a root served in process is never registered in the user farm by the tools themselves; the viewer tools register one only when the build is not newer than the shared process. (#2042, #2270)"
-  attributes:
-    requirementType: functional
-    priority: high
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/commands/mcp.ts
-        symbol: mcpCommand
-  metadata:
-    created_at: 2026-12-15T12:40:33.952Z
-    updated_at: 2026-12-15T12:40:33.952Z
-    version: 1
-motivation.requirement.a-checkout-build-never-starts-or-takes-over-the-shared-dr-process:
-  id: e25f0f4c-31b3-45fa-8319-279e684214f6
-  path: motivation.requirement.a-checkout-build-never-starts-or-takes-over-the-shared-dr-process
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: A checkout build never starts or takes over the shared DR process
-  description: "An in-process dr mcp (a checkout build, not the installed dr) registers a root and starts the shared DR process through review_open and viewer_link only when its CLI is not newer than the running shared process, or than the installed dr when none runs. When it is newer it registers and starts nothing, says to open the viewer from the installed dr or set DR_MCP_IN_PROCESS=0, and refuses restart: sessions on the installed dr never hand over to a development build. Bridged sessions are unchanged. (#2270)"
-  attributes:
-    requirementType: functional
-    priority: high
-    obligation: must
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/mcp/tools/central-viewer.ts
-        symbol: checkoutViewerRefusal
-  metadata:
-    created_at: 2026-12-15T14:39:31.455Z
-    updated_at: 2026-12-15T14:39:31.455Z
-    version: 1
-motivation.requirement.parallel-part-landings-merge-cleanly:
-  id: 5278b00d-f14e-46cf-91c7-ae646a87f399
-  path: motivation.requirement.parallel-part-landings-merge-cleanly
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: Parallel part landings merge cleanly
-  description: Two branches that each land a part of the same staged plan merge in git without a conflict in the plan's files, and a part lands when the elements it needs are in the base, whatever the status of the plan it depends on.
-  attributes:
-    requirementType: functional
-    priority: high
-    obligation: must
-    documentation: "Acceptance (#2167): a part is named <plan>-landed-<short hash of its changes>, so two branches never pick the same name for different parts; each part's record is a file of its own in the plan's folder, so neither branch edits a file the other edits; old -landed-N names and landed: lists in metadata.yaml still read. A part of a plan whose dependency landed only in parts is refused only for the elements it links to or changes that are neither in the base nor in the part, named."
-  metadata:
-    created_at: 2026-12-15T17:41:08.427Z
-    updated_at: 2026-12-15T17:41:08.427Z
-    version: 1
-motivation.requirement.model-files-from-parallel-branches-merge-cleanly:
-  id: 12b8a528-b2f4-474d-a941-7eea9d7b2741
-  path: motivation.requirement.model-files-from-parallel-branches-merge-cleanly
-  spec_node_id: motivation.requirement
-  type: requirement
-  layer_id: motivation
-  name: Model files from parallel branches merge cleanly
-  description: "Two branches that each add or change different elements of a layer change different places in its file, so git merges them without a conflict: layer files are kept in id order, and a landing changes only the entries it touches (decision 'Model files for parallel branches', #2286, #2118). A landing never re-lays out a whole file; only the relayout reorders one, as a commit of its own. Where git's line merge would still collide, the dr merge-model driver merges a layer file by element and relationships.yaml by row, field by field, and leaves conflict markers on one entry only when both sides changed the same field differently: it never picks a side (#1937)."
-  attributes:
-    requirementType: non-functional
-    priority: high
-  metadata:
-    created_at: 2026-12-15T17:39:38.366Z
-    updated_at: 2026-12-15T17:39:38.366Z
+    created_at: 2026-11-20T18:09:28.129Z
+    updated_at: 2026-11-20T18:09:28.129Z
     version: 1

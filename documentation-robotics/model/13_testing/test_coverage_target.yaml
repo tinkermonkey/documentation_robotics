@@ -1,16 +1,16 @@
-testing.testcoveragetarget.project-naming:
-  id: a0095df5-935f-4c01-ad9b-58a94026a08f
-  path: testing.testcoveragetarget.project-naming
+testing.testcoveragetarget.central-process-lifecycle:
+  id: a3766d0e-f3f4-49c3-8262-9fdf6bd7b11a
+  path: testing.testcoveragetarget.central-process-lifecycle
   spec_node_id: testing.testcoveragetarget
   type: testcoveragetarget
   layer_id: testing
-  name: Project naming
-  description: Covers application.applicationcomponent.project-registry.
+  name: Central process lifecycle
+  description: Covers the central process's start, reuse, version replacement, idle exit and --list/--stop.
   attributes:
     targetType: application-component
   metadata:
-    created_at: 2026-11-21T17:14:54.810Z
-    updated_at: 2026-11-21T17:14:54.810Z
+    created_at: 2026-11-21T17:21:34.233Z
+    updated_at: 2026-11-21T17:21:34.233Z
     version: 1
 testing.testcoveragetarget.checkout-discovery:
   id: 7736ffdc-4565-4a3a-94a5-4e26ec9707df
@@ -26,33 +26,19 @@ testing.testcoveragetarget.checkout-discovery:
     created_at: 2026-11-21T17:14:54.812Z
     updated_at: 2026-11-21T17:14:54.812Z
     version: 1
-testing.testcoveragetarget.per-checkout-isolation:
-  id: 4f5645e2-d609-4cef-9d7d-f2e4d7c3f9b2
-  path: testing.testcoveragetarget.per-checkout-isolation
+testing.testcoveragetarget.codebase-tests-handler:
+  id: d4c2c072-ff10-4add-9ccb-8341cc77f68a
+  path: testing.testcoveragetarget.codebase-tests-handler
   spec_node_id: testing.testcoveragetarget
   type: testcoveragetarget
   layer_id: testing
-  name: Per-checkout isolation
-  description: Covers application.applicationcomponent.checkout-context.
+  name: codebaseTestsHandler
+  description: Covers application.applicationservice.codebase-tests-handler.
   attributes:
     targetType: application-component
   metadata:
-    created_at: 2026-11-21T17:14:54.812Z
-    updated_at: 2026-11-21T17:14:54.812Z
-    version: 1
-testing.testcoveragetarget.scoped-routes:
-  id: 3a7fe82b-070d-492b-923e-7a7a38f51039
-  path: testing.testcoveragetarget.scoped-routes
-  spec_node_id: testing.testcoveragetarget
-  type: testcoveragetarget
-  layer_id: testing
-  name: Scoped routes
-  description: Covers api.operation.get-api-projects-project-checkouts-checkout-changesets.
-  attributes:
-    targetType: api-endpoint
-  metadata:
-    created_at: 2026-11-21T17:14:54.812Z
-    updated_at: 2026-11-21T17:14:54.812Z
+    created_at: 2026-12-03T19:47:34.202Z
+    updated_at: 2026-12-03T19:47:34.202Z
     version: 1
 testing.testcoveragetarget.context-eviction:
   id: c7eaf88d-f129-41b9-b488-98ae9fea0c67
@@ -62,20 +48,6 @@ testing.testcoveragetarget.context-eviction:
   layer_id: testing
   name: Context eviction
   description: Covers application.applicationcomponent.checkout-context-pool.
-  attributes:
-    targetType: application-component
-  metadata:
-    created_at: 2026-11-21T17:14:54.812Z
-    updated_at: 2026-11-21T17:14:54.812Z
-    version: 1
-testing.testcoveragetarget.dr-bot-scoping:
-  id: 7c86301c-0103-4139-9da8-b3cf7f83cbd6
-  path: testing.testcoveragetarget.dr-bot-scoping
-  spec_node_id: testing.testcoveragetarget
-  type: testcoveragetarget
-  layer_id: testing
-  name: DrBot scoping
-  description: Covers application.applicationcomponent.dr-bot-launcher.
   attributes:
     targetType: application-component
   metadata:
@@ -96,6 +68,20 @@ testing.testcoveragetarget.deep-links:
     created_at: 2026-11-21T17:14:54.812Z
     updated_at: 2026-11-21T17:14:54.812Z
     version: 1
+testing.testcoveragetarget.dr-bot-scoping:
+  id: 7c86301c-0103-4139-9da8-b3cf7f83cbd6
+  path: testing.testcoveragetarget.dr-bot-scoping
+  spec_node_id: testing.testcoveragetarget
+  type: testcoveragetarget
+  layer_id: testing
+  name: DrBot scoping
+  description: Covers application.applicationcomponent.dr-bot-launcher.
+  attributes:
+    targetType: application-component
+  metadata:
+    created_at: 2026-11-21T17:14:54.812Z
+    updated_at: 2026-11-21T17:14:54.812Z
+    version: 1
 testing.testcoveragetarget.farm-v2-migration:
   id: 262322a2-ad7c-4f61-8f48-822cab30ac05
   path: testing.testcoveragetarget.farm-v2-migration
@@ -110,19 +96,47 @@ testing.testcoveragetarget.farm-v2-migration:
     created_at: 2026-11-21T17:14:54.812Z
     updated_at: 2026-11-21T17:14:54.812Z
     version: 1
-testing.testcoveragetarget.central-process-lifecycle:
-  id: a3766d0e-f3f4-49c3-8262-9fdf6bd7b11a
-  path: testing.testcoveragetarget.central-process-lifecycle
+testing.testcoveragetarget.per-checkout-isolation:
+  id: 4f5645e2-d609-4cef-9d7d-f2e4d7c3f9b2
+  path: testing.testcoveragetarget.per-checkout-isolation
   spec_node_id: testing.testcoveragetarget
   type: testcoveragetarget
   layer_id: testing
-  name: Central process lifecycle
-  description: Covers the central process's start, reuse, version replacement, idle exit and --list/--stop.
+  name: Per-checkout isolation
+  description: Covers application.applicationcomponent.checkout-context.
   attributes:
     targetType: application-component
   metadata:
-    created_at: 2026-11-21T17:21:34.233Z
-    updated_at: 2026-11-21T17:21:34.233Z
+    created_at: 2026-11-21T17:14:54.812Z
+    updated_at: 2026-11-21T17:14:54.812Z
+    version: 1
+testing.testcoveragetarget.project-naming:
+  id: a0095df5-935f-4c01-ad9b-58a94026a08f
+  path: testing.testcoveragetarget.project-naming
+  spec_node_id: testing.testcoveragetarget
+  type: testcoveragetarget
+  layer_id: testing
+  name: Project naming
+  description: Covers application.applicationcomponent.project-registry.
+  attributes:
+    targetType: application-component
+  metadata:
+    created_at: 2026-11-21T17:14:54.810Z
+    updated_at: 2026-11-21T17:14:54.810Z
+    version: 1
+testing.testcoveragetarget.scoped-routes:
+  id: 3a7fe82b-070d-492b-923e-7a7a38f51039
+  path: testing.testcoveragetarget.scoped-routes
+  spec_node_id: testing.testcoveragetarget
+  type: testcoveragetarget
+  layer_id: testing
+  name: Scoped routes
+  description: Covers api.operation.get-api-projects-project-checkouts-checkout-changesets.
+  attributes:
+    targetType: api-endpoint
+  metadata:
+    created_at: 2026-11-21T17:14:54.812Z
+    updated_at: 2026-11-21T17:14:54.812Z
     version: 1
 testing.testcoveragetarget.suggest-tests:
   id: 095bbb50-1e9e-48ee-b77e-fdb042cb2654
@@ -132,20 +146,6 @@ testing.testcoveragetarget.suggest-tests:
   layer_id: testing
   name: suggestTests
   description: Covers application.applicationfunction.suggest-tests.
-  attributes:
-    targetType: application-component
-  metadata:
-    created_at: 2026-12-03T19:47:34.202Z
-    updated_at: 2026-12-03T19:47:34.202Z
-    version: 1
-testing.testcoveragetarget.codebase-tests-handler:
-  id: d4c2c072-ff10-4add-9ccb-8341cc77f68a
-  path: testing.testcoveragetarget.codebase-tests-handler
-  spec_node_id: testing.testcoveragetarget
-  type: testcoveragetarget
-  layer_id: testing
-  name: codebaseTestsHandler
-  description: Covers application.applicationservice.codebase-tests-handler.
   attributes:
     targetType: application-component
   metadata:

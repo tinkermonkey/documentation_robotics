@@ -1,22 +1,22 @@
-application.applicationinterface.central-server-websocket:
-  id: a382ef2d-7a68-4d2c-a3e2-058988c1e510
-  path: application.applicationinterface.central-server-websocket
+application.applicationinterface.central-server-http-api:
+  id: c5710b7b-cad8-4d19-aaf2-0a3d76fa5dfe
+  path: application.applicationinterface.central-server-http-api
   spec_node_id: application.applicationinterface
   type: applicationinterface
   layer_id: application
-  name: Central server websocket
-  description: "/ws on the central process: one socket per tab, subscribed per checkout; carries change events and DrBot chat."
+  name: Central server HTTP API
+  description: "The viewer's HTTP API on the central process (127.0.0.1:<port>): GET /api/projects and every project-data route under /api/projects/:project/checkouts/:checkout/, the retired unscoped routes answering 410, the OpenAPI document (/api-spec.yaml) and its docs page (/api-docs), and /health. Every /api/ route requires the token; /health answers without it and reports more with it."
   attributes:
-    protocol: WebSocket
     interfaceType: api
+    protocol: HTTP
   source_reference:
     provenance: manual
     locations:
       - file: cli/src/server/server.ts
-        symbol: /ws
+        symbol: VisualizationServer.setupRoutes
   metadata:
-    created_at: 2026-11-21T17:14:10.906Z
-    updated_at: 2026-11-21T17:14:10.906Z
+    created_at: 2026-11-26T15:16:47.812Z
+    updated_at: 2026-11-26T15:16:47.812Z
     version: 1
 application.applicationinterface.central-server-mcp-endpoint:
   id: 738b00dd-0323-4527-af71-98d97468cdab
@@ -38,26 +38,6 @@ application.applicationinterface.central-server-mcp-endpoint:
     created_at: 2026-11-26T15:16:47.798Z
     updated_at: 2026-11-26T15:16:47.798Z
     version: 1
-application.applicationinterface.central-server-http-api:
-  id: c5710b7b-cad8-4d19-aaf2-0a3d76fa5dfe
-  path: application.applicationinterface.central-server-http-api
-  spec_node_id: application.applicationinterface
-  type: applicationinterface
-  layer_id: application
-  name: Central server HTTP API
-  description: "The viewer's HTTP API on the central process (127.0.0.1:<port>): GET /api/projects and every project-data route under /api/projects/:project/checkouts/:checkout/, the retired unscoped routes answering 410, the OpenAPI document (/api-spec.yaml) and its docs page (/api-docs), and /health. Every /api/ route requires the token; /health answers without it and reports more with it."
-  attributes:
-    interfaceType: api
-    protocol: HTTP
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/server/server.ts
-        symbol: VisualizationServer.setupRoutes
-  metadata:
-    created_at: 2026-11-26T15:16:47.812Z
-    updated_at: 2026-11-26T15:16:47.812Z
-    version: 1
 application.applicationinterface.central-server-viewer-pages:
   id: e43bb9e3-0d9e-4259-ac05-3e9faa46b8cd
   path: application.applicationinterface.central-server-viewer-pages
@@ -76,4 +56,24 @@ application.applicationinterface.central-server-viewer-pages:
   metadata:
     created_at: 2026-11-26T15:16:47.812Z
     updated_at: 2026-11-26T15:16:47.812Z
+    version: 1
+application.applicationinterface.central-server-websocket:
+  id: a382ef2d-7a68-4d2c-a3e2-058988c1e510
+  path: application.applicationinterface.central-server-websocket
+  spec_node_id: application.applicationinterface
+  type: applicationinterface
+  layer_id: application
+  name: Central server websocket
+  description: "/ws on the central process: one socket per tab, subscribed per checkout; carries change events and DrBot chat."
+  attributes:
+    protocol: WebSocket
+    interfaceType: api
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/server.ts
+        symbol: /ws
+  metadata:
+    created_at: 2026-11-21T17:14:10.906Z
+    updated_at: 2026-11-21T17:14:10.906Z
     version: 1
