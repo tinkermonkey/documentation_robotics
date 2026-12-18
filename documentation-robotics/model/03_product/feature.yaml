@@ -1,3 +1,204 @@
+product.feature.accepted-gaps:
+  id: dd5a9cfd-295d-4106-af82-6814e4ad0ee2
+  path: product.feature.accepted-gaps
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Accepted gaps
+  description: "MCP: gap_accept records a gap with its reason and gap_reopen takes it back, both staged in the active changeset. changeset_brief lists accepted gaps as accepted, not open; verification reports one the code contradicts."
+  attributes:
+    priority: medium
+    status: delivered
+    documentation: "MCP: gap_accept and gap_reopen (cli/src/mcp/tools/gap-tools.ts). An accepted gap records that a connection the catalog allows for an element's type is deliberately absent, with the reason; it lives on the element (accepted_gaps in the spec's base node schema, #1026). Both tools stage into the active changeset and refuse without one, so the human approves the gap when the changeset lands. gap_accept refuses a triple the catalog doesn't define, one it marks required, and one the element already has. changeset_brief lists accepted gaps as accepted, not open; extraction and verification report one the code contradicts."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/gap-tools.ts
+  metadata:
+    created_at: 2026-11-09T22:04:38.761Z
+    updated_at: 2026-11-09T22:04:38.761Z
+    version: 1
+product.feature.agent-driven-extraction:
+  id: 5ec92f81-0034-49d8-9b49-113668210b32
+  path: product.feature.agent-driven-extraction
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Agent-driven extraction
+  description: "/dr-extract: maps a codebase into the model, or reconciles it with code that changed, by driving the extraction cascade (codebase_index, codebase_extract) through the dr MCP server. The cascade suggests; the calling agent interprets every card, names the elements, infers the upper layers and lists what the tools could not confirm. Stages an as-built changeset, never the base model."
+  attributes:
+    priority: medium
+    status: delivered
+    documentation: "The /dr-extract command (a thin entry point to the dr_extract skill; it replaced /dr-map) drives the cascade: cards with evidence and suggestions, decided by the agent (founding rule, #1492), staged in a changeset for review."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: integrations/claude_code/commands/dr-extract.md
+  metadata:
+    created_at: 2026-11-09T21:54:58.196Z
+    updated_at: 2026-11-09T21:54:58.196Z
+    version: 1
+product.feature.agent-integration-install:
+  id: 1695aa0c-f036-4214-a7e8-0857912a42c3
+  path: product.feature.agent-integration-install
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Agent integration install
+  description: "Deprecated by the DR plugin: dr claude install / dr copilot install copy commands, skills and agents into each project."
+  attributes:
+    priority: medium
+    status: deprecated
+    documentation: Deprecated by the DR plugin for Claude Code. Copilot keeps it until it has an equivalent.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/claude.ts
+  metadata:
+    created_at: 2026-11-09T21:54:58.372Z
+    updated_at: 2026-11-09T21:54:58.372Z
+    version: 1
+product.feature.annotations:
+  id: b0fbe578-e5ff-4141-a5c5-3efa3425f149
+  path: product.feature.annotations
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Annotations
+  description: "MCP: annotation_list/get/create/update/delete/reply. While a changeset is active an annotation is staged in it (or in the one named by changeset): it lands with the plan and is discarded with it. With no changeset it is written to the base model."
+  attributes:
+    priority: medium
+    status: delivered
+    documentation: "MCP: annotation_list/get/create/update/delete/reply. Viewer: comments on elements."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/annotation-store.ts
+  metadata:
+    created_at: 2026-11-09T21:54:57.648Z
+    updated_at: 2026-11-09T21:54:57.648Z
+    version: 1
+product.feature.base-drift-on-the-changeset-api:
+  id: e4c2e358-5964-4c9a-8f61-e13c0a5d94f4
+  path: product.feature.base-drift-on-the-changeset-api
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Base drift on the changeset API
+  description: "Viewer API: GET /api/changesets and GET /api/changesets/:id carry a drift field, with no commit attempt. The list gives each changeset's drift state (none, content-free, drifted, not-applicable, unknown) and a sentence saying what it means; blocksCommit is kept and always false, since drift no longer refuses a commit. The detail adds what changed: the staged changes the base now overlaps, each with what landing does about it, the elements and relationships added, removed or changed in the base since the changeset was created or re-baselined, and the layers they are in. POST /api/changesets/:id/commit lands a drifted changeset and returns the overlaps it landed over. Read from the same code as changeset_brief's drift and the commit's drift check."
+  attributes:
+    priority: high
+    status: developing
+    size: s
+    documentation: "Purpose-aware (changeset-purpose.ts): a verification record or an upgrade record reads not-applicable, since it never lands, and a verification record names its plan's state. A committed or discarded changeset reads not-applicable. Content-free drift (the base changed, nothing the changeset stages overlaps it) is its own state. State drifted means a landing warns, not that it is refused: blocksCommit is always false and stays only so a client built against the earlier API keeps reading it. Each overlap carries a consequence sentence. The commit route answers 409 only for a record or a changeset that is no longer staged. docs/api-spec.yaml is regenerated with it."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-drift-status.ts
+        symbol: driftStatus
+  metadata:
+    created_at: 2026-11-18T19:52:37.509Z
+    updated_at: 2026-11-18T19:52:37.509Z
+    version: 1
+product.feature.central-dr-process:
+  id: cbfb3eaa-9232-44bf-aa3d-5ef1f1465d51
+  path: product.feature.central-dr-process
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Central DR process
+  description: "dr serve: one per-user process on one port with one token. dr mcp (stdio) bridges to it and starts it when absent; dr visualize opens it. --list/--stop and idle exit cover the one process."
+  attributes:
+    priority: high
+    status: planned
+  metadata:
+    created_at: 2026-11-21T17:14:10.884Z
+    updated_at: 2026-11-21T17:14:10.884Z
+    version: 1
+product.feature.change-planning-workflow:
+  id: 5852ac40-5ff6-4b1e-abc6-5a9559f09792
+  path: product.feature.change-planning-workflow
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Change planning workflow
+  description: "Claude Code: /dr-plan command and dr_change_planning skill, shipped in the DR plugin; GitHub Copilot gets the skill from dr copilot install. Walks Frame to Land over the MCP tools."
+  attributes:
+    priority: high
+    status: delivered
+    documentation: "Claude Code: /dr-plan (integrations/claude_code/commands/dr-plan.md) and the dr_change_planning skill, shipped in the DR plugin for Claude Code; dr claude install still copies them into a project. GitHub Copilot: the same skill under integrations/github_copilot, installed by dr copilot install and brought up to date by dr upgrade. The loop is Frame, Orient, Draft, Pressure-test, Review, Build, Verify, Land, over the MCP tools. Build commits only the plan's own changeset directory with the code; which changeset is active is no longer a file under changesets/, so there is no marker to keep out of the commit (#1218). Verify means the as-built record accounts for every change in the diff, settled by reading the code: extraction is the head start (cards with evidence and suggestions the agent decides), the agent fills what it couldn't see, and the report says what was checked, added or corrected, and what couldn't be settled. The human then chooses: discard the as-built record (changeset_discard), or keep it, in which case it stays staged and its directory is committed beside the plan's in the same PR. It is never landed (#1197). Bootstrap and reconcile say the same (#1463)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: integrations/claude_code/skills/dr_change_planning/SKILL.md
+  metadata:
+    created_at: 2026-11-09T21:54:57.494Z
+    updated_at: 2026-11-09T21:54:57.494Z
+    version: 1
+product.feature.changeset-brief:
+  id: cee8625c-249f-4c63-ab7d-6bfb7afc9ce5
+  path: product.feature.changeset-brief
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Changeset brief
+  description: 'MCP: changeset_brief, and the CLI''s `dr changeset brief` (the same handler, so a session without the dr MCP tools can do the review step) (changes by layer, reach, gaps, unwired connections, intent trace, code touched, feedback, drift, ''since'' deltas). Also the build''s input. Compact by default; sections returns the named sections in a compact form, every list a page with its true total and the next offset (offset, limit; the page stays near a 40 KB target the caller can change, limit included, and says when it holds fewer than the limit); every top-level block of the compact brief is a section (summary, byLayer, reach, changesByType, neighborFiles among them), and a part cut outside the pages (changesByType''s ids, the compact drift''s lists) names the call that lists it whole. layers, types and ids narrow the element sections, and a layer or type that is not one is named; with ids, an element''s incoming staged relationships from elements the answer leaves out are listed on it, and named elements the plan does not change come back as unchanged cards, with their connections as the plan leaves them, paged with the other lists. The drift is named once: the changeset section leaves it out when drift is asked for and carries it compact otherwise, and the drift section''s base-change lists page with the answer''s other lists. With since and delta among the sections, the delta''s lists page with the rest, the changes unstaged since included; otherwise the delta comes with its first entries and its counts. detail: "full" returns everything, or the named sections in full. Intent traces a part through the whole that composes it and an element through what it realizes, names the walk''s bounds and what the hub rule leaves untraced, and counts types with no catalog route to intent apart from untraced. An added element with no relationships whose connections are all accepted gaps is not listed as unconnected: the accepted gap carries the reason and says it answers it.'
+  attributes:
+    priority: critical
+    status: delivered
+    documentation: 'MCP: changeset_brief (changes by layer, reach, gaps, unwired connections, intent trace, code touched, feedback, drift, ''since'' deltas). Also the build''s input. Compact by default; sections returns the named sections in a compact form, every list a page with its true total and the next offset (offset, limit; the page is sized to a 40 KB target the caller can change); detail: "full" returns everything, or the named sections in full. Intent traces a part through the whole that composes it and an element through what it realizes, names the walk''s bounds and what the hub rule leaves untraced, and counts types with no catalog route to intent apart from untraced.'
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/changeset-analysis-tools.ts
+      - file: cli/src/commands/changeset-analysis.ts
+        symbol: changesetBriefCommand
+  metadata:
+    created_at: 2026-11-09T21:54:57.359Z
+    updated_at: 2026-11-09T21:54:57.359Z
+    version: 1
+product.feature.changeset-commit:
+  id: fdde0a71-d00b-4c56-ae39-db5f2139741e
+  path: product.feature.changeset-commit
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Changeset commit
+  description: "MCP: changeset_commit, an ordinary write tool that lands when the user asks in the conversation: no dialog, no token. It takes changesets: [...] and lands them in order, stopping at the first refusal, with one summary of each changeset's counts and any overlaps between them. It is refused in changeset-only mode (DrBot), for verification and upgrade records, and on a validation error. Drift does not refuse it: the result gives the true count of staged changes the base overlaps and what landing did about each kind. The result names the files to commit (model files and each changeset's folder) and the branch; project_status warns when a landed changeset's folder is untracked in git. Viewer: Apply. CLI: dr changeset commit."
+  attributes:
+    priority: critical
+    status: delivered
+    documentation: "MCP: changeset_commit lands when the user asks; git and the pull request are the gate (#1419). Several changesets land in one call (#1256). The result names the paths to commit (#1367). A landing clears the active-changeset marker; if the marker cannot be cleared the landing stands and the result warns (#1218)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/staging-area.ts
+  metadata:
+    created_at: 2026-11-09T21:54:57.863Z
+    updated_at: 2026-11-09T21:54:57.863Z
+    version: 1
+product.feature.changeset-impact:
+  id: a98cd774-cc48-480a-a395-8ea4e2a02a1b
+  path: product.feature.changeset-impact
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Changeset impact
+  description: 'MCP: changeset_impact, and the CLI''s `dr changeset impact` (the same handler, so a session without the dr MCP tools can pressure-test a plan): projected graph walk, focused ''from'', hub collapsing. Compact by default: the reached elements'' ids by layer, nearest first, with counts per layer and type over everything reached; detail: "full" lists each with how it was reached and its files. A page at a time (limit or maxElements, offset) with the true total and the next call.'
+  attributes:
+    priority: high
+    status: delivered
+    documentation: "MCP: changeset_impact (projected graph walk, focused 'from', hub collapsing)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-analysis.ts
+      - file: cli/src/commands/changeset-analysis.ts
+        symbol: changesetImpactCommand
+  metadata:
+    created_at: 2026-11-09T21:54:57.281Z
+    updated_at: 2026-11-09T21:54:57.281Z
+    version: 1
 product.feature.changeset-lifecycle:
   id: 0e9afa3e-65d4-4d6e-b661-9df09cd9a9c1
   path: product.feature.changeset-lifecycle
@@ -17,6 +218,774 @@ product.feature.changeset-lifecycle:
   metadata:
     created_at: 2026-11-09T21:54:57.018Z
     updated_at: 2026-11-09T21:54:57.018Z
+    version: 1
+product.feature.changeset-overlay-in-the-viewer:
+  id: f510b30d-52dc-4dad-87da-13c6568452fc
+  path: product.feature.changeset-overlay-in-the-viewer
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Changeset overlay in the viewer
+  description: "MCP: review_open returns a deep link to the changeset in the shared viewer (project and checkout in the URL); it starts nothing. Viewer: changeset overlay with Apply and Discard, offered only where the server's actions allow them, with base drift shown before review and before Apply. CLI: dr visualize."
+  attributes:
+    priority: high
+    status: delivered
+    documentation: "MCP: review_open (cli/src/mcp/tools/review-open.ts) reuses the dr visualize already serving the project or starts one, and returns a link that opens the changeset on the graph. CLI: dr visualize. The CLI bundles viewer 0.12.0, which follows what the changeset API reports: it treats a changeset by its purpose and offers only the server's actions (a verification record or an upgrade record shows as a record with Discard only), and it shows base drift before review and before Apply. GET /health carries cliVersion, the dr CLI serving the API, beside the API's own version; the viewer shows it in its status bar. The server watches .dr/active-changeset, so the viewer learns of an activation made elsewhere. Stopping dr visualize stops its server for certain: the launcher signals the server process and sends SIGKILL if it has not exited after 3 seconds (cli/src/utils/stop-child-process.ts), and the server leaves its file watcher to the process exit instead of closing it (#1235)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/visualize.ts
+  metadata:
+    created_at: 2026-11-09T21:54:57.607Z
+    updated_at: 2026-11-09T21:54:57.607Z
+    version: 1
+product.feature.changeset-re-baseline:
+  id: eef52419-3b1e-4f03-b97d-b551c77252aa
+  path: product.feature.changeset-re-baseline
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Changeset re-baseline
+  description: 'MCP: changeset_update with rebaseline: true makes the base model as it is now the changeset''s base and returns what moved under it: the base changes since the previous base, the overlaps cleared and the overlaps that remain, each with what landing does about it and how to resolve it. rebaseline: "preview" returns the same and writes nothing. The lists of what moved are a page (limit, offset) with true totals, since they can''t be read again after a re-baseline. The landing summary shows that the changeset was re-baselined and when.'
+  attributes:
+    priority: medium
+    status: developing
+    size: s
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/changeset-editing.ts
+        symbol: changesetUpdateHandler
+  metadata:
+    created_at: 2026-11-20T16:38:29.310Z
+    updated_at: 2026-11-20T16:38:29.310Z
+    version: 1
+product.feature.changeset-verify:
+  id: 21a1374f-9a3b-4120-a8a8-65d5701fc5c6
+  path: product.feature.changeset-verify
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Changeset verify
+  description: "MCP: changeset_verify against an as-built changeset or the base, and changeset_adopt_source_references. CLI: dr changeset verify. It returns evidence and an interpret block, never a one-word verdict (#1579): matched, probable, missing, divergent, unverifiable and unplanned lists with counts, confidence saying how far the evidence goes, and notes. Against an as-built changeset (or the base with extracted: true), what extraction can't see is unverifiable with its reason, not missing; a call extraction gives to another function (one made in a closure or through an unmodelled helper) is still reported missing, or listed in callPathsToCheck when the code joins the ends through other calls (#1464). A missing element whose symbol a built element of the same type names in another file carries movedCandidates (#1531). A service or operation the build may register by a name string is counted in missingUnlessRegisteredByName, never a clean match while one is unconfirmed. Planned adds with no source reference come with candidate files, and adopt takes the references the agent confirmed. Every list is a page with its true total."
+  attributes:
+    priority: high
+    status: delivered
+    documentation: "MCP: changeset_verify (limit and offset page every list; without limit a page holds the default (30 lines of the compact report, 50 items of a section), fewer when that would take the answer past about 40 KB, and sized says so; page.totals gives true lengths) and changeset_adopt_source_references (references: {id, sourceFile, sourceSymbol} for elements with no as-built match, stored root-relative with provenance manual; result counts over everything, items past limit still accounted for). CLI: dr changeset verify. Every output opens with the interpret block (who judges, what each list is and where it came from, how to start); the verdict and verdictText fields are gone (#1579), and what they said that the lists don't is in notes. Unverifiable: intent, re-exports, planned JS/TS test cases, relationships no code edge maps to, and a planned service, interface, function, event, process or operation a code file names only as a call argument or name property (reason gives file and line)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+  metadata:
+    created_at: 2026-11-09T21:54:57.790Z
+    updated_at: 2026-11-09T21:54:57.790Z
+    version: 1
+product.feature.code-graph-query:
+  id: b719f321-8583-4866-be5b-ede159c93839
+  path: product.feature.code-graph-query
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Code graph query
+  description: "MCP: codebase_query. The agent asks the code graph only through the dr MCP server, never the analyzer's own server (the analyzer behind it is meant to be replaceable). cypher: a read-only graph query (routes, ADRs, file-to-file imports, callers, counts); view: schema lists the labels and edge types with counts; view: components and view: clusters give the analyzer's component candidates and call-graph communities. Rows are paged with the true total and the next offset; what the graph shows is evidence to check against the code (#1343)."
+  attributes:
+    priority: high
+    status: delivered
+    documentation: codebase_query needs a fresh index like codebase_verify and says to call codebase_index when it has none. The dr server instructions, the dr_codebase_memory skill and the assess-eval runbook point agents to it.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-query.ts
+        symbol: codebaseQueryTool
+  metadata:
+    created_at: 2026-12-03T17:32:01.103Z
+    updated_at: 2026-12-03T17:32:01.103Z
+    version: 1
+product.feature.code-indexing:
+  id: 4e519bff-9914-4c34-a9af-5ac306a68390
+  path: product.feature.code-indexing
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Code indexing
+  description: "MCP: codebase_index, runs in the background and reports progress. CLI: dr analyzer discover/status/index (drives codebase-memory-mcp as a client)."
+  attributes:
+    priority: high
+    status: delivered
+    documentation: "MCP: codebase_index (cli/src/mcp/tools/codebase-index.ts), runs in the background and reports the job and the index's freshness; a call can wait up to 50 seconds for it. CLI: dr analyzer discover/status/index (drives codebase-memory-mcp as a client)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cbm-analyzer.ts
+  metadata:
+    created_at: 2026-11-09T21:54:57.929Z
+    updated_at: 2026-11-09T21:54:57.929Z
+    version: 1
+product.feature.code-to-model-verification:
+  id: 9febeada-0c2e-4dd0-8b31-387b12ded0a1
+  path: product.feature.code-to-model-verification
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Code-to-model verification
+  description: "MCP: codebase_verify. CLI: dr analyzer verify. Each layer (api, data-store, technology, testing) states its status first: checked and in step, checked and drifted, or not checked with why and what would make it checkable. API operations are compared with served routes and with the routes an OpenAPI file declares; recorded rejections are applied and reported; a symbol a Tier 0 rule or the node mapping only suggests is an element is listed under suggested_to_check, never as a gap or drift (#1579); the output opens with an interpret block; every list is a page with its true total."
+  attributes:
+    priority: medium
+    status: delivered
+    documentation: "MCP: codebase_verify. CLI: dr analyzer verify. Each layer leads with status (in_step, drifted, not_checked) and coverage; a layer that compared nothing is never in step. API: served routes, and the routes an OpenAPI file declares against operations sourced to it. Testing: test functions and methods, and JS/TS it()/test() cases. Technology: infrastructure, and system software sourced to a dependency manifest against what it lists. Elements that could not be compared are listed by reason under not_checked. in_graph_only holds only what the agent decided (a kept project rule); what Tier 0 or the node mapping suggests is an element, with no model element paired, is under suggested_to_check with suggested_by and the suggestion (source, confidence) and does not count against status, and a matched element whose type differs from a suggestion carries it too (#1579). Recorded codebase_extract rejections and the project's kept rules (documentation-robotics/extraction-rules.yaml, applied as codebase_extract applies them) leave entries out of in_graph_only, listed under ignored with the rule or rejection; rejections and rules say how many were read and applied. Lists page with limit and offset (by default as many entries per list as keep the result near 40 KB, from 10 to 1,000); page.totals gives true lengths."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/verify-engine.ts
+  metadata:
+    created_at: 2026-11-09T21:54:58.119Z
+    updated_at: 2026-11-09T21:54:58.119Z
+    version: 1
+product.feature.commit-hook-notes:
+  id: dba72624-dbca-4b0f-97df-63f358e6e170
+  path: product.feature.commit-hook-notes
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Commit hook notes
+  description: "dr init, dr upgrade and their MCP tools say when a pre-commit hook would get in the way of committing dr's files: a prettier hook that still receives documentation-robotics/, or a check-added-large-files hook that would refuse a large changes.yaml. Each note gives the exclude line to add; the hook configuration is never edited."
+  attributes:
+    priority: medium
+    status: delivered
+    documentation: cli/src/core/commit-hooks.ts. From the tranche 9 brief and the maintainer's ruling of 2026-11-20 on prettier and the DR folder.
+  metadata:
+    created_at: 2026-11-20T18:10:01.969Z
+    updated_at: 2026-11-20T18:10:01.969Z
+    version: 1
+product.feature.commit-preview:
+  id: 5012185c-a37d-42dd-94d3-e0837a9328e5
+  path: product.feature.commit-preview
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Commit preview
+  description: "MCP: changeset_commit_preview is a read-only dry run: it checks a changeset for landing without writing anything and returns the landing summary (intent, counts, layers, drift with the true count of overlaps and what landing does about each kind, validation, the branch and the files the landing would put in the commit). It returns no token: changeset_commit needs none (#1419). A changeset already landed is reported as a result (when it landed, the files it wrote, whether they are committed to git), not an error."
+  attributes:
+    priority: high
+    status: developing
+    size: s
+    documentation: "The confirmation token (an HMAC over the changeset id, an expiry and the confirmed state) and the requiresUserInteraction flag were removed on 2026-11-26 (#1419): the token's hour ran while the person looked at the prompt. changeset_commit_preview's validation also refuses a type or relationship the changeset adds that the model's declared spec lacks (#1411), and its summary names the model files the landing would lay out anew from an earlier dr's layout (#1439)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/changeset-commit.ts
+        symbol: changesetCommitPreviewHandler
+  metadata:
+    created_at: 2026-11-28T15:15:13.398Z
+    updated_at: 2026-11-28T15:15:13.398Z
+    version: 1
+product.feature.commit-progress:
+  id: 7f92476e-ed85-44a4-acac-542ec029d028
+  path: product.feature.commit-progress
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Commit progress
+  description: "While a changeset commit runs, the central server tells the viewers open on that checkout how far it has got: a changeset.commit.progress broadcast with the changes applied so far, the total and the phase (validating, applying, saving, reloading, done). Throttled; a success always ends with applied == total and phase done, a failure with failed: true and the phase it stopped in. Sent for the viewer's Apply and for changeset_commit (MCP, DrBot) run in the central process; a separate dr changeset commit process sends none. Advisory: the commit's own response is unchanged."
+  attributes:
+    priority: medium
+    status: developing
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/commit-progress.ts
+  metadata:
+    created_at: 2026-11-24T14:09:03.141Z
+    updated_at: 2026-11-24T14:09:03.141Z
+    version: 1
+product.feature.completeness-judge:
+  id: c5e615be-71cb-4954-8b9f-e5ef490c60c5
+  path: product.feature.completeness-judge
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Completeness judge
+  description: "A judge agent answers a held-out corpus's completeness questions against the DR model an extraction experiment ended with: per question yes or no, with its confidence and the model elements and code it rests on, held to the question's yes_when bar. Completeness is the share answered yes with confidence, per corpus and pooled, with the suite's version and fingerprint. Runs headless through Claude Code on the agent model the experiment records (Opus), on the subscription, only when required. Maintainer tooling in cli/scripts/classify-eval."
+  attributes:
+    priority: high
+    status: delivered
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/judge.ts
+  metadata:
+    created_at: 2026-12-13T14:46:28.284Z
+    updated_at: 2026-12-13T14:46:28.284Z
+    version: 1
+product.feature.completeness-question-suites:
+  id: d4083cd4-7a00-4b80-a630-e60123786ab1
+  path: product.feature.completeness-question-suites
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Completeness question suites
+  description: "For each held-out corpus (jaeger-ui, miniflux, umami), a suite of questions over the whole repository that a judge agent answers against an agent-built model; the model is complete when it can answer yes with confidence. Held out: never read while writing extraction rules, question sets, criteria or thresholds."
+  attributes:
+    priority: medium
+    status: developing
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/completeness.ts
+  metadata:
+    created_at: 2026-12-13T13:48:53.400Z
+    updated_at: 2026-12-13T13:48:53.400Z
+    version: 1
+product.feature.copilot-mcp-server-guidance:
+  id: a9514f9f-2e39-4307-beed-c4af0d71bd00
+  path: product.feature.copilot-mcp-server-guidance
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Copilot MCP server guidance
+  description: dr copilot install copies the agents and the shared skills, and its next steps say how to add the dr MCP server to Copilot's MCP config to reach the dr tools and prompts. It does not edit the user's MCP config.
+  attributes:
+    priority: high
+    status: proposed
+    size: m
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/integrations/copilot-manager.ts
+        symbol: printNextSteps
+  metadata:
+    created_at: 2026-12-07T18:51:15.893Z
+    updated_at: 2026-12-08T14:03:34.584Z
+    version: 1
+product.feature.declared-spec-check:
+  id: 0866f6c4-2665-498b-8b6b-3c1dd995ce99
+  path: product.feature.declared-spec-check
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Declared-spec check
+  description: 'relationship_add, model_add, model_update, model_validate and changeset_commit_preview check a type or relationship against the spec the model''s manifest declares, not only the CLI''s own catalog. One that exists only in a newer spec is refused: "<type or triple> is not in spec 0.13.0, the model''s version; it exists from 0.14.0. Run project_upgrade first." codebase_extract doesn''t stage one and lists it under declaredSpec.notStaged. A model that already holds one still loads and reads; model_validate names its element ids, and a landing counts it with the errors already in the base. A model on a spec newer than dr''s is refused nothing extra, and a type dr doesn''t know is reported as unknown here, with the update to make. The versions come from a table generated from the released spec catalogs (0.8.0 on) and committed with the CLI (#1411).'
+  attributes:
+    priority: high
+    status: developing
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/declared-spec.ts
+  metadata:
+    created_at: 2026-11-25T16:09:06.301Z
+    updated_at: 2026-11-25T16:09:06.301Z
+    version: 1
+product.feature.dr-bot:
+  id: 3cf21932-32f1-4b74-97e6-418fa4c73ca8
+  path: product.feature.dr-bot
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: DrBot
+  description: "Viewer chat agent, launched by the user's central DR process in the checkout the conversation belongs to; --with-changesets enables staging in changeset-only mode. Known gaps #988-#991."
+  attributes:
+    priority: medium
+    status: delivered
+    documentation: "Viewer chat agent running on dr mcp; --with-changesets enables staging in changeset-only mode. Known gaps #988-#991."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/coding-agents/drbot-mcp.ts
+  metadata:
+    created_at: 2026-11-09T21:54:57.744Z
+    updated_at: 2026-11-09T21:54:57.744Z
+    version: 1
+product.feature.dr-bot-per-checkout:
+  id: e5c3aecb-7674-4164-b370-70b5e8ff8d90
+  path: product.feature.dr-bot-per-checkout
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: DrBot per checkout
+  description: The central process launches DrBot sub-processes in a checkout's directory, pinned to that project and checkout, with conversations keyed by project, checkout and conversation id.
+  attributes:
+    priority: medium
+    status: planned
+  metadata:
+    created_at: 2026-11-21T17:14:10.884Z
+    updated_at: 2026-11-21T17:14:10.884Z
+    version: 1
+product.feature.dr-plugin-for-claude-code:
+  id: 6b58dba3-d603-462b-ba67-cacc48c60eb1
+  path: product.feature.dr-plugin-for-claude-code
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: DR plugin for Claude Code
+  description: A Claude Code plugin bundling the dr MCP server, the layer and planning skills and the agents, installed once at user scope. Replaces per-project dr claude install and .mcp.json edits. The dr binary still comes from npm. Its skills tell the agent what extraction by rule cannot see and where to look for it.
+  attributes:
+    priority: high
+    status: delivered
+    documentation: "A Claude Code plugin bundling the dr MCP server, the layer and planning skills and the agents, installed once at user scope. Replaces per-project dr claude install and .mcp.json edits. The dr binary still comes from npm. Its commands are /dr-plan, /dr-extract and /dr-verify, the three plugin.json lists; dr claude install copies the same three into a project. The older commands written for the dr CLI before the MCP server (dr-design, dr-analyzer, dr-changeset, dr-info, dr-init, dr-model, dr-relate, dr-validate) are retired (#2092). Its skills work through the MCP tools: dr_changeset_reviewer reads a changeset with changeset_show, changeset_brief, changeset_impact and changeset_overlaps, and dr_codebase_memory asks the code graph with codebase_index and codebase_query. The agents are authored once in agents/ and generated into plugin-agents/ with the plugin's tool names; the two copies list the same dr tools (the code checks codebase_index, codebase_extract, codebase_verify and codebase_tests included, so a review's fresh dr-architect subagent can run them) and a test fails when they drift (#1990, #2029). Its commands and planning skills open with what a session needs when no dr tools are loaded: the plugin installed at user scope, the tools loaded with ToolSearch, a new session after installing (#2016). Its skills tell the agent what extraction by rule cannot see and where to look for it: entry points made of top-level statements, file-based routes, top-level constants such as stores and schemas, and buildable projects. They never tell the agent to model a file as an element; an element names its file and, where there is one, its symbol."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: integrations/claude_code/.claude-plugin/plugin.json
+  metadata:
+    created_at: 2026-11-09T22:04:38.547Z
+    updated_at: 2026-11-09T22:04:38.547Z
+    version: 1
+product.feature.dynamic-diagram-scenarios:
+  id: 46e4da38-72d1-4fcd-948d-254f3448ff75
+  path: product.feature.dynamic-diagram-scenarios
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Dynamic diagram scenarios
+  description: "A navigation flow read as a C4 Dynamic scenario: ordered, numbered interactions between a person, containers and the external systems they call, from the c4-dynamic spec mapping, for the viewer's Dynamic diagram (viewer #659). A call ends at a container or at an external system (an external component realizing the service); a service no component realizes is read as inside the calling container, not a call to an Unassigned one (#1943)."
+  attributes:
+    priority: medium
+    status: planned
+  source_reference:
+    provenance: manual
+    locations:
+      - file: spec/mappings/c4-dynamic/c4-dynamic.mapping.json
+  metadata:
+    created_at: 2026-12-07T19:59:12.729Z
+    updated_at: 2026-12-07T19:59:12.729Z
+    version: 1
+product.feature.experiment-comparison-with-the-baseline:
+  id: e4137730-7bf5-4316-bcd9-c3a9dd732552
+  path: product.feature.experiment-comparison-with-the-baseline
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Experiment comparison with the baseline
+  description: "One report per extraction experiment against the baseline of its arm (the registered experiment of the same backend, effort, agent model and corpora with the suggestions on; never a test run): per card, paired accuracy with the exact McNemar test split into rule-decided and model-answered cards, calibration and the held-out ranking verdicts; end to end, completeness per corpus and pooled with Wilson intervals and a question-level paired test, refused unless both were judged on the same suite version, fingerprint and agent model; cost in Clef dollars and Claude Code turns, tokens and time; and a plain verdict (improved, worse, can't tell) by the measures doc's rule. Written to the entry's comparison field and a markdown report. Maintainer tooling in cli/scripts/classify-eval."
+  attributes:
+    priority: high
+    status: developing
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/compare-experiment.ts
+        symbol: main
+  metadata:
+    created_at: 2026-12-13T15:57:33.038Z
+    updated_at: 2026-12-13T15:57:33.038Z
+    version: 1
+product.feature.extract-and-reconcile-workflow:
+  id: 3cf81c2a-0da8-488d-9fe1-e2b6043f91d5
+  path: product.feature.extract-and-reconcile-workflow
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Extract and reconcile workflow
+  description: "One workflow, written once as the dr_extract skill and reached as /dr-extract (Claude Code, carried by the plugin) or the extract MCP prompt: it extracts the model from the code when it has no elements and reconciles it with the code that changed when it does. DR's cards and suggestions are evidence; the agent interprets every card. Replaces /dr-map and /dr-sync."
+  attributes:
+    priority: high
+    status: proposed
+    size: m
+  source_reference:
+    provenance: manual
+    locations:
+      - file: integrations/shared/skills/dr_extract/SKILL.md
+      - file: integrations/claude_code/commands/dr-extract.md
+  metadata:
+    created_at: 2026-12-07T18:51:15.876Z
+    updated_at: 2026-12-08T14:03:34.457Z
+    version: 1
+product.feature.extraction-to-a-changeset:
+  id: e760b2ad-b93a-4e62-8418-e6c23242d26a
+  path: product.feature.extraction-to-a-changeset
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Extraction to a changeset
+  description: "MCP: codebase_extract. Builds cards from the declarations the code index reports (classes, interfaces, functions, methods, routes, types), never from a file, stages what the project's rules and the Tier-0 rules decide into a changeset, and returns the rest to the calling agent as groups with a decision count, then as cards by filter and page. Import and test-file relationships are joined to declarations, not to a file's element; a symbol with no element of its own passes its relationships and test links to the element that owns it. The calling agent is the cascade's last tier, and it also models what the code graph reports no declaration for; no separate model API key."
+  attributes:
+    priority: high
+    status: delivered
+    documentation: "MCP: codebase_extract. Builds cards from the declarations the code index reports (classes, interfaces, functions, methods, routes, types), never from a file, stages what the project's rules (documentation-robotics/extraction-rules.yaml) and the Tier-0 rules decide into a changeset, and returns the rest to the calling agent as groups with a decision count, then as cards by filter and page. A since run lists the symbols its range changed and counts the others, and lists the non-source files the range changed (contentChanges) and the folders code names as files it uses (storeCandidates) for the agent to check, never as drift (see Store candidates). intent sets the changeset's description, and the tool creates the changeset under the caller's name with the bootstrap, reconcile or verification purpose. Import and test-file relationships are joined to declarations, not to a file's element; a symbol with no element of its own passes its relationships and test links to the element that owns it (its class, else the one element that implements its file). A service's calls stage 'realizes' from what it calls, a rendered child is composed, and a used schema definition is accessed. A reject or decide item that names nothing is reported and the others still apply. Every shortened list gives its total and the call for the rest. The calling agent is the cascade's last tier, and it also models what the code graph reports no declaration for (entry points, file-based routes, top-level constants, buildable projects); no separate model API key."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+  metadata:
+    created_at: 2026-11-09T22:04:38.299Z
+    updated_at: 2026-11-09T22:04:38.299Z
+    version: 1
+product.feature.extraction-triage-by-rule:
+  id: 2c5c136e-48cf-4365-b756-9b1089dd00a1
+  path: product.feature.extraction-triage-by-rule
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Extraction triage by rule
+  description: "MCP: codebase_extract. A run returns its undecided cards as groups with a decision count; decide takes decisions in bulk by a stated rule (previewed with a sample), stages or rejects what it covers, and keep: true records the rule in documentation-robotics/extraction-rules.yaml for every later run and checkout."
+  attributes:
+    priority: high
+    status: delivered
+    documentation: "MCP: codebase_extract. Each card carries facts read from the code: visibility, whether it is nested in another function, and, for a member, the element its class already has (owner). A run with more cards than a page answers with groups (folder and file, kind and visibility, folders no element names, functions many services share) and the number of decisions needed; view filters and pages the cards, states a candidate list several cards share once (candidateLists), and groups them by file with groupBy. decide: [{where | card, as: layer.type | none, reason, keep, attributes, overrideTier0}] decides cards by rule; where.name matches the bare name and where.symbol the card's symbol (Class.method); a card item takes a cardId, a symbol or file#symbol of this run; attributes supply what a type requires; with preview: true it returns each rule's count and a sample and changes nothing; with view it answers with that view's page after applying. A none rule leaves a symbol Tier 0 decided as an element to Tier 0 unless it says overrideTier0, and ruleWarnings says so at the top with counts. Kept rules are applied before cards are made, in this order: an element that names the symbol, a decision on that one card, a rule that says none, Tier 0, a rule that names a type. A since run lists the symbols its range changed and counts the rest; with a plan active it lists the planned elements with no as-built element yet, with the cards that could be them (planCoverage), and marks cards the plan's elements name (planned). reject records what is not an element locally (it says so), skips cards an element now names, applies after the call's decide items, takes except on a files item, and with keep: true writes a rule instead; a kept decide rule that covers recorded rejections retires them; a preview of reject or clearRejected records nothing and says would-record. reject and decide take their items from a JSON file (file) and answer with counts and the items that need attention. The impacted list comes in full only when it changed since the last run."
+  metadata:
+    created_at: 2026-11-20T16:56:25.762Z
+    updated_at: 2026-11-20T16:56:25.762Z
+    version: 1
+product.feature.farm-v2-migration:
+  id: 0ac95c40-adab-4457-b7c3-a4f633f65ffd
+  path: product.feature.farm-v2-migration
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Farm v2 migration
+  description: "dr farm migrate (preview, then apply) moves a dr-farm-v1 farm.yaml to dr-farm-v2: entries that share a git repository become one project; the others' paths become checkouts, and their names are listed as dropped."
+  attributes:
+    priority: medium
+    status: planned
+  metadata:
+    created_at: 2026-11-21T17:14:10.885Z
+    updated_at: 2026-11-21T17:14:10.885Z
+    version: 1
+product.feature.list-of-every-experiment:
+  id: bf0d280a-b0c5-41de-ae7c-e54f38e4e3ed
+  path: product.feature.list-of-every-experiment
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: List of every experiment
+  description: "A generated, committed list of every registered extraction experiment: id, source and commit, what it changed, its configuration, whether it is a baseline, an experiment or a test run, its outputs, its cost and its result against the baseline (marked stale when either entry changed since). Regenerated whenever the registry is written, so no experiment is run twice unnoticed."
+  attributes:
+    priority: high
+    status: developing
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-list.ts
+        symbol: writeExperimentList
+  metadata:
+    created_at: 2026-12-13T15:57:33.038Z
+    updated_at: 2026-12-13T15:57:33.038Z
+    version: 1
+product.feature.mcp-server:
+  id: 8cd6dd37-04c8-497d-994a-226d7e5d03ce
+  path: product.feature.mcp-server
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: MCP server
+  description: "dr mcp: one MCP interface per user, served by the central DR process (stdio bridge or HTTP); tools resolve their project and checkout through the project registry."
+  attributes:
+    priority: critical
+    status: delivered
+    documentation: dr mcp (stdio or HTTP). Over stdio it serves the project the client has open, asked for through MCP roots and again when they change (rootPath still accepted on every tool), and needs no API key, since the client starts it as the same user. HTTP clients authenticate with the API key as a bearer token. The server instructions map the workflows and tell the agent to call project_status first.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/mcp.ts
+  metadata:
+    created_at: 2026-11-09T21:54:58.447Z
+    updated_at: 2026-11-09T21:54:58.447Z
+    version: 1
+product.feature.mcp-workflow-prompts:
+  id: 2ef5d3e9-e9d4-43ff-9521-819b7e89fcbb
+  path: product.feature.mcp-workflow-prompts
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: MCP workflow prompts
+  description: The dr MCP server serves the extract, verify and plan workflows as MCP prompts (Claude Code /mcp__dr__extract, VS Code and Copilot /mcp.dr.extract), so any MCP client gets the same entry points with no plugin and no copied files. Each prompt is the shared skill itself.
+  attributes:
+    priority: high
+    status: proposed
+    size: m
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/workflow-prompts.ts
+        symbol: registerWorkflowPrompts
+  metadata:
+    created_at: 2026-12-07T18:51:15.893Z
+    updated_at: 2026-12-07T18:51:15.893Z
+    version: 1
+product.feature.model-drift-check-on-pull-requests:
+  id: eed398b2-83b0-4272-b8fb-89121e410552
+  path: product.feature.model-drift-check-on-pull-requests
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Model drift check on pull requests
+  description: "CI workflow dr-model-check: a PR that changes model-relevant source (cli/src, spec sources, integrations, scripts) must carry a documentation-robotics/ change, or record a zero-card codebase_extract since=<base> under a fixed heading in the PR body, once the code has drifted past the threshold since the model's last reconcile. Git-based and deterministic; fails open with a warning on infrastructure errors."
+  attributes:
+    priority: high
+    status: delivered
+    documentation: scripts/dr-model-check.mjs holds the logic and the threshold (MAX_DRIFT_COMMITS, 25), reads the manifest's reconciled stamp for the baseline commit, counts commits touching model-relevant paths since it, and checks the PR's changed files and body. .github/workflows/dr-model-check.yml runs it on pull requests touching those paths.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: .github/workflows/dr-model-check.yml
+  metadata:
+    created_at: 2026-12-12T19:01:33.066Z
+    updated_at: 2026-12-12T19:01:33.066Z
+    version: 1
+product.feature.model-init:
+  id: 3f5b76d9-431e-49e0-9de6-f04484bc4b31
+  path: product.feature.model-init
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Model init
+  description: "MCP: project_init, no prompts; name and description are arguments. CLI: dr init."
+  attributes:
+    priority: high
+    status: delivered
+    documentation: "MCP: project_init (cli/src/mcp/tools/project-tools.ts), no prompts; name and description are arguments, and it installs no integration files. CLI: dr init."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/init.ts
+  metadata:
+    created_at: 2026-11-09T21:54:58.254Z
+    updated_at: 2026-11-09T21:54:58.254Z
+    version: 1
+product.feature.model-search-and-read:
+  id: e5b91444-0534-4aba-a21b-08e830ad6009
+  path: product.feature.model-search-and-read
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Model search and read
+  description: 'MCP: model_list, model_show, model_search, model_trace, model_stats, model_info (changeset-aware). model_list can list orphans only, and pages its compact and full listings. model_show takes ids: [...] for several elements at once, one compact card each (name, short description, change status, connections as lines), paged; detail: "full" gives each as the one-element form does. model_search matches id and name by default, and descriptions and attribute values with fields; the query folds _, - and spaces, so project_status finds project-status elements; match: "all" or "any" matches the query''s words apart; an exact id or name ranks first, then an id or name that starts with the query, then more words matched, then name and id hits before description hits, and test sketches rank after the elements they test; sourceFile (and dr search --source-file) takes a file, a folder or a glob, as changeset_show and codebase_extract''s files do; excludeLayers and excludeTypes leave layers and types out; results are compact entries a page at a time, with the true count, and counts by layer and type when they run past one page. model_trace and dr trace read which end depends on the other from the predicate, by one rule: an element depends on what serves, realizes, satisfies, delivers or supports it, as on what it uses. model_trace reports only the changeset edges it walked and pages long lists with their true totals. model_stats validates the same view as model_validate, names it, and counts orphans by layer and type. CLI: dr list/show/search/trace/stats/info.'
+  attributes:
+    priority: high
+    status: delivered
+    documentation: "MCP: model_list, model_show, model_search, model_trace, model_stats, model_info (changeset-aware). model_list can list orphans only, and pages its compact and full listings. model_search folds _, - and spaces in the query, ranks an exact or leading id or name above test sketches, and takes sourceFile (and dr search --source-file) as a file, a folder or a glob. model_trace and dr trace read which end depends on the other from the predicate, by one rule: an element depends on what serves, realizes, satisfies, delivers or supports it, as on what it uses. model_trace reports only the changeset edges it walked and pages long lists with their true totals. model_stats validates the same view as model_validate, names it, and counts orphans by layer and type. CLI: dr list/show/search/trace/stats/info."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/model-search.ts
+  metadata:
+    created_at: 2026-11-09T21:54:57.535Z
+    updated_at: 2026-11-09T21:54:57.535Z
+    version: 1
+product.feature.model-upgrade:
+  id: 070a96d6-d702-43c6-8e3c-d025813127b7
+  path: product.feature.model-upgrade
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Model upgrade
+  description: "MCP: project_upgrade, previews the migration unless apply is set (from a rehearsal on a copy: the model files it would write, the values it would derive, what it would leave empty). It reports each per-project integration installed (.claude/, .github/): whether an older dr installed it and what its upgrade would change (the edited files it would replace named), and for Claude Code which installed files the dr plugin also carries and which it doesn't; upgradeIntegrations with apply upgrades the ones an older dr installed, as dr upgrade does, even when the model is already current. CLI: dr upgrade, which also brings installed integration files up to date unless --model-only, and names its drop record by the dr changeset show call that reads it. Both name the active-changeset marker left in its old place (documentation-robotics/changesets/.active) in their plan (project_upgrade at the top level, legacyMarker, with a next line when it is the only thing pending), and remove it when applied: when the checkout has no marker in .dr/, the changeset it names becomes active only if it is still staged, else nothing is made active and the stale id is said. The preview's migration.kind is manifest-only when the migration changes nothing but the spec version in manifest.yaml, and says so plainly (#1435). relayout: true (dr upgrade --relayout) lays out model files an earlier dr wrote (long strings folded at 80 columns) in dr's layout, data unchanged, as a previewed step of its own, also on a model already on this spec; without it the result only counts them, so later landings carry only their own changes once it is run (#1439). A model file whose data does not change keeps its bytes, and documentation-robotics/ is listed in .prettierignore when the project uses prettier. Upgrading to spec 0.16.0 rewrites an application interface's protocol REST or HTTPS as HTTP, and sets interfaceType where the old value says it (api, or message-channel for AMQP), keeping one already set."
+  attributes:
+    priority: high
+    status: delivered
+    documentation: "MCP: project_upgrade (cli/src/mcp/tools/project-tools.ts), previews the migration unless apply is set; reports installed integrations and upgrades them only with upgradeIntegrations and apply. CLI: dr upgrade (cli/src/commands/upgrade.ts), which also brings installed integration files up to date. Model writes skip unchanged files (writeLayer, cli/src/core/model.ts). Issues #1246, #1165, #1168."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/upgrade.ts
+  metadata:
+    created_at: 2026-11-09T21:54:58.555Z
+    updated_at: 2026-11-09T21:54:58.555Z
+    version: 1
+product.feature.model-validation:
+  id: 31045ac1-665d-4e36-9e1d-f799c68b42b6
+  path: product.feature.model-validation
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Model validation
+  description: 'MCP: model_validate over the base model or the active changeset''s projection, naming the view. The default is a summary: validity, a page of errors whole, and warnings counted by kind, layer and type; warnings: [...] lists a kind, orphans: true reports orphans alone, detail: "full" returns every warning. ids (element ids) and changeset (the elements a changeset adds or updates) narrow the errors, warnings and orphans to those elements, so a review asks whether its own elements are clean in one small call; the whole view is still checked, valid and the counts are then of those elements, an id the model lacks is refused with a close one named, and a stage that could not run still counts against valid. The list a call returns is paged with limit and offset, and the verdict and counts are of the whole model. Motivation, business and product elements are not asked for a source reference. layers narrows what is checked, and a link into another layer is placed by its id or, for an end named by UUID, by the layer its relationship row records, so it is reported as not found only when no layer of the model has it (#1259). A type or relationship the model''s declared spec lacks is an error naming both versions (#1411). An application interface protocol spelled another way than the recommended vocabulary (REST and HTTPS are written HTTP), or outside it, is a warning with the spelling to use or what to name (spec 0.16.0). CLI: dr validate, dr conformance.'
+  attributes:
+    priority: high
+    status: delivered
+    documentation: 'MCP: model_validate over the base model or the active changeset''s projection, naming the view. The default is a summary: validity, a page of errors whole, and warnings counted by kind, layer and type; warnings: [...] lists a kind, orphans: true reports orphans alone, detail: "full" returns every warning. ids and changeset narrow the errors, warnings and orphans to those elements (the whole view is still checked; an unknown id is refused; a stage that could not run still counts against valid). The list a call returns is paged with limit and offset, and the verdict and counts are of the whole model. Motivation, business and product elements are not asked for a source reference. CLI: dr validate, dr conformance.'
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/model-validate.ts
+  metadata:
+    created_at: 2026-11-09T21:54:57.405Z
+    updated_at: 2026-11-09T21:54:57.405Z
+    version: 1
+product.feature.project-checkouts:
+  id: a29cdda1-6707-46be-bbec-1e0c62a8e327
+  path: product.feature.project-checkouts
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Project checkouts
+  description: A project's main checkout and linked worktrees, discovered from git and listed beneath it with branch, head, active changeset and staged changesets, in project_status, project_list, review_open, the viewer and dr visualize --list.
+  attributes:
+    priority: high
+    status: planned
+  metadata:
+    created_at: 2026-11-21T17:14:10.884Z
+    updated_at: 2026-11-21T17:14:10.884Z
+    version: 1
+product.feature.project-registry:
+  id: f0604c33-ee6c-410f-ab55-2606286f4a8a
+  path: product.feature.project-registry
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Project registry
+  description: "MCP: project_list, and every tool's rootPath resolved through the registry; results name project and checkout. CLI: dr farm list/add/remove on the user farm. Viewer: GET /api/projects behind the project picker. One list, one name per project."
+  attributes:
+    priority: high
+    status: planned
+  metadata:
+    created_at: 2026-11-21T17:14:10.883Z
+    updated_at: 2026-11-21T17:14:10.883Z
+    version: 1
+product.feature.project-status:
+  id: e3de59af-bd7a-44b4-ad8c-abe777fbd163
+  path: product.feature.project-status
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Project status
+  description: "MCP: project_status, and the CLI's `dr project status` (the same handler, so a session with only the CLI can ask what to call next; its nextStep also names the CLI command for each MCP tool it names). Names the project and checkout the session resolves to, with the project's other checkouts and this checkout's viewer link. task (plan, review or reconcile) says what the session is for: while planning or reviewing, code drift and the index are information beside the step, not the step. Changed source files are counted per folder and their elements per layer, with the first five files listed. It reports a leftover documentation-robotics/changesets/.active, whether git still tracks it and whether it decides the active changeset, and asks for it to be deleted, and the deletion committed while git tracks it."
+  attributes:
+    priority: critical
+    status: delivered
+    documentation: "MCP: project_status (cli/src/mcp/tools/project-status.ts, sections in project-status-collectors.ts). Where this repo stands with DR: model present, spec version against the CLI, active and staged changesets, code index present and fresh (and any indexing run in flight), code drift, viewer running, Tier 1 state, and nextStep, a sentence and the tool to call. Code drift is counted from the last as-built landing; a model with none counts from its last commit that is not a spec migration. Reads local files and git only. The server instructions tell the agent to call it first."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/project-status.ts
+  metadata:
+    created_at: 2026-11-09T22:04:38.150Z
+    updated_at: 2026-11-09T22:04:38.150Z
+    version: 1
+product.feature.retire-cli-driven-extraction-guidance:
+  id: 78179334-b0eb-4dbb-8254-a6f05aa9aa37
+  path: product.feature.retire-cli-driven-extraction-guidance
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Retire CLI-driven extraction guidance
+  description: "Remove the dr-extractor agent and the /dr-sync command, and the CLI-driven extraction step lists and code-pattern mapping tables in the dr-architect agents, so every shipped text agrees: the agent interprets cards from codebase_extract (dr_extract skill). dr claude upgrade removes the old files."
+  attributes:
+    priority: medium
+    status: proposed
+    size: s
+  source_reference:
+    provenance: manual
+    locations:
+      - file: integrations/claude_code/agents/dr-architect.md
+  metadata:
+    created_at: 2026-12-07T18:51:15.893Z
+    updated_at: 2026-12-07T18:51:15.893Z
+    version: 1
+product.feature.rule-based-classification:
+  id: 496156f0-db1c-4f87-864e-c93a28c317e4
+  path: product.feature.rule-based-classification
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Rule-based classification
+  description: "CLI: dr analyzer classify --tier0-only (card builder + Tier-0 rules); reports decided, narrowed and undecided symbols. Does not write a changeset. The card builder makes no card for a file, and the analyzer mapping has no entry for the code graph's Module node."
+  attributes:
+    priority: medium
+    status: delivered
+    documentation: "CLI: dr analyzer classify --tier0-only (card builder + Tier-0 rules); reports decided, narrowed and undecided symbols. Does not write a changeset. The card builder makes no card for a file, and the analyzer mapping has no entry for the code graph's Module node; the node is still read as data (a test file's calls, a declaration's file). Rules that matched on a file card (file-based routes, UI library folders) apply to declarations only. The classify-eval harness and Tier 1's held-out record leave file cards out of the scored set."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/tier0-rules.ts
+  metadata:
+    created_at: 2026-11-09T21:54:58.035Z
+    updated_at: 2026-11-09T21:54:58.035Z
+    version: 1
+product.feature.scheduled-model-reconcile-issue:
+  id: 4e3f7206-4fa9-4ffa-95ca-98a4150d2bc8
+  path: product.feature.scheduled-model-reconcile-issue
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Scheduled model reconcile issue
+  description: "CI workflow dr-model-reconcile: weekly, measures drift on main the same way the PR check does and opens or updates one 'Reconcile the DR model' issue when it passes the threshold; closes it when the model is back in step."
+  attributes:
+    priority: medium
+    status: delivered
+    documentation: Runs scripts/dr-model-check.mjs in drift mode against main, then creates or edits the issue labelled dr-reconcile with gh.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: .github/workflows/dr-model-reconcile.yml
+  metadata:
+    created_at: 2026-12-12T19:01:33.066Z
+    updated_at: 2026-12-12T19:01:33.066Z
+    version: 1
+product.feature.shared-skill-source-for-claude-and-copilot:
+  id: 712fca1c-c67c-401c-827b-b8f082261e2c
+  path: product.feature.shared-skill-source-for-claude-and-copilot
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Shared skill source for Claude and Copilot
+  description: The workflow skills (dr_extract, dr_verify) are authored once in integrations/shared and built into the Claude Code and GitHub Copilot integrations, with a CI check that the copies match. The commands are thin Claude-only entry points that load the skill.
+  attributes:
+    priority: medium
+    status: proposed
+    size: m
+  source_reference:
+    provenance: manual
+    locations:
+      - file: scripts/shared-skills.ts
+  metadata:
+    created_at: 2026-12-07T18:51:15.893Z
+    updated_at: 2026-12-07T18:51:15.893Z
+    version: 1
+product.feature.shared-viewer:
+  id: a47482ee-54cf-45ce-9416-b30287ddb84e
+  path: product.feature.shared-viewer
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Shared viewer
+  description: One viewer per user serving every project and checkout, with project-and-checkout-scoped API routes, deep links (/p/<project>/c/<checkout>/...) and a websocket feed subscribed per checkout.
+  attributes:
+    priority: high
+    status: planned
+  metadata:
+    created_at: 2026-11-21T17:14:10.884Z
+    updated_at: 2026-11-21T17:14:10.884Z
+    version: 1
+product.feature.spec-mappings:
+  id: d971c7d0-b50e-4a60-b345-3059a620ca4a
+  path: product.feature.spec-mappings
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Spec mappings
+  description: "A mapping reads the DR spec as another vocabulary, as data in spec/mappings: C4 (context, container and component diagrams) and C4 Deployment (nodes, container instances, the arrows between them and between instances, and environments), each its own mapping over the same C4 taxonomy. Eight rule kinds (elements, identities, containment, placements, folds, relationships, derived, instance_relationships) and a structure that can group by environment, with SSSOM curation fields. `npm run build:spec` compiles mappings into spec/dist/mappings and stops the build when a rule names a node type, predicate, attribute or guard value the spec doesn't have."
+  attributes:
+    priority: high
+    status: developing
+  source_reference:
+    provenance: manual
+    locations:
+      - file: spec/mappings/README.md
+  metadata:
+    created_at: 2026-12-03T15:15:22.805Z
+    updated_at: 2026-12-03T15:15:22.805Z
+    version: 1
+product.feature.spec-type-lookup:
+  id: cee58eed-72b8-4812-a3bc-33536000d393
+  path: product.feature.spec-type-lookup
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Spec type lookup
+  description: "MCP: spec_type (a type's definition, attributes and allowed relationships; a layer's types with their required attributes and enum values; and, without a type, the relationships the catalog allows across the layer's types, filtered by other layers, other type, predicate and direction). type takes a dotted id such as product.feature, without layer, as the other tools name a type (#1280). CLI: dr schema, dr catalog."
+  attributes:
+    priority: high
+    status: delivered
+    documentation: "MCP: spec_type (a type's definition, attributes and allowed relationships; a layer's types with their required attributes and enum values; and, without a type, the relationships the catalog allows across the layer's types, filtered by other layers, other type, predicate and direction). CLI: dr schema, dr catalog."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/spec-type.ts
+  metadata:
+    created_at: 2026-11-09T21:54:57.242Z
+    updated_at: 2026-11-09T21:54:57.242Z
     version: 1
 product.feature.stage-element-changes:
   id: ab6e7c50-5dec-4c85-9363-8c4588f30a26
@@ -58,6 +1027,78 @@ product.feature.stage-relationship-changes:
     created_at: 2026-11-09T21:54:57.127Z
     updated_at: 2026-11-09T21:54:57.127Z
     version: 1
+product.feature.store-candidates:
+  id: 762ec027-91a0-4a23-a0c5-14368a65a729
+  path: product.feature.store-candidates
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Store candidates
+  description: "MCP: codebase_extract. Extraction reads no card from files that are not code, so a run lists them for the agent: with since, the files the range changed that no card reads (fixtures, sample projects, data files) as contentChanges, grouped by folder with the code and tests that name each folder; the folders of checked-in files that source code names by path as storeCandidates; and the directories the code writes (caches, settings folders) as storeCandidates too, with the writers, the readers, the lines near a writer that digest values to name an entry (keyDerivation, which says whether a cache can move to another machine) and eviction lines. Each has what the reader could not see (check) and a suggested FILE_STORE database with a collection per kind of file or folder; a written directory also suggests an access pattern whose keyCondition the agent states, and a retention policy where eviction code exists. All of it is evidence for the agent to check against the code: never drift, never staged, never a rule that a folder is a store."
+  attributes:
+    priority: medium
+    status: delivered
+  metadata:
+    created_at: 2026-12-03T17:29:19.819Z
+    updated_at: 2026-12-03T17:29:19.819Z
+    version: 1
+product.feature.suggestion-drift:
+  id: 9ef080ec-b998-4863-befe-7c78ea4a66c4
+  path: product.feature.suggestion-drift
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Suggestion drift
+  description: What the cascade suggested for each symbol is recorded by a full dr analyzer classify run; dr farm sync, codebase_verify and dr analyzer classify compare the two newest records and list the symbols whose suggestion moved, as leads for the agent to read. Nothing is staged or accepted from it, and without two records it says not_checked, never no drift.
+  attributes:
+    priority: medium
+    status: delivered
+    documentation: Tier 1's answers are cached by rendered state, so a rerun asks only about changed cards; the snapshot compares suggestions across runs (CASCADE_DESIGN.md section 7).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/suggestion-drift.ts
+  metadata:
+    created_at: 2026-12-03T17:14:03.142Z
+    updated_at: 2026-12-03T17:14:03.142Z
+    version: 1
+product.feature.test-clustering:
+  id: 265ab7b2-f0b3-428c-afcf-526ac7716568
+  path: product.feature.test-clustering
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Test clustering
+  description: "MCP: codebase_tests. Groups the test case sketches the model holds under coverage targets (a testing.testcoveragetarget per production element the tests exercise, else per describe or file) so a codebase's tests reach the model and the reviewer as groups, none dropped, and suggests the tests links from each sketch to the elements its case exercises, including elements added after extraction. Suggestions with evidence; the agent accepts them (#1312, #1448)."
+  attributes:
+    priority: high
+    status: delivered
+    documentation: The dr server instructions and the dr_codebase_memory skill point agents to it.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-tests.ts
+        symbol: codebaseTestsTool
+  metadata:
+    created_at: 2026-12-03T19:45:48.471Z
+    updated_at: 2026-12-03T19:45:48.471Z
+    version: 1
+product.feature.tracked-dot-dr-decision:
+  id: 4dbd63f2-d192-4956-aa64-b08fe6faf705
+  path: product.feature.tracked-dot-dr-decision
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Tracked dot-dr decision
+  description: When git tracks files under .dr/, dr upgrade and project_upgrade add no ignore rule over them. The choice (untrack, keep-tracked, skip) is asked in a terminal, taken from --dot-dr, or returned by project_upgrade as gitignore.options and taken back as gitignore. Each option names the lines it writes and removes and the files it takes out of git's index. An existing .dr rule or comment is replaced, not added to.
+  attributes:
+    priority: high
+    status: delivered
+    documentation: "cli/src/core/dot-dr-ignore.ts. Issue #1185."
+  metadata:
+    created_at: 2026-11-20T18:10:01.969Z
+    updated_at: 2026-11-20T18:10:01.969Z
+    version: 1
 product.feature.unstage-and-discard-changes:
   id: 3e811f2a-d8bc-47b1-b387-1f9b14c372e1
   path: product.feature.unstage-and-discard-changes
@@ -77,492 +1118,6 @@ product.feature.unstage-and-discard-changes:
   metadata:
     created_at: 2026-11-09T21:54:57.176Z
     updated_at: 2026-11-09T21:54:57.176Z
-    version: 1
-product.feature.spec-type-lookup:
-  id: cee58eed-72b8-4812-a3bc-33536000d393
-  path: product.feature.spec-type-lookup
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Spec type lookup
-  description: "MCP: spec_type (a type's definition, attributes and allowed relationships; a layer's types with their required attributes and enum values; and, without a type, the relationships the catalog allows across the layer's types, filtered by other layers, other type, predicate and direction). type takes a dotted id such as product.feature, without layer, as the other tools name a type (#1280). CLI: dr schema, dr catalog."
-  attributes:
-    priority: high
-    status: delivered
-    documentation: "MCP: spec_type (a type's definition, attributes and allowed relationships; a layer's types with their required attributes and enum values; and, without a type, the relationships the catalog allows across the layer's types, filtered by other layers, other type, predicate and direction). CLI: dr schema, dr catalog."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/mcp/tools/spec-type.ts
-  metadata:
-    created_at: 2026-11-09T21:54:57.242Z
-    updated_at: 2026-11-09T21:54:57.242Z
-    version: 1
-product.feature.changeset-impact:
-  id: a98cd774-cc48-480a-a395-8ea4e2a02a1b
-  path: product.feature.changeset-impact
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Changeset impact
-  description: 'MCP: changeset_impact, and the CLI''s `dr changeset impact` (the same handler, so a session without the dr MCP tools can pressure-test a plan): projected graph walk, focused ''from'', hub collapsing. Compact by default: the reached elements'' ids by layer, nearest first, with counts per layer and type over everything reached; detail: "full" lists each with how it was reached and its files. A page at a time (limit or maxElements, offset) with the true total and the next call.'
-  attributes:
-    priority: high
-    status: delivered
-    documentation: "MCP: changeset_impact (projected graph walk, focused 'from', hub collapsing)."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/core/changeset-analysis.ts
-      - file: cli/src/commands/changeset-analysis.ts
-        symbol: changesetImpactCommand
-  metadata:
-    created_at: 2026-11-09T21:54:57.281Z
-    updated_at: 2026-11-09T21:54:57.281Z
-    version: 1
-product.feature.changeset-brief:
-  id: cee8625c-249f-4c63-ab7d-6bfb7afc9ce5
-  path: product.feature.changeset-brief
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Changeset brief
-  description: 'MCP: changeset_brief, and the CLI''s `dr changeset brief` (the same handler, so a session without the dr MCP tools can do the review step) (changes by layer, reach, gaps, unwired connections, intent trace, code touched, feedback, drift, ''since'' deltas). Also the build''s input. Compact by default; sections returns the named sections in a compact form, every list a page with its true total and the next offset (offset, limit; the page stays near a 40 KB target the caller can change, limit included, and says when it holds fewer than the limit); every top-level block of the compact brief is a section (summary, byLayer, reach, changesByType, neighborFiles among them), and a part cut outside the pages (changesByType''s ids, the compact drift''s lists) names the call that lists it whole. layers, types and ids narrow the element sections, and a layer or type that is not one is named; with ids, an element''s incoming staged relationships from elements the answer leaves out are listed on it, and named elements the plan does not change come back as unchanged cards, with their connections as the plan leaves them, paged with the other lists. The drift is named once: the changeset section leaves it out when drift is asked for and carries it compact otherwise, and the drift section''s base-change lists page with the answer''s other lists. With since and delta among the sections, the delta''s lists page with the rest, the changes unstaged since included; otherwise the delta comes with its first entries and its counts. detail: "full" returns everything, or the named sections in full. Intent traces a part through the whole that composes it and an element through what it realizes, names the walk''s bounds and what the hub rule leaves untraced, and counts types with no catalog route to intent apart from untraced. An added element with no relationships whose connections are all accepted gaps is not listed as unconnected: the accepted gap carries the reason and says it answers it.'
-  attributes:
-    priority: critical
-    status: delivered
-    documentation: 'MCP: changeset_brief (changes by layer, reach, gaps, unwired connections, intent trace, code touched, feedback, drift, ''since'' deltas). Also the build''s input. Compact by default; sections returns the named sections in a compact form, every list a page with its true total and the next offset (offset, limit; the page is sized to a 40 KB target the caller can change); detail: "full" returns everything, or the named sections in full. Intent traces a part through the whole that composes it and an element through what it realizes, names the walk''s bounds and what the hub rule leaves untraced, and counts types with no catalog route to intent apart from untraced.'
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/mcp/tools/changeset-analysis-tools.ts
-      - file: cli/src/commands/changeset-analysis.ts
-        symbol: changesetBriefCommand
-  metadata:
-    created_at: 2026-11-09T21:54:57.359Z
-    updated_at: 2026-11-09T21:54:57.359Z
-    version: 1
-product.feature.model-validation:
-  id: 31045ac1-665d-4e36-9e1d-f799c68b42b6
-  path: product.feature.model-validation
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Model validation
-  description: 'MCP: model_validate over the base model or the active changeset''s projection, naming the view. The default is a summary: validity, a page of errors whole, and warnings counted by kind, layer and type; warnings: [...] lists a kind, orphans: true reports orphans alone, detail: "full" returns every warning. ids (element ids) and changeset (the elements a changeset adds or updates) narrow the errors, warnings and orphans to those elements, so a review asks whether its own elements are clean in one small call; the whole view is still checked, valid and the counts are then of those elements, an id the model lacks is refused with a close one named, and a stage that could not run still counts against valid. The list a call returns is paged with limit and offset, and the verdict and counts are of the whole model. Motivation, business and product elements are not asked for a source reference. layers narrows what is checked, and a link into another layer is placed by its id or, for an end named by UUID, by the layer its relationship row records, so it is reported as not found only when no layer of the model has it (#1259). A type or relationship the model''s declared spec lacks is an error naming both versions (#1411). An application interface protocol spelled another way than the recommended vocabulary (REST and HTTPS are written HTTP), or outside it, is a warning with the spelling to use or what to name (spec 0.16.0). CLI: dr validate, dr conformance.'
-  attributes:
-    priority: high
-    status: delivered
-    documentation: 'MCP: model_validate over the base model or the active changeset''s projection, naming the view. The default is a summary: validity, a page of errors whole, and warnings counted by kind, layer and type; warnings: [...] lists a kind, orphans: true reports orphans alone, detail: "full" returns every warning. ids and changeset narrow the errors, warnings and orphans to those elements (the whole view is still checked; an unknown id is refused; a stage that could not run still counts against valid). The list a call returns is paged with limit and offset, and the verdict and counts are of the whole model. Motivation, business and product elements are not asked for a source reference. CLI: dr validate, dr conformance.'
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/mcp/tools/model-validate.ts
-  metadata:
-    created_at: 2026-11-09T21:54:57.405Z
-    updated_at: 2026-11-09T21:54:57.405Z
-    version: 1
-product.feature.change-planning-workflow:
-  id: 5852ac40-5ff6-4b1e-abc6-5a9559f09792
-  path: product.feature.change-planning-workflow
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Change planning workflow
-  description: "Claude Code: /dr-plan command and dr_change_planning skill, shipped in the DR plugin; GitHub Copilot gets the skill from dr copilot install. Walks Frame to Land over the MCP tools."
-  attributes:
-    priority: high
-    status: delivered
-    documentation: "Claude Code: /dr-plan (integrations/claude_code/commands/dr-plan.md) and the dr_change_planning skill, shipped in the DR plugin for Claude Code; dr claude install still copies them into a project. GitHub Copilot: the same skill under integrations/github_copilot, installed by dr copilot install and brought up to date by dr upgrade. The loop is Frame, Orient, Draft, Pressure-test, Review, Build, Verify, Land, over the MCP tools. Build commits only the plan's own changeset directory with the code; which changeset is active is no longer a file under changesets/, so there is no marker to keep out of the commit (#1218). Verify means the as-built record accounts for every change in the diff, settled by reading the code: extraction is the head start (cards with evidence and suggestions the agent decides), the agent fills what it couldn't see, and the report says what was checked, added or corrected, and what couldn't be settled. The human then chooses: discard the as-built record (changeset_discard), or keep it, in which case it stays staged and its directory is committed beside the plan's in the same PR. It is never landed (#1197). Bootstrap and reconcile say the same (#1463)."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: integrations/claude_code/skills/dr_change_planning/SKILL.md
-  metadata:
-    created_at: 2026-11-09T21:54:57.494Z
-    updated_at: 2026-11-09T21:54:57.494Z
-    version: 1
-product.feature.model-search-and-read:
-  id: e5b91444-0534-4aba-a21b-08e830ad6009
-  path: product.feature.model-search-and-read
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Model search and read
-  description: 'MCP: model_list, model_show, model_search, model_trace, model_stats, model_info (changeset-aware). model_list can list orphans only, and pages its compact and full listings. model_show takes ids: [...] for several elements at once, one compact card each (name, short description, change status, connections as lines), paged; detail: "full" gives each as the one-element form does. model_search matches id and name by default, and descriptions and attribute values with fields; the query folds _, - and spaces, so project_status finds project-status elements; match: "all" or "any" matches the query''s words apart; an exact id or name ranks first, then an id or name that starts with the query, then more words matched, then name and id hits before description hits, and test sketches rank after the elements they test; sourceFile (and dr search --source-file) takes a file, a folder or a glob, as changeset_show and codebase_extract''s files do; excludeLayers and excludeTypes leave layers and types out; results are compact entries a page at a time, with the true count, and counts by layer and type when they run past one page. model_trace and dr trace read which end depends on the other from the predicate, by one rule: an element depends on what serves, realizes, satisfies, delivers or supports it, as on what it uses. model_trace reports only the changeset edges it walked and pages long lists with their true totals. model_stats validates the same view as model_validate, names it, and counts orphans by layer and type. CLI: dr list/show/search/trace/stats/info.'
-  attributes:
-    priority: high
-    status: delivered
-    documentation: "MCP: model_list, model_show, model_search, model_trace, model_stats, model_info (changeset-aware). model_list can list orphans only, and pages its compact and full listings. model_search folds _, - and spaces in the query, ranks an exact or leading id or name above test sketches, and takes sourceFile (and dr search --source-file) as a file, a folder or a glob. model_trace and dr trace read which end depends on the other from the predicate, by one rule: an element depends on what serves, realizes, satisfies, delivers or supports it, as on what it uses. model_trace reports only the changeset edges it walked and pages long lists with their true totals. model_stats validates the same view as model_validate, names it, and counts orphans by layer and type. CLI: dr list/show/search/trace/stats/info."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/mcp/tools/model-search.ts
-  metadata:
-    created_at: 2026-11-09T21:54:57.535Z
-    updated_at: 2026-11-09T21:54:57.535Z
-    version: 1
-product.feature.changeset-overlay-in-the-viewer:
-  id: f510b30d-52dc-4dad-87da-13c6568452fc
-  path: product.feature.changeset-overlay-in-the-viewer
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Changeset overlay in the viewer
-  description: "MCP: review_open returns a deep link to the changeset in the shared viewer (project and checkout in the URL); it starts nothing. Viewer: changeset overlay with Apply and Discard, offered only where the server's actions allow them, with base drift shown before review and before Apply. CLI: dr visualize."
-  attributes:
-    priority: high
-    status: delivered
-    documentation: "MCP: review_open (cli/src/mcp/tools/review-open.ts) reuses the dr visualize already serving the project or starts one, and returns a link that opens the changeset on the graph. CLI: dr visualize. The CLI bundles viewer 0.12.0, which follows what the changeset API reports: it treats a changeset by its purpose and offers only the server's actions (a verification record or an upgrade record shows as a record with Discard only), and it shows base drift before review and before Apply. GET /health carries cliVersion, the dr CLI serving the API, beside the API's own version; the viewer shows it in its status bar. The server watches .dr/active-changeset, so the viewer learns of an activation made elsewhere. Stopping dr visualize stops its server for certain: the launcher signals the server process and sends SIGKILL if it has not exited after 3 seconds (cli/src/utils/stop-child-process.ts), and the server leaves its file watcher to the process exit instead of closing it (#1235)."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/commands/visualize.ts
-  metadata:
-    created_at: 2026-11-09T21:54:57.607Z
-    updated_at: 2026-11-09T21:54:57.607Z
-    version: 1
-product.feature.annotations:
-  id: b0fbe578-e5ff-4141-a5c5-3efa3425f149
-  path: product.feature.annotations
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Annotations
-  description: "MCP: annotation_list/get/create/update/delete/reply. While a changeset is active an annotation is staged in it (or in the one named by changeset): it lands with the plan and is discarded with it. With no changeset it is written to the base model."
-  attributes:
-    priority: medium
-    status: delivered
-    documentation: "MCP: annotation_list/get/create/update/delete/reply. Viewer: comments on elements."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/core/annotation-store.ts
-  metadata:
-    created_at: 2026-11-09T21:54:57.648Z
-    updated_at: 2026-11-09T21:54:57.648Z
-    version: 1
-product.feature.dr-bot:
-  id: 3cf21932-32f1-4b74-97e6-418fa4c73ca8
-  path: product.feature.dr-bot
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: DrBot
-  description: "Viewer chat agent, launched by the user's central DR process in the checkout the conversation belongs to; --with-changesets enables staging in changeset-only mode. Known gaps #988-#991."
-  attributes:
-    priority: medium
-    status: delivered
-    documentation: "Viewer chat agent running on dr mcp; --with-changesets enables staging in changeset-only mode. Known gaps #988-#991."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/coding-agents/drbot-mcp.ts
-  metadata:
-    created_at: 2026-11-09T21:54:57.744Z
-    updated_at: 2026-11-09T21:54:57.744Z
-    version: 1
-product.feature.changeset-verify:
-  id: 21a1374f-9a3b-4120-a8a8-65d5701fc5c6
-  path: product.feature.changeset-verify
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Changeset verify
-  description: "MCP: changeset_verify against an as-built changeset or the base, and changeset_adopt_source_references. CLI: dr changeset verify. It returns evidence and an interpret block, never a one-word verdict (#1579): matched, probable, missing, divergent, unverifiable and unplanned lists with counts, confidence saying how far the evidence goes, and notes. Against an as-built changeset (or the base with extracted: true), what extraction can't see is unverifiable with its reason, not missing; a call extraction gives to another function (one made in a closure or through an unmodelled helper) is still reported missing, or listed in callPathsToCheck when the code joins the ends through other calls (#1464). A missing element whose symbol a built element of the same type names in another file carries movedCandidates (#1531). A service or operation the build may register by a name string is counted in missingUnlessRegisteredByName, never a clean match while one is unconfirmed. Planned adds with no source reference come with candidate files, and adopt takes the references the agent confirmed. Every list is a page with its true total."
-  attributes:
-    priority: high
-    status: delivered
-    documentation: "MCP: changeset_verify (limit and offset page every list; without limit a page holds the default (30 lines of the compact report, 50 items of a section), fewer when that would take the answer past about 40 KB, and sized says so; page.totals gives true lengths) and changeset_adopt_source_references (references: {id, sourceFile, sourceSymbol} for elements with no as-built match, stored root-relative with provenance manual; result counts over everything, items past limit still accounted for). CLI: dr changeset verify. Every output opens with the interpret block (who judges, what each list is and where it came from, how to start); the verdict and verdictText fields are gone (#1579), and what they said that the lists don't is in notes. Unverifiable: intent, re-exports, planned JS/TS test cases, relationships no code edge maps to, and a planned service, interface, function, event, process or operation a code file names only as a call argument or name property (reason gives file and line)."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/core/changeset-verify.ts
-  metadata:
-    created_at: 2026-11-09T21:54:57.790Z
-    updated_at: 2026-11-09T21:54:57.790Z
-    version: 1
-product.feature.changeset-commit:
-  id: fdde0a71-d00b-4c56-ae39-db5f2139741e
-  path: product.feature.changeset-commit
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Changeset commit
-  description: "MCP: changeset_commit, an ordinary write tool that lands when the user asks in the conversation: no dialog, no token. It takes changesets: [...] and lands them in order, stopping at the first refusal, with one summary of each changeset's counts and any overlaps between them. It is refused in changeset-only mode (DrBot), for verification and upgrade records, and on a validation error. Drift does not refuse it: the result gives the true count of staged changes the base overlaps and what landing did about each kind. The result names the files to commit (model files and each changeset's folder) and the branch; project_status warns when a landed changeset's folder is untracked in git. Viewer: Apply. CLI: dr changeset commit."
-  attributes:
-    priority: critical
-    status: delivered
-    documentation: "MCP: changeset_commit lands when the user asks; git and the pull request are the gate (#1419). Several changesets land in one call (#1256). The result names the paths to commit (#1367). A landing clears the active-changeset marker; if the marker cannot be cleared the landing stands and the result warns (#1218)."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/core/staging-area.ts
-  metadata:
-    created_at: 2026-11-09T21:54:57.863Z
-    updated_at: 2026-11-09T21:54:57.863Z
-    version: 1
-product.feature.code-indexing:
-  id: 4e519bff-9914-4c34-a9af-5ac306a68390
-  path: product.feature.code-indexing
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Code indexing
-  description: "MCP: codebase_index, runs in the background and reports progress. CLI: dr analyzer discover/status/index (drives codebase-memory-mcp as a client)."
-  attributes:
-    priority: high
-    status: delivered
-    documentation: "MCP: codebase_index (cli/src/mcp/tools/codebase-index.ts), runs in the background and reports the job and the index's freshness; a call can wait up to 50 seconds for it. CLI: dr analyzer discover/status/index (drives codebase-memory-mcp as a client)."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/analyzers/cbm-analyzer.ts
-  metadata:
-    created_at: 2026-11-09T21:54:57.929Z
-    updated_at: 2026-11-09T21:54:57.929Z
-    version: 1
-product.feature.rule-based-classification:
-  id: 496156f0-db1c-4f87-864e-c93a28c317e4
-  path: product.feature.rule-based-classification
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Rule-based classification
-  description: "CLI: dr analyzer classify --tier0-only (card builder + Tier-0 rules); reports decided, narrowed and undecided symbols. Does not write a changeset. The card builder makes no card for a file, and the analyzer mapping has no entry for the code graph's Module node."
-  attributes:
-    priority: medium
-    status: delivered
-    documentation: "CLI: dr analyzer classify --tier0-only (card builder + Tier-0 rules); reports decided, narrowed and undecided symbols. Does not write a changeset. The card builder makes no card for a file, and the analyzer mapping has no entry for the code graph's Module node; the node is still read as data (a test file's calls, a declaration's file). Rules that matched on a file card (file-based routes, UI library folders) apply to declarations only. The classify-eval harness and Tier 1's held-out record leave file cards out of the scored set."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/analyzers/tier0-rules.ts
-  metadata:
-    created_at: 2026-11-09T21:54:58.035Z
-    updated_at: 2026-11-09T21:54:58.035Z
-    version: 1
-product.feature.code-to-model-verification:
-  id: 9febeada-0c2e-4dd0-8b31-387b12ded0a1
-  path: product.feature.code-to-model-verification
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Code-to-model verification
-  description: "MCP: codebase_verify. CLI: dr analyzer verify. Each layer (api, data-store, technology, testing) states its status first: checked and in step, checked and drifted, or not checked with why and what would make it checkable. API operations are compared with served routes and with the routes an OpenAPI file declares; recorded rejections are applied and reported; a symbol a Tier 0 rule or the node mapping only suggests is an element is listed under suggested_to_check, never as a gap or drift (#1579); the output opens with an interpret block; every list is a page with its true total."
-  attributes:
-    priority: medium
-    status: delivered
-    documentation: "MCP: codebase_verify. CLI: dr analyzer verify. Each layer leads with status (in_step, drifted, not_checked) and coverage; a layer that compared nothing is never in step. API: served routes, and the routes an OpenAPI file declares against operations sourced to it. Testing: test functions and methods, and JS/TS it()/test() cases. Technology: infrastructure, and system software sourced to a dependency manifest against what it lists. Elements that could not be compared are listed by reason under not_checked. in_graph_only holds only what the agent decided (a kept project rule); what Tier 0 or the node mapping suggests is an element, with no model element paired, is under suggested_to_check with suggested_by and the suggestion (source, confidence) and does not count against status, and a matched element whose type differs from a suggestion carries it too (#1579). Recorded codebase_extract rejections and the project's kept rules (documentation-robotics/extraction-rules.yaml, applied as codebase_extract applies them) leave entries out of in_graph_only, listed under ignored with the rule or rejection; rejections and rules say how many were read and applied. Lists page with limit and offset (by default as many entries per list as keep the result near 40 KB, from 10 to 1,000); page.totals gives true lengths."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/analyzers/verify-engine.ts
-  metadata:
-    created_at: 2026-11-09T21:54:58.119Z
-    updated_at: 2026-11-09T21:54:58.119Z
-    version: 1
-product.feature.agent-driven-extraction:
-  id: 5ec92f81-0034-49d8-9b49-113668210b32
-  path: product.feature.agent-driven-extraction
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Agent-driven extraction
-  description: "/dr-extract: maps a codebase into the model, or reconciles it with code that changed, by driving the extraction cascade (codebase_index, codebase_extract) through the dr MCP server. The cascade suggests; the calling agent interprets every card, names the elements, infers the upper layers and lists what the tools could not confirm. Stages an as-built changeset, never the base model."
-  attributes:
-    priority: medium
-    status: delivered
-    documentation: "The /dr-extract command (a thin entry point to the dr_extract skill; it replaced /dr-map) drives the cascade: cards with evidence and suggestions, decided by the agent (founding rule, #1492), staged in a changeset for review."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: integrations/claude_code/commands/dr-extract.md
-  metadata:
-    created_at: 2026-11-09T21:54:58.196Z
-    updated_at: 2026-11-09T21:54:58.196Z
-    version: 1
-product.feature.model-init:
-  id: 3f5b76d9-431e-49e0-9de6-f04484bc4b31
-  path: product.feature.model-init
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Model init
-  description: "MCP: project_init, no prompts; name and description are arguments. CLI: dr init."
-  attributes:
-    priority: high
-    status: delivered
-    documentation: "MCP: project_init (cli/src/mcp/tools/project-tools.ts), no prompts; name and description are arguments, and it installs no integration files. CLI: dr init."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/commands/init.ts
-  metadata:
-    created_at: 2026-11-09T21:54:58.254Z
-    updated_at: 2026-11-09T21:54:58.254Z
-    version: 1
-product.feature.agent-integration-install:
-  id: 1695aa0c-f036-4214-a7e8-0857912a42c3
-  path: product.feature.agent-integration-install
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Agent integration install
-  description: "Deprecated by the DR plugin: dr claude install / dr copilot install copy commands, skills and agents into each project."
-  attributes:
-    priority: medium
-    status: deprecated
-    documentation: Deprecated by the DR plugin for Claude Code. Copilot keeps it until it has an equivalent.
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/commands/claude.ts
-  metadata:
-    created_at: 2026-11-09T21:54:58.372Z
-    updated_at: 2026-11-09T21:54:58.372Z
-    version: 1
-product.feature.mcp-server:
-  id: 8cd6dd37-04c8-497d-994a-226d7e5d03ce
-  path: product.feature.mcp-server
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: MCP server
-  description: "dr mcp: one MCP interface per user, served by the central DR process (stdio bridge or HTTP); tools resolve their project and checkout through the project registry."
-  attributes:
-    priority: critical
-    status: delivered
-    documentation: dr mcp (stdio or HTTP). Over stdio it serves the project the client has open, asked for through MCP roots and again when they change (rootPath still accepted on every tool), and needs no API key, since the client starts it as the same user. HTTP clients authenticate with the API key as a bearer token. The server instructions map the workflows and tell the agent to call project_status first.
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/commands/mcp.ts
-  metadata:
-    created_at: 2026-11-09T21:54:58.447Z
-    updated_at: 2026-11-09T21:54:58.447Z
-    version: 1
-product.feature.model-upgrade:
-  id: 070a96d6-d702-43c6-8e3c-d025813127b7
-  path: product.feature.model-upgrade
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Model upgrade
-  description: "MCP: project_upgrade, previews the migration unless apply is set (from a rehearsal on a copy: the model files it would write, the values it would derive, what it would leave empty). It reports each per-project integration installed (.claude/, .github/): whether an older dr installed it and what its upgrade would change (the edited files it would replace named), and for Claude Code which installed files the dr plugin also carries and which it doesn't; upgradeIntegrations with apply upgrades the ones an older dr installed, as dr upgrade does, even when the model is already current. CLI: dr upgrade, which also brings installed integration files up to date unless --model-only, and names its drop record by the dr changeset show call that reads it. Both name the active-changeset marker left in its old place (documentation-robotics/changesets/.active) in their plan (project_upgrade at the top level, legacyMarker, with a next line when it is the only thing pending), and remove it when applied: when the checkout has no marker in .dr/, the changeset it names becomes active only if it is still staged, else nothing is made active and the stale id is said. The preview's migration.kind is manifest-only when the migration changes nothing but the spec version in manifest.yaml, and says so plainly (#1435). relayout: true (dr upgrade --relayout) lays out model files an earlier dr wrote (long strings folded at 80 columns) in dr's layout, data unchanged, as a previewed step of its own, also on a model already on this spec; without it the result only counts them, so later landings carry only their own changes once it is run (#1439). A model file whose data does not change keeps its bytes, and documentation-robotics/ is listed in .prettierignore when the project uses prettier. Upgrading to spec 0.16.0 rewrites an application interface's protocol REST or HTTPS as HTTP, and sets interfaceType where the old value says it (api, or message-channel for AMQP), keeping one already set."
-  attributes:
-    priority: high
-    status: delivered
-    documentation: "MCP: project_upgrade (cli/src/mcp/tools/project-tools.ts), previews the migration unless apply is set; reports installed integrations and upgrades them only with upgradeIntegrations and apply. CLI: dr upgrade (cli/src/commands/upgrade.ts), which also brings installed integration files up to date. Model writes skip unchanged files (writeLayer, cli/src/core/model.ts). Issues #1246, #1165, #1168."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/commands/upgrade.ts
-  metadata:
-    created_at: 2026-11-09T21:54:58.555Z
-    updated_at: 2026-11-09T21:54:58.555Z
-    version: 1
-product.feature.project-status:
-  id: e3de59af-bd7a-44b4-ad8c-abe777fbd163
-  path: product.feature.project-status
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Project status
-  description: "MCP: project_status, and the CLI's `dr project status` (the same handler, so a session with only the CLI can ask what to call next; its nextStep also names the CLI command for each MCP tool it names). Names the project and checkout the session resolves to, with the project's other checkouts and this checkout's viewer link. task (plan, review or reconcile) says what the session is for: while planning or reviewing, code drift and the index are information beside the step, not the step. Changed source files are counted per folder and their elements per layer, with the first five files listed. It reports a leftover documentation-robotics/changesets/.active, whether git still tracks it and whether it decides the active changeset, and asks for it to be deleted, and the deletion committed while git tracks it."
-  attributes:
-    priority: critical
-    status: delivered
-    documentation: "MCP: project_status (cli/src/mcp/tools/project-status.ts, sections in project-status-collectors.ts). Where this repo stands with DR: model present, spec version against the CLI, active and staged changesets, code index present and fresh (and any indexing run in flight), code drift, viewer running, Tier 1 state, and nextStep, a sentence and the tool to call. Code drift is counted from the last as-built landing; a model with none counts from its last commit that is not a spec migration. Reads local files and git only. The server instructions tell the agent to call it first."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/mcp/tools/project-status.ts
-  metadata:
-    created_at: 2026-11-09T22:04:38.150Z
-    updated_at: 2026-11-09T22:04:38.150Z
-    version: 1
-product.feature.extraction-to-a-changeset:
-  id: e760b2ad-b93a-4e62-8418-e6c23242d26a
-  path: product.feature.extraction-to-a-changeset
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Extraction to a changeset
-  description: "MCP: codebase_extract. Builds cards from the declarations the code index reports (classes, interfaces, functions, methods, routes, types), never from a file, stages what the project's rules and the Tier-0 rules decide into a changeset, and returns the rest to the calling agent as groups with a decision count, then as cards by filter and page. Import and test-file relationships are joined to declarations, not to a file's element; a symbol with no element of its own passes its relationships and test links to the element that owns it. The calling agent is the cascade's last tier, and it also models what the code graph reports no declaration for; no separate model API key."
-  attributes:
-    priority: high
-    status: delivered
-    documentation: "MCP: codebase_extract. Builds cards from the declarations the code index reports (classes, interfaces, functions, methods, routes, types), never from a file, stages what the project's rules (documentation-robotics/extraction-rules.yaml) and the Tier-0 rules decide into a changeset, and returns the rest to the calling agent as groups with a decision count, then as cards by filter and page. A since run lists the symbols its range changed and counts the others, and lists the non-source files the range changed (contentChanges) and the folders code names as files it uses (storeCandidates) for the agent to check, never as drift (see Store candidates). intent sets the changeset's description, and the tool creates the changeset under the caller's name with the bootstrap, reconcile or verification purpose. Import and test-file relationships are joined to declarations, not to a file's element; a symbol with no element of its own passes its relationships and test links to the element that owns it (its class, else the one element that implements its file). A service's calls stage 'realizes' from what it calls, a rendered child is composed, and a used schema definition is accessed. A reject or decide item that names nothing is reported and the others still apply. Every shortened list gives its total and the call for the rest. The calling agent is the cascade's last tier, and it also models what the code graph reports no declaration for (entry points, file-based routes, top-level constants, buildable projects); no separate model API key."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
-  metadata:
-    created_at: 2026-11-09T22:04:38.299Z
-    updated_at: 2026-11-09T22:04:38.299Z
-    version: 1
-product.feature.dr-plugin-for-claude-code:
-  id: 6b58dba3-d603-462b-ba67-cacc48c60eb1
-  path: product.feature.dr-plugin-for-claude-code
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: DR plugin for Claude Code
-  description: A Claude Code plugin bundling the dr MCP server, the layer and planning skills and the agents, installed once at user scope. Replaces per-project dr claude install and .mcp.json edits. The dr binary still comes from npm. Its skills tell the agent what extraction by rule cannot see and where to look for it.
-  attributes:
-    priority: high
-    status: delivered
-    documentation: "A Claude Code plugin bundling the dr MCP server, the layer and planning skills and the agents, installed once at user scope. Replaces per-project dr claude install and .mcp.json edits. The dr binary still comes from npm. Its commands are /dr-plan, /dr-extract and /dr-verify, the three plugin.json lists; dr claude install copies the same three into a project. The older commands written for the dr CLI before the MCP server (dr-design, dr-analyzer, dr-changeset, dr-info, dr-init, dr-model, dr-relate, dr-validate) are retired (#2092). Its skills work through the MCP tools: dr_changeset_reviewer reads a changeset with changeset_show, changeset_brief, changeset_impact and changeset_overlaps, and dr_codebase_memory asks the code graph with codebase_index and codebase_query. The agents are authored once in agents/ and generated into plugin-agents/ with the plugin's tool names; the two copies list the same dr tools (the code checks codebase_index, codebase_extract, codebase_verify and codebase_tests included, so a review's fresh dr-architect subagent can run them) and a test fails when they drift (#1990, #2029). Its commands and planning skills open with what a session needs when no dr tools are loaded: the plugin installed at user scope, the tools loaded with ToolSearch, a new session after installing (#2016). Its skills tell the agent what extraction by rule cannot see and where to look for it: entry points made of top-level statements, file-based routes, top-level constants such as stores and schemas, and buildable projects. They never tell the agent to model a file as an element; an element names its file and, where there is one, its symbol."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: integrations/claude_code/.claude-plugin/plugin.json
-  metadata:
-    created_at: 2026-11-09T22:04:38.547Z
-    updated_at: 2026-11-09T22:04:38.547Z
-    version: 1
-product.feature.accepted-gaps:
-  id: dd5a9cfd-295d-4106-af82-6814e4ad0ee2
-  path: product.feature.accepted-gaps
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Accepted gaps
-  description: "MCP: gap_accept records a gap with its reason and gap_reopen takes it back, both staged in the active changeset. changeset_brief lists accepted gaps as accepted, not open; verification reports one the code contradicts."
-  attributes:
-    priority: medium
-    status: delivered
-    documentation: "MCP: gap_accept and gap_reopen (cli/src/mcp/tools/gap-tools.ts). An accepted gap records that a connection the catalog allows for an element's type is deliberately absent, with the reason; it lives on the element (accepted_gaps in the spec's base node schema, #1026). Both tools stage into the active changeset and refuse without one, so the human approves the gap when the changeset lands. gap_accept refuses a triple the catalog doesn't define, one it marks required, and one the element already has. changeset_brief lists accepted gaps as accepted, not open; extraction and verification report one the code contradicts."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/mcp/tools/gap-tools.ts
-  metadata:
-    created_at: 2026-11-09T22:04:38.761Z
-    updated_at: 2026-11-09T22:04:38.761Z
-    version: 1
-product.feature.base-drift-on-the-changeset-api:
-  id: e4c2e358-5964-4c9a-8f61-e13c0a5d94f4
-  path: product.feature.base-drift-on-the-changeset-api
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Base drift on the changeset API
-  description: "Viewer API: GET /api/changesets and GET /api/changesets/:id carry a drift field, with no commit attempt. The list gives each changeset's drift state (none, content-free, drifted, not-applicable, unknown) and a sentence saying what it means; blocksCommit is kept and always false, since drift no longer refuses a commit. The detail adds what changed: the staged changes the base now overlaps, each with what landing does about it, the elements and relationships added, removed or changed in the base since the changeset was created or re-baselined, and the layers they are in. POST /api/changesets/:id/commit lands a drifted changeset and returns the overlaps it landed over. Read from the same code as changeset_brief's drift and the commit's drift check."
-  attributes:
-    priority: high
-    status: developing
-    size: s
-    documentation: "Purpose-aware (changeset-purpose.ts): a verification record or an upgrade record reads not-applicable, since it never lands, and a verification record names its plan's state. A committed or discarded changeset reads not-applicable. Content-free drift (the base changed, nothing the changeset stages overlaps it) is its own state. State drifted means a landing warns, not that it is refused: blocksCommit is always false and stays only so a client built against the earlier API keeps reading it. Each overlap carries a consequence sentence. The commit route answers 409 only for a record or a changeset that is no longer staged. docs/api-spec.yaml is regenerated with it."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/core/changeset-drift-status.ts
-        symbol: driftStatus
-  metadata:
-    created_at: 2026-11-18T19:52:37.509Z
-    updated_at: 2026-11-18T19:52:37.509Z
     version: 1
 product.feature.upgrade-drop-record:
   id: a7cedc7c-9612-4ec9-82d0-34708eae28d2
@@ -584,63 +1139,6 @@ product.feature.upgrade-drop-record:
   metadata:
     created_at: 2026-11-19T13:36:34.344Z
     updated_at: 2026-11-19T13:36:34.344Z
-    version: 1
-product.feature.viewer-lifecycle:
-  id: 739052bf-20b9-4144-acba-85486be6c3e4
-  path: product.feature.viewer-lifecycle
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Viewer lifecycle
-  description: "CLI: dr visualize --list shows every running viewer (project, port, pid, CLI version, started at) and dr visualize --stop [project | --all] stops them, including viewers the registry lost. MCP: review_open replaces an older viewer it started and says when another viewer is older; restart: true replaces it. A viewer review_open starts exits after 24 hours with no browser tab and no request; any viewer exits when its project's documentation-robotics/ folder is gone."
-  attributes:
-    priority: high
-    status: delivered
-    documentation: "CLI: dr visualize --list and --stop [project | --all | --port n] (cli/src/commands/visualize-viewers.ts) list and stop every running viewer; the list joins the registry (cli/src/server/viewer-registry.ts, one record per viewer, swept on every read) with a scan of the process table (cli/src/server/viewer-processes.ts), so viewers the registry lost are found, and a pid is signalled only when it is known to be a viewer's (cli/src/server/viewer-control.ts). MCP: review_open compares the viewer's cliVersion with its own; an older viewer review_open started is replaced on the same port with the same token, any other older viewer is reused with outdated and a notice, and restart: true replaces it. A viewer review_open starts runs with --idle-exit 24 (DR_VIEWER_IDLE_HOURS; 0 means never): it exits after that long with no WebSocket client and no request other than /health (cli/src/server/viewer-lifetime.ts). Any viewer exits when its project's documentation-robotics/ folder is missing on two checks 30 seconds apart. The server exits when its launcher is gone, and dr visualize --exit-with-parent has the launcher do the same (cli/src/utils/parent-watch.ts)."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/commands/visualize-viewers.ts
-  metadata:
-    created_at: 2026-11-20T16:31:40.294Z
-    updated_at: 2026-11-20T16:31:40.294Z
-    version: 1
-product.feature.changeset-re-baseline:
-  id: eef52419-3b1e-4f03-b97d-b551c77252aa
-  path: product.feature.changeset-re-baseline
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Changeset re-baseline
-  description: 'MCP: changeset_update with rebaseline: true makes the base model as it is now the changeset''s base and returns what moved under it: the base changes since the previous base, the overlaps cleared and the overlaps that remain, each with what landing does about it and how to resolve it. rebaseline: "preview" returns the same and writes nothing. The lists of what moved are a page (limit, offset) with true totals, since they can''t be read again after a re-baseline. The landing summary shows that the changeset was re-baselined and when.'
-  attributes:
-    priority: medium
-    status: developing
-    size: s
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/mcp/tools/changeset-editing.ts
-        symbol: changesetUpdateHandler
-  metadata:
-    created_at: 2026-11-20T16:38:29.310Z
-    updated_at: 2026-11-20T16:38:29.310Z
-    version: 1
-product.feature.extraction-triage-by-rule:
-  id: 2c5c136e-48cf-4365-b756-9b1089dd00a1
-  path: product.feature.extraction-triage-by-rule
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Extraction triage by rule
-  description: "MCP: codebase_extract. A run returns its undecided cards as groups with a decision count; decide takes decisions in bulk by a stated rule (previewed with a sample), stages or rejects what it covers, and keep: true records the rule in documentation-robotics/extraction-rules.yaml for every later run and checkout."
-  attributes:
-    priority: high
-    status: delivered
-    documentation: "MCP: codebase_extract. Each card carries facts read from the code: visibility, whether it is nested in another function, and, for a member, the element its class already has (owner). A run with more cards than a page answers with groups (folder and file, kind and visibility, folders no element names, functions many services share) and the number of decisions needed; view filters and pages the cards, states a candidate list several cards share once (candidateLists), and groups them by file with groupBy. decide: [{where | card, as: layer.type | none, reason, keep, attributes, overrideTier0}] decides cards by rule; where.name matches the bare name and where.symbol the card's symbol (Class.method); a card item takes a cardId, a symbol or file#symbol of this run; attributes supply what a type requires; with preview: true it returns each rule's count and a sample and changes nothing; with view it answers with that view's page after applying. A none rule leaves a symbol Tier 0 decided as an element to Tier 0 unless it says overrideTier0, and ruleWarnings says so at the top with counts. Kept rules are applied before cards are made, in this order: an element that names the symbol, a decision on that one card, a rule that says none, Tier 0, a rule that names a type. A since run lists the symbols its range changed and counts the rest; with a plan active it lists the planned elements with no as-built element yet, with the cards that could be them (planCoverage), and marks cards the plan's elements name (planned). reject records what is not an element locally (it says so), skips cards an element now names, applies after the call's decide items, takes except on a files item, and with keep: true writes a rule instead; a kept decide rule that covers recorded rejections retires them; a preview of reject or clearRejected records nothing and says would-record. reject and decide take their items from a JSON file (file) and answer with counts and the items that need attention. The impacted list comes in full only when it changed since the last run."
-  metadata:
-    created_at: 2026-11-20T16:56:25.762Z
-    updated_at: 2026-11-20T16:56:25.762Z
     version: 1
 product.feature.upgrade-fills:
   id: 6db99cc3-d10f-427b-a823-9fc284a55f64
@@ -674,406 +1172,6 @@ product.feature.upgrade-plan-outside-the-model:
     created_at: 2026-11-20T18:10:01.969Z
     updated_at: 2026-11-20T18:10:01.969Z
     version: 1
-product.feature.tracked-dot-dr-decision:
-  id: 4dbd63f2-d192-4956-aa64-b08fe6faf705
-  path: product.feature.tracked-dot-dr-decision
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Tracked dot-dr decision
-  description: When git tracks files under .dr/, dr upgrade and project_upgrade add no ignore rule over them. The choice (untrack, keep-tracked, skip) is asked in a terminal, taken from --dot-dr, or returned by project_upgrade as gitignore.options and taken back as gitignore. Each option names the lines it writes and removes and the files it takes out of git's index. An existing .dr rule or comment is replaced, not added to.
-  attributes:
-    priority: high
-    status: delivered
-    documentation: "cli/src/core/dot-dr-ignore.ts. Issue #1185."
-  metadata:
-    created_at: 2026-11-20T18:10:01.969Z
-    updated_at: 2026-11-20T18:10:01.969Z
-    version: 1
-product.feature.commit-hook-notes:
-  id: dba72624-dbca-4b0f-97df-63f358e6e170
-  path: product.feature.commit-hook-notes
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Commit hook notes
-  description: "dr init, dr upgrade and their MCP tools say when a pre-commit hook would get in the way of committing dr's files: a prettier hook that still receives documentation-robotics/, or a check-added-large-files hook that would refuse a large changes.yaml. Each note gives the exclude line to add; the hook configuration is never edited."
-  attributes:
-    priority: medium
-    status: delivered
-    documentation: cli/src/core/commit-hooks.ts. From the tranche 9 brief and the maintainer's ruling of 2026-11-20 on prettier and the DR folder.
-  metadata:
-    created_at: 2026-11-20T18:10:01.969Z
-    updated_at: 2026-11-20T18:10:01.969Z
-    version: 1
-product.feature.project-registry:
-  id: f0604c33-ee6c-410f-ab55-2606286f4a8a
-  path: product.feature.project-registry
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Project registry
-  description: "MCP: project_list, and every tool's rootPath resolved through the registry; results name project and checkout. CLI: dr farm list/add/remove on the user farm. Viewer: GET /api/projects behind the project picker. One list, one name per project."
-  attributes:
-    priority: high
-    status: planned
-  metadata:
-    created_at: 2026-11-21T17:14:10.883Z
-    updated_at: 2026-11-21T17:14:10.883Z
-    version: 1
-product.feature.project-checkouts:
-  id: a29cdda1-6707-46be-bbec-1e0c62a8e327
-  path: product.feature.project-checkouts
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Project checkouts
-  description: A project's main checkout and linked worktrees, discovered from git and listed beneath it with branch, head, active changeset and staged changesets, in project_status, project_list, review_open, the viewer and dr visualize --list.
-  attributes:
-    priority: high
-    status: planned
-  metadata:
-    created_at: 2026-11-21T17:14:10.884Z
-    updated_at: 2026-11-21T17:14:10.884Z
-    version: 1
-product.feature.shared-viewer:
-  id: a47482ee-54cf-45ce-9416-b30287ddb84e
-  path: product.feature.shared-viewer
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Shared viewer
-  description: One viewer per user serving every project and checkout, with project-and-checkout-scoped API routes, deep links (/p/<project>/c/<checkout>/...) and a websocket feed subscribed per checkout.
-  attributes:
-    priority: high
-    status: planned
-  metadata:
-    created_at: 2026-11-21T17:14:10.884Z
-    updated_at: 2026-11-21T17:14:10.884Z
-    version: 1
-product.feature.central-dr-process:
-  id: cbfb3eaa-9232-44bf-aa3d-5ef1f1465d51
-  path: product.feature.central-dr-process
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Central DR process
-  description: "dr serve: one per-user process on one port with one token. dr mcp (stdio) bridges to it and starts it when absent; dr visualize opens it. --list/--stop and idle exit cover the one process."
-  attributes:
-    priority: high
-    status: planned
-  metadata:
-    created_at: 2026-11-21T17:14:10.884Z
-    updated_at: 2026-11-21T17:14:10.884Z
-    version: 1
-product.feature.dr-bot-per-checkout:
-  id: e5c3aecb-7674-4164-b370-70b5e8ff8d90
-  path: product.feature.dr-bot-per-checkout
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: DrBot per checkout
-  description: The central process launches DrBot sub-processes in a checkout's directory, pinned to that project and checkout, with conversations keyed by project, checkout and conversation id.
-  attributes:
-    priority: medium
-    status: planned
-  metadata:
-    created_at: 2026-11-21T17:14:10.884Z
-    updated_at: 2026-11-21T17:14:10.884Z
-    version: 1
-product.feature.farm-v2-migration:
-  id: 0ac95c40-adab-4457-b7c3-a4f633f65ffd
-  path: product.feature.farm-v2-migration
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Farm v2 migration
-  description: "dr farm migrate (preview, then apply) moves a dr-farm-v1 farm.yaml to dr-farm-v2: entries that share a git repository become one project; the others' paths become checkouts, and their names are listed as dropped."
-  attributes:
-    priority: medium
-    status: planned
-  metadata:
-    created_at: 2026-11-21T17:14:10.885Z
-    updated_at: 2026-11-21T17:14:10.885Z
-    version: 1
-product.feature.commit-progress:
-  id: 7f92476e-ed85-44a4-acac-542ec029d028
-  path: product.feature.commit-progress
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Commit progress
-  description: "While a changeset commit runs, the central server tells the viewers open on that checkout how far it has got: a changeset.commit.progress broadcast with the changes applied so far, the total and the phase (validating, applying, saving, reloading, done). Throttled; a success always ends with applied == total and phase done, a failure with failed: true and the phase it stopped in. Sent for the viewer's Apply and for changeset_commit (MCP, DrBot) run in the central process; a separate dr changeset commit process sends none. Advisory: the commit's own response is unchanged."
-  attributes:
-    priority: medium
-    status: developing
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/core/commit-progress.ts
-  metadata:
-    created_at: 2026-11-24T14:09:03.141Z
-    updated_at: 2026-11-24T14:09:03.141Z
-    version: 1
-product.feature.declared-spec-check:
-  id: 0866f6c4-2665-498b-8b6b-3c1dd995ce99
-  path: product.feature.declared-spec-check
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Declared-spec check
-  description: 'relationship_add, model_add, model_update, model_validate and changeset_commit_preview check a type or relationship against the spec the model''s manifest declares, not only the CLI''s own catalog. One that exists only in a newer spec is refused: "<type or triple> is not in spec 0.13.0, the model''s version; it exists from 0.14.0. Run project_upgrade first." codebase_extract doesn''t stage one and lists it under declaredSpec.notStaged. A model that already holds one still loads and reads; model_validate names its element ids, and a landing counts it with the errors already in the base. A model on a spec newer than dr''s is refused nothing extra, and a type dr doesn''t know is reported as unknown here, with the update to make. The versions come from a table generated from the released spec catalogs (0.8.0 on) and committed with the CLI (#1411).'
-  attributes:
-    priority: high
-    status: developing
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/core/declared-spec.ts
-  metadata:
-    created_at: 2026-11-25T16:09:06.301Z
-    updated_at: 2026-11-25T16:09:06.301Z
-    version: 1
-product.feature.commit-preview:
-  id: 5012185c-a37d-42dd-94d3-e0837a9328e5
-  path: product.feature.commit-preview
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Commit preview
-  description: "MCP: changeset_commit_preview is a read-only dry run: it checks a changeset for landing without writing anything and returns the landing summary (intent, counts, layers, drift with the true count of overlaps and what landing does about each kind, validation, the branch and the files the landing would put in the commit). It returns no token: changeset_commit needs none (#1419). A changeset already landed is reported as a result (when it landed, the files it wrote, whether they are committed to git), not an error."
-  attributes:
-    priority: high
-    status: developing
-    size: s
-    documentation: "The confirmation token (an HMAC over the changeset id, an expiry and the confirmed state) and the requiresUserInteraction flag were removed on 2026-11-26 (#1419): the token's hour ran while the person looked at the prompt. changeset_commit_preview's validation also refuses a type or relationship the changeset adds that the model's declared spec lacks (#1411), and its summary names the model files the landing would lay out anew from an earlier dr's layout (#1439)."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/mcp/tools/changeset-commit.ts
-        symbol: changesetCommitPreviewHandler
-  metadata:
-    created_at: 2026-11-28T15:15:13.398Z
-    updated_at: 2026-11-28T15:15:13.398Z
-    version: 1
-product.feature.spec-mappings:
-  id: d971c7d0-b50e-4a60-b345-3059a620ca4a
-  path: product.feature.spec-mappings
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Spec mappings
-  description: "A mapping reads the DR spec as another vocabulary, as data in spec/mappings: C4 (context, container and component diagrams) and C4 Deployment (nodes, container instances, the arrows between them and between instances, and environments), each its own mapping over the same C4 taxonomy. Eight rule kinds (elements, identities, containment, placements, folds, relationships, derived, instance_relationships) and a structure that can group by environment, with SSSOM curation fields. `npm run build:spec` compiles mappings into spec/dist/mappings and stops the build when a rule names a node type, predicate, attribute or guard value the spec doesn't have."
-  attributes:
-    priority: high
-    status: developing
-  source_reference:
-    provenance: manual
-    locations:
-      - file: spec/mappings/README.md
-  metadata:
-    created_at: 2026-12-03T15:15:22.805Z
-    updated_at: 2026-12-03T15:15:22.805Z
-    version: 1
-product.feature.suggestion-drift:
-  id: 9ef080ec-b998-4863-befe-7c78ea4a66c4
-  path: product.feature.suggestion-drift
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Suggestion drift
-  description: What the cascade suggested for each symbol is recorded by a full dr analyzer classify run; dr farm sync, codebase_verify and dr analyzer classify compare the two newest records and list the symbols whose suggestion moved, as leads for the agent to read. Nothing is staged or accepted from it, and without two records it says not_checked, never no drift.
-  attributes:
-    priority: medium
-    status: delivered
-    documentation: Tier 1's answers are cached by rendered state, so a rerun asks only about changed cards; the snapshot compares suggestions across runs (CASCADE_DESIGN.md section 7).
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/analyzers/suggestion-drift.ts
-  metadata:
-    created_at: 2026-12-03T17:14:03.142Z
-    updated_at: 2026-12-03T17:14:03.142Z
-    version: 1
-product.feature.store-candidates:
-  id: 762ec027-91a0-4a23-a0c5-14368a65a729
-  path: product.feature.store-candidates
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Store candidates
-  description: "MCP: codebase_extract. Extraction reads no card from files that are not code, so a run lists them for the agent: with since, the files the range changed that no card reads (fixtures, sample projects, data files) as contentChanges, grouped by folder with the code and tests that name each folder; the folders of checked-in files that source code names by path as storeCandidates; and the directories the code writes (caches, settings folders) as storeCandidates too, with the writers, the readers, the lines near a writer that digest values to name an entry (keyDerivation, which says whether a cache can move to another machine) and eviction lines. Each has what the reader could not see (check) and a suggested FILE_STORE database with a collection per kind of file or folder; a written directory also suggests an access pattern whose keyCondition the agent states, and a retention policy where eviction code exists. All of it is evidence for the agent to check against the code: never drift, never staged, never a rule that a folder is a store."
-  attributes:
-    priority: medium
-    status: delivered
-  metadata:
-    created_at: 2026-12-03T17:29:19.819Z
-    updated_at: 2026-12-03T17:29:19.819Z
-    version: 1
-product.feature.code-graph-query:
-  id: b719f321-8583-4866-be5b-ede159c93839
-  path: product.feature.code-graph-query
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Code graph query
-  description: "MCP: codebase_query. The agent asks the code graph only through the dr MCP server, never the analyzer's own server (the analyzer behind it is meant to be replaceable). cypher: a read-only graph query (routes, ADRs, file-to-file imports, callers, counts); view: schema lists the labels and edge types with counts; view: components and view: clusters give the analyzer's component candidates and call-graph communities. Rows are paged with the true total and the next offset; what the graph shows is evidence to check against the code (#1343)."
-  attributes:
-    priority: high
-    status: delivered
-    documentation: codebase_query needs a fresh index like codebase_verify and says to call codebase_index when it has none. The dr server instructions, the dr_codebase_memory skill and the assess-eval runbook point agents to it.
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/mcp/tools/codebase-query.ts
-        symbol: codebaseQueryTool
-  metadata:
-    created_at: 2026-12-03T17:32:01.103Z
-    updated_at: 2026-12-03T17:32:01.103Z
-    version: 1
-product.feature.test-clustering:
-  id: 265ab7b2-f0b3-428c-afcf-526ac7716568
-  path: product.feature.test-clustering
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Test clustering
-  description: "MCP: codebase_tests. Groups the test case sketches the model holds under coverage targets (a testing.testcoveragetarget per production element the tests exercise, else per describe or file) so a codebase's tests reach the model and the reviewer as groups, none dropped, and suggests the tests links from each sketch to the elements its case exercises, including elements added after extraction. Suggestions with evidence; the agent accepts them (#1312, #1448)."
-  attributes:
-    priority: high
-    status: delivered
-    documentation: The dr server instructions and the dr_codebase_memory skill point agents to it.
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/mcp/tools/codebase-tests.ts
-        symbol: codebaseTestsTool
-  metadata:
-    created_at: 2026-12-03T19:45:48.471Z
-    updated_at: 2026-12-03T19:45:48.471Z
-    version: 1
-product.feature.dynamic-diagram-scenarios:
-  id: 46e4da38-72d1-4fcd-948d-254f3448ff75
-  path: product.feature.dynamic-diagram-scenarios
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Dynamic diagram scenarios
-  description: "A navigation flow read as a C4 Dynamic scenario: ordered, numbered interactions between a person, containers and the external systems they call, from the c4-dynamic spec mapping, for the viewer's Dynamic diagram (viewer #659). A call ends at a container or at an external system (an external component realizing the service); a service no component realizes is read as inside the calling container, not a call to an Unassigned one (#1943)."
-  attributes:
-    priority: medium
-    status: planned
-  source_reference:
-    provenance: manual
-    locations:
-      - file: spec/mappings/c4-dynamic/c4-dynamic.mapping.json
-  metadata:
-    created_at: 2026-12-07T19:59:12.729Z
-    updated_at: 2026-12-07T19:59:12.729Z
-    version: 1
-product.feature.mcp-workflow-prompts:
-  id: 2ef5d3e9-e9d4-43ff-9521-819b7e89fcbb
-  path: product.feature.mcp-workflow-prompts
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: MCP workflow prompts
-  description: The dr MCP server serves the extract, verify and plan workflows as MCP prompts (Claude Code /mcp__dr__extract, VS Code and Copilot /mcp.dr.extract), so any MCP client gets the same entry points with no plugin and no copied files. Each prompt is the shared skill itself.
-  attributes:
-    priority: high
-    status: proposed
-    size: m
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/mcp/workflow-prompts.ts
-        symbol: registerWorkflowPrompts
-  metadata:
-    created_at: 2026-12-07T18:51:15.893Z
-    updated_at: 2026-12-07T18:51:15.893Z
-    version: 1
-product.feature.shared-skill-source-for-claude-and-copilot:
-  id: 712fca1c-c67c-401c-827b-b8f082261e2c
-  path: product.feature.shared-skill-source-for-claude-and-copilot
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Shared skill source for Claude and Copilot
-  description: The workflow skills (dr_extract, dr_verify) are authored once in integrations/shared and built into the Claude Code and GitHub Copilot integrations, with a CI check that the copies match. The commands are thin Claude-only entry points that load the skill.
-  attributes:
-    priority: medium
-    status: proposed
-    size: m
-  source_reference:
-    provenance: manual
-    locations:
-      - file: scripts/shared-skills.ts
-  metadata:
-    created_at: 2026-12-07T18:51:15.893Z
-    updated_at: 2026-12-07T18:51:15.893Z
-    version: 1
-product.feature.retire-cli-driven-extraction-guidance:
-  id: 78179334-b0eb-4dbb-8254-a6f05aa9aa37
-  path: product.feature.retire-cli-driven-extraction-guidance
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Retire CLI-driven extraction guidance
-  description: "Remove the dr-extractor agent and the /dr-sync command, and the CLI-driven extraction step lists and code-pattern mapping tables in the dr-architect agents, so every shipped text agrees: the agent interprets cards from codebase_extract (dr_extract skill). dr claude upgrade removes the old files."
-  attributes:
-    priority: medium
-    status: proposed
-    size: s
-  source_reference:
-    provenance: manual
-    locations:
-      - file: integrations/claude_code/agents/dr-architect.md
-  metadata:
-    created_at: 2026-12-07T18:51:15.893Z
-    updated_at: 2026-12-07T18:51:15.893Z
-    version: 1
-product.feature.extract-and-reconcile-workflow:
-  id: 3cf81c2a-0da8-488d-9fe1-e2b6043f91d5
-  path: product.feature.extract-and-reconcile-workflow
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Extract and reconcile workflow
-  description: "One workflow, written once as the dr_extract skill and reached as /dr-extract (Claude Code, carried by the plugin) or the extract MCP prompt: it extracts the model from the code when it has no elements and reconciles it with the code that changed when it does. DR's cards and suggestions are evidence; the agent interprets every card. Replaces /dr-map and /dr-sync."
-  attributes:
-    priority: high
-    status: proposed
-    size: m
-  source_reference:
-    provenance: manual
-    locations:
-      - file: integrations/shared/skills/dr_extract/SKILL.md
-      - file: integrations/claude_code/commands/dr-extract.md
-  metadata:
-    created_at: 2026-12-07T18:51:15.876Z
-    updated_at: 2026-12-08T14:03:34.457Z
-    version: 1
-product.feature.copilot-mcp-server-guidance:
-  id: a9514f9f-2e39-4307-beed-c4af0d71bd00
-  path: product.feature.copilot-mcp-server-guidance
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Copilot MCP server guidance
-  description: dr copilot install copies the agents and the shared skills, and its next steps say how to add the dr MCP server to Copilot's MCP config to reach the dr tools and prompts. It does not edit the user's MCP config.
-  attributes:
-    priority: high
-    status: proposed
-    size: m
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/integrations/copilot-manager.ts
-        symbol: printNextSteps
-  metadata:
-    created_at: 2026-12-07T18:51:15.893Z
-    updated_at: 2026-12-08T14:03:34.584Z
-    version: 1
 product.feature.verify-the-model-against-the-code:
   id: 0ad07fb2-890e-4594-83ed-35f12879c35f
   path: product.feature.verify-the-model-against-the-code
@@ -1095,121 +1193,23 @@ product.feature.verify-the-model-against-the-code:
     created_at: 2026-12-08T14:03:40.352Z
     updated_at: 2026-12-08T14:03:40.352Z
     version: 1
-product.feature.model-drift-check-on-pull-requests:
-  id: eed398b2-83b0-4272-b8fb-89121e410552
-  path: product.feature.model-drift-check-on-pull-requests
+product.feature.viewer-lifecycle:
+  id: 739052bf-20b9-4144-acba-85486be6c3e4
+  path: product.feature.viewer-lifecycle
   spec_node_id: product.feature
   type: feature
   layer_id: product
-  name: Model drift check on pull requests
-  description: "CI workflow dr-model-check: a PR that changes model-relevant source (cli/src, spec sources, integrations, scripts) must carry a documentation-robotics/ change, or record a zero-card codebase_extract since=<base> under a fixed heading in the PR body, once the code has drifted past the threshold since the model's last reconcile. Git-based and deterministic; fails open with a warning on infrastructure errors."
+  name: Viewer lifecycle
+  description: "CLI: dr visualize --list shows every running viewer (project, port, pid, CLI version, started at) and dr visualize --stop [project | --all] stops them, including viewers the registry lost. MCP: review_open replaces an older viewer it started and says when another viewer is older; restart: true replaces it. A viewer review_open starts exits after 24 hours with no browser tab and no request; any viewer exits when its project's documentation-robotics/ folder is gone."
   attributes:
     priority: high
     status: delivered
-    documentation: scripts/dr-model-check.mjs holds the logic and the threshold (MAX_DRIFT_COMMITS, 25), reads the manifest's reconciled stamp for the baseline commit, counts commits touching model-relevant paths since it, and checks the PR's changed files and body. .github/workflows/dr-model-check.yml runs it on pull requests touching those paths.
+    documentation: "CLI: dr visualize --list and --stop [project | --all | --port n] (cli/src/commands/visualize-viewers.ts) list and stop every running viewer; the list joins the registry (cli/src/server/viewer-registry.ts, one record per viewer, swept on every read) with a scan of the process table (cli/src/server/viewer-processes.ts), so viewers the registry lost are found, and a pid is signalled only when it is known to be a viewer's (cli/src/server/viewer-control.ts). MCP: review_open compares the viewer's cliVersion with its own; an older viewer review_open started is replaced on the same port with the same token, any other older viewer is reused with outdated and a notice, and restart: true replaces it. A viewer review_open starts runs with --idle-exit 24 (DR_VIEWER_IDLE_HOURS; 0 means never): it exits after that long with no WebSocket client and no request other than /health (cli/src/server/viewer-lifetime.ts). Any viewer exits when its project's documentation-robotics/ folder is missing on two checks 30 seconds apart. The server exits when its launcher is gone, and dr visualize --exit-with-parent has the launcher do the same (cli/src/utils/parent-watch.ts)."
   source_reference:
     provenance: manual
     locations:
-      - file: .github/workflows/dr-model-check.yml
+      - file: cli/src/commands/visualize-viewers.ts
   metadata:
-    created_at: 2026-12-12T19:01:33.066Z
-    updated_at: 2026-12-12T19:01:33.066Z
-    version: 1
-product.feature.scheduled-model-reconcile-issue:
-  id: 4e3f7206-4fa9-4ffa-95ca-98a4150d2bc8
-  path: product.feature.scheduled-model-reconcile-issue
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Scheduled model reconcile issue
-  description: "CI workflow dr-model-reconcile: weekly, measures drift on main the same way the PR check does and opens or updates one 'Reconcile the DR model' issue when it passes the threshold; closes it when the model is back in step."
-  attributes:
-    priority: medium
-    status: delivered
-    documentation: Runs scripts/dr-model-check.mjs in drift mode against main, then creates or edits the issue labelled dr-reconcile with gh.
-  source_reference:
-    provenance: manual
-    locations:
-      - file: .github/workflows/dr-model-reconcile.yml
-  metadata:
-    created_at: 2026-12-12T19:01:33.066Z
-    updated_at: 2026-12-12T19:01:33.066Z
-    version: 1
-product.feature.completeness-question-suites:
-  id: d4083cd4-7a00-4b80-a630-e60123786ab1
-  path: product.feature.completeness-question-suites
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Completeness question suites
-  description: "For each held-out corpus (jaeger-ui, miniflux, umami), a suite of questions over the whole repository that a judge agent answers against an agent-built model; the model is complete when it can answer yes with confidence. Held out: never read while writing extraction rules, question sets, criteria or thresholds."
-  attributes:
-    priority: medium
-    status: developing
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/scripts/classify-eval/lib/completeness.ts
-  metadata:
-    created_at: 2026-12-13T13:48:53.400Z
-    updated_at: 2026-12-13T13:48:53.400Z
-    version: 1
-product.feature.completeness-judge:
-  id: c5e615be-71cb-4954-8b9f-e5ef490c60c5
-  path: product.feature.completeness-judge
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Completeness judge
-  description: "A judge agent answers a held-out corpus's completeness questions against the DR model an extraction experiment ended with: per question yes or no, with its confidence and the model elements and code it rests on, held to the question's yes_when bar. Completeness is the share answered yes with confidence, per corpus and pooled, with the suite's version and fingerprint. Runs headless through Claude Code on the agent model the experiment records (Opus), on the subscription, only when required. Maintainer tooling in cli/scripts/classify-eval."
-  attributes:
-    priority: high
-    status: delivered
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/scripts/classify-eval/judge.ts
-  metadata:
-    created_at: 2026-12-13T14:46:28.284Z
-    updated_at: 2026-12-13T14:46:28.284Z
-    version: 1
-product.feature.experiment-comparison-with-the-baseline:
-  id: e4137730-7bf5-4316-bcd9-c3a9dd732552
-  path: product.feature.experiment-comparison-with-the-baseline
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Experiment comparison with the baseline
-  description: "One report per extraction experiment against the baseline of its arm (the registered experiment of the same backend, effort, agent model and corpora with the suggestions on; never a test run): per card, paired accuracy with the exact McNemar test split into rule-decided and model-answered cards, calibration and the held-out ranking verdicts; end to end, completeness per corpus and pooled with Wilson intervals and a question-level paired test, refused unless both were judged on the same suite version, fingerprint and agent model; cost in Clef dollars and Claude Code turns, tokens and time; and a plain verdict (improved, worse, can't tell) by the measures doc's rule. Written to the entry's comparison field and a markdown report. Maintainer tooling in cli/scripts/classify-eval."
-  attributes:
-    priority: high
-    status: developing
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/scripts/classify-eval/compare-experiment.ts
-        symbol: main
-  metadata:
-    created_at: 2026-12-13T15:57:33.038Z
-    updated_at: 2026-12-13T15:57:33.038Z
-    version: 1
-product.feature.list-of-every-experiment:
-  id: bf0d280a-b0c5-41de-ae7c-e54f38e4e3ed
-  path: product.feature.list-of-every-experiment
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: List of every experiment
-  description: "A generated, committed list of every registered extraction experiment: id, source and commit, what it changed, its configuration, whether it is a baseline, an experiment or a test run, its outputs, its cost and its result against the baseline (marked stale when either entry changed since). Regenerated whenever the registry is written, so no experiment is run twice unnoticed."
-  attributes:
-    priority: high
-    status: developing
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/scripts/classify-eval/lib/experiment-list.ts
-        symbol: writeExperimentList
-  metadata:
-    created_at: 2026-12-13T15:57:33.038Z
-    updated_at: 2026-12-13T15:57:33.038Z
+    created_at: 2026-11-20T16:31:40.294Z
+    updated_at: 2026-11-20T16:31:40.294Z
     version: 1

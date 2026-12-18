@@ -1,46 +1,48 @@
-api.operation.get-api-spec:
-  id: 6171c31e-0848-4655-8bb4-d48a04902eef
-  path: api.operation.get-api-spec
+api.operation.delete-api-projects-project-checkouts-checkout-annotations-annotation-id:
+  id: fa65538d-d1f4-4f6d-bd0a-594ab21583ad
+  path: api.operation.delete-api-projects-project-checkouts-checkout-annotations-annotation-id
   spec_node_id: api.operation
   type: operation
   layer_id: api
-  name: GET /api/spec
+  name: DELETE /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+  description: Delete an annotation of the checkout. Token required; 404 for a project or checkout the registry does not list.
   attributes:
-    operationId: get-api-spec
-    summary: GET /api/spec
-    tags: api
-    http_method: GET
-    http_path: /api/spec
+    operationId: deleteCheckoutAnnotation
+    summary: Delete an annotation of the checkout
+    tags: checkout
+    http_method: DELETE
+    http_path: /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
   source_reference:
-    provenance: extracted
+    provenance: manual
     locations:
-      - file: docs/api-spec.yaml
-        symbol: GET /api/spec
+      - file: cli/src/server/server.ts
+        symbol: deleteAnnotationRoute
   metadata:
-    created_at: 2026-11-20T14:57:47.346Z
-    updated_at: 2026-11-20T14:57:47.346Z
+    created_at: 2026-11-21T17:14:54.806Z
+    updated_at: 2026-11-21T17:14:54.806Z
     version: 1
-api.operation.get-health:
-  id: 46c04d2d-6345-48f2-b9cd-036085a5005e
-  path: api.operation.get-health
+api.operation.delete-mcp:
+  id: 659ac8fc-d55b-4b4e-b4ca-854cf57c5cf8
+  path: api.operation.delete-mcp
   spec_node_id: api.operation
   type: operation
   layer_id: api
-  name: GET /health
+  name: DELETE /mcp
+  description: End an MCP session over the HTTP transport
   attributes:
-    operationId: get-health
-    summary: GET /health
-    tags: health
-    http_method: GET
-    http_path: /health
+    operationId: deleteMcp
+    summary: End an MCP session over the HTTP transport
+    tags: mcp
+    http_method: DELETE
+    http_path: /mcp
   source_reference:
-    provenance: extracted
+    provenance: manual
     locations:
-      - file: docs/api-spec.yaml
-        symbol: GET /health
+      - file: cli/src/mcp/central-mcp.ts
+        symbol: CentralMcpEndpoint.handle
   metadata:
-    created_at: 2026-11-20T14:57:47.346Z
-    updated_at: 2026-11-20T14:57:47.346Z
+    created_at: 2026-11-20T15:14:47.628Z
+    updated_at: 2026-11-20T15:14:47.628Z
     version: 1
 api.operation.get:
   id: e1556573-96a9-4c7c-b5da-2476678397d4
@@ -87,121 +89,6 @@ api.operation.get-api-docs:
   metadata:
     created_at: 2026-11-20T15:08:59.540Z
     updated_at: 2026-11-20T15:08:59.540Z
-    version: 1
-api.operation.get-ws:
-  id: 11d47653-f89d-4ffc-9ff6-b4719b118005
-  path: api.operation.get-ws
-  spec_node_id: api.operation
-  type: operation
-  layer_id: api
-  name: GET /ws
-  description: Upgrade to the central process's WebSocket (token required). The socket subscribes per checkout (FeedSubscription frames) and receives model, changeset, annotation and chat events only for those checkouts, each stamped with its project and checkout.
-  attributes:
-    operationId: getWebSocket
-    summary: Open the viewer's WebSocket
-    tags: viewer
-    http_method: GET
-    http_path: /ws
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/server/server.ts
-        symbol: GET /ws
-  metadata:
-    created_at: 2026-11-20T15:08:59.540Z
-    updated_at: 2026-11-20T15:08:59.540Z
-    version: 1
-api.operation.get-viewer-asset:
-  id: 18378f3b-5347-4fa3-8194-98a2efc4ba20
-  path: api.operation.get-viewer-asset
-  spec_node_id: api.operation
-  type: operation
-  layer_id: api
-  name: GET viewer asset
-  description: Serve a file of the viewer build (GET /*), and the viewer's HTML for its deep-link paths (/p/<project>/c/<checkout>/...); API, WebSocket, MCP and health paths pass through.
-  attributes:
-    operationId: getViewerAsset
-    summary: Serve a file of a custom viewer build
-    tags: viewer
-    http_method: GET
-    http_path: /*
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/server/server.ts
-        symbol: GET /*
-  metadata:
-    created_at: 2026-11-20T15:09:04.277Z
-    updated_at: 2026-11-20T15:09:04.277Z
-    version: 1
-api.operation.post-mcp:
-  id: 4c140e62-e7ef-48d2-b62a-5654fa5c7e58
-  path: api.operation.post-mcp
-  spec_node_id: api.operation
-  type: operation
-  layer_id: api
-  name: POST /mcp
-  description: Receive an MCP client message over the streamable HTTP transport
-  attributes:
-    operationId: postMcp
-    summary: Receive an MCP client message over the streamable HTTP transport
-    tags: mcp
-    http_method: POST
-    http_path: /mcp
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: docs/api-spec.yaml
-        symbol: POST /mcp
-  metadata:
-    created_at: 2026-11-20T15:14:47.627Z
-    updated_at: 2026-11-20T15:14:47.627Z
-    version: 1
-api.operation.get-mcp:
-  id: 82caff7b-e43d-46c2-8227-5f17f046cb73
-  path: api.operation.get-mcp
-  spec_node_id: api.operation
-  type: operation
-  layer_id: api
-  name: GET /mcp
-  description: Open the MCP server-to-client event stream for a session
-  attributes:
-    operationId: getMcp
-    summary: Open the MCP server-to-client event stream for a session
-    tags: mcp
-    http_method: GET
-    http_path: /mcp
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/mcp/central-mcp.ts
-        symbol: CentralMcpEndpoint.handle
-  metadata:
-    created_at: 2026-11-20T15:14:47.628Z
-    updated_at: 2026-11-20T15:14:47.628Z
-    version: 1
-api.operation.delete-mcp:
-  id: 659ac8fc-d55b-4b4e-b4ca-854cf57c5cf8
-  path: api.operation.delete-mcp
-  spec_node_id: api.operation
-  type: operation
-  layer_id: api
-  name: DELETE /mcp
-  description: End an MCP session over the HTTP transport
-  attributes:
-    operationId: deleteMcp
-    summary: End an MCP session over the HTTP transport
-    tags: mcp
-    http_method: DELETE
-    http_path: /mcp
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/mcp/central-mcp.ts
-        symbol: CentralMcpEndpoint.handle
-  metadata:
-    created_at: 2026-11-20T15:14:47.628Z
-    updated_at: 2026-11-20T15:14:47.628Z
     version: 1
 api.operation.get-api-projects:
   id: 72e736ce-4466-4c70-88ad-37354a11ee4b
@@ -272,74 +159,74 @@ api.operation.get-api-projects-project-checkouts:
     created_at: 2026-11-21T17:14:54.805Z
     updated_at: 2026-11-21T17:14:54.805Z
     version: 1
-api.operation.get-api-projects-project-checkouts-checkout-model:
-  id: 18c9fadd-1e4a-49a3-b205-fbf461205eb1
-  path: api.operation.get-api-projects-project-checkouts-checkout-model
+api.operation.get-api-projects-project-checkouts-checkout-annotations:
+  id: d93b8854-7522-44c1-8541-a8fe6efa3235
+  path: api.operation.get-api-projects-project-checkouts-checkout-annotations
   spec_node_id: api.operation
   type: operation
   layer_id: api
-  name: GET /api/projects/{project}/checkouts/{checkout}/model
-  description: The checkout's model. Token required; 404 for a project or checkout the registry does not list.
+  name: GET /api/projects/{project}/checkouts/{checkout}/annotations
+  description: The checkout's annotations. Token required; 404 for a project or checkout the registry does not list.
   attributes:
-    operationId: getCheckoutModel
-    summary: The checkout's model
+    operationId: listCheckoutAnnotations
+    summary: The checkout's annotations
     tags: checkout
     http_method: GET
-    http_path: /api/projects/{project}/checkouts/{checkout}/model
+    http_path: /api/projects/{project}/checkouts/{checkout}/annotations
   source_reference:
     provenance: manual
     locations:
       - file: cli/src/server/server.ts
-        symbol: getModelRoute
+        symbol: getAnnotationsRoute
   metadata:
-    created_at: 2026-11-21T17:14:54.805Z
-    updated_at: 2026-11-21T17:14:54.805Z
+    created_at: 2026-11-21T17:14:54.806Z
+    updated_at: 2026-11-21T17:14:54.806Z
     version: 1
-api.operation.get-api-projects-project-checkouts-checkout-layers-layer-name:
-  id: f0c7252c-59f9-46fb-9a90-35e2615b43ac
-  path: api.operation.get-api-projects-project-checkouts-checkout-layers-layer-name
+api.operation.get-api-projects-project-checkouts-checkout-annotations-annotation-id:
+  id: 1121ce38-c085-4191-9ed3-6c29ef1a1688
+  path: api.operation.get-api-projects-project-checkouts-checkout-annotations-annotation-id
   spec_node_id: api.operation
   type: operation
   layer_id: api
-  name: GET /api/projects/{project}/checkouts/{checkout}/layers/{layerName}
-  description: One layer of the checkout's model. Token required; 404 for a project or checkout the registry does not list.
+  name: GET /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+  description: One annotation of the checkout. Token required; 404 for a project or checkout the registry does not list.
   attributes:
-    operationId: getCheckoutLayer
-    summary: One layer of the checkout's model
+    operationId: getCheckoutAnnotation
+    summary: One annotation of the checkout
     tags: checkout
     http_method: GET
-    http_path: /api/projects/{project}/checkouts/{checkout}/layers/{layerName}
+    http_path: /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
   source_reference:
     provenance: manual
     locations:
       - file: cli/src/server/server.ts
-        symbol: getLayerRoute
+        symbol: getAnnotationRoute
   metadata:
-    created_at: 2026-11-21T17:14:54.805Z
-    updated_at: 2026-11-21T17:14:54.805Z
+    created_at: 2026-11-21T17:14:54.806Z
+    updated_at: 2026-11-21T17:14:54.806Z
     version: 1
-api.operation.get-api-projects-project-checkouts-checkout-tier1:
-  id: 9547a53f-1072-42e7-b3c0-f4909b035b6d
-  path: api.operation.get-api-projects-project-checkouts-checkout-tier1
+api.operation.get-api-projects-project-checkouts-checkout-annotations-annotation-id-replies:
+  id: 1eae8751-a873-4c74-a6da-be03d80d58bf
+  path: api.operation.get-api-projects-project-checkouts-checkout-annotations-annotation-id-replies
   spec_node_id: api.operation
   type: operation
   layer_id: api
-  name: GET /api/projects/{project}/checkouts/{checkout}/tier1
-  description: The checkout's Tier 1 state. Token required; 404 for a project or checkout the registry does not list.
+  name: GET /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}/replies
+  description: Replies to an annotation of the checkout. Token required; 404 for a project or checkout the registry does not list.
   attributes:
-    operationId: getCheckoutTier1
-    summary: The checkout's Tier 1 state
+    operationId: listCheckoutAnnotationReplies
+    summary: Replies to an annotation of the checkout
     tags: checkout
     http_method: GET
-    http_path: /api/projects/{project}/checkouts/{checkout}/tier1
+    http_path: /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}/replies
   source_reference:
     provenance: manual
     locations:
       - file: cli/src/server/server.ts
-        symbol: getTier1Route
+        symbol: getAnnotationRepliesRoute
   metadata:
-    created_at: 2026-11-21T17:14:54.805Z
-    updated_at: 2026-11-21T17:14:54.805Z
+    created_at: 2026-11-21T17:14:54.806Z
+    updated_at: 2026-11-21T17:14:54.806Z
     version: 1
 api.operation.get-api-projects-project-checkouts-checkout-changesets:
   id: 3e914ea0-b69a-4ab5-8183-a63a5482860e
@@ -387,6 +274,369 @@ api.operation.get-api-projects-project-checkouts-checkout-changesets-changeset-i
     created_at: 2026-11-21T17:14:54.805Z
     updated_at: 2026-11-21T17:14:54.805Z
     version: 1
+api.operation.get-api-projects-project-checkouts-checkout-changesets-changeset-id-verification:
+  id: 27d8277b-4e42-4e44-90c0-71f2b213d5ff
+  path: api.operation.get-api-projects-project-checkouts-checkout-changesets-changeset-id-verification
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: GET /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/verification
+  attributes:
+    operationId: get-api-projects-project-checkouts-checkout-changesets-changeset-id-verification
+    summary: GET /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/verification
+    tags: api
+    http_method: GET
+    http_path: /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/verification
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: docs/api-spec.yaml
+        symbol: GET /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/verification
+  metadata:
+    created_at: 2026-11-24T21:39:56.349Z
+    updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+api.operation.get-api-projects-project-checkouts-checkout-layers-layer-name:
+  id: f0c7252c-59f9-46fb-9a90-35e2615b43ac
+  path: api.operation.get-api-projects-project-checkouts-checkout-layers-layer-name
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: GET /api/projects/{project}/checkouts/{checkout}/layers/{layerName}
+  description: One layer of the checkout's model. Token required; 404 for a project or checkout the registry does not list.
+  attributes:
+    operationId: getCheckoutLayer
+    summary: One layer of the checkout's model
+    tags: checkout
+    http_method: GET
+    http_path: /api/projects/{project}/checkouts/{checkout}/layers/{layerName}
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/server.ts
+        symbol: getLayerRoute
+  metadata:
+    created_at: 2026-11-21T17:14:54.805Z
+    updated_at: 2026-11-21T17:14:54.805Z
+    version: 1
+api.operation.get-api-projects-project-checkouts-checkout-layers-layer-name-report:
+  id: e6dfbbe4-bc20-4ed3-9efe-3d088befda18
+  path: api.operation.get-api-projects-project-checkouts-checkout-layers-layer-name-report
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: GET /api/projects/{project}/checkouts/{checkout}/layers/{layerName}/report
+  description: One layer's report as structured data (statistics, classified relationships, cycles, quality, data-model notes) for the viewer's layer page; relationship and entity lists are pages with true totals. Token required.
+  attributes:
+    operationId: getCheckoutLayerReport
+    summary: One layer's report as structured data
+    tags: checkout
+    http_method: GET
+    http_path: /api/projects/{project}/checkouts/{checkout}/layers/{layerName}/report
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/server.ts
+        symbol: getLayerReportRoute
+  metadata:
+    created_at: 2026-12-08T20:59:38.334Z
+    updated_at: 2026-12-08T20:59:38.334Z
+    version: 1
+api.operation.get-api-projects-project-checkouts-checkout-model:
+  id: 18c9fadd-1e4a-49a3-b205-fbf461205eb1
+  path: api.operation.get-api-projects-project-checkouts-checkout-model
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: GET /api/projects/{project}/checkouts/{checkout}/model
+  description: The checkout's model. Token required; 404 for a project or checkout the registry does not list.
+  attributes:
+    operationId: getCheckoutModel
+    summary: The checkout's model
+    tags: checkout
+    http_method: GET
+    http_path: /api/projects/{project}/checkouts/{checkout}/model
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/server.ts
+        symbol: getModelRoute
+  metadata:
+    created_at: 2026-11-21T17:14:54.805Z
+    updated_at: 2026-11-21T17:14:54.805Z
+    version: 1
+api.operation.get-api-projects-project-checkouts-checkout-tier1:
+  id: 9547a53f-1072-42e7-b3c0-f4909b035b6d
+  path: api.operation.get-api-projects-project-checkouts-checkout-tier1
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: GET /api/projects/{project}/checkouts/{checkout}/tier1
+  description: The checkout's Tier 1 state. Token required; 404 for a project or checkout the registry does not list.
+  attributes:
+    operationId: getCheckoutTier1
+    summary: The checkout's Tier 1 state
+    tags: checkout
+    http_method: GET
+    http_path: /api/projects/{project}/checkouts/{checkout}/tier1
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/server.ts
+        symbol: getTier1Route
+  metadata:
+    created_at: 2026-11-21T17:14:54.805Z
+    updated_at: 2026-11-21T17:14:54.805Z
+    version: 1
+api.operation.get-api-spec:
+  id: 6171c31e-0848-4655-8bb4-d48a04902eef
+  path: api.operation.get-api-spec
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: GET /api/spec
+  attributes:
+    operationId: get-api-spec
+    summary: GET /api/spec
+    tags: api
+    http_method: GET
+    http_path: /api/spec
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: docs/api-spec.yaml
+        symbol: GET /api/spec
+  metadata:
+    created_at: 2026-11-20T14:57:47.346Z
+    updated_at: 2026-11-20T14:57:47.346Z
+    version: 1
+api.operation.get-api-spec-yaml:
+  id: e7571d82-7d13-43d4-a186-79d8cef20214
+  path: api.operation.get-api-spec-yaml
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: GET /api-spec.yaml
+  attributes:
+    operationId: get-api-specyaml
+    summary: GET /api-spec.yaml
+    tags: api-spec.yaml
+    http_method: GET
+    http_path: /api-spec.yaml
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: docs/api-spec.yaml
+        symbol: GET /api-spec.yaml
+  metadata:
+    created_at: 2026-11-24T21:39:56.349Z
+    updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+api.operation.get-health:
+  id: 46c04d2d-6345-48f2-b9cd-036085a5005e
+  path: api.operation.get-health
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: GET /health
+  attributes:
+    operationId: get-health
+    summary: GET /health
+    tags: health
+    http_method: GET
+    http_path: /health
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: docs/api-spec.yaml
+        symbol: GET /health
+  metadata:
+    created_at: 2026-11-20T14:57:47.346Z
+    updated_at: 2026-11-20T14:57:47.346Z
+    version: 1
+api.operation.get-mcp:
+  id: 82caff7b-e43d-46c2-8227-5f17f046cb73
+  path: api.operation.get-mcp
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: GET /mcp
+  description: Open the MCP server-to-client event stream for a session
+  attributes:
+    operationId: getMcp
+    summary: Open the MCP server-to-client event stream for a session
+    tags: mcp
+    http_method: GET
+    http_path: /mcp
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/central-mcp.ts
+        symbol: CentralMcpEndpoint.handle
+  metadata:
+    created_at: 2026-11-20T15:14:47.628Z
+    updated_at: 2026-11-20T15:14:47.628Z
+    version: 1
+api.operation.get-model-through-a-mapping:
+  id: d1ec6dbd-435a-4be3-b711-28f6e0a82dbc
+  path: api.operation.get-model-through-a-mapping
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: Get model through a mapping
+  description: "The model, with the active changeset projected, read through a spec mapping (C4 is c4): mapped elements and relationships, what each was made from and what no rule placed."
+  attributes:
+    operationId: getMappedModel
+    summary: Get the model read through a spec mapping
+    tags: Model
+    http_method: GET
+    http_path: /api/projects/{project}/checkouts/{checkout}/mappings/{id}
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/server.ts
+  metadata:
+    created_at: 2026-12-03T15:47:04.269Z
+    updated_at: 2026-12-03T15:47:04.269Z
+    version: 1
+api.operation.get-viewer-asset:
+  id: 18378f3b-5347-4fa3-8194-98a2efc4ba20
+  path: api.operation.get-viewer-asset
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: GET viewer asset
+  description: Serve a file of the viewer build (GET /*), and the viewer's HTML for its deep-link paths (/p/<project>/c/<checkout>/...); API, WebSocket, MCP and health paths pass through.
+  attributes:
+    operationId: getViewerAsset
+    summary: Serve a file of a custom viewer build
+    tags: viewer
+    http_method: GET
+    http_path: /*
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/server.ts
+        symbol: GET /*
+  metadata:
+    created_at: 2026-11-20T15:09:04.277Z
+    updated_at: 2026-11-20T15:09:04.277Z
+    version: 1
+api.operation.get-ws:
+  id: 11d47653-f89d-4ffc-9ff6-b4719b118005
+  path: api.operation.get-ws
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: GET /ws
+  description: Upgrade to the central process's WebSocket (token required). The socket subscribes per checkout (FeedSubscription frames) and receives model, changeset, annotation and chat events only for those checkouts, each stamped with its project and checkout.
+  attributes:
+    operationId: getWebSocket
+    summary: Open the viewer's WebSocket
+    tags: viewer
+    http_method: GET
+    http_path: /ws
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/server.ts
+        symbol: GET /ws
+  metadata:
+    created_at: 2026-11-20T15:08:59.540Z
+    updated_at: 2026-11-20T15:08:59.540Z
+    version: 1
+api.operation.list-the-spec-mappings:
+  id: 4388f6a6-8fb1-4668-8b2b-c420d228bd3d
+  path: api.operation.list-the-spec-mappings
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: List the spec mappings
+  description: The spec mappings a checkout's server carries (id, title, target), so a client can offer a mapping up front instead of learning one is missing from a 404 on the mapping route.
+  attributes:
+    operationId: listMappings
+    summary: List the spec mappings
+    tags: Model
+    http_method: GET
+    http_path: /api/projects/{project}/checkouts/{checkout}/mappings
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/server.ts
+        symbol: listMappingsRoute
+  metadata:
+    created_at: 2026-12-08T00:20:00.469Z
+    updated_at: 2026-12-08T00:20:00.469Z
+    version: 1
+api.operation.patch-api-projects-project-checkouts-checkout-annotations-annotation-id:
+  id: f9975503-40b1-4bd4-bb7b-f18dc08e549c
+  path: api.operation.patch-api-projects-project-checkouts-checkout-annotations-annotation-id
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: PATCH /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+  description: Update an annotation of the checkout. Token required; 404 for a project or checkout the registry does not list.
+  attributes:
+    operationId: patchCheckoutAnnotation
+    summary: Update an annotation of the checkout
+    tags: checkout
+    http_method: PATCH
+    http_path: /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/server.ts
+        symbol: patchAnnotationRoute
+  metadata:
+    created_at: 2026-11-21T17:14:54.806Z
+    updated_at: 2026-11-21T17:14:54.806Z
+    version: 1
+api.operation.post-api-projects-project-checkouts-checkout-annotations:
+  id: cad054fd-2a54-4e78-95f5-20f0c6bd175a
+  path: api.operation.post-api-projects-project-checkouts-checkout-annotations
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: POST /api/projects/{project}/checkouts/{checkout}/annotations
+  description: Create an annotation in the checkout. Token required; 404 for a project or checkout the registry does not list.
+  attributes:
+    operationId: createCheckoutAnnotation
+    summary: Create an annotation in the checkout
+    tags: checkout
+    http_method: POST
+    http_path: /api/projects/{project}/checkouts/{checkout}/annotations
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/server.ts
+        symbol: createAnnotationRoute
+  metadata:
+    created_at: 2026-11-21T17:14:54.806Z
+    updated_at: 2026-11-21T17:14:54.806Z
+    version: 1
+api.operation.post-api-projects-project-checkouts-checkout-annotations-annotation-id-replies:
+  id: a5ae2210-d335-41ba-adc8-d0efe5eabd73
+  path: api.operation.post-api-projects-project-checkouts-checkout-annotations-annotation-id-replies
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: POST /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}/replies
+  description: Reply to an annotation of the checkout. Token required; 404 for a project or checkout the registry does not list.
+  attributes:
+    operationId: replyCheckoutAnnotation
+    summary: Reply to an annotation of the checkout
+    tags: checkout
+    http_method: POST
+    http_path: /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}/replies
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/server.ts
+        symbol: createAnnotationReplyRoute
+  metadata:
+    created_at: 2026-11-21T17:14:54.806Z
+    updated_at: 2026-11-21T17:14:54.806Z
+    version: 1
 api.operation.post-api-projects-project-checkouts-checkout-changesets-changeset-id-commit:
   id: ff243763-c5af-4637-961f-df9916125067
   path: api.operation.post-api-projects-project-checkouts-checkout-changesets-changeset-id-commit
@@ -433,97 +683,28 @@ api.operation.post-api-projects-project-checkouts-checkout-changesets-changeset-
     created_at: 2026-11-21T17:14:54.806Z
     updated_at: 2026-11-21T17:14:54.806Z
     version: 1
-api.operation.put-api-projects-project-checkouts-checkout-changesets-changeset-id-review:
-  id: 63502ec1-98ba-4ed8-acbd-851e4f87e8bc
-  path: api.operation.put-api-projects-project-checkouts-checkout-changesets-changeset-id-review
+api.operation.post-mcp:
+  id: 4c140e62-e7ef-48d2-b62a-5654fa5c7e58
+  path: api.operation.post-mcp
   spec_node_id: api.operation
   type: operation
   layer_id: api
-  name: PUT /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/review
-  description: Record review verdicts on a checkout's changeset. Token required; 404 for a project or checkout the registry does not list.
+  name: POST /mcp
+  description: Receive an MCP client message over the streamable HTTP transport
   attributes:
-    operationId: putCheckoutChangesetReview
-    summary: Record review verdicts on a checkout's changeset
-    tags: checkout
-    http_method: PUT
-    http_path: /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/review
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/server/server.ts
-        symbol: putChangesetReviewRoute
-  metadata:
-    created_at: 2026-11-21T17:14:54.806Z
-    updated_at: 2026-11-21T17:14:54.806Z
-    version: 1
-api.operation.get-api-projects-project-checkouts-checkout-annotations:
-  id: d93b8854-7522-44c1-8541-a8fe6efa3235
-  path: api.operation.get-api-projects-project-checkouts-checkout-annotations
-  spec_node_id: api.operation
-  type: operation
-  layer_id: api
-  name: GET /api/projects/{project}/checkouts/{checkout}/annotations
-  description: The checkout's annotations. Token required; 404 for a project or checkout the registry does not list.
-  attributes:
-    operationId: listCheckoutAnnotations
-    summary: The checkout's annotations
-    tags: checkout
-    http_method: GET
-    http_path: /api/projects/{project}/checkouts/{checkout}/annotations
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/server/server.ts
-        symbol: getAnnotationsRoute
-  metadata:
-    created_at: 2026-11-21T17:14:54.806Z
-    updated_at: 2026-11-21T17:14:54.806Z
-    version: 1
-api.operation.post-api-projects-project-checkouts-checkout-annotations:
-  id: cad054fd-2a54-4e78-95f5-20f0c6bd175a
-  path: api.operation.post-api-projects-project-checkouts-checkout-annotations
-  spec_node_id: api.operation
-  type: operation
-  layer_id: api
-  name: POST /api/projects/{project}/checkouts/{checkout}/annotations
-  description: Create an annotation in the checkout. Token required; 404 for a project or checkout the registry does not list.
-  attributes:
-    operationId: createCheckoutAnnotation
-    summary: Create an annotation in the checkout
-    tags: checkout
+    operationId: postMcp
+    summary: Receive an MCP client message over the streamable HTTP transport
+    tags: mcp
     http_method: POST
-    http_path: /api/projects/{project}/checkouts/{checkout}/annotations
+    http_path: /mcp
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
-      - file: cli/src/server/server.ts
-        symbol: createAnnotationRoute
+      - file: docs/api-spec.yaml
+        symbol: POST /mcp
   metadata:
-    created_at: 2026-11-21T17:14:54.806Z
-    updated_at: 2026-11-21T17:14:54.806Z
-    version: 1
-api.operation.get-api-projects-project-checkouts-checkout-annotations-annotation-id:
-  id: 1121ce38-c085-4191-9ed3-6c29ef1a1688
-  path: api.operation.get-api-projects-project-checkouts-checkout-annotations-annotation-id
-  spec_node_id: api.operation
-  type: operation
-  layer_id: api
-  name: GET /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
-  description: One annotation of the checkout. Token required; 404 for a project or checkout the registry does not list.
-  attributes:
-    operationId: getCheckoutAnnotation
-    summary: One annotation of the checkout
-    tags: checkout
-    http_method: GET
-    http_path: /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/server/server.ts
-        symbol: getAnnotationRoute
-  metadata:
-    created_at: 2026-11-21T17:14:54.806Z
-    updated_at: 2026-11-21T17:14:54.806Z
+    created_at: 2026-11-20T15:14:47.627Z
+    updated_at: 2026-11-20T15:14:47.627Z
     version: 1
 api.operation.put-api-projects-project-checkouts-checkout-annotations-annotation-id:
   id: f312a155-d888-4f27-b7db-18929553c477
@@ -548,163 +729,28 @@ api.operation.put-api-projects-project-checkouts-checkout-annotations-annotation
     created_at: 2026-11-21T17:14:54.806Z
     updated_at: 2026-11-21T17:14:54.806Z
     version: 1
-api.operation.patch-api-projects-project-checkouts-checkout-annotations-annotation-id:
-  id: f9975503-40b1-4bd4-bb7b-f18dc08e549c
-  path: api.operation.patch-api-projects-project-checkouts-checkout-annotations-annotation-id
+api.operation.put-api-projects-project-checkouts-checkout-changesets-changeset-id-review:
+  id: 63502ec1-98ba-4ed8-acbd-851e4f87e8bc
+  path: api.operation.put-api-projects-project-checkouts-checkout-changesets-changeset-id-review
   spec_node_id: api.operation
   type: operation
   layer_id: api
-  name: PATCH /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
-  description: Update an annotation of the checkout. Token required; 404 for a project or checkout the registry does not list.
+  name: PUT /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/review
+  description: Record review verdicts on a checkout's changeset. Token required; 404 for a project or checkout the registry does not list.
   attributes:
-    operationId: patchCheckoutAnnotation
-    summary: Update an annotation of the checkout
+    operationId: putCheckoutChangesetReview
+    summary: Record review verdicts on a checkout's changeset
     tags: checkout
-    http_method: PATCH
-    http_path: /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
+    http_method: PUT
+    http_path: /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/review
   source_reference:
     provenance: manual
     locations:
       - file: cli/src/server/server.ts
-        symbol: patchAnnotationRoute
+        symbol: putChangesetReviewRoute
   metadata:
     created_at: 2026-11-21T17:14:54.806Z
     updated_at: 2026-11-21T17:14:54.806Z
-    version: 1
-api.operation.delete-api-projects-project-checkouts-checkout-annotations-annotation-id:
-  id: fa65538d-d1f4-4f6d-bd0a-594ab21583ad
-  path: api.operation.delete-api-projects-project-checkouts-checkout-annotations-annotation-id
-  spec_node_id: api.operation
-  type: operation
-  layer_id: api
-  name: DELETE /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
-  description: Delete an annotation of the checkout. Token required; 404 for a project or checkout the registry does not list.
-  attributes:
-    operationId: deleteCheckoutAnnotation
-    summary: Delete an annotation of the checkout
-    tags: checkout
-    http_method: DELETE
-    http_path: /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/server/server.ts
-        symbol: deleteAnnotationRoute
-  metadata:
-    created_at: 2026-11-21T17:14:54.806Z
-    updated_at: 2026-11-21T17:14:54.806Z
-    version: 1
-api.operation.get-api-projects-project-checkouts-checkout-annotations-annotation-id-replies:
-  id: 1eae8751-a873-4c74-a6da-be03d80d58bf
-  path: api.operation.get-api-projects-project-checkouts-checkout-annotations-annotation-id-replies
-  spec_node_id: api.operation
-  type: operation
-  layer_id: api
-  name: GET /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}/replies
-  description: Replies to an annotation of the checkout. Token required; 404 for a project or checkout the registry does not list.
-  attributes:
-    operationId: listCheckoutAnnotationReplies
-    summary: Replies to an annotation of the checkout
-    tags: checkout
-    http_method: GET
-    http_path: /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}/replies
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/server/server.ts
-        symbol: getAnnotationRepliesRoute
-  metadata:
-    created_at: 2026-11-21T17:14:54.806Z
-    updated_at: 2026-11-21T17:14:54.806Z
-    version: 1
-api.operation.post-api-projects-project-checkouts-checkout-annotations-annotation-id-replies:
-  id: a5ae2210-d335-41ba-adc8-d0efe5eabd73
-  path: api.operation.post-api-projects-project-checkouts-checkout-annotations-annotation-id-replies
-  spec_node_id: api.operation
-  type: operation
-  layer_id: api
-  name: POST /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}/replies
-  description: Reply to an annotation of the checkout. Token required; 404 for a project or checkout the registry does not list.
-  attributes:
-    operationId: replyCheckoutAnnotation
-    summary: Reply to an annotation of the checkout
-    tags: checkout
-    http_method: POST
-    http_path: /api/projects/{project}/checkouts/{checkout}/annotations/{annotationId}/replies
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/server/server.ts
-        symbol: createAnnotationReplyRoute
-  metadata:
-    created_at: 2026-11-21T17:14:54.806Z
-    updated_at: 2026-11-21T17:14:54.806Z
-    version: 1
-api.operation.get-api-spec-yaml:
-  id: e7571d82-7d13-43d4-a186-79d8cef20214
-  path: api.operation.get-api-spec-yaml
-  spec_node_id: api.operation
-  type: operation
-  layer_id: api
-  name: GET /api-spec.yaml
-  attributes:
-    operationId: get-api-specyaml
-    summary: GET /api-spec.yaml
-    tags: api-spec.yaml
-    http_method: GET
-    http_path: /api-spec.yaml
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: docs/api-spec.yaml
-        symbol: GET /api-spec.yaml
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
-api.operation.get-api-projects-project-checkouts-checkout-changesets-changeset-id-verification:
-  id: 27d8277b-4e42-4e44-90c0-71f2b213d5ff
-  path: api.operation.get-api-projects-project-checkouts-checkout-changesets-changeset-id-verification
-  spec_node_id: api.operation
-  type: operation
-  layer_id: api
-  name: GET /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/verification
-  attributes:
-    operationId: get-api-projects-project-checkouts-checkout-changesets-changeset-id-verification
-    summary: GET /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/verification
-    tags: api
-    http_method: GET
-    http_path: /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/verification
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: docs/api-spec.yaml
-        symbol: GET /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/verification
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
-api.operation.get-model-through-a-mapping:
-  id: d1ec6dbd-435a-4be3-b711-28f6e0a82dbc
-  path: api.operation.get-model-through-a-mapping
-  spec_node_id: api.operation
-  type: operation
-  layer_id: api
-  name: Get model through a mapping
-  description: "The model, with the active changeset projected, read through a spec mapping (C4 is c4): mapped elements and relationships, what each was made from and what no rule placed."
-  attributes:
-    operationId: getMappedModel
-    summary: Get the model read through a spec mapping
-    tags: Model
-    http_method: GET
-    http_path: /api/projects/{project}/checkouts/{checkout}/mappings/{id}
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/server/server.ts
-  metadata:
-    created_at: 2026-12-03T15:47:04.269Z
-    updated_at: 2026-12-03T15:47:04.269Z
     version: 1
 api.operation.read-a-sent-model-through-a-mapping:
   id: 950c4475-21df-418d-9eef-536b9621e3dd
@@ -728,50 +774,4 @@ api.operation.read-a-sent-model-through-a-mapping:
   metadata:
     created_at: 2026-12-04T14:44:34.191Z
     updated_at: 2026-12-04T14:44:34.191Z
-    version: 1
-api.operation.list-the-spec-mappings:
-  id: 4388f6a6-8fb1-4668-8b2b-c420d228bd3d
-  path: api.operation.list-the-spec-mappings
-  spec_node_id: api.operation
-  type: operation
-  layer_id: api
-  name: List the spec mappings
-  description: The spec mappings a checkout's server carries (id, title, target), so a client can offer a mapping up front instead of learning one is missing from a 404 on the mapping route.
-  attributes:
-    operationId: listMappings
-    summary: List the spec mappings
-    tags: Model
-    http_method: GET
-    http_path: /api/projects/{project}/checkouts/{checkout}/mappings
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/server/server.ts
-        symbol: listMappingsRoute
-  metadata:
-    created_at: 2026-12-08T00:20:00.469Z
-    updated_at: 2026-12-08T00:20:00.469Z
-    version: 1
-api.operation.get-api-projects-project-checkouts-checkout-layers-layer-name-report:
-  id: e6dfbbe4-bc20-4ed3-9efe-3d088befda18
-  path: api.operation.get-api-projects-project-checkouts-checkout-layers-layer-name-report
-  spec_node_id: api.operation
-  type: operation
-  layer_id: api
-  name: GET /api/projects/{project}/checkouts/{checkout}/layers/{layerName}/report
-  description: One layer's report as structured data (statistics, classified relationships, cycles, quality, data-model notes) for the viewer's layer page; relationship and entity lists are pages with true totals. Token required.
-  attributes:
-    operationId: getCheckoutLayerReport
-    summary: One layer's report as structured data
-    tags: checkout
-    http_method: GET
-    http_path: /api/projects/{project}/checkouts/{checkout}/layers/{layerName}/report
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/server/server.ts
-        symbol: getLayerReportRoute
-  metadata:
-    created_at: 2026-12-08T20:59:38.334Z
-    updated_at: 2026-12-08T20:59:38.334Z
     version: 1

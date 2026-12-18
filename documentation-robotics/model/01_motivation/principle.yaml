@@ -1,17 +1,46 @@
-motivation.principle.commit-stays-with-the-human:
-  id: 03673cab-b04d-472d-a226-e2ac4c4fadd0
-  path: motivation.principle.commit-stays-with-the-human
+motivation.principle.a-file-is-a-source-link-not-an-element:
+  id: 9b8e9eea-ba46-47da-9d4a-63769c8674c6
+  path: motivation.principle.a-file-is-a-source-link-not-an-element
   spec_node_id: motivation.principle
   type: principle
   layer_id: motivation
-  name: Commit stays with the human
-  description: The MCP surface stages, projects and explains; landing a change in the base model is a human decision.
+  name: A file is a source link, not an element
+  description: A source file is where an element was found and nothing more. Only what a file contains can be an element; the file itself never is, and the model records it only in an element's source reference.
   attributes:
-    category: development
-    documentation: The MCP surface stages, projects and explains; landing a change in the base model is a human decision.
+    category: architecture
+    documentation: "A source file is where an element was found and nothing more. Only what a file contains can be an element; the file itself never is, and the model records it only in an element's source reference. Maintainer ruling, 2026-11-18: a file does not map to the DR schema in any way, and a file with no modelled content is ignored until a case shows it would add value. A module in the architectural sense may be a file, part of a file or several files, so it is never read off a file's existence."
   metadata:
-    created_at: 2026-11-09T21:54:56.503Z
-    updated_at: 2026-11-09T21:54:56.503Z
+    created_at: 2026-11-18T18:04:53.544Z
+    updated_at: 2026-11-18T18:04:53.544Z
+    version: 1
+motivation.principle.agents-interpret-everything:
+  id: 86c50d7e-eb75-4136-bf46-7a53be8d2094
+  path: motivation.principle.agents-interpret-everything
+  spec_node_id: motivation.principle
+  type: principle
+  layer_id: motivation
+  name: Agents interpret everything
+  description: DR interprets every input it uses through the configured coding agents. Deterministic mappings from the code graph to the spec are suggestions, never rules.
+  attributes:
+    category: architecture
+    documentation: "DR always interprets everything it uses as input through the configured coding agents (Claude Code, GitHub Copilot). Deterministic mappings from the CBM graph to the DR spec are suggestions: a starting point, a convenience and an efficiency for bootstrapping a model, never rules. Maintainer ruling, 2026-11-28 (#1492, #1463): there can never be a rule on how to interpret a CBM element such as a CommonJS module, or anything to do with Electron; no DR code says 'this has to be modelled this way because this code says how to interpret it'. Tier 0 rules and the Tier 1 decision model give the agent evidence and suggestions on a card; the agent decides, and may accept suggestions in bulk as its own decision. What a tool cannot see or confirm is listed for the agent to check, never counted as missing or drift and never accepted away. Every skill, tool description, CLI output and error message an agent could read as direction reinforces this, and where useful prompts the agent on how to start interpreting. It is a mixed-initiative, suggestion-and-confirm design with the coding agent as the person in the loop. Not yet true of the code: the requirements 'Extraction decisions are made by rule and kept with the model' and 'A rule never silently overrides what Tier 0 decided', and the feature 'Extraction triage by rule', describe by-rule staging that #1492 revises in CLI 0.10.0."
+  metadata:
+    created_at: 2026-11-28T14:18:12.390Z
+    updated_at: 2026-11-28T14:18:12.390Z
+    version: 1
+motivation.principle.authenticate-every-call-then-trust:
+  id: 2e2e40ae-d843-42ce-ac2c-d6f57191504e
+  path: motivation.principle.authenticate-every-call-then-trust
+  spec_node_id: motivation.principle
+  type: principle
+  layer_id: motivation
+  name: Authenticate every call then trust
+  description: One token covers every project. Every viewer API call and every MCP-over-HTTP call carries it; whatever it permits is allowed. No click proofs or cookies (maintainer ruling 3).
+  attributes:
+    category: security
+  metadata:
+    created_at: 2026-11-21T17:14:10.879Z
+    updated_at: 2026-11-21T17:14:10.879Z
     version: 1
 motivation.principle.base-model-is-as-built:
   id: 17481ecd-a794-4337-96d7-5815ecae3e90
@@ -28,6 +57,21 @@ motivation.principle.base-model-is-as-built:
     created_at: 2026-11-09T21:54:56.530Z
     updated_at: 2026-11-09T21:54:56.530Z
     version: 1
+motivation.principle.commit-stays-with-the-human:
+  id: 03673cab-b04d-472d-a226-e2ac4c4fadd0
+  path: motivation.principle.commit-stays-with-the-human
+  spec_node_id: motivation.principle
+  type: principle
+  layer_id: motivation
+  name: Commit stays with the human
+  description: The MCP surface stages, projects and explains; landing a change in the base model is a human decision.
+  attributes:
+    category: development
+    documentation: The MCP surface stages, projects and explains; landing a change in the base model is a human decision.
+  metadata:
+    created_at: 2026-11-09T21:54:56.503Z
+    updated_at: 2026-11-09T21:54:56.503Z
+    version: 1
 motivation.principle.every-model-change-is-a-changeset:
   id: c3acead5-d517-4763-9c25-46fbb66268b1
   path: motivation.principle.every-model-change-is-a-changeset
@@ -42,6 +86,48 @@ motivation.principle.every-model-change-is-a-changeset:
   metadata:
     created_at: 2026-11-09T21:54:56.560Z
     updated_at: 2026-11-09T21:54:56.560Z
+    version: 1
+motivation.principle.no-unseen-limits:
+  id: df551c78-4eb1-4572-a227-7d50779ddd76
+  path: motivation.principle.no-unseen-limits
+  spec_node_id: motivation.principle
+  type: principle
+  layer_id: motivation
+  name: No unseen limits
+  description: "A tool's answer never portrays completeness it does not have. A count or size limit is a default and a target, not a hard cut-off: the caller can change it and can ask for everything; anything shortened is pageable or otherwise reachable and the answer says so, with the true total; counts, summaries and verdicts are computed over the whole set, never over the part returned. (The maintainer's rule, 2026-11-20.)"
+  attributes:
+    category: operational
+  metadata:
+    created_at: 2026-11-20T16:57:54.080Z
+    updated_at: 2026-11-20T16:57:54.080Z
+    version: 1
+motivation.principle.one-name-per-project-across-interfaces:
+  id: ad808a8c-3da7-4ac6-8f76-4a8d52da05b5
+  path: motivation.principle.one-name-per-project-across-interfaces
+  spec_node_id: motivation.principle
+  type: principle
+  layer_id: motivation
+  name: One name per project across interfaces
+  description: Every interface uses one deterministic set of project names (maintainer ruling 2, 2026-11-21).
+  attributes:
+    category: architecture
+  metadata:
+    created_at: 2026-11-21T17:14:10.879Z
+    updated_at: 2026-11-21T17:14:10.879Z
+    version: 1
+motivation.principle.one-project-list-for-every-interface:
+  id: e8b53610-cbd0-4a2a-bae8-9e63cb4be812
+  path: motivation.principle.one-project-list-for-every-interface
+  spec_node_id: motivation.principle
+  type: principle
+  layer_id: motivation
+  name: One project list for every interface
+  description: User-level DR has one cohesive, deterministic list of projects. The MCP server, the viewer and the CLI read the same list through the same code; no interface has its own discovery or behaviour (maintainer ruling 1, 2026-11-21).
+  attributes:
+    category: architecture
+  metadata:
+    created_at: 2026-11-21T17:14:10.878Z
+    updated_at: 2026-11-21T17:14:10.878Z
     version: 1
 motivation.principle.the-mcp-server-is-the-gateway-to-the-model:
   id: 817f81bc-559b-44d7-950b-a1280e4ddaea
@@ -58,63 +144,6 @@ motivation.principle.the-mcp-server-is-the-gateway-to-the-model:
     created_at: 2026-11-09T22:04:37.879Z
     updated_at: 2026-11-09T22:04:37.879Z
     version: 1
-motivation.principle.a-file-is-a-source-link-not-an-element:
-  id: 9b8e9eea-ba46-47da-9d4a-63769c8674c6
-  path: motivation.principle.a-file-is-a-source-link-not-an-element
-  spec_node_id: motivation.principle
-  type: principle
-  layer_id: motivation
-  name: A file is a source link, not an element
-  description: A source file is where an element was found and nothing more. Only what a file contains can be an element; the file itself never is, and the model records it only in an element's source reference.
-  attributes:
-    category: architecture
-    documentation: "A source file is where an element was found and nothing more. Only what a file contains can be an element; the file itself never is, and the model records it only in an element's source reference. Maintainer ruling, 2026-11-18: a file does not map to the DR schema in any way, and a file with no modelled content is ignored until a case shows it would add value. A module in the architectural sense may be a file, part of a file or several files, so it is never read off a file's existence."
-  metadata:
-    created_at: 2026-11-18T18:04:53.544Z
-    updated_at: 2026-11-18T18:04:53.544Z
-    version: 1
-motivation.principle.no-unseen-limits:
-  id: df551c78-4eb1-4572-a227-7d50779ddd76
-  path: motivation.principle.no-unseen-limits
-  spec_node_id: motivation.principle
-  type: principle
-  layer_id: motivation
-  name: No unseen limits
-  description: "A tool's answer never portrays completeness it does not have. A count or size limit is a default and a target, not a hard cut-off: the caller can change it and can ask for everything; anything shortened is pageable or otherwise reachable and the answer says so, with the true total; counts, summaries and verdicts are computed over the whole set, never over the part returned. (The maintainer's rule, 2026-11-20.)"
-  attributes:
-    category: operational
-  metadata:
-    created_at: 2026-11-20T16:57:54.080Z
-    updated_at: 2026-11-20T16:57:54.080Z
-    version: 1
-motivation.principle.one-project-list-for-every-interface:
-  id: e8b53610-cbd0-4a2a-bae8-9e63cb4be812
-  path: motivation.principle.one-project-list-for-every-interface
-  spec_node_id: motivation.principle
-  type: principle
-  layer_id: motivation
-  name: One project list for every interface
-  description: User-level DR has one cohesive, deterministic list of projects. The MCP server, the viewer and the CLI read the same list through the same code; no interface has its own discovery or behaviour (maintainer ruling 1, 2026-11-21).
-  attributes:
-    category: architecture
-  metadata:
-    created_at: 2026-11-21T17:14:10.878Z
-    updated_at: 2026-11-21T17:14:10.878Z
-    version: 1
-motivation.principle.one-name-per-project-across-interfaces:
-  id: ad808a8c-3da7-4ac6-8f76-4a8d52da05b5
-  path: motivation.principle.one-name-per-project-across-interfaces
-  spec_node_id: motivation.principle
-  type: principle
-  layer_id: motivation
-  name: One name per project across interfaces
-  description: Every interface uses one deterministic set of project names (maintainer ruling 2, 2026-11-21).
-  attributes:
-    category: architecture
-  metadata:
-    created_at: 2026-11-21T17:14:10.879Z
-    updated_at: 2026-11-21T17:14:10.879Z
-    version: 1
 motivation.principle.worktrees-are-a-structure-not-a-name:
   id: 1adcf157-331c-485b-81f6-4dd16f1b0cd8
   path: motivation.principle.worktrees-are-a-structure-not-a-name
@@ -128,33 +157,4 @@ motivation.principle.worktrees-are-a-structure-not-a-name:
   metadata:
     created_at: 2026-11-21T17:14:10.879Z
     updated_at: 2026-11-21T17:14:10.879Z
-    version: 1
-motivation.principle.authenticate-every-call-then-trust:
-  id: 2e2e40ae-d843-42ce-ac2c-d6f57191504e
-  path: motivation.principle.authenticate-every-call-then-trust
-  spec_node_id: motivation.principle
-  type: principle
-  layer_id: motivation
-  name: Authenticate every call then trust
-  description: One token covers every project. Every viewer API call and every MCP-over-HTTP call carries it; whatever it permits is allowed. No click proofs or cookies (maintainer ruling 3).
-  attributes:
-    category: security
-  metadata:
-    created_at: 2026-11-21T17:14:10.879Z
-    updated_at: 2026-11-21T17:14:10.879Z
-    version: 1
-motivation.principle.agents-interpret-everything:
-  id: 86c50d7e-eb75-4136-bf46-7a53be8d2094
-  path: motivation.principle.agents-interpret-everything
-  spec_node_id: motivation.principle
-  type: principle
-  layer_id: motivation
-  name: Agents interpret everything
-  description: DR interprets every input it uses through the configured coding agents. Deterministic mappings from the code graph to the spec are suggestions, never rules.
-  attributes:
-    category: architecture
-    documentation: "DR always interprets everything it uses as input through the configured coding agents (Claude Code, GitHub Copilot). Deterministic mappings from the CBM graph to the DR spec are suggestions: a starting point, a convenience and an efficiency for bootstrapping a model, never rules. Maintainer ruling, 2026-11-28 (#1492, #1463): there can never be a rule on how to interpret a CBM element such as a CommonJS module, or anything to do with Electron; no DR code says 'this has to be modelled this way because this code says how to interpret it'. Tier 0 rules and the Tier 1 decision model give the agent evidence and suggestions on a card; the agent decides, and may accept suggestions in bulk as its own decision. What a tool cannot see or confirm is listed for the agent to check, never counted as missing or drift and never accepted away. Every skill, tool description, CLI output and error message an agent could read as direction reinforces this, and where useful prompts the agent on how to start interpreting. It is a mixed-initiative, suggestion-and-confirm design with the coding agent as the person in the loop. Not yet true of the code: the requirements 'Extraction decisions are made by rule and kept with the model' and 'A rule never silently overrides what Tier 0 decided', and the feature 'Extraction triage by rule', describe by-rule staging that #1492 revises in CLI 0.10.0."
-  metadata:
-    created_at: 2026-11-28T14:18:12.390Z
-    updated_at: 2026-11-28T14:18:12.390Z
     version: 1

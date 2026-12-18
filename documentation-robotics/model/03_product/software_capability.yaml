@@ -13,21 +13,6 @@ product.softwarecapability.change-modeling:
     created_at: 2026-11-09T21:54:56.700Z
     updated_at: 2026-11-09T21:54:56.700Z
     version: 1
-product.softwarecapability.model-exploration:
-  id: cafeaab3-6882-467e-bd33-9a6fa1d30b93
-  path: product.softwarecapability.model-exploration
-  spec_node_id: product.softwarecapability
-  type: softwarecapability
-  layer_id: product
-  name: Model exploration
-  description: Find, read and trace elements, in the base model or as a changeset leaves it.
-  attributes:
-    status: delivered
-    documentation: Find, read and trace elements, in the base model or as a changeset leaves it.
-  metadata:
-    created_at: 2026-11-09T21:54:56.727Z
-    updated_at: 2026-11-09T21:54:56.727Z
-    version: 1
 product.softwarecapability.change-review:
   id: 282e4212-4c42-4aac-9a9c-f923fc52f99c
   path: product.softwarecapability.change-review
@@ -58,6 +43,35 @@ product.softwarecapability.change-verification:
     created_at: 2026-11-09T21:54:56.784Z
     updated_at: 2026-11-09T21:54:56.784Z
     version: 1
+product.softwarecapability.extraction-experiment-measurement:
+  id: 30c86615-300a-4a15-810a-dc1c99b4dbaf
+  path: product.softwarecapability.extraction-experiment-measurement
+  spec_node_id: product.softwarecapability
+  type: softwarecapability
+  layer_id: product
+  name: Extraction experiment measurement
+  attributes:
+    status: developing
+    documentation: "Judge an extraction experiment against the recorded baseline on three measures: per card (accuracy and calibration against card gold), end to end (an agent's model of each held-out corpus's whole repository, judged complete by an agent answering the corpus's completeness questions), and cost (Clef dollars; Claude Code turns, tokens and time). Maintainer tooling in cli/scripts/classify-eval, defined in docs/analyzers/EXTRACTION_EVALUATION.md."
+  metadata:
+    created_at: 2026-12-13T13:47:53.661Z
+    updated_at: 2026-12-13T13:47:53.661Z
+    version: 1
+product.softwarecapability.model-exploration:
+  id: cafeaab3-6882-467e-bd33-9a6fa1d30b93
+  path: product.softwarecapability.model-exploration
+  spec_node_id: product.softwarecapability
+  type: softwarecapability
+  layer_id: product
+  name: Model exploration
+  description: Find, read and trace elements, in the base model or as a changeset leaves it.
+  attributes:
+    status: delivered
+    documentation: Find, read and trace elements, in the base model or as a changeset leaves it.
+  metadata:
+    created_at: 2026-11-09T21:54:56.727Z
+    updated_at: 2026-11-09T21:54:56.727Z
+    version: 1
 product.softwarecapability.model-extraction:
   id: 2428f780-a675-48f0-920e-07a56290f194
   path: product.softwarecapability.model-extraction
@@ -72,6 +86,20 @@ product.softwarecapability.model-extraction:
   metadata:
     created_at: 2026-11-09T21:54:56.841Z
     updated_at: 2026-11-09T21:54:56.841Z
+    version: 1
+product.softwarecapability.multi-project-dr:
+  id: fd133f11-3df7-4084-9344-6314e46a86d1
+  path: product.softwarecapability.multi-project-dr
+  spec_node_id: product.softwarecapability
+  type: softwarecapability
+  layer_id: product
+  name: Multi-project DR
+  description: "Serve every codebase a user maps, and each of its checkouts, from one per-user DR: one project list, one viewer, one MCP interface."
+  attributes:
+    status: planned
+  metadata:
+    created_at: 2026-11-21T17:14:10.882Z
+    updated_at: 2026-11-21T17:14:10.882Z
     version: 1
 product.softwarecapability.project-setup:
   id: 3c105a04-3d0a-4a1e-9788-75d61aa350ed
@@ -102,32 +130,4 @@ product.softwarecapability.spec-migration:
   metadata:
     created_at: 2026-11-09T21:54:56.959Z
     updated_at: 2026-11-09T21:54:56.959Z
-    version: 1
-product.softwarecapability.multi-project-dr:
-  id: fd133f11-3df7-4084-9344-6314e46a86d1
-  path: product.softwarecapability.multi-project-dr
-  spec_node_id: product.softwarecapability
-  type: softwarecapability
-  layer_id: product
-  name: Multi-project DR
-  description: "Serve every codebase a user maps, and each of its checkouts, from one per-user DR: one project list, one viewer, one MCP interface."
-  attributes:
-    status: planned
-  metadata:
-    created_at: 2026-11-21T17:14:10.882Z
-    updated_at: 2026-11-21T17:14:10.882Z
-    version: 1
-product.softwarecapability.extraction-experiment-measurement:
-  id: 30c86615-300a-4a15-810a-dc1c99b4dbaf
-  path: product.softwarecapability.extraction-experiment-measurement
-  spec_node_id: product.softwarecapability
-  type: softwarecapability
-  layer_id: product
-  name: Extraction experiment measurement
-  attributes:
-    status: developing
-    documentation: "Judge an extraction experiment against the recorded baseline on three measures: per card (accuracy and calibration against card gold), end to end (an agent's model of each held-out corpus's whole repository, judged complete by an agent answering the corpus's completeness questions), and cost (Clef dollars; Claude Code turns, tokens and time). Maintainer tooling in cli/scripts/classify-eval, defined in docs/analyzers/EXTRACTION_EVALUATION.md."
-  metadata:
-    created_at: 2026-12-13T13:47:53.661Z
-    updated_at: 2026-12-13T13:47:53.661Z
     version: 1

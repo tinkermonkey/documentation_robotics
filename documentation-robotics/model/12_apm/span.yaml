@@ -1,3 +1,59 @@
+apm.span.checkout-context-evict:
+  id: 49369a0c-1729-4598-b35d-a5116a2925c2
+  path: apm.span.checkout-context-evict
+  spec_node_id: apm.span
+  type: span
+  layer_id: apm
+  name: checkout_context.evict
+  description: "A checkout context evicted from the pool: dr.project, dr.checkout, reason (idle or capacity), loaded count (planned)."
+  attributes:
+    traceId: runtime
+    spanId: runtime
+    traceState: ""
+    parentSpanId: runtime
+    startTimeUnixNano: runtime
+    endTimeUnixNano: runtime
+    droppedAttributesCount: 0
+    droppedEventsCount: "0"
+    droppedLinksCount: "0"
+    spanKind: INTERNAL
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/checkout-context-pool.ts
+        symbol: checkout_context.evict
+  metadata:
+    created_at: 2026-11-21T17:21:40.996Z
+    updated_at: 2026-11-21T17:21:40.996Z
+    version: 1
+apm.span.drbot-turn:
+  id: 16247b7d-88e9-44bb-8310-9718b5233571
+  path: apm.span.drbot-turn
+  spec_node_id: apm.span
+  type: span
+  layer_id: apm
+  name: drbot.turn
+  description: "One DrBot turn launched by the central process: dr.project, dr.checkout, the coding agent, exit status and duration (planned)."
+  attributes:
+    traceId: runtime
+    spanId: runtime
+    traceState: ""
+    parentSpanId: runtime
+    startTimeUnixNano: runtime
+    endTimeUnixNano: runtime
+    droppedAttributesCount: 0
+    droppedEventsCount: "0"
+    droppedLinksCount: "0"
+    spanKind: INTERNAL
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/dr-bot-launcher.ts
+        symbol: drbot.turn
+  metadata:
+    created_at: 2026-11-21T17:21:40.996Z
+    updated_at: 2026-11-21T17:21:40.996Z
+    version: 1
 apm.span.http-server-request:
   id: 811e153c-8056-4a89-9468-66bc61f71f2a
   path: apm.span.http-server-request
@@ -50,62 +106,6 @@ apm.span.ws-message-processed:
     locations:
       - file: cli/src/server/server.ts
         symbol: VisualizationServer.recordWebSocketEvent
-  metadata:
-    created_at: 2026-11-21T17:21:40.996Z
-    updated_at: 2026-11-21T17:21:40.996Z
-    version: 1
-apm.span.drbot-turn:
-  id: 16247b7d-88e9-44bb-8310-9718b5233571
-  path: apm.span.drbot-turn
-  spec_node_id: apm.span
-  type: span
-  layer_id: apm
-  name: drbot.turn
-  description: "One DrBot turn launched by the central process: dr.project, dr.checkout, the coding agent, exit status and duration (planned)."
-  attributes:
-    traceId: runtime
-    spanId: runtime
-    traceState: ""
-    parentSpanId: runtime
-    startTimeUnixNano: runtime
-    endTimeUnixNano: runtime
-    droppedAttributesCount: 0
-    droppedEventsCount: "0"
-    droppedLinksCount: "0"
-    spanKind: INTERNAL
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/server/dr-bot-launcher.ts
-        symbol: drbot.turn
-  metadata:
-    created_at: 2026-11-21T17:21:40.996Z
-    updated_at: 2026-11-21T17:21:40.996Z
-    version: 1
-apm.span.checkout-context-evict:
-  id: 49369a0c-1729-4598-b35d-a5116a2925c2
-  path: apm.span.checkout-context-evict
-  spec_node_id: apm.span
-  type: span
-  layer_id: apm
-  name: checkout_context.evict
-  description: "A checkout context evicted from the pool: dr.project, dr.checkout, reason (idle or capacity), loaded count (planned)."
-  attributes:
-    traceId: runtime
-    spanId: runtime
-    traceState: ""
-    parentSpanId: runtime
-    startTimeUnixNano: runtime
-    endTimeUnixNano: runtime
-    droppedAttributesCount: 0
-    droppedEventsCount: "0"
-    droppedLinksCount: "0"
-    spanKind: INTERNAL
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/server/checkout-context-pool.ts
-        symbol: checkout_context.evict
   metadata:
     created_at: 2026-11-21T17:21:40.996Z
     updated_at: 2026-11-21T17:21:40.996Z
