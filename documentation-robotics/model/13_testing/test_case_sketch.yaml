@@ -35402,23 +35402,23 @@ testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-ho
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-hosted-models-962-status-validate-and-sync-8d29eea1:
-  id: e84eae83-a4ed-4157-baee-72e5007c0b0e
-  path: testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-hosted-models-962-status-validate-and-sync-8d29eea1
+testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-hosted-models-962-status-validate-and-sync-5c5ffae7:
+  id: ead33682-a9e7-4ae6-a3ea-0f3b1c151c87
+  path: testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-hosted-models-962-status-validate-and-sync-5c5ffae7
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: Farm Commands - JSON Output Format Support > adopting self-hosted models (#962) > status, validate and sync --auto-commit work on an adopted model outside the farm repository
+  name: Farm Commands - JSON Output Format Support > adopting self-hosted models (#962) > status, validate and sync work on an adopted model outside the farm repository
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/integration/farm-commands-json.test.ts
-        symbol: Farm Commands - JSON Output Format Support > adopting self-hosted models (#962) > status, validate and sync --auto-commit work on an adopted model outside the farm repository
+        symbol: Farm Commands - JSON Output Format Support > adopting self-hosted models (#962) > status, validate and sync work on an adopted model outside the farm repository
   metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
+    created_at: 2026-12-21T20:21:49.303Z
+    updated_at: 2026-12-21T20:21:49.303Z
     version: 1
 testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-add-does-not-warn-when-the-f1a541b1:
   id: f808b1de-a124-4b0d-b828-d4919e5647bd
@@ -35510,24 +35510,6 @@ testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-sync-auto-commit-reports-a-8c2fcaef:
-  id: 57ee2b8c-453e-484d-8666-6c9fdc48aab0
-  path: testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-sync-auto-commit-reports-a-8c2fcaef
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: "Farm Commands - JSON Output Format Support > error reporting (#971, #972) > farm sync --auto-commit reports a failed commit as a warning on stderr"
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/integration/farm-commands-json.test.ts
-        symbol: "Farm Commands - JSON Output Format Support > error reporting (#971, #972) > farm sync --auto-commit reports a failed commit as a warning on stderr"
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
 testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-sync-output-with-a-non-json-034e978f:
   id: 8388ead9-cf70-4e07-80a7-3c0617dc560f
   path: testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-sync-output-with-a-non-json-034e978f
@@ -35545,6 +35527,24 @@ testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-sync-stages-no-changeset-and-82ce1b9f:
+  id: abc144f8-9290-43cb-b627-4c94eeab22a8
+  path: testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-sync-stages-no-changeset-and-82ce1b9f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "Farm Commands - JSON Output Format Support > error reporting (#971, #972) > farm sync stages no changeset and names the codebase_extract to run (#2091)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/farm-commands-json.test.ts
+        symbol: "Farm Commands - JSON Output Format Support > error reporting (#971, #972) > farm sync stages no changeset and names the codebase_extract to run (#2091)"
+  metadata:
+    created_at: 2026-12-21T20:21:49.303Z
+    updated_at: 2026-12-21T20:21:49.303Z
     version: 1
 testing.testcasesketch.farm-commands-json-output-format-support-should-accept-a-sibling-codebase-path-outside-the-farm-1434c43f:
   id: 90608d6c-0dac-4fac-b84f-30311d8f769c
@@ -36194,6 +36194,24 @@ testing.testcasesketch.farm-platform-view-command-level-tests-should-report-miss
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.farm-sync-end-to-end-flow-should-accept-the-retired-auto-commit-option-and-say-it-does-nothing:
+  id: a3f06cd4-8b26-469c-abbc-bf71cfc8ca7e
+  path: testing.testcasesketch.farm-sync-end-to-end-flow-should-accept-the-retired-auto-commit-option-and-say-it-does-nothing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Farm Sync - End-to-End Flow > should accept the retired autoCommit option and say it does nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/farm-sync-e2e.test.ts
+        symbol: Farm Sync - End-to-End Flow > should accept the retired autoCommit option and say it does nothing
+  metadata:
+    created_at: 2026-12-21T20:21:49.303Z
+    updated_at: 2026-12-21T20:21:49.303Z
+    version: 1
 testing.testcasesketch.farm-sync-end-to-end-flow-should-detect-changes-after-second-sync:
   id: 854bc8fb-23b8-464e-9082-b81c5a543311
   path: testing.testcasesketch.farm-sync-end-to-end-flow-should-detect-changes-after-second-sync
@@ -36280,24 +36298,6 @@ testing.testcasesketch.farm-sync-end-to-end-flow-should-prevent-dry-runs-from-ad
     locations:
       - file: cli/tests/integration/farm-sync-e2e.test.ts
         symbol: Farm Sync - End-to-End Flow > should prevent dry runs from advancing lastSyncCommit
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
-testing.testcasesketch.farm-sync-end-to-end-flow-should-support-auto-commit-configuration-for-model-synchronization:
-  id: 9e2bece4-1170-4918-85ef-3cf15a301f69
-  path: testing.testcasesketch.farm-sync-end-to-end-flow-should-support-auto-commit-configuration-for-model-synchronization
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: Farm Sync - End-to-End Flow > should support autoCommit configuration for model synchronization
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/integration/farm-sync-e2e.test.ts
-        symbol: Farm Sync - End-to-End Flow > should support autoCommit configuration for model synchronization
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
@@ -36442,24 +36442,6 @@ testing.testcasesketch.farm-sync-engine-should-detect-no-changes-on-subsequent-s
     locations:
       - file: cli/tests/integration/farm-sync.test.ts
         symbol: FarmSyncEngine > should detect no changes on subsequent sync
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
-testing.testcasesketch.farm-sync-engine-should-generate-changeset-from-file-diff-and-mappings:
-  id: 0db02116-b97c-47d2-b73d-5496cf15fa05
-  path: testing.testcasesketch.farm-sync-engine-should-generate-changeset-from-file-diff-and-mappings
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: FarmSyncEngine > should generate changeset from file diff and mappings
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/integration/farm-sync.test.ts
-        symbol: FarmSyncEngine > should generate changeset from file diff and mappings
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
