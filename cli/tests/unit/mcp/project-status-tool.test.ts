@@ -1948,6 +1948,68 @@ describe("project_status", () => {
               expect(data.nextStep.gating).toBeUndefined();
             }
           });
+
+          describe("on a branch that left its base after the drift began (#2379)", () => {
+            let base: string;
+            let mergeBase: string;
+            const branchCommit = async (file: string, content: string) => {
+              await writeFile(join(rootPath, "src", file), content);
+              git(rootPath, "add", "-A");
+              git(rootPath, "commit", "-q", "-m", `branch change to ${file}`);
+            };
+            beforeEach(async () => {
+              base = git(rootPath, "rev-parse", "--abbrev-ref", "HEAD");
+              mergeBase = git(rootPath, "rev-parse", "HEAD");
+              git(rootPath, "checkout", "-q", "-b", "feature");
+              await stagePlan(rootPath, "add-refunds", "refunds");
+            });
+
+            it("splits the drift at the base, and doesn't gate a review on the part from before it", async () => {
+              await branchCommit("checkout.ts", "export const checkout = 999;\n");
+              await freshIndex();
+              const data = await statusFor("review");
+
+              expect(data.codeDrift.branch).toMatchObject({
+                base,
+                mergeBase,
+                sinceBase: { referencedFilesChanged: 1, commits: 1, files: ["src/checkout.ts"] },
+                beforeBase: { referencedFilesChanged: 0 },
+              });
+              expect(data.codeDrift.branch.beforeBase.commits).toBeGreaterThanOrEqual(LARGE_DRIFT.commits);
+              expect(data.nextStep.gating).toBeUndefined();
+              expect(data.nextStep.tool).toBe("changeset_brief");
+              expect(data.nextStep.info).toContain(`This branch's own part (since it left ${base} at ${mergeBase.slice(0, 7)})`);
+              expect(data.nextStep.info).toContain(`its PR clears that (codebase_extract since "${mergeBase.slice(0, 7)}"`);
+            });
+
+            it("names the one reconcile on the base that clears drift from before it, and its size", async () => {
+              // The branch changes no file the model references: every referenced change is from before the base.
+              await branchCommit("unrelated.ts", "export const unrelated = 1;\n");
+              await freshIndex();
+              const data = await statusFor("review");
+
+              expect(data.codeDrift.branch).toMatchObject({
+                sinceBase: { referencedFilesChanged: 0, commits: 1 },
+                beforeBase: { referencedFilesChanged: 1 },
+              });
+              expect(data.nextStep.gating).toBeUndefined();
+              expect(data.nextStep.info).toContain(`None of it is this branch's own (it left ${base} at ${mergeBase.slice(0, 7)})`);
+              expect(data.nextStep.info).toContain(`The other 1 referenced file (`);
+              expect(data.nextStep.info).toContain(`only one reconcile on ${base} (codebase_extract since "${modelSha.slice(0, 7)}" with no plan active`);
+            });
+
+            it("gates a review on the branch's own large drift, checked from its base", async () => {
+              for (let i = 0; i < LARGE_DRIFT.commits; i++) await branchCommit("checkout.ts", `export const checkout = ${i + 1000};\n`);
+              await freshIndex();
+              const data = await statusFor("review");
+
+              expect(data.nextStep.gating).toBe(true);
+              expect(data.nextStep.tool).toBe("codebase_extract");
+              expect(data.nextStep.args).toEqual({ since: mergeBase, rootPath });
+              expect(data.nextStep.summary).toContain("This branch's own part is large drift");
+              expect(data.nextStep.then.tool).toBe("changeset_brief");
+            });
+          });
         });
 
         it("review with a plan active reads that plan, and is told the stale index beside it", async () => {

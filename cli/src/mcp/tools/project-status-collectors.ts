@@ -1422,6 +1422,13 @@ export type CodeDriftSection =
        * it read. Absent when there are none. Listed for the agent to check, never counted as missing.
        */
       coveredByVerifiedPlans?: { files: number; first: Array<{ file: string; plan: string }> };
+      /**
+       * On a branch that left its base after the count starts (#2379): how much of the drift is the
+       * branch's own, which its PR can clear (codebase_extract since the base, verified, landed), and how
+       * much came before the base, which only a reconcile on the base branch clears. Absent on the base
+       * branch itself, or when the branch left its base before the count starts (then all of it is its own).
+       */
+      branch?: BranchDrift;
       /** How many referenced source files have uncommitted changes; `uncommittedSourceFiles` lists the first. */
       referencedFilesUncommitted: number;
       /** Referenced source files with uncommitted changes. */
@@ -1673,6 +1680,12 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
   if (incomplete === "shallow-clone") {
     rule += ` This repository is a shallow clone whose history stops at ${short(sha)}, so changes before it are not counted.`;
   }
+  const commitsSince = Number.parseInt(countResult.stdout.trim(), 10) || 0;
+  const drifted = matched.length + matchedUncommitted.length > 0;
+  const branch =
+    drifted && !incomplete
+      ? await branchDrift(ctx.git, repo.top, { from, drDir, matched, uncommitted: matchedUncommitted.length, commitsSince }).catch(() => undefined)
+      : undefined;
 
   return {
     status:
@@ -1688,7 +1701,7 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
     ...(uncommittedReconciliation ? { uncommittedReconciliation } : {}),
     ...(lastModelCommit.sha !== sha ? { lastModelCommit } : {}),
     ...(baselineNote ? { note: baselineNote } : {}),
-    commitsSince: Number.parseInt(countResult.stdout.trim(), 10) || 0,
+    commitsSince,
     filesChangedSince: changed.length,
     referencedFilesChanged: matched.length,
     changedSourceFiles: matched,
@@ -1696,10 +1709,73 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
     ...(verified.size > 0
       ? { coveredByVerifiedPlans: { files: verified.size, first: [...verified].slice(0, 10).map(([file, plan]) => ({ file, plan })) } }
       : {}),
+    ...(branch ? { branch } : {}),
     referencedFilesUncommitted: matchedUncommitted.length,
     uncommittedSourceFiles: matchedUncommitted,
     modelUncommitted: modelStatus.ok && modelStatus.stdout.trim().length > 0,
     referencedFiles: referenced.size,
+  };
+}
+
+/** The drift on a branch, split at the commit where it left its base (#2379). */
+export interface BranchDrift {
+  /** The base branch: origin's default branch, else origin/main, origin/master, main, master (as landings stamp). */
+  base: string;
+  /** Where HEAD left the base: what `codebase_extract since` reads from for this branch's PR. */
+  mergeBase: string;
+  /** The branch's own part: referenced files changed on the branch (committed, plus uncommitted edits) and its code commits. */
+  sinceBase: { referencedFilesChanged: number; referencedFilesUncommitted: number; commits: number; files: string[] };
+  /** The part from before the base: referenced files changed only between the count's start and the base, and those commits. */
+  beforeBase: { referencedFilesChanged: number; commits: number };
+}
+
+/**
+ * How the drift splits at the commit where this branch left its base (#2379); undefined on the base
+ * branch, when no base branch is found, or when the branch left the base at or before the count's start.
+ */
+export async function branchDrift(
+  git: GitRunner,
+  top: string,
+  options: { from: string; drDir: string; matched: ChangedSourceFile[]; uncommitted: number; commitsSince: number }
+): Promise<BranchDrift | undefined> {
+  let base: string | undefined;
+  const originHead = await git(["symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD"], top);
+  for (const ref of [originHead.ok ? originHead.stdout.trim() : "", "origin/main", "origin/master", "main", "master"]) {
+    if (!ref) continue;
+    if ((await git(["rev-parse", "--verify", "-q", `${ref}^{commit}`], top)).ok) {
+      base = ref;
+      break;
+    }
+  }
+  if (!base) return undefined;
+  const [mergeBaseResult, headResult] = await Promise.all([git(["merge-base", "HEAD", base], top), git(["rev-parse", "HEAD"], top)]);
+  if (!mergeBaseResult.ok || !headResult.ok) return undefined;
+  const mergeBase = mergeBaseResult.stdout.trim();
+  // On the base branch (or behind it): nothing is a branch's own.
+  if (!mergeBase || mergeBase === headResult.stdout.trim()) return undefined;
+  // The branch left its base at or before the count's start: the whole drift is its own, said as it is.
+  if ((await git(["merge-base", "--is-ancestor", mergeBase, options.from], top)).ok) return undefined;
+  const [diff, count] = await Promise.all([
+    git(["diff", "--name-only", "--no-renames", "-z", mergeBase, "HEAD"], top),
+    git(["rev-list", "--count", `${mergeBase}..HEAD`, "--", ".", `:(exclude)${options.drDir}`], top),
+  ]);
+  if (!diff.ok || !count.ok) return undefined;
+  const onBranch = new Set(splitZ(diff.stdout));
+  const own = options.matched.filter((entry) => onBranch.has(entry.file));
+  const commits = Number.parseInt(count.stdout.trim(), 10) || 0;
+  return {
+    base,
+    mergeBase,
+    sinceBase: {
+      referencedFilesChanged: own.length,
+      referencedFilesUncommitted: options.uncommitted,
+      commits,
+      files: own.slice(0, 10).map((entry) => entry.file),
+    },
+    beforeBase: {
+      referencedFilesChanged: options.matched.length - own.length,
+      commits: Math.max(0, options.commitsSince - commits),
+    },
   };
 }
 
