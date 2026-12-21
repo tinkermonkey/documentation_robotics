@@ -5,7 +5,7 @@
 Automation support for the `dr farm` command group enables unattended operation from cron jobs and CI pipelines. Key features include:
 
 - **Structured JSON output** (`--format json`) for all farm subcommands
-- **Automatic changeset commitment** (`--auto-commit`) for fully-automated pipelines
+- **A sync that reads, not writes**: `dr farm sync` pulls each project and reports what changed; the model changes come from `codebase_extract` in each project
 - **Concurrent processing** (`--concurrency <n>`) for multi-project performance
 - **Lightweight status checks** using commit comparison instead of full diffs
 - **Standardized exit codes** (0 = success, 1 = issues found, 2 = error)
@@ -151,18 +151,19 @@ Options:
 - `--format json` — Structured sync results
 - `--project <name>` — Sync single project
 - `--verbose` — Show per-project details
-- `--dry-run` — Preview changes without creating changesets
-- `--force` — Proceed despite ambiguous file-to-element mappings
+- `--dry-run` — Preview without pulling or recording the sync
+- `--force` — Retired (a warning): sync stages nothing, so there is nothing to force
 - `--output <path>` — Write JSON report to file (`.json` only; any other extension is rejected before the sync runs)
-- `--auto-commit` — **Automatically commit changes** (bypasses staged review step)
+- `--auto-commit` — Retired (a warning): sync stages and commits nothing
 - `--concurrency <n>` — Process up to N projects in parallel (default: 1)
 
-With `--auto-commit`, the model changes are committed to the farm-level git repository only when
-the model belongs to it. An adopted model in another repository (a sibling checkout, or a clone
-inside the farm root with its own `.git`) is synced and committed into its own staging area, but
-the farm-level commit is skipped: the project entry carries `git_committed: false` and a
-`git_warning` (printed on stderr in text mode), and the sync still counts as a success. Commit
-those changes in the model's own repository.
+Sync pulls each project's main checkout, records the commit in the project's `.farm-sync.yaml`
+and reports the files that changed since the last sync. It stages no changeset: a changeset per
+project is the codebase's own as-built record, which `codebase_extract` writes. Each project that
+changed carries `next` in the report, `{ "tool": "codebase_extract", "since": <the previous sync
+commit>, "project": <name> }`. Run that in the project and interpret its cards. How a farm
+summarises changes across its projects, and how they relate (cross-model references), is the
+milestone "Changes planned across farm projects".
 
 ## Cron Job Examples
 
@@ -188,7 +189,7 @@ dr farm validate \
 echo "Farm validation completed: $REPORT_DIR/validation_${TIMESTAMP}.json"
 ```
 
-### Hourly Farm Sync with Auto-Commit
+### Hourly Farm Sync
 
 ```bash
 #!/bin/bash
@@ -201,11 +202,10 @@ LOG_FILE="/var/log/farm-sync.log"
 
 cd "$FARM_ROOT"
 
-# Sync all projects with auto-commit and concurrency
+# Sync all projects with concurrency
 # Retry on failure (common in CI environments)
 dr farm sync \
   --format json \
-  --auto-commit \
   --concurrency 4 \
   2>&1 | tee -a "$LOG_FILE"
 
@@ -268,8 +268,7 @@ jobs:
         run: |
           dr farm sync \
             --format json \
-            --auto-commit \
-            --concurrency 4 \
+                      --concurrency 4 \
             --output sync-report.json
         continue-on-error: true
 
@@ -350,12 +349,11 @@ farm-automation:
     # Install CLI
     - npm install -g @architecture-robotics/cli
 
-    # Sync with auto-commit and capture exit code
+    # Sync and capture exit code
     - |
       dr farm sync \
         --format json \
-        --auto-commit \
-        --concurrency 4 \
+              --concurrency 4 \
         --output sync-report.json
       SYNC_STATUS=$?
 
@@ -475,8 +473,6 @@ The affected entry carries `codebase_error` (codebase folder missing or HEAD unr
     {
       "project": "auth-service",
       "status": "success",
-      "changeCount": 5,
-      "changesetId": "farm-sync-auth-service-1693651430000",
       "filesChanged": {
         "added": ["src/new-endpoint.ts"],
         "modified": ["src/auth-handler.ts"],
@@ -485,21 +481,16 @@ The affected entry carries `codebase_error` (codebase folder missing or HEAD unr
       "ambiguities": 0,
       "commitsBefore": "a1b2c3d",
       "commitsAfter": "x9y8z7w",
-      "autoCommitted": true,
-      "committedChanges": 5,
-      "git_committed": false,
-      "git_warning": "Model '../auth-service/documentation-robotics/model' is outside the farm git repository at /farms/platform: the synced changes were saved but not committed. Commit them in the model's own repository."
+      "next": { "tool": "codebase_extract", "since": "a1b2c3d4e5f6...", "project": "auth-service" }
     }
   ],
   "synced": 1,
-  "failed": 0,
-  "autoCommitted": true
+  "failed": 0
 }
 ```
 
-`git_committed` is `true` when the farm-level repository took the commit, `false` when the farm is
-not a git repository, when git could not be run (then `git_warning` says why), or when the model
-belongs to another repository (adopted model; `git_warning` as above).
+`ambiguities` counts changed files that more than one element's source references name: leads for
+the agent reading the extract, never a reason to skip a file. `next` is absent when nothing changed.
 
 ### `dr farm add --format json`
 
@@ -528,7 +519,7 @@ With `--new-model` on a codebase that holds a model, `model_adopted` is `false`,
 ```bash
 #!/bin/bash
 
-dr farm sync --format json --auto-commit
+dr farm sync --format json
 
 EXIT_CODE=$?
 
@@ -564,12 +555,12 @@ fi
 
 ## Best Practices
 
-1. **Use `--auto-commit` only for fully automated pipelines** where you trust the sync mapping
+1. **Treat the sync report as a to-do list**: run `codebase_extract` with `since` from each project's `next`
 2. **Start with `--concurrency 1`** and gradually increase based on your farm size
 3. **Monitor exit codes** in CI pipelines — use them to trigger downstream actions
 4. **Save JSON reports** to version control or logging systems for audit trails
-5. **Run validation separately** from sync to catch issues before auto-commit
-6. **Test with `--dry-run`** before enabling `--auto-commit` on production farms
+5. **Run validation separately** from sync to catch issues early
+6. **Test with `--dry-run`** before scheduling a sync on a production farm
 7. **Use `--verbose` in CI** for detailed logs if something fails
 8. **Set reasonable timeouts** for cron jobs to prevent overlapping runs
 

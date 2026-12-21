@@ -3912,11 +3912,6 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.farm-sync-engine
-  target: application.applicationfunction.farm-sync-engine-generate-changeset
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.farm-sync-engine
   target: application.applicationfunction.farm-sync-engine-get-current-commit
   predicate: assigned-to
   layer: application
@@ -19751,40 +19746,6 @@
   predicate: depends-on
   layer: application
   category: structural
-- source: application.applicationfunction.farm-sync-engine-generate-changeset
-  target: data-model.objectschema.farm-project
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.farm-sync-engine-generate-changeset
-  target: data-model.objectschema.file-diff-result
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.farm-sync-engine-generate-changeset
-  target: data-model.objectschema.file-element-mapping
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.farm-sync-engine-generate-changeset
-  target: data-model.objectschema.sync-options
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.farm-sync-engine-generate-changeset
-  target: application.applicationfunction.staging-area-manager-create
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.farm-sync-engine-generate-changeset
-  target: application.applicationfunction.staging-area-manager-stage
-  predicate: depends-on
-  layer: application
-  category: structural
 - source: application.applicationfunction.farm-sync-engine-get-current-commit
   target: application.applicationfunction.file-exists
   predicate: depends-on
@@ -19867,11 +19828,6 @@
   category: structural
 - source: application.applicationfunction.farm-sync-engine-sync-project
   target: application.applicationfunction.farm-sync-engine-compute-diff
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.farm-sync-engine-sync-project
-  target: application.applicationfunction.farm-sync-engine-generate-changeset
   predicate: depends-on
   layer: application
   category: structural
@@ -75008,42 +74964,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-hosted-models-962-status-validate-and-sync-8d29eea1
-  target: application.applicationfunction.ensure-dir
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-hosted-models-962-status-validate-and-sync-8d29eea1
-  target: application.applicationfunction.file-exists
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-hosted-models-962-status-validate-and-sync-8d29eea1
-  target: application.applicationservice.farm-add-command
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-hosted-models-962-status-validate-and-sync-8d29eea1
-  target: application.applicationservice.farm-status-command
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-hosted-models-962-status-validate-and-sync-8d29eea1
-  target: application.applicationservice.farm-sync-command
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-hosted-models-962-status-validate-and-sync-8d29eea1
-  target: application.applicationservice.farm-validate-command
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
 - source: testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-add-does-not-warn-when-the-f1a541b1
   target: application.applicationfunction.farm-manifest-create
   predicate: tests
@@ -75130,30 +75050,6 @@
   category: structural
 - source: testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-status-still-reports-a-never-0edb8050
   target: application.applicationservice.farm-status-command
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-sync-auto-commit-reports-a-8c2fcaef
-  target: application.applicationcomponent.farm-sync-engine
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-sync-auto-commit-reports-a-8c2fcaef
-  target: application.applicationfunction.ensure-dir
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-sync-auto-commit-reports-a-8c2fcaef
-  target: application.applicationfunction.farm-manifest-create
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-sync-auto-commit-reports-a-8c2fcaef
-  target: application.applicationservice.farm-sync-command
   predicate: tests
   layer: testing
   targetLayer: application
@@ -75710,30 +75606,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.farm-sync-end-to-end-flow-should-support-auto-commit-configuration-for-model-synchronization
-  target: application.applicationcomponent.farm-sync-engine
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.farm-sync-end-to-end-flow-should-support-auto-commit-configuration-for-model-synchronization
-  target: application.applicationfunction.farm-manifest-create
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.farm-sync-end-to-end-flow-should-support-auto-commit-configuration-for-model-synchronization
-  target: application.applicationfunction.model-load
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.farm-sync-end-to-end-flow-should-support-auto-commit-configuration-for-model-synchronization
-  target: application.applicationservice.farm-sync-command
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
 - source: testing.testcasesketch.farm-sync-end-to-end-flow-should-track-sync-state-across-multiple-syncs
   target: application.applicationcomponent.farm-sync-engine
   predicate: tests
@@ -75813,12 +75685,6 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.farm-sync-engine-should-detect-no-changes-on-subsequent-sync
-  target: application.applicationcomponent.farm-sync-engine
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.farm-sync-engine-should-generate-changeset-from-file-diff-and-mappings
   target: application.applicationcomponent.farm-sync-engine
   predicate: tests
   layer: testing

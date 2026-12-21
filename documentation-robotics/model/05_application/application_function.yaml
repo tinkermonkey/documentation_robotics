@@ -13071,23 +13071,6 @@ application.applicationfunction.farm-sync-engine-compute-diff:
     created_at: 2026-11-20T15:08:21.758Z
     updated_at: 2026-11-20T15:08:21.758Z
     version: 1
-application.applicationfunction.farm-sync-engine-generate-changeset:
-  id: e10c1600-8a31-4db7-8627-5bbaa8894394
-  path: application.applicationfunction.farm-sync-engine-generate-changeset
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: FarmSyncEngine generateChangeset
-  description: Generate a changeset from file-to-element mappings Creates add/update/delete changes based on the diff and mappings Stages changes into the changeset for review before commit
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/core/farm-sync-engine.ts
-        symbol: FarmSyncEngine.generateChangeset
-  metadata:
-    created_at: 2026-11-20T15:08:21.758Z
-    updated_at: 2026-11-20T15:08:21.758Z
-    version: 1
 application.applicationfunction.farm-sync-engine-get-current-commit:
   id: ee5ae27d-4384-4144-80c2-47c73617e7d8
   path: application.applicationfunction.farm-sync-engine-get-current-commit
@@ -13163,7 +13146,7 @@ application.applicationfunction.farm-sync-engine-sync-project:
   type: applicationfunction
   layer_id: application
   name: FarmSyncEngine syncProject
-  description: Execute a complete sync operation for a project, against its main checkout (the project's repository path); linked worktrees are not synced.
+  description: Pull a project's main checkout, record the commit, and report the files that changed since the last sync, the elements whose source references name them (leads, never staged) and the codebase_extract call (since=<previous sync commit>) that reads the change into an as-built record. Stages no changeset (#2091).
   source_reference:
     provenance: extracted
     locations:
@@ -13171,8 +13154,8 @@ application.applicationfunction.farm-sync-engine-sync-project:
         symbol: FarmSyncEngine.syncProject
   metadata:
     created_at: 2026-11-20T15:08:21.758Z
-    updated_at: 2026-11-20T15:08:21.758Z
-    version: 1
+    updated_at: 2026-12-21T20:22:24.968Z
+    version: 2
 application.applicationfunction.farm-sync-state-clear-ambiguities:
   id: a5603e5c-1312-423f-80d8-d4794d9969f8
   path: application.applicationfunction.farm-sync-state-clear-ambiguities
