@@ -1,0 +1,10 @@
+id: changeset-1797892509217-yymrp8rdw
+name: one-verdict-reporting
+description: "#2389 unreferenced changed files lead and model-check onChangedFiles; #2403 group suggested_to_check; #2404 constant-path not a client candidate; #2415 cite visibility table reasons on cards and not-checked notes. Behaviour changes in existing functions; no new elements expected."
+created: 2026-12-21T22:35:09.288Z
+modified: 2026-12-21T22:56:53.903Z
+status: committed
+baseSnapshot: v2:sha256:c3c822e8cdac58a25b47d64231e6bbdf32e041149819a17a0813b1e339216b7b
+origin:
+  kind: plan
+purpose: plan

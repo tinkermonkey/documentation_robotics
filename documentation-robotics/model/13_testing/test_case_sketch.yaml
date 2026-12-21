@@ -42482,6 +42482,24 @@ testing.testcasesketch.layer-verify-1082-sorts-data-store-collections-into-match
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.leads-elements-sourced-to-a-changed-file-the-pr-leaves-alone-and-changed-files-no-element-35fe2002:
+  id: d5ed44a2-a931-4617-a074-e5b6387dae1e
+  path: testing.testcasesketch.leads-elements-sourced-to-a-changed-file-the-pr-leaves-alone-and-changed-files-no-element-35fe2002
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "leads: elements sourced to a changed file the PR leaves alone, and changed files no element references (#2389)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.test.mjs
+        symbol: "leads: elements sourced to a changed file the PR leaves alone, and changed files no element references (#2389)"
+  metadata:
+    created_at: 2026-12-21T22:52:24.119Z
+    updated_at: 2026-12-21T22:52:24.119Z
+    version: 1
 testing.testcasesketch.legacy-viewer-reason-gives-the-start-up-sweeps-reason-for-keeping-a-viewer-or-unused-when-the-next-41de6977:
   id: 1934b526-f87e-499d-974b-cd82e0b6521a
   path: testing.testcasesketch.legacy-viewer-reason-gives-the-start-up-sweeps-reason-for-keeping-a-viewer-or-unused-when-the-next-41de6977
@@ -55828,6 +55846,24 @@ testing.testcasesketch.reading-the-model-through-the-active-changeset-reloads-th
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.reason-for-2415-a-row-that-says-no-gives-its-reason-a-row-that-says-yes-or-none-gives-undefined:
+  id: 80c94c77-b31b-4c40-9148-b19383496b98
+  path: testing.testcasesketch.reason-for-2415-a-row-that-says-no-gives-its-reason-a-row-that-says-yes-or-none-gives-undefined
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reasonFor (#2415) a row that says no gives its reason; a row that says yes, or none, gives undefined
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/extraction-visibility-table.test.ts
+        symbol: "reasonFor (#2415): cards and verify cite the table's own reason > a row that says no gives its reason; a row that says yes, or none, gives undefined"
+  metadata:
+    created_at: 2026-12-21T22:52:24.119Z
+    updated_at: 2026-12-21T22:52:24.119Z
+    version: 1
 testing.testcasesketch.record-behind-does-not-count-a-commit-that-touches-only-drs-own-folders-landing-a-plan-commits-those:
   id: 0e580ef4-72b9-4b6c-b33a-a8afccd5a80e
   path: testing.testcasesketch.record-behind-does-not-count-a-commit-that-touches-only-drs-own-folders-landing-a-plan-commits-those
@@ -63229,6 +63265,24 @@ testing.testcasesketch.suggest-next-step-with-an-as-built-changeset-active-final
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.suggested-to-check-grouping-2403-groups-suggestions-by-rule-and-kind-counted-with-a-sample-instead-852d2a5d:
+  id: 99376467-8822-419c-952d-64a49aad613b
+  path: testing.testcasesketch.suggested-to-check-grouping-2403-groups-suggestions-by-rule-and-kind-counted-with-a-sample-instead-852d2a5d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: suggested_to_check grouping (#2403) groups suggestions by rule and kind, counted with a sample, instead of listing thousands
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-paging.test.ts
+        symbol: suggested_to_check grouping (#2403) > groups suggestions by rule and kind, counted with a sample, instead of listing thousands
+  metadata:
+    created_at: 2026-12-21T22:52:24.119Z
+    updated_at: 2026-12-21T22:52:24.119Z
     version: 1
 testing.testcasesketch.suggested-updates-is-a-list-even-when-empty-1992-a-run-says-suggested-updates-total-0-and-list-fd7dd2e7:
   id: 1f16c182-863a-4eac-a1da-43020680dbd6
