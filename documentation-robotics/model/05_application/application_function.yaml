@@ -2719,6 +2719,23 @@ application.applicationfunction.block-of-run:
     created_at: 2026-11-20T15:08:20.627Z
     updated_at: 2026-11-20T15:08:20.627Z
     version: 1
+application.applicationfunction.branch-drift:
+  id: 3bb72cf7-67fd-4ae0-81c7-262eea038b18
+  path: application.applicationfunction.branch-drift
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: branchDrift
+  description: Splits code drift on a branch into the branch's own (changed since its merge base with the default branch) and the drift from before the base, which only a reconcile on the base branch clears.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: branchDrift
+  metadata:
+    created_at: 2026-12-21T21:38:55.488Z
+    updated_at: 2026-12-21T21:38:55.488Z
+    version: 1
 application.applicationfunction.bridge-headers:
   id: 1cb8e6a8-dc5c-4f16-ad07-79e9f1a42753
   path: application.applicationfunction.bridge-headers
@@ -7112,6 +7129,23 @@ application.applicationfunction.codebase-verify-interpret:
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
     updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+application.applicationfunction.collect-bridge:
+  id: 3126f123-1479-4e0c-8446-f2e457cd32d0
+  path: application.applicationfunction.collect-bridge
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: collectBridge
+  description: "project_status's server.bridge: this session's own dr mcp bridge (its CLI version and the one installed beside it, from the headers it sends), and whether it is behind; a bridge from before CLI 0.23.0 sends none and is reported as such."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: collectBridge
+  metadata:
+    created_at: 2026-12-21T21:38:55.488Z
+    updated_at: 2026-12-21T21:38:55.488Z
     version: 1
 application.applicationfunction.collect-changesets:
   id: b85072e4-9952-4fe6-9975-a16277b972e2
@@ -15970,6 +16004,23 @@ application.applicationfunction.grouped-qualified-name:
   metadata:
     created_at: 2026-11-20T15:07:11.555Z
     updated_at: 2026-11-20T15:07:11.555Z
+    version: 1
+application.applicationfunction.hand-over-central-process:
+  id: 67ec486e-968b-460d-a6a4-961ef82dfe4f
+  path: application.applicationfunction.hand-over-central-process
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: handOverCentralProcess
+  description: "The central process's side of a restart: refuses new DrBot turns, waits for a quiet moment with no request or turn in flight (up to the wait asked), then closes to new work, removes its record and answers with what it waited for; the process exits after answering. With no quiet moment in the wait it resumes serving and says what kept it."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/central-lifetime.ts
+        symbol: handOverCentralProcess
+  metadata:
+    created_at: 2026-12-21T21:38:55.488Z
+    updated_at: 2026-12-21T21:38:55.488Z
     version: 1
 application.applicationfunction.hand-over-if-upgraded:
   id: 7ef6a985-12a9-49cc-82f0-61556ad716f2
@@ -29683,6 +29734,25 @@ application.applicationfunction.response-parser-parse-layer-review:
     created_at: 2026-11-20T15:05:21.255Z
     updated_at: 2026-11-20T15:05:21.255Z
     version: 1
+application.applicationfunction.restart-central-process:
+  id: aacb0f50-b8f7-4d69-8ead-dea2c7f7dd42
+  path: application.applicationfunction.restart-central-process
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: restartCentralProcess
+  description: "dr serve --restart: asks the running central process to hand over (it drains and gives up its record), then starts a process on this CLI on the same port with the same token, holding the starting marker so bridges that reconnect meanwhile wait for it; a process too old to hand over is superseded beside it, and an idle one stopped. Reports what it waited for, or what kept the old process serving."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/serve.ts
+        symbol: restartCentralProcess
+      - file: cli/src/server/restart-central.ts
+        symbol: restartCentralProcess
+  metadata:
+    created_at: 2026-12-21T21:38:55.488Z
+    updated_at: 2026-12-21T21:38:55.488Z
+    version: 1
 application.applicationfunction.restarts-itself-when-stale:
   id: 4395c7c4-c98e-4711-8044-d4bf7d7729d8
   path: application.applicationfunction.restarts-itself-when-stale
@@ -38469,6 +38539,23 @@ application.applicationfunction.watch-running-code:
   metadata:
     created_at: 2026-11-25T17:18:22.817Z
     updated_at: 2026-11-25T17:18:22.817Z
+    version: 1
+application.applicationfunction.watch-state-dir:
+  id: d4b9f7c3-273c-4690-9688-fc18a54235fb
+  path: application.applicationfunction.watch-state-dir
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: watchStateDir
+  description: An isolated central process (DR_STATE_DIR) exits when its state directory is removed, so a test run that deleted it never leaves a server behind (#2350).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/central-lifetime.ts
+        symbol: watchStateDir
+  metadata:
+    created_at: 2026-12-21T21:38:55.488Z
+    updated_at: 2026-12-21T21:38:55.488Z
     version: 1
 application.applicationfunction.watch-viewer-lifetime:
   id: 968c4d76-952b-464a-95a7-c41ede05ee63

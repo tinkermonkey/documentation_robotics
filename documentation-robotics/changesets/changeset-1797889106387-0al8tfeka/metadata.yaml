@@ -1,0 +1,21 @@
+id: changeset-1797889106387-0al8tfeka
+name: 2369-graceful-restart-and-stale-process-status
+description: |-
+  Restart the shared DR process onto the installed CLI without dropping other sessions' work, name a stale process and its fix everywhere, stop `dr serve` spinning when stderr closes, and stop project_status gating a PR on drift from before its base (#2369, #2350, #2365, #2227, #2379).
+
+  **In scope:**
+  - `dr serve --restart [--wait <s>] [--json]` (the command the homelab install playbook runs): drains the running process (no new DrBot turns, waits for a quiet moment with no request or turn in flight), which then gives up its record and exits; a process on the installed CLI starts on the same port with the same token, and bridges and tabs reconnect. A process too old to drain is superseded beside it (as #2181 does). A drain that finds no quiet moment within the wait leaves the old process serving and says what kept it.
+  - `POST /server/handover` on the central process; `/health` says `handover: true`.
+  - Refusals and status name the stale process (the shared DR process with pid and port, or this session's own dr mcp) and the fix (`dr serve --restart`; never `dr serve --stop`). `model_update` keeps the refusal instead of "Failed to persist changes".
+  - The `dr mcp` bridge tells the central process its own CLI version and the one installed beside it; project_status reports `server.bridge` and calls the shared process stale when the bridge's installed CLI is newer.
+  - serve-entry: ignores EPIPE on stdout/stderr, a hard timeout on shutdown, a second signal exits at once; an isolated process exits when its state dir disappears; e2e-server.sh kills its process group.
+  - project_status codeDrift: the drift on a branch is split into the branch's own (since its merge base with the default branch) and from before the base; a review on a branch is gated only on its own, and the info names the one step (a reconcile on the base branch) that clears the rest.
+
+  **Done when:** unit and integration tests cover each, and a restart against an isolated server (own port and state dir) keeps its port and token while an MCP session reconnects.
+created: 2026-12-21T21:38:26.470Z
+modified: 2026-12-21T22:16:08.863Z
+status: committed
+baseSnapshot: v2:sha256:7669ed456d6e633ae035e44089e8caf182ad785be1159a17128ab0ad3474b232
+origin:
+  kind: plan
+purpose: plan
