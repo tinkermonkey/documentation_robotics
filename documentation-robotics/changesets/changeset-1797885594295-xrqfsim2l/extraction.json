@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797885594295-xrqfsim2l",
+  "changesetName": "extract-e578abe..21feb3a",
+  "gitHead": "21feb3a3c0fb83dced6913836d4242000fffe0dd",
+  "since": "e578abe9",
+  "base": "e578abe99be00d441338a545d832a0db52a70472",
+  "layers": [
+    "application",
+    "data-model"
+  ],
+  "writtenAt": "2026-12-21T20:41:48.576Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.cbm-ignored",
+      "file": "cli/src/analyzers/range-coverage.ts",
+      "symbol": "cbmIgnored",
+      "name": "cbmIgnored",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.range-coverage",
+      "file": "cli/src/analyzers/range-coverage.ts",
+      "symbol": "rangeCoverage",
+      "name": "rangeCoverage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.alternatives-from",
+      "file": "cli/src/analyzers/shared-use.ts",
+      "symbol": "alternativesFrom",
+      "name": "alternativesFrom",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.shared-use-of",
+      "file": "cli/src/analyzers/shared-use.ts",
+      "symbol": "sharedUseOf",
+      "name": "sharedUseOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staged-changeset-storage-list-metadata",
+      "file": "cli/src/core/staged-changeset-storage.ts",
+      "symbol": "StagedChangesetStorage.listMetadata",
+      "name": "StagedChangesetStorage.listMetadata",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.range-coverage",
+      "file": "cli/src/analyzers/range-coverage.ts",
+      "symbol": "RangeCoverage",
+      "name": "RangeCoverage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.shared-use",
+      "file": "cli/src/analyzers/shared-use.ts",
+      "symbol": "SharedUse",
+      "name": "SharedUse",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.staged-changeset-storage::assigned-to::application.applicationfunction.staged-changeset-storage-list-metadata",
+    "application.applicationcomponent.staging-area-manager::assigned-to::application.applicationfunction.staging-area-manager-verifications-of",
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.changeset-adopt-unplanned-handler",
+    "application.applicationfunction.alternatives-from::accesses::data-model.objectschema.spec-criteria",
+    "application.applicationfunction.classify-tier0::accesses::data-model.objectschema.card-facts",
+    "application.applicationfunction.plan-elements::depends-on::application.applicationfunction.same-file-elements-evidence",
+    "application.applicationfunction.plan-elements::depends-on::application.applicationfunction.same-file-note",
+    "application.applicationfunction.plan-elements::depends-on::application.applicationfunction.shared-use-of",
+    "application.applicationfunction.range-coverage::accesses::data-model.objectschema.range-coverage",
+    "application.applicationfunction.same-file-elements-evidence::accesses::data-model.objectschema.graph-element",
+    "application.applicationfunction.shared-use-of::accesses::data-model.objectschema.card-facts",
+    "application.applicationfunction.shared-use-of::accesses::data-model.objectschema.shared-use",
+    "application.applicationfunction.staged-changeset-storage-list-metadata::accesses::application.dataobject.changeset",
+    "application.applicationfunction.staged-changeset-storage-list-metadata::accesses::data-model.objectschema.staged-changeset-data",
+    "application.applicationfunction.staged-changeset-storage-list-metadata::depends-on::application.applicationfunction.parse-changeset-file",
+    "application.applicationfunction.staged-changeset-storage-list-metadata::depends-on::application.applicationfunction.purpose-fields",
+    "application.applicationfunction.staged-changeset-storage-list-metadata::depends-on::application.applicationfunction.read-origin",
+    "application.applicationfunction.staged-changeset-storage-list-metadata::depends-on::application.applicationfunction.read-purpose",
+    "application.applicationfunction.staging-area-manager-load::depends-on::application.applicationfunction.staged-changeset-storage-list-metadata",
+    "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2174-with-no-plan-named-and-the-as-built-changeset-057c0d13::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2175-an-element-sourced-to-a-file-the-range-changed-aa19113e::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationcomponent.staging-area-manager"
+  ],
+  "suggestedDeletes": []
+}
