@@ -804,7 +804,13 @@ program
   .option("--port <num>", "Where the port search starts when it starts the process (default: 8080)")
   .option("--foreground", "Run attached to this terminal instead of detached")
   .option("--status", "Show the running process's record and health, or that none runs")
-  .option("--stop", "Stop the running process and wait until it is gone")
+  .option("--stop", "Stop the running process and wait until it is gone (ends every session's tabs and DrBot turns)")
+  .option(
+    "--restart",
+    "Move the running process onto this CLI without dropping other sessions' work: it finishes what is in flight, " +
+      "hands over its port and token, and sessions reconnect (run after installing a new dr)"
+  )
+  .option("--wait <seconds>", "With --restart: the longest to wait for nothing to be in flight (default 300)")
   .option("--viewer-path <path>", "Serve a custom viewer build instead of the bundled one (when it starts the process)")
   .option("--with-danger", "Let chat land and delete changesets (when it starts the process)")
   .option("--read-only", "Limit chat to reading the model (when it starts the process)")
@@ -829,6 +835,8 @@ Examples:
   $ dr serve --port 9000
   $ dr serve --read-only --viewer-path ./dist/embedded/dr-viewer-bundle
   $ dr serve --status
+  $ dr serve --restart
+  $ dr serve --restart --wait 600 --json
   $ dr serve --stop
   $ (umask 077; openssl rand -hex 24 > ./e2e/token)
   $ DR_FARM_PATH=./e2e/farm dr serve --foreground --json --state-dir ./e2e/state --port 8099 --token-file ./e2e/token
@@ -850,7 +858,15 @@ and no request. A second start for the same farm is refused.
 
 --port, --viewer-path, --with-danger and --read-only apply to the process this
 command starts; dr visualize passes its own start-only options here when it
-starts the process. Chat stages model changes in a changeset by default.`
+starts the process. Chat stages model changes in a changeset by default.
+
+After installing a new dr, run dr serve --restart: the process stops taking
+DrBot turns, waits for a moment with nothing in flight (--wait, default 300
+seconds), and hands its port and token to a process on the new CLI; browser
+tabs and dr mcp sessions reconnect to it. Exit code 1 means it was kept
+serving (still busy): nothing was cut, try again later. An older process that
+can't hand over is replaced when idle, or gets a new process beside it.
+dr serve --stop ends every session's tabs and DrBot turns.`
   )
   .action(async (options) => {
     const { serveCommand } = await import("./commands/serve.js");
@@ -859,6 +875,8 @@ starts the process. Chat stages model changes in a changeset by default.`
       foreground: options.foreground === true,
       status: options.status === true,
       stop: options.stop === true,
+      restart: options.restart === true,
+      ...(options.wait !== undefined ? { wait: options.wait } : {}),
       viewerPath: options.viewerPath,
       withDanger: options.withDanger === true,
       readOnly: options.readOnly === true,

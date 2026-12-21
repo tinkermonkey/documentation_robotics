@@ -42,6 +42,7 @@ import { loadFarm, ProjectRegistry, resolveFarm } from "./core/project-registry.
 import { entryRunOptionsFromEnv, readTokenFile, restartsItselfWhenStale, startOptionsFromEnv } from "./commands/serve.js";
 import { resolveChatMode } from "./commands/visualize.js";
 import { getErrorMessage } from "./utils/errors.js";
+import { createProcessShutdown } from "./server/serve-process-exit.js";
 import { getCliVersion } from "./utils/spec-version.js";
 import { describeRunningCodeDrift, enableRunningCodeGuard, watchRunningCode } from "./utils/running-code.js";
 
@@ -69,23 +70,23 @@ function positiveInt(raw: string | undefined): number | undefined {
 }
 
 let running: CentralProcess | null = null;
-let shuttingDown = false;
 
-async function shutdown(exitCode: number): Promise<void> {
-  if (shuttingDown) return;
-  shuttingDown = true;
-  try {
+// Stops once, by a deadline, and a second signal exits at once (#2350).
+const stopping = createProcessShutdown({
+  stop: async () => {
     // process.exit follows: the file watchers are left to it (#1235).
     if (running) await running.stop({ processExiting: true });
     if (isTelemetryEnabled) {
       const { shutdownTelemetry } = await import("./telemetry/index.js");
       await shutdownTelemetry();
     }
-  } catch (error) {
-    console.error(`[serve] Error while stopping: ${getErrorMessage(error)}`);
-  } finally {
-    process.exit(exitCode);
-  }
+  },
+  exit: (code) => process.exit(code),
+  log: (line) => console.error(line),
+});
+
+function shutdown(exitCode: number): Promise<void> {
+  return stopping.shutdown(exitCode);
 }
 
 /** One line a script reads on stdout once the process serves (`--foreground --json`), as JSON. */
@@ -122,14 +123,12 @@ async function main(): Promise<void> {
     console.log("[serve] SIGTERM: stopping");
     void shutdown(0);
   });
-  process.on("uncaughtException", (error) => {
-    console.error("[serve] Uncaught exception:", error);
-    void shutdown(1);
-  });
-  process.on("unhandledRejection", (reason) => {
-    console.error("[serve] Unhandled rejection:", reason);
-    void shutdown(1);
-  });
+  // A closed stdout or stderr (the terminal or the pipe that read them went away) is not a reason to
+  // stop, and must never feed the uncaught-exception handler a new EPIPE for each line it logs (#2350).
+  process.stdout.on("error", () => {});
+  process.stderr.on("error", () => {});
+  process.on("uncaughtException", (error) => stopping.onUncaught("Uncaught exception", error));
+  process.on("unhandledRejection", (reason) => stopping.onUncaught("Unhandled rejection", reason));
 
   if (isTelemetryEnabled) {
     try {
@@ -166,6 +165,20 @@ async function main(): Promise<void> {
       cliVersion: getCliVersion(),
       staleCheck: code.check,
       restartWhenStale: restartsItselfWhenStale(start, run),
+      // An isolated process stops once its state directory is gone, an attached one once its terminal's
+      // dr serve is: nothing could find or stop it after that (#2350).
+      lifeline: {
+        ...(process.env.DR_STATE_DIR ? { stateDir: process.env.DR_STATE_DIR } : {}),
+        ...(run.foreground && positiveInt(process.env.DR_SERVE_LAUNCHER_PID) !== undefined
+          ? { launcherPid: positiveInt(process.env.DR_SERVE_LAUNCHER_PID) }
+          : {}),
+      },
+      startedWith: {
+        ...(run.foreground ? { foreground: true as const } : {}),
+        ...(start.viewerPath ? { viewerPath: start.viewerPath } : {}),
+        ...(start.withDanger ? { withDanger: true as const } : {}),
+        ...(start.readOnly ? { readOnly: true as const } : {}),
+      },
       onIdleExit: () => void shutdown(0),
     });
     if (run.readyJson) {
@@ -183,7 +196,6 @@ async function main(): Promise<void> {
   } catch (error) {
     if (error instanceof CentralProcessRunningError) {
       console.error(`[serve] ${error.message}`);
-      shuttingDown = true;
       process.exit(EXIT_ALREADY_RUNNING);
     }
     console.error(`[serve] Could not start: ${getErrorMessage(error)}`);

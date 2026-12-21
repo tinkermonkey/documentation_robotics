@@ -20,7 +20,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync, unlinkSync } from "node:fs";
 import { chmod, mkdir, readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import type { ServerRecord } from "../core/checkout-types.js";
@@ -117,6 +117,15 @@ export function parseServerRecord(text: string): ServerRecord | null {
   };
   if (r.launcherPid !== undefined) record.launcherPid = r.launcherPid as number;
   if (r.restartsWhenStale === false) record.restartsWhenStale = false;
+  if (typeof r.startedWith === "object" && r.startedWith !== null) {
+    const w = r.startedWith as Record<string, unknown>;
+    const startedWith: NonNullable<ServerRecord["startedWith"]> = {};
+    if (w.foreground === true) startedWith.foreground = true;
+    if (typeof w.viewerPath === "string" && w.viewerPath) startedWith.viewerPath = w.viewerPath;
+    if (w.withDanger === true) startedWith.withDanger = true;
+    if (w.readOnly === true) startedWith.readOnly = true;
+    record.startedWith = startedWith;
+  }
   return record;
 }
 
@@ -183,6 +192,36 @@ export async function removeServerRecord(farmRoot: string, options: RemoveServer
     await unlink(serverTokenPath(farmRoot, env)).catch(() => {});
   }
   return true;
+}
+
+/**
+ * removeServerRecord, done at once (no await): a handover gives up its record in the same turn as it
+ * closes to new work, so no caller can find the record of a process that already refuses it (#2369).
+ * Only the record of `pid`; false when the record names another process or can't be removed.
+ */
+export function removeServerRecordSync(farmRoot: string, options: { env?: NodeJS.ProcessEnv; pid: number }): boolean {
+  const env = options.env ?? process.env;
+  const path = serverRecordPath(farmRoot, env);
+  let current: ServerRecord | null = null;
+  try {
+    current = parseServerRecord(readFileSync(path, "utf8"));
+  } catch {
+    // Missing or unreadable: nothing of ours to remove, but the token file below may still be.
+  }
+  if (current !== null && current.pid !== options.pid) return false;
+  let removed = false;
+  try {
+    unlinkSync(path);
+    removed = true;
+  } catch {
+    // Already gone.
+  }
+  try {
+    unlinkSync(serverTokenPath(farmRoot, env));
+  } catch {
+    // Already gone.
+  }
+  return removed;
 }
 
 export interface SweepServerRecordsOptions {

@@ -9,7 +9,10 @@
  *                          also used only when it starts the process (`dr visualize` passes its
  *                          start-only options here through ensureCentralServer)
  *   dr serve --status      the running process's record and health, or "not running"
- *   dr serve --stop        stop it, and wait until it is gone
+ *   dr serve --stop        stop it, and wait until it is gone (ends every session's tabs and DrBot turns)
+ *   dr serve --restart [--wait <s>]
+ *                          move it onto this CLI without dropping other sessions' work: it hands over
+ *                          its port and token once nothing is in flight (server/restart-central.ts, #2369)
  *   dr serve --state-dir <dir>
  *                          an isolated process (a test suite's, or a CLI run from source): its
  *                          record, token and log in <dir>, no sweep, --port exact (#1376, #1369)
@@ -32,7 +35,7 @@ import type { ServerRecord } from "../core/checkout-types.js";
 import { ProjectRegistry, resolveFarm, type FarmLocation } from "../core/project-registry.js";
 import type { CentralHealth } from "../server/central-server-contract.js";
 import type { CentralStartOptions } from "../server/central-mcp-contract.js";
-import { EXIT_ALREADY_RUNNING } from "../server/central-lifetime.js";
+import { DEFAULT_HANDOVER_WAIT_MS, EXIT_ALREADY_RUNNING } from "../server/central-lifetime.js";
 import {
   ensureServerRecordDir,
   farmHash,
@@ -59,6 +62,10 @@ export interface ServeOptions {
   foreground?: boolean;
   status?: boolean;
   stop?: boolean;
+  /** Move the running process onto this CLI without dropping what other sessions are doing (#2369). */
+  restart?: boolean;
+  /** With restart: the longest the running process waits for nothing to be in flight, in seconds. */
+  wait?: string;
   json?: boolean;
   /** An isolated process's state directory: its record, token and log; no sweep; the exact port. */
   stateDir?: string;
@@ -111,6 +118,8 @@ export interface SpawnEntryOptions extends Omit<CentralStartOptions, "port"> {
   logPath?: string;
   /** The pid of an older process of the farm to take the record over from, leaving it running (#2181). */
   supersedes?: number;
+  /** Started by `dr serve --restart` on its predecessor's port and token (#2369). */
+  handover?: boolean;
 }
 
 export interface SpawnedEntry {
@@ -151,6 +160,7 @@ export const SERVE_START_ENV = {
   readyJson: "DR_SERVE_READY_JSON",
   foreground: "DR_SERVE_FOREGROUND",
   supersedes: "DR_SERVE_SUPERSEDES",
+  handover: "DR_SERVE_HANDOVER",
 } as const;
 
 /** How serve-entry runs beyond the start options it shares with dr visualize: read from its environment. */
@@ -163,6 +173,11 @@ export interface EntryRunOptions {
   foreground: boolean;
   /** The pid of an older process of the farm this one takes the record over from and leaves running (#2181). */
   supersedes?: number;
+  /**
+   * Started by `dr serve --restart` on the port and with the token of the process it replaces (#2369):
+   * the exact port and token file are the handover's, not options of its own.
+   */
+  handover?: boolean;
 }
 
 /**
@@ -172,8 +187,10 @@ export interface EntryRunOptions {
  */
 export function restartsItselfWhenStale(start: CentralStartOptions, run: EntryRunOptions): boolean {
   const customised =
-    start.port !== undefined || !!start.viewerPath || !!start.withDanger || !!start.readOnly;
-  return !run.foreground && !customised && !run.exactPort && !run.tokenFile && run.sweep;
+    !!start.viewerPath || !!start.withDanger || !!start.readOnly || (!run.handover && start.port !== undefined);
+  // A restart's process keeps its predecessor's port and token: that is no option of its own (#2369).
+  const ownPortOrToken = !run.handover && (run.exactPort || !!run.tokenFile);
+  return !run.foreground && !customised && !ownPortOrToken && run.sweep;
 }
 
 /** The run options serve-entry reads from its environment (what spawnServeEntry set). */
@@ -186,6 +203,7 @@ export function entryRunOptionsFromEnv(env: NodeJS.ProcessEnv): EntryRunOptions 
     readyJson: env[SERVE_START_ENV.readyJson] === "1",
     foreground: env[SERVE_START_ENV.foreground] === "1",
     ...(Number.isInteger(supersedes) && supersedes > 0 ? { supersedes } : {}),
+    ...(env[SERVE_START_ENV.handover] === "1" ? { handover: true } : {}),
   };
 }
 
@@ -260,6 +278,7 @@ export function serveEntryEnv(options: SpawnEntryOptions): NodeJS.ProcessEnv {
   if (options.readyJson) env[SERVE_START_ENV.readyJson] = "1";
   if (options.foreground) env[SERVE_START_ENV.foreground] = "1";
   if (options.supersedes !== undefined) env[SERVE_START_ENV.supersedes] = String(options.supersedes);
+  if (options.handover) env[SERVE_START_ENV.handover] = "1";
   return env;
 }
 
@@ -374,7 +393,17 @@ function parsePort(raw: string | undefined): number | undefined {
   return port;
 }
 
-function tail(path: string | undefined, lines = 20): string {
+/** --wait in seconds as ms (default: DEFAULT_HANDOVER_WAIT_MS). */
+function parseWait(raw: string | undefined): number {
+  if (raw === undefined) return DEFAULT_HANDOVER_WAIT_MS;
+  const seconds = Number(raw);
+  if (!/^\d+(\.\d+)?$/.test(raw.trim()) || !Number.isFinite(seconds) || seconds < 0) {
+    throw new CLIError(`Invalid --wait: ${raw}. Give the seconds to wait, 0 or more.`);
+  }
+  return seconds * 1000;
+}
+
+export function tail(path: string | undefined, lines = 20): string {
   if (!path) return "";
   try {
     return readFileSync(path, "utf8").trimEnd().split("\n").slice(-lines).join("\n");
@@ -390,7 +419,7 @@ function confirmedServer(record: ServerRecord, health: CentralHealth | null, dep
   return command !== null && /serve-entry\.(?:js|ts)(?:\s|$)/.test(command);
 }
 
-async function waitUntil(check: () => boolean | Promise<boolean>, timeoutMs: number, deps: ServeDeps): Promise<boolean> {
+export async function waitUntil(check: () => boolean | Promise<boolean>, timeoutMs: number, deps: ServeDeps): Promise<boolean> {
   const deadline = deps.now() + timeoutMs;
   for (;;) {
     if (await check()) return true;
@@ -407,7 +436,12 @@ export async function serveCommand(options: ServeOptions, overrides: Partial<Ser
   const deps: ServeDeps = stateDir ? { ...base, env: { ...base.env, DR_STATE_DIR: stateDir } } : base;
   const json = options.json ?? isJson();
 
-  const modes = [options.status && "--status", options.stop && "--stop", options.foreground && "--foreground"].filter(Boolean);
+  const modes = [
+    options.status && "--status",
+    options.stop && "--stop",
+    options.restart && "--restart",
+    options.foreground && "--foreground",
+  ].filter(Boolean);
   if (modes.length > 1) throw new CLIError(`${modes.join(" and ")} don't go together.`);
   const startOnly = [
     options.port !== undefined && "--port",
@@ -417,7 +451,8 @@ export async function serveCommand(options: ServeOptions, overrides: Partial<Ser
     options.tokenFile !== undefined && "--token-file",
     options.sweep === false && "--no-sweep",
   ].filter(Boolean);
-  if ((options.status || options.stop) && startOnly.length > 0) {
+  if (options.wait !== undefined && !options.restart) throw new CLIError("--wait goes with --restart.");
+  if ((options.status || options.stop || options.restart) && startOnly.length > 0) {
     throw new CLIError(`${startOnly.join(", ")} ${startOnly.length === 1 ? "is" : "are"} used only when dr serve starts the process.`);
   }
   const port = parsePort(options.port);
@@ -448,6 +483,21 @@ export async function serveCommand(options: ServeOptions, overrides: Partial<Ser
       ["Point DR_FARM_PATH at the test's farm (or run inside a folder holding a farm.yaml)."]
     );
   }
+  if (options.restart) {
+    const { restartCentralProcess, describeRestart } = await import("../server/restart-central.js");
+    const outcome = await restartCentralProcess({
+      farm,
+      waitMs: parseWait(options.wait),
+      isolated: stateDir !== undefined,
+      deps,
+    });
+    if (json) deps.out(JSON.stringify(outcome, null, 2));
+    else for (const line of describeRestart(outcome)) deps.out(line);
+    // Kept serving (something was still running when the wait ran out): nothing was restarted, and a script can try again.
+    if (outcome.outcome === "kept") process.exitCode = 1;
+    return;
+  }
+
   const running = await deps.findRunningServer(farm.root, { env: deps.env });
 
   if (options.status) {
@@ -516,7 +566,7 @@ export async function serveCommand(options: ServeOptions, overrides: Partial<Ser
     throw new CLIError(
       `A DR process already serves ${farm.root}: pid ${running.record.pid}, ${link}`,
       1,
-      ["dr serve --status shows it; dr serve --stop stops it."]
+      ["dr serve --status shows it; dr serve --restart moves it onto this CLI without dropping what other sessions are doing."]
     );
   }
 

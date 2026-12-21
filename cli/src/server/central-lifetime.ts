@@ -24,13 +24,26 @@
  */
 
 import { randomBytes, randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
 import { isPortFree } from "../commands/visualize.js";
 import { loadFarm, ProjectRegistry, type FarmLocation } from "../core/project-registry.js";
-import type { ServerRecord } from "../core/checkout-types.js";
+import type { ServerRecord, ServerStartedWith } from "../core/checkout-types.js";
 import { isProcessAlive } from "../utils/process-liveness.js";
-import type { CentralActivity, CentralServer, CentralServerOptions, StartCentralServer } from "./central-server-contract.js";
+import type {
+  CentralActivity,
+  CentralServer,
+  CentralServerOptions,
+  HandoverResult,
+  StartCentralServer,
+} from "./central-server-contract.js";
 import { sweepPerProjectViewers, type PerProjectViewerSweep, type SweepPerProjectViewersOptions } from "./legacy-viewer-sweep.js";
-import { findRunningServer, removeServerRecord, sweepServerRecords, writeServerRecord } from "./server-record.js";
+import {
+  findRunningServer,
+  removeServerRecord,
+  removeServerRecordSync,
+  sweepServerRecords,
+  writeServerRecord,
+} from "./server-record.js";
 import { viewerSetting } from "./viewer-settings.js";
 import { canonicalProjectRoot } from "./viewer-registry.js";
 import { describeRunningCodeDrift, type RunningCodeDrift } from "../utils/running-code.js";
@@ -191,6 +204,63 @@ export function watchCentralIdle(options: CentralIdleOptions): CentralIdleWatch 
 }
 
 // ---------------------------------------------------------------------------------------------
+// What the process lives by
+// ---------------------------------------------------------------------------------------------
+
+export interface StateDirWatchOptions {
+  /** The state directory the process keeps its record and token in: once it is gone, the process stops. */
+  stateDir?: string;
+  /** The `dr serve --foreground` process an attached process runs under: once it is gone, the process stops. */
+  launcherPid?: number;
+  /** Called once, with the reason in words. */
+  onGone: (reason: string) => void;
+  isAlive?: (pid: number) => boolean;
+  exists?: (path: string) => boolean;
+  /** How often to look (default: DR_VIEWER_LIFETIME_CHECK_MS, 30s). */
+  intervalMs?: number;
+}
+
+export interface StateDirWatch {
+  /** Why the process should stop now, or null. */
+  check(): string | null;
+  stop(): void;
+}
+
+/**
+ * Stops a process whose reason to run is gone (#2350): its state directory was removed (an e2e run
+ * deleted its temporary one, so no caller can find its record or token again), or the terminal
+ * process it runs attached under died without passing a signal on. Neither given: watches nothing.
+ */
+export function watchStateDir(options: StateDirWatchOptions): StateDirWatch {
+  const isAlive = options.isAlive ?? isProcessAlive;
+  const exists = options.exists ?? existsSync;
+  const check = (): string | null => {
+    if (options.stateDir && !exists(options.stateDir)) {
+      return `its state directory ${options.stateDir} was removed, so no caller can find its record or token`;
+    }
+    if (options.launcherPid !== undefined && !isAlive(options.launcherPid)) {
+      return `the dr serve --foreground process it ran under (pid ${options.launcherPid}) is gone`;
+    }
+    return null;
+  };
+  let timer: ReturnType<typeof setInterval> | undefined;
+  const stop = () => {
+    if (timer) clearInterval(timer);
+    timer = undefined;
+  };
+  if (options.stateDir || options.launcherPid !== undefined) {
+    timer = setInterval(() => {
+      const reason = check();
+      if (reason === null) return;
+      stop();
+      options.onGone(reason);
+    }, options.intervalMs ?? viewerSetting("lifetimeCheckMs"));
+    timer.unref?.();
+  }
+  return { check, stop };
+}
+
+// ---------------------------------------------------------------------------------------------
 // Port and token
 // ---------------------------------------------------------------------------------------------
 
@@ -244,6 +314,80 @@ export function createServerToken(): string {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Handover to a new process (dr serve --restart)
+// ---------------------------------------------------------------------------------------------
+
+/** How long `dr serve --restart` lets a process wait for a quiet moment by default. */
+export const DEFAULT_HANDOVER_WAIT_MS = 5 * 60_000;
+
+export interface HandOverOptions {
+  server: Pick<CentralServer, "activity" | "setHandoverState">;
+  /** The longest to wait for a quiet moment, ms. */
+  waitMs: number;
+  pid: number;
+  port: number;
+  cliVersion: string;
+  /**
+   * Gives up the farm's record (and token file), so callers wait for the next process instead of finding
+   * this one. Called in the same turn as the process closes to new work: it must not await.
+   */
+  removeRecord: () => void;
+  now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
+  /** How often to look for a quiet moment (default 100 ms). */
+  pollMs?: number;
+}
+
+/**
+ * The central process's side of `dr serve --restart` (#2369). It stops taking new DrBot turns, then
+ * waits for a quiet moment: no API request, MCP tool call or DrBot turn in flight. In the same turn
+ * as it sees one it closes to new work (MCP requests get 404, so the dr mcp bridge reconnects and
+ * replays its session on the next process; API requests 503), then gives up its record. Nothing in
+ * flight is ever cut: a quiet moment is one with nothing to cut. When none comes within `waitMs`
+ * it opens again and serves on, and says what was still running.
+ */
+export async function handOverCentralProcess(options: HandOverOptions): Promise<HandoverResult> {
+  const now = options.now ?? Date.now;
+  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const pollMs = options.pollMs ?? 100;
+  const { server } = options;
+  const started = now();
+  const first = server.activity();
+  const inFlight = (activity: CentralActivity) => ({ requests: activity.requestsInFlight ?? 0, drBotTurns: activity.drBotTurns });
+  const base = { pid: options.pid, port: options.port, cliVersion: options.cliVersion, waitedFor: inFlight(first) };
+  server.setHandoverState("draining");
+  for (;;) {
+    const activity = server.activity();
+    const busy = inFlight(activity);
+    if (busy.requests === 0 && busy.drBotTurns === 0) {
+      // Closed, and the record given up, in the same turn as the check: nothing can start between them,
+      // and no caller finds the record of a process that refuses it.
+      server.setHandoverState("closed");
+      options.removeRecord();
+      break;
+    }
+    if (now() - started >= options.waitMs) {
+      server.setHandoverState("open");
+      return {
+        ...base,
+        handedOver: false,
+        waitedMs: now() - started,
+        reconnecting: { tabs: activity.clients, mcpSessions: activity.mcpSessions },
+        busy,
+      };
+    }
+    await sleep(pollMs);
+  }
+  const after = server.activity();
+  return {
+    ...base,
+    handedOver: true,
+    waitedMs: now() - started,
+    reconnecting: { tabs: after.clients, mcpSessions: after.mcpSessions },
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
 // The process
 // ---------------------------------------------------------------------------------------------
 
@@ -252,7 +396,7 @@ export class CentralProcessRunningError extends Error {
   constructor(readonly record: ServerRecord) {
     super(
       `A DR process already serves this farm (${record.farmRoot}): pid ${record.pid}, ` +
-        `http://127.0.0.1:${record.port}/. Use it, or stop it first with: dr serve --stop`
+        `http://127.0.0.1:${record.port}/. Use it; dr serve --restart moves it onto this CLI without dropping what other sessions are doing`
     );
     this.name = "CentralProcessRunningError";
   }
@@ -287,6 +431,15 @@ export interface RunCentralProcessOptions {
   restartWhenStale?: boolean;
   /** Lines to log (default: console.log). */
   log?: (line: string) => void;
+  /**
+   * What the process lives by beyond idleness (#2350): its state directory (an isolated process) and
+   * the `dr serve --foreground` process it runs attached under. Once either is gone it stops (onIdleExit).
+   */
+  lifeline?: { stateDir?: string; launcherPid?: number };
+  /** How it was started, recorded so `dr serve --restart` can repeat it (#2369); absent or empty: by default. */
+  startedWith?: ServerStartedWith;
+  /** How long after answering a handover the process stops (default 250 ms: the answer is sent first). */
+  handoverExitDelayMs?: number;
 
   // Injected for tests.
   env?: NodeJS.ProcessEnv;
@@ -368,6 +521,8 @@ export async function runCentralProcess(options: RunCentralProcessOptions): Prom
   const serverId = options.serverId ?? randomUUID();
   const registry = await (options.openRegistry ?? defaultOpenRegistry)(options.farm);
 
+  // The handover answers once the server and its record exist (#2369): before that, there is nothing to hand over.
+  let handover: ((request: { waitMs: number }) => Promise<HandoverResult>) | undefined;
   const server = await options.startServer({
     ...options.serverOptions,
     farm: options.farm,
@@ -376,6 +531,10 @@ export async function runCentralProcess(options: RunCentralProcessOptions): Prom
     token,
     serverId,
     ...(options.launcherPid !== undefined ? { launcherPid: options.launcherPid } : {}),
+    onHandover: (request) => {
+      if (!handover) return Promise.reject(new Error("The DR process is still starting: try again in a moment"));
+      return handover(request);
+    },
   });
 
   // Another start may have won the race while this one was starting: the first record stands.
@@ -394,6 +553,7 @@ export async function runCentralProcess(options: RunCentralProcessOptions): Prom
       startedAt: new Date((options.now ?? Date.now)()).toISOString(),
       ...(options.launcherPid !== undefined ? { launcherPid: options.launcherPid } : {}),
       ...(options.restartWhenStale === false ? { restartsWhenStale: false as const } : {}),
+      ...(options.startedWith && Object.keys(options.startedWith).length > 0 ? { startedWith: options.startedWith } : {}),
     },
     token,
     env
@@ -409,6 +569,7 @@ export async function runCentralProcess(options: RunCentralProcessOptions): Prom
     if (stopping && stopOptions.processExiting) void server.stop(stopOptions);
     stopping ??= (async () => {
       idle.stop();
+      lifeline.stop();
       try {
         await server.stop(stopOptions);
       } finally {
@@ -431,6 +592,71 @@ export async function runCentralProcess(options: RunCentralProcessOptions): Prom
       options.onIdleExit?.(reason);
     },
   });
+
+  const lifeline = watchStateDir({
+    ...(options.lifeline ?? {}),
+    ...(options.isAlive ? { isAlive: options.isAlive } : {}),
+    intervalMs: options.idleCheckMs,
+    onGone: (reason) => {
+      log(`[serve] Stopping: ${reason}`);
+      options.onIdleExit?.(reason);
+    },
+  });
+
+  let handing: Promise<HandoverResult> | null = null;
+  handover = async (request) => {
+    const refuse = (refused: string): HandoverResult => {
+      const activity = server.activity();
+      return {
+        handedOver: false,
+        pid,
+        port: server.port,
+        cliVersion: options.cliVersion,
+        waitedFor: { requests: activity.requestsInFlight ?? 0, drBotTurns: activity.drBotTurns },
+        waitedMs: 0,
+        reconnecting: { tabs: activity.clients, mcpSessions: activity.mcpSessions },
+        refused,
+      };
+    };
+    if (stopping) return refuse("the process is stopping");
+    if (handing) return refuse("another handover is under way");
+    log(`[serve] Handing over to a new process: waiting up to ${describeDuration(request.waitMs)} for nothing to be in flight.`);
+    handing = handOverCentralProcess({
+      server,
+      waitMs: request.waitMs,
+      pid,
+      port: server.port,
+      cliVersion: options.cliVersion,
+      removeRecord: () => {
+        removeServerRecordSync(farmRoot, { env, pid });
+      },
+      ...(options.now ? { now: options.now } : {}),
+    });
+    try {
+      const result = await handing;
+      if (!result.handedOver) {
+        log(
+          `[serve] Not handed over: after ${describeDuration(result.waitedMs)}, ${result.busy?.requests ?? 0} request(s) and ` +
+            `${result.busy?.drBotTurns ?? 0} DrBot turn(s) were still running. Serving on.`
+        );
+        return result;
+      }
+      idle.stop();
+      lifeline.stop();
+      const reason =
+        `handed over to a new process (dr serve --restart): waited ${describeDuration(result.waitedMs)} for ` +
+        `${result.waitedFor.requests} request(s) and ${result.waitedFor.drBotTurns} DrBot turn(s); ` +
+        `${result.reconnecting.tabs} tab(s) and ${result.reconnecting.mcpSessions} MCP session(s) reconnect to it`;
+      // The answer goes out first; then the process stops, and the port is free for the next one.
+      setTimeout(() => {
+        log(`[serve] Stopping: ${reason}`);
+        options.onIdleExit?.(reason);
+      }, options.handoverExitDelayMs ?? 250).unref?.();
+      return result;
+    } finally {
+      handing = null;
+    }
+  };
 
   // The per-project viewers this process replaces: only its own farm's (#1369). Never this process
   // or its launcher.

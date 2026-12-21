@@ -298,11 +298,15 @@ async function notAnsweringNotice(
   );
 }
 
-/** Takes the starting marker, or returns null while a live caller holds it. A dead or stale holder's marker is removed. */
-async function claimStartingMarker(
+/**
+ * Takes the starting marker, or returns null while a live caller holds it. A dead or stale holder's
+ * marker is removed. `dr serve --restart` holds it across a handover, so a bridge that reconnects
+ * meanwhile waits for the next process instead of starting one of its own (#2369).
+ */
+export async function claimStartingMarker(
   farmRoot: string,
   env: NodeJS.ProcessEnv,
-  deps: EnsureCentralServerDeps
+  deps: Pick<EnsureCentralServerDeps, "now" | "isAlive" | "startTimeoutMs">
 ): Promise<{ release: () => Promise<void> } | null> {
   await ensureServerRecordDir(env);
   const path = serverStartingPath(farmRoot, env);
