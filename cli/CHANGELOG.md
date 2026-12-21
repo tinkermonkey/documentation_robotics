@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`changeset_verify` no longer compares an as-built record with itself, or counts an unbuilt part as missing (#2170, #2174, #2176):** with no plan named and the as-built changeset active, the plan is the one the record verifies (else the call is refused and says to name the plan); against the base, a committed plan reads low confidence and counts the matches that are the plan with itself under `alreadyInBase`; a small as-built record against a big plan gets a note naming the `ids` call that scopes the comparison to the part built.
+- **`changeset_verify` lists elements sourced to files the build changed that the plan and as-built record never touch (#2175):** `onChangedFiles` and a note, as leads to check against the code, never drift or missing.
+- **`changeset_verify` no longer calls decide-staged as-built elements agent-added and "copied from the plan" (#2243):** an element the run's record lists as staged by the agent's `decide` from a card is extraction's, even when the plan holds the same id.
 - **`project_status` no longer counts files a kept `as: none` rule decides as unreferenced (#2142):** a rule whose `where` names files and nothing narrower decides every symbol in them, so those changed files go in `codeDrift.unreferenced.excludedByRule`, grouped by rule with its reason, outside `files`, `sourceFiles` and `newSourceFiles`. A rule that decides some symbols only leaves its files counted, for the agent to check.
 
 - **The release preflight checks its installs first (#2340):** `dr-release-preflight` runs `scripts/preflight-deps.mjs` before any phase. In a fresh worktree without `cli/node_modules` or `cli-validation/test-suite/node_modules` it returns SETUP NEEDED, naming each missing install and its `npm ci` command, rather than a BLOCKED report for a failure unrelated to the release. It only reports; the caller installs.

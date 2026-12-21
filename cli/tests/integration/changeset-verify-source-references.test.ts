@@ -955,12 +955,11 @@ describe("changeset_verify and the source references extraction found (#1096)", 
       { file: HELPERS_FILE, symbol: "Helpers" },
     ]);
   }, 120_000);
-  it("review: refuses when the plan and against name the same changeset", async () => {
+  it("review: with no plan named, the as-built changeset is not its own plan (#2174), and naming it twice is refused", async () => {
     const { asBuiltId } = await planAndExtract();
-    // codebase_extract left the as-built changeset active: an omitted changeset resolves to it.
+    // codebase_extract left the as-built changeset active: an omitted changeset resolves to the plan it verifies, never to itself.
     const sameByDefault = await changesetAdoptSourceReferencesHandler({ against: { changeset: asBuiltId }, rootPath });
-    expect(sameByDefault.isError).toBe(true);
-    expect((sameByDefault.content[0] as any).text).toContain("name the same changeset");
+    expect((sameByDefault.content[0] as any).text).not.toContain("name the same changeset");
     const sameByName = await changesetAdoptSourceReferencesHandler({ changeset: asBuiltId, against: { changeset: asBuiltId }, rootPath });
     expect(sameByName.isError).toBe(true);
   }, 120_000);
