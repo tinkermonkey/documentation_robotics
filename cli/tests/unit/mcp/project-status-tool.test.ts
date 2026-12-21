@@ -372,6 +372,48 @@ describe("project_status", () => {
     });
   });
 
+  describe("this session's dr mcp bridge (#2227)", () => {
+    it("says stale when the bridge was loaded from a newer install than the process's own", async () => {
+      await initModel(rootPath);
+      const data = await projectStatus({ rootPath }, { bridge: { version: "99.1.0", installed: "99.1.0" } });
+
+      expect(data.server).toMatchObject({ status: "stale", installed: { version: "99.1.0" }, installedSeenBy: "bridge" });
+      expect(data.server.note).toContain(`runs CLI ${getCliVersion()}, and this session's dr mcp was loaded from an install of CLI 99.1.0`);
+      expect(data.server.note).toContain("dr serve --restart");
+      expect(data.server.bridge).toMatchObject({ status: "current", version: "99.1.0" });
+      expect(data.nextStep.summary).toContain("this session's dr mcp was loaded from an install of CLI 99.1.0");
+    });
+
+    it("says the bridge is behind when it predates CLI 0.23.0, and how to reconnect it", async () => {
+      await initModel(rootPath);
+      const data = await projectStatus({ rootPath }, { bridge: { version: null, installed: null } });
+
+      expect(data.server.status).toBe("current");
+      expect(data.server.bridge).toMatchObject({ status: "behind", version: null });
+      expect(data.nextStep.summary).toContain("This session's dr mcp bridge is from before CLI 0.23.0");
+      expect(data.nextStep.summary).toContain("Reconnect the dr MCP server");
+    });
+
+    it("says the bridge is behind when it runs older code than the process", async () => {
+      await initModel(rootPath);
+      const data = await projectStatus({ rootPath }, { bridge: { version: "0.0.1", installed: getCliVersion() } });
+
+      expect(data.server.status).toBe("current");
+      expect(data.server.bridge).toMatchObject({ status: "behind", version: "0.0.1" });
+      expect(data.server.bridge.note).toContain(`runs CLI 0.0.1, older than CLI ${getCliVersion()}`);
+    });
+
+    it("says nothing more for a current bridge, and has no bridge part without one", async () => {
+      await initModel(rootPath);
+      const current = await projectStatus({ rootPath }, { bridge: { version: getCliVersion(), installed: getCliVersion() } });
+      expect(current.server).toMatchObject({ status: "current", bridge: { status: "current" } });
+      expect(current.nextStep.summary).not.toContain("dr mcp bridge");
+
+      const none = await projectStatus({ rootPath }, { bridge: null });
+      expect(none.server).not.toHaveProperty("bridge");
+    });
+  });
+
   describe("a dr server older than the installed CLI", () => {
     const installed = (version: string, spec: string | null) => ({ installedCli: async () => ({ version, spec }) });
 

@@ -193,7 +193,21 @@ export interface McpSessionRootOptions {
   resolver?: SessionCheckoutResolver;
   /** The folder the agent session runs in: a client root with no model resolves to the one checkout it is in (#1925). */
   callerCwd?: string;
+  /** The `dr mcp` bridge the session came through, and its CLI (#2227); absent for a client connected to /mcp directly. */
+  bridge?: BridgeCli;
   log?: (message: string) => void;
+}
+
+/**
+ * The CLI of the `dr mcp` bridge a session came through (#2227). Each session's bridge is a stdio
+ * process of its own that keeps the code it started with until the client reconnects it, so it can
+ * be older than the DR process it talks to, or than the dr installed where it was loaded from.
+ */
+export interface BridgeCli {
+  /** The bridge's own CLI version; null for a bridge from before CLI 0.23.0, which doesn't send it. */
+  version: string | null;
+  /** The dr installed where the bridge was loaded from, read when the session started; null when unread or not sent. */
+  installed: string | null;
 }
 
 /** One MCP session's project: its pinned root, else its client's roots, else a fallback. */
@@ -208,10 +222,13 @@ export class McpSessionRoot {
   private readonly log: (message: string) => void;
   /** The folder the agent session runs in, when known. */
   readonly callerCwd?: string;
+  /** The bridge the session came through, when it came through one (#2227). */
+  readonly bridge?: BridgeCli;
 
   constructor(options: McpSessionRootOptions = {}) {
     this.current = { root: options.fallback ?? process.cwd(), source: "cwd" };
     this.callerCwd = options.callerCwd;
+    if (options.bridge) this.bridge = { ...options.bridge };
     this.resolver = options.resolver;
     this.log = options.log ?? ((message: string) => process.stderr.write(`[mcp] ${message}\n`));
   }

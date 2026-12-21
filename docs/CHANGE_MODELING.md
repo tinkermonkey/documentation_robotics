@@ -471,7 +471,11 @@ says how to ask for the other.
   what is in flight and hands its port and token over, and every session reconnects
   (`dr serve --stop` would end every session's tabs and DrBot turns). Until then a refused
   write names the process and the installed CLI's command that finishes it (`dr add`, `dr relationship add`,
-  `dr changeset apply`), and `changeset_commit_preview` answers: it writes nothing.
+  `dr changeset apply`), and `changeset_commit_preview` answers: it writes nothing. `stale` too
+  when the session's `dr mcp` bridge was loaded from a newer install than the process's own
+  (`installedSeenBy: "bridge"`). `server.bridge` is that bridge: a stdio process per session that
+  keeps its code until the client reconnects it, `behind` when it is older than the process or
+  the dr it was loaded from, or predates CLI 0.23.0 (which doesn't say its version).
 - `changesets`: the active changeset (in this checkout: see [The changeset's intent](#the-changesets-intent)
   for the per-checkout marker) and the staged ones, with change counts by operation,
   `baseDrifted` and, when the base's hash changed since the changeset was created, `drift`: its

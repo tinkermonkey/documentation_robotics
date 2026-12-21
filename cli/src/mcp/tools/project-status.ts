@@ -157,6 +157,7 @@ interface StatusOptions {
   installedCli?: StatusContext["installedCli"];
   runningCodeBaseline?: StatusContext["runningCodeBaseline"];
   startedAt?: StatusContext["startedAt"];
+  bridge?: StatusContext["bridge"];
   /** How the farm and the server record are read (tests pass their own). */
   central?: Partial<CentralDeps>;
 }
@@ -201,6 +202,7 @@ async function statusContext(args: ProjectStatusArgs, options: StatusOptions): P
     ...(options.installedCli ? { installedCli: options.installedCli } : {}),
     ...(options.runningCodeBaseline ? { runningCodeBaseline: options.runningCodeBaseline } : {}),
     ...(options.startedAt !== undefined ? { startedAt: options.startedAt } : {}),
+    ...(options.bridge !== undefined ? { bridge: options.bridge } : {}),
     session,
     central,
   };
@@ -406,10 +408,18 @@ function withIndexNote(step: NextStep, s: Sections): NextStep {
  * step: say so, unless the step is already the restart.
  */
 function withServerNote(step: NextStep, s: Sections): NextStep {
-  if (s.server?.status === "behind-checkout") return { ...step, summary: `${step.summary} Also: ${s.server.note}` };
+  const withBridge = withBridgeNote(step, s);
+  if (s.server?.status === "behind-checkout") return { ...withBridge, summary: `${withBridge.summary} Also: ${s.server.note}` };
   const stale = staleServer(s.server);
-  if (!stale || step.summary.toLowerCase().includes(restart(stale).toLowerCase())) return step;
-  return { ...step, summary: `${step.summary} Also: ${stale.note}` };
+  if (!stale || step.summary.toLowerCase().includes(restart(stale).toLowerCase())) return withBridge;
+  return { ...withBridge, summary: `${withBridge.summary} Also: ${stale.note}` };
+}
+
+/** This session's dr mcp bridge runs older code than the process or the installed dr: say so once (#2227). */
+function withBridgeNote(step: NextStep, s: Sections): NextStep {
+  const bridge = s.server && "bridge" in s.server ? s.server.bridge : undefined;
+  if (bridge?.status !== "behind") return step;
+  return { ...step, summary: `${step.summary} Also: ${bridge.note}` };
 }
 
 /**
@@ -1116,7 +1126,7 @@ export async function projectStatusHandler(args: ProjectStatusArgs): Promise<Cal
 export const projectStatusTool: McpToolDefinition<typeof inputSchema> = {
   name: "project_status",
   description:
-    "Where this repo stands with DR, and what to do next: the project root and how it was found, whether a model exists (model.layout counts the layer files not in id order, which project_upgrade with relayout: true sorts), its spec version against the spec version this CLI bundles (spec.model against spec.bundledSpec: a spec version, never the CLI's own; spec.cli is its deprecated alias and goes in 0.24.0), which CLI version answered (server.version, the only CLI version in the answer) and what answers the session (server.serving: this dr mcp in process, when it was started from a binary other than the installed dr or with DR_MCP_IN_PROCESS=1, or the shared DR process the installed dr bridges to, with the CLI version and the spec it bundles) and whether this dr server is older than the CLI installed now (then it needs a restart, not an update) or differs from this checkout's own cli/ code when the checkout is the dr repository (server.status behind-checkout, or a server.note naming both versions and how to run the checkout's build), the active changeset (in this checkout: the marker is per checkout, in .dr/; an old documentation-robotics/changesets/.active still on disk or in git is reported as legacyMarker, with what to commit) and the staged changesets (for one whose base moved: its drift state, what a landing does about it and the call that lists what moved; for the active one also what changed under it and what overlaps), whether the code index exists and is fresh (and any indexing run in progress), code changed since the model was last reconciled with it (counted from the code the last as-built landing read, from git, by the rule the CI check shares; landed plans do not move the baseline, but the files a verified, landed plan's kept as-built record covers are listed apart in coveredByVerifiedPlans, and files a kept as: none rule decides whole in unreferenced.excludedByRule; changed files no element references are counted apart; the changed files are counted per folder and their elements per layer in changedSourceSummary), the farm project and checkout this folder is (checkout, labelled by its real branch) with the project's other checkouts (branch, head, state, active changeset, staged count), the central DR process serving the shared viewer with this checkout's link when it runs (it never starts it: review_open does), and Tier 1 (the opt-in decision model codebase_extract asks): its state (warming, with progress, while the codebase_index job fills its answer cache) and this month's spend against the cap (tier1_status has more). Ends with nextStep: a sentence and the tool to call. Pass task (plan, review or reconcile) to say what the session is for: while planning or reviewing, small code drift goes in nextStep.info, not the step; a missing or stale code index, and large drift (flagged gating), are the step for every task. The status is kept small, so its lists show their first entries by default: " +
+    "Where this repo stands with DR, and what to do next: the project root and how it was found, whether a model exists (model.layout counts the layer files not in id order, which project_upgrade with relayout: true sorts), its spec version against the spec version this CLI bundles (spec.model against spec.bundledSpec: a spec version, never the CLI's own; spec.cli is its deprecated alias and goes in 0.24.0), which CLI version answered (server.version, the only CLI version in the answer) and what answers the session (server.serving: this dr mcp in process, when it was started from a binary other than the installed dr or with DR_MCP_IN_PROCESS=1, or the shared DR process the installed dr bridges to, with the CLI version and the spec it bundles) and whether this dr server is older than the CLI installed now, where it was loaded from or where this session's dr mcp was (then it needs dr serve --restart, not an update), this session's dr mcp bridge (server.bridge: its own CLI, behind when it predates 0.23.0 or is older than the process, then reconnect it in the client) or differs from this checkout's own cli/ code when the checkout is the dr repository (server.status behind-checkout, or a server.note naming both versions and how to run the checkout's build), the active changeset (in this checkout: the marker is per checkout, in .dr/; an old documentation-robotics/changesets/.active still on disk or in git is reported as legacyMarker, with what to commit) and the staged changesets (for one whose base moved: its drift state, what a landing does about it and the call that lists what moved; for the active one also what changed under it and what overlaps), whether the code index exists and is fresh (and any indexing run in progress), code changed since the model was last reconciled with it (counted from the code the last as-built landing read, from git, by the rule the CI check shares; landed plans do not move the baseline, but the files a verified, landed plan's kept as-built record covers are listed apart in coveredByVerifiedPlans, and files a kept as: none rule decides whole in unreferenced.excludedByRule; changed files no element references are counted apart; the changed files are counted per folder and their elements per layer in changedSourceSummary), the farm project and checkout this folder is (checkout, labelled by its real branch) with the project's other checkouts (branch, head, state, active changeset, staged count), the central DR process serving the shared viewer with this checkout's link when it runs (it never starts it: review_open does), and Tier 1 (the opt-in decision model codebase_extract asks): its state (warming, with progress, while the codebase_index job fills its answer cache) and this month's spend against the cap (tier1_status has more). Ends with nextStep: a sentence and the tool to call. Pass task (plan, review or reconcile) to say what the session is for: while planning or reviewing, small code drift goes in nextStep.info, not the step; a missing or stale code index, and large drift (flagged gating), are the step for every task. The status is kept small, so its lists show their first entries by default: " +
     `${LIST_DEFAULTS.stagedChangesets} staged changesets, ${LIST_DEFAULTS.changedSourceFiles} changed source files with ${LIST_DEFAULTS.elementsPerFile} elements each, ` +
     `${LIST_DEFAULTS.unreferencedFiles} unreferenced files, the ${LIST_DEFAULTS.landedSince} latest changesets landed since, ${LIST_DEFAULTS.changedSinceIndex} files changed since the index, ` +
     `${LIST_DEFAULTS.otherCheckouts} other checkouts, ${LIST_DEFAULTS.siblingPlans} plans staged in them (siblingPlans: work already planned in another worktree; siblingPlansUnavailable says when the farm could not list them), ` +

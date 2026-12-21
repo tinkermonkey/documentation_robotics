@@ -325,6 +325,15 @@ describe("MCP on the central process", () => {
     }
   });
 
+  it("reports a bridged session's dr mcp in project_status, and none for a direct client (#2227)", async () => {
+    const bridged = await connect({ bridged: true, cwd: alpha });
+    const viaBridge = await call(bridged, "project_status", { rootPath: alpha });
+    expect(viaBridge.server.bridge).toMatchObject({ status: "current" });
+    const direct = await connect();
+    const viaDirect = await call(direct, "project_status", { rootPath: alpha });
+    expect(viaDirect.server).not.toHaveProperty("bridge");
+  });
+
   it("answers GET and DELETE only for a session it knows, and a DELETE ends the session", async () => {
     const mcpUrl = `http://127.0.0.1:${server.port}/mcp`;
     const auth = { Authorization: `Bearer ${TOKEN}` };

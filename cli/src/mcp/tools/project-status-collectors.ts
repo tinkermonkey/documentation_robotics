@@ -30,7 +30,14 @@ import {
   readActiveMarker,
 } from "../../core/active-changeset-marker.js";
 import type { ProjectListCheckout, SiblingPlan } from "../../core/checkout-types.js";
-import { currentMcpSession, describeCheckout, noModelAtRootMessage, PROJECT_ROOT_SOURCE_TEXT, type ProjectRootSource } from "../project-root.js";
+import {
+  currentMcpSession,
+  describeCheckout,
+  noModelAtRootMessage,
+  PROJECT_ROOT_SOURCE_TEXT,
+  type BridgeCli,
+  type ProjectRootSource,
+} from "../project-root.js";
 import { shortPlan } from "./sibling-plans.js";
 import { DEFAULT_CENTRAL_DEPS, runningCentralLink, type CentralDeps, type SessionCheckout } from "./central-viewer.js";
 import { readIndexJob } from "../../analyzers/index-job.js";
@@ -38,6 +45,7 @@ import { installedAnalyzerVersion } from "../../analyzers/active-analyzer.js";
 import { getErrorMessage } from "../../utils/errors.js";
 import {
   describeRunningCodeDrift,
+  describeStaleProcess,
   PACKAGE_ROOT,
   readInstalledCli,
   RESTART_DR_PROCESS,
@@ -86,6 +94,8 @@ export interface StatusContext {
    * pins so what it expects doesn't depend on how old the test process is, #2271).
    */
   startedAt?: number;
+  /** This session's dr mcp bridge (default: the session the call runs in); null: none. Tests pass their own. */
+  bridge?: BridgeCli | null;
   /**
    * Which staged changesets get their base drift described in full (what changed in the base and
    * what overlaps). Describing costs a pass over the model per changeset, and the status opens
@@ -335,6 +345,65 @@ interface ServerProcessInfo {
    * bridges to. With the CLI version and the spec it bundles (spec.bundledSpec).
    */
   serving?: ServingInfo;
+  /**
+   * The `dr mcp` bridge this session came through (#2227): a stdio process of its own per session,
+   * which keeps the code it started with until the client reconnects it. Absent for a session that
+   * didn't come through one (in process, or connected to /mcp directly).
+   */
+  bridge?: BridgeSection;
+}
+
+/** This session's `dr mcp` bridge, against the process it talks to and the dr installed where it was loaded from. */
+export type BridgeSection =
+  | {
+      status: "current";
+      version: string;
+      /** The dr installed where the bridge was loaded from, when it said. */
+      installed?: string;
+    }
+  | {
+      /**
+       * Older than the process it talks to or than the dr installed where it was loaded from, or from
+       * before CLI 0.23.0 (version null: it doesn't say). It runs its old code until the client
+       * reconnects the dr MCP server; the process answers the tools, so this matters only for what the
+       * bridge itself does (handing over, reconnecting).
+       */
+      status: "behind";
+      version: string | null;
+      installed?: string;
+      note: string;
+    };
+
+const SEMVER = /^\d+\.\d+\.\d+/;
+
+/** Whether version `a` is older than `b`, when both read as versions. */
+function olderThan(a: string | null | undefined, b: string | null | undefined): boolean {
+  return !!a && !!b && SEMVER.test(a) && SEMVER.test(b) && compareVersions(a, b) < 0;
+}
+
+/** The bridge part of the server section, from the session the call runs in; undefined when it came through none. */
+export function collectBridge(bridge: BridgeCli | undefined = currentMcpSession().bridge, processVersion: string = getCliVersion()): BridgeSection | undefined {
+  if (!bridge) return undefined;
+  const installed = bridge.installed ?? undefined;
+  const reconnect =
+    "Reconnect the dr MCP server in the client (/mcp in Claude Code) or start a new session to run the installed one.";
+  if (bridge.version === null) {
+    return {
+      status: "behind",
+      version: null,
+      note: `This session's dr mcp bridge is from before CLI 0.23.0 (it doesn't say its version) and runs the code it started with. ${reconnect}`,
+    };
+  }
+  const newest = olderThan(processVersion, installed) ? installed! : processVersion;
+  if (olderThan(bridge.version, newest)) {
+    return {
+      status: "behind",
+      version: bridge.version,
+      ...(installed ? { installed } : {}),
+      note: `This session's dr mcp bridge runs CLI ${bridge.version}, older than CLI ${newest}, and keeps that code until the client reconnects it. ${reconnect}`,
+    };
+  }
+  return { status: "current", version: bridge.version, ...(installed ? { installed } : {}) };
 }
 
 /**
@@ -395,6 +464,8 @@ export type ServerSection = ServerProcessInfo &
         installed: { version: string; spec: string | null };
         /** When the installed files changed, when that is what gave it away. */
         changedAt?: string;
+        /** "bridge": the newer CLI is the one this session's dr mcp was loaded from, another install than `comparedWith` (#2227). */
+        installedSeenBy?: "bridge";
         /** What happened and what to do, in a sentence: shown as it is. */
         note: string;
       }
@@ -417,7 +488,31 @@ export const RESTART_SERVER = RESTART_DR_PROCESS;
  * the dr tools reconnect whether it is still the same one (#1362).
  */
 export async function collectServer(ctx: StatusContext): Promise<ServerSection> {
-  return { ...(await collectServerSection(ctx)), serving: servingInfo() } as ServerSection;
+  const bridgeCli = ctx.bridge !== undefined ? (ctx.bridge ?? undefined) : currentMcpSession().bridge;
+  const section = bridgeInstalledNewer(await collectServerSection(ctx), bridgeCli);
+  const bridge = collectBridge(bridgeCli, section.version);
+  return { ...section, serving: servingInfo(), ...(bridge ? { bridge } : {}) } as ServerSection;
+}
+
+/**
+ * A process that reads itself as current, while this session's bridge found a newer dr installed where
+ * it was loaded from (#2227): two installs (another node version's global folder, a plugin's own copy),
+ * and the one the session's bridge runs is newer than the process. That is stale too: `dr serve
+ * --restart`, run from that dr, starts the process on it.
+ */
+function bridgeInstalledNewer(section: ServerSection, bridge: BridgeCli | undefined): ServerSection {
+  if (section.status !== "current" || !bridge?.installed || !olderThan(section.version, bridge.installed)) return section;
+  const { note: _note, checkoutCode: _code, ...rest } = section;
+  return {
+    ...rest,
+    status: "stale",
+    installed: { version: bridge.installed, spec: null },
+    installedSeenBy: "bridge",
+    note:
+      `${describeStaleProcess()} runs CLI ${section.version}, and this session's dr mcp was loaded from an install of CLI ` +
+      `${bridge.installed} (another install than the process's own, ${section.comparedWith}). ` +
+      `${restartServer()}, run with that dr, to answer from CLI ${bridge.installed}.`,
+  };
 }
 
 async function collectServerSection(ctx: StatusContext): Promise<ServerSection> {

@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 import type { McpResultCheckout } from "../server/central-mcp-contract.js";
 import type { SessionEnvValues } from "../core/session-env.js";
 import { MAIN_CHECKOUT } from "../core/checkout-types.js";
-import { describeCheckout, McpSessionRoot, type SessionCheckoutResolver } from "./project-root.js";
+import { describeCheckout, McpSessionRoot, type BridgeCli, type SessionCheckoutResolver } from "./project-root.js";
 
 export interface McpSessionOptions {
   /** Resolves paths to checkouts (the central process's project registry). */
@@ -24,6 +24,8 @@ export interface McpSessionOptions {
   callerCwd?: string;
   /** The session's values of the variables in SESSION_ENV_KEYS (core/session-env.ts). */
   env?: SessionEnvValues;
+  /** The `dr mcp` bridge the session came through, and its CLI (#2227). */
+  bridge?: BridgeCli;
   log?: (message: string) => void;
 }
 
@@ -43,7 +45,13 @@ export class McpSession {
     this.resolver = options.resolver;
     this.callerCwd = options.callerCwd;
     this.env = { ...(options.env ?? {}) };
-    this.root = new McpSessionRoot({ fallback: options.fallback, resolver: options.resolver, callerCwd: options.callerCwd, log: options.log });
+    this.root = new McpSessionRoot({
+      fallback: options.fallback,
+      resolver: options.resolver,
+      callerCwd: options.callerCwd,
+      ...(options.bridge ? { bridge: options.bridge } : {}),
+      log: options.log,
+    });
     if (options.pinnedRoot) void this.root.pin(options.pinnedRoot);
     else void this.root.resolveFallback();
   }
