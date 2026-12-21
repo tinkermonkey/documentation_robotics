@@ -12819,23 +12819,23 @@ testing.testcasesketch.changeset-verify-and-the-source-references-extraction-fou
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-review-refuses-when-the-plan-and-c0d757fb:
-  id: 04ac472d-b7ff-410f-8d0f-cf253e60989b
-  path: testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-review-refuses-when-the-plan-and-c0d757fb
+testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-review-with-no-plan-named-the-as-9c8eb537:
+  id: 0b14bc16-fe63-4a03-8395-10908e303dfd
+  path: testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-review-with-no-plan-named-the-as-9c8eb537
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "changeset_verify and the source references extraction found (#1096) > review: refuses when the plan and against name the same changeset"
+  name: "changeset_verify and the source references extraction found (#1096) > review: with no plan named, the as-built changeset is not its own plan (#2174), and naming it twice is refused"
   attributes:
     status: automated
   source_reference:
-    provenance: extracted
+    provenance: manual
     locations:
       - file: cli/tests/integration/changeset-verify-source-references.test.ts
-        symbol: "changeset_verify and the source references extraction found (#1096) > review: refuses when the plan and against name the same changeset"
+        symbol: "changeset_verify and the source references extraction found (#1096) > review: with no plan named, the as-built changeset is not its own plan (#2174), and naming it twice is refused"
   metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
+    created_at: 2026-12-21T17:42:49.936Z
+    updated_at: 2026-12-21T17:42:49.936Z
     version: 1
 testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-says-a-plan-that-changes-only-74f943d3:
   id: d5815d41-8812-4d44-9ddb-06ba03c000b3
@@ -13142,6 +13142,114 @@ testing.testcasesketch.changeset-verify-finds-nothing-to-report-when-the-build-l
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2170-a-small-as-built-record-against-a-big-plan-says-fa5fa94d:
+  id: 2c882c2f-be67-44b3-bc34-9d6cce99623f
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2170-a-small-as-built-record-against-a-big-plan-says-fa5fa94d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2170: a small as-built record against a big plan says the rest is unbuilt and names the scoped call"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2170: a small as-built record against a big plan says the rest is unbuilt and names the scoped call"
+  metadata:
+    created_at: 2026-12-21T17:42:49.937Z
+    updated_at: 2026-12-21T17:42:49.937Z
+    version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2174-with-no-plan-named-and-the-as-built-changeset-057c0d13:
+  id: f9029d34-5aa4-4b82-9fd7-fca456814a44
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2174-with-no-plan-named-and-the-as-built-changeset-057c0d13
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2174: with no plan named and the as-built changeset active, the plan it verifies is used"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2174: with no plan named and the as-built changeset active, the plan it verifies is used"
+  metadata:
+    created_at: 2026-12-21T17:42:49.938Z
+    updated_at: 2026-12-21T17:42:49.938Z
+    version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2174-with-no-plan-to-default-to-the-as-built-6c75f313:
+  id: 8cf6566a-9111-4c22-90f1-7a00503a4467
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2174-with-no-plan-to-default-to-the-as-built-6c75f313
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2174: with no plan to default to, the as-built changeset is not compared with itself"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2174: with no plan to default to, the as-built changeset is not compared with itself"
+  metadata:
+    created_at: 2026-12-21T17:42:49.938Z
+    updated_at: 2026-12-21T17:42:49.938Z
+    version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2175-an-element-sourced-to-a-file-the-range-changed-aa19113e:
+  id: 50384332-0f1b-446b-ac20-0ffe1051cb33
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2175-an-element-sourced-to-a-file-the-range-changed-aa19113e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2175: an element sourced to a file the range changed that neither record touches is listed to check"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2175: an element sourced to a file the range changed that neither record touches is listed to check"
+  metadata:
+    created_at: 2026-12-21T17:42:49.938Z
+    updated_at: 2026-12-21T17:42:49.938Z
+    version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2176-against-the-base-a-committed-plan-reads-low-8ab19492:
+  id: a4705276-a3fa-46b2-bd6f-ac43f57a23fe
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2176-against-the-base-a-committed-plan-reads-low-8ab19492
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2176: against the base, a committed plan reads low confidence and counts what matched itself"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2176: against the base, a committed plan reads low confidence and counts what matched itself"
+  metadata:
+    created_at: 2026-12-21T17:42:49.938Z
+    updated_at: 2026-12-21T17:42:49.938Z
+    version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2243-an-element-a-decide-staged-from-a-card-is-b04d1bf1:
+  id: bff19fed-dcc8-439f-ada0-8af16e30b766
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2243-an-element-a-decide-staged-from-a-card-is-b04d1bf1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2243: an element a decide staged from a card is extraction's, though the plan holds the same id"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2243: an element a decide staged from a card is extraction's, though the plan holds the same id"
+  metadata:
+    created_at: 2026-12-21T17:42:49.940Z
+    updated_at: 2026-12-21T17:42:49.940Z
     version: 1
 testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-an-add-declared-extracted-with-its-own-file-and-7395cbe6:
   id: afcf96b6-85c4-4f5f-be96-b67d38b3ccc3

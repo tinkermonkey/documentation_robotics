@@ -230,14 +230,27 @@ export async function runVerify(
   // started. Verify is infrequent, so the reload is cheap insurance.
   const model = await reloadModel(args.rootPath);
   const manager = new StagingAreaManager(model.rootPath, model);
-  const planned = await resolveChangeset(manager, plannedName, "changeset");
+  let planned = await resolveChangeset(manager, plannedName, "changeset");
   const asBuilt = asBuiltName ? await resolveChangeset(manager, asBuiltName) : undefined;
+  // After codebase_extract the as-built changeset is the active one, and no plan named defaults to it: that compares it with itself (#2174).
+  // The plan is the one the extraction record says it verifies, else the call is refused.
+  let defaultedPlan: string | undefined;
+  if (asBuilt && !plannedName && planned.id === asBuilt.id) {
+    if (!asBuilt.verifies) {
+      throw new CLIError(`"${asBuilt.name}" is the active changeset and the as-built one: with no changeset named it would be compared with itself`, ErrorCategory.USER, [
+        'Pass "changeset": "<the plan>" to name the plan, or changeset_activate the plan first',
+      ]);
+    }
+    planned = await resolveChangeset(manager, asBuilt.verifies, "changeset");
+    defaultedPlan = `No changeset was named and the active one is the as-built record, so the plan it verifies, '${planned.name}', was used. Pass changeset to name another.`;
+  }
   const report = await verifyChangesetInModel(model, {
     planned,
     against: asBuilt ? { changeset: asBuilt } : { base: true, extracted: against!.extracted === true },
     matchBySource: args.matchBySource,
     ...(extra.callPaths ? { callPaths: extra.callPaths } : {}),
   });
+  if (defaultedPlan) report.notes.unshift(defaultedPlan);
   return { model, manager, planned, ...(plannedName ? { plannedName } : {}), ...(asBuilt ? { asBuilt } : {}), report };
 }
 
@@ -414,6 +427,8 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "The way to verify a change whose code codebase_extract can't read (Ansible, GitHub workflow files, other configuration): extraction stages no cards, so there is no as-built changeset; " +
     "pass against: {code: true} alone. Every item such a file holds comes back not checked, with toRead (the files to read, each with its elements) and noSourceFile: that is what the graph can't see, never drift or missing, " +
     "and the check is your reading of each file, element by element. Then set the source references you confirmed with changeset_adopt_source_references and references, with no against. " +
+    "With no changeset named and the as-built changeset active, the plan is the one that record verifies. Against the base, a committed plan is compared with itself: low confidence. A small as-built record against a big plan says so and names the ids call that counts only the part built. " +
+    "onChangedFiles lists model elements sourced to files the as-built range changed that neither the plan nor the as-built record touches: leads to check in the code, never drift or missing. " +
     "Reads the model fresh from disk, so a commit made outside MCP is seen. Read-only.",
   inputSchema,
   handler: changesetVerifyHandler,

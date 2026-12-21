@@ -1,0 +1,14 @@
+id: changeset-1797874887576-8gd1m4ho3
+name: extract-5e36c24..ef6d81d
+description: "Verification record for the changeset_verify fixes (#2170, #2174, #2175, #2176, #2243)."
+created: 2026-12-21T17:41:27.734Z
+modified: 2026-12-21T17:53:32.602Z
+status: recorded
+baseSnapshot: v2:sha256:199f8be29819a31a4ab42f1d452523da74b186c08d4c9c2d7eac699ad86476b7
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797872864069-ekfzw8pv8
+scope:
+  since: 5e36c243
+  codeCommit: ef6d81d85f43366e3ad370152b18c06bb6ee0eda

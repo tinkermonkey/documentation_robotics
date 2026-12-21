@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797874887576-8gd1m4ho3",
+  "changesetName": "extract-5e36c24..ef6d81d",
+  "gitHead": "ef6d81d85f43366e3ad370152b18c06bb6ee0eda",
+  "since": "5e36c243",
+  "base": "5e36c24382c1c4424b590d2388fd62e5bc596528",
+  "layers": null,
+  "writtenAt": "2026-12-21T17:41:31.811Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-review-with-no-plan-named-the-as-9c8eb537",
+      "file": "cli/tests/integration/changeset-verify-source-references.test.ts",
+      "symbol": "changeset_verify and the source references extraction found (#1096) > review: with no plan named, the as-built changeset is not its own plan (#2174), and naming it twice is refused",
+      "name": "changeset_verify and the source references extraction found (#1096) > review: with no plan named, the as-built changeset is not its own plan (#2174), and naming it twice is refused",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2170-a-small-as-built-record-against-a-big-plan-says-fa5fa94d",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2170: a small as-built record against a big plan says the rest is unbuilt and names the scoped call",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2170: a small as-built record against a big plan says the rest is unbuilt and names the scoped call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2174-with-no-plan-named-and-the-as-built-changeset-057c0d13",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2174: with no plan named and the as-built changeset active, the plan it verifies is used",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2174: with no plan named and the as-built changeset active, the plan it verifies is used",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2174-with-no-plan-to-default-to-the-as-built-6c75f313",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2174: with no plan to default to, the as-built changeset is not compared with itself",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2174: with no plan to default to, the as-built changeset is not compared with itself",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2175-an-element-sourced-to-a-file-the-range-changed-aa19113e",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2175: an element sourced to a file the range changed that neither record touches is listed to check",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2175: an element sourced to a file the range changed that neither record touches is listed to check",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2176-against-the-base-a-committed-plan-reads-low-8ab19492",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2176: against the base, a committed plan reads low confidence and counts what matched itself",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2176: against the base, a committed plan reads low confidence and counts what matched itself",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2243-an-element-a-decide-staged-from-a-card-is-b04d1bf1",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2243: an element a decide staged from a card is extraction's, though the plan holds the same id",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2243: an element a decide staged from a card is extraction's, though the plan holds the same id",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-review-refuses-when-the-plan-and-c0d757fb"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
