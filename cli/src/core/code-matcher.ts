@@ -140,6 +140,47 @@ export function routeKeyOf(method: unknown, routePath: unknown): string | null {
   return `${method.trim().toUpperCase()} ${normPath(p.startsWith("/") || p === "" ? p : `/${p}`)}`;
 }
 
+/**
+ * The route an element stands for, as a key: its `http_method` and `http_path` attributes, else a `METHOD /path`
+ * its name spells, else one a source location's symbol spells. Null when none does (#2166).
+ */
+export function elementRouteKey(element: MatchableElement): string | null {
+  const attributes = routeKeyOf(element.attributes?.http_method, element.attributes?.http_path);
+  if (attributes) return attributes;
+  if (element.name) {
+    const named = routeKey(element.name);
+    if (named) return named;
+  }
+  for (const l of elementLocations(element)) {
+    const located = l.symbol ? routeKey(l.symbol) : null;
+    if (located) return located;
+  }
+  return null;
+}
+
+/**
+ * Whether an element's id-name (`get-api-boards-board-id`, the route's method and path as kebab-case words) reads
+ * as the route a key names (`GET /api/boards/{}`). A path parameter's words are whatever the plan named it
+ * (`board-id`, `boardId`), which the graph drops, so a parameter matches any run of words; the method and every
+ * fixed segment must be there in order. Evidence of a pairing, never proof: two routes can read alike.
+ */
+export function slugReadsAsRoute(slug: string, key: string): boolean {
+  const m = /^([A-Z]+) (\/.*)$/.exec(key);
+  if (!m) return false;
+  const words = (text: string) =>
+    text
+      .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean)
+      .join("-");
+  const segments = m[2].split("/").filter(Boolean);
+  const parts = [m[1].toLowerCase(), ...segments.map((seg) => (/^\{.*\}$|^:/.test(seg) ? "\u0000" : words(seg))).filter((x) => x)];
+  const pattern = parts.map((x) => (x === "\u0000" ? "[a-z0-9]+(?:-[a-z0-9]+)*" : x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))).join("-");
+  const slugged = words(slug);
+  return new RegExp(`^${pattern}$`).test(slugged);
+}
+
 /** The path under a router's prefix: `/api` and `/review-value` → `/api/review-value`; `/api` and `/` → `/api`. */
 export function joinRoutePrefix(prefix: string, routePath: string): string {
   const head = `/${prefix.replace(/^\/+|\/+$/g, "")}`;

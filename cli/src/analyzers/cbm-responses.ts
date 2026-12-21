@@ -484,12 +484,23 @@ export const ROUTE_FIELDS: readonly string[] = Object.freeze(["method", "source"
  *   attachRouteEdgeTypes): a URL the code calls on another API, even with a file of its own,
  *   as extraction reads it (#2062, #2110).
  */
-export function isServedRoute(node: CbmGraphNode): boolean {
+/**
+ * What a Route node's own properties say about where the route lives, when it is not this code's to serve (#2116):
+ * `external` (another host's URL the code calls) or `openapi` (declared only in an OpenAPI file, a Route node since
+ * CBM 0.12.0). Verify (isServedRoute) and extraction's served test read it the same way. Null when neither is set.
+ */
+export function routeNotServedHere(node: { properties?: Record<string, unknown>; [field: string]: unknown }): "external" | "openapi" | null {
   const props = node.properties ?? {};
   const prop = (key: string): unknown => props[key] ?? node[key];
   const external = prop("external");
-  if (external === true || external === "true") return false;
-  if (prop("source") === "openapi") return false;
+  if (external === true || external === "true") return "external";
+  return prop("source") === "openapi" ? "openapi" : null;
+}
+
+export function isServedRoute(node: CbmGraphNode): boolean {
+  const props = node.properties ?? {};
+  const prop = (key: string): unknown => props[key] ?? node[key];
+  if (routeNotServedHere(node)) return false;
   // A URL string in a test file, or a route of unknown method (`ANY`, which CBM gives a URL it only
   // saw as text) with no handler, is a call or text, not a route this code serves (#1303, #1321).
   const method = String(prop("method") ?? /^__route__([A-Z]+)__/.exec(String(node.qualified_name ?? ""))?.[1] ?? "");

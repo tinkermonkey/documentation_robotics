@@ -42,7 +42,7 @@ export const CARD_FIELDS: Readonly<Record<string, string[]>> = Object.freeze({
   Interface: ["docstring", "base_classes", "is_exported", "start_line", "end_line"],
   Function: ["signature", "docstring", "is_exported", "is_entry_point", "complexity", "return_type", "start_line", "end_line"],
   Method: ["signature", "docstring", "parent_class", "is_exported", "is_entry_point", "complexity", "return_type", "start_line", "end_line"],
-  Route: ["method", "source"],
+  Route: ["method", "source", "external"],
   Variable: ["signature", "is_exported", "start_line", "end_line"],
   Type: ["docstring", "is_exported", "start_line", "end_line"],
   Enum: ["docstring", "is_exported", "start_line", "end_line"],

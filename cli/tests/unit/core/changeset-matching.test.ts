@@ -166,3 +166,36 @@ describe("declaredSymbol, declarations only", () => {
     expect(declaredSymbol(sym("formatDate"), files, new Set(["s.ts"]))).not.toBeNull();
   });
 });
+
+describe("matchPlannedElements, an operation's route (#2166)", () => {
+  const op = (id: string, extra: Partial<VerifyElement> & { file?: string; symbol?: string } = {}) => el(id, extra);
+  const card = (symbol: string, id = "api.operation.card") => op(id, { file: "src/routes/boards.ts", symbol });
+
+  it("pairs a plan's id-name with the route card whose parameters are named differently", () => {
+    const { pairs } = matchPlannedElements(
+      plan(op("api.operation.get-api-boards-board-id")),
+      built(card("GET /api/boards/{}", "api.operation.get-api-boards-param"), card("GET /api/boards/{}/bases", "api.operation.get-api-boards-param-bases"))
+    );
+    expect(pairs.get("api.operation.get-api-boards-board-id")).toMatchObject({ built: "api.operation.get-api-boards-param", match: "probable" });
+    expect(pairs.get("api.operation.get-api-boards-board-id")?.reason).toContain("GET /api/boards/{}");
+  });
+
+  it("pairs two parameters, and by the plan's method and path attributes", () => {
+    const delOp = "api.operation.delete-api-boards-board-id-generations-generation-id";
+    const a = matchPlannedElements(plan(op(delOp)), built(card("DELETE /api/boards/{}/generations/{}", "api.operation.delete-api-boards-param-generations-param")));
+    expect(a.pairs.get(delOp)?.built).toBe("api.operation.delete-api-boards-param-generations-param");
+    const b = matchPlannedElements(
+      plan(op("api.operation.board-detail", { attributes: { http_method: "get", http_path: "/api/boards/{boardId}" } })),
+      built(card("GET /api/boards/{}", "api.operation.x"), card("POST /api/boards/{}", "api.operation.y"))
+    );
+    expect(b.pairs.get("api.operation.board-detail")?.built).toBe("api.operation.x");
+  });
+
+  it("does not pair a different method, or a route with an extra segment", () => {
+    const { pairs } = matchPlannedElements(
+      plan(op("api.operation.get-api-boards-board-id")),
+      built(card("POST /api/boards/{}", "api.operation.a"), card("GET /api/boards/{}/copy", "api.operation.b"))
+    );
+    expect(pairs.has("api.operation.get-api-boards-board-id")).toBe(false);
+  });
+});
