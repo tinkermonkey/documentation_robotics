@@ -477,7 +477,7 @@ application.applicationfunction.agent-sign-in-problem:
   type: applicationfunction
   layer_id: application
   name: agentSignInProblem
-  description: Why the builder agent can't start a session, from `claude auth status --json` (not signed in, or a status that doesn't parse), or null when it can. Checked before a build spends any Clef, so a lapsed login refuses the build instead of failing after the Tier-1 fill (#2395).
+  description: Why the builder agent can't start a session on the subscription, from `claude auth status --json` (not signed in, a third-party provider, an API-key login, or a status that doesn't parse), or null when it can. Checked before a build spends any Clef, so a lapsed login refuses the build instead of failing after the Tier-1 fill (#2395).
   source_reference:
     provenance: manual
     locations:
@@ -485,8 +485,8 @@ application.applicationfunction.agent-sign-in-problem:
         symbol: agentSignInProblem
   metadata:
     created_at: 2026-12-21T19:15:57.651Z
-    updated_at: 2026-12-21T19:15:57.651Z
-    version: 1
+    updated_at: 2026-12-21T20:43:35.043Z
+    version: 2
 application.applicationfunction.aievaluator-evaluate-low-coverage-elements:
   id: 18f5e219-d3a0-4d8d-85b5-36eb3a9de74a
   path: application.applicationfunction.aievaluator-evaluate-low-coverage-elements
@@ -28887,6 +28887,23 @@ application.applicationfunction.required-attributes-of:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.rerun-estimate:
+  id: 04ab33d2-9b21-4104-aa00-4e9d75d0875b
+  path: application.applicationfunction.rerun-estimate
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rerunEstimate
+  description: "A build's Clef estimate across its attempts: what its scratch copy's ledger already spent plus the cards Tier 0 leaves for Tier 1 that the ledger hasn't asked, at the corpus's price per card, rounded to the cent. A first attempt has spent nothing and asked nothing, so it is the plain estimate."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: rerunEstimate
+  metadata:
+    created_at: 2026-12-21T20:42:24.639Z
+    updated_at: 2026-12-21T20:42:24.639Z
     version: 1
 application.applicationfunction.reset-accepted-gap-validator-for-tests:
   id: 8c925259-71a2-405c-be4b-165b84e4a9ae
