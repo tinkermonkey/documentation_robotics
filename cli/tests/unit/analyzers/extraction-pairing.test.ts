@@ -60,6 +60,16 @@ describe("an element claims every symbol its locations name (#2156)", () => {
   });
 });
 
+describe("two symbols of one name in one file (#2156)", () => {
+  it("keep the one-to-one claim: the second is an ambiguous card for the agent", () => {
+    const existing = model(element("applicationfunction", "wrapper", [{ file: FILE, symbol: "wrapper" }]));
+    const a = fn("wrapper");
+    const b = { ...fn("wrapper"), qualifiedName: `p.${FILE}.other.wrapper`, card: { ...fn("wrapper").card, id: "x2", qualified_name: `p.${FILE}.other.wrapper` } };
+    const plan = planElements(extraction([a, b]), existing, options);
+    expect(plan.undecided.map((c) => c.kind)).toEqual(["ambiguous"]);
+  });
+});
+
 describe("a symbol beside an element of its type in one file (#2089, #2156)", () => {
   const existing = model(element("applicationfunction", "pinned-check", [{ file: FILE, symbol: "pinnedDragViolations" }]));
 

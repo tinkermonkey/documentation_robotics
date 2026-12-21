@@ -1133,6 +1133,8 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       (sp, i, all) => all.indexOf(sp) === i && (sp === symbol || sp !== s.card.name)
     );
   };
+  const sameNameIn = new Map<string, number>();
+  for (const s of symbols) if (s.card.file_path) sameNameIn.set(`${s.card.file_path}#${sourceSymbolOf(s)}`, (sameNameIn.get(`${s.card.file_path}#${sourceSymbolOf(s)}`) ?? 0) + 1);
   // A describe block is not a test case: an element naming its title is not that block's (#1589), so
   // a sketch named for a suite stays unmatched, and the candidate deletes say no test has the title.
   for (const s of symbols) {
@@ -1140,10 +1142,12 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     if (!file || s.card.label === TEST_SUITE_LABEL) continue;
     // An element claims every symbol its locations name, not one (#2156): the symbol itself, at a location of the
     // element, is that element's whatever else it names. The looser spellings still go one element to one symbol.
+    // Two symbols of one name in one file (inner functions, local handlers) are not told apart by the element's location: they keep the one-to-one claim.
     const own = sourceSymbolOf(s);
+    const sole = (sameNameIn.get(`${file}#${own}`) ?? 0) <= 1;
     tryLookups(
       s,
-      strongSpellings(s).map((sp) => () => pick(elementsOf(index.matcher.bySymbol(file, sp)), undefined, sp === own))
+      strongSpellings(s).map((sp) => () => pick(elementsOf(index.matcher.bySymbol(file, sp)), undefined, sole && sp === own))
     );
   }
   // The element each merge key's symbols matched by their own location, for the same name declared
@@ -1567,16 +1571,27 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
  */
 export function sameFileElements(live: readonly GraphElement[], file: string | null, symbol: string, types: readonly string[]): SameFileElement[] {
   if (!file || !types.length) return [];
+  let byFile = fileIndexes.get(live);
+  if (!byFile) {
+    byFile = new Map();
+    for (const e of live) {
+      for (const f of new Set(codeLocations(e).map((l) => l.file))) (byFile.get(f) ?? byFile.set(f, []).get(f)!).push(e);
+    }
+    fileIndexes.set(live, byFile);
+  }
   const out: SameFileElement[] = [];
-  for (const e of live) {
+  for (const e of byFile.get(file) ?? []) {
     const type = `${e.layer}.${e.type}`;
     if (!types.some((t) => t === type || t === `${e.layer}.*`)) continue;
     const here = codeLocations(e).filter((l) => l.file === file);
-    if (!here.length || here.some((l) => l.symbol === symbol)) continue;
+    if (here.some((l) => l.symbol === symbol)) continue;
     out.push({ id: e.id, type, symbols: [...new Set(here.flatMap((l) => (l.symbol ? [l.symbol] : [])))] });
   }
   return out.sort((a, b) => a.id.localeCompare(b.id)).slice(0, 5);
 }
+
+/** The live elements by the files they name, built once per model read. */
+const fileIndexes = new WeakMap<readonly GraphElement[], Map<string, GraphElement[]>>();
 
 /** What to tell the agent about a symbol that sits beside elements of its type in one file. */
 export function sameFileNote(symbol: string, file: string, near: readonly SameFileElement[], short = false): string {

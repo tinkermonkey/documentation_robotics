@@ -6055,7 +6055,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const inScope = (e: { layer: string }) => !INTENT_LAYERS.has(e.layer) && !(layers && !layers.includes(e.layer));
           const plannedAdds = (fullPlan?.elements ?? []).filter((e) => e.op === "add" && inScope(e));
           // The plan's updates are covered too (#2177): an element the plan changes and the model has, named by what it names now and what the plan adds.
-          const plannedUpdates = (fullPlan?.elements ?? []).filter((e) => e.op === "update" && inScope(e));
+          // Only an element that names code: an update of a description or an attribute of one that has none is no code's to show.
+          const plannedUpdates = (fullPlan?.elements ?? []).filter((e) => e.op === "update" && inScope(e) && (before.elements.get(e.id) ? elementLocations(before.elements.get(e.id)!).length > 0 : !!e.sourceReference?.locations?.length));
           const plannedRefs: PlannedElementRef[] = [...plannedAdds, ...plannedUpdates].map((e) => ({
             id: e.id,
             layer: e.layer,
@@ -6085,7 +6086,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const matching = matchPlannedElements(matchPlan, built);
           const rank = { candidates: 0, none: 1, staged: 2 } as const;
           coverage = planCoverage(plannedRefs, matching.pairs, undecided, {
-            staged: new Set(plan.updates.map((u) => u.id)),
+            // Updates this run stages, and ones an earlier call or model_update already staged (before holds them as updated).
+            staged: new Set([...plan.updates.map((u) => u.id), ...plannedUpdates.filter((u) => before.elements.get(u.id)?.status === "updated").map((u) => u.id)]),
             suggested: new Set(plan.suggestedUpdates.map((u) => u.id)),
           }).sort((a, b) => rank[a.status] - rank[b.status] || a.planned.localeCompare(b.planned));
         }
