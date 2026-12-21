@@ -16575,6 +16575,25 @@ data-model.objectschema.question-shape:
     created_at: 2026-11-20T15:05:16.825Z
     updated_at: 2026-11-20T15:05:16.825Z
     version: 1
+data-model.objectschema.range-coverage:
+  id: 13ee0209-e82c-48a5-9459-6647857174ee
+  path: data-model.objectschema.range-coverage
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RangeCoverage
+  description: "What a since run read no cards from: code files with no graph nodes (cbmignored, modelElements) and files that are not code."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/range-coverage.ts
+        symbol: RangeCoverage
+  metadata:
+    created_at: 2026-12-21T20:10:13.658Z
+    updated_at: 2026-12-21T20:10:13.658Z
+    version: 1
 data-model.objectschema.range-report:
   id: d042f261-25c0-4e58-a732-fb0170fc43f2
   path: data-model.objectschema.range-report
@@ -19187,6 +19206,25 @@ data-model.objectschema.shared-helpers:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+data-model.objectschema.shared-use:
+  id: ae11425a-d125-4cc5-8042-7dfba1f9adbb
+  path: data-model.objectschema.shared-use
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SharedUse
+  description: "A card's shared-use evidence: the files and symbols using it, the spec's alternative types with when each applies, and the question for the agent."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/shared-use.ts
+        symbol: SharedUse
+  metadata:
+    created_at: 2026-12-21T20:10:13.658Z
+    updated_at: 2026-12-21T20:10:13.658Z
     version: 1
 data-model.objectschema.shell-line:
   id: 81906008-2309-4407-a228-1c66823c7c4b

@@ -1,0 +1,4 @@
+- {"sequence":11,"removedAt":14,"change":{"type":"relationship-add","elementId":"application.applicationfunction.range-coverage::depends-on::application.applicationfunction.cbm-ignored","layerName":"application","after":{"source":"application.applicationfunction.range-coverage","target":"application.applicationfunction.cbm-ignored","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-21T20:10:13.669Z"}}
+#
+- {"sequence":12,"removedAt":14,"change":{"type":"relationship-add","elementId":"application.applicationfunction.shared-use-of::depends-on::application.applicationfunction.alternatives-from","layerName":"application","after":{"source":"application.applicationfunction.shared-use-of","target":"application.applicationfunction.alternatives-from","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-21T20:10:13.669Z"}}
+#

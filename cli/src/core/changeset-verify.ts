@@ -3510,6 +3510,8 @@ export function asBuiltShare(
   const planAdds = (plan?.elements ?? []).filter((e) => e.op === "add");
   const plannedAdds = new Set(planAdds.map((e) => e.id));
   const plannedNames = new Set(planAdds.flatMap((e) => [...nameKeys(e)]));
+  /** The file#symbol locations the plan's adds name: an as-built element naming one of them may be the plan copied. */
+  const plannedLocations = new Set(planAdds.flatMap((e) => (e.sourceReference?.locations ?? []).filter((l) => l?.symbol).map((l) => `${normalizeFile(l.file)}#${l.symbol}`)));
   const stagedById = new Map((record?.staged ?? []).map((e) => [e.id, e]));
   const updatedById = new Map((record?.updated ?? []).map((u) => [u.id, u]));
   const candidateDeletes = new Set(record?.candidateDeletes ?? []);
@@ -3536,8 +3538,10 @@ export function asBuiltShare(
       // An add the agent staged with provenance "extracted" and a file and symbol of its own is not
       // called hand-added (#1324): extraction missed it, the agent read it from the code. It is
       // listed (declaredExtracted) as work to confirm: the agent's word, not extraction's.
-      // Not for one named after the plan's element: that is a copy of the plan.
-      if (e.change === "added" && e.sourceReference?.provenance === "extracted" && located.length > 0 && !looksPlanned && located.every((l) => context.symbolInFile?.(l.file, l.symbol!))) {
+      // Not for one named after the plan's element: that is a copy of the plan, unless the symbols it names are ones the plan's
+      // element did not (the plan had no code to name): then they can only have come from reading the code (#2393).
+      const copiedFromPlan = looksPlanned && (located.some((l) => plannedLocations.has(`${normalizeFile(l.file)}#${l.symbol}`)));
+      if (e.change === "added" && e.sourceReference?.provenance === "extracted" && located.length > 0 && !copiedFromPlan && located.every((l) => context.symbolInFile?.(l.file, l.symbol!))) {
         declaredExtracted.push(e.id);
         declaredSet.add(e.id);
         return undefined;

@@ -620,6 +620,23 @@ application.applicationfunction.alpha-notice:
     created_at: 2026-11-20T15:08:20.627Z
     updated_at: 2026-11-20T15:08:20.627Z
     version: 1
+application.applicationfunction.alternatives-from:
+  id: 5cbf84a5-d57d-416c-8577-11bdc7433157
+  path: application.applicationfunction.alternatives-from
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: alternativesFrom
+  description: Reads each node type's 'Use X instead when' guidance from the spec (x-dr-distinguish), so a card names the alternatives without a hard-coded list.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/shared-use.ts
+        symbol: alternativesFrom
+  metadata:
+    created_at: 2026-12-21T20:10:02.068Z
+    updated_at: 2026-12-21T20:10:02.068Z
+    version: 1
 application.applicationfunction.analyze-layer-coverage:
   id: 3b3b010c-871c-406f-a821-0b939e9371cf
   path: application.applicationfunction.analyze-layer-coverage
@@ -4154,6 +4171,23 @@ application.applicationfunction.cbm-card-graph:
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
     updated_at: 2026-11-20T15:06:35.166Z
+    version: 1
+application.applicationfunction.cbm-ignored:
+  id: 1ced51fd-b7c8-4e2f-8b51-70a7740956a9
+  path: application.applicationfunction.cbm-ignored
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: cbmIgnored
+  description: Which changed files the codebase's .cbmignore excludes, read with git's own ignore matching.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/range-coverage.ts
+        symbol: cbmIgnored
+  metadata:
+    created_at: 2026-12-21T20:10:02.068Z
+    updated_at: 2026-12-21T20:10:02.068Z
     version: 1
 application.applicationfunction.cbm-not-installed-error:
   id: 4fbb8c00-80df-40a3-8d5f-41ae3b6b0299
@@ -25876,6 +25910,23 @@ application.applicationfunction.quotes-url:
     created_at: 2026-11-20T15:06:35.166Z
     updated_at: 2026-11-20T15:06:35.166Z
     version: 1
+application.applicationfunction.range-coverage:
+  id: 7bef6cc4-4287-4467-b761-557a52213b25
+  path: application.applicationfunction.range-coverage
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rangeCoverage
+  description: "For a since run: the changed files it read no cards from, as evidence for the agent. Code the graph has no nodes in (flagged when .cbmignore excludes it, and when model elements are sourced to it) and files that are not code. Nothing is staged, hidden or counted missing for them."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/range-coverage.ts
+        symbol: rangeCoverage
+  metadata:
+    created_at: 2026-12-21T20:10:02.068Z
+    updated_at: 2026-12-21T20:10:02.068Z
+    version: 1
 application.applicationfunction.range-size:
   id: 8e4bfb52-4091-43a1-baab-78690b6380f2
   path: application.applicationfunction.range-size
@@ -31864,6 +31915,23 @@ application.applicationfunction.shared-symbol-owners:
     created_at: 2026-11-27T17:03:03.566Z
     updated_at: 2026-11-27T17:03:03.566Z
     version: 1
+application.applicationfunction.shared-use-of:
+  id: 56f386fc-d43e-47cf-befd-3e5067ec9f84
+  path: application.applicationfunction.shared-use-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sharedUseOf
+  description: "The shared-use evidence for a card: who uses a symbol several files use, the types the spec names as alternatives to the card's type, and the question of how the spec models a shared one. A question and evidence; it decides nothing."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/shared-use.ts
+        symbol: sharedUseOf
+  metadata:
+    created_at: 2026-12-21T20:10:02.068Z
+    updated_at: 2026-12-21T20:10:02.068Z
+    version: 1
 application.applicationfunction.shipped-entries:
   id: 3c120935-403d-444a-9507-b522e9b6bf5a
   path: application.applicationfunction.shipped-entries
@@ -33602,6 +33670,23 @@ application.applicationfunction.staged-changeset-storage-list:
   metadata:
     created_at: 2026-11-20T15:04:44.846Z
     updated_at: 2026-11-20T15:04:44.846Z
+    version: 1
+application.applicationfunction.staged-changeset-storage-list-metadata:
+  id: 1c7aea1e-2529-4496-8774-5b9f143070cf
+  path: application.applicationfunction.staged-changeset-storage-list-metadata
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: StagedChangesetStorage listMetadata
+  description: "Every changeset's metadata with no changes read: who and what each is, without parsing changes.yaml (megabytes). By-name loads and the extraction run's listings use it."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: StagedChangesetStorage.listMetadata
+  metadata:
+    created_at: 2026-12-21T20:10:02.068Z
+    updated_at: 2026-12-21T20:10:02.068Z
     version: 1
 application.applicationfunction.staged-changeset-storage-list-staged-summaries:
   id: bc6cb961-0dde-4425-9cdd-0eedafd1232c

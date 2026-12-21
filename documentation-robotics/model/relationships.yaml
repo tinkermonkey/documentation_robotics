@@ -30780,6 +30780,17 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.range-coverage
+  target: data-model.objectschema.range-coverage
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.range-coverage
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.range-size
   target: data-model.objectschema.range-size
   predicate: accesses
@@ -35959,6 +35970,17 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.shared-use-of
+  target: data-model.objectschema.shared-use
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.shared-use-of
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.shipped-entries
   target: data-model.objectschema.shipped-versions
   predicate: accesses
@@ -37196,6 +37218,11 @@
 - source: application.applicationfunction.staged-changeset-storage-list
   target: application.applicationfunction.staged-changeset-storage-load
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-list-metadata
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-list-staged-summaries

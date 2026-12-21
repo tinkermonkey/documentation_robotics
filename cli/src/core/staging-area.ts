@@ -430,9 +430,10 @@ export class StagingAreaManager {
       return changeset;
     }
 
-    // If not found by ID, search by name in all changesets
-    const all = await this.storage.list();
-    return all.find((cs) => cs.name === name) || null;
+    // If not found by ID, search by name among the changesets' metadata (reading every changes.yaml, which can
+    // run to megabytes, made each by-name load cost seconds, #2194), then load the one that matches.
+    const match = (await this.storage.listMetadata()).find((cs) => cs.name === name);
+    return match?.id ? this.storage.load(match.id) : null;
   }
 
   /**
@@ -440,6 +441,11 @@ export class StagingAreaManager {
    */
   async list(): Promise<Changeset[]> {
     return this.storage.list();
+  }
+
+  /** Every changeset's metadata with no changes read (`changes` is empty): who they are, cheaply (#2194). */
+  async listMetadata(): Promise<Changeset[]> {
+    return this.storage.listMetadata();
   }
 
   /** The changesets that load, and the folders that don't, each with the error naming its file. */

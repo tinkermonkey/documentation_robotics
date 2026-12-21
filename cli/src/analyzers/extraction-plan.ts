@@ -41,6 +41,7 @@ import { TEST_PATH, describeRouteReach, type RouteReach } from "./cards/routes.j
 import type { ClusterEvidence } from "./cards/clusters.js";
 import type { Tier1Hint } from "./classifier/types.js";
 import type { Visibility } from "./cards/visibility.js";
+import { sharedUseOf, type SharedUse, type TypeAlternative } from "./shared-use.js";
 import { isProjectRule, projectRuleName } from "./project-rules.js";
 import { isAgentDecision, isCardDecision, suggestionFor, type Suggestion } from "./suggestion.js";
 
@@ -327,6 +328,10 @@ export interface UndecidedCard {
   movedFrom?: MovedFrom[];
   /** Elements of the card's type the model already has with a location in this file under other symbols: this symbol may be one more location of one (#2089, #2156). */
   sameFile?: SameFileElement[];
+  /** For a test suite card: elements (test case sketches) that already name the suite as the start of their symbol in this file. A suite is not a test case, so none is matched to it (#1589); this says the file's tests are modelled, for the agent to read (#2391). */
+  suiteModelledBy?: Array<{ id: string; symbols: string[] }>;
+  /** The symbol is used from several files: who uses it, the spec's alternatives to the type, and the question of how the spec models a shared one (#2362). Evidence and a question, never a decision. */
+  sharedUse?: SharedUse;
   /** Test sketches whose title is gone, that this test (no element names its title) may be renamed from (#2057): candidate deletes whose `renamedTo` names it. */
   renamedFrom?: Array<{ id: string; file: string; symbol: string; why: "near" | "only-unpaired" }>;
   /**
@@ -497,6 +502,8 @@ export interface PlanOptions {
    * as built: it pairs with it (an update), not with a second element under the name the card gives.
    */
   plannedBy?: ReadonlyMap<string, string>;
+  /** The spec's alternatives to a type (`layer.type`), for a card whose symbol is used from several files (#2362). Without it a shared card says so but names none. */
+  alternativesOf?: (type: string) => TypeAlternative[] | undefined;
 }
 
 /**
@@ -1545,7 +1552,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       symbol: s,
       rule: tier0.rule,
     };
-    const near = sameFileElements(index.live, file, symbol, [`${tier0.layer}.${tier0.type}`]);
+    const near = sameFileElements(index.live, file, symbol, [`${tier0.layer}.${tier0.type}`], renames);
     if (near.length) add.sameFile = near;
     plan.adds.push(add);
     if (isProjectRule(tier0.rule)) ruleDecided(tier0.rule).staged.push(id);
@@ -1557,10 +1564,16 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   const outside = { count: 0 };
   plan.candidateDeletes = candidateDeletes(extraction, index, matched, plan.adds, options, layers, outside);
   plan.outsideRange = outside.count;
+  const factsByCard = new Map(extraction.symbols.map((x) => [x.card.id, x.facts] as const));
   plan.undecided = renamedFromEvidence(movedFromEvidence(plan.undecided, plan.candidateDeletes), plan.candidateDeletes).map((card) => {
     if (card.kind === "group" || card.kind === "decision-record" || card.kind === "unhandled-route") return card;
-    const near = sameFileElements(index.live, card.file, card.symbol, cardTypes(card));
-    return near.length ? { ...card, sameFile: near, reason: `${card.reason} ${sameFileNote(card.symbol, card.file!, near, true)}` } : card;
+    const near = sameFileElements(index.live, card.file, card.symbol, cardTypes(card), renames);
+    const withSame = near.length ? { ...card, sameFile: near, reason: `${card.reason} ${sameFileNote(card.symbol, card.file!, near, true)}` } : card;
+    const named = card.label === TEST_SUITE_LABEL ? suiteNamedBy(index.live, card.file, card.symbol, renames) : [];
+    const withSuite = named.length ? { ...withSame, suiteModelledBy: named } : withSame;
+    const facts = factsByCard.get(card.cardId);
+    const shared = facts ? sharedUseOf(facts, cardTypes(card), options.alternativesOf ?? (() => undefined), project) : undefined;
+    return shared ? { ...withSuite, sharedUse: shared } : withSuite;
   });
 
   // Decision records: cards for the agent's motivation elements, and the retired ones.
@@ -1591,29 +1604,48 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
  * The elements of a type that name a file under other symbols (#2089, #2156): a symbol next to them may be one more
  * location of one, or a second element of its own (two in a file are legitimate). Evidence for the agent, never a match.
  */
-export function sameFileElements(live: readonly GraphElement[], file: string | null, symbol: string, types: readonly string[]): SameFileElement[] {
+export function sameFileElements(live: readonly GraphElement[], file: string | null, symbol: string, types: readonly string[], renames?: RenameMap): SameFileElement[] {
   if (!file || !types.length) return [];
-  let byFile = fileIndexes.get(live);
-  if (!byFile) {
-    byFile = new Map();
+  // An element that names a file the range renamed is read at the file's new path (#2391), as the matcher reads it everywhere.
+  const locationsOf = (e: GraphElement) => elementLocations(e, renames ? { renames } : {});
+  let cached = fileIndexes.get(live);
+  if (!cached || cached.renames !== renames) {
+    const byFile = new Map<string, GraphElement[]>();
     for (const e of live) {
-      for (const f of new Set(codeLocations(e).map((l) => l.file))) (byFile.get(f) ?? byFile.set(f, []).get(f)!).push(e);
+      for (const f of new Set(locationsOf(e).map((l) => l.file))) (byFile.get(f) ?? byFile.set(f, []).get(f)!).push(e);
     }
-    fileIndexes.set(live, byFile);
+    cached = { renames, byFile };
+    fileIndexes.set(live, cached);
   }
   const out: SameFileElement[] = [];
-  for (const e of byFile.get(file) ?? []) {
+  for (const e of cached.byFile.get(file) ?? []) {
     const type = `${e.layer}.${e.type}`;
     if (!types.some((t) => t === type || t === `${e.layer}.*`)) continue;
-    const here = codeLocations(e).filter((l) => l.file === file);
+    const here = locationsOf(e).filter((l) => l.file === file);
     if (here.some((l) => l.symbol === symbol)) continue;
     out.push({ id: e.id, type, symbols: [...new Set(here.flatMap((l) => (l.symbol ? [l.symbol] : [])))] });
   }
   return out.sort((a, b) => a.id.localeCompare(b.id)).slice(0, 5);
 }
 
-/** The live elements by the files they name, built once per model read. */
-const fileIndexes = new WeakMap<readonly GraphElement[], Map<string, GraphElement[]>>();
+/** The live elements by the files they name (at their new path when the range renamed them), built once per model read. */
+const fileIndexes = new WeakMap<readonly GraphElement[], { renames: RenameMap | undefined; byFile: Map<string, GraphElement[]> }>();
+
+/**
+ * The elements that name a test suite's title as the start of a symbol in the suite's file (`Suite > case`), or as the
+ * symbol itself: the file's tests are modelled even though a suite card is never paired with an element (#1589).
+ */
+function suiteNamedBy(live: readonly GraphElement[], file: string | null, title: string, renames?: RenameMap): Array<{ id: string; symbols: string[] }> {
+  if (!file) return [];
+  const out: Array<{ id: string; symbols: string[] }> = [];
+  for (const e of live) {
+    const symbols = elementLocations(e, renames ? { renames } : {})
+      .filter((l) => l.file === file && l.symbol && (l.symbol === title || l.symbol.startsWith(`${title} > `)))
+      .map((l) => l.symbol!);
+    if (symbols.length) out.push({ id: e.id, symbols: [...new Set(symbols)].slice(0, 3) });
+  }
+  return out.sort((a, b) => a.id.localeCompare(b.id)).slice(0, 5);
+}
 
 /** What to tell the agent about a symbol that sits beside elements of its type in one file. */
 export function sameFileNote(symbol: string, file: string, near: readonly SameFileElement[], short = false): string {

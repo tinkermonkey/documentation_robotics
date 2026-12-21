@@ -71,7 +71,12 @@ export interface CardFacts {
   methods: number;
   /** Distinct other files that use the symbol (USAGE edges into it). */
   usage_files: number;
+  /** The symbols (and their files) that use this one, from the same USAGE edges: first per file, at most {@link MAX_USED_BY}. Evidence of shared use (#2362). */
+  used_by?: Array<{ file: string; symbol: string }>;
 }
+
+/** How many using symbols a card's facts keep. */
+export const MAX_USED_BY = 12;
 
 /**
  * The CBM graph a card is built from: one indexed project. {@link cbmCardGraph} implements it
