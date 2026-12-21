@@ -80,6 +80,8 @@ export interface UpgradeScan {
   relayout?: RelayoutResult;
   /** The model's files could not be read for the relayout check; the scan goes on without it */
   relayoutCheckError?: string;
+  /** With `modelOnly`: the generated report files the run would have removed and now leaves alone (#2345) */
+  leftAloneReports?: string[];
 }
 
 export interface UpgradeScanOptions {
@@ -96,6 +98,17 @@ export interface UpgradeScanOptions {
    * writes no model file whose data does not change.
    */
   relayout?: boolean;
+  /**
+   * Plan the relayout and nothing else (#2346): no spec migration, catalog change, manifest or relationships
+   * rewrite, report removal or spec reference, so a model that is invalid or far behind the spec is sorted
+   * at the spec it is on. Implies `relayout`.
+   */
+  relayoutOnly?: boolean;
+  /**
+   * The run writes inside the model only (`--model-only`, #2345): what it would otherwise plan outside
+   * the model (the generated reports it would remove) is listed in `leftAlone`, not planned.
+   */
+  modelOnly?: boolean;
 }
 
 /** An error reading the spec reference or model manifest; `dr upgrade` prints it before failing. */
@@ -193,6 +206,13 @@ export async function scanUpgrades(projectRoot: string, options: UpgradeScanOpti
     : currentSpecVersion || bundledSpecVersion;
   scan.model = { state: "found", specVersion: modelSpecVersion, targetSpecVersion, ...(assumed ? { assumed: true as const } : {}) };
 
+  if (options.relayoutOnly) {
+    // Only the element files are sorted, at the spec the model is on: nothing else is planned (#2346)
+    actions.length = 0;
+    await planRelayout(projectRoot, scan, modelSpecVersion, true);
+    return scan;
+  }
+
   if (modelSpecVersion !== targetSpecVersion) {
     const registry = new MigrationRegistry();
     const summary = registry.getMigrationSummary(modelSpecVersion, targetSpecVersion);
@@ -260,22 +280,30 @@ export async function scanUpgrades(projectRoot: string, options: UpgradeScanOpti
   // The README and layer reports an earlier dr generated are no longer kept on disk: they are written
   // on request, so the copies in the project are removed (#1748)
   const generatedReports = await findGeneratedReports(projectRoot);
-  if (generatedReports.length > 0) actions.push(reportsAction(generatedReports, targetSpecVersion));
+  if (generatedReports.length > 0) {
+    if (options.modelOnly) scan.leftAloneReports = generatedReports;
+    else actions.push(reportsAction(generatedReports, targetSpecVersion));
+  }
 
   // Model files not in id order or in an earlier dr's layout (long strings folded at 80 columns):
   // counted, and with the relayout option sorted and laid out as a step of their own (#1439, #2286)
   // A file that can't be read is the relayout's to report, not a reason to stop the upgrade.
+  await planRelayout(projectRoot, scan, targetSpecVersion, options.relayout === true);
+
+  return scan;
+}
+
+/** Count the files a relayout would rewrite and, when asked for, plan it as an action. */
+async function planRelayout(projectRoot: string, scan: UpgradeScan, targetSpecVersion: string, plan: boolean): Promise<void> {
   try {
     const relayout = await relayoutModelFiles(projectRoot, { dryRun: true });
     if (relayout.files.length > 0) {
       scan.relayout = relayout;
-      if (options.relayout) actions.push(relayoutAction(relayout, targetSpecVersion));
+      if (plan) scan.actions.push(relayoutAction(relayout, targetSpecVersion));
     }
   } catch (error) {
     scan.relayoutCheckError = getErrorMessage(error);
   }
-
-  return scan;
 }
 
 /**
@@ -322,7 +350,8 @@ function relationshipsAction(toVersion: string): UpgradeAction {
     description: "Write relationships.yaml sorted and without a timestamp, so landings on two branches merge",
     toVersion,
     details: [
-      "rows are sorted by source, predicate and target and the `# Last updated` line is dropped; the relationships are unchanged",
+      "rows are sorted by source, predicate and target and the `# Last updated` line is dropped; this step changes no relationship " +
+        "(the relationships a model migration drops or rewrites are listed under that migration)",
     ],
   };
 }

@@ -7,7 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`dr upgrade --relayout-only` and `project_upgrade` `relayoutOnly` (#2346):** sort and lay out the model's element files at the spec the model is on, and write nothing else: no spec migration, spec reference, `relationships.yaml` rewrite, reports or files outside the model. A model that is invalid, or far behind the spec, can take the sorted layout in a commit of its own, and the migration runs after it.
+
+### Changed
+
+- **The migration lists every relationship it drops or rewrites, with why (#2346):** the dry run and the run print one line per relationship: `rewritten <old> to <new> (catalog rule: ...)`, `dropped <relationship> (now the same as ...)` for a duplicate, and `dropped <relationship> (no replacement in the catalog: its type ... is retired)`. Before, a rewrite was not listed and the drops were counted by type in the dry run. The `relationships.yaml` sort step no longer says "the relationships are unchanged" beside a migration that changes them: it says the step changes none and where the migration's are listed.
+
 ### Fixed
+
+- **`dr upgrade --model-only` writes inside the model only (#2345):** it no longer removes the generated `documentation-robotics/README.md` and `reports/*.md`, writes `documentation-robotics/.gitattributes` and `changesets/.gitattributes` (or registers the merge driver), or creates the `upgrade-drops-*` and `upgrade-fills-*` changesets. The dry run lists the reports under "Left alone" and no longer lists those files or changesets; the dropped relationships and the values left empty are listed in the output instead of recorded. Staged changesets in step with the model are still re-baselined (their `metadata.yaml`). `project_upgrade` `modelOnly` does the same, previewed as well as applied.
 
 - **The release preflight checks its installs first (#2340):** `dr-release-preflight` runs `scripts/preflight-deps.mjs` before any phase. In a fresh worktree without `cli/node_modules` or `cli-validation/test-suite/node_modules` it returns SETUP NEEDED, naming each missing install and its `npm ci` command, rather than a BLOCKED report for a failure unrelated to the release. It only reports; the caller installs.
 
