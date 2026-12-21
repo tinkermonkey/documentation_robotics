@@ -1,0 +1,14 @@
+id: changeset-1797868268574-no0ixn5ry
+name: 2351-shared-matcher-as-built
+description: As-built record of the shared code matcher (#2351), verifying plan 2351-shared-matcher.
+created: 2026-12-21T15:51:08.637Z
+modified: 2026-12-21T16:41:06.728Z
+status: recorded
+baseSnapshot: v2:sha256:3b49dbab339a1df6b4c29ca1904335c434f90f91275a4666f54af9b841771efe
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797865459208-85qalhdvv
+scope:
+  since: origin/main
+  codeCommit: cc14df937c9e16c3e0a070e7fe77ca5dd355c3e8

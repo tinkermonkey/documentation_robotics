@@ -705,6 +705,25 @@ application.applicationcomponent.cloudflare-workers-ai-model:
     created_at: 2026-11-20T15:04:11.737Z
     updated_at: 2026-11-20T15:04:11.737Z
     version: 1
+application.applicationcomponent.code-matcher:
+  id: f84c84e8-34a5-42c0-be42-ac6a61ce3460
+  path: application.applicationcomponent.code-matcher
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: code-matcher
+  description: "The one element-to-code matcher (core/code-matcher.ts): reads an element's locations (all of them, the base element's merged in, git renames followed), normalises routes, indexes elements by the code they name and answers which elements a code site pairs with, and offers renamed test titles as candidates. Evidence for the agent, never a decision."
+  attributes:
+    type: internal
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: CodeMatcher
+  metadata:
+    created_at: 2026-12-21T15:05:00.592Z
+    updated_at: 2026-12-21T15:05:00.592Z
+    version: 1
 application.applicationcomponent.composed-reference-validator:
   id: 4ba3b860-b2fb-434c-91c5-387f9d13e3c8
   path: application.applicationcomponent.composed-reference-validator
