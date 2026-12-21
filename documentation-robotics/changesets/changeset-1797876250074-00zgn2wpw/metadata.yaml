@@ -1,0 +1,14 @@
+id: changeset-1797876250074-00zgn2wpw
+name: extract-5a36126..fae146b
+description: "As-built record for the extract pairing fixes (#2089, #2106, #2156, #2177, #2190): verify the 2089-extract-pairing plan against the code."
+created: 2026-12-21T18:04:10.304Z
+modified: 2026-12-21T18:10:02.024Z
+status: recorded
+baseSnapshot: v2:sha256:6bbf914631a1236206b8c47da9d65391e06f54f30f6fc7ccfcc6bdbf7de0feeb
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797872575273-gi5alj9jb
+scope:
+  since: origin/main
+  codeCommit: fae146bcd4576810bfaa6675ad6b7bc12c731bc2

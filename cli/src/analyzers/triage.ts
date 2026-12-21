@@ -271,6 +271,10 @@ export interface PlanCoverageItem {
    * in the run's scope is a candidate.
    */
   status: "staged" | "candidates" | "none";
+  /** `update` for an element the plan changes (the base model has it): its coverage is whether the as-built side changes it too (#2177). */
+  op?: "update";
+  /** For an update `candidates` item: extraction suggests the update (suggestedUpdates) and the agent has not accepted it yet. */
+  suggestedUpdate?: true;
   /** For `staged`: the as-built element. */
   asBuilt?: string;
   /** For `staged`: a probable pairing (by name or by a shared file), with why: the agent confirms it. Absent for an exact one. */
@@ -287,6 +291,25 @@ export interface PlannedElementRef {
   name: string;
   /** Files (and symbols) its source reference names, when it has one. */
   locations: Array<{ file: string; symbol?: string }>;
+  /** `update`: the plan changes an element the model has, rather than adding one. */
+  op?: "add" | "update";
+}
+
+/** What the as-built side did to the plan's updated elements: staged updates and suggested ones. */
+export interface UpdateCoverageInput {
+  staged: ReadonlySet<string>;
+  suggested: ReadonlySet<string>;
+}
+
+/** The types a card may be: its candidates and the type its suggestion names. */
+function cardTypesOf(c: UndecidedCard): string[] {
+  const suggested = c.suggestion && c.suggestion.as !== "none" && c.suggestion.as !== "narrow" ? [c.suggestion.as] : [];
+  return [...c.candidates, ...suggested];
+}
+
+/** Whether a card of this label can be an element of this type: a test suite or case is only ever a test element (#2106). */
+function labelCanBe(c: UndecidedCard, type: string): boolean {
+  return type.startsWith("testing.") || (c.label !== "TestSuite" && c.label !== "TestCase");
 }
 
 function slug(s: string): string {
@@ -308,7 +331,8 @@ function slug(s: string): string {
 export function planCoverage(
   planned: readonly PlannedElementRef[],
   paired: ReadonlyMap<string, { built: string; match: "exact" | "probable"; reason?: string }>,
-  cards: readonly UndecidedCard[]
+  cards: readonly UndecidedCard[],
+  updates: UpdateCoverageInput = { staged: new Set(), suggested: new Set() }
 ): PlanCoverageItem[] {
   const cardsByFile = new Map<string, UndecidedCard[]>();
   const cardsBySlug = new Map<string, UndecidedCard[]>();
@@ -320,6 +344,13 @@ export function planCoverage(
   const out: PlanCoverageItem[] = [];
   for (const p of planned) {
     const type = `${p.layer}.${p.type}`;
+    // An element the plan updates: the as-built side has it when it stages the update, and offers it when extraction suggests one (#2177).
+    if (p.op === "update") {
+      if (updates.staged.has(p.id)) out.push({ planned: p.id, type, op: "update", status: "staged", asBuilt: p.id });
+      else if (updates.suggested.has(p.id)) out.push({ planned: p.id, type, op: "update", status: "candidates", suggestedUpdate: true, candidates: [] });
+      else out.push({ planned: p.id, type, op: "update", status: "none" });
+      continue;
+    }
     const pair = paired.get(p.id);
     if (pair) {
       out.push({
@@ -340,6 +371,12 @@ export function planCoverage(
       }
     }
     for (const c of [...(cardsBySlug.get(nameSlug) ?? []), ...(cardsBySlug.get(slug(p.name)) ?? [])]) found.set(c.cardId, c);
+    // A planned element the plan gave no code to: the cards the range changed that may be its type, whatever they are named (#2106).
+    if (!p.locations.length && !found.size) {
+      for (const c of cards) if (c.changedInRange && cardTypesOf(c).some((t) => t === type || t === `${p.layer}.*`)) found.set(c.cardId, c);
+    }
+    // A card whose label can't realize the type (a test suite for a ux view) is never offered for it.
+    for (const [id, c] of found) if (!labelCanBe(c, type)) found.delete(id);
     if (found.size) {
       out.push({
         planned: p.id,

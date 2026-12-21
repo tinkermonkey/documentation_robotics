@@ -80,7 +80,7 @@ import { findContentFolders, groupContentChanges, scanWrittenDirectories, type C
 import { readCodebaseFiles } from "../../analyzers/codebase-files.js";
 import { findRouteCandidates, type RouteCandidate } from "../../analyzers/cards/route-candidates.js";
 import { findApiClientCandidates, type ApiClientCandidate } from "../../analyzers/cards/api-client-candidates.js";
-import { routeKey } from "../../core/code-matcher.js";
+import { elementLocations, routeKey } from "../../core/code-matcher.js";
 import { rangeSize as gitRangeSize, type RangeSize } from "../../analyzers/range-size.js";
 import { ExtractionTimeoutError, type ExtractionGraph } from "../../analyzers/cards/extract.js";
 import type { DocEvidence } from "../../analyzers/cards/docs.js";
@@ -104,6 +104,7 @@ import {
   linkTouchesRange,
   planRelationships,
   sortUndecided,
+  sameFileNote,
   sourceSymbolOf,
   symbolChangedInRange,
   type ElementPlan,
@@ -4736,9 +4737,14 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           }
           return planWith(applied.extraction);
         };
+        // With a plan named or active before a since run: the code its elements name, so a card the plan names pairs with the element it updates (#2190).
+        const activeNow = await manager.getActiveId();
+        const planForCards = since ? (namedPlan?.id ?? (activeNow && activeNow !== changeset?.id ? activeNow : storedBefore?.previousActive?.id)) : undefined;
+        const plannedAt = planForCards ? plannedKeys(await manager.load(planForCards)) : new Map<string, string>();
         const planWith = (graph: ExtractionGraph) =>
           planElements(graph, before, {
             layers,
+            plannedBy: plannedAt,
             changes,
             extractedDescriptions,
             notElements: notElementKeys,
@@ -4843,9 +4849,6 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         let undecided = hinted;
         // A since run with a plan active (verify mode): a card whose symbol an element of the plan
         // names is that planned element as built, and says so (#1394).
-        const activeNow = await manager.getActiveId();
-        const planForCards = since ? (namedPlan?.id ?? (activeNow && activeNow !== changeset?.id ? activeNow : storedBefore?.previousActive?.id)) : undefined;
-        const plannedAt = planForCards ? plannedKeys(await manager.load(planForCards)) : new Map<string, string>();
         if (plannedAt.size) {
           undecided = undecided.map((c) => {
             const planned = plannedAt.get(decisionKey(normFile(c.file), c.symbol));
@@ -5083,6 +5086,14 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           // A where item that covers cards the last answer did not list, or a typed one a none item of this call takes cards from, is held (#1941, #1977).
           const beyond = r.where ? cardsBeyondView(ruleCovered.get(r.name) ?? [], shownIds) : [];
           if (!shadowedBy && beyond.length) heldItems.set(d.index, { why: "beyond-view", symbols: beyond.map((id) => symbolOfCard.get(id) ?? id).sort() });
+          const stagedHere = new Set(plan.byRule.get(r.name)?.staged ?? []);
+          const besideOthers = plan.adds.filter((a) => stagedHere.has(a.id) && a.sameFile?.length);
+          const sameFileWarn = besideOthers.length
+            ? `${besideOthers.length} element(s) it staged sit beside an element of their type in the same file: ${besideOthers
+                .slice(0, 5)
+                .map((a) => `${a.id} (beside ${a.sameFile!.map((n) => n.id).join(", ")})`)
+                .join("; ")}. If one is another location of that element, model_update it with the symbol (sourceFile, sourceSymbol) and unstage the add; two elements in one file are legitimate.`
+            : null;
           const nameNote = d.named ? ruleNameNote(d.named, found ? (plan.byRule.get(r.name)?.staged ?? []) : []) : null;
           // An item that matched only symbols the range did not touch stages and records nothing: not "applied" (#2097, #2183).
           const matchedNow = (report?.notElements ?? 0) + (report?.staged ?? 0) + (report?.updated ?? 0);
@@ -5112,9 +5123,10 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(found?.overrodeTier0?.decided ? { tier0Overridden: found.overrodeTier0.decided } : {}),
             ...(retired ? { retired } : {}),
             sample: report?.sample ?? [],
-            ...(needs || shadowNote || overrodeKept || nameNote
+            ...(needs || shadowNote || overrodeKept || nameNote || sameFileWarn
               ? {
                   warnings: [
+                    ...(sameFileWarn ? [sameFileWarn] : []),
                     ...(needs ? [NEEDS(needs, r.as)] : []),
                     ...(shadowNote ? [shadowNote] : []),
                     ...(overrodeKept ? [overrodeKept] : []),
@@ -5132,13 +5144,23 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const needs = needsAttributesByRule.get(cardRuleName(d.index)) ?? 0;
           const sentBad = sentInvalidByRule.get(cardRuleName(d.index)) ?? [];
           const done = (got?.staged.length ?? 0) + (got?.none.length ?? 0);
+          // An add beside an element of its type in the same file: said on the result, with the update that would add it there (#2089).
+          const sameFileAdd = plan.adds.find((a) => a.id === got?.staged[0] && a.sameFile?.length && a.symbol.card.file_path);
           decideResults.push({
             index: d.index,
             status: done ? (preview ? "would-apply" : "applied") : sentBad.length ? "invalid-attributes" : needs ? "needs-attributes" : "no-match",
             as: d.decision.kind === "type" ? `${d.decision.layer}.${d.decision.type}` : d.decision.kind,
             ...(got?.staged.length ? { id: got.staged[0], staged: 1 } : {}),
+            ...(sameFileAdd ? { sameFile: sameFileAdd.sameFile } : {}),
             ...(got?.none.length ? { notElements: 1 } : {}),
-            ...(done && ruleOverrodeNone.get(cardRuleName(d.index)) ? { warnings: [overrodeNoneNote(ruleOverrodeNone.get(cardRuleName(d.index)))!] } : {}),
+            ...(done && (ruleOverrodeNone.get(cardRuleName(d.index)) || sameFileAdd)
+              ? {
+                  warnings: [
+                    ...(ruleOverrodeNone.get(cardRuleName(d.index)) ? [overrodeNoneNote(ruleOverrodeNone.get(cardRuleName(d.index)))!] : []),
+                    ...(sameFileAdd ? [sameFileNote(sourceSymbolOf(sameFileAdd.symbol), sameFileAdd.symbol.card.file_path!, sameFileAdd.sameFile!)] : []),
+                  ],
+                }
+              : {}),
             ...(done
               ? {}
               : {
@@ -6030,13 +6052,20 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           // The plan's adds that code can show, paired with the as-built side by the matcher
           // changeset_verify uses (#1323): id, name, then source file and symbol.
           const fullPlan = planChangeset ? await planFromModel(model, planChangeset) : null;
-          const plannedAdds = (fullPlan?.elements ?? []).filter((e) => e.op === "add" && !INTENT_LAYERS.has(e.layer) && !(layers && !layers.includes(e.layer)));
-          const plannedRefs: PlannedElementRef[] = plannedAdds.map((e) => ({
+          const inScope = (e: { layer: string }) => !INTENT_LAYERS.has(e.layer) && !(layers && !layers.includes(e.layer));
+          const plannedAdds = (fullPlan?.elements ?? []).filter((e) => e.op === "add" && inScope(e));
+          // The plan's updates are covered too (#2177): an element the plan changes and the model has, named by what it names now and what the plan adds.
+          // Only an element that names code: an update of a description or an attribute of one that has none is no code's to show.
+          const plannedUpdates = (fullPlan?.elements ?? []).filter((e) => e.op === "update" && inScope(e) && (before.elements.get(e.id) ? elementLocations(before.elements.get(e.id)!).length > 0 : !!e.sourceReference?.locations?.length));
+          const plannedRefs: PlannedElementRef[] = [...plannedAdds, ...plannedUpdates].map((e) => ({
             id: e.id,
             layer: e.layer,
             type: e.type,
             name: e.name,
-            locations: (e.sourceReference?.locations ?? []).filter((l) => !!l.file).map((l) => ({ file: normFile(l.file)!, ...(l.symbol ? { symbol: l.symbol } : {}) })),
+            ...(e.op === "update" ? { op: "update" as const } : {}),
+            locations: [...(e.sourceReference?.locations ?? []), ...(e.op === "update" && before.elements.get(e.id) ? elementLocations(before.elements.get(e.id)!) : [])]
+              .filter((l) => !!l.file)
+              .map((l) => ({ file: normFile(l.file)!, ...(l.symbol ? { symbol: l.symbol } : {}) })),
           }));
           const built = builtFromGraph(before);
           const staging: BuiltElement[] = adds.map((a) => ({
@@ -6056,7 +6085,11 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           if (baseIndex?.index) matchPlan.baseElementIds = Object.keys(baseIndex.index.elements);
           const matching = matchPlannedElements(matchPlan, built);
           const rank = { candidates: 0, none: 1, staged: 2 } as const;
-          coverage = planCoverage(plannedRefs, matching.pairs, undecided).sort((a, b) => rank[a.status] - rank[b.status] || a.planned.localeCompare(b.planned));
+          coverage = planCoverage(plannedRefs, matching.pairs, undecided, {
+            // Updates this run stages, and ones an earlier call or model_update already staged (before holds them as updated).
+            staged: new Set([...plan.updates.map((u) => u.id), ...plannedUpdates.filter((u) => before.elements.get(u.id)?.status === "updated").map((u) => u.id)]),
+            suggested: new Set(plan.suggestedUpdates.map((u) => u.id)),
+          }).sort((a, b) => rank[a.status] - rank[b.status] || a.planned.localeCompare(b.planned));
         }
         const coverageCounts = {
           total: coverage.length,
@@ -6624,6 +6657,17 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...rulesSection(fit.listLimit),
             ...decideSection,
             ...helpersSection(fit.listLimit),
+            ...(since && recordedPrevious && !coverage.length
+              ? {
+                  planCoverage: {
+                    plan: recordedPrevious.name,
+                    ...coverageCounts,
+                    note:
+                      "The plan adds and updates no element that code can show (intent layers hold elements with no declaration, and a layer-scoped run leaves the others out), so there is nothing to pair here. " +
+                      "changeset_verify compares the plan's other changes (relationships, deletions) with the as-built side.",
+                  },
+                }
+              : {}),
             ...(coverage.length
               ? {
                   planCoverage: {
@@ -6635,7 +6679,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                       "planCoverage"
                     ),
                     note:
-                      "The plan's added elements that code can show, against this as-built side. candidates: no as-built element yet, and these cards could be it " +
+                      "The plan's added and updated elements that code can show, against this as-built side (an update is staged when this run stages it; a suggested update is a candidate until you accept it). candidates: no as-built element yet, and these cards could be it " +
                       "(stage a card with decide: [{card, as: <the planned type>, reason}] when it is that element). none: nothing in the range is a candidate. " +
                       "items lists those two; the staged ones are counted. One file can back elements in several layers, so staging one does not cover another.",
                   },
