@@ -43,7 +43,7 @@ import { resolveModelDirectory } from "../utils/project-paths.js";
 import { readIndexMeta } from "./session-state.js";
 import { CROSS_EDGE_TYPES, symbolSpellings, type CrossEdge, type ExtractionGraph } from "./cards/extract.js";
 import { extractedElementId, findBySymbol, indexExisting } from "./extraction-plan.js";
-import { normPath, routeKey } from "../core/code-matcher.js";
+import { CodeMatcher, normPath, parseRouteName, routeKeysWithPrefixes, routerPrefixReader } from "../core/code-matcher.js";
 
 // ---------------------------------------------------------------------------
 // Configuration
@@ -593,8 +593,9 @@ export function handlerRoutes(rows: unknown[][]): Map<string, Array<{ method: st
   const out = new Map<string, Array<{ method: string; path: string }>>();
   for (const [fn, file, qn, name] of rows) {
     if (typeof fn !== "string" || typeof file !== "string" || typeof qn !== "string") continue;
-    const m = /^__route__([A-Z]+)__(\/.*)$/.exec(qn);
-    if (!m) continue;
+    const parsed = parseRouteName(qn);
+    if (!parsed) continue;
+    const m = [qn, parsed.method, parsed.path];
     const stored = typeof name === "string" && name.startsWith("/") && normPath(name) === normPath(m[2]) ? name : m[2];
     const key = `${file}#${fn}`;
     const list = out.get(key) ?? out.set(key, []).get(key)!;
@@ -631,18 +632,16 @@ export interface ExternalElement {
   type: string;
   attributes: Record<string, unknown>;
   locations: Array<{ file: string; symbol?: string }>;
+  /** Its locations as the code matcher reads them (set by {@link indexExternalModel}). */
+  sourceReference?: { locations: Array<{ file: string; symbol?: string }> };
 }
 
 export interface ExternalModel {
   model: string;
   modelDir: string;
   elements: ExternalElement[];
-  /** `METHOD /path` (parameters as `{}`) -> operations. */
-  byRoute: Map<string, ExternalElement[]>;
-  /** `/path` -> operations, any method. */
-  byPath: Map<string, ExternalElement[]>;
-  /** `file#symbol` -> elements. */
-  bySymbol: Map<string, ExternalElement[]>;
+  /** The one code matcher over its elements: every location, route keys (#2351, #2376). */
+  matcher: CodeMatcher<ExternalElement>;
   /** Layer files that could not be parsed (relative to the model directory): their elements are unknown. */
   unreadable: Array<{ file: string; error: string }>;
 }
@@ -655,37 +654,40 @@ function yamlItems(parsed: unknown): Record<string, unknown>[] {
   return items.filter((i): i is Record<string, unknown> => !!i && typeof i === "object" && ("path" in i || "id" in i));
 }
 
-/** Index elements of another model by route and by source symbol. */
+/** Index elements of another model by the code they name, through the one code matcher. */
 export function indexExternalModel(
   model: string,
   modelDir: string,
   elements: ExternalElement[],
   unreadable: ExternalModel["unreadable"] = []
 ): ExternalModel {
-  const byRoute = new Map<string, ExternalElement[]>();
-  const byPath = new Map<string, ExternalElement[]>();
-  const bySymbol = new Map<string, ExternalElement[]>();
-  const push = (m: Map<string, ExternalElement[]>, k: string, e: ExternalElement) => {
-    const list = m.get(k) ?? m.set(k, []).get(k)!;
-    if (!list.includes(e)) list.push(e);
-  };
-  for (const e of elements) {
-    for (const l of e.locations) if (l.symbol) push(bySymbol, `${l.file}#${l.symbol}`, e);
-    if (e.layer !== "api" || e.type !== "operation") continue;
-    const keys = new Set<string>();
-    for (const l of e.locations) {
-      const k = l.symbol ? routeKey(l.symbol) : null;
-      if (k) keys.add(k);
-    }
-    const method = e.attributes.http_method;
-    const p = e.attributes.http_path;
-    if (typeof method === "string" && typeof p === "string") keys.add(`${method.toUpperCase()} ${normPath(p)}`);
-    for (const k of keys) {
-      push(byRoute, k, e);
-      push(byPath, k.slice(k.indexOf(" ") + 1), e);
+  for (const e of elements) e.sourceReference ??= { locations: e.locations };
+  const matcher = new CodeMatcher<ExternalElement>(elements);
+  return { model, modelDir, elements, matcher, unreadable };
+}
+
+const HTTP_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"] as const;
+
+/**
+ * The other model's API operations for a route the caller names: by method and path (any method when
+ * the call's is unknown), bare or under a router prefix its handler's file declares. Evidence: the
+ * caller's card says which, and the agent reads it.
+ */
+export function operationsForRoute(
+  external: ExternalModel,
+  method: string | null,
+  routePath: string,
+  prefixes: readonly string[] = []
+): ExternalElement[] {
+  const found = new Set<ExternalElement>();
+  for (const m of method ? [method] : HTTP_METHODS) {
+    for (const key of routeKeysWithPrefixes(`${m} ${normPath(routePath)}`, prefixes)) {
+      for (const hit of [...external.matcher.byAttributes(key), ...external.matcher.byRouteAnyFile(key)]) {
+        if (hit.element.layer === "api" && hit.element.type === "operation") found.add(hit.element);
+      }
     }
   }
-  return { model, modelDir, elements, byRoute, byPath, bySymbol, unreadable };
+  return [...found];
 }
 
 /**
@@ -887,6 +889,17 @@ export function planCrossModelReferences(input: {
     return undefined;
   };
 
+  // Router prefixes of a handler's file, read once from the other codebase.
+  const prefixReaders = new Map<CrossModelTargetState, (file: string) => string[]>();
+  const prefixesIn = (state: CrossModelTargetState, file: string): string[] => {
+    let read = prefixReaders.get(state);
+    if (!read) {
+      read = routerPrefixReader((f) => readFileSync(path.resolve(state.target.codebase, f), "utf8"));
+      prefixReaders.set(state, read);
+    }
+    return read(file);
+  };
+
   const seen = new Set<string>();
   for (const e of extraction.crossEdges ?? []) {
     if (UNMAPPED_CROSS_EDGES[e.type] || !(CROSS_EDGE_TYPES as readonly string[]).includes(e.type)) {
@@ -967,18 +980,20 @@ export function planCrossModelReferences(input: {
       continue;
     }
 
-    // The operation for the route: by method and path, else by path alone; the handler's file breaks a tie.
-    let ops = routePath ? (method ? ext.byRoute.get(`${method} ${normPath(routePath)}`) : ext.byPath.get(normPath(routePath))) ?? [] : [];
+    // The operation for the route: by method and path, else by path alone, bare or under the router
+    // prefixes the handler's file declares in the other codebase; the handler's file breaks a tie.
+    const prefixes = e.targetFile ? prefixesIn(state, e.targetFile) : [];
+    let ops = routePath ? operationsForRoute(ext, method, routePath, prefixes) : [];
     if (ops.length > 1 && e.targetFile) {
-      const inFile = ops.filter((o) => o.locations.some((l) => l.file === e.targetFile));
+      const inFile = ops.filter((o) => ext.matcher.locationsOf(o).some((l) => l.file === e.targetFile));
       if (inFile.length) ops = inFile;
     }
     const op = ops.length === 1 ? ops[0] : undefined;
     let handler: ExternalElement | undefined;
     if (e.targetFile && e.targetFunction) {
       handler =
-        ext.bySymbol.get(`${e.targetFile}#${e.targetFunction}`)?.[0] ??
-        ext.elements.find((x) => x.locations.some((l) => l.file === e.targetFile && !!l.symbol && l.symbol.endsWith(`.${e.targetFunction}`)));
+        ext.matcher.bySymbol(e.targetFile, e.targetFunction)[0]?.element ??
+        ext.elements.find((x) => ext.matcher.locationsOf(x).some((l) => l.file === e.targetFile && !!l.symbol && l.symbol.endsWith(`.${e.targetFunction}`)));
     }
     const opPredicate = op ? operationPredicate(typeOf(op)) : undefined;
     if (op && opPredicate) {
