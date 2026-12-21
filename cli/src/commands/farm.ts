@@ -35,18 +35,14 @@ import { FarmSyncState, FarmSyncStateNotFoundError } from "../core/farm-sync-sta
 interface FarmSyncResultEntry {
   project: string;
   status: "success" | "error" | "partial";
-  change_count?: number;
-  changeset_id?: string;
   files_changed?: { added: string[]; modified: string[]; deleted: string[] };
   ambiguities?: number;
   commits_before?: string;
   commits_after?: string;
-  auto_committed?: boolean;
-  committed_changes?: number;
-  commit_error?: string;
-  /** Whether the model changes were committed to the farm-level git repository */
+  /** The codebase_extract call that reads this change into an as-built record; sync stages nothing (#2091) */
+  next?: { tool: "codebase_extract"; since: string; project: string };
+  /** The git_* fields below belong to farm add and remove, which commit the farm's own files. */
   git_committed?: boolean;
-  /** Set when the farm git repository could not be checked; changes were saved but not committed */
   git_warning?: string;
   message?: string;
   /** What the cascade suggested then and now, or why that wasn't checked: leads for the agent, never staged */
@@ -112,28 +108,6 @@ function checkGitRepository(cwd: string): GitRepositoryCheck {
  */
 function uncommittedChangeWarning(what: string, farmRoot: string, gitError: string): string {
   return `${what} was saved but not committed: could not check git repository at ${farmRoot}: ${gitError}`;
-}
-
-/**
- * Resolve the top-level directory of the git repository containing `cwd`, or null when
- * `cwd` is not inside one (or git cannot answer).
- */
-function gitTopLevel(cwd: string): string | null {
-  try {
-    return execSync("git rev-parse --show-toplevel", { cwd, stdio: "pipe", encoding: "utf-8" }).trim() || null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * True when `target` is tracked by the same git repository as `farmRoot`, i.e. a
- * `git add` of it from the farm root can succeed. A model outside the farm root, or inside
- * a nested checkout with its own `.git`, belongs to another repository.
- */
-function isInSameGitRepository(farmRoot: string, target: string): boolean {
-  const farmTop = gitTopLevel(farmRoot);
-  return farmTop !== null && farmTop === gitTopLevel(target);
 }
 
 /**
@@ -1552,11 +1526,12 @@ export async function farmSyncCommand(options: {
       throw new Error("Concurrency must be a positive number");
     }
 
-    // Reject incompatible option combination: --auto-commit with --concurrency > 1
-    if (options.autoCommit && concurrency > 1) {
-      throw new Error(
-        "Cannot use --auto-commit with --concurrency > 1: concurrent git operations would cause race conditions. " +
-        "Use --concurrency 1 for auto-commit, or remove --auto-commit for parallel processing."
+    // --auto-commit and --force belonged to the changesets sync used to stage (#2091); sync stages
+    // nothing now, so they do nothing. Say so rather than silently ignoring them.
+    if (options.autoCommit || options.force) {
+      handleWarning(
+        "--auto-commit and --force are retired: farm sync stages and commits nothing. " +
+          "Run codebase_extract with since=<the last sync commit> in each project that changed."
       );
     }
 
@@ -1599,93 +1574,18 @@ export async function farmSyncCommand(options: {
           const result = await engine.syncProject(project, {
             verbose: options.verbose,
             dryRun: options.dryRun,
-            force: options.force,
           });
 
           const resultEntry: FarmSyncResultEntry = {
             project: project.name,
             status: result.status === "failed" ? "error" : result.status,
-            change_count: result.changeCount,
-            changeset_id: result.changesetId,
             files_changed: result.filesChanged,
             ambiguities: result.ambiguities.length,
             commits_before: result.commitsBefore,
             commits_after: result.commitsAfter,
+            ...(result.extract ? { next: result.extract } : {}),
             ...(result.suggestionDrift ? { suggestion_drift: result.suggestionDrift } : {}),
           };
-
-          // Auto-commit if requested and changes were staged
-          if (options.autoCommit && result.changesetId && result.changeCount > 0 && !options.dryRun) {
-            try {
-              // The staging area lives under the model's project root (which, for a model
-              // adopted from a codebase, is the codebase itself rather than farm.yaml's `model`)
-              const stagingManager = new (await import("../core/staging-area.js")).StagingAreaManager(
-                model.rootPath,
-                model
-              );
-              const commitResult = await stagingManager.commit(model, result.changesetId);
-              resultEntry.auto_committed = true;
-              resultEntry.committed_changes = commitResult.committed;
-
-              // Commit changes to the farm-level git repository if git is available
-              // Scope git add to the project's model folder to avoid staging unrelated changes
-              const gitCheck = checkGitRepository(farmRoot);
-
-              if (gitCheck.error) {
-                // The model changes are on disk; say so rather than silently skipping the commit
-                resultEntry.git_committed = false;
-                resultEntry.git_warning = uncommittedChangeWarning(
-                  `Model '${project.model}'`,
-                  farmRoot,
-                  gitCheck.error
-                );
-                if (!useJson) {
-                  handleWarning(`${project.name}: ${resultEntry.git_warning}`);
-                }
-              } else if (gitCheck.isRepo && !isInSameGitRepository(farmRoot, modelPath)) {
-                // An adopted model outside the farm's repository (a sibling checkout, or a
-                // nested clone with its own .git) cannot be committed from the farm root.
-                // The changes are on disk in the model's own repository; say so.
-                resultEntry.git_committed = false;
-                resultEntry.git_warning =
-                  `Model '${project.model}' is outside the farm git repository at ${farmRoot}: ` +
-                  `the synced changes were saved but not committed. Commit them in the model's own repository.`;
-                if (!useJson) {
-                  handleWarning(`${project.name}: ${resultEntry.git_warning}`);
-                }
-              } else if (gitCheck.isRepo) {
-                // Proceed with commit (handle commit errors independently)
-                try {
-                  execFileSync("git", ["add", project.model], { cwd: farmRoot, stdio: "pipe" });
-                  execFileSync(
-                    "git",
-                    ["commit", "-m", `Sync: ${result.changesetId} - ${commitResult.committed} change(s)`],
-                    { cwd: farmRoot, stdio: "pipe" }
-                  );
-                  resultEntry.git_committed = true;
-                } catch (gitCommitError) {
-                  // If there's nothing to commit (no changes), that's fine
-                  if (!getErrorMessage(gitCommitError).includes("nothing to commit")) {
-                    throw gitCommitError;
-                  }
-                  resultEntry.git_committed = true;
-                }
-              } else {
-                resultEntry.git_committed = false;
-              }
-
-              if (options.verbose && !useJson) {
-                handleInfo(`  Auto-committed: ${commitResult.committed} change(s)`);
-              }
-            } catch (commitError) {
-              resultEntry.auto_committed = false;
-              resultEntry.commit_error = getErrorMessage(commitError);
-              resultEntry.status = "error";
-              if (!useJson) {
-                handleWarning(`${project.name}: auto-commit failed: ${getErrorMessage(commitError)}`);
-              }
-            }
-          }
 
           allResults.push(resultEntry);
 
@@ -1698,12 +1598,13 @@ export async function farmSyncCommand(options: {
             handleInfo(
               `  Files changed: +${result.filesChanged.added.length} ~${result.filesChanged.modified.length} -${result.filesChanged.deleted.length}`
             );
-            handleInfo(`  Staged changes: ${result.changeCount}`);
-            if (result.changesetId) {
-              handleInfo(`  Changeset: ${result.changesetId}`);
+            if (result.extract) {
+              handleInfo(
+                `  Next: run codebase_extract with since=${result.extract.since} in ${project.name} and interpret its cards (sync stages nothing)`
+              );
             }
             if (result.ambiguities.length > 0) {
-              handleInfo(`  Ambiguities: ${result.ambiguities.length} (flagged for review)`);
+              handleInfo(`  Ambiguities: ${result.ambiguities.length} files named by more than one element (leads for the agent)`);
             }
             for (const note of result.notes) {
               console.log(`    ${note}`);
@@ -1783,7 +1684,6 @@ export async function farmSyncCommand(options: {
           projects: allResults,
           synced: allResults.filter((r) => r.status === "success").length,
           failed: allResults.filter((r) => r.status === "error").length,
-          auto_committed: options.autoCommit,
         })
       );
     } else {
@@ -2027,10 +1927,10 @@ Examples:
     .option("--project <name>", "Sync only a specific project (default: all)")
     .option("--verbose", "Show verbose output")
     .option("--dry-run", "Preview without creating changesets")
-    .option("--force", "Proceed despite ambiguous file-to-element mappings")
+    .option("--force", "Retired: sync stages nothing, so there is nothing to force")
     .option("--output <path>", "Export sync report to file (.json only)")
     .option("--format <format>", "Output format: text, json", "text")
-    .option("--auto-commit", "Automatically commit changes (bypasses staged review)")
+    .option("--auto-commit", "Retired: sync stages and commits nothing")
     .option("--concurrency <n>", "Process multiple projects in parallel (default: 1)", "1")
     .addHelpText(
       "after",
@@ -2040,15 +1940,15 @@ Examples:
   $ dr farm sync --project my-service
   $ dr farm sync --verbose --output sync-report.json
   $ dr farm sync --dry-run
-  $ dr farm sync --format json --auto-commit
+  $ dr farm sync --format json
   $ dr farm sync --concurrency 4
 
 Automation (cron/CI):
-  $ dr farm sync --format json --auto-commit --output sync-report.json
+  $ dr farm sync --format json --output sync-report.json
   $ dr farm sync --format json --concurrency 4 --output sync-report.json
 
-Note: --auto-commit and --concurrency > 1 cannot be used together (race condition risk).
-Use --concurrency 1 (default) with --auto-commit for automated syncs.`
+Sync pulls each project, records the commit and reports what changed. It stages no changeset: run
+codebase_extract with since=<the last sync commit> in each project that changed (the report's "next").`
     )
     .action(async (options) => {
       await farmSyncCommand(options);
