@@ -24241,7 +24241,7 @@ application.applicationfunction.plan-coverage:
   type: applicationfunction
   layer_id: application
   name: planCoverage
-  description: "In a verify run, lists each element the plan adds that code can show: paired with the as-built side by the matcher changeset_verify uses (id, name, source file and symbol), or with the cards that could be it."
+  description: "In a verify run, lists each element the plan adds or updates that code can show: paired with the as-built side by the matcher changeset_verify uses (id, name, source file and symbol), or with the cards that could be it (in its files, named for it, or changed in the range with the planned type among their candidates). An updates-only plan still gets its list; an empty one says why."
   source_reference:
     provenance: extracted
     locations:
@@ -24249,8 +24249,8 @@ application.applicationfunction.plan-coverage:
         symbol: planCoverage
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-11-20T16:56:25.765Z
-    version: 1
+    updated_at: 2026-12-21T18:09:49.971Z
+    version: 2
 application.applicationfunction.plan-cross-model-references:
   id: b044ab91-a8f9-4075-97d9-da51b9c16fd1
   path: application.applicationfunction.plan-cross-model-references
@@ -30627,6 +30627,40 @@ application.applicationfunction.same-fact:
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
     updated_at: 2026-11-20T15:04:45.123Z
+    version: 1
+application.applicationfunction.same-file-elements-evidence:
+  id: 27def00f-3e8e-499a-baeb-e84cdf8110fb
+  path: application.applicationfunction.same-file-elements-evidence
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: same-file-elements-evidence
+  description: "For a card or staged add of a type, the elements the model already has of that layer and type with a location in the card's file under another symbol: carried as evidence (sameFile, with the model_update that would add the location), never a block, since two elements in one file are legitimate."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: sameFileElements
+  metadata:
+    created_at: 2026-12-21T17:03:05.288Z
+    updated_at: 2026-12-21T17:03:05.288Z
+    version: 1
+application.applicationfunction.same-file-note:
+  id: 4c7e4ed5-234d-4151-9961-0c974c0358f5
+  path: application.applicationfunction.same-file-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sameFileNote
+  description: "The sentence a card or a staged add carries when it sits beside an element of its type in one file: the element, and the model_update that would add the symbol as another location."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: sameFileNote
+  metadata:
+    created_at: 2026-12-21T18:02:11.275Z
+    updated_at: 2026-12-21T18:02:11.275Z
     version: 1
 application.applicationfunction.same-model:
   id: e4f64ffc-3728-49f8-839f-008455c8a746

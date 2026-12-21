@@ -28820,6 +28820,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.plan-coverage
+  target: data-model.objectschema.update-coverage-input
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-coverage
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
@@ -35114,6 +35120,22 @@
 - source: application.applicationfunction.same-fact
   target: application.applicationfunction.norm-path
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.same-file-elements-evidence
+  target: data-model.objectschema.same-file-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.same-file-elements-evidence
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.same-file-note
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.same-model

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797876250074-00zgn2wpw",
+  "changesetName": "extract-5a36126..fae146b",
+  "gitHead": "fae146bcd4576810bfaa6675ad6b7bc12c731bc2",
+  "since": "origin/main",
+  "base": "5a3612620e1d338845f9ee73003ea681d2d88515",
+  "layers": null,
+  "writtenAt": "2026-12-21T18:04:18.629Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.same-file-element",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "SameFileElement",
+      "name": "SameFileElement",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.update-coverage-input",
+      "file": "cli/src/analyzers/triage.ts",
+      "symbol": "UpdateCoverageInput",
+      "name": "UpdateCoverageInput",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.same-file-elements",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "sameFileElements",
+      "name": "sameFileElements",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.same-file-note",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "sameFileNote",
+      "name": "sameFileNote",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.plan-coverage::accesses::data-model.objectschema.update-coverage-input",
+    "application.applicationfunction.plan-elements::depends-on::application.applicationfunction.same-file-elements",
+    "application.applicationfunction.plan-elements::depends-on::application.applicationfunction.same-file-note",
+    "application.applicationfunction.same-file-elements::accesses::data-model.objectschema.graph-element",
+    "application.applicationfunction.same-file-elements::accesses::data-model.objectschema.same-file-element",
+    "application.applicationfunction.same-file-note::accesses::data-model.objectschema.same-file-element",
+    "application.applicationfunction.validate-planned-adds::accesses::data-model.objectschema.planned-element"
+  ],
+  "suggestedDeletes": []
+}

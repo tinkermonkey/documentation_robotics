@@ -18573,6 +18573,25 @@ data-model.objectschema.running-viewer:
     created_at: 2026-11-20T16:31:57.509Z
     updated_at: 2026-11-20T16:31:57.509Z
     version: 1
+data-model.objectschema.same-file-element:
+  id: 7954ac4a-5047-488d-ab36-9290889e8c0f
+  path: data-model.objectschema.same-file-element
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SameFileElement
+  description: "An element of the same layer and type that names the same file under other symbols: id, type and the symbols it names. Evidence on a card or staged add."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: SameFileElement
+  metadata:
+    created_at: 2026-12-21T18:02:11.275Z
+    updated_at: 2026-12-21T18:02:11.275Z
+    version: 1
 data-model.objectschema.schema-completeness-issue:
   id: 0ef041be-8129-49c4-9d50-663160f8a2de
   path: data-model.objectschema.schema-completeness-issue
@@ -22653,6 +22672,25 @@ data-model.objectschema.unwired-entry:
   metadata:
     created_at: 2026-11-20T15:07:38.103Z
     updated_at: 2026-11-20T15:07:38.103Z
+    version: 1
+data-model.objectschema.update-coverage-input:
+  id: 9af611de-e001-4a3c-90f4-b2b51a92ec6b
+  path: data-model.objectschema.update-coverage-input
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: UpdateCoverageInput
+  description: "What the as-built side did to the plan's updated elements: the ids it stages updates for and the ones extraction suggests updates for."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/triage.ts
+        symbol: UpdateCoverageInput
+  metadata:
+    created_at: 2026-12-21T18:02:11.275Z
+    updated_at: 2026-12-21T18:02:11.275Z
     version: 1
 data-model.objectschema.update-options:
   id: 8bb6a529-ed12-43ae-86dc-e59c1acd68b0
