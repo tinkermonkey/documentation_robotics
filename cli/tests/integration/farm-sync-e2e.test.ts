@@ -1,6 +1,6 @@
 /**
  * Farm Sync End-to-End Tests
- * Tests the complete flow: farm setup, codebase changes, sync, and changeset generation
+ * Tests the complete flow: farm setup, codebase changes, sync, and the codebase_extract pointer
  */
 
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
@@ -120,7 +120,7 @@ describe("Farm Sync - End-to-End Flow", () => {
       expect(result.projectName).toBe("test-project");
       expect(result.commitsBefore).toBe("none");
       expect(result.filesChanged.added.length).toBe(0);
-      expect(result.changeCount).toBe(0);
+      expect(result.extract).toBeUndefined();
 
       // Verify sync state was saved
       const syncStateFile = path.join(farmDir, project.model, ".farm-sync.yaml");
@@ -336,7 +336,7 @@ describe("Farm Sync - End-to-End Flow", () => {
     }
   });
 
-  it("should support autoCommit configuration for model synchronization", async () => {
+  it("should accept the retired autoCommit option and say it does nothing", async () => {
     const originalDRModelPath = process.env.DR_MODEL_PATH;
     process.env.DR_MODEL_PATH = modelDir;
 

@@ -1,0 +1,14 @@
+id: changeset-1797884461320-q24ervwls
+name: extract-a47d79f..02283dc
+description: "As-built record of #2091: farm sync stages no changeset."
+created: 2026-12-21T20:21:01.377Z
+modified: 2026-12-21T20:22:30.488Z
+status: recorded
+baseSnapshot: v2:sha256:5d06e016e4a79e02a014abb48c46440f76eb4becffb6f5304bd7afed8db9ec47
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797883061651-mu4x213xn
+scope:
+  since: a47d79f8c6892784af1231ca3ecb332b5b20af86
+  codeCommit: 02283dc2a063ab63e935ab16363093d4707fcc8d

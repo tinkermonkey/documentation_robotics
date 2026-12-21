@@ -461,7 +461,7 @@ describe("FarmSyncEngine", () => {
 
     expect(result.status).toBe("success");
     expect(result.projectName).toBe("test-project");
-    expect(result.changeCount).toBe(0);
+    expect(result.extract).toBeUndefined();
     expect(result.notes).toContain("Initial sync - recording baseline only");
 
     // Verify sync state was recorded
@@ -487,7 +487,7 @@ describe("FarmSyncEngine", () => {
     expect(result.filesChanged.added.length).toBe(0);
     expect(result.filesChanged.modified.length).toBe(0);
     expect(result.filesChanged.deleted.length).toBe(0);
-    expect(result.changeCount).toBe(0);
+    expect(result.extract).toBeUndefined();
     expect(result.notes).toContain("No changes detected");
   });
 
@@ -689,89 +689,10 @@ describe("FarmSyncEngine", () => {
     expect(ambiguousFile!.possibleElements.length).toBe(2);
   });
 
-  it("should generate changeset from file diff and mappings", async () => {
-    const { Model } = await import("../../src/core/model.js");
-    const { Element } = await import("../../src/core/element.js");
-    const { Layer } = await import("../../src/core/layer.js");
-
-    // Create a model
-    const model = await Model.init(modelDir, {
-      name: "test-model",
-      version: "0.1.0",
-      specVersion: "0.9.0",
-      created: new Date().toISOString(),
-    });
-
-    // Create and add the application layer
-    const appLayer = new Layer("application");
-    model.layers.set("application", appLayer);
-    expect(appLayer).toBeDefined();
-
-    const element = new Element({
-      id: "application.service.main-service",
-      path: "application.service.main-service",
-      name: "Main Service",
-      description: "Main service for the application",
-      type: "service",
-      layer_id: "application",
-      source_reference: {
-        type: "github",
-        repository: "test-repo",
-        locations: [
-          {
-            file: "src/services/main.ts",
-            symbol: "MainService",
-          },
-        ],
-      },
-    });
-    appLayer.addElement(element);
-
-    const engine = new FarmSyncEngine(farmDir, model);
-    const project = farmManifest.getProject("test-project")!;
-
-    // Create fake diff
-    const diff = {
-      added: ["src/services/main.ts"],
-      modified: [],
-      deleted: [],
-    };
-
-    // Create mappings
-    const mappings = {
-      confident: [
-        {
-          filePath: "src/services/main.ts",
-          possibleElements: [
-            {
-              elementId: "application.service.main-service",
-              layer: "application",
-              confidence: 100,
-              sourceRef: {
-                file: "src/services/main.ts",
-                symbol: "MainService",
-              },
-            },
-          ],
-        },
-      ],
-      ambiguous: [],
-    };
-
-    // Generate changeset
-    const changesetResult = await engine.generateChangeset(project, diff, mappings, {
-      verbose: false,
-    });
-
-    expect(changesetResult.changesetId).toBeDefined();
-    expect(changesetResult.changeCount).toBeGreaterThan(0);
-    expect(changesetResult.warnings.length).toBeGreaterThan(0);
-  });
-
   it("should handle consistent commit SHA truncation", async () => {
     const { Model } = await import("../../src/core/model.js");
 
-    // Create a model (without source references to avoid changeset generation)
+    // Create a model
     const model = await Model.init(modelDir, {
       name: "test-model",
       version: "0.1.0",

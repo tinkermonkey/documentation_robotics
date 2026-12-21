@@ -5,8 +5,7 @@
  * - Git pull for tracked codebases
  * - Diff computation between sync commits
  * - File-to-element mapping via source references
- * - Changeset generation for affected elements
- * - Staged changeset integration
+ * - A pointer to codebase_extract since the last sync: sync stages nothing (#2091)
  */
 
 import path from "path";
@@ -14,7 +13,6 @@ import { execSync, execFileSync } from "child_process";
 import { fileExists, ensureDir } from "../utils/file-io.js";
 import { FarmSyncState } from "./farm-sync-state.js";
 import { Model } from "./model.js";
-import { StagingAreaManager } from "./staging-area.js";
 import { getErrorMessage } from "../utils/errors.js";
 import type { FarmProject } from "./farm-manifest.js";
 import { resolveMainCheckout } from "./project-registry.js";
@@ -25,8 +23,7 @@ import { readSession } from "../analyzers/session-state.js";
  * Options for sync operation
  */
 export interface SyncOptions {
-  dryRun?: boolean; // Preview without creating changeset
-  force?: boolean; // Proceed despite ambiguities
+  dryRun?: boolean; // Preview without recording the sync
   verbose?: boolean; // Detailed output
 }
 
@@ -65,9 +62,12 @@ export interface SyncResult {
   commitsAfter: string;
   filesChanged: FileDiffResult;
   elementMappings: FileElementMapping[];
-  ambiguities: FileElementMapping[]; // Mappings with low confidence
-  changesetId?: string; // ID of generated changeset if applicable
-  changeCount: number; // Total staged changes
+  ambiguities: FileElementMapping[]; // Files that more than one element's source references name
+  /**
+   * What reads this change into an as-built record: `codebase_extract` in the project, since the commit
+   * the last sync recorded. Sync stages nothing: the agent interprets the extract's cards (#2091).
+   */
+  extract?: { tool: "codebase_extract"; since: string; project: string };
   notes: string[];
   dryRun?: boolean; // True if this was a dry run (no state changed)
   /** What the cascade suggested then and now, or why that wasn't checked: leads for the agent, never staged (#1601). */
@@ -296,128 +296,6 @@ export class FarmSyncEngine {
   }
 
   /**
-   * Generate a changeset from file-to-element mappings
-   * Creates add/update/delete changes based on the diff and mappings
-   * Stages changes into the changeset for review before commit
-   */
-  async generateChangeset(
-    project: FarmProject,
-    diff: FileDiffResult,
-    mappings: { confident: FileElementMapping[]; ambiguous: FileElementMapping[] },
-    options: SyncOptions = {}
-  ): Promise<{ changesetId: string; changeCount: number; warnings: string[] }> {
-    if (!this.model) {
-      throw new Error("Model is required for changeset generation");
-    }
-
-    // The staging area lives under the model's project root. For a model the farm
-    // scaffolded that is <farm>/<model>; for one adopted from a codebase it is the codebase
-    // itself, so farm.yaml's `model` (the model directory) must not be used here.
-    const stagingManager = new StagingAreaManager(this.model.rootPath, this.model);
-
-    // Create a new changeset
-    const changesetName = `farm-sync-${project.name}-${Date.now()}`;
-    const changeset = await stagingManager.create(changesetName, `Auto-generated from farm sync of ${project.name}`);
-
-    if (!changeset.id) {
-      throw new Error("Failed to create changeset - no ID assigned");
-    }
-
-    const warnings: string[] = [];
-    let changeCount = 0;
-
-    // Create a map of file path -> confident mapping for quick lookup
-    const confidentMap = new Map(mappings.confident.map((m) => [m.filePath, m]));
-
-    // Process added files
-    for (const filePath of diff.added) {
-      const mapping = confidentMap.get(filePath);
-      if (mapping && mapping.possibleElements.length === 1) {
-        const element = mapping.possibleElements[0];
-        // Stage the change
-        await stagingManager.stage(changeset.id, {
-          type: "add",
-          elementId: element.elementId,
-          layerName: element.layer,
-          after: {
-            sourceFile: filePath,
-            syncSource: "codebase",
-            timestamp: new Date().toISOString(),
-          },
-          timestamp: new Date().toISOString(),
-        });
-        warnings.push(
-          `File added: ${filePath} -> ${element.elementId} (staged for review, verify content accuracy)`
-        );
-        changeCount++;
-      }
-    }
-
-    // Process modified files
-    for (const filePath of diff.modified) {
-      const mapping = confidentMap.get(filePath);
-      if (mapping && mapping.possibleElements.length === 1) {
-        const element = mapping.possibleElements[0];
-        // Stage the change
-        await stagingManager.stage(changeset.id, {
-          type: "update",
-          elementId: element.elementId,
-          layerName: element.layer,
-          // The file this sync saw change is what the update records, so it is not in `before`: two
-          // modified files of one element then fold into one update that names the last (#2238)
-          before: {
-            syncSource: "codebase",
-          },
-          after: {
-            sourceFile: filePath,
-            syncSource: "codebase",
-            timestamp: new Date().toISOString(),
-          },
-          timestamp: new Date().toISOString(),
-        });
-        warnings.push(`File modified: ${filePath} -> ${element.elementId} (staged for review)`);
-        changeCount++;
-      }
-    }
-
-    // Process deleted files
-    for (const filePath of diff.deleted) {
-      const mapping = confidentMap.get(filePath);
-      if (mapping && mapping.possibleElements.length === 1) {
-        const element = mapping.possibleElements[0];
-        // Stage the change
-        await stagingManager.stage(changeset.id, {
-          type: "delete",
-          elementId: element.elementId,
-          layerName: element.layer,
-          before: {
-            sourceFile: filePath,
-            syncSource: "codebase",
-          },
-          timestamp: new Date().toISOString(),
-        });
-        warnings.push(`File deleted: ${filePath} -> ${element.elementId} (staged for review)`);
-        changeCount++;
-      }
-    }
-
-    // Flag ambiguities
-    if (mappings.ambiguous.length > 0 && !options.force) {
-      for (const ambiguity of mappings.ambiguous) {
-        warnings.push(
-          `Ambiguous mapping: ${ambiguity.filePath} -> ${ambiguity.possibleElements.map((e) => e.elementId).join(", ")} (skipped, use --force to proceed)`
-        );
-      }
-    }
-
-    return {
-      changesetId: changeset.id,
-      changeCount,
-      warnings,
-    };
-  }
-
-  /**
    * The folder a project's sync and pull act on: its repository's main checkout. A farm entry
    * that names a linked worktree (a dr-farm-v1 farm read before migration) is followed to the
    * main checkout; a folder that is not a git working tree is used as it is.
@@ -480,7 +358,6 @@ export class FarmSyncEngine {
         filesChanged: { added: [], modified: [], deleted: [] },
         elementMappings: [],
         ambiguities: [],
-        changeCount: 0,
         notes,
         dryRun: options.dryRun,
         suggestionDrift: await this.suggestionDrift(),
@@ -518,7 +395,6 @@ export class FarmSyncEngine {
         filesChanged: diff,
         elementMappings: [],
         ambiguities: [],
-        changeCount: 0,
         notes,
         dryRun: options.dryRun,
         suggestionDrift: await this.suggestionDrift(),
@@ -554,7 +430,6 @@ export class FarmSyncEngine {
         filesChanged: diff,
         elementMappings: [],
         ambiguities: [],
-        changeCount: 0,
         notes,
         dryRun: options.dryRun,
       };
@@ -581,26 +456,14 @@ export class FarmSyncEngine {
       notes.push(`Ambiguities detected: ${mappings.ambiguous.length} files`);
     }
 
-    // Step 8: Generate changeset
-    let changesetId: string | undefined;
-    let changeCount = 0;
-
-    if (!options.dryRun) {
-      const changesetResult = await this.generateChangeset(project, diff, mappings, options);
-      changesetId = changesetResult.changesetId;
-      changeCount = changesetResult.changeCount;
-      notes.push(...changesetResult.warnings);
-    }
-
-    // Step 9: Record sync in state (skip for dry run)
-    const syncStatus = mappings.ambiguous.length > 0 && !options.force ? "partial" : "success";
+    // Step 8: Record sync in state (skip for dry run)
+    const syncStatus = "success";
 
     if (!options.dryRun) {
       syncState.recordSync({
         timestamp: new Date().toISOString(),
         commit: currentCommit,
         status: syncStatus,
-        changeset: changesetId,
         files_changed: diff.added.length + diff.modified.length + diff.deleted.length,
         elements_affected: mappings.confident.length + mappings.ambiguous.length,
         notes: notes.join("\n"),
@@ -618,8 +481,7 @@ export class FarmSyncEngine {
       filesChanged: diff,
       elementMappings: mappings.confident,
       ambiguities: mappings.ambiguous,
-      changesetId,
-      changeCount,
+      extract: { tool: "codebase_extract", since: previousCommit, project: project.name },
       notes,
       dryRun: options.dryRun,
       suggestionDrift: await this.suggestionDrift(),
