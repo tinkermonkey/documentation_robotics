@@ -164,7 +164,7 @@ dr farm add my-service --new-model        # Scaffold even if the codebase has it
 dr farm add my-service --model ../models/my-service   # Register an existing model explicitly
 dr farm status                            # Pending changes per project
 dr farm validate                          # Validate with farm-aware references
-dr farm sync [--auto-commit]              # Map codebase changes into staged changesets
+dr farm sync                            # Pull each project, report what changed and the codebase_extract to run
 dr farm remove my-service [--delete-model]
 ```
 

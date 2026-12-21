@@ -620,7 +620,7 @@ describe("Farm Commands - JSON Output Format Support", () => {
       expect(warnings).toEqual([]);
     });
 
-    it("farm sync --auto-commit reports a failed commit as a warning on stderr", async () => {
+    it("farm sync stages no changeset and names the codebase_extract to run (#2091)", async () => {
       const { Model } = await import("../../src/core/model.js");
       const { Element } = await import("../../src/core/element.js");
       const { Layer } = await import("../../src/core/layer.js");
@@ -668,28 +668,25 @@ describe("Farm Commands - JSON Output Format Support", () => {
       // Baseline sync, then change the referenced file so the next sync stages a change
       const project = manifest.getProject("test-project")!;
       await new FarmSyncEngine(farmDir, model).syncProject(project, { verbose: false });
+      const baselineCommit = execSync("git rev-parse HEAD", { cwd: codebaseDir, encoding: "utf-8" }).trim();
       await fs.writeFile(path.join(codebaseDir, "src/services/main.ts"), "export class MainService { run() {} }\n");
       execSync("git add -A", { cwd: codebaseDir, stdio: "pipe" });
       execSync("git commit -m 'Change service'", { cwd: codebaseDir, stdio: "pipe" });
 
-      // Make the farm-level git commit fail: a stale index.lock blocks `git add`
-      await fs.writeFile(path.join(farmDir, ".git", "index.lock"), "");
-
-      const { warnings, exitCode } = await captureCommand(() => farmSyncCommand({ format: "text", autoCommit: true }));
-
-      expect(exitCode).toBe(1);
-      expect(warnings.join("\n")).toMatch(/Warning: test-project: auto-commit failed: /);
-
-      // JSON mode carries the same failure in the result entry
-      await fs.writeFile(path.join(codebaseDir, "src/services/main.ts"), "export class MainService { run() {} stop() {} }\n");
-      execSync("git add -A", { cwd: codebaseDir, stdio: "pipe" });
-      execSync("git commit -m 'Change service again'", { cwd: codebaseDir, stdio: "pipe" });
-      const { json } = await captureCommand(() => farmSyncCommand({ format: "json", autoCommit: true }));
-      expect(json.status).toBe("error");
+      const { json } = await captureCommand(() => farmSyncCommand({ format: "json" }));
+      expect(json.status).toBe("ok");
       const entry = json.projects.find((p: any) => p.project === "test-project");
-      expect(entry.status).toBe("error");
-      expect(entry.auto_committed).toBe(false);
-      expect(entry.commit_error).toMatch(/index\.lock/);
+      expect(entry.status).toBe("success");
+      expect(entry.files_changed.modified).toContain("src/services/main.ts");
+      expect(entry.next).toEqual({ tool: "codebase_extract", since: baselineCommit, project: "test-project" });
+      expect(entry).not.toHaveProperty("changeset_id");
+      // Nothing was staged anywhere under the farm
+      const staged = (await fs.readdir(farmDir, { recursive: true })).filter((f) => /(^|[\\/])changesets$/.test(String(f)));
+      expect(staged).toEqual([]);
+
+      // The retired flags warn instead of silently doing nothing
+      const retired = await captureCommand(() => farmSyncCommand({ format: "text", autoCommit: true }));
+      expect(retired.warnings.join("\n")).toMatch(/--auto-commit and --force are retired/);
     });
 
     it("farm sync --output with a non-.json extension fails before syncing", async () => {
@@ -909,7 +906,7 @@ describe("Farm Commands - JSON Output Format Support", () => {
       expect(await fileExists(path.join(farmDir, "plain-model"))).toBe(false);
     });
 
-    it("status, validate and sync --auto-commit work on an adopted model outside the farm repository", async () => {
+    it("status, validate and sync work on an adopted model outside the farm repository", async () => {
       // The farm is its own git repository; the sibling checkout is another one
       execSync("git init -q", { cwd: farmDir, stdio: "pipe" });
       execSync("git config user.email 'test@example.com'", { cwd: farmDir, stdio: "pipe" });
@@ -945,31 +942,19 @@ describe("Farm Commands - JSON Output Format Support", () => {
       expect(await fileExists(syncStatePath)).toBe(true);
       expect(await fileExists(path.join(farmDir, "heimdall-model"))).toBe(false);
 
-      // A source change is synced and auto-committed into the sibling's staging area, but the
-      // farm-level git commit is skipped with a warning: the model is in another repository
+      // A source change is synced: the report points at codebase_extract and nothing is staged or
+      // committed anywhere (#2091)
       commitChange(siblingDir, "src/services/main.ts", "export class MainService { run() {} }");
-      const synced = await captureCommand(() => farmSyncCommand({ format: "json", autoCommit: true }));
+      const synced = await captureCommand(() => farmSyncCommand({ format: "json" }));
       expect(synced.json.status).toBe("ok");
       const entry = synced.json.projects.find((p: any) => p.project === "heimdall");
       expect(entry.status).toBe("success");
-      expect(entry.change_count).toBeGreaterThan(0);
-      expect(entry.auto_committed).toBe(true);
-      expect(entry.git_committed).toBe(false);
-      expect(entry.git_warning).toMatch(
-        new RegExp(`Model '\\.\\./${siblingName}/documentation-robotics/model' is outside the farm git repository`)
-      );
-      expect(await fileExists(path.join(siblingDir, "documentation-robotics", "changesets"))).toBe(true);
-      expect(await fileExists(path.join(siblingDir, "documentation-robotics", "model", "documentation-robotics"))).toBe(false);
-      // The farm repository only ever saw farm.yaml
+      expect(entry.next.tool).toBe("codebase_extract");
+      expect(entry.files_changed.modified).toContain("src/services/main.ts");
+      expect(await fileExists(path.join(siblingDir, "documentation-robotics", "changesets"))).toBe(false);
       const farmLog = execSync("git log --oneline", { cwd: farmDir, encoding: "utf-8" });
       expect(farmLog).not.toMatch(/Sync:/);
       expect(farmLog).toMatch(/Add project: heimdall/);
-
-      // Text mode reports the same through handleWarning on stderr
-      commitChange(siblingDir, "src/services/main.ts", "export class MainService { run() {} stop() {} }");
-      const text = await captureCommand(() => farmSyncCommand({ format: "text", autoCommit: true }));
-      expect(text.exitCode).toBeUndefined();
-      expect(text.warnings.join("\n")).toMatch(/Warning: heimdall: Model '.*' is outside the farm git repository/);
     });
   });
 });

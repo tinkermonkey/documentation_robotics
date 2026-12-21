@@ -1,0 +1,10 @@
+id: changeset-1797883061651-mu4x213xn
+name: 2091-farm-sync-reports-not-stages
+description: "dr farm sync stops staging farm-sync-<project> changesets. It pulls, records the commit, reports the files that changed and the elements whose source references name them as leads, and tells the agent to run codebase_extract since=<previous sync commit> in that project. #2091"
+created: 2026-12-21T19:57:41.724Z
+modified: 2026-12-21T20:22:30.452Z
+status: committed
+baseSnapshot: v2:sha256:5d06e016e4a79e02a014abb48c46440f76eb4becffb6f5304bd7afed8db9ec47
+origin:
+  kind: plan
+purpose: plan
