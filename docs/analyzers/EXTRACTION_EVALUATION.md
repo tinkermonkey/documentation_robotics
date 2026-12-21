@@ -297,6 +297,27 @@ test-fixture URLs and analytics categories. The test build of miniflux showed th
 extraction defect, recorded in [#2062](https://github.com/tinkermonkey/documentation_robotics/issues/2062).
 An experiment that fixes it should show in the `api` questions.
 
+### Re-recorded on codebase-memory 0.13.0
+
+The baseline above was indexed with codebase-memory 0.12.1. After the upgrade to 0.13.0
+([#2095](https://github.com/tinkermonkey/documentation_robotics/issues/2095)), the same commit,
+`6fab409`, was run again on the three held-out corpora: `cascade-baseline-cbm013-6fab409-b6c55a`
+(2026-12-21). Its builds' Tier-1 caps matched the route-reach experiment's. An experiment indexed on
+0.13.0 is compared with it by `compare-experiment.ts <id> --baseline cascade-baseline-cbm013-6fab409-b6c55a`:
+the registry doesn't yet record the CBM version, so the arm's baseline is still the 0.12.1 one
+([#2410](https://github.com/tinkermonkey/documentation_robotics/issues/2410)).
+
+- **Per card**, the two runs are identical, because the cards are committed.
+- **End to end**, the 0.13.0 run scored 12/107 (11.2%): jaeger-ui 4/35, miniflux 4/36, umami 4/36.
+  - Against the 0.12.1 run it lost 4 questions and gained 5 (p 1.0). That is the builder and judge's
+    run-to-run variation on one commit: about 9 discordant questions of 107.
+- **On 0.13.0 the miniflux builder modelled the served API without help:** 168 API elements, against 138
+  on 0.12.1, because the `ServeMux` routes now have Route nodes.
+- **Clef:** $11.19 ($0.67 per card, $10.52 for the fills).
+
+The route-reach experiment (#2062, #2116) measured against it is "can't tell": 11.2% → 6.5%, with 8
+questions lost and 3 gained (p 0.23). Its report is `experiments/comparisons/route-reach-54ffb6d-b6c55a.md`.
+
 ### Cost and time
 
 - **Clef:** $1.66 per card plus $9.63 for the three builds' Tier 1 fills, $11.29 in all, within the
