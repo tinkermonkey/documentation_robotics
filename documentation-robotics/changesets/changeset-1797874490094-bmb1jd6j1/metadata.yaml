@@ -1,0 +1,10 @@
+id: changeset-1797874490094-bmb1jd6j1
+name: 2356-route-cards-review-fix
+description: "Review fix on PR #2384: slugReadsAsRoute lets a path parameter take one or two words, not any run (a shorter built route no longer stands for a planned longer one)."
+created: 2026-12-21T17:34:50.526Z
+modified: 2026-12-21T17:35:38.428Z
+status: committed
+baseSnapshot: v2:sha256:1ae834e73a105ea6d4b38923a912e6f1103f02659ad48ff361e00a67efd96e84
+origin:
+  kind: plan
+purpose: plan

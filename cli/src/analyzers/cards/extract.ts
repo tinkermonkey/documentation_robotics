@@ -32,7 +32,7 @@ import {
   type LouvainCommunity,
 } from "./clusters.js";
 import { defaultLabels } from "./classify.js";
-import { CbmToolError, cellNumber } from "../cbm-responses.js";
+import { CbmToolError, cellNumber, routeNotServedHere } from "../cbm-responses.js";
 import { buildDocIndex, collectDecisionCandidates, collectDecisionRecords, docsFor, readMentions, type DecisionCandidate, type DecisionRecord, type DocEvidence, type DocIndex } from "./docs.js";
 import { buildEdgeIndex } from "./edge-index.js";
 import { buildFactsIndex, factsFor } from "./facts.js";
@@ -221,6 +221,11 @@ export interface ExtractedSymbol {
    * It carries no suggestion.
    */
   unhandled?: true;
+  /**
+   * For a route the graph's own properties say this code does not serve: another host's URL it calls (`external`), or a
+   * route only an OpenAPI file declares (`openapi`) (#2116). Evidence only: it is why the card carries no suggestion.
+   */
+  declaredAs?: "external" | "openapi";
   /** For a route from the graph: the edges that reach it, by type and from where (#2062). Evidence only. */
   reach?: RouteReach;
   /**
@@ -546,6 +551,8 @@ export async function collectExtraction(
   // a route (#1303, #1321, #2062). Only a served route carries the node mapping's suggestion; the
   // others are cards with their reach, for the agent to read.
   const handled = (n: GraphNode) => {
+    // Another host's URL, or a route only an OpenAPI file declares: not served here, whatever else reaches it (#2116, as verify reads it).
+    if (routeNotServedHere(n)) return false;
     const handlers = (edgeIndex.routeHandlers.get(n.qualified_name) ?? []).length > 0;
     if (handlers) return true;
     if (!n.file_path || TEST_PATH.test(n.file_path)) return false;
@@ -612,6 +619,7 @@ export async function collectExtraction(
       tier0,
       ...(route ? { routePath: namedRoutePath(route.path, routeNames.get(node.qualified_name), card.source) } : {}),
       ...(unhandled ? { unhandled: true as const } : {}),
+      ...(route && routeNotServedHere(node) ? { declaredAs: routeNotServedHere(node)! } : {}),
       ...(route ? { reach: routeReach(edgeIndex.routeEdges.get(node.qualified_name) ?? [], (qn) => builder.shortQn(qn)) } : {}),
       ...(route && !unhandled && routeHandlerOf(node, edgeIndex) ? { handlerQualifiedName: routeHandlerOf(node, edgeIndex)! } : {}),
       ...(!unhandled && config.labelDefaults[card.label] ? { labelDefault: config.labelDefaults[card.label] } : {}),

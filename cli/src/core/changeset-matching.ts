@@ -26,7 +26,7 @@
  */
 
 import type { BuiltSide, MatchKind, Plan, PlannedElementChange, VerifyElement } from "./changeset-verify.js";
-import { cleanFile, elementLocations, routeKey } from "./code-matcher.js";
+import { cleanFile, elementLocations, elementRouteKey, routeKey, slugReadsAsRoute } from "./code-matcher.js";
 
 /** What a planned element was paired with. */
 export interface ElementPairing {
@@ -96,6 +96,20 @@ export function namesMatch(a: VerifyElement, b: VerifyElement): boolean {
   const keys = nameKeys(b);
   for (const key of nameKeys(a)) if (keys.has(key)) return true;
   return false;
+}
+
+/**
+ * Why a planned and a built element are one route, or null: the same method and normalised path (from attributes, a
+ * name or a source symbol), or a planned id-name that reads as the built route (`get-api-boards-board-id` is
+ * `GET /api/boards/{}`).
+ */
+export function sameRoute(planned: VerifyElement, candidate: VerifyElement): string | null {
+  const built = elementRouteKey(candidate);
+  if (!built) return null;
+  const own = elementRouteKey(planned);
+  if (own) return own === built ? `same route (${built}); the parameters' names do not matter` : null;
+  const slug = idNameSegment(planned.id);
+  return slug && slugReadsAsRoute(slug, built) ? `the planned id reads as the built route ${built}: confirm in the code` : null;
 }
 
 export function sameType(a: VerifyElement, b: VerifyElement): boolean {
@@ -217,6 +231,13 @@ export function matchPlannedElements(plan: Plan, built: BuiltSide, options: Matc
     {
       test: (p, c) => p.layer === c.layer && sameType(p, c) && namesMatch(p, c),
       reason: (p, c) => `same layer and type, name matches ignoring case and separators ("${p.name}" ~ "${c.name}")`,
+      match: "probable",
+    },
+    {
+      // An operation names its route by method and path, or by an id made from them: the route's parameter names are the
+      // graph's to drop, so the pairing reads both as a route (#2166).
+      test: (p, c) => p.layer === c.layer && sameType(p, c) && sameRoute(p, c) !== null,
+      reason: (p, c) => sameRoute(p, c)!,
       match: "probable",
     },
     {

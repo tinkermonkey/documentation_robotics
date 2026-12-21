@@ -1,6 +1,8 @@
 import { describe, expect, it } from "bun:test";
 import {
   CodeMatcher,
+  elementRouteKey,
+  slugReadsAsRoute,
   elementLocations,
   joinRoutePrefix,
   nearTitle,
@@ -173,5 +175,26 @@ describe("renamed test titles (#2057)", () => {
     ]);
     expect(renamedTitleCandidates("survives a one-node drag", ["other pins move only where a gap needs room"])).toEqual([]);
     expect(renamedTitleCandidates("a", ["b", "c"], { onlyMissing: true })).toEqual([]);
+  });
+});
+
+describe("an operation's route from its id (#2166)", () => {
+  it("reads a route key from attributes, a name or a symbol", () => {
+    expect(elementRouteKey(el("api.operation.a", [], { attributes: { http_method: "get", http_path: "/a/{id}/" } }))).toBe("GET /a/{}");
+    expect(elementRouteKey(el("api.operation.b", [], { name: "POST /a/{x}" }))).toBe("POST /a/{}");
+    expect(elementRouteKey(el("api.operation.c", [{ file: "r.ts", symbol: "DELETE /a" }]))).toBe("DELETE /a");
+    expect(elementRouteKey(el("api.operation.d", [{ file: "r.ts", symbol: "handler" }]))).toBeNull();
+  });
+
+  it("an id-name reads as a route when the method and fixed segments are there and a parameter is any words", () => {
+    expect(slugReadsAsRoute("get-api-boards-board-id", "GET /api/boards/{}")).toBe(true);
+    expect(slugReadsAsRoute("getApiBoardsBoardId", "GET /api/boards/{}")).toBe(true);
+    expect(slugReadsAsRoute("delete-api-boards-board-id-generations-generation-id", "DELETE /api/boards/{}/generations/{}")).toBe(true);
+    expect(slugReadsAsRoute("get-api-boards", "GET /api/boards/{}")).toBe(false);
+    expect(slugReadsAsRoute("post-api-boards-board-id", "GET /api/boards/{}")).toBe(false);
+    // A parameter takes one or two words, so a longer route's own segment is not read as a parameter.
+    expect(slugReadsAsRoute("get-api-boards-board-id-copy", "GET /api/boards/{}")).toBe(false);
+    expect(slugReadsAsRoute("get-api-boards-board-id-copy", "GET /api/boards/{}/copy")).toBe(true);
+    expect(slugReadsAsRoute("get-api-boards-board-id", "GET /api/boards/{}/copy")).toBe(false);
   });
 });

@@ -15015,6 +15015,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collect-extraction
+  target: application.applicationfunction.route-not-served-here
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-extraction
   target: application.applicationfunction.route-reach
   predicate: depends-on
   layer: application
@@ -23078,6 +23083,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.is-served-route
+  target: application.applicationfunction.route-not-served-here
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.is-valid-layer-name
   target: data-model.schemadefinition.canonical-layer-name
   predicate: accesses
@@ -25113,6 +25123,11 @@
   category: structural
 - source: application.applicationfunction.match-planned-elements
   target: application.applicationfunction.element-locations
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.match-planned-elements
+  target: application.applicationfunction.same-route
   predicate: depends-on
   layer: application
   category: structural
@@ -35106,6 +35121,16 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.same-route
+  target: application.applicationfunction.element-route-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.same-route
+  target: application.applicationfunction.slug-reads-as-route
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.same-yaml-data
   target: motivation.requirement.an-upgrade-changes-only-what-it-says

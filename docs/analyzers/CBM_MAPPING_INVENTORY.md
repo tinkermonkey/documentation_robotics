@@ -35,6 +35,15 @@ realizes (as the `HANDLES` row says), not a second operation, and an ORM table c
 object schema whatever the framework, with its table a derived data-store collection. Edge
 mappings now also carry enforced end-type restrictions (`conditions.from_types` / `to_types`).
 
+## CBM 0.13.0 (2026-12-21, #2095)
+
+The analyzer moved to codebase-memory-mcp 0.13.0. What was checked, and what changed:
+
+- **Go 1.22 `ServeMux` method patterns are served routes.** On a small Go module, `mux.HandleFunc("GET /v1/users", h)` is a `Route` node (`__route__GET__/v1/users`) with `HANDLES` and `CALLS` edges from the handler (0.12.1: no node), and `mux.HandleFunc("/fever/", h)` is `__route__ANY__/fever/`, also with `HANDLES`. A route's `method`, `source` and `external` come back from `search_graph` fields as before (null when unset).
+- **Response shapes held.** The recorded fixtures moved to `cli/tests/fixtures/cbm-0.13.0/`; `cbm-docs-repo.responses.json` was re-recorded (`record-cbm-docs-repo.ts`) and the other fixtures (recorded at 0.12.1) are still read unchanged by the tests that use them, which pass: their shapes hold.
+- **One change in what the extraction reads:** a documentation `Section`'s `end_line` now runs to the line before the next heading (0.12.1: to its last text line), so a doc excerpt's `lines` can include the blank lines after it.
+- The sections below this one are the 0.12.1 and 0.10.2 observations they say they are.
+
 ## CBM 0.12.1 update (2026-11-05)
 
 The analyzer moved to codebase-memory-mcp 0.12.1 on 2026-11-03 (`dr analyzer` speaks its JSON contract since PR 987). This section re-takes the inventory against 0.12.1. The sections after it are the 0.10.2 baseline from 2026-10-28; their counts are 0.10.2's, and the mapping changes they proposed are recorded under "Progress" above.
@@ -110,7 +119,7 @@ What the changes mean for the mapping:
 | `Struct`       | `base_classes`, `decorators`                                                  | none: no corpus produces a `Struct`, so its properties are unobserved                |
 | `Trait`        | `base_classes`, `decorators`                                                  | none, for the same reason                                                            |
 
-`cli/tests/unit/analyzers/cbm-mapping-properties.test.ts` keeps every `evidence_fields` entry inside the vocabulary recorded in `cli/tests/fixtures/cbm-0.12.1/graph-schema.properties.json` (the union of `get_graph_schema` over the dr-cli, eShop, jaeger-ui, spring-petclinic and fastapi indexes, 2026-12-03). Add a `Struct` or `Trait` entry once a corpus produces one.
+`cli/tests/unit/analyzers/cbm-mapping-properties.test.ts` keeps every `evidence_fields` entry inside the vocabulary recorded in `cli/tests/fixtures/cbm-0.13.0/graph-schema.properties.json` (the union of `get_graph_schema` over the dr-cli, eShop, jaeger-ui, spring-petclinic and fastapi indexes, 2026-12-03). Add a `Struct` or `Trait` entry once a corpus produces one.
 
 None of the Tier-0 rules reads these fields (a rule matches on the label, name, file path, declaration line and decorator names). Properties 0.12.1 sets that the mapping does not use yet: `docstring` (most labels), `cognitive` (functions and methods), `return_type` on Method, `Route.external` / `host` / `source`, `Channel.transport` (now read), `EnvVar.scope` / `source`.
 
@@ -157,8 +166,8 @@ traversal-only. They are evidence the calling agent works from
 
 No eval corpus has a decision record, so the shapes below come from a fixture,
 `cli/tests/fixtures/cbm-docs-repo/`: four Nygard-style records in `docs/adr/` (2 superseded by 3, 4
-only proposed), a README whose sections name the code, and two TypeScript files. Its CBM 0.12.1
-responses are recorded in `cli/tests/fixtures/cbm-0.12.1/cbm-docs-repo.responses.json`, with the
+only proposed), a README whose sections name the code, and two TypeScript files. Its CBM 0.13.0
+responses are recorded in `cli/tests/fixtures/cbm-0.13.0/cbm-docs-repo.responses.json`, with the
 script that re-records them beside it.
 
 - **`ADR` nodes.** One per record file, named `ADR-<n>` (qualified name `<file stem>.__adr__`), with
