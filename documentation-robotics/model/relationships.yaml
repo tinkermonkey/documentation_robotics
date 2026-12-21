@@ -28389,6 +28389,16 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.pair-test-sketches-by-title
+  target: application.applicationfunction.test-title-matches
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.pair-test-sketches-by-title
+  target: application.applicationfunction.match-planned-elements
+  predicate: specializes
+  layer: application
+  category: structural
 - source: application.applicationfunction.pair-verdicts
   target: data-model.objectschema.paired-corpus
   predicate: accesses
