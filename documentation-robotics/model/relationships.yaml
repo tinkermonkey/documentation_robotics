@@ -10035,6 +10035,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.baseline-of
+  target: application.applicationfunction.cbm-compatible
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.baseline-of
   target: application.applicationfunction.comparable-to
   predicate: depends-on
   layer: application
@@ -15788,6 +15793,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.compare
+  target: application.applicationfunction.cbm-differs
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compare
   target: application.applicationfunction.comparison-verdict
   predicate: depends-on
   layer: application
@@ -15925,6 +15935,11 @@
   category: structural
 - source: application.applicationfunction.comparison-report
   target: application.applicationfunction.arm-text
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.comparison-report
+  target: application.applicationfunction.cbm-differs
   predicate: depends-on
   layer: application
   category: structural
@@ -17920,6 +17935,11 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.detect-cbm-version
+  target: application.applicationfunction.parse-cbm-version
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.detect-changed-symbols
   target: data-model.objectschema.analyzer-backend
@@ -34422,6 +34442,11 @@
   category: structural
 - source: application.applicationfunction.run-command
   target: application.applicationfunction.dataset-files
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-command
+  target: application.applicationfunction.detect-cbm-version
   predicate: depends-on
   layer: application
   category: structural
@@ -92925,6 +92950,42 @@
   category: structural
 - source: testing.testcasesketch.the-clis-decision-about-overlaps-the-report-gives-the-true-count-and-names-every-overlap-however-bb5ca23f
   target: application.applicationfunction.overlap-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-compares-with-the-arms-baseline-on-the-same-06cc9474
+  target: application.applicationfunction.comparison-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-is-compatible-when-the-versions-match-or-one-is-215fca46
+  target: application.applicationfunction.cbm-compatible
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-lists-the-version-and-drops-a-ref-that-only-08b258f6
+  target: application.applicationfunction.experiment-list
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-picks-a-baseline-recorded-later-on-the-f20eeb7e
+  target: application.applicationfunction.baseline-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-picks-the-earliest-complete-baseline-on-the-0990b20e
+  target: application.applicationfunction.baseline-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-reads-the-version-from-codebase-memory-mcp-version
+  target: application.applicationfunction.detect-cbm-version
   predicate: tests
   layer: testing
   targetLayer: application
