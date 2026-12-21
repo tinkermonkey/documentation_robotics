@@ -1,0 +1,14 @@
+id: changeset-1797868908865-iorla21dt
+name: extract-cd13845..6ffec5f
+description: "As-built record of the one drift rule (#2352, #2025, #2142); verifies the plan 2352-one-drift-rule."
+created: 2026-12-21T16:01:48.941Z
+modified: 2026-12-21T16:04:51.770Z
+status: recorded
+baseSnapshot: v2:sha256:3b49dbab339a1df6b4c29ca1904335c434f90f91275a4666f54af9b841771efe
+origin:
+  kind: plan
+purpose: verification
+verifies: changeset-1797865461894-wl5lspqgc
+scope:
+  since: origin/main
+  codeCommit: 6ffec5f1b116c8300c523e00ec70b4277cc516f5
