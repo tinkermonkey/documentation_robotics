@@ -1299,19 +1299,22 @@ describe("verifyAgainstCode with test sketches (#1684)", () => {
   });
 
   it("checks a tests link against the calls the case makes, with the line (#2398)", async () => {
-    const probe = (calls: Array<{ file: string; title: string; callee: string; calleeFile: string | null; line: number | null }>) => ({
+    const probe = (calls: Array<{ file: string; title: string; callee: string; calleeQn: string; calleeFile: string | null; line: number | null; by: "byName" | "byLine" | "byFile" }>) => ({
       symbols: async (sites: Array<{ file: string; symbol: string }>) => sites.map((s) => ({ exact: { file: s.file, symbol: s.symbol, line: 1 }, elsewhere: [] })),
       paths: async (pairs: unknown[]) => pairs.map(() => ["a", "b"]),
       testTitles: async () => ({ [FILE]: { cases: ["plugin > reads hooks.json"], suites: ["plugin"] } }),
       testCalls: async () => calls,
     });
-    const hit = await verifyAgainstCode(plan(), probe([{ file: FILE, title: "plugin > reads hooks.json", callee: "readHooks", calleeFile: "src/hooks.ts", line: 42 }]));
+    const hit = await verifyAgainstCode(plan(), probe([{ file: FILE, title: "plugin > reads hooks.json", callee: "readHooks", calleeQn: "proj.src.hooks.readHooks", calleeFile: "src/hooks.ts", line: 42, by: "byName" }]));
     expect(hit.relationships.find((r) => r.planned.source === SEEN)).toMatchObject({ reach: "direct", line: 42 });
     expect(hit.relationshipsNotChecked.some((r) => r.planned.source === SEEN)).toBe(false);
     // No call to the tested symbol: still read the test, never "none".
-    const miss = await verifyAgainstCode(plan(), probe([{ file: FILE, title: "plugin > reads hooks.json", callee: "other", calleeFile: "src/hooks.ts", line: 9 }]));
+    const miss = await verifyAgainstCode(plan(), probe([{ file: FILE, title: "plugin > reads hooks.json", callee: "other", calleeQn: "proj.src.hooks.other", calleeFile: "src/hooks.ts", line: 9, by: "byName" }]));
     expect(miss.relationships.some((r) => r.planned.source === SEEN)).toBe(false);
     expect(miss.relationshipsNotChecked.find((r) => r.planned.source === SEEN)?.reason).toContain("read the test for the call");
+    // A call the graph gave the case by its file alone says nothing of this case, and another class's method of the name isn't the tested one.
+    const byFile = await verifyAgainstCode(plan(), probe([{ file: FILE, title: "plugin > reads hooks.json", callee: "readHooks", calleeQn: "proj.src.hooks.readHooks", calleeFile: "src/hooks.ts", line: null, by: "byFile" }]));
+    expect(byFile.relationships.some((r) => r.planned.source === SEEN)).toBe(false);
   });
 
   it("offers the titles no sketch names as a renamed test's candidates (#2375)", async () => {
@@ -1325,6 +1328,9 @@ describe("verifyAgainstCode with test sketches (#1684)", () => {
     const entry = lone.elementsNotChecked.find((e) => e.planned === RENAMED);
     expect(entry?.renamedTo).toEqual([{ file: FILE, symbol: "plugin > something else entirely", why: "only-unpaired" }]);
     expect(entry?.reason).toContain("may be it renamed");
+    // A case a sketch already pairs with (as a trailing match) is not offered as another sketch's rename.
+    const trailing = await verifyAgainstCode(plan(), probe(["plugin > reads hooks.json", "plugin > was renamed > a"].slice(0, 1)));
+    expect(trailing.elementsNotChecked.find((e) => e.planned === RENAMED)?.renamedTo).toBeUndefined();
     // Two unnamed titles and none near: nothing is guessed.
     const many = await verifyAgainstCode(plan(), probe(["plugin > reads hooks.json", "x one", "y two"]));
     const none = many.elementsNotChecked.find((e) => e.planned === RENAMED);

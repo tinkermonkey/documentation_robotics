@@ -41,7 +41,7 @@ export interface CodeProbe {
    * What each test case in these files calls in production code, from the graph's call edges and the
    * test text (#2398): the case's title, the symbol it calls and that symbol's file, and the line of the call.
    */
-  testCalls?(files: string[]): Promise<Array<{ file: string; title: string; callee: string; calleeFile: string | null; line: number | null }>>;
+  testCalls?(files: string[]): Promise<Array<{ file: string; title: string; callee: string; calleeQn: string; calleeFile: string | null; line: number | null; by: "byName" | "byLine" | "byFile" }>>;
 }
 
 export interface CodeElementEvidence {
@@ -109,13 +109,15 @@ function findTestCall(
   rel: { source: string; target: string },
   sketchId: string,
   sitesOf: (id: string) => CodeSite[],
-  calls: Array<{ file: string; title: string; callee: string; calleeFile: string | null; line: number | null }>
+  calls: Array<{ file: string; title: string; callee: string; calleeQn: string; calleeFile: string | null; line: number | null; by: "byName" | "byLine" | "byFile" }>
 ): { case: string; callee: string; line: number | null } | null {
   const other = sketchId === rel.source ? rel.target : rel.source;
   for (const s of sitesOf(sketchId)) {
     for (const t of sitesOf(other)) {
-      const name = t.symbol.split(".").pop()!;
-      const hit = calls.find((c) => c.file === s.file && (c.title === s.symbol || testTitleMatches(s.symbol, c.title) !== null) && c.callee === name && (!c.calleeFile || c.calleeFile === t.file));
+      // The callee's own qualified name ends with the symbol (`Foo.run`, not another class's `run`), in the file the link names; a call given to the case by the file alone says nothing of this case.
+      const hit = calls.find(
+        (c) => c.by !== "byFile" && c.file === s.file && (c.title === s.symbol || testTitleMatches(s.symbol, c.title) !== null) && c.calleeFile === t.file && (c.calleeQn === t.symbol || c.calleeQn.endsWith(`.${t.symbol}`))
+      );
       if (hit) return { case: `${s.file} > ${hit.title}`, callee: `${t.file}#${t.symbol}`, line: hit.line };
     }
   }
@@ -228,13 +230,13 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
 
   // Test sketches: by file and title among the test cases read from the file, never as a code symbol.
   const titles = sketches.length && probe.testTitles ? await probe.testTitles([...new Set(sketches.flatMap((k) => k.sites.map((s) => s.file)))]) : {};
-  const named = new Set(sketches.flatMap((k) => k.sites.map((s) => `${s.file}\0${s.symbol}`)));
+  const pairedTitle = (s: CodeSite, c: string) => c === s.symbol || testTitleMatches(s.symbol, c) !== null;
+  const isGone = (sites: CodeSite[]) => !sites.some((s) => !!titles[s.file] && (titles[s.file].suites.includes(s.symbol) || titles[s.file].cases.some((c) => pairedTitle(s, c))));
+  // Titles a planned sketch pairs with, as the pairing reads them (trailing, suite and each-template matches too): not a rename's candidates.
+  const paired = new Set(sketches.flatMap((k) => k.sites.flatMap((s) => (titles[s.file]?.cases ?? []).filter((c) => pairedTitle(s, c)).map((c) => `${s.file}\0${c}`))));
   const missingIn = new Map<string, number>();
-  const gone = sketches.filter((k) => !k.sites.some((s) => {
-    const read = titles[s.file];
-    return !!read && (read.cases.includes(s.symbol) || read.suites.includes(s.symbol) || read.cases.some((c) => testTitleMatches(s.symbol, c) !== null));
-  }));
-  for (const k of gone) if (titles[k.sites[0].file]) missingIn.set(k.sites[0].file, (missingIn.get(k.sites[0].file) ?? 0) + 1);
+  // A planned delete's title being gone is the expected result, so it neither counts as missing nor gets candidates.
+  for (const k of sketches) if (k.element.op !== "delete" && isGone(k.sites) && titles[k.sites[0].file]) missingIn.set(k.sites[0].file, (missingIn.get(k.sites[0].file) ?? 0) + 1);
   for (const { element, sites } of sketches) {
     // The case itself, one under a suite the sketch leaves out, a describe block it names, or an each-template (#2245).
     const foundAt = sites.find((s) => {
@@ -250,8 +252,8 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
     const read = titles[site.file];
     report.summary.elements.notChecked++;
     // Titles in the file no planned sketch names: a renamed test is one of them (#2375), as in codebase_extract and codebase_verify.
-    const renamedTo = read
-      ? renamedTitleCandidates(site.symbol, read.cases.filter((c) => !named.has(`${site.file}\0${c}`)), { onlyMissing: missingIn.get(site.file) === 1 }).map((c) => ({ file: site.file, symbol: c.title, why: c.why }))
+    const renamedTo = read && element.op !== "delete"
+      ? renamedTitleCandidates(site.symbol, read.cases.filter((c) => !paired.has(`${site.file}\0${c}`)), { onlyMissing: missingIn.get(site.file) === 1 }).map((c) => ({ file: site.file, symbol: c.title, why: c.why }))
       : [];
     report.elementsNotChecked.push({
       planned: element.id,
@@ -284,7 +286,7 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
     } else if (from && to && sketch.length) {
       report.relationshipsNotChecked.push({
         planned: { source: rel.source, predicate: rel.predicate, target: rel.target, op: rel.op },
-        reason: `${sketch.join(" and ")} ${sketch.length > 1 ? "are test cases" : "is a test case"}, which the code graph holds no node for: ${sketch.length === 1 && testCalls.length ? "none of the calls the test file's cases make (read from the file and the graph) is to the other end's symbol, which a helper or a call the graph misses would also read like; " : "no call path from " + (sketch.length > 1 ? "them" : "it") + " can be looked up; "}read the test for the call`,
+        reason: `${sketch.join(" and ")} ${sketch.length > 1 ? "are test cases" : "is a test case"}, which the code graph holds no node for: ${sketch.length === 1 && rel.op === "add" && sitesOf(sketch[0]).some((s) => testCalls.some((c) => c.file === s.file)) ? "none of the calls the test file's cases make (read from the file and the graph) is to the other end's symbol, which a helper or a call the graph misses would also read like; " : "no call path from " + (sketch.length > 1 ? "them" : "it") + " can be looked up; "}read the test for the call`,
       });
       report.summary.relationships.notChecked++;
     } else if (from && to && seen && !seen.observable && !seen.inferredFromCall) {

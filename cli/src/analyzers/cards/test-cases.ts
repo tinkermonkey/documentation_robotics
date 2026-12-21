@@ -113,7 +113,7 @@ export interface TestCaseExtraction {
   /** And the titles of its suites alone (a `describe`). */
   fileSuites: Record<string, string[]>;
   /** What each case calls in production code, with the line of the call where the graph has one (#2398): the case's title as in {@link fileCases}. */
-  calls: Array<{ file: string; title: string; callee: string; calleeFile: string | null; line: number | null }>;
+  calls: Array<{ file: string; title: string; callee: string; calleeQn: string; calleeFile: string | null; line: number | null; /** How the call was given to this case: by its name or its line, never by the file alone (which says nothing of this case). */ by: "byName" | "byLine" | "byFile" }>;
   stats: TestCaseStats;
 }
 
@@ -464,6 +464,7 @@ export async function collectJsTestCases(
     const how = new Map<string, "byName" | "byLine" | "byFile">();
     const RANK = { byFile: 0, byLine: 1, byName: 2 } as const;
     const targetsOf = new Map<ExtractedSymbol, Map<string, CallRow>>(cases.map((c) => [c.symbol, new Map()]));
+    const wayOf = new Map<ExtractedSymbol, Map<string, "byName" | "byLine" | "byFile">>(cases.map((c) => [c.symbol, new Map()]));
     for (const r of moduleRows) {
       let way: "byName" | "byLine" | "byFile" = "byName";
       const route = r.type === "HTTP_CALLS" ? routeOf(r) : null;
@@ -488,13 +489,16 @@ export async function collectJsTestCases(
         const key = `${p.type}|${p.calleeQn}`;
         const before = how.get(key);
         if (!before || RANK[way] > RANK[before]) how.set(key, way);
-        for (const h of hits) targetsOf.get(h.symbol)!.set(key, p);
+        for (const h of hits) {
+          targetsOf.get(h.symbol)!.set(key, p);
+          wayOf.get(h.symbol)!.set(key, byName.includes(h) ? "byName" : byLine.includes(h) ? "byLine" : "byFile");
+        }
       }
     }
     const short = (qn: string) => (qn.startsWith(graph.project + ".") ? qn.slice(graph.project.length + 1) : qn);
     for (const [symbol, targets] of targetsOf) {
-      for (const p of targets.values()) {
-        result.calls.push({ file, title: symbol.card.name, callee: p.calleeName, calleeFile: p.calleeFile || null, line: p.line });
+      for (const [key, p] of targets) {
+        result.calls.push({ file, title: symbol.card.name, callee: p.calleeName, calleeQn: p.calleeQn, calleeFile: p.calleeFile || null, line: p.line, by: wayOf.get(symbol)!.get(key) ?? "byFile" });
         result.edges.push({
           type: p.type,
           from: { qualifiedName: symbol.qualifiedName, name: symbol.card.name, file },
