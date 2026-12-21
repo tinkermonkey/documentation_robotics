@@ -192,7 +192,8 @@ describe("an operation's route from its id (#2166)", () => {
     expect(slugReadsAsRoute("delete-api-boards-board-id-generations-generation-id", "DELETE /api/boards/{}/generations/{}")).toBe(true);
     expect(slugReadsAsRoute("get-api-boards", "GET /api/boards/{}")).toBe(false);
     expect(slugReadsAsRoute("post-api-boards-board-id", "GET /api/boards/{}")).toBe(false);
-    // A parameter's words are open, so trailing words read as part of it: the pairing is probable, and says so.
+    // A parameter takes one or two words, so a longer route's own segment is not read as a parameter.
+    expect(slugReadsAsRoute("get-api-boards-board-id-copy", "GET /api/boards/{}")).toBe(false);
     expect(slugReadsAsRoute("get-api-boards-board-id-copy", "GET /api/boards/{}/copy")).toBe(true);
     expect(slugReadsAsRoute("get-api-boards-board-id", "GET /api/boards/{}/copy")).toBe(false);
   });

@@ -2,7 +2,7 @@
  * Documentation evidence from CBM: decision records (ADR nodes, SUPERSEDES) and doc sections
  * (Section nodes, MENTIONS, REFERENCES_FILE), read by extraction and planned into cards.
  *
- * The graph is CBM 0.12.1's own answers for tests/fixtures/cbm-docs-repo (four decision records,
+ * The graph is CBM 0.13.0's own answers for tests/fixtures/cbm-docs-repo (four decision records,
  * the second superseded by the third, the fourth only proposed; a README whose sections name the
  * code), recorded by tests/fixtures/cbm-0.13.0/record-cbm-docs-repo.ts and replayed here through
  * the analyzer's real CbmTools and card graph.

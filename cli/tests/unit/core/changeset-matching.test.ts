@@ -191,6 +191,11 @@ describe("matchPlannedElements, an operation's route (#2166)", () => {
     expect(b.pairs.get("api.operation.board-detail")?.built).toBe("api.operation.x");
   });
 
+  it("does not pair a planned longer route with the shorter route that was built", () => {
+    const { pairs } = matchPlannedElements(plan(op("api.operation.get-api-boards-board-id-copy")), built(card("GET /api/boards/{}", "api.operation.a")));
+    expect(pairs.has("api.operation.get-api-boards-board-id-copy")).toBe(false);
+  });
+
   it("does not pair a different method, or a route with an extra segment", () => {
     const { pairs } = matchPlannedElements(
       plan(op("api.operation.get-api-boards-board-id")),

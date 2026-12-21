@@ -161,7 +161,7 @@ export function elementRouteKey(element: MatchableElement): string | null {
 /**
  * Whether an element's id-name (`get-api-boards-board-id`, the route's method and path as kebab-case words) reads
  * as the route a key names (`GET /api/boards/{}`). A path parameter's words are whatever the plan named it
- * (`board-id`, `boardId`), which the graph drops, so a parameter matches any run of words; the method and every
+ * (`board-id`, `boardId`), which the graph drops, so a parameter matches one or two words (`id`, `board-id`; more would let a longer route's own segments read as a parameter); the method and every
  * fixed segment must be there in order. Evidence of a pairing, never proof: two routes can read alike.
  */
 export function slugReadsAsRoute(slug: string, key: string): boolean {
@@ -176,7 +176,7 @@ export function slugReadsAsRoute(slug: string, key: string): boolean {
       .join("-");
   const segments = m[2].split("/").filter(Boolean);
   const parts = [m[1].toLowerCase(), ...segments.map((seg) => (/^\{.*\}$|^:/.test(seg) ? "\u0000" : words(seg))).filter((x) => x)];
-  const pattern = parts.map((x) => (x === "\u0000" ? "[a-z0-9]+(?:-[a-z0-9]+)*" : x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))).join("-");
+  const pattern = parts.map((x) => (x === "\u0000" ? "[a-z0-9]+(?:-[a-z0-9]+)?" : x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))).join("-");
   const slugged = words(slug);
   return new RegExp(`^${pattern}$`).test(slugged);
 }

@@ -166,7 +166,7 @@ traversal-only. They are evidence the calling agent works from
 
 No eval corpus has a decision record, so the shapes below come from a fixture,
 `cli/tests/fixtures/cbm-docs-repo/`: four Nygard-style records in `docs/adr/` (2 superseded by 3, 4
-only proposed), a README whose sections name the code, and two TypeScript files. Its CBM 0.12.1
+only proposed), a README whose sections name the code, and two TypeScript files. Its CBM 0.13.0
 responses are recorded in `cli/tests/fixtures/cbm-0.13.0/cbm-docs-repo.responses.json`, with the
 script that re-records them beside it.
 
