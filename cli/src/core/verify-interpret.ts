@@ -39,6 +39,8 @@ export interface ChangesetVerifyInterpretInput {
     suggestedToCheck?: Counted;
     callPathsToCheck?: Counted;
   };
+  /** Set when the plan changes only descriptions (#2228). */
+  descriptionOnly?: unknown;
 }
 
 /** changeset_verify's block: two records compared, evidence listed, the build judged by the agent. */
@@ -79,10 +81,17 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput):
     });
   }
   const unverifiable = e.unverifiable + r.unverifiable;
+  if (report.descriptionOnly) {
+    evidence.unshift({
+      what: "description-only plan",
+      from: "the plan changes only descriptions, and no code says whether a description is right: nothing here is a build to compare, so the unverifiable items are descriptions to read, not changes the tools failed to confirm. descriptionOnly lists what could be checked (source files changed in the range, symbols still in their files)",
+      count: e.unverifiable,
+    });
+  }
   if (unverifiable) {
     evidence.push({
       what: "unverifiable",
-      from: "what extraction cannot see (intent, re-exports, names registered by string, JS and TS test cases), each with its reason: never missing and never drift",
+      from: "what extraction cannot see, from the one table of what it can see (intent, descriptions, re-exports, names registered by string, JS and TS test cases, links no code edge shows or a call only suggests), each with its reason: never missing and never drift",
       count: unverifiable,
     });
   }

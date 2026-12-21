@@ -297,6 +297,17 @@ describe("RelationshipValidator", () => {
         expect(errors.map((e) => e.elementId)).toEqual([ACTION, ACTION]);
       });
 
+      it("quotes the spec's rule, names the library alternative and asks how to model it (#2363)", async () => {
+        const errors = await cardinalityErrors(modelWith([SUB_1, "ux.subview"], [SUB_2, "ux.subview"]));
+        const message = errors[0].message;
+        // The predicate's meaning, from the spec's own text.
+        expect(message).toContain('Why: "composes" means');
+        // The alternatives the actioncomponent schema names, among them the shared library definition.
+        expect(message).toContain("ux.librarycomponent instead of ux.actioncomponent when");
+        expect(message).toContain("How should this pattern be modelled with the spec?");
+        expect(message).toContain("Nothing was changed for you");
+      });
+
       it("passes one parent of either type", async () => {
         expect(await cardinalityErrors(modelWith([SUB_1, "ux.subview"]))).toHaveLength(0);
         expect(await cardinalityErrors(modelWith([VIEW_1, "ux.view"]))).toHaveLength(0);
