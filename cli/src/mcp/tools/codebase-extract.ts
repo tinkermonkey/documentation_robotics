@@ -671,11 +671,11 @@ const inputSchema = {
 };
 
 type RawCodebaseExtractArgs = z.infer<z.ZodObject<typeof inputSchema>>;
-/** The call's arguments once acceptLinks is read as a list of items (see {@link normalizeAcceptLinks}). */
 /** The one step that checks a plan that already landed: its as-built record's changes are in the base, so a comparison with the record reads nothing (#2418). */
 const LANDED_PLAN_CHECK = (plan: string): string =>
   `To check '${plan}' now that it has landed: codebase_index, then changeset_verify with changeset: "${plan}" and against: {code: true}. The plan's as-built record holds nothing left to compare, so verifying against it checks nothing`;
 
+/** The call's arguments once acceptLinks is read as a list of items (see {@link normalizeAcceptLinks}). */
 export type CodebaseExtractArgs = Omit<RawCodebaseExtractArgs, "acceptLinks" | "acceptDeletes"> & { acceptLinks?: AcceptLinkItem[]; acceptDeletes?: AcceptDeleteItem[] };
 
 /**
