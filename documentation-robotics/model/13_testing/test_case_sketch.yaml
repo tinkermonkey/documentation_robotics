@@ -2555,9 +2555,9 @@ testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-fi
     created_at: 2026-12-21T16:00:15.250Z
     updated_at: 2026-12-21T16:00:15.250Z
     version: 1
-testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-says-the-same-for-a-file-the-range-a9fbff17:
-  id: f2f2f95f-cf02-48b8-990e-97991b0c4cfa
-  path: testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-says-the-same-for-a-file-the-range-a9fbff17
+testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-says-the-same-for-a-file-the-range-b098240a:
+  id: dca40bae-ff1a-4ad5-b224-df45a4fbf08d
+  path: testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-says-the-same-for-a-file-the-range-b098240a
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
@@ -2570,9 +2570,9 @@ testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-fi
       - file: cli/tests/unit/analyzers/moved-symbol-card.test.ts
         symbol: a symbol the model has an element for, moved to another file (#2260) > says the same for a file the range deleted
   metadata:
-    created_at: 2026-12-15T14:26:24.332Z
-    updated_at: 2026-12-21T16:41:00.807Z
-    version: 2
+    created_at: 2026-12-21T16:49:20.527Z
+    updated_at: 2026-12-21T16:49:20.527Z
+    version: 1
 testing.testcasesketch.a-symbol-with-a-quote-in-its-name-1597-escapes-the-quote-with-a-backslash-the-only-form-cbms-cypher-23d4a738:
   id: ab0cea86-4ca9-41ce-bb00-c57c7409e092
   path: testing.testcasesketch.a-symbol-with-a-quote-in-its-name-1597-escapes-the-quote-with-a-backslash-the-only-form-cbms-cypher-23d4a738
