@@ -479,6 +479,50 @@ export function nearTitle(a: string, b: string): boolean {
   return shared / (wa.size + wb.size - shared) >= NEAR_WORDS;
 }
 
+const TITLE_SEP = " > ";
+const TEMPLATE = /%[sdifjoOp#%]|\$\{?[\w.]+\}?|\$#/g;
+
+/** A title as a regular expression when it is a describe.each / it.each template (`%s open state`), else null. */
+function templateRegex(title: string): RegExp | null {
+  const parts = title.split(TEMPLATE)
+    .map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  if (parts.length === 1) return null;
+  return new RegExp(`^${parts.join(".+?")}$`);
+}
+
+const titleParts = (title: string) => title.split(TITLE_SEP).map((p) => p.trim()).filter(Boolean);
+
+/** One planned segment against one case segment: equal, or the planned one is a template the case's fills. */
+function segmentAnswers(wanted: string, actual: string): boolean {
+  if (wanted === actual) return true;
+  const re = templateRegex(wanted);
+  if (re?.test(actual)) return true;
+  // The case may be the template (each-cases are named as written) and the sketch one of its fills.
+  const reverse = templateRegex(actual);
+  return !!reverse && reverse.test(wanted);
+}
+
+/**
+ * How a planned test sketch's title (its source symbol) reads against a test case's name, or null
+ * (#2245): `same`; `trailing` (the sketch names the case's own title, or a tail of its suite path,
+ * and the case sits under suites the sketch leaves out); `suite` (the sketch names a describe block
+ * and the case is in it, so one sketch may span several cases). A `%s` / `%d` / `$name` in a
+ * segment stands for anything, as describe.each and it.each name their cases. A case repeated in a
+ * file is named `title #2`: the suffix is ignored. Evidence for a pairing, never a rule.
+ */
+export function testTitleMatches(wanted: string, actual: string): "same" | "trailing" | "suite" | null {
+  const w = titleParts(wanted);
+  const a = titleParts(actual).map((p, i, all) => (i === all.length - 1 ? p.replace(/ #\d+$/, "") : p));
+  if (!w.length || !a.length) return null;
+  if (w.length === a.length && w.every((p, i) => segmentAnswers(p, a[i]))) return "same";
+  if (w.length < a.length) {
+    const tail = a.slice(a.length - w.length);
+    if (w.every((p, i) => segmentAnswers(p, tail[i]))) return "trailing";
+    if (w.every((p, i) => segmentAnswers(p, a[i]))) return "suite";
+  }
+  return null;
+}
+
 export interface RenamedTitle {
   title: string;
   /** `near`: the title reads as the old one renamed. `only-unpaired`: the one title in the file no sketch pairs with, beside the one sketch whose title is gone. */

@@ -10,6 +10,7 @@ import {
   renamedTitleCandidates,
   routeKey,
   routeKeyOf,
+  testTitleMatches,
   routeKeysWithPrefixes,
   routerPrefixes,
   routerPrefixReader,
@@ -196,5 +197,25 @@ describe("an operation's route from its id (#2166)", () => {
     expect(slugReadsAsRoute("get-api-boards-board-id-copy", "GET /api/boards/{}")).toBe(false);
     expect(slugReadsAsRoute("get-api-boards-board-id-copy", "GET /api/boards/{}/copy")).toBe(true);
     expect(slugReadsAsRoute("get-api-boards-board-id", "GET /api/boards/{}/copy")).toBe(false);
+  });
+});
+
+describe("testTitleMatches reads a planned test title against a case's name (#2245)", () => {
+  it("reads the same title, a case under suites the sketch leaves out, and a describe block", () => {
+    expect(testTitleMatches("a > b", "a > b")).toBe("same");
+    expect(testTitleMatches("keeps each root clear", "page map placement (#559) > keeps each root clear")).toBe("trailing");
+    expect(testTitleMatches("an update's values", "an update's values > shows the old value")).toBe("suite");
+    expect(testTitleMatches("other", "a > b")).toBeNull();
+  });
+
+  it("reads %s, %d and $name in a describe.each / it.each title as anything, either way round", () => {
+    expect(testTitleMatches("%s open state (#684) > closes", "Drawer open state (#684) > closes")).toBe("same");
+    expect(testTitleMatches("Drawer open state (#684) > closes", "%s open state (#684) > closes")).toBe("same");
+    expect(testTitleMatches("closes", "%s open state > closes")).toBe("trailing");
+    expect(testTitleMatches("adds $a and $b", "math > adds 1 and 2")).toBe("trailing");
+  });
+
+  it("ignores the #2 suffix extraction gives a case repeated in a file", () => {
+    expect(testTitleMatches("a > b", "a > b #2")).toBe("same");
   });
 });

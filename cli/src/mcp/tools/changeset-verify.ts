@@ -394,7 +394,7 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "codebase_extract's cards (with since, the branch's base) and your own reading of the code, or the base model. Elements match by id, then by layer + type + name " +
     "ignoring case and separators, then by source file; relationships match through those element matches. The " +
     "summary counts matched, missing (planned, not built), unverifiable (planned, but extraction can't see it: intent, " +
-    "re-exports, planned JavaScript and TypeScript test cases, a service or operation the code may register by a name " +
+    "re-exports, a service or operation the code may register by a name " +
     "string such as an MCP tool (text evidence: a note names it until you confirm " +
     "it), relationships no code edge maps to; counted in no other category, and never missing or drift: they are yours to check in the code; each with its reason), unplanned (built, not planned), divergent (matched but type, name or attributes differ, with both " +
     "values), and planned deletions that still exist. Description differences are notes on a match, not divergence: " +

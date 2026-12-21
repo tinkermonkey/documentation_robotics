@@ -45,12 +45,6 @@ import type { SourceReference } from "../types/source-reference.js";
 /** Layers that state intent; no code says why the system exists. */
 const NEVER_OBSERVABLE_LAYERS = new Set(["motivation", "business", "product"]);
 
-/**
- * Files whose planned test cases are not compared yet: JS/TS test cases. Extraction does stage
- * them (cards/test-cases.ts); only planned ones are left unverifiable, pending a decision.
- */
-const NO_TEST_CARDS = /\.[cm]?[jt]sx?$/;
-
 /** A Route's symbol: `GET /owners/{id}` or CBM's `__route__GET__/owners/{id}`. */
 const ROUTE_SYMBOL = /^(?:__route__[A-Z]+__\/|[A-Z]+ \/)/;
 
@@ -236,10 +230,10 @@ export class ExtractionCoverage {
   }
 
   /**
-   * Whether extraction could produce this element. `codeFiles` are the files the build was
-   * extracted from; they stand in for the element's own source file when it names none.
+   * Whether extraction could produce this element. The second argument (the build's files) is
+   * kept for callers and no longer read: a test case in any file is observable.
    */
-  element(element: ObservedElement, codeFiles: string[] = []): ObservabilityVerdict {
+  element(element: ObservedElement, _codeFiles: string[] = []): ObservabilityVerdict {
     const type = `${element.layer}.${element.type}`;
     if (NEVER_OBSERVABLE_LAYERS.has(element.layer)) {
       return { observable: false, reason: `extraction does not read intent (${element.layer}) from code` };
@@ -250,16 +244,6 @@ export class ExtractionCoverage {
     }
 
     const locations = sourceLocations(element);
-    const files = locations.length > 0 ? locations.map((l) => l.file) : codeFiles;
-    if (element.layer === "testing" && files.length > 0 && files.every((f) => NO_TEST_CARDS.test(f))) {
-      return {
-        observable: false,
-        reason:
-          "JavaScript and TypeScript test cases come only from extraction's own test-case cards (one per it() / test() " +
-          "call, which it stages itself), and planned ones are not compared with them yet",
-      };
-    }
-
     const unlocated = isUnlocatedOperation(element, locations);
     const possible = producers.filter((p) => {
       if (p.file && locations.length > 0 && !locations.some((l) => p.file!.test(l.file))) return false;

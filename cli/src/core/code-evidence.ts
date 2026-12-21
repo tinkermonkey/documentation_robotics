@@ -10,7 +10,7 @@
  */
 
 import type { Plan, PlannedElementChange, VerifyElement } from "./changeset-verify.js";
-import { elementLocations } from "./code-matcher.js";
+import { elementLocations, testTitleMatches } from "./code-matcher.js";
 import type { ExtractionCoverage } from "./extraction-observability.js";
 import { codeEvidenceInterpret, type VerifyInterpret } from "./verify-interpret.js";
 
@@ -93,6 +93,8 @@ export const CODE_EVIDENCE_NOTE =
   "ownership, a data flow) can read none and be right; one no code edge maps to (a JSX render) is listed as not checked instead. Read the code for any you are unsure of.";
 
 /** A planned test sketch: its source symbol is a test's title (`describe > it`), not a code symbol. */
+/** Test files whose cases are read from their text. */
+const JS_TEST_FILE = /\.[cm]?[jt]sx?$/;
 const isTestSketch = (e: { layer: string; type: string } | undefined) => e?.layer === "testing" && e.type === "testcasesketch";
 
 /** The most sites of one end of a link tried for a call path: each pair is a graph walk. */
@@ -146,9 +148,12 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
   const sketchFile = new Map<string, string>();
   for (const element of plan.elements) {
     const sites = sitesOf(element.id);
-    if (sites.length && isTestSketch(element)) {
-      sketches.push({ element, sites });
-      sketchFile.set(element.id, sites[0].file);
+    // A JS/TS test file's cases are read from its text (the graph has no node for an it() call); any other
+    // test sketch (a pytest function or method) is a symbol the graph holds, looked up like any element (#2103).
+    const jsSites = sites.filter((s) => JS_TEST_FILE.test(s.file));
+    if (jsSites.length && isTestSketch(element)) {
+      sketches.push({ element, sites: jsSites });
+      sketchFile.set(element.id, jsSites[0].file);
     } else if (sites.length) lookups.push({ element, sites });
     else {
       // A file with no symbol (a workflow file, an Ansible role) can't be looked up in the graph: the file is to read.
@@ -199,7 +204,11 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
   // Test sketches: by file and title among the test cases read from the file, never as a code symbol.
   const titles = sketches.length && probe.testTitles ? await probe.testTitles([...new Set(sketches.flatMap((k) => k.sites.map((s) => s.file)))]) : {};
   for (const { element, sites } of sketches) {
-    const foundAt = sites.find((s) => titles[s.file]?.cases.includes(s.symbol));
+    // The case itself, one under a suite the sketch leaves out, a describe block it names, or an each-template (#2245).
+    const foundAt = sites.find((s) => {
+      const read = titles[s.file];
+      return !!read && (read.cases.includes(s.symbol) || read.suites.includes(s.symbol) || read.cases.some((c) => testTitleMatches(s.symbol, c) !== null));
+    });
     if (foundAt) {
       report.elements.push({ planned: element.id, op: element.op, site: foundAt, found: "found", line: null });
       report.summary.elements.found++;
