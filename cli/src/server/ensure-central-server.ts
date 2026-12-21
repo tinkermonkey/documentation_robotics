@@ -188,8 +188,12 @@ async function ensureWith(options: EnsureCentralServerOptions, deps: EnsureCentr
             `older than this CLI (${cliVersion}), and is ${inUse ? `in use (${inUse})` : "idle"}. ` +
             "It was started attached (dr serve --foreground) or with its own options, so it never stops itself and no process " +
             "on this CLI was started beside it: that one would hide it from `dr serve --status` and `dr serve --stop`. " +
-            "Run dr serve --restart to move it onto this CLI without cutting what uses it (attached to a terminal: Ctrl-C there " +
-            "once it is not needed), and the next dr MCP session uses the new process.",
+            (running.record.startedWith?.foreground
+              ? "Once it is not needed, Ctrl-C it in its terminal, and the next dr MCP session starts a process on this CLI."
+              : health?.handover
+                ? "dr serve --restart moves it onto this CLI with the same options, without cutting what uses it."
+                : "It can't hand over (CLI 0.22.0 or earlier): once it is not needed, stop it (dr serve --stop, or Ctrl-C in its " +
+                  "terminal), and the next dr MCP session starts a process on this CLI."),
         };
       }
       if (inUse) {
