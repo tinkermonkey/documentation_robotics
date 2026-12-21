@@ -470,6 +470,23 @@ application.applicationfunction.agent-directories:
     created_at: 2026-11-20T15:05:58.731Z
     updated_at: 2026-11-20T15:05:58.731Z
     version: 1
+application.applicationfunction.agent-sign-in-problem:
+  id: 7d6c980e-4620-41b3-9302-093178a5c649
+  path: application.applicationfunction.agent-sign-in-problem
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: agentSignInProblem
+  description: Why the builder agent can't start a session on the subscription, from `claude auth status --json` (not signed in, a third-party provider, an API-key login, or a status that doesn't parse), or null when it can. Checked before a build spends any Clef, so a lapsed login refuses the build instead of failing after the Tier-1 fill (#2395).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: agentSignInProblem
+  metadata:
+    created_at: 2026-12-21T19:15:57.651Z
+    updated_at: 2026-12-21T20:43:35.043Z
+    version: 2
 application.applicationfunction.aievaluator-evaluate-low-coverage-elements:
   id: 18f5e219-d3a0-4d8d-85b5-36eb3a9de74a
   path: application.applicationfunction.aievaluator-evaluate-low-coverage-elements
@@ -2961,7 +2978,7 @@ application.applicationfunction.build-refusal:
   type: applicationfunction
   layer_id: application
   name: buildRefusal
-  description: "Why a build may not start: a build of the same corpus and agent model is already recorded in the entry (unless forced). A failed build can be run again."
+  description: "Why a build may not start: a build of the same corpus and agent model is already recorded in the entry and didn't fail (unless forced). A failed build may be run again, and the rerun continues it in place when its scratch copy is still there (reusableBuild)."
   source_reference:
     provenance: extracted
     locations:
@@ -2969,8 +2986,8 @@ application.applicationfunction.build-refusal:
         symbol: buildRefusal
   metadata:
     created_at: 2026-12-13T14:48:41.096Z
-    updated_at: 2026-12-13T14:48:41.096Z
-    version: 1
+    updated_at: 2026-12-21T20:38:53.449Z
+    version: 2
 application.applicationfunction.build-source-reference:
   id: 756c0a6b-88b3-476c-8e6c-e2c15595e9a8
   path: application.applicationfunction.build-source-reference
@@ -18694,6 +18711,23 @@ application.applicationfunction.layout-of:
     created_at: 2026-12-13T14:02:34.388Z
     updated_at: 2026-12-13T14:02:34.388Z
     version: 1
+application.applicationfunction.ledger-cards:
+  id: 626c48d4-a390-4795-8333-83c90110336d
+  path: application.applicationfunction.ledger-cards
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ledgerCards
+  description: The cards a Tier-1 spend ledger has already paid for (the sum of its lines' `cards`), so a rerun's estimate counts only the cards not yet cached.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: ledgerCards
+  metadata:
+    created_at: 2026-12-21T19:15:57.664Z
+    updated_at: 2026-12-21T19:15:57.664Z
+    version: 1
 application.applicationfunction.ledger-usd:
   id: 17c2f6d0-af8c-4087-83ff-350c64572313
   path: application.applicationfunction.ledger-usd
@@ -28890,6 +28924,23 @@ application.applicationfunction.required-attributes-of:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.rerun-estimate:
+  id: 04ab33d2-9b21-4104-aa00-4e9d75d0875b
+  path: application.applicationfunction.rerun-estimate
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rerunEstimate
+  description: "A build's Clef estimate across its attempts: what its scratch copy's ledger already spent plus the cards Tier 0 leaves for Tier 1 that the ledger hasn't asked, at the corpus's price per card, rounded to the cent. A first attempt has spent nothing and asked nothing, so it is the plain estimate."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: rerunEstimate
+  metadata:
+    created_at: 2026-12-21T20:42:24.639Z
+    updated_at: 2026-12-21T20:42:24.639Z
+    version: 1
 application.applicationfunction.reset-accepted-gap-validator-for-tests:
   id: 8c925259-71a2-405c-be4b-165b84e4a9ae
   path: application.applicationfunction.reset-accepted-gap-validator-for-tests
@@ -29664,6 +29715,23 @@ application.applicationfunction.retire-legacy-active-marker:
   metadata:
     created_at: 2026-11-25T17:12:51.188Z
     updated_at: 2026-11-25T17:12:51.188Z
+    version: 1
+application.applicationfunction.reusable-build:
+  id: 2b46dc02-2739-4baf-b79b-63b3dcd9b03b
+  path: application.applicationfunction.reusable-build
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: reusableBuild
+  description: "The failed build a rerun of the same corpus, agent model and Tier-1 use continues in place: the last of them, when it failed and its scratch copy is still there. The rerun keeps its id, scratch copy and Tier-1 cache, so Clef already paid for isn't paid again (#2395)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: reusableBuild
+  metadata:
+    created_at: 2026-12-21T19:15:57.664Z
+    updated_at: 2026-12-21T19:15:57.664Z
     version: 1
 application.applicationfunction.rev-parse-commit:
   id: e1613079-006f-4d9b-ad85-97381327bfb6

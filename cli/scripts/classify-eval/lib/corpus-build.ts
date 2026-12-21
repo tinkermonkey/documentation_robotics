@@ -146,7 +146,8 @@ export function nextBuildId(builds: CorpusBuild[], stem: string): string {
 /**
  * What stops a build from starting: one of the same corpus, agent model and Tier-1 use is recorded and didn't
  * fail (a build stopped by a cap still built a model, so it counts). null when it may go ahead. `--force` builds
- * again as a new build; a failed build (no model) may simply be run again.
+ * again as a new build; a failed build (no model) may simply be run again, in place when its folder is still there
+ * (`reusableBuild`).
  */
 export function buildRefusal(same: CorpusBuild[], force: boolean): string | null {
   if (force) return null;
@@ -155,6 +156,37 @@ export function buildRefusal(same: CorpusBuild[], force: boolean): string | null
   const last = done[done.length - 1];
   if (last.status === "running") return `${last.id} is running (or its process died before recording an end): --force builds it again as a new build.`;
   return `${last.id} is already built (${last.status}${last.test ? ", a test run" : ""}, ${last.modelDir}): building it again is a new agent run. --force builds it again as a new build.`;
+}
+
+/**
+ * The failed build a new start of the same build reruns in place: the last of `same` (`sameBuilds`, in record
+ * order) when it failed and kept a scratch copy; null otherwise. Whether the folder is still on disk is for the
+ * caller to check. Its Tier-1 cache is what a rerun reuses.
+ */
+export function reusableBuild(same: CorpusBuild[]): CorpusBuild | null {
+  const last = same[same.length - 1];
+  return last && last.status === "failed" && last.scratchDir ? last : null;
+}
+
+/**
+ * Why the builder agent can't start a session, from `claude auth status --json`, or null when it is signed in.
+ * Checked before anything spends, since a session that ends at once on its sign-in has already cost the Tier-1 fill.
+ */
+export function agentSignInProblem(statusJson: string): string | null {
+  const fix = "sign in with `claude auth login`, or for an unattended job make a token with `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN";
+  let status = null as { loggedIn?: unknown; authMethod?: unknown; apiProvider?: unknown } | null;
+  try {
+    status = JSON.parse(statusJson) as { loggedIn?: unknown; authMethod?: unknown; apiProvider?: unknown } | null;
+  } catch {
+    // reported below
+  }
+  if (!status || typeof status !== "object") return `\`claude auth status --json\` gave no status to read, so the builder's sign-in is unconfirmed: ${fix}`;
+  const method = typeof status.authMethod === "string" ? status.authMethod : "none";
+  if (status.loggedIn !== true) return `Claude Code is not signed in (auth method ${method}): ${fix}`;
+  // the session is ended at its start unless it runs on the subscription (judgeInitProblem): a third-party provider or an API key won't do
+  if (status.apiProvider !== undefined && status.apiProvider !== "firstParty") return `Claude Code is signed in through ${String(status.apiProvider)}, not the subscription the builder runs on: ${fix}`;
+  if (/api.?key|console/i.test(method)) return `Claude Code is signed in with ${method}, not the subscription the builder runs on: ${fix}`;
+  return null;
 }
 
 /**
@@ -256,4 +288,28 @@ export function ledgerUsd(ledgerText: string): number {
     }
   }
   return Math.round(sum * 1e6) / 1e6;
+}
+
+/**
+ * A build's Clef estimate across its attempts: what its ledger already spent plus the cards Tier 0 leaves for Tier 1
+ * that the ledger hasn't asked, at the corpus's price per card, rounded to the cent. A first attempt has spent and
+ * asked nothing, so it is the plain estimate.
+ */
+export function rerunEstimate(spentUsd: number, cardsAsked: number, tier1CardCount: number, usdPerCard: number): number {
+  return Math.round((spentUsd + Math.max(0, tier1CardCount - cardsAsked) * usdPerCard) * 100) / 100;
+}
+
+/** Sum of a Tier-1 spend ledger's `cards` (one JSON object a line): the cards already asked; lines that aren't JSON are skipped. */
+export function ledgerCards(ledgerText: string): number {
+  let sum = 0;
+  for (const line of ledgerText.split("\n")) {
+    if (!line.trim()) continue;
+    try {
+      const o = JSON.parse(line) as { cards?: unknown };
+      if (typeof o.cards === "number") sum += o.cards;
+    } catch {
+      // a line cut short by a crash: the rest still counts
+    }
+  }
+  return sum;
 }

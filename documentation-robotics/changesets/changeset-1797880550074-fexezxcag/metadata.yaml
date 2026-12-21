@@ -1,0 +1,17 @@
+id: changeset-1797880550074-fexezxcag
+name: 2395-build-model-reuse
+description: |-
+  A corpus build (`build-model.ts`) stops wasting Clef when its builder agent can't run (#2395).
+
+  **In scope:**
+  - `application.applicationcomponent.classify-eval-corpus-model-builder`: checks the builder agent can sign in (`claude auth status`) before anything spends; reruns a failed build in its own scratch copy, reusing the Tier-1 cache it filled; passes SIGINT and SIGTERM to the running `dr` Tier-1 fill.
+  - New pure functions in `lib/corpus-build.ts`: `agentSignInProblem` (why the agent can't sign in, from `claude auth status --json`), `reusableBuild` (the failed build whose scratch copy a rerun reuses), `ledgerCards` (the cards a spend ledger already paid for, so the estimate counts only the rest).
+
+  **Done when:** a build refuses before spending when the agent isn't signed in; rerunning a failed build pays only for the cards not yet cached, and its Clef total counts every attempt once; interrupting a build stops the fill; unit tests cover the three functions.
+created: 2026-12-21T19:15:50.141Z
+modified: 2026-12-21T20:38:55.366Z
+status: committed
+baseSnapshot: v2:sha256:62f2ebd28bda2813b6f4eb246d2fa5b948c0619540106e91569c24871107d7e4
+origin:
+  kind: plan
+purpose: plan

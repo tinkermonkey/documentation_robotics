@@ -10,8 +10,11 @@
  *       [... as above]                       # a test build of a source with no per-card run: a test entry, never a result
  *
  * A build (see "Building a corpus's model" in the README):
+ * 0. before anything is made or spent, checks that the builder agent is signed in (`claude auth status`);
  * 1. copies the corpus's whole-repository clone (`bun corpora.ts --fetch`) to a scratch folder outside the
  *    repository (`--builds-dir`, `$DR_EVAL_BUILDS_DIR`, else `~/.dr-eval/builds`); the clone is never changed;
+ *    A build that failed (its agent never ran, or it was interrupted) is run again in place when its scratch copy is
+ *    still there, at the clone's commit: the Tier-1 cache it filled is reused, so the Clef is paid once;
  * 2. runs the experiment checkout's own `dr` there: init, index, Tier 0 classify (free: the estimate), and, when
  *    the configuration's backend is one the CLI's Tier 1 serves, opts in to it with a monthly cap of
  *    `--clef-cap-usd` and fills its cache, after refusing an estimate over the cap;
@@ -21,6 +24,7 @@
  * 4. records the build in the experiment's registry entry (`endToEnd.builds`): the model folder (the judge's
  *    input), the agent model, its turns, tokens and time, the Clef dollars, and the model's size.
  */
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, mkdtempSync, appendFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -49,10 +53,14 @@ import {
   DEFAULT_MAX_MINUTES,
   DEFAULT_MAX_TURNS,
   FALLBACK_USD_PER_CARD,
+  agentSignInProblem,
+  ledgerCards,
   ledgerUsd,
   modelSizeOf,
   nextBuildId,
   pricePerAskedCard,
+  rerunEstimate,
+  reusableBuild,
   sameBuilds,
   scratchDirFor,
   tier1Cards,
@@ -61,9 +69,14 @@ import {
   type Tier1Plan,
 } from "./lib/corpus-build.js";
 import { buildMcpServers } from "../assess-eval/step-a-runner.js";
-import { claudeCodeInvoker } from "../assess-eval/step-a-claude.js";
+import { claudeCodeInvoker, sessionEnv } from "../assess-eval/step-a-claude.js";
 import { judgeInitProblem, subscriptionEnv } from "./lib/judge.js";
 
+/** The Tier-1 spend a scratch copy's ledger holds. */
+const ledgerUsdOf = (scratch: string): number => {
+  const file = path.join(scratch, ".dr", "analyzers", "cbm", "tier1-spend.jsonl");
+  return existsSync(file) ? ledgerUsd(readFileSync(file, "utf8")) : 0;
+};
 const say = (line: string) => console.error(line);
 type Flags = Record<string, string | boolean>;
 
@@ -164,6 +177,50 @@ function drRunner(dr: string, cwd: string, log: string) {
   };
 }
 
+/**
+ * Runs the checkout's `dr` in the scratch copy asynchronously, its output appended to the build log as it comes: the
+ * long, spending step (Tier 1's fill), which an interrupt has to reach. `onChild` hands the caller the running child
+ * (null again once it ends), to pass a signal to. Fails as the synchronous runner does.
+ */
+function drFiller(dr: string, cwd: string, log: string, onChild: (child: ChildProcess | null) => void) {
+  return (what: string, args: string[]): Promise<void> =>
+    new Promise<void>((resolve, reject) => {
+      say(`${what} ...`);
+      appendFileSync(log, `\n$ dr ${args.join(" ")}\n`);
+      let stderr = "";
+      const child = spawn("node", [dr, ...args], { cwd, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
+      onChild(child);
+      child.stdout.on("data", (d: Buffer) => appendFileSync(log, d));
+      child.stderr.on("data", (d: Buffer) => {
+        stderr += d.toString();
+        appendFileSync(log, d);
+      });
+      const fail = (message: string) => {
+        onChild(null);
+        appendFileSync(log, message + "\n");
+        reject(new Error(`${what} failed: ${message.slice(0, 400)}; see ${log}`));
+      };
+      child.on("error", (e) => fail(`node ${dr} ${args.join(" ")}: ${e.message}`));
+      child.on("close", (code, signal) => {
+        if (code === 0) {
+          onChild(null);
+          resolve();
+        } else fail(`node ${dr} ${args.join(" ")} ${signal ? `was stopped by ${signal}` : `exited ${code}`}${stderr.trim() ? `: ${stderr.trim()}` : ""}`);
+      });
+    });
+}
+
+/**
+ * Why the builder agent can't start (checked before a build creates or spends anything), or null: `claude auth status
+ * --json` in the environment the agent will get. It exits non-zero when signed out yet still prints the status, so
+ * that is read rather than the exit code; a `claude` that can't run is its own reason.
+ */
+function agentSignIn(): string | null {
+  const r = spawnSync("claude", ["auth", "status", "--json"], { env: sessionEnv(subscriptionEnv(process.env)), encoding: "utf8", timeout: 30_000 });
+  if (r.error) return `\`claude\` could not run (${r.error.message}): install Claude Code, then sign in with \`claude auth login\``;
+  return agentSignInProblem(r.stdout ?? "");
+}
+
 /** Copy the clone to `scratch` at `commit`: a clone of the clone, so nothing reaches the original. */
 function scratchCopy(clone: string, scratch: string, commit: string): void {
   mkdirSync(path.dirname(scratch), { recursive: true });
@@ -173,7 +230,9 @@ function scratchCopy(clone: string, scratch: string, commit: string): void {
 
 /** Init, index and Tier 0 classify: what the estimate needs, and nothing that spends. */
 function extractTier0(dr: ReturnType<typeof drRunner>, scratch: string, corpus: string): { summary: Tier0Summary; cbmProject: string | null } {
-  dr("initialising the model", ["init", "--name", corpus]);
+  // a rerun's scratch copy holds its model already, and `dr init` refuses one
+  if (existsSync(path.join(scratch, "documentation-robotics", "model", "manifest.yaml"))) say("initialising the model: already initialised (a rerun)");
+  else dr("initialising the model", ["init", "--name", corpus]);
   dr("selecting the analyzer", ["analyzer", "discover", "--json"]);
   dr("indexing", ["analyzer", "index", "--name", "cbm"]);
   const out = path.join(scratch, ".dr", "tier0.json");
@@ -242,15 +301,32 @@ async function main(): Promise<number> {
   const tier1 = plan.ok;
   const registry = registryDir(harnessDir());
   const existing = entry ? buildsOf(entry) : [];
-  const blocked = buildRefusal(sameBuilds(existing, corpus, agentModel, tier1), force);
+  const same = sameBuilds(existing, corpus, agentModel, tier1);
+  const blocked = buildRefusal(same, force);
   if (blocked) {
     say(`Not built: ${blocked}`);
     return 1;
   }
-  const buildId = nextBuildId(existing, buildStem(corpus, agentModel, tier1));
+  // a failed build whose scratch copy is still there is run again in place, with the Tier-1 cache it filled
+  const failed = force ? null : reusableBuild(same);
+  let reuse: CorpusBuild | null = null;
+  if (failed && existsSync(failed.scratchDir)) {
+    let at = "";
+    try {
+      at = run("git", ["rev-parse", "HEAD"], { cwd: failed.scratchDir });
+    } catch {
+      // not a git checkout: refused below
+    }
+    if (at !== clone.commit) {
+      say(`Not built: ${failed.id} failed, and its scratch copy ${failed.scratchDir} is ${at ? `at ${at.slice(0, 12)}, not the clone's ${clone.commit.slice(0, 12)}` : "not a git checkout"}, so its work isn't reused. Remove ${path.dirname(failed.scratchDir)} to build it from scratch (what its Tier-1 cache cost is lost), or --force builds it again as a new build.`);
+      return 1;
+    }
+    reuse = failed;
+  }
+  const buildId = reuse?.id ?? nextBuildId(existing, buildStem(corpus, agentModel, tier1));
   const price = decision ? usdPerCard(corpus, decision.name) : null;
 
-  say(`Build ${buildId} of ${corpus} for ${entry?.id ?? "(dry run of a test source)"}${entry?.testRun ? " (test entry)" : ""}`);
+  say(`Build ${buildId}${reuse ? " (a rerun of the failed build)" : ""} of ${corpus} for ${entry?.id ?? "(dry run of a test source)"}${entry?.testRun ? " (test entry)" : ""}`);
   say(`  corpus   ${clone.sourceRepository ?? corpus} @ ${clone.commit.slice(0, 12)} (clone ${clone.dir}, never changed)`);
   say(`  tier 1   ${plan.ok ? `${plan.label}, Clef cap ${capGiven ? `$${clefCap}` : "not given"}` : `off (${plan.reason})`}`);
   say(`  agent    claude-code, ${agentModel}, at most ${maxTurns} turns and ${maxMinutes} minutes`);
@@ -267,6 +343,7 @@ async function main(): Promise<number> {
       const { summary } = extractTier0(drRunner(checkout.dr, scratch, path.join(tmp, "build.log")), scratch, corpus);
       say(`  tier 0   ${summary.cards} cards: ${summary.decided} decided, ${summary.rejected} rejected, ${summary.narrowed} narrowed, ${summary.undecided} undecided`);
       if (price) say(`  estimate ${tier1Cards(summary)} cards to Tier 1 x $${price.usd.toFixed(5)} (${price.from}) = $${clefEstimate(summary, price.usd).toFixed(2)} of Clef${plan.ok ? "" : " (not spent: Tier 1 is off)"}`);
+      if (reuse) say(`  reusable ${reuse.scratchDir}: the failed build ${reuse.id}'s scratch copy, with $${ledgerUsdOf(reuse.scratchDir).toFixed(4)} of Tier-1 spend; a real build runs it again in place`);
       say("Dry run: no agent run, no Tier 1, nothing recorded.");
     } finally {
       rmSync(tmp, { recursive: true, force: true });
@@ -279,19 +356,35 @@ async function main(): Promise<number> {
     return 1;
   }
 
-  const buildDir = scratchDirFor(root, entry.id, buildId);
-  // made without `recursive`, so two starts of the same build can't both claim it: the second fails here
-  mkdirSync(path.dirname(buildDir), { recursive: true });
-  try {
-    mkdirSync(buildDir);
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code === "EEXIST") throw new Error(`${buildDir} already exists, from another start of this build or one that was never recorded: remove it, then build again`);
-    throw e;
+  // before the folder is made or anything is spent: a session that can't sign in ends at its first turn, after the Tier-1 fill is paid
+  const signIn = agentSignIn();
+  if (signIn) {
+    say(`Not built: ${signIn}. Nothing was made, spent or recorded.`);
+    return 1;
   }
-  const scratch = path.join(buildDir, "repo");
+
+  const buildDir = reuse ? path.dirname(reuse.scratchDir) : scratchDirFor(root, entry.id, buildId);
+  if (!reuse) {
+    // made without `recursive`, so two starts of the same build can't both claim it: the second fails here
+    mkdirSync(path.dirname(buildDir), { recursive: true });
+    try {
+      mkdirSync(buildDir);
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "EEXIST") throw new Error(`${buildDir} already exists, from another start of this build or one that was never recorded: remove it, then build again`);
+      throw e;
+    }
+  }
+  const scratch = reuse ? reuse.scratchDir : path.join(buildDir, "repo");
   const log = path.join(buildDir, "build.log");
   const transcript = path.join(buildDir, "transcript.jsonl");
-  writeFileSync(log, `# build ${buildId} of ${corpus} for ${entry.id}\n`);
+  const ledger = path.join(scratch, ".dr", "analyzers", "cbm", "tier1-spend.jsonl");
+  const clefSpent = () => (existsSync(ledger) ? ledgerUsd(readFileSync(ledger, "utf8")) : 0);
+  const cardsAsked = () => (existsSync(ledger) ? ledgerCards(readFileSync(ledger, "utf8")) : 0);
+  const spentBefore = reuse ? clefSpent() : 0;
+  if (reuse) {
+    appendFileSync(log, `\n# rerun of the failed build ${buildId} (${reuse.note ?? "no note"}), at ${new Date().toISOString()}: its scratch copy and Tier-1 cache are reused\n`);
+    say(`  reusing  ${scratch} (failed build, $${spentBefore.toFixed(4)} of Clef already spent on ${cardsAsked()} cards)`);
+  } else writeFileSync(log, `# build ${buildId} of ${corpus} for ${entry.id}\n`);
   const invoker = claudeCodeInvoker();
   const build: CorpusBuild = {
     id: buildId,
@@ -311,7 +404,7 @@ async function main(): Promise<number> {
     finishedAt: null,
     caps: { maxTurns, maxMinutes, clefCapUsd: tier1 ? clefCap : 0 },
     extraction: { tier1: plan.ok ? plan.label : null, tier1Off: plan.ok ? null : plan.reason, cards: null, clefEstimateUsd: null },
-    cost: { turns: null, inputTokens: null, outputTokens: null, cacheReadTokens: null, cacheCreationTokens: null, durationMs: null, notionalUsd: null, clefUsd: 0 },
+    cost: { turns: null, inputTokens: null, outputTokens: null, cacheReadTokens: null, cacheCreationTokens: null, durationMs: null, notionalUsd: null, clefUsd: spentBefore },
     model: null,
   };
   // recorded first, so a second start of the same build meets it (and refuses) while this one runs
@@ -325,20 +418,30 @@ async function main(): Promise<number> {
     say(`Build ${buildId}: failed (${note})`);
     return 3;
   };
-  const ledger = path.join(scratch, ".dr", "analyzers", "cbm", "tier1-spend.jsonl");
-  const clefSpent = () => (existsSync(ledger) ? ledgerUsd(readFileSync(ledger, "utf8")) : 0);
   // an interrupted build is recorded as failed (it can be run again), not left "running", which refuses the next
   // start. The agent's session is ended too (a SIGTERM reaches this process only, not its children), and the
   // builder waits for it to close, so the invoker removes its MCP config, which may hold credentials.
   const stop = new AbortController();
   let agentRun: Promise<unknown> | null = null;
+  // the Tier-1 fill is the long step that spends: an interrupt is passed to its child, and waited for
+  let fillChild: ChildProcess | null = null;
+  let fillRun: Promise<unknown> | null = null;
+  let interruptCode: number | null = null;
   for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143]] as const) {
     process.once(signal, () => {
       build.cost.clefUsd = clefSpent();
       fail(`interrupted (${signal}); its partial work is in ${scratch}`);
+      interruptCode = code;
       stop.abort();
-      const closed = agentRun ? agentRun.catch(() => undefined) : Promise.resolve();
-      void Promise.race([closed, new Promise((r) => setTimeout(r, 15_000))]).then(() => process.exit(code));
+      fillChild?.kill(signal);
+      const closed = Promise.all([agentRun, fillRun].map((p) => (p ? p.catch(() => undefined) : undefined)));
+      void Promise.race([closed, new Promise((r) => setTimeout(r, 15_000))]).then(() => {
+        // a fill that hasn't ended by now is killed, so nothing goes on spending after this process; its spend is read again
+        if (fillChild && fillChild.exitCode === null) fillChild.kill("SIGKILL");
+        build.cost.clefUsd = clefSpent();
+        writeBuild(registry, entry.id, build);
+        process.exit(code);
+      });
     });
   }
 
@@ -352,20 +455,24 @@ async function main(): Promise<number> {
     }
     build.dr = checkout.dr;
     say(`  scratch  ${scratch}`);
-    scratchCopy(clone.dir, scratch, clone.commit);
+    if (!reuse) scratchCopy(clone.dir, scratch, clone.commit);
     const dr = drRunner(checkout.dr, scratch, log);
     const { summary, cbmProject } = extractTier0(dr, scratch, corpus);
     build.extraction.cards = { total: summary.cards, decided: summary.decided, rejected: summary.rejected, narrowed: summary.narrowed, undecided: summary.undecided };
-    if (price) build.extraction.clefEstimateUsd = clefEstimate(summary, price.usd);
-    say(`  tier 0   ${summary.cards} cards, ${tier1Cards(summary)} for Tier 1${price ? `: estimate $${clefEstimate(summary, price.usd).toFixed(2)} of Clef (${price.from})` : ""}`);
+    // a rerun's estimate is what its earlier attempt spent plus what the cards not yet asked will cost
+    const asked = reuse ? cardsAsked() : 0;
+    const remaining = Math.max(0, tier1Cards(summary) - asked);
+    if (price) build.extraction.clefEstimateUsd = rerunEstimate(spentBefore, asked, tier1Cards(summary), price.usd);
+    say(`  tier 0   ${summary.cards} cards, ${tier1Cards(summary)} for Tier 1${price ? `: estimate $${(build.extraction.clefEstimateUsd ?? 0).toFixed(2)} of Clef (${price.from})${reuse ? `, $${spentBefore.toFixed(2)} spent plus ${remaining} cards still to ask` : ""}` : ""}`);
     if (plan.ok) {
       const estimate = build.extraction.clefEstimateUsd ?? 0;
-      if (estimate > clefCap) return fail(`the Clef estimate $${estimate.toFixed(2)} (${tier1Cards(summary)} cards) is over --clef-cap-usd $${clefCap}: nothing was sent; raise the cap or build with --tier0-only`);
+      if (estimate > clefCap) return fail(`the Clef estimate $${estimate.toFixed(2)} (${tier1Cards(summary)} cards${reuse ? `, with $${spentBefore.toFixed(2)} already spent` : ""}) is over --clef-cap-usd $${clefCap}${reuse ? " (the build's total across its attempts)" : ""}: nothing more was sent; raise the cap or build with --tier0-only`);
       const enable = ["analyzer", "tier1", "enable", "--provider", plan.provider, "--model", plan.model, "--use-env", "--monthly-cap", String(clefCap), "--no-test"];
       if (plan.upstreams) enable.push("--upstreams", plan.upstreams);
       dr("opting in to Tier 1", enable);
       try {
-        dr(`filling Tier 1's cache (at most $${clefCap})`, ["analyzer", "classify", "--json", "--output", path.join(scratch, ".dr", "tier1-classify.json")]);
+        fillRun = drFiller(checkout.dr, scratch, log, (c) => (fillChild = c))(`filling Tier 1's cache (at most $${clefCap}${reuse ? ", counting the earlier attempt's spend" : ""})`, ["analyzer", "classify", "--json", "--output", path.join(scratch, ".dr", "tier1-classify.json")]);
+        await fillRun;
       } finally {
         build.cost.clefUsd = clefSpent();
         writeBuild(registry, entry.id, build);
@@ -405,7 +512,7 @@ async function main(): Promise<number> {
     });
     agentRun = run;
     const result = await run;
-    if (stop.signal.aborted) return 3; // recorded as interrupted by the signal handler
+    if (stop.signal.aborted) return (interruptCode as number | null) ?? 3; // recorded as interrupted by the signal handler
     build.note = result.error ?? null;
     build.cost = {
       ...build.cost,
@@ -436,6 +543,7 @@ async function main(): Promise<number> {
     if (landFailures.length) build.note = [build.note, `not landed: ${landFailures.join("; ")}`].filter(Boolean).join("; ");
   } catch (e) {
     build.cost.clefUsd = clefSpent();
+    if ((interruptCode as number | null) !== null) return interruptCode as unknown as number; // the signal handler recorded it as interrupted
     return fail(e instanceof Error ? e.message : String(e));
   }
   build.finishedAt = new Date().toISOString();
