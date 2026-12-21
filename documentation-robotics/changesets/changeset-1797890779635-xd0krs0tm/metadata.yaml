@@ -1,0 +1,14 @@
+id: changeset-1797890779635-xd0krs0tm
+name: extract-f73f3fd..4780354
+description: "As-built record of #2353 #2068 #2228 #2363"
+created: 2026-12-21T22:06:19.705Z
+modified: 2026-12-21T22:08:12.327Z
+status: recorded
+baseSnapshot: v2:sha256:7669ed456d6e633ae035e44089e8caf182ad785be1159a17128ab0ad3474b232
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797888871973-wdwtmj7eo
+scope:
+  since: origin/main
+  codeCommit: 4780354105e2c4529449207ba2951bb876db6750

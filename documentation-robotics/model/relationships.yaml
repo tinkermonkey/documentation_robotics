@@ -19510,6 +19510,23 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.explain-rule
+  target: data-model.objectschema.broken-rule
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.explain-rule
+  target: data-model.objectschema.spec-rule-text
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.explain-rule-text
+  target: application.applicationfunction.explain-rule
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.export-formats-help
   target: application.applicationfunction.create-export-manager
   predicate: depends-on
@@ -24794,6 +24811,12 @@
   target: application.applicationfunction.spec-data-loader-load
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.load-spec-rule-text
+  target: data-model.objectschema.spec-rule-text
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.load-suite
   target: data-model.objectschema.completeness-suite
@@ -42460,6 +42483,12 @@
   target: application.applicationfunction.exported-elsewhere
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.visibility-table
+  target: data-model.objectschema.extraction-visibility-row
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.visualization-server-central-activity
   target: data-model.objectschema.central-activity
