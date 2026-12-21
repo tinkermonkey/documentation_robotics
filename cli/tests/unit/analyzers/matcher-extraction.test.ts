@@ -69,6 +69,14 @@ describe("a test file renamed in the range (#2107)", () => {
     expect((update?.fields.source_reference as any).locations).toHaveLength(1);
   });
 
+  it("moves the location of a test the rename left unchanged: a pure rename has no hunks", () => {
+    const pure: CodeChanges = { ...changes, hunks: new Map() };
+    const plan = planElements(extraction([testCase(TITLE, NEW)], { [NEW]: [TITLE] }), existing, { fileExists: () => true, changes: pure });
+    expect(plan.unchanged).toBe(0);
+    const update = [...plan.updates, ...plan.suggestedUpdates].find((u) => u.id === "testing.testcasesketch.keeps-the-order");
+    expect((update?.fields.source_reference as any)?.locations).toEqual([{ file: NEW, symbol: TITLE }]);
+  });
+
   it("offers the renamed title when the file and the title both changed", () => {
     const renamed = "staging > keeps the order of the changes";
     const plan = planElements(extraction([testCase(renamed, NEW)], { [NEW]: [renamed] }), existing, { fileExists: () => true, changes });

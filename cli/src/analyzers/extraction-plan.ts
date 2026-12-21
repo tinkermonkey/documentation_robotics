@@ -16,7 +16,7 @@
 import path from "node:path";
 import type { ChangesetGraph, GraphElement } from "../core/changeset-graph.js";
 import { normalizeName } from "../core/changeset-matching.js";
-import { CodeMatcher, cleanFile, elementLocations, normPath, renamedTitleCandidates, routeKey, routeKeysWithPrefixes, routerPrefixes, type CodeMatch, type RenameMap } from "../core/code-matcher.js";
+import { CodeMatcher, cleanFile, elementLocations, normPath, parseRouteName, renamedTitleCandidates, routeKey, routeKeysWithPrefixes, routerPrefixReader, type CodeMatch, type RenameMap } from "../core/code-matcher.js";
 import type { SourceReference } from "../types/source-reference.js";
 import { MAX_ID_SLUG, deriveElementId, elementUnderEarlierId, toKebabCase } from "../utils/id-generator.js";
 import { callEdgeVerdict } from "./call-evidence.js";
@@ -28,7 +28,6 @@ import { dedupeRelationships, relationshipFor, type EdgeRelationship } from "./e
 import {
   FILE_JOINED_EDGES,
   extractedSymbolOf,
-  parseRouteName,
   shortQualifiedName,
   symbolSpellings,
   type EdgeEnd,
@@ -795,9 +794,6 @@ function codeLocations(e: GraphElement): Array<{ file: string; symbol?: string }
   return elementLocations(e).map(({ file, symbol }) => ({ file, ...(symbol ? { symbol } : {}) }));
 }
 
-/** Path normalisation and route keys come from the one matcher (#2351); re-exported for the analyzers that import them from here. */
-export { normPath, routeKey };
-
 export interface ExistingIndex {
   /**
    * The model's live elements by the code they name (core/code-matcher.ts): every location of each,
@@ -1001,12 +997,8 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   const renames = renamesOf(options.changes);
   const index = indexExisting(existing, { renames });
   // A route's keys: as the graph reads it, and under each router prefix its file declares (#2159).
-  const prefixCache = new Map<string, string[]>();
-  const prefixesOf = (file: string | null): string[] => {
-    if (!file || !options.fileText) return [];
-    if (!prefixCache.has(file)) prefixCache.set(file, routerPrefixes(options.fileText(file)));
-    return prefixCache.get(file)!;
-  };
+  const readPrefixes = routerPrefixReader((file) => options.fileText?.(file) ?? null);
+  const prefixesOf = (file: string | null): string[] => (file && options.fileText ? readPrefixes(file) : []);
   const routeKeysOf = (s: ExtractedSymbol): string[] => routeKeysWithPrefixes(routeKey(s.card.name), prefixesOf(s.card.file_path));
   // Taken: every existing id, and the id each existing element's name derives today. An element
   // made under an earlier id rule sits at another id than its name gives now (`tier1status` for
@@ -1248,11 +1240,12 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         }
       };
       const updates = staged ? plan.updates : plan.suggestedUpdates;
+      // A symbol whose file the range renamed: its element's location moves to the new path (#2107),
+      // whether or not the range changed its lines (a pure rename has no hunks).
+      const movedHere = !!renames && codeLocations(match).some((l) => renames.get(l.file) === file);
       if (!decided) {
         // An infrastructure symbol no rule decided, matched through its merge key (the same kind
         // and name in another file, such as a kustomize overlay): one more location on its element.
-        // A symbol whose file the range renamed: its element's location moves to the new path (#2107).
-        const movedHere = !!renames && codeLocations(match).some((l) => renames.get(l.file) === file);
         const located = (mergeKey(s) || movedHere) && inLayers(match.layer, layers) ? locationField(match, s, symbol, spellings, renames) : undefined;
         if (!located) {
           plan.modelled++;
@@ -1282,7 +1275,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         leaveOut(s, [decided.layer], `its element is ${match.id} and ${decided.rule} gives ${decided.layer}.${decided.type}, in a layer this run does not cover`);
         continue;
       }
-      if (untouchedTest(s)) {
+      if (untouchedTest(s) && !movedHere) {
         plan.unchanged++;
         continue;
       }

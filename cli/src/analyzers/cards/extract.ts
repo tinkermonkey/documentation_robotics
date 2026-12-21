@@ -13,6 +13,7 @@ import path from "node:path";
 import { bareCallee, type CallEvidence, type CallGate } from "../call-evidence.js";
 import type { Tier0Outcome, Tier0Rule } from "../tier0-rules.js";
 import type { AnalyzerEdgeMapping, AnalyzerNodeMapping } from "../types.js";
+import { parseRouteName } from "../../core/code-matcher.js";
 import { CARD_FIELDS, CardBuilder, VENDOR_EXCLUDE, cardId, isCandidate, withStoredNames } from "./build.js";
 import {
   ArchitectureRequest,
@@ -320,9 +321,6 @@ export interface ExtractionGraph {
   crossProjects?: Record<string, string>;
 }
 
-/** `__route__GET__/owners/{}` -> { method: "GET", path: "/owners/{}" }, or null for anything else. */
-export { parseRouteName } from "../../core/code-matcher.js";
-import { parseRouteName } from "../../core/code-matcher.js";
 
 /** A qualified name without the project prefix. */
 export function shortQualifiedName(qn: string, project: string): string {

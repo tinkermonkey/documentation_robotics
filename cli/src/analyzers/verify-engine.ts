@@ -7,6 +7,7 @@
 
 import * as path from "path";
 import { access, readFile } from "fs/promises";
+import { readFileSync } from "fs";
 import { Model } from "../core/model.js";
 import { getErrorMessage } from "../utils/errors.js";
 import type {
@@ -27,7 +28,7 @@ import { VERIFIABLE_LAYERS } from "./types.js";
 import { IgnoreFileLoader } from "./verify-ignore.js";
 import { SOURCE_CODE_EXT_RE } from "./cbm-analyzer.js";
 import { decisionKey } from "./extraction-plan.js";
-import { CodeMatcher, elementLocations, routeKey, routeKeyOf, routerPrefixes } from "../core/code-matcher.js";
+import { CodeMatcher, elementLocations, routeKey, routeKeyOf, routeKeysWithPrefixes, routerPrefixReader } from "../core/code-matcher.js";
 import { groupNotChecked, layerStatus, REJECTED_REASON, type LayerNouns, type NotCheckedElement } from "./verify-status.js";
 
 /**
@@ -250,21 +251,6 @@ export class VerifyEngine {
       return element ? { path: dotted(element), name: element.name } : {};
     };
 
-    // Operations by `METHOD /path` with the parameters unnamed (`GET /owners/{}`), for a route the
-    // code spells with other parameter names than the model's; and, per source file, by the route
-    // their symbol names, for the routes an API description declares.
-    const byMethodPath = new Map<string, string>();
-    const bySourceRoute = new Map<string, string>();
-    for (const element of apiLayer.elements.values()) {
-      const attrs = element.attributes as any;
-      const attrKey = methodPathKey(attrs?.http_method, attrs?.http_path);
-      if (attrKey && !byMethodPath.has(attrKey)) byMethodPath.set(attrKey, element.id);
-      for (const location of element.source_reference?.locations ?? []) {
-        if (!location?.file) continue;
-        const key = (location.symbol && routeKey(location.symbol)) || attrKey;
-        if (key && !bySourceRoute.has(`${location.file}#${key}`)) bySourceRoute.set(`${location.file}#${key}`, element.id);
-      }
-    }
     // A route recorded as not an element (codebase_extract reject) is not in the code only.
     const rejected = (route: DiscoveredRoute): boolean => {
       if (!context.notElements?.size || !route.http_method || !route.http_path) return false;
@@ -276,28 +262,22 @@ export class VerifyEngine {
 
     // The router prefixes each route file declares (`APIRouter(prefix="/api")`): the graph reads a
     // route's path from its decorator alone (#2159).
-    const prefixes = new Map<string, string[]>();
-    for (const file of new Set(routes.map((r) => r.source_file).filter((f): f is string => !!f))) {
-      const text = await readFile(path.join(model.codebaseRoot, file), "utf-8").catch(() => null);
-      const found = routerPrefixes(text);
-      if (found.length) prefixes.set(file, found);
-    }
-
+    const prefixesOf = routerPrefixReader((file) => readFileSync(path.join(model.codebaseRoot, file), "utf-8"));
     for (const route of routes) {
       if (route.source_file) filesWithRoutes.add(route.source_file);
       const routeMethodPath = methodPathKey(route.http_method, route.http_path);
-      if (routeMethodPath) {
-        servedKeys.add(routeMethodPath);
-        for (const prefix of prefixes.get(route.source_file ?? "") ?? []) servedKeys.add(methodPathKey(route.http_method, `${prefix}${route.http_path === "/" ? "" : route.http_path}`)!);
-      }
+      const routePrefixes = prefixesOf(route.source_file ?? "");
+      for (const key of routeKeysWithPrefixes(routeMethodPath, routePrefixes)) servedKeys.add(key);
       // The one matcher: the route's symbol in its file, its route in its file, an operation's
-      // method and path, each route tier with the file's router prefixes too. Several operations
-      // for one route: the first not paired yet is this one's.
+      // method and path, each route tier with the file's router prefixes too. When several
+      // operations pair with one route, each operation is reported once: the first not paired
+      // yet is this route's, and the others stay for the routes that name them. Which one is
+      // bookkeeping, not a judgement: the entry carries the route and the element for the agent.
       const hits = matcher.match({
         file: route.source_file || null,
         symbols: route.source_symbol ? [route.source_symbol] : [],
         route: routeMethodPath,
-        prefixes: prefixes.get(route.source_file ?? "") ?? [],
+        prefixes: routePrefixes,
       });
       const matchedElement = (hits.find((h) => !matchedRouteIds.has(h.element.id)) ?? hits[0])?.element;
 
@@ -356,14 +336,15 @@ export class VerifyEngine {
       if (!file || !key) continue;
       declaredFiles.add(file);
       const symbol = `${route.http_method} ${route.http_path}`;
-      const elementId = bySourceRoute.get(`${file}#${key}`);
+      // An operation that names this route in this file, by its symbol or by its method and path (the one matcher).
+      const elementId = (matcher.byRoute(file, key)[0] ?? matcher.byAttributes(key).find((h) => matcher.locationsOf(h.element).some((l) => l.file === file)))?.element.id;
       const ignoreReason = IgnoreFileLoader.matches({ handler: route.handler, path: route.http_path, element_id: route.id }, "route", ignoreRules);
       if (elementId) {
         if (matchedRouteIds.has(elementId)) continue;
         matchedRouteIds.add(elementId);
         if (ignoreReason) ignored.push({ id: route.id, entry_type: "route", reason: ignoreReason });
         else matched.push({ id: elementId, type: "operation", source_file: file, source_symbol: symbol, declared_in: file, ...described(elementId) });
-      } else if (servedKeys.has(key) || byMethodPath.has(key)) {
+      } else if (servedKeys.has(key) || matcher.byAttributes(key).length > 0) {
         // Served by code here (reported from that side), or modelled as an operation sourced to
         // code: its own check says whether the code still has it.
         continue;

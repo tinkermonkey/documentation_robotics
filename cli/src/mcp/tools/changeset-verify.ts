@@ -27,7 +27,7 @@ import { findCallPath, findSymbol } from "../../analyzers/call-path.js";
 import { cardId } from "../../analyzers/cards/build.js";
 import { collectJsTestCases } from "../../analyzers/cards/test-cases.js";
 import { verifyAgainstCode } from "../../core/code-evidence.js";
-import { routerPrefixes } from "../../core/code-matcher.js";
+import { routerPrefixReader } from "../../core/code-matcher.js";
 import { readFileSync } from "node:fs";
 import * as nodePath from "node:path";
 import { detailField, compactJson, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
@@ -332,19 +332,7 @@ export async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: Co
     return element ? fromGraphElement(element) : undefined;
   };
   // The router prefixes a route's file declares, so a route the graph reads without its prefix pairs (#2159, #2274).
-  const prefixes = new Map<string, string[]>();
-  const prefixesOf = (file: string) => {
-    if (!prefixes.has(file)) {
-      let text: string | null = null;
-      try {
-        text = readFileSync(nodePath.join(codebaseRoot, file), "utf-8");
-      } catch {
-        text = null;
-      }
-      prefixes.set(file, routerPrefixes(text));
-    }
-    return prefixes.get(file)!;
-  };
+  const prefixesOf = routerPrefixReader((file) => readFileSync(nodePath.join(codebaseRoot, file), "utf-8"));
   return backend.withCodeGraph(
     projectRoot,
     (graph) =>

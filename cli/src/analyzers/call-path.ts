@@ -7,7 +7,7 @@
  */
 
 import type { CardGraph } from "./cards/types.js";
-import { routeKey, routeKeysWithPrefixes } from "../core/code-matcher.js";
+import { routeAnswers, routeKey } from "../core/code-matcher.js";
 
 /** A code location: the file and the symbol (the function, method or class name) in it. */
 export interface CodeSymbol {
@@ -202,9 +202,9 @@ function routeNodes(graph: CardGraph): Promise<Array<NodeRef & { handlerFiles: s
  */
 async function findRoute(graph: CardGraph, at: CodeSymbol, key: string, options: FindSymbolOptions): Promise<SymbolHit | null> {
   const found = (await routeNodes(graph)).filter((r) => {
-    const own = routeKey(r.name) ?? routeKey(r.qualifiedName.slice(r.qualifiedName.indexOf("__route__")));
+    const name = routeKey(r.name) ? r.name : r.qualifiedName.slice(r.qualifiedName.indexOf("__route__"));
     const prefixes = [r.file, ...r.handlerFiles].filter(Boolean).flatMap((f) => options.prefixesOf?.(f) ?? []);
-    return routeKeysWithPrefixes(own, [...new Set(prefixes)]).includes(key);
+    return routeAnswers(name, key, [...new Set(prefixes)]);
   });
   if (!found.length) return null;
   const here = found.find((r) => r.file === at.file || r.handlerFiles.includes(at.file));

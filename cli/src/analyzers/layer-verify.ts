@@ -42,7 +42,7 @@ import * as path from "node:path";
 import type { ChangesetGraph, GraphElement } from "../core/changeset-graph.js";
 import type { ExtractionCoverage } from "../core/extraction-observability.js";
 import { SOURCE_EXT, VENDOR_EXCLUDE } from "./cards/build.js";
-import { elementLocations, renamedTitleCandidates } from "../core/code-matcher.js";
+import { CodeMatcher, elementLocations, renamedTitleCandidates } from "../core/code-matcher.js";
 import { collectExtraction, type ExtractionConfig, type ExtractionGraph } from "./cards/extract.js";
 import { TEST_PATH } from "./cards/routes.js";
 import { TEST_CASE_LABEL } from "./cards/test-cases.js";
@@ -415,12 +415,12 @@ function renamedSketches(inModel: LayerVerifyEntry[], live: GraphElement[], extr
   const titles = extraction.testCaseTitles ?? {};
   const sketches = inModel.filter((e) => e.type === "testing.testcasesketch" && e.symbol && e.files.length === 1 && titles[e.files[0]]?.length);
   if (!sketches.length) return;
-  const named = new Set(live.flatMap((e) => elementLocations(e).filter((l) => l.symbol).map((l) => `${l.file}#${l.symbol}`)));
+  const matcher = new CodeMatcher(live, { attributeRoutes: "none" });
   const missingIn = new Map<string, number>();
   for (const e of sketches) missingIn.set(e.files[0], (missingIn.get(e.files[0]) ?? 0) + 1);
   for (const e of sketches) {
     const file = e.files[0];
-    const unpaired = titles[file].filter((t) => !named.has(`${file}#${t}`));
+    const unpaired = titles[file].filter((t) => !matcher.bySymbol(file, t).length);
     const found = renamedTitleCandidates(e.symbol!, unpaired, { onlyMissing: missingIn.get(file) === 1 });
     if (!found.length) continue;
     e.renamed_to = found.map((c) => ({ file, symbol: c.title, why: c.why }));

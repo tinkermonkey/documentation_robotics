@@ -230,11 +230,15 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
       report.summary.relationships.notChecked++;
     }
   }
-  const tried = pairs.length ? await probe.paths(pairs.flatMap((p) => p.tries)) : [];
+  // The ends' first locations first; the other pairs only for a link they leave without a direct
+  // call, so a link costs one search unless its first locations don't answer it.
+  const firstTry = pairs.length ? await probe.paths(pairs.map((p) => p.tries[0])) : [];
+  const again = pairs.map((p, i) => (firstTry[i]?.length === 2 ? [] : p.tries.slice(1)));
+  const otherTries = again.some((t) => t.length) ? await probe.paths(again.flat()) : [];
   let next = 0;
-  pairs.forEach(({ rel, tries }) => {
+  pairs.forEach(({ rel }, i) => {
     // The shortest path any pair of the ends' locations gives.
-    const found = tried.slice(next, (next += tries.length)).filter((p): p is string[] => !!p && p.length > 1);
+    const found = [firstTry[i], ...otherTries.slice(next, (next += again[i].length))].filter((p): p is string[] => !!p && p.length > 1);
     const path = found.sort((a, b) => a.length - b.length)[0] ?? null;
     const planned = { source: rel.source, predicate: rel.predicate, target: rel.target, op: rel.op };
     if (path && path.length > 1) {

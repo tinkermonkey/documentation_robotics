@@ -10,6 +10,8 @@ import {
   routeKeyOf,
   routeKeysWithPrefixes,
   routerPrefixes,
+  routerPrefixReader,
+  routeAnswers,
   type MatchableElement,
 } from "../../../src/core/code-matcher.js";
 
@@ -56,6 +58,28 @@ describe("routes (#2159, #2274)", () => {
     expect(routerPrefixes("bp = Blueprint('admin', __name__, url_prefix='/admin/')")).toEqual(["/admin"]);
     expect(routerPrefixes("router = APIRouter()")).toEqual([]);
     expect(routerPrefixes(null)).toEqual([]);
+    // A prefix after a nested call, as FastAPI dependencies are written.
+    expect(routerPrefixes('router = APIRouter(dependencies=[Depends(auth)], prefix="/api")')).toEqual(["/api"]);
+  });
+
+  it("reads each file's prefixes once, and an unreadable file as none", () => {
+    let reads = 0;
+    const of = routerPrefixReader((file) => {
+      reads++;
+      if (file === "gone.py") throw new Error("ENOENT");
+      return 'router = APIRouter(prefix="/api")';
+    });
+    expect(of("a.py")).toEqual(["/api"]);
+    expect(of("a.py")).toEqual(["/api"]);
+    expect(of("gone.py")).toEqual([]);
+    expect(reads).toBe(2);
+  });
+
+  it("answers a key the model names from a route the graph has, the other direction (#2274)", () => {
+    expect(routeAnswers("__route__POST__/api/boards/:boardId/generate", "POST /api/boards/{}/generate")).toBe(true);
+    expect(routeAnswers("__route__GET__/review-value", "GET /api/review-value")).toBe(false);
+    expect(routeAnswers("__route__GET__/review-value", "GET /api/review-value", ["/api"])).toBe(true);
+    expect(routeAnswers("helpers", "GET /x")).toBe(false);
   });
 
   it("joins a prefix to a route path, an empty path being the prefix itself (#2074)", () => {

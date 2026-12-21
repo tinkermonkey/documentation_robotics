@@ -2,33 +2,47 @@
  * The one element-to-code matcher (#2351): how codebase_extract, changeset_verify and codebase_verify
  * pair a model element with code, so the three agree on the same evidence.
  *
- * What it does, for every tool alike:
+ * What it can do:
  *
- * - reads every source location of an element, never only the first ({@link elementLocations});
- * - merges in the base element's locations, so a planned update pairs with what it updates
- *   ({@link MatchOptions.baseOf});
- * - follows git renames: a location in a file the range renamed pairs at the new path, marked
- *   `renamedFrom` ({@link MatchOptions.renames});
- * - normalises routes: path parameters (`{id}`, `{}`, `:id`), a trailing slash, the method's case, the
+ * - read every source location of an element, never only the first ({@link elementLocations});
+ * - merge in the base element's locations, so a planned update pairs with what it updates
+ *   (`base` of {@link elementLocations}, {@link MatchOptions.baseOf});
+ * - follow git renames: a location in a file the range renamed pairs at the new path, marked
+ *   `renamedFrom` (`renames`);
+ * - normalise routes: path parameters (`{id}`, `{}`, `:id`), a trailing slash, the method's case, the
  *   `__route__GET__/x` spelling of the code graph, and a router prefix the route's file declares
- *   ({@link routeKey}, {@link routerPrefixes}, {@link routeKeysWithPrefixes});
- * - offers renamed test titles as candidates for a sketch whose title is gone
+ *   ({@link routeKey}, {@link routerPrefixes}, {@link routerPrefixReader}, {@link routeKeysWithPrefixes});
+ * - offer renamed test titles as candidates for a sketch whose title is gone
  *   ({@link renamedTitleCandidates}).
+ *
+ * What each tool uses today (every one reads every location and normalises routes):
+ *
+ * - codebase_extract (analyzers/extraction-plan.ts): renames from the `since` range, router prefixes,
+ *   renamed titles; it pairs in passes of its own over the lookups below, claiming each element for
+ *   one symbol (a strong spelling, then a route in the file, then anywhere, then by attributes).
+ * - changeset_verify (core/code-evidence.ts, core/changeset-matching.ts, analyzers/call-path.ts): the
+ *   base element's locations, router prefixes, and the second direction ({@link routeAnswers}). It
+ *   reads the code as it is now, so it has no range and no renames.
+ * - codebase_verify (analyzers/verify-engine.ts, analyzers/layer-verify.ts): `match(site)`, router
+ *   prefixes, renamed titles. It reads the model against the code as it is now: no range, no renames.
  *
  * What it gives is evidence: which elements a place in the code pairs with, by which of their
  * locations, and how. It never decides that an element is gone, is the same as another, or should
  * be changed: the tool puts the evidence on a card, and the agent decides (the founding rule,
  * `motivation.principle.agents-interpret-everything`).
  *
- * Interface for the tools built on it:
+ * Interface for the tools built on it, in two directions:
  *
+ * - code to model: {@link CodeMatcher}, an index of elements by the code they name; `match(site)`
+ *   answers which elements a code site pairs with, tier by tier ({@link MatchTier}), every hit of the
+ *   first tier that has any; the lookups behind it (`bySymbol`, `byRoute`, `byRouteAnyFile`,
+ *   `byAttributes`) are public for a tool that pairs in passes of its own.
+ * - model to code: {@link routeAnswers}, whether a route the graph has answers a key the model names.
  * - {@link elementLocations}: an element's locations, cleaned, base merged, renames followed.
- * - {@link routeKey} / {@link routeKeyOf} / {@link normPath}: one key per route, whatever its spelling.
- * - {@link routerPrefixes} / {@link routeKeysWithPrefixes}: a route path read without its router's prefix.
- * - {@link CodeMatcher}: an index of elements by the code they name; `match(site)` answers which
- *   elements a code site pairs with, tier by tier ({@link MatchTier}); the lookups behind it
- *   (`bySymbol`, `byRoute`, `byRouteAnyFile`, `byAttributes`) are public for a tool that pairs in
- *   passes of its own (extraction claims each element for one symbol).
+ * - {@link routeKey} / {@link routeKeyOf} / {@link normPath} / {@link parseRouteName}: one key per
+ *   route, whatever its spelling.
+ * - {@link routerPrefixes} / {@link routerPrefixReader} / {@link routeKeysWithPrefixes}: a route path
+ *   read without its router's prefix.
  * - {@link nearTitle} / {@link renamedTitleCandidates}: a test title that is probably a renamed one.
  *
  * This module imports nothing from the analyzers or the tools: core and analyzers both use it.
@@ -136,9 +150,9 @@ export function joinRoutePrefix(prefix: string, routePath: string): string {
 
 const PREFIX_CALLS: Array<{ call: RegExp; arg: RegExp }> = [
   // FastAPI: router = APIRouter(prefix="/api", tags=[...])
-  { call: /\bAPIRouter\s*\(([^)]*)\)/g, arg: /\bprefix\s*=\s*(["'])([^"']*)\1/ },
+  { call: /\bAPIRouter\s*\(((?:[^()]|\([^()]*\))*)\)/g, arg: /\bprefix\s*=\s*(["'])([^"']*)\1/ },
   // Flask: bp = Blueprint("name", __name__, url_prefix="/api")
-  { call: /\bBlueprint\s*\(([^)]*)\)/g, arg: /\burl_prefix\s*=\s*(["'])([^"']*)\1/ },
+  { call: /\bBlueprint\s*\(((?:[^()]|\([^()]*\))*)\)/g, arg: /\burl_prefix\s*=\s*(["'])([^"']*)\1/ },
 ];
 
 /**
@@ -146,7 +160,9 @@ const PREFIX_CALLS: Array<{ call: RegExp; arg: RegExp }> = [
  * `Blueprint(url_prefix=...)`). The code graph reads a route's path from its decorator alone, so a
  * route under such a router is `/review-value` where the API serves `/api/review-value` (#2159). The
  * prefixes are read from the file's text, so a prefix built at run time or set where the router is
- * included is not seen: such a route pairs only by its handler.
+ * included is not seen: such a route pairs only by its handler. A file with several routers gives
+ * every route in it each of their prefixes, so a route may pair under a prefix that is not its own:
+ * the pairing is evidence, and the entry names the route as the graph read it.
  */
 export function routerPrefixes(text: string | null | undefined): string[] {
   if (!text) return [];
@@ -174,6 +190,40 @@ export function routeKeysWithPrefixes(key: string | null, prefixes: readonly str
     if (!out.includes(joined)) out.push(joined);
   }
   return out;
+}
+
+/**
+ * Each file's router prefixes, read once: `read` gives a file's text (null or undefined when it can't
+ * be read). The one way the tools read prefixes, so they read them alike.
+ */
+export function routerPrefixReader(read: (file: string) => string | null | undefined): (file: string) => string[] {
+  const cache = new Map<string, string[]>();
+  return (file) => {
+    if (!file) return [];
+    let found = cache.get(file);
+    if (!found) {
+      let text: string | null | undefined;
+      try {
+        text = read(file);
+      } catch {
+        text = null;
+      }
+      found = routerPrefixes(text);
+      cache.set(file, found);
+    }
+    return found;
+  };
+}
+
+/**
+ * The second direction, from a key the model names to a route the code has: does a code route,
+ * spelled as the graph names it (`__route__POST__/x/:id`, `POST /x/{id}`), answer `key`, bare or under
+ * one of `prefixes` (the router prefixes its own file and its handlers' files declare)? changeset_verify
+ * looks a planned route up this way (call-path.ts findSymbol); {@link CodeMatcher.match} pairs the
+ * other way, a place in the code to the elements that name it.
+ */
+export function routeAnswers(routeName: string, key: string, prefixes: readonly string[] = []): boolean {
+  return routeKeysWithPrefixes(routeKey(routeName), prefixes).includes(key);
 }
 
 // ---------------------------------------------------------------------------
