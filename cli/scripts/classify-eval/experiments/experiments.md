@@ -7,9 +7,9 @@ Generated from the registry (`experiments/<id>.json`) whenever it is written, or
 | `haiku-with-suggestions-51bc0a4-2a5bcf` | baseline | complete | branch `origin/main` at `51bc0a4` | claude-haiku; effort medium; suggestions on; agent opus; dr-cli, eshop, fastapi, jaeger-ui, miniflux, petclinic, umami, viewer | the baseline of its arm |
 | `haiku-without-suggestions-51bc0a4-2d49cc` | experiment against `haiku-with-suggestions-51bc0a4-2a5bcf` | partial | branch at `51bc0a4` | claude-haiku; effort medium; suggestions off; agent opus; dr-cli, eshop, fastapi, jaeger-ui, miniflux, petclinic, umami, viewer | **can't tell** against `haiku-with-suggestions-51bc0a4-2a5bcf` ([report](comparisons/haiku-without-suggestions-51bc0a4-2d49cc.md)) |
 | `test-origin-main-07e884c-2c8e11` | test run | complete | branch `origin/main` at `07e884c` | cloudflare:clef; suggestions on; agent opus; miniflux | never compared (a test run) |
-| `cascade-baseline-6fab409-25937e` | baseline | complete | branch `origin/main` at `6fab409` | cloudflare:clef; suggestions on; agent opus; dr-cli, eshop, fastapi, jaeger-ui, miniflux, petclinic, umami, viewer | the baseline of its arm |
-| `route-reach-54ffb6d-b6c55a` | experiment against `cascade-baseline-6fab409-25937e` | complete | branch `origin/main` at `54ffb6d` | cloudflare:clef; suggestions on; agent opus; jaeger-ui, miniflux, umami | **can't tell** against `cascade-baseline-cbm013-6fab409-b6c55a` ([report](comparisons/route-reach-54ffb6d-b6c55a.md)) |
-| `cascade-baseline-cbm013-6fab409-b6c55a` | experiment against `cascade-baseline-6fab409-25937e` | complete | branch `6fab409` at `6fab409` | cloudflare:clef; suggestions on; agent opus; jaeger-ui, miniflux, umami | **can't tell** against `cascade-baseline-6fab409-25937e` ([report](comparisons/cascade-baseline-cbm013-6fab409-b6c55a.md)) |
+| `cascade-baseline-6fab409-25937e` | baseline | complete | branch `origin/main` at `6fab409` | cloudflare:clef; suggestions on; agent opus; codebase-memory 0.12.1; dr-cli, eshop, fastapi, jaeger-ui, miniflux, petclinic, umami, viewer | the baseline of its arm |
+| `route-reach-54ffb6d-b6c55a` | experiment against `cascade-baseline-cbm013-6fab409-b6c55a` | complete | branch `origin/main` at `54ffb6d` | cloudflare:clef; suggestions on; agent opus; codebase-memory 0.13.0; jaeger-ui, miniflux, umami | **can't tell** against `cascade-baseline-cbm013-6fab409-b6c55a` ([report](comparisons/route-reach-54ffb6d-b6c55a.md)) |
+| `cascade-baseline-cbm013-6fab409-b6c55a` | baseline | complete | branch at `6fab409` | cloudflare:clef; suggestions on; agent opus; codebase-memory 0.13.0; jaeger-ui, miniflux, umami | **can't tell** against `cascade-baseline-6fab409-25937e` ([report](comparisons/cascade-baseline-cbm013-6fab409-b6c55a.md)) |
 
 ## haiku-with-suggestions-51bc0a4-2a5bcf
 
@@ -60,5 +60,6 @@ Generated from the registry (`experiments/<id>.json`) whenever it is written, or
 - **Outputs:** predictions on 3 corpora; 3 model; 3 verdicts; 3 builds (jaeger-ui complete; miniflux complete; umami complete); 3 judgments
 - **Cost:** per card $0.67; builds: Clef $10.52, 366 turns, 55 min; judge: 118 turns, 10 min
 - **Against the baseline:**
+  - The two were indexed on different codebase-memory versions (baseline 0.12.1, experiment 0.13.0): the difference includes the analyzer itself.
   - End to end, held out (jaeger-ui, miniflux, umami): completeness 10.3% -> 11.2% over 107 questions; the experiment lost 4 and gained 5 (p 1.000): no difference shown.
   - Per card, held out (jaeger-ui, miniflux, umami), type accuracy end to end: 80.8% -> 80.8% over 720 cards; the experiment lost 0 and gained 0 (p 1.000): too few to tell; layer accuracy: 83.3% -> 83.3% over 720 cards; the experiment lost 0 and gained 0 (p 1.000): too few to tell.

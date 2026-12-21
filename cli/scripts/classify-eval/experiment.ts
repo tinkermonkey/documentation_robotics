@@ -5,7 +5,7 @@
  *   bun experiment.ts run <path|branch|url> --changes "what it changes" [--ref <ref>] [--name <label>]
  *       [--corpora jaeger-ui,miniflux,umami] [--seen] [--backend cloudflare:clef|claude-haiku|...]
  *       [--qset <id>] [--effort low|medium|high] [--agent-model opus] [--no-kind-narrow] [--no-tier0] [--limit n] [--max-usd n] [--concurrency n]
- *       [--experiments-dir <dir>] [--dry-run] [--force | --resume]
+ *       [--experiments-dir <dir>] [--dry-run] [--force | --resume] [--record-baseline]
  *   bun experiment.ts setup <path|branch|url> [--ref <ref>] [--experiments-dir <dir>]   # the checkout only; prints it as JSON
  *   bun experiment.ts show <id>                                                           # a registry entry
  *   bun experiment.ts list                                                                # regenerate the list of every experiment
@@ -48,6 +48,7 @@ import {
 import { resolveSource, repoToplevel, type ExperimentSource } from "./lib/experiment-source.js";
 import { setUpCheckout, unsupportedFlags, type ExperimentCheckout } from "./lib/experiment-checkout.js";
 import { writeExperimentList } from "./lib/experiment-list.js";
+import { detectCbmVersion } from "./lib/cbm-version.js";
 import type { Gold, Prediction } from "./lib/types.js";
 
 const say = (line: string) => console.error(line);
@@ -178,6 +179,8 @@ async function runCommand(spec: string, flags: Record<string, string | boolean>)
         source,
         configuration,
         configKey: key,
+        cbmVersion: detectCbmVersion(),
+        ...(flags["record-baseline"] ? { recordedBaseline: true } : {}),
         rerunOf,
         created: now,
         updated: now,
