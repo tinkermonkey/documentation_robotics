@@ -155,3 +155,18 @@ test("a stamp at the commit a branch left main at reads like any other, and coun
   const old = measureDrift(cwd, base, base);
   assert.equal(old.commits, 2);
 });
+
+test("the baseline is the stamp's read_commit when the clone has it, else code_commit (#2352)", () => {
+  const { cwd, r } = fixture(0);
+  const read = commit(cwd, "cli/src/read.ts", "1");
+  commit(cwd, "cli/src/after.ts", "2");
+  const stampFile = `${CONFIG.LANDINGS_DIR}/20260103T000000000Z-committed-z.yaml`;
+  // read_commit present in the clone: counted from it, not from code_commit
+  const head = commit(cwd, stampFile, `reconciled:\n  changeset: z\n  code_commit: ${r}\n  read_commit: ${read}\n`);
+  assert.equal(measureDrift(cwd, head).baseline, read);
+  assert.equal(measureDrift(cwd, head).commits, 1);
+  // read_commit a branch commit this clone never had (squashed away): code_commit
+  const gone = "deadbeef".repeat(5);
+  const head2 = commit(cwd, stampFile, `reconciled:\n  changeset: z\n  code_commit: ${r}\n  read_commit: ${gone}\n`);
+  assert.equal(measureDrift(cwd, head2).baseline, r);
+});

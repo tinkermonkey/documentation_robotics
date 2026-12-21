@@ -1,0 +1,4 @@
+- {"sequence":3,"removedAt":7,"change":{"type":"relationship-add","elementId":"application.applicationfunction.collect-code-drift::depends-on::application.applicationfunction.drift-baseline","layerName":"application","after":{"source":"application.applicationfunction.collect-code-drift","target":"application.applicationfunction.drift-baseline","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-21T15:08:21.767Z"}}
+#
+- {"sequence":6,"removedAt":7,"change":{"type":"relationship-add","elementId":"application.applicationfunction.reconcile-baseline::depends-on::application.applicationfunction.drift-baseline","layerName":"application","after":{"source":"application.applicationfunction.reconcile-baseline","target":"application.applicationfunction.drift-baseline","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-21T15:08:21.767Z"}}
+#
