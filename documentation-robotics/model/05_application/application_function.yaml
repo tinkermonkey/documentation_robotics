@@ -10097,7 +10097,7 @@ application.applicationfunction.describe-docstring:
   type: applicationfunction
   layer_id: application
   name: describeDocstring
-  description: First paragraph of a docstring, without comment markers, at most 280 characters.
+  description: First paragraph of a docstring, without comment markers, ending at a sentence boundary (whole sentences up to 280 characters; a long first sentence is kept whole up to 600, else cut at a word and marked with an ellipsis).
   source_reference:
     provenance: extracted
     locations:
@@ -10105,8 +10105,8 @@ application.applicationfunction.describe-docstring:
         symbol: describeDocstring
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-11-20T15:04:45.123Z
-    version: 1
+    updated_at: 2026-12-21T18:59:12.810Z
+    version: 2
 application.applicationfunction.describe-drift:
   id: de68c2c7-4e1f-4e75-a652-0757d5b17291
   path: application.applicationfunction.describe-drift
@@ -31067,6 +31067,23 @@ application.applicationfunction.select-chat-client:
   metadata:
     created_at: 2026-11-20T15:05:58.731Z
     updated_at: 2026-11-20T15:05:58.731Z
+    version: 1
+application.applicationfunction.select-unplanned:
+  id: e2b68d09-d0b8-4a48-811a-115a18a23a63
+  path: application.applicationfunction.select-unplanned
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: selectUnplanned
+  description: Chooses which of changeset_verify's unplanned elements and links to take into the plan under the agent's filters; a link goes with the elements taken.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/changeset-adopt-unplanned.ts
+        symbol: selectUnplanned
+  metadata:
+    created_at: 2026-12-21T18:31:46.186Z
+    updated_at: 2026-12-21T18:31:46.186Z
     version: 1
 application.applicationfunction.select-viewers-to-stop:
   id: 6a4ded7f-2b22-4f65-bc50-54dbd737cb89

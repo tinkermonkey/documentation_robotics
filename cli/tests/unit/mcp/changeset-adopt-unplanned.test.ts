@@ -1,0 +1,226 @@
+/**
+ * changeset_adopt_unplanned (#2064, #2304): takes the as-built changeset's unplanned elements and links
+ * into the plan in one call; previews without confirm; filters by files, types, layers and ids.
+ */
+
+import { describe, it, expect, beforeEach, afterEach } from "bun:test";
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { Model } from "../../../src/core/model.js";
+import { McpToolRegistry } from "../../../src/mcp/tool-registry.js";
+import { clearModelCache } from "../../../src/mcp/tools/shared.js";
+import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
+import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import { selectUnplanned } from "../../../src/mcp/tools/changeset-adopt-unplanned.js";
+import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
+
+describe("changeset_adopt_unplanned (#2064)", () => {
+  let rootPath: string;
+  let client: Client;
+
+  const text = (result: any) =>
+    result.content.map((c: any) => c.text).join("\n");
+  const call = (name: string, args: Record<string, unknown>) =>
+    client.callTool({ name, arguments: { rootPath, ...args } });
+  const fn = (name: string, file: string, description?: string) =>
+    modelAddHandler({
+      layer: "application",
+      type: "applicationfunction",
+      name,
+      description,
+      sourceFile: file,
+      sourceSymbol: name,
+      sourceProvenance: "extracted",
+      rootPath
+    });
+
+  beforeEach(async () => {
+    clearModelCache();
+    rootPath = join(
+      tmpdir(),
+      `dr-adopt-unplanned-${Date.now()}-${Math.random().toString(36).slice(2)}`
+    );
+    await mkdir(join(rootPath, "src", "orders"), { recursive: true });
+    await writeFile(
+      join(rootPath, "src", "orders", "a.ts"),
+      "export function createOrder() {}\nexport function listOrders() {}\n"
+    );
+    await writeFile(
+      join(rootPath, "src", "b.ts"),
+      "export function other() {}\n"
+    );
+    await Model.init(rootPath, { name: "Adopt Unplanned", version: "0.1.0" });
+    await changesetCreateHandler({
+      name: "plan",
+      description: "The plan",
+      rootPath
+    });
+    await fn("createOrder", "src/orders/a.ts");
+    // The as-built record: what extraction would stage.
+    await changesetCreateHandler({
+      name: "built",
+      description: "As built",
+      rootPath
+    });
+    await fn("createOrder", "src/orders/a.ts");
+    await fn(
+      "listOrders",
+      "src/orders/a.ts",
+      "Lists orders. The comment was cut off mid-sent..."
+    );
+    await fn("other", "src/b.ts");
+    await relationshipAddHandler({
+      source: "application.applicationfunction.list-orders",
+      predicate: "flows-to",
+      target: "application.applicationfunction.create-order",
+      rootPath
+    });
+    await relationshipAddHandler({
+      source: "application.applicationfunction.other",
+      predicate: "flows-to",
+      target: "application.applicationfunction.list-orders",
+      rootPath
+    });
+    const server = new McpServer({ name: "dr-test", version: "0.0.0" });
+    new McpToolRegistry().registerAll(server);
+    const [clientTransport, serverTransport] =
+      InMemoryTransport.createLinkedPair();
+    await server.connect(serverTransport);
+    client = new Client(
+      { name: "test-client", version: "0.0.0" },
+      { capabilities: {} }
+    );
+    await client.connect(clientTransport);
+  });
+
+  afterEach(async () => {
+    await client.close();
+    clearModelCache();
+    await rm(rootPath, { recursive: true, force: true });
+  });
+
+  it("previews without confirm and stages nothing", async () => {
+    const result = await call("changeset_adopt_unplanned", {
+      changeset: "plan",
+      against: "built"
+    });
+    expect(result.isError).toBeFalsy();
+    const said = JSON.parse(text(result));
+    expect(said.staged).toBe(false);
+    expect(said.counts).toMatchObject({ elements: 2, relationships: 2 });
+    expect(said.checkDescriptions.ids).toEqual([
+      "application.applicationfunction.list-orders"
+    ]);
+    const shown = JSON.parse(
+      text(await call("changeset_show", { changeset: "plan" }))
+    );
+    expect(JSON.stringify(shown)).not.toContain("list-orders");
+  });
+
+  it("with confirm stages the elements and links into the plan and activates it", async () => {
+    const said = JSON.parse(
+      text(
+        await call("changeset_adopt_unplanned", {
+          changeset: "plan",
+          against: "built",
+          confirm: true
+        })
+      )
+    );
+    expect(said.staged).toBe(true);
+    expect(said.activeChangeset).toBe("plan");
+    expect(said.results.elements.counts.staged).toBe(2);
+    expect(said.results.relationships.counts.staged).toBe(2);
+    const shown = text(await call("changeset_show", { changeset: "plan" }));
+    expect(shown).toContain("list-orders");
+    expect(shown).toContain("other");
+  });
+
+  it("files narrows the elements, and a link goes only with the elements taken", async () => {
+    const said = JSON.parse(
+      text(
+        await call("changeset_adopt_unplanned", {
+          changeset: "plan",
+          against: "built",
+          files: ["src/orders"],
+          confirm: true
+        })
+      )
+    );
+    expect(said.counts).toMatchObject({ elements: 1, relationships: 1 });
+    expect(said.counts.leftOut.elements).toBe(1);
+    expect(
+      text(await call("changeset_show", { changeset: "plan" }))
+    ).not.toContain("application.applicationfunction.other");
+  });
+
+  it("takes a link to a base element the build also updated, and counts the updated one as left out", () => {
+    const add = (name: string) => ({
+      field: "element",
+      tool: "model_add",
+      arguments: {
+        layer: "application",
+        type: "applicationfunction",
+        name,
+        sourceFile: "src/x.ts"
+      }
+    });
+    const link = {
+      field: "relationship",
+      tool: "relationship_add",
+      arguments: {
+        source: "application.applicationcomponent.cli",
+        predicate: "composes",
+        target: "application.applicationfunction.new-fn"
+      }
+    };
+    const elements = [
+      {
+        id: "application.applicationfunction.new-fn",
+        layer: "application",
+        type: "applicationfunction",
+        name: "newFn",
+        change: "added",
+        takeBuilt: [add("newFn"), link]
+      },
+      {
+        id: "application.applicationcomponent.cli",
+        layer: "application",
+        type: "applicationcomponent",
+        name: "cli",
+        change: "updated"
+      }
+    ] as any;
+    const picked = selectUnplanned(elements, [], {});
+    expect(picked.elements).toHaveLength(1);
+    expect(picked.relationships).toHaveLength(1);
+    expect(picked.leftOut.updated).toBe(1);
+  });
+
+  it("says so when the filters pick nothing", async () => {
+    const said = JSON.parse(
+      text(
+        await call("changeset_adopt_unplanned", {
+          changeset: "plan",
+          against: "built",
+          types: ["nothing"],
+          confirm: true
+        })
+      )
+    );
+    expect(said.staged).toBe(false);
+    expect(said.next).toContain("Nothing to take");
+  });
+
+  it("needs against", async () => {
+    const result = await call("changeset_adopt_unplanned", {
+      changeset: "plan"
+    });
+    expect(result.isError).toBe(true);
+    expect(text(result)).toContain("against");
+  });
+});

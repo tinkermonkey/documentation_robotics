@@ -56,6 +56,7 @@ export const CLI_COMMAND_OF_TOOL: Readonly<Record<string, string | null>> = {
   changeset_verify: "dr changeset verify",
   changeset_adopt_source_references:
     "dr changeset verify --adopt-source-references",
+  changeset_adopt_unplanned: null,
   changeset_commit: "dr changeset commit",
   changeset_commit_preview: null,
   codebase_index: "dr analyzer index",

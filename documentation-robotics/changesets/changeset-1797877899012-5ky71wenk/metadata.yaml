@@ -1,0 +1,10 @@
+id: changeset-1797877899012-5ky71wenk
+name: 2064-adopt-unplanned
+description: "Bulk take of an as-built changeset's unplanned elements and links into the plan (#2064, #2304); extracted descriptions end at a sentence (#2330); updates with no source reference are listed (#2070)."
+created: 2026-12-21T18:31:39.072Z
+modified: 2026-12-21T18:59:21.815Z
+status: committed
+baseSnapshot: v2:sha256:4e92850466f6c9328bb5115ac89294548993068d315541e3b57638917a2708b9
+origin:
+  kind: plan
+purpose: plan
