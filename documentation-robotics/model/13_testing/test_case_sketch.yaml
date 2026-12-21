@@ -13377,6 +13377,24 @@ testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2243-an-el
     created_at: 2026-12-21T17:42:49.940Z
     updated_at: 2026-12-21T17:42:49.940Z
     version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2418-a-landed-plan-against-its-recorded-as-built-113df766:
+  id: c7a350e4-ce49-42a0-9707-5555d7b12dda
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2418-a-landed-plan-against-its-recorded-as-built-113df766
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2418: a landed plan against its recorded as-built says the record holds nothing to compare, and names the call that checks the plan now"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2418: a landed plan against its recorded as-built says the record holds nothing to compare, and names the call that checks the plan now"
+  metadata:
+    created_at: 2026-12-21T23:29:28.697Z
+    updated_at: 2026-12-21T23:29:28.697Z
+    version: 1
 testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-an-add-declared-extracted-with-its-own-file-and-7395cbe6:
   id: afcf96b6-85c4-4f5f-be96-b67d38b3ccc3
   path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-an-add-declared-extracted-with-its-own-file-and-7395cbe6

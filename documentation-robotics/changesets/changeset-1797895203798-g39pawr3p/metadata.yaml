@@ -6,7 +6,8 @@ description: |-
   **In scope:** `core/changeset-verify.ts` (the empty-record note), `mcp/tools/codebase-extract.ts` (refusal hints), tests.
   **Done when:** the empty-record report names the step; unit test covers it; zero or few model cards.
 created: 2026-12-21T23:20:03.862Z
-status: staged
+modified: 2026-12-21T23:30:49.241Z
+status: committed
 baseSnapshot: v2:sha256:da40a81221dfcf95deea45cd6db38e4141e8056d793ac79699f9875e46a9a4b1
 origin:
   kind: plan

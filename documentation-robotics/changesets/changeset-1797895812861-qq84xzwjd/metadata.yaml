@@ -1,0 +1,14 @@
+id: changeset-1797895812861-qq84xzwjd
+name: as-built-2418
+description: "As-built record of the #2418 build"
+created: 2026-12-21T23:30:12.923Z
+modified: 2026-12-21T23:30:49.339Z
+status: recorded
+baseSnapshot: v2:sha256:da40a81221dfcf95deea45cd6db38e4141e8056d793ac79699f9875e46a9a4b1
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797895203798-g39pawr3p
+scope:
+  since: e4ff2349dbd6ae9fcb8df3122f1d971928773851
+  codeCommit: b07c26b04b6b371ab7680b1cfbd75878d23ef958
