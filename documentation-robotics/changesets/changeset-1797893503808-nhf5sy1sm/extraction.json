@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797893503808-nhf5sy1sm",
+  "changesetName": "extract-6e9d7f0..f189464",
+  "gitHead": "f1894643b77372370f65f1f0b8b51fbf77e2b873",
+  "since": "origin/main",
+  "base": "6e9d7f032f82ee86e5f5576489b936618dfa5d17",
+  "layers": null,
+  "writtenAt": "2026-12-21T22:51:45.595Z",
+  "staged": [],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.move-uncompared-links::accesses::data-model.objectschema.changeset-verify-verify-report",
+    "application.applicationfunction.needs-attributes-card::accesses::application.dataobject.extraction-coverage",
+    "application.applicationfunction.verify-changeset-in-model::depends-on::application.applicationfunction.move-uncompared-links",
+    "application.applicationfunction.verify-layer::depends-on::application.applicationfunction.inferred-tests-links",
+    "testing.testcasesketch.a-pr-touching-no-model-relevant-path-is-not-applicable::tests::application.applicationcomponent.dr-model-check",
+    "testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-the-base-does-not-count::tests::application.applicationcomponent.dr-model-check",
+    "testing.testcasesketch.a-zero-card-record-on-a-drifted-base-passes-with-no-drift-note::tests::application.applicationcomponent.dr-model-check",
+    "testing.testcasesketch.drift-over-the-threshold-fails-a-pr-that-exceeds-nothing-else::tests::application.applicationcomponent.dr-model-check",
+    "testing.testcasesketch.drift-under-the-threshold-passes-when-the-pr-is-allowed-a-few-source-files::tests::application.applicationcomponent.dr-model-check",
+    "testing.testcasesketch.infrastructure-errors-warn-and-pass::tests::application.applicationcomponent.dr-model-check",
+    "testing.testcasesketch.pr-whose-model-change-lands-a-reconcile-is-not-noted-as-drifted::tests::application.applicationcomponent.dr-model-check",
+    "testing.testcasesketch.pr-with-a-model-change-passes::tests::application.applicationcomponent.dr-model-check",
+    "testing.testcasesketch.pr-with-a-model-change-under-the-drift-threshold-passes-without-a-drift-note::tests::application.applicationcomponent.dr-model-check",
+    "testing.testcasesketch.pr-without-a-model-change-or-record-fails-with-the-record-it-passes::tests::application.applicationcomponent.dr-model-check"
+  ],
+  "suggestedDeletes": []
+}

@@ -24,6 +24,7 @@
  */
 
 import * as path from "path";
+import { parseRouteName } from "../core/code-matcher.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 import { ANALYZER_MIN_VERSION } from "./install-guide.js";
 import { TEST_PATH } from "./cards/routes.js";
@@ -183,8 +184,6 @@ export function groupedQualifiedName(prefix: unknown, name: string): string {
   return typeof prefix === "string" && prefix !== "" ? `${prefix}.${name}` : name;
 }
 
-const ROUTE_QN_RE = /^__route__([A-Z]+)__(.*)$/;
-
 /** Parse "12-30" into start/end lines. */
 function parseLines(lines: unknown): { start_line?: number; end_line?: number } {
   if (typeof lines !== "string") return {};
@@ -262,9 +261,9 @@ export function normalizeSearchGraph(raw: unknown): { nodes: CbmGraphNode[] } & 
       if (typeof cell.out === "number") properties.fan_out = cell.out;
 
       let name = rowName;
-      const route = label === "Route" ? qualifiedName.match(ROUTE_QN_RE) : null;
+      const route = label === "Route" ? parseRouteName(qualifiedName) : null;
       // The method stays in the qualified name, where the analyzer reads it
-      if (route) name = route[2];
+      if (route) name = route.path;
       properties.name = name;
 
       nodes.push({ name, qualified_name: qualifiedName, label, file_path: file, properties });

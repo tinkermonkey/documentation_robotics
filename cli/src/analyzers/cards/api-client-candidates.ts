@@ -58,8 +58,8 @@ const GENERATOR_CONFIG = /(^|\/)(openapitools\.json|orval\.config\.[cm]?[jt]s|op
 const BASE_URL_LITERAL = /\b(?:baseURL|baseUrl|base_url|BASE_URL|API_URL|apiUrl|api_url|API_BASE|apiBase|serverUrl|SERVER_URL)\b\s*[:=]\s*(["'`])(https?:\/\/[^"'`\s]+)\1/g;
 /** A `fetch`, request or HTTP client call with an absolute URL. */
 const URL_CALL = /\b(?:fetch|axios(?:\.(?:get|post|put|patch|delete|request))?|got|ky(?:\.(?:get|post|put|patch|delete))?|requests\.(?:get|post|put|patch|delete|request)|httpx\.(?:get|post|put|patch|delete|request)|http\.(?:Get|Post|NewRequest)|HttpClient\.\w+|urlopen)\s*\(\s*(?:\w+\s*,\s*)?(["'`])(https?:\/\/[^"'`\s$]+)\1/g;
-/** A base URL read from the environment: `process.env.API_URL`, `import.meta.env.VITE_API_URL`, `os.environ["X_URL"]`. */
-const BASE_URL_ENV = /\b(?:process\.env\.|import\.meta\.env\.|os\.environ(?:\.get)?\s*[\[(]\s*["']|os\.getenv\s*\(\s*["']|System\.getenv\s*\(\s*["']|env::var\s*\(\s*["'])([A-Z][A-Z0-9_]*(?:URL|URI|HOST|ENDPOINT|BASE)[A-Z0-9_]*)\b/g;
+/** A base URL read from the environment (BASE is a word of the name, so a baseline report path, EVAL_BASELINE, is not one, #2404): `process.env.API_URL`, `import.meta.env.VITE_API_URL`, `os.environ["X_URL"]`. */
+const BASE_URL_ENV = /\b(?:process\.env\.|import\.meta\.env\.|os\.environ(?:\.get)?\s*[\[(]\s*["']|os\.getenv\s*\(\s*["']|System\.getenv\s*\(\s*["']|env::var\s*\(\s*["'])((?:[A-Z][A-Z0-9]*_)*(?:[A-Z][A-Z0-9]*(?:URL|URI|HOST|ENDPOINT)|BASE|URL|URI|HOST|ENDPOINT)(?:_[A-Z0-9]+)*)\b/g;
 /** Hosts that are namespaces, schema ids and documentation, not services the code calls. */
 const NOT_A_SERVICE = /^(?:[\w-]+\.)*(?:w3\.org|json-schema\.org|schemas\.[\w.]+|example\.(?:com|org|net)|xmlns\.com|purl\.org|opensource\.org|creativecommons\.org|apache\.org|npmjs\.(?:com|org)|shields\.io|localhost)$/i;
 

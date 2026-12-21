@@ -3683,7 +3683,17 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.dr-model-check
+  target: application.applicationfunction.changed-file-leads
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.dr-model-check
   target: application.applicationfunction.fix
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.dr-model-check
+  target: application.applicationfunction.leads-text
   predicate: assigned-to
   layer: application
   category: structural
@@ -12551,6 +12561,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.changed-file-leads
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.changes-at-revision
   target: data-model.objectschema.staged-change
   predicate: accesses
@@ -19646,6 +19662,12 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.extraction-coverage-reason-for
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.extraction-origin
   target: data-model.objectschema.extraction-origin
   predicate: accesses
@@ -21865,6 +21887,12 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.group-suggestions
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.hand-over-central-process
   target: data-model.objectschema.handover-result
@@ -34317,7 +34345,17 @@
   layer: application
   category: structural
 - source: application.applicationfunction.run-check
+  target: application.applicationfunction.changed-file-leads
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-check
   target: application.applicationfunction.fix
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-check
+  target: application.applicationfunction.leads-text
   predicate: depends-on
   layer: application
   category: structural
@@ -44661,6 +44699,11 @@
   predicate: realizes
   layer: application
   targetLayer: product
+  category: structural
+- source: application.applicationservice.create-codebase-verify-handler
+  target: application.applicationfunction.group-suggestions
+  predicate: serves
+  layer: application
   category: structural
 - source: application.applicationservice.create-project-list-handler
   target: data-model.objectschema.central-deps
@@ -91676,6 +91719,12 @@
   category: structural
 - source: testing.testcasesketch.suggest-next-step-with-an-as-built-changeset-active-final-review-verifies-against-the-single-other-10c65c18
   target: application.applicationfunction.suggest-next-step
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.suggested-to-check-grouping-2403-groups-suggestions-by-rule-and-kind-counted-with-a-sample-instead-852d2a5d
+  target: application.applicationfunction.group-suggestions
   predicate: tests
   layer: testing
   targetLayer: application
