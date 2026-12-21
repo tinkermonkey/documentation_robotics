@@ -6,6 +6,7 @@
 import { describe, expect, it } from "bun:test";
 import path from "node:path";
 import {
+  agentSignInProblem,
   BUILDER_ALLOWED_TOOLS,
   buildPrompt,
   buildRefusal,
@@ -14,11 +15,13 @@ import {
   buildStem,
   changesetStatus,
   clefEstimate,
+  ledgerCards,
   ledgerUsd,
   modelSizeOf,
   nextBuildId,
   pricePerAskedCard,
   recordBuild,
+  reusableBuild,
   sameBuilds,
   scratchDirFor,
   withModelOutput,
@@ -93,6 +96,11 @@ describe("corpus build: Clef estimate", () => {
   it("sums a spend ledger, skipping a line cut short", () => {
     expect(ledgerUsd('{"costUsd":0.5}\n{"costUsd":0.25}\n{"costU\n\n')).toBe(0.75);
   });
+  it("sums the cards a spend ledger holds, skipping a line cut short", () => {
+    const line = '{"at":"2026-12-20T10:00:00Z","source":"classify","provider":"cloudflare-workers-ai","model":"@cf/cloudflare/clef","cards":1,"inputTokens":3311,"costUsd":0.000795}';
+    expect(ledgerCards(`${line}\n${line.replace('"cards":1', '"cards":4')}\n{"cards":\n\n`)).toBe(5);
+    expect(ledgerCards("")).toBe(0);
+  });
 });
 
 describe("corpus build: ids and repeats", () => {
@@ -120,6 +128,17 @@ describe("corpus build: ids and repeats", () => {
     expect(buildRefusal([build({ status: "failed" })], false)).toBeNull();
     expect(buildRefusal([build({ test: true })], false)).toContain("a test run");
   });
+  it("reruns a failed build in place only when it is the last of its kind and kept a scratch copy", () => {
+    const failed = build({ status: "failed" });
+    expect(reusableBuild([failed])?.id).toBe("miniflux-opus");
+    expect(reusableBuild([build({ id: "a", status: "failed" }), build({ id: "b", status: "failed" })])?.id).toBe("b");
+    expect(reusableBuild([build({ status: "complete" })])).toBeNull();
+    expect(reusableBuild([build({ status: "running" })])).toBeNull();
+    expect(reusableBuild([])).toBeNull();
+    expect(reusableBuild([build({ id: "a", status: "failed" }), build({ id: "b", status: "complete" })])).toBeNull();
+    expect(reusableBuild([build({ id: "a", status: "failed" }), build({ id: "b", status: "running" })])).toBeNull();
+    expect(reusableBuild([build({ status: "failed", scratchDir: "" })])).toBeNull();
+  });
   it("records a stop as a build status, and an error that built nothing as failed", () => {
     const some = { elements: 12 };
     expect(buildStatusOf("complete", some)).toBe("complete");
@@ -138,6 +157,17 @@ describe("corpus build: ids and repeats", () => {
 });
 
 describe("corpus build: the agent", () => {
+  it("reads the builder's sign-in from `claude auth status --json` before anything spends", () => {
+    expect(agentSignInProblem('{"loggedIn":true,"authMethod":"claude.ai"}')).toBeNull();
+    const out = agentSignInProblem('{"loggedIn":false,"authMethod":"none"}');
+    expect(out).toContain("not signed in");
+    expect(out).toContain("claude auth login");
+    expect(out).toContain("claude setup-token");
+    expect(out).toContain("CLAUDE_CODE_OAUTH_TOKEN");
+    expect(agentSignInProblem("not json")).toContain("claude auth login");
+    expect(agentSignInProblem("")).toContain("unconfirmed");
+    expect(agentSignInProblem("null")).toContain("unconfirmed");
+  });
   const prompt = buildPrompt({ corpus: "miniflux", sourceRepository: "miniflux/v2", commit: "fb043227ef6ad98569c848e8cdade0d237dab87e", cbmProject: "p", maxTurns: 400, maxMinutes: 150, tier1: true });
   it("asks for a whole-repository model through the extract flow, interpreting every suggestion, and landing the work", () => {
     expect(prompt).toContain("miniflux/v2 at fb043227ef6a");
