@@ -19,7 +19,7 @@
  * (`application.applicationfunction.ensure-central-server`, `data-store.collection.server-starting-marker`)
  */
 
-import { open, readFile, unlink } from "node:fs/promises";
+import { open, readFile, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ServerRecord } from "../core/checkout-types.js";
 import { resolveFarm, type FarmLocation } from "../core/project-registry.js";
@@ -308,14 +308,21 @@ async function notAnsweringNotice(
  * marker is removed. `dr serve --restart` holds it across a handover, so a bridge that reconnects
  * meanwhile waits for the next process instead of starting one of its own (#2369).
  */
+/** The starting marker, held: released when done, refreshed by a holder that holds it long (#2369). */
+export interface StartingMarker {
+  release: () => Promise<void>;
+  /** Stamps the marker again; false when it is no longer this holder's. */
+  refresh: () => Promise<boolean>;
+}
+
 export async function claimStartingMarker(
   farmRoot: string,
   env: NodeJS.ProcessEnv,
   deps: Pick<EnsureCentralServerDeps, "now" | "isAlive" | "startTimeoutMs">
-): Promise<{ release: () => Promise<void> } | null> {
+): Promise<StartingMarker | null> {
   await ensureServerRecordDir(env);
   const path = serverStartingPath(farmRoot, env);
-  const mine: ServerStarting = { pid: process.pid, startedAt: deps.now() };
+  let mine: ServerStarting = { pid: process.pid, startedAt: deps.now() };
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const handle = await open(path, "wx", 0o600);
@@ -324,10 +331,19 @@ export async function claimStartingMarker(
       } finally {
         await handle.close();
       }
+      const ours = (held: ServerStarting | null) => held !== null && held.pid === mine.pid && held.startedAt === mine.startedAt;
       return {
         release: async () => {
           const held = await readStarting(path);
-          if (!held || (held.pid === mine.pid && held.startedAt === mine.startedAt)) await unlink(path).catch(() => {});
+          if (!held || ours(held)) await unlink(path).catch(() => {});
+        },
+        refresh: async () => {
+          // Still ours: stamped again, so a holder that waits longer than the stale window keeps it.
+          if (!ours(await readStarting(path))) return false;
+          const next: ServerStarting = { pid: mine.pid, startedAt: deps.now() };
+          await writeFile(path, JSON.stringify(next) + "\n", { mode: 0o600 });
+          mine = next;
+          return true;
         },
       };
     } catch (error) {

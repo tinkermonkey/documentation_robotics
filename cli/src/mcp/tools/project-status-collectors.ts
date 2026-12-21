@@ -1748,6 +1748,9 @@ export async function branchDrift(
     }
   }
   if (!base) return undefined;
+  // On the base branch itself (a local main ahead of origin/main): its commits are no branch's own.
+  const current = await git(["symbolic-ref", "-q", "--short", "HEAD"], top);
+  if (current.ok && current.stdout.trim() === base.replace(/^origin\//, "")) return undefined;
   const [mergeBaseResult, headResult] = await Promise.all([git(["merge-base", "HEAD", base], top), git(["rev-parse", "HEAD"], top)]);
   if (!mergeBaseResult.ok || !headResult.ok) return undefined;
   const mergeBase = mergeBaseResult.stdout.trim();

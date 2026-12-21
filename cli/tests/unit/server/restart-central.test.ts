@@ -13,6 +13,7 @@ import { serveCommand, type ServeDeps, type SpawnEntryOptions } from "../../../s
 import type { CentralHealth, HandoverResult } from "../../../src/server/central-server-contract.js";
 import { describeRestart, restartCentralProcess, type RestartCentralOptions } from "../../../src/server/restart-central.js";
 import type { RunningServer } from "../../../src/server/server-record.js";
+import { claimStartingMarker } from "../../../src/server/ensure-central-server.js";
 
 const stateDir = mkdtempSync(join(tmpdir(), "dr-restart-central-"));
 afterAll(() => rmSync(stateDir, { recursive: true, force: true }));
@@ -135,6 +136,33 @@ describe("dr serve --restart: a process that hands over", () => {
     expect(text).toContain("1 request(s) and 1 DrBot turn(s)");
   });
 
+  it("keeps a process that never restarts itself that way across the handover", async () => {
+    const w = world({ record: record({ restartsWhenStale: false }), token: "old-token" }, { handover: true });
+    await run(w);
+    expect(w.spawned[0]).toMatchObject({ handover: true, keepWhenStale: true });
+  });
+
+  it("says so when the next process does not start after the old one handed over", async () => {
+    const w = world({ record: record(), token: "old-token" }, { handover: true });
+    w.deps.spawnEntry = () => ({ pid: 7000, exited: Promise.resolve(1) });
+    await expect(run(w)).rejects.toThrow(/handed over and stopped, but the next one did not start/);
+  });
+
+  it("keeps the starting marker its own through a handover that waits past the stale window", async () => {
+    const w = world({ record: record(), token: "old-token" }, { handover: true });
+    let competitor: unknown = "not tried";
+    const post = w.deps.postHandover!;
+    w.deps.postHandover = async (r, token, waitMs) => {
+      // The drain outlasts twice the start timeout, the window after which a marker reads as stale.
+      w.deps.sleep(10 * w.deps.startTimeoutMs);
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      competitor = await claimStartingMarker(farm.root, w.deps.env, { now: w.deps.now, isAlive: () => true, startTimeoutMs: w.deps.startTimeoutMs });
+      return post(r, token, waitMs);
+    };
+    await run(w);
+    expect(competitor).toBeNull();
+  });
+
   it("refuses a process attached to a terminal", async () => {
     const w = world({ record: record({ startedWith: { foreground: true } }), token: "t" }, { handover: true });
     await expect(run(w)).rejects.toThrow(/attached to a terminal/);
@@ -150,6 +178,12 @@ describe("dr serve --restart: an older process (no handover)", () => {
     expect(w.signals).toEqual([[5000, "SIGTERM"]]);
     expect(w.spawned[0]).toMatchObject({ port: 8080 });
     expect(w.spawned[0]!.supersedes).toBeUndefined();
+  });
+
+  it("stops nothing when the port answers for another pid than the record names", async () => {
+    const w = world({ record: record(), token: "t" }, { clients: 0, mcpSessions: 0, drBotTurns: 0, pid: 4242 });
+    await expect(run(w)).rejects.toThrow(/answers for pid 4242/);
+    expect(w.signals).toEqual([]);
   });
 
   it("starts a process beside one in use, leaving it serving", async () => {

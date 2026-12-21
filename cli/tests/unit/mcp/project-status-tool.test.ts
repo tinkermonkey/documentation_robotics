@@ -1998,6 +1998,16 @@ describe("project_status", () => {
               expect(data.nextStep.info).toContain(`only one reconcile on ${base} (codebase_extract since "${modelSha.slice(0, 7)}" with no plan active`);
             });
 
+            it("reads a local base branch ahead of its remote as the base, not as a branch", async () => {
+              git(rootPath, "checkout", "-q", base);
+              git(rootPath, "update-ref", `refs/remotes/origin/${base}`, `${mergeBase}~1`);
+              await freshIndex();
+              const data = await statusFor("review");
+
+              expect(data.codeDrift.branch).toBeUndefined();
+              expect(data.nextStep.gating).toBe(true);
+            });
+
             it("gates a review on the branch's own large drift, checked from its base", async () => {
               for (let i = 0; i < LARGE_DRIFT.commits; i++) await branchCommit("checkout.ts", `export const checkout = ${i + 1000};\n`);
               await freshIndex();

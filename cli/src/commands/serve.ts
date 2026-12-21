@@ -120,6 +120,8 @@ export interface SpawnEntryOptions extends Omit<CentralStartOptions, "port"> {
   supersedes?: number;
   /** Started by `dr serve --restart` on its predecessor's port and token (#2369). */
   handover?: boolean;
+  /** Never restarts itself when stale: its predecessor was started with options a restart can't repeat (#2369). */
+  keepWhenStale?: boolean;
 }
 
 export interface SpawnedEntry {
@@ -161,6 +163,7 @@ export const SERVE_START_ENV = {
   foreground: "DR_SERVE_FOREGROUND",
   supersedes: "DR_SERVE_SUPERSEDES",
   handover: "DR_SERVE_HANDOVER",
+  keepWhenStale: "DR_SERVE_KEEP_WHEN_STALE",
 } as const;
 
 /** How serve-entry runs beyond the start options it shares with dr visualize: read from its environment. */
@@ -178,6 +181,8 @@ export interface EntryRunOptions {
    * the exact port and token file are the handover's, not options of its own.
    */
   handover?: boolean;
+  /** Never restarts itself: it took over from a process started with its own port, token or sweep (#2369). */
+  keepWhenStale?: boolean;
 }
 
 /**
@@ -190,7 +195,7 @@ export function restartsItselfWhenStale(start: CentralStartOptions, run: EntryRu
     !!start.viewerPath || !!start.withDanger || !!start.readOnly || (!run.handover && start.port !== undefined);
   // A restart's process keeps its predecessor's port and token: that is no option of its own (#2369).
   const ownPortOrToken = !run.handover && (run.exactPort || !!run.tokenFile);
-  return !run.foreground && !customised && !ownPortOrToken && run.sweep;
+  return !run.foreground && !customised && !ownPortOrToken && run.sweep && !run.keepWhenStale;
 }
 
 /** The run options serve-entry reads from its environment (what spawnServeEntry set). */
@@ -204,6 +209,7 @@ export function entryRunOptionsFromEnv(env: NodeJS.ProcessEnv): EntryRunOptions 
     foreground: env[SERVE_START_ENV.foreground] === "1",
     ...(Number.isInteger(supersedes) && supersedes > 0 ? { supersedes } : {}),
     ...(env[SERVE_START_ENV.handover] === "1" ? { handover: true } : {}),
+    ...(env[SERVE_START_ENV.keepWhenStale] === "1" ? { keepWhenStale: true } : {}),
   };
 }
 
@@ -279,6 +285,7 @@ export function serveEntryEnv(options: SpawnEntryOptions): NodeJS.ProcessEnv {
   if (options.foreground) env[SERVE_START_ENV.foreground] = "1";
   if (options.supersedes !== undefined) env[SERVE_START_ENV.supersedes] = String(options.supersedes);
   if (options.handover) env[SERVE_START_ENV.handover] = "1";
+  if (options.keepWhenStale) env[SERVE_START_ENV.keepWhenStale] = "1";
   return env;
 }
 

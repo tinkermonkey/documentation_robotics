@@ -146,7 +146,7 @@ describe("handOverCentralProcess (#2369)", () => {
       pid: 1,
       port: 8080,
       cliVersion: "0.22.0",
-      removeRecord: () => (removedWhen = s.states.at(-1)),
+      removeRecord: () => ((removedWhen = s.states.at(-1)), true),
       now: () => clock,
       sleep: async (ms) => void (clock += ms),
     });
@@ -165,12 +165,27 @@ describe("handOverCentralProcess (#2369)", () => {
       pid: 1,
       port: 8080,
       cliVersion: "0.22.0",
-      removeRecord: () => (removed = true),
+      removeRecord: () => ((removed = true), true),
       now: () => clock,
       sleep: async (ms) => void (clock += ms),
     });
     expect(result).toMatchObject({ handedOver: false, busy: { requests: 0, drBotTurns: 1 } });
     expect(s.states).toEqual(["draining", "open"]);
     expect(removed).toBe(false);
+  });
+
+  it("serves on when another process took the record meanwhile", async () => {
+    const s = server([{}]);
+    const result = await handOverCentralProcess({
+      server: s.server,
+      waitMs: 1000,
+      pid: 1,
+      port: 8080,
+      cliVersion: "0.22.0",
+      removeRecord: () => false,
+    });
+    expect(result.handedOver).toBe(false);
+    expect(result.refused).toContain("another process took this farm's record");
+    expect(s.states).toEqual(["draining", "closed", "open"]);
   });
 });

@@ -458,6 +458,8 @@ export class VisualizationServer {
   private lastActivityAt = Date.now();
   /** Authenticated API requests being answered now: the central process never restarts under one. */
   private apiRequestsInFlight = 0;
+  /** MCP POSTs past the handover check that the endpoint has not taken yet (#2369). */
+  private mcpRequestsStarting = 0;
   /** Where a handover to a new process stands (#2369): open, draining (no new DrBot turns) or closed to new work. */
   private handoverState: HandoverState = "open";
   private launcherPid?: number;
@@ -4439,7 +4441,7 @@ export class VisualizationServer {
       mcpSessions: this.central.mcpEndpoint?.sessionCount ?? 0,
       drBotTurns,
       lastActivityAt: this.lastActivityAt,
-      requestsInFlight: this.apiRequestsInFlight + toolCallsInFlight(),
+      requestsInFlight: this.apiRequestsInFlight + this.mcpRequestsStarting + toolCallsInFlight(),
       directMcpSessions: this.central.mcpEndpoint?.directSessionCount ?? 0,
     };
   }
@@ -4449,7 +4451,6 @@ export class VisualizationServer {
    * client always sends headers), then the session's own MCP server (mcp/central-mcp.ts).
    */
   private async handleMcp(request: Request): Promise<Response> {
-    const central = this.central;
     const header = request.headers.get("authorization") ?? "";
     const token = header.startsWith("Bearer ") ? header.slice(7) : "";
     if (!token || !this.isAuthToken(token)) {
@@ -4466,6 +4467,19 @@ export class VisualizationServer {
       );
     }
     this.lastActivityAt = Date.now();
+    // Counted from the closed check until the endpoint has taken the request (a tool call is counted from
+    // there on by countToolCall): a handover's quiet moment never falls between the two (#2369).
+    const counted = request.method === "POST";
+    if (counted) this.mcpRequestsStarting++;
+    try {
+      return await this.dispatchMcp(request);
+    } finally {
+      if (counted) this.mcpRequestsStarting--;
+    }
+  }
+
+  private async dispatchMcp(request: Request): Promise<Response> {
+    const central = this.central;
     central.mcp ??= import("../mcp/central-mcp.js").then(({ CentralMcpEndpoint }) => {
       central.mcpEndpoint = new CentralMcpEndpoint({
         registry: central.options.registry,

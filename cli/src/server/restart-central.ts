@@ -28,7 +28,7 @@ import { getCliVersion } from "../utils/spec-version.js";
 import { describeEntryExit, serveLogPath, tail, waitUntil, type ServeDeps } from "../commands/serve.js";
 import { describeDuration, EXIT_ALREADY_RUNNING } from "./central-lifetime.js";
 import type { CentralHealth, HandoverResult } from "./central-server-contract.js";
-import { claimStartingMarker } from "./ensure-central-server.js";
+import { claimStartingMarker, type StartingMarker } from "./ensure-central-server.js";
 import { ensureServerRecordDir, farmHash, type RunningServer } from "./server-record.js";
 
 type ProcessInfo = { pid: number; port: number; cliVersion: string };
@@ -143,15 +143,20 @@ export async function restartCentralProcess(options: RestartCentralOptions): Pro
 
   // Held for the whole restart: a bridge that reconnects meanwhile waits for the next process.
   const marker = await waitForMarker(farmRoot, deps);
+  // A handover can wait minutes for a quiet moment: the marker is stamped again meanwhile, so a bridge
+  // never reads it as stale and starts a process of its own beside the one handing over.
+  const refresh = setInterval(() => void marker.refresh().catch(() => false), Math.max(100, deps.startTimeoutMs / 2));
+  refresh.unref?.();
   try {
     if (health.handover) return await handOver(options, running);
     return await replaceOlder(options, running, health);
   } finally {
+    clearInterval(refresh);
     await marker.release();
   }
 }
 
-async function waitForMarker(farmRoot: string, deps: ServeDeps): Promise<{ release: () => Promise<void> }> {
+async function waitForMarker(farmRoot: string, deps: ServeDeps): Promise<StartingMarker> {
   const markerDeps = { now: deps.now, isAlive: deps.isAlive, startTimeoutMs: deps.startTimeoutMs };
   const deadline = deps.now() + deps.startTimeoutMs;
   for (;;) {
@@ -195,6 +200,7 @@ async function handOver(
       exactPort: true,
       tokenFile,
       handover: true,
+      ...(record.restartsWhenStale === false ? { keepWhenStale: true } : {}),
     });
     return {
       outcome: "restarted",
@@ -226,6 +232,14 @@ async function replaceOlder(options: RestartCentralOptions, running: RunningServ
     );
   }
   if (!inUse) {
+    if (health.pid !== undefined && health.pid !== record.pid) {
+      // The port answers for another process than the record names (a reused pid, a stale record): stop nothing.
+      throw new CLIError(
+        `The DR process record for ${farm.root} names pid ${record.pid}, but its port ${record.port} answers for pid ${health.pid}, so nothing was stopped.`,
+        1,
+        ["dr serve --status shows what serves the farm."]
+      );
+    }
     await stopIdle(record, deps);
     await deps.removeServerRecord(farm.root, { env: deps.env, pid: record.pid });
     const next = await startNext(options, record, { port: record.port });
@@ -262,7 +276,7 @@ async function stopIdle(record: Pick<ServerRecord, "pid">, deps: ServeDeps): Pro
 async function startNext(
   options: RestartCentralOptions,
   previous: ServerRecord,
-  how: { port?: number; exactPort?: boolean; tokenFile?: string; handover?: boolean; supersedes?: number }
+  how: { port?: number; exactPort?: boolean; tokenFile?: string; handover?: boolean; supersedes?: number; keepWhenStale?: boolean }
 ): Promise<RunningServer> {
   const { farm, deps } = options;
   const logPath = await serveLogPath(farm.root, deps.env);

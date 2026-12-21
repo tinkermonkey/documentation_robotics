@@ -329,9 +329,10 @@ export interface HandOverOptions {
   cliVersion: string;
   /**
    * Gives up the farm's record (and token file), so callers wait for the next process instead of finding
-   * this one. Called in the same turn as the process closes to new work: it must not await.
+   * this one. Called in the same turn as the process closes to new work: it must not await. False when
+   * the record names another process (one superseded this one meanwhile): then nothing is handed over.
    */
-  removeRecord: () => void;
+  removeRecord: () => boolean;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
   /** How often to look for a quiet moment (default 100 ms). */
@@ -363,7 +364,17 @@ export async function handOverCentralProcess(options: HandOverOptions): Promise<
       // Closed, and the record given up, in the same turn as the check: nothing can start between them,
       // and no caller finds the record of a process that refuses it.
       server.setHandoverState("closed");
-      options.removeRecord();
+      if (!options.removeRecord()) {
+        // Another process took the farm's record meanwhile: what is open here still needs this one.
+        server.setHandoverState("open");
+        return {
+          ...base,
+          handedOver: false,
+          waitedMs: now() - started,
+          reconnecting: { tabs: activity.clients, mcpSessions: activity.mcpSessions },
+          refused: "another process took this farm's record while this one waited, so this one serves on what is open on it",
+        };
+      }
       break;
     }
     if (now() - started >= options.waitMs) {
@@ -579,6 +590,7 @@ export async function runCentralProcess(options: RunCentralProcessOptions): Prom
     return stopping;
   };
 
+  let handing: Promise<HandoverResult> | null = null;
   const idle = watchCentralIdle({
     activity: () => server.activity(),
     idleMs: options.idleMs ?? centralIdleMs(env),
@@ -588,6 +600,15 @@ export async function runCentralProcess(options: RunCentralProcessOptions): Prom
     intervalMs: options.idleCheckMs,
     now: options.now,
     onExit: (reason) => {
+      if (handing) {
+        // A handover is draining: it ends the process itself, and one that serves on stops now.
+        void handing.then((result) => {
+          if (result.handedOver) return;
+          log(`[serve] Stopping: ${reason}`);
+          options.onIdleExit?.(reason);
+        });
+        return;
+      }
       log(`[serve] Stopping: ${reason}`);
       options.onIdleExit?.(reason);
     },
@@ -603,7 +624,6 @@ export async function runCentralProcess(options: RunCentralProcessOptions): Prom
     },
   });
 
-  let handing: Promise<HandoverResult> | null = null;
   handover = async (request) => {
     const refuse = (refused: string): HandoverResult => {
       const activity = server.activity();
@@ -627,9 +647,7 @@ export async function runCentralProcess(options: RunCentralProcessOptions): Prom
       pid,
       port: server.port,
       cliVersion: options.cliVersion,
-      removeRecord: () => {
-        removeServerRecordSync(farmRoot, { env, pid });
-      },
+      removeRecord: () => removeServerRecordSync(farmRoot, { env, pid }),
       ...(options.now ? { now: options.now } : {}),
     });
     try {
