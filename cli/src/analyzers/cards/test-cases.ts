@@ -112,6 +112,8 @@ export interface TestCaseExtraction {
   fileCases: Record<string, string[]>;
   /** And the titles of its suites alone (a `describe`). */
   fileSuites: Record<string, string[]>;
+  /** What each case calls in production code, with the line of the call where the graph has one (#2398): the case's title as in {@link fileCases}. */
+  calls: Array<{ file: string; title: string; callee: string; calleeFile: string | null; line: number | null }>;
   stats: TestCaseStats;
 }
 
@@ -307,7 +309,7 @@ export async function collectJsTestCases(
     misbound: 0,
     edges: 0,
   };
-  const result: TestCaseExtraction = { symbols: [], edges: [], filesRead: [], fileSymbols: {}, fileCases: {}, fileSuites: {}, stats };
+  const result: TestCaseExtraction = { symbols: [], edges: [], filesRead: [], fileSymbols: {}, fileCases: {}, fileSuites: {}, calls: [], stats };
   const root = path.resolve(options.sourceRoot);
 
   // Test modules, and every test file (a call into one is never production code).
@@ -492,6 +494,7 @@ export async function collectJsTestCases(
     const short = (qn: string) => (qn.startsWith(graph.project + ".") ? qn.slice(graph.project.length + 1) : qn);
     for (const [symbol, targets] of targetsOf) {
       for (const p of targets.values()) {
+        result.calls.push({ file, title: symbol.card.name, callee: p.calleeName, calleeFile: p.calleeFile || null, line: p.line });
         result.edges.push({
           type: p.type,
           from: { qualifiedName: symbol.qualifiedName, name: symbol.card.name, file },

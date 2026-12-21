@@ -357,6 +357,10 @@ export async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: Co
           const read = await collectJsTestCases(graph, (qn) => cardId(graph.project, qn), { sourceRoot: codebaseRoot, files: new Set(files), edgeTypes: new Set() });
           return Object.fromEntries(read.filesRead.map((f) => [f, { cases: read.fileCases[f] ?? [], suites: read.fileSuites[f] ?? [] }]));
         },
+        testCalls: async (files) => {
+          const read = await collectJsTestCases(graph, (qn) => cardId(graph.project, qn), { sourceRoot: codebaseRoot, files: new Set(files), edgeTypes: new Set(["CALLS"]) });
+          return read.calls;
+        },
         paths: async (pairs) => {
           const out: Array<string[] | null> = [];
           for (const { from, to } of pairs) out.push(await findCallPath(graph, from, to));
