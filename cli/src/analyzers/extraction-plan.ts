@@ -16,15 +16,40 @@
 import path from "node:path";
 import type { ChangesetGraph, GraphElement } from "../core/changeset-graph.js";
 import { normalizeName } from "../core/changeset-matching.js";
-import { CodeMatcher, cleanFile, elementLocations, normPath, parseRouteName, renamedTitleCandidates, routeKey, routeKeysWithPrefixes, routerPrefixReader, type CodeMatch, type RenameMap } from "../core/code-matcher.js";
+import {
+  CodeMatcher,
+  cleanFile,
+  elementLocations,
+  normPath,
+  parseRouteName,
+  renamedTitleCandidates,
+  routeKey,
+  routeKeysWithPrefixes,
+  routerPrefixReader,
+  type CodeMatch,
+  type RenameMap
+} from "../core/code-matcher.js";
 import type { SourceReference } from "../types/source-reference.js";
-import { MAX_ID_SLUG, deriveElementId, elementUnderEarlierId, toKebabCase } from "../utils/id-generator.js";
+import {
+  MAX_ID_SLUG,
+  deriveElementId,
+  elementUnderEarlierId,
+  toKebabCase
+} from "../utils/id-generator.js";
 import { callEdgeVerdict } from "./call-evidence.js";
 import { changedInRange } from "./code-changes.js";
 import type { DocEvidence } from "./cards/docs.js";
-import { NOT_PROJECT_RECORD, planDecisionRecords, type RetiredDecision } from "./decision-records.js";
+import {
+  NOT_PROJECT_RECORD,
+  planDecisionRecords,
+  type RetiredDecision
+} from "./decision-records.js";
 import type { ImpactedSymbol } from "./types.js";
-import { dedupeRelationships, relationshipFor, type EdgeRelationship } from "./edge-relationships.js";
+import {
+  dedupeRelationships,
+  relationshipFor,
+  type EdgeRelationship
+} from "./edge-relationships.js";
 import {
   FILE_JOINED_EDGES,
   extractedSymbolOf,
@@ -33,19 +58,36 @@ import {
   type EdgeEnd,
   type ExtractedEdge,
   type ExtractedSymbol,
-  type ExtractionGraph,
+  type ExtractionGraph
 } from "./cards/extract.js";
 import { INFRA_LABELS } from "./cards/build.js";
-import { TEST_CASE_LABEL, TEST_SUITE_LABEL, TITLE_SEPARATOR } from "./cards/test-cases.js";
-import { TEST_PATH, describeRouteReach, type RouteReach } from "./cards/routes.js";
+import {
+  TEST_CASE_LABEL,
+  TEST_SUITE_LABEL,
+  TITLE_SEPARATOR
+} from "./cards/test-cases.js";
+import {
+  TEST_PATH,
+  describeRouteReach,
+  type RouteReach
+} from "./cards/routes.js";
 import type { ClusterEvidence } from "./cards/clusters.js";
 import type { Tier1Hint } from "./classifier/types.js";
 import type { Visibility } from "./cards/visibility.js";
 import { isProjectRule, projectRuleName } from "./project-rules.js";
-import { isAgentDecision, isCardDecision, suggestionFor, type Suggestion } from "./suggestion.js";
+import {
+  isAgentDecision,
+  isCardDecision,
+  suggestionFor,
+  type Suggestion
+} from "./suggestion.js";
 
 /** Edges that say a file refers to a type: it names it, imports it, or calls it (a constructor). */
-const REFERENCE_EDGES: ReadonlySet<string> = new Set(["USAGE", "IMPORTS", "CALLS"]);
+const REFERENCE_EDGES: ReadonlySet<string> = new Set([
+  "USAGE",
+  "IMPORTS",
+  "CALLS"
+]);
 
 /**
  * Whether `refs` (what a file names, imports or calls) refers to the class `cls` itself: the class, or
@@ -56,7 +98,12 @@ const REFERENCE_EDGES: ReadonlySet<string> = new Set(["USAGE", "IMPORTS", "CALLS
 function refersToClass(refs: Set<string> | undefined, cls: string): boolean {
   if (!refs) return false;
   const simple = cls.slice(cls.lastIndexOf(".") + 1);
-  return refs.has(cls) || refs.has(`${cls}.${simple}`) || refs.has(`${cls}.constructor`) || refs.has(`${cls}.__init__`);
+  return (
+    refs.has(cls) ||
+    refs.has(`${cls}.${simple}`) ||
+    refs.has(`${cls}.constructor`) ||
+    refs.has(`${cls}.__init__`)
+  );
 }
 
 /** Files a `since` range changed, relative to the codebase root. */
@@ -97,7 +144,8 @@ export interface CodeChanges {
  * the line before the deleted block, [N, N, true], so it says where code went, not which symbol
  * changed.
  */
-export type LineRange = [start: number, end: number] | [start: number, end: number, deletion: true];
+export type LineRange =
+  [start: number, end: number] | [start: number, end: number, deletion: true];
 
 /** Changed lines of a file: line ranges, or the whole file. */
 export type LineRanges = LineRange[] | "all";
@@ -221,7 +269,13 @@ export interface CandidateDelete {
    */
   /** `symbol-missing` only: the file had the symbol at the start of the range, so the range removed it (not a reference that was wrong before). */
   baseChecked?: boolean;
-  evidence: "file-deleted" | "file-renamed" | "file-missing" | "symbol-missing" | "reference-never-matched" | "decision-superseded";
+  evidence:
+    | "file-deleted"
+    | "file-renamed"
+    | "file-missing"
+    | "symbol-missing"
+    | "reference-never-matched"
+    | "decision-superseded";
   detail: string;
   /** The element this run stages for the same symbol at the file's new path, after a rename; or, for a route the code no longer has, the element of the route that looks like its replacement (`replacedByRoute`). */
   replacedBy?: string;
@@ -251,7 +305,11 @@ export interface CandidateDelete {
    * beside the one sketch of the file whose title is gone). Evidence for the agent, who updates the sketch's source
    * symbol or deletes it; `acceptDeletes` with `all` leaves it out, and only its id names it (#2057, #2107).
    */
-  renamedTo?: Array<{ file: string; symbol: string; why: "near" | "only-unpaired" }>;
+  renamedTo?: Array<{
+    file: string;
+    symbol: string;
+    why: "near" | "only-unpaired";
+  }>;
 }
 
 /**
@@ -283,7 +341,15 @@ export interface Retyped {
  * `group`: a reading aid in a `since` run, never a card to decide: the helpers and tests of one modelled element folded into one entry (helper-groups.ts); its `members` are their cards.
  * `suggested`: a rule, the node mapping or route recognition suggests a type (or that it is not an element); the card's `suggestion` says which and why. Nothing is staged until the agent decides.
  */
-export type UndecidedKind = "needs-attributes" | "ambiguous" | "suggested" | "narrowed" | "no-rule" | "unhandled-route" | "decision-record" | "group";
+export type UndecidedKind =
+  | "needs-attributes"
+  | "ambiguous"
+  | "suggested"
+  | "narrowed"
+  | "no-rule"
+  | "unhandled-route"
+  | "decision-record"
+  | "group";
 
 export interface UndecidedCard {
   cardId: string;
@@ -328,7 +394,12 @@ export interface UndecidedCard {
   /** Elements of the card's type the model already has with a location in this file under other symbols: this symbol may be one more location of one (#2089, #2156). */
   sameFile?: SameFileElement[];
   /** Test sketches whose title is gone, that this test (no element names its title) may be renamed from (#2057): candidate deletes whose `renamedTo` names it. */
-  renamedFrom?: Array<{ id: string; file: string; symbol: string; why: "near" | "only-unpaired" }>;
+  renamedFrom?: Array<{
+    id: string;
+    file: string;
+    symbol: string;
+    why: "near" | "only-unpaired";
+  }>;
   /**
    * For a route from the code graph: the edges that reach it, counted by type (HANDLES: a handler serves it;
    * HTTP_CALLS, CALLS: code calls it or registers it without a linked handler; none: only the string), with
@@ -529,11 +600,14 @@ export function sourceSymbolOf(s: ExtractedSymbol): string {
  */
 function baseNameOf(s: ExtractedSymbol): string {
   const route = parseRouteName(s.card.name);
-  if (route) return `${route.method} ${routePathOf(s, route).replace(/\{\}/g, "{param}")}`;
+  if (route)
+    return `${route.method} ${routePathOf(s, route).replace(/\{\}/g, "{param}")}`;
   if (s.card.label === "EnvVar") {
     // `...#env/backend/OTEL_EXPORTER_OTLP_ENDPOINT`: the container that declares it names it.
     const container = /#env\/([^/]+)\//.exec(s.qualifiedName)?.[1];
-    return container && container !== "-" ? `${container} ${s.card.name}` : s.card.name;
+    return container && container !== "-"
+      ? `${container} ${s.card.name}`
+      : s.card.name;
   }
   return sourceSymbolOf(s);
 }
@@ -543,13 +617,19 @@ function baseNameOf(s: ExtractedSymbol): string {
  * without its key (`...#env/backend/OTEL_EXPORTER_OTLP_PROTOCOL` is container `...#env/backend`).
  * Only variables a deployment file declares with a value on their line.
  */
-function containerEnv(symbols: readonly ExtractedSymbol[]): Map<string, Map<string, string>> {
+function containerEnv(
+  symbols: readonly ExtractedSymbol[]
+): Map<string, Map<string, string>> {
   const out = new Map<string, Map<string, string>>();
   for (const s of symbols) {
-    if (s.card.label !== "EnvVar" || !s.qualifiedName.includes("#env/")) continue;
+    if (s.card.label !== "EnvVar" || !s.qualifiedName.includes("#env/"))
+      continue;
     const value = declaredEnvValue(s.card.source, s.card.name);
     if (!value) continue;
-    const container = s.qualifiedName.slice(0, s.qualifiedName.lastIndexOf("/"));
+    const container = s.qualifiedName.slice(
+      0,
+      s.qualifiedName.lastIndexOf("/")
+    );
     let env = out.get(container);
     if (!env) out.set(container, (env = new Map()));
     env.set(s.card.name, value);
@@ -558,22 +638,36 @@ function containerEnv(symbols: readonly ExtractedSymbol[]): Map<string, Map<stri
 }
 
 /** The variables declared beside an EnvVar symbol in its container ({@link containerEnv}). */
-function siblingsOf(env: Map<string, Map<string, string>>, s: ExtractedSymbol): ReadonlyMap<string, string> | undefined {
-  return s.card.label === "EnvVar" ? env.get(s.qualifiedName.slice(0, s.qualifiedName.lastIndexOf("/"))) : undefined;
+function siblingsOf(
+  env: Map<string, Map<string, string>>,
+  s: ExtractedSymbol
+): ReadonlyMap<string, string> | undefined {
+  return s.card.label === "EnvVar"
+    ? env.get(s.qualifiedName.slice(0, s.qualifiedName.lastIndexOf("/")))
+    : undefined;
 }
 
 /** The exporter an OTEL_EXPORTER_* key configures, as apm.exporterconfig's `type`. */
-const OTEL_EXPORTER_TYPES: Record<string, string> = { OTLP: "otlp", JAEGER: "jaeger", ZIPKIN: "zipkin" };
+const OTEL_EXPORTER_TYPES: Record<string, string> = {
+  OTLP: "otlp",
+  JAEGER: "jaeger",
+  ZIPKIN: "zipkin"
+};
 
 /**
  * The value a deployment file gives a variable on its declaring line: `KEY=value` (compose list,
  * Dockerfile ENV) or `KEY: value` (compose map), unquoted. Null when the line holds no value
  * (a Kubernetes `- name: KEY` entry keeps its value on the next line).
  */
-export function declaredEnvValue(source: string | null, key: string): string | null {
+export function declaredEnvValue(
+  source: string | null,
+  key: string
+): string | null {
   const line = (source ?? "").split("\n").find((l) => l.includes(key));
   if (!line) return null;
-  const m = new RegExp(`(?:^|[\\s"'-])${key}["']?\\s*[=:]\\s*(.+)$`).exec(line.trim());
+  const m = new RegExp(`(?:^|[\\s"'-])${key}["']?\\s*[=:]\\s*(.+)$`).exec(
+    line.trim()
+  );
   if (!m) return null;
   const value = m[1]
     .replace(/\s+#.*$/, "")
@@ -594,7 +688,10 @@ export function modelAddName(name: string): string | undefined {
   const out = root
     ? `${root[1]} root`
     : /[/{}]/.test(name)
-      ? name.replace(/[./{}]+/g, " ").replace(/\s+/g, " ").trim()
+      ? name
+          .replace(/[./{}]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
       : name.replace(/([\w$)])\.(?=[A-Za-z_$])/g, "$1 ");
   return out !== name ? out : undefined;
 }
@@ -606,7 +703,11 @@ export function modelAddName(name: string): string | undefined {
  * {@link MAX_ID_SLUG} characters as kebab case (a test case's title path) is cut at a word break
  * and given a short hash of the whole. The element keeps the full name and source symbol.
  */
-export function extractedElementId(layer: string, type: string, name: string): string {
+export function extractedElementId(
+  layer: string,
+  type: string,
+  name: string
+): string {
   return deriveElementId(layer, type, name).id;
 }
 
@@ -639,13 +740,18 @@ export function describeDocstring(doc: string | null): string | undefined {
     .trim();
   if (!text || text.startsWith("@")) return undefined;
   if (text.length <= DESCRIPTION_SENTENCE_LIMIT) return text;
-  const ends = [...text.matchAll(/[.!?](?=\s|$)/g)].map((m) => m.index! + 1);
+  const ends = [...text.matchAll(/[.!?](?=\s|$)/g)]
+    .map((m) => m.index! + 1)
+    // An abbreviation's full stop ends no sentence.
+    .filter((e) => !/\b(e\.g|i\.e|etc|vs|cf)\.$/i.test(text.slice(0, e)));
   const fit = ends.filter((e) => e <= DESCRIPTION_SENTENCE_LIMIT).pop();
   if (fit) return text.slice(0, fit);
   const first = ends.find((e) => e <= DESCRIPTION_FIRST_SENTENCE_LIMIT);
   if (first) return text.slice(0, first);
+  if (text.length <= DESCRIPTION_FIRST_SENTENCE_LIMIT) return text;
   const cut = text.slice(0, DESCRIPTION_FIRST_SENTENCE_LIMIT - 3);
-  return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 1)).trimEnd()}...`;
+  const space = cut.lastIndexOf(" ");
+  return `${(space > 0 ? cut.slice(0, space) : cut).trimEnd()}...`;
 }
 
 /** A value Tier 0 suggests for a required attribute it can't read from the code. A suggestion, never applied (#1492). */
@@ -658,8 +764,24 @@ export interface AttributeSuggestion {
 }
 
 /** Programs that run other code: a launched one is a language runtime. */
-const LANGUAGE_RUNTIMES = new Set(["node", "nodejs", "bun", "deno", "python", "python3", "ruby", "java", "php", "dotnet"]);
-const CONTAINER_RUNTIMES = new Set(["docker", "podman", "containerd", "nerdctl"]);
+const LANGUAGE_RUNTIMES = new Set([
+  "node",
+  "nodejs",
+  "bun",
+  "deno",
+  "python",
+  "python3",
+  "ruby",
+  "java",
+  "php",
+  "dotnet"
+]);
+const CONTAINER_RUNTIMES = new Set([
+  "docker",
+  "podman",
+  "containerd",
+  "nerdctl"
+]);
 /**
  * A dependency manifest: where a system software element that is a library or a runtime, not a
  * launched program, is declared (`package.json` with `dependencies.react` as its symbol).
@@ -669,22 +791,34 @@ const CONTAINER_RUNTIMES = new Set(["docker", "podman", "containerd", "nerdctl"]
 export const DEPENDENCY_MANIFEST_FILE =
   /(^|\/)(package\.json|composer\.json|requirements[^/]*\.txt|pyproject\.toml|Pipfile|go\.mod|Cargo\.toml|Gemfile|pom\.xml|build\.gradle(\.kts)?|[^/]+\.csproj)$/i;
 /** The sections of a manifest a dependency's symbol may start with (`devDependencies.vite`). */
-const MANIFEST_SECTION = /^(?:[\w-]*dependencies|require(?:-dev)?|packages?|tool\.poetry(?:\.[\w-]+)*|project(?:\.[\w-]+)*)\./i;
+const MANIFEST_SECTION =
+  /^(?:[\w-]*dependencies|require(?:-dev)?|packages?|tool\.poetry(?:\.[\w-]+)*|project(?:\.[\w-]+)*)\./i;
 
 /**
  * Whether a manifest lists the dependency a symbol names (`dependencies.react`, `react`): by key
  * in a JSON manifest's dependency sections, else by name in the file's text. Null when the file
  * can't be read or the symbol names nothing to look for.
  */
-export function manifestLists(file: string, text: string | null | undefined, symbol: string | undefined): boolean | null {
+export function manifestLists(
+  file: string,
+  text: string | null | undefined,
+  symbol: string | undefined
+): boolean | null {
   if (text === null || text === undefined || !symbol) return null;
   const name = symbol.replace(MANIFEST_SECTION, "");
   if (!name) return null;
   if (/\.json$/i.test(file)) {
     try {
       const json = JSON.parse(text) as Record<string, unknown>;
-      const sections = Object.entries(json).filter(([key, value]) => /dependencies$|^require(-dev)?$|^engines$/i.test(key) && value && typeof value === "object");
-      return sections.some(([, deps]) => Object.prototype.hasOwnProperty.call(deps, name));
+      const sections = Object.entries(json).filter(
+        ([key, value]) =>
+          /dependencies$|^require(-dev)?$|^engines$/i.test(key) &&
+          value &&
+          typeof value === "object"
+      );
+      return sections.some(([, deps]) =>
+        Object.prototype.hasOwnProperty.call(deps, name)
+      );
     } catch {
       return null;
     }
@@ -693,25 +827,50 @@ export function manifestLists(file: string, text: string | null | undefined, sym
   return new RegExp(`(^|[^\\w$-])${escaped}($|[^\\w$-])`, "i").test(text);
 }
 
-
 /**
  * What Tier 0 suggests for the required attributes it left open on a decided type, to show on the
  * card (`proposed.suggestedAttributes`). The agent reads the code and chooses: nothing here is set
  * on the element, so the add stays a needs-attributes card until the agent supplies the value.
  */
-export function suggestAttributes(layer: string, type: string, s: ExtractedSymbol): AttributeSuggestion[] {
+export function suggestAttributes(
+  layer: string,
+  type: string,
+  s: ExtractedSymbol
+): AttributeSuggestion[] {
   if (`${layer}.${type}` !== "technology.systemsoftware") return [];
-  const suggest = (value: string, confidence: "medium" | "low", evidence: string): AttributeSuggestion[] => [
-    { attribute: "softwareType", value, confidence, evidence },
+  const suggest = (
+    value: string,
+    confidence: "medium" | "low",
+    evidence: string
+  ): AttributeSuggestion[] => [
+    { attribute: "softwareType", value, confidence, evidence }
   ];
   // A dependency a manifest lists is a library the code uses (frameworks too: the spec has no finer value).
   if (s.card.file_path && DEPENDENCY_MANIFEST_FILE.test(s.card.file_path))
     return suggest("library", "medium", `listed in ${s.card.file_path}`);
   if (s.card.label !== "Process") return [];
-  const program = s.card.name.replace(/\.(exe|cmd)$/i, "").split(/[\\/]/).pop()!.toLowerCase();
-  if (LANGUAGE_RUNTIMES.has(program)) return suggest("language-runtime", "medium", `the code launches ${program}, a language runtime`);
-  if (CONTAINER_RUNTIMES.has(program)) return suggest("container-runtime", "medium", `the code launches ${program}, a container runtime`);
-  return suggest("developer-tool", "low", `the code launches ${program} as a command-line program; check it is not a service the system depends on (a database, a broker)`);
+  const program = s.card.name
+    .replace(/\.(exe|cmd)$/i, "")
+    .split(/[\\/]/)
+    .pop()!
+    .toLowerCase();
+  if (LANGUAGE_RUNTIMES.has(program))
+    return suggest(
+      "language-runtime",
+      "medium",
+      `the code launches ${program}, a language runtime`
+    );
+  if (CONTAINER_RUNTIMES.has(program))
+    return suggest(
+      "container-runtime",
+      "medium",
+      `the code launches ${program}, a container runtime`
+    );
+  return suggest(
+    "developer-tool",
+    "low",
+    `the code launches ${program} as a command-line program; check it is not a service the system depends on (a database, a broker)`
+  );
 }
 
 /**
@@ -725,14 +884,22 @@ export function deriveAttributes(
   s: ExtractedSymbol,
   /** For an environment variable: the values the same container declares, by key ({@link containerEnv}). */
   siblings?: ReadonlyMap<string, string>
-): { facts: Record<string, unknown>; defaults: Record<string, unknown>; defaulted?: string[] } {
+): {
+  facts: Record<string, unknown>;
+  defaults: Record<string, unknown>;
+  defaulted?: string[];
+} {
   const key = `${layer}.${type}`;
   const route = parseRouteName(s.card.name);
   switch (key) {
     case "api.operation": {
       if (!route) return { facts: {}, defaults: {} };
       const p = routePathOf(s, route);
-      const segment = p.split("/").find((x) => x && !x.startsWith("{") && !x.startsWith(":")) ?? "default";
+      const segment =
+        p
+          .split("/")
+          .find((x) => x && !x.startsWith("{") && !x.startsWith(":")) ??
+        "default";
       const words = p.replace(/[/{}:]+/g, " ").trim();
       // What the route's definition states is read (and compared on a re-run). What it doesn't state
       // gets a placeholder so the element is valid, and is recorded as one: verify never compares
@@ -742,15 +909,23 @@ export function deriveAttributes(
       // so the element carries none from the code and the agent gives one (or none) with attributes (#2030).
       const methodOpen = route.method === "ANY";
       const placeholders = {
-        operationId: toKebabCase(`${methodOpen ? "" : route.method} ${words || "root"}`),
+        operationId: toKebabCase(
+          `${methodOpen ? "" : route.method} ${words || "root"}`
+        ),
         summary: methodOpen ? p : `${route.method} ${p}`,
-        tags: segment,
+        tags: segment
       };
-      const missing = (Object.keys(placeholders) as Array<keyof typeof placeholders>).filter((k) => !read[k]);
+      const missing = (
+        Object.keys(placeholders) as Array<keyof typeof placeholders>
+      ).filter((k) => !read[k]);
       return {
-        facts: { ...(methodOpen ? {} : { http_method: route.method }), http_path: p, ...read },
+        facts: {
+          ...(methodOpen ? {} : { http_method: route.method }),
+          http_path: p,
+          ...read
+        },
         defaults: Object.fromEntries(missing.map((k) => [k, placeholders[k]])),
-        ...(missing.length ? { defaulted: missing } : {}),
+        ...(missing.length ? { defaulted: missing } : {})
       };
     }
     case "testing.testcasesketch":
@@ -759,13 +934,18 @@ export function deriveAttributes(
     case "apm.exporterconfig": {
       // An OTEL_EXPORTER_<KIND>[_<SIGNAL>]_ENDPOINT variable a deployment file declares.
       if (s.card.label !== "EnvVar") return { facts: {}, defaults: {} };
-      const kind = OTEL_EXPORTER_TYPES[/^OTEL_EXPORTER_([A-Z]+)_/.exec(s.card.name)?.[1] ?? ""];
+      const kind =
+        OTEL_EXPORTER_TYPES[
+          /^OTEL_EXPORTER_([A-Z]+)_/.exec(s.card.name)?.[1] ?? ""
+        ];
       const endpoint = declaredEnvValue(s.card.source, s.card.name);
       // The same container's protocol and compression keys configure this exporter: the
       // signal's own (`OTEL_EXPORTER_OTLP_TRACES_PROTOCOL`), else the exporter's.
       const prefix = s.card.name.replace(/ENDPOINT$/, "");
       const general = /^OTEL_EXPORTER_[A-Z]+_/.exec(prefix)?.[0] ?? prefix;
-      const sibling = (suffix: string) => siblings?.get(`${prefix}${suffix}`) ?? siblings?.get(`${general}${suffix}`);
+      const sibling = (suffix: string) =>
+        siblings?.get(`${prefix}${suffix}`) ??
+        siblings?.get(`${general}${suffix}`);
       const protocol = sibling("PROTOCOL");
       const compression = kind === "otlp" ? sibling("COMPRESSION") : undefined;
       return {
@@ -773,9 +953,11 @@ export function deriveAttributes(
           ...(kind ? { type: kind } : {}),
           ...(endpoint ? { endpoint } : {}),
           ...(protocol ? { protocol } : {}),
-          ...(compression === "gzip" || compression === "none" ? { compression } : {}),
+          ...(compression === "gzip" || compression === "none"
+            ? { compression }
+            : {})
         },
-        defaults: {},
+        defaults: {}
       };
     }
     case "application.applicationinterface":
@@ -786,7 +968,7 @@ export function deriveAttributes(
         facts: {},
         defaults: s.facts.decorator_names.includes("RestController")
           ? { interfaceType: "api", protocol: "HTTP" }
-          : { protocol: "HTTP" },
+          : { protocol: "HTTP" }
       };
     case "application.applicationcomponent":
       return { facts: {}, defaults: { type: "internal" } };
@@ -796,14 +978,25 @@ export function deriveAttributes(
       return { facts: {}, defaults: { type: "object" } };
     case "data-store.accesspattern": {
       // A repository interface names its entity: `extends JpaRepository<Owner, Integer>`.
-      const entity = /Repository\s*<\s*([\w.]+)/.exec(s.card.source ?? s.card.signature ?? "")?.[1];
-      return { facts: {}, defaults: { patternType: "CUSTOM", ...(entity ? { targetCollection: entity.split(".").pop() } : {}) } };
+      const entity = /Repository\s*<\s*([\w.]+)/.exec(
+        s.card.source ?? s.card.signature ?? ""
+      )?.[1];
+      return {
+        facts: {},
+        defaults: {
+          patternType: "CUSTOM",
+          ...(entity ? { targetCollection: entity.split(".").pop() } : {})
+        }
+      };
     }
     // Infrastructure: what the label says for sure. A technology service's serviceType, system
     // software's softwareType and a chart's artifactType are not in the graph, so those adds go to
     // the agent as needs-attributes cards; suggestAttributes puts a suggested value on the card.
     case "data-store.collection":
-      return { facts: {}, defaults: s.card.label === "Table" ? { collectionType: "TABLE" } : {} };
+      return {
+        facts: {},
+        defaults: s.card.label === "Table" ? { collectionType: "TABLE" } : {}
+      };
     case "technology.artifact":
       // An image is a container image; a Kubernetes Secret is configuration deployed with its workloads.
       return {
@@ -813,11 +1006,14 @@ export function deriveAttributes(
             ? { artifactType: "container-image" }
             : s.card.label === "Resource" && s.card.name.startsWith("Secret/")
               ? { artifactType: "configuration" }
-              : {},
+              : {}
       };
     case "technology.node":
       // A compose service or a Kubernetes workload runs containers.
-      return { facts: {}, defaults: s.card.label === "Resource" ? { nodeType: "container" } : {} };
+      return {
+        facts: {},
+        defaults: s.card.label === "Resource" ? { nodeType: "container" } : {}
+      };
     default:
       return { facts: {}, defaults: {} };
   }
@@ -828,8 +1024,13 @@ export function deriveAttributes(
 // ---------------------------------------------------------------------------
 
 /** An element's source locations, as the one matcher reads them (core/code-matcher.ts). */
-function codeLocations(e: GraphElement): Array<{ file: string; symbol?: string }> {
-  return elementLocations(e).map(({ file, symbol }) => ({ file, ...(symbol ? { symbol } : {}) }));
+function codeLocations(
+  e: GraphElement
+): Array<{ file: string; symbol?: string }> {
+  return elementLocations(e).map(({ file, symbol }) => ({
+    file,
+    ...(symbol ? { symbol } : {})
+  }));
 }
 
 export interface ExistingIndex {
@@ -844,19 +1045,34 @@ export interface ExistingIndex {
 }
 
 /** The elements of a lookup's hits. */
-export const elementsOf = (hits: CodeMatch<GraphElement>[]): GraphElement[] => hits.map((h) => h.element);
+export const elementsOf = (hits: CodeMatch<GraphElement>[]): GraphElement[] =>
+  hits.map((h) => h.element);
 
-export function indexExisting(graph: ChangesetGraph, options: { renames?: RenameMap } = {}): ExistingIndex {
+export function indexExisting(
+  graph: ChangesetGraph,
+  options: { renames?: RenameMap } = {}
+): ExistingIndex {
   const byId = new Map<string, GraphElement>();
   const live: GraphElement[] = [];
   for (const e of graph.elements.values()) {
     byId.set(e.id, e);
     if (e.status !== "deleted") live.push(e);
   }
-  return { matcher: new CodeMatcher(live, { renames: options.renames, attributeRoutes: "unsourced" }), byId, live };
+  return {
+    matcher: new CodeMatcher(live, {
+      renames: options.renames,
+      attributeRoutes: "unsourced"
+    }),
+    byId,
+    live
+  };
 }
 
-export function findBySymbol(index: ExistingIndex, file: string | null, spellings: string[]): GraphElement | undefined {
+export function findBySymbol(
+  index: ExistingIndex,
+  file: string | null,
+  spellings: string[]
+): GraphElement | undefined {
   if (!file) return undefined;
   for (const s of spellings) {
     const hit = index.matcher.bySymbol(file, s);
@@ -870,19 +1086,33 @@ export function findBySymbol(index: ExistingIndex, file: string | null, spelling
  * element the model (as `existing` has it) holds for its class, `none` when the class has none;
  * undefined for a symbol that is not a member. codebase_extract and codebase_verify ask the same.
  */
-export function ownerTypeResolver(existing: ChangesetGraph, project: string): (s: ExtractedSymbol) => string | undefined {
+export function ownerTypeResolver(
+  existing: ChangesetGraph,
+  project: string
+): (s: ExtractedSymbol) => string | undefined {
   const index = indexExisting(existing);
   return (s) => {
     if (s.card.label !== "Method") return undefined;
     const cut = s.qualifiedName.lastIndexOf(".");
     if (cut <= 0) return "none";
     const parent = s.qualifiedName.slice(0, cut);
-    const owner = findBySymbol(index, s.card.file_path, symbolSpellings(parent, parent.slice(parent.lastIndexOf(".") + 1), project));
+    const owner = findBySymbol(
+      index,
+      s.card.file_path,
+      symbolSpellings(
+        parent,
+        parent.slice(parent.lastIndexOf(".") + 1),
+        project
+      )
+    );
     return owner ? `${owner.layer}.${owner.type}` : "none";
   };
 }
 
-function hasSymbol(spellings: Set<string> | undefined, symbol: string): boolean {
+function hasSymbol(
+  spellings: Set<string> | undefined,
+  symbol: string
+): boolean {
   return !!spellings && spellings.has(symbol);
 }
 
@@ -890,9 +1120,27 @@ function hasSymbol(spellings: Set<string> | undefined, symbol: string): boolean 
 // Elements
 // ---------------------------------------------------------------------------
 
-const LABEL_ORDER = ["Route", "Class", "Interface", "Type", "Enum", "Trait", "Struct", "Function", "Method"];
+const LABEL_ORDER = [
+  "Route",
+  "Class",
+  "Interface",
+  "Type",
+  "Enum",
+  "Trait",
+  "Struct",
+  "Function",
+  "Method"
+];
 // Decision records first: there are few, and they are the only cards for the motivation layer.
-const KIND_ORDER: UndecidedKind[] = ["decision-record", "needs-attributes", "ambiguous", "suggested", "narrowed", "no-rule", "unhandled-route"];
+const KIND_ORDER: UndecidedKind[] = [
+  "decision-record",
+  "needs-attributes",
+  "ambiguous",
+  "suggested",
+  "narrowed",
+  "no-rule",
+  "unhandled-route"
+];
 
 function inLayers(layer: string, layers: Set<string> | null): boolean {
   return !layers || layers.has(layer);
@@ -904,7 +1152,11 @@ function inLayers(layer: string, layers: Set<string> | null): boolean {
  * (escalated, or without a hint) between them. Without Tier 1 every card ranks the same.
  */
 function bandRank(card: UndecidedCard): number {
-  return card.tier1?.band === "accept" ? 0 : card.tier1?.band === "not-element" ? 2 : 1;
+  return card.tier1?.band === "accept"
+    ? 0
+    : card.tier1?.band === "not-element"
+      ? 2
+      : 1;
 }
 
 /** Cards changed in the range first, then by Tier-1 band, kind, label, file and name. */
@@ -925,7 +1177,11 @@ function sortCards(cards: UndecidedCard[]): UndecidedCard[] {
 }
 
 /** Card labels the analyzer's changed symbols never cover: a route, and the cards DR makes itself. */
-const LINE_RULE_LABELS: ReadonlySet<string> = new Set(["Route", TEST_CASE_LABEL, TEST_SUITE_LABEL]);
+const LINE_RULE_LABELS: ReadonlySet<string> = new Set([
+  "Route",
+  TEST_CASE_LABEL,
+  TEST_SUITE_LABEL
+]);
 
 /**
  * Whether a `since` range changed a symbol: by the analyzer's changed symbols when it gave them,
@@ -939,9 +1195,15 @@ export function symbolChangedInRange(
   seeds?: Pick<CodeChanges, "seeds" | "lineRuleFiles">
 ): boolean {
   const { card } = s;
-  const ranges = hunks && card.file_path ? hunks.get(card.file_path) : undefined;
-  const bySeed = !!seeds?.seeds && !LINE_RULE_LABELS.has(card.label) && !(card.file_path && seeds.lineRuleFiles?.has(card.file_path));
-  return bySeed ? seeds!.seeds!.has(s.qualifiedName) : changedInRange(ranges, card.start_line, card.end_line);
+  const ranges =
+    hunks && card.file_path ? hunks.get(card.file_path) : undefined;
+  const bySeed =
+    !!seeds?.seeds &&
+    !LINE_RULE_LABELS.has(card.label) &&
+    !(card.file_path && seeds.lineRuleFiles?.has(card.file_path));
+  return bySeed
+    ? seeds!.seeds!.has(s.qualifiedName)
+    : changedInRange(ranges, card.start_line, card.end_line);
 }
 
 /** Shortest name or symbol (letters and digits only) that can stand for a test's title: shorter ones match anything. */
@@ -955,17 +1217,39 @@ const NEAR_TITLE_MIN = 8;
  * existed, they carry short names ("model-view-control") and no exact title; staging the test
  * under its full title would duplicate them.
  */
-export function nearTestSketches(live: GraphElement[], claimed: ReadonlyMap<string, unknown>, file: string, title: string): GraphElement[] {
+export function nearTestSketches(
+  live: GraphElement[],
+  claimed: ReadonlyMap<string, unknown>,
+  file: string,
+  title: string
+): GraphElement[] {
   const full = normalizeName(title);
   const own = normalizeName(title.split(TITLE_SEPARATOR).pop() ?? title);
   const near = (key: string) =>
-    key.length >= NEAR_TITLE_MIN && [full, own].some((t) => t.length >= NEAR_TITLE_MIN && (t.startsWith(key) || t.endsWith(key) || key.startsWith(t) || key.endsWith(t)));
+    key.length >= NEAR_TITLE_MIN &&
+    [full, own].some(
+      (t) =>
+        t.length >= NEAR_TITLE_MIN &&
+        (t.startsWith(key) ||
+          t.endsWith(key) ||
+          key.startsWith(t) ||
+          key.endsWith(t))
+    );
   return live.filter((e) => {
-    if (e.layer !== "testing" || e.type !== "testcasesketch" || claimed.has(e.id)) return false;
-    const sameFile = codeLocations(e).filter((l) => l.file === file && l.symbol);
+    if (
+      e.layer !== "testing" ||
+      e.type !== "testcasesketch" ||
+      claimed.has(e.id)
+    )
+      return false;
+    const sameFile = codeLocations(e).filter(
+      (l) => l.file === file && l.symbol
+    );
     // A sketch that names another file's test is that test's.
     if (codeLocations(e).some((l) => l.symbol && l.file !== file)) return false;
-    return [e.name, ...sameFile.map((l) => l.symbol!)].some((k) => near(normalizeName(k)));
+    return [e.name, ...sameFile.map((l) => l.symbol!)].some((k) =>
+      near(normalizeName(k))
+    );
   });
 }
 
@@ -989,11 +1273,16 @@ function cardOf(
     ...(changed ? { changedInRange: true as const } : {}),
     ...(name ? { name } : {}),
     file: card.file_path,
-    lines: card.start_line !== null ? `${card.start_line}-${card.end_line ?? card.start_line}` : null,
+    lines:
+      card.start_line !== null
+        ? `${card.start_line}-${card.end_line ?? card.start_line}`
+        : null,
     qualifiedName: card.qualified_name,
     ...(card.signature ? { signature: card.signature.slice(0, 200) } : {}),
     ...(doc ? { docstring: doc } : {}),
-    ...(s.facts.decorator_names.length ? { decorators: s.facts.decorator_names } : {}),
+    ...(s.facts.decorator_names.length
+      ? { decorators: s.facts.decorator_names }
+      : {}),
     ...(s.cluster ? { cluster: s.cluster } : {}),
     ...(s.triage?.visibility ? { visibility: s.triage.visibility } : {}),
     ...(s.triage?.nested ? { nested: true as const } : {}),
@@ -1001,7 +1290,7 @@ function cardOf(
     candidates: [],
     reason,
     ...(s.docs?.length ? { docs: s.docs } : {}),
-    ...extra,
+    ...extra
   };
 }
 
@@ -1011,10 +1300,13 @@ function cardOf(
  * (CBM's ANY method, as for a URL it saw only as text, or only HTTP_CALLS reaching it).
  */
 function unhandledRouteCause(s: ExtractedSymbol): string {
-  if (s.declaredAs === "external") return "The graph marks this route external: another host's URL this code calls, not a route it serves";
-  if (s.declaredAs === "openapi") return "The graph has this route only from an OpenAPI file that declares it (source openapi): nothing in the code is shown serving it";
+  if (s.declaredAs === "external")
+    return "The graph marks this route external: another host's URL this code calls, not a route it serves";
+  if (s.declaredAs === "openapi")
+    return "The graph has this route only from an OpenAPI file that declares it (source openapi): nothing in the code is shown serving it";
   const file = s.card.file_path;
-  if (!file || TEST_PATH.test(file)) return "No HANDLES edge reaches this route and it has no file of its own in product code";
+  if (!file || TEST_PATH.test(file))
+    return "No HANDLES edge reaches this route and it has no file of its own in product code";
   const why = /^__route__ANY__/.test(s.card.qualified_name)
     ? "the analyzer gives it the method ANY, as for a URL it saw only as text"
     : "only HTTP_CALLS reach it";
@@ -1022,7 +1314,9 @@ function unhandledRouteCause(s: ExtractedSymbol): string {
 }
 
 /** The files a range renamed, old path to new (git's `-M` reading), for the matcher to follow. */
-export function renamesOf(changes: Pick<CodeChanges, "deleted"> | null | undefined): RenameMap | undefined {
+export function renamesOf(
+  changes: Pick<CodeChanges, "deleted"> | null | undefined
+): RenameMap | undefined {
   if (!changes?.deleted?.size) return undefined;
   const out = new Map<string, string>();
   for (const [from, to] of changes.deleted) if (to) out.set(from, to);
@@ -1030,21 +1324,32 @@ export function renamesOf(changes: Pick<CodeChanges, "deleted"> | null | undefin
 }
 
 /** Plan the element changes. Relationships are planned after the adds are validated ({@link planRelationships}). */
-export function planElements(extraction: ExtractionGraph, existing: ChangesetGraph, options: PlanOptions): ElementPlan {
+export function planElements(
+  extraction: ExtractionGraph,
+  existing: ChangesetGraph,
+  options: PlanOptions
+): ElementPlan {
   const { project } = extraction;
   const layers = options.layers?.length ? new Set(options.layers) : null;
   // The one matcher (#2351): an element naming a file the range renamed pairs with the symbol at its new path (#2107).
   const renames = renamesOf(options.changes);
   const index = indexExisting(existing, { renames });
   // A route's keys: as the graph reads it, and under each router prefix its file declares (#2159).
-  const readPrefixes = routerPrefixReader((file) => options.fileText?.(file) ?? null);
-  const prefixesOf = (file: string | null): string[] => (file && options.fileText ? readPrefixes(file) : []);
-  const routeKeysOf = (s: ExtractedSymbol): string[] => routeKeysWithPrefixes(routeKey(s.card.name), prefixesOf(s.card.file_path));
+  const readPrefixes = routerPrefixReader(
+    (file) => options.fileText?.(file) ?? null
+  );
+  const prefixesOf = (file: string | null): string[] =>
+    file && options.fileText ? readPrefixes(file) : [];
+  const routeKeysOf = (s: ExtractedSymbol): string[] =>
+    routeKeysWithPrefixes(routeKey(s.card.name), prefixesOf(s.card.file_path));
   // Taken: every existing id, and the id each existing element's name derives today. An element
   // made under an earlier id rule sits at another id than its name gives now (`tier1status` for
   // "Tier1Status"); without the second set a new symbol of that name would take the id the old
   // element's name maps to, and the model would hold both under one name.
-  const taken = new Set([...index.byId.keys(), ...index.live.map((e) => extractedElementId(e.layer, e.type, e.name))]);
+  const taken = new Set([
+    ...index.byId.keys(),
+    ...index.live.map((e) => extractedElementId(e.layer, e.type, e.name))
+  ]);
   const plan: ElementPlan = {
     adds: [],
     updates: [],
@@ -1062,43 +1367,91 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     elementOf: new Map(),
     descriptions: {},
     byRule: new Map(),
-    tally: { recorded: 0, modelled: 0, outsideLayers: 0, ruleNone: 0, ruleStaged: 0, suggested: 0, open: 0, untouched: 0 },
+    tally: {
+      recorded: 0,
+      modelled: 0,
+      outsideLayers: 0,
+      ruleNone: 0,
+      ruleStaged: 0,
+      suggested: 0,
+      open: 0,
+      untouched: 0
+    }
   };
   const tally = (b: TallyBucket) => plan.tally[b]++;
   // A symbol the run's layers leave out: counted, itemised with why (listed under outsideLayers), never silent.
   const leaveOut = (s: ExtractedSymbol, layerNames: string[], why: string) => {
     plan.outsideLayers++;
     tally("outsideLayers");
-    plan.leftOutByLayers.push({ symbol: sourceSymbolOf(s), file: s.card.file_path, label: s.card.label, layers: layerNames, why });
+    plan.leftOutByLayers.push({
+      symbol: sourceSymbolOf(s),
+      file: s.card.file_path,
+      label: s.card.label,
+      layers: layerNames,
+      why
+    });
   };
   // With a range whose changed lines are known, a test case the range didn't change is left alone:
   // its file changed, but it didn't (#1364). Without the lines every test case of a changed file is the range's.
-  const rangeLines = options.changes?.hunks && !options.changes.hunksError ? options.changes : null;
-  const untouchedTest = (s: ExtractedSymbol) => !!rangeLines && s.card.label === TEST_CASE_LABEL && !symbolChangedInRange(s, rangeLines.hunks, rangeLines);
+  const rangeLines =
+    options.changes?.hunks && !options.changes.hunksError
+      ? options.changes
+      : null;
+  const untouchedTest = (s: ExtractedSymbol) =>
+    !!rangeLines &&
+    s.card.label === TEST_CASE_LABEL &&
+    !symbolChangedInRange(s, rangeLines.hunks, rangeLines);
   const ruleDecided = (rule: string): RuleDecided => {
     const name = projectRuleName(rule);
-    return plan.byRule.get(name) ?? plan.byRule.set(name, { none: [], staged: [], updated: [] }).get(name)!;
+    return (
+      plan.byRule.get(name) ??
+      plan.byRule.set(name, { none: [], staged: [], updated: [] }).get(name)!
+    );
   };
   const matched = new Set<string>();
   const hunks = options.changes?.hunks;
-  const cardFor = (s: ExtractedSymbol, kind: UndecidedKind, reason: string, extra: Partial<UndecidedCard> = {}) => {
+  const cardFor = (
+    s: ExtractedSymbol,
+    kind: UndecidedKind,
+    reason: string,
+    extra: Partial<UndecidedCard> = {}
+  ) => {
     // A member's owner: the element its class is, when the class (which sorts before it) has one.
-    const cut = s.card.label === "Method" ? s.qualifiedName.lastIndexOf(".") : -1;
-    const owner = cut > 0 ? plan.elementOf.get(s.qualifiedName.slice(0, cut)) : undefined;
-    return cardOf(s, kind, reason, { ...(owner ? { owner } : {}), ...extra }, hunks, options.changes ?? undefined);
+    const cut =
+      s.card.label === "Method" ? s.qualifiedName.lastIndexOf(".") : -1;
+    const owner =
+      cut > 0 ? plan.elementOf.get(s.qualifiedName.slice(0, cut)) : undefined;
+    return cardOf(
+      s,
+      kind,
+      reason,
+      { ...(owner ? { owner } : {}), ...extra },
+      hunks,
+      options.changes ?? undefined
+    );
   };
   const notElements = options.notElements ?? new Set<string>();
   // The candidate deletes before the adds are known, for a rule's add to check against (matching is settled before the cards are made).
   let early: CandidateDelete[] | undefined;
   const goneEarly = () =>
-    (early ??= candidateDeletes(extraction, index, new Set([...matchOf.values()].map((e) => e.id)), [], options, layers, { count: 0 }).filter((d) => d.symbol));
+    (early ??= candidateDeletes(
+      extraction,
+      index,
+      new Set([...matchOf.values()].map((e) => e.id)),
+      [],
+      options,
+      layers,
+      { count: 0 }
+    ).filter((d) => d.symbol));
   const env = containerEnv(extraction.symbols);
   /** Adds of infrastructure symbols, by their merge key (`layer.type|label|name`), so the same name merges into one. */
   const mergedAdds = new Map<string, PlannedElement>();
 
   // Stable order, so names that collide are qualified the same way each run.
   const symbols = [...extraction.symbols].sort(
-    (a, b) => (a.card.file_path ?? "").localeCompare(b.card.file_path ?? "") || a.qualifiedName.localeCompare(b.qualifiedName)
+    (a, b) =>
+      (a.card.file_path ?? "").localeCompare(b.card.file_path ?? "") ||
+      a.qualifiedName.localeCompare(b.qualifiedName)
   );
 
   // Match symbols to elements in two passes, each element to one symbol: first by the symbol's
@@ -1112,13 +1465,26 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   const ambiguousWith = new Map<ExtractedSymbol, string>();
   let currentKey: string | null = null;
   // `shared`: the element names this very place, so another symbol it names doesn't make it taken (#2156).
-  const pick = (candidates: GraphElement[] | undefined, prefer?: (e: GraphElement) => boolean, shared = false): GraphElement | "claimed" | undefined => {
+  const pick = (
+    candidates: GraphElement[] | undefined,
+    prefer?: (e: GraphElement) => boolean,
+    shared = false
+  ): GraphElement | "claimed" | undefined => {
     if (!candidates?.length) return undefined;
-    const free = shared ? candidates : candidates.filter((e) => !claimed.has(e.id) || (currentKey !== null && claimed.get(e.id) === currentKey));
+    const free = shared
+      ? candidates
+      : candidates.filter(
+          (e) =>
+            !claimed.has(e.id) ||
+            (currentKey !== null && claimed.get(e.id) === currentKey)
+        );
     if (!free.length) return "claimed";
     return (prefer && free.find(prefer)) ?? free[0];
   };
-  const tryLookups = (s: ExtractedSymbol, lookups: Array<() => GraphElement | "claimed" | undefined>): void => {
+  const tryLookups = (
+    s: ExtractedSymbol,
+    lookups: Array<() => GraphElement | "claimed" | undefined>
+  ): void => {
     currentKey = mergeKey(s);
     for (const lookup of lookups) {
       const hit = lookup();
@@ -1140,18 +1506,32 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     const file = s.card.file_path;
     const route = parseRouteName(s.card.name);
     const keys = route
-      ? routeKeysOf(s).flatMap((key) => [file ? index.matcher.byRoute(file, key) : index.matcher.byRouteAnyFile(key), index.matcher.byAttributes(key)])
+      ? routeKeysOf(s).flatMap((key) => [
+          file
+            ? index.matcher.byRoute(file, key)
+            : index.matcher.byRouteAnyFile(key),
+          index.matcher.byAttributes(key)
+        ])
       : [file ? index.matcher.bySymbol(file, s.card.name) : []];
     return keys.find((k) => k.length)?.[0]?.element.id;
   };
   const strongSpellings = (s: ExtractedSymbol) => {
     const symbol = sourceSymbolOf(s);
-    return [symbol, ...symbolSpellings(s.qualifiedName, s.card.name, project)].filter(
-      (sp, i, all) => all.indexOf(sp) === i && (sp === symbol || sp !== s.card.name)
+    return [
+      symbol,
+      ...symbolSpellings(s.qualifiedName, s.card.name, project)
+    ].filter(
+      (sp, i, all) =>
+        all.indexOf(sp) === i && (sp === symbol || sp !== s.card.name)
     );
   };
   const sameNameIn = new Map<string, number>();
-  for (const s of symbols) if (s.card.file_path) sameNameIn.set(`${s.card.file_path}#${sourceSymbolOf(s)}`, (sameNameIn.get(`${s.card.file_path}#${sourceSymbolOf(s)}`) ?? 0) + 1);
+  for (const s of symbols)
+    if (s.card.file_path)
+      sameNameIn.set(
+        `${s.card.file_path}#${sourceSymbolOf(s)}`,
+        (sameNameIn.get(`${s.card.file_path}#${sourceSymbolOf(s)}`) ?? 0) + 1
+      );
   // A describe block is not a test case: an element naming its title is not that block's (#1589), so
   // a sketch named for a suite stays unmatched, and the candidate deletes say no test has the title.
   for (const s of symbols) {
@@ -1164,7 +1544,14 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     const sole = (sameNameIn.get(`${file}#${own}`) ?? 0) <= 1;
     tryLookups(
       s,
-      strongSpellings(s).map((sp) => () => pick(elementsOf(index.matcher.bySymbol(file, sp)), undefined, sole && sp === own))
+      strongSpellings(s).map(
+        (sp) => () =>
+          pick(
+            elementsOf(index.matcher.bySymbol(file, sp)),
+            undefined,
+            sole && sp === own
+          )
+      )
     );
   }
   // The element each merge key's symbols matched by their own location, for the same name declared
@@ -1183,22 +1570,44 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     const route = parseRouteName(card.name);
     const lookups: Array<() => GraphElement | "claimed" | undefined> = [];
     const key = mergeKey(s);
-    if (key && matchedByKey.has(key)) lookups.push(() => pick([matchedByKey.get(key)!]));
+    if (key && matchedByKey.has(key))
+      lookups.push(() => pick([matchedByKey.get(key)!]));
     if (route) {
       const keys = routeKeysOf(s);
       const exact = (e: GraphElement) => e.attributes.http_path === route.path;
-      for (const key of keys) lookups.push(() => pick(elementsOf(file ? index.matcher.byRoute(file, key) : index.matcher.byRouteAnyFile(key))));
-      for (const key of keys) lookups.push(() => pick(elementsOf(index.matcher.byAttributes(key)), exact));
+      for (const key of keys)
+        lookups.push(() =>
+          pick(
+            elementsOf(
+              file
+                ? index.matcher.byRoute(file, key)
+                : index.matcher.byRouteAnyFile(key)
+            )
+          )
+        );
+      for (const key of keys)
+        lookups.push(() =>
+          pick(elementsOf(index.matcher.byAttributes(key)), exact)
+        );
     } else if (file && sourceSymbolOf(s) !== card.name) {
-      lookups.push(() => pick(elementsOf(index.matcher.bySymbol(file, card.name))));
+      lookups.push(() =>
+        pick(elementsOf(index.matcher.bySymbol(file, card.name)))
+      );
     }
     // A symbol the plan names, decided as the type of the model's element the plan updates, is that element as built (#2190).
-    const plannedId = file ? options.plannedBy?.get(decisionKey(file, sourceSymbolOf(s))) : undefined;
+    const plannedId = file
+      ? options.plannedBy?.get(decisionKey(file, sourceSymbolOf(s)))
+      : undefined;
     if (plannedId && tier0?.kind === "decide") {
       const decidedTier = tier0;
       lookups.push(() => {
         const e = index.byId.get(plannedId);
-        return e && e.status !== "deleted" && e.layer === decidedTier.layer && e.type === decidedTier.type ? pick([e], undefined, true) : undefined;
+        return e &&
+          e.status !== "deleted" &&
+          e.layer === decidedTier.layer &&
+          e.type === decidedTier.type
+          ? pick([e], undefined, true)
+          : undefined;
       });
     }
     if (tier0?.kind === "decide") {
@@ -1206,11 +1615,23 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       // infrastructure element may name other files already: the same table in another schema.
       const decided = tier0;
       lookups.push(() => {
-        const id = extractedElementId(decided.layer, decided.type, decided.name?.trim() || baseNameOf(s));
+        const id = extractedElementId(
+          decided.layer,
+          decided.type,
+          decided.name?.trim() || baseNameOf(s)
+        );
         // An element made before the id rules changed keeps the id of its day (`tier1status` for
         // "Tier1Status"): find it by its name under an id that differs only by hyphens.
-        const byId = index.byId.get(id) ?? elementUnderEarlierId(id, baseNameOf(s), index.live);
-        if (!byId || byId.status === "deleted" || byId.layer !== decided.layer || byId.type !== decided.type || (codeLocations(byId).length && !key)) {
+        const byId =
+          index.byId.get(id) ??
+          elementUnderEarlierId(id, baseNameOf(s), index.live);
+        if (
+          !byId ||
+          byId.status === "deleted" ||
+          byId.layer !== decided.layer ||
+          byId.type !== decided.type ||
+          (codeLocations(byId).length && !key)
+        ) {
           return undefined;
         }
         return pick([byId]);
@@ -1231,8 +1652,16 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     if (!owner || owner.layer !== "api" || owner.type !== "operation") continue;
     const method = owner.attributes?.http_method;
     const p = owner.attributes?.http_path;
-    if (typeof method === "string" && method.toUpperCase() !== route.method.toUpperCase()) continue;
-    if (typeof p === "string" && normPath(p) !== normPath(s.routePath ?? route.path)) continue;
+    if (
+      typeof method === "string" &&
+      method.toUpperCase() !== route.method.toUpperCase()
+    )
+      continue;
+    if (
+      typeof p === "string" &&
+      normPath(p) !== normPath(s.routePath ?? route.path)
+    )
+      continue;
     matchOf.set(s, owner);
     ambiguousWith.delete(s);
   }
@@ -1246,8 +1675,16 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     const file = card.file_path;
     const symbol = sourceSymbolOf(s);
     // What a matched or ambiguous symbol is compared with: the decision, else the suggested type.
-    const decided = tier0?.kind === "decide" ? tier0 : suggestion && s.tier0?.kind === "decide" ? s.tier0 : null;
-    const spellings = [symbol, ...symbolSpellings(s.qualifiedName, card.name, project)];
+    const decided =
+      tier0?.kind === "decide"
+        ? tier0
+        : suggestion && s.tier0?.kind === "decide"
+          ? s.tier0
+          : null;
+    const spellings = [
+      symbol,
+      ...symbolSpellings(s.qualifiedName, card.name, project)
+    ];
     const match = matchOf.get(s);
 
     // Someone decided it is not an element: neither staged nor carded, unless it has one now.
@@ -1259,10 +1696,20 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
 
     // A rejected symbol is not an element, ambiguous or not.
     // A decide item on this one card is the agent saying it is its own element: the card's own advice for an ambiguous one (#1877).
-    const ambiguous = !match && tier0?.kind !== "reject" && !isCardDecision(tier0) && !(suggestion?.as === "none") ? ambiguousWith.get(s) : undefined;
+    const ambiguous =
+      !match &&
+      tier0?.kind !== "reject" &&
+      !isCardDecision(tier0) &&
+      !(suggestion?.as === "none")
+        ? ambiguousWith.get(s)
+        : undefined;
     if (ambiguous) {
       if (decided && !inLayers(decided.layer, layers)) {
-        leaveOut(s, [decided.layer], `its name matches an element another symbol matched, and ${decided.layer}.${decided.type} (${decided.rule}) is in a layer this run does not cover`);
+        leaveOut(
+          s,
+          [decided.layer],
+          `its name matches an element another symbol matched, and ${decided.layer}.${decided.type} (${decided.rule}) is in a layer this run does not cover`
+        );
         continue;
       }
       plan.undecided.push(
@@ -1271,9 +1718,13 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
           "ambiguous",
           `Its name also matches ${ambiguous}, which another symbol already matched. If it is a separate element, stage it under its own symbol; if it is that one, add this location to it.`,
           {
-            candidates: decided ? [`${decided.layer}.${decided.type}`] : (suggestion?.candidates ?? []),
-            ...(s.tier0 && s.tier0.kind !== "reject" ? { rule: s.tier0.rule } : {}),
-            ...(suggestion ? { suggestion } : {}),
+            candidates: decided
+              ? [`${decided.layer}.${decided.type}`]
+              : (suggestion?.candidates ?? []),
+            ...(s.tier0 && s.tier0.kind !== "reject"
+              ? { rule: s.tier0.rule }
+              : {}),
+            ...(suggestion ? { suggestion } : {})
           }
         )
       );
@@ -1289,7 +1740,9 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       // otherwise it is a suggested update (#1492).
       const staged = !!tier0 || !!s.acceptedUpdate;
       // The agent's rule that decided it, so the run reports what it covered.
-      const decidedBy = isProjectRule(tier0?.rule) ? tier0!.rule : s.acceptedUpdate;
+      const decidedBy = isProjectRule(tier0?.rule)
+        ? tier0!.rule
+        : s.acceptedUpdate;
       const recordUpdate = () => {
         if (staged && decidedBy && isProjectRule(decidedBy)) {
           const d = ruleDecided(decidedBy);
@@ -1299,11 +1752,16 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       const updates = staged ? plan.updates : plan.suggestedUpdates;
       // A symbol whose file the range renamed: its element's location moves to the new path (#2107),
       // whether or not the range changed its lines (a pure rename has no hunks).
-      const movedHere = !!renames && codeLocations(match).some((l) => renames.get(l.file) === file);
+      const movedHere =
+        !!renames &&
+        codeLocations(match).some((l) => renames.get(l.file) === file);
       if (!decided) {
         // An infrastructure symbol no rule decided, matched through its merge key (the same kind
         // and name in another file, such as a kustomize overlay): one more location on its element.
-        const located = (mergeKey(s) || movedHere) && inLayers(match.layer, layers) ? locationField(match, s, symbol, spellings, renames) : undefined;
+        const located =
+          (mergeKey(s) || movedHere) && inLayers(match.layer, layers)
+            ? locationField(match, s, symbol, spellings, renames)
+            : undefined;
         if (!located) {
           plan.modelled++;
           continue;
@@ -1311,7 +1769,8 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         const fields = { source_reference: located };
         const earlier = updates.find((u) => u.id === match.id);
         if (earlier) mergeUpdate(earlier, fields);
-        else updates.push({ id: match.id, layer: match.layer, fields, symbol: s });
+        else
+          updates.push({ id: match.id, layer: match.layer, fields, symbol: s });
         recordUpdate();
         continue;
       }
@@ -1324,23 +1783,46 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         }
         // Merged infrastructure symbols share an element: report its retyping once.
         if (!plan.retyped.some((r) => r.id === match.id)) {
-          plan.retyped.push({ id: match.id, currentType: `${match.layer}.${match.type}`, decidedType: `${decided.layer}.${decided.type}`, rule: decided.rule, file, symbol });
+          plan.retyped.push({
+            id: match.id,
+            currentType: `${match.layer}.${match.type}`,
+            decidedType: `${decided.layer}.${decided.type}`,
+            rule: decided.rule,
+            file,
+            symbol
+          });
         }
         continue;
       }
       if (!inLayers(decided.layer, layers)) {
-        leaveOut(s, [decided.layer], `its element is ${match.id} and ${decided.rule} gives ${decided.layer}.${decided.type}, in a layer this run does not cover`);
+        leaveOut(
+          s,
+          [decided.layer],
+          `its element is ${match.id} and ${decided.rule} gives ${decided.layer}.${decided.type}, in a layer this run does not cover`
+        );
         continue;
       }
       if (untouchedTest(s) && !movedHere) {
         plan.unchanged++;
         continue;
       }
-      const fields = changedFields(match, s, symbol, spellings, decided.layer, decided.type, options.extractedDescriptions ?? {}, siblingsOf(env, s), renames);
-      if (staged && typeof fields.description === "string") plan.descriptions[match.id] = fields.description;
+      const fields = changedFields(
+        match,
+        s,
+        symbol,
+        spellings,
+        decided.layer,
+        decided.type,
+        options.extractedDescriptions ?? {},
+        siblingsOf(env, s),
+        renames
+      );
+      if (staged && typeof fields.description === "string")
+        plan.descriptions[match.id] = fields.description;
       const earlier = updates.find((u) => u.id === match.id);
       if (earlier && Object.keys(fields).length) mergeUpdate(earlier, fields);
-      else if (Object.keys(fields).length) updates.push({ id: match.id, layer: match.layer, fields, symbol: s });
+      else if (Object.keys(fields).length)
+        updates.push({ id: match.id, layer: match.layer, fields, symbol: s });
       else plan.unchanged++;
       if (Object.keys(fields).length) recordUpdate();
       continue;
@@ -1349,7 +1831,11 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     // A project rule may say a route nothing handles is not an element; otherwise it is a card.
     if (s.unhandled && tier0?.kind !== "reject") {
       if (layers && !layers.has("api")) {
-        leaveOut(s, ["api"], "a route nothing handles is an api.operation candidate, and the api layer is not one this run covers");
+        leaveOut(
+          s,
+          ["api"],
+          "a route nothing handles is an api.operation candidate, and the api layer is not one this run covers"
+        );
         continue;
       }
       plan.undecided.push(
@@ -1376,12 +1862,23 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       }
       const hint = s.labelDefault;
       const layerOf = (type: string) => type.split(".")[0];
-      const suggestedLayers = suggestion ? (suggestion.candidates ?? [suggestion.as]).filter((a) => a !== "none").map(layerOf) : [];
+      const suggestedLayers = suggestion
+        ? (suggestion.candidates ?? [suggestion.as])
+            .filter((a) => a !== "none")
+            .map(layerOf)
+        : [];
       // A card whose suggestion is in the run's layers belongs to it. One whose suggestion is elsewhere, or that nothing
       // suggests a type for, is left out of a layer-scoped run, itemised with why so the agent can check it (#1581).
-      const relevant = layers ? suggestedLayers.some((l) => layers.has(l)) : true;
+      const relevant = layers
+        ? suggestedLayers.some((l) => layers.has(l))
+        : true;
       if (!relevant) {
-        const from = suggestion?.source === "label-default" ? `its label's default type (${suggestion.as}, ${suggestion.rule})` : suggestion ? `${suggestion.rule}'s suggestion (${suggestion.as === "narrow" ? (suggestion.candidates ?? []).join(", ") : suggestion.as})` : "";
+        const from =
+          suggestion?.source === "label-default"
+            ? `its label's default type (${suggestion.as}, ${suggestion.rule})`
+            : suggestion
+              ? `${suggestion.rule}'s suggestion (${suggestion.as === "narrow" ? (suggestion.candidates ?? []).join(", ") : suggestion.as})`
+              : "";
         leaveOut(
           s,
           [...new Set(suggestedLayers)],
@@ -1392,7 +1889,13 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         continue;
       }
       if (!suggestion) {
-        plan.undecided.push(cardFor(s, "no-rule", `No Tier-0 rule or node-mapping default covers this ${card.label}: decide whether it is a model element, and which.`));
+        plan.undecided.push(
+          cardFor(
+            s,
+            "no-rule",
+            `No Tier-0 rule or node-mapping default covers this ${card.label}: decide whether it is a model element, and which.`
+          )
+        );
         tally("open");
       } else if (suggestion.source === "label-default") {
         // No rule covers it: the node mapping's default type for its label is the card's suggestion, low confidence. The card
@@ -1408,24 +1911,49 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         tally("suggested");
       } else if (suggestion.as === "narrow") {
         plan.undecided.push(
-          cardFor(s, "narrowed", `Rule ${suggestion.rule} narrows it to these types; choosing needs judgment.`, {
-            candidates: (suggestion.candidates ?? []).filter((c) => !layers || layers.has(layerOf(c))),
-            rule: suggestion.rule,
-            suggestion,
-          })
+          cardFor(
+            s,
+            "narrowed",
+            `Rule ${suggestion.rule} narrows it to these types; choosing needs judgment.`,
+            {
+              candidates: (suggestion.candidates ?? []).filter(
+                (c) => !layers || layers.has(layerOf(c))
+              ),
+              rule: suggestion.rule,
+              suggestion
+            }
+          )
         );
         tally("open");
       } else {
         // The attributes accepting it would record when the agent gives none (a test sketch's status): shown, so the agent decides on them (#2108).
         const dot = suggestion.as.indexOf(".");
-        const defaults = dot > 0 ? deriveAttributes(suggestion.as.slice(0, dot), suggestion.as.slice(dot + 1), s, siblingsOf(env, s)).defaults : {};
-        const shown: Suggestion = Object.keys(defaults).length ? { ...suggestion, attributes: defaults } : suggestion;
-        const methodNote = suggestion.as === "api.operation" && parseRouteName(card.name)?.method === "ANY"
-          ? " The analyzer gives this route the method ANY (no method seen), which http_method does not take: accepting it records no http_method. Read the code for the method and decide with attributes: {http_method: GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS|TRACE}, or leave it out if the route answers every method."
-          : "";
-        const attributesNote = methodNote + (shown.attributes
-          ? ` Accepting it records ${Object.entries(shown.attributes).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ")} (a default, not read from the code): decide with attributes to give your own.`
-          : "");
+        const defaults =
+          dot > 0
+            ? deriveAttributes(
+                suggestion.as.slice(0, dot),
+                suggestion.as.slice(dot + 1),
+                s,
+                siblingsOf(env, s)
+              ).defaults
+            : {};
+        const shown: Suggestion = Object.keys(defaults).length
+          ? { ...suggestion, attributes: defaults }
+          : suggestion;
+        const methodNote =
+          suggestion.as === "api.operation" &&
+          parseRouteName(card.name)?.method === "ANY"
+            ? " The analyzer gives this route the method ANY (no method seen), which http_method does not take: accepting it records no http_method. Read the code for the method and decide with attributes: {http_method: GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS|TRACE}, or leave it out if the route answers every method."
+            : "";
+        const attributesNote =
+          methodNote +
+          (shown.attributes
+            ? ` Accepting it records ${Object.entries(shown.attributes)
+                .map(([k, v]) => `${k}: ${JSON.stringify(v)}`)
+                .join(
+                  ", "
+                )} (a default, not read from the code): decide with attributes to give your own.`
+            : "");
         plan.undecided.push(
           cardFor(
             s,
@@ -1433,7 +1961,14 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
             suggestion.as === "none"
               ? `Rule ${suggestion.rule} suggests it is not a model element (${suggestion.confidence} confidence). A suggestion, not a decision: read the code, then decide.`
               : `Rule ${suggestion.rule} suggests ${suggestion.as} (${suggestion.confidence} confidence). A suggestion, not a decision: read the code, then decide.${attributesNote}`,
-            { candidates: suggestion.as === "none" ? [] : [suggestion.as], rule: suggestion.rule, suggestion: shown, ...(hint && suggestion.as === "none" ? { hint, hintFrom: `label-default:${card.label}` } : {}) }
+            {
+              candidates: suggestion.as === "none" ? [] : [suggestion.as],
+              rule: suggestion.rule,
+              suggestion: shown,
+              ...(hint && suggestion.as === "none"
+                ? { hint, hintFrom: `label-default:${card.label}` }
+                : {})
+            }
           )
         );
         tally("suggested");
@@ -1452,7 +1987,11 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
 
     // Decided, and not modelled yet: an add.
     if (!inLayers(tier0.layer, layers)) {
-      leaveOut(s, [tier0.layer], `${tier0.rule} decides ${tier0.layer}.${tier0.type}, in a layer this run does not cover`);
+      leaveOut(
+        s,
+        [tier0.layer],
+        `${tier0.rule} decides ${tier0.layer}.${tier0.type}, in a layer this run does not cover`
+      );
       continue;
     }
     // A test case of a changed file that the range didn't change: not this range's to stage.
@@ -1468,7 +2007,10 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       if (moved.length) {
         plan.undecided.push(
           movedCard(
-            cardFor(s, "suggested", `Rule ${tier0.rule} decides ${types[0]}.`, { candidates: types, rule: tier0.rule }),
+            cardFor(s, "suggested", `Rule ${tier0.rule} decides ${types[0]}.`, {
+              candidates: types,
+              rule: tier0.rule
+            }),
             moved
           )
         );
@@ -1480,7 +2022,17 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     if (card.label === TEST_CASE_LABEL && file && !isCardDecision(tier0)) {
       const renamed = renamedFromOf(file, symbol, goneEarly());
       if (renamed.length) {
-        plan.undecided.push(renamedCard(cardFor(s, "suggested", `Rule ${tier0.rule} decides ${tier0.layer}.${tier0.type}.`, { candidates: [`${tier0.layer}.${tier0.type}`], rule: tier0.rule }), renamed));
+        plan.undecided.push(
+          renamedCard(
+            cardFor(
+              s,
+              "suggested",
+              `Rule ${tier0.rule} decides ${tier0.layer}.${tier0.type}.`,
+              { candidates: [`${tier0.layer}.${tier0.type}`], rule: tier0.rule }
+            ),
+            renamed
+          )
+        );
         tally("open");
         continue;
       }
@@ -1506,17 +2058,30 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     const mergeAs = mergeKey(s);
     const mergedInto = mergeAs ? mergedAdds.get(mergeAs) : undefined;
     if (mergedInto) {
-      if (file && !mergedInto.sourceReference?.locations?.some((l) => l.file === file && l.symbol === symbol)) {
+      if (
+        file &&
+        !mergedInto.sourceReference?.locations?.some(
+          (l) => l.file === file && l.symbol === symbol
+        )
+      ) {
         mergedInto.sourceReference = {
           provenance: "extracted",
-          locations: [...(mergedInto.sourceReference?.locations ?? []), { file, symbol }],
+          locations: [
+            ...(mergedInto.sourceReference?.locations ?? []),
+            { file, symbol }
+          ]
         };
       }
       plan.elementOf.set(s.qualifiedName, mergedInto.id);
       tally(isAgentDecision(tier0) ? "ruleStaged" : "suggested");
       continue;
     }
-    const { facts, defaults, defaulted } = deriveAttributes(tier0.layer, tier0.type, s, siblingsOf(env, s));
+    const { facts, defaults, defaulted } = deriveAttributes(
+      tier0.layer,
+      tier0.type,
+      s,
+      siblingsOf(env, s)
+    );
     // The name a decide item on this card gave the element (#1867), else the one the code gives.
     const base = tier0.name?.trim() || baseNameOf(s);
     const name = uniqueName(base, s, tier0.layer, tier0.type, taken);
@@ -1533,14 +2098,28 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       // What the agent gave (a decide item's attributes) fills what the code can't; the code's own facts win.
       attributes: { ...defaults, ...(tier0.attributes ?? {}), ...facts },
       // A placeholder the agent's own attributes replaced is theirs, not made up.
-      ...(defaulted?.filter((k) => !(tier0.attributes && k in tier0.attributes)).length
-        ? { defaulted: defaulted.filter((k) => !(tier0.attributes && k in tier0.attributes)) }
+      ...(defaulted?.filter((k) => !(tier0.attributes && k in tier0.attributes))
+        .length
+        ? {
+            defaulted: defaulted.filter(
+              (k) => !(tier0.attributes && k in tier0.attributes)
+            )
+          }
         : {}),
-      ...(file ? { sourceReference: { provenance: "extracted" as const, locations: [{ file, symbol }] } } : {}),
+      ...(file
+        ? {
+            sourceReference: {
+              provenance: "extracted" as const,
+              locations: [{ file, symbol }]
+            }
+          }
+        : {}),
       symbol: s,
-      rule: tier0.rule,
+      rule: tier0.rule
     };
-    const near = sameFileElements(index.live, file, symbol, [`${tier0.layer}.${tier0.type}`]);
+    const near = sameFileElements(index.live, file, symbol, [
+      `${tier0.layer}.${tier0.type}`
+    ]);
     if (near.length) add.sameFile = near;
     plan.adds.push(add);
     if (isProjectRule(tier0.rule)) ruleDecided(tier0.rule).staged.push(id);
@@ -1550,33 +2129,73 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   }
 
   const outside = { count: 0 };
-  plan.candidateDeletes = candidateDeletes(extraction, index, matched, plan.adds, options, layers, outside);
+  plan.candidateDeletes = candidateDeletes(
+    extraction,
+    index,
+    matched,
+    plan.adds,
+    options,
+    layers,
+    outside
+  );
   plan.outsideRange = outside.count;
-  plan.undecided = renamedFromEvidence(movedFromEvidence(plan.undecided, plan.candidateDeletes), plan.candidateDeletes).map((card) => {
-    if (card.kind === "group" || card.kind === "decision-record" || card.kind === "unhandled-route") return card;
-    const near = sameFileElements(index.live, card.file, card.symbol, cardTypes(card));
-    return near.length ? { ...card, sameFile: near, reason: `${card.reason} ${sameFileNote(card.symbol, card.file!, near, true)}` } : card;
+  plan.undecided = renamedFromEvidence(
+    movedFromEvidence(plan.undecided, plan.candidateDeletes),
+    plan.candidateDeletes
+  ).map((card) => {
+    if (
+      card.kind === "group" ||
+      card.kind === "decision-record" ||
+      card.kind === "unhandled-route"
+    )
+      return card;
+    const near = sameFileElements(
+      index.live,
+      card.file,
+      card.symbol,
+      cardTypes(card)
+    );
+    return near.length
+      ? {
+          ...card,
+          sameFile: near,
+          reason: `${card.reason} ${sameFileNote(card.symbol, card.file!, near, true)}`
+        }
+      : card;
   });
 
   // Decision records: cards for the agent's motivation elements, and the retired ones.
   if (extraction.decisions?.length) {
-    const decisions = planDecisionRecords(extraction.decisions, index.live, project, {
-      layers,
-      changes: options.changes ?? null,
-      rejected: (file, symbol) => notElements.has(decisionKey(file, symbol)),
-    });
+    const decisions = planDecisionRecords(
+      extraction.decisions,
+      index.live,
+      project,
+      {
+        layers,
+        changes: options.changes ?? null,
+        rejected: (file, symbol) => notElements.has(decisionKey(file, symbol))
+      }
+    );
     plan.undecided.push(...decisions.cards);
     plan.tally.open += decisions.cards.length;
     plan.skipped += decisions.skipped;
     plan.outsideLayers += decisions.outsideLayers;
     plan.leftOutByLayers.push(...decisions.leftOut);
     const listed = new Set(plan.candidateDeletes.map((d) => d.id));
-    plan.candidateDeletes.push(...decisions.candidateDeletes.filter((d) => !listed.has(d.id)));
+    plan.candidateDeletes.push(
+      ...decisions.candidateDeletes.filter((d) => !listed.has(d.id))
+    );
     plan.candidateDeletes.sort((a, b) => a.id.localeCompare(b.id));
-    plan.decisions = { cards: decisions.cards.length, modelled: decisions.modelled, retired: decisions.retired };
+    plan.decisions = {
+      cards: decisions.cards.length,
+      modelled: decisions.modelled,
+      retired: decisions.retired
+    };
   }
   // Files that read like decision records CBM made no record of: listed to check, never carded.
-  const candidates = (extraction.decisionCandidates ?? []).filter((c) => !NOT_PROJECT_RECORD.test(c.file));
+  const candidates = (extraction.decisionCandidates ?? []).filter(
+    (c) => !NOT_PROJECT_RECORD.test(c.file)
+  );
   if (candidates.length) plan.decisionCandidates = candidates;
   plan.undecided = sortCards(plan.undecided);
   return plan;
@@ -1586,13 +2205,19 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
  * The elements of a type that name a file under other symbols (#2089, #2156): a symbol next to them may be one more
  * location of one, or a second element of its own (two in a file are legitimate). Evidence for the agent, never a match.
  */
-export function sameFileElements(live: readonly GraphElement[], file: string | null, symbol: string, types: readonly string[]): SameFileElement[] {
+export function sameFileElements(
+  live: readonly GraphElement[],
+  file: string | null,
+  symbol: string,
+  types: readonly string[]
+): SameFileElement[] {
   if (!file || !types.length) return [];
   let byFile = fileIndexes.get(live);
   if (!byFile) {
     byFile = new Map();
     for (const e of live) {
-      for (const f of new Set(codeLocations(e).map((l) => l.file))) (byFile.get(f) ?? byFile.set(f, []).get(f)!).push(e);
+      for (const f of new Set(codeLocations(e).map((l) => l.file)))
+        (byFile.get(f) ?? byFile.set(f, []).get(f)!).push(e);
     }
     fileIndexes.set(live, byFile);
   }
@@ -1602,20 +2227,37 @@ export function sameFileElements(live: readonly GraphElement[], file: string | n
     if (!types.some((t) => t === type || t === `${e.layer}.*`)) continue;
     const here = codeLocations(e).filter((l) => l.file === file);
     if (here.some((l) => l.symbol === symbol)) continue;
-    out.push({ id: e.id, type, symbols: [...new Set(here.flatMap((l) => (l.symbol ? [l.symbol] : [])))] });
+    out.push({
+      id: e.id,
+      type,
+      symbols: [...new Set(here.flatMap((l) => (l.symbol ? [l.symbol] : [])))]
+    });
   }
   return out.sort((a, b) => a.id.localeCompare(b.id)).slice(0, 5);
 }
 
 /** The live elements by the files they name, built once per model read. */
-const fileIndexes = new WeakMap<readonly GraphElement[], Map<string, GraphElement[]>>();
+const fileIndexes = new WeakMap<
+  readonly GraphElement[],
+  Map<string, GraphElement[]>
+>();
 
 /** What to tell the agent about a symbol that sits beside elements of its type in one file. */
-export function sameFileNote(symbol: string, file: string, near: readonly SameFileElement[], short = false): string {
+export function sameFileNote(
+  symbol: string,
+  file: string,
+  near: readonly SameFileElement[],
+  short = false
+): string {
   if (short) {
     return `Beside ${near[0].id}${near.length > 1 ? ` and ${near.length - 1} more` : ""} in this file (sameFile): if it is one more location of ${near[0].id}, model_update it with sourceFile ${file} and sourceSymbol "${symbol}"; if not, two elements in one file are fine.`;
   }
-  const names = near.map((n) => `${n.id}${n.symbols.length ? ` (names ${n.symbols.join(", ")})` : ""}`).join("; ");
+  const names = near
+    .map(
+      (n) =>
+        `${n.id}${n.symbols.length ? ` (names ${n.symbols.join(", ")})` : ""}`
+    )
+    .join("; ");
   return (
     `${symbol} is in ${file}, where ${names} already name${near.length === 1 ? "s" : ""} other symbols: if it is one more location of ` +
     `${near[0].id}, model_update it with sourceFile ${file} and sourceSymbol "${symbol}" instead of adding a second element; ` +
@@ -1628,7 +2270,12 @@ export function sameFileNote(symbol: string, file: string, near: readonly SameFi
  * candidate deletes): the symbol probably moved (#2260). Needs the types, so a symbol nothing says a type for is never
  * matched on its name alone. Evidence for the agent, never a match.
  */
-function movedFromOf(file: string | null, symbol: string, types: readonly string[], gone: readonly CandidateDelete[]): CandidateDelete[] {
+function movedFromOf(
+  file: string | null,
+  symbol: string,
+  types: readonly string[],
+  gone: readonly CandidateDelete[]
+): CandidateDelete[] {
   if (!file || !types.length) return [];
   return gone.filter(
     (d) =>
@@ -1640,22 +2287,40 @@ function movedFromOf(file: string | null, symbol: string, types: readonly string
 }
 
 /** The types a card's suggestion and candidates name. */
-function cardTypes(card: Pick<UndecidedCard, "candidates" | "suggestion">): string[] {
-  const suggested = card.suggestion && card.suggestion.as !== "none" && card.suggestion.as !== "narrow" ? [card.suggestion.as] : [];
+function cardTypes(
+  card: Pick<UndecidedCard, "candidates" | "suggestion">
+): string[] {
+  const suggested =
+    card.suggestion &&
+    card.suggestion.as !== "none" &&
+    card.suggestion.as !== "narrow"
+      ? [card.suggestion.as]
+      : [];
   return [...new Set([...card.candidates, ...suggested])];
 }
 
 /** What a card says when a symbol of its name and type may be the one an element names in another file. */
-function movedCard(card: UndecidedCard, moved: readonly CandidateDelete[]): UndecidedCard {
+function movedCard(
+  card: UndecidedCard,
+  moved: readonly CandidateDelete[]
+): UndecidedCard {
   const first = moved[0];
-  const names = moved.map((d) => `${d.id} (names it in ${d.file}: ${d.evidence})`).join("; ");
+  const names = moved
+    .map((d) => `${d.id} (names it in ${d.file}: ${d.evidence})`)
+    .join("; ");
   return {
     ...card,
     kind: "ambiguous",
-    movedFrom: moved.map((d) => ({ id: d.id, type: `${d.layer}.${d.type}`, file: d.file, symbol: d.symbol!, evidence: d.evidence })),
+    movedFrom: moved.map((d) => ({
+      id: d.id,
+      type: `${d.layer}.${d.type}`,
+      file: d.file,
+      symbol: d.symbol!,
+      evidence: d.evidence
+    })),
     reason:
       `May be ${names} moved: update it (model_update ${first.id} with sourceFile ${card.file} and sourceSymbol "${card.symbol}") rather than add a second element; ` +
-      `if this is a separate symbol, decide this card as its own element. Evidence, not a match: read the code, then decide. (Without it: ${card.reason})`,
+      `if this is a separate symbol, decide this card as its own element. Evidence, not a match: read the code, then decide. (Without it: ${card.reason})`
   };
 }
 
@@ -1665,19 +2330,26 @@ function movedCard(card: UndecidedCard, moved: readonly CandidateDelete[]): Unde
  * element's update, as `ambiguous` so a bulk acceptance of suggestions doesn't add a second element beside it; the
  * candidate delete names the card. Evidence only: the agent updates the element, or decides the card as its own element.
  */
-export function movedFromEvidence(cards: UndecidedCard[], deletes: CandidateDelete[]): UndecidedCard[] {
+export function movedFromEvidence(
+  cards: UndecidedCard[],
+  deletes: CandidateDelete[]
+): UndecidedCard[] {
   const gone = deletes.filter((d) => d.symbol);
   if (!gone.length) return cards;
   return cards.map((card) => {
     // A card made from a rule's add (movedCard already) has its evidence: only the candidate delete is left to name it.
     const moved = card.movedFrom
       ? gone.filter((d) => card.movedFrom!.some((m) => m.id === d.id))
-      : card.kind === "suggested" || card.kind === "no-rule" || card.kind === "narrowed"
+      : card.kind === "suggested" ||
+          card.kind === "no-rule" ||
+          card.kind === "narrowed"
         ? movedFromOf(card.file, card.symbol, cardTypes(card), gone)
         : [];
     if (!moved.length) return card;
     for (const d of moved) {
-      if (!d.movedTo) d.detail += " A card for the same symbol in another file may be it moved (movedTo): update this element to the new file rather than deleting it, or name its id in acceptDeletes to delete it anyway.";
+      if (!d.movedTo)
+        d.detail +=
+          " A card for the same symbol in another file may be it moved (movedTo): update this element to the new file rather than deleting it, or name its id in acceptDeletes to delete it anyway.";
       (d.movedTo ??= []).push({ cardId: card.cardId, file: card.file });
     }
     return card.movedFrom ? card : movedCard(card, moved);
@@ -1685,7 +2357,11 @@ export function movedFromEvidence(cards: UndecidedCard[], deletes: CandidateDele
 }
 
 /** The candidate deletes (test sketches whose title is gone) whose `renamedTo` names this test. */
-function renamedFromOf(file: string, title: string, gone: readonly CandidateDelete[]): Array<{ d: CandidateDelete; why: "near" | "only-unpaired" }> {
+function renamedFromOf(
+  file: string,
+  title: string,
+  gone: readonly CandidateDelete[]
+): Array<{ d: CandidateDelete; why: "near" | "only-unpaired" }> {
   return gone.flatMap((d) => {
     const to = d.renamedTo?.find((r) => r.file === file && r.symbol === title);
     return to ? [{ d, why: to.why }] : [];
@@ -1693,16 +2369,24 @@ function renamedFromOf(file: string, title: string, gone: readonly CandidateDele
 }
 
 /** What a test card says when a sketch whose title is gone may be it under an older title. */
-function renamedCard(card: UndecidedCard, renamed: ReadonlyArray<{ d: CandidateDelete; why: "near" | "only-unpaired" }>): UndecidedCard {
+function renamedCard(
+  card: UndecidedCard,
+  renamed: ReadonlyArray<{ d: CandidateDelete; why: "near" | "only-unpaired" }>
+): UndecidedCard {
   const first = renamed[0].d;
   return {
     ...card,
     kind: "ambiguous",
-    renamedFrom: renamed.map(({ d, why }) => ({ id: d.id, file: d.file, symbol: d.symbol!, why })),
+    renamedFrom: renamed.map(({ d, why }) => ({
+      id: d.id,
+      file: d.file,
+      symbol: d.symbol!,
+      why
+    })),
     reason:
       `May be ${renamed.map(({ d, why }) => `${d.id} (titled "${d.symbol}" in ${d.file}${why === "only-unpaired" ? "; the only test no element names, beside the only sketch whose title is gone" : ""})`).join("; ")} renamed: ` +
       `update it (model_update ${first.id} with sourceFile ${card.file} and sourceSymbol "${card.symbol}") rather than add a second sketch; ` +
-      `if this is a separate test, decide this card as its own element. Evidence, not a match: read the test, then decide. (Without it: ${card.reason})`,
+      `if this is a separate test, decide this card as its own element. Evidence, not a match: read the test, then decide. (Without it: ${card.reason})`
   };
 }
 
@@ -1710,11 +2394,15 @@ function renamedCard(card: UndecidedCard, renamed: ReadonlyArray<{ d: CandidateD
  * A test card that a candidate delete's `renamedTo` names (a sketch whose title is gone, #2057) says so, as `ambiguous`,
  * so a bulk acceptance of suggestions doesn't add a second sketch beside the renamed one. Evidence only.
  */
-export function renamedFromEvidence(cards: UndecidedCard[], deletes: CandidateDelete[]): UndecidedCard[] {
+export function renamedFromEvidence(
+  cards: UndecidedCard[],
+  deletes: CandidateDelete[]
+): UndecidedCard[] {
   const gone = deletes.filter((d) => d.renamedTo?.length);
   if (!gone.length) return cards;
   return cards.map((card) => {
-    if (card.renamedFrom || card.label !== TEST_CASE_LABEL || !card.file) return card;
+    if (card.renamedFrom || card.label !== TEST_CASE_LABEL || !card.file)
+      return card;
     const renamed = renamedFromOf(card.file, card.symbol, gone);
     return renamed.length ? renamedCard(card, renamed) : card;
   });
@@ -1730,13 +2418,19 @@ export function needsAttributesCard(
   hunks?: Map<string, LineRanges>,
   seeds?: Pick<CodeChanges, "seeds" | "lineRuleFiles">
 ): UndecidedCard {
-  const suggestedAttributes = suggestAttributes(add.layer, add.type, add.symbol).filter((a) => !(a.attribute in add.attributes));
+  const suggestedAttributes = suggestAttributes(
+    add.layer,
+    add.type,
+    add.symbol
+  ).filter((a) => !(a.attribute in add.attributes));
   return cardOf(
     add.symbol,
     "needs-attributes",
     `Rule ${add.rule} decided ${add.layer}.${add.type}, but its attributes don't validate: ${errors
       .map((e) => e.replace(/^Element '[^']*':\s*/, ""))
-      .join("; ")}. Stage it with valid attributes (model_add with proposed.name gives it proposed.id), or reject it if it is not an element.${
+      .join(
+        "; "
+      )}. Stage it with valid attributes (model_add with proposed.name gives it proposed.id), or reject it if it is not an element.${
       suggestedAttributes.length
         ? ` Tier 0 suggests ${suggestedAttributes.map((a) => `${a.attribute}=${a.value} (${a.evidence})`).join("; ")}: a suggestion, read the code and decide.`
         : ""
@@ -1750,8 +2444,8 @@ export function needsAttributesCard(
         name: modelAddName(add.name) ?? add.name,
         id: add.id,
         attributes: add.attributes,
-        ...(suggestedAttributes.length ? { suggestedAttributes } : {}),
-      },
+        ...(suggestedAttributes.length ? { suggestedAttributes } : {})
+      }
     },
     hunks,
     seeds
@@ -1768,7 +2462,10 @@ function lineSpan(card: UndecidedCard): [number, number] | null {
  * members that are changed cards themselves (a class whose only edits are in a changed method)
  * loses changedInRange, so only the member says it changed.
  */
-export function attributeChangedLines(cards: UndecidedCard[], hunks?: Map<string, LineRanges>): UndecidedCard[] {
+export function attributeChangedLines(
+  cards: UndecidedCard[],
+  hunks?: Map<string, LineRanges>
+): UndecidedCard[] {
   if (!hunks) return cards;
   const flagged = cards.filter((c) => c.changedInRange && c.file);
   return cards.map((card) => {
@@ -1777,16 +2474,28 @@ export function attributeChangedLines(cards: UndecidedCard[], hunks?: Map<string
     const own = lineSpan(card);
     if (!ranges || ranges === "all" || !own) return card;
     const members = flagged
-      .filter((m) => m !== card && m.file === card.file && m.qualifiedName.startsWith(card.qualifiedName + "."))
+      .filter(
+        (m) =>
+          m !== card &&
+          m.file === card.file &&
+          m.qualifiedName.startsWith(card.qualifiedName + ".")
+      )
       .map(lineSpan)
       .filter((span): span is [number, number] => span !== null);
     if (!members.length) return card;
-    const inMember = (line: number) => members.some(([a, b]) => line >= a && line <= b);
+    const inMember = (line: number) =>
+      members.some(([a, b]) => line >= a && line <= b);
     const ownChange = ranges.some(([a, b, deletion]) => {
       // A deletion inside the card stays with it: the line it follows may be a member's last,
       // but what was removed (a member, say) was the container's.
-      if (deletion) return a >= own[0] && a < own[1] && !members.some(([m0, m1]) => a >= m0 && a < m1);
-      for (let line = Math.max(a, own[0]); line <= Math.min(b, own[1]); line++) if (!inMember(line)) return true;
+      if (deletion)
+        return (
+          a >= own[0] &&
+          a < own[1] &&
+          !members.some(([m0, m1]) => a >= m0 && a < m1)
+        );
+      for (let line = Math.max(a, own[0]); line <= Math.min(b, own[1]); line++)
+        if (!inMember(line)) return true;
       return false;
     });
     if (ownChange) return card;
@@ -1838,23 +2547,41 @@ export interface Tier1Decided {
  * (matching by decided type and id, naming, attributes, validation, `elementOf` and so
  * relationships). The rule says it is Tier 1's, so it never retypes a modelled element.
  */
-export function withTier1Decided(extraction: ExtractionGraph, decided: ReadonlyMap<string, Tier1Decided>): ExtractionGraph {
+export function withTier1Decided(
+  extraction: ExtractionGraph,
+  decided: ReadonlyMap<string, Tier1Decided>
+): ExtractionGraph {
   if (!decided.size) return extraction;
   return {
     ...extraction,
     symbols: extraction.symbols.map((s) => {
       const d = decided.get(s.card.id);
-      return d ? { ...s, tier0: { kind: "decide" as const, layer: d.layer, type: d.type, rule: d.rule, confidence: "medium" as const } } : s;
-    }),
+      return d
+        ? {
+            ...s,
+            tier0: {
+              kind: "decide" as const,
+              layer: d.layer,
+              type: d.type,
+              rule: d.rule,
+              confidence: "medium" as const
+            }
+          }
+        : s;
+    })
   };
 }
 
 /** The cards with Tier 1's hint on those it was asked about (by card id), sorted with the accept band first. */
-export function withTier1Hints(cards: UndecidedCard[], hints: ReadonlyMap<string, Tier1Hint>): UndecidedCard[] {
+export function withTier1Hints(
+  cards: UndecidedCard[],
+  hints: ReadonlyMap<string, Tier1Hint>
+): UndecidedCard[] {
   if (!hints.size) return cards;
   return sortCards(
     cards.map((c) => {
-      const hint = (c.kind === "narrowed" || c.kind === "no-rule") && hints.get(c.cardId);
+      const hint =
+        (c.kind === "narrowed" || c.kind === "no-rule") && hints.get(c.cardId);
       return hint ? { ...c, tier1: hint } : c;
     })
   );
@@ -1870,19 +2597,25 @@ export function withTier1Hints(cards: UndecidedCard[], hints: ReadonlyMap<string
  * is its own element, and for a rejected one.
  */
 function mergeKey(s: ExtractedSymbol): string | null {
-  if (!INFRA_LABELS.has(s.card.label) || s.tier0?.kind === "reject") return null;
-  if (s.tier0?.kind !== "decide") return `undecided|${s.card.label}|${s.card.name}`;
+  if (!INFRA_LABELS.has(s.card.label) || s.tier0?.kind === "reject")
+    return null;
+  if (s.tier0?.kind !== "decide")
+    return `undecided|${s.card.label}|${s.card.name}`;
   return `${s.tier0.layer}.${s.tier0.type}|${s.card.label}|${s.card.name}`;
 }
 
 /** Fold another symbol's changed fields into an update of the same element: source locations add up. */
-function mergeUpdate(update: PlannedUpdate, fields: Record<string, unknown>): void {
+function mergeUpdate(
+  update: PlannedUpdate,
+  fields: Record<string, unknown>
+): void {
   for (const [k, v] of Object.entries(fields)) {
     const prior = update.fields[k] as SourceReference | undefined;
     if (k === "source_reference" && prior) {
       const locations = [...(prior.locations ?? [])];
       for (const l of (v as SourceReference).locations ?? []) {
-        if (!locations.some((x) => x.file === l.file && x.symbol === l.symbol)) locations.push(l);
+        if (!locations.some((x) => x.file === l.file && x.symbol === l.symbol))
+          locations.push(l);
       }
       update.fields[k] = { ...prior, locations } satisfies SourceReference;
     } else if (!(k in update.fields)) update.fields[k] = v;
@@ -1890,11 +2623,22 @@ function mergeUpdate(update: PlannedUpdate, fields: Record<string, unknown>): vo
 }
 
 /** A name whose id is free: the symbol's, else qualified by its file, else by its qualified name. */
-function uniqueName(base: string, s: ExtractedSymbol, layer: string, type: string, taken: Set<string>): string {
+function uniqueName(
+  base: string,
+  s: ExtractedSymbol,
+  layer: string,
+  type: string,
+  taken: Set<string>
+): string {
   const file = s.card.file_path ?? "";
   const stem = path.posix.basename(file).replace(/\.[^.]+$/, "");
   const dir = path.posix.dirname(file);
-  const options = [base, `${stem} ${base}`, `${dir}/${stem} ${base}`, s.card.qualified_name];
+  const options = [
+    base,
+    `${stem} ${base}`,
+    `${dir}/${stem} ${base}`,
+    s.card.qualified_name
+  ];
   for (const name of options) {
     if (!taken.has(extractedElementId(layer, type, name))) return name;
   }
@@ -1914,20 +2658,33 @@ function uniqueName(base: string, s: ExtractedSymbol, layer: string, type: strin
  * The element's source reference with this symbol's file and symbol added, or undefined when it
  * names them already.
  */
-function locationField(match: GraphElement, s: ExtractedSymbol, symbol: string, spellings: string[], renames?: RenameMap): SourceReference | undefined {
+function locationField(
+  match: GraphElement,
+  s: ExtractedSymbol,
+  symbol: string,
+  spellings: string[],
+  renames?: RenameMap
+): SourceReference | undefined {
   const file = s.card.file_path;
   const locations = codeLocations(match);
   // A route location counts with its parameters named or not (`GET /owners/{ownerId}`).
   const route = routeKey(s.card.name);
-  const names = (l: { symbol?: string }) => !!l.symbol && (spellings.includes(l.symbol) || (!!route && routeKey(l.symbol) === route));
-  if (!file || locations.some((l) => l.file === file && names(l))) return undefined;
+  const names = (l: { symbol?: string }) =>
+    !!l.symbol &&
+    (spellings.includes(l.symbol) || (!!route && routeKey(l.symbol) === route));
+  if (!file || locations.some((l) => l.file === file && names(l)))
+    return undefined;
   const ref = match.sourceReference;
   // A location in a file the range renamed to this one is this symbol's old place: it moves, it isn't kept beside the new one (#2107).
-  const moved = (l: { file?: string; symbol?: string }) => !!l.file && renames?.get(cleanFile(l.file)) === file && names(l);
+  const moved = (l: { file?: string; symbol?: string }) =>
+    !!l.file && renames?.get(cleanFile(l.file)) === file && names(l);
   return {
     provenance: ref?.provenance ?? "extracted",
-    locations: [...(ref?.locations ?? []).filter((l) => !moved(l)), { file, symbol }],
-    ...(ref?.repository ? { repository: ref.repository } : {}),
+    locations: [
+      ...(ref?.locations ?? []).filter((l) => !moved(l)),
+      { file, symbol }
+    ],
+    ...(ref?.repository ? { repository: ref.repository } : {})
   } satisfies SourceReference;
 }
 
@@ -1953,7 +2710,11 @@ function changedFields(
   // earlier run wrote: a description someone wrote is theirs.
   const description = describeDocstring(s.card.docstring);
   const current = match.description ?? "";
-  if (description && current !== description && (!current || current === extractedDescriptions[match.id])) {
+  if (
+    description &&
+    current !== description &&
+    (!current || current === extractedDescriptions[match.id])
+  ) {
     fields.description = description;
   }
   return fields;
@@ -1964,10 +2725,15 @@ function changedFields(
  * (`/owners/{}`), so paths compare with parameters and a trailing slash normalised, and methods
  * ignore case: `/owners/{ownerId}` and `get` are left as they are.
  */
-export function sameFact(key: string, current: unknown, fromCode: unknown): boolean {
+export function sameFact(
+  key: string,
+  current: unknown,
+  fromCode: unknown
+): boolean {
   if (typeof current === "string" && typeof fromCode === "string") {
     if (key === "http_path") return normPath(current) === normPath(fromCode);
-    if (key === "http_method") return current.toUpperCase() === fromCode.toUpperCase();
+    if (key === "http_method")
+      return current.toUpperCase() === fromCode.toUpperCase();
   }
   return current === fromCode;
 }
@@ -1981,19 +2747,36 @@ function candidateDeletes(
   layers: Set<string> | null,
   outside: { count: number }
 ): CandidateDelete[] {
-  const routes = new Set(extraction.routes.map(routeKey).filter((k): k is string => !!k));
-  const fileSymbols = new Map(Object.entries(extraction.fileSymbols).map(([f, s]) => [f, new Set(s)]));
+  const routes = new Set(
+    extraction.routes.map(routeKey).filter((k): k is string => !!k)
+  );
+  const fileSymbols = new Map(
+    Object.entries(extraction.fileSymbols).map(([f, s]) => [f, new Set(s)])
+  );
   const addAt = new Map<string, string>();
-  for (const a of adds) for (const l of a.sourceReference?.locations ?? []) addAt.set(`${l.file}#${l.symbol ?? ""}`, a.id);
+  for (const a of adds)
+    for (const l of a.sourceReference?.locations ?? [])
+      addAt.set(`${l.file}#${l.symbol ?? ""}`, a.id);
   const testFiles = new Set(extraction.testFiles ?? []);
-  const suiteTitles = new Map(Object.entries(extraction.testSuiteTitles ?? {}).map(([f, t]) => [f, new Set(t)]));
+  const suiteTitles = new Map(
+    Object.entries(extraction.testSuiteTitles ?? {}).map(([f, t]) => [
+      f,
+      new Set(t)
+    ])
+  );
   // The element each served route has: staged by this run, else one the model already names it by.
   const routeElement = new Map<string, string>();
-  for (const a of adds) for (const l of a.sourceReference?.locations ?? []) if (l.symbol && routeKey(l.symbol)) routeElement.set(routeKey(l.symbol)!, a.id);
+  for (const a of adds)
+    for (const l of a.sourceReference?.locations ?? [])
+      if (l.symbol && routeKey(l.symbol))
+        routeElement.set(routeKey(l.symbol)!, a.id);
   const replacements = (old: string, own: string): Partial<CandidateDelete> => {
     const found = scopedReplacements(old, [...routes]);
     const elementOf = (route: string) => {
-      const id = routeElement.get(route) ?? index.matcher.byRouteAnyFile(route).find((h) => h.element.id !== own)?.element.id;
+      const id =
+        routeElement.get(route) ??
+        index.matcher.byRouteAnyFile(route).find((h) => h.element.id !== own)
+          ?.element.id;
       return id && id !== own ? id : undefined;
     };
     if (found.length === 1) {
@@ -2011,15 +2794,37 @@ function candidateDeletes(
     let present = false;
     // A test element's title in a JS/TS test file whose every suite and case was read; only an
     // extracted element's, as a hand-written symbol may be prose that names no title.
-    const titled = e.layer === "testing" && e.sourceReference?.provenance === "extracted" ? testFiles : undefined;
+    const titled =
+      e.layer === "testing" && e.sourceReference?.provenance === "extracted"
+        ? testFiles
+        : undefined;
     for (const loc of locations) {
-      const verdict = judgeLocation(loc, options, fileSymbols, routes, addAt, titled, suiteTitles, e, replacements);
+      const verdict = judgeLocation(
+        loc,
+        options,
+        fileSymbols,
+        routes,
+        addAt,
+        titled,
+        suiteTitles,
+        e,
+        replacements
+      );
       if (verdict) gone ??= verdict;
       else present = true;
     }
-    if (gone && !present) out.push({ id: e.id, layer: e.layer, type: e.type, ...gone });
+    if (gone && !present)
+      out.push({ id: e.id, layer: e.layer, type: e.type, ...gone });
     // With a range, code in files it didn't touch is not judged: counted, so the run says so.
-    else if (options.changes && locations.every((l) => !options.changes!.changed.has(l.file) && !options.changes!.deleted.has(l.file))) outside.count++;
+    else if (
+      options.changes &&
+      locations.every(
+        (l) =>
+          !options.changes!.changed.has(l.file) &&
+          !options.changes!.deleted.has(l.file)
+      )
+    )
+      outside.count++;
   }
   renamedTestEvidence(out, extraction, index, options);
   return out.sort((a, b) => a.id.localeCompare(b.id));
@@ -2032,20 +2837,38 @@ function candidateDeletes(
  * so the agent updates the sketch's source symbol rather than deleting it and adding the test again.
  * Evidence, never a match: `acceptDeletes` with `all` leaves such a delete out.
  */
-function renamedTestEvidence(out: CandidateDelete[], extraction: ExtractionGraph, index: ExistingIndex, options: PlanOptions): void {
+function renamedTestEvidence(
+  out: CandidateDelete[],
+  extraction: ExtractionGraph,
+  index: ExistingIndex,
+  options: PlanOptions
+): void {
   const titlesByFile = extraction.testCaseTitles ?? {};
-  const fileNow = (d: CandidateDelete) => (d.evidence === "file-renamed" ? (options.changes?.deleted.get(d.file) ?? null) : d.file);
+  const fileNow = (d: CandidateDelete) =>
+    d.evidence === "file-renamed"
+      ? (options.changes?.deleted.get(d.file) ?? null)
+      : d.file;
   const sketches = out.filter(
-    (d) => d.layer === "testing" && d.type === "testcasesketch" && !!d.symbol && (d.evidence === "symbol-missing" || d.evidence === "file-renamed") && !!fileNow(d)
+    (d) =>
+      d.layer === "testing" &&
+      d.type === "testcasesketch" &&
+      !!d.symbol &&
+      (d.evidence === "symbol-missing" || d.evidence === "file-renamed") &&
+      !!fileNow(d)
   );
   const missingIn = new Map<string, number>();
-  for (const d of sketches) missingIn.set(fileNow(d)!, (missingIn.get(fileNow(d)!) ?? 0) + 1);
+  for (const d of sketches)
+    missingIn.set(fileNow(d)!, (missingIn.get(fileNow(d)!) ?? 0) + 1);
   for (const d of sketches) {
     const file = fileNow(d)!;
     const titles = titlesByFile[file];
     if (!titles?.length || titles.includes(d.symbol!)) continue;
-    const unpaired = titles.filter((t) => index.matcher.bySymbol(file, t).length === 0);
-    const found = renamedTitleCandidates(d.symbol!, unpaired, { onlyMissing: missingIn.get(file) === 1 });
+    const unpaired = titles.filter(
+      (t) => index.matcher.bySymbol(file, t).length === 0
+    );
+    const found = renamedTitleCandidates(d.symbol!, unpaired, {
+      onlyMissing: missingIn.get(file) === 1
+    });
     if (!found.length) continue;
     d.renamedTo = found.map((c) => ({ file, symbol: c.title, why: c.why }));
     const first = found[0];
@@ -2073,58 +2896,116 @@ function judgeLocation(
   element?: GraphElement,
   replacements?: (oldRoute: string, ownId: string) => Partial<CandidateDelete>
 ): Omit<CandidateDelete, "id" | "layer" | "type"> | null {
-  const base = { file: loc.file, ...(loc.symbol ? { symbol: loc.symbol } : {}) };
+  const base = {
+    file: loc.file,
+    ...(loc.symbol ? { symbol: loc.symbol } : {})
+  };
   const changes = options.changes;
   if (changes) {
     if (changes.deleted.has(loc.file)) {
       const to = changes.deleted.get(loc.file);
       if (to) {
-        const replacedBy = loc.symbol ? addAt.get(`${to}#${loc.symbol}`) : undefined;
-        return { ...base, evidence: "file-renamed", detail: `${loc.file} was renamed to ${to} in the range`, ...(replacedBy ? { replacedBy } : {}) };
+        const replacedBy = loc.symbol
+          ? addAt.get(`${to}#${loc.symbol}`)
+          : undefined;
+        return {
+          ...base,
+          evidence: "file-renamed",
+          detail: `${loc.file} was renamed to ${to} in the range`,
+          ...(replacedBy ? { replacedBy } : {})
+        };
       }
-      return { ...base, evidence: "file-deleted", detail: `${loc.file} was deleted in the range` };
+      return {
+        ...base,
+        evidence: "file-deleted",
+        detail: `${loc.file} was deleted in the range`
+      };
     }
     if (!changes.changed.has(loc.file)) return null;
   } else if (!options.fileExists(loc.file)) {
-    return { ...base, evidence: "file-missing", detail: `${loc.file} does not exist in the codebase` };
+    return {
+      ...base,
+      evidence: "file-missing",
+      detail: `${loc.file} does not exist in the codebase`
+    };
   }
   // Verify's own checks of what extraction makes no element from, so a reconcile proposes what verify
   // reports (#1557): a dependency the manifest no longer lists, and an operation an API description
   // no longer declares. Evidence for the agent, who decides.
   if (element) {
-    if (element.layer === "technology" && element.type === "systemsoftware" && DEPENDENCY_MANIFEST_FILE.test(loc.file)) {
-      if (manifestLists(loc.file, options.fileText?.(loc.file), loc.symbol) !== false) return null;
-      return { ...base, evidence: "symbol-missing", detail: `${loc.file} doesn't list ${loc.symbol} any more` };
+    if (
+      element.layer === "technology" &&
+      element.type === "systemsoftware" &&
+      DEPENDENCY_MANIFEST_FILE.test(loc.file)
+    ) {
+      if (
+        manifestLists(loc.file, options.fileText?.(loc.file), loc.symbol) !==
+        false
+      )
+        return null;
+      return {
+        ...base,
+        evidence: "symbol-missing",
+        detail: `${loc.file} doesn't list ${loc.symbol} any more`
+      };
     }
     const declared = declaredRouteOf(element, loc, routes);
-    if (declared) return { ...base, evidence: "symbol-missing", detail: `the API description ${loc.file} doesn't declare ${declared} any more` };
+    if (declared)
+      return {
+        ...base,
+        evidence: "symbol-missing",
+        detail: `the API description ${loc.file} doesn't declare ${declared} any more`
+      };
   }
   if (!loc.symbol) return null;
   // A sketch named for a describe block (its title is the suite's, with no test of that title).
-  if (titledFiles?.has(loc.file) && hasSymbol(suiteTitles?.get(loc.file), loc.symbol)) {
-    return { ...base, evidence: "symbol-missing", detail: `${loc.file} has a describe block titled ${loc.symbol}, but no test (it / test) with that title: a sketch is one test case` };
+  if (
+    titledFiles?.has(loc.file) &&
+    hasSymbol(suiteTitles?.get(loc.file), loc.symbol)
+  ) {
+    return {
+      ...base,
+      evidence: "symbol-missing",
+      detail: `${loc.file} has a describe block titled ${loc.symbol}, but no test (it / test) with that title: a sketch is one test case`
+    };
   }
   const route = routeKey(loc.symbol);
   if (route) {
     if (routes.has(route)) return null;
-    const replacement = element ? (replacements?.(route, element.id) ?? {}) : {};
+    const replacement = element
+      ? (replacements?.(route, element.id) ?? {})
+      : {};
     const hint = replacement.replacedByRoute
       ? `; the code has ${replacement.replacedByRoute}, which is it with segments added: if it is the same operation, move this element's relationships onto the element for it before deleting`
       : replacement.replacementCandidates
         ? `; the code has routes that are it with segments added (${replacement.replacementCandidates.join(", ")}): if one is the same operation, move this element's relationships onto its element before deleting`
         : "";
-    return { ...base, evidence: "symbol-missing", detail: `the code has no route ${loc.symbol}${hint}`, ...replacement };
+    return {
+      ...base,
+      evidence: "symbol-missing",
+      detail: `the code has no route ${loc.symbol}${hint}`,
+      ...replacement
+    };
   }
   // Only a name the code could declare can be checked; prose ("the layout loop") can't, except a
   // test title in a test file whose titles were all read.
   if (!/^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$/.test(loc.symbol)) {
-    if (!titledFiles?.has(loc.file) || hasSymbol(fileSymbols.get(loc.file), loc.symbol)) return null;
-    return { ...base, evidence: "symbol-missing", detail: `${loc.file} has no test titled ${loc.symbol}` };
+    if (
+      !titledFiles?.has(loc.file) ||
+      hasSymbol(fileSymbols.get(loc.file), loc.symbol)
+    )
+      return null;
+    return {
+      ...base,
+      evidence: "symbol-missing",
+      detail: `${loc.file} has no test titled ${loc.symbol}`
+    };
   }
   const symbols = fileSymbols.get(loc.file);
   if (hasSymbol(symbols, loc.symbol)) return null;
   const last = loc.symbol.split(".").pop()!.replace(/\$/g, "\\$");
-  const names = (text: string) => new RegExp(`(^|[^\\w$])${last}($|[^\\w$])`).test(text);
+  const names = (text: string) =>
+    new RegExp(`(^|[^\\w$])${last}($|[^\\w$])`).test(text);
   const text = options.fileText?.(loc.file) ?? null;
   if (text === null) {
     if (!symbols) return null; // not a file the analyzer reads symbols from, and unreadable
@@ -2135,20 +3016,35 @@ function judgeLocation(
     const oldPath = [...changes.deleted].find(([, to]) => to === loc.file)?.[0];
     const before = changes.fileAtBase(oldPath ?? loc.file);
     if (before === undefined) {
-      return { ...base, evidence: "symbol-missing", detail: `${loc.file} has no ${loc.symbol} (not among its symbols, and the name is not in the file); its text at the start of the range couldn't be read` };
+      return {
+        ...base,
+        evidence: "symbol-missing",
+        detail: `${loc.file} has no ${loc.symbol} (not among its symbols, and the name is not in the file); its text at the start of the range couldn't be read`
+      };
     }
     if (before === null || !names(before)) {
       return {
         ...base,
         evidence: "reference-never-matched",
         detail: `The model's reference to ${loc.symbol} matches nothing in ${loc.file}, and ${
-          before === null ? "the file didn't exist" : "the file didn't have it either"
-        } at the start of the range: the range didn't remove it, the reference was wrong before it`,
+          before === null
+            ? "the file didn't exist"
+            : "the file didn't have it either"
+        } at the start of the range: the range didn't remove it, the reference was wrong before it`
       };
     }
-    return { ...base, evidence: "symbol-missing", baseChecked: true, detail: `${loc.file} had ${loc.symbol} at the start of the range and doesn't now (not among its symbols, and the name is not in the file)` };
+    return {
+      ...base,
+      evidence: "symbol-missing",
+      baseChecked: true,
+      detail: `${loc.file} had ${loc.symbol} at the start of the range and doesn't now (not among its symbols, and the name is not in the file)`
+    };
   }
-  return { ...base, evidence: "symbol-missing", detail: `${loc.file} has no ${loc.symbol} (not among its symbols, and the name is not in the file)` };
+  return {
+    ...base,
+    evidence: "symbol-missing",
+    detail: `${loc.file} has no ${loc.symbol} (not among its symbols, and the name is not in the file)`
+  };
 }
 
 /**
@@ -2158,8 +3054,17 @@ function judgeLocation(
  * missing one means the description no longer declares it. A path item, the info block or the
  * document element isn't an operation and is never judged here (#1556).
  */
-function declaredRouteOf(element: GraphElement, loc: { file: string; symbol?: string }, routes: Set<string>): string | null {
-  if (element.layer !== "api" || element.type !== "operation" || !/\.(ya?ml|json)$/i.test(loc.file)) return null;
+function declaredRouteOf(
+  element: GraphElement,
+  loc: { file: string; symbol?: string },
+  routes: Set<string>
+): string | null {
+  if (
+    element.layer !== "api" ||
+    element.type !== "operation" ||
+    !/\.(ya?ml|json)$/i.test(loc.file)
+  )
+    return null;
   if (loc.symbol && routeKey(loc.symbol)) return null; // judged as a route below
   const method = element.attributes?.http_method;
   const path = element.attributes?.http_path;
@@ -2174,10 +3079,19 @@ function declaredRouteOf(element: GraphElement, loc: { file: string; symbol?: st
  * added segments are returned, so `/proposals` is a closer match for `/projects/{}/proposals` than for
  * `/projects/{}/checkouts/{}/proposals`. Evidence for a candidate delete, never a decision (#1559).
  */
-export function scopedReplacements(old: string, served: readonly string[]): string[] {
+export function scopedReplacements(
+  old: string,
+  served: readonly string[]
+): string[] {
   const split = (key: string) => {
     const at = key.indexOf(" ");
-    return { method: key.slice(0, at), segments: key.slice(at + 1).split("/").filter(Boolean) };
+    return {
+      method: key.slice(0, at),
+      segments: key
+        .slice(at + 1)
+        .split("/")
+        .filter(Boolean)
+    };
   };
   const from = split(old);
   const found: Array<{ key: string; extra: number }> = [];
@@ -2185,14 +3099,28 @@ export function scopedReplacements(old: string, served: readonly string[]): stri
     const key = routeKey(spelling);
     if (!key || key === old) continue;
     const to = split(key);
-    if (to.method !== from.method || to.segments.length <= from.segments.length || !from.segments.length) continue;
-    if (to.segments[to.segments.length - 1] !== from.segments[from.segments.length - 1]) continue;
+    if (
+      to.method !== from.method ||
+      to.segments.length <= from.segments.length ||
+      !from.segments.length
+    )
+      continue;
+    if (
+      to.segments[to.segments.length - 1] !==
+      from.segments[from.segments.length - 1]
+    )
+      continue;
     let next = 0;
-    for (const segment of to.segments) if (next < from.segments.length && segment === from.segments[next]) next++;
-    if (next === from.segments.length) found.push({ key, extra: to.segments.length - from.segments.length });
+    for (const segment of to.segments)
+      if (next < from.segments.length && segment === from.segments[next])
+        next++;
+    if (next === from.segments.length)
+      found.push({ key, extra: to.segments.length - from.segments.length });
   }
   const least = Math.min(...found.map((f) => f.extra));
-  return [...new Set(found.filter((f) => f.extra === least).map((f) => f.key))].sort();
+  return [
+    ...new Set(found.filter((f) => f.extra === least).map((f) => f.key))
+  ].sort();
 }
 
 // ---------------------------------------------------------------------------
@@ -2294,10 +3222,15 @@ const MAX_CANDIDATES = 5;
  */
 export function packageOf(file: string): string | null {
   const f = file.replace(/\\/g, "/");
-  const root = /^((?:[^/]+\/)*?(?:packages|apps|libs|services|modules|plugins)\/[^/]+)\//.exec(f);
+  const root =
+    /^((?:[^/]+\/)*?(?:packages|apps|libs|services|modules|plugins)\/[^/]+)\//.exec(
+      f
+    );
   if (root) return root[1];
   const parts = f.split("/").slice(0, -1);
-  const at = parts.findIndex((seg) => /^(?:__tests__|tests?|spec|e2e)$/.test(seg));
+  const at = parts.findIndex((seg) =>
+    /^(?:__tests__|tests?|spec|e2e)$/.test(seg)
+  );
   return at > 0 ? parts.slice(0, at).join("/") : null;
 }
 
@@ -2325,27 +3258,59 @@ export function testedStem(file: string): string | null {
  * changed. A link between untouched symbols that only share a changed file is not the range's.
  * Without the analyzer's seeds nothing says which symbols changed, so every link counts.
  */
-export function linkTouchesRange(r: Pick<PlannedRelationship, "evidence">, changes: Pick<CodeChanges, "seeds" | "changed">): boolean {
+export function linkTouchesRange(
+  r: Pick<PlannedRelationship, "evidence">,
+  changes: Pick<CodeChanges, "seeds" | "changed">
+): boolean {
   const seeds = changes.seeds;
   if (!seeds) return true;
   const ev = r.evidence;
   if (!ev) return true;
-  if (!ev.sites.length) return !ev.sourceFiles?.length || ev.sourceFiles.some((f) => changes.changed.has(f));
+  if (!ev.sites.length)
+    return (
+      !ev.sourceFiles?.length ||
+      ev.sourceFiles.some((f) => changes.changed.has(f))
+    );
   const fileLevel = ev.kind === "edge:IMPORTS";
   return ev.sites.some(
     (site) =>
       seeds.has(site.from) ||
       seeds.has(site.to) ||
-      (fileLevel && !!site.fromFile && !!site.toFile && changes.changed.has(site.fromFile) && changes.changed.has(site.toFile))
+      (fileLevel &&
+        !!site.fromFile &&
+        !!site.toFile &&
+        changes.changed.has(site.fromFile) &&
+        changes.changed.has(site.toFile))
   );
 }
 
 const LANGUAGE_FAMILIES: Record<string, string> = {
-  ts: "js", tsx: "js", js: "js", jsx: "js", mjs: "js", cjs: "js", mts: "js", cts: "js",
-  py: "python", java: "jvm", kt: "jvm", scala: "jvm", groovy: "jvm", go: "go", rs: "rust", rb: "ruby", cs: "dotnet", php: "php",
+  ts: "js",
+  tsx: "js",
+  js: "js",
+  jsx: "js",
+  mjs: "js",
+  cjs: "js",
+  mts: "js",
+  cts: "js",
+  py: "python",
+  java: "jvm",
+  kt: "jvm",
+  scala: "jvm",
+  groovy: "jvm",
+  go: "go",
+  rs: "rust",
+  rb: "ruby",
+  cs: "dotnet",
+  php: "php"
 };
 /** Edges that are calls or reads of a symbol, which never cross from one language to another. */
-const CALL_LIKE_EDGES: ReadonlySet<string> = new Set(["CALLS", "USAGE", "WRITES", "READS"]);
+const CALL_LIKE_EDGES: ReadonlySet<string> = new Set([
+  "CALLS",
+  "USAGE",
+  "WRITES",
+  "READS"
+]);
 
 /** Key of a call between two symbols, as {@link weakCallKeys} holds it. */
 const callKey = (from: string, to: string): string => `${from}\n${to}`;
@@ -2354,12 +3319,19 @@ const callKey = (from: string, to: string): string => `${from}\n${to}`;
  * The calls the index resolved by name alone, with nothing to corroborate them (the call gate's
  * verdict, as the links' `name-matched`): from-symbol and to-symbol of each, for {@link impactedElements}.
  */
-export function weakCallKeys(extraction: Pick<ExtractionGraph, "edges" | "config">): Set<string> {
+export function weakCallKeys(
+  extraction: Pick<ExtractionGraph, "edges" | "config">
+): Set<string> {
   const gate = extraction.config.callGate ?? null;
   const out = new Set<string>();
   if (!gate) return out;
   for (const e of extraction.edges) {
-    if (e.evidence && gate.edges.includes(e.type) && !callEdgeVerdict(e.evidence, gate).keep) out.add(callKey(e.from.qualifiedName, e.to.qualifiedName));
+    if (
+      e.evidence &&
+      gate.edges.includes(e.type) &&
+      !callEdgeVerdict(e.evidence, gate).keep
+    )
+      out.add(callKey(e.from.qualifiedName, e.to.qualifiedName));
   }
   return out;
 }
@@ -2407,18 +3379,29 @@ export function planRelationships(
   // edge whose end is a file (an import, a test-file link) attaches to the one element declared
   // there: this run's top-level declarations, else what the model already sources in the file.
   // A file that declares none, or several, takes no such edge.
-  const add = (m: Map<string, Set<string>>, file: string, id: string) => (m.get(file) ?? m.set(file, new Set()).get(file)!).add(id);
+  const add = (m: Map<string, Set<string>>, file: string, id: string) =>
+    (m.get(file) ?? m.set(file, new Set()).get(file)!).add(id);
   const declaredIn = new Map<string, Set<string>>();
   for (const s of extraction.symbols) {
     const id = elementOf.get(s.qualifiedName);
     const file = s.card.file_path;
-    if (!id || !file || s.card.parent_class || s.card.label === "Method" || parseRouteName(s.card.name)) continue;
+    if (
+      !id ||
+      !file ||
+      s.card.parent_class ||
+      s.card.label === "Method" ||
+      parseRouteName(s.card.name)
+    )
+      continue;
     add(declaredIn, file, id);
   }
   const sourcedIn = new Map<string, Set<string>>();
-  for (const e of index.live) for (const loc of codeLocations(e)) add(sourcedIn, loc.file, e.id);
+  for (const e of index.live)
+    for (const loc of codeLocations(e)) add(sourcedIn, loc.file, e.id);
   const soleElementOf = (file: string | null): string | undefined => {
-    const here = file ? (declaredIn.get(file) ?? sourcedIn.get(file)) : undefined;
+    const here = file
+      ? (declaredIn.get(file) ?? sourcedIn.get(file))
+      : undefined;
     return here?.size === 1 ? [...here][0] : undefined;
   };
   // The element that owns a file's other symbols (#1162, #1181): the one element sourced there,
@@ -2429,15 +3412,23 @@ export function planRelationships(
   const fileOwner = (file: string | null): string | undefined => {
     if (!file) return undefined;
     if (ownerCache.has(file)) return ownerCache.get(file);
-    const here = [...new Set([...(declaredIn.get(file) ?? []), ...(sourcedIn.get(file) ?? [])])].filter((id) => elements.has(id));
+    const here = [
+      ...new Set([
+        ...(declaredIn.get(file) ?? []),
+        ...(sourcedIn.get(file) ?? [])
+      ])
+    ].filter((id) => elements.has(id));
     const owner = pickOwner(file, here);
     ownerCache.set(file, owner);
     return owner;
   };
   const pickOwner = (file: string, here: string[]): string | undefined => {
-    const implementing = here.filter((id) => elements.get(id)!.layer === "application");
+    const implementing = here.filter(
+      (id) => elements.get(id)!.layer === "application"
+    );
     const stem = toKebabCase(path.posix.basename(file).replace(/\.[^.]+$/, ""));
-    const named = (ids: string[]) => ids.filter((id) => id.split(".").slice(2).join(".") === stem);
+    const named = (ids: string[]) =>
+      ids.filter((id) => id.split(".").slice(2).join(".") === stem);
     const owner =
       here.length === 1
         ? here[0]
@@ -2454,13 +3445,19 @@ export function planRelationships(
   // symbol with no element of its own counts as this element and as no other element of its file: a
   // function or class that shares the file contains nothing of it (#2019).
   const wholeFile = new Map<string, Set<string>>();
-  for (const e of index.live) for (const loc of codeLocations(e)) if (!loc.symbol) add(wholeFile, loc.file, e.id);
+  for (const e of index.live)
+    for (const loc of codeLocations(e))
+      if (!loc.symbol) add(wholeFile, loc.file, e.id);
   const moduleOwner = (file: string | null): string | undefined => {
-    const here = file ? [...(wholeFile.get(file) ?? [])].filter((id) => elements.has(id)) : [];
+    const here = file
+      ? [...(wholeFile.get(file) ?? [])].filter((id) => elements.has(id))
+      : [];
     return file && here.length ? pickOwner(file, here) : undefined;
   };
   const layerSet = layers?.length ? new Set(layers) : null;
-  const mappings = new Map(extraction.config.edgeMappings.map((m) => [m.cbm_edge, m]));
+  const mappings = new Map(
+    extraction.config.edgeMappings.map((m) => [m.cbm_edge, m])
+  );
   // What each file refers to (USAGE, IMPORTS or CALLS edges from any of its symbols). The index
   // resolves a call by its member's name, so MockMvc's `view().name(..)` can land on an entity's
   // `name`: a test's call is a call to a class only when the test's file refers to that class.
@@ -2468,15 +3465,25 @@ export function planRelationships(
   const gate = extraction.config.callGate ?? null;
   // Resolved by name only: evidence with no type, import or scope strategy, or an edge the index
   // records no evidence for at all (WRITES, USAGE). A call with none (an older index) is kept as before.
-  const nameResolved = (e: ExtractedEdge) => (e.evidence ? !SCOPE_RESOLVED.test(e.evidence.strategy ?? "") : !gate?.edges.includes(e.type));
-  const weak = (e: ExtractedEdge) => !!gate && !!e.evidence && gate.edges.includes(e.type) && !callEdgeVerdict(e.evidence, gate).keep;
+  const nameResolved = (e: ExtractedEdge) =>
+    e.evidence
+      ? !SCOPE_RESOLVED.test(e.evidence.strategy ?? "")
+      : !gate?.edges.includes(e.type);
+  const weak = (e: ExtractedEdge) =>
+    !!gate &&
+    !!e.evidence &&
+    gate.edges.includes(e.type) &&
+    !callEdgeVerdict(e.evidence, gate).keep;
   const referencedIn = new Map<string, Set<string>>();
   // The files each file imports (IMPORTS joins two files: in TypeScript its end is the module, not
   // the class), so a file that imports the class's file is in scope of the class.
   const importsFiles = new Map<string, Set<string>>();
   for (const e of extraction.edges) {
     if (e.type === "IMPORTS" && e.from.file && e.to.file) {
-      (importsFiles.get(e.from.file) ?? importsFiles.set(e.from.file, new Set()).get(e.from.file)!).add(e.to.file);
+      (
+        importsFiles.get(e.from.file) ??
+        importsFiles.set(e.from.file, new Set()).get(e.from.file)!
+      ).add(e.to.file);
     }
     if (!REFERENCE_EDGES.has(e.type) || !e.from.file || weak(e)) continue;
     let refs = referencedIn.get(e.from.file);
@@ -2485,35 +3492,61 @@ export function planRelationships(
   }
 
   // The element a symbol is: this run's add or match, else (out of scope) an element naming it.
-  const direct = (qualifiedName: string, name: string, file: string | null): string | undefined => {
+  const direct = (
+    qualifiedName: string,
+    name: string,
+    file: string | null
+  ): string | undefined => {
     const own = elementOf.get(qualifiedName);
     if (own) return own;
     if (inScope.has(qualifiedName)) return undefined; // a symbol in scope with no element
     const route = parseRouteName(name) ?? parseRouteName(qualifiedName);
     if (route) {
       const key = `${route.method} ${normPath(route.path)}`;
-      return (index.matcher.byRouteAnyFile(key)[0] ?? index.matcher.byAttributes(key)[0])?.element.id;
+      return (
+        index.matcher.byRouteAnyFile(key)[0] ??
+        index.matcher.byAttributes(key)[0]
+      )?.element.id;
     }
-    return findBySymbol(index, file, symbolSpellings(qualifiedName, name, project))?.id;
+    return findBySymbol(
+      index,
+      file,
+      symbolSpellings(qualifiedName, name, project)
+    )?.id;
   };
   // The symbols a test sketch stands for: a sketch is one case (#1642), so the calls of another case in
   // its file, a case no element stands for, are not its own and it is no owner of them.
   const symbolsOf = new Map<string, Set<string>>();
-  for (const [qn, id] of elementOf) (symbolsOf.get(id) ?? symbolsOf.set(id, new Set()).get(id)!).add(qn);
+  for (const [qn, id] of elementOf)
+    (symbolsOf.get(id) ?? symbolsOf.set(id, new Set()).get(id)!).add(qn);
   for (const e of index.live) {
-    for (const loc of codeLocations(e)) if (loc.symbol) (symbolsOf.get(e.id) ?? symbolsOf.set(e.id, new Set()).get(e.id)!).add(loc.symbol);
+    for (const loc of codeLocations(e))
+      if (loc.symbol)
+        (symbolsOf.get(e.id) ?? symbolsOf.set(e.id, new Set()).get(e.id)!).add(
+          loc.symbol
+        );
   }
   const standsForOther = (owner: string, end: EdgeEnd): boolean => {
     if (elements.get(owner)?.layer !== "testing") return false;
     const symbols = symbolsOf.get(owner);
     if (!symbols?.size) return false;
-    const spellings = new Set([end.qualifiedName, end.name, ...symbolSpellings(end.qualifiedName, end.name, project)]);
+    const spellings = new Set([
+      end.qualifiedName,
+      end.name,
+      ...symbolSpellings(end.qualifiedName, end.name, project)
+    ]);
     return ![...symbols].some((s) => spellings.has(s));
   };
   // An edge end: its own element; for a file-joined edge, the one element its file declares; else,
   // for a symbol with no element of its own, the class or module it is in; else the element sourced
   // at its whole file. A symbol nothing contains has no element here (an unmodelled call, when it is called).
-  const resolve = (end: EdgeEnd, fileJoined: boolean, testCaller = false): { id: string; rolledUp?: string; viaFile?: "module" | "owner" } | undefined => {
+  const resolve = (
+    end: EdgeEnd,
+    fileJoined: boolean,
+    testCaller = false
+  ):
+    | { id: string; rolledUp?: string; viaFile?: "module" | "owner" }
+    | undefined => {
     const own = direct(end.qualifiedName, end.name, end.file);
     if (own) return { id: own };
     if (fileJoined) {
@@ -2524,13 +3557,20 @@ export function planRelationships(
     const cut = end.qualifiedName.lastIndexOf(".");
     const parent = cut > 0 ? end.qualifiedName.slice(0, cut) : "";
     if (parent && parent !== project) {
-      const id = direct(parent, parent.slice(parent.lastIndexOf(".") + 1), end.file);
+      const id = direct(
+        parent,
+        parent.slice(parent.lastIndexOf(".") + 1),
+        end.file
+      );
       if (id) return { id, rolledUp: parent };
     }
     // Else the element that stands for its whole file. Another symbol's element that shares the file
     // is not it: a call to a helper no element names is not a call to the function next to it (#2019).
     const module = moduleOwner(end.file);
-    if (module) return standsForOther(module, end) ? undefined : { id: module, viaFile: "module" };
+    if (module)
+      return standsForOther(module, end)
+        ? undefined
+        : { id: module, viaFile: "module" };
     // A test's call into code no element stands for counts as a test of the element that owns the file
     // (#1162): a deliberate inference, marked as inferred on the link, that only a test's call makes.
     const owner = testCaller ? fileOwner(end.file) : undefined;
@@ -2538,51 +3578,119 @@ export function planRelationships(
     return owner ? { id: owner, viaFile: "owner" } : undefined;
   };
   /** Layers whose elements cite code they are about rather than implement: a test of that code tests its implementation. */
-  const CROSS_CUTTING: ReadonlySet<string> = new Set(["security", "technology", "apm"]);
+  const CROSS_CUTTING: ReadonlySet<string> = new Set([
+    "security",
+    "technology",
+    "apm"
+  ]);
 
-  type Found = { sourceId: string; destinationId: string; relationship: EdgeRelationship; edge: string; reason?: WeakCallReason; via?: ExtractedEdge; rolledUp?: boolean; rolledEnds?: RolledUpEnd[]; inferredFrom?: string; site?: LinkSite };
+  type Found = {
+    sourceId: string;
+    destinationId: string;
+    relationship: EdgeRelationship;
+    edge: string;
+    reason?: WeakCallReason;
+    via?: ExtractedEdge;
+    rolledUp?: boolean;
+    rolledEnds?: RolledUpEnd[];
+    inferredFrom?: string;
+    site?: LinkSite;
+  };
   const found: Found[] = [];
   const weakPairs = new Map<string, Found>();
   // What a symbol calls, for the test calls that reach a symbol no element stands for (#1443).
   const callsFrom = new Map<string, ExtractedEdge[]>();
   for (const e of extraction.edges) {
     if (!mappings.has(e.type) || e.from.file == null) continue;
-    (callsFrom.get(e.from.qualifiedName) ?? callsFrom.set(e.from.qualifiedName, []).get(e.from.qualifiedName)!).push(e);
+    (
+      callsFrom.get(e.from.qualifiedName) ??
+      callsFrom.set(e.from.qualifiedName, []).get(e.from.qualifiedName)!
+    ).push(e);
   }
   // Candidate subjects per test file, for the cases left unwired (work for the agent to check).
   const candidatesOf = new Map<string, Set<string>>();
-  const candidate = (file: string | null | undefined, id: string | undefined) => {
-    if (file && id) (candidatesOf.get(file) ?? candidatesOf.set(file, new Set()).get(file)!).add(id);
+  const candidate = (
+    file: string | null | undefined,
+    id: string | undefined
+  ) => {
+    if (file && id)
+      (
+        candidatesOf.get(file) ?? candidatesOf.set(file, new Set()).get(file)!
+      ).add(id);
   };
   // The class a member's qualified name sits under, when its parent is a class (#1665): the symbol
   // table says so for a symbol it holds, else the parent's name is a type's (Rule, not rule).
-  const labelOf = new Map(extraction.symbols.map((s) => [s.qualifiedName, s.card.label] as const));
-  const CLASS_LABELS: ReadonlySet<string> = new Set(["Class", "Interface", "Type", "Enum", "Struct", "Trait"]);
+  const labelOf = new Map(
+    extraction.symbols.map((s) => [s.qualifiedName, s.card.label] as const)
+  );
+  const CLASS_LABELS: ReadonlySet<string> = new Set([
+    "Class",
+    "Interface",
+    "Type",
+    "Enum",
+    "Struct",
+    "Trait"
+  ]);
   const classOfMember = (qualifiedName: string): string | undefined => {
     const cut = qualifiedName.lastIndexOf(".");
     const parent = cut > 0 ? qualifiedName.slice(0, cut) : "";
     if (!parent || parent === project) return undefined;
     const label = labelOf.get(parent);
     if (label) return CLASS_LABELS.has(label) ? parent : undefined;
-    return /^[A-Z]/.test(parent.slice(parent.lastIndexOf(".") + 1)) ? parent : undefined;
+    return /^[A-Z]/.test(parent.slice(parent.lastIndexOf(".") + 1))
+      ? parent
+      : undefined;
   };
   type Resolved = NonNullable<ReturnType<typeof resolve>>;
   // What a rolled-up end counts as, for the link's evidence.
-  const rolledEndOf = (end: EdgeEnd, r: Resolved, file: string | null): RolledUpEnd | undefined => {
-    if (r.rolledUp) return { symbol: shortQualifiedName(end.qualifiedName, project), element: r.id, as: "container", in: shortQualifiedName(r.rolledUp, project) };
-    if (r.viaFile) return { symbol: shortQualifiedName(end.qualifiedName, project), element: r.id, as: r.viaFile === "module" ? "file" : "file-owner", in: file ?? "" };
+  const rolledEndOf = (
+    end: EdgeEnd,
+    r: Resolved,
+    file: string | null
+  ): RolledUpEnd | undefined => {
+    if (r.rolledUp)
+      return {
+        symbol: shortQualifiedName(end.qualifiedName, project),
+        element: r.id,
+        as: "container",
+        in: shortQualifiedName(r.rolledUp, project)
+      };
+    if (r.viaFile)
+      return {
+        symbol: shortQualifiedName(end.qualifiedName, project),
+        element: r.id,
+        as: r.viaFile === "module" ? "file" : "file-owner",
+        in: file ?? ""
+      };
     return undefined;
   };
   // Calls to code no element names and none contains: listed, never linked.
-  const unmodelled = new Map<string, { file: string; calls: number; callers: Set<string> }>();
-  const consider = (edge: ExtractedEdge, m: (typeof extraction.config.edgeMappings)[number], ra: Resolved, rb: Resolved, inferred: boolean) => {
+  const unmodelled = new Map<
+    string,
+    { file: string; calls: number; callers: Set<string> }
+  >();
+  const consider = (
+    edge: ExtractedEdge,
+    m: (typeof extraction.config.edgeMappings)[number],
+    ra: Resolved,
+    rb: Resolved,
+    inferred: boolean
+  ) => {
     // The index sometimes resolves a call to a same-named symbol in another language (a TypeScript call landing on
     // a Python fixture): no call crosses languages, so it is no evidence (#1642).
-    if (languageFamily(edge.from.file) && languageFamily(edge.to.file) && languageFamily(edge.from.file) !== languageFamily(edge.to.file) && CALL_LIKE_EDGES.has(edge.type)) return;
+    if (
+      languageFamily(edge.from.file) &&
+      languageFamily(edge.to.file) &&
+      languageFamily(edge.from.file) !== languageFamily(edge.to.file) &&
+      CALL_LIKE_EDGES.has(edge.type)
+    )
+      return;
     const isWeak = weak(edge);
     // A member rolled up to its class says nothing about that class's own members.
-    if (ra.rolledUp && edge.to.qualifiedName.startsWith(ra.rolledUp + ".")) return;
-    if (rb.rolledUp && edge.from.qualifiedName.startsWith(rb.rolledUp + ".")) return;
+    if (ra.rolledUp && edge.to.qualifiedName.startsWith(ra.rolledUp + "."))
+      return;
+    if (rb.rolledUp && edge.from.qualifiedName.startsWith(rb.rolledUp + "."))
+      return;
     // Two symbols of one file that both count as its owner say nothing about the owner.
     if (ra.viaFile && rb.viaFile && edge.from.file === edge.to.file) return;
     const a = ra.id;
@@ -2596,7 +3704,12 @@ export function planRelationships(
     if (ea.layer === "testing" && CROSS_CUTTING.has(eb.layer)) {
       const owner = fileOwner(edge.to.file);
       const implementation = owner ? elements.get(owner) : undefined;
-      if (owner && implementation && implementation.layer === "application" && owner !== a) {
+      if (
+        owner &&
+        implementation &&
+        implementation.layer === "application" &&
+        owner !== a
+      ) {
         b = owner;
         eb = implementation;
       }
@@ -2611,38 +3724,91 @@ export function planRelationships(
     // A member with no element of its own whose class has none either lands on the one element its
     // file has (viaFile): that element stands for the file, not for the class the member is in (#1665),
     // so the same guard holds for it.
-    const memberClass = rb.rolledUp ?? (rb.viaFile ? classOfMember(edge.to.qualifiedName) : undefined);
+    const memberClass =
+      rb.rolledUp ??
+      (rb.viaFile ? classOfMember(edge.to.qualifiedName) : undefined);
     const unreferencedMember =
       !inferred &&
       !!memberClass &&
       edge.from.file !== edge.to.file &&
       (ea.layer === "testing" || nameResolved(edge)) &&
-      !(edge.from.file && (refersToClass(referencedIn.get(edge.from.file), memberClass) || (edge.to.file && importsFiles.get(edge.from.file)?.has(edge.to.file))));
-    const rel = relationshipFor(m, `${ea.layer}.${ea.type}`, `${eb.layer}.${eb.type}`, hasTriple, edge.evidence?.strategy ? { strategy: edge.evidence.strategy } : undefined);
+      !(
+        edge.from.file &&
+        (refersToClass(referencedIn.get(edge.from.file), memberClass) ||
+          (edge.to.file && importsFiles.get(edge.from.file)?.has(edge.to.file)))
+      );
+    const rel = relationshipFor(
+      m,
+      `${ea.layer}.${ea.type}`,
+      `${eb.layer}.${eb.type}`,
+      hasTriple,
+      edge.evidence?.strategy ? { strategy: edge.evidence.strategy } : undefined
+    );
     if (!rel) return;
     const [sourceId, destinationId] = rel.inverted ? [b, a] : [a, b];
     // A test that reached its subject only through code no element stands for: marked as inferred.
-    const label = inferred || (ea.layer === "testing" && rb.viaFile && rel.predicate === "tests") ? INFERRED_TEST_CALL_EDGE : edge.type;
+    const label =
+      inferred ||
+      (ea.layer === "testing" && rb.viaFile && rel.predicate === "tests")
+        ? INFERRED_TEST_CALL_EDGE
+        : edge.type;
     if (isWeak || unreferencedMember) {
       const key = `${sourceId}|${rel.id}|${destinationId}`;
       if (!weakPairs.has(key)) {
-        weakPairs.set(key, { sourceId, destinationId, relationship: rel, edge: edge.type, reason: isWeak ? "name-matched" : "member-of-unreferenced-class" });
+        weakPairs.set(key, {
+          sourceId,
+          destinationId,
+          relationship: rel,
+          edge: edge.type,
+          reason: isWeak ? "name-matched" : "member-of-unreferenced-class"
+        });
       }
       return;
     }
-    const rolledEnds = [rolledEndOf(edge.from, ra, edge.from.file), rolledEndOf(edge.to, rb, edge.to.file)].filter((x): x is RolledUpEnd => !!x);
-    found.push({ sourceId, destinationId, relationship: rel, edge: label, via: edge, ...(rolledEnds.length ? { rolledUp: true, rolledEnds } : {}) });
+    const rolledEnds = [
+      rolledEndOf(edge.from, ra, edge.from.file),
+      rolledEndOf(edge.to, rb, edge.to.file)
+    ].filter((x): x is RolledUpEnd => !!x);
+    found.push({
+      sourceId,
+      destinationId,
+      relationship: rel,
+      edge: label,
+      via: edge,
+      ...(rolledEnds.length ? { rolledUp: true, rolledEnds } : {})
+    });
   };
-  const noteUnmodelled = (edge: ExtractedEdge, ra: Resolved, fileJoined: boolean) => {
+  const noteUnmodelled = (
+    edge: ExtractedEdge,
+    ra: Resolved,
+    fileJoined: boolean
+  ) => {
     const caller = elements.get(ra.id);
     const file = edge.to.file;
-    if (fileJoined || !caller || !file || !CALL_LIKE_EDGES.has(edge.type) || parseRouteName(edge.to.name)) return;
+    if (
+      fileJoined ||
+      !caller ||
+      !file ||
+      !CALL_LIKE_EDGES.has(edge.type) ||
+      parseRouteName(edge.to.name)
+    )
+      return;
     // A call within one file is the file's own code, and a test's call is the test's business; a call
     // the index matched by name, or across languages, is not evidence of a call at all.
-    if (file === edge.from.file || caller.layer === "testing" || weak(edge)) return;
-    if (languageFamily(edge.from.file) && languageFamily(file) && languageFamily(edge.from.file) !== languageFamily(file)) return;
+    if (file === edge.from.file || caller.layer === "testing" || weak(edge))
+      return;
+    if (
+      languageFamily(edge.from.file) &&
+      languageFamily(file) &&
+      languageFamily(edge.from.file) !== languageFamily(file)
+    )
+      return;
     if (layerSet && !layerSet.has(caller.layer)) return;
-    const seen = unmodelled.get(edge.to.qualifiedName) ?? unmodelled.set(edge.to.qualifiedName, { file, calls: 0, callers: new Set() }).get(edge.to.qualifiedName)!;
+    const seen =
+      unmodelled.get(edge.to.qualifiedName) ??
+      unmodelled
+        .set(edge.to.qualifiedName, { file, calls: 0, callers: new Set() })
+        .get(edge.to.qualifiedName)!;
     seen.calls++;
     seen.callers.add(ra.id);
   };
@@ -2652,7 +3818,11 @@ export function planRelationships(
     const fileJoined = FILE_JOINED_EDGES.has(edge.type);
     const ra = resolve(edge.from, fileJoined);
     if (!ra) continue;
-    const rb = resolve(edge.to, fileJoined, elements.get(ra.id)?.layer === "testing");
+    const rb = resolve(
+      edge.to,
+      fileJoined,
+      elements.get(ra.id)?.layer === "testing"
+    );
     if (rb) {
       consider(edge, m, ra, rb, false);
       continue;
@@ -2665,16 +3835,26 @@ export function planRelationships(
     const reached = new Map<string, { edge: ExtractedEdge; rb: Resolved }>();
     for (const onward of callsFrom.get(edge.to.qualifiedName) ?? []) {
       const next = resolve(onward.to, FILE_JOINED_EDGES.has(onward.type), true);
-      if (next && next.id !== ra.id && !weak(onward) && elements.get(next.id)?.layer !== "testing") reached.set(next.id, { edge: onward, rb: next });
+      if (
+        next &&
+        next.id !== ra.id &&
+        !weak(onward) &&
+        elements.get(next.id)?.layer !== "testing"
+      )
+        reached.set(next.id, { edge: onward, rb: next });
     }
     if (reached.size > MAX_FOLLOWED_SUBJECTS) {
       for (const id of reached.keys()) candidate(edge.from.file, id);
-    } else for (const { rb: next } of reached.values()) consider(edge, m, ra, next, true);
+    } else
+      for (const { rb: next } of reached.values())
+        consider(edge, m, ra, next, true);
   }
 
   // A helper many test files call and none is named after is not their subject (#1412).
   const filesOfElement = new Map<string, Set<string>>();
-  for (const m of [declaredIn, sourcedIn]) for (const [file, ids] of m) for (const id of ids) add(filesOfElement, id, file);
+  for (const m of [declaredIn, sourcedIn])
+    for (const [file, ids] of m)
+      for (const id of ids) add(filesOfElement, id, file);
   // Also every symbol an element stands for (a method's or route's element is in no top-level map).
   for (const s of extraction.symbols) {
     const id = elementOf.get(s.qualifiedName);
@@ -2683,21 +3863,37 @@ export function planRelationships(
   const testFileOf = new Map<string, string>();
   for (const s of extraction.symbols) {
     const id = elementOf.get(s.qualifiedName);
-    if (id && s.card.file_path && elements.get(id)?.layer === "testing") testFileOf.set(id, s.card.file_path);
+    if (id && s.card.file_path && elements.get(id)?.layer === "testing")
+      testFileOf.set(id, s.card.file_path);
   }
   const namedAfter = (testFile: string, id: string) => {
     const stem = testedStem(testFile);
     if (!stem) return false;
     const k = toKebabCase(stem);
-    return [...(filesOfElement.get(id) ?? [])].some((f) => toKebabCase(path.posix.basename(f).replace(/\.[^.]+$/, "")) === k);
+    return [...(filesOfElement.get(id) ?? [])].some(
+      (f) => toKebabCase(path.posix.basename(f).replace(/\.[^.]+$/, "")) === k
+    );
   };
   const reachedFrom = new Map<string, Set<string>>();
   for (const r of found) {
-    const file = r.relationship.predicate === "tests" ? testFileOf.get(r.sourceId) : undefined;
-    if (file) (reachedFrom.get(r.destinationId) ?? reachedFrom.set(r.destinationId, new Set()).get(r.destinationId)!).add(file);
+    const file =
+      r.relationship.predicate === "tests"
+        ? testFileOf.get(r.sourceId)
+        : undefined;
+    if (file)
+      (
+        reachedFrom.get(r.destinationId) ??
+        reachedFrom.set(r.destinationId, new Set()).get(r.destinationId)!
+      ).add(file);
   }
-  const helperIds = new Set([...reachedFrom].filter(([, files]) => files.size >= SHARED_TEST_HELPER_FILES).map(([id]) => id));
-  const sharedTestHelpers = [...helperIds].map((id) => ({ id, files: reachedFrom.get(id)!.size })).sort((x, y) => y.files - x.files || x.id.localeCompare(y.id));
+  const helperIds = new Set(
+    [...reachedFrom]
+      .filter(([, files]) => files.size >= SHARED_TEST_HELPER_FILES)
+      .map(([id]) => id)
+  );
+  const sharedTestHelpers = [...helperIds]
+    .map((id) => ({ id, files: reachedFrom.get(id)!.size }))
+    .sort((x, y) => y.files - x.files || x.id.localeCompare(y.id));
   // A test's calls into several packages: the ones in its own package are the subject.
   const keepLink = (r: Found): boolean => {
     if (r.relationship.predicate !== "tests") return true;
@@ -2713,17 +3909,30 @@ export function planRelationships(
   const insidePackage = (file: string, id: string) => {
     const pkg = packageOf(file);
     const files = filesOfElement.get(id);
-    return !pkg || !files?.size || [...files].some((f) => f.startsWith(pkg + "/"));
+    return (
+      !pkg || !files?.size || [...files].some((f) => f.startsWith(pkg + "/"))
+    );
   };
   const ownPackageHit = new Set<string>();
   for (const r of afterHelpers) {
-    const file = r.relationship.predicate === "tests" ? testFileOf.get(r.sourceId) : undefined;
-    if (file && packageOf(file) && insidePackage(file, r.destinationId)) ownPackageHit.add(r.sourceId);
+    const file =
+      r.relationship.predicate === "tests"
+        ? testFileOf.get(r.sourceId)
+        : undefined;
+    if (file && packageOf(file) && insidePackage(file, r.destinationId))
+      ownPackageHit.add(r.sourceId);
   }
   found.length = 0;
   for (const r of afterHelpers) {
-    const file = r.relationship.predicate === "tests" ? testFileOf.get(r.sourceId) : undefined;
-    if (file && ownPackageHit.has(r.sourceId) && !insidePackage(file, r.destinationId)) {
+    const file =
+      r.relationship.predicate === "tests"
+        ? testFileOf.get(r.sourceId)
+        : undefined;
+    if (
+      file &&
+      ownPackageHit.has(r.sourceId) &&
+      !insidePackage(file, r.destinationId)
+    ) {
       candidate(file, r.destinationId);
       continue;
     }
@@ -2732,20 +3941,34 @@ export function planRelationships(
   // Test cases no call links to anything: fall back to the element that owns the source file the
   // test file is named after, when exactly one file has that name and it has an owner (#1181). A
   // test case that already tests something (by a call, or in the model: someone wired it) is left.
-  const tested = new Set(found.filter((r) => r.relationship.predicate === "tests").map((r) => r.sourceId));
+  const tested = new Set(
+    found
+      .filter((r) => r.relationship.predicate === "tests")
+      .map((r) => r.sourceId)
+  );
   // (Optional call: a graph stand-in that holds no relationships has no list of them.)
   // Wired in the model already: proposing the file-name link for it would stage a second, but
   // verify (includePresent) still has to see the model's own copy of the inferred link, or it
   // reads as drift (#1468).
   const wiredInModel = new Set<string>();
-  for (const r of existing.relationships?.() ?? []) if (r.predicate === "tests" && r.status !== "deleted") wiredInModel.add(r.source);
+  for (const r of existing.relationships?.() ?? [])
+    if (r.predicate === "tests" && r.status !== "deleted")
+      wiredInModel.add(r.source);
   const filesByStem = new Map<string, Set<string>>();
   for (const file of new Set([...declaredIn.keys(), ...sourcedIn.keys()])) {
     if (TEST_PATH.test(file)) continue;
     const stem = toKebabCase(path.posix.basename(file).replace(/\.[^.]+$/, ""));
-    (filesByStem.get(stem) ?? filesByStem.set(stem, new Set()).get(stem)!).add(file);
+    (filesByStem.get(stem) ?? filesByStem.set(stem, new Set()).get(stem)!).add(
+      file
+    );
   }
-  const fileElements = (file: string): string[] => [...new Set([...(declaredIn.get(file) ?? []), ...(sourcedIn.get(file) ?? [])])].filter((id) => elements.get(id)?.layer !== "testing");
+  const fileElements = (file: string): string[] =>
+    [
+      ...new Set([
+        ...(declaredIn.get(file) ?? []),
+        ...(sourcedIn.get(file) ?? [])
+      ])
+    ].filter((id) => elements.get(id)?.layer !== "testing");
   const namedCandidates = new Set<string>();
   const unwired = new Map<string, number>();
   let inferredTests = 0;
@@ -2753,7 +3976,14 @@ export function planRelationships(
     const id = elementOf.get(s.qualifiedName);
     const element = id ? elements.get(id) : undefined;
     const file = s.card.file_path;
-    if (!id || !file || element?.layer !== "testing" || element.type !== "testcasesketch" || tested.has(id)) continue;
+    if (
+      !id ||
+      !file ||
+      element?.layer !== "testing" ||
+      element.type !== "testcasesketch" ||
+      tested.has(id)
+    )
+      continue;
     const modelWired = wiredInModel.has(id);
     if (modelWired && !options.matchInferredPresent) continue;
     const stem = testedStem(file);
@@ -2769,19 +3999,33 @@ export function planRelationships(
     }
     const owner = named.length === 1 ? fileOwner(named[0]) : undefined;
     const target = owner ? elements.get(owner) : undefined;
-    const triple = target ? `testing.testcasesketch.tests.${target.layer}.${target.type}` : "";
+    const triple = target
+      ? `testing.testcasesketch.tests.${target.layer}.${target.type}`
+      : "";
     // A case the model wired already is only matched, never proposed: its inferred link counts when
     // the model holds exactly that link.
     // Wired elsewhere in the model, and not to this owner: someone decided, nothing to match or propose.
-    if (modelWired && !(owner && existing.getRelationship(id, "tests", owner))) continue;
+    if (modelWired && !(owner && existing.getRelationship(id, "tests", owner)))
+      continue;
     if (owner && target && hasTriple(triple)) {
       found.push({
         sourceId: id,
         destinationId: owner,
-        relationship: { id: triple, source: "testing.testcasesketch", predicate: "tests", destination: `${target.layer}.${target.type}`, inverted: false },
+        relationship: {
+          id: triple,
+          source: "testing.testcasesketch",
+          predicate: "tests",
+          destination: `${target.layer}.${target.type}`,
+          inverted: false
+        },
         edge: INFERRED_TEST_EDGE,
         inferredFrom: `${file} is named after ${named[0]}, which ${owner} owns`,
-        site: { from: s.qualifiedName, fromFile: file, to: owner, toFile: named[0] },
+        site: {
+          from: s.qualifiedName,
+          fromFile: file,
+          to: owner,
+          toFile: named[0]
+        }
       });
       tested.add(id);
       inferredTests++;
@@ -2789,7 +4033,9 @@ export function planRelationships(
   }
   const unwiredTests = [...unwired]
     .map(([file, cases]) => {
-      const candidates = [...(candidatesOf.get(file) ?? [])].sort().slice(0, MAX_CANDIDATES);
+      const candidates = [...(candidatesOf.get(file) ?? [])]
+        .sort()
+        .slice(0, MAX_CANDIDATES);
       return { file, cases, ...(candidates.length ? { candidates } : {}) };
     })
     .sort((x, y) => y.cases - x.cases || x.file.localeCompare(y.file));
@@ -2799,27 +4045,38 @@ export function planRelationships(
   for (const r of found) {
     const key = `${r.sourceId}|${r.relationship.id}|${r.destinationId}`;
     let ev = evidenceOf.get(key);
-    if (!ev) evidenceOf.set(key, (ev = { kind: `edge:${r.edge}`, edges: 0, sites: [] }));
+    if (!ev)
+      evidenceOf.set(
+        key,
+        (ev = { kind: `edge:${r.edge}`, edges: 0, sites: [] })
+      );
     ev.edges++;
     if (r.rolledUp) ev.rolledUp = true;
     for (const end of r.rolledEnds ?? []) {
       const ends = (ev.rolledUpEnds ??= []);
-      if (ends.length < MAX_LINK_SITES && !ends.some((x) => x.symbol === end.symbol && x.element === end.element)) ends.push(end);
+      if (
+        ends.length < MAX_LINK_SITES &&
+        !ends.some((x) => x.symbol === end.symbol && x.element === end.element)
+      )
+        ends.push(end);
     }
     if (r.inferredFrom && !ev.inferredFrom) ev.inferredFrom = r.inferredFrom;
     if (r.site && ev.sites.length < MAX_LINK_SITES) ev.sites.push(r.site);
-    if (r.site?.fromFile) (ev.sourceFiles ??= []).includes(r.site.fromFile) || ev.sourceFiles.push(r.site.fromFile);
+    if (r.site?.fromFile)
+      (ev.sourceFiles ??= []).includes(r.site.fromFile) ||
+        ev.sourceFiles.push(r.site.fromFile);
     const via = r.via;
     if (!via) continue;
     const srcFile = r.relationship.inverted ? via.to.file : via.from.file;
-    if (srcFile && !(ev.sourceFiles ??= []).includes(srcFile)) ev.sourceFiles.push(srcFile);
+    if (srcFile && !(ev.sourceFiles ??= []).includes(srcFile))
+      ev.sourceFiles.push(srcFile);
     if (ev.sites.length < MAX_LINK_SITES) {
       ev.sites.push({
         from: via.from.qualifiedName,
         fromFile: via.from.file,
         to: via.to.qualifiedName,
         toFile: via.to.file,
-        ...(via.evidence?.callee ? { callee: via.evidence.callee } : {}),
+        ...(via.evidence?.callee ? { callee: via.evidence.callee } : {})
       });
     }
     const c = via.evidence?.confidence;
@@ -2829,8 +4086,13 @@ export function planRelationships(
     }
   }
   const kept = dedupeRelationships(found);
-  const keptKeys = new Set(kept.map((r) => `${r.sourceId}|${r.relationship.id}|${r.destinationId}`));
-  const inLayers = (r: Found) => !layerSet || layerSet.has(elements.get(r.sourceId)!.layer) || layerSet.has(elements.get(r.destinationId)!.layer);
+  const keptKeys = new Set(
+    kept.map((r) => `${r.sourceId}|${r.relationship.id}|${r.destinationId}`)
+  );
+  const inLayers = (r: Found) =>
+    !layerSet ||
+    layerSet.has(elements.get(r.sourceId)!.layer) ||
+    layerSet.has(elements.get(r.destinationId)!.layer);
   const shape = (r: Found): PlannedRelationship => ({
     source: r.sourceId,
     predicate: r.relationship.predicate,
@@ -2839,8 +4101,12 @@ export function planRelationships(
     targetLayer: elements.get(r.destinationId)!.layer,
     edge: r.edge,
     ...(evidenceOf.has(`${r.sourceId}|${r.relationship.id}|${r.destinationId}`)
-      ? { evidence: evidenceOf.get(`${r.sourceId}|${r.relationship.id}|${r.destinationId}`)! }
-      : {}),
+      ? {
+          evidence: evidenceOf.get(
+            `${r.sourceId}|${r.relationship.id}|${r.destinationId}`
+          )!
+        }
+      : {})
   });
 
   const relationships: PlannedRelationship[] = [];
@@ -2854,7 +4120,11 @@ export function planRelationships(
   const weakCallPairs: WeakCallPair[] = [];
   for (const [key, w] of weakPairs) {
     if (keptKeys.has(key) || !inLayers(w)) continue;
-    const existingRel = existing.getRelationship(w.sourceId, w.relationship.predicate, w.destinationId);
+    const existingRel = existing.getRelationship(
+      w.sourceId,
+      w.relationship.predicate,
+      w.destinationId
+    );
     if (existingRel && existingRel.status !== "deleted") {
       alreadyPresent++;
       if (options.includePresent) present.push(shape(w));
@@ -2863,31 +4133,56 @@ export function planRelationships(
     weakCalls++;
     weakCallPairs.push({ ...shape(w), reason: w.reason ?? "name-matched" });
   }
-  weakCallPairs.sort((x, y) => x.source.localeCompare(y.source) || x.predicate.localeCompare(y.predicate) || x.target.localeCompare(y.target));
+  weakCallPairs.sort(
+    (x, y) =>
+      x.source.localeCompare(y.source) ||
+      x.predicate.localeCompare(y.predicate) ||
+      x.target.localeCompare(y.target)
+  );
 
   for (const r of kept) {
     if (!inLayers(r)) continue;
     const planned = shape(r);
     // In the model already, or deleted by this changeset on purpose: leave it.
-    const existingRel = existing.getRelationship(r.sourceId, r.relationship.predicate, r.destinationId);
+    const existingRel = existing.getRelationship(
+      r.sourceId,
+      r.relationship.predicate,
+      r.destinationId
+    );
     if (existingRel) {
       alreadyPresent++;
-      if (options.includePresent && existingRel.status !== "deleted") present.push(planned);
+      if (options.includePresent && existingRel.status !== "deleted")
+        present.push(planned);
       continue;
     }
     relationships.push(planned);
   }
-  relationships.sort((x, y) => x.source.localeCompare(y.source) || x.predicate.localeCompare(y.predicate) || x.target.localeCompare(y.target));
+  relationships.sort(
+    (x, y) =>
+      x.source.localeCompare(y.source) ||
+      x.predicate.localeCompare(y.predicate) ||
+      x.target.localeCompare(y.target)
+  );
   const unmodelledCalls: UnmodelledCall[] = [...unmodelled]
     .map(([callee, u]) => ({
       callee: shortQualifiedName(callee, project),
       file: u.file,
       calls: u.calls,
       callers: [...u.callers].sort().slice(0, MAX_UNMODELLED_CALLERS),
-      callerCount: u.callers.size,
+      callerCount: u.callers.size
     }))
     .sort((x, y) => y.calls - x.calls || x.callee.localeCompare(y.callee));
-  return { relationships, alreadyPresent, weakCalls, weakCallPairs, unmodelledCalls, unwiredTests, sharedTestHelpers, inferredTests, ...(options.includePresent ? { present } : {}) };
+  return {
+    relationships,
+    alreadyPresent,
+    weakCalls,
+    weakCallPairs,
+    unmodelledCalls,
+    unwiredTests,
+    sharedTestHelpers,
+    inferredTests,
+    ...(options.includePresent ? { present } : {})
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -2948,7 +4243,11 @@ export function impactedElements(
       const family = languageFamily(caller.file);
       const viaFamily = languageFamily(fileOf.get(via));
       const crosses = !!family && !!viaFamily && family !== viaFamily;
-      if (dropped.has(via) || crosses || options.weakCalls?.has(callKey(caller.qualifiedName, via))) {
+      if (
+        dropped.has(via) ||
+        crosses ||
+        options.weakCalls?.has(callKey(caller.qualifiedName, via))
+      ) {
         dropped.add(caller.qualifiedName);
       }
     }
@@ -2957,18 +4256,35 @@ export function impactedElements(
     if (dropped.has(caller.qualifiedName)) continue;
     const file = caller.file.replace(/\\/g, "/").replace(/^\.\//, "");
     if (!file) continue;
-    let element = findBySymbol(index, file, symbolSpellings(caller.qualifiedName, lastName(caller.qualifiedName), project));
+    let element = findBySymbol(
+      index,
+      file,
+      symbolSpellings(
+        caller.qualifiedName,
+        lastName(caller.qualifiedName),
+        project
+      )
+    );
     let rolledUp = false;
     if (!element && caller.label !== "Module") {
       // A member with no element of its own: the class or module it is in.
       const cut = caller.qualifiedName.lastIndexOf(".");
       const parent = cut > 0 ? caller.qualifiedName.slice(0, cut) : "";
       if (parent && parent !== project) {
-        element = findBySymbol(index, file, symbolSpellings(parent, lastName(parent), project));
+        element = findBySymbol(
+          index,
+          file,
+          symbolSpellings(parent, lastName(parent), project)
+        );
         rolledUp = !!element;
       }
     }
-    if (!element || options.exclude?.has(element.id) || (layers && !layers.has(element.layer))) continue;
+    if (
+      !element ||
+      options.exclude?.has(element.id) ||
+      (layers && !layers.has(element.layer))
+    )
+      continue;
     const seen = hints.get(element.id);
     if (seen && seen.hop <= caller.hop) continue;
     hints.set(element.id, {
@@ -2978,10 +4294,14 @@ export function impactedElements(
       symbol: short(caller.qualifiedName),
       file,
       hop: caller.hop,
-      ...(caller.viaQualifiedName ? { via: short(caller.viaQualifiedName) } : {}),
+      ...(caller.viaQualifiedName
+        ? { via: short(caller.viaQualifiedName) }
+        : {}),
       ...(caller.viaEdge ? { viaEdge: caller.viaEdge } : {}),
-      ...(rolledUp ? { rolledUp: true as const } : {}),
+      ...(rolledUp ? { rolledUp: true as const } : {})
     });
   }
-  return [...hints.values()].sort((a, b) => a.hop - b.hop || a.id.localeCompare(b.id));
+  return [...hints.values()].sort(
+    (a, b) => a.hop - b.hop || a.id.localeCompare(b.id)
+  );
 }

@@ -15,6 +15,7 @@ import { McpToolRegistry } from "../../../src/mcp/tool-registry.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import { selectUnplanned } from "../../../src/mcp/tools/changeset-adopt-unplanned.js";
 import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 
 describe("changeset_adopt_unplanned (#2064)", () => {
@@ -155,6 +156,49 @@ describe("changeset_adopt_unplanned (#2064)", () => {
     expect(
       text(await call("changeset_show", { changeset: "plan" }))
     ).not.toContain("application.applicationfunction.other");
+  });
+
+  it("takes a link to a base element the build also updated, and counts the updated one as left out", () => {
+    const add = (name: string) => ({
+      field: "element",
+      tool: "model_add",
+      arguments: {
+        layer: "application",
+        type: "applicationfunction",
+        name,
+        sourceFile: "src/x.ts"
+      }
+    });
+    const link = {
+      field: "relationship",
+      tool: "relationship_add",
+      arguments: {
+        source: "application.applicationcomponent.cli",
+        predicate: "composes",
+        target: "application.applicationfunction.new-fn"
+      }
+    };
+    const elements = [
+      {
+        id: "application.applicationfunction.new-fn",
+        layer: "application",
+        type: "applicationfunction",
+        name: "newFn",
+        change: "added",
+        takeBuilt: [add("newFn"), link]
+      },
+      {
+        id: "application.applicationcomponent.cli",
+        layer: "application",
+        type: "applicationcomponent",
+        name: "cli",
+        change: "updated"
+      }
+    ] as any;
+    const picked = selectUnplanned(elements, [], {});
+    expect(picked.elements).toHaveLength(1);
+    expect(picked.relationships).toHaveLength(1);
+    expect(picked.leftOut.updated).toBe(1);
   });
 
   it("says so when the filters pick nothing", async () => {

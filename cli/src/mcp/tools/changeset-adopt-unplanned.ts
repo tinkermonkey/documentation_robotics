@@ -107,6 +107,12 @@ function looksCut(description: unknown): boolean {
   return typeof description === "string" && /(\.\.\.|…)\s*$/.test(description);
 }
 
+function parsedText(result: CallToolResult): string {
+  return result.content
+    .map((c) => (c.type === "text" ? c.text : ""))
+    .join("\n");
+}
+
 function parsed(result: CallToolResult): unknown {
   const text = result.content
     .map((c) => (c.type === "text" ? c.text : ""))
@@ -127,7 +133,13 @@ export interface UnplannedSelection {
   }>;
   relationships: Array<{ source: string; predicate: string; target: string }>;
   deletes: string[];
-  leftOut: { elements: number; relationships: number; deletes: number };
+  /** `updated`: base elements the build changed, never taken here (model_update them from the code if they should change). */
+  leftOut: {
+    elements: number;
+    relationships: number;
+    deletes: number;
+    updated: number;
+  };
 }
 
 /** Choose what to take from verify's unplanned items; pure, so the preview and the write agree. */
@@ -143,13 +155,20 @@ export function selectUnplanned(
     (!filters.ids?.length || filters.ids.includes(item.id)) &&
     (!filters.types?.length || filters.types.includes(item.type)) &&
     (!filters.layers?.length || filters.layers.includes(item.layer)) &&
-    (!filters.files?.length || underAny(file, filters.files));
+    (!filters.files?.length ||
+      item.change === "deleted" ||
+      underAny(file, filters.files));
 
   const elements: UnplannedSelection["elements"] = [];
   const deletes: string[] = [];
-  const left = { elements: 0, relationships: 0, deletes: 0 };
+  const left = { elements: 0, relationships: 0, deletes: 0, updated: 0 };
   const takenIds = new Map<string, string>(); // built id -> the id model_add derives
-  const unplannedIds = new Set(unplannedElements.map((e) => e.id));
+  // An element the build only updated is in the base already: a link to it needs no staging beside it.
+  const unplannedIds = new Set(
+    unplannedElements
+      .filter((e) => e.change === "added" || e.change === "deleted")
+      .map((e) => e.id)
+  );
   for (const item of unplannedElements) {
     if (item.change === "deleted") {
       if (filters.deletes && picks(item, undefined)) deletes.push(item.id);
@@ -160,14 +179,23 @@ export function selectUnplanned(
       item.takeBuilt?.filter(
         (c) => c.tool === "model_add" || c.tool === "model_update"
       ) ?? [];
-    if (item.change !== "added" || !add || add.tool !== "model_add") continue;
+    if (item.change !== "added" || !add || add.tool !== "model_add") {
+      if (item.change === "updated") left.updated++;
+      continue;
+    }
     const file = sourceFileOf(item.takeBuilt);
     if (!picks(item, file)) {
       left.elements++;
       continue;
     }
+    const derived = deriveElementId(item.layer, item.type, item.name).id;
+    // Two built elements that give one id: model_add would refuse the second, so its links must not land on the first.
+    if ([...takenIds.values()].includes(derived)) {
+      left.elements++;
+      continue;
+    }
     elements.push({ item, add, more, ...(file ? { file } : {}) });
-    takenIds.set(item.id, deriveElementId(item.layer, item.type, item.name).id);
+    takenIds.set(item.id, derived);
   }
 
   // A link goes with the elements taken: its ends are taken ones, or already known to the plan or base.
@@ -301,42 +329,80 @@ export async function changesetAdoptUnplannedHandler(
     }
 
     const results: Record<string, unknown> = {};
-    if (selection.elements.length > 0) {
-      const added = parsed(
-        await modelAddHandler({
-          elements: selection.elements.map((e) => e.add.arguments),
-          rootPath: args.rootPath
-        } as unknown as ModelAddArgs)
-      ) as { elements?: unknown };
-      results.elements = added.elements ?? added;
-      const extra = selection.elements.flatMap((e) => e.more);
-      if (extra.length > 0) {
-        results.extraLocations = parsed(
-          await modelUpdateHandler({
-            updates: extra.map((c) => ({
-              ...c.arguments,
-              id: String(c.arguments.id)
-            })),
-            rootPath: args.rootPath
-          } as unknown as ModelUpdateArgs)
-        );
-      }
-    }
-    if (selection.relationships.length > 0) {
-      results.relationships = parsed(
-        await relationshipAddHandler({
-          relationships: selection.relationships,
-          rootPath: args.rootPath
-        } as unknown as RelationshipAddArgs)
+    // A refused or failed step stops the call and says what was staged before it (a call sent again is safe: staged items come back unchanged).
+    const stop = (step: string, result: CallToolResult): never => {
+      throw new CLIError(
+        `${step} failed after staging ${Object.keys(results).join(", ") || "nothing"}: ${parsedText(result)}`,
+        ErrorCategory.USER,
+        [
+          "Send the same call again once it is fixed: what is staged already comes back unchanged"
+        ]
       );
+    };
+    const refused = (value: unknown): string[] => {
+      const causes =
+        (
+          value as
+            | {
+                causes?: Array<{
+                  status?: string;
+                  items?: Array<{ index: number }>;
+                }>;
+              }
+            | undefined
+        )?.causes ?? [];
+      return causes
+        .filter((c) => c.status === "invalid")
+        .flatMap((c) =>
+          (c.items ?? []).map((i) => selection.elements[i.index]?.item.id ?? "")
+        );
+    };
+    if (selection.elements.length > 0) {
+      // The links go in the same call, so model_add's guard for a refused element's id applies to them.
+      const result = await modelAddHandler({
+        elements: selection.elements.map((e) => e.add.arguments),
+        relationships: selection.relationships,
+        rootPath: args.rootPath
+      } as unknown as ModelAddArgs);
+      if (result.isError) stop("model_add", result);
+      const added = parsed(result) as {
+        elements?: unknown;
+        relationships?: unknown;
+      };
+      results.elements = added.elements ?? added;
+      if (added.relationships) results.relationships = added.relationships;
+      const invalid = refused(added.elements).filter(Boolean);
+      if (invalid.length > 0) results.refusedElements = invalid;
+      const extra = selection.elements
+        .filter((e) => !invalid.includes(e.item.id))
+        .flatMap((e) => e.more);
+      if (extra.length > 0) {
+        const more = await modelUpdateHandler({
+          updates: extra.map((c) => ({
+            ...c.arguments,
+            id: String(c.arguments.id)
+          })),
+          rootPath: args.rootPath
+        } as unknown as ModelUpdateArgs);
+        if (more.isError)
+          stop("model_update of the extra source locations", more);
+        results.extraLocations = parsed(more);
+      }
+    } else if (selection.relationships.length > 0) {
+      const result = await relationshipAddHandler({
+        relationships: selection.relationships,
+        rootPath: args.rootPath
+      } as unknown as RelationshipAddArgs);
+      if (result.isError) stop("relationship_add", result);
+      results.relationships = parsed(result);
     }
     if (selection.deletes.length > 0) {
-      results.deletes = parsed(
-        await modelDeleteHandler({
-          ids: selection.deletes,
-          rootPath: args.rootPath
-        } as unknown as ModelDeleteArgs)
-      );
+      const result = await modelDeleteHandler({
+        ids: selection.deletes,
+        rootPath: args.rootPath
+      } as unknown as ModelDeleteArgs);
+      if (result.isError) stop("model_delete", result);
+      results.deletes = parsed(result);
     }
     await reloadModel(args.rootPath);
     return jsonResult(
