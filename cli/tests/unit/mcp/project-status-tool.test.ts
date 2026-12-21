@@ -111,7 +111,7 @@ async function initModel(rootPath: string): Promise<void> {
 /** The manifest's `reconciled` block, as an as-built landing writes it. */
 async function stampReconciled(
   rootPath: string,
-  stamp: { changeset: string; codeCommit?: string; landedAt?: string }
+  stamp: { changeset: string; codeCommit?: string; readCommit?: string; landedAt?: string }
 ): Promise<void> {
   const manifest = join(rootPath, "documentation-robotics", "model", "manifest.yaml");
   const text = await readFile(manifest, "utf-8");
@@ -120,7 +120,8 @@ async function stampReconciled(
     manifest,
     `${text.trimEnd()}\nreconciled:\n  changeset: ${stamp.changeset}\n  changeset_id: changeset-${stamp.changeset}\n` +
       `  landed_at: ${stamp.landedAt ?? "2020-01-01T00:00:00.000Z"}\n` +
-      (stamp.codeCommit ? `  code_commit: "${stamp.codeCommit}"\n` : "")
+      (stamp.codeCommit ? `  code_commit: "${stamp.codeCommit}"\n` : "") +
+      (stamp.readCommit ? `  read_commit: "${stamp.readCommit}"\n` : "")
   );
   clearModelCache();
 }
@@ -1271,6 +1272,113 @@ describe("project_status", () => {
         expect(data.nextStep.summary).not.toContain("in step");
       });
 
+      it("counts from the stamp's read_commit when the repository has it, else from its code_commit (#2352)", async () => {
+        await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 2;\n");
+        git(rootPath, "commit", "-q", "-am", "first change");
+        const readSha = git(rootPath, "rev-parse", "HEAD");
+        await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 3;\n");
+        git(rootPath, "commit", "-q", "-am", "second change");
+        await stampReconciled(rootPath, { changeset: "extract-bootstrap", codeCommit: modelSha, readCommit: readSha });
+        commitModel();
+
+        const data = await status(rootPath);
+
+        expect(data.codeDrift.countedFrom.sha).toBe(readSha);
+        expect(data.codeDrift.commitsSince).toBe(1);
+      });
+
+      it("falls back to the stamp's code_commit when its read_commit is not in the repository (#2352)", async () => {
+        await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 2;\n");
+        git(rootPath, "commit", "-q", "-am", "a change");
+        await stampReconciled(rootPath, { changeset: "extract-bootstrap", codeCommit: modelSha, readCommit: "deadbeef".repeat(5) });
+        commitModel();
+
+        const data = await status(rootPath);
+
+        expect(data.codeDrift.countedFrom.sha).toBe(modelSha);
+        expect(data.codeDrift.incompleteHistory).toBeUndefined();
+        expect(data.codeDrift.status).toBe("drift");
+      });
+
+      it("counts the files a kept `as: none` rule decides apart, naming the rule, not as unreferenced (#2142)", async () => {
+        await writeFile(
+          join(rootPath, "documentation-robotics", "extraction-rules.yaml"),
+          "version: 1\nrules:\n  - name: probe-scripts\n    where:\n      files: scripts/**\n    as: none\n    reason: run-record probes\n" +
+            "  - name: only-tests\n    where:\n      files: src/**\n      label: Function\n    as: none\n    reason: a narrower rule\n"
+        );
+        await mkdir(join(rootPath, "scripts"), { recursive: true });
+        await writeFile(join(rootPath, "scripts", "probe.mjs"), "export const probe = 1;\n");
+        await writeFile(join(rootPath, "src", "lighting.ts"), "export const lighting = 1;\n");
+        git(rootPath, "add", "-A");
+        git(rootPath, "commit", "-q", "-m", "probe and lighting");
+        await stampReconciled(rootPath, { changeset: "extract-bootstrap", codeCommit: modelSha });
+        commitModel();
+
+        const data = await status(rootPath);
+
+        // scripts/probe.mjs is decided whole; src/lighting.ts is under a rule that decides only some symbols: still counted.
+        expect(data.codeDrift.unreferenced).toMatchObject({
+          files: 1,
+          sourceFiles: 1,
+          newSourceFiles: 1,
+          first: ["src/lighting.ts"],
+          excludedByRule: { files: 1, rules: [{ rule: "probe-scripts", reason: "run-record probes", files: ["scripts/probe.mjs"] }] },
+        });
+      });
+
+      describe("a verified, landed plan reconciles the files its as-built record covers (#2025)", () => {
+        async function recordVerification(codeCommit: string, file: string): Promise<void> {
+          const id = "changeset-verified-1";
+          const dir = join(rootPath, "documentation-robotics", "changesets", id);
+          await mkdir(dir, { recursive: true });
+          await writeFile(
+            join(dir, "metadata.yaml"),
+            `id: ${id}\nname: extract-a..b\ndescription: as built\ncreated: 2026-12-01T00:00:00.000Z\nmodified: 2026-12-01T00:00:00.000Z\n` +
+              `status: recorded\nbaseSnapshot: v2:sha256:00\norigin:\n  kind: extract\npurpose: verification\nverifies: changeset-plan-1\n` +
+              `scope:\n  since: origin/main\n  codeCommit: ${codeCommit}\nstats:\n  additions: 1\n  modifications: 0\n  deletions: 0\nlastSequence: 1\n`
+          );
+          await writeFile(
+            join(dir, "changes.yaml"),
+            `- type: add\n  elementId: application.applicationservice.checkout\n  layerName: application\n  after:\n    id: x\n    path: application.applicationservice.checkout\n` +
+              `    name: checkout\n    source_reference:\n      provenance: extracted\n      locations:\n        - file: ${file}\n  timestamp: 2026-12-01T00:00:00.000Z\n  sequenceNumber: 0\n`
+          );
+        }
+
+        it("does not count a covered file unchanged since the code the record read, and lists it apart; counts it again once it changes", async () => {
+          await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 2;\n");
+          git(rootPath, "commit", "-q", "-am", "the plan's build");
+          const built = git(rootPath, "rev-parse", "HEAD");
+          await stampReconciled(rootPath, { changeset: "extract-bootstrap", codeCommit: modelSha });
+          await recordVerification(built, "src/checkout.ts");
+          commitModel();
+
+          const covered = await status(rootPath);
+          expect(covered.codeDrift.status).toBe("in-step");
+          expect(covered.codeDrift.referencedFilesChanged).toBe(0);
+          expect(covered.codeDrift.coveredByVerifiedPlans).toEqual({ files: 1, first: [{ file: "src/checkout.ts", plan: "changeset-plan-1" }] });
+
+          await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 3;\n");
+          git(rootPath, "commit", "-q", "-am", "changed after the record read it");
+          const drifted = await status(rootPath);
+          expect(drifted.codeDrift.status).toBe("drift");
+          expect(drifted.codeDrift.changedSourceFiles.map((f: any) => f.file)).toEqual(["src/checkout.ts"]);
+          expect(drifted.codeDrift.coveredByVerifiedPlans).toBeUndefined();
+        });
+
+        it("keeps a changed file the record does not name as drift", async () => {
+          await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 2;\n");
+          git(rootPath, "commit", "-q", "-am", "the plan's build");
+          const built = git(rootPath, "rev-parse", "HEAD");
+          await stampReconciled(rootPath, { changeset: "extract-bootstrap", codeCommit: modelSha });
+          await recordVerification(built, "src/something-else.ts");
+          commitModel();
+
+          const data = await status(rootPath);
+          expect(data.codeDrift.status).toBe("drift");
+          expect(data.codeDrift.coveredByVerifiedPlans).toBeUndefined();
+        });
+      });
+
       it("offers the catch-up when only new, unreferenced source files merged in between (#1195)", async () => {
         await writeFile(join(rootPath, "src", "lighting.ts"), "export const lighting = 1;\n");
         git(rootPath, "add", "-A");
@@ -1597,9 +1705,14 @@ describe("project_status", () => {
             });
           }
 
-          it("with large drift, says the reconcile that follows the index and is gating", async () => {
+          it("with large drift, says the reconcile that follows the index and is gating for a review, not a plan (#2025)", async () => {
             await driftLarge();
-            const data = await statusFor("plan");
+            const plan = await statusFor("plan");
+            expect(plan.nextStep.tool).toBe("codebase_index");
+            expect(plan.nextStep.gating).toBeUndefined();
+            expect(plan.nextStep.then?.tool).toBe("codebase_verify");
+
+            const data = await statusFor("review");
 
             expect(data.nextStep.tool).toBe("codebase_index");
             expect(data.nextStep.gating).toBe(true);
@@ -1753,7 +1866,16 @@ describe("project_status", () => {
             );
           });
 
-          for (const task of ["plan", "review"] as const) {
+          it("does not gate a plan on the reconcile: the plan step goes on, with the drift in info (#2025)", async () => {
+            const data = await statusFor("plan");
+
+            expect(data.nextStep.tool).toBe("changeset_create");
+            expect(data.nextStep.gating).toBeUndefined();
+            expect(data.nextStep.info).toContain("Not this session's task");
+            expect(data.nextStep.info).toContain("source file");
+          });
+
+          for (const task of ["review"] as const) {
             it(`makes the reconcile the gating step for task ${task}`, async () => {
               if (task === "review")
                 await stagePlan(rootPath, "add-refunds", "refunds");

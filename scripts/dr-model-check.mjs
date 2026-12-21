@@ -12,8 +12,9 @@
  *
  * Drift is git-based and deterministic: the baseline is the code commit the model's last as-built landing
  * read (`reconciled.code_commit`, stamped in documentation-robotics/model/landings/*.yaml, or the manifest),
- * and drift is the commits and files that touched model-relevant paths since then. The same stamp is what
- * project_status's `codeDrift` counts from. Nothing here runs the CLI, so the check takes seconds.
+ * and drift is the commits and files that touched model-relevant paths since then. project_status's `codeDrift`
+ * counts by the same rule: from the stamp's read_commit when the clone has it, else code_commit, and "large" is
+ * more than MAX_DRIFT_COMMITS commits (cli/src/core/drift-rule.ts; a test holds the two together). Nothing here runs the CLI, so the check takes seconds.
  *
  * Any problem measuring (no stamp, commit not in the clone, git failure) is an infrastructure error: the
  * check warns and passes rather than blocking a PR on its own fault.
@@ -65,12 +66,33 @@ function gitOk(cwd, args) {
 
 const lines = (text) => text.split("\n").map((l) => l.trim()).filter(Boolean);
 
-/** The code commit a file's `reconciled:` block names, or null. */
-export function stampCommit(yamlText) {
+/**
+ * The commits a file's `reconciled:` block names: { code_commit, read_commit } (either may be absent), or null
+ * when there is no block or it names neither. The drift rule is the one in cli/src/core/drift-rule.ts
+ * (driftBaselineCandidates, MAX_DRIFT_COMMITS), which this plain script repeats; cli/tests/unit/core/drift-rule.test.ts
+ * runs both and fails when they differ (#2352).
+ */
+export function stampCommits(yamlText) {
   const m = /^reconciled:[ \t]*\n((?:[ \t]+.*\n?)+)/m.exec(yamlText);
   if (!m) return null;
-  const c = /^[ \t]+code_commit:[ \t]*["']?([0-9a-f]{7,40})["']?/im.exec(m[1]);
-  return c ? c[1] : null;
+  const read = (key) => new RegExp(`^[ \\t]+${key}:[ \\t]*["']?([0-9a-f]{7,40})["']?`, "im").exec(m[1])?.[1];
+  const stamp = { code_commit: read("code_commit"), read_commit: read("read_commit") };
+  return stamp.code_commit || stamp.read_commit ? stamp : null;
+}
+
+/** The commits a stamp can be counted from, best first: read_commit, then code_commit. */
+export function baselineCandidates(stamp) {
+  return [stamp.read_commit, stamp.code_commit].filter((c, i, all) => c && all.indexOf(c) === i);
+}
+
+/** The code commit a file's `reconciled:` block names (code_commit), or null. */
+export function stampCommit(yamlText) {
+  return stampCommits(yamlText)?.code_commit ?? null;
+}
+
+/** The commit to count from: the stamp's read_commit when this clone has it, else its code_commit. Null when it has neither. */
+function pickBaseline(cwd, stamp) {
+  return baselineCandidates(stamp).find((c) => gitOk(cwd, ["cat-file", "-e", `${c}^{commit}`])) ?? baselineCandidates(stamp)[0] ?? null;
 }
 
 /** The code commit the model's last as-built landing read, at `ref`. */
@@ -82,12 +104,12 @@ export function reconcileBaseline(cwd, ref, config = CONFIG) {
     // no landings directory at this ref: fall through to the manifest
   }
   for (const file of files) {
-    const commit = stampCommit(git(cwd, ["show", `${ref}:${file}`]));
-    if (commit) return { commit, source: file };
+    const stamp = stampCommits(git(cwd, ["show", `${ref}:${file}`]));
+    if (stamp) return { commit: pickBaseline(cwd, stamp), source: file };
   }
   try {
-    const commit = stampCommit(git(cwd, ["show", `${ref}:${config.MANIFEST}`]));
-    if (commit) return { commit, source: config.MANIFEST };
+    const stamp = stampCommits(git(cwd, ["show", `${ref}:${config.MANIFEST}`]));
+    if (stamp) return { commit: pickBaseline(cwd, stamp), source: config.MANIFEST };
   } catch {
     // no manifest
   }

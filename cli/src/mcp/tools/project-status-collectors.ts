@@ -52,6 +52,8 @@ import { indexProbe, isIndexedSource, judgeIndex, readWorktreeSnapshot, type Git
 import { isExtractionChangeset } from "./codebase-extract.js";
 import { parse as parseYaml } from "yaml";
 import { extractionOrigin, readReconciledStamp } from "../../core/reconciliation.js";
+import { driftBaselineCandidates } from "../../core/drift-rule.js";
+import { filesMatcher, loadProjectRules } from "../../analyzers/project-rules.js";
 import { allowedActions, purposeOf, type ChangesetAction, type ChangesetPurpose } from "../../core/changeset-purpose.js";
 import type { ReconciledStamp } from "../../types/index.js";
 import { tier1Brief, type Tier1Brief, type Tier1StatusOptions } from "../../analyzers/classifier/status.js";
@@ -1210,6 +1212,12 @@ export interface UnreferencedChanges {
   /** The first few source files, new ones first. Absent when none is a source file. */
   first?: string[];
   /**
+   * Changed files no element references that a kept `as: none` rule decides whole (a rule on `files`
+   * alone): the project decided they hold no elements, so they are not in the counts above. Counted
+   * apart, naming each rule; never hidden or accepted for the agent (#2142).
+   */
+  excludedByRule?: { files: number; rules: Array<{ rule: string; reason: string; files: string[] }> };
+  /**
    * Every unreferenced file: new source files first, then the other source files, then the rest.
    * Only on the collector's own answer and in the `unreferencedFiles` list; the default answer
    * keeps `first`.
@@ -1313,6 +1321,12 @@ export type CodeDriftSection =
       changedSourceSummary?: SourceFileSummary;
       /** The rest: changed files no element references. Absent when there are none. */
       unreferenced?: UnreferencedChanges;
+      /**
+       * Referenced files that changed since `countedFrom` but are not counted as drift: a verified, landed
+       * plan's as-built record (a kept verification record) names them and they are unchanged since the code
+       * it read. Absent when there are none. Listed for the agent to check, never counted as missing.
+       */
+      coveredByVerifiedPlans?: { files: number; first: Array<{ file: string; plan: string }> };
       /** How many referenced source files have uncommitted changes; `uncommittedSourceFiles` lists the first. */
       referencedFilesUncommitted: number;
       /** Referenced source files with uncommitted changes. */
@@ -1446,14 +1460,19 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
   let incomplete: "missing-code-commit" | "shallow-clone" | undefined;
   if (reconciled) {
     const moves =
-      "Only landing a bootstrap or reconcile changeset (one codebase_extract makes) moves it; a landed plan does not, verified or not.";
-    // The commit the extraction read, when the stamp names the base commit for CI instead (#2079).
-    const code = reconciled.read_commit ?? reconciled.code_commit;
+      "Only landing a bootstrap or reconcile changeset (one codebase_extract makes) moves it; a landed plan does not, verified or not. The files a verified, landed plan's kept as-built record covers, unchanged since the code it read, are taken out of the count and listed in coveredByVerifiedPlans for you to check.";
+    // The one drift rule (core/drift-rule.ts, shared with the CI check): count from the commit the extraction
+    // read when this repository has it, else from the commit the stamp names for CI (#2079, #2352).
     // A manifest value goes to git as a revision only when it looks like a commit id.
-    const codeCommit =
-      code && COMMIT_ID.test(code)
-        ? parseCommitLine((await ctx.git(["log", "-1", "--format=%H%x00%cI%x00%s", `${code}^{commit}`], repo.top).then((r) => (r.ok ? r.stdout.trim() : ""))))
-        : null;
+    const candidates = driftBaselineCandidates(reconciled).filter((c) => COMMIT_ID.test(c));
+    const code = driftBaselineCandidates(reconciled)[0];
+    let codeCommit: CommitInfo | null = null;
+    for (const candidate of candidates) {
+      codeCommit = parseCommitLine(
+        await ctx.git(["log", "-1", "--format=%H%x00%cI%x00%s", `${candidate}^{commit}`], repo.top).then((r) => (r.ok ? r.stdout.trim() : ""))
+      );
+      if (codeCommit) break;
+    }
     if (codeCommit) {
       countedFrom = codeCommit;
       // Extraction reads the working tree but the stamp names HEAD, so a file that was uncommitted
@@ -1520,9 +1539,15 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
   const changed = changedEntries.map((entry) => entry.file);
   const uncommitted = splitZ(uncommittedResult.stdout).filter(outsideDr);
 
-  const matched = matchReferenced(changed, referenced);
+  const matchedAll = matchReferenced(changed, referenced);
+  // A file a verified, landed plan covers, unchanged since the code its record read, is not drift (#2025).
+  const verified = await verifiedPlanCoverage(ctx.git, repo.top, projectRoot, prefix, matchedAll.map((entry) => entry.file));
+  const matched = matchedAll.filter((entry) => !verified.has(entry.file));
   const matchedUncommitted = matchReferenced(uncommitted, referenced);
-  const unreferenced = unreferencedChanges(changedEntries, referenced, prefix);
+  // Files a kept `as: none` rule decides whole are not unreferenced: the project decided they hold no
+  // elements. Counted apart, naming the rule, never hidden (#2142).
+  const ruleExcluded = await wholeFileNoneRules(projectRoot, prefix);
+  const unreferenced = unreferencedChanges(changedEntries, referenced, prefix, ruleExcluded);
   const landedSince = reconciled ? landedSinceReconciliation(model, reconciled, uncommittedReconciliation) : undefined;
   const reconciledBy = reconciled
     ? {
@@ -1573,6 +1598,9 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
     referencedFilesChanged: matched.length,
     changedSourceFiles: matched,
     ...(unreferenced ? { unreferenced } : {}),
+    ...(verified.size > 0
+      ? { coveredByVerifiedPlans: { files: verified.size, first: [...verified].slice(0, 10).map(([file, plan]) => ({ file, plan })) } }
+      : {}),
     referencedFilesUncommitted: matchedUncommitted.length,
     uncommittedSourceFiles: matchedUncommitted,
     modelUncommitted: modelStatus.ok && modelStatus.stdout.trim().length > 0,
@@ -1599,10 +1627,27 @@ function parseNameStatus(stdout: string): Array<{ file: string; added: boolean }
 function unreferencedChanges(
   changed: Array<{ file: string; added: boolean }>,
   referenced: Map<string, string[]>,
-  prefix: string
+  prefix: string,
+  excludedBy: (file: string) => { rule: string; reason: string } | undefined = () => undefined
 ): UnreferencedChanges | undefined {
-  const rest = changed.filter((entry) => !referenced.has(entry.file));
-  if (rest.length === 0) return undefined;
+  const unmatched = changed.filter((entry) => !referenced.has(entry.file));
+  const byRule = new Map<string, { rule: string; reason: string; files: string[] }>();
+  const rest: typeof unmatched = [];
+  for (const entry of unmatched) {
+    const decided = excludedBy(entry.file);
+    if (!decided) {
+      rest.push(entry);
+      continue;
+    }
+    const group = byRule.get(decided.rule) ?? { ...decided, files: [] };
+    group.files.push(entry.file);
+    byRule.set(decided.rule, group);
+  }
+  const excludedByRule =
+    byRule.size > 0
+      ? { files: [...byRule.values()].reduce((n, g) => n + g.files.length, 0), rules: [...byRule.values()] }
+      : undefined;
+  if (rest.length === 0 && !excludedByRule) return undefined;
   // isIndexedSource reads a path from the codebase root; a file outside it is not the model's code.
   const source = rest.filter((entry) => {
     if (!prefix) return isIndexedSource(entry.file);
@@ -1615,7 +1660,94 @@ function unreferencedChanges(
     ...source.filter((entry) => !entry.added),
     ...rest.filter((entry) => !sourceFiles.has(entry.file)),
   ].map((entry) => ({ file: entry.file, source: sourceFiles.has(entry.file), added: entry.added }));
-  return { files: rest.length, sourceFiles: source.length, newSourceFiles: added.length, all };
+  return { files: rest.length, sourceFiles: source.length, newSourceFiles: added.length, all, ...(excludedByRule ? { excludedByRule } : {}) };
+}
+
+/**
+ * The kept `as: none` rules that decide a whole file: a rule whose `where` names files and nothing
+ * narrower (no label, name, symbol or other condition), so every symbol in a matching file is decided
+ * `none`. A rule with a narrower condition decides some symbols only: what it leaves is not known here,
+ * so its files stay in the count for the agent to check. Returns the rule for a file named from the
+ * repository top (`prefix` is the codebase root's path from it), or undefined. An unreadable rules file
+ * decides nothing (codebase_extract says why when it fails).
+ */
+async function wholeFileNoneRules(
+  projectRoot: string,
+  prefix: string
+): Promise<(file: string) => { rule: string; reason: string } | undefined> {
+  let rules: Awaited<ReturnType<typeof loadProjectRules>>;
+  try {
+    rules = await loadProjectRules(projectRoot);
+  } catch {
+    return () => undefined;
+  }
+  const whole = rules.filter((compiled) => {
+    const where = compiled.rule.where;
+    if (compiled.decision.kind !== "none" || !where) return false;
+    const keys = Object.entries(where).filter(([, value]) => value !== undefined).map(([key]) => key);
+    return keys.length > 0 && keys.every((key) => key === "files" || key === "file");
+  });
+  const matchers = whole.map((compiled) => {
+    const where = compiled.rule.where!;
+    const exact = new Set(
+      [where.file].flat().filter((p): p is string => typeof p === "string").map((p) => p.replace(/\\/g, "/").replace(/^\.\//, ""))
+    );
+    const globs = [where.files].flat().filter((p): p is string => typeof p === "string").map((p) => filesMatcher(p));
+    return { rule: compiled.rule.name, reason: compiled.rule.reason, test: (file: string) => exact.has(file) || globs.some((g) => g(file)) };
+  });
+  return (file) => {
+    const relative = prefix ? (file.startsWith(`${prefix}/`) ? file.slice(prefix.length + 1) : undefined) : file;
+    if (relative === undefined) return undefined;
+    const hit = matchers.find((m) => m.test(relative));
+    return hit ? { rule: hit.rule, reason: hit.reason } : undefined;
+  };
+}
+
+/**
+ * The referenced files a verified, landed plan reconciles (the gate "What counts as reconciled"):
+ * a kept verification record (`recorded`, committed with its plan) whose extraction read `codeCommit` and
+ * whose changes name the file in a source reference, where the file has not changed since that commit. The
+ * plan was compared with the code as built there, so the file is not drift. Files a plan's range changed
+ * that the record doesn't name stay counted. Map of file to the plan's name; empty when git can't say.
+ */
+async function verifiedPlanCoverage(
+  git: GitRunner,
+  top: string,
+  projectRoot: string,
+  prefix: string,
+  files: string[]
+): Promise<Map<string, string>> {
+  const covered = new Map<string, string>();
+  if (files.length === 0) return covered;
+  let changesets: Changeset[];
+  try {
+    changesets = (await new StagedChangesetStorage(projectRoot).listWithProblems()).changesets;
+  } catch {
+    return covered;
+  }
+  const wanted = new Set(files);
+  const records = changesets.filter((c) => c.status === "recorded" && c.purpose === "verification" && c.scope?.codeCommit && COMMIT_ID.test(c.scope.codeCommit));
+  for (const record of records) {
+    const named = new Set<string>();
+    for (const change of record.changes) {
+      for (const state of [change.before, change.after]) {
+        const reference = (state as { source_reference?: { locations?: Array<{ file?: unknown }> } } | undefined)?.source_reference;
+        for (const location of reference?.locations ?? []) {
+          if (typeof location?.file !== "string") continue;
+          const relative = location.file.replace(/\\/g, "/").replace(/^\.\//, "");
+          named.add(prefix ? path.posix.join(prefix, relative) : relative);
+        }
+      }
+    }
+    const candidates = [...wanted].filter((file) => named.has(file) && !covered.has(file));
+    if (candidates.length === 0) continue;
+    const moved = await git(["diff", "--name-only", "--no-renames", "-z", record.scope!.codeCommit!, "HEAD", "--", ...candidates], top);
+    if (!moved.ok) continue; // the commit is not here: nothing is known
+    const changedAfter = new Set(splitZ(moved.stdout));
+    const plan = changesets.find((c) => c.id === record.verifies)?.name ?? record.verifies ?? record.name;
+    for (const file of candidates) if (!changedAfter.has(file)) covered.set(file, plan);
+  }
+  return covered;
 }
 
 /**
@@ -2010,6 +2142,13 @@ export function shortenSections<S extends Partial<ListSections>>(sections: S, ro
       const named = all.filter((entry) => entry.source).slice(0, LIST_DEFAULTS.unreferencedFiles).length;
       const first = cut("unreferencedFiles", all, pages, more, named).map((entry) => entry.file);
       unreferenced = { ...counts, ...(first.length > 0 ? { first } : {}) };
+      // The rule-decided files keep their counts and the rule's reason; a few names each.
+      if (counts.excludedByRule) {
+        unreferenced.excludedByRule = {
+          files: counts.excludedByRule.files,
+          rules: counts.excludedByRule.rules.map((r) => ({ ...r, files: r.files.slice(0, 3) })),
+        };
+      }
     }
 
     let landedSince = drift.landedSince;

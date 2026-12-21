@@ -14730,6 +14730,16 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.collect-code-drift
+  target: application.applicationfunction.verified-plan-coverage
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-code-drift
+  target: application.applicationfunction.whole-file-none-rules
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.collect-code-index
   target: data-model.objectschema.status-context
   predicate: accesses
