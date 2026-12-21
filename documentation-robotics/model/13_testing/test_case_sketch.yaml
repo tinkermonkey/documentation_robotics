@@ -32030,6 +32030,24 @@ testing.testcasesketch.drs-yaml-layout-1246-round-trips-the-data:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.edge-and-facts-indexes-2425-a-jsx-call-between-tsx-files-counts-as-use-so-a-shared-component-846b35de:
+  id: 90b52396-7d21-48df-af3f-5968a8cadcb6
+  path: testing.testcasesketch.edge-and-facts-indexes-2425-a-jsx-call-between-tsx-files-counts-as-use-so-a-shared-component-846b35de
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "edge and facts indexes > #2425: a JSX call between .tsx files counts as use, so a shared component carries its users"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/cards.test.ts
+        symbol: "edge and facts indexes > #2425: a JSX call between .tsx files counts as use, so a shared component carries its users"
+  metadata:
+    created_at: 2026-12-21T23:35:33.332Z
+    updated_at: 2026-12-21T23:35:33.332Z
+    version: 1
 testing.testcasesketch.element-locations-2351-gives-a-location-in-a-renamed-file-at-the-new-path-with-where-it-came-from:
   id: 141eec45-ee84-4393-b9e3-08a147a40207
   path: testing.testcasesketch.element-locations-2351-gives-a-location-in-a-renamed-file-at-the-new-path-with-where-it-came-from
