@@ -104,3 +104,13 @@ describe("a description-only plan is not a build to compare (#2228)", () => {
     expect(out.evidence[0].from).toContain("descriptions to read");
   });
 });
+
+describe("reasonFor (#2415): cards and verify cite the table's own reason", () => {
+  test("a row that says no gives its reason; a row that says yes, or none, gives undefined", async () => {
+    const c = await load();
+    expect(c.reasonFor("motivation.goal")).toContain("intent");
+    expect(c.reasonFor("application.applicationfunction#description")).toContain("author's reading");
+    expect(c.reasonFor("application.applicationfunction")).toBeUndefined();
+    expect(c.reasonFor("no.such.row")).toBeUndefined();
+  });
+});

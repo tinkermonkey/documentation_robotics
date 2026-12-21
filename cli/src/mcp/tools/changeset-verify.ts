@@ -434,7 +434,7 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "pass against: {code: true} alone. Every item such a file holds comes back not checked, with toRead (the files to read, each with its elements) and noSourceFile: that is what the graph can't see, never drift or missing, " +
     "and the check is your reading of each file, element by element. Then set the source references you confirmed with changeset_adopt_source_references and references, with no against. " +
     "With no changeset named and the as-built changeset active, the plan is the one that record verifies. Against the base, a committed plan is compared with itself: low confidence. A small as-built record against a big plan says so and names the ids call that counts only the part built. " +
-    "onChangedFiles lists model elements sourced to files the as-built range changed that neither the plan nor the as-built record touches: leads to check in the code, never drift or missing. " +
+    "onChangedFiles lists model elements sourced to files the as-built range changed that neither the plan nor the as-built record touches: leads to check in the code, never drift or missing. unreferencedChangedFiles lists files the range changed that no element references: leads too. " +
     "Reads the model fresh from disk, so a commit made outside MCP is seen. Read-only.",
   inputSchema,
   handler: changesetVerifyHandler,

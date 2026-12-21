@@ -13,6 +13,7 @@
  * Deletes are never planned, only listed: an element whose source file is gone, or whose symbol
  * the file no longer has, is a candidate delete, with the evidence.
  */
+import type { ExtractionCoverage } from "../core/extraction-observability.js";
 import path from "node:path";
 import type { ChangesetGraph, GraphElement } from "../core/changeset-graph.js";
 import { normalizeName } from "../core/changeset-matching.js";
@@ -369,6 +370,8 @@ export interface UndecidedCard {
     attributes: Record<string, unknown>;
     /** Values Tier 0 suggests for the attributes it left open: a starting point for the agent to check, never set on the element. */
     suggestedAttributes?: AttributeSuggestion[];
+    /** The visibility table's reason (ExtractionCoverage.visibilityTable) for each attribute left open that extraction can't see: listed for the agent to read in the code, never counted as missing (#2415). */
+    cantSee?: Array<{ field: string; reason: string }>;
   };
   /** Doc sections that mention the symbol or name its file: evidence for its description. */
   docs?: DocEvidence[];
@@ -1765,8 +1768,15 @@ export function needsAttributesCard(
   add: PlannedElement,
   errors: string[],
   hunks?: Map<string, LineRanges>,
-  seeds?: Pick<CodeChanges, "seeds" | "lineRuleFiles">
+  seeds?: Pick<CodeChanges, "seeds" | "lineRuleFiles">,
+  coverage?: Pick<ExtractionCoverage, "reasonFor"> | null
 ): UndecidedCard {
+  const cantSee: Array<{ field: string; reason: string }> = [];
+  for (const e of errors) {
+    const attr = /^(?:Element '[^']*':\s*)?(?:attributes\.)?([A-Za-z_][\w]*)\b/.exec(e)?.[1];
+    const reason = attr && !(attr in add.attributes) ? coverage?.reasonFor(`${add.layer}.${add.type}#attributes.${attr}`) : undefined;
+    if (attr && reason && !cantSee.some((c) => c.field === attr)) cantSee.push({ field: attr, reason });
+  }
   const suggestedAttributes = suggestAttributes(add.layer, add.type, add.symbol).filter((a) => !(a.attribute in add.attributes));
   return cardOf(
     add.symbol,
@@ -1777,7 +1787,7 @@ export function needsAttributesCard(
       suggestedAttributes.length
         ? ` Tier 0 suggests ${suggestedAttributes.map((a) => `${a.attribute}=${a.value} (${a.evidence})`).join("; ")}: a suggestion, read the code and decide.`
         : ""
-    }`,
+    }${cantSee.length ? ` Extraction can't see ${cantSee.map((c) => `${c.field} (${c.reason})`).join("; ")}: read the code for it (listed for you to check, not missing).` : ""}`,
     {
       candidates: [`${add.layer}.${add.type}`],
       rule: add.rule,
@@ -1788,6 +1798,7 @@ export function needsAttributesCard(
         id: add.id,
         attributes: add.attributes,
         ...(suggestedAttributes.length ? { suggestedAttributes } : {}),
+        ...(cantSee.length ? { cantSee } : {}),
       },
     },
     hunks,

@@ -348,6 +348,23 @@ export class ExtractionCoverage {
     return rows;
   }
 
+  private tableCache?: Map<string, ExtractionVisibilityRow>;
+
+  /**
+   * The visibility-table row for a key (`layer.type`, `layer.type#field`, or a predicate), or undefined.
+   * Cards and verify notes cite its reason, so the words for what extraction can't see are the table's own (#2415).
+   */
+  row(key: string): ExtractionVisibilityRow | undefined {
+    this.tableCache ??= new Map(this.visibilityTable().map((r) => [r.key, r]));
+    return this.tableCache.get(key);
+  }
+
+  /** The table's reason a row says "no", or undefined when the row says yes or there is none. */
+  reasonFor(key: string): string | undefined {
+    const row = this.row(key);
+    return row && !row.observable ? row.reason : undefined;
+  }
+
   /** Element types extraction can produce at all (`layer.type`), sorted. */
   observableTypes(): string[] {
     return [...this.producers.keys()].sort();

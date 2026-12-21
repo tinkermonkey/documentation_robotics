@@ -711,7 +711,8 @@ async function verifyLayer(
     const verdict = input.coverage && !readAsTests ? input.coverage.element(e) : null;
     if (verdict && !verdict.observable) {
       notChecked++;
-      uncompared.push({ id: e.id, reason: verdict.reason ?? "extraction can't produce an element of this type from its source file" });
+      // The visibility table's row for the type says why, in its own words (#2415); the verdict's reason is the fallback.
+      uncompared.push({ id: e.id, reason: input.coverage?.reasonFor(`${e.layer}.${e.type}`) ?? verdict.reason ?? "extraction can't produce an element of this type from its source file" });
       continue;
     }
     candidates.push({ e, files, symbol: inScope.find((l) => l.symbol)?.symbol });

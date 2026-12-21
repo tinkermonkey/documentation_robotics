@@ -128,6 +128,83 @@ export function measureDrift(cwd, ref, head = ref, config = CONFIG) {
   return { baseline: baseline.commit, stampedBy: baseline.source, commits, files: files.length, overThreshold: commits > config.MAX_DRIFT_COMMITS };
 }
 
+/**
+ * The model's elements at `ref`, read from the YAML under the model directory (no CLI): id -> { block, files }, where
+ * `files` are the source files its source_reference names. An element is one top-level key's block.
+ */
+function modelElements(cwd, ref, config) {
+  const out = new Map();
+  let files = [];
+  try {
+    files = lines(git(cwd, ["ls-tree", "-r", "--name-only", ref, "--", `${config.MODEL_DIR}/model`])).filter(
+      (f) => f.endsWith(".yaml") && !f.startsWith(`${config.LANDINGS_DIR}/`) && !f.endsWith("manifest.yaml") && !f.endsWith("relationships.yaml")
+    );
+  } catch {
+    return out;
+  }
+  for (const file of files) {
+    let text;
+    try {
+      text = git(cwd, ["show", `${ref}:${file}`]);
+    } catch {
+      continue;
+    }
+    for (const block of text.split(/^(?=[^\s#][^\n]*:\s*$)/m)) {
+      const id = /^([^\s#][^\n]*?):\s*\n/.exec(block)?.[1];
+      if (!id) continue;
+      const srcFiles = [...block.matchAll(/^\s*-?\s*file:\s*["']?([^"'\n]+?)["']?\s*$/gm)].map((m) => m[1]);
+      out.set(id, { block, files: srcFiles });
+    }
+  }
+  return out;
+}
+
+/**
+ * Leads for the agent from the files a PR changed (#2389, the script's twin of changeset_verify's onChangedFiles and
+ * unreferencedChangedFiles): elements sourced to a changed file whose own entry the PR leaves alone, and changed files no
+ * element references. Leads to read in the code, never drift and never a failure.
+ */
+export function changedFileLeads(cwd, mergeBase, head, changed, config = CONFIG) {
+  const after = modelElements(cwd, head, config);
+  if (after.size === 0) return { onChangedFiles: [], unreferencedChangedFiles: [] };
+  const before = modelElements(cwd, mergeBase, config);
+  const changedSet = new Set(changed);
+  const byFile = new Map();
+  for (const [id, e] of after) for (const f of e.files) byFile.set(f, [...(byFile.get(f) ?? []), id]);
+  const onChangedFiles = [];
+  for (const [id, e] of after) {
+    if (before.get(id)?.block === e.block) {
+      const hit = e.files.filter((f) => changedSet.has(f));
+      if (hit.length > 0) onChangedFiles.push({ id, files: hit });
+    }
+  }
+  onChangedFiles.sort((a, b) => a.id.localeCompare(b.id));
+  const unreferencedChangedFiles = changed.filter((f) => !byFile.has(f)).sort();
+  return { onChangedFiles, unreferencedChangedFiles };
+}
+
+/** The leads as text for the check's report, or "" when there are none. */
+export function leadsText({ onChangedFiles, unreferencedChangedFiles }, limit = 10) {
+  const more = (n) => (n > limit ? `, and ${n - limit} more` : "");
+  const out = [];
+  if (onChangedFiles.length > 0) {
+    out.push(
+      `onChangedFiles: ${onChangedFiles.length} model element(s) are sourced to files this PR changed, and the PR leaves their entries alone (${onChangedFiles
+        .slice(0, limit)
+        .map((l) => l.id)
+        .join(", ")}${more(onChangedFiles.length)}). Read the diff for each and decide whether it still holds: leads to check, not drift.`
+    );
+  }
+  if (unreferencedChangedFiles.length > 0) {
+    out.push(
+      `unreferencedChangedFiles: ${unreferencedChangedFiles.length} changed file(s) no element references (${unreferencedChangedFiles.slice(0, limit).join(", ")}${more(
+        unreferencedChangedFiles.length
+      )}). Read them and decide whether the model should describe them: leads to check, not drift.`
+    );
+  }
+  return out.join("\n");
+}
+
 /** The recorded zero-card extract in a PR body: { since } or null. */
 export function recordedExtract(body, config = CONFIG) {
   const heading = new RegExp(`^#{2,4}[ \\t]+${config.RECORD_HEADING.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[ \\t]*$`, "im");
@@ -171,6 +248,18 @@ export function runCheck({ cwd = process.cwd(), base, head, body = "", baseName 
     const mergeBase = git(cwd, ["merge-base", base, head]).trim();
     const changed = lines(git(cwd, ["diff", "--name-only", mergeBase, head, "--", ...config.SOURCE_PATHS]));
     if (changed.length === 0) return { status: "not-applicable", summary: "No model-relevant file changed: nothing to check." };
+    // Leads for the agent, never a verdict: they ride along on whatever the check decides.
+    let leads = null;
+    try {
+      const found = changedFileLeads(cwd, mergeBase, head, changed, config);
+      const text = leadsText(found);
+      leads = text ? { ...found, text } : null;
+    } catch {
+      // the leads are extra: a problem reading them never changes the verdict
+    }
+    const result = runVerdict();
+    return leads ? { ...result, leads, detail: [result.detail, leads.text].filter(Boolean).join("\n\n") } : result;
+    function runVerdict() {
     const modelChanged = lines(git(cwd, ["diff", "--name-only", mergeBase, head, "--", config.MODEL_DIR]));
     if (modelChanged.length > 0) {
       // A model change passes the gate, but a landed plan does not reconcile the model: when the code has drifted
@@ -222,6 +311,7 @@ export function runCheck({ cwd = process.cwd(), base, head, body = "", baseName 
       detail: `Changed: ${changed.slice(0, 10).join(", ")}${changed.length > 10 ? `, and ${changed.length - 10} more` : ""}.\nModel last reconciled at ${drift.baseline.slice(0, 7)} (${drift.stampedBy}).\n\n${FIX(config)}`,
       drift,
     };
+    }
   } catch (error) {
     return { status: "warn", summary: `The DR model check could not run (${error.message}); passing so an infrastructure problem doesn't block the PR.` };
   }
