@@ -1158,6 +1158,9 @@ describe("changeset_verify PR 1066 review", () => {
     expect(report.extraction.asBuilt.agentAdded).toBeUndefined();
   });
 
+  // Why it stays missing (#2390): the plan names no file or symbol, and the only thing the pair shares is that each is the one api.operation
+  // there is. Counting that as a match would hide the one signal that the planned operation may not have been built, on no evidence about
+  // the code. The reason already names the lone unplanned operation, so the agent sees the candidate and decides; no tier offers it as probable.
   it("5: an unsourced planned operation stays missing, with the hint, when the build has unplanned operations", async () => {
     await ok(await changesetCreateHandler({ name: "op-plan", rootPath }));
     await add({ layer: "api", type: "operation", name: "show-owner", attributes: { operationId: "showOwner", summary: "Show an owner", tags: "owners" } });
@@ -1183,6 +1186,22 @@ describe("changeset_verify PR 1066 review", () => {
     expect(report.elements.missing).toHaveLength(1);
     expect(report.elements.missing[0].reason).toContain(`unplanned api.operation element(s) (${opId})`);
     expect(report.elements.missing[0].reason).toContain("http_method");
+  });
+
+  it("#2398: a planned link between hand-staged ends is listed to read, not missing, when extraction never staged either end", async () => {
+    await ok(await changesetCreateHandler({ name: "uses-plan", rootPath }));
+    await add({ layer: "application", type: "applicationfunction", name: "caller-fn", sourceFile: "src/a.ts", sourceSymbol: "callerFn", sourceProvenance: "manual" });
+    await add({ layer: "application", type: "dataobject", name: "returned-shape", sourceFile: "src/a.ts", sourceSymbol: "Shape", sourceProvenance: "manual" });
+    await link("application.applicationfunction.caller-fn", "accesses", "application.dataobject.returned-shape");
+    await ok(await changesetDeactivateHandler({ rootPath }));
+    const id = await asBuiltChangeset("uses-as-built");
+    // Staged by the agent, with no link between them: extraction's record stages neither.
+    await add({ layer: "application", type: "applicationfunction", name: "caller-fn", sourceFile: "src/a.ts", sourceSymbol: "callerFn", sourceProvenance: "manual" });
+    await add({ layer: "application", type: "dataobject", name: "returned-shape", sourceFile: "src/a.ts", sourceSymbol: "Shape", sourceProvenance: "manual" });
+    await writeExtractionRecord(id, { staged: [] });
+    const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "uses-plan", against: { changeset: "uses-as-built" }, rootPath }));
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable.map((u: any) => u.reason).join(" ")).toContain("both ends were staged by hand");
   });
 });
 

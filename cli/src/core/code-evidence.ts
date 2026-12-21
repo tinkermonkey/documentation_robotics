@@ -10,7 +10,7 @@
  */
 
 import type { Plan, PlannedElementChange, VerifyElement } from "./changeset-verify.js";
-import { elementLocations, testTitleMatches } from "./code-matcher.js";
+import { elementLocations, renamedTitleCandidates, testTitleMatches } from "./code-matcher.js";
 import type { ExtractionCoverage } from "./extraction-observability.js";
 import { codeEvidenceInterpret, type VerifyInterpret } from "./verify-interpret.js";
 
@@ -37,6 +37,11 @@ export interface CodeProbe {
    * so a test sketch is looked up here, by file and title.
    */
   testTitles?(files: string[]): Promise<Record<string, { cases: string[]; suites: string[] }>>;
+  /**
+   * What each test case in these files calls in production code, from the graph's call edges and the
+   * test text (#2398): the case's title, the symbol it calls and that symbol's file, and the line of the call.
+   */
+  testCalls?(files: string[]): Promise<Array<{ file: string; title: string; callee: string; calleeQn: string; calleeFile: string | null; line: number | null; by: "byName" | "byLine" | "byFile" }>>;
 }
 
 export interface CodeElementEvidence {
@@ -56,6 +61,8 @@ export interface CodeLinkEvidence {
   /** direct: the source's symbol calls the target's. throughCalls: a path of calls joins them. none: no path found. */
   reach: "direct" | "throughCalls" | "none";
   path?: string[];
+  /** For a test case's call (a `tests` link): the line of the call in the test file, when the graph gave one. */
+  line?: number | null;
 }
 
 export interface CodeEvidenceReport {
@@ -63,7 +70,7 @@ export interface CodeEvidenceReport {
   planned: { label: string; elements: number; relationships: number };
   elements: CodeElementEvidence[];
   /** Planned elements the code can't be asked about: no source file and symbol, or a test sketch the test file's titles don't confirm. */
-  elementsNotChecked: Array<{ planned: string; op: PlannedElementChange["op"]; reason: string; /** The files its source reference names, to read. */ files?: string[] }>;
+  elementsNotChecked: Array<{ planned: string; op: PlannedElementChange["op"]; reason: string; /** The files its source reference names, to read. */ files?: string[]; /** A planned test sketch whose title the file no longer has: the titles there no planned sketch names that it may have been renamed to, as codebase_verify's `renamed_to`. */ renamedTo?: Array<{ file: string; symbol: string; why: "near" | "only-unpaired" }> }>;
   /**
    * The not-checked elements by the file to read for them (#1965): a change to configuration the code
    * graph doesn't hold (Ansible, workflow files, YAML) lands here, one entry per file, so the check is
@@ -96,6 +103,26 @@ export const CODE_EVIDENCE_NOTE =
 /** Test files whose cases are read from their text. */
 const JS_TEST_FILE = /\.[cm]?[jt]sx?$/;
 const isTestSketch = (e: { layer: string; type: string } | undefined) => e?.layer === "testing" && e.type === "testcasesketch";
+
+/** The call a test case makes to the tested end's symbol (#2398), by the case's title and the callee's name and file. */
+function findTestCall(
+  rel: { source: string; target: string },
+  sketchId: string,
+  sitesOf: (id: string) => CodeSite[],
+  calls: Array<{ file: string; title: string; callee: string; calleeQn: string; calleeFile: string | null; line: number | null; by: "byName" | "byLine" | "byFile" }>
+): { case: string; callee: string; line: number | null } | null {
+  const other = sketchId === rel.source ? rel.target : rel.source;
+  for (const s of sitesOf(sketchId)) {
+    for (const t of sitesOf(other)) {
+      // The callee's own qualified name ends with the symbol (`Foo.run`, not another class's `run`), in the file the link names; a call given to the case by the file alone says nothing of this case.
+      const hit = calls.find(
+        (c) => c.by !== "byFile" && c.file === s.file && (c.title === s.symbol || testTitleMatches(s.symbol, c.title) !== null) && c.calleeFile === t.file && (c.calleeQn === t.symbol || c.calleeQn.endsWith(`.${t.symbol}`))
+      );
+      if (hit) return { case: `${s.file} > ${hit.title}`, callee: `${t.file}#${t.symbol}`, line: hit.line };
+    }
+  }
+  return null;
+}
 
 /** The most sites of one end of a link tried for a call path: each pair is a graph walk. */
 const MAX_LINK_SITES = 3;
@@ -203,6 +230,13 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
 
   // Test sketches: by file and title among the test cases read from the file, never as a code symbol.
   const titles = sketches.length && probe.testTitles ? await probe.testTitles([...new Set(sketches.flatMap((k) => k.sites.map((s) => s.file)))]) : {};
+  const pairedTitle = (s: CodeSite, c: string) => c === s.symbol || testTitleMatches(s.symbol, c) !== null;
+  const isGone = (sites: CodeSite[]) => !sites.some((s) => !!titles[s.file] && (titles[s.file].suites.includes(s.symbol) || titles[s.file].cases.some((c) => pairedTitle(s, c))));
+  // Titles a planned sketch pairs with, as the pairing reads them (trailing, suite and each-template matches too): not a rename's candidates.
+  const paired = new Set(sketches.flatMap((k) => k.sites.flatMap((s) => (titles[s.file]?.cases ?? []).filter((c) => pairedTitle(s, c)).map((c) => `${s.file}\0${c}`))));
+  const missingIn = new Map<string, number>();
+  // A planned delete's title being gone is the expected result, so it neither counts as missing nor gets candidates.
+  for (const k of sketches) if (k.element.op !== "delete" && isGone(k.sites) && titles[k.sites[0].file]) missingIn.set(k.sites[0].file, (missingIn.get(k.sites[0].file) ?? 0) + 1);
   for (const { element, sites } of sketches) {
     // The case itself, one under a suite the sketch leaves out, a describe block it names, or an each-template (#2245).
     const foundAt = sites.find((s) => {
@@ -217,17 +251,24 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
     const site = sites[0];
     const read = titles[site.file];
     report.summary.elements.notChecked++;
+    // Titles in the file no planned sketch names: a renamed test is one of them (#2375), as in codebase_extract and codebase_verify.
+    const renamedTo = read && element.op !== "delete"
+      ? renamedTitleCandidates(site.symbol, read.cases.filter((c) => !paired.has(`${site.file}\0${c}`)), { onlyMissing: missingIn.get(site.file) === 1 }).map((c) => ({ file: site.file, symbol: c.title, why: c.why }))
+      : [];
     report.elementsNotChecked.push({
       planned: element.id,
       op: element.op,
+      ...(renamedTo.length ? { renamedTo } : {}),
       reason: read
-        ? `${site.file} was read and none of its ${read.cases.length} test cases has this title; a title built at run time, a renamed test and a deleted one all read this way, so read the file`
+        ? `${site.file} was read and none of its ${read.cases.length} test cases has this title${renamedTo.length ? `; ${renamedTo.map((c) => `"${c.symbol}"`).join(", ")}, which no planned sketch names, may be it renamed (renamedTo), so read the test` : "; a title built at run time, a renamed test and a deleted one all read this way, so read the file"}`
         : `${site.file} was not read for test titles (only JS/TS test files the analyzer indexed are), so the test can't be looked up; read the file`,
     });
   }
 
-  const pairs: Array<{ rel: Plan["relationships"][number]; tries: Array<{ from: CodeSite; to: CodeSite }> }> = [];
   const endOf = (id: string) => byId.get(id) ?? options.lookup?.(id);
+  const testFiles = [...new Set(plan.relationships.flatMap((r) => [r.source, r.target].filter((id) => isTestSketch(endOf(id))).flatMap((id) => sitesOf(id).map((s) => s.file))))];
+  const testCalls = testFiles.length && probe.testCalls ? await probe.testCalls(testFiles) : [];
+  const pairs: Array<{ rel: Plan["relationships"][number]; tries: Array<{ from: CodeSite; to: CodeSite }> }> = [];
   for (const rel of plan.relationships) {
     // Every location of each end, as the matcher reads them (the base's for an update, the model's for an end the plan doesn't change, #2159).
     const fromSites = sitesOf(rel.source).slice(0, MAX_LINK_SITES);
@@ -238,10 +279,14 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
     const sourceEl = endOf(rel.source);
     const targetEl = endOf(rel.target);
     const seen = options.coverage && sourceEl && targetEl && !sketch.length ? options.coverage.relationship(sourceEl, rel.predicate, targetEl) : null;
-    if (from && to && sketch.length) {
+    const testCall = from && to && sketch.length === 1 && rel.op === "add" ? findTestCall(rel, sketch[0], sitesOf, testCalls) : null;
+    if (testCall) {
+      report.relationships.push({ planned: { source: rel.source, predicate: rel.predicate, target: rel.target, op: rel.op }, reach: "direct", path: [testCall.case, testCall.callee], line: testCall.line });
+      report.summary.relationships.direct++;
+    } else if (from && to && sketch.length) {
       report.relationshipsNotChecked.push({
         planned: { source: rel.source, predicate: rel.predicate, target: rel.target, op: rel.op },
-        reason: `${sketch.join(" and ")} ${sketch.length > 1 ? "are test cases" : "is a test case"}, which the code graph holds no node for, so no call path from ${sketch.length > 1 ? "them" : "it"} can be looked up; read the test for the call`,
+        reason: `${sketch.join(" and ")} ${sketch.length > 1 ? "are test cases" : "is a test case"}, which the code graph holds no node for: ${sketch.length === 1 && rel.op === "add" && sitesOf(sketch[0]).some((s) => testCalls.some((c) => c.file === s.file)) ? "none of the calls the test file's cases make (read from the file and the graph) is to the other end's symbol, which a helper or a call the graph misses would also read like; " : "no call path from " + (sketch.length > 1 ? "them" : "it") + " can be looked up; "}read the test for the call`,
       });
       report.summary.relationships.notChecked++;
     } else if (from && to && seen && !seen.observable && !seen.inferredFromCall) {

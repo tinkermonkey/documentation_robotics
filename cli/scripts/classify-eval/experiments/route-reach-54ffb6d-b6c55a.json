@@ -22,7 +22,7 @@
   "configKey": "b6c55a61",
   "rerunOf": null,
   "created": "2026-12-21T18:43:15.507Z",
-  "updated": "2026-12-21T20:38:33.932Z",
+  "updated": "2026-12-21T21:40:47.078Z",
   "status": "complete",
   "note": null,
   "checkout": {
@@ -649,23 +649,23 @@
   "comparison": {
     "schema": 1,
     "experiment": "route-reach-54ffb6d-b6c55a",
-    "baseline": "cascade-baseline-6fab409-25937e",
-    "baselinePicked": "arm",
+    "baseline": "cascade-baseline-cbm013-6fab409-b6c55a",
+    "baselinePicked": "named",
     "corpora": {
       "compared": ["jaeger-ui", "miniflux", "umami"],
-      "baselineOnly": ["dr-cli", "eshop", "fastapi", "petclinic", "viewer"]
+      "baselineOnly": []
     },
-    "made": "2026-12-21T20:38:33.931Z",
+    "made": "2026-12-21T21:40:47.077Z",
     "inputs": {
       "experiment": "ccf65fbb56b4",
-      "baseline": "ab093d82d3a3"
+      "baseline": "0231baaf9587"
     },
     "report": "comparisons/route-reach-54ffb6d-b6c55a.md",
     "verdict": {
       "result": "cant-tell",
       "decidedBy": null,
       "reasons": [
-        "End to end, held out (jaeger-ui, miniflux, umami): completeness 10.3% -> 6.5% over 107 questions; the experiment lost 8 and gained 4 (p 0.388): no difference shown.",
+        "End to end, held out (jaeger-ui, miniflux, umami): completeness 11.2% -> 6.5% over 107 questions; the experiment lost 8 and gained 3 (p 0.227): no difference shown.",
         "Per card, held out (jaeger-ui, miniflux, umami), type accuracy end to end: 80.8% -> 80.8% over 720 cards; the experiment lost 0 and gained 0 (p 1.000): too few to tell; layer accuracy: 83.3% -> 83.3% over 720 cards; the experiment lost 0 and gained 0 (p 1.000): too few to tell."
       ]
     },
@@ -784,8 +784,8 @@
               "modelCalls": 600,
               "failed": 0,
               "costUsd": 0.6680841599999999,
-              "meanMs": 689.55,
-              "medianMs": 510.5
+              "meanMs": 660.0633333333334,
+              "medianMs": 497.5
             },
             "experiment": {
               "rows": 720,
@@ -912,8 +912,8 @@
               "modelCalls": 217,
               "failed": 0,
               "costUsd": 0.20731583999999995,
-              "meanMs": 534.7695852534562,
-              "medianMs": 442
+              "meanMs": 517.2304147465438,
+              "medianMs": 415
             },
             "experiment": {
               "rows": 223,
@@ -1038,8 +1038,8 @@
               "modelCalls": 212,
               "failed": 0,
               "costUsd": 0.28199304,
-              "meanMs": 882.0188679245283,
-              "medianMs": 597.5
+              "meanMs": 862.2877358490566,
+              "medianMs": 702.5
             },
             "experiment": {
               "rows": 295,
@@ -1164,8 +1164,8 @@
               "modelCalls": 171,
               "failed": 0,
               "costUsd": 0.17877528,
-              "meanMs": 647.3508771929825,
-              "medianMs": 527
+              "meanMs": 590.6081871345029,
+              "medianMs": 516
             },
             "experiment": {
               "rows": 202,
@@ -1203,7 +1203,7 @@
           "suiteFingerprint": "3cad2650bc7fc4fb",
           "agentModel": "opus",
           "baselineJudgment": {
-            "key": "cascade-baseline-6fab409-25937e/jaeger-ui@v1:3cad2650bc7fc4fb:opus",
+            "key": "cascade-baseline-cbm013-6fab409-b6c55a/jaeger-ui@v1:3cad2650bc7fc4fb:opus",
             "run": 1,
             "buildId": "jaeger-ui-opus"
           },
@@ -1239,12 +1239,12 @@
           "byArea": {
             "purpose": {
               "questions": 2,
-              "lost": 0,
+              "lost": 1,
               "gained": 0
             },
             "features": {
               "questions": 9,
-              "lost": 1,
+              "lost": 0,
               "gained": 0
             },
             "user-flows": {
@@ -1264,7 +1264,7 @@
             },
             "data": {
               "questions": 3,
-              "lost": 2,
+              "lost": 1,
               "gained": 0
             },
             "async": {
@@ -1284,7 +1284,7 @@
             },
             "structure": {
               "questions": 2,
-              "lost": 0,
+              "lost": 1,
               "gained": 0
             },
             "dependencies": {
@@ -1321,7 +1321,7 @@
           "suiteFingerprint": "54ec86e884fa6218",
           "agentModel": "opus",
           "baselineJudgment": {
-            "key": "cascade-baseline-6fab409-25937e/miniflux@v1:54ec86e884fa6218:opus",
+            "key": "cascade-baseline-cbm013-6fab409-b6c55a/miniflux@v1:54ec86e884fa6218:opus",
             "run": 1,
             "buildId": "miniflux-opus"
           },
@@ -1334,11 +1334,11 @@
           "questions": 36,
           "baseline": {
             "questions": 36,
-            "counted": 3,
-            "completeness": 0.08333333333333333,
+            "counted": 4,
+            "completeness": 0.1111111111111111,
             "interval": {
-              "lo": 0.0287480892712918,
-              "hi": 0.21827010276918848
+              "lo": 0.04406568908741834,
+              "hi": 0.2531512901503632
             }
           },
           "experiment": {
@@ -1351,19 +1351,19 @@
             }
           },
           "lost": 1,
-          "gained": 1,
+          "gained": 0,
           "p": 1,
           "call": "too few to tell",
           "byArea": {
             "purpose": {
               "questions": 3,
-              "lost": 1,
+              "lost": 0,
               "gained": 0
             },
             "structure": {
               "questions": 1,
               "lost": 0,
-              "gained": 1
+              "gained": 0
             },
             "features": {
               "questions": 4,
@@ -1382,7 +1382,7 @@
             },
             "api": {
               "questions": 2,
-              "lost": 0,
+              "lost": 1,
               "gained": 0
             },
             "data": {
@@ -1439,7 +1439,7 @@
           "suiteFingerprint": "588eb7c03ea6e6aa",
           "agentModel": "opus",
           "baselineJudgment": {
-            "key": "cascade-baseline-6fab409-25937e/umami@v1:588eb7c03ea6e6aa:opus",
+            "key": "cascade-baseline-cbm013-6fab409-b6c55a/umami@v1:588eb7c03ea6e6aa:opus",
             "run": 1,
             "buildId": "umami-opus"
           },
@@ -1485,12 +1485,12 @@
             },
             "features": {
               "questions": 4,
-              "lost": 1,
+              "lost": 0,
               "gained": 0
             },
             "user-flows": {
               "questions": 3,
-              "lost": 0,
+              "lost": 1,
               "gained": 0
             },
             "ui": {
@@ -1556,11 +1556,11 @@
         "questions": 107,
         "baseline": {
           "questions": 107,
-          "counted": 11,
-          "completeness": 0.102803738317757,
+          "counted": 12,
+          "completeness": 0.11214953271028037,
           "interval": {
-            "lo": 0.058378570464941416,
-            "hi": 0.1747613336865685
+            "lo": 0.06532817353470435,
+            "hi": 0.18585549757794648
           }
         },
         "experiment": {
@@ -1573,8 +1573,8 @@
           }
         },
         "lost": 8,
-        "gained": 4,
-        "p": 0.3876953125,
+        "gained": 3,
+        "p": 0.2265625,
         "call": "no difference shown"
       }
     },
@@ -1585,66 +1585,66 @@
           "rows": 720,
           "usdPerCard": 0.0009278946666666666,
           "modelCalls": 600,
-          "meanMs": 689.55,
-          "medianMs": 510.5
+          "meanMs": 660.0633333333334,
+          "medianMs": 497.5
         },
         "builds": [
-          {
-            "id": "miniflux-opus",
-            "corpus": "miniflux",
-            "status": "complete",
-            "tier1": "cloudflare-workers-ai:clef",
-            "turns": 98,
-            "inputTokens": 148,
-            "outputTokens": 125480,
-            "cacheReadTokens": 17393592,
-            "cacheCreationTokens": 284042,
-            "durationMs": 991116,
-            "notionalUsd": 8.261246400000001,
-            "clefUsd": 2.078244,
-            "elements": 465
-          },
           {
             "id": "jaeger-ui-opus",
             "corpus": "jaeger-ui",
             "status": "complete",
             "tier1": "cloudflare-workers-ai:clef",
-            "turns": 106,
-            "inputTokens": 144,
-            "outputTokens": 119772,
-            "cacheReadTokens": 13865775,
-            "cacheCreationTokens": 343288,
-            "durationMs": 1025825,
-            "notionalUsd": 8.156710400000001,
-            "clefUsd": 2.324389,
-            "elements": 353
+            "turns": 112,
+            "inputTokens": 160,
+            "outputTokens": 124733,
+            "cacheReadTokens": 15734708,
+            "cacheCreationTokens": 391433,
+            "durationMs": 971013,
+            "notionalUsd": 8.981084799999998,
+            "clefUsd": 2.325449,
+            "elements": 406
+          },
+          {
+            "id": "miniflux-opus",
+            "corpus": "miniflux",
+            "status": "complete",
+            "tier1": "cloudflare-workers-ai:clef",
+            "turns": 124,
+            "inputTokens": 182,
+            "outputTokens": 116562,
+            "cacheReadTokens": 20184139,
+            "cacheCreationTokens": 313168,
+            "durationMs": 975764,
+            "notionalUsd": 9.0519046,
+            "clefUsd": 2.599319,
+            "elements": 1727
           },
           {
             "id": "umami-opus",
             "corpus": "umami",
             "status": "complete",
             "tier1": "cloudflare-workers-ai:clef",
-            "turns": 131,
-            "inputTokens": 206,
-            "outputTokens": 187542,
-            "cacheReadTokens": 19798001,
-            "cacheCreationTokens": 453299,
-            "durationMs": 1584926,
-            "notionalUsd": 11.5762804,
-            "clefUsd": 5.225319,
-            "elements": 1308
+            "turns": 130,
+            "inputTokens": 208,
+            "outputTokens": 135585,
+            "cacheReadTokens": 21876567,
+            "cacheCreationTokens": 402099,
+            "durationMs": 1345154,
+            "notionalUsd": 10.503340800000002,
+            "clefUsd": 5.59884,
+            "elements": 2878
           }
         ],
         "judge": {
           "sessions": 3,
-          "turns": 121,
-          "inputTokens": 174,
-          "outputTokens": 72775,
-          "cacheReadTokens": 14564452,
-          "cacheCreationTokens": 426035,
-          "durationMs": 608342,
-          "wallMs": 613825,
-          "notionalUsd": 7.7774
+          "turns": 118,
+          "inputTokens": 164,
+          "outputTokens": 73434,
+          "cacheReadTokens": 14574695,
+          "cacheCreationTokens": 682319,
+          "durationMs": 602363,
+          "wallMs": 607052,
+          "notionalUsd": 9.8428
         }
       },
       "experiment": {

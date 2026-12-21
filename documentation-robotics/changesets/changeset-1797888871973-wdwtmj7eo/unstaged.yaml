@@ -1,0 +1,2 @@
+- {"sequence":3,"removedAt":5,"change":{"type":"relationship-add","elementId":"application.applicationfunction.visibility-table::accesses::application.dataobject.extraction-coverage","layerName":"application","after":{"source":"application.applicationfunction.visibility-table","target":"application.dataobject.extraction-coverage","predicate":"accesses","layer":"application","category":"structural"},"timestamp":"2026-12-21T21:34:50.431Z"}}
+#

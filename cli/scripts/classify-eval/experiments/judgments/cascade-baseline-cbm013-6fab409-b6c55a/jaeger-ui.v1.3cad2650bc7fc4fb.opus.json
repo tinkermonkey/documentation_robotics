@@ -1,0 +1,924 @@
+{
+  "format": "dr-completeness-verdicts/1",
+  "key": "cascade-baseline-cbm013-6fab409-b6c55a/jaeger-ui@v1:3cad2650bc7fc4fb:opus",
+  "experiment": "cascade-baseline-cbm013-6fab409-b6c55a",
+  "corpus": "jaeger-ui",
+  "suite": {
+    "version": 1,
+    "fingerprint": "3cad2650bc7fc4fb",
+    "questions": 35
+  },
+  "agentModel": "opus",
+  "run": 1,
+  "model": {
+    "path": "/Users/austinsand/.dr-eval/builds/cascade-baseline-cbm013-6fab409-b6c55a/jaeger-ui-opus/repo/documentation-robotics",
+    "sha256": "e9a1eb462e7993e1"
+  },
+  "status": "complete",
+  "questions": [
+    {
+      "id": "purpose-01",
+      "area": "purpose",
+      "counted": true,
+      "verdict": {
+        "question": "purpose-01",
+        "answer": "yes",
+        "confidence": "medium",
+        "basis": "The Jaeger UI component calls itself the browser SPA, and the Jaeger Query Service element says it serves the UI and its API. The stakeholders cover Developers/SREs and Operators who deploy and configure the UI. Personas are linked to the features they use: search, timeline, assistant, dependencies, SPM and comparison. Quality metrics is in the model as a feature and capability. Plexus is named as the directed-graph library workspace package that jaeger-ui consumes.",
+        "elements": [
+          "application.applicationcomponent.jaeger-ui",
+          "application.applicationcomponent.jaeger-query-service",
+          "motivation.stakeholder.jaeger-users",
+          "motivation.stakeholder.jaeger-operators",
+          "product.persona.service-developer",
+          "product.persona.sre-on-call-engineer",
+          "product.feature.quality-metrics",
+          "product.feature.jaeger-assistant",
+          "application.applicationcomponent.plexus",
+          "technology.artifact.plexus-package"
+        ],
+        "code": [
+          "README.md",
+          "packages/plexus/README.md",
+          "packages/jaeger-ui/src/constants/default-config.ts"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "purpose-02",
+      "area": "purpose",
+      "counted": false,
+      "verdict": {
+        "question": "purpose-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "All eight ADR decisions are in the model as principles, requirements or constraints (0001, 0002 with validation, 0003, 0004, 0006, 0007, 0011, 0012). The base-path and index.html injection constraints are there too. The model does not have very large traces as a realistic load, and it does not state the rule against adding new Redux state; it only says Redux is being retired.",
+        "elements": [
+          "motivation.principle.design-token-based-theming",
+          "motivation.principle.program-against-the-otel-facade",
+          "motivation.principle.split-state-by-kind",
+          "motivation.constraint.single-vite-toolchain",
+          "motivation.constraint.same-origin-otlp-export-via-jaeger-query",
+          "motivation.requirement.support-deployment-under-a-base-path",
+          "motivation.requirement.configurable-by-the-query-service"
+        ],
+        "code": ["docs/adr/README.md", "AGENTS.md"],
+        "missing": [
+          "very large traces (up to 80k spans) as a realistic load",
+          "no new state added to Redux as a standing constraint"
+        ]
+      }
+    },
+    {
+      "id": "features-01",
+      "area": "features",
+      "counted": false,
+      "verdict": {
+        "question": "features-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model names the features but mostly not what switches them. The BackendCapabilities object only says 'e.g. archive and AI support', and the Monitor empty state says 'when metrics are not configured'. None of these switches appear anywhere in the model: menuEnabled for the tabs, criticalPathEnabled, disableFileUploadControl, disableJsonView, themes, side panel/pills, useOpenTelemetryTerms, searchWithoutServiceName, metricsStorage.",
+        "elements": [
+          "data-model.objectschema.backend-capabilities",
+          "data-model.objectschema.config",
+          "ux.actioncomponent.archive-trace-button",
+          "ux.subview.monitor-empty-state"
+        ],
+        "code": [
+          "packages/jaeger-ui/src/components/App/TopNav.tsx:47",
+          "packages/jaeger-ui/src/constants/default-config.ts"
+        ],
+        "missing": [
+          "the switch behind each optional tab, critical path, file upload, JSON view, theme toggle, side panel/pills, OTel terms, search-all-services and UI tracing",
+          "archive storage and metrics storage capabilities"
+        ]
+      }
+    },
+    {
+      "id": "features-02",
+      "area": "features",
+      "counted": false,
+      "verdict": {
+        "question": "features-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has the timeline, graph, statistics, span table, flamegraph and logs views, plus the header, minimap, archive, external links and span detail. It does not have the GenAI View (ETraceViewType.GenAITimelineViewer), which is the default for GenAI traces. The JSON actions are only a 'JSON' entry in the view selector.",
+        "elements": [
+          "ux.view.trace-page",
+          "ux.librarycomponent.alternate-view-selector",
+          "ux.subview.span-detail",
+          "ux.subview.trace-page-header",
+          "ux.subview.span-graph-minimap"
+        ],
+        "code": ["packages/jaeger-ui/src/components/TracePage/types.ts:55"],
+        "missing": [
+          "the GenAI View, the trace page's seventh view",
+          "the JSON actions (Trace JSON, unadjusted JSON, download as OTLP)"
+        ]
+      }
+    },
+    {
+      "id": "features-03",
+      "area": "features",
+      "counted": false,
+      "verdict": {
+        "question": "features-03",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has the in-trace search with match navigation, keep/hide filter clauses with tree mode in the URL, the saved default filter, critical path, the side panel and tree-only mode, and a keyboard shortcuts modal. It lacks deferred filter application on large traces, span decorations and pills, and the GenAI view's own default filter.",
+        "elements": [
+          "ux.librarycomponent.trace-page-search-bar",
+          "application.applicationservice.span-filter-service",
+          "data-model.objectschema.i-span-filter",
+          "data-store.collection.service-filter-defaults",
+          "motivation.requirement.side-panel-and-tree-only-timeline-modes",
+          "ux.view.keyboard-shortcuts-help"
+        ],
+        "code": [
+          "packages/jaeger-ui/src/components/TracePage/spanFilter.ts",
+          "packages/jaeger-ui/src/components/TracePage/TraceTimelineViewer/spanPills.tsx"
+        ],
+        "missing": [
+          "deferred (Apply) filtering above a span threshold",
+          "span pills/decorations",
+          "the GenAI view's default filter"
+        ]
+      }
+    },
+    {
+      "id": "features-04",
+      "area": "features",
+      "counted": false,
+      "verdict": {
+        "question": "features-04",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The model has both pages. The DDG side covers backend or search-result data, hops and density controls, node actions (focus, hide, view traces) and the decoration side panel. For System Architecture it only says 'layout and focus options'. It does not say the graph is laid out hierarchically or, for large graphs, force-directed, and it does not mention focusing on a service to a chosen depth.",
+        "elements": [
+          "ux.view.dependency-graph-page",
+          "ux.librarycomponent.dag-options",
+          "api.operation.get-api-dependencies",
+          "application.applicationservice.deep-dependency-graph-service",
+          "application.applicationservice.path-agnostic-decoration-service",
+          "ux.librarycomponent.ddg-node-content"
+        ],
+        "code": ["packages/jaeger-ui/src/components/DependencyGraph/index.tsx"],
+        "missing": [
+          "hierarchical vs force-directed (sfdp) layout for large graphs",
+          "focus on one service to a chosen depth"
+        ]
+      }
+    },
+    {
+      "id": "features-05",
+      "area": "features",
+      "counted": false,
+      "verdict": {
+        "question": "features-05",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has the Monitor charts (latency quantiles, error rate, request rate), the operations table with impact, the View traces links and the metrics endpoint. It does not tie the tab to the backend's metrics-storage capability or a Prometheus-compatible store. It does not say the empty state is configurable, and it does not have the span kind or time frame selection.",
+        "elements": [
+          "ux.view.monitor-page",
+          "ux.subview.monitor-empty-state",
+          "ux.librarycomponent.operations-details-table",
+          "api.operation.get-api-metrics-metric-type"
+        ],
+        "code": ["packages/jaeger-ui/src/components/Monitor/index.tsx"],
+        "missing": [
+          "shown only when backend advertises metrics storage (Prometheus-compatible)",
+          "configurable empty state",
+          "span kind and time frame selection"
+        ]
+      }
+    },
+    {
+      "id": "features-06",
+      "area": "features",
+      "counted": false,
+      "verdict": {
+        "question": "features-06",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has the page, the configurable endpoint called with service and hours, score cards and metric cards with detail tables. It does not mention pass/failure/exemption counts with example traces, client library versions against a minimum version, the banner, or that the tab is optional.",
+        "elements": [
+          "ux.view.quality-metrics-page",
+          "api.operation.get-quality-metrics",
+          "ux.librarycomponent.quality-metric-card"
+        ],
+        "code": ["packages/jaeger-ui/src/components/QualityMetrics/types.ts"],
+        "missing": [
+          "pass/fail/exemption counts and example traces",
+          "client library versions vs minimum version",
+          "banner",
+          "optional-tab gating"
+        ]
+      }
+    },
+    {
+      "id": "features-07",
+      "area": "features",
+      "counted": false,
+      "verdict": {
+        "question": "features-07",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model says the assistant is available 'when configured' and uses AG-UI streaming with tool-call indicators. It does not say the assistant needs the backend's aiAssistant capability or that it is never offered in embedded mode. The Ask input is described only as opening the assistant, not as still opening a trace when given a trace ID. Shown thinking is not mentioned.",
+        "elements": [
+          "application.applicationservice.jaeger-assistant-service",
+          "ux.librarycomponent.jaeger-ask-search-input",
+          "ux.view.jaeger-assistant-dock",
+          "api.operation.post-api-ai-chat"
+        ],
+        "code": [
+          "packages/jaeger-ui/src/hooks/useJaegerAssistant.ts",
+          "packages/jaeger-ui/src/components/App/JaegerAskSearchInput.tsx"
+        ],
+        "missing": [
+          "backend aiAssistant capability gating and exclusion in embedded mode",
+          "trace ID still opens a trace",
+          "thinking shown"
+        ]
+      }
+    },
+    {
+      "id": "features-08",
+      "area": "features",
+      "counted": false,
+      "verdict": {
+        "question": "features-08",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has the uiEmbed=v0 URL flag and a store that reads it. The only effects it names are collapse title and hide minimap/summary. It does not cover the hidden top nav, search panel and logo, the comparison, archive and assistant being withdrawn, the link to the standalone UI, the hidden scatter plot, or the fixed theme.",
+        "elements": [
+          "navigation.contextvariable.ui-embed",
+          "application.applicationcomponent.embedded-state-store",
+          "data-model.objectschema.embedded-state"
+        ],
+        "code": ["packages/jaeger-ui/src/utils/embedded-url.ts"],
+        "missing": [
+          "most embedded-mode effects (nav/search/logo hidden, compare/archive/assistant off, standalone link, scatter plot hidden, theme fixed)"
+        ]
+      }
+    },
+    {
+      "id": "features-09",
+      "area": "features",
+      "counted": false,
+      "verdict": {
+        "question": "features-09",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The model has upload of Jaeger or OTLP JSON, validation and per-trace splitting, in-memory uploaded traces served by trace loading, and Download Results. It does not say upload can be switched off. It does not clearly cover Download Trace on the trace page or the Trace JSON links that open the backend's JSON in a new tab and can be disabled.",
+        "elements": [
+          "product.feature.upload-trace-files",
+          "application.applicationfunction.validate-otlp-upload",
+          "application.applicationservice.trace-file-upload-service",
+          "ux.actioncomponent.download-results-button",
+          "application.applicationservice.trace-download-service"
+        ],
+        "code": [
+          "packages/jaeger-ui/src/components/SearchTracePage/FileLoader.tsx",
+          "packages/jaeger-ui/src/components/TracePage/TracePageHeader/AltViewOptions.tsx"
+        ],
+        "missing": [
+          "upload switch-off",
+          "trace-page Download Trace and Trace JSON links (and their switch-off)"
+        ]
+      }
+    },
+    {
+      "id": "user-flows-01",
+      "area": "user-flows",
+      "counted": false,
+      "verdict": {
+        "question": "user-flows-01",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The model has the search form fields, the collapsible panel with width, results with scatter plot, sort, list/table, result items with pills and counts, DDG from results, download, comparison, and the result-to-trace transition. It lacks remembering the last service and operation, and the all-services option. The top-bar trace ID lookup is missing; the Ask input is described only as an assistant.",
+        "elements": [
+          "ux.subview.search-form",
+          "ux.subview.search-results",
+          "ux.view.search-traces-page",
+          "navigation.navigationtransition.search-result-to-trace",
+          "navigation.contextvariable.search-query-url-state"
+        ],
+        "code": [
+          "packages/jaeger-ui/src/components/SearchTracePage/SearchForm.tsx",
+          "packages/jaeger-ui/src/components/App/JaegerAskSearchInput.tsx"
+        ],
+        "missing": [
+          "last service/operation remembered",
+          "top-bar trace ID lookup as a way in",
+          "all services option"
+        ]
+      }
+    },
+    {
+      "id": "user-flows-02",
+      "area": "user-flows",
+      "counted": false,
+      "verdict": {
+        "question": "user-flows-02",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The model has the Diff Selection tray, the Zustand cohort store, the /trace/a...b route, the A/B selectors with cohort table, trace loading, and the plexus diff graph with A/B counts and colouring. It does not say the header lets the user jump to either trace's timeline. It also does not spell out the only-A, only-B, unchanged and changed node categories beyond 'A/B difference coloring'.",
+        "elements": [
+          "ux.librarycomponent.diff-selection",
+          "application.applicationcomponent.trace-diff-store",
+          "navigation.route.trace-route",
+          "ux.subview.trace-diff-header",
+          "ux.subview.trace-diff-graph",
+          "application.applicationfunction.compute-trace-diff-graph"
+        ],
+        "code": ["packages/jaeger-ui/src/components/TraceDiff/TraceDiff.tsx"],
+        "missing": [
+          "jump from the comparison header to either trace's timeline"
+        ]
+      }
+    },
+    {
+      "id": "ui-01",
+      "area": "ui",
+      "counted": false,
+      "verdict": {
+        "question": "ui-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has every route, including the not-found route and the dev-only plexus demo, along with the base-path prefixing, the lazy loading and the cross-page transitions. But its Top Navigation lists only Search, Compare, System Architecture and Monitor. It leaves out the Service Dependencies and Trace Quality tabs that TopNav adds by config, and it has no trace ID lookup box.",
+        "elements": [
+          "navigation.route.search-route",
+          "navigation.route.trace-route",
+          "navigation.route.not-found-route",
+          "ux.librarycomponent.top-navigation"
+        ],
+        "code": [
+          "packages/jaeger-ui/src/components/App/TopNav.tsx:55",
+          "packages/jaeger-ui/src/components/App/routes.tsx"
+        ],
+        "missing": [
+          "Service Dependencies and Trace Quality tabs",
+          "trace ID lookup box"
+        ]
+      }
+    },
+    {
+      "id": "api-01",
+      "area": "api",
+      "counted": false,
+      "verdict": {
+        "question": "api-01",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "All 12 endpoints are in the model, and the v3 and legacy /api server roots are kept apart. Each endpoint has one calling service. The callers are incomplete: /api/v3/services is linked only to the trace search service, not to Monitor, the DDG or Trace Quality. /api/v3/operations is not linked to the DDG. The trace endpoint is not linked to downloads, the DDG built from results, or the JSON links.",
+        "elements": [
+          "api.operation.get-api-v3-services",
+          "api.operation.get-api-v3-operations",
+          "api.operation.get-api-v3-trace-summaries",
+          "api.operation.get-api-v3-traces-trace-id",
+          "api.operation.get-api-dependencies",
+          "api.operation.get-api-deep-dependencies",
+          "api.operation.get-api-metrics-metric-type",
+          "api.operation.post-api-archive-id",
+          "api.operation.get-quality-metrics",
+          "api.operation.get-path-agnostic-decoration",
+          "api.operation.post-api-ai-chat",
+          "api.operation.post-api-otlp-v1-traces",
+          "api.server.jaeger-query-api-v3-root",
+          "api.server.jaeger-query-legacy-api-root"
+        ],
+        "code": ["packages/jaeger-ui/src/api/v3/client.ts"],
+        "missing": [
+          "services endpoint callers Monitor, DDG and Trace Quality",
+          "operations endpoint caller DDG",
+          "trace endpoint callers: downloads, DDG of results, JSON links"
+        ]
+      }
+    },
+    {
+      "id": "api-02",
+      "area": "api",
+      "counted": false,
+      "verdict": {
+        "question": "api-02",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The contract side is covered: Zod schemas generated from the jaeger-idl OpenAPI, hex and int64 refinements, validation in the client, and the Verify API v3 Fixtures workflow against a pinned Jaeger image. On failures, the model only says the client has 'timeouts'. It does not say long reads have no timeout and are cancelled by abort signals instead, and it does not mention the server message parsed from the v3 or legacy error formats.",
+        "elements": [
+          "api.openapidocument.jaeger-query-api-v3",
+          "api.schema.get-trace-response",
+          "technology.technologyprocess.verify-api-v3-fixtures-workflow",
+          "data-model.objectschema.api-error",
+          "ux.librarycomponent.error-message",
+          "application.applicationcomponent.jaeger-client"
+        ],
+        "code": [
+          "packages/jaeger-ui/src/api/v3/client.ts",
+          "packages/jaeger-ui/src/types/api-error.ts"
+        ],
+        "missing": [
+          "long reads without timeout, cancelled by abort signals",
+          "server error message from v3 or legacy error format"
+        ]
+      }
+    },
+    {
+      "id": "data-01",
+      "area": "data",
+      "counted": true,
+      "verdict": {
+        "question": "data-01",
+        "answer": "yes",
+        "confidence": "medium",
+        "basis": "The model has OTLP TracesData in a {result} envelope validated by Zod; IOtelTrace and IOtelSpan (with attributes, resource, scope, events, links, status) built by the parser and facades; and the legacy Jaeger trace and span with processes, tags, logs and references, accepted for uploads. It also names trace summaries, the services and operations responses, IServiceDependency, the DDG payload, the metric series, and the data-quality metrics the quality-metrics operation returns.",
+        "elements": [
+          "api.schema.get-trace-response",
+          "api.schema.traces-data",
+          "data-model.objectschema.i-otel-trace",
+          "data-model.objectschema.i-otel-span",
+          "application.dataobject.otel-trace-facade",
+          "data-model.objectschema.legacy-trace",
+          "data-model.objectschema.legacy-span",
+          "data-model.objectschema.trace-summary",
+          "api.schema.services-response",
+          "api.schema.operations-response",
+          "data-model.objectschema.i-service-dependency",
+          "data-model.objectschema.t-ddg-payload",
+          "data-model.objectschema.metric-object",
+          "api.operation.get-quality-metrics"
+        ],
+        "code": [
+          "packages/jaeger-ui/src/api/v3/schemas.ts",
+          "packages/jaeger-ui/src/types/otel.ts",
+          "packages/jaeger-ui/src/types/trace.ts"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "data-02",
+      "area": "data",
+      "counted": false,
+      "verdict": {
+        "question": "data-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has the Zustand stores, URL context variables, embedded state and the TanStack query client. Its account of the Redux store contradicts the code: the technology element says 'reducers now empty, kept for tracking middleware', but configure-store.ts combines the traceTimeline reducer. The query-cache entries are listed only as services, traces, dependencies and summaries.",
+        "elements": [
+          "application.applicationcomponent.app-query-client",
+          "application.applicationcomponent.redux-store",
+          "technology.systemsoftware.redux",
+          "application.applicationcomponent.trace-timeline-store",
+          "application.applicationcomponent.embedded-state-store"
+        ],
+        "code": ["packages/jaeger-ui/src/utils/configure-store.ts:29"],
+        "missing": [
+          "residual Redux store holding the trace timeline reducer (model says reducers are empty)",
+          "the full set of query cache entries (DDG, decorations, metrics, quality metrics, uploaded traces)"
+        ]
+      }
+    },
+    {
+      "id": "data-03",
+      "area": "data",
+      "counted": false,
+      "verdict": {
+        "question": "data-03",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has the localStorage wrapper and these keys: theme, search panel, adjust-time, jaeger.layout, svcFilter.defaults, DDG density and the GenAI format. It also has the sessionStorage tracing session. It does not have the lastSearch service/operation key, the Monitor selections, or the search-results layout, sort and start-time display key.",
+        "elements": [
+          "data-store.database.browser-local-storage",
+          "data-store.database.browser-session-storage",
+          "data-store.collection.theme-preference",
+          "data-store.collection.timeline-layout-preferences",
+          "data-store.collection.tracing-session"
+        ],
+        "code": [
+          "packages/jaeger-ui/src/components/SearchTracePage/SearchForm.tsx",
+          "packages/jaeger-ui/src/components/Monitor/ServicesView/index.tsx"
+        ],
+        "missing": [
+          "lastSearch service/operation",
+          "Monitor selections",
+          "search-results mode/sort persistence"
+        ]
+      }
+    },
+    {
+      "id": "async-01",
+      "area": "async",
+      "counted": false,
+      "verdict": {
+        "question": "async-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has the plexus LayoutManager running Graphviz in web workers, streamed assistant replies and the BatchSpanProcessor. It does not mention the message exchange with the workers or the discarding of stale ones. It also leaves out the parallel Monitor metrics calls, the pooled trace fetches behind Download Results, and the abort signals.",
+        "elements": [
+          "application.applicationcomponent.layout-manager",
+          "application.applicationcomponent.layout-worker",
+          "apm.traceconfiguration.jaeger-ui-tracer-provider"
+        ],
+        "code": [
+          "packages/plexus/src/LayoutManager/Coordinator.ts",
+          "packages/jaeger-ui/src/utils/pooledMap.ts"
+        ],
+        "missing": [
+          "worker messaging and discarding stale workers",
+          "parallel Monitor metrics calls",
+          "pooled fetches for Download Results",
+          "abort signals cancelling requests"
+        ]
+      }
+    },
+    {
+      "id": "request-path-01",
+      "area": "request-path",
+      "counted": true,
+      "verdict": {
+        "question": "request-path-01",
+        "answer": "yes",
+        "confidence": "medium",
+        "basis": "The model links each step. The Trace Route (TraceRouter, single or a...b) maps to the Trace Page and uses the Trace Loading Service (useTrace), which reads the parsed-trace cache and serves uploaded traces. The GET /api/v3/traces/{trace_id} operation goes through the Jaeger Client under the v3 root, the GetTraceResponse Zod schema validates the response, and Parse OTLP Trace builds IOtelTrace. From there the page's view switcher renders the timeline, with an Error Message component for failures.",
+        "elements": [
+          "navigation.route.trace-route",
+          "ux.view.trace-page",
+          "application.applicationservice.trace-loading-service",
+          "data-store.collection.parsed-trace-cache",
+          "api.operation.get-api-v3-traces-trace-id",
+          "api.schema.get-trace-response",
+          "application.applicationfunction.parse-otlp-trace",
+          "ux.subview.trace-timeline-viewer",
+          "ux.librarycomponent.error-message"
+        ],
+        "code": [
+          "packages/jaeger-ui/src/components/App/TraceRouter.tsx",
+          "packages/jaeger-ui/src/hooks/useTraceLoading.ts"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "request-path-02",
+      "area": "request-path",
+      "counted": false,
+      "verdict": {
+        "question": "request-path-02",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The model has the Find Traces button updating the URL, the search route using the Trace Search Service (useSearchTraces), the trace-summaries operation with its v3 query parameters, the response schema and TraceSummary. It does not have the analytics event on submit, the merge with uploaded traces, or the search latency reported to analytics.",
+        "elements": [
+          "ux.actioncomponent.find-traces-button",
+          "navigation.contextvariable.search-query-url-state",
+          "application.applicationservice.trace-search-service",
+          "api.operation.get-api-v3-trace-summaries",
+          "api.parameter.query-service-name",
+          "api.schema.trace-summaries-response",
+          "data-model.objectschema.trace-summary"
+        ],
+        "code": [
+          "packages/jaeger-ui/src/components/SearchTracePage/SearchForm.tsx",
+          "packages/jaeger-ui/src/components/SearchTracePage/index.tsx"
+        ],
+        "missing": [
+          "analytics event on submit and search latency report",
+          "merge with uploaded traces"
+        ]
+      }
+    },
+    {
+      "id": "deployment-01",
+      "area": "deployment",
+      "counted": false,
+      "verdict": {
+        "question": "deployment-01",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The model has the Vite static bundle that the query service serves with injected config, the draft and publish release workflows that attach assets, release-preparation scripts, dev-only pages left out of production, and base-path support. It does not say plexus is a private package that is never published (package.json has private:true). It also does not mention the release PR or say the UI has no server or image of its own.",
+        "elements": [
+          "technology.artifact.jaeger-ui-static-bundle",
+          "technology.technologyprocess.release-workflow",
+          "technology.technologyprocess.release-draft-workflow",
+          "application.applicationcomponent.jaeger-ui-build-scripts",
+          "technology.artifact.plexus-package"
+        ],
+        "code": ["packages/plexus/package.json:3", "RELEASE.md"],
+        "missing": [
+          "plexus private, never published, consumed as source",
+          "release PR step",
+          "no server/container image of its own"
+        ]
+      }
+    },
+    {
+      "id": "deployment-02",
+      "area": "deployment",
+      "counted": false,
+      "verdict": {
+        "question": "deployment-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model only names Node.js, pnpm and Vite as a dev server. It has nothing on the dev-server proxy to a local query service or AG-UI target, the config-injection plugin with backend capabilities, or the dev:check start test.",
+        "elements": [
+          "technology.systemsoftware.node-js",
+          "technology.systemsoftware.pnpm",
+          "technology.systemsoftware.vite"
+        ],
+        "code": [
+          "packages/jaeger-ui/vite.config.mts",
+          "scripts/check-dev-server.sh"
+        ],
+        "missing": [
+          "dev-server proxy to localhost query service and AG-UI target",
+          "local UI config plugin with capabilities",
+          "dev-server start check in CI",
+          "Node 24 / pinned pnpm"
+        ]
+      }
+    },
+    {
+      "id": "structure-01",
+      "area": "structure",
+      "counted": true,
+      "verdict": {
+        "question": "structure-01",
+        "answer": "yes",
+        "confidence": "medium",
+        "basis": "The model has the two packages, jaeger-ui (which uses Plexus) and plexus, and the blocks inside jaeger-ui. Those are: site-prefix handling; the app shell (UX app with theme, query client, store, assistant provider, page frame, router); page views and common components; the Jaeger client, schemas and parser; the hook-based application services; the Zustand stores; the Redux store and middleware; the model functions (facades, DDG, trace DAG, critical path, link patterns, decorations); browser tracing; and the build scripts. Services serve the views, operations go through the client, graph views compose Digraph, and config comes through getConfig.",
+        "elements": [
+          "application.applicationcomponent.jaeger-ui",
+          "application.applicationcomponent.plexus",
+          "ux.uxapplication.jaeger-ui-web-app",
+          "application.applicationcomponent.jaeger-client",
+          "application.applicationservice.ui-configuration-service",
+          "application.applicationcomponent.redux-store",
+          "application.applicationcomponent.browser-tracing",
+          "application.applicationcomponent.jaeger-ui-build-scripts",
+          "application.applicationfunction.prefix-url"
+        ],
+        "code": [
+          "pnpm-workspace.yaml",
+          "packages/jaeger-ui/src/utils/config/get-config.ts"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "structure-02",
+      "area": "structure",
+      "counted": false,
+      "verdict": {
+        "question": "structure-02",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The model has Digraph with HTML/SVG layers, zoom and minimap; the LayoutManager running Graphviz in workers; cacheAs; Plexus tests; and the four views plus the demo page composing Digraph. It does not say plexus is a private package whose build is type-checking only (private:true, build is tsc --noEmit).",
+        "elements": [
+          "application.applicationcomponent.plexus",
+          "application.applicationservice.graph-layout-service",
+          "ux.librarycomponent.digraph",
+          "testing.testcoveragetarget.plexus-tests",
+          "ux.view.plexus-demo-page"
+        ],
+        "code": [
+          "packages/plexus/package.json:3",
+          "packages/plexus/package.json:38"
+        ],
+        "missing": ["private package built by type-checking"]
+      }
+    },
+    {
+      "id": "dependencies-01",
+      "area": "dependencies",
+      "counted": false,
+      "verdict": {
+        "question": "dependencies-01",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The model has the Jaeger query service, which serves the bundle and the API and injects config and capabilities; archive storage; the same-origin OTLP proxy; the AI agent endpoint; Google Analytics; the quality-metrics backend; decoration URLs; and external link patterns. It does not have the Prometheus-compatible metrics store behind Monitor, and it does not mention operator-supplied custom analytics as an alternative to GA.",
+        "elements": [
+          "application.applicationcomponent.jaeger-query-service",
+          "application.applicationcomponent.jaeger-ai-agent",
+          "application.applicationcomponent.google-analytics",
+          "application.applicationcomponent.quality-metrics-backend",
+          "api.operation.get-path-agnostic-decoration",
+          "api.operation.post-api-otlp-v1-traces",
+          "product.feature.external-link-patterns"
+        ],
+        "code": [
+          "packages/jaeger-ui/src/utils/tracking/index.ts:39",
+          "packages/jaeger-ui/src/tracing/index.ts"
+        ],
+        "missing": [
+          "metrics store (Prometheus-compatible) behind the query service",
+          "operator's own analytics code"
+        ]
+      }
+    },
+    {
+      "id": "dependencies-02",
+      "area": "dependencies",
+      "counted": false,
+      "verdict": {
+        "question": "dependencies-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has React, React Router, Ant Design, TanStack Query, Zustand, Redux, Zod, Graphviz viz.js, d3-flame-graph, Recharts, assistant-ui/AG-UI, the OpenTelemetry JS SDK, pnpm, Vite/Vite+ and the OpenAPI-generated schemas. It has no Renovate. It does not name a list-virtualiser library, only virtualised components.",
+        "elements": [
+          "technology.systemsoftware.react",
+          "technology.systemsoftware.ant-design",
+          "technology.systemsoftware.tanstack-query",
+          "technology.systemsoftware.zustand",
+          "technology.systemsoftware.zod",
+          "technology.systemsoftware.graphviz-viz-js",
+          "technology.systemsoftware.d3-flame-graph",
+          "technology.systemsoftware.recharts",
+          "technology.systemsoftware.assistant-ui-ag-ui-client",
+          "technology.systemsoftware.open-telemetry-js-sdk",
+          "motivation.constraint.single-vite-toolchain"
+        ],
+        "code": ["packages/jaeger-ui/package.json", "renovate.json"],
+        "missing": [
+          "Renovate for dependency updates",
+          "list virtualiser library"
+        ]
+      }
+    },
+    {
+      "id": "configuration-01",
+      "area": "configuration",
+      "counted": false,
+      "verdict": {
+        "question": "configuration-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model says the query service injects UI config and backend capabilities into index.html, and that getConfig merges them over defaults with deprecation handling. It does not mention the search-and-replace contract, the JSON-or-JavaScript config forms, or the injected Jaeger version. It does not say capabilities always win over the config file or that some sections are merged rather than replaced, and it has none of the build-time values.",
+        "elements": [
+          "application.applicationservice.ui-configuration-service",
+          "motivation.requirement.configurable-by-the-query-service",
+          "application.applicationfunction.process-config-deprecations",
+          "data-model.objectschema.backend-capabilities"
+        ],
+        "code": [
+          "packages/jaeger-ui/index.html",
+          "packages/jaeger-ui/src/utils/config/get-config.ts"
+        ],
+        "missing": [
+          "JSON vs JS config, Jaeger version injection",
+          "capabilities override config; section merge",
+          "build-time values (environment, version state, GA debug, assistant URL)"
+        ]
+      }
+    },
+    {
+      "id": "configuration-02",
+      "area": "configuration",
+      "counted": false,
+      "verdict": {
+        "question": "configuration-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The Config object lists only a few areas (menu, dependencies, archive, tracking, link patterns, monitor, quality metrics, trace graph, tracing, theme, search limits). Beyond scripts, link patterns, decorations and the quality endpoint, the model does not say what most settings control. Missing are: trace ID display length, topTagPrefixes, cookiesToDimensions, forbidNewPage, traceDiff.helpLink, the timeline detail-panel default and filter threshold, dagMaxNumServices, layoutManagerMemory, and the tracing sample ratio and session timeout.",
+        "elements": [
+          "data-model.objectschema.config",
+          "application.applicationfunction.process-config-scripts",
+          "product.feature.external-link-patterns",
+          "data-model.objectschema.t-path-agnostic-decoration-schema"
+        ],
+        "code": ["packages/jaeger-ui/src/types/config.ts"],
+        "missing": ["most tuning settings and what each controls"]
+      }
+    },
+    {
+      "id": "security-01",
+      "area": "security",
+      "counted": false,
+      "verdict": {
+        "question": "security-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model says the UI has no authentication and relies on the query service or a proxy. It has an untrusted-trace-content threat, link-pattern encoding, and ID/payload validation. It lacks the hostile URL prefix (same-origin base check), the markdown sanitisation of assistant and GenAI content, tabnabbing protection, upload and error-body size limits, operator-trusted code in the page, and the data sent to GA.",
+        "elements": [
+          "security.securitymodel.jaeger-ui-security",
+          "security.threat.untrusted-trace-content-injection",
+          "security.countermeasure.encode-link-pattern-parameters",
+          "security.countermeasure.validate-trace-ids-and-api-payloads"
+        ],
+        "code": [
+          "packages/jaeger-ui/index.html",
+          "packages/jaeger-ui/src/utils/markdownOptions.ts"
+        ],
+        "missing": [
+          "hostile URL prefix countermeasure",
+          "markdown sanitisation",
+          "tabnabbing",
+          "size limits",
+          "operator-trusted code and GA data"
+        ]
+      }
+    },
+    {
+      "id": "security-02",
+      "area": "security",
+      "counted": false,
+      "verdict": {
+        "question": "security-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has CodeQL, Scorecard, and a supply-chain countermeasure covering digest-pinned images and actions and frozen-lockfile installs; DCO appears only as a merge-group workflow. It lacks runner hardening, read-only workflow permissions, the lockfile sync check and pnpm-only installs, blocked install scripts and override checks, Renovate and Dependabot, and the license-header checks.",
+        "elements": [
+          "security.countermeasure.supply-chain-hardening",
+          "security.countermeasure.code-ql-static-analysis",
+          "technology.technologyprocess.scorecard-workflow",
+          "technology.technologyprocess.pr-housekeeping-workflows"
+        ],
+        "code": [
+          "pnpm-workspace.yaml",
+          "renovate.json",
+          "scripts/check-license.sh"
+        ],
+        "missing": [
+          "harden-runner, read-only permissions",
+          "blocked install scripts/override staleness",
+          "Renovate min release age, Dependabot",
+          "license-header checks"
+        ]
+      }
+    },
+    {
+      "id": "observability-01",
+      "area": "observability",
+      "counted": false,
+      "verdict": {
+        "question": "observability-01",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The model covers in-browser OTel tracing in full: off unless enabled, document-load and fetch instrumentation with W3C propagation, page and session attribution, batched OTLP to /api/otlp/v1/traces. It has the analytics tracker, the Redux tracking middleware and error capture with breadcrumbs. But it says the tracker is 'GA or no-op', and the code picks customWebAnalytics first (tracking/index.ts:39). It also does not mention the per-feature tracking modules or that error capture is on by default.",
+        "elements": [
+          "application.applicationcomponent.web-analytics-tracker",
+          "application.applicationfunction.capture-errors",
+          "application.applicationfunction.track-redux-actions",
+          "application.applicationcomponent.browser-tracing",
+          "apm.traceconfiguration.jaeger-ui-tracer-provider",
+          "apm.exporterconfig.otlp-http-trace-exporter"
+        ],
+        "code": ["packages/jaeger-ui/src/utils/tracking/index.ts:39"],
+        "missing": [
+          "custom analytics as the first tracker choice",
+          "per-feature tracking modules",
+          "error capture on by default"
+        ]
+      }
+    },
+    {
+      "id": "testing-01",
+      "area": "testing",
+      "counted": false,
+      "verdict": {
+        "question": "testing-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has Vitest tests for both packages, the contract tests against the captured v3 response, parser tests with benchmarks, and the Unit Tests workflow with coverage. It lacks the jsdom and React Testing Library conventions, the index.html base-path tests, coverage enforcement through Codecov, the dev-server start check, and the statement that there are no end-to-end tests.",
+        "elements": [
+          "testing.testcoveragemodel.jaeger-ui-test-coverage",
+          "testing.testcasesketch.trace-contract-against-captured-v3-fixture",
+          "testing.testcoveragetarget.otlp-parser-tests",
+          "testing.testcoveragetarget.web-analytics-tests",
+          "technology.technologyprocess.unit-tests-workflow"
+        ],
+        "code": ["packages/jaeger-ui/index.test.ts", ".codecov.yml"],
+        "missing": [
+          "index.html base-path tests",
+          "coverage enforcement (Codecov floors)",
+          "no end-to-end tests",
+          "dev-server start check"
+        ]
+      }
+    },
+    {
+      "id": "testing-02",
+      "area": "testing",
+      "counted": false,
+      "verdict": {
+        "question": "testing-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has the virtualised timeline, the bundle-size requirement with lazy loading, dev-only pages and the Check Bundle Size workflow, design-token theming, the base-path requirement, and the Lint and Build workflow. It lacks the filter Apply threshold, the base-path tests, the lint gates in detail and the pre-commit hook.",
+        "elements": [
+          "motivation.requirement.keep-the-initial-bundle-small",
+          "technology.technologyprocess.check-bundle-size-workflow",
+          "ux.librarycomponent.list-view",
+          "motivation.requirement.themeable-light-and-dark-ui",
+          "motivation.requirement.support-deployment-under-a-base-path",
+          "technology.technologyprocess.lint-and-build-workflow"
+        ],
+        "code": [".github/workflows/check_bundle.yml", ".husky"],
+        "missing": [
+          "filter Apply threshold for large traces",
+          "base-path tests",
+          "pre-commit hook applying lint fixes"
+        ]
+      }
+    }
+  ]
+}
