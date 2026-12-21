@@ -32,7 +32,11 @@ interface NodeRef {
 
 /** A Cypher string literal. CBM's parser escapes a quote with a backslash; a doubled quote ends the string (#1597). */
 const quote = (s: string) => `'${s.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
-const asNumber = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+/** A number from the graph: CBM returns a line as a string (`"458"`) as often as a number (#2138). */
+const asNumber = (v: unknown): number | null => {
+  const n = typeof v === "number" ? v : typeof v === "string" && /^\d+$/.test(v.trim()) ? Number(v) : NaN;
+  return Number.isFinite(n) ? n : null;
+};
 
 function toRef(row: unknown[]): NodeRef | null {
   const [qualifiedName, file, name, start, end] = row;

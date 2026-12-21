@@ -472,6 +472,20 @@ describe("changeset_verify review fixes (PR 1057)", () => {
     expect(refused.isError).toBe(true);
   });
 
+  it("a name-only update of an existing element is unverifiable, not missing, since extraction never writes names (#2112)", async () => {
+    await extractedBase();
+    await ok(await changesetCreateHandler({ name: "rename-plan", rootPath }));
+    await ok(await modelUpdateHandler({ id: EXISTING, name: "Owner loader", rootPath } as any));
+    await ok(await changesetDeactivateHandler({ rootPath }));
+    await stageExtraction("rename-as-built");
+
+    const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "rename-plan", against: { changeset: "rename-as-built" }, rootPath }));
+    expect(report.elements.missing.map((m: any) => m.planned)).not.toContain(EXISTING);
+    const entry = report.elements.unverifiable.find((u: any) => u.planned === EXISTING);
+    expect(entry.reason).toContain("extraction doesn't write name");
+    expect(entry.fields.map((f: any) => f.field)).toEqual(["name"]);
+  });
+
   it("risk 5: a planned attribute extraction doesn't fill, absent from an extracted add, is unverifiable, not divergent", async () => {
     await ok(await changesetCreateHandler({ name: "plan-attrs", rootPath }));
     await add({
@@ -531,6 +545,11 @@ describe("extraction coverage review fixes (PR 1057)", () => {
     expect(coverage.field(op, "attributes.deprecated")).toBe(false);
     expect(coverage.field(op, "description")).toBe(false);
     expect(coverage.field(op, "name")).toBe(true);
+    // An update of an element the model has: extraction never writes its name or type (#2112).
+    expect(coverage.field({ ...op, op: "update" }, "name")).toBe(false);
+    expect(coverage.field({ ...op, op: "update" }, "type")).toBe(false);
+    expect(coverage.field({ ...op, op: "add" }, "name")).toBe(true);
+    expect(coverage.field({ ...op, op: "update" }, "attributes.http_path")).toBe(true);
   });
 });
 
@@ -1152,6 +1171,21 @@ describe("changeset_verify PR 1066 review", () => {
 describe("asBuiltWarning says whether extraction's blind spots were applied, and why not", () => {
   const share = (record: "found" | "pending" | "not-found") =>
     ({ elements: { total: 2, byProvenance: {}, fromExtraction: 0, agentAdded: 2 }, record }) as any;
+
+  it("hand-staged updates: says why confidence is low and what raises it (#2075)", () => {
+    const updates = {
+      elements: { total: 2, byProvenance: { sourceUnchanged: 2 }, fromExtraction: 0, agentAdded: 2 },
+      agentAdded: [
+        { id: "a.b.c", declared: "sourceUnchanged", reason: "an update extraction did not stage" },
+        { id: "a.b.d", declared: "sourceUnchanged", reason: "an update extraction did not stage" },
+      ],
+      record: "found",
+    } as any;
+    const warning = asBuiltWarning(updates, true)!;
+    expect(warning).toContain("2 of them are updates extraction did not stage");
+    expect(warning).toContain("suggested.updates");
+    expect(asBuiltWarning(share("found"), true)).not.toContain("suggested.updates");
+  });
 
   it("applied", () => {
     expect(asBuiltWarning(share("found"), true)).toContain("Extraction's blind spots were still applied.");

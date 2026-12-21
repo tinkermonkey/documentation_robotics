@@ -496,4 +496,16 @@ describe("changeset_verify, a plan with no source references (#1647, #1759)", ()
     expect(report.confidence.because.join(" ")).toContain("no relationships at all");
     expect(report.confidence.because.join(" ")).toContain("1 planned link");
   });
+
+  it("reports planned links as unverifiable, not missing, when the as-built has no relationships (#2276)", async () => {
+    await stagePlan("plan");
+    await stageAsBuiltWithoutLinks();
+    const report = await ok(await changesetVerifyHandler({ changeset: "plan", against: { changeset: "as-built" }, detail: "full", rootPath }));
+    // Only the link between two matched elements moves: the others have an end the build doesn't hold.
+    expect(report.relationships.missing).toHaveLength(1);
+    expect(report.relationships.unverifiable).toHaveLength(1);
+    expect(report.relationships.unverifiable[0].reason).toContain("the as-built changeset has no relationships");
+    expect(report.noBuiltRelationships).toBe(1);
+    expect(report.notes.join(" ")).toContain("The as-built changeset has no relationships");
+  });
 });
