@@ -472,19 +472,6 @@ export function attachRouteHandlers(nodes: CbmGraphNode[], handlers: RouteHandle
 export const ROUTE_FIELDS: readonly string[] = Object.freeze(["method", "source", "external"]);
 
 /**
- * Whether a Route node is a route this codebase serves, for verify and endpoint discovery.
- *
- * - It has a file of its own or a handler (a HANDLES edge, attached by attachRouteHandlers), as
- *   extraction requires (cards/extract.ts). CBM also makes Route nodes for URLs the code calls.
- * - It is not `external: "true"`: a route on another host (a release download, another
- *   service's health check), which the code calls but does not serve.
- * - It is not `source: "openapi"`: since CBM 0.12.0 every route an OpenAPI file declares is a
- *   Route node, so a route that exists only in the spec would look implemented.
- * - It is not reached only by `HTTP_CALLS` edges with no handler (`reached_by`, attached by
- *   attachRouteEdgeTypes): a URL the code calls on another API, even with a file of its own,
- *   as extraction reads it (#2062, #2110).
- */
-/**
  * What a Route node's own properties say about where the route lives, when it is not this code's to serve (#2116):
  * `external` (another host's URL the code calls) or `openapi` (declared only in an OpenAPI file, a Route node since
  * CBM 0.12.0). Verify (isServedRoute) and extraction's served test read it the same way. Null when neither is set.
@@ -497,6 +484,19 @@ export function routeNotServedHere(node: { properties?: Record<string, unknown>;
   return prop("source") === "openapi" ? "openapi" : null;
 }
 
+/**
+ * Whether a Route node is a route this codebase serves, for verify and endpoint discovery.
+ *
+ * - It has a file of its own or a handler (a HANDLES edge, attached by attachRouteHandlers), as
+ *   extraction requires (cards/extract.ts). CBM also makes Route nodes for URLs the code calls.
+ * - It is not `external: "true"`: a route on another host (a release download, another
+ *   service's health check), which the code calls but does not serve.
+ * - It is not `source: "openapi"`: since CBM 0.12.0 every route an OpenAPI file declares is a
+ *   Route node, so a route that exists only in the spec would look implemented.
+ * - It is not reached only by `HTTP_CALLS` edges with no handler (`reached_by`, attached by
+ *   attachRouteEdgeTypes): a URL the code calls on another API, even with a file of its own,
+ *   as extraction reads it (#2062, #2110).
+ */
 export function isServedRoute(node: CbmGraphNode): boolean {
   const props = node.properties ?? {};
   const prop = (key: string): unknown => props[key] ?? node[key];

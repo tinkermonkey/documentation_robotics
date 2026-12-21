@@ -1,0 +1,14 @@
+id: changeset-1797872537436-li65jl0rm
+name: 2356-route-cards
+description: |-
+  Route cards say what the graph shows and suggest only what the schema accepts (#2030, #2116, #2166, #2095).
+
+  **In scope:** the Route card's `api.operation` suggestion (cli/src/analyzers/cards/extract.ts `handled`, cards/build.ts CARD_FIELDS), the planned operation's `http_method` fact (extraction-plan.ts), the `METHOD /path` pairing of plan operation names with route cards (core/code-matcher.ts, changeset-matching.ts), CBM 0.13.0 fixtures.
+
+  **Done when:** an ANY-method route card proposes no invalid method; an OpenAPI-only or external route carries no suggestion and says why; a plan's `get-api-boards-board-id` pairs with the `GET /api/boards/{}` card; fixtures re-recorded at 0.13.0. No spec change.
+created: 2026-12-21T17:02:17.489Z
+status: staged
+baseSnapshot: v2:sha256:199f8be29819a31a4ab42f1d452523da74b186c08d4c9c2d7eac699ad86476b7
+origin:
+  kind: plan
+purpose: plan
