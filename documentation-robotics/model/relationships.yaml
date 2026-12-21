@@ -19510,6 +19510,23 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.explain-rule
+  target: data-model.objectschema.broken-rule
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.explain-rule
+  target: data-model.objectschema.spec-rule-text
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.explain-rule-text
+  target: application.applicationfunction.explain-rule
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.export-formats-help
   target: application.applicationfunction.create-export-manager
   predicate: depends-on
@@ -24795,6 +24812,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.load-spec-rule-text
+  target: data-model.objectschema.spec-rule-text
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.load-suite
   target: data-model.objectschema.completeness-suite
   predicate: accesses
@@ -29414,6 +29437,16 @@
   layer: application
   category: structural
 - source: application.applicationfunction.plan-relationship-batch
+  target: application.applicationfunction.explain-rule
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-relationship-batch
+  target: application.applicationfunction.load-spec-rule-text
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-relationship-batch
   target: application.applicationfunction.longest-shared-start
   predicate: depends-on
   layer: application
@@ -32509,6 +32542,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.relationship-validator-initialize
+  target: application.applicationfunction.load-spec-rule-text
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.relationship-validator-validate-model
   target: application.dataobject.validation-result
   predicate: accesses
@@ -32516,6 +32554,11 @@
   category: structural
 - source: application.applicationfunction.relationship-validator-validate-model
   target: application.applicationfunction.cardinality-limits
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.relationship-validator-validate-model
+  target: application.applicationfunction.explain-rule-text
   predicate: depends-on
   layer: application
   category: structural
@@ -42460,6 +42503,12 @@
   target: application.applicationfunction.exported-elsewhere
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.visibility-table
+  target: data-model.objectschema.extraction-visibility-row
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.visualization-server-central-activity
   target: data-model.objectschema.central-activity

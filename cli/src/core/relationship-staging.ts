@@ -17,6 +17,7 @@ import type { ChangesetGraph, GraphRelationship } from "./changeset-graph.js";
 import type { Changeset, StagedChange } from "./changeset.js";
 import type { StagingAreaManager } from "./staging-area.js";
 import { RelationshipCatalog } from "./relationship-catalog.js";
+import { explainRule, loadSpecRuleText, type SpecRuleText } from "./spec-rule-text.js";
 import { cardinalityConflict, cardinalityLimits, limitDescription, type CardinalityConflict, type CardinalityLimits } from "./cardinality.js";
 import {
   relationshipNotInDeclaredSpec,
@@ -229,7 +230,8 @@ function cardinalityRefusal(
   conflict: CardinalityConflict,
   sourceSpec: string,
   targetSpec: string,
-  inThisCall: boolean
+  inThisCall: boolean,
+  ruleText?: SpecRuleText
 ): { reason: string; suggestions: string[] } {
   const { holder, end } = conflict;
   const where = inThisCall ? "earlier in this call" : "in the model or this changeset";
@@ -244,6 +246,7 @@ function cardinalityRefusal(
     suggestions: [
       `To move it, relationship_delete ${held} and add this one`,
       `To keep both, use another predicate between these types (${predicatesBetweenLine(sourceSpec, targetSpec)}), or say the second placement in the element's description`,
+      ...explainRule(ruleText, { kind: "cardinality", sourceSpec, predicate: triple.predicate, targetSpec, holder: holder }),
     ],
   };
 }
@@ -539,6 +542,7 @@ export async function planRelationshipBatch(
   } = {}
 ): Promise<RelationshipBatchPlan> {
   const addStatus = options.addStatus ?? "staged";
+  const ruleText = await loadSpecRuleText().catch(() => undefined);
   const pending = options.pending ?? new Map<string, PendingElement>();
   const rejected = options.rejected ?? new Map<string, RejectedElement>();
   const collisionsById = new Map<string, IdCollision[]>();
@@ -739,7 +743,10 @@ export async function planRelationshipBatch(
     const validation = validateRelationshipCombination(sourceSpec, item.predicate, targetSpec, options.specVersion);
     if (validation.declaredSpec) return invalid(validation.declaredSpec.message, validation.suggestions);
     if (!validation.valid) {
-      return invalid(`The catalog has no ${sourceSpec} --[${item.predicate}]--> ${targetSpec}`, validation.suggestions);
+      return invalid(`The catalog has no ${sourceSpec} --[${item.predicate}]--> ${targetSpec}`, [
+        ...(validation.suggestions ?? []),
+        ...explainRule(ruleText, { kind: "triple", sourceSpec, predicate: item.predicate, targetSpec }),
+      ]);
     }
     const relType = catalog.getTypeByPredicate(item.predicate);
     if (relType && !relType.semantics.reflexivity && source.id === target.id) {
@@ -800,7 +807,7 @@ export async function planRelationshipBatch(
           );
       const found = conflict ?? batch;
       if (found) {
-        const refusal = cardinalityRefusal(limits, triple, found, sourceSpec, targetSpec, !!batch);
+        const refusal = cardinalityRefusal(limits, triple, found, sourceSpec, targetSpec, !!batch, ruleText);
         return invalid(refusal.reason, refusal.suggestions);
       }
     }
