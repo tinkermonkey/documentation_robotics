@@ -53,8 +53,12 @@ export interface RangeCoverageInput {
   rangeChanged: ReadonlySet<string>;
   /** The files the run read (code in scope). */
   read: ReadonlySet<string>;
-  /** Files the graph has nodes in (`ExtractionGraph.fileSymbols` keys). */
+  /** Files the graph has nodes in: a card came from them, or the graph was asked about them and answered. */
   graphFiles: ReadonlySet<string>;
+  /** The files the graph was asked about (a file nobody asked about is not reported: its nodes are unknown). */
+  asked: ReadonlySet<string>;
+  /** Whether a file is code or infrastructure in this run's scope: a code file a narrowed run left out is not "not code". */
+  isCode: (file: string) => boolean;
   /** Elements sourced to each file. */
   modelElements: ReadonlyMap<string, number>;
   /** Files `.cbmignore` excludes. */
@@ -65,12 +69,12 @@ export interface RangeCoverageInput {
 export function rangeCoverage(input: RangeCoverageInput): RangeCoverage | null {
   const noNodes: UnreadFile[] = [];
   for (const file of input.read) {
-    if (input.graphFiles.has(file)) continue;
+    if (!input.asked.has(file) || input.graphFiles.has(file)) continue;
     const elements = input.modelElements.get(file) ?? 0;
     noNodes.push({ file, ...(input.cbmignored.has(file) ? { cbmignored: true as const } : {}), ...(elements ? { modelElements: elements } : {}) });
   }
   noNodes.sort((a, b) => (b.modelElements ?? 0) - (a.modelElements ?? 0) || a.file.localeCompare(b.file));
-  const notCode = [...input.rangeChanged].filter((f) => !input.read.has(f)).sort();
+  const notCode = [...input.rangeChanged].filter((f) => !input.read.has(f) && !input.isCode(f)).sort();
   if (!noNodes.length && !notCode.length) return null;
   return {
     ...(noNodes.length

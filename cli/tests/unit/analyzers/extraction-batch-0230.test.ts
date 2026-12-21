@@ -112,6 +112,8 @@ describe("the changed files a since run read no cards from (#2199)", () => {
       rangeChanged: new Set(["scripts/bench.py", "src/a.ts", "src/b.ts", "README.md"]),
       read: new Set(["scripts/bench.py", "src/a.ts", "src/b.ts"]),
       graphFiles: new Set(["src/a.ts"]),
+      asked: new Set(["scripts/bench.py", "src/a.ts", "src/b.ts"]),
+      isCode: (f) => /\.(ts|py)$/.test(f),
       modelElements: new Map([["scripts/bench.py", 4]]),
       cbmignored: new Set(["scripts/bench.py"]),
     })!;
@@ -124,7 +126,21 @@ describe("the changed files a since run read no cards from (#2199)", () => {
   });
 
   it("is absent when every changed file gave cards", () => {
-    expect(rangeCoverage({ rangeChanged: new Set(["a.ts"]), read: new Set(["a.ts"]), graphFiles: new Set(["a.ts"]), modelElements: new Map(), cbmignored: new Set() })).toBeNull();
+    expect(rangeCoverage({ rangeChanged: new Set(["a.ts"]), read: new Set(["a.ts"]), graphFiles: new Set(["a.ts"]), asked: new Set(["a.ts"]), isCode: () => true, modelElements: new Map(), cbmignored: new Set() })).toBeNull();
+  });
+
+  it("does not report a file the graph was never asked about, nor a code file a narrowed run left out as not code", () => {
+    const coverage = rangeCoverage({
+      rangeChanged: new Set(["src/new.ts", "src/b.ts", "README.md"]),
+      read: new Set(["src/new.ts"]),
+      graphFiles: new Set(),
+      asked: new Set(),
+      isCode: (f) => f.endsWith(".ts"),
+      modelElements: new Map(),
+      cbmignored: new Set(),
+    })!;
+    expect(coverage.noGraphNodes).toBeUndefined();
+    expect(coverage.notCode).toEqual({ total: 1, files: ["README.md"] });
   });
 
   it("reads .cbmignore with git's matching", () => {

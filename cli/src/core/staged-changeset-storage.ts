@@ -666,8 +666,10 @@ export class StagedChangesetStorage {
     let entries;
     try {
       entries = await readdir(this.changesetsDir, { withFileTypes: true });
-    } catch {
-      return out;
+    } catch (error) {
+      // No folder is no changesets; any other failure is not an empty list (callers prune records by it).
+      if ((error as NodeJS.ErrnoException)?.code === "ENOENT") return out;
+      throw error;
     }
     for (const entry of entries) {
       if (!entry.isDirectory()) continue;

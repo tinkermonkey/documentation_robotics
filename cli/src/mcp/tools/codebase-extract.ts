@@ -4694,9 +4694,11 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ? rangeCoverage({
                 rangeChanged: rangeChanges.changed,
                 read: changes.changed,
-                graphFiles: new Set(Object.keys(extraction.fileSymbols)),
+                graphFiles: new Set([...Object.keys(extraction.fileSymbols), ...extraction.symbols.map((s) => s.card.file_path).filter((f): f is string => !!f)]),
+                asked: checkFiles,
+                isCode: inCodeScope ?? (() => false),
                 modelElements: referencedCount,
-                cbmignored: cbmIgnored(codebaseRoot, [...changes.changed].filter((f) => !(f in extraction.fileSymbols))),
+                cbmignored: cbmIgnored(codebaseRoot, [...changes.changed].filter((f) => checkFiles.has(f) && !(f in extraction.fileSymbols))),
               })
             : null;
 
