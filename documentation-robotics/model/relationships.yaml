@@ -823,6 +823,12 @@
   layer: api
   targetLayer: application
   category: structural
+- source: api.operation.post-server-handover
+  target: application.applicationfunction.hand-over-central-process
+  predicate: realizes
+  layer: api
+  targetLayer: application
+  category: structural
 - source: api.operation.put-api-projects-project-checkouts-checkout-annotations-annotation-id
   target: product.feature.annotations
   predicate: exposes
@@ -10166,6 +10172,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.branch-drift
+  target: motivation.requirement.a-pr-is-gated-only-on-drift-it-can-clear
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.bridge-headers
   target: application.applicationfunction.encode-session-env
   predicate: depends-on
@@ -12518,6 +12530,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.central-mcp-endpoint-handle
+  target: application.applicationfunction.read-bridge-cli
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.central-stale-reason
   target: motivation.requirement.a-long-lived-dr-process-never-writes-the-model-with-code-older-than-the-installed-cli
   predicate: satisfies
@@ -14642,6 +14659,17 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.collect-bridge
+  target: application.applicationfunction.describe-stale-process
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-bridge
+  target: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.collect-changesets
   target: data-model.objectschema.changeset-drift-entry
   predicate: accesses
@@ -14729,6 +14757,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.collect-code-drift
+  target: application.applicationfunction.branch-drift
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.collect-code-drift
   target: application.applicationfunction.get-error-message
@@ -15258,6 +15291,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.collect-server
+  target: application.applicationfunction.collect-bridge
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.collect-server
   target: application.applicationfunction.compare-versions
@@ -16836,6 +16874,12 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.create-process-shutdown
+  target: motivation.requirement.a-restart-of-the-shared-dr-process-drops-no-sessions-work
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.create-test-case-span
   target: application.applicationfunction.start-span
   predicate: depends-on
@@ -17735,6 +17779,12 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.describe-stale-process
+  target: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.describe-sweep
   target: data-model.objectschema.sweep-result
@@ -21815,6 +21865,18 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.hand-over-central-process
+  target: data-model.objectschema.handover-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.hand-over-central-process
+  target: motivation.requirement.a-restart-of-the-shared-dr-process-drops-no-sessions-work
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.hand-over-if-upgraded
   target: application.applicationfunction.ensure-central-server
@@ -31021,6 +31083,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.read-bridge-cli
+  target: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.read-build-files
   target: data-model.objectschema.build-file
   predicate: accesses
@@ -33689,6 +33757,38 @@
   target: application.applicationfunction.recommendation-impact-score
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.restart-central-process
+  target: data-model.objectschema.handover-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.restart-central-process
+  target: application.applicationfunction.ensure-central-server
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.restart-central-process
+  target: application.applicationfunction.fetch-central-health
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.restart-central-process
+  target: application.applicationfunction.hand-over-central-process
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.restart-central-process
+  target: application.applicationservice.serve-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.restart-central-process
+  target: motivation.requirement.a-restart-of-the-shared-dr-process-drops-no-sessions-work
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.restarts-itself-when-stale
   target: data-model.objectschema.central-start-options
@@ -42669,6 +42769,12 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.watch-state-dir
+  target: motivation.requirement.a-restart-of-the-shared-dr-process-drops-no-sessions-work
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.watch-viewer-lifetime
   target: application.applicationservice.visualize-command
   predicate: realizes
@@ -46707,6 +46813,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.a-code-change-carries-its-model-check
+  target: motivation.requirement.a-pr-is-gated-only-on-drift-it-can-clear
+  predicate: aggregates
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-decision-about-tracked-files-is-the-users
   target: motivation.goal.model-stays-as-built
   predicate: realizes
@@ -46775,6 +46886,11 @@
 - source: motivation.requirement.a-rule-never-silently-overrides-what-tier-0-decided
   target: motivation.outcome.every-mvp-project-has-an-as-built-model
   predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
+  target: motivation.requirement.a-restart-of-the-shared-dr-process-drops-no-sessions-work
+  predicate: aggregates
   layer: motivation
   category: structural
 - source: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working

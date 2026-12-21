@@ -20,11 +20,23 @@ no parent process forwarding signals to a child any more.
 - **Idle exit.** After `DR_VIEWER_IDLE_HOURS` (24; `0` means never) with no browser tab, no MCP
   session, no DrBot turn and no request other than `/health`. It checks every
   `DR_VIEWER_LIFETIME_CHECK_MS` (30 s).
-- **A fatal error.** An uncaught exception or unhandled rejection stops it with exit code 1.
+- **A handover.** `dr serve --restart` asks it to hand over (`POST /server/handover`, #2369): it
+  stops taking DrBot turns, waits for nothing to be in flight, refuses new API calls (503) and MCP
+  calls (404, which makes each `dr mcp` bridge reconnect), gives up its record and exits; the next
+  process starts on the same port with the same token. With work still running when the wait
+  ends, it reopens and serves on.
+- **Its state directory or launcher gone.** An isolated process (`--state-dir`, or `DR_STATE_DIR`)
+  whose state directory was removed, or a `--foreground` process whose `dr serve` launcher is gone,
+  stops: no caller could find it any more (#2350).
+- **A fatal error.** An uncaught exception or unhandled rejection stops it with exit code 1. A
+  write to a closed stdout or stderr (EPIPE) is not one: it is ignored, so a process whose
+  terminal or pipe went away doesn't loop on logging its own logging errors (#2350).
 
 ## What a stop does
 
-`serve-entry.ts` calls `shutdown()` once, whatever ended it:
+`serve-entry.ts` calls `shutdown()` once, whatever ended it (`server/serve-process-exit.ts`). It
+exits by a deadline (5 s) even when a step below hangs, and a second signal while it stops exits
+at once; nothing more is logged once it is stopping:
 
 1. **Stop the server** (`stopCentral` in `server.ts`):
    - stop listening, and close the MCP sessions (their `dr mcp` bridges start or find the next

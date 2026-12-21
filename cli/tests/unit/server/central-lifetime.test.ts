@@ -131,7 +131,7 @@ describe("restarting on the installed CLI (#1427)", () => {
       watch.stop();
     }
     expect(staleKeptNotice(drift)).toContain("does not restart itself");
-    expect(staleKeptNotice(drift)).toContain("start it again with the same options");
+    expect(staleKeptNotice(drift)).toContain("dr serve --restart moves it onto the installed CLI with the same options");
   });
 
   it("reads what is connected right before exiting: a request that came in meanwhile holds it", async () => {

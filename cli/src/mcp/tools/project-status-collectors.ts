@@ -30,7 +30,14 @@ import {
   readActiveMarker,
 } from "../../core/active-changeset-marker.js";
 import type { ProjectListCheckout, SiblingPlan } from "../../core/checkout-types.js";
-import { currentMcpSession, describeCheckout, noModelAtRootMessage, PROJECT_ROOT_SOURCE_TEXT, type ProjectRootSource } from "../project-root.js";
+import {
+  currentMcpSession,
+  describeCheckout,
+  noModelAtRootMessage,
+  PROJECT_ROOT_SOURCE_TEXT,
+  type BridgeCli,
+  type ProjectRootSource,
+} from "../project-root.js";
 import { shortPlan } from "./sibling-plans.js";
 import { DEFAULT_CENTRAL_DEPS, runningCentralLink, type CentralDeps, type SessionCheckout } from "./central-viewer.js";
 import { readIndexJob } from "../../analyzers/index-job.js";
@@ -38,6 +45,7 @@ import { installedAnalyzerVersion } from "../../analyzers/active-analyzer.js";
 import { getErrorMessage } from "../../utils/errors.js";
 import {
   describeRunningCodeDrift,
+  describeStaleProcess,
   PACKAGE_ROOT,
   readInstalledCli,
   RESTART_DR_PROCESS,
@@ -86,6 +94,8 @@ export interface StatusContext {
    * pins so what it expects doesn't depend on how old the test process is, #2271).
    */
   startedAt?: number;
+  /** This session's dr mcp bridge (default: the session the call runs in); null: none. Tests pass their own. */
+  bridge?: BridgeCli | null;
   /**
    * Which staged changesets get their base drift described in full (what changed in the base and
    * what overlaps). Describing costs a pass over the model per changeset, and the status opens
@@ -335,6 +345,65 @@ interface ServerProcessInfo {
    * bridges to. With the CLI version and the spec it bundles (spec.bundledSpec).
    */
   serving?: ServingInfo;
+  /**
+   * The `dr mcp` bridge this session came through (#2227): a stdio process of its own per session,
+   * which keeps the code it started with until the client reconnects it. Absent for a session that
+   * didn't come through one (in process, or connected to /mcp directly).
+   */
+  bridge?: BridgeSection;
+}
+
+/** This session's `dr mcp` bridge, against the process it talks to and the dr installed where it was loaded from. */
+export type BridgeSection =
+  | {
+      status: "current";
+      version: string;
+      /** The dr installed where the bridge was loaded from, when it said. */
+      installed?: string;
+    }
+  | {
+      /**
+       * Older than the process it talks to or than the dr installed where it was loaded from, or from
+       * before CLI 0.23.0 (version null: it doesn't say). It runs its old code until the client
+       * reconnects the dr MCP server; the process answers the tools, so this matters only for what the
+       * bridge itself does (handing over, reconnecting).
+       */
+      status: "behind";
+      version: string | null;
+      installed?: string;
+      note: string;
+    };
+
+const SEMVER = /^\d+\.\d+\.\d+/;
+
+/** Whether version `a` is older than `b`, when both read as versions. */
+function olderThan(a: string | null | undefined, b: string | null | undefined): boolean {
+  return !!a && !!b && SEMVER.test(a) && SEMVER.test(b) && compareVersions(a, b) < 0;
+}
+
+/** The bridge part of the server section, from the session the call runs in; undefined when it came through none. */
+export function collectBridge(bridge: BridgeCli | undefined = currentMcpSession().bridge, processVersion: string = getCliVersion()): BridgeSection | undefined {
+  if (!bridge) return undefined;
+  const installed = bridge.installed ?? undefined;
+  const reconnect =
+    "Reconnect the dr MCP server in the client (/mcp in Claude Code) or start a new session to run the installed one.";
+  if (bridge.version === null) {
+    return {
+      status: "behind",
+      version: null,
+      note: `This session's dr mcp bridge is from before CLI 0.23.0 (it doesn't say its version) and runs the code it started with. ${reconnect}`,
+    };
+  }
+  const newest = olderThan(processVersion, installed) ? installed! : processVersion;
+  if (olderThan(bridge.version, newest)) {
+    return {
+      status: "behind",
+      version: bridge.version,
+      ...(installed ? { installed } : {}),
+      note: `This session's dr mcp bridge runs CLI ${bridge.version}, older than CLI ${newest}, and keeps that code until the client reconnects it. ${reconnect}`,
+    };
+  }
+  return { status: "current", version: bridge.version, ...(installed ? { installed } : {}) };
 }
 
 /**
@@ -386,7 +455,7 @@ export type ServerSection = ServerProcessInfo &
         /**
          * The CLI on disk changed after this server process started (another version, or the same
          * version installed or built again), so the session is still talking to the old code. Fixed
-         * by restarting the DR process (dr serve --stop), not by updating the CLI.
+         * by restarting the DR process (dr serve --restart), not by updating the CLI.
          */
         status: "stale";
         version: string;
@@ -395,6 +464,8 @@ export type ServerSection = ServerProcessInfo &
         installed: { version: string; spec: string | null };
         /** When the installed files changed, when that is what gave it away. */
         changedAt?: string;
+        /** "bridge": the newer CLI is the one this session's dr mcp was loaded from, another install than `comparedWith` (#2227). */
+        installedSeenBy?: "bridge";
         /** What happened and what to do, in a sentence: shown as it is. */
         note: string;
       }
@@ -417,7 +488,31 @@ export const RESTART_SERVER = RESTART_DR_PROCESS;
  * the dr tools reconnect whether it is still the same one (#1362).
  */
 export async function collectServer(ctx: StatusContext): Promise<ServerSection> {
-  return { ...(await collectServerSection(ctx)), serving: servingInfo() } as ServerSection;
+  const bridgeCli = ctx.bridge !== undefined ? (ctx.bridge ?? undefined) : currentMcpSession().bridge;
+  const section = bridgeInstalledNewer(await collectServerSection(ctx), bridgeCli);
+  const bridge = collectBridge(bridgeCli, section.version);
+  return { ...section, serving: servingInfo(), ...(bridge ? { bridge } : {}) } as ServerSection;
+}
+
+/**
+ * A process that reads itself as current, while this session's bridge found a newer dr installed where
+ * it was loaded from (#2227): two installs (another node version's global folder, a plugin's own copy),
+ * and the one the session's bridge runs is newer than the process. That is stale too: `dr serve
+ * --restart`, run from that dr, starts the process on it.
+ */
+function bridgeInstalledNewer(section: ServerSection, bridge: BridgeCli | undefined): ServerSection {
+  if (section.status !== "current" || !bridge?.installed || !olderThan(section.version, bridge.installed)) return section;
+  const { note: _note, checkoutCode: _code, ...rest } = section;
+  return {
+    ...rest,
+    status: "stale",
+    installed: { version: bridge.installed, spec: null },
+    installedSeenBy: "bridge",
+    note:
+      `${describeStaleProcess()} runs CLI ${section.version}, and this session's dr mcp was loaded from an install of CLI ` +
+      `${bridge.installed} (another install than the process's own, ${section.comparedWith}). ` +
+      `${restartServer()}, run with that dr, to answer from CLI ${bridge.installed}.`,
+  };
 }
 
 async function collectServerSection(ctx: StatusContext): Promise<ServerSection> {
@@ -435,7 +530,7 @@ async function collectServerSection(ctx: StatusContext): Promise<ServerSection> 
   // How to make the tools answer from this checkout's code: the plugin starts the installed `dr`.
   const runBuild =
     `To run this checkout's build instead: npm run build, then npm install -g . in ${checkoutCode.path} ` +
-    "(that replaces the installed dr for every session and project), then restart the DR process (dr serve --stop) and reconnect the dr tools. " +
+    "(that replaces the installed dr for every session and project), then run dr serve --restart (it hands the shared DR process over without cutting other sessions' work). " +
     `Or, without touching the installed dr, point the client's dr MCP server at \`node ${path.join(checkoutCode.path, "dist", "cli.js")} mcp\`: a dr mcp that is not the installed dr serves in process with this checkout's own code.`;
   if (order > 0 || (order === 0 && newerCommit)) {
     const why =
@@ -536,7 +631,7 @@ async function collectInstalledServer(ctx: StatusContext): Promise<ServerSection
     ...processInfo,
     installed: { version: installed.version, spec: installed.spec },
     ...(drift.reason === "rewritten" ? { changedAt: drift.changedAt } : {}),
-    note: `${describeRunningCodeDrift(drift)}. ${restartServer(drift)} to use the installed one.`,
+    note: `${describeRunningCodeDrift(drift)}. ${restartServer(drift)}.`,
   };
 }
 
@@ -1327,6 +1422,13 @@ export type CodeDriftSection =
        * it read. Absent when there are none. Listed for the agent to check, never counted as missing.
        */
       coveredByVerifiedPlans?: { files: number; first: Array<{ file: string; plan: string }> };
+      /**
+       * On a branch that left its base after the count starts (#2379): how much of the drift is the
+       * branch's own, which its PR can clear (codebase_extract since the base, verified, landed), and how
+       * much came before the base, which only a reconcile on the base branch clears. Absent on the base
+       * branch itself, or when the branch left its base before the count starts (then all of it is its own).
+       */
+      branch?: BranchDrift;
       /** How many referenced source files have uncommitted changes; `uncommittedSourceFiles` lists the first. */
       referencedFilesUncommitted: number;
       /** Referenced source files with uncommitted changes. */
@@ -1578,6 +1680,12 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
   if (incomplete === "shallow-clone") {
     rule += ` This repository is a shallow clone whose history stops at ${short(sha)}, so changes before it are not counted.`;
   }
+  const commitsSince = Number.parseInt(countResult.stdout.trim(), 10) || 0;
+  const drifted = matched.length + matchedUncommitted.length > 0;
+  const branch =
+    drifted && !incomplete
+      ? await branchDrift(ctx.git, repo.top, { from, drDir, matched, uncommitted: matchedUncommitted.length, commitsSince }).catch(() => undefined)
+      : undefined;
 
   return {
     status:
@@ -1593,7 +1701,7 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
     ...(uncommittedReconciliation ? { uncommittedReconciliation } : {}),
     ...(lastModelCommit.sha !== sha ? { lastModelCommit } : {}),
     ...(baselineNote ? { note: baselineNote } : {}),
-    commitsSince: Number.parseInt(countResult.stdout.trim(), 10) || 0,
+    commitsSince,
     filesChangedSince: changed.length,
     referencedFilesChanged: matched.length,
     changedSourceFiles: matched,
@@ -1601,10 +1709,76 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
     ...(verified.size > 0
       ? { coveredByVerifiedPlans: { files: verified.size, first: [...verified].slice(0, 10).map(([file, plan]) => ({ file, plan })) } }
       : {}),
+    ...(branch ? { branch } : {}),
     referencedFilesUncommitted: matchedUncommitted.length,
     uncommittedSourceFiles: matchedUncommitted,
     modelUncommitted: modelStatus.ok && modelStatus.stdout.trim().length > 0,
     referencedFiles: referenced.size,
+  };
+}
+
+/** The drift on a branch, split at the commit where it left its base (#2379). */
+export interface BranchDrift {
+  /** The base branch: origin's default branch, else origin/main, origin/master, main, master (as landings stamp). */
+  base: string;
+  /** Where HEAD left the base: what `codebase_extract since` reads from for this branch's PR. */
+  mergeBase: string;
+  /** The branch's own part: referenced files changed on the branch (committed, plus uncommitted edits) and its code commits. */
+  sinceBase: { referencedFilesChanged: number; referencedFilesUncommitted: number; commits: number; files: string[] };
+  /** The part from before the base: referenced files changed only between the count's start and the base, and those commits. */
+  beforeBase: { referencedFilesChanged: number; commits: number };
+}
+
+/**
+ * How the drift splits at the commit where this branch left its base (#2379); undefined on the base
+ * branch, when no base branch is found, or when the branch left the base at or before the count's start.
+ */
+export async function branchDrift(
+  git: GitRunner,
+  top: string,
+  options: { from: string; drDir: string; matched: ChangedSourceFile[]; uncommitted: number; commitsSince: number }
+): Promise<BranchDrift | undefined> {
+  let base: string | undefined;
+  const originHead = await git(["symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD"], top);
+  for (const ref of [originHead.ok ? originHead.stdout.trim() : "", "origin/main", "origin/master", "main", "master"]) {
+    if (!ref) continue;
+    if ((await git(["rev-parse", "--verify", "-q", `${ref}^{commit}`], top)).ok) {
+      base = ref;
+      break;
+    }
+  }
+  if (!base) return undefined;
+  // On the base branch itself (a local main ahead of origin/main): its commits are no branch's own.
+  const current = await git(["symbolic-ref", "-q", "--short", "HEAD"], top);
+  if (current.ok && current.stdout.trim() === base.replace(/^origin\//, "")) return undefined;
+  const [mergeBaseResult, headResult] = await Promise.all([git(["merge-base", "HEAD", base], top), git(["rev-parse", "HEAD"], top)]);
+  if (!mergeBaseResult.ok || !headResult.ok) return undefined;
+  const mergeBase = mergeBaseResult.stdout.trim();
+  // On the base branch (or behind it): nothing is a branch's own.
+  if (!mergeBase || mergeBase === headResult.stdout.trim()) return undefined;
+  // The branch left its base at or before the count's start: the whole drift is its own, said as it is.
+  if ((await git(["merge-base", "--is-ancestor", mergeBase, options.from], top)).ok) return undefined;
+  const [diff, count] = await Promise.all([
+    git(["diff", "--name-only", "--no-renames", "-z", mergeBase, "HEAD"], top),
+    git(["rev-list", "--count", `${mergeBase}..HEAD`, "--", ".", `:(exclude)${options.drDir}`], top),
+  ]);
+  if (!diff.ok || !count.ok) return undefined;
+  const onBranch = new Set(splitZ(diff.stdout));
+  const own = options.matched.filter((entry) => onBranch.has(entry.file));
+  const commits = Number.parseInt(count.stdout.trim(), 10) || 0;
+  return {
+    base,
+    mergeBase,
+    sinceBase: {
+      referencedFilesChanged: own.length,
+      referencedFilesUncommitted: options.uncommitted,
+      commits,
+      files: own.slice(0, 10).map((entry) => entry.file),
+    },
+    beforeBase: {
+      referencedFilesChanged: options.matched.length - own.length,
+      commits: Math.max(0, options.commitsSince - commits),
+    },
   };
 }
 

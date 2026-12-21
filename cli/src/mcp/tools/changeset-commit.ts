@@ -785,7 +785,9 @@ export async function landOne(
         ? {
             codeDrift:
               "Landing a plan doesn't reconcile the model with the code: project_status still counts code drift from " +
-              `the last as-built landing, "${model.manifest.reconciled.changeset}".`,
+              `the last as-built landing, "${model.manifest.reconciled.changeset}". On a branch it counts the branch's own ` +
+              "part apart (codeDrift.branch.sinceBase), which this PR's codebase_extract since its base and changeset_verify cover; " +
+              "drift from before the branch left its base clears only with one reconcile on the base branch, a session of its own.",
           }
         : {
             // No as-built landing recorded: project_status falls back to the last model commit that

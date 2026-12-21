@@ -1,0 +1,13 @@
+id: changeset-1797892107747-6x5736ttq
+name: 2369-model-check-fixes
+description: |-
+  Close the model gaps the review of PR #2416 found. Add the code pieces of #2350, #2365 and #2227 that the landed plan left out: `createProcessShutdown`, `describeStaleProcess` and `readBridgeCli`. Drop a wrong source location on `restart-central-process`.
+
+  **Done when:** each one is an element linked to the requirement it serves, and `restart-central-process` names only its definition.
+created: 2026-12-21T22:28:27.802Z
+modified: 2026-12-21T22:28:50.383Z
+status: committed
+baseSnapshot: v2:sha256:fa829ec84dd2f546567f624906f81a3e6d49865c5dd162d9154ec0e268f9c4d9
+origin:
+  kind: plan
+purpose: plan

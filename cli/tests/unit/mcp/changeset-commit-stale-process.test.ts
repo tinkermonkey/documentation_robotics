@@ -101,7 +101,7 @@ describe("changeset_commit_preview on a process whose installed CLI changed (#21
     const text = (landed.content as Array<{ text: string }>)[0].text;
     expect(text).toContain("runs CLI 0.20.0, and CLI 0.21.0 is installed now");
     expect(text).toContain("dr changeset apply <name>");
-    expect(text).toContain("dr serve --stop");
+    expect(text).toContain("dr serve --restart");
     expect(await statusOf("export-orders")).toBe("staged");
   });
 
@@ -133,13 +133,36 @@ describe("a write refused on a process whose installed CLI changed names the CLI
     };
     const add = await refused("model_add", { layer: "application", type: "applicationfunction", name: "export-pdf" });
     expect(add).toContain("`dr add <layer> <type> <name>");
-    expect(add).toContain("dr serve --stop");
+    expect(add).toContain("dr serve --restart");
     expect(await refused("relationship_add", {
       source: "application.applicationfunction.export-orders",
       predicate: "depends-on",
       target: "application.applicationfunction.export-invoices",
     })).toContain("`dr relationship add <source> <target> --predicate");
     expect(await refused("changeset_create", { name: "another-plan" })).toContain("`dr changeset create <name> --intent");
+  });
+
+  it.serial("model_update on the base model names the process and the restart, not the model directory (#2365)", async () => {
+    const c = await connect();
+    await c.callTool({ name: "changeset_deactivate", arguments: { rootPath } });
+    const added = await c.callTool({
+      name: "model_add",
+      arguments: { layer: "application", type: "applicationfunction", name: "export-pdf", rootPath },
+    });
+    expect(added.isError).toBeFalsy();
+    enableRunningCodeGuard(true, async () => drift);
+    const result = await c.callTool({
+      name: "model_update",
+      arguments: { id: "application.applicationfunction.export-pdf", description: "Exports a PDF", rootPath },
+    });
+    expect(result.isError).toBe(true);
+    const text = (result.content as Array<{ text: string }>)[0].text;
+    expect(text).toContain("The shared DR process (pid");
+    expect(text).toContain("runs CLI 0.20.0, and CLI 0.21.0 is installed now");
+    expect(text).toContain("dr update <id>");
+    expect(text).toContain("dr serve --restart");
+    expect(text).not.toContain("model directory is writable");
+    expect(text).not.toContain("Failed to persist changes");
   });
 
   it.serial("reads still answer", async () => {

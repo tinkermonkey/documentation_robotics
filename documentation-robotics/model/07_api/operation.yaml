@@ -706,6 +706,29 @@ api.operation.post-mcp:
     created_at: 2026-11-20T15:14:47.627Z
     updated_at: 2026-11-20T15:14:47.627Z
     version: 1
+api.operation.post-server-handover:
+  id: 4e57d8fc-d2b8-4f3e-b598-54fe7eb7e40a
+  path: api.operation.post-server-handover
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: POST /server/handover
+  description: "Ask the central DR process to hand over to a new one on its port: it waits for a moment with no request or DrBot turn in flight, then gives up its record and exits. Behind the server token; dr serve --restart calls it."
+  attributes:
+    operationId: post-server-handover
+    summary: Hand the central DR process over to a new one
+    tags: server
+    http_method: POST
+    http_path: /server/handover
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/server.ts
+        symbol: POST /server/handover
+  metadata:
+    created_at: 2026-12-21T22:04:22.188Z
+    updated_at: 2026-12-21T22:04:22.188Z
+    version: 1
 api.operation.put-api-projects-project-checkouts-checkout-annotations-annotation-id:
   id: f312a155-d888-4f27-b7db-18929553c477
   path: api.operation.put-api-projects-project-checkouts-checkout-annotations-annotation-id
