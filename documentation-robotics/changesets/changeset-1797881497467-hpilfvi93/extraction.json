@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797881497467-hpilfvi93",
+  "changesetName": "extract-6620805..9eea6c6",
+  "gitHead": "9eea6c64e720041d86717b3263b60545938258e0",
+  "since": "origin/main",
+  "base": "66208053589a665b02f705e175de530453fe1e43",
+  "layers": null,
+  "writtenAt": "2026-12-21T19:32:19.904Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.move-uncompared-links",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "moveUncomparedLinks",
+      "name": "moveUncomparedLinks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-symbol-line-2138-reads-a-line-the-graph-returns-as-a-numeric-string",
+      "file": "cli/tests/unit/analyzers/call-path.test.ts",
+      "symbol": "findSymbol line (#2138) > reads a line the graph returns as a numeric string",
+      "name": "findSymbol line (#2138) > reads a line the graph returns as a numeric string",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.as-built-warning-says-whether-extractions-blind-spots-were-applied-and-why-not-hand-staged-updates-563932de",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "asBuiltWarning says whether extraction's blind spots were applied, and why not > hand-staged updates: says why confidence is low and what raises it (#2075)",
+      "name": "asBuiltWarning says whether extraction's blind spots were applied, and why not > hand-staged updates: says why confidence is low and what raises it (#2075)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-review-fixes-pr-1057-a-name-only-update-of-an-existing-element-is-unverifiable-not-10165fc0",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify review fixes (PR 1057) > a name-only update of an existing element is unverifiable, not missing, since extraction never writes names (#2112)",
+      "name": "changeset_verify review fixes (PR 1057) > a name-only update of an existing element is unverifiable, not missing, since extraction never writes names (#2112)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-reports-planned-links-as-unverifiable-12f56079",
+      "file": "cli/tests/unit/mcp/changeset-verify-tool.test.ts",
+      "symbol": "changeset_verify, a plan with no source references (#1647, #1759) > reports planned links as unverifiable, not missing, when the as-built has no relationships (#2276)",
+      "name": "changeset_verify, a plan with no source references (#1647, #1759) > reports planned links as unverifiable, not missing, when the as-built has no relationships (#2276)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-keeps-links-no-code-could-show-out-of-missing-2076-lists-the-realizes-links-as-cad1bf59",
+      "file": "cli/tests/unit/mcp/plan-links-and-staged-elements.test.ts",
+      "symbol": "changeset_verify keeps links no code could show out of missing (#2076) > lists the realizes links as unverifiable with what to read, and the call link too when the build staged no relationships (#2276)",
+      "name": "changeset_verify keeps links no code could show out of missing (#2076) > lists the realizes links as unverifiable with what to read, and the call link too when the build staged no relationships (#2276)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.changeset-verify-keeps-links-no-code-could-show-out-of-missing-2076-lists-the-realizes-links-as-f886ee7b"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.move-uncompared-links::accesses::data-model.objectschema.changeset-verify-verify-report",
+    "application.applicationfunction.move-uncompared-links::accesses::data-model.objectschema.plan",
+    "application.applicationfunction.verify-changeset-in-model::depends-on::application.applicationfunction.move-uncompared-links",
+    "testing.testcasesketch.as-built-warning-says-whether-extractions-blind-spots-were-applied-and-why-not-hand-staged-updates-563932de::tests::application.applicationfunction.as-built-warning"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.changeset-verify-keeps-links-no-code-could-show-out-of-missing-2076-lists-the-realizes-links-as-f886ee7b"
+  ]
+}

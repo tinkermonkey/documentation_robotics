@@ -1520,7 +1520,7 @@ application.applicationfunction.as-built-warning:
   type: applicationfunction
   layer_id: application
   name: asBuiltWarning
-  description: The warning for an as-built side mostly not from extraction
+  description: The warning for an as-built side mostly not from extraction; for hand-staged updates it says why the confidence is low and what raises it (codebase_extract's suggested updates, or confirming each in the code).
   source_reference:
     provenance: extracted
     locations:
@@ -1528,8 +1528,8 @@ application.applicationfunction.as-built-warning:
         symbol: asBuiltWarning
   metadata:
     created_at: 2026-11-20T15:07:43.623Z
-    updated_at: 2026-11-20T15:07:43.623Z
-    version: 1
+    updated_at: 2026-12-21T19:33:34.788Z
+    version: 2
 application.applicationfunction.ask-capacity:
   id: 6320b6fe-a320-48d9-b35b-1f4bf46288d1
   path: application.applicationfunction.ask-capacity
@@ -7911,7 +7911,7 @@ application.applicationfunction.confidence-of:
   type: applicationfunction
   layer_id: application
   name: confidenceOf
-  description: "How much weight a verify report's evidence can bear and why (high, medium, low with the reasons): extraction blind spots not applied, an already-applied plan, matches resting on hand-edited as-built elements, unverifiable and probable counts. Never a pass or fail."
+  description: "How much weight a verify report's evidence can bear and why (high, medium, low with the reasons): extraction blind spots not applied, an already-applied plan, hand-staged matches, planned links never compared because the as-built side has no relationships, and items left for the agent."
   source_reference:
     provenance: extracted
     locations:
@@ -7919,8 +7919,8 @@ application.applicationfunction.confidence-of:
         symbol: confidenceOf
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-01T21:03:01.111Z
-    version: 1
+    updated_at: 2026-12-21T19:33:34.788Z
+    version: 2
 application.applicationfunction.config-key:
   id: 7cb8752e-797f-4c30-93b6-a6862b156c48
   path: application.applicationfunction.config-key
@@ -13870,7 +13870,7 @@ application.applicationfunction.find-call-path:
   type: applicationfunction
   layer_id: application
   name: findCallPath
-  description: Finds the shortest path of calls in the code graph between two code symbols, through symbols no model element names, by breadth-first reads of CALLS edges a few hops deep. A path is evidence for the agent to read, never a verdict.
+  description: Finds the shortest path of calls in the code graph between two code symbols, through symbols no model element names, by breadth-first reads of CALLS edges; line ranges read from the graph as numbers or numeric strings.
   source_reference:
     provenance: extracted
     locations:
@@ -13878,8 +13878,8 @@ application.applicationfunction.find-call-path:
         symbol: findCallPath
   metadata:
     created_at: 2026-12-03T19:38:34.799Z
-    updated_at: 2026-12-03T19:38:34.799Z
-    version: 1
+    updated_at: 2026-12-21T19:33:34.788Z
+    version: 2
 application.applicationfunction.find-content-folders:
   id: 7498e2fe-4010-4dcc-895d-2de685281366
   path: application.applicationfunction.find-content-folders
@@ -14158,7 +14158,7 @@ application.applicationfunction.find-symbol:
   type: applicationfunction
   layer_id: application
   name: findSymbol
-  description: "Looks a code symbol up in the code graph: in its own file, else by name elsewhere, since it may have moved. Escapes a quote in a symbol's name for CBM's Cypher parser (#1597). When the symbol is in neither and the file holds no code in the graph (a configuration file), it says so (fileHoldsNoCode) rather than reporting the symbol absent (#1965)."
+  description: "Looks a code symbol up in the code graph: in its own file, else by name elsewhere, since it may have moved. Reports its line as a number, whether the graph returns it as a number or a numeric string."
   source_reference:
     provenance: extracted
     locations:
@@ -14166,8 +14166,8 @@ application.applicationfunction.find-symbol:
         symbol: findSymbol
   metadata:
     created_at: 2026-12-03T19:38:34.799Z
-    updated_at: 2026-12-03T19:38:34.799Z
-    version: 1
+    updated_at: 2026-12-21T19:33:34.788Z
+    version: 2
 application.applicationfunction.find-symbol-declaration:
   id: e261b0b8-17d0-4ff0-8009-f872eccc598d
   path: application.applicationfunction.find-symbol-declaration
@@ -21514,6 +21514,23 @@ application.applicationfunction.move-manifest-volatile-data:
   metadata:
     created_at: 2026-12-03T15:18:48.787Z
     updated_at: 2026-12-03T15:18:48.787Z
+    version: 1
+application.applicationfunction.move-uncompared-links:
+  id: 281ff56e-2c59-4c02-b6d4-0c2b86d80b9e
+  path: application.applicationfunction.move-uncompared-links
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: moveUncomparedLinks
+  description: Moves the missing links between two matched elements to unverifiable, for an as-built side that holds no relationship to compare them with.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: moveUncomparedLinks
+  metadata:
+    created_at: 2026-12-21T19:32:48.571Z
+    updated_at: 2026-12-21T19:32:48.571Z
     version: 1
 application.applicationfunction.moved-candidate-text:
   id: 0be17c27-ab76-4547-a4b8-634671c51017

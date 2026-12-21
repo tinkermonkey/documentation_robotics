@@ -4535,6 +4535,24 @@ testing.testcasesketch.as-built-warning-says-whether-extractions-blind-spots-wer
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.as-built-warning-says-whether-extractions-blind-spots-were-applied-and-why-not-hand-staged-updates-563932de:
+  id: 5d023347-52c5-4717-97d8-03cb723e9e55
+  path: testing.testcasesketch.as-built-warning-says-whether-extractions-blind-spots-were-applied-and-why-not-hand-staged-updates-563932de
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "asBuiltWarning says whether extraction's blind spots were applied, and why not > hand-staged updates: says why confidence is low and what raises it (#2075)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "asBuiltWarning says whether extraction's blind spots were applied, and why not > hand-staged updates: says why confidence is low and what raises it (#2075)"
+  metadata:
+    created_at: 2026-12-21T19:32:48.571Z
+    updated_at: 2026-12-21T19:32:48.571Z
+    version: 1
 testing.testcasesketch.as-built-warning-says-whether-extractions-blind-spots-were-applied-and-why-not-not-applied-because-4382c4fc:
   id: a09c7069-fbd5-41f5-9b04-2a9b3bc6b265
   path: testing.testcasesketch.as-built-warning-says-whether-extractions-blind-spots-were-applied-and-why-not-not-applied-because-4382c4fc
@@ -12351,6 +12369,24 @@ testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-17
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-reports-planned-links-as-unverifiable-12f56079:
+  id: 8eb98b3d-9feb-40c1-b459-b07f6b07cbb7
+  path: testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-reports-planned-links-as-unverifiable-12f56079
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify, a plan with no source references (#1647, #1759) > reports planned links as unverifiable, not missing, when the as-built has no relationships (#2276)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
+        symbol: "changeset_verify, a plan with no source references (#1647, #1759) > reports planned links as unverifiable, not missing, when the as-built has no relationships (#2276)"
+  metadata:
+    created_at: 2026-12-21T19:32:48.571Z
+    updated_at: 2026-12-21T19:32:48.571Z
+    version: 1
 testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-says-in-confidence-that-planned-links-9550a7f1:
   id: 0eee802e-6787-46ee-bfbe-d2d33b6a0dee
   path: testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-says-in-confidence-that-planned-links-9550a7f1
@@ -13485,23 +13521,23 @@ testing.testcasesketch.changeset-verify-holds-a-base-gap-against-the-plan-when-t
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.changeset-verify-keeps-links-no-code-could-show-out-of-missing-2076-lists-the-realizes-links-as-f886ee7b:
-  id: 5729ed50-94dc-4b96-a538-1a84737b67b6
-  path: testing.testcasesketch.changeset-verify-keeps-links-no-code-could-show-out-of-missing-2076-lists-the-realizes-links-as-f886ee7b
+testing.testcasesketch.changeset-verify-keeps-links-no-code-could-show-out-of-missing-2076-lists-the-realizes-links-as-cad1bf59:
+  id: 471c3097-0387-4fb7-bbc0-d14a758a2776
+  path: testing.testcasesketch.changeset-verify-keeps-links-no-code-could-show-out-of-missing-2076-lists-the-realizes-links-as-cad1bf59
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: changeset_verify keeps links no code could show out of missing (#2076) > lists the realizes links as unverifiable with what to read, and the call link a build could show as missing
+  name: changeset_verify keeps links no code could show out of missing (#2076) > lists the realizes links as unverifiable with what to read, and the call link too when the build staged no relationships (#2276)
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/plan-links-and-staged-elements.test.ts
-        symbol: changeset_verify keeps links no code could show out of missing (#2076) > lists the realizes links as unverifiable with what to read, and the call link a build could show as missing
+        symbol: changeset_verify keeps links no code could show out of missing (#2076) > lists the realizes links as unverifiable with what to read, and the call link too when the build staged no relationships (#2276)
   metadata:
-    created_at: 2026-12-13T19:21:05.961Z
-    updated_at: 2026-12-13T19:21:05.961Z
+    created_at: 2026-12-21T19:32:48.571Z
+    updated_at: 2026-12-21T19:32:48.571Z
     version: 1
 testing.testcasesketch.changeset-verify-matches-through-a-rename-that-only-changes-case-and-separators:
   id: 13ec1ba7-eaa3-46c7-93e1-9b87e7bbeff3
@@ -13844,6 +13880,24 @@ testing.testcasesketch.changeset-verify-reports-an-accepted-gap-in-the-plan-that
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.changeset-verify-review-fixes-pr-1057-a-name-only-update-of-an-existing-element-is-unverifiable-not-10165fc0:
+  id: 2cbdd0c0-c6ed-43f4-8e2b-609493407566
+  path: testing.testcasesketch.changeset-verify-review-fixes-pr-1057-a-name-only-update-of-an-existing-element-is-unverifiable-not-10165fc0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify review fixes (PR 1057) > a name-only update of an existing element is unverifiable, not missing, since extraction never writes names (#2112)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: changeset_verify review fixes (PR 1057) > a name-only update of an existing element is unverifiable, not missing, since extraction never writes names (#2112)
+  metadata:
+    created_at: 2026-12-21T19:32:48.571Z
+    updated_at: 2026-12-21T19:32:48.571Z
     version: 1
 testing.testcasesketch.changeset-verify-review-fixes-pr-1057-bug-a-hand-written-as-built-changeset-that-updates-an-2c857ffa:
   id: 9d9aac4d-832e-4bb5-a25c-a3e9325da6be
@@ -37701,6 +37755,24 @@ testing.testcasesketch.find-symbol-in-a-file-the-graph-holds-no-code-for-1965-sa
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.find-symbol-line-2138-reads-a-line-the-graph-returns-as-a-numeric-string:
+  id: fe401a2d-e3a0-4f4b-9f19-833b4340bb1d
+  path: testing.testcasesketch.find-symbol-line-2138-reads-a-line-the-graph-returns-as-a-numeric-string
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: findSymbol line (#2138) > reads a line the graph returns as a numeric string
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-path.test.ts
+        symbol: findSymbol line (#2138) > reads a line the graph returns as a numeric string
+  metadata:
+    created_at: 2026-12-21T19:32:48.571Z
+    updated_at: 2026-12-21T19:32:48.571Z
     version: 1
 testing.testcasesketch.find-symbol-looks-a-route-up-by-its-route-key-2274-finds-a-parameterized-route-the-plan-spells-with:
   id: d2e63784-6220-499f-8b1c-ab89f2af08e3
