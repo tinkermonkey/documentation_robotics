@@ -23,6 +23,9 @@
  * - changeset_verify (core/code-evidence.ts, core/changeset-matching.ts, analyzers/call-path.ts): the
  *   base element's locations, router prefixes, and the second direction ({@link routeAnswers}). It
  *   reads the code as it is now, so it has no range and no renames.
+ * - cross-model references (analyzers/cross-model.ts): the other model's elements are a CodeMatcher
+ *   (`indexExternalModel`); `operationsForRoute` pairs a call's route by attributes and route symbols,
+ *   bare or under the router prefixes the handler's file declares in the other codebase.
  * - codebase_verify (analyzers/verify-engine.ts, analyzers/layer-verify.ts): `match(site)`, router
  *   prefixes, renamed titles. It reads the model against the code as it is now: no range, no renames.
  *
