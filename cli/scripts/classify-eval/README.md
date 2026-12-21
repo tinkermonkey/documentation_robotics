@@ -624,6 +624,26 @@ reports another auth source, or a server not connected, is ended there, with the
 assess-eval's (`step-a-claude.ts`); the CLI's
 Claude Code client is a chat client and records no turns, tokens or cost.
 
+**Before any spend.** A real build first runs `claude auth status --json` in the environment the agent will get (the
+subscription's, without the paid-access variables) and refuses, recording nothing, when Claude Code isn't signed in,
+or can't run: a session that can't sign in ends at its first turn, after the Tier-1 fill is paid. Sign in with
+`claude auth login`, or for an unattended job make a token with `claude setup-token` and set `CLAUDE_CODE_OAUTH_TOKEN`.
+
+**Running a failed build again.** A build recorded `failed` is run again in place, as the same build (the same id and
+folder; its record is replaced, so its Clef is counted once), when its scratch copy is still there at the clone's
+commit: the copy is not made again, `dr init` is skipped, `build.log` is appended to, and the Tier-1 cache the earlier
+attempt filled is reused, so only the cards it hadn't asked are paid. Index and Tier 0 run again (they're free).
+`--clef-cap-usd` is then the build's **total** Clef across its attempts: the refusal checks what the scratch copy's
+ledger already holds plus the estimate for the cards still to ask, and the cap is also Tier 1's monthly cap there, which
+counts the earlier spend. The record's turns, tokens and times are the last attempt's; its Clef is every attempt's.
+What an earlier agent session left in the scratch copy (its model, staged changesets) stays for the rerun's agent.
+A scratch copy at another commit is refused with what to do; `--force` builds a new one
+instead, and so does removing the folder (the filled cache is lost with it). `--dry-run` says when a copy is reusable.
+
+**Interrupts.** The Tier-1 fill runs as a child process that `build-model.ts` passes `SIGINT` and `SIGTERM` to, so
+interrupting the build stops the spending; the build is recorded `failed` (interrupted), with the Clef spent so far, and
+can be run again as above.
+
 **Clef.** A Tier-1 build asks Clef about every card Tier 0 leaves undecided or narrowed, across the whole repository.
 On origin/main (2026-12-13) that is 1,602 of miniflux's 2,906 cards (about $1.99 at its measured price a card),
 2,340 of jaeger-ui's 8,666 (about $2.46) and 4,133 of umami's 6,740 (about $5.37): about $10 per experiment that uses

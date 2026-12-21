@@ -1,0 +1,885 @@
+{
+  "format": "dr-completeness-verdicts/1",
+  "key": "route-reach-54ffb6d-b6c55a/umami@v1:588eb7c03ea6e6aa:opus",
+  "experiment": "route-reach-54ffb6d-b6c55a",
+  "corpus": "umami",
+  "suite": {
+    "version": 1,
+    "fingerprint": "588eb7c03ea6e6aa",
+    "questions": 36
+  },
+  "agentModel": "opus",
+  "run": 1,
+  "model": {
+    "path": "/Users/austinsand/.dr-eval/builds/route-reach-54ffb6d-b6c55a/umami-opus/repo/documentation-robotics",
+    "sha256": "8b206c1a2a7ef60d"
+  },
+  "status": "complete",
+  "questions": [
+    {
+      "id": "purpose-01",
+      "area": "purpose",
+      "counted": false,
+      "verdict": {
+        "question": "purpose-01",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The model has the privacy-first, cookieless, self-hosted-or-cloud goal, plus actors and personas for signed-in users, administrators, tracked visitors, share viewers and API-key clients, and the seven roles. It does not treat people who follow short links or load pixels as a party, and it describes programs as API-key callers only.",
+        "elements": [
+          "motivation.goal.privacy-first-web-and-product-analytics",
+          "security.actor.umami-user",
+          "security.actor.administrator",
+          "security.actor.tracked-website-visitor",
+          "security.actor.share-link-viewer",
+          "security.actor.api-key-client",
+          "product.persona.developer-integrator"
+        ],
+        "code": ["README.md", "src/lib/constants.ts"],
+        "missing": [
+          "people who follow a short link or load a tracking pixel, as a kind of party",
+          "programs calling with a bearer token (only API keys are described)",
+          "visitors' browsers also running the recorder"
+        ]
+      }
+    },
+    {
+      "id": "purpose-02",
+      "area": "purpose",
+      "counted": false,
+      "verdict": {
+        "question": "purpose-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "Two requirements cover cookieless salted-hash counting and self-hosting with PostgreSQL, and the analytics query layer notes the two back ends. The model does not record the 'every client goes through the HTTP API' decision, OpenAPI generation enforced in CI, or 'only PostgreSQL plus an app secret are required'.",
+        "elements": [
+          "motivation.requirement.cookieless-tracking",
+          "motivation.requirement.self-hostable-deployment",
+          "application.applicationcomponent.analytics-query-layer"
+        ],
+        "code": [
+          "src/lib/db.ts",
+          "src/openapi/README.md",
+          "scripts/check-env.js"
+        ],
+        "missing": [
+          "rotating salt",
+          "decision that every data client goes through the HTTP API and its permission checks",
+          "API contract generated into OpenAPI and enforced in CI",
+          "only PostgreSQL and APP_SECRET required"
+        ]
+      }
+    },
+    {
+      "id": "structure-01",
+      "area": "structure",
+      "counted": true,
+      "verdict": {
+        "question": "structure-01",
+        "answer": "yes",
+        "confidence": "medium",
+        "basis": "The building blocks are all there with their dependencies. API operations realize query functions and require permission checks. The query layer is split into Relational Data Access (Prisma) and Analytics Query Layer (relational or ClickHouse through runQuery). The shared library covers the core utilities, Prisma, ClickHouse, Kafka and Redis clients, client detection and auth. Frontend hooks reach the REST API through useApi, with client stores and a UI library. The tracker and recorder scripts, the OpenAPI generator and the API client generator are there. The api-client is generated from OpenAPI; the mcp package uses the api-client; the /mcp endpoint uses the mcp package.",
+        "elements": [
+          "application.applicationcomponent.umami-web-application",
+          "application.applicationcomponent.analytics-query-layer",
+          "application.applicationcomponent.relational-data-access",
+          "application.applicationcomponent.permissions-module",
+          "application.applicationcomponent.authentication-module",
+          "application.applicationcomponent.core-library-utilities",
+          "application.applicationcomponent.frontend-hooks",
+          "application.applicationcomponent.client-state-stores",
+          "application.applicationcomponent.tracker-script",
+          "application.applicationcomponent.session-recorder-script",
+          "application.applicationcomponent.open-api-generator",
+          "application.applicationcomponent.umami-api-client",
+          "application.applicationcomponent.umami-mcp-server",
+          "application.applicationcomponent.mcp-http-endpoint"
+        ],
+        "code": [
+          "src/app/mcp/route.ts:1",
+          "src/lib/mcp/dispatch.ts",
+          "src/queries/sql",
+          "src/queries/prisma"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "features-01",
+      "area": "features",
+      "counted": false,
+      "verdict": {
+        "question": "features-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "Report features and per-website routes exist, but the model does not organize them into the five navigation groups and has no descriptions of what question each view answers.",
+        "elements": [
+          "product.feature.funnels-report",
+          "product.feature.retention-report",
+          "navigation.navigationgraph.umami-app-router"
+        ],
+        "code": ["src/components/hooks/useWebsiteNavItems.tsx"],
+        "missing": [
+          "the Traffic/Behavior/Audience/Growth/Monitoring grouping",
+          "what each view answers",
+          "cloud-only status of Search Console and Google Ads"
+        ]
+      }
+    },
+    {
+      "id": "features-02",
+      "area": "features",
+      "counted": false,
+      "verdict": {
+        "question": "features-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has the link and pixel service (/q, /p), the ops, routes and tables. It does not say a hit goes through the same /api/send handler and is stored as a link or pixel event, and it does not mention the 1x1 GIF.",
+        "elements": [
+          "application.applicationservice.link-and-pixel-tracking-service",
+          "api.operation.get-q-slug",
+          "api.operation.get-p-slug",
+          "data-store.collection.link",
+          "data-store.collection.pixel"
+        ],
+        "code": [
+          "src/app/(collect)/q/[slug]/route.ts",
+          "src/app/(collect)/p/[slug]/route.ts"
+        ],
+        "missing": [
+          "hit recorded through the collection handler and stored as a link or pixel event",
+          "pixel is a 1x1 GIF"
+        ]
+      }
+    },
+    {
+      "id": "features-03",
+      "area": "features",
+      "counted": false,
+      "verdict": {
+        "question": "features-03",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The Boards feature and service exist with the API ops and routes, but the model describes only 'Custom boards and the personal dashboard'.",
+        "elements": [
+          "product.feature.boards",
+          "application.applicationservice.boards-and-dashboard-service",
+          "data-store.collection.board"
+        ],
+        "code": [
+          "src/app/(main)/boards/boardComponentRegistry.tsx",
+          "src/app/api/dashboard/route.ts"
+        ],
+        "missing": [
+          "user/team ownership, clone, layout and share",
+          "component registry of website, link and pixel metrics",
+          "personal dashboard stored as the user's own board"
+        ]
+      }
+    },
+    {
+      "id": "features-04",
+      "area": "features",
+      "counted": false,
+      "verdict": {
+        "question": "features-04",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The model has the sharing service, the share table, a section-scoping countermeasure and the share page. It lacks the slug-for-token exchange, the re-check on every request and white-label branding.",
+        "elements": [
+          "application.applicationservice.sharing-service",
+          "security.countermeasure.share-token-section-scoping",
+          "data-store.collection.share",
+          "api.operation.get-api-share-param"
+        ],
+        "code": ["src/app/api/share/[slug]/route.ts", "src/lib/auth.ts"],
+        "missing": [
+          "slug exchanged for a signed share token",
+          "parameters re-checked on every request, so revocation applies at once",
+          "white-label branding"
+        ]
+      }
+    },
+    {
+      "id": "user-flows-01",
+      "area": "user-flows",
+      "counted": false,
+      "verdict": {
+        "question": "user-flows-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "There is a database check script that applies migrations, but no installation-to-first-pageview flow: no default admin, forced password change, add-website or tracking-code steps.",
+        "elements": ["application.applicationcomponent.database-check-script"],
+        "code": ["scripts/check-db.js", "src/lib/password.ts"],
+        "missing": [
+          "ordered operator flow and what the system does at each step",
+          "default admin user and forced password change",
+          "copying tracking code, then seeing pageviews"
+        ]
+      }
+    },
+    {
+      "id": "user-flows-02",
+      "area": "user-flows",
+      "counted": false,
+      "verdict": {
+        "question": "user-flows-02",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The auth service, the local-password auth config (mentioning TOTP enforcement) and the login/2FA/SSO ops and routes exist. The model does not trace the flow: no partial token, restricted enrolment session, local-storage token with verify, or DISABLE_LOGIN/cloud disabling.",
+        "elements": [
+          "application.applicationservice.authentication-service",
+          "security.authenticationconfig.local-password-authentication",
+          "api.operation.post-api-auth-login",
+          "api.operation.post-api-2fa-verify"
+        ],
+        "code": [
+          "src/app/api/auth/login/route.ts",
+          "src/lib/two-factor/policy.ts"
+        ],
+        "missing": [
+          "short-lived partial token for the second step",
+          "restricted session for enforced enrolment",
+          "token kept in the browser and restored through verify",
+          "login page turned off in cloud mode / DISABLE_LOGIN"
+        ]
+      }
+    },
+    {
+      "id": "user-flows-03",
+      "area": "user-flows",
+      "counted": false,
+      "verdict": {
+        "question": "user-flows-03",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "Team ops, tables, routes and transfer permissions exist. The model does not describe the creator becoming owner, the access code, or joining with the code.",
+        "elements": [
+          "product.feature.teams",
+          "api.operation.post-api-teams-join",
+          "api.operation.post-api-websites-param-transfer",
+          "data-store.collection.team",
+          "data-store.collection.team-user"
+        ],
+        "code": [
+          "src/app/api/teams/route.ts",
+          "src/app/api/teams/join/route.ts"
+        ],
+        "missing": [
+          "creator becomes team-owner and the team gets an access code",
+          "join by access code"
+        ]
+      }
+    },
+    {
+      "id": "ui-01",
+      "area": "ui",
+      "counted": false,
+      "verdict": {
+        "question": "ui-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "All 64 page routes are in the navigation layer. The next.config redirects and rewrites are not recorded, nor are the test-console gate or admin being hidden in the cloud.",
+        "elements": [
+          "navigation.navigationgraph.umami-app-router",
+          "navigation.navigationguard.admin-role-guard"
+        ],
+        "code": [
+          "next.config.ts",
+          "src/app/(main)/console/[websiteId]/page.tsx"
+        ],
+        "missing": [
+          "redirects /settings and /admin to their first page",
+          "team-to-websites redirect and team-scoped rewrites",
+          "test console shown only when ENABLE_TEST_CONSOLE is set",
+          "admin hidden in Umami Cloud"
+        ]
+      }
+    },
+    {
+      "id": "ui-02",
+      "area": "ui",
+      "counted": false,
+      "verdict": {
+        "question": "ui-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has a Next.js App Router app, a react-zen-based component library, React Query hooks through useApi, and zustand stores. It has no next-intl translations and no published @umami/components library.",
+        "elements": [
+          "ux.uxlibrary.umami-shared-components",
+          "application.applicationcomponent.frontend-hooks",
+          "application.applicationcomponent.client-state-stores"
+        ],
+        "code": ["public/intl/messages", "package.components.json"],
+        "missing": [
+          "next-intl message files per locale",
+          "@umami/components published library"
+        ]
+      }
+    },
+    {
+      "id": "api-01",
+      "area": "api",
+      "counted": false,
+      "verdict": {
+        "question": "api-01",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The model has about 210 operations covering most route groups. The feature-flags endpoint is missing, and callers are not named per group.",
+        "elements": [
+          "api.operation.post-api-send",
+          "api.operation.get-api-heartbeat",
+          "api.operation.post-mcp",
+          "application.applicationcomponent.frontend-hooks"
+        ],
+        "code": ["src/app/.well-known/vercel/flags/route.ts", "src/app/api"],
+        "missing": [
+          "/.well-known/vercel/flags endpoint",
+          "callers named for each route group (e.g. server-side senders, link/pixel visitors)"
+        ]
+      }
+    },
+    {
+      "id": "api-02",
+      "area": "api",
+      "counted": true,
+      "verdict": {
+        "question": "api-02",
+        "answer": "yes",
+        "confidence": "medium",
+        "basis": "Every analytics sub-resource under /api/websites/{websiteId} is an operation that realizes its query function. Analytics functions belong to the Analytics Query Layer (src/queries/sql) and management functions to Relational Data Access (Prisma). Funnel and goal saves realize createReport, which accesses the report table. The groups follow from the paths.",
+        "elements": [
+          "api.operation.get-api-websites-param-stats",
+          "api.operation.get-api-websites-website-id-retention",
+          "api.operation.get-api-websites-website-id-errors",
+          "api.operation.get-api-websites-website-id-replays-replay-id",
+          "api.operation.post-api-websites-website-id-funnels",
+          "application.applicationcomponent.analytics-query-layer",
+          "application.applicationcomponent.relational-data-access",
+          "data-store.collection.report"
+        ],
+        "code": [
+          "src/app/api/websites/[websiteId]",
+          "src/app/api/websites/[websiteId]/funnels/route.ts"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "api-03",
+      "area": "api",
+      "counted": false,
+      "verdict": {
+        "question": "api-03",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The OpenAPI generator, OpenAPI document, api-client, mcp package with its tools, and /mcp endpoint are present. The model lacks operation audiences, unpublished paths, the CI checks, /mcp being off unless MCP_ENABLED is set and accepting only API keys, and the in-process dispatch to route handlers.",
+        "elements": [
+          "application.applicationcomponent.open-api-generator",
+          "technology.artifact.open-api-document",
+          "application.applicationcomponent.umami-api-client",
+          "application.applicationcomponent.umami-mcp-server",
+          "application.applicationcomponent.mcp-http-endpoint"
+        ],
+        "code": [
+          "src/openapi/document.ts",
+          "src/lib/mcp/dispatch.ts",
+          "src/lib/mcp/auth.ts"
+        ],
+        "missing": [
+          "operation audiences and unpublished paths",
+          "CI checks keeping the document current",
+          "/mcp off unless enabled, API keys only, calling route handlers in process"
+        ]
+      }
+    },
+    {
+      "id": "api-04",
+      "area": "api",
+      "counted": false,
+      "verdict": {
+        "question": "api-04",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has only a short tracker description. There is no configuration interface, window.umami API, data-attribute click events, SPA pageviews or opt-out.",
+        "elements": [
+          "application.applicationcomponent.tracker-script",
+          "technology.artifact.tracker-bundle"
+        ],
+        "code": ["src/tracker/index.ts"],
+        "missing": [
+          "data-attribute and global-config settings",
+          "window.umami API",
+          "declarative click events",
+          "history-change pageviews",
+          "per-browser opt-out",
+          "recorder taking its settings from the server"
+        ]
+      }
+    },
+    {
+      "id": "data-01",
+      "area": "data",
+      "counted": false,
+      "verdict": {
+        "question": "data-01",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The model covers PostgreSQL through Prisma with a replica, optional ClickHouse, the Kafka producer to ClickHouse, and the Redis cache, and notes the per-query dual implementation. It does not cover Redis as the login-session store or the cloud account/billing source, and does not say which data goes to ClickHouse versus stays in PostgreSQL.",
+        "elements": [
+          "data-store.database.umami-postgre-sql",
+          "data-store.database.umami-click-house",
+          "data-store.database.redis-cache",
+          "application.applicationcomponent.kafka-producer",
+          "application.applicationcomponent.redis-client",
+          "application.applicationcomponent.analytics-query-layer"
+        ],
+        "code": ["src/lib/db.ts", "src/lib/redis.ts"],
+        "missing": [
+          "Redis as cloud account, team and billing source",
+          "ClickHouse-mode split of what goes to ClickHouse and what stays in PostgreSQL"
+        ]
+      }
+    },
+    {
+      "id": "data-02",
+      "area": "data",
+      "counted": false,
+      "verdict": {
+        "question": "data-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "All 29 PostgreSQL tables are collections, and many are accessed by Prisma or analytics functions. They are not grouped or described, and the two_factor_* tables have no reader or writer (the 2FA module is not linked to them).",
+        "elements": [
+          "data-store.database.umami-postgre-sql",
+          "data-store.collection.two-factor-auth",
+          "data-store.collection.report",
+          "technology.artifact.prisma-schema"
+        ],
+        "code": ["prisma/schema.prisma"],
+        "missing": [
+          "what each table or group holds",
+          "the 2FA module as reader and writer of the two_factor tables"
+        ]
+      }
+    },
+    {
+      "id": "data-03",
+      "area": "data",
+      "counted": false,
+      "verdict": {
+        "question": "data-03",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model names all the ClickHouse tables, the three aggregate tables and their materialized views. It does not say there is no session table, that stats read the hourly aggregate when no event filter applies, or that the schema is applied outside the app.",
+        "elements": [
+          "data-store.database.umami-click-house",
+          "data-store.collection.clickhouse-website-event-stats-hourly",
+          "data-store.view.website-event-stats-hourly-mv"
+        ],
+        "code": [
+          "db/clickhouse/schema.sql",
+          "src/queries/sql/getWebsiteStats.ts"
+        ],
+        "missing": [
+          "no session table; visitor attributes on every event row",
+          "schema applied outside the app, unlike Prisma migrations"
+        ]
+      }
+    },
+    {
+      "id": "data-04",
+      "area": "data",
+      "counted": false,
+      "verdict": {
+        "question": "data-04",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The object schemas have no fields. The model does not describe event types, page, referrer, UTM or click ids, Web Vitals, session attributes, or the per-key typed properties.",
+        "elements": [
+          "data-model.objectschema.website-event-model",
+          "data-store.collection.event-data",
+          "data-store.collection.revenue"
+        ],
+        "code": ["src/queries/sql/events/saveEvent.ts"],
+        "missing": [
+          "recorded event and session fields",
+          "per-key typed event_data and session_data",
+          "revenue written when an amount and currency are present"
+        ]
+      }
+    },
+    {
+      "id": "async-01",
+      "area": "async",
+      "counted": false,
+      "verdict": {
+        "question": "async-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The six Kafka topic messages and the materialized views are modelled. Browser-side asynchrony, fire-and-forget writes, and the absence of background jobs are not.",
+        "elements": [
+          "application.message.kafka-event-message",
+          "application.message.kafka-session-replay-message",
+          "data-store.view.website-event-stats-hourly-mv"
+        ],
+        "code": [
+          "src/lib/kafka.ts",
+          "src/components/hooks/queries/useRealtimeQuery.ts"
+        ],
+        "missing": [
+          "consumer outside the repo, stated as such",
+          "tracker, recorder and realtime asynchrony",
+          "fire-and-forget API-key usage write",
+          "no background workers or scheduled jobs"
+        ]
+      }
+    },
+    {
+      "id": "request-path-01",
+      "area": "request-path",
+      "counted": true,
+      "verdict": {
+        "question": "request-path-01",
+        "answer": "yes",
+        "confidence": "medium",
+        "basis": "The tracker uses the Event Collector (POST /api/send; the docker proxy makes the endpoint configurable). Test sketches on the op record parsing with skipAuth, cache-token reuse that skips the website lookup, bot gate, IP blocklist 403, 30-minute visit expiry and the returned signed cache token. Client detection covers device and geo from GeoLite2 or CDN headers. createSession runs only without ClickHouse. saveEvent writes website_event or ClickHouse or the Kafka event topic, with event data and revenue.",
+        "elements": [
+          "application.applicationcomponent.tracker-script",
+          "application.applicationcomponent.event-collector",
+          "api.operation.post-api-send",
+          "application.applicationcomponent.client-detection",
+          "application.applicationfunction.save-event",
+          "application.applicationfunction.create-session",
+          "application.message.kafka-event-message",
+          "application.applicationcomponent.docker-collection-proxy"
+        ],
+        "code": [
+          "src/app/api/send/route.ts",
+          "src/lib/detect.ts",
+          "src/queries/sql/events/saveEvent.ts"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "request-path-02",
+      "area": "request-path",
+      "counted": false,
+      "verdict": {
+        "question": "request-path-02",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "WebsiteMetricsBar, useWebsiteStatsQuery and useApi, the stats op with its permission, and getWebsiteStats over website_event or the hourly aggregate are all there. The metrics bar is not linked to the hook, the hook not to the endpoint, and the comparison period and segment filters are absent.",
+        "elements": [
+          "ux.subview.website-metrics-bar",
+          "application.applicationfunction.use-website-stats-query",
+          "api.operation.get-api-websites-param-stats",
+          "application.applicationfunction.get-website-stats"
+        ],
+        "code": [
+          "src/app/(main)/websites/[websiteId]/WebsiteMetricsBar.tsx",
+          "src/app/api/websites/[websiteId]/stats/route.ts"
+        ],
+        "missing": [
+          "link from page and hook to the endpoint",
+          "comparison period returned alongside",
+          "segment and cohort filters",
+          "front-end caching"
+        ]
+      }
+    },
+    {
+      "id": "request-path-03",
+      "area": "request-path",
+      "counted": false,
+      "verdict": {
+        "question": "request-path-03",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The recorder script, public recorder config, POST /api/record with saveRecording and saveHeatmapEvents (PostgreSQL, ClickHouse or Kafka), and the replay and heatmap ops are modelled. The cloud business-plan restriction is not.",
+        "elements": [
+          "application.applicationcomponent.session-recorder-script",
+          "api.operation.get-api-websites-param-recorder",
+          "api.operation.post-api-record",
+          "application.applicationservice.session-recording-service",
+          "application.message.kafka-session-replay-message"
+        ],
+        "code": ["src/app/api/record/route.ts", "src/recorder/index.js"],
+        "missing": [
+          "Umami Cloud accepting recordings only on business plans",
+          "recorder settings being stored on the website"
+        ]
+      }
+    },
+    {
+      "id": "request-path-04",
+      "area": "request-path",
+      "counted": false,
+      "verdict": {
+        "question": "request-path-04",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The tracker mentions errors, the error tracking module groups errors into issues, and the quota countermeasure, error tables and ops exist. Tracker-side capture and scrubbing are not described, and neither is outcome counting.",
+        "elements": [
+          "application.applicationcomponent.error-tracking-module",
+          "security.countermeasure.error-ingestion-quota",
+          "data-store.collection.error-issue",
+          "data-store.collection.clickhouse-error-event"
+        ],
+        "code": ["src/tracker/errors.ts", "src/lib/errors/metrics.ts"],
+        "missing": [
+          "tracker capture of uncaught errors and rejections, with scrubbing",
+          "outcome counters"
+        ]
+      }
+    },
+    {
+      "id": "deployment-01",
+      "area": "deployment",
+      "counted": false,
+      "verdict": {
+        "question": "deployment-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has bundles, the geo DB, the OpenAPI document and check scripts, but no build pipeline stages, no Docker build variant, and no standalone server or packages as artifacts.",
+        "elements": [
+          "technology.artifact.tracker-bundle",
+          "technology.artifact.recorder-bundle",
+          "technology.artifact.geo-lite2-city-database",
+          "technology.artifact.open-api-document"
+        ],
+        "code": ["package.json"],
+        "missing": [
+          "ordered build pipeline",
+          "Docker build that skips checks",
+          "standalone Next.js server and the api-client, mcp and components packages as artifacts"
+        ]
+      }
+    },
+    {
+      "id": "deployment-02",
+      "area": "deployment",
+      "counted": false,
+      "verdict": {
+        "question": "deployment-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has the Dockerfile, compose, Vercel and Netlify configs and the ghcr image, but no Podman, Heroku, run-from-source or CI image publishing.",
+        "elements": [
+          "technology.artifact.dockerfile",
+          "technology.artifact.docker-compose-stack",
+          "technology.artifact.ghcr-io-umami-software-umami"
+        ],
+        "code": [".github/workflows/cd.yml", "podman", "app.json"],
+        "missing": [
+          "Podman/systemd",
+          "Heroku",
+          "CI publishing to GHCR and Docker Hub for amd64/arm64",
+          "cloud images",
+          "runtime proxy settings in the image"
+        ]
+      }
+    },
+    {
+      "id": "dependencies-01",
+      "area": "dependencies",
+      "counted": false,
+      "verdict": {
+        "question": "dependencies-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model names the stores, GeoLite2, the update and telemetry service and Umami Cloud. It lacks runtime versions, the minimum PostgreSQL check, the switches that turn update check and telemetry off, and the behaviour without geo.",
+        "elements": [
+          "technology.systemsoftware.postgre-sql",
+          "technology.artifact.geo-lite2-city-database",
+          "application.applicationcomponent.umami-update-service",
+          "application.applicationcomponent.umami-cloud"
+        ],
+        "code": ["scripts/check-db.js", "docker-compose.test.yml"],
+        "missing": [
+          "Node 20.19+, pnpm, pinned ClickHouse version",
+          "minimum PostgreSQL version",
+          "what happens without each optional dependency"
+        ]
+      }
+    },
+    {
+      "id": "configuration-01",
+      "area": "configuration",
+      "counted": false,
+      "verdict": {
+        "question": "configuration-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "There is no settings catalogue; only scattered environment-variable names appear in descriptions. Build-time versus runtime settings and the validation checks are not described.",
+        "elements": [
+          "application.applicationcomponent.environment-check-script"
+        ],
+        "code": ["next.config.ts", "src/lib/app-secret.ts"],
+        "missing": [
+          "catalogue of settings by purpose",
+          "build-time vs runtime",
+          "APP_SECRET and 2FA key checks"
+        ]
+      }
+    },
+    {
+      "id": "configuration-02",
+      "area": "configuration",
+      "counted": false,
+      "verdict": {
+        "question": "configuration-02",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "There is no CLOUD_MODE element or description. Only the Umami Cloud external component and a few billing test sketches exist.",
+        "elements": ["application.applicationcomponent.umami-cloud"],
+        "code": ["src/lib/load.ts", "scripts/check-env.js"],
+        "missing": [
+          "list of cloud-mode changes: login, admin, 2FA and API keys off, Redis accounts and limits, cloud URLs, env check"
+        ]
+      }
+    },
+    {
+      "id": "security-01",
+      "area": "security",
+      "counted": false,
+      "verdict": {
+        "question": "security-01",
+        "answer": "no",
+        "confidence": "medium",
+        "basis": "The authentication module and API-key auth config describe JWTs, API keys and share tokens, with some test-coverage names. The model lacks API keys being self-hosted only, a clear list of unauthenticated endpoints, the cache-token tie for collection, and the separate API-key-only auth on /mcp.",
+        "elements": [
+          "application.applicationcomponent.authentication-module",
+          "security.authenticationconfig.api-key-authentication",
+          "security.authenticationconfig.local-password-authentication"
+        ],
+        "code": ["src/lib/auth.ts", "src/lib/request.ts"],
+        "missing": [
+          "API keys self-hosted only and refused on account and admin paths",
+          "partial 2FA token restricted to verify",
+          "list of unauthenticated endpoints",
+          "/mcp accepting only API keys"
+        ]
+      }
+    },
+    {
+      "id": "security-02",
+      "area": "security",
+      "counted": true,
+      "verdict": {
+        "question": "security-02",
+        "answer": "yes",
+        "confidence": "medium",
+        "basis": "The seven roles aggregate permission checks matching ROLE_PERMISSIONS (team-manager: team update, website create/update/delete, transfer-to-team). Secure resources cover websites, teams, links, pixels, boards, reports, shares and users. API operations require the checks, the admin actor manages everything, share-token section scoping is a countermeasure, and billing test sketches show cloud past-due denial.",
+        "elements": [
+          "security.role.admin",
+          "security.role.team-manager",
+          "security.role.user",
+          "security.permission.can-transfer-website-to-team",
+          "security.secureresource.website-resource",
+          "security.countermeasure.share-token-section-scoping",
+          "application.applicationcomponent.permissions-module"
+        ],
+        "code": ["src/lib/constants.ts", "src/permissions"],
+        "missing": []
+      }
+    },
+    {
+      "id": "security-03",
+      "area": "security",
+      "counted": false,
+      "verdict": {
+        "question": "security-03",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "Only four threats and four countermeasures are modelled.",
+        "elements": [
+          "security.threat.ingestion-flooding",
+          "security.countermeasure.error-ingestion-quota",
+          "security.countermeasure.two-factor-verification-rate-limiting"
+        ],
+        "code": [
+          "src/lib/csp.ts",
+          "next.config.ts",
+          ".github/workflows/gitleaks.yml"
+        ],
+        "missing": [
+          "trusted proxies",
+          "token binding",
+          "CSP and clickjacking",
+          "HSTS",
+          "secret scanning",
+          "SSO open-redirect check",
+          "weak app secret",
+          "default password",
+          "any-origin CORS rationale"
+        ]
+      }
+    },
+    {
+      "id": "security-04",
+      "area": "security",
+      "counted": false,
+      "verdict": {
+        "question": "security-04",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has no classification of sensitive data and its protections.",
+        "elements": [
+          "application.applicationcomponent.two-factor-authentication-module"
+        ],
+        "code": ["src/lib/password.ts", "src/recorder/index.js"],
+        "missing": [
+          "IP never stored",
+          "replay masking",
+          "error scrubbing",
+          "hashed passwords and API keys",
+          "encrypted 2FA secrets",
+          "DNT and opt-out"
+        ]
+      }
+    },
+    {
+      "id": "observability-01",
+      "area": "observability",
+      "counted": false,
+      "verdict": {
+        "question": "observability-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The model has the heartbeat and telemetry ops and the update/telemetry external, but nothing on debug logging, query logging, error counters, self-tracking or the absence of metrics and tracing.",
+        "elements": [
+          "api.operation.get-api-heartbeat",
+          "api.operation.get-api-scripts-telemetry",
+          "application.applicationcomponent.umami-update-service"
+        ],
+        "code": ["src/lib/errors/metrics.ts"],
+        "missing": [
+          "DEBUG logging",
+          "LOG_QUERY",
+          "error outcome counters",
+          "health checks using heartbeat",
+          "self-tracking",
+          "no OpenTelemetry"
+        ]
+      }
+    },
+    {
+      "id": "testing-01",
+      "area": "testing",
+      "counted": false,
+      "verdict": {
+        "question": "testing-01",
+        "answer": "no",
+        "confidence": "high",
+        "basis": "The testing layer has many sketches and Vitest/Playwright system software, but does not separate the four test levels or say what CI runs and does not.",
+        "elements": [
+          "technology.systemsoftware.vitest",
+          "technology.systemsoftware.playwright"
+        ],
+        "code": [".github/workflows/ci.yml", "tests/api", "tests/e2e"],
+        "missing": ["four test levels", "what CI runs and does not"]
+      }
+    }
+  ]
+}
