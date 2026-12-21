@@ -116,6 +116,16 @@ export interface PlannedElement {
   rule: string;
   /** Attributes whose value is a placeholder extraction made up, not read from the code (`operationId`, ...). */
   defaulted?: string[];
+  /** Elements of its type the model already has with a location in the same file under another symbol (#2089): evidence, never a block. */
+  sameFile?: SameFileElement[];
+}
+
+/** An element of the same layer and type that names the same file under other symbols (#2089, #2156). */
+export interface SameFileElement {
+  id: string;
+  type: string;
+  /** The symbols it names in that file (empty when it names the file alone). */
+  symbols: string[];
 }
 
 export interface PlannedUpdate {
@@ -315,6 +325,8 @@ export interface UndecidedCard {
   owner?: string;
   /** Elements of the card's type that name its symbol in a file the code no longer has it in: the symbol may have moved (#2260). */
   movedFrom?: MovedFrom[];
+  /** Elements of the card's type the model already has with a location in this file under other symbols: this symbol may be one more location of one (#2089, #2156). */
+  sameFile?: SameFileElement[];
   /** Test sketches whose title is gone, that this test (no element names its title) may be renamed from (#2057): candidate deletes whose `renamedTo` names it. */
   renamedFrom?: Array<{ id: string; file: string; symbol: string; why: "near" | "only-unpaired" }>;
   /**
@@ -479,6 +491,12 @@ export interface PlanOptions {
    * decision is neither staged nor carded; one that has an element is matched as usual.
    */
   notElements?: ReadonlySet<string>;
+  /**
+   * With a plan named or active before a `since` run: the code the plan's elements name, by {@link decisionKey}, with the
+   * element's id (#2190). A symbol the plan names that the model's element of the decided type can be, is that element's
+   * as built: it pairs with it (an update), not with a second element under the name the card gives.
+   */
+  plannedBy?: ReadonlyMap<string, string>;
 }
 
 /**
@@ -1071,9 +1089,10 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   const matchOf = new Map<ExtractedSymbol, GraphElement>();
   const ambiguousWith = new Map<ExtractedSymbol, string>();
   let currentKey: string | null = null;
-  const pick = (candidates: GraphElement[] | undefined, prefer?: (e: GraphElement) => boolean): GraphElement | "claimed" | undefined => {
+  // `shared`: the element names this very place, so another symbol it names doesn't make it taken (#2156).
+  const pick = (candidates: GraphElement[] | undefined, prefer?: (e: GraphElement) => boolean, shared = false): GraphElement | "claimed" | undefined => {
     if (!candidates?.length) return undefined;
-    const free = candidates.filter((e) => !claimed.has(e.id) || (currentKey !== null && claimed.get(e.id) === currentKey));
+    const free = shared ? candidates : candidates.filter((e) => !claimed.has(e.id) || (currentKey !== null && claimed.get(e.id) === currentKey));
     if (!free.length) return "claimed";
     return (prefer && free.find(prefer)) ?? free[0];
   };
@@ -1114,9 +1133,12 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   for (const s of symbols) {
     const file = s.card.file_path;
     if (!file || s.card.label === TEST_SUITE_LABEL) continue;
+    // An element claims every symbol its locations name, not one (#2156): the symbol itself, at a location of the
+    // element, is that element's whatever else it names. The looser spellings still go one element to one symbol.
+    const own = sourceSymbolOf(s);
     tryLookups(
       s,
-      strongSpellings(s).map((sp) => () => pick(elementsOf(index.matcher.bySymbol(file, sp))))
+      strongSpellings(s).map((sp) => () => pick(elementsOf(index.matcher.bySymbol(file, sp)), undefined, sp === own))
     );
   }
   // The element each merge key's symbols matched by their own location, for the same name declared
@@ -1143,6 +1165,15 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       for (const key of keys) lookups.push(() => pick(elementsOf(index.matcher.byAttributes(key)), exact));
     } else if (file && sourceSymbolOf(s) !== card.name) {
       lookups.push(() => pick(elementsOf(index.matcher.bySymbol(file, card.name))));
+    }
+    // A symbol the plan names, decided as the type of the model's element the plan updates, is that element as built (#2190).
+    const plannedId = file ? options.plannedBy?.get(decisionKey(file, sourceSymbolOf(s))) : undefined;
+    if (plannedId && tier0?.kind === "decide") {
+      const decidedTier = tier0;
+      lookups.push(() => {
+        const e = index.byId.get(plannedId);
+        return e && e.status !== "deleted" && e.layer === decidedTier.layer && e.type === decidedTier.type ? pick([e], undefined, true) : undefined;
+      });
     }
     if (tier0?.kind === "decide") {
       // An element of this type and id that names no code yet (modelled by hand, or planned). An
@@ -1480,6 +1511,8 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       symbol: s,
       rule: tier0.rule,
     };
+    const near = sameFileElements(index.live, file, symbol, [`${tier0.layer}.${tier0.type}`]);
+    if (near.length) add.sameFile = near;
     plan.adds.push(add);
     if (isProjectRule(tier0.rule)) ruleDecided(tier0.rule).staged.push(id);
     tally(isAgentDecision(tier0) ? "ruleStaged" : "suggested");
@@ -1490,7 +1523,11 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   const outside = { count: 0 };
   plan.candidateDeletes = candidateDeletes(extraction, index, matched, plan.adds, options, layers, outside);
   plan.outsideRange = outside.count;
-  plan.undecided = renamedFromEvidence(movedFromEvidence(plan.undecided, plan.candidateDeletes), plan.candidateDeletes);
+  plan.undecided = renamedFromEvidence(movedFromEvidence(plan.undecided, plan.candidateDeletes), plan.candidateDeletes).map((card) => {
+    if (card.kind === "group" || card.kind === "decision-record" || card.kind === "unhandled-route") return card;
+    const near = sameFileElements(index.live, card.file, card.symbol, cardTypes(card));
+    return near.length ? { ...card, sameFile: near, reason: `${card.reason} ${sameFileNote(card.symbol, card.file!, near, true)}` } : card;
+  });
 
   // Decision records: cards for the agent's motivation elements, and the retired ones.
   if (extraction.decisions?.length) {
@@ -1514,6 +1551,36 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   if (candidates.length) plan.decisionCandidates = candidates;
   plan.undecided = sortCards(plan.undecided);
   return plan;
+}
+
+/**
+ * The elements of a type that name a file under other symbols (#2089, #2156): a symbol next to them may be one more
+ * location of one, or a second element of its own (two in a file are legitimate). Evidence for the agent, never a match.
+ */
+export function sameFileElements(live: readonly GraphElement[], file: string | null, symbol: string, types: readonly string[]): SameFileElement[] {
+  if (!file || !types.length) return [];
+  const out: SameFileElement[] = [];
+  for (const e of live) {
+    const type = `${e.layer}.${e.type}`;
+    if (!types.some((t) => t === type || t === `${e.layer}.*`)) continue;
+    const here = codeLocations(e).filter((l) => l.file === file);
+    if (!here.length || here.some((l) => l.symbol === symbol)) continue;
+    out.push({ id: e.id, type, symbols: [...new Set(here.flatMap((l) => (l.symbol ? [l.symbol] : [])))] });
+  }
+  return out.sort((a, b) => a.id.localeCompare(b.id)).slice(0, 5);
+}
+
+/** What to tell the agent about a symbol that sits beside elements of its type in one file. */
+export function sameFileNote(symbol: string, file: string, near: readonly SameFileElement[], short = false): string {
+  if (short) {
+    return `Beside ${near[0].id}${near.length > 1 ? ` and ${near.length - 1} more` : ""} in this file (sameFile): if it is one more location of ${near[0].id}, model_update it with sourceFile ${file} and sourceSymbol "${symbol}"; if not, two elements in one file are fine.`;
+  }
+  const names = near.map((n) => `${n.id}${n.symbols.length ? ` (names ${n.symbols.join(", ")})` : ""}`).join("; ");
+  return (
+    `${symbol} is in ${file}, where ${names} already name${near.length === 1 ? "s" : ""} other symbols: if it is one more location of ` +
+    `${near[0].id}, model_update it with sourceFile ${file} and sourceSymbol "${symbol}" instead of adding a second element; ` +
+    "if it is a separate element, two in one file are fine. Evidence, not a match."
+  );
 }
 
 /**
