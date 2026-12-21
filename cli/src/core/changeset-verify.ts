@@ -825,6 +825,12 @@ export interface VerifyReport {
    * record touches (#2175). Leads for the agent to check against the code: never drift, never counted missing.
    */
   onChangedFiles?: Array<{ id: string; files: string[] }>;
+  /**
+   * Files the build's range changed that no model element (the plan's, the as-built record's or the base's) names in a
+   * source reference (#2389): leads to check, since the model may have something to say about them or nothing to.
+   * Never drift and never counted missing.
+   */
+  unreferencedChangedFiles?: string[];
   /** For a plan that changes only descriptions: what could be checked (#1383). */
   descriptionOnly?: DescriptionOnlyCheck;
   /**
@@ -1063,6 +1069,8 @@ export interface VerifyHeader {
   alreadyInBase?: VerifyReport["alreadyInBase"];
   /** Elements sourced to files the range changed that the plan and the as-built record leave alone (#2175). */
   onChangedFiles?: { total: number; first: Array<{ id: string; files: string[] }> };
+  /** Files the range changed that no element references (#2389): leads to check, not drift. */
+  unreferencedChangedFiles?: { total: number; first: string[] };
   /** Plan changes only descriptions: what was checked (the per-element detail is in detail: "full"). */
   descriptionOnly?: Omit<DescriptionOnlyCheck, "elements" | "withoutSourceReference"> & { withoutSourceReference: number };
   /** With ids or layers: the summary above is over this subset; wholePlan has the whole plan's. */
@@ -1276,6 +1284,7 @@ function headerOf(report: VerifyReport & { plannedChangeset?: { id: string; name
     summary: report.summary,
     ...(report.alreadyInBase ? { alreadyInBase: report.alreadyInBase } : {}),
     ...(report.onChangedFiles?.length ? { onChangedFiles: { total: report.onChangedFiles.length, first: report.onChangedFiles.slice(0, 20) } } : {}),
+    ...(report.unreferencedChangedFiles?.length ? { unreferencedChangedFiles: { total: report.unreferencedChangedFiles.length, first: report.unreferencedChangedFiles.slice(0, 20) } } : {}),
     ...(report.descriptionOnly
       ? {
           descriptionOnly: {
@@ -3186,6 +3195,18 @@ export async function verifyChangesetInModel(
       report.notes.push(
         `${leads.length} model element(s) are sourced to files the build changed (since ${options.against.changeset.scope?.since ?? "its base"}) that neither the plan nor the as-built record touches ` +
           `(${firstIds(leads.map((l) => l.id))}): read the diff for each and decide whether its description, type or links still hold. They are leads to check, not drift and not missing (onChangedFiles).`
+      );
+    }
+  }
+  // Files the build changed that no element references at all (#2175's second case, #2389): leads, not drift.
+  if ("changeset" in options.against && changedBuildFiles.size > 0) {
+    const referenced = new Set([...plan.elements, ...built.elements].flatMap((e) => sourceFiles(e)));
+    const unreferenced = [...changedBuildFiles].filter((f) => !referenced.has(f) && !f.startsWith("documentation-robotics/")).sort();
+    if (unreferenced.length > 0) {
+      report.unreferencedChangedFiles = unreferenced;
+      report.notes.push(
+        `${unreferenced.length} file(s) the build changed (since ${options.against.changeset.scope?.since ?? "its base"}) are named by no element's source reference ` +
+          `(${firstIds(unreferenced)}): read each and decide whether the model should describe it. They are leads to check, not drift and not missing (unreferencedChangedFiles).`
       );
     }
   }

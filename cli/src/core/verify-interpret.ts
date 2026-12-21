@@ -195,7 +195,7 @@ export function codebaseVerifyInterpret(report: CodebaseVerifyInterpretInput = {
   return {
     rule:
       "You judge whether the model and the code agree; DR compares what the analyzer found with what the model holds and lists the differences as evidence. in_step and drifted summarise the lists, they do not rule. " +
-      "A symbol a Tier 0 rule, the node mapping or its label's default type suggests is an element is listed under suggested_to_check with its suggestion, source and confidence, never as a gap or drift; a matched element whose type differs from a suggestion carries it too. In the other layers in_graph_only holds only what your own decision (a kept project rule) says is an element. Nothing was staged, edited or accepted for you.",
+      "A symbol a Tier 0 rule, the node mapping or its label's default type suggests is an element is listed under suggested_to_check (in codebase_verify's answer grouped by rule and kind as suggested_to_check_groups, counted, with a sample) with its suggestion, source and confidence, never as a gap or drift; a matched element whose type differs from a suggestion carries it too. In the other layers in_graph_only holds only what your own decision (a kept project rule) says is an element. Nothing was staged, edited or accepted for you.",
     evidence: [
       {
         what: "matched",

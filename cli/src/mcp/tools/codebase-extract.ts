@@ -149,6 +149,7 @@ import {
   type ExtractionPurposeDecision,
 } from "../../core/changeset-purpose.js";
 import { getAllLayerIds, isValidLayer } from "../../generated/layer-registry.js";
+import { loadExtractionCoverage, type ExtractionCoverage } from "../../core/extraction-observability.js";
 import { validatePlannedAdds } from "../../analyzers/validate-planned.js";
 import { suggestionOf } from "../../analyzers/suggestion.js";
 import { getValidRelationships } from "../../generated/relationship-index.js";
@@ -1456,7 +1457,8 @@ async function validateAdds(
   adds: PlannedElement[],
   now: string,
   hunks?: CodeChangesResult["hunks"],
-  seeds?: Pick<CodeChangesResult, "seeds" | "lineRuleFiles">
+  seeds?: Pick<CodeChangesResult, "seeds" | "lineRuleFiles">,
+  coverage?: ExtractionCoverage | null
 ) {
   const valid: Array<{ add: PlannedElement; element: Element }> = [];
   const invalid: UndecidedCard[] = [];
@@ -1464,7 +1466,7 @@ async function validateAdds(
   const sentInvalid = new Map<string, string[]>();
   for (const { add, element, errors, sentInvalid: sent } of await validatePlannedAdds(adds, now)) {
     if (errors.length) {
-      invalid.push(needsAttributesCard(add, errors, hunks, seeds));
+      invalid.push(needsAttributesCard(add, errors, hunks, seeds, coverage));
       if (sent.length) sentInvalid.set(add.id, sent);
     } else valid.push({ add, element });
   }
@@ -4846,7 +4848,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         }
 
         const now = new Date().toISOString();
-        const { valid: validAll, invalid: invalidAll, sentInvalid } = await validateAdds(plan.adds, now, changes?.hunks, changes ?? undefined);
+        const { valid: validAll, invalid: invalidAll, sentInvalid } = await validateAdds(plan.adds, now, changes?.hunks, changes ?? undefined, await loadExtractionCoverage(analyzer));
         // A type or relationship type the spec the model declares lacks is not staged: a landing
         // would refuse it (#1411). Against the version assumed for a manifest with no spec_version
         // it is staged, as model_add stages it, with the warning. Leaving an element out also

@@ -1,0 +1,14 @@
+id: changeset-1797893503808-nhf5sy1sm
+name: extract-6e9d7f0..f189464
+description: as-built record for one-verdict-reporting
+created: 2026-12-21T22:51:43.860Z
+modified: 2026-12-21T22:56:53.932Z
+status: recorded
+baseSnapshot: v2:sha256:c3c822e8cdac58a25b47d64231e6bbdf32e041149819a17a0813b1e339216b7b
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797892509217-yymrp8rdw
+scope:
+  since: origin/main
+  codeCommit: f1894643b77372370f65f1f0b8b51fbf77e2b873

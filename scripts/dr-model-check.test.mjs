@@ -170,3 +170,22 @@ test("the baseline is the stamp's read_commit when the clone has it, else code_c
   const head2 = commit(cwd, stampFile, `reconciled:\n  changeset: z\n  code_commit: ${r}\n  read_commit: ${gone}\n`);
   assert.equal(measureDrift(cwd, head2).baseline, r);
 });
+
+test("leads: elements sourced to a changed file the PR leaves alone, and changed files no element references (#2389)", () => {
+  const { cwd, base } = fixture(0);
+  const el = (id, file) => `${id}:\n  id: x\n  name: n\n  source_reference:\n    locations:\n      - file: ${file}\n        symbol: s\n`;
+  commit(cwd, `${CONFIG.MODEL_DIR}/model/05_application/e.yaml`, el("application.applicationfunction.a", "cli/src/a.ts") + el("application.applicationfunction.b", "cli/src/b.ts"));
+  const mid = sh(cwd, "rev-parse", "HEAD");
+  commit(cwd, "cli/src/a.ts", "changed");
+  commit(cwd, "cli/src/b.ts", "changed");
+  commit(cwd, "cli/src/orphan.ts", "new");
+  // b's entry changes in the PR, a's does not
+  const head = commit(cwd, `${CONFIG.MODEL_DIR}/model/05_application/e.yaml`, el("application.applicationfunction.a", "cli/src/a.ts") + el("application.applicationfunction.b", "cli/src/b.ts").replace("name: n", "name: m"));
+  const result = runCheck({ cwd, base: mid, head });
+  assert.equal(result.status, "pass");
+  assert.deepEqual(result.leads.onChangedFiles, [{ id: "application.applicationfunction.a", files: ["cli/src/a.ts"] }]);
+  assert.deepEqual(result.leads.unreferencedChangedFiles, ["cli/src/orphan.ts"]);
+  assert.match(result.detail, /onChangedFiles: 1 model element/);
+  assert.match(result.detail, /unreferencedChangedFiles: 1 changed file/);
+  void base;
+});
