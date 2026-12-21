@@ -5332,7 +5332,7 @@ application.applicationfunction.changeset-verify-interpret:
   type: applicationfunction
   layer_id: application
   name: changesetVerifyInterpret
-  description: "The interpret block of a changeset_verify output: the agent judges whether the build matches the plan, what matched, probable, missing, divergent and unverifiable each are and how sure, and how to start. There is no one-word verdict (#1565, #1579)."
+  description: Builds changeset_verify's interpret block; a description-only plan is named first, and what is unverifiable points to the one table of what extraction can see.
   source_reference:
     provenance: extracted
     locations:
@@ -5340,8 +5340,8 @@ application.applicationfunction.changeset-verify-interpret:
         symbol: changesetVerifyInterpret
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-01T21:03:01.111Z
-    version: 1
+    updated_at: 2026-12-21T22:10:07.586Z
+    version: 2
 application.applicationfunction.chat-bash-refusal:
   id: b1b121f3-9943-4932-9068-a83abada38a5
   path: application.applicationfunction.chat-bash-refusal
@@ -24666,7 +24666,7 @@ application.applicationfunction.plan-relationship-batch:
   type: applicationfunction
   layer_id: application
   name: planRelationshipBatch
-  description: "Checks a list of relationship adds against the projected graph and the catalog, without writing. An end that is not an exact id is read as the one element it names by name or by id without hyphens, among the call's own elements and the projection. An id the call's own element was shortened from (the untruncated id its long name derives) is read as that element, with a readAs note (#2081). An id the call refused for another description or source reference, or two names gave, is reported, never bound (#1297, #2048). An add that takes a slot the spec's cardinality limits (a second composes parent) is invalid, naming the holder (#1563)."
+  description: Plans a batch of relationship adds; a refusal for a catalog miss or a cardinality slot also carries the spec's own explanation of the rule (explainRule) and the question of how to model the pattern.
   source_reference:
     provenance: extracted
     locations:
@@ -24674,8 +24674,8 @@ application.applicationfunction.plan-relationship-batch:
         symbol: planRelationshipBatch
   metadata:
     created_at: 2026-11-20T15:04:44.845Z
-    updated_at: 2026-11-20T15:04:44.845Z
-    version: 1
+    updated_at: 2026-12-21T22:10:07.586Z
+    version: 2
 application.applicationfunction.plan-relationships:
   id: 5138e938-39ec-460e-9dd5-d2f3af882789
   path: application.applicationfunction.plan-relationships
@@ -28321,7 +28321,7 @@ application.applicationfunction.relationship-validator-initialize:
   type: applicationfunction
   layer_id: application
   name: RelationshipValidator initialize
-  description: Initialize and load relationship schemas
+  description: Loads the bundled relationship schemas and the spec's rule text (SpecRuleText) the validator quotes in its errors.
   source_reference:
     provenance: extracted
     locations:
@@ -28329,8 +28329,8 @@ application.applicationfunction.relationship-validator-initialize:
         symbol: RelationshipValidator.initialize
   metadata:
     created_at: 2026-11-20T15:04:09.766Z
-    updated_at: 2026-11-20T15:04:09.766Z
-    version: 1
+    updated_at: 2026-12-21T22:10:07.586Z
+    version: 2
 application.applicationfunction.relationship-validator-validate-model:
   id: 40e117d8-f925-47a2-89d6-895dd18afbd6
   path: application.applicationfunction.relationship-validator-validate-model
@@ -28338,7 +28338,7 @@ application.applicationfunction.relationship-validator-validate-model:
   type: applicationfunction
   layer_id: application
   name: RelationshipValidator validateModel
-  description: "Validate relationships in a model with cardinality enforcement: the same one-parent rule relationship_add applies at staging (cardinalityLimits), so a second parent is a violation whichever source type holds the first."
+  description: Validates the model's relationships against the catalog and cardinality; the 'No schema found' and cardinality errors append the spec's explanation of the rule (explainRuleText) and ask how the pattern should be modelled.
   source_reference:
     provenance: extracted
     locations:
@@ -28346,8 +28346,8 @@ application.applicationfunction.relationship-validator-validate-model:
         symbol: RelationshipValidator.validateModel
   metadata:
     created_at: 2026-11-20T15:04:09.766Z
-    updated_at: 2026-11-20T15:04:09.766Z
-    version: 1
+    updated_at: 2026-12-21T22:10:07.586Z
+    version: 2
 application.applicationfunction.relationships-file-needs-rewrite:
   id: c0209fbe-f1b3-4f47-8c59-273c1c9d6d67
   path: application.applicationfunction.relationships-file-needs-rewrite

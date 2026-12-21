@@ -1,0 +1,10 @@
+id: changeset-1797890978222-bzewz9wcl
+name: model-review-fixes-for-visibility-table
+description: "Review fixes: stale descriptions and missing depends-on links for the callers of the new spec-rule and visibility-table functions."
+created: 2026-12-21T22:09:38.286Z
+modified: 2026-12-21T22:10:09.548Z
+status: committed
+baseSnapshot: v2:sha256:51d7eb8c6394f71ad787cbb52b4071c329c52879403ae1482e4d915f26a4c13c
+origin:
+  kind: plan
+purpose: plan
