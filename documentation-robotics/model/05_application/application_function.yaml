@@ -30465,7 +30465,7 @@ application.applicationfunction.run-verify:
   type: applicationfunction
   layer_id: application
   name: runVerify
-  description: "Compares the plan with what was built, reading the model fresh from disk. With nothing to verify against, the refusal offers an as-built changeset, the base model and against: {code: true} (#1965)."
+  description: Compares the plan with what was built, reading the model fresh from disk. Shared by changeset_verify and changeset_adopt_source_references. With no plan named and the as-built changeset active, the plan is the one the as-built record verifies, else the call is refused (#2174).
   source_reference:
     provenance: extracted
     locations:
@@ -30473,8 +30473,8 @@ application.applicationfunction.run-verify:
         symbol: runVerify
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-11-20T15:06:30.044Z
-    version: 1
+    updated_at: 2026-12-21T17:52:42.946Z
+    version: 2
 application.applicationfunction.run-with-session-env:
   id: 20e1f0f7-5c9e-4848-9174-3fc0f9b1334b
   path: application.applicationfunction.run-with-session-env

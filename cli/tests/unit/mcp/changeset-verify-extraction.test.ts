@@ -10,6 +10,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { realpathSync } from "node:fs";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
@@ -20,6 +21,8 @@ import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tool
 import { changesetVerifyHandler, changesetVerifyTool } from "../../../src/mcp/tools/changeset-verify.js";
 import { formatVerifyReport } from "../../../src/commands/changeset-verify.js";
 import { loadExtractionCoverage } from "../../../src/core/extraction-observability.js";
+import { changesetCommitHandler } from "../../../src/mcp/tools/changeset-commit.js";
+import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { asBuiltWarning } from "../../../src/core/changeset-verify.js";
 
 function parse(result: any): any {
@@ -42,7 +45,7 @@ let rootPath: string;
 
 beforeEach(async () => {
   clearModelCache();
-  rootPath = join(tmpdir(), `dr-mcp-verify-extract-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  rootPath = join(realpathSync(tmpdir()), `dr-mcp-verify-extract-${Date.now()}-${Math.random().toString(36).slice(2)}`);
   await mkdir(rootPath, { recursive: true });
   await Model.init(rootPath, { name: "Heimdall Like", version: "0.1.0" });
 });
@@ -661,6 +664,93 @@ describe("changeset_verify fix wave 3 (FINDINGS-ROUND2.md)", () => {
       { id: PLAN_FUNCTION, declared: "extracted", reason: "named after the plan's element, not after the symbol extraction staged it from" },
     ]);
     expect(report.extraction.asBuilt.copiedFromPlan).toEqual([PLAN_FUNCTION]);
+  });
+
+  it("#2243: an element a decide staged from a card is extraction's, though the plan holds the same id", async () => {
+    await stageShapedPlan();
+    const id = await createAsBuilt("decided-plan-named");
+    await writeExtractionRecord(id, { staged: [{ id: PLAN_FUNCTION, file: GRAPH_DEGREE, symbol: "computeNodeDegrees", label: "Function", origin: { by: "agent" } }] });
+    await add({
+      layer: "application",
+      type: "applicationfunction",
+      name: "graph-node-degree-computation",
+      sourceFile: GRAPH_DEGREE,
+      sourceSymbol: "computeNodeDegrees",
+      sourceProvenance: "extracted",
+    });
+    const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "graph-degree-plan", against: { changeset: "decided-plan-named" }, rootPath }));
+    expect(report.extraction.asBuilt.agentAdded).toBeUndefined();
+    expect(report.extraction.asBuilt.copiedFromPlan).toBeUndefined();
+    expect(report.extraction.asBuilt.elements.fromExtraction).toBe(1);
+  });
+
+  it("#2174: with no plan named and the as-built changeset active, the plan it verifies is used", async () => {
+    await stageShapedPlan();
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+    const plan = (await manager.load("graph-degree-plan"))!;
+    const id = await createAsBuilt("verifying-as-built");
+    await writeExtractionRecord(id, { cards: CARDS });
+    await manager.declarePurpose("verifying-as-built", { purpose: "verification", verifies: plan.id });
+    // createAsBuilt left the as-built changeset active.
+    const report = await ok(await changesetVerifyHandler({ against: { changeset: "verifying-as-built" }, rootPath }));
+    expect(report.plannedChangeset.name).toBe("graph-degree-plan");
+    expect(report.notes[0]).toContain("the plan it verifies, 'graph-degree-plan'");
+    expect(report.notes.join(" ")).not.toContain("same changeset");
+  });
+
+  it("#2174: with no plan to default to, the as-built changeset is not compared with itself", async () => {
+    await stageShapedPlan();
+    const id = await createAsBuilt("no-plan-as-built");
+    await writeExtractionRecord(id, { cards: CARDS });
+    const result = await changesetVerifyHandler({ against: { changeset: "no-plan-as-built" }, rootPath });
+    expect(result.isError).toBe(true);
+    expect((result.content[0] as any).text).toContain("compared with itself");
+  });
+
+  it("#2176: against the base, a committed plan reads low confidence and counts what matched itself", async () => {
+    await stageShapedPlan();
+    await ok(await changesetCommitHandler({ changeset: "graph-degree-plan", rootPath }));
+    const report = await ok(await changesetVerifyHandler({ changeset: "graph-degree-plan", against: { base: true }, rootPath }));
+    expect(report.confidence.level).toBe("low");
+    expect(report.confidence.because.join(" ")).toContain("the plan itself");
+    expect(report.alreadyInBase).toMatchObject({ planCommitted: true, selfComparison: true });
+    expect(report.alreadyInBase.elements).toBeGreaterThan(0);
+  });
+
+  it("#2175: an element sourced to a file the range changed that neither record touches is listed to check", async () => {
+    await stageShapedPlan();
+    // A modelled element the plan never touches, sourced to a file the build changes.
+    await ok(await changesetCreateHandler({ name: "untouched-element", rootPath }));
+    await add({ layer: "application", type: "applicationfunction", name: "orthogonal-layout", description: "Old.", sourceFile: "src/utils/layout.ts", sourceSymbol: "layout", sourceProvenance: "manual" });
+    await ok(await changesetCommitHandler({ changeset: "untouched-element", rootPath }));
+    const git = (...args: string[]) => Bun.spawnSync(["git", ...args], { cwd: rootPath, stdout: "pipe", stderr: "pipe" });
+    git("init", "-q");
+    git("-c", "user.email=t@t", "-c", "user.name=t", "add", "-A");
+    git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "base");
+    await mkdir(join(rootPath, "src", "utils"), { recursive: true });
+    await writeFile(join(rootPath, "src/utils/layout.ts"), "export function layout() {}\n");
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+    const plan = (await manager.load("graph-degree-plan"))!;
+    const id = await createAsBuilt("range-as-built");
+    await writeExtractionRecord(id, { cards: CARDS });
+    await manager.declarePurpose("range-as-built", { purpose: "verification", verifies: plan.id, scope: { since: "HEAD" } });
+    const report = await ok(await changesetVerifyHandler({ changeset: "graph-degree-plan", against: { changeset: "range-as-built" }, rootPath }));
+    expect(report.onChangedFiles.first).toEqual([{ id: "application.applicationfunction.orthogonal-layout", files: ["src/utils/layout.ts"] }]);
+    expect(report.notes.join(" ")).toContain("leads to check, not drift and not missing");
+  });
+
+  it("#2170: a small as-built record against a big plan says the rest is unbuilt and names the scoped call", async () => {
+    await stageShapedPlan();
+    await ok(await changesetCreateHandler({ name: "big-plan", rootPath }));
+    for (let i = 0; i < 12; i++) await add({ layer: "application", type: "applicationfunction", name: `planned-part-${i}`, description: "A part." });
+    await ok(await changesetDeactivateHandler({ rootPath }));
+    const id = await createAsBuilt("one-part-built");
+    await writeExtractionRecord(id, { cards: CARDS });
+    await add({ layer: "application", type: "applicationfunction", name: "planned-part-0", description: "A part." });
+    const report = await ok(await changesetVerifyHandler({ changeset: "big-plan", against: { changeset: "one-part-built" }, rootPath }));
+    expect(report.notes.join(" ")).toContain("the rest is unbuilt, not missing");
+    const scoped = await ok(await changesetVerifyHandler({ changeset: "big-plan", against: { changeset: "one-part-built" }, ids: ["application.applicationfunction.planned-part-0"], rootPath }));
+    expect(scoped.summary.elements.missing).toBe(0);
   });
 
   it("bug 3: without codebase_extract's record, declared provenance confirms nothing", async () => {

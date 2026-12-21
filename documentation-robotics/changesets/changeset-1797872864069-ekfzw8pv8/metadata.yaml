@@ -1,0 +1,15 @@
+id: changeset-1797872864069-ekfzw8pv8
+name: 2170-verify-pairing
+description: |-
+  changeset_verify pairs a plan with what was built without miscounting or comparing a record with itself (#2170, #2174, #2175, #2176, #2243).
+
+  **In scope:** `run-verify` (defaults the plan to the one the as-built verifies), `confidence-of` (low on a self-comparison against base), the as-built share (decide-staged elements are extraction's), a note and `onChangedFiles` leads in `verifyChangesetInModel`.
+
+  **Done when:** the five issues' cases are tests; verify lists, never counts, what it can't confirm.
+created: 2026-12-21T17:07:44.154Z
+modified: 2026-12-21T17:53:27.410Z
+status: committed
+baseSnapshot: v2:sha256:199f8be29819a31a4ab42f1d452523da74b186c08d4c9c2d7eac699ad86476b7
+origin:
+  kind: plan
+purpose: plan
