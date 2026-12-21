@@ -703,14 +703,17 @@ export function deriveAttributes(
       // gets a placeholder so the element is valid, and is recorded as one: verify never compares
       // a value made up from the path with what the plan says (#1349).
       const read = s.definition ?? {};
+      // CBM's `ANY` is the analyzer's name for a route it saw with no method: not a value the schema's http_method takes,
+      // so the element carries none from the code and the agent gives one (or none) with attributes (#2030).
+      const methodOpen = route.method === "ANY";
       const placeholders = {
-        operationId: toKebabCase(`${route.method} ${words || "root"}`),
-        summary: `${route.method} ${p}`,
+        operationId: toKebabCase(`${methodOpen ? "" : route.method} ${words || "root"}`),
+        summary: methodOpen ? p : `${route.method} ${p}`,
         tags: segment,
       };
       const missing = (Object.keys(placeholders) as Array<keyof typeof placeholders>).filter((k) => !read[k]);
       return {
-        facts: { http_method: route.method, http_path: p, ...read },
+        facts: { ...(methodOpen ? {} : { http_method: route.method }), http_path: p, ...read },
         defaults: Object.fromEntries(missing.map((k) => [k, placeholders[k]])),
         ...(missing.length ? { defaulted: missing } : {}),
       };
@@ -973,6 +976,8 @@ function cardOf(
  * (CBM's ANY method, as for a URL it saw only as text, or only HTTP_CALLS reaching it).
  */
 function unhandledRouteCause(s: ExtractedSymbol): string {
+  if (s.declaredAs === "external") return "The graph marks this route external: another host's URL this code calls, not a route it serves";
+  if (s.declaredAs === "openapi") return "The graph has this route only from an OpenAPI file that declares it (source openapi): nothing in the code is shown serving it";
   const file = s.card.file_path;
   if (!file || TEST_PATH.test(file)) return "No HANDLES edge reaches this route and it has no file of its own in product code";
   const why = /^__route__ANY__/.test(s.card.qualified_name)
@@ -1363,9 +1368,12 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         const dot = suggestion.as.indexOf(".");
         const defaults = dot > 0 ? deriveAttributes(suggestion.as.slice(0, dot), suggestion.as.slice(dot + 1), s, siblingsOf(env, s)).defaults : {};
         const shown: Suggestion = Object.keys(defaults).length ? { ...suggestion, attributes: defaults } : suggestion;
-        const attributesNote = shown.attributes
-          ? ` Accepting it records ${Object.entries(shown.attributes).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ")} (a default, not read from the code): decide with attributes to give your own.`
+        const methodNote = suggestion.as === "api.operation" && parseRouteName(card.name)?.method === "ANY"
+          ? " The analyzer gives this route the method ANY (no method seen), which http_method does not take: accepting it records no http_method. Read the code for the method and decide with attributes: {http_method: GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS|TRACE}, or leave it out if the route answers every method."
           : "";
+        const attributesNote = methodNote + (shown.attributes
+          ? ` Accepting it records ${Object.entries(shown.attributes).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ")} (a default, not read from the code): decide with attributes to give your own.`
+          : "");
         plan.undecided.push(
           cardFor(
             s,

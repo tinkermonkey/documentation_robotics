@@ -3,7 +3,7 @@
  *
  * The 0.12.1 cases replay MCP envelopes recorded from codebase-memory-mcp 0.12.1 against
  * the spring-petclinic and full-stack-fastapi-template eval corpora
- * (tests/fixtures/cbm-0.12.1/). The 0.10 cases use the flat shapes earlier versions sent.
+ * (tests/fixtures/cbm-0.13.0/). The 0.10 cases use the flat shapes earlier versions sent.
  */
 
 import { describe, it, expect } from "bun:test";
@@ -36,7 +36,7 @@ import {
 import { ErrorCategory } from "@/utils/errors.js";
 import type { CbmToolInvoker } from "@/analyzers/cbm-responses.js";
 
-const FIXTURES = join(import.meta.dir, "../../fixtures/cbm-0.12.1");
+const FIXTURES = join(import.meta.dir, "../../fixtures/cbm-0.13.0");
 const PETCLINIC = "Users-austinsand-workspace-documentation_robotics-eval-corpus-spring-petclinic";
 const OWNER_CONTROLLER =
   `${PETCLINIC}.src.main.java.org.springframework.samples.petclinic.owner.OwnerController`;

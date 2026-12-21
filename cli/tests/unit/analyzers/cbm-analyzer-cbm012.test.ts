@@ -2,7 +2,7 @@
  * CbmAnalyzer against codebase-memory-mcp 0.12.1 response shapes
  *
  * Replays responses recorded from CBM 0.12.1 on spring-petclinic
- * (tests/fixtures/cbm-0.12.1/) through a patched StdioClient and checks the analyzer's
+ * (tests/fixtures/cbm-0.13.0/) through a patched StdioClient and checks the analyzer's
  * own output: every call asks for JSON, Route nodes get their HANDLES handler, and
  * trace_path rows get their files.
  */
@@ -21,7 +21,7 @@ import { CbmIndexChangedError, CbmTools, ROUTE_EDGE_TYPES_QUERY, ROUTE_HANDLERS_
 import { ErrorCategory } from "@/utils/errors.js";
 import { VerifyEngine } from "@/analyzers/verify-engine.js";
 
-const FIXTURES = join(import.meta.dir, "../../fixtures/cbm-0.12.1");
+const FIXTURES = join(import.meta.dir, "../../fixtures/cbm-0.13.0");
 const PETCLINIC = "Users-austinsand-workspace-documentation_robotics-eval-corpus-spring-petclinic";
 const CODEBASE_ROOT = "/nonexistent/spring-petclinic";
 const OWNER_CONTROLLER =
