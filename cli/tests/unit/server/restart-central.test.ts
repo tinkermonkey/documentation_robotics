@@ -50,7 +50,8 @@ function world(initial: RunningServer, health: Partial<CentralHealth>) {
     reconnecting: { tabs: 2, mcpSessions: 3 },
   };
   const deps: RestartCentralOptions["deps"] = {
-    env: { DR_STATE_DIR: stateDir },
+    // Its own state dir: the tests run concurrently, and each restart holds the farm's starting marker.
+    env: { DR_STATE_DIR: mkdtempSync(join(stateDir, "world-")) },
     cwd: "/farms/a/project",
     resolveFarm: async () => farm,
     findRunningServer: async () => running,
