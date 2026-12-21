@@ -1075,7 +1075,10 @@ describe("adopt and an as-built older than the code (#2275)", () => {
     const text = refused.content[0].text;
     expect(text).toContain("can't take the extraction");
     expect(text).toContain('changeset: \\"add-helpers-as-built\\"');
-    expect(text).toContain('plan: \\"add-helpers\\"');
+    // #2418: a landed plan is not one to name as plan (it would be refused); the step that checks it is against the code.
+    expect(text).not.toContain('plan: \\"add-helpers\\"');
+    expect(text).toContain("codebase_index");
+    expect(text).toContain("against: {code: true}");
     expect(text).not.toContain("stays as the record of what was read");
     expect(text).toContain("changeset_adopt_source_references");
   }, 120_000);
