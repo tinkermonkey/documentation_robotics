@@ -501,6 +501,7 @@ bun experiment.ts run https://github.com/someone/documentation_robotics.git --re
 bun experiment.ts run my-branch --changes "..." --seen          # also viewer and eshop (in-sample: "seen")
 bun experiment.ts run my-branch --resume                         # continue a stopped or capped run (same flags as the first run)
 bun experiment.ts run my-branch --changes "..." --force         # run the same commit and configuration again, as a new entry
+bun experiment.ts run main --changes "Baseline on CBM 0.13.0" --record-baseline   # mark it as its arm's baseline (see below)
 bun experiment.ts setup my-branch                                # only the checkout; prints it as JSON (the seam below)
 bun experiment.ts show <id>                                      # a registry entry
 ```
@@ -551,6 +552,8 @@ their own keys), and `endToEnd` and `comparison`, both `null` until the steps th
 baseline ("Comparing an experiment with its baseline" below) — so results are added, not reshaped. The entry is written as `running` before the checkout is set up, and
 marked `failed` with the reason if anything stops the run. The same commit and configuration (`source.commit` and `configKey`) is
 **refused** a second time unless `--force` (a new entry, id suffix `-r2`, `rerunOf` set) or, while unfinished, `--resume`.
+
+**Every entry records the codebase-memory version** it was indexed with (`cbmVersion`, from `codebase-memory-mcp --version`; absent on entries made before it was recorded, which compare with any version). The arm's baseline is picked on the experiment's own version: a baseline known to be on another version is never chosen, one marked `recordedBaseline` (`--record-baseline`) comes before an unmarked run (so a baseline re-recorded on a newer CBM serves the experiments of that version though they were run first), and `--baseline <id>` across versions is allowed and says so in the report and verdict.
 
 **Baselines are per configuration.** `configKey` covers the backend, flags, effort and agent model. `armKey` (in
 `lib/experiment-registry.ts`) leaves out the suggestions (`kindNarrow`, `tier0`) and the corpora, so the "with" and

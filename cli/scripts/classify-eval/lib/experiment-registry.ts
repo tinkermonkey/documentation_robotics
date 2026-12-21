@@ -92,6 +92,8 @@ export interface CorpusBuild {
   agent: "claude-code";
   agentModel: string;
   agentVersion: string | null;
+  /** The codebase-memory version the build's index was made with (`codebase-memory-mcp --version`); null when unknown. */
+  cbmVersion?: string | null;
   /** A test run: kept and listed, never a result. */
   test: boolean;
   status: BuildStatus;
@@ -147,6 +149,8 @@ export interface ComparisonSummary {
   baseline: string;
   /** `arm`: the baseline `baselineOf` picks for the experiment's arm; `named`: the one `--baseline` named. */
   baselinePicked: "arm" | "named";
+  /** The codebase-memory versions the two were indexed with (null when unknown). */
+  cbm?: { baseline: string | null; experiment: string | null };
   made: string;
   /** `entryDigest` of the experiment and of the baseline when the comparison was made. */
   inputs: { experiment: string; baseline: string };
@@ -183,6 +187,18 @@ export interface ExperimentEntry {
   configuration: ExperimentConfiguration;
   /** Hash of the commit-independent configuration; with `source.commit` it is what makes a run a repeat. */
   configKey: string;
+  /**
+   * The codebase-memory version the run's corpora were indexed with (`codebase-memory-mcp --version`); null or
+   * absent when unknown (entries registered before it was recorded). A baseline is picked on the same version
+   * (`baselineOf`), and a comparison across versions says so.
+   */
+  cbmVersion?: string | null;
+  /**
+   * Recorded as its arm's baseline (`experiment.ts run --record-baseline`): `baselineOf` picks a recorded baseline
+   * before an unmarked run on the same codebase-memory version, however early that run was made. A baseline
+   * re-recorded on a newer CBM is made after the experiments of that version it serves.
+   */
+  recordedBaseline?: boolean;
   /** The id this one re-ran, when it was forced. */
   rerunOf: string | null;
   created: string;
@@ -262,16 +278,34 @@ export function withSuggestions(c: Pick<ExperimentConfiguration, "tier0" | "kind
   return c.tier0 && c.kindNarrow;
 }
 
+/** Whether two runs may be compared as one measurement as far as the CBM version goes: the same version, or one of them unknown. */
+export function cbmCompatible(a: string | null | undefined, b: string | null | undefined): boolean {
+  return !a || !b || a === b;
+}
+
+/** Both versions known and different: a comparison of such a pair measures the CBM upgrade too. */
+export function cbmDiffers(a: string | null | undefined, b: string | null | undefined): boolean {
+  return !!a && !!b && a !== b;
+}
+
 /**
  * The baseline of a configuration's arm: of the entries `comparableTo` lists (same arm key, its corpora covered,
- * never a test entry), the earliest complete one with the suggestions on. Baselines are recorded first, so a later experiment of the
- * same arm with the suggestions on (a new Tier-0 rule, say) never becomes the baseline by being newer. null when
- * the arm has none yet. The comparison report takes `--baseline <id>` for another.
+ * never a test entry), the earliest complete one with the suggestions on, on the experiment's codebase-memory
+ * version: a baseline run on the same version comes first (one recorded as a baseline, `recordedBaseline`, before
+ * an unmarked run), then one whose version is unknown (registered before versions were recorded); a baseline known
+ * to be on another version is never picked (#2410). Baselines are recorded first, so a later experiment of the same
+ * arm with the suggestions on (a new Tier-0 rule, say) never becomes the baseline by being newer. null when the arm
+ * has none yet. The comparison report takes `--baseline <id>` for another.
  */
-export function baselineOf(entries: ExperimentEntry[], c: ExperimentConfiguration): ExperimentEntry | null {
+export function baselineOf(entries: ExperimentEntry[], c: ExperimentConfiguration, cbmVersion?: string | null): ExperimentEntry | null {
   const candidates = comparableTo(entries, c)
-    .filter((e) => e.status === "complete" && withSuggestions(e.configuration))
-    .sort((a, b) => a.created.localeCompare(b.created));
+    .filter((e) => e.status === "complete" && withSuggestions(e.configuration) && cbmCompatible(e.cbmVersion, cbmVersion))
+    .sort(
+      (a, b) =>
+        Number(!!cbmVersion && b.cbmVersion === cbmVersion) - Number(!!cbmVersion && a.cbmVersion === cbmVersion) ||
+        Number(!!b.recordedBaseline) - Number(!!a.recordedBaseline) ||
+        a.created.localeCompare(b.created)
+    );
   return candidates[0] ?? null;
 }
 

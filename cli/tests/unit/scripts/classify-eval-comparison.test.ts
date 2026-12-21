@@ -30,6 +30,7 @@ import {
 import { experimentList, LIST_FILE, readForList, resultOf, roleOf, sourceText, staleness } from "../../../scripts/classify-eval/lib/experiment-list.js";
 import {
   baselineOf,
+  cbmCompatible,
   configKey,
   entryDigest,
   registryDir,
@@ -39,6 +40,7 @@ import {
   type ExperimentConfiguration,
   type ExperimentEntry,
 } from "../../../scripts/classify-eval/lib/experiment-registry.js";
+import { parseCbmVersion, detectCbmVersion } from "../../../scripts/classify-eval/lib/cbm-version.js";
 import type { Judgment, VerdictsFile } from "../../../scripts/classify-eval/lib/judge.js";
 import type { Gold, Prediction } from "../../../scripts/classify-eval/lib/types.js";
 
@@ -513,5 +515,62 @@ describe("the list of every experiment", () => {
     const dir = registryDir(path.resolve(import.meta.dir, "../../../scripts/classify-eval"));
     const { entries, unreadable } = readForList(dir);
     expect(readFileSync(path.join(dir, LIST_FILE), "utf8")).toBe(experimentList(entries, unreadable));
+  });
+});
+
+describe("the codebase-memory version of an experiment (#2410)", () => {
+  const on = (version: string | null) => ({ cbmVersion: version });
+  it("reads the version from `codebase-memory-mcp --version`", () => {
+    expect(parseCbmVersion("codebase-memory-mcp 0.13.0\n")).toBe("0.13.0");
+    expect(parseCbmVersion("nothing")).toBeNull();
+    expect(detectCbmVersion("cbm", () => "codebase-memory-mcp 0.12.1")).toBe("0.12.1");
+    expect(
+      detectCbmVersion("cbm", () => {
+        throw new Error("not found");
+      })
+    ).toBeNull();
+  });
+
+  it("is compatible when the versions match or one is unknown", () => {
+    expect(cbmCompatible("0.13.0", "0.13.0")).toBe(true);
+    expect(cbmCompatible("0.13.0", null)).toBe(true);
+    expect(cbmCompatible(undefined, "0.12.1")).toBe(true);
+    expect(cbmCompatible("0.12.1", "0.13.0")).toBe(false);
+  });
+
+  it("picks the earliest complete baseline on the experiment's version, never one on another version", () => {
+    const old = entry("old", { created: "2026-12-01T00:00:00Z", status: "complete", ...on("0.12.1") });
+    const next = entry("next", { created: "2026-12-10T00:00:00Z", status: "complete", ...on("0.13.0") });
+    const unknown = entry("unknown", { created: "2026-11-01T00:00:00Z", status: "complete", ...on(null) });
+    const exp = entry("exp", { created: "2026-12-20T00:00:00Z", status: "complete", ...on("0.13.0") });
+    expect(baselineOf([old, next, exp], exp.configuration, "0.13.0")?.id).toBe("next");
+    expect(baselineOf([old, next, exp], exp.configuration, "0.12.1")?.id).toBe("old");
+    // a version nobody ran on: only baselines of unknown version can serve it
+    expect(baselineOf([old, next], exp.configuration, "0.14.0")).toBeNull();
+    expect(baselineOf([old, next, unknown], exp.configuration, "0.14.0")?.id).toBe("unknown");
+    // an experiment of unknown version keeps the earliest complete baseline
+    expect(baselineOf([old, next], exp.configuration)?.id).toBe("old");
+  });
+
+  it("picks a baseline recorded later on the experiment's version, before an unmarked run made earlier", () => {
+    const exp = entry("exp", { created: "2026-12-10T00:00:00Z", status: "complete", ...on("0.13.0") });
+    const rerecorded = entry("rerecorded", { created: "2026-12-21T00:00:00Z", status: "complete", ...on("0.13.0"), recordedBaseline: true });
+    expect(baselineOf([exp, rerecorded], exp.configuration, "0.13.0")?.id).toBe("rerecorded");
+  });
+
+  it("compares with the arm's baseline on the same version; a named one on another version is allowed", () => {
+    const old = entry("old", { created: "2026-12-01T00:00:00Z", status: "complete", ...on("0.12.1") });
+    const next = entry("next", { created: "2026-12-10T00:00:00Z", status: "complete", ...on("0.13.0") });
+    const exp = entry("exp", { created: "2026-12-20T00:00:00Z", status: "complete", ...on("0.13.0") });
+    const picked = comparisonRefusal([old, next, exp], exp);
+    expect("baseline" in picked && picked.baseline.id).toBe("next");
+    const named = comparisonRefusal([old, next, exp], exp, "old");
+    expect("baseline" in named && named.picked).toBe("named");
+  });
+
+  it("lists the version and drops a ref that only abbreviates the commit", () => {
+    const e = entry("e", { ...on("0.13.0"), source: { kind: "branch", location: "/r", ref: "6fab409", commit: "6fab409735cf12747977ac85cc73789a1e49b0a6" } });
+    expect(sourceText(e)).toBe("branch at `6fab409`");
+    expect(experimentList([e])).toContain("codebase-memory 0.13.0");
   });
 });
