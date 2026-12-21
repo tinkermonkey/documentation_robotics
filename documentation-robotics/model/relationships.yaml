@@ -12530,6 +12530,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.central-mcp-endpoint-handle
+  target: application.applicationfunction.read-bridge-cli
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.central-stale-reason
   target: motivation.requirement.a-long-lived-dr-process-never-writes-the-model-with-code-older-than-the-installed-cli
   predicate: satisfies
@@ -14652,6 +14657,11 @@
 - source: application.applicationfunction.codebase-verify-interpret
   target: application.applicationservice.create-codebase-verify-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-bridge
+  target: application.applicationfunction.describe-stale-process
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.collect-bridge
@@ -16864,6 +16874,12 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.create-process-shutdown
+  target: motivation.requirement.a-restart-of-the-shared-dr-process-drops-no-sessions-work
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.create-test-case-span
   target: application.applicationfunction.start-span
   predicate: depends-on
@@ -17763,6 +17779,12 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.describe-stale-process
+  target: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.describe-sweep
   target: data-model.objectschema.sweep-result
@@ -31060,6 +31082,12 @@
   target: application.applicationservice.relationship-delete-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.read-bridge-cli
+  target: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.read-build-files
   target: data-model.objectschema.build-file

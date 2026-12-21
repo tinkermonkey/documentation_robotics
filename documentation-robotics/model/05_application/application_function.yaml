@@ -8937,6 +8937,23 @@ application.applicationfunction.create-percentage:
     created_at: 2026-11-20T15:05:58.731Z
     updated_at: 2026-11-20T15:05:58.731Z
     version: 1
+application.applicationfunction.create-process-shutdown:
+  id: 548fad33-773e-42ab-880f-135cc728e4d0
+  path: application.applicationfunction.create-process-shutdown
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: createProcessShutdown
+  description: "How the central process stops (#2350): once, by a hard deadline past which it exits anyway; a second signal exits at once; a write to a closed stdout or stderr (EPIPE) is ignored, and nothing is logged once it is stopping."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/serve-process-exit.ts
+        symbol: createProcessShutdown
+  metadata:
+    created_at: 2026-12-21T22:28:31.276Z
+    updated_at: 2026-12-21T22:28:31.276Z
+    version: 1
 application.applicationfunction.create-server-token:
   id: f00969fe-06d7-424b-8195-f39399b4d097
   path: application.applicationfunction.create-server-token
@@ -10327,6 +10344,23 @@ application.applicationfunction.describe-route-reach:
   metadata:
     created_at: 2026-12-13T19:34:36.015Z
     updated_at: 2026-12-13T19:34:36.015Z
+    version: 1
+application.applicationfunction.describe-stale-process:
+  id: 81146758-0064-4819-aeb6-4f0e87e6fe86
+  path: application.applicationfunction.describe-stale-process
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: describeStaleProcess
+  description: "Names the process running old code in words a person can act on: the shared DR process with its pid, or this session's own in-process dr MCP server (#2365)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/running-code.ts
+        symbol: describeStaleProcess
+  metadata:
+    created_at: 2026-12-21T22:28:31.276Z
+    updated_at: 2026-12-21T22:28:31.276Z
     version: 1
 application.applicationfunction.describe-sweep:
   id: 4b3077d8-98e7-464d-abf7-73075d372ed3
@@ -26251,6 +26285,23 @@ application.applicationfunction.read-body:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
     version: 1
+application.applicationfunction.read-bridge-cli:
+  id: 63cfc030-d1ea-402a-8c0a-89b0f8e6c410
+  path: application.applicationfunction.read-bridge-cli
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readBridgeCli
+  description: Reads the dr mcp bridge's own CLI version and the installed one from the x-dr-mcp-bridge-cli header; a bridge that sends none predates CLI 0.23.0 (#2227).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/central-mcp.ts
+        symbol: readBridgeCli
+  metadata:
+    created_at: 2026-12-21T22:28:31.277Z
+    updated_at: 2026-12-21T22:28:31.277Z
+    version: 1
 application.applicationfunction.read-build-files:
   id: 345bf8c4-25db-4587-8a0e-ad6cb014bb1c
   path: application.applicationfunction.read-build-files
@@ -29796,14 +29847,12 @@ application.applicationfunction.restart-central-process:
   source_reference:
     provenance: manual
     locations:
-      - file: cli/src/commands/serve.ts
-        symbol: restartCentralProcess
       - file: cli/src/server/restart-central.ts
         symbol: restartCentralProcess
   metadata:
     created_at: 2026-12-21T21:38:55.488Z
-    updated_at: 2026-12-21T21:38:55.488Z
-    version: 1
+    updated_at: 2026-12-21T22:28:48.466Z
+    version: 2
 application.applicationfunction.restarts-itself-when-stale:
   id: 4395c7c4-c98e-4711-8044-d4bf7d7729d8
   path: application.applicationfunction.restarts-itself-when-stale
