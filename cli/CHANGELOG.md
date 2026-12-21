@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`project_status` and the CI check measure drift by one rule (#2352):** the baseline is the commit the as-built landing's extraction read: the stamp's `read_commit` when the repository has it, else its `code_commit` (`cli/src/core/drift-rule.ts`; `scripts/dr-model-check.mjs` repeats it as plain JavaScript, and `cli/tests/unit/core/drift-rule.test.ts` runs both and fails when they differ). Before, `project_status` counted from `read_commit` and stopped with an incomplete-history answer when the repository lacked it, while the CI check counted from `code_commit` only. Large drift is now more than 25 commits in both (`project_status` said 25 or more). A plan is no longer gated on drift (#2025): `project_status` with `task: "plan"` keeps the plan step and says the drift in `nextStep.info`, the index step too; a review is still gated.
+- **A verified, landed plan reconciles the files its as-built record covers (#2025):** a referenced file that changed since the baseline is not counted as drift when a kept verification record (`recorded`, committed with its plan) names it in a source reference and the file is unchanged since the code that record read. They are listed in `codeDrift.coveredByVerifiedPlans` with the plan, for the agent to check.
+
+### Fixed
+
+- **`project_status` no longer counts files a kept `as: none` rule decides as unreferenced (#2142):** a rule whose `where` names files and nothing narrower decides every symbol in them, so those changed files go in `codeDrift.unreferenced.excludedByRule`, grouped by rule with its reason, outside `files`, `sourceFiles` and `newSourceFiles`. A rule that decides some symbols only leaves its files counted, for the agent to check.
+
 ## [0.22.0] - 2026-12-16
 
 Parallel branches merge cleanly: two branches that each land a plan now merge without hand-edited model files. Layer files are written in id order, parts of one plan land in parallel, `dr merge-model` is a git merge driver that each clone registers itself, and a merge that still leaves conflict markers says how to finish. Review fixes after a plan lands go into a second plan. The spec is unchanged (v0.21.0).

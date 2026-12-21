@@ -49,6 +49,7 @@ import {
   type StatusSession,
 } from "./project-status-collectors.js";
 import { DEFAULT_CENTRAL_DEPS, type CentralDeps } from "./central-viewer.js";
+import { isLargeCommitDrift, MAX_DRIFT_COMMITS } from "../../core/drift-rule.js";
 
 /** How many entries a `list` call returns when `limit` is not given. */
 export const LIST_PAGE_DEFAULT = 50;
@@ -317,10 +318,11 @@ async function registeredCheckoutsPage(args: ProjectStatusArgs & { list: "checko
 
 /**
  * When code drift is large enough that a plan or a review built on the model would rest on a model
- * that no longer describes the code (#1981): the step is then to reconcile, not a note. Either
- * bound is enough. Below it drift stays information (nextStep.info) for a plan or a review.
+ * that no longer describes the code (#1981): the step is then to reconcile, not a note, for a review.
+ * Either bound is enough; the commit bound is the CI check's (core/drift-rule.ts). A plan is never
+ * gated on it (#2025): its drift stays information (nextStep.info), as does a review's below the bounds.
  */
-export const LARGE_DRIFT = { referencedFilesChanged: 10, commits: 25 } as const;
+export const LARGE_DRIFT = { referencedFilesChanged: 10, commits: MAX_DRIFT_COMMITS + 1 } as const;
 
 /**
  * The one thing to do next, in order: create a model, restart a dr server older than the installed
@@ -595,12 +597,13 @@ function pickNextStep(s: Sections, root: string, task?: StatusTask): NextStep {
     (codeDrift.status === "drift" ||
       (codeDrift.status === "unknown" && codeDrift.incompleteHistory));
   if (!driftFirst) {
-    const refresh = missingIndexStep(s);
+    const refresh = missingIndexStep(s, task);
     if (refresh) return refresh;
   }
 
   // Large drift on a fresh index gates a plan or a review (#1981); small drift is said in nextStep.info.
-  if (!upkeepFirst && codeDrift.status === "drift" && isLargeDrift(codeDrift)) {
+  // Not for a plan (#2025): reconciling is a session of its own and a change is planned on top of the drift, which nextStep.info says.
+  if (task === "review" && codeDrift.status === "drift" && isLargeDrift(codeDrift)) {
     return largeDriftStep(
       codeDrift,
       task,
@@ -843,7 +846,7 @@ function isLargeDrift(codeDrift: CodeDrift): boolean {
     (codeDrift.referencedFilesUncommitted ?? 0);
   return (
     files >= LARGE_DRIFT.referencedFilesChanged ||
-    codeDrift.commitsSince >= LARGE_DRIFT.commits
+    isLargeCommitDrift(codeDrift.commitsSince)
   );
 }
 
@@ -879,7 +882,7 @@ function reconcileCall(codeDrift: CodeDrift): {
  * when the index is usable. It carries the drift too when there is some, so it isn't lost behind
  * the index, and for large drift the reconcile that follows the index.
  */
-function missingIndexStep(s: Sections): NextStep | undefined {
+function missingIndexStep(s: Sections, task?: StatusTask): NextStep | undefined {
   const { codeIndex, codeDrift } = s;
   if (codeIndex?.status !== "absent" && codeIndex?.status !== "stale")
     return undefined;
@@ -888,7 +891,8 @@ function missingIndexStep(s: Sections): NextStep | undefined {
       ? "The code has no index. Build one with codebase_index"
       : `The code index is stale: ${codeIndex.reason ?? `it was built at ${codeIndex.indexedCommit.slice(0, 7)}`}. Refresh it with codebase_index`;
   const drifted = codeDrift?.status === "drift";
-  const large = drifted && isLargeDrift(codeDrift);
+  // A plan is never gated on a reconcile (#2025): its drift is information, the index is the only step.
+  const large = drifted && task !== "plan" && isLargeDrift(codeDrift);
   const call = drifted ? reconcileCall(codeDrift) : undefined;
   const then: NextStep["then"] = large
     ? {
@@ -924,7 +928,7 @@ function largeDriftStep(
   const forWhat = task === "review" ? "reviewing" : "planning";
   return {
     summary:
-      `${drift} That is large drift (${LARGE_DRIFT.referencedFilesChanged} referenced files or ${LARGE_DRIFT.commits} commits or more): ` +
+      `${drift} That is large drift (${LARGE_DRIFT.referencedFilesChanged} referenced files or more than ${MAX_DRIFT_COMMITS} commits): ` +
       `${forWhat} on this model would rest on code it no longer describes. Reconcile first: ${clear}` +
       `${review ? ` Then read the plan: ${review.summary}` : ""}`,
     tool: "codebase_extract",
@@ -1112,7 +1116,7 @@ export async function projectStatusHandler(args: ProjectStatusArgs): Promise<Cal
 export const projectStatusTool: McpToolDefinition<typeof inputSchema> = {
   name: "project_status",
   description:
-    "Where this repo stands with DR, and what to do next: the project root and how it was found, whether a model exists (model.layout counts the layer files not in id order, which project_upgrade with relayout: true sorts), its spec version against the spec version this CLI bundles (spec.model against spec.bundledSpec: a spec version, never the CLI's own; spec.cli is its deprecated alias and goes in 0.24.0), which CLI version answered (server.version, the only CLI version in the answer) and what answers the session (server.serving: this dr mcp in process, when it was started from a binary other than the installed dr or with DR_MCP_IN_PROCESS=1, or the shared DR process the installed dr bridges to, with the CLI version and the spec it bundles) and whether this dr server is older than the CLI installed now (then it needs a restart, not an update) or differs from this checkout's own cli/ code when the checkout is the dr repository (server.status behind-checkout, or a server.note naming both versions and how to run the checkout's build), the active changeset (in this checkout: the marker is per checkout, in .dr/; an old documentation-robotics/changesets/.active still on disk or in git is reported as legacyMarker, with what to commit) and the staged changesets (for one whose base moved: its drift state, what a landing does about it and the call that lists what moved; for the active one also what changed under it and what overlaps), whether the code index exists and is fresh (and any indexing run in progress), code changed since the model was last reconciled with it (counted from the code the last as-built landing read, from git; landed plans do not reconcile; changed files no element references are counted apart; the changed files are counted per folder and their elements per layer in changedSourceSummary), the farm project and checkout this folder is (checkout, labelled by its real branch) with the project's other checkouts (branch, head, state, active changeset, staged count), the central DR process serving the shared viewer with this checkout's link when it runs (it never starts it: review_open does), and Tier 1 (the opt-in decision model codebase_extract asks): its state (warming, with progress, while the codebase_index job fills its answer cache) and this month's spend against the cap (tier1_status has more). Ends with nextStep: a sentence and the tool to call. Pass task (plan, review or reconcile) to say what the session is for: while planning or reviewing, small code drift goes in nextStep.info, not the step; a missing or stale code index, and large drift (flagged gating), are the step for every task. The status is kept small, so its lists show their first entries by default: " +
+    "Where this repo stands with DR, and what to do next: the project root and how it was found, whether a model exists (model.layout counts the layer files not in id order, which project_upgrade with relayout: true sorts), its spec version against the spec version this CLI bundles (spec.model against spec.bundledSpec: a spec version, never the CLI's own; spec.cli is its deprecated alias and goes in 0.24.0), which CLI version answered (server.version, the only CLI version in the answer) and what answers the session (server.serving: this dr mcp in process, when it was started from a binary other than the installed dr or with DR_MCP_IN_PROCESS=1, or the shared DR process the installed dr bridges to, with the CLI version and the spec it bundles) and whether this dr server is older than the CLI installed now (then it needs a restart, not an update) or differs from this checkout's own cli/ code when the checkout is the dr repository (server.status behind-checkout, or a server.note naming both versions and how to run the checkout's build), the active changeset (in this checkout: the marker is per checkout, in .dr/; an old documentation-robotics/changesets/.active still on disk or in git is reported as legacyMarker, with what to commit) and the staged changesets (for one whose base moved: its drift state, what a landing does about it and the call that lists what moved; for the active one also what changed under it and what overlaps), whether the code index exists and is fresh (and any indexing run in progress), code changed since the model was last reconciled with it (counted from the code the last as-built landing read, from git, by the rule the CI check shares; landed plans do not move the baseline, but the files a verified, landed plan's kept as-built record covers are listed apart in coveredByVerifiedPlans, and files a kept as: none rule decides whole in unreferenced.excludedByRule; changed files no element references are counted apart; the changed files are counted per folder and their elements per layer in changedSourceSummary), the farm project and checkout this folder is (checkout, labelled by its real branch) with the project's other checkouts (branch, head, state, active changeset, staged count), the central DR process serving the shared viewer with this checkout's link when it runs (it never starts it: review_open does), and Tier 1 (the opt-in decision model codebase_extract asks): its state (warming, with progress, while the codebase_index job fills its answer cache) and this month's spend against the cap (tier1_status has more). Ends with nextStep: a sentence and the tool to call. Pass task (plan, review or reconcile) to say what the session is for: while planning or reviewing, small code drift goes in nextStep.info, not the step; a missing or stale code index, and large drift (flagged gating), are the step for every task. The status is kept small, so its lists show their first entries by default: " +
     `${LIST_DEFAULTS.stagedChangesets} staged changesets, ${LIST_DEFAULTS.changedSourceFiles} changed source files with ${LIST_DEFAULTS.elementsPerFile} elements each, ` +
     `${LIST_DEFAULTS.unreferencedFiles} unreferenced files, the ${LIST_DEFAULTS.landedSince} latest changesets landed since, ${LIST_DEFAULTS.changedSinceIndex} files changed since the index, ` +
     `${LIST_DEFAULTS.otherCheckouts} other checkouts, ${LIST_DEFAULTS.siblingPlans} plans staged in them (siblingPlans: work already planned in another worktree; siblingPlansUnavailable says when the farm could not list them), ` +
