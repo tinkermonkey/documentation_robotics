@@ -444,6 +444,25 @@ motivation.requirement.every-api-call-names-its-project-and-checkout:
     created_at: 2026-11-21T17:14:10.880Z
     updated_at: 2026-11-21T17:14:10.880Z
     version: 1
+motivation.requirement.extract-and-verify-pair-elements-with-code-the-same-way:
+  id: d6144aa2-4a0c-4358-9855-eb4d7e3f1266
+  path: motivation.requirement.extract-and-verify-pair-elements-with-code-the-same-way
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Extract and verify pair elements with code the same way
+  description: "codebase_extract, changeset_verify and codebase_verify pair a model element with code through one matcher: every source location, the base element's locations for an update, git renames, and routes normalised (parameters, trailing slash, method, router prefix). On the same evidence they give the same answer; what the matcher pairs is evidence for the agent, never a decision."
+  attributes:
+    requirementType: functional
+    priority: high
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/code-matcher.ts
+  metadata:
+    created_at: 2026-12-21T15:04:51.017Z
+    updated_at: 2026-12-21T15:04:51.017Z
+    version: 1
 motivation.requirement.extraction-decisions-are-made-by-rule-and-kept-with-the-model:
   id: ff8e6b6c-a8b5-495c-83c8-46e0d4323633
   path: motivation.requirement.extraction-decisions-are-made-by-rule-and-kept-with-the-model

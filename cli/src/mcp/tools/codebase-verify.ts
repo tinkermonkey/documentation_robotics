@@ -147,7 +147,8 @@ export function pageLayerReport(layer: LayerVerifyReport, args: PageArgs): { lay
   const lean = (entries: LayerVerifyEntry[]) =>
     entries.map((e) => (e.symbol !== undefined && e.symbol === e.name ? (({ symbol: _symbol, ...rest }) => rest)(e) : e));
   const inModelOnly = pager.list("in_model_only", layer.buckets.in_model_only);
-  const modelDelete = modelDeleteCallFor(inModelOnly);
+  // A sketch the matcher offers rename candidates for is left out of the ready delete: it is probably renamed, not gone (#2057).
+  const modelDelete = modelDeleteCallFor(inModelOnly.filter((e) => !(e as LayerVerifyEntry).renamed_to?.length));
   const buckets = {
     matched: lean(pager.list("matched", layer.buckets.matched)),
     in_graph_only: lean(pager.list("in_graph_only", layer.buckets.in_graph_only)),

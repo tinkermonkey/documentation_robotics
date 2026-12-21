@@ -80,7 +80,7 @@ import { findContentFolders, groupContentChanges, scanWrittenDirectories, type C
 import { readCodebaseFiles } from "../../analyzers/codebase-files.js";
 import { findRouteCandidates, type RouteCandidate } from "../../analyzers/cards/route-candidates.js";
 import { findApiClientCandidates, type ApiClientCandidate } from "../../analyzers/cards/api-client-candidates.js";
-import { routeKey } from "../../analyzers/extraction-plan.js";
+import { routeKey } from "../../core/code-matcher.js";
 import { rangeSize as gitRangeSize, type RangeSize } from "../../analyzers/range-size.js";
 import { ExtractionTimeoutError, type ExtractionGraph } from "../../analyzers/cards/extract.js";
 import type { DocEvidence } from "../../analyzers/cards/docs.js";

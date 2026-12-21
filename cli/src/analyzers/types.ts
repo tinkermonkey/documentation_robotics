@@ -545,6 +545,12 @@ export interface LayerVerifyEntry {
   suggestion?: { as: string; rule: string; source: string; confidence: string };
   /** For in_model_only, not_indexed and ignored: why. */
   reason?: string;
+  /**
+   * For a test sketch in_model_only: the tests in its file no element names that are probably it
+   * renamed (the one matcher's renamedTitleCandidates, as codebase_extract's candidate delete has them
+   * in renamedTo, #2057). Evidence: update the sketch's source symbol if it is one, rather than delete it.
+   */
+  renamed_to?: Array<{ file: string; symbol: string; why: "near" | "only-unpaired" }>;
 }
 
 export interface LayerVerifyRelationship {

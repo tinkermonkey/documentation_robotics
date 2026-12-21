@@ -7028,6 +7028,23 @@ application.applicationfunction.code-evidence-interpret:
     created_at: 2026-12-01T21:03:01.111Z
     updated_at: 2026-12-01T21:03:01.111Z
     version: 1
+application.applicationfunction.code-matcher-match:
+  id: d4e85452-01a8-4b50-8a39-7eb32d34ebc7
+  path: application.applicationfunction.code-matcher-match
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: CodeMatcher match
+  description: "The elements a code site (a file, the spellings of its symbol, its route) pairs with, each with the location that paired it and how: symbol, route in the file, route by the element's method and path, route in any file; a location in a renamed file pairs at its new path."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: CodeMatcher.match
+  metadata:
+    created_at: 2026-12-21T15:04:51.018Z
+    updated_at: 2026-12-21T15:04:51.018Z
+    version: 1
 application.applicationfunction.codebase-verify-interpret:
   id: 0ce1c7ee-20bd-4b49-921f-415af4c4b034
   path: application.applicationfunction.codebase-verify-interpret
@@ -11829,6 +11846,23 @@ application.applicationfunction.element-identifiers:
   metadata:
     created_at: 2026-11-20T15:04:44.845Z
     updated_at: 2026-11-20T15:04:44.845Z
+    version: 1
+application.applicationfunction.element-locations:
+  id: 88e56722-b284-4a5b-a4a1-bd43f1a8ce2a
+  path: application.applicationfunction.element-locations
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: elementLocations
+  description: Every source location an element names, files cleaned, the base element's locations merged after its own, and a location in a file git renamed given at the new path with renamedFrom.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: elementLocations
+  metadata:
+    created_at: 2026-12-21T15:04:51.018Z
+    updated_at: 2026-12-21T15:04:51.018Z
     version: 1
 application.applicationfunction.element-under-earlier-id:
   id: 893f4c2b-7914-428b-8c88-32c267f24ae4
@@ -22472,12 +22506,12 @@ application.applicationfunction.norm-path:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/analyzers/extraction-plan.ts
+      - file: cli/src/core/code-matcher.ts
         symbol: normPath
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-11-20T15:04:45.123Z
-    version: 1
+    updated_at: 2026-12-21T16:41:00.807Z
+    version: 2
 application.applicationfunction.norm-route-path:
   id: ee3a38e9-af4b-4823-8e16-f963ce8111cd
   path: application.applicationfunction.norm-route-path
@@ -23854,12 +23888,12 @@ application.applicationfunction.parse-route-name:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/analyzers/cards/extract.ts
+      - file: cli/src/core/code-matcher.ts
         symbol: parseRouteName
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-11-20T15:06:35.166Z
-    version: 1
+    updated_at: 2026-12-21T16:41:00.807Z
+    version: 2
 application.applicationfunction.parse-server-record:
   id: 4e526888-4aaf-4c43-bd39-167ab3d24a42
   path: application.applicationfunction.parse-server-record
@@ -28414,6 +28448,23 @@ application.applicationfunction.rename-element-id:
     created_at: 2026-12-03T15:26:14.126Z
     updated_at: 2026-12-03T15:26:14.126Z
     version: 1
+application.applicationfunction.renamed-title-candidates:
+  id: ae26849f-178d-4a93-b62b-11bda056fa0b
+  path: application.applicationfunction.renamed-title-candidates
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: renamedTitleCandidates
+  description: "The test titles in a file that a test sketch whose title is gone was probably renamed to: a near title (same test part, or a long shared prefix or suffix), else the only unpaired title in the file. Candidates for the agent, never a match."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: renamedTitleCandidates
+  metadata:
+    created_at: 2026-12-21T15:04:51.018Z
+    updated_at: 2026-12-21T15:04:51.018Z
+    version: 1
 application.applicationfunction.render-audit:
   id: 0a4cfb9a-e9a3-4466-9c85-f2a5aef0e0b3
   path: application.applicationfunction.render-audit
@@ -29764,6 +29815,23 @@ application.applicationfunction.root-uris-to-paths:
     created_at: 2026-11-20T15:05:54.215Z
     updated_at: 2026-11-20T15:05:54.215Z
     version: 1
+application.applicationfunction.route-answers:
+  id: 5e0dfacf-1549-4fe6-b3e6-51f729390e06
+  path: application.applicationfunction.route-answers
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Route Answers
+  description: "The matcher's second direction: whether a route the code graph has answers a route key the model names, bare or under a router prefix (#2274)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: routeAnswers
+  metadata:
+    created_at: 2026-12-21T16:40:03.752Z
+    updated_at: 2026-12-21T16:40:03.752Z
+    version: 1
 application.applicationfunction.route-edge-types-from-query:
   id: 63794da9-1902-41b7-9b34-aca7b8540ee5
   path: application.applicationfunction.route-edge-types-from-query
@@ -29825,12 +29893,12 @@ application.applicationfunction.route-key:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/analyzers/extraction-plan.ts
+      - file: cli/src/core/code-matcher.ts
         symbol: routeKey
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-11-20T15:04:45.123Z
-    version: 1
+    updated_at: 2026-12-21T16:41:00.807Z
+    version: 2
 application.applicationfunction.route-reach:
   id: a84a0aee-cfb9-4fcf-8ad0-1fd497c7ccf0
   path: application.applicationfunction.route-reach
@@ -29847,6 +29915,40 @@ application.applicationfunction.route-reach:
   metadata:
     created_at: 2026-12-13T19:08:40.632Z
     updated_at: 2026-12-13T19:08:40.632Z
+    version: 1
+application.applicationfunction.router-prefix-reader:
+  id: 12423528-cfa6-4023-ad92-5ef71010dd3e
+  path: application.applicationfunction.router-prefix-reader
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Router Prefix Reader
+  description: "Each file's router prefixes, read once through a text reader the caller gives: the one way codebase_extract, changeset_verify and codebase_verify read prefixes (#2351)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: routerPrefixReader
+  metadata:
+    created_at: 2026-12-21T16:40:03.752Z
+    updated_at: 2026-12-21T16:40:03.752Z
+    version: 1
+application.applicationfunction.router-prefixes:
+  id: a18883b5-51b4-4262-b8ee-02ba0fbf1550
+  path: application.applicationfunction.router-prefixes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: routerPrefixes
+  description: The route prefixes a file declares for its router (FastAPI APIRouter(prefix=...), Flask Blueprint(url_prefix=...)), so a route the code graph reads without its prefix pairs with the operation that names the full path (#2159). Read from the file's text; an empty list when it declares none.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: routerPrefixes
+  metadata:
+    created_at: 2026-12-21T15:04:51.018Z
+    updated_at: 2026-12-21T15:04:51.018Z
     version: 1
 application.applicationfunction.routes-called-in:
   id: 9529c6c6-64cc-480e-af22-23fe2bbec0e8

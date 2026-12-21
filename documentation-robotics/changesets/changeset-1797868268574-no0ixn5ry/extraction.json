@@ -1,0 +1,443 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797868268574-no0ixn5ry",
+  "changesetName": "2351-shared-matcher-as-built",
+  "gitHead": "cc14df937c9e16c3e0a070e7fe77ca5dd355c3e8",
+  "since": "origin/main",
+  "base": "6a3930947275326afbb0117c98f0e60392a1b0bc",
+  "layers": null,
+  "writtenAt": "2026-12-21T15:57:06.850Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.code-location",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "CodeLocation",
+      "name": "code-location",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.code-match",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "CodeMatch",
+      "name": "code-match",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.match-site",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "MatchSite",
+      "name": "match-site",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationcomponent.code-matcher",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "CodeMatcher",
+      "name": "code-matcher",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.code-matcher-match",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "CodeMatcher.match",
+      "name": "CodeMatcher match",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.element-locations",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "elementLocations",
+      "name": "elementLocations",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.renamed-title-candidates",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "renamedTitleCandidates",
+      "name": "renamedTitleCandidates",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.router-prefixes",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "routerPrefixes",
+      "name": "routerPrefixes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-api-through-the-one-matcher-2159-pairs-a-route-by-an-operations-second-location-and-d72179f3",
+      "file": "cli/tests/integration/analyzers/verify-engine-matcher.test.ts",
+      "symbol": "codebase_verify api through the one matcher (#2159) > pairs a route by an operation's second location, and reports it neither only in the code nor only in the model",
+      "name": "codebase_verify api through the one matcher (#2159) > pairs a route by an operation's second location, and reports it neither only in the code nor only in the model",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-api-through-the-one-matcher-2159-pairs-a-route-the-graph-reads-without-its-routers-442f8bf3",
+      "file": "cli/tests/integration/analyzers/verify-engine-matcher.test.ts",
+      "symbol": "codebase_verify api through the one matcher (#2159) > pairs a route the graph reads without its router's prefix, an empty path included (#2074)",
+      "name": "codebase_verify api through the one matcher (#2159) > pairs a route the graph reads without its router's prefix, an empty path included (#2074)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-api-through-the-one-matcher-2159-without-a-prefix-in-the-file-the-bare-route-stays-8637981b",
+      "file": "cli/tests/integration/analyzers/verify-engine-matcher.test.ts",
+      "symbol": "codebase_verify api through the one matcher (#2159) > without a prefix in the file, the bare route stays only in the code",
+      "name": "codebase_verify api through the one matcher (#2159) > without a prefix in the file, the bare route stays only in the code",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-pairs-a-parameterized-route-however-the-plan-spells-it-2274-against-an-as-built-ec083535",
+      "file": "cli/tests/integration/matcher-pairing.test.ts",
+      "symbol": "changeset_verify pairs a parameterized route however the plan spells it (#2274) > against an as-built changeset: {boardId} in the plan pairs exactly with {} in the build",
+      "name": "changeset_verify pairs a parameterized route however the plan spells it (#2274) > against an as-built changeset: {boardId} in the plan pairs exactly with {} in the build",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-pairs-a-parameterized-route-however-the-plan-spells-it-2274-against-the-code-the-b2d95d8d",
+      "file": "cli/tests/integration/matcher-pairing.test.ts",
+      "symbol": "changeset_verify pairs a parameterized route however the plan spells it (#2274) > against the code: the route the plan spells {boardId} is found where the code spells :boardId",
+      "name": "changeset_verify pairs a parameterized route however the plan spells it (#2274) > against the code: the route the plan spells {boardId} is found where the code spells :boardId",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-follows-a-file-git-renamed-2107-pairs-the-element-with-its-symbol-at-the-new-path-9d2a32bf",
+      "file": "cli/tests/integration/matcher-pairing.test.ts",
+      "symbol": "codebase_extract follows a file git renamed (#2107) > pairs the element with its symbol at the new path, never a candidate delete and a new card",
+      "name": "codebase_extract follows a file git renamed (#2107) > pairs the element with its symbol at the new path, never a candidate delete and a new card",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-route-read-without-its-routers-prefix-2159-pairs-with-the-operation-the-model-names-by-its-full-548be8fb",
+      "file": "cli/tests/unit/analyzers/matcher-extraction.test.ts",
+      "symbol": "a route read without its router's prefix (#2159) > pairs with the operation the model names by its full path, an empty path being the prefix itself (#2074)",
+      "name": "a route read without its router's prefix (#2159) > pairs with the operation the model names by its full path, an empty path being the prefix itself (#2074)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-test-file-renamed-in-the-range-2107-offers-the-renamed-title-when-the-file-and-the-title-both-419af5e2",
+      "file": "cli/tests/unit/analyzers/matcher-extraction.test.ts",
+      "symbol": "a test file renamed in the range (#2107) > offers the renamed title when the file and the title both changed",
+      "name": "a test file renamed in the range (#2107) > offers the renamed title when the file and the title both changed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-test-file-renamed-in-the-range-2107-pairs-the-sketch-with-its-test-at-the-new-path-a-suggested-40d7ac28",
+      "file": "cli/tests/unit/analyzers/matcher-extraction.test.ts",
+      "symbol": "a test file renamed in the range (#2107) > pairs the sketch with its test at the new path: a suggested move of the location, not a delete and an add",
+      "name": "a test file renamed in the range (#2107) > pairs the sketch with its test at the new path: a suggested move of the location, not a delete and an add",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-test-whose-title-changed-2057-cards-the-new-test-as-that-sketch-renamed-not-a-second-sketch-and-0783341d",
+      "file": "cli/tests/unit/analyzers/matcher-extraction.test.ts",
+      "symbol": "a test whose title changed (#2057) > cards the new test as that sketch renamed, not a second sketch, and stages nothing",
+      "name": "a test whose title changed (#2057) > cards the new test as that sketch renamed, not a second sketch, and stages nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-test-whose-title-changed-2057-is-left-out-of-a-bulk-acceptance-of-deletes-its-id-still-takes-it",
+      "file": "cli/tests/unit/analyzers/matcher-extraction.test.ts",
+      "symbol": "a test whose title changed (#2057) > is left out of a bulk acceptance of deletes; its id still takes it",
+      "name": "a test whose title changed (#2057) > is left out of a bulk acceptance of deletes; its id still takes it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-test-whose-title-changed-2057-lists-the-sketchs-candidate-delete-with-the-test-it-was-probably-67ca1d75",
+      "file": "cli/tests/unit/analyzers/matcher-extraction.test.ts",
+      "symbol": "a test whose title changed (#2057) > lists the sketch's candidate delete with the test it was probably renamed to",
+      "name": "a test whose title changed (#2057) > lists the sketch's candidate delete with the test it was probably renamed to",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-test-whose-title-changed-2057-offers-the-one-unpaired-test-beside-the-one-sketch-whose-title-is-f85e739b",
+      "file": "cli/tests/unit/analyzers/matcher-extraction.test.ts",
+      "symbol": "a test whose title changed (#2057) > offers the one unpaired test beside the one sketch whose title is gone, however different the titles",
+      "name": "a test whose title changed (#2057) > offers the one unpaired test beside the one sketch whose title is gone, however different the titles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-pairs-the-element-at-the-new-path-17596b2b",
+      "file": "cli/tests/unit/analyzers/moved-symbol-card.test.ts",
+      "symbol": "a symbol the model has an element for, moved to another file (#2260) > pairs the element at the new path when the range renamed its file: a suggested move of its location (#2107)",
+      "name": "a symbol the model has an element for, moved to another file (#2260) > pairs the element at the new path when the range renamed its file: a suggested move of its location (#2107)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.code-matcher-2351-indexes-by-method-and-path-only-the-operations-that-name-no-code-when-asked",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "CodeMatcher (#2351) > indexes by method and path only the operations that name no code, when asked",
+      "name": "CodeMatcher (#2351) > indexes by method and path only the operations that name no code, when asked",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.code-matcher-2351-pairs-a-route-on-any-of-an-operations-locations-not-only-the-first-2159",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "CodeMatcher (#2351) > pairs a route on any of an operation's locations, not only the first (#2159)",
+      "name": "CodeMatcher (#2351) > pairs a route on any of an operation's locations, not only the first (#2159)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.code-matcher-2351-pairs-a-route-read-without-its-router-prefix-with-the-models-full-path-2159",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "CodeMatcher (#2351) > pairs a route read without its router prefix with the model's full path (#2159)",
+      "name": "CodeMatcher (#2351) > pairs a route read without its router prefix with the model's full path (#2159)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.code-matcher-2351-pairs-a-route-with-no-file-by-the-route-any-location-names",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "CodeMatcher (#2351) > pairs a route with no file by the route any location names",
+      "name": "CodeMatcher (#2351) > pairs a route with no file by the route any location names",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.code-matcher-2351-pairs-a-symbol-in-a-renamed-file-at-its-new-path-2107",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "CodeMatcher (#2351) > pairs a symbol in a renamed file at its new path (#2107)",
+      "name": "CodeMatcher (#2351) > pairs a symbol in a renamed file at its new path (#2107)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.code-matcher-2351-pairs-an-operation-by-its-method-and-path",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "CodeMatcher (#2351) > pairs an operation by its method and path",
+      "name": "CodeMatcher (#2351) > pairs an operation by its method and path",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.code-matcher-2351-pairs-an-update-with-what-it-updates-through-its-base",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "CodeMatcher (#2351) > pairs an update with what it updates, through its base",
+      "name": "CodeMatcher (#2351) > pairs an update with what it updates, through its base",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.code-matcher-2351-pairs-path-parameters-whatever-their-names-2274",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "CodeMatcher (#2351) > pairs path parameters whatever their names (#2274)",
+      "name": "CodeMatcher (#2351) > pairs path parameters whatever their names (#2274)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.code-matcher-2351-returns-every-element-of-the-tier-that-pairs-which-is-which-is-the-agents-to-read",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "CodeMatcher (#2351) > returns every element of the tier that pairs: which is which is the agent's to read",
+      "name": "CodeMatcher (#2351) > returns every element of the tier that pairs: which is which is the agent's to read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.element-locations-2351-gives-a-location-in-a-renamed-file-at-the-new-path-with-where-it-came-from",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "elementLocations (#2351) > gives a location in a renamed file at the new path, with where it came from",
+      "name": "elementLocations (#2351) > gives a location in a renamed file at the new path, with where it came from",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.element-locations-2351-merges-the-base-elements-locations-after-the-elements-own",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "elementLocations (#2351) > merges the base element's locations after the element's own",
+      "name": "elementLocations (#2351) > merges the base element's locations after the element's own",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.element-locations-2351-reads-every-location-cleaned-never-only-the-first",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "elementLocations (#2351) > reads every location, cleaned, never only the first",
+      "name": "elementLocations (#2351) > reads every location, cleaned, never only the first",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renamed-test-titles-2057-offers-the-near-titles-else-the-only-unpaired-one-beside-the-only-missing-fc2552a6",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "renamed test titles (#2057) > offers the near titles, else the only unpaired one beside the only missing sketch",
+      "name": "renamed test titles (#2057) > offers the near titles, else the only unpaired one beside the only missing sketch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renamed-test-titles-2057-reads-a-reworded-tail-a-moved-suite-and-a-reworded-title-as-near",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "renamed test titles (#2057) > reads a reworded tail, a moved suite and a reworded title as near",
+      "name": "renamed test titles (#2057) > reads a reworded tail, a moved suite and a reworded title as near",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.routes-2159-2274-joins-a-prefix-to-a-route-path-an-empty-path-being-the-prefix-itself-2074",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "routes (#2159, #2274) > joins a prefix to a route path, an empty path being the prefix itself (#2074)",
+      "name": "routes (#2159, #2274) > joins a prefix to a route path, an empty path being the prefix itself (#2074)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.routes-2159-2274-one-key-for-every-spelling-of-a-route",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "routes (#2159, #2274) > one key for every spelling of a route",
+      "name": "routes (#2159, #2274) > one key for every spelling of a route",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.routes-2159-2274-reads-fast-api-and-flask-router-prefixes-from-a-file",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "routes (#2159, #2274) > reads FastAPI and Flask router prefixes from a file",
+      "name": "routes (#2159, #2274) > reads FastAPI and Flask router prefixes from a file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-an-as-built-pairs-route-symbols-whatever-their-parameter-names-2274-pairs-a9a5f672",
+      "file": "cli/tests/unit/core/matcher-verify.test.ts",
+      "symbol": "changeset_verify against an as-built pairs route symbols whatever their parameter names (#2274) > pairs {boardId} with {} as the same source symbol, exactly",
+      "name": "changeset_verify against an as-built pairs route symbols whatever their parameter names (#2274) > pairs {boardId} with {} as the same source symbol, exactly",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-reads-every-location-the-bases-too-2159-finds-a-links-call-f94de6d6",
+      "file": "cli/tests/unit/core/matcher-verify.test.ts",
+      "symbol": "changeset_verify against the code reads every location, the base's too (#2159) > finds a link's call through the target's second location, and an end the plan doesn't change",
+      "name": "changeset_verify against the code reads every location, the base's too (#2159) > finds a link's call through the target's second location, and an end the plan doesn't change",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-reads-every-location-the-bases-too-2159-finds-an-element-by-its-24e54e49",
+      "file": "cli/tests/unit/core/matcher-verify.test.ts",
+      "symbol": "changeset_verify against the code reads every location, the base's too (#2159) > finds an element by its second location",
+      "name": "changeset_verify against the code reads every location, the base's too (#2159) > finds an element by its second location",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-reads-every-location-the-bases-too-2159-finds-an-update-whose-61e5a412",
+      "file": "cli/tests/unit/core/matcher-verify.test.ts",
+      "symbol": "changeset_verify against the code reads every location, the base's too (#2159) > finds an update whose change names no source by its base's location",
+      "name": "changeset_verify against the code reads every location, the base's too (#2159) > finds an update whose change names no source by its base's location",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-symbol-looks-a-route-up-by-its-route-key-2274-finds-a-parameterized-route-the-plan-spells-with",
+      "file": "cli/tests/unit/core/matcher-verify.test.ts",
+      "symbol": "findSymbol looks a route up by its route key (#2274) > finds a parameterized route the plan spells with {}",
+      "name": "findSymbol looks a route up by its route key (#2274) > finds a parameterized route the plan spells with {}",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-symbol-looks-a-route-up-by-its-route-key-2274-finds-a-route-read-without-its-routers-prefix-219963a3",
+      "file": "cli/tests/unit/core/matcher-verify.test.ts",
+      "symbol": "findSymbol looks a route up by its route key (#2274) > finds a route read without its router's prefix (#2159)",
+      "name": "findSymbol looks a route up by its route key (#2274) > finds a route read without its router's prefix (#2159)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-symbol-looks-a-route-up-by-its-route-key-2274-finds-it-spelled-board-id-in-the-code-and-board-7ad5657c",
+      "file": "cli/tests/unit/core/matcher-verify.test.ts",
+      "symbol": "findSymbol looks a route up by its route key (#2274) > finds it spelled :boardId in the code and {boardId} in the plan",
+      "name": "findSymbol looks a route up by its route key (#2274) > finds it spelled :boardId in the code and {boardId} in the plan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-symbol-looks-a-route-up-by-its-route-key-2274-says-elsewhere-when-only-another-file-serves-the-49706442",
+      "file": "cli/tests/unit/core/matcher-verify.test.ts",
+      "symbol": "findSymbol looks a route up by its route key (#2274) > says elsewhere when only another file serves the route",
+      "name": "findSymbol looks a route up by its route key (#2274) > says elsewhere when only another file serves the route",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "data-model.objectschema.index-entry",
+    "data-model.objectschema.model-element-ref",
+    "testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-says-the-same-for-a-file-the-range-a9fbff17"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

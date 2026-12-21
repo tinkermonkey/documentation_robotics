@@ -4878,6 +4878,44 @@ data-model.objectschema.code-evidence-report:
     created_at: 2026-12-01T21:03:01.111Z
     updated_at: 2026-12-01T21:03:01.111Z
     version: 1
+data-model.objectschema.code-location:
+  id: 112be1a9-c3f3-46bd-b40d-d14e9c543b13
+  path: data-model.objectschema.code-location
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodeLocation
+  description: "A source location as the matcher reads it: the file (cleaned), the symbol, and the file it was renamed from."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: CodeLocation
+  metadata:
+    created_at: 2026-12-21T15:05:00.592Z
+    updated_at: 2026-12-21T15:05:00.592Z
+    version: 1
+data-model.objectschema.code-match:
+  id: 4be837cf-75ae-42db-b5d5-ab3696494215
+  path: data-model.objectschema.code-match
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodeMatch
+  description: An element a code site pairs with, the location that paired it, and how (symbol, route, attributes, route-elsewhere), with renamed when the location's file was renamed.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: CodeMatch
+  metadata:
+    created_at: 2026-12-21T15:05:00.592Z
+    updated_at: 2026-12-21T15:05:00.592Z
+    version: 1
 data-model.objectschema.code-probe:
   id: 706ecefb-9def-4f38-98d9-95a8a88a05e5
   path: data-model.objectschema.code-probe
@@ -10823,25 +10861,6 @@ data-model.objectschema.index-count-tools:
     created_at: 2026-11-25T17:00:03.725Z
     updated_at: 2026-11-25T17:00:03.725Z
     version: 1
-data-model.objectschema.index-entry:
-  id: c50d004b-ae9c-4f4a-b7b0-e5438a4509a6
-  path: data-model.objectschema.index-entry
-  spec_node_id: data-model.objectschema
-  type: objectschema
-  layer_id: data-model
-  name: IndexEntry
-  description: Primary or secondary index entry (holds model element data, not discovered route data)
-  attributes:
-    type: object
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/analyzers/verify-engine.ts
-        symbol: IndexEntry
-  metadata:
-    created_at: 2026-11-20T15:06:29.380Z
-    updated_at: 2026-11-20T15:06:29.380Z
-    version: 1
 data-model.objectschema.index-job:
   id: 1f881410-554b-4e29-b193-5d19788b51d2
   path: data-model.objectschema.index-job
@@ -12921,6 +12940,25 @@ data-model.objectschema.markdown-generator-options:
     created_at: 2026-11-20T15:05:14.135Z
     updated_at: 2026-11-20T15:05:14.135Z
     version: 1
+data-model.objectschema.match-site:
+  id: 21685a88-8787-46ca-b74e-7232ff46058a
+  path: data-model.objectschema.match-site
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MatchSite
+  description: "A place in the code for the matcher to pair: its file, the spellings of its symbol, its route key and the router prefixes its file declares."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: MatchSite
+  metadata:
+    created_at: 2026-12-21T15:05:10.448Z
+    updated_at: 2026-12-21T15:05:10.448Z
+    version: 1
 data-model.objectschema.matched-entry:
   id: 5cdd1c4a-81e1-4bdd-9f6d-a028d4dabe7f
   path: data-model.objectschema.matched-entry
@@ -13492,25 +13530,6 @@ data-model.objectschema.model-element:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
-data-model.objectschema.model-element-ref:
-  id: 71b8dfa6-b9e4-4096-be92-3b57d01c5fbf
-  path: data-model.objectschema.model-element-ref
-  spec_node_id: data-model.objectschema
-  type: objectschema
-  layer_id: data-model
-  name: ModelElementRef
-  description: Model element reference extracted from the API layer Contains the minimal set of fields needed for dual-index matching
-  attributes:
-    type: object
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/analyzers/verify-engine.ts
-        symbol: ModelElementRef
-  metadata:
-    created_at: 2026-11-20T15:06:29.380Z
-    updated_at: 2026-11-20T15:06:29.380Z
     version: 1
 data-model.objectschema.model-export-args:
   id: 03599e3f-27e1-4f35-a4f0-45ed237133f4

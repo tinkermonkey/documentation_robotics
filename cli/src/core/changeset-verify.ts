@@ -3962,7 +3962,7 @@ function fromId(id: string, layerName: string): VerifyElement {
   };
 }
 
-function fromGraphElement(element: GraphElement): VerifyElement {
+export function fromGraphElement(element: GraphElement): VerifyElement {
   return {
     id: element.id,
     layer: element.layer,

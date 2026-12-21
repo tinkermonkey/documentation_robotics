@@ -26,7 +26,7 @@
  */
 
 import type { BuiltSide, MatchKind, Plan, PlannedElementChange, VerifyElement } from "./changeset-verify.js";
-import type { SourceLocation } from "../types/source-reference.js";
+import { cleanFile, elementLocations, routeKey } from "./code-matcher.js";
 
 /** What a planned element was paired with. */
 export interface ElementPairing {
@@ -102,10 +102,9 @@ export function sameType(a: VerifyElement, b: VerifyElement): boolean {
   return normalizeName(a.type) === normalizeName(b.type);
 }
 
-const cleanFile = (file: unknown): string => (typeof file === "string" ? file.replace(/^\.\//, "").replace(/\\/g, "/") : "");
-
+/** Every file an element's source reference names, as the one matcher reads them (core/code-matcher.ts). */
 export function sourceFiles(element: VerifyElement): string[] {
-  return (element.sourceReference?.locations ?? []).map((l) => cleanFile(l?.file)).filter((f) => f.length > 0);
+  return elementLocations(element).map((l) => l.file);
 }
 
 export function sharedSourceFiles(a: VerifyElement, b: VerifyElement): string[] {
@@ -117,14 +116,18 @@ export function sharesSourceFile(a: VerifyElement, b: VerifyElement): boolean {
   return sharedSourceFiles(a, b).length > 0;
 }
 
-/** The `file#symbol` locations both elements name (both carry the symbol, and it is the same). */
+/**
+ * The `file#symbol` locations both elements name (both carry the symbol, and it is the same). A route
+ * symbol compares by the one matcher's route key, so `POST /boards/{boardId}` and `POST /boards/{}` are
+ * one (#2274); the planned spelling is returned.
+ */
 export function sharedSourceSymbols(a: VerifyElement, b: VerifyElement): string[] {
   const keyed = (element: VerifyElement) =>
-    (element.sourceReference?.locations ?? [])
-      .filter((l: SourceLocation | undefined): l is SourceLocation => !!l && cleanFile(l.file).length > 0 && !!l.symbol?.trim())
-      .map((l) => `${cleanFile(l.file)}#${l.symbol!.trim()}`);
-  const theirs = new Set(keyed(b));
-  return [...new Set(keyed(a))].filter((k) => theirs.has(k));
+    elementLocations(element)
+      .filter((l) => l.symbol)
+      .map((l) => ({ key: `${l.file}#${routeKey(l.symbol!) ?? l.symbol}`, spelled: `${l.file}#${l.symbol}` }));
+  const theirs = new Set(keyed(b).map((k) => k.key));
+  return [...new Set(keyed(a).filter((k) => theirs.has(k.key)).map((k) => k.spelled))];
 }
 
 // ---------------------------------------------------------------------------

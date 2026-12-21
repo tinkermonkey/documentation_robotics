@@ -42,7 +42,8 @@ import { CLIError, ErrorCategory } from "../utils/errors.js";
 import { resolveModelDirectory } from "../utils/project-paths.js";
 import { readIndexMeta } from "./session-state.js";
 import { CROSS_EDGE_TYPES, symbolSpellings, type CrossEdge, type ExtractionGraph } from "./cards/extract.js";
-import { extractedElementId, findBySymbol, indexExisting, normPath, routeKey } from "./extraction-plan.js";
+import { extractedElementId, findBySymbol, indexExisting } from "./extraction-plan.js";
+import { normPath, routeKey } from "../core/code-matcher.js";
 
 // ---------------------------------------------------------------------------
 // Configuration

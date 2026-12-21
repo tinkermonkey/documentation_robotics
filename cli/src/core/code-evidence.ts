@@ -9,7 +9,8 @@
  * a verdict: the agent reads it and decides what the plan and the code say together.
  */
 
-import type { Plan, PlannedElementChange } from "./changeset-verify.js";
+import type { Plan, PlannedElementChange, VerifyElement } from "./changeset-verify.js";
+import { elementLocations } from "./code-matcher.js";
 import { codeEvidenceInterpret, type VerifyInterpret } from "./verify-interpret.js";
 
 export interface CodeSite {
@@ -93,14 +94,29 @@ export const CODE_EVIDENCE_NOTE =
 /** A planned test sketch: its source symbol is a test's title (`describe > it`), not a code symbol. */
 const isTestSketch = (e: { layer: string; type: string } | undefined) => e?.layer === "testing" && e.type === "testcasesketch";
 
-function siteOf(element: { sourceReference?: { locations?: Array<{ file: string; symbol?: string }> } } | undefined): CodeSite | null {
-  const location = element?.sourceReference?.locations?.find((l) => l.file && l.symbol);
-  return location ? { file: location.file, symbol: location.symbol! } : null;
+/** The most sites of one end of a link tried for a call path: each pair is a graph walk. */
+const MAX_LINK_SITES = 3;
+
+export interface CodeEvidenceOptions {
+  /**
+   * The element as the model has it (the plan's projected graph), by id: for an update, its base,
+   * whose locations count as the update's own (the one matcher merges them, #2351); for a link's end
+   * the plan doesn't change, the element itself.
+   */
+  lookup?: (id: string) => VerifyElement | undefined;
 }
 
-/** Reads the plan against the code graph. */
-export async function verifyAgainstCode(plan: Plan, probe: CodeProbe): Promise<CodeEvidenceReport> {
+/** Reads the plan against the code graph. Every location of an element is tried, not only the first (#2159), with its base's. */
+export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: CodeEvidenceOptions = {}): Promise<CodeEvidenceReport> {
   const byId = new Map(plan.elements.map((e) => [e.id, e]));
+  /** Every location of an element that names a symbol, as the one matcher reads them. */
+  const sitesOf = (id: string): CodeSite[] => {
+    const own = byId.get(id);
+    const base = options.lookup?.(id);
+    return elementLocations(own ?? base, { base: own ? base : undefined })
+      .filter((l) => l.symbol)
+      .map((l) => ({ file: l.file, symbol: l.symbol! }));
+  };
   const report: CodeEvidenceReport = {
     against: { kind: "code", label: "the code as it is now" },
     planned: { label: plan.label, elements: plan.elements.length, relationships: plan.relationships.length },
@@ -113,18 +129,18 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe): Promise<C
     interpret: { rule: "", evidence: [], start: [] },
   };
 
-  const lookups: Array<{ element: PlannedElementChange; site: CodeSite }> = [];
-  const sketches: Array<{ element: PlannedElementChange; site: CodeSite }> = [];
+  const lookups: Array<{ element: PlannedElementChange; sites: CodeSite[] }> = [];
+  const sketches: Array<{ element: PlannedElementChange; sites: CodeSite[] }> = [];
   const sketchFile = new Map<string, string>();
   for (const element of plan.elements) {
-    const site = siteOf(element);
-    if (site && isTestSketch(element)) {
-      sketches.push({ element, site });
-      sketchFile.set(element.id, site.file);
-    } else if (site) lookups.push({ element, site });
+    const sites = sitesOf(element.id);
+    if (sites.length && isTestSketch(element)) {
+      sketches.push({ element, sites });
+      sketchFile.set(element.id, sites[0].file);
+    } else if (sites.length) lookups.push({ element, sites });
     else {
       // A file with no symbol (a workflow file, an Ansible role) can't be looked up in the graph: the file is to read.
-      const files = [...new Set((element.sourceReference?.locations ?? []).map((l) => l.file).filter(Boolean))];
+      const files = [...new Set(elementLocations(element, { base: options.lookup?.(element.id) }).map((l) => l.file))];
       report.elementsNotChecked.push({
         planned: element.id,
         op: element.op,
@@ -136,9 +152,17 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe): Promise<C
       report.summary.elements.notChecked++;
     }
   }
-  const hits = lookups.length ? await probe.symbols(lookups.map((l) => l.site)) : [];
-  lookups.forEach(({ element, site }, i) => {
-    const hit = hits[i];
+  const flat = lookups.flatMap((l) => l.sites);
+  const answers = flat.length ? await probe.symbols(flat) : [];
+  let at = 0;
+  lookups.forEach(({ element, sites }) => {
+    // The answers for this element's sites: found at any of them is found; else what they say together.
+    const mine = sites.map((site) => ({ site, hit: answers[at++] }));
+    const exact = mine.find((m) => m.hit?.exact);
+    const elsewhere = [...new Set(mine.flatMap((m) => m.hit?.elsewhere ?? []))];
+    const noCode = mine.find((m) => m.hit?.fileHoldsNoCode);
+    const site = (exact ?? noCode ?? mine[0]).site;
+    const hit: CodeSymbolHit | undefined = exact?.hit ?? (elsewhere.length ? { exact: null, elsewhere } : noCode?.hit ?? mine[0].hit);
     if (hit?.exact) {
       report.elements.push({ planned: element.id, op: element.op, site, found: "found", line: hit.exact.line });
       report.summary.elements.found++;
@@ -161,14 +185,16 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe): Promise<C
   });
 
   // Test sketches: by file and title among the test cases read from the file, never as a code symbol.
-  const titles = sketches.length && probe.testTitles ? await probe.testTitles([...new Set(sketches.map((k) => k.site.file))]) : {};
-  for (const { element, site } of sketches) {
-    const read = titles[site.file];
-    if (read?.cases.includes(site.symbol)) {
-      report.elements.push({ planned: element.id, op: element.op, site, found: "found", line: null });
+  const titles = sketches.length && probe.testTitles ? await probe.testTitles([...new Set(sketches.flatMap((k) => k.sites.map((s) => s.file)))]) : {};
+  for (const { element, sites } of sketches) {
+    const foundAt = sites.find((s) => titles[s.file]?.cases.includes(s.symbol));
+    if (foundAt) {
+      report.elements.push({ planned: element.id, op: element.op, site: foundAt, found: "found", line: null });
       report.summary.elements.found++;
       continue;
     }
+    const site = sites[0];
+    const read = titles[site.file];
     report.summary.elements.notChecked++;
     report.elementsNotChecked.push({
       planned: element.id,
@@ -179,18 +205,22 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe): Promise<C
     });
   }
 
-  const pairs: Array<{ rel: Plan["relationships"][number]; from: CodeSite; to: CodeSite }> = [];
+  const pairs: Array<{ rel: Plan["relationships"][number]; tries: Array<{ from: CodeSite; to: CodeSite }> }> = [];
+  const endOf = (id: string) => byId.get(id) ?? options.lookup?.(id);
   for (const rel of plan.relationships) {
-    const from = siteOf(byId.get(rel.source));
-    const to = siteOf(byId.get(rel.target));
-    const sketch = [rel.source, rel.target].filter((id) => isTestSketch(byId.get(id)));
+    // Every location of each end, as the matcher reads them (the base's for an update, the model's for an end the plan doesn't change, #2159).
+    const fromSites = sitesOf(rel.source).slice(0, MAX_LINK_SITES);
+    const toSites = sitesOf(rel.target).slice(0, MAX_LINK_SITES);
+    const from = fromSites[0];
+    const to = toSites[0];
+    const sketch = [rel.source, rel.target].filter((id) => isTestSketch(endOf(id)));
     if (from && to && sketch.length) {
       report.relationshipsNotChecked.push({
         planned: { source: rel.source, predicate: rel.predicate, target: rel.target, op: rel.op },
         reason: `${sketch.join(" and ")} ${sketch.length > 1 ? "are test cases" : "is a test case"}, which the code graph holds no node for, so no call path from ${sketch.length > 1 ? "them" : "it"} can be looked up; read the test for the call`,
       });
       report.summary.relationships.notChecked++;
-    } else if (from && to) pairs.push({ rel, from, to });
+    } else if (from && to) pairs.push({ rel, tries: fromSites.flatMap((f) => toSites.map((t) => ({ from: f, to: t }))) });
     else {
       const lacking = [!from ? rel.source : "", !to ? rel.target : ""].filter(Boolean);
       report.relationshipsNotChecked.push({
@@ -200,9 +230,16 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe): Promise<C
       report.summary.relationships.notChecked++;
     }
   }
-  const paths = pairs.length ? await probe.paths(pairs.map(({ from, to }) => ({ from, to }))) : [];
+  // The ends' first locations first; the other pairs only for a link they leave without a direct
+  // call, so a link costs one search unless its first locations don't answer it.
+  const firstTry = pairs.length ? await probe.paths(pairs.map((p) => p.tries[0])) : [];
+  const again = pairs.map((p, i) => (firstTry[i]?.length === 2 ? [] : p.tries.slice(1)));
+  const otherTries = again.some((t) => t.length) ? await probe.paths(again.flat()) : [];
+  let next = 0;
   pairs.forEach(({ rel }, i) => {
-    const path = paths[i];
+    // The shortest path any pair of the ends' locations gives.
+    const found = [firstTry[i], ...otherTries.slice(next, (next += again[i].length))].filter((p): p is string[] => !!p && p.length > 1);
+    const path = found.sort((a, b) => a.length - b.length)[0] ?? null;
     const planned = { source: rel.source, predicate: rel.predicate, target: rel.target, op: rel.op };
     if (path && path.length > 1) {
       const reach = path.length === 2 ? "direct" : "throughCalls";
