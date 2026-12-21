@@ -1,0 +1,370 @@
+/**
+ * changeset_adopt_unplanned — take what the build added (and, if you say so, deleted) from the as-built
+ * changeset into the plan, in one call (#2064, #2304). changeset_verify lists each unplanned item with a
+ * ready `takeBuilt` call; taking dozens of them meant replaying each by hand or scripting a batch file.
+ * This tool reads the same report, applies the same calls as one model_add batch, one relationship_add
+ * batch and one model_delete, and leaves the judgement with the agent: without `confirm: true` it only
+ * previews what it would take (the founding rule: nothing is staged until the agent decides). `files`,
+ * `types`, `layers` and `ids` choose the subset.
+ *
+ * It is the path from extraction's cards to a landable plan for a change with no prior plan or a review
+ * fix after a landing: changeset_create a plan, then this with `against` naming the as-built changeset.
+ */
+
+import { z } from "zod";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import type {
+  TakeBuiltCall,
+  UnplannedElement,
+  UnplannedRelationship
+} from "../../core/changeset-verify.js";
+import {
+  jsonResult,
+  reloadModel,
+  runTool,
+  type McpToolDefinition
+} from "./shared.js";
+import { runVerify, verifyComparisonInputs } from "./changeset-verify.js";
+import { StagingAreaManager } from "../../core/staging-area.js";
+import { deriveElementId } from "../../utils/id-generator.js";
+import { modelAddHandler, type ModelAddArgs } from "./model-add.js";
+import { modelUpdateHandler, type ModelUpdateArgs } from "./model-update.js";
+import { modelDeleteHandler, type ModelDeleteArgs } from "./model-delete.js";
+import {
+  relationshipAddHandler,
+  type RelationshipAddArgs
+} from "./relationship-tools.js";
+import { CLIError, ErrorCategory } from "../../utils/errors.js";
+
+const inputSchema = {
+  ...verifyComparisonInputs,
+  files: z
+    .array(z.string())
+    .optional()
+    .describe(
+      "Only elements whose source file is one of these paths or under one (a folder). Relationships follow the elements taken."
+    ),
+  types: z
+    .array(z.string())
+    .optional()
+    .describe(
+      "Only elements of these types (the type segment of the id, e.g. testcase, function)."
+    ),
+  layers: z
+    .array(z.string())
+    .optional()
+    .describe("Only elements in these layers (canonical layer names)."),
+  ids: z
+    .array(z.string())
+    .optional()
+    .describe(
+      "Only these built element ids (as changeset_verify lists them under unplanned)."
+    ),
+  deletes: z
+    .boolean()
+    .optional()
+    .describe(
+      "Also take the elements the build deleted that the plan keeps (staged as deletes in the plan). Default false: read the code to confirm they are gone, then pass true (with ids to pick)."
+    ),
+  confirm: z
+    .boolean()
+    .optional()
+    .describe(
+      "false (default): preview what would be taken, stage nothing. true: stage it into the plan, which becomes the active changeset."
+    ),
+  limit: z
+    .number()
+    .int()
+    .positive()
+    .optional()
+    .describe(
+      "How many items the preview lists in full (default 50); counts cover all of them."
+    )
+};
+
+export type ChangesetAdoptUnplannedArgs = z.infer<
+  z.ZodObject<typeof inputSchema>
+>;
+
+const LIST_LIMIT = 50;
+
+function sourceFileOf(calls: TakeBuiltCall[] | undefined): string | undefined {
+  const add = calls?.find((c) => c.tool === "model_add");
+  const file = add?.arguments.sourceFile;
+  return typeof file === "string" ? file : undefined;
+}
+
+function underAny(file: string | undefined, paths: string[]): boolean {
+  if (!file) return false;
+  return paths.some((p) => {
+    const bare = p.replace(/^\.\//, "").replace(/\/+$/, "");
+    return file === bare || file.startsWith(`${bare}/`);
+  });
+}
+
+/** Whether a description reads as cut off ("..." at the end): the agent writes its own before taking it (#2330). */
+function looksCut(description: unknown): boolean {
+  return typeof description === "string" && /(\.\.\.|…)\s*$/.test(description);
+}
+
+function parsed(result: CallToolResult): unknown {
+  const text = result.content
+    .map((c) => (c.type === "text" ? c.text : ""))
+    .join("\n");
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}
+
+export interface UnplannedSelection {
+  elements: Array<{
+    item: UnplannedElement;
+    add: TakeBuiltCall;
+    more: TakeBuiltCall[];
+    file?: string;
+  }>;
+  relationships: Array<{ source: string; predicate: string; target: string }>;
+  deletes: string[];
+  leftOut: { elements: number; relationships: number; deletes: number };
+}
+
+/** Choose what to take from verify's unplanned items; pure, so the preview and the write agree. */
+export function selectUnplanned(
+  unplannedElements: UnplannedElement[],
+  unplannedRelationships: UnplannedRelationship[],
+  filters: Pick<
+    ChangesetAdoptUnplannedArgs,
+    "files" | "types" | "layers" | "ids" | "deletes"
+  >
+): UnplannedSelection {
+  const picks = (item: UnplannedElement, file: string | undefined): boolean =>
+    (!filters.ids?.length || filters.ids.includes(item.id)) &&
+    (!filters.types?.length || filters.types.includes(item.type)) &&
+    (!filters.layers?.length || filters.layers.includes(item.layer)) &&
+    (!filters.files?.length || underAny(file, filters.files));
+
+  const elements: UnplannedSelection["elements"] = [];
+  const deletes: string[] = [];
+  const left = { elements: 0, relationships: 0, deletes: 0 };
+  const takenIds = new Map<string, string>(); // built id -> the id model_add derives
+  const unplannedIds = new Set(unplannedElements.map((e) => e.id));
+  for (const item of unplannedElements) {
+    if (item.change === "deleted") {
+      if (filters.deletes && picks(item, undefined)) deletes.push(item.id);
+      else left.deletes++;
+      continue;
+    }
+    const [add, ...more] =
+      item.takeBuilt?.filter(
+        (c) => c.tool === "model_add" || c.tool === "model_update"
+      ) ?? [];
+    if (item.change !== "added" || !add || add.tool !== "model_add") continue;
+    const file = sourceFileOf(item.takeBuilt);
+    if (!picks(item, file)) {
+      left.elements++;
+      continue;
+    }
+    elements.push({ item, add, more, ...(file ? { file } : {}) });
+    takenIds.set(item.id, deriveElementId(item.layer, item.type, item.name).id);
+  }
+
+  // A link goes with the elements taken: its ends are taken ones, or already known to the plan or base.
+  const known = (id: string) => takenIds.has(id) || !unplannedIds.has(id);
+  const rename = (id: string) => takenIds.get(id) ?? id;
+  const seen = new Set<string>();
+  const relationships: UnplannedSelection["relationships"] = [];
+  const consider = (source: string, predicate: string, target: string) => {
+    if (!known(source) || !known(target)) {
+      left.relationships++;
+      return;
+    }
+    const link = { source: rename(source), predicate, target: rename(target) };
+    const key = `${link.source}|${link.predicate}|${link.target}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    relationships.push(link);
+  };
+  for (const e of elements) {
+    for (const call of e.item.takeBuilt ?? []) {
+      if (call.tool !== "relationship_add") continue;
+      const a = call.arguments as {
+        source: string;
+        predicate: string;
+        target: string;
+      };
+      consider(a.source, a.predicate, a.target);
+    }
+  }
+  const noElementFilters =
+    !filters.files?.length &&
+    !filters.types?.length &&
+    !filters.layers?.length &&
+    !filters.ids?.length;
+  for (const rel of unplannedRelationships) {
+    if (rel.change === "deleted" || !rel.takeBuilt?.length) continue;
+    const a = rel.takeBuilt[0].arguments as {
+      source: string;
+      predicate: string;
+      target: string;
+    };
+    // Links between elements the plan or base already has are taken only when no element filter narrows the call.
+    const touchesTaken = takenIds.has(a.source) || takenIds.has(a.target);
+    if (!touchesTaken && !noElementFilters) {
+      left.relationships++;
+      continue;
+    }
+    consider(a.source, a.predicate, a.target);
+  }
+  return { elements, relationships, deletes, leftOut: left };
+}
+
+export async function changesetAdoptUnplannedHandler(
+  args: ChangesetAdoptUnplannedArgs
+): Promise<CallToolResult> {
+  return runTool(async () => {
+    if (!args.against) {
+      throw new CLIError(
+        "changeset_adopt_unplanned needs against: the as-built changeset to take from",
+        ErrorCategory.USER,
+        [
+          'Pass "against": {"changeset": "<as-built changeset>"} (the one codebase_extract made)'
+        ]
+      );
+    }
+    const { planned, report } = await runVerify({
+      ...args,
+      against: args.against
+    });
+    const selection = selectUnplanned(
+      report.elements.unplanned,
+      report.relationships.unplanned,
+      args
+    );
+    const limit = Math.max(args.limit ?? LIST_LIMIT, 1);
+    const cut = selection.elements
+      .filter((e) => looksCut(e.add.arguments.description))
+      .map((e) => e.item.id);
+    const summary = {
+      plannedChangeset: { id: planned.id, name: planned.name },
+      counts: {
+        elements: selection.elements.length,
+        relationships: selection.relationships.length,
+        deletes: selection.deletes.length,
+        leftOut: selection.leftOut
+      },
+      elements: selection.elements.slice(0, limit).map((e) => ({
+        id: e.item.id,
+        layer: e.item.layer,
+        type: e.item.type,
+        name: e.item.name,
+        ...(e.file ? { file: e.file } : {})
+      })),
+      ...(selection.elements.length > limit
+        ? { elementsNotListed: selection.elements.length - limit }
+        : {}),
+      ...(selection.deletes.length ? { deletes: selection.deletes } : {}),
+      ...(cut.length
+        ? {
+            checkDescriptions: {
+              ids: cut,
+              note: "These descriptions end in an ellipsis: the code's comment was shortened. Write your own with model_update after taking them."
+            }
+          }
+        : {})
+    };
+    const total =
+      selection.elements.length +
+      selection.relationships.length +
+      selection.deletes.length;
+    if (!args.confirm || total === 0) {
+      return jsonResult(
+        {
+          ...summary,
+          staged: false,
+          next:
+            total === 0
+              ? "Nothing to take: the plan has everything the build added that these filters pick (or there are no unplanned items). Check files, types, layers and ids."
+              : `Preview only: nothing is staged. Read the code behind these, then send the same call with confirm: true to stage them into "${planned.name}" (it becomes the active changeset). Narrow with files, types, layers or ids first if some don't belong. Deletes need deletes: true.`
+        },
+        { compact: true }
+      );
+    }
+
+    const model = await reloadModel(args.rootPath);
+    const manager = new StagingAreaManager(model.rootPath, model);
+    const previousActive = (await manager.getActive())?.name;
+    if (previousActive !== planned.name) {
+      await manager.setActive(planned.id);
+      await reloadModel(args.rootPath);
+    }
+
+    const results: Record<string, unknown> = {};
+    if (selection.elements.length > 0) {
+      const added = parsed(
+        await modelAddHandler({
+          elements: selection.elements.map((e) => e.add.arguments),
+          rootPath: args.rootPath
+        } as unknown as ModelAddArgs)
+      ) as { elements?: unknown };
+      results.elements = added.elements ?? added;
+      const extra = selection.elements.flatMap((e) => e.more);
+      if (extra.length > 0) {
+        results.extraLocations = parsed(
+          await modelUpdateHandler({
+            updates: extra.map((c) => ({
+              ...c.arguments,
+              id: String(c.arguments.id)
+            })),
+            rootPath: args.rootPath
+          } as unknown as ModelUpdateArgs)
+        );
+      }
+    }
+    if (selection.relationships.length > 0) {
+      results.relationships = parsed(
+        await relationshipAddHandler({
+          relationships: selection.relationships,
+          rootPath: args.rootPath
+        } as unknown as RelationshipAddArgs)
+      );
+    }
+    if (selection.deletes.length > 0) {
+      results.deletes = parsed(
+        await modelDeleteHandler({
+          ids: selection.deletes,
+          rootPath: args.rootPath
+        } as unknown as ModelDeleteArgs)
+      );
+    }
+    await reloadModel(args.rootPath);
+    return jsonResult(
+      {
+        ...summary,
+        staged: true,
+        activeChangeset: planned.name,
+        ...(previousActive && previousActive !== planned.name
+          ? { previousActive }
+          : {}),
+        results,
+        next: `Staged into "${planned.name}", now the active changeset. Run changeset_verify again to see what is still unplanned, and changeset_adopt_source_references for the references. The as-built changeset is the record: never land it.`
+      },
+      { compact: true }
+    );
+  });
+}
+
+export const changesetAdoptUnplannedTool: McpToolDefinition<
+  typeof inputSchema
+> = {
+  name: "changeset_adopt_unplanned",
+  description:
+    "Take the elements and links the build added (changeset_verify's unplanned section, each with a takeBuilt call) from the as-built changeset into the plan in one call, instead of replaying them one by one. " +
+    "Takes the plan (changeset) and against as changeset_verify does. Without confirm it only previews: the counts, the elements it would add (id, type, file), the links that go with them, what the filters leave out, and any description that ends in an ellipsis (shortened: write your own). " +
+    "With confirm: true it stages them into the plan as one model_add batch, one relationship_add batch (a link goes with the elements taken; both ends known to the plan or base) and, with deletes: true, a model_delete for the elements the build deleted that the plan keeps. The plan becomes the active changeset. " +
+    "files, types, layers and ids choose the subset. Evidence and copies only: you decide what belongs in the plan, after reading the code. " +
+    "A change with no plan (a review fix after a landing, a branch built without one): changeset_create a plan, run codebase_extract (since) into an as-built changeset, then this with against naming it and confirm: true.",
+  inputSchema,
+  handler: changesetAdoptUnplannedHandler
+};

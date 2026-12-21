@@ -94,6 +94,8 @@ export const DR_MCP_CHANGESET_TOOLS: readonly string[] = Object.freeze([
   "gap_reopen",
   // Copies verify's source references into the plan: it writes the plan, so it isn't read-safe.
   "changeset_adopt_source_references",
+  // Takes the as-built changeset's unplanned items into the plan (#2064): it writes the plan.
+  "changeset_adopt_unplanned",
 ]);
 
 /**

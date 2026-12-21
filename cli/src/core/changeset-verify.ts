@@ -61,7 +61,7 @@ import { loadDependencyChain } from "./changeset-dependencies.js";
 import { PagedLists, type MultiListPage } from "./list-page.js";
 import { classifyUnseenElements } from "./unverifiable-classification.js";
 import { checkPlanAcceptedGaps, type AcceptedGapsCheck } from "./accepted-gaps-verify.js";
-import { acceptedGapLine, LIST_LIMIT as BRIEF_LIST_LIMIT } from "./changeset-brief-compact.js";
+import { acceptedGapLine, LIST_LIMIT as BRIEF_LIST_LIMIT, NON_CODE_LAYERS } from "./changeset-brief-compact.js";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { readFileSync } from "node:fs";
@@ -3369,7 +3369,8 @@ export function unreferencedPlannedAdds(plan: Plan, report: VerifyReport, built?
     for (const [planned, builtId] of matchedTo) if (!hasFile(builtById.get(builtId))) result.set(planned, "matched");
   }
   return plan.elements
-    .filter((e) => e.op === "add" && result.has(e.id) && (result.get(e.id) === "matched" || !matchedTo.has(e.id)))
+    // An update counts too (#2070), unless it is intent with no code to point at: its merged reference has no file.
+    .filter((e) => (e.op === "add" || (e.op === "update" && !NON_CODE_LAYERS.has(e.layer))) && result.has(e.id) && (result.get(e.id) === "matched" || !matchedTo.has(e.id)))
     .filter((e) => !hasFile(e))
     .map((e) => ({ planned: e.id, result: result.get(e.id)! }))
     .sort((a, b) => a.planned.localeCompare(b.planned));

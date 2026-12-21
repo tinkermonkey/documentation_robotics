@@ -613,7 +613,17 @@ export function extractedElementId(layer: string, type: string, name: string): s
 /** The longest kebab-case name an extracted id keeps whole. */
 export { MAX_ID_SLUG };
 
-/** First paragraph of a docstring, without comment markers, at most 280 characters. */
+/** Whole sentences of a description kept up to this many characters (#2330). */
+const DESCRIPTION_SENTENCE_LIMIT = 280;
+/** A first sentence longer than the limit is still kept whole up to this many characters. */
+const DESCRIPTION_FIRST_SENTENCE_LIMIT = 600;
+
+/**
+ * First paragraph of a docstring, without comment markers. Ends at a sentence boundary: whole sentences
+ * up to 280 characters, the first sentence whole up to 600 even when it is longer than 280. Only a first
+ * sentence past that is cut, at a word, and marked with an ellipsis so the agent knows to write its own
+ * (a description that stopped mid-sentence was copied into plans by takeBuilt, #2330).
+ */
 export function describeDocstring(doc: string | null): string | undefined {
   if (!doc) return undefined;
   const text = doc
@@ -628,7 +638,14 @@ export function describeDocstring(doc: string | null): string | undefined {
     .replace(/\s+/g, " ")
     .trim();
   if (!text || text.startsWith("@")) return undefined;
-  return text.length > 280 ? `${text.slice(0, 277)}...` : text;
+  if (text.length <= DESCRIPTION_SENTENCE_LIMIT) return text;
+  const ends = [...text.matchAll(/[.!?](?=\s|$)/g)].map((m) => m.index! + 1);
+  const fit = ends.filter((e) => e <= DESCRIPTION_SENTENCE_LIMIT).pop();
+  if (fit) return text.slice(0, fit);
+  const first = ends.find((e) => e <= DESCRIPTION_FIRST_SENTENCE_LIMIT);
+  if (first) return text.slice(0, first);
+  const cut = text.slice(0, DESCRIPTION_FIRST_SENTENCE_LIMIT - 3);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 1)).trimEnd()}...`;
 }
 
 /** A value Tier 0 suggests for a required attribute it can't read from the code. A suggestion, never applied (#1492). */

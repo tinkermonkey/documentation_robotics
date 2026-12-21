@@ -4227,6 +4227,17 @@ describe("helpers", () => {
     expect(describeDocstring("/**\n * Lists owners.\n * Paged.\n *\n * @param x\n */")).toBe("Lists owners. Paged.");
     expect(describeDocstring('"""Create a user.\n\nLong text."""')).toBe("Create a user.");
     expect(describeDocstring(null)).toBeUndefined();
+    // #2330: a long docstring ends at a sentence boundary, never mid-sentence.
+    const long = `${"Alpha beta gamma. ".repeat(10)}${"Delta epsilon zeta eta. ".repeat(10)}`;
+    const cut = describeDocstring(`/** ${long} */`)!;
+    expect(cut.length).toBeLessThanOrEqual(280);
+    expect(cut.endsWith(".")).toBe(true);
+    const oneSentence = `${"word ".repeat(80)}end.`;
+    expect(describeDocstring(oneSentence)).toBe(oneSentence);
+    const endless = "word ".repeat(300);
+    const marked = describeDocstring(endless)!;
+    expect(marked.endsWith("...")).toBe(true);
+    expect(marked.length).toBeLessThanOrEqual(600);
   });
 });
 
