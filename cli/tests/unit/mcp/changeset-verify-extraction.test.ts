@@ -664,6 +664,28 @@ describe("changeset_verify fix wave 3 (FINDINGS-ROUND2.md)", () => {
     expect(again.extraction.asBuilt.agentAdded.map((a: any) => a.id)).toEqual(["application.applicationfunction.made-up", "application.applicationfunction.no-symbol"]);
   });
 
+  it("#2393: an element named like the plan's, with a symbol the plan didn't name that the file holds, is read from the code", async () => {
+    await stageShapedPlan();
+    const id = await createAsBuilt("read-from-code");
+    // Extraction offered no card for the symbol: the agent read it from the code.
+    await writeExtractionRecord(id, { cards: [] });
+    await mkdir(join(rootPath, "src", "utils"), { recursive: true });
+    await writeFile(join(rootPath, GRAPH_DEGREE), "export function computeNodeDegrees() {}\n");
+    await add({
+      layer: "application",
+      type: "applicationfunction",
+      name: "graph-node-degree-computation",
+      sourceFile: GRAPH_DEGREE,
+      sourceSymbol: "computeNodeDegrees",
+      sourceProvenance: "extracted",
+    });
+    const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "graph-degree-plan", against: { changeset: "read-from-code" }, rootPath }));
+    const share = report.extraction.asBuilt;
+    expect(share.agentAdded).toBeUndefined();
+    expect(share.declaredExtracted).toEqual([PLAN_FUNCTION]);
+    expect(report.warning).toBeUndefined();
+  });
+
   it("bug 3: a staged id the plan also adds still has to be named after its symbol", async () => {
     await stageShapedPlan();
     const id = await createAsBuilt("staged-plan-named");

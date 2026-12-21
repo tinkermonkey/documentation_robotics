@@ -1,0 +1,185 @@
+/**
+ * The 0.23.0 extraction batch: shared use on cards (#2362), the changed files a since run read no cards from (#2199),
+ * plan coverage and rename gaps (#2391, #2393). All of it is evidence on a card or an answer: nothing is staged.
+ */
+import { afterEach, describe, expect, it } from "bun:test";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { resolve } from "node:path";
+import { DEFAULT_CALL_GATE } from "../../../src/analyzers/call-evidence.js";
+import { loadSpecCriteria } from "../../../src/analyzers/classifier/criteria.js";
+import { extractionConfigFrom, type ExtractionGraph } from "../../../src/analyzers/cards/extract.js";
+import { planElements, sameFileElements, type UndecidedCard } from "../../../src/analyzers/extraction-plan.js";
+import { cbmIgnored, rangeCoverage } from "../../../src/analyzers/range-coverage.js";
+import { alternativesFrom, sharedUseOf } from "../../../src/analyzers/shared-use.js";
+import { tier0RulesFrom } from "../../../src/analyzers/tier0-rules.js";
+import { planCoverage } from "../../../src/analyzers/triage.js";
+import type { AnalyzerHeuristic } from "../../../src/analyzers/types.js";
+
+const CBM = JSON.parse(readFileSync(resolve(import.meta.dir, "../../../../spec/dist/analyzers/cbm.json"), "utf-8"));
+const CONFIG = extractionConfigFrom(tier0RulesFrom(CBM.heuristics.heuristics as AnalyzerHeuristic[]), Object.values(CBM.edges_by_type), Object.values(CBM.nodes_by_label), DEFAULT_CALL_GATE);
+
+const element = (type: string, name: string, locations: Array<{ file: string; symbol?: string }>, layer = "application") => ({
+  id: `${layer}.${type}.${name}`,
+  layer,
+  type,
+  name,
+  status: "active",
+  attributes: {},
+  sourceReference: { provenance: "manual", locations },
+});
+const model = (...elements: ReturnType<typeof element>[]) => ({ elements: new Map(elements.map((e) => [e.id, e])), getRelationship: () => undefined }) as any;
+const options = { fileExists: () => true, fileText: () => null };
+const card = (symbol: string, file: string, extra: Partial<UndecidedCard> = {}): UndecidedCard => ({
+  cardId: `${file}#${symbol}`,
+  kind: "narrowed",
+  label: "Function",
+  symbol,
+  file,
+  lines: "1-2",
+  qualifiedName: symbol,
+  candidates: [],
+  reason: "",
+  ...extra,
+});
+const symbolCard = (name: string, file: string, label: string, facts: Record<string, unknown> = {}, tier0: unknown = null) =>
+  ({
+    qualifiedName: `p.${file}.${name}`,
+    card: { id: `${file}:${name}`, label, name, qualified_name: `p.${file}.${name}`, file_path: file, start_line: 1, end_line: 9 },
+    facts: { decorator_names: [], usage_files: 0, ...facts },
+    tier0,
+  }) as any;
+const extraction = (symbols: any[]) =>
+  ({
+    analyzer: "cbm",
+    project: "p",
+    config: CONFIG,
+    symbols,
+    edges: [],
+    fileSymbols: {},
+    routes: [],
+    summary: { cards: 0, decided: 0, rejected: 0, narrowed: 0, undecided: 0, no_source: 0 },
+  }) as unknown as ExtractionGraph;
+
+describe("shared use on a card (#2362)", () => {
+  const usedBy = [
+    { file: "src/PageA.tsx", symbol: "p.src/PageA.tsx.PageA" },
+    { file: "src/PageB.tsx", symbol: "p.src/PageB.tsx.PageB" },
+  ];
+
+  it("names who uses a symbol several files use, the spec's alternatives to its type, and asks how the spec models it", async () => {
+    const alt = alternativesFrom(await loadSpecCriteria());
+    const shared = sharedUseOf({ usage_files: 2, used_by: usedBy }, ["ux.actioncomponent"], alt, "p")!;
+    expect(shared.files).toBe(2);
+    expect(shared.usedBy).toEqual([
+      { file: "src/PageA.tsx", symbol: "src/PageA.tsx.PageA" },
+      { file: "src/PageB.tsx", symbol: "src/PageB.tsx.PageB" },
+    ]);
+    // read from the spec's "Use X instead when" guidance, not hard-coded
+    expect(shared.alternatives.map((a) => a.type)).toContain("ux.librarycomponent");
+    expect(shared.alternatives.find((a) => a.type === "ux.librarycomponent")!.when).toContain("reusable");
+    expect(shared.ask).toContain("how does the spec model a part more than one whole uses");
+    expect(shared.ask).toContain("spec_type");
+    expect(shared.ask).toContain("Nothing is staged");
+  });
+
+  it("says nothing of a symbol one file uses", () => {
+    expect(sharedUseOf({ usage_files: 1, used_by: usedBy.slice(0, 1) }, ["ux.actioncomponent"], () => [], "p")).toBeUndefined();
+  });
+
+  it("reaches the card, and decides, hides and stages nothing", async () => {
+    const alt = alternativesFrom(await loadSpecCriteria());
+    const s = symbolCard("DeleteButton", "src/DeleteButton.tsx", "Function", { usage_files: 2, used_by: usedBy });
+    const plan = planElements(extraction([s]), model(), { ...options, alternativesOf: alt });
+    expect(plan.adds).toEqual([]);
+    expect(plan.undecided).toHaveLength(1);
+    expect(plan.undecided[0].sharedUse?.files).toBe(2);
+    const plain = planElements(extraction([symbolCard("DeleteButton", "src/DeleteButton.tsx", "Function", { usage_files: 1 })]), model(), options);
+    expect(plain.undecided[0]?.sharedUse).toBeUndefined();
+  });
+});
+
+describe("the changed files a since run read no cards from (#2199)", () => {
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+  });
+
+  it("lists code the graph has no nodes in, flags what .cbmignore excludes, and puts files the model names first", () => {
+    const coverage = rangeCoverage({
+      rangeChanged: new Set(["scripts/bench.py", "src/a.ts", "src/b.ts", "README.md"]),
+      read: new Set(["scripts/bench.py", "src/a.ts", "src/b.ts"]),
+      graphFiles: new Set(["src/a.ts"]),
+      modelElements: new Map([["scripts/bench.py", 4]]),
+      cbmignored: new Set(["scripts/bench.py"]),
+    })!;
+    expect(coverage.noGraphNodes!.files).toEqual([
+      { file: "scripts/bench.py", cbmignored: true, modelElements: 4 },
+      { file: "src/b.ts" },
+    ]);
+    expect(coverage.notCode).toEqual({ total: 1, files: ["README.md"] });
+    expect(coverage.noGraphNodes!.note).toContain("Read their diffs yourself");
+  });
+
+  it("is absent when every changed file gave cards", () => {
+    expect(rangeCoverage({ rangeChanged: new Set(["a.ts"]), read: new Set(["a.ts"]), graphFiles: new Set(["a.ts"]), modelElements: new Map(), cbmignored: new Set() })).toBeNull();
+  });
+
+  it("reads .cbmignore with git's matching", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "cbmignore-"));
+    dirs.push(root);
+    const git = (...a: string[]) => spawnSync("git", a, { cwd: root, stdio: "pipe" });
+    git("init", "-q");
+    writeFileSync(path.join(root, ".cbmignore"), "scripts/\n");
+    spawnSync("mkdir", ["-p", path.join(root, "scripts")]);
+    writeFileSync(path.join(root, "scripts/bench.py"), "x = 1\n");
+    writeFileSync(path.join(root, "a.ts"), "export const a = 1;\n");
+    expect([...cbmIgnored(root, ["scripts/bench.py", "a.ts"])]).toEqual(["scripts/bench.py"]);
+    expect(cbmIgnored(root, []).size).toBe(0);
+  });
+});
+
+describe("a renamed file in same-file evidence (#2391)", () => {
+  it("reads an element that names the file's old path at its new path", () => {
+    const live = [element("applicationfunction", "pinned-check", [{ file: "src/old.ts", symbol: "pinnedDragViolations" }])] as any;
+    const renames = new Map([["src/old.ts", "src/new.ts"]]);
+    expect(sameFileElements(live, "src/new.ts", "pinnedGapGrowth", ["application.applicationfunction"])).toEqual([]);
+    expect(sameFileElements(live, "src/new.ts", "pinnedGapGrowth", ["application.applicationfunction"], renames).map((n) => n.id)).toEqual(["application.applicationfunction.pinned-check"]);
+  });
+});
+
+describe("test suites (#2391)", () => {
+  it("a suite card says the sketches that name it, and is still never paired", () => {
+    const sketch = element("testcasesketch", "nests-two", [{ file: "t/ports.test.ts", symbol: "planPorts > nests two Us" }], "testing");
+    const suite = symbolCard("planPorts", "t/ports.test.ts", "TestSuite");
+    const plan = planElements(extraction([suite]), model(sketch), options);
+    const c = plan.undecided.find((u) => u.label === "TestSuite");
+    expect(c?.suiteModelledBy).toEqual([{ id: sketch.id, symbols: ["planPorts > nests two Us"] }]);
+    expect(plan.elementOf.size).toBe(0);
+  });
+
+  it("planCoverage offers a test card named for its suites to a sketch planned under the test's own title", () => {
+    const planned = [{ id: "testing.testcasesketch.nests-two-us", layer: "testing", type: "testcasesketch", name: "nests two Us", locations: [] }];
+    const cards = [card("planPorts (#587) sides > nests two Us", "t/ports.test.ts", { label: "TestCase", candidates: ["testing.testcasesketch"] })];
+    const [item] = planCoverage(planned, new Map(), cards);
+    expect(item.status).toBe("candidates");
+    expect(item.candidates![0].symbol).toContain("nests two Us");
+  });
+});
+
+describe("planCoverage when the plan's symbol is not the code's (#2393)", () => {
+  it("offers the file's cards that could be the planned type, and says why", () => {
+    const planned = [{ id: "ux.actioncomponent.save-menu", layer: "ux", type: "actioncomponent", name: "Save menu", locations: [{ file: "ux/Toolbar.tsx", symbol: "SaveMenu" }] }];
+    const cards = [
+      card("buildMenu", "ux/Toolbar.tsx", { candidates: ["ux.actioncomponent"] }),
+      card("ToolbarProps", "ux/Toolbar.tsx", { candidates: ["data-model.objectschema"] }),
+      card("elsewhere", "ux/Other.tsx", { candidates: ["ux.actioncomponent"] }),
+    ];
+    const [item] = planCoverage(planned, new Map(), cards);
+    expect(item.status).toBe("candidates");
+    expect(item.candidates!.map((c) => c.symbol)).toEqual(["buildMenu"]);
+    expect(item.reason).toContain("no card in ux/Toolbar.tsx is named SaveMenu");
+  });
+});

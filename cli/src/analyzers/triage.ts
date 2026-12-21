@@ -340,6 +340,12 @@ export function planCoverage(
     if (c.file) (cardsByFile.get(normFile(c.file)) ?? cardsByFile.set(normFile(c.file), []).get(normFile(c.file))!).push(c);
     const key = slug(c.symbol);
     (cardsBySlug.get(key) ?? cardsBySlug.set(key, []).get(key)!).push(c);
+    // A test case card is named for its suites too (`planPorts (#587) sides > nests two Us`): a sketch planned under the test's own title is that card as well (#2391).
+    const title = c.symbol.split(" > ").pop()!;
+    if (title !== c.symbol) {
+      const titleKey = slug(title);
+      if (titleKey !== key) (cardsBySlug.get(titleKey) ?? cardsBySlug.set(titleKey, []).get(titleKey)!).push(c);
+    }
   }
   const out: PlanCoverageItem[] = [];
   for (const p of planned) {
@@ -364,10 +370,22 @@ export function planCoverage(
     }
     const nameSlug = p.id.split(".").slice(2).join(".");
     const found = new Map<string, UndecidedCard>();
+    let fileOnly: string | undefined;
     for (const l of p.locations) {
-      for (const c of cardsByFile.get(normFile(l.file)) ?? []) {
-        // With a symbol on the location only that symbol's card; a file-only location offers the file's cards.
-        if (!l.symbol || c.symbol === l.symbol || c.symbol.endsWith(`.${l.symbol}`)) found.set(c.cardId, c);
+      const inFile = cardsByFile.get(normFile(l.file)) ?? [];
+      const hits = inFile.filter((c) => !l.symbol || c.symbol === l.symbol || c.symbol.endsWith(`.${l.symbol}`));
+      // With a symbol on the location only that symbol's card; a file-only location offers the file's cards.
+      for (const c of hits) found.set(c.cardId, c);
+      // The plan names a symbol the code doesn't have under that name (a component built by a function, a props type): the
+      // file's cards that could be this type are offered, for the agent to read, never paired (#2393).
+      if (!hits.length && l.symbol) {
+        for (const c of inFile) {
+          const types = cardTypesOf(c);
+          if (!types.length || types.some((t) => t === type || t === `${p.layer}.*`)) {
+            found.set(c.cardId, c);
+            fileOnly = `no card in ${l.file} is named ${l.symbol}; these are its cards that could be ${type}`;
+          }
+        }
       }
     }
     for (const c of [...(cardsBySlug.get(nameSlug) ?? []), ...(cardsBySlug.get(slug(p.name)) ?? [])]) found.set(c.cardId, c);
@@ -382,6 +400,7 @@ export function planCoverage(
         planned: p.id,
         type,
         status: "candidates",
+        ...(fileOnly ? { reason: fileOnly } : {}),
         candidates: [...found.values()].map((c) => ({
           cardId: c.cardId,
           symbol: c.symbol,

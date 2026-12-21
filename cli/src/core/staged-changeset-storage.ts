@@ -656,6 +656,46 @@ export class StagedChangesetStorage {
     return { summaries, unreadable };
   }
 
+  /**
+   * Every changeset that loads, with its metadata alone: `changes` is empty and nothing of changes.yaml (which
+   * can run to megabytes) is read or parsed. For a caller that needs who and what a changeset is (id, name,
+   * status, purpose, origin), not what it stages (#2194). A folder whose metadata can't be read is skipped.
+   */
+  async listMetadata(): Promise<Changeset[]> {
+    const out: Changeset[] = [];
+    let entries;
+    try {
+      entries = await readdir(this.changesetsDir, { withFileTypes: true });
+    } catch {
+      return out;
+    }
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue;
+      try {
+        const metadata = parseChangesetFile(path.join(this.changesetsDir, entry.name, "metadata.yaml"), await readFile(path.join(this.changesetsDir, entry.name, "metadata.yaml"), "utf-8")) as any;
+        if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) continue;
+        const data: StagedChangesetData = {
+          id: metadata.id,
+          name: metadata.name,
+          description: metadata.description,
+          created: metadata.created,
+          modified: typeof metadata.modified === "string" ? metadata.modified : metadata.created,
+          status: metadata.status,
+          baseSnapshot: metadata.baseSnapshot,
+          changes: [],
+          stats: metadata.stats || { additions: 0, modifications: 0, deletions: 0 },
+        };
+        const origin = readOrigin(metadata.origin);
+        if (origin) data.origin = origin;
+        Object.assign(data, purposeFields(readPurpose(metadata)));
+        out.push(Changeset.fromJSON(data));
+      } catch {
+        // A folder whose metadata can't be read is left out; the full listing reports it.
+      }
+    }
+    return out;
+  }
+
   /** The changeset folder names on disk (no file is read). */
   async listIds(): Promise<string[]> {
     try {
