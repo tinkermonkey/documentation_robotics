@@ -1,0 +1,15 @@
+id: changeset-1797894095533-xef8a8ny2
+name: experiment-registry-cbm-version
+description: |-
+  The classify-eval experiment registry records the codebase-memory version on each experiment and build (`cbmVersion`), picks an arm's baseline on the experiment's version (`recordedBaseline` marks a re-recorded one), and flags comparisons across versions (#2410).
+
+  **In scope:** harness scripts only (cli/scripts/classify-eval); no model elements expected.
+
+  **Done when:** route-reach's baseline is the CBM 0.13.0 re-record, tests cover the pick, and the list shows the version.
+created: 2026-12-21T23:01:35.586Z
+modified: 2026-12-21T23:37:20.856Z
+status: committed
+baseSnapshot: v2:sha256:c3c822e8cdac58a25b47d64231e6bbdf32e041149819a17a0813b1e339216b7b
+origin:
+  kind: plan
+purpose: plan

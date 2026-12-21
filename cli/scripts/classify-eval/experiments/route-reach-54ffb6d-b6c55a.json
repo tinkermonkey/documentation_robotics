@@ -16,13 +16,18 @@
     "agentModel": "opus",
     "kindNarrow": true,
     "tier0": true,
-    "corpora": ["jaeger-ui", "miniflux", "umami"],
+    "corpora": [
+      "jaeger-ui",
+      "miniflux",
+      "umami"
+    ],
     "limit": null
   },
   "configKey": "b6c55a61",
+  "cbmVersion": "0.13.0",
   "rerunOf": null,
   "created": "2026-12-21T18:43:15.507Z",
-  "updated": "2026-12-21T21:40:47.078Z",
+  "updated": "2026-12-21T22:59:50.100Z",
   "status": "complete",
   "note": null,
   "checkout": {
@@ -44,7 +49,9 @@
         "failed": 0,
         "costUsd": 0.207316,
         "dataSha256": "edfe3dfbfe44dd7da7dab565521858a1c5d6859938b10032b410750d6a6b1efb",
-        "qsetAsked": ["dr-qset-2"],
+        "qsetAsked": [
+          "dr-qset-2"
+        ],
         "finishedAt": "2026-12-21T18:44:03.929Z"
       },
       "miniflux": {
@@ -54,7 +61,9 @@
         "failed": 0,
         "costUsd": 0.281993,
         "dataSha256": "c3d521164cf2250d3869d4bc1bf3b61ddc71af484dd6f391d5a511563ccba5e5",
-        "qsetAsked": ["dr-qset-2"],
+        "qsetAsked": [
+          "dr-qset-2"
+        ],
         "finishedAt": "2026-12-21T18:44:44.723Z"
       },
       "umami": {
@@ -64,7 +73,9 @@
         "failed": 0,
         "costUsd": 0.178775,
         "dataSha256": "aaa5d5fa29e71f15c32343d55843df39259f737ce07447ea2da61d6719de78a7",
-        "qsetAsked": ["dr-qset-2"],
+        "qsetAsked": [
+          "dr-qset-2"
+        ],
         "finishedAt": "2026-12-21T18:45:14.618Z"
       }
     }
@@ -650,15 +661,23 @@
     "schema": 1,
     "experiment": "route-reach-54ffb6d-b6c55a",
     "baseline": "cascade-baseline-cbm013-6fab409-b6c55a",
-    "baselinePicked": "named",
+    "baselinePicked": "arm",
+    "cbm": {
+      "baseline": "0.13.0",
+      "experiment": "0.13.0"
+    },
     "corpora": {
-      "compared": ["jaeger-ui", "miniflux", "umami"],
+      "compared": [
+        "jaeger-ui",
+        "miniflux",
+        "umami"
+      ],
       "baselineOnly": []
     },
-    "made": "2026-12-21T21:40:47.077Z",
+    "made": "2026-12-21T22:59:50.099Z",
     "inputs": {
-      "experiment": "ccf65fbb56b4",
-      "baseline": "0231baaf9587"
+      "experiment": "b175aeda86f5",
+      "baseline": "c3eb3379db39"
     },
     "report": "comparisons/route-reach-54ffb6d-b6c55a.md",
     "verdict": {
@@ -673,7 +692,11 @@
       "scopes": [
         {
           "scope": "held-out",
-          "corpora": ["jaeger-ui", "miniflux", "umami"],
+          "corpora": [
+            "jaeger-ui",
+            "miniflux",
+            "umami"
+          ],
           "pools": {
             "all": {
               "cards": 720,
@@ -801,7 +824,9 @@
       "corpora": [
         {
           "scope": "corpus",
-          "corpora": ["jaeger-ui"],
+          "corpora": [
+            "jaeger-ui"
+          ],
           "pools": {
             "all": {
               "cards": 223,
@@ -927,7 +952,9 @@
         },
         {
           "scope": "corpus",
-          "corpora": ["miniflux"],
+          "corpora": [
+            "miniflux"
+          ],
           "pools": {
             "all": {
               "cards": 295,
@@ -1053,7 +1080,9 @@
         },
         {
           "scope": "corpus",
-          "corpora": ["umami"],
+          "corpora": [
+            "umami"
+          ],
           "pools": {
             "all": {
               "cards": 202,
@@ -1552,7 +1581,11 @@
         }
       ],
       "pooled": {
-        "corpora": ["jaeger-ui", "miniflux", "umami"],
+        "corpora": [
+          "jaeger-ui",
+          "miniflux",
+          "umami"
+        ],
         "questions": 107,
         "baseline": {
           "questions": 107,

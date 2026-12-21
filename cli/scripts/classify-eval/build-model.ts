@@ -24,6 +24,7 @@
  * 4. records the build in the experiment's registry entry (`endToEnd.builds`): the model folder (the judge's
  *    input), the agent model, its turns, tokens and time, the Clef dollars, and the model's size.
  */
+import { detectCbmVersion } from "./lib/cbm-version.js";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, mkdtempSync, appendFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
@@ -117,6 +118,7 @@ function entryFor(arg: string | undefined, flags: Flags, corpus: string): Experi
     source,
     configuration,
     configKey: key,
+    cbmVersion: detectCbmVersion(),
     rerunOf: null,
     created: now,
     updated: now,
@@ -393,6 +395,7 @@ async function main(): Promise<number> {
     agent: "claude-code",
     agentModel,
     agentVersion: (await invoker.version()) ?? null,
+    cbmVersion: detectCbmVersion(),
     test: !!entry.testRun || !!flags.test,
     status: "running",
     note: null,

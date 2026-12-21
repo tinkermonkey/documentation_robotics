@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797894257157-x4thi44wn",
+  "changesetName": "extract-6e9d7f0..19b541b",
+  "gitHead": "19b541b2bd3ada41c4ead1885b90908d24a7bcdd",
+  "since": "6e9d7f032f82ee86e5f5576489b936618dfa5d17",
+  "base": "6e9d7f032f82ee86e5f5576489b936618dfa5d17",
+  "layers": null,
+  "writtenAt": "2026-12-21T23:04:18.833Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.detect-cbm-version",
+      "file": "cli/scripts/classify-eval/lib/cbm-version.ts",
+      "symbol": "detectCbmVersion",
+      "name": "detectCbmVersion",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.parse-cbm-version",
+      "file": "cli/scripts/classify-eval/lib/cbm-version.ts",
+      "symbol": "parseCbmVersion",
+      "name": "parseCbmVersion",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.cbm-compatible",
+      "file": "cli/scripts/classify-eval/lib/experiment-registry.ts",
+      "symbol": "cbmCompatible",
+      "name": "cbmCompatible",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.cbm-differs",
+      "file": "cli/scripts/classify-eval/lib/experiment-registry.ts",
+      "symbol": "cbmDiffers",
+      "name": "cbmDiffers",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-compares-with-the-arms-baseline-on-the-same-06cc9474",
+      "file": "cli/tests/unit/scripts/classify-eval-comparison.test.ts",
+      "symbol": "the codebase-memory version of an experiment (#2410) > compares with the arm's baseline on the same version; a named one on another version is allowed",
+      "name": "the codebase-memory version of an experiment (#2410) > compares with the arm's baseline on the same version; a named one on another version is allowed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-is-compatible-when-the-versions-match-or-one-is-215fca46",
+      "file": "cli/tests/unit/scripts/classify-eval-comparison.test.ts",
+      "symbol": "the codebase-memory version of an experiment (#2410) > is compatible when the versions match or one is unknown",
+      "name": "the codebase-memory version of an experiment (#2410) > is compatible when the versions match or one is unknown",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-lists-the-version-and-drops-a-ref-that-only-08b258f6",
+      "file": "cli/tests/unit/scripts/classify-eval-comparison.test.ts",
+      "symbol": "the codebase-memory version of an experiment (#2410) > lists the version and drops a ref that only abbreviates the commit",
+      "name": "the codebase-memory version of an experiment (#2410) > lists the version and drops a ref that only abbreviates the commit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-picks-a-baseline-recorded-later-on-the-f20eeb7e",
+      "file": "cli/tests/unit/scripts/classify-eval-comparison.test.ts",
+      "symbol": "the codebase-memory version of an experiment (#2410) > picks a baseline recorded later on the experiment's version, before an unmarked run made earlier",
+      "name": "the codebase-memory version of an experiment (#2410) > picks a baseline recorded later on the experiment's version, before an unmarked run made earlier",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-picks-the-earliest-complete-baseline-on-the-0990b20e",
+      "file": "cli/tests/unit/scripts/classify-eval-comparison.test.ts",
+      "symbol": "the codebase-memory version of an experiment (#2410) > picks the earliest complete baseline on the experiment's version, never one on another version",
+      "name": "the codebase-memory version of an experiment (#2410) > picks the earliest complete baseline on the experiment's version, never one on another version",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-reads-the-version-from-codebase-memory-mcp-version",
+      "file": "cli/tests/unit/scripts/classify-eval-comparison.test.ts",
+      "symbol": "the codebase-memory version of an experiment (#2410) > reads the version from `codebase-memory-mcp --version`",
+      "name": "the codebase-memory version of an experiment (#2410) > reads the version from `codebase-memory-mcp --version`",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.baseline-of::depends-on::application.applicationfunction.cbm-compatible",
+    "application.applicationfunction.compare::depends-on::application.applicationfunction.cbm-differs",
+    "application.applicationfunction.comparison-report::depends-on::application.applicationfunction.cbm-differs",
+    "application.applicationfunction.detect-cbm-version::depends-on::application.applicationfunction.parse-cbm-version",
+    "application.applicationfunction.run-command::depends-on::application.applicationfunction.detect-cbm-version",
+    "testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-compares-with-the-arms-baseline-on-the-same-06cc9474::tests::application.applicationfunction.comparison-refusal",
+    "testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-is-compatible-when-the-versions-match-or-one-is-215fca46::tests::application.applicationfunction.cbm-compatible",
+    "testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-lists-the-version-and-drops-a-ref-that-only-08b258f6::tests::application.applicationfunction.source-text",
+    "testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-picks-a-baseline-recorded-later-on-the-f20eeb7e::tests::application.applicationfunction.baseline-of",
+    "testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-picks-the-earliest-complete-baseline-on-the-0990b20e::tests::application.applicationfunction.baseline-of",
+    "testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-reads-the-version-from-codebase-memory-mcp-version::tests::application.applicationfunction.detect-cbm-version",
+    "testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-reads-the-version-from-codebase-memory-mcp-version::tests::application.applicationfunction.parse-cbm-version"
+  ],
+  "suggestedDeletes": []
+}

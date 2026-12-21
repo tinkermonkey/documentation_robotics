@@ -1,15 +1,17 @@
 # cascade-baseline-cbm013-6fab409-b6c55a against cascade-baseline-6fab409-25937e
 
-Generated 2026-12-21T21:40:58.547Z by `compare-experiment.ts` from the registry, the prediction files and the judge's verdicts files; no model was called. In every pair the baseline is A and the experiment B: "lost" counts what the experiment got wrong that the baseline got right, "gained" the reverse, and p is the exact two-sided McNemar test on those. Fewer than 6 discordant items are too few to tell. The held-out corpora decide; seen and in-sample corpora are shown apart. How a result is judged: docs/analyzers/EXTRACTION_EVALUATION.md.
+Generated 2026-12-21T22:59:50.167Z by `compare-experiment.ts` from the registry, the prediction files and the judge's verdicts files; no model was called. In every pair the baseline is A and the experiment B: "lost" counts what the experiment got wrong that the baseline got right, "gained" the reverse, and p is the exact two-sided McNemar test on those. Fewer than 6 discordant items are too few to tell. The held-out corpora decide; seen and in-sample corpora are shown apart. How a result is judged: docs/analyzers/EXTRACTION_EVALUATION.md.
 
 - **Experiment:** `cascade-baseline-cbm013-6fab409-b6c55a`: Baseline on codebase-memory 0.13.0 (#2095): the cascade-baseline commit 6fab409 (Tier 0 rules plus Clef, --kind-narrow --tier0) re-recorded with its corpora indexed on CBM 0.13.0, so route-reach is compared on the same CBM version
-- **Baseline:** `cascade-baseline-6fab409-25937e` (the arm's baseline: its earliest complete run with the suggestions on): Baseline: today's extraction cascade (Tier 0 rules plus Clef, --kind-narrow --tier0, the current question set) at origin/main on 2026-12-13, recorded as the baseline for its configuration (#1902)
+- **Baseline:** `cascade-baseline-6fab409-25937e` (named with --baseline): Baseline: today's extraction cascade (Tier 0 rules plus Clef, --kind-narrow --tier0, the current question set) at origin/main on 2026-12-13, recorded as the baseline for its configuration (#1902)
+- **Codebase-memory:** baseline 0.12.1, experiment 0.13.0: **different versions**, so the difference includes the analyzer itself.
 - **Arm:** cloudflare:clef, the default qset, agent model opus. Suggestions: baseline Tier 0 on, kind rule on; experiment Tier 0 on, kind rule on.
 - **Corpora compared:** jaeger-ui, miniflux, umami; the baseline's dr-cli, eshop, fastapi, petclinic, viewer left out (the experiment was not run on them).
 - **Sources:** baseline at `6fab409`, experiment at `6fab409`.
 
 ## Verdict: Can't tell
 
+- The two were indexed on different codebase-memory versions (baseline 0.12.1, experiment 0.13.0): the difference includes the analyzer itself.
 - End to end, held out (jaeger-ui, miniflux, umami): completeness 10.3% -> 11.2% over 107 questions; the experiment lost 4 and gained 5 (p 1.000): no difference shown.
 - Per card, held out (jaeger-ui, miniflux, umami), type accuracy end to end: 80.8% -> 80.8% over 720 cards; the experiment lost 0 and gained 0 (p 1.000): too few to tell; layer accuracy: 83.3% -> 83.3% over 720 cards; the experiment lost 0 and gained 0 (p 1.000): too few to tell.
 

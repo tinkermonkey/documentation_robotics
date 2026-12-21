@@ -40,7 +40,7 @@ export function readForList(dir: string): { entries: ExperimentEntry[]; unreadab
 /** An entry's part: a test run, its arm's baseline, an experiment against one, or one whose arm has no baseline yet. */
 export function roleOf(entries: ExperimentEntry[], e: ExperimentEntry): { role: "test run" | "baseline" | "experiment" | "no baseline yet"; baseline: string | null } {
   if (e.testRun) return { role: "test run", baseline: null };
-  const b = baselineOf(entries, e.configuration);
+  const b = baselineOf(entries, e.configuration, e.cbmVersion);
   if (!b) return { role: "no baseline yet", baseline: null };
   if (b.id === e.id) return { role: "baseline", baseline: null };
   return { role: "experiment", baseline: b.id };
@@ -53,7 +53,7 @@ export function staleness(entries: ExperimentEntry[], e: ExperimentEntry): strin
   const baseline = entries.find((x) => x.id === c.baseline);
   if (!baseline) return `its baseline ${c.baseline} is no longer registered`;
   if (c.baselinePicked === "arm") {
-    const now = baselineOf(entries, e.configuration);
+    const now = baselineOf(entries, e.configuration, e.cbmVersion);
     if (now && now.id !== c.baseline) return `the arm's baseline is now ${now.id}`;
   }
   const changed = [...(entryDigest(e) !== c.inputs?.experiment ? ["the experiment"] : []), ...(entryDigest(baseline) !== c.inputs?.baseline ? ["the baseline"] : [])];
@@ -76,7 +76,8 @@ export function resultOf(entries: ExperimentEntry[], e: ExperimentEntry): string
 /** Where the experiment's code came from: the kind of source, its ref (when it isn't the commit itself) and the commit. */
 export function sourceText(e: ExperimentEntry): string {
   const commit = e.source?.commit ?? "";
-  const ref = e.source?.ref && e.source.ref !== commit ? e.source.ref : null;
+  // a ref that only abbreviates the commit (`--ref 6fab409`) says nothing the commit does not
+  const ref = e.source?.ref && e.source.ref !== commit && !commit.startsWith(e.source.ref) ? e.source.ref : null;
   const where = e.source?.kind === "url" ? e.source.location : ref;
   return `${e.source?.kind ?? "?"}${where ? ` \`${where}\`` : ""} at \`${commit.slice(0, 7)}\``;
 }
@@ -91,6 +92,7 @@ export function configurationText(e: ExperimentEntry): string {
     ...(c.qset ? [`qset ${c.qset}`] : []),
     suggestions,
     `agent ${c.agentModel ?? "unset"}`,
+    ...(e.cbmVersion ? [`codebase-memory ${e.cbmVersion}`] : []),
     `${(c.corpora ?? []).join(", ")}`,
     ...(c.limit ? [`limit ${c.limit}`] : []),
   ].join("; ");

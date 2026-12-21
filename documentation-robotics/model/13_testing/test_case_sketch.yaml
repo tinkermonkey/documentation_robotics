@@ -65138,6 +65138,114 @@ testing.testcasesketch.the-clis-decision-about-overlaps-the-report-gives-the-tru
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-compares-with-the-arms-baseline-on-the-same-06cc9474:
+  id: 4024ac5f-0bfa-4ecf-a4e2-9bfbc78e65f4
+  path: testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-compares-with-the-arms-baseline-on-the-same-06cc9474
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the codebase-memory version of an experiment (#2410) > compares with the arm's baseline on the same version; a named one on another version is allowed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the codebase-memory version of an experiment (#2410) > compares with the arm's baseline on the same version; a named one on another version is allowed
+  metadata:
+    created_at: 2026-12-21T23:03:18.982Z
+    updated_at: 2026-12-21T23:03:18.982Z
+    version: 1
+testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-is-compatible-when-the-versions-match-or-one-is-215fca46:
+  id: 89a6e133-c37a-4e27-a4e1-adbe6dacff16
+  path: testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-is-compatible-when-the-versions-match-or-one-is-215fca46
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the codebase-memory version of an experiment (#2410) > is compatible when the versions match or one is unknown
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the codebase-memory version of an experiment (#2410) > is compatible when the versions match or one is unknown
+  metadata:
+    created_at: 2026-12-21T23:03:18.981Z
+    updated_at: 2026-12-21T23:03:18.981Z
+    version: 1
+testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-lists-the-version-and-drops-a-ref-that-only-08b258f6:
+  id: 621511e3-2f04-423b-8b8c-6954d30e1bcb
+  path: testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-lists-the-version-and-drops-a-ref-that-only-08b258f6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the codebase-memory version of an experiment (#2410) > lists the version and drops a ref that only abbreviates the commit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the codebase-memory version of an experiment (#2410) > lists the version and drops a ref that only abbreviates the commit
+  metadata:
+    created_at: 2026-12-21T23:03:18.982Z
+    updated_at: 2026-12-21T23:03:18.982Z
+    version: 1
+testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-picks-a-baseline-recorded-later-on-the-f20eeb7e:
+  id: 95684d04-35fd-40c1-abaa-873f89e8bdb4
+  path: testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-picks-a-baseline-recorded-later-on-the-f20eeb7e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the codebase-memory version of an experiment (#2410) > picks a baseline recorded later on the experiment's version, before an unmarked run made earlier
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the codebase-memory version of an experiment (#2410) > picks a baseline recorded later on the experiment's version, before an unmarked run made earlier
+  metadata:
+    created_at: 2026-12-21T23:03:18.981Z
+    updated_at: 2026-12-21T23:03:18.981Z
+    version: 1
+testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-picks-the-earliest-complete-baseline-on-the-0990b20e:
+  id: 6eeafe46-ae61-4df0-928c-1e808c245da6
+  path: testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-picks-the-earliest-complete-baseline-on-the-0990b20e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the codebase-memory version of an experiment (#2410) > picks the earliest complete baseline on the experiment's version, never one on another version
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the codebase-memory version of an experiment (#2410) > picks the earliest complete baseline on the experiment's version, never one on another version
+  metadata:
+    created_at: 2026-12-21T23:03:18.981Z
+    updated_at: 2026-12-21T23:03:18.981Z
+    version: 1
+testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-reads-the-version-from-codebase-memory-mcp-version:
+  id: 167189fb-1291-4f16-adc6-95dd9faf9c22
+  path: testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-reads-the-version-from-codebase-memory-mcp-version
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the codebase-memory version of an experiment (#2410) > reads the version from `codebase-memory-mcp --version`
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the codebase-memory version of an experiment (#2410) > reads the version from `codebase-memory-mcp --version`
+  metadata:
+    created_at: 2026-12-21T23:03:18.981Z
+    updated_at: 2026-12-21T23:03:18.981Z
+    version: 1
 testing.testcasesketch.the-commands-list-json-gives-the-same-list-without-tokens:
   id: 8c385564-75fd-4849-8a5f-9319dfed41f2
   path: testing.testcasesketch.the-commands-list-json-gives-the-same-list-without-tokens
