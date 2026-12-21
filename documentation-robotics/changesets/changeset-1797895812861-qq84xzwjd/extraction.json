@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797895812861-qq84xzwjd",
+  "changesetName": "as-built-2418",
+  "gitHead": "b07c26b04b6b371ab7680b1cfbd75878d23ef958",
+  "since": "e4ff2349dbd6ae9fcb8df3122f1d971928773851",
+  "base": "e4ff2349dbd6ae9fcb8df3122f1d971928773851",
+  "layers": null,
+  "writtenAt": "2026-12-21T23:30:14.846Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2418-a-landed-plan-against-its-recorded-as-built-113df766",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2418: a landed plan against its recorded as-built says the record holds nothing to compare, and names the call that checks the plan now",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2418: a landed plan against its recorded as-built says the record holds nothing to compare, and names the call that checks the plan now",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.move-uncompared-links::accesses::data-model.objectschema.changeset-verify-verify-report",
+    "application.applicationfunction.verify-changeset-in-model::depends-on::application.applicationfunction.move-uncompared-links"
+  ],
+  "suggestedDeletes": []
+}

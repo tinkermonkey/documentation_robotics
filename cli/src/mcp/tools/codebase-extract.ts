@@ -671,6 +671,10 @@ const inputSchema = {
 };
 
 type RawCodebaseExtractArgs = z.infer<z.ZodObject<typeof inputSchema>>;
+/** The one step that checks a plan that already landed: its as-built record's changes are in the base, so a comparison with the record reads nothing (#2418). */
+const LANDED_PLAN_CHECK = (plan: string): string =>
+  `To check '${plan}' now that it has landed: codebase_index, then changeset_verify with changeset: "${plan}" and against: {code: true}. The plan's as-built record holds nothing left to compare, so verifying against it checks nothing`;
+
 /** The call's arguments once acceptLinks is read as a list of items (see {@link normalizeAcceptLinks}). */
 export type CodebaseExtractArgs = Omit<RawCodebaseExtractArgs, "acceptLinks" | "acceptDeletes"> & { acceptLinks?: AcceptLinkItem[]; acceptDeletes?: AcceptDeleteItem[] };
 
@@ -3660,6 +3664,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         if (found.status !== "staged") {
           throw new CLIError(`codebase_extract: plan '${found.name}' is ${found.status}, not staged: there is nothing left to compare the build with`, ErrorCategory.USER, [
             "Name a staged plan, or leave plan out",
+            ...(found.status === "committed" ? [LANDED_PLAN_CHECK(found.name)] : []),
           ]);
         }
         if (changeset?.id === found.id || (!changeset && args.changeset === found.name)) {
@@ -3701,12 +3706,15 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const base = isRecord ? changeset.name : `${changeset.name}-as-built`;
         let again = isRecord ? `${base}-2` : base;
         for (let n = isRecord ? 3 : 2; await manager.load(again); n++) again = `${base}-${n}`;
-        const planArg = isRecord ? "" : `, plan: "${changeset.name}"`;
+        // A landed plan can't be named as plan (#2418): it's committed, so there is nothing left to compare a build with. Its check is against the code.
+        const planArg = isRecord || changeset.status === "committed" ? "" : `, plan: "${changeset.name}"`;
         throw new CLIError(`Changeset '${changeset.name}' is ${changeset.status} and can't take the extraction`, ErrorCategory.USER, [
           isRecord
             ? `To read the code as it is now, run codebase_extract again with changeset: "${again}"${since ? ` and since: "${since}"` : ""}: '${changeset.name}' stays as the record of what was read when it was made, so a run into it would stage nothing new`
-            : `A ${changeset.status} plan is not where an extraction is read into. To read the code as it is now, run codebase_extract again with changeset: "${again}"${planArg}${since ? `, since: "${since}"` : ""}: that is the as-built record the plan is checked against`,
+            : `A ${changeset.status} plan is not where an extraction is read into. To read the code as it is now, run codebase_extract again with changeset: "${again}"${planArg}${since ? `, since: "${since}"` : ""}: ${changeset.status === "committed" ? "a new as-built record of the code, read with no plan to compare (a landed plan is not a plan to name)" : "that is the as-built record the plan is checked against"}`,
           "Then changeset_verify against that new changeset, and changeset_adopt_source_references from it: its references are read from the code as it stands, not from the older record",
+          ...(!isRecord && changeset.status === "committed" ? [LANDED_PLAN_CHECK(changeset.name)] : []),
+          ...(isRecord && changeset.verifies ? [LANDED_PLAN_CHECK((await manager.load(changeset.verifies))?.name ?? changeset.verifies)] : []),
         ]);
       }
       // A plan is never the as-built side (#2050): staging into it would declare it a verification record and drop what it plans from what can land.

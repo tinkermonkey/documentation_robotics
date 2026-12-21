@@ -759,6 +759,23 @@ describe("changeset_verify fix wave 3 (FINDINGS-ROUND2.md)", () => {
     expect(report.alreadyInBase.elements).toBeGreaterThan(0);
   });
 
+  it("#2418: a landed plan against its recorded as-built says the record holds nothing to compare, and names the call that checks the plan now", async () => {
+    await stageShapedPlan();
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+    const plan = (await manager.load("graph-degree-plan"))!;
+    const id = await createAsBuilt("landing-as-built");
+    await writeExtractionRecord(id, { cards: CARDS });
+    await add({ layer: "application", type: "applicationfunction", name: "graph-node-degree-computation", sourceFile: GRAPH_DEGREE, sourceSymbol: "computeNodeDegrees", sourceProvenance: "extracted" });
+    await manager.declarePurpose("landing-as-built", { purpose: "verification", verifies: plan.id });
+    await ok(await changesetCommitHandler({ changeset: "graph-degree-plan", rootPath }));
+    const report = await ok(await changesetVerifyHandler({ changeset: "graph-degree-plan", against: { changeset: "landing-as-built" }, rootPath }));
+    const notes = report.notes.join(" ");
+    expect(notes).toContain("holds nothing to compare");
+    expect(notes).toContain("against: {code: true}");
+    expect(notes).toContain("codebase_index");
+    expect(report.confidence.level).toBe("low");
+  });
+
   it("#2175: an element sourced to a file the range changed that neither record touches is listed to check", async () => {
     await stageShapedPlan();
     // A modelled element the plan never touches, sourced to a file the build changes.
