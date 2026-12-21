@@ -1128,6 +1128,66 @@ describe("verifyAgainstCode (#1465)", () => {
   });
 });
 
+describe("verifyAgainstCode for links the code graph can't see (#2102)", () => {
+  const VIEW = "ux.view.orders";
+  const SUB = "ux.subview.empty-state";
+  const HOOK = "ux.dataconfig.use-things";
+  const FN = "application.applicationfunction.caller";
+  const found = async (sites: Array<{ file: string; symbol: string }>) =>
+    sites.map((s) => ({ exact: { file: s.file, symbol: s.symbol, line: 1 }, elsewhere: [] }));
+  const none = async (pairs: unknown[]) => pairs.map(() => null);
+  const plan = () =>
+    planFromChangeset(
+      changeset("ui-plan", [
+        addEl(VIEW, { file: "ux/Orders.tsx", symbol: "Orders" }),
+        addEl(SUB, { file: "ux/EmptyState.tsx", symbol: "EmptyState" }),
+        addEl(HOOK, { file: "ux/hooks.ts", symbol: "useThings" }),
+        addEl(FN, { file: "ux/Caller.tsx", symbol: "Caller" }),
+        addRel(VIEW, "composes", SUB),
+        addRel(FN, "binds-to", HOOK),
+      ])
+    );
+
+  it("lists a link no code edge maps to as not checked, not as reach none", async () => {
+    const coverage = {
+      relationship: (_s: unknown, predicate: string) =>
+        predicate === "composes" ? { observable: false, reason: "the cbm edge mapping turns no code edge into ux.view composes ux.subview" } : { observable: true },
+    };
+    const report = await verifyAgainstCode(plan(), { symbols: found, paths: none }, { coverage: coverage as never });
+    expect(report.relationshipsNotChecked.filter((n) => n.planned.predicate === "composes")).toEqual([
+      expect.objectContaining({ planned: expect.objectContaining({ source: VIEW, target: SUB }), reason: expect.stringContaining("turns no code edge") }),
+    ]);
+    expect(report.relationships.map((r) => r.planned.predicate)).not.toContain("composes");
+    expect(report.summary.relationships.notChecked).toBeGreaterThanOrEqual(1);
+  });
+
+  it("still probes a link only a call suggests, and reads a found path as evidence", async () => {
+    const coverage = { relationship: () => ({ observable: false, inferredFromCall: true, reason: "a guess from a call" }) };
+    const report = await verifyAgainstCode(plan(), {
+      symbols: found,
+      paths: async (pairs) => pairs.map((p) => [`${p.from.file}#${p.from.symbol}`, `${p.to.file}#${p.to.symbol}`]),
+    }, { coverage: coverage as never });
+    expect(report.summary.relationships).toMatchObject({ direct: 2, none: 0, notChecked: 0 });
+  });
+
+  it("marks a link to a hook not checked when no call path is found, since the graph holds no calls to hooks", async () => {
+    const report = await verifyAgainstCode(plan(), { symbols: found, paths: none });
+    const hook = report.relationshipsNotChecked.find((n) => n.planned.target === HOOK);
+    expect(hook?.reason).toContain("hook");
+    expect(report.relationships.find((r) => r.planned.target === HOOK)).toBeUndefined();
+    // A non-hook link with no path stays none.
+    expect(report.relationships.find((r) => r.planned.target === SUB)).toMatchObject({ reach: "none" });
+  });
+
+  it("keeps a hook link's call path when one is found", async () => {
+    const report = await verifyAgainstCode(plan(), {
+      symbols: found,
+      paths: async (pairs) => pairs.map((p) => [`${p.from.file}#${p.from.symbol}`, `${p.to.file}#${p.to.symbol}`]),
+    });
+    expect(report.relationships.find((r) => r.planned.target === HOOK)).toMatchObject({ reach: "direct" });
+  });
+});
+
 describe("verifyAgainstCode for a change the code graph can't read (#1965)", () => {
   const ROLE = "technology.node.web-role";
   const WORKFLOW = "technology.node.deploy-workflow";

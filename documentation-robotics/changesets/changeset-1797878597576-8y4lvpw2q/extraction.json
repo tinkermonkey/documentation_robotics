@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797878597576-8y4lvpw2q",
+  "changesetName": "extract-2102-as-built",
+  "gitHead": "70455d7380aea28d25ebc57e50839eb0ed3298a7",
+  "since": "origin/main",
+  "base": "54ffb6dd842ceb7bb10e94aef18c821f641c9ca2",
+  "layers": null,
+  "writtenAt": "2026-12-21T18:43:19.850Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-keeps-a-hook-links-call-path-when-one-is-2f6d6a17",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "verifyAgainstCode for links the code graph can't see (#2102) > keeps a hook link's call path when one is found",
+      "name": "verifyAgainstCode for links the code graph can't see (#2102) > keeps a hook link's call path when one is found",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-lists-a-link-no-code-edge-maps-to-as-not-a481a152",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "verifyAgainstCode for links the code graph can't see (#2102) > lists a link no code edge maps to as not checked, not as reach none",
+      "name": "verifyAgainstCode for links the code graph can't see (#2102) > lists a link no code edge maps to as not checked, not as reach none",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-marks-a-link-to-a-hook-not-checked-when-599860c8",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "verifyAgainstCode for links the code graph can't see (#2102) > marks a link to a hook not checked when no call path is found, since the graph holds no calls to hooks",
+      "name": "verifyAgainstCode for links the code graph can't see (#2102) > marks a link to a hook not checked when no call path is found, since the graph holds no calls to hooks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-still-probes-a-link-only-a-call-suggests-c2a7f8dd",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "verifyAgainstCode for links the code graph can't see (#2102) > still probes a link only a call suggests, and reads a found path as evidence",
+      "name": "verifyAgainstCode for links the code graph can't see (#2102) > still probes a link only a call suggests, and reads a found path as evidence",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.verify-against-code::accesses::application.dataobject.extraction-coverage",
+    "testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-keeps-a-hook-links-call-path-when-one-is-2f6d6a17::tests::application.applicationfunction.verify-against-code",
+    "testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-lists-a-link-no-code-edge-maps-to-as-not-a481a152::tests::application.applicationfunction.verify-against-code",
+    "testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-marks-a-link-to-a-hook-not-checked-when-599860c8::tests::application.applicationfunction.verify-against-code",
+    "testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-still-probes-a-link-only-a-call-suggests-c2a7f8dd::tests::application.applicationfunction.verify-against-code"
+  ],
+  "suggestedDeletes": []
+}
