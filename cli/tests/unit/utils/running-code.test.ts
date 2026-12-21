@@ -103,10 +103,10 @@ describe("installedChangedSince and watchRunningCode: only a change since the st
 });
 
 describe("restartAdvice", () => {
-  it("names dr serve --stop for the central process, and a reconnect for an in-process dr MCP server", () => {
+  it("names dr serve --restart for the central process, and a reconnect for an in-process dr MCP server", () => {
     expect(restartAdvice({})).toBe(RESTART_DR_PROCESS);
     expect(restartAdvice({ DR_MCP_IN_PROCESS: "1" })).toBe(RESTART_IN_PROCESS);
-    expect(RESTART_IN_PROCESS).toContain("dr serve --stop does not reach it");
+    expect(RESTART_IN_PROCESS).toContain("dr serve --restart does not reach it");
   });
 
   it("names the in-process restart when this dr mcp serves in process because it is not the installed dr (#2042)", () => {
@@ -225,7 +225,7 @@ describe("the write guard", () => {
     // The CLI command that finishes the write comes first; the restart is named too, and says what it stops.
     const { suggestions, restart } = refusal as RunningCodeChangedError;
     expect(suggestions?.[0]).toContain("dr changeset apply <name>");
-    expect(suggestions?.[1]).toContain("dr serve --stop");
+    expect(suggestions?.[1]).toContain("dr serve --restart");
     expect(restart).toBe(RESTART_DR_PROCESS);
     await expect(assertRunningCodeInstalled(10_000_000)).rejects.toBeInstanceOf(RunningCodeChangedError);
     expect(checks).toBe(1);
@@ -297,8 +297,8 @@ describe("the write guard", () => {
     }
   });
 
-  it("keeps dr serve --stop first for the same version installed or built again, which no handover moves a session off", () => {
-    expect(restartAdvice({}, { reason: "rewritten" })).toContain("`dr serve --stop` stops it");
+  it("names dr serve --restart for the same version installed or built again, which no version compare moves a session off", () => {
+    expect(restartAdvice({}, { reason: "rewritten" })).toContain("a process on the rebuilt CLI");
     expect(restartAdvice({}, { reason: "version" })).toBe(RESTART_DR_PROCESS);
     expect(restartAdvice({}, null)).toBe(RESTART_DR_PROCESS);
   });

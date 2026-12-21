@@ -467,8 +467,10 @@ says how to ask for the other.
   model, and restarts itself once no tab or DrBot turn uses it. The fix is to get onto a process
   on the installed CLI, not to update the CLI: the next tool call of a `dr mcp` session started
   after the upgrade is handed to one, and the old process keeps serving its open tabs until they
-  close (`dr serve --stop` would stop the process every session shares). Until then a refused
-  write names the installed CLI's command that finishes it (`dr add`, `dr relationship add`,
+  close. `dr serve --restart` moves the shared process itself onto the installed CLI: it finishes
+  what is in flight and hands its port and token over, and every session reconnects
+  (`dr serve --stop` would end every session's tabs and DrBot turns). Until then a refused
+  write names the process and the installed CLI's command that finishes it (`dr add`, `dr relationship add`,
   `dr changeset apply`), and `changeset_commit_preview` answers: it writes nothing.
 - `changesets`: the active changeset (in this checkout: see [The changeset's intent](#the-changesets-intent)
   for the per-checkout marker) and the staged ones, with change counts by operation,

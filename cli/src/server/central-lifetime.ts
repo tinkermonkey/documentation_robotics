@@ -112,8 +112,8 @@ export function centralStaleReason(activity: CentralActivity, drift: RunningCode
 export function staleKeptNotice(drift: RunningCodeDrift): string {
   return (
     `${describeRunningCodeDrift(drift)}. It was started attached or with its own options, so it does not restart ` +
-    "itself, and it refuses to write the model until it is restarted: stop it (dr serve --stop, or Ctrl-C in its " +
-    "terminal) and start it again with the same options"
+    "itself, and it refuses to write the model until it is restarted: dr serve --restart moves it onto the installed " +
+    "CLI with the same options once nothing is in flight (attached to a terminal: Ctrl-C there, and start it again)"
   );
 }
 

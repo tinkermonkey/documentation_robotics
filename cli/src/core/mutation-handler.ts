@@ -15,6 +15,7 @@ import { stagedAddKeysOf } from "./relationship-staging.js";
 import { StagingAreaManager } from "./staging-area.js";
 import { CLIError } from "../utils/errors.js";
 import { ChangesetOnlyError } from "./changeset-only-guard.js";
+import { RunningCodeChangedError } from "../utils/running-code.js";
 import { trackModelWrite } from "./model-write-tracker.js";
 import { getErrorMessage } from "../utils/errors.js";
 import type { Changeset, StagedChange } from "./changeset.js";
@@ -489,6 +490,8 @@ export class MutationHandler {
       if (error instanceof ChangesetOnlyError) throw error;
       // A save refused to keep a layer file's content: its own message and suggestions say what to do
       if (error instanceof LayerFileConflictError) throw error;
+      // A DR process on old code refusing the write: its own message names the process and the restart, not the disk (#2365)
+      if (error instanceof RunningCodeChangedError) throw error;
       throw new CLIError(
         `Failed to persist changes: ${getErrorMessage(error)}`,
         1,

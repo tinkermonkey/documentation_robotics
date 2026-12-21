@@ -289,7 +289,7 @@ describe("ensureCentralServer", () => {
     expect(kept.started).toBe(false);
     expect(kept.notice).toContain("older than this CLI (1.0.0)");
     expect(kept.notice).toContain("started attached (dr serve --foreground) or with its own options");
-    expect(kept.notice).toContain("dr serve --stop");
+    expect(kept.notice).toContain("dr serve --restart");
     expect(alive.has(attached)).toBe(true);
     expect(existsSync(serverStartingPath(farm.root, env))).toBe(false);
   });

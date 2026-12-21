@@ -386,7 +386,7 @@ export type ServerSection = ServerProcessInfo &
         /**
          * The CLI on disk changed after this server process started (another version, or the same
          * version installed or built again), so the session is still talking to the old code. Fixed
-         * by restarting the DR process (dr serve --stop), not by updating the CLI.
+         * by restarting the DR process (dr serve --restart), not by updating the CLI.
          */
         status: "stale";
         version: string;
@@ -435,7 +435,7 @@ async function collectServerSection(ctx: StatusContext): Promise<ServerSection> 
   // How to make the tools answer from this checkout's code: the plugin starts the installed `dr`.
   const runBuild =
     `To run this checkout's build instead: npm run build, then npm install -g . in ${checkoutCode.path} ` +
-    "(that replaces the installed dr for every session and project), then restart the DR process (dr serve --stop) and reconnect the dr tools. " +
+    "(that replaces the installed dr for every session and project), then run dr serve --restart (it hands the shared DR process over without cutting other sessions' work). " +
     `Or, without touching the installed dr, point the client's dr MCP server at \`node ${path.join(checkoutCode.path, "dist", "cli.js")} mcp\`: a dr mcp that is not the installed dr serves in process with this checkout's own code.`;
   if (order > 0 || (order === 0 && newerCommit)) {
     const why =
@@ -536,7 +536,7 @@ async function collectInstalledServer(ctx: StatusContext): Promise<ServerSection
     ...processInfo,
     installed: { version: installed.version, spec: installed.spec },
     ...(drift.reason === "rewritten" ? { changedAt: drift.changedAt } : {}),
-    note: `${describeRunningCodeDrift(drift)}. ${restartServer(drift)} to use the installed one.`,
+    note: `${describeRunningCodeDrift(drift)}. ${restartServer(drift)}.`,
   };
 }
 

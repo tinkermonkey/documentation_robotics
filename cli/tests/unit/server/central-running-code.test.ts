@@ -77,7 +77,7 @@ describe("the central process and the installed CLI", () => {
         const body = (await response.json()) as { error: string; restart?: string };
         expect(body.error).toContain("runs CLI 0.8.0, and CLI 0.9.0 is installed now");
         expect(body.error).toContain("Nothing was written");
-        expect(body.restart).toContain("dr serve --stop");
+        expect(body.restart).toContain("dr serve --restart");
 
         expect((await new StagedChangesetStorage(rootPath).load(id))?.status).toBe("staged");
         const layer = await (await Model.load(rootPath, { lazyLoad: false })).getLayer("motivation");
