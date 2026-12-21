@@ -2,14 +2,14 @@
  * The cbm node mapping's `evidence_fields` must name only properties codebase-memory-mcp (CBM)
  * actually sets on that label. Before #1598 they named `fan_in`, `visibility`, `interfaces` and
  * others CBM never writes, so the fields were always empty. The vocabulary is recorded from
- * `get_graph_schema` with diagnostics: "full" in tests/fixtures/cbm-0.12.1/graph-schema.properties.json.
+ * `get_graph_schema` with diagnostics: "full" in tests/fixtures/cbm-0.13.0/graph-schema.properties.json.
  */
 import { describe, it, expect } from "bun:test";
 import { readFileSync } from "fs";
 import { resolve } from "path";
 import { CARD_LABELS } from "@/analyzers/cards/build";
 
-const vocabulary = JSON.parse(readFileSync(resolve(import.meta.dir, "../../fixtures/cbm-0.12.1/graph-schema.properties.json"), "utf-8")) as {
+const vocabulary = JSON.parse(readFileSync(resolve(import.meta.dir, "../../fixtures/cbm-0.13.0/graph-schema.properties.json"), "utf-8")) as {
   nodes: Record<string, string[]>;
 };
 const nodeMapping = JSON.parse(readFileSync(resolve(import.meta.dir, "../../../../spec/analyzers/cbm/node-mapping.json"), "utf-8")) as {

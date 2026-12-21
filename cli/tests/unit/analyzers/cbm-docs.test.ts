@@ -2,9 +2,9 @@
  * Documentation evidence from CBM: decision records (ADR nodes, SUPERSEDES) and doc sections
  * (Section nodes, MENTIONS, REFERENCES_FILE), read by extraction and planned into cards.
  *
- * The graph is CBM 0.12.1's own answers for tests/fixtures/cbm-docs-repo (four decision records,
+ * The graph is CBM 0.13.0's own answers for tests/fixtures/cbm-docs-repo (four decision records,
  * the second superseded by the third, the fourth only proposed; a README whose sections name the
- * code), recorded by tests/fixtures/cbm-0.12.1/record-cbm-docs-repo.ts and replayed here through
+ * code), recorded by tests/fixtures/cbm-0.13.0/record-cbm-docs-repo.ts and replayed here through
  * the analyzer's real CbmTools and card graph.
  */
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
@@ -33,7 +33,7 @@ const createCodebaseExtractHandler: typeof createRealCodebaseExtractHandler = (d
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 
-const FIXTURE = resolve(import.meta.dir, "../../fixtures/cbm-0.12.1/cbm-docs-repo.responses.json");
+const FIXTURE = resolve(import.meta.dir, "../../fixtures/cbm-0.13.0/cbm-docs-repo.responses.json");
 const RECORDING = JSON.parse(readFileSync(FIXTURE, "utf-8")) as {
   project: string;
   calls: Array<{ tool: string; args: Record<string, unknown>; response: unknown }>;
@@ -137,7 +137,8 @@ describe("doc sections (CBM Section, MENTIONS, REFERENCES_FILE)", () => {
       {
         doc: "README.md",
         section: "Placing orders",
-        lines: "6-7",
+        // CBM 0.13.0 ends a section at the line before the next heading (0.12.1: at its last text line).
+        lines: "6-10",
         excerpt: "`OrderService.placeOrder` validates the total and hands the order to `OrderStore`. Totals must be positive. See [the service](src/orders.ts).",
         via: "mentions",
       },

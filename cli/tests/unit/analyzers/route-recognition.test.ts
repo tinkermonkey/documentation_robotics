@@ -145,3 +145,38 @@ const listUsers = createRoute({ method: 'get', path: '/users', responses: {} });
     expect(unread.defaulted).toEqual(["operationId", "summary", "tags"]);
   });
 });
+
+describe("a route's card says what the graph shows, and suggests only what the schema takes (#2030, #2116)", () => {
+  it("an ANY-method route a handler serves carries no http_method from the code (the schema has no ANY)", async () => {
+    const root = project({});
+    const routes = [route("ANY", "/fever/", "src/server.ts")];
+    const extraction = await collectExtraction(graph(["src/server.ts"], routes, [["p.src.server.feverHandler", "__route__ANY__/fever/"]]), CONFIG, "cbm", { sourceRoot: root });
+    const [s] = extraction.symbols;
+    expect(s.unhandled).toBeUndefined();
+    const derived = deriveAttributes("api", "operation", s);
+    expect(derived.facts).not.toHaveProperty("http_method");
+    expect(derived.facts).toMatchObject({ http_path: "/fever/" });
+    expect(derived.defaults.summary).toBe("/fever/");
+  });
+
+  it("a route only an OpenAPI file declares, or another host's, is an unhandled card with no suggestion, and says why", async () => {
+    const root = project({});
+    const routes = [
+      route("GET", "/declared", "api/openapi.yaml", { source: "openapi" }),
+      route("GET", "/their/api", "src/client.ts", { external: "true" }),
+      route("GET", "/served", "src/server.ts"),
+    ];
+    const extraction = await collectExtraction(graph(["src/server.ts"], routes), CONFIG, "cbm", { sourceRoot: root });
+    const by = new Map(extraction.symbols.map((s) => [s.card.name, s]));
+    expect(by.get("__route__GET__/declared")).toMatchObject({ unhandled: true, declaredAs: "openapi" });
+    expect(by.get("__route__GET__/declared")?.tier0).toBeNull();
+    expect(by.get("__route__GET__/their/api")).toMatchObject({ unhandled: true, declaredAs: "external" });
+    expect(by.get("__route__GET__/served")?.tier0?.kind).toBe("decide");
+  });
+
+  it("even a route with a HANDLES edge is not served when the graph marks it external or openapi-only (as verify reads it)", () => {
+    const node = (props: Record<string, unknown>): any => ({ qualified_name: "__route__GET__/x", file_path: "src/a.ts", properties: { handler_name: "p.h", ...props } });
+    expect(isServedRoute(node({ external: "true" }))).toBe(false);
+    expect(isServedRoute(node({ source: "openapi" }))).toBe(false);
+  });
+});
