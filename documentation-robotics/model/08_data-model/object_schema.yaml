@@ -3268,6 +3268,24 @@ data-model.objectschema.changeset-adopt-source-references-args:
     created_at: 2026-11-20T15:05:14.135Z
     updated_at: 2026-11-20T15:05:14.135Z
     version: 1
+data-model.objectschema.changeset-adopt-unplanned-args:
+  id: 053ffce2-3327-476b-8840-40b60a1d5be3
+  path: data-model.objectschema.changeset-adopt-unplanned-args
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ChangesetAdoptUnplannedArgs
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/changeset-adopt-unplanned.ts
+        symbol: ChangesetAdoptUnplannedArgs
+  metadata:
+    created_at: 2026-12-21T18:31:50.806Z
+    updated_at: 2026-12-21T18:31:50.806Z
+    version: 1
 data-model.objectschema.changeset-arg-options:
   id: 0843e3b3-6cdf-4534-99ed-caf38318fe4d
   path: data-model.objectschema.changeset-arg-options

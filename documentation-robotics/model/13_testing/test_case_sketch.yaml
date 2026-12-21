@@ -8497,6 +8497,96 @@ testing.testcasesketch.changeset-adopt-source-references-without-against-1742-wi
     created_at: 2026-12-15T15:08:53.248Z
     updated_at: 2026-12-15T15:08:53.248Z
     version: 1
+testing.testcasesketch.changeset-adopt-unplanned-2064-files-narrows-the-elements-and-a-link-goes-only-with-the-elements-cbfde0bd:
+  id: f24171f6-788f-43be-9aed-630807a05fc5
+  path: testing.testcasesketch.changeset-adopt-unplanned-2064-files-narrows-the-elements-and-a-link-goes-only-with-the-elements-cbfde0bd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_unplanned (#2064) > files narrows the elements, and a link goes only with the elements taken
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: changeset_adopt_unplanned (#2064) > files narrows the elements, and a link goes only with the elements taken
+  metadata:
+    created_at: 2026-12-21T18:58:38.408Z
+    updated_at: 2026-12-21T18:58:38.408Z
+    version: 1
+testing.testcasesketch.changeset-adopt-unplanned-2064-needs-against:
+  id: 59a7e3c4-5366-4925-b9a9-15b6839e60f6
+  path: testing.testcasesketch.changeset-adopt-unplanned-2064-needs-against
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_unplanned (#2064) > needs against
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: changeset_adopt_unplanned (#2064) > needs against
+  metadata:
+    created_at: 2026-12-21T18:58:38.408Z
+    updated_at: 2026-12-21T18:58:38.408Z
+    version: 1
+testing.testcasesketch.changeset-adopt-unplanned-2064-previews-without-confirm-and-stages-nothing:
+  id: cf4a1f63-d674-458f-ac9c-b85bee6b03a9
+  path: testing.testcasesketch.changeset-adopt-unplanned-2064-previews-without-confirm-and-stages-nothing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_unplanned (#2064) > previews without confirm and stages nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: changeset_adopt_unplanned (#2064) > previews without confirm and stages nothing
+  metadata:
+    created_at: 2026-12-21T18:58:38.408Z
+    updated_at: 2026-12-21T18:58:38.408Z
+    version: 1
+testing.testcasesketch.changeset-adopt-unplanned-2064-says-so-when-the-filters-pick-nothing:
+  id: 0e7451ac-2eda-4a62-b3cc-28fa321ef9d0
+  path: testing.testcasesketch.changeset-adopt-unplanned-2064-says-so-when-the-filters-pick-nothing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_unplanned (#2064) > says so when the filters pick nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: changeset_adopt_unplanned (#2064) > says so when the filters pick nothing
+  metadata:
+    created_at: 2026-12-21T18:58:38.408Z
+    updated_at: 2026-12-21T18:58:38.408Z
+    version: 1
+testing.testcasesketch.changeset-adopt-unplanned-2064-with-confirm-stages-the-elements-and-links-into-the-plan-and-3f7a710a:
+  id: 05193cb7-7174-44cf-921e-e2f18a38393b
+  path: testing.testcasesketch.changeset-adopt-unplanned-2064-with-confirm-stages-the-elements-and-links-into-the-plan-and-3f7a710a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_unplanned (#2064) > with confirm stages the elements and links into the plan and activates it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: changeset_adopt_unplanned (#2064) > with confirm stages the elements and links into the plan and activates it
+  metadata:
+    created_at: 2026-12-21T18:58:38.408Z
+    updated_at: 2026-12-21T18:58:38.408Z
+    version: 1
 testing.testcasesketch.changeset-brief-after-the-base-changes-under-the-plan-dogfood-bug-6-counts-staged-adds-the-base-46c5a9e9:
   id: c2efaed5-615d-42b6-8bff-1727dbc9480c
   path: testing.testcasesketch.changeset-brief-after-the-base-changes-under-the-plan-dogfood-bug-6-counts-staged-adds-the-base-46c5a9e9
@@ -67891,6 +67981,24 @@ testing.testcasesketch.two-branches-extending-one-staged-changeset-1705-reads-an
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.unreferenced-planned-adds-with-updates-2070-lists-an-update-with-no-source-file-not-one-that-has-it-5d4ad2bc:
+  id: ca177447-ade0-4e49-a75f-e01afe4da4bf
+  path: testing.testcasesketch.unreferenced-planned-adds-with-updates-2070-lists-an-update-with-no-source-file-not-one-that-has-it-5d4ad2bc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: unreferencedPlannedAdds with updates (#2070) > lists an update with no source file, not one that has it or an intent element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/unreferenced-updates.test.ts
+        symbol: unreferencedPlannedAdds with updates (#2070) > lists an update with no source file, not one that has it or an intent element
+  metadata:
+    created_at: 2026-12-21T18:58:38.406Z
+    updated_at: 2026-12-21T18:58:38.406Z
     version: 1
 testing.testcasesketch.unverifiable-classification-does-not-take-a-chained-call-for-a-header-and-finds-a-header-with-24a87268:
   id: e94f0117-e49d-4632-b924-b237e9594160
