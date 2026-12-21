@@ -26,7 +26,7 @@
  */
 
 import type { BuiltSide, MatchKind, Plan, PlannedElementChange, VerifyElement } from "./changeset-verify.js";
-import { cleanFile, elementLocations, elementRouteKey, routeKey, slugReadsAsRoute } from "./code-matcher.js";
+import { cleanFile, elementLocations, elementRouteKey, routeKey, slugReadsAsRoute, testTitleMatches } from "./code-matcher.js";
 
 /** What a planned element was paired with. */
 export interface ElementPairing {
@@ -45,6 +45,11 @@ export interface ElementPairing {
    * the build of the plan's one sketch, so none of them is an unplanned change.
    */
   group?: string[];
+  /**
+   * A test sketch paired with a built one only because they share a test file (the plan's sketch may
+   * span several cases): its name and reference say nothing of the case, so none is offered to copy.
+   */
+  fileOnly?: boolean;
 }
 
 export interface ElementMatching {
@@ -189,6 +194,8 @@ interface Tier {
   reason: (planned: VerifyElement, candidate: VerifyElement) => string;
   match: MatchKind;
   bySource?: boolean;
+  /** Paired by a shared file alone (see ElementPairing.fileOnly). */
+  fileOnly?: boolean;
   /** Several candidates: pick the one most like the plan's, when it stands clearly ahead. */
   rank?: (planned: VerifyElement, candidate: VerifyElement) => number;
   minRank?: number;
@@ -255,9 +262,19 @@ export function matchPlannedElements(plan: Plan, built: BuiltSide, options: Matc
         bySource: true,
       },
       {
-        test: (p, c) => p.layer === c.layer && sameType(p, c) && sharesSourceFile(p, c),
-        reason: (p, c) => `same layer and type, shares source file ${sharedSourceFiles(p, c).join(", ")}`,
+        // A test sketch names its case by title: the case's own, or one under suites the sketch leaves out, or an each-template (#2245).
+        test: (p, c) => isSketch(p) && p.layer === c.layer && sameType(p, c) && sharedTitles(p, c).length > 0,
+        reason: (p, c) => `same test file, and the sketch's title reads as the case's (${sharedTitles(p, c).join("; ")})`,
         match: "probable",
+        bySource: true,
+      },
+      {
+        test: (p, c) => p.layer === c.layer && sameType(p, c) && sharesSourceFile(p, c),
+        reason: (p, c) =>
+          `same layer and type, shares source file ${sharedSourceFiles(p, c).join(", ")}` +
+          (isSketch(p) ? "; a test sketch may span several cases, so neither its name nor its reference is offered to change" : ""),
+        match: "probable",
+        fileOnly: true,
         rank: likeness,
         minRank: FILE_PICK_MIN,
       }
@@ -349,6 +366,7 @@ export function matchPlannedElements(plan: Plan, built: BuiltSide, options: Matc
             ? `${tier.reason(planned, candidate)}, but ${sharers.map((o) => o.id).join(", ")} name${sharers.length === 1 ? "s" : ""} it too: confirm which is which`
             : tier.reason(planned, candidate),
           ...(tier.bySource ? { bySource: true } : {}),
+          ...(tier.fileOnly && isSketch(planned) ? { fileOnly: true } : {}),
         });
         ambiguous.delete(planned.id);
       } else if (!ambiguous.has(planned.id)) {
@@ -375,7 +393,65 @@ export function matchPlannedElements(plan: Plan, built: BuiltSide, options: Matc
     });
     ambiguous.delete(planned.id);
   }
+  // A planned test sketch that names a describe block, built as the cases in it: the group is the match (#2245).
+  for (const planned of pending) {
+    if (pairs.has(planned.id)) continue;
+    const group = groupSuiteSketches(planned, built.elements, claimed, (c) => canBeBuildOf(planned, c));
+    if (!group) continue;
+    for (const id of group.ids) claimed.add(id);
+    pairs.set(planned.id, {
+      built: group.ids[0],
+      match: "probable",
+      reason: `a planned sketch of the suite "${group.suite}" in ${group.file}, built as ${group.ids.length} case sketch(es) under it (${group.ids.slice(0, 5).join(", ")}${group.ids.length > 5 ? ", ..." : ""}): matched as a group`,
+      bySource: true,
+      group: group.ids,
+    });
+    ambiguous.delete(planned.id);
+  }
   return { pairs, ambiguous, baseUnknown, alreadyInBase };
+}
+
+const isSketch = (e: VerifyElement) => normalizeName(e.type) === "testcasesketch";
+
+/** `file#symbol` pairs where the planned sketch's title reads as the built case's own or a tail of its suite path (not a describe block). */
+function sharedTitles(p: VerifyElement, c: VerifyElement): string[] {
+  const out: string[] = [];
+  const theirs = elementLocations(c).filter((l) => l.symbol);
+  for (const l of elementLocations(p)) {
+    if (!l.symbol) continue;
+    for (const o of theirs) {
+      if (o.file !== l.file) continue;
+      const how = testTitleMatches(l.symbol, o.symbol!);
+      if (how === "same" || how === "trailing") out.push(`${l.file}: "${l.symbol}" ~ "${o.symbol}"`);
+    }
+  }
+  return out;
+}
+
+/** The built case sketches under a describe block a planned sketch names as its symbol (one or more). */
+function groupSuiteSketches(
+  planned: PlannedElementChange,
+  candidates: VerifyElement[],
+  claimed: ReadonlySet<string>,
+  canBeBuildOf: (c: VerifyElement) => boolean
+): { file: string; suite: string; ids: string[] } | undefined {
+  if (!isSketch(planned)) return undefined;
+  for (const l of elementLocations(planned)) {
+    if (!l.symbol) continue;
+    const ids = candidates
+      .filter(
+        (c) =>
+          !claimed.has(c.id) &&
+          c.layer === planned.layer &&
+          sameType(c, planned) &&
+          elementLocations(c).some((o) => o.file === l.file && !!o.symbol && testTitleMatches(l.symbol!, o.symbol) === "suite") &&
+          canBeBuildOf(c)
+      )
+      .map((c) => c.id)
+      .sort();
+    if (ids.length >= 1) return { file: l.file, suite: l.symbol, ids };
+  }
+  return undefined;
 }
 
 /** Elements of this type name the file of a test: a sketch of the test file's tests as a whole. */

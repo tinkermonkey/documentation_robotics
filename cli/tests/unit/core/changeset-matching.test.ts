@@ -204,3 +204,44 @@ describe("matchPlannedElements, an operation's route (#2166)", () => {
     expect(pairs.has("api.operation.get-api-boards-board-id")).toBe(false);
   });
 });
+
+describe("matchPlannedElements, planned JS/TS test sketches (#2245)", () => {
+  const sketch = (id: string, file: string, symbol?: string) => el(id, { file, symbol });
+  const FILE = "src/page-map.test.ts";
+
+  it("pairs a sketch that names the case's own title with the extracted case under its suites, by source", () => {
+    const { pairs } = matchPlannedElements(
+      plan(sketch("testing.testcasesketch.roots-stay-clear", FILE, "keeps each root clear")),
+      built(sketch("testing.testcasesketch.page-map-placement-keeps-each-root-clear", FILE, "page map placement (#559) > keeps each root clear"))
+    );
+    expect(pairs.get("testing.testcasesketch.roots-stay-clear")).toMatchObject({ built: "testing.testcasesketch.page-map-placement-keeps-each-root-clear", match: "probable", bySource: true });
+  });
+
+  it("pairs a sketch named as a describe.each template with the case the code names", () => {
+    const { pairs } = matchPlannedElements(
+      plan(sketch("testing.testcasesketch.open-state", FILE, "%s open state (#684) > closes")),
+      built(sketch("testing.testcasesketch.drawer-open-state-closes", FILE, "Drawer open state (#684) > closes"))
+    );
+    expect(pairs.get("testing.testcasesketch.open-state")?.built).toBe("testing.testcasesketch.drawer-open-state-closes");
+  });
+
+  it("pairs a sketch that names a describe block with the cases under it, as a group", () => {
+    const { pairs } = matchPlannedElements(
+      plan(sketch("testing.testcasesketch.inspector", FILE, "values in the review inspector")),
+      built(
+        sketch("testing.testcasesketch.a", FILE, "values in the review inspector > shows old"),
+        sketch("testing.testcasesketch.b", FILE, "values in the review inspector > shows new"),
+        sketch("testing.testcasesketch.c", FILE, "other suite > shows")
+      )
+    );
+    expect(pairs.get("testing.testcasesketch.inspector")).toMatchObject({ match: "probable", group: ["testing.testcasesketch.a", "testing.testcasesketch.b"] });
+  });
+
+  it("marks a sketch paired with a case by the shared file alone, so no rename or reference is offered", () => {
+    const { pairs } = matchPlannedElements(
+      plan(sketch("testing.testcasesketch.whole-file-behaviour", FILE, "behaviour of both blocks")),
+      built(sketch("testing.testcasesketch.only-case", FILE, "one block > the one case"))
+    );
+    expect(pairs.get("testing.testcasesketch.whole-file-behaviour")).toMatchObject({ match: "probable", fileOnly: true });
+  });
+});

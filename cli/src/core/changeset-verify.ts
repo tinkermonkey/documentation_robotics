@@ -199,6 +199,11 @@ export interface ElementMatch {
   match: MatchKind;
   /** Why a probable match was made. */
   reason?: string;
+  /**
+   * A test sketch paired with a case only because they share a test file: the sketch may span
+   * several cases, so no source reference is offered to copy from it and its name is not compared.
+   */
+  fileOnly?: true;
   /** Expected lifecycle progress (see LIFECYCLE_FIELDS): reported, not counted as divergence. */
   lifecycle?: FieldDifference[];
   /**
@@ -2331,6 +2336,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
       op: planned.op,
       match: mapping.match,
       ...(mapping.reason ? { reason: mapping.reason } : {}),
+      ...(mapping.fileOnly ? { fileOnly: true as const } : {}),
     };
 
     // A value extraction made up (a placeholder) can't be compared with the plan's; nor can a field
@@ -2392,7 +2398,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     // Paired by where the code is, the planned concept's name against the built symbol's says nothing
     // about whether it is the same element: a note, never a divergence (#1348).
     const informational = fields.filter(
-      (f) => (f.field === "description" && !descriptionChecked) || (f.field === "name" && mapping.bySource && planned.op !== "update")
+      (f) => (f.field === "description" && !descriptionChecked) || (f.field === "name" && (mapping.bySource || mapping.fileOnly) && planned.op !== "update")
     );
     const differences = fields.filter((f) => !isLifecycleMove(f) && !informational.includes(f));
     if (lifecycle.length > 0) {
@@ -3318,7 +3324,7 @@ export function sourceReferenceGaps(plan: Plan, built: BuiltSide, report: Verify
   const builtById = new Map(built.elements.map((e) => [e.id, e]));
   const gaps: SourceReferenceGap[] = [];
   for (const m of [...report.elements.matched, ...report.elements.divergent]) {
-    if (m.op === "delete") continue;
+    if (m.op === "delete" || m.fileOnly) continue;
     const planned = plannedById.get(m.planned);
     const asBuilt = builtById.get(m.built);
     if (!planned || !asBuilt?.sourceReference) continue;

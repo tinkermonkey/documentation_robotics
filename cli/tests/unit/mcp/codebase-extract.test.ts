@@ -2716,9 +2716,14 @@ describe("codebase_extract: rejecting relationships and files (#1095, #1097)", (
     const first = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
     expect(await relationshipIds(first.changeset.id)).toContain(WRONG_KEY);
 
-    // A relationship nothing staged and the model doesn't have records nothing.
-    const bad = fail(await handler({ reject: [{ relationship: { ...WRONG, predicate: "serves" }, reason: "x" }], rootPath }));
-    expect(bad.error).toContain(`${HANDLER}::serves::${SCHEMA}`);
+    // A relationship nothing staged, between ends the model doesn't have, records nothing.
+    const missingEnd = "application.applicationfunction.not-in-the-model";
+    const bad = fail(await handler({ reject: [{ relationship: { ...WRONG, predicate: "serves", target: missingEnd }, reason: "x" }], rootPath }));
+    expect(bad.error).toContain(`${HANDLER}::serves::${missingEnd}`);
+    expect(existsSync(decisionsFile())).toBe(false);
+    // Between two elements the model has, it can be recorded as wrong even though no run staged it (verify lists inferred tests links, #2178).
+    const between = ok(await handler({ reject: [{ relationship: { ...WRONG, predicate: "serves" }, reason: "x" }], preview: true, rootPath }));
+    expect(JSON.stringify(between)).toContain("would-record");
     expect(existsSync(decisionsFile())).toBe(false);
     // An item names exactly one of card, files and relationship.
     expect(fail(await handler({ reject: [{ card: "Helpers", relationship: WRONG, reason: "x" }], rootPath })).error).toContain("names card and relationship");

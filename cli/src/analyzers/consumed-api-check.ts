@@ -80,7 +80,8 @@ export function checkConsumedApis(
     if (c.basedOn !== "api-description") {
       // The client side: elements sourced to the generated folder or to a file that calls the target.
       const inClient = (file: string) => (c.generatedFiles ? file === c.where || file.startsWith(`${c.where}/`) : (c.references ?? []).some((r) => r.file === file));
-      const clients = elements.filter((e) => e.layer !== "api" && e.files.some(inClient));
+      // A test sketch sourced to the file is a test of the client, not the client (#2098).
+      const clients = elements.filter((e) => e.layer !== "api" && e.layer !== "testing" && e.files.some(inClient));
       if (clients.length === 0) {
         findings.push({
           kind: "unmodelled-client",

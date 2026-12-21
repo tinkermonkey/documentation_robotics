@@ -8,6 +8,7 @@ import { findSymbol } from "../../../src/analyzers/call-path.js";
 import type { CardGraph } from "../../../src/analyzers/cards/types.js";
 import { verifyAgainstCode, type CodeProbe } from "../../../src/core/code-evidence.js";
 import { matchPlannedElements } from "../../../src/core/changeset-matching.js";
+import { verifyChangeset } from "../../../src/core/changeset-verify.js";
 import type { BuiltSide, Plan, PlannedElementChange, VerifyElement } from "../../../src/core/changeset-verify.js";
 
 const ROUTE_FILE = "apps/worker/src/routes/generate.ts";
@@ -113,5 +114,54 @@ describe("changeset_verify against an as-built pairs route symbols whatever thei
     const built = { label: "b", kind: "changeset", elements: [builtElement], relationships: [], changedElements: [builtElement], changedRelationships: [], notes: [] } as unknown as BuiltSide;
     const pair = matchPlannedElements(plan, built).pairs.get("api.operation.post-generate");
     expect(pair).toMatchObject({ built: "api.operation.post-api-boards-board-id-generate", match: "exact", bySource: true });
+  });
+});
+
+describe("changeset_verify against the code reads test sketches the way codebase_verify does (#2103, #2245)", () => {
+  const sketch = (id: string, file: string, symbol: string) => planned(id.replace(/^/, "testing.testcasesketch."), "add", [{ file, symbol }]);
+
+  it("looks a Python test sketch up as a symbol, as for any element", async () => {
+    const plan: Plan = { label: "p", elements: [sketch("t", "tests/test_x.py", "TestX.test_y")], relationships: [], notes: [] };
+    const report = await verifyAgainstCode(plan, probe(["tests/test_x.py#TestX.test_y"]));
+    expect(report.elements).toMatchObject([{ found: "found" }]);
+    expect(report.elementsNotChecked).toEqual([]);
+  });
+
+  it("finds a JS sketch by a title under suites, a describe block, and an each-template", async () => {
+    const titles = { "a.test.ts": { cases: ["suite (#1) > keeps roots clear", "Drawer open state > closes"], suites: ["suite (#1)", "Drawer open state"] } };
+    const plan: Plan = {
+      label: "p",
+      elements: [sketch("a", "a.test.ts", "keeps roots clear"), sketch("b", "a.test.ts", "suite (#1)"), sketch("c", "a.test.ts", "%s open state > closes"), sketch("d", "a.test.ts", "gone")],
+      relationships: [],
+      notes: [],
+    };
+    const report = await verifyAgainstCode(plan, { ...probe([]), testTitles: async () => titles });
+    expect(report.elements.map((e) => e.found)).toEqual(["found", "found", "found"]);
+    expect(report.elementsNotChecked.map((e) => e.planned)).toEqual(["testing.testcasesketch.d"]);
+  });
+});
+
+describe("changeset_verify against an as-built: a sketch paired by its test file alone (#2245)", () => {
+  it("offers no rename and no source reference to copy, and reports the match as probable", () => {
+    const file = "src/page.test.ts";
+    const plan: Plan = {
+      label: "p",
+      elements: [{ ...planned("testing.testcasesketch.both-blocks", "add", [{ file, symbol: "both describe blocks" }]), name: "both blocks" }],
+      relationships: [],
+      notes: [],
+      baseElementIds: [],
+    };
+    const case1: VerifyElement = {
+      id: "testing.testcasesketch.one-case",
+      layer: "testing",
+      type: "testcasesketch",
+      name: "block > the one case",
+      attributes: {},
+      sourceReference: { provenance: "extracted", locations: [{ file, symbol: "block > the one case" }] },
+    };
+    const report = verifyChangeset(plan, { label: "b", kind: "changeset", elements: [case1], relationships: [], changedElements: [case1], notes: [] });
+    expect(report.elements.matched).toMatchObject([{ planned: "testing.testcasesketch.both-blocks", match: "probable", fileOnly: true }]);
+    expect(report.elements.divergent).toEqual([]);
+    expect(report.sourceReferences?.missing ?? []).toEqual([]);
   });
 });

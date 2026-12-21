@@ -3172,14 +3172,17 @@ function relationshipsToReject(
   for (const { relationship: given, reason, index } of refs) {
     const r = resolvedTriple(given, graph);
     const key = relationshipKey(r);
-    if (known.has(key) || graph.getRelationship(r.source, r.predicate, r.target) || decisions.notRelationships[key]) {
+    // A link between two elements the model has is a decision the agent can record as wrong even when no run
+    // staged or suggested it: codebase_verify lists tests links the code shows only by inference (#2178).
+    const bothEnds = !!graph.getElement(r.source) && !!graph.getElement(r.target);
+    if (known.has(key) || bothEnds || graph.getRelationship(r.source, r.predicate, r.target) || decisions.notRelationships[key]) {
       found.push({ source: r.source, predicate: r.predicate, target: r.target, key, reason, index });
     } else {
       problems.push({
         index,
         item: `relationship: ${key}`,
         status: "unknown",
-        message: `not a relationship '${changesetName}' stages or staged, nor one the model has`,
+        message: `not a relationship '${changesetName}' stages or staged, nor one between two elements the model has`,
       });
     }
   }

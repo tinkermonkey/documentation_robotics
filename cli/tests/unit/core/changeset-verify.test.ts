@@ -1284,13 +1284,15 @@ describe("verifyAgainstCode with test sketches (#1684)", () => {
       paths: async (pairs) => pairs.map(() => ["a", "b"]),
       testTitles: async (files) => (files.includes(FILE) ? { [FILE]: { cases: ["plugin > reads hooks.json"], suites: ["plugin"] } } : {}),
     });
-    expect(looked).toEqual(["readHooks"]);
+    // A Python sketch is a symbol the graph holds: looked up like any element (#2103).
+    expect(looked.sort()).toEqual(["readHooks", "test_reads"]);
     expect(report.elements.find((e) => e.planned === SEEN)).toMatchObject({ found: "found" });
     expect(report.elements.some((e) => e.found === "absent" || e.found === "elsewhere")).toBe(false);
     const notChecked = Object.fromEntries(report.elementsNotChecked.map((e) => [e.planned, e.reason]));
     expect(notChecked[RENAMED]).toContain("none of its 1 test cases has this title");
-    expect(notChecked[OTHER]).toContain("was not read for test titles");
-    expect(report.summary.elements).toEqual({ found: 2, elsewhere: 0, absent: 0, notChecked: 2 });
+    expect(OTHER in notChecked).toBe(false);
+    expect(report.elements.find((e) => e.planned === OTHER)).toMatchObject({ found: "found" });
+    expect(report.summary.elements).toEqual({ found: 3, elsewhere: 0, absent: 0, notChecked: 1 });
     // A link with a test case at an end can't be asked of the graph: not checked, not "none".
     expect(report.relationshipsNotChecked).toEqual([expect.objectContaining({ planned: expect.objectContaining({ source: SEEN }) })]);
     expect(report.summary.relationships.notChecked).toBe(1);
@@ -1301,7 +1303,7 @@ describe("verifyAgainstCode with test sketches (#1684)", () => {
       symbols: async (sites) => sites.map((s) => ({ exact: { file: s.file, symbol: s.symbol, line: 1 }, elsewhere: [] })),
       paths: async (pairs) => pairs.map(() => null),
     });
-    expect(report.summary.elements).toMatchObject({ absent: 0, elsewhere: 0, notChecked: 3 });
+    expect(report.summary.elements).toMatchObject({ absent: 0, elsewhere: 0, notChecked: 2, found: 2 });
   });
 });
 

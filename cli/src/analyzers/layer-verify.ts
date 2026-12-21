@@ -42,13 +42,13 @@ import * as path from "node:path";
 import type { ChangesetGraph, GraphElement } from "../core/changeset-graph.js";
 import type { ExtractionCoverage } from "../core/extraction-observability.js";
 import { SOURCE_EXT, VENDOR_EXCLUDE } from "./cards/build.js";
-import { CodeMatcher, elementLocations, renamedTitleCandidates } from "../core/code-matcher.js";
+import { CodeMatcher, elementLocations, renamedTitleCandidates, testTitleMatches } from "../core/code-matcher.js";
 import { collectExtraction, type ExtractionConfig, type ExtractionGraph } from "./cards/extract.js";
 import { TEST_PATH } from "./cards/routes.js";
 import { TEST_CASE_LABEL } from "./cards/test-cases.js";
 import type { CardGraph } from "./cards/types.js";
 import { acceptedGapView, findAcceptedGap } from "../core/accepted-gaps.js";
-import { DEPENDENCY_MANIFEST_FILE, decisionKey, extractedElementId, manifestLists, ownerTypeResolver, planElements, planRelationships, sourceSymbolOf, type ElementPlan } from "./extraction-plan.js";
+import { DEPENDENCY_MANIFEST_FILE, INFERRED_TEST_CALL_EDGE, INFERRED_TEST_EDGE, decisionKey, extractedElementId, manifestLists, ownerTypeResolver, planElements, planRelationships, sourceSymbolOf, type ElementPlan } from "./extraction-plan.js";
 
 export { manifestLists };
 import { suggestionFor, suggestionOf } from "./suggestion.js";
@@ -383,7 +383,7 @@ function names(text: string | null | undefined, symbol: string): boolean {
  * and names its title (the last segment of `suite > case`) or class, or it names only a file. Null
  * when the file no longer names it: that is drift.
  */
-function testSketchStillThere(files: string[], symbol: string | undefined, input: LayerVerifyInput): { reason: string; to_check: string } | null {
+function testSketchStillThere(files: string[], symbol: string | undefined, input: LayerVerifyInput, matched: ReadonlyMap<string, LayerVerifyEntry>): { reason: string; to_check: string } | null {
   if (!files.some((f) => input.fileExists(f))) return null;
   if (!symbol) {
     return {
@@ -392,6 +392,18 @@ function testSketchStillThere(files: string[], symbol: string | undefined, input
     };
   }
   const title = (symbol.split(/\s*>\s*/).filter(Boolean).pop() ?? symbol).trim();
+  // Another sketch that already pairs the case: the check pairs a case with one sketch, so this one is a duplicate of it (#2098).
+  for (const [id, other] of matched) {
+    if (!other.symbol || !other.files.some((f) => files.includes(f))) continue;
+    const tail = (t: string) => (t.split(/\s*>\s*|\./).filter(Boolean).pop() ?? t).trim();
+    const reads = (a: string, b: string) => ["same", "trailing"].includes(testTitleMatches(a, b) ?? "");
+    if (reads(symbol, other.symbol) || reads(other.symbol, symbol) || tail(symbol) === tail(other.symbol)) {
+      return {
+        reason: `another sketch (${id}) already pairs this case: the check pairs a case with one sketch, so this one, which names the same case, is left unpaired`,
+        to_check: "keep one of the two sketches for the case, or give this one a title of its own if it covers a different test",
+      };
+    }
+  }
   for (const f of files) {
     const text = input.fileText?.(f);
     if (text === null || text === undefined) continue;
@@ -686,6 +698,16 @@ async function verifyLayer(
       continue;
     }
     const readAsTests = files.some((f) => testFilesRead.has(f));
+    // A JavaScript or TypeScript test file the check did not read for its cases says nothing about a sketch in it.
+    if (layer === "testing" && !readAsTests && files.every((f) => /\.[cm]?[jt]sx?$/.test(f))) {
+      notChecked++;
+      uncompared.push({
+        id: e.id,
+        reason: "JavaScript and TypeScript test cases are read only from the test files the analyzer indexed, and the check did not read this one",
+        to_check: "read the test file for the case, then check the sketch against it",
+      });
+      continue;
+    }
     const verdict = input.coverage && !readAsTests ? input.coverage.element(e) : null;
     if (verdict && !verdict.observable) {
       notChecked++;
@@ -709,7 +731,7 @@ async function verifyLayer(
       // A test case sketch whose title, class or file the code still has, that the check's graph
       // cards just don't pair with it (an it() title under another suite, a test class, a sketch of
       // a whole file): drift would say the test is gone when it is there (#1645). Listed for the agent.
-      const present = layer === "testing" ? testSketchStillThere(files, symbol, input) : null;
+      const present = layer === "testing" ? testSketchStillThere(files, symbol, input, matched) : null;
       if (present) {
         notChecked++;
         uncompared.push({ id: e.id, ...present });
@@ -747,7 +769,7 @@ async function verifyLayer(
         // The model's `tests` links the code graph can't confirm are not differences: they are for
         // the agent to check (#1413), listed under relationships.tests_to_check.
         suggestedToCheck: suggestedToCheck.length,
-        ...(rels ? { relationshipDifferences: rels.in_graph_only.length, testsToCheck: rels.tests_to_check.length } : {}),
+        ...(rels ? { relationshipDifferences: rels.in_graph_only.length, testsToCheck: rels.tests_to_check.length, inferredToCheck: rels.inferred_to_check?.length ?? 0 } : {}),
       },
       check.nouns
     ),
@@ -780,12 +802,26 @@ async function verifyLayer(
       gap_count: rels.in_graph_only.length,
       drift_count: 0,
       tests_to_check_count: rels.tests_to_check.length,
+      ...(rels.inferred_to_check?.length ? { inferred_to_check_count: rels.inferred_to_check.length } : {}),
     };
     if (rels.tests_to_check.length) report.tests_to_check_note = TESTS_TO_CHECK_NOTE;
+    if (rels.inferred_to_check?.length) report.inferred_to_check_note = INFERRED_TO_CHECK_NOTE;
   }
 
   return report;
 }
+
+/** Why a tests link the code shows only through an inferred edge is for the agent to check. */
+const INFERRED_REASON: Record<string, string> = {
+  [INFERRED_TEST_EDGE]: "inferred from the test file's name alone (the file tests the element that owns the file of that name): no call from the test reaches the target",
+  [INFERRED_TEST_CALL_EDGE]: "inferred by following the test's calls through a symbol an earlier decision rejected as not an element (a fixture, setup code), so the test may not test the target",
+};
+
+/** What checking an inferred `tests` link means (#2178): said once in the report that lists any. */
+export const INFERRED_TO_CHECK_NOTE =
+  "inferred_to_check lists tests links the code graph shows only by inference (the test file's name, or calls through a symbol a decision rejected): " +
+  "not drift, not counted against the status, and not accepted away. Read the test: if the link is right, add it to the model (relationship_add); " +
+  "if it is wrong, record that with codebase_extract reject: [{relationship: {source, predicate, target}, reason}], and it stops being listed.";
 
 /** What checking a `tests` link means (#1413), said once in the report that lists any. */
 export const TESTS_TO_CHECK_NOTE =
@@ -846,9 +882,14 @@ function testsRelationships(
   // inferred link stays visible, with the gap's reason, but is not a difference to resolve.
   const accepted: LayerVerifyRelationship[] = [];
   const inCode: LayerVerifyRelationship[] = [];
+  // A link only inferred (from the test file's name, or by following a test's calls through a symbol an earlier
+  // decision rejected) is a suggestion, not something the code shows: listed for the agent to check, never counted
+  // as a difference (#2178, #2098).
+  const inferred: LayerVerifyRelationship[] = [];
   for (const r of inCodeAll) {
     const gap = acceptedGapOn(input.model, r);
     if (gap) accepted.push({ ...r, reason: gap.reason, gap: { decidedBy: gap.decidedBy, decidedAt: gap.decidedAt, changeset: gap.changeset } });
+    else if (r.edge === INFERRED_TEST_EDGE || r.edge === INFERRED_TEST_CALL_EDGE) inferred.push({ ...r, reason: INFERRED_REASON[r.edge] });
     else inCode.push(r);
   }
   const found = new Set(matched.map(key));
@@ -860,7 +901,13 @@ function testsRelationships(
     if (!source || !target) continue;
     toCheck.push({ ...shape(r), reason: testsLinkReason(input, source, r.predicate, target, matchedEntries.get(r.source)?.files ?? []) });
   }
-  return { matched, in_graph_only: inCode, tests_to_check: toCheck, ...(accepted.length ? { accepted_gaps: accepted } : {}) };
+  return {
+    matched,
+    in_graph_only: inCode,
+    tests_to_check: toCheck,
+    ...(inferred.length ? { inferred_to_check: inferred } : {}),
+    ...(accepted.length ? { accepted_gaps: accepted } : {}),
+  };
 }
 
 /** The accepted gap on `rel.source` that covers the link (outgoing, its predicate, the target's type), if any. */

@@ -211,13 +211,13 @@ describe("changeset_verify against an extracted as-built changeset (D1)", () => 
     expect(report.extraction.analyzer).toBe("cbm");
 
     expect(report.elements.matched.map((m: any) => m.planned).sort()).toEqual([COMPONENT, DATA, FUNCTION].sort());
-    expect(report.elements.missing).toEqual([]);
+    // A planned TypeScript test case is compared with extraction's test-case cards (#2245): the extraction staged none for it.
+    expect(report.elements.missing.map((m: any) => m.planned)).toEqual(["testing.testcasesketch.compute-node-degrees-counts-degrees"]);
     expect(report.elements.divergent).toEqual([]);
     const unverifiable = Object.fromEntries(report.elements.unverifiable.map((u: any) => [u.planned, u.reason]));
-    expect(Object.keys(unverifiable).sort()).toEqual([OPERATION, REQUIREMENT, TEST_CASE].sort());
+    expect(Object.keys(unverifiable).sort()).toEqual([OPERATION, REQUIREMENT].sort());
     expect(unverifiable[REQUIREMENT]).toContain("intent");
     expect(unverifiable[OPERATION]).toContain("HTTP routes");
-    expect(unverifiable[TEST_CASE]).toContain("TypeScript test cases");
 
     expect(report.relationships.matched.map((m: any) => m.planned.predicate)).toEqual(["accesses"]);
     expect(report.relationships.missing).toEqual([]);
@@ -227,7 +227,7 @@ describe("changeset_verify against an extracted as-built changeset (D1)", () => 
     const assigned = report.relationships.unverifiable.find((u: any) => u.planned.predicate === "assigned-to");
     expect(assigned.reason).toContain("DEFINES_METHOD");
 
-    expect(report.summary.elements).toMatchObject({ planned: 6, matched: 3, missing: 0, unverifiable: 3 });
+    expect(report.summary.elements).toMatchObject({ planned: 6, matched: 3, missing: 1, unverifiable: 2 });
     expect(report.summary.relationships).toMatchObject({ planned: 5, matched: 1, missing: 0, unverifiable: 4 });
 
     // Description differences (prose against the placeholder) are notes, not divergence.
@@ -271,9 +271,9 @@ describe("changeset_verify against an extracted as-built changeset (D1)", () => 
 
     const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "add-graph-degree-utils", against: { changeset: "partial-build" }, rootPath }));
     expect(report).not.toHaveProperty("verdict");
-    expect(report.elements.missing.map((m: any) => m.planned).sort()).toEqual([DATA, FUNCTION].sort());
+    expect(report.elements.missing.map((m: any) => m.planned).sort()).toEqual([DATA, FUNCTION, "testing.testcasesketch.compute-node-degrees-counts-degrees"].sort());
     expect(report.relationships.missing.map((m: any) => m.planned.predicate)).toEqual(["accesses"]);
-    expect(report.elements.unverifiable).toHaveLength(3);
+    expect(report.elements.unverifiable).toHaveLength(2);
   });
 
   it("flags plan elements copied by hand into an extracted as-built changeset", async () => {
@@ -344,9 +344,10 @@ describe("extraction coverage, from the cbm mapping", () => {
 
     // Test cases: cards exist for Java and Python tests, not for JS/TS ones.
     expect(coverage.element(at("testing", "testcasesketch", "src/test/java/OwnerControllerTests.java", "OwnerControllerTests.testShow")).observable).toBe(true);
-    expect(coverage.element(at("testing", "testcasesketch", "src/utils/graphDegree.test.ts")).observable).toBe(false);
+    // ... and for JS/TS ones: extraction's test-case cards pair with planned sketches (#2245).
+    expect(coverage.element(at("testing", "testcasesketch", "src/utils/graphDegree.test.ts")).observable).toBe(true);
     // With no file of its own, the build's files decide.
-    expect(coverage.element({ layer: "testing", type: "testcasesketch" }, ["src/a.test.ts", "src/a.ts"]).observable).toBe(false);
+    expect(coverage.element({ layer: "testing", type: "testcasesketch" }, ["src/a.test.ts", "src/a.ts"]).observable).toBe(true);
     expect(coverage.element({ layer: "testing", type: "testcasesketch" }, ["src/OwnerTests.java"]).observable).toBe(true);
 
     // Operations come from HTTP routes only.
@@ -1123,7 +1124,7 @@ describe("changeset_verify PR 1066 review", () => {
     const id = await asBuiltChangeset("open-card");
     const TEST_FILE = "src/utils/graphDegree.test.ts";
     await writeExtractionRecord(id, { cards: [{ file: TEST_FILE, symbol: "degreeSuite", label: "Function", candidates: [] }] });
-    // testcasesketch is an observable type, but not in a TypeScript file.
+    // A testcasesketch in a TypeScript test file is observable (#2245), so its element of an open card is extraction's.
     await add({
       layer: "testing",
       type: "testcasesketch",
@@ -1134,9 +1135,7 @@ describe("changeset_verify PR 1066 review", () => {
       sourceProvenance: "extracted",
     });
     const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "add-graph-degree-utils", against: { changeset: "open-card" }, rootPath }));
-    expect(report.extraction.asBuilt.agentAdded).toEqual([
-      expect.objectContaining({ id: "testing.testcasesketch.degree-suite", reason: expect.stringContaining("extraction can't produce it from its card") }),
-    ]);
+    expect(report.extraction.asBuilt.agentAdded).toBeUndefined();
   });
 
   it("#1151: a test case extraction staged itself (Tier 0) counts as extraction's, in a TypeScript file too", async () => {
@@ -1155,11 +1154,8 @@ describe("changeset_verify PR 1066 review", () => {
     await add({ layer: "testing", type: "testcasesketch", name: "graph-degree-counts-degrees", attributes: testCase, sourceFile: TEST_FILE, sourceSymbol: "graphDegree > counts degrees", sourceProvenance: "extracted" });
     await add({ layer: "testing", type: "testcasesketch", name: "degree-suite", attributes: testCase, sourceFile: TEST_FILE, sourceSymbol: "degreeSuite", sourceProvenance: "extracted" });
     const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "add-graph-degree-utils", against: { changeset: "tier0-test-cases" }, rootPath }));
-    expect(report.extraction.asBuilt.elements).toMatchObject({ total: 2, fromExtraction: 1, agentAdded: 1 });
-    expect(report.extraction.asBuilt.agentAdded).toEqual([
-      expect.objectContaining({ id: "testing.testcasesketch.degree-suite", reason: expect.stringContaining("extraction can't produce it there") }),
-    ]);
-    expect(report.extraction.asBuilt.agentAdded[0].reason).not.toContain("never become");
+    expect(report.extraction.asBuilt.elements).toMatchObject({ total: 2, fromExtraction: 2, agentAdded: 0 });
+    expect(report.extraction.asBuilt.agentAdded).toBeUndefined();
   });
 
   it("5: an unsourced planned operation stays missing, with the hint, when the build has unplanned operations", async () => {

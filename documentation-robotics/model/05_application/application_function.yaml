@@ -16733,6 +16733,23 @@ application.applicationfunction.indexes-first:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.inferred-tests-links:
+  id: 729da1b6-41c1-4b8b-b8c2-2c7c4cff24c4
+  path: application.applicationfunction.inferred-tests-links
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: inferredTestsLinks
+  description: codebase_verify's testing layer lists tests links the code shows only through the test file's name or a rejected symbol apart from drift, for the agent to check; they don't count against the layer's status.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/layer-verify.ts
+        symbol: testsRelationships
+  metadata:
+    created_at: 2026-12-21T19:58:23.582Z
+    updated_at: 2026-12-21T19:58:23.582Z
+    version: 1
 application.applicationfunction.init-project:
   id: ebd2d812-b3e7-49ea-8eb5-4dca39fae896
   path: application.applicationfunction.init-project
@@ -23621,6 +23638,25 @@ application.applicationfunction.pair-of:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.pair-test-sketches-by-title:
+  id: 9c27fa12-50cb-4cc3-8038-1e077dbc2c2f
+  path: application.applicationfunction.pair-test-sketches-by-title
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pairTestSketchesByTitle
+  description: Pairs planned test sketches with the as-built's test-case sketches in the same file by title (testTitleMatches); a sketch for a describe block pairs as a group; a pairing by file alone offers no rename or reference copy.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-matching.ts
+        symbol: matchPlannedElements
+      - file: cli/src/core/changeset-matching.ts
+        symbol: groupSuiteSketches
+  metadata:
+    created_at: 2026-12-21T19:58:23.582Z
+    updated_at: 2026-12-21T19:58:23.582Z
     version: 1
 application.applicationfunction.pair-verdicts:
   id: 6e4fc2b6-b3dd-483c-b064-6285d4bed0c2
@@ -35925,6 +35961,23 @@ application.applicationfunction.test-sketch-still-there:
   metadata:
     created_at: 2026-12-04T19:08:23.394Z
     updated_at: 2026-12-04T19:08:23.394Z
+    version: 1
+application.applicationfunction.test-title-matches:
+  id: e53f70c1-346a-4be0-accd-f77f3c7bd0f9
+  path: application.applicationfunction.test-title-matches
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: testTitleMatches
+  description: "Reads a planned test sketch's title against a test case's title: the same, the trailing title of a suite-prefixed name, a suite the case sits under, or a describe.each / it.each template (%s, %d, $name) as a wildcard. Evidence for pairing, never a rule."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: testTitleMatches
+  metadata:
+    created_at: 2026-12-21T19:58:23.582Z
+    updated_at: 2026-12-21T19:58:23.582Z
     version: 1
 application.applicationfunction.tested-stem:
   id: 197a91ce-21b7-42f6-8dfb-ce1189d5a2c7
