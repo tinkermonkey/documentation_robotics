@@ -436,6 +436,9 @@ function moveUncomparedLinks(report: VerifyReport, plan: Plan): void {
   };
 }
 
+/** A planned link between two as-built elements the agent staged: extraction never read these ends, so its not staging the link says nothing (#2398). */
+const HAND_STAGED_ENDS_REASON =
+  "both ends were staged by hand, not by extraction, so extraction not staging this link (an import, a returned type or a reference it may not derive) says nothing about the code: read the code for the link";
 /** Why a planned link is unverifiable when the as-built changeset holds no relationship to compare it with. */
 const NO_BUILT_RELATIONSHIPS_REASON = "the as-built changeset has no relationships, so there was nothing to compare this link with: read it in the code";
 
@@ -922,6 +925,11 @@ export interface VerifyOptions {
   suggested?: { links: ReadonlySet<string>; deletes: ReadonlySet<string> };
   /** Match elements of the same layer and type that share a source file (default true). */
   matchBySource?: boolean;
+  /**
+   * When the built side came from extraction: the as-built elements the agent staged (extraction's share `agentAdded`). A
+   * planned link between two of them the build lacks is unverifiable, not missing: extraction never read those ends (#2398).
+   */
+  handStaged?: ReadonlySet<string>;
   /**
    * When the built side came from extraction: what extraction can see. A planned change it can't
    * see that the build lacks is reported as unverifiable, not missing, and counted in no other category.
@@ -2651,6 +2659,15 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
 
     if (pushUnverifiable(planned)) continue;
 
+    // Both ends staged by hand: extraction never read them, so it not staging the link is no evidence (the founding rule: listed for the agent, not missing).
+    if (planned.op === "add" && options.handStaged) {
+      const ends = [mapId(planned.source), mapId(planned.target)];
+      if (ends.every((id) => options.handStaged!.has(id))) {
+        report.relationships.unverifiable.push({ planned: strip(planned), op: planned.op, reason: HAND_STAGED_ENDS_REASON });
+        continue;
+      }
+    }
+
     // Near matches that may predate the change: listed, not claimed.
     const candidates = built.changedRelationships ? [] : built.relationships.filter(isAlternative).map(strip);
     const absent = [planned.source, planned.target].filter(
@@ -2881,6 +2898,7 @@ export async function verifyChangesetInModel(
   let defaultedFields: Map<string, Map<string, unknown>> | undefined;
   // What the as-built side's extraction record says it only suggested (links, deletions): the agent decides those.
   let suggested: VerifyOptions["suggested"];
+  let handStaged: ReadonlySet<string> | undefined;
   let warning: string | undefined;
   // Said first in the report's notes, once they are all in (#2090).
   let recordBehindNote: string | undefined;
@@ -2918,6 +2936,7 @@ export async function verifyChangesetInModel(
       ({ extraction, observability } = rule);
       const share = asBuiltShare(built, plan, { record, symbolInFile: (file, symbol) => fileHoldsSymbol(model.codebaseRoot, file, symbol), ...(observability ? { observe: (e) => observability!.element(e) } : {}) });
       extraction.asBuilt = share;
+      handStaged = new Set((share.agentAdded ?? []).map((a) => a.id));
       // The record was read at another commit or base than the branch has now (#2090): the first note, so it is not read as the final build.
       // A record from a run that staged nothing says it its own way (readAt, below).
       const behind = record.source === "pending" ? null : recordBehind(record.read, model.codebaseRoot);
@@ -3074,6 +3093,7 @@ export async function verifyChangesetInModel(
     observability,
     defaultedFields,
     ...(suggested ? { suggested } : {}),
+    ...(handStaged ? { handStaged } : {}),
     ...(observability ? { declaredSymbol: (planned: VerifyElement) => declaredSymbol(planned, buildFiles, changedBuildFiles) } : {}),
     // The base can't hold a staged plan's adds: a symbol its source reference names, found in the code, is for the agent to confirm (#1719).
     ...(againstBase && !observability ? { againstBase: true, declaredSymbol: (planned: VerifyElement) => declaredSymbol(planned, buildFiles) } : {}),

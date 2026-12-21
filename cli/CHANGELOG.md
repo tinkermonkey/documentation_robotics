@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`changeset_verify` reads a planned test sketch's rename and a `tests` link's calls (#2375, #2398):** with `against: {code: true}`, a sketch whose title the file no longer has carries `renamedTo` candidates, and a `tests` link is `direct` (with the line) when the case calls the tested symbol; otherwise it is left to read. Against an as-built, a planned link between two hand-staged elements is listed to read, not missing. A lone unsourced add is still not paired with a lone built add (#2390).
 - **`changeset_adopt_unplanned` takes the as-built changeset's unplanned elements and links into the plan in one call (#2064, #2304):** it reads the same unplanned items `changeset_verify` lists with a `takeBuilt` call each, previews them without `confirm` (counts, elements, files, what the filters leave out), and with `confirm: true` stages them as one `model_add` batch, one `relationship_add` batch and, with `deletes: true`, a `model_delete` (`files`, `types`, `layers` and `ids` choose the subset). The agent decides what belongs; nothing is staged without `confirm`. A review fix after a landing, or a branch built with no plan: `changeset_create` a plan, run `codebase_extract`, then this.
 
 ### Changed
