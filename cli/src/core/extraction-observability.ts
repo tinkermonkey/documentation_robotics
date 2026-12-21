@@ -36,12 +36,11 @@
  */
 
 import { MappingLoader } from "../analyzers/mapping-loader.js";
-import { relationshipFor } from "../analyzers/edge-relationships.js";
+import { edgePreferences, relationshipFor } from "../analyzers/edge-relationships.js";
 import { tier0RulesFrom, type Tier0Rule } from "../analyzers/tier0-rules.js";
 import type { AnalyzerEdgeMapping, AnalyzerNodeMapping } from "../analyzers/types.js";
 import { getValidRelationships, RELATIONSHIPS } from "../generated/relationship-index.js";
 import { NODE_TYPES } from "../generated/node-types.js";
-import { edgePreferences } from "../analyzers/edge-relationships.js";
 import type { SourceReference } from "../types/source-reference.js";
 
 /** Layers that state intent; no code says why the system exists. */
@@ -112,12 +111,7 @@ const EDGE_ENDPOINTS: Record<
   },
 };
 
-/**
- * The CBM edges whose predicates a call only suggests. A call is evidence that the caller depends on
- * the callee (the mapping's first, unrestricted preference); which of the other preferences fits
- * (uses, accesses, triggers, flows-to, or the callee realizing or serving the caller) is a reading
- * of what the callee is for, a judgement the code doesn't state (#2076, #2068).
- */
+/** The CBM edges that are calls: what a call only suggests is read from their mapping (#2076, #2068). */
 const CALL_EDGES = ["CALLS", "CALL_REFERENCE"];
 
 /**
