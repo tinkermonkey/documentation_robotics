@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`project_status` no longer counts files a kept `as: none` rule decides as unreferenced (#2142):** a rule whose `where` names files and nothing narrower decides every symbol in them, so those changed files go in `codeDrift.unreferenced.excludedByRule`, grouped by rule with its reason, outside `files`, `sourceFiles` and `newSourceFiles`. A rule that decides some symbols only leaves its files counted, for the agent to check.
 
+- **The release preflight checks its installs first (#2340):** `dr-release-preflight` runs `scripts/preflight-deps.mjs` before any phase. In a fresh worktree without `cli/node_modules` or `cli-validation/test-suite/node_modules` it returns SETUP NEEDED, naming each missing install and its `npm ci` command, rather than a BLOCKED report for a failure unrelated to the release. It only reports; the caller installs.
+
 ## [0.22.0] - 2026-12-16
 
 Parallel branches merge cleanly: two branches that each land a plan now merge without hand-edited model files. Layer files are written in id order, parts of one plan land in parallel, `dr merge-model` is a git merge driver that each clone registers itself, and a merge that still leaves conflict markers says how to finish. Review fixes after a plan lands go into a second plan. The spec is unchanged (v0.21.0).

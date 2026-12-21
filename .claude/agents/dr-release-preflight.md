@@ -26,6 +26,22 @@ You check that a prepared release branch is ready to merge and tag. You report; 
 - Name each failure precisely: the command, the failing test or file, and the first lines of the
   error.
 
+## Step 0: dependencies, before anything else
+
+```bash
+node scripts/preflight-deps.mjs
+```
+
+It checks the root, `cli/` and `cli-validation/test-suite` installs, `bun`, `git` and `gh`, and
+prints each missing one with the command that fixes it. You are read-only, so don't run `npm ci`
+yourself: a worktree install changes nothing tracked, but the caller decides when to spend the
+time, and an unexpected install would hide the setup problem the next run should still show.
+
+- **Exit 1:** stop. Run no phase: they would fail for the missing install, not for the release.
+  Return the **SETUP NEEDED** report below: the exact lines the script printed, nothing marked
+  FAIL, and no CLEARED or BLOCKED status. `/dr-release-prep` runs the installs and runs you again.
+- **Exit 0:** go on. Copy its `note:` lines (no Docker) into the report.
+
 ## Phases
 
 ### 1. Environment
@@ -38,9 +54,8 @@ git fetch -q origin && git log --oneline HEAD..origin/main   # main commits miss
 
 - The tree must be clean. In particular `cli-validation/test-project/baseline/` must have no
   uncommitted edits: phase 5's compatibility suite runs `git checkout` on it and would drop them.
-- `cli/node_modules` and `cli-validation/test-suite/node_modules` must exist, and `bun` must be on
-  PATH. You are read-only, so a missing install is a failure to report, not to fix: name `npm ci` in
-  that folder for the caller to run.
+- The installs and `bun` were checked in step 0. If one disappeared since (a build removed it),
+  stop and return the SETUP NEEDED report.
 - Note whether Docker is available (`docker info`). Phase 6 needs it; its absence isn't an
   environment failure, but phase 6 then reports "not run".
 - Report commits on main that the branch lacks.
@@ -174,6 +189,20 @@ If a PR is open for the branch, report its checks. If there is none, report "no 
 a failure.
 
 ## Report
+
+Setup problem (step 0 exit 1), instead of the table below:
+
+```markdown
+# Release preflight: CLI <cli>: SETUP NEEDED
+
+No phase ran. This is a setup problem, not a release blocker.
+
+Run, then run the preflight again:
+
+- `(cd cli && npm ci)` <one line per missing item, as the script printed it>
+```
+
+Otherwise:
 
 ```markdown
 # Release preflight: CLI <cli>[, spec <spec>]
