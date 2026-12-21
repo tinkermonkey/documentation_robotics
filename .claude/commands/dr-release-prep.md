@@ -44,7 +44,7 @@ git checkout -b release/cli-<cli-version>[-spec-<spec-version>]
 
 Stop if the tree is dirty or main is behind origin.
 
-In a fresh worktree, run `npm ci` at the repo root, in `cli/` and in `cli-validation/test-suite` first; the preflight needs all three, and `npm run test:fs-compatibility` stops without the last.
+In a fresh worktree, run `npm ci` at the repo root, in `cli/` and in `cli-validation/test-suite` first; the preflight needs all three, and `npm run test:fs-compatibility` stops without the last. The preflight agent checks them first (`node scripts/preflight-deps.mjs`) and, if one is missing, returns SETUP NEEDED with the commands instead of a BLOCKED report. It never installs; run what it names and run it again.
 
 ### 2. Decide the versions
 
