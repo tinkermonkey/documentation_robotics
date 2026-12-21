@@ -174,14 +174,18 @@ export function reusableBuild(same: CorpusBuild[]): CorpusBuild | null {
  */
 export function agentSignInProblem(statusJson: string): string | null {
   const fix = "sign in with `claude auth login`, or for an unattended job make a token with `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN";
-  let status = null as { loggedIn?: unknown; authMethod?: unknown } | null;
+  let status = null as { loggedIn?: unknown; authMethod?: unknown; apiProvider?: unknown } | null;
   try {
-    status = JSON.parse(statusJson) as { loggedIn?: unknown; authMethod?: unknown } | null;
+    status = JSON.parse(statusJson) as { loggedIn?: unknown; authMethod?: unknown; apiProvider?: unknown } | null;
   } catch {
     // reported below
   }
   if (!status || typeof status !== "object") return `\`claude auth status --json\` gave no status to read, so the builder's sign-in is unconfirmed: ${fix}`;
-  if (status.loggedIn !== true) return `Claude Code is not signed in (auth method ${typeof status.authMethod === "string" ? status.authMethod : "none"}): ${fix}`;
+  const method = typeof status.authMethod === "string" ? status.authMethod : "none";
+  if (status.loggedIn !== true) return `Claude Code is not signed in (auth method ${method}): ${fix}`;
+  // the session is ended at its start unless it runs on the subscription (judgeInitProblem): a third-party provider or an API key won't do
+  if (status.apiProvider !== undefined && status.apiProvider !== "firstParty") return `Claude Code is signed in through ${String(status.apiProvider)}, not the subscription the builder runs on: ${fix}`;
+  if (/api.?key|console/i.test(method)) return `Claude Code is signed in with ${method}, not the subscription the builder runs on: ${fix}`;
   return null;
 }
 
@@ -284,6 +288,15 @@ export function ledgerUsd(ledgerText: string): number {
     }
   }
   return Math.round(sum * 1e6) / 1e6;
+}
+
+/**
+ * A build's Clef estimate across its attempts: what its ledger already spent plus the cards Tier 0 leaves for Tier 1
+ * that the ledger hasn't asked, at the corpus's price per card, rounded to the cent. A first attempt has spent and
+ * asked nothing, so it is the plain estimate.
+ */
+export function rerunEstimate(spentUsd: number, cardsAsked: number, tier1CardCount: number, usdPerCard: number): number {
+  return Math.round((spentUsd + Math.max(0, tier1CardCount - cardsAsked) * usdPerCard) * 100) / 100;
 }
 
 /** Sum of a Tier-1 spend ledger's `cards` (one JSON object a line): the cards already asked; lines that aren't JSON are skipped. */

@@ -635,7 +635,9 @@ commit: the copy is not made again, `dr init` is skipped, `build.log` is appende
 attempt filled is reused, so only the cards it hadn't asked are paid. Index and Tier 0 run again (they're free).
 `--clef-cap-usd` is then the build's **total** Clef across its attempts: the refusal checks what the scratch copy's
 ledger already holds plus the estimate for the cards still to ask, and the cap is also Tier 1's monthly cap there, which
-counts the earlier spend. A scratch copy at another commit is refused with what to do; `--force` builds a new one
+counts the earlier spend. The record's turns, tokens and times are the last attempt's; its Clef is every attempt's.
+What an earlier agent session left in the scratch copy (its model, staged changesets) stays for the rerun's agent.
+A scratch copy at another commit is refused with what to do; `--force` builds a new one
 instead, and so does removing the folder (the filled cache is lost with it). `--dry-run` says when a copy is reusable.
 
 **Interrupts.** The Tier-1 fill runs as a child process that `build-model.ts` passes `SIGINT` and `SIGTERM` to, so

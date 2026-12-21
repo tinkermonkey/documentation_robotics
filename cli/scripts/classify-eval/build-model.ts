@@ -59,6 +59,7 @@ import {
   modelSizeOf,
   nextBuildId,
   pricePerAskedCard,
+  rerunEstimate,
   reusableBuild,
   sameBuilds,
   scratchDirFor,
@@ -215,7 +216,7 @@ function drFiller(dr: string, cwd: string, log: string, onChild: (child: ChildPr
  * that is read rather than the exit code; a `claude` that can't run is its own reason.
  */
 function agentSignIn(): string | null {
-  const r = spawnSync("claude", ["auth", "status", "--json"], { env: sessionEnv(subscriptionEnv(process.env)), encoding: "utf8" });
+  const r = spawnSync("claude", ["auth", "status", "--json"], { env: sessionEnv(subscriptionEnv(process.env)), encoding: "utf8", timeout: 30_000 });
   if (r.error) return `\`claude\` could not run (${r.error.message}): install Claude Code, then sign in with \`claude auth login\``;
   return agentSignInProblem(r.stdout ?? "");
 }
@@ -434,7 +435,13 @@ async function main(): Promise<number> {
       stop.abort();
       fillChild?.kill(signal);
       const closed = Promise.all([agentRun, fillRun].map((p) => (p ? p.catch(() => undefined) : undefined)));
-      void Promise.race([closed, new Promise((r) => setTimeout(r, 15_000))]).then(() => process.exit(code));
+      void Promise.race([closed, new Promise((r) => setTimeout(r, 15_000))]).then(() => {
+        // a fill that hasn't ended by now is killed, so nothing goes on spending after this process; its spend is read again
+        if (fillChild && fillChild.exitCode === null) fillChild.kill("SIGKILL");
+        build.cost.clefUsd = clefSpent();
+        writeBuild(registry, entry.id, build);
+        process.exit(code);
+      });
     });
   }
 
@@ -453,8 +460,9 @@ async function main(): Promise<number> {
     const { summary, cbmProject } = extractTier0(dr, scratch, corpus);
     build.extraction.cards = { total: summary.cards, decided: summary.decided, rejected: summary.rejected, narrowed: summary.narrowed, undecided: summary.undecided };
     // a rerun's estimate is what its earlier attempt spent plus what the cards not yet asked will cost
-    const remaining = Math.max(0, tier1Cards(summary) - (reuse ? cardsAsked() : 0));
-    if (price) build.extraction.clefEstimateUsd = Math.round((spentBefore + remaining * price.usd) * 100) / 100;
+    const asked = reuse ? cardsAsked() : 0;
+    const remaining = Math.max(0, tier1Cards(summary) - asked);
+    if (price) build.extraction.clefEstimateUsd = rerunEstimate(spentBefore, asked, tier1Cards(summary), price.usd);
     say(`  tier 0   ${summary.cards} cards, ${tier1Cards(summary)} for Tier 1${price ? `: estimate $${(build.extraction.clefEstimateUsd ?? 0).toFixed(2)} of Clef (${price.from})${reuse ? `, $${spentBefore.toFixed(2)} spent plus ${remaining} cards still to ask` : ""}` : ""}`);
     if (plan.ok) {
       const estimate = build.extraction.clefEstimateUsd ?? 0;
@@ -504,7 +512,7 @@ async function main(): Promise<number> {
     });
     agentRun = run;
     const result = await run;
-    if (stop.signal.aborted) return 3; // recorded as interrupted by the signal handler
+    if (stop.signal.aborted) return (interruptCode as number | null) ?? 3; // recorded as interrupted by the signal handler
     build.note = result.error ?? null;
     build.cost = {
       ...build.cost,

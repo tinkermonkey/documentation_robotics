@@ -21,6 +21,7 @@ import {
   nextBuildId,
   pricePerAskedCard,
   recordBuild,
+  rerunEstimate,
   reusableBuild,
   sameBuilds,
   scratchDirFor,
@@ -100,6 +101,12 @@ describe("corpus build: Clef estimate", () => {
     const line = '{"at":"2026-12-20T10:00:00Z","source":"classify","provider":"cloudflare-workers-ai","model":"@cf/cloudflare/clef","cards":1,"inputTokens":3311,"costUsd":0.000795}';
     expect(ledgerCards(`${line}\n${line.replace('"cards":1', '"cards":4')}\n{"cards":\n\n`)).toBe(5);
     expect(ledgerCards("")).toBe(0);
+    expect(ledgerCards('{"cards":"3"}\n{"cards":2}')).toBe(2);
+  });
+  it("estimates a rerun as what was spent plus the cards not yet asked", () => {
+    expect(rerunEstimate(0, 0, 1000, 0.001)).toBe(1);
+    expect(rerunEstimate(3.6842, 3034, 4245, 0.0013)).toBe(5.26);
+    expect(rerunEstimate(2.5, 2000, 1813, 0.00127)).toBe(2.5); // more asked than Tier 0 leaves now: nothing more
   });
 });
 
@@ -167,6 +174,13 @@ describe("corpus build: the agent", () => {
     expect(agentSignInProblem("not json")).toContain("claude auth login");
     expect(agentSignInProblem("")).toContain("unconfirmed");
     expect(agentSignInProblem("null")).toContain("unconfirmed");
+    expect(agentSignInProblem('{"authMethod":"claude.ai"}')).toContain("not signed in");
+    expect(agentSignInProblem('{"loggedIn":"true"}')).toContain("not signed in");
+  });
+  it("refuses a sign-in the builder's session would be ended for: another provider or an API key", () => {
+    expect(agentSignInProblem('{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty"}')).toBeNull();
+    expect(agentSignInProblem('{"loggedIn":true,"authMethod":"third_party","apiProvider":"bedrock"}')).toContain("through bedrock");
+    expect(agentSignInProblem('{"loggedIn":true,"authMethod":"api_key","apiProvider":"firstParty"}')).toContain("signed in with api_key");
   });
   const prompt = buildPrompt({ corpus: "miniflux", sourceRepository: "miniflux/v2", commit: "fb043227ef6ad98569c848e8cdade0d237dab87e", cbmProject: "p", maxTurns: 400, maxMinutes: 150, tier1: true });
   it("asks for a whole-repository model through the extract flow, interpreting every suggestion, and landing the work", () => {
