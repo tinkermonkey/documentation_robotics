@@ -135,17 +135,20 @@ describe("changeset_verify keeps links no code could show out of missing (#2076)
     await add(loader);
   }
 
-  it("lists the realizes links as unverifiable with what to read, and the call link a build could show as missing", async () => {
+  it("lists the realizes links as unverifiable with what to read, and the call link too when the build staged no relationships (#2276)", async () => {
     await stagePlanAndBuild();
     const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "config-plan", against: { changeset: "config-built" }, rootPath }));
 
-    expect(report.relationships.missing.map((m: any) => `${m.planned.source} ${m.planned.predicate} ${m.planned.target}`)).toEqual([`${READ} depends-on ${PARSE}`]);
+    // The as-built side holds no relationship, so the call link was compared with nothing: unverifiable, never missing.
+    expect(report.relationships.missing).toEqual([]);
     const unverifiable = Object.fromEntries(report.relationships.unverifiable.map((u: any) => [u.planned.target, u.reason]));
-    expect(Object.keys(unverifiable).sort()).toEqual([GOAL, LOADER].sort());
+    expect(Object.keys(unverifiable).sort()).toEqual([GOAL, LOADER, PARSE].sort());
     expect(unverifiable[LOADER]).toContain("a judgement of what the code is for");
     expect(unverifiable[LOADER]).toContain("Read the code");
     expect(unverifiable[GOAL]).toContain("intent");
-    expect(report.summary.relationships).toMatchObject({ planned: 3, missing: 1, unverifiable: 2 });
+    expect(unverifiable[PARSE]).toContain("the as-built changeset has no relationships");
+    expect(report.summary.relationships).toMatchObject({ planned: 3, missing: 0, unverifiable: 3 });
+    expect(report.noBuiltRelationships).toBe(1);
   });
 });
 

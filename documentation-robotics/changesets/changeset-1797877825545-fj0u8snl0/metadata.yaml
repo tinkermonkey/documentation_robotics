@@ -1,0 +1,15 @@
+id: changeset-1797877825545-fj0u8snl0
+name: verify-pairing-updates-and-links
+description: |-
+  Four verify fixes (#2075, #2112, #2138, #2276): changeset_verify never counts what it cannot confirm as missing.
+
+  **In scope:** `application.dataobject.extraction-coverage` (an update's name/type unwritten unless the build changed it), `application.applicationfunction.confidence-of` and `application.applicationfunction.as-built-warning` (say why confidence is low on a hand-staged updates-only as-built and what raises it), planned links when the as-built has no relationships (unverifiable with the reason, one-line summary), `application.applicationfunction.find-call-path` / `find-symbol` (numeric-string lines from the graph).
+
+  **Done when:** a name-only update reads unverifiable; links with no as-built relationships read unverifiable; `line` is a number; the updates-only warning names the way up.
+created: 2026-12-21T18:30:25.607Z
+modified: 2026-12-21T19:33:40.184Z
+status: committed
+baseSnapshot: v2:sha256:4e92850466f6c9328bb5115ac89294548993068d315541e3b57638917a2708b9
+origin:
+  kind: plan
+purpose: plan

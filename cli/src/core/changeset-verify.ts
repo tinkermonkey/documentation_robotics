@@ -413,6 +413,27 @@ export interface VerifyConfidence {
   because: string[];
 }
 
+const UPDATE_NOT_STAGED_REASON = "an update extraction did not stage";
+
+/** Moves the missing links between two matched elements to unverifiable, for an as-built side that holds no relationship to compare them with. */
+function moveUncomparedLinks(report: VerifyReport, plan: Plan): void {
+  const matchedIds = new Set([...report.elements.matched, ...report.elements.divergent].map((m) => m.planned));
+  const uncompared = report.relationships.missing.filter(({ planned }) => matchedIds.has(planned.source) && matchedIds.has(planned.target));
+  if (uncompared.length === 0) return;
+  report.relationships.missing = report.relationships.missing.filter((m) => !uncompared.includes(m));
+  for (const { planned } of uncompared) report.relationships.unverifiable.push({ planned, op: "add", reason: NO_BUILT_RELATIONSHIPS_REASON });
+  report.noBuiltRelationships = uncompared.length;
+  report.summary.relationships = {
+    ...countCategories(plan.relationships.length, report.relationships),
+    ...(report.relationships.testsToCheck?.length ? { testsToCheck: report.relationships.testsToCheck.length } : {}),
+    ...(report.relationships.suggestedToCheck?.length ? { suggestedToCheck: report.relationships.suggestedToCheck.length } : {}),
+    ...(report.relationships.callPathsToCheck?.length ? { callPathsToCheck: report.relationships.callPathsToCheck.length } : {}),
+  };
+}
+
+/** Why a planned link is unverifiable when the as-built changeset holds no relationship to compare it with. */
+const NO_BUILT_RELATIONSHIPS_REASON = "the as-built changeset has no relationships, so there was nothing to compare this link with: read it in the code";
+
 export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | "extraction" | "alreadyInBase" | "noBuiltRelationships"> & { elements?: Pick<VerifyReport["elements"], "matched" | "divergent"> }): VerifyConfidence {
   const { elements: e, relationships: r } = report.summary;
   const because: string[] = [];
@@ -435,7 +456,7 @@ export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | 
   if (probable > 0) because.push(`${probable} probable (not exact) match(es): confirm them in the code`);
   if (report.noBuiltRelationships) {
     because.push(
-      `the as-built side has no relationships at all, so ${report.noBuiltRelationships} planned link(s) between matched elements listed as missing were never compared with the code: read them in the code`
+      `the as-built side has no relationships at all, so ${report.noBuiltRelationships} planned link(s) between matched elements were never compared with the code (listed as unverifiable): read them in the code`
     );
   }
   const toCheck = (r.testsToCheck ?? 0) + (r.suggestedToCheck ?? 0) + (e.suggestedToCheck ?? 0) + (r.callPathsToCheck ?? 0);
@@ -3186,12 +3207,14 @@ export async function verifyChangesetInModel(
     if (thin) warning = warning ? `${warning} ${thin}` : thin;
     const handStaged = extraction.asBuilt ? handStagedNote(report, built, extraction.asBuilt) : undefined;
     if (handStaged) report.notes.push(handStaged);
-    // An as-built side with no relationship at all says nothing about the plan's links between matched elements (#1759).
-    const builtLinks = built.changedRelationships ?? built.relationships;
-    if (builtLinks.length === 0) {
-      const matchedIds = new Set([...report.elements.matched, ...report.elements.divergent].map((m) => m.planned));
-      const unchecked = report.relationships.missing.filter(({ planned }) => matchedIds.has(planned.source) && matchedIds.has(planned.target)).length;
-      if (unchecked > 0) report.noBuiltRelationships = unchecked;
+    // An as-built side with no relationship at all has nothing to compare the plan's links between matched
+    // elements with: they are unverifiable (after any call path found for them), never missing (#2276, #1759).
+    if ((built.changedRelationships ?? built.relationships).length === 0) moveUncomparedLinks(report, plan);
+    if (report.noBuiltRelationships) {
+      report.notes.push(
+        `The as-built changeset has no relationships, so ${report.noBuiltRelationships} planned link(s) between matched elements were not compared with anything: ` +
+          "they are listed as unverifiable (not missing). Read them in the code, or run codebase_extract again with acceptLinks to stage the links it suggests, then verify again."
+      );
     }
   }
   const share = extraction.asBuilt;
@@ -3502,7 +3525,7 @@ export function asBuiltShare(
   const notFromExtraction = (e: BuiltElement): string | undefined => {
     if (!record) return "no codebase_extract record of this changeset confirms it";
     if (e.change === "deleted") return candidateDeletes.has(e.id) ? undefined : "a delete that is not one of extraction's candidate deletes";
-    if (e.change === "updated") return updatedById.has(e.id) ? undefined : "an update extraction did not stage";
+    if (e.change === "updated") return updatedById.has(e.id) ? undefined : UPDATE_NOT_STAGED_REASON;
     const type = `${e.layer}.${e.type}`;
     // Where an element could be taken for the plan's, its name must come from the code.
     const looksPlanned = plannedAdds.has(e.id) || [...nameKeys(e)].some((k) => plannedNames.has(k));
@@ -3757,6 +3780,13 @@ export function asBuiltWarning(share: AsBuiltShare, blindSpotsApplied = true): s
   const edited = share.editedAfterExtraction?.length ?? 0;
   if (total === 0 || (agentAdded + edited) * 2 <= total) return undefined;
   const copied = share.copiedFromPlan?.length ?? 0;
+  // Updates the agent staged by hand: extraction stages the updates it finds (codebase_extract, `since`) and an
+  // updates-only range may give it none, so say why this reads low and what raises it (#2075).
+  const handUpdates = (share.agentAdded ?? []).filter((a) => a.reason === UPDATE_NOT_STAGED_REASON).length;
+  const updatesOnly = handUpdates > 0 && handUpdates * 2 > total
+    ? ` ${handUpdates} of them are updates extraction did not stage (an updates-only range may give it none): confidence stays low until the code backs them. ` +
+      "Read each in the code and say so, or run codebase_extract with the PR's since so its record holds the updates it finds (suggested.updates), then verify again."
+    : "";
   return (
     `${agentAdded + edited} of the ${total} as-built elements were not staged by extraction` +
     (edited > 0 ? ` or were edited after it (${edited})` : "") +
@@ -3764,6 +3794,7 @@ export function asBuiltWarning(share: AsBuiltShare, blindSpotsApplied = true): s
     ": they are the agent's reading of the code (added by hand with model_add or decide, for code no card shows), not extraction's evidence, " +
     "so the code is what proves them: confirm each in the code (extraction.asBuilt.agentAdded says why each one doesn't count)." +
     (copied > 0 ? " An element that was only copied from the plan says nothing about the code: check it against the code, or remove it." : "") +
+    updatesOnly +
     (blindSpotsApplied
       ? " Extraction's blind spots were still applied."
       : share.record === "not-found"

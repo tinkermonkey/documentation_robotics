@@ -1,0 +1,14 @@
+id: changeset-1797881497467-hpilfvi93
+name: extract-6620805..9eea6c6
+description: "As-built record of verify-pairing-updates-and-links (#2075, #2112, #2138, #2276)"
+created: 2026-12-21T19:31:37.581Z
+modified: 2026-12-21T19:33:40.217Z
+status: recorded
+baseSnapshot: v2:sha256:62f2ebd28bda2813b6f4eb246d2fa5b948c0619540106e91569c24871107d7e4
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797877825545-fj0u8snl0
+scope:
+  since: origin/main
+  codeCommit: 9eea6c64e720041d86717b3263b60545938258e0

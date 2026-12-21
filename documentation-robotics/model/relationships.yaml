@@ -59864,12 +59864,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.changeset-verify-keeps-links-no-code-could-show-out-of-missing-2076-lists-the-realizes-links-as-f886ee7b
-  target: application.applicationservice.changeset-verify-handler
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
 - source: testing.testcasesketch.changeset-verify-matches-through-a-rename-that-only-changes-case-and-separators
   target: application.applicationservice.changeset-create-handler
   predicate: tests

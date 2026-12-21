@@ -37,6 +37,15 @@ function graph(nodes: N[], calls: Array<[string, string]>): CardGraph {
   };
 }
 
+describe("findSymbol line (#2138)", () => {
+  it("reads a line the graph returns as a numeric string", async () => {
+    // CBM returns n.start_line as "458", not 458.
+    const g = graph([{ qn: "p.f", file: "src/a.ts", name: "f", start: "458" as unknown as number, end: "470" as unknown as number }], []);
+    const hit = await findSymbol(g, { file: "src/a.ts", symbol: "f" });
+    expect(hit.exact).toEqual({ file: "src/a.ts", symbol: "f", line: 458 });
+  });
+});
+
 describe("findCallPath (#1464)", () => {
   const nodes: N[] = [
     { qn: "p.h", file: "src/handler.ts", name: "handler", start: 1, end: 20 },

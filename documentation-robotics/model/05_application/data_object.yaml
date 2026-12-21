@@ -56,7 +56,7 @@ application.dataobject.extraction-coverage:
   type: dataobject
   layer_id: application
   name: ExtractionCoverage
-  description: What an analyzer's extraction can produce, by element type, relationship triple and field. A relationship is observable only through a code edge whose own ends fit it (HANDLES ends at an api.operation, INFRA_MAPS at technology elements, DEFINES_METHOD at a method), and a realizes or serves that only a CALLS edge could suggest is a judgement it reports as not observable (#2076).
+  description: What an analyzer's extraction can produce, by element type, relationship triple and field. An update of an existing element never writes its name or type unless the build changed them, so such a planned update reads unverifiable.
   source_reference:
     provenance: extracted
     locations:
@@ -64,8 +64,8 @@ application.dataobject.extraction-coverage:
         symbol: ExtractionCoverage
   metadata:
     created_at: 2026-11-20T15:04:48.805Z
-    updated_at: 2026-11-20T15:04:48.805Z
-    version: 1
+    updated_at: 2026-12-21T19:33:34.788Z
+    version: 2
 application.dataobject.graph-model:
   id: 8dfd3aea-b81d-458f-96ac-8825bc5a5fd3
   path: application.dataobject.graph-model

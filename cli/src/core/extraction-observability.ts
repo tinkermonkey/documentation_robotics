@@ -114,6 +114,8 @@ const CALL_INFERRED_PREDICATES = new Set(["realizes", "serves"]);
 export interface ObservedElement {
   layer: string;
   type: string;
+  /** A planned change's operation: an update's name and type are never written by extraction (#2112). */
+  op?: string;
   attributes?: Record<string, unknown>;
   sourceReference?: SourceReference;
 }
@@ -284,10 +286,12 @@ export class ExtractionCoverage {
   /**
    * Whether extraction writes this field of an element of this type: the name and type, the
    * attributes the node mapping fills, and the code facts it reads (an operation's method and
-   * path). Never the description, which comes from a docstring at most, or other attributes.
+   * path). Never the description, which comes from a docstring at most, or other attributes. For
+   * an update of an element the model already has, never the name or type either: extraction names
+   * what it adds and leaves an existing element's name alone (#2112).
    */
   field(element: ObservedElement, field: string): boolean {
-    if (field === "name" || field === "type") return true;
+    if (field === "name" || field === "type") return element.op !== "update";
     if (!field.startsWith("attributes.")) return false;
     return this.filled.get(`${element.layer}.${element.type}`)?.has(field.slice("attributes.".length)) ?? false;
   }
