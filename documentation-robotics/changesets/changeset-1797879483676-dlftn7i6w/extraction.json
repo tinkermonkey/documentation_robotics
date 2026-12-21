@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797879483676-dlftn7i6w",
+  "changesetName": "extract-54ffb6d..02bfe13",
+  "gitHead": "02bfe13abe948ed3787c2927cbfec392062ab9ed",
+  "since": "54ffb6dd842ceb7bb10e94aef18c821f641c9ca2",
+  "base": "54ffb6dd842ceb7bb10e94aef18c821f641c9ca2",
+  "layers": null,
+  "writtenAt": "2026-12-21T18:58:05.700Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.changeset-adopt-unplanned-args",
+      "file": "cli/src/mcp/tools/changeset-adopt-unplanned.ts",
+      "symbol": "ChangesetAdoptUnplannedArgs",
+      "name": "ChangesetAdoptUnplannedArgs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationservice.changeset-adopt-unplanned-handler",
+      "file": "cli/src/mcp/tools/changeset-adopt-unplanned.ts",
+      "symbol": "changesetAdoptUnplannedHandler",
+      "name": "changesetAdoptUnplannedHandler",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.select-unplanned",
+      "file": "cli/src/mcp/tools/changeset-adopt-unplanned.ts",
+      "symbol": "selectUnplanned",
+      "name": "selectUnplanned",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.unreferenced-planned-adds-with-updates-2070-lists-an-update-with-no-source-file-not-one-that-has-it-5d4ad2bc",
+      "file": "cli/tests/unit/core/unreferenced-updates.test.ts",
+      "symbol": "unreferencedPlannedAdds with updates (#2070) > lists an update with no source file, not one that has it or an intent element",
+      "name": "unreferencedPlannedAdds with updates (#2070) > lists an update with no source file, not one that has it or an intent element",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-adopt-unplanned-2064-files-narrows-the-elements-and-a-link-goes-only-with-the-elements-cbfde0bd",
+      "file": "cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts",
+      "symbol": "changeset_adopt_unplanned (#2064) > files narrows the elements, and a link goes only with the elements taken",
+      "name": "changeset_adopt_unplanned (#2064) > files narrows the elements, and a link goes only with the elements taken",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-adopt-unplanned-2064-needs-against",
+      "file": "cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts",
+      "symbol": "changeset_adopt_unplanned (#2064) > needs against",
+      "name": "changeset_adopt_unplanned (#2064) > needs against",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-adopt-unplanned-2064-previews-without-confirm-and-stages-nothing",
+      "file": "cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts",
+      "symbol": "changeset_adopt_unplanned (#2064) > previews without confirm and stages nothing",
+      "name": "changeset_adopt_unplanned (#2064) > previews without confirm and stages nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-adopt-unplanned-2064-says-so-when-the-filters-pick-nothing",
+      "file": "cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts",
+      "symbol": "changeset_adopt_unplanned (#2064) > says so when the filters pick nothing",
+      "name": "changeset_adopt_unplanned (#2064) > says so when the filters pick nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-adopt-unplanned-2064-with-confirm-stages-the-elements-and-links-into-the-plan-and-3f7a710a",
+      "file": "cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts",
+      "symbol": "changeset_adopt_unplanned (#2064) > with confirm stages the elements and links into the plan and activates it",
+      "name": "changeset_adopt_unplanned (#2064) > with confirm stages the elements and links into the plan and activates it",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.changeset-adopt-unplanned-handler",
+    "application.applicationfunction.json-result::realizes::application.applicationservice.changeset-adopt-unplanned-handler",
+    "application.applicationfunction.reload-model::realizes::application.applicationservice.changeset-adopt-unplanned-handler",
+    "application.applicationfunction.run-tool::realizes::application.applicationservice.changeset-adopt-unplanned-handler",
+    "application.applicationfunction.run-verify::realizes::application.applicationservice.changeset-adopt-unplanned-handler",
+    "application.applicationfunction.select-unplanned::accesses::data-model.objectschema.changeset-adopt-unplanned-args",
+    "application.applicationfunction.select-unplanned::accesses::data-model.objectschema.unplanned-element",
+    "application.applicationfunction.select-unplanned::accesses::data-model.objectschema.unplanned-relationship",
+    "application.applicationfunction.select-unplanned::depends-on::application.applicationfunction.derive-element-id",
+    "application.applicationfunction.select-unplanned::realizes::application.applicationservice.changeset-adopt-unplanned-handler",
+    "application.applicationfunction.staging-area-manager-get-active::realizes::application.applicationservice.changeset-adopt-unplanned-handler",
+    "application.applicationservice.changeset-adopt-unplanned-handler::accesses::data-model.objectschema.changeset-adopt-unplanned-args",
+    "application.applicationservice.changeset-adopt-unplanned-handler::accesses::data-model.objectschema.model-add-args",
+    "application.applicationservice.changeset-adopt-unplanned-handler::accesses::data-model.objectschema.model-delete-args",
+    "application.applicationservice.changeset-adopt-unplanned-handler::accesses::data-model.objectschema.model-update-args",
+    "application.applicationservice.changeset-adopt-unplanned-handler::accesses::data-model.objectschema.relationship-add-args",
+    "application.applicationservice.changeset-adopt-unplanned-handler::depends-on::application.applicationservice.model-add-handler",
+    "application.applicationservice.changeset-adopt-unplanned-handler::depends-on::application.applicationservice.model-delete-handler",
+    "application.applicationservice.changeset-adopt-unplanned-handler::depends-on::application.applicationservice.model-update-handler",
+    "application.applicationservice.changeset-adopt-unplanned-handler::depends-on::application.applicationservice.relationship-add-handler",
+    "testing.testcasesketch.unreferenced-planned-adds-with-updates-2070-lists-an-update-with-no-source-file-not-one-that-has-it-5d4ad2bc::tests::application.applicationfunction.unreferenced-planned-adds"
+  ],
+  "suggestedDeletes": []
+}

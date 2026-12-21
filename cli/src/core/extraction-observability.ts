@@ -129,6 +129,11 @@ export interface ObservabilityVerdict {
    * planned with no source fields): the build may still have it under another name.
    */
   unlocated?: true;
+  /**
+   * A relationship only a call suggests (what the callee is for): no code edge is missing from the
+   * mapping, the build just has no such call. A call path in the code graph is still evidence for it.
+   */
+  inferredFromCall?: true;
 }
 
 /** One way extraction produces an element type. */
@@ -333,6 +338,7 @@ export class ExtractionCoverage {
     if (possible.every(({ edge }) => edge === "CALLS" && CALL_INFERRED_PREDICATES.has(predicate))) {
       return {
         observable: false,
+        inferredFromCall: true,
         reason:
           `extraction reads ${sourceType} ${predicate} ${targetType} only as a guess from a call (what the callee is for), and the build has ` +
           `no such call between the two: this link is a judgement of what the code is for, not something it could see. Read the code to confirm it, or unstage it`,

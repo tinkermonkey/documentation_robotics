@@ -80,7 +80,7 @@ import {
   type McpToolDefinition,
 } from "./tools/index.js";
 import { changesetDiscardTool, changesetUnstageTool, changesetUpdateTool } from "./tools/index.js";
-import { changesetAdoptSourceReferencesTool, changesetVerifyTool } from "./tools/index.js";
+import { changesetAdoptSourceReferencesTool, changesetAdoptUnplannedTool, changesetVerifyTool } from "./tools/index.js";
 import { projectInitTool, projectUpgradeTool } from "./tools/index.js";
 import { codebaseIndexTool, codebaseQueryTool, codebaseTestsTool, codebaseVerifyTool } from "./tools/index.js";
 import { changesetCommitTool, changesetCommitPreviewTool } from "./tools/index.js";
@@ -142,6 +142,7 @@ const MODEL_TOOLS: McpToolDefinition[] = [
   changesetDiscardTool,
   changesetVerifyTool,
   changesetAdoptSourceReferencesTool,
+  changesetAdoptUnplannedTool,
   projectInitTool,
   projectUpgradeTool,
   codebaseIndexTool,

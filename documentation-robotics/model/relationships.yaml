@@ -35505,6 +35505,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.select-unplanned
+  target: application.applicationservice.changeset-adopt-unplanned-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.select-viewers-to-stop
   target: data-model.objectschema.running-viewer
   predicate: accesses
@@ -43855,6 +43860,12 @@
   predicate: realizes
   layer: application
   targetLayer: product
+  category: structural
+- source: application.applicationservice.changeset-adopt-unplanned-handler
+  target: data-model.objectschema.changeset-adopt-unplanned-args
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationservice.changeset-apply-command
   target: product.feature.changeset-commit
