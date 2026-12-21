@@ -321,10 +321,8 @@ export interface ExtractionGraph {
 }
 
 /** `__route__GET__/owners/{}` -> { method: "GET", path: "/owners/{}" }, or null for anything else. */
-export function parseRouteName(name: string): { method: string; path: string } | null {
-  const m = /^__route__([A-Z]+)__(\/.*)$/.exec(name);
-  return m ? { method: m[1], path: m[2] } : null;
-}
+export { parseRouteName } from "../../core/code-matcher.js";
+import { parseRouteName } from "../../core/code-matcher.js";
 
 /** A qualified name without the project prefix. */
 export function shortQualifiedName(qn: string, project: string): string {

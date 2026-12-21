@@ -12,6 +12,7 @@ import type { Changeset } from "../../core/changeset.js";
 import {
   type CallPathFinder,
   compactVerifyReport,
+  fromGraphElement,
   planFromModel,
   verifyChangesetInModel,
   VERIFY_LIST_LIMIT,
@@ -26,6 +27,9 @@ import { findCallPath, findSymbol } from "../../analyzers/call-path.js";
 import { cardId } from "../../analyzers/cards/build.js";
 import { collectJsTestCases } from "../../analyzers/cards/test-cases.js";
 import { verifyAgainstCode } from "../../core/code-evidence.js";
+import { routerPrefixes } from "../../core/code-matcher.js";
+import { readFileSync } from "node:fs";
+import * as nodePath from "node:path";
 import { detailField, compactJson, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { assertChangesetsExist, CHANGESET_ALIAS_DESCRIPTION, changesetArg, milestoneArgs, milestoneField, resolveChangeset } from "./changeset-shared.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
@@ -305,7 +309,7 @@ async function codeGraphCallPaths(rootPath: string | undefined, deps: CodebaseTo
 }
 
 /** changeset_verify against the code graph (#1465): evidence per planned element and link, no verdict. */
-async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
+export async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
   const against = normalizeAgainst(args.against);
   if (againstChangeset(against) || against.base || against.extracted) {
     throw new CLIError('Pass "against": {"code": true} alone', ErrorCategory.USER, [
@@ -321,11 +325,31 @@ async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: CodebaseT
   const { analyzer } = await requireFreshIndex(projectRoot, codebaseRoot, deps, "changeset_verify", { uncommittedEdits: true });
   const backend = await deps.getAnalyzer(analyzer);
   if (!backend?.withCodeGraph) throw new CLIError(`The ${analyzer} analyzer can't be read for call paths`, ErrorCategory.USER);
+  // The element as the plan leaves it: an update's base locations, and a link's end the plan doesn't change (#2351).
+  const projected = await ChangesetGraph.build(model, planned);
+  const lookup = (id: string) => {
+    const element = projected.getElement(id);
+    return element ? fromGraphElement(element) : undefined;
+  };
+  // The router prefixes a route's file declares, so a route the graph reads without its prefix pairs (#2159, #2274).
+  const prefixes = new Map<string, string[]>();
+  const prefixesOf = (file: string) => {
+    if (!prefixes.has(file)) {
+      let text: string | null = null;
+      try {
+        text = readFileSync(nodePath.join(codebaseRoot, file), "utf-8");
+      } catch {
+        text = null;
+      }
+      prefixes.set(file, routerPrefixes(text));
+    }
+    return prefixes.get(file)!;
+  };
   return backend.withCodeGraph(
     projectRoot,
     (graph) =>
       verifyAgainstCode(plan, {
-        symbols: async (sites) => Promise.all(sites.map((site) => findSymbol(graph, site))),
+        symbols: async (sites) => Promise.all(sites.map((site) => findSymbol(graph, site, { prefixesOf }))),
         testTitles: async (files) => {
           const read = await collectJsTestCases(graph, (qn) => cardId(graph.project, qn), { sourceRoot: codebaseRoot, files: new Set(files), edgeTypes: new Set() });
           return Object.fromEntries(read.filesRead.map((f) => [f, { cases: read.fileCases[f] ?? [], suites: read.fileSuites[f] ?? [] }]));
@@ -335,7 +359,7 @@ async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: CodebaseT
           for (const { from, to } of pairs) out.push(await findCallPath(graph, from, to));
           return out;
         },
-      }),
+      }, { lookup }),
     { codebaseRoot }
   );
 }

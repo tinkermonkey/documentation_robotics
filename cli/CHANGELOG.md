@@ -7,9 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **One element-to-code matcher for extract and verify (#2351):** `codebase_extract`, `changeset_verify` and `codebase_verify` pair model elements with code through one matcher (`cli/src/core/code-matcher.ts`) instead of three pairing codes of their own. It reads every source location of an element, not only the first; an update's element carries its base locations; a file git renamed in the range is read at its new path; and routes pair by method and path whatever the path parameters are called (`:boardId`, `{boardId}`, `{}`) and with the router prefix a file declares (FastAPI `APIRouter(prefix=)`, Flask `Blueprint(url_prefix=)`). It produces evidence only: a suggested update, a card or a lookup, never a staged change.
+
 ### Fixed
 
 - **The release preflight checks its installs first (#2340):** `dr-release-preflight` runs `scripts/preflight-deps.mjs` before any phase. In a fresh worktree without `cli/node_modules` or `cli-validation/test-suite/node_modules` it returns SETUP NEEDED, naming each missing install and its `npm ci` command, rather than a BLOCKED report for a failure unrelated to the release. It only reports; the caller installs.
+- **`codebase_verify` read only an operation's first location and missed routes under a router prefix (#2159):** a route now pairs by any of an operation's locations, and a route the graph reads without its file's router prefix (an empty path included) pairs with the operation that names the full path.
+- **`changeset_verify` against the code reported a parameterized route absent (#2274):** a planned route is looked up by its route key, so `POST /api/boards/{boardId}/generate` in the plan is found where the code registers `/api/boards/:boardId/generate`. Every location of a planned element is tried, links are checked across up to three locations per end, and a link end the plan doesn't change is read from the model.
+- **A renamed test file read as deleted tests (#2107):** `codebase_extract` with `since` pairs an element whose file the range renamed with its symbol at the new path, as a suggested update that moves the location (the old one is dropped, not kept beside it), instead of a candidate delete and a new card.
+- **A renamed test read as a deleted sketch and a new test (#2057):** when a sketch's title is gone from its file and the file has a test whose title is close to it (or is the only test no sketch names), the candidate delete names it (`renamedTo`) and its card names the sketch (`renamedFrom`), pointing at `model_update`; a bulk accept of deletes leaves such a sketch alone. `codebase_verify`'s testing check lists the same as `renamed_to` and leaves those sketches out of its ready `model_delete`.
 
 ## [0.22.0] - 2026-12-16
 

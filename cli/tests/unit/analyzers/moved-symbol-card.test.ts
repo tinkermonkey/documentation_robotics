@@ -88,10 +88,22 @@ describe("a symbol the model has an element for, moved to another file (#2260)",
     expect(acceptedDeletes([{ ids: [d.id] }], plan.candidateDeletes).accepted.map((x) => x.id)).toEqual([d.id]);
   });
 
-  it("says the same for a file the range deleted or renamed", () => {
+  it("says the same for a file the range deleted", () => {
+    const changes = { changed: new Set([NEW]), deleted: new Map<string, string | null>([[OLD, null]]) } as any;
+    const plan = planElements(extraction([fn("cardinalityConflict", NEW)], { [NEW]: ["cardinalityConflict"] }), existing, { ...options, changes });
+    expect(plan.undecided[0].movedFrom?.[0]).toMatchObject({ file: OLD, evidence: "file-deleted" });
+  });
+
+  it("pairs the element at the new path when the range renamed its file: a suggested move of its location (#2107)", () => {
     const changes = { changed: new Set([NEW]), deleted: new Map<string, string | null>([[OLD, NEW]]) } as any;
     const plan = planElements(extraction([fn("cardinalityConflict", NEW)], { [NEW]: ["cardinalityConflict"] }), existing, { ...options, changes });
-    expect(plan.undecided[0].movedFrom?.[0]).toMatchObject({ file: OLD, evidence: "file-renamed" });
+    expect(plan.adds).toEqual([]);
+    expect(plan.updates).toEqual([]);
+    expect(plan.undecided).toEqual([]);
+    expect(plan.candidateDeletes).toEqual([]);
+    expect(plan.suggestedUpdates.map((u) => [u.id, (u.fields.source_reference as any)?.locations])).toEqual([
+      ["application.applicationfunction.cardinality-conflict", [{ file: NEW, symbol: "cardinalityConflict" }]],
+    ]);
   });
 
   it("is a plain suggested add when the model has no element of that symbol", () => {

@@ -42,6 +42,7 @@ import * as path from "node:path";
 import type { ChangesetGraph, GraphElement } from "../core/changeset-graph.js";
 import type { ExtractionCoverage } from "../core/extraction-observability.js";
 import { SOURCE_EXT, VENDOR_EXCLUDE } from "./cards/build.js";
+import { elementLocations, renamedTitleCandidates } from "../core/code-matcher.js";
 import { collectExtraction, type ExtractionConfig, type ExtractionGraph } from "./cards/extract.js";
 import { TEST_PATH } from "./cards/routes.js";
 import { TEST_CASE_LABEL } from "./cards/test-cases.js";
@@ -404,10 +405,32 @@ function testSketchStillThere(files: string[], symbol: string | undefined, input
   return null;
 }
 
+/**
+ * A test sketch in the model only whose title its file no longer has, beside a test in that file no
+ * element names: the one matcher's rename candidates (renamedTitleCandidates), as codebase_extract's
+ * candidate delete gives them in renamedTo (#2057). Evidence on the entry, so the agent updates the
+ * sketch's source symbol rather than deletes it; the ready model_delete leaves such a sketch out.
+ */
+function renamedSketches(inModel: LayerVerifyEntry[], live: GraphElement[], extraction: ExtractionGraph): void {
+  const titles = extraction.testCaseTitles ?? {};
+  const sketches = inModel.filter((e) => e.type === "testing.testcasesketch" && e.symbol && e.files.length === 1 && titles[e.files[0]]?.length);
+  if (!sketches.length) return;
+  const named = new Set(live.flatMap((e) => elementLocations(e).filter((l) => l.symbol).map((l) => `${l.file}#${l.symbol}`)));
+  const missingIn = new Map<string, number>();
+  for (const e of sketches) missingIn.set(e.files[0], (missingIn.get(e.files[0]) ?? 0) + 1);
+  for (const e of sketches) {
+    const file = e.files[0];
+    const unpaired = titles[file].filter((t) => !named.has(`${file}#${t}`));
+    const found = renamedTitleCandidates(e.symbol!, unpaired, { onlyMissing: missingIn.get(file) === 1 });
+    if (!found.length) continue;
+    e.renamed_to = found.map((c) => ({ file, symbol: c.title, why: c.why }));
+    e.reason = `the code has no symbol this element names; ${found.map((c) => `"${c.title}"`).join(", ")} in ${file}, which no element names, may be it renamed (renamed_to): if so, update its source symbol rather than delete it`;
+  }
+}
+
+/** An element's source locations, as the one matcher reads them (core/code-matcher.ts). */
 function locationsOf(e: GraphElement): Location[] {
-  return (e.sourceReference?.locations ?? [])
-    .filter((l) => typeof l.file === "string" && l.file)
-    .map((l) => ({ file: l.file.replace(/\\/g, "/").replace(/^\.\//, ""), ...(l.symbol ? { symbol: l.symbol } : {}) }));
+  return elementLocations(e).map(({ file, symbol }) => ({ file, ...(symbol ? { symbol } : {}) }));
 }
 
 /** The graph with each Cypher query's rows read once, however often extraction asks. */
@@ -693,6 +716,8 @@ async function verifyLayer(
       } else inModel.push({ ...entry, reason: "the code has no symbol this element names" });
     }
   }
+
+  if (layer === "testing" && planned) renamedSketches(inModel, live, planned.extraction);
 
   // What .dr-verify-ignore.yaml covers is neither a gap nor drift.
   const ignored: LayerVerifyEntry[] = [...rejected];

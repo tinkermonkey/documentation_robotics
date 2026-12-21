@@ -679,6 +679,9 @@ describe("layer status: checked and in step, checked and drifted, or not checked
     // Before: no JS/TS case was read, so every one of these was "not checked" and the layer read empty.
     expect(testing.buckets.matched.map((e) => e.id)).toEqual(["testing.testcasesketch.list-renders-the-list"]);
     expect(testing.buckets.in_model_only.map((e) => e.id)).toEqual(["testing.testcasesketch.list-filters"]);
+    // The one sketch whose title is gone, beside the one test no element names: offered as its rename (#2057), never a verdict.
+    expect(testing.buckets.in_model_only[0].renamed_to).toEqual([{ file, symbol: "list > sorts by name", why: "only-unpaired" }]);
+    expect(testing.buckets.in_model_only[0].reason).toContain("may be it renamed");
     expect(testing.buckets.suggested_to_check!.map((e) => e.name)).toContain("list > sorts by name");
     expect(testing.summary.elements_not_checked).toBe(0);
     // The list-filters case is in the model only; the suggested case is evidence beside it.
