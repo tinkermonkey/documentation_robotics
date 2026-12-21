@@ -1,0 +1,15 @@
+id: changeset-1797885742832-89yux4wc9
+name: 2395-review-fixes
+description: |-
+  Review fixes on PR #2405 (#2395): the rerun's Clef estimate becomes a tested pure function, `rerunEstimate`; `agentSignInProblem` also refuses a third-party provider or an API-key login, as the builder's init guard does.
+
+  **In scope:** a new `application.applicationfunction.rerun-estimate` under the corpus model builder; an updated description for `application.applicationfunction.agent-sign-in-problem`.
+
+  **Done when:** both are in `lib/corpus-build.ts` with unit tests.
+created: 2026-12-21T20:42:22.901Z
+modified: 2026-12-21T20:43:36.959Z
+status: committed
+baseSnapshot: v2:sha256:b4eba2f42153058af64eff4e893c0ec586c16dbd1d90de40e1df3e4f0e97dd7f
+origin:
+  kind: plan
+purpose: plan

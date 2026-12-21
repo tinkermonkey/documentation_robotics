@@ -1,0 +1,1720 @@
+{
+  "schema": 1,
+  "id": "route-reach-54ffb6d-b6c55a",
+  "name": "route-reach",
+  "changes": "Route cards carry how the graph reaches them (#2062) and the route-rule fix (#2116), on codebase-memory 0.13.0 (#2095)",
+  "source": {
+    "kind": "branch",
+    "location": "/Users/austinsand/workspace/documentation_robotics/.claude/worktrees/route-reach-experiment-cbm-d9fc53",
+    "ref": "origin/main",
+    "commit": "54ffb6dd842ceb7bb10e94aef18c821f641c9ca2"
+  },
+  "configuration": {
+    "backend": "cloudflare:clef",
+    "qset": null,
+    "effort": null,
+    "agentModel": "opus",
+    "kindNarrow": true,
+    "tier0": true,
+    "corpora": ["jaeger-ui", "miniflux", "umami"],
+    "limit": null
+  },
+  "configKey": "b6c55a61",
+  "rerunOf": null,
+  "created": "2026-12-21T18:43:15.507Z",
+  "updated": "2026-12-21T20:38:33.932Z",
+  "status": "complete",
+  "note": null,
+  "checkout": {
+    "dir": "/Users/austinsand/.dr-eval/experiments/checkouts/54ffb6dd842c-f29913",
+    "cliDir": "/Users/austinsand/.dr-eval/experiments/checkouts/54ffb6dd842c-f29913/cli",
+    "harnessDir": "/Users/austinsand/.dr-eval/experiments/checkouts/54ffb6dd842c-f29913/cli/scripts/classify-eval",
+    "dr": "/Users/austinsand/.dr-eval/experiments/checkouts/54ffb6dd842c-f29913/cli/dist/cli.js",
+    "cliVersion": "0.22.0",
+    "builtAt": "2026-12-21T18:43:26.791Z"
+  },
+  "perCard": {
+    "tag": "route-reach-54ffb6d-b6c55a",
+    "maxUsd": 1,
+    "corpora": {
+      "jaeger-ui": {
+        "predictions": "data/jaeger-ui/pred-clef@route-reach-54ffb6d-b6c55a.jsonl",
+        "expected": 223,
+        "answered": 223,
+        "failed": 0,
+        "costUsd": 0.207316,
+        "dataSha256": "edfe3dfbfe44dd7da7dab565521858a1c5d6859938b10032b410750d6a6b1efb",
+        "qsetAsked": ["dr-qset-2"],
+        "finishedAt": "2026-12-21T18:44:03.929Z"
+      },
+      "miniflux": {
+        "predictions": "data/miniflux/pred-clef@route-reach-54ffb6d-b6c55a.jsonl",
+        "expected": 295,
+        "answered": 295,
+        "failed": 0,
+        "costUsd": 0.281993,
+        "dataSha256": "c3d521164cf2250d3869d4bc1bf3b61ddc71af484dd6f391d5a511563ccba5e5",
+        "qsetAsked": ["dr-qset-2"],
+        "finishedAt": "2026-12-21T18:44:44.723Z"
+      },
+      "umami": {
+        "predictions": "data/umami/pred-clef@route-reach-54ffb6d-b6c55a.jsonl",
+        "expected": 202,
+        "answered": 202,
+        "failed": 0,
+        "costUsd": 0.178775,
+        "dataSha256": "aaa5d5fa29e71f15c32343d55843df39259f737ce07447ea2da61d6719de78a7",
+        "qsetAsked": ["dr-qset-2"],
+        "finishedAt": "2026-12-21T18:45:14.618Z"
+      }
+    }
+  },
+  "outputs": [
+    {
+      "kind": "predictions",
+      "corpus": "jaeger-ui",
+      "path": "data/jaeger-ui/pred-clef@route-reach-54ffb6d-b6c55a.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "miniflux",
+      "path": "data/miniflux/pred-clef@route-reach-54ffb6d-b6c55a.jsonl"
+    },
+    {
+      "kind": "predictions",
+      "corpus": "umami",
+      "path": "data/umami/pred-clef@route-reach-54ffb6d-b6c55a.jsonl"
+    },
+    {
+      "kind": "model",
+      "corpus": "jaeger-ui",
+      "path": "/Users/austinsand/.dr-eval/builds/route-reach-54ffb6d-b6c55a/jaeger-ui-opus/repo/documentation-robotics"
+    },
+    {
+      "kind": "verdicts",
+      "corpus": "jaeger-ui",
+      "path": "experiments/judgments/route-reach-54ffb6d-b6c55a/jaeger-ui.v1.3cad2650bc7fc4fb.opus.json"
+    },
+    {
+      "kind": "model",
+      "corpus": "miniflux",
+      "path": "/Users/austinsand/.dr-eval/builds/route-reach-54ffb6d-b6c55a/miniflux-opus/repo/documentation-robotics"
+    },
+    {
+      "kind": "verdicts",
+      "corpus": "miniflux",
+      "path": "experiments/judgments/route-reach-54ffb6d-b6c55a/miniflux.v1.54ec86e884fa6218.opus.json"
+    },
+    {
+      "kind": "model",
+      "corpus": "umami",
+      "path": "/Users/austinsand/.dr-eval/builds/route-reach-54ffb6d-b6c55a/umami-opus/repo/documentation-robotics"
+    },
+    {
+      "kind": "verdicts",
+      "corpus": "umami",
+      "path": "experiments/judgments/route-reach-54ffb6d-b6c55a/umami.v1.588eb7c03ea6e6aa.opus.json"
+    }
+  ],
+  "cost": {
+    "perCardUsd": 0.668084,
+    "buildClefUsd": 10.523719,
+    "judge": {
+      "sessions": 3,
+      "turns": 117,
+      "inputTokens": 148,
+      "outputTokens": 68427,
+      "cacheReadTokens": 12779856,
+      "cacheCreationTokens": 397774,
+      "durationMs": 564387,
+      "wallMs": 568926,
+      "notionalUsd": 7.1073
+    }
+  },
+  "endToEnd": {
+    "builds": [
+      {
+        "id": "jaeger-ui-opus",
+        "corpus": "jaeger-ui",
+        "corpusCommit": "d6bbc16428e0e195f5e1e6bc7a2a400ef48a3c7b",
+        "agent": "claude-code",
+        "agentModel": "opus",
+        "agentVersion": "2.1.340 (Claude Code)",
+        "test": false,
+        "status": "complete",
+        "note": null,
+        "modelDir": "/Users/austinsand/.dr-eval/builds/route-reach-54ffb6d-b6c55a/jaeger-ui-opus/repo/documentation-robotics",
+        "scratchDir": "/Users/austinsand/.dr-eval/builds/route-reach-54ffb6d-b6c55a/jaeger-ui-opus/repo",
+        "dr": "/Users/austinsand/.dr-eval/experiments/checkouts/54ffb6dd842c-f29913/cli/dist/cli.js",
+        "transcript": "/Users/austinsand/.dr-eval/builds/route-reach-54ffb6d-b6c55a/jaeger-ui-opus/transcript.jsonl",
+        "startedAt": "2026-12-21T19:51:22.188Z",
+        "finishedAt": "2026-12-21T20:05:24.192Z",
+        "caps": {
+          "maxTurns": 400,
+          "maxMinutes": 150,
+          "clefCapUsd": 2.45
+        },
+        "extraction": {
+          "tier1": "cloudflare-workers-ai:clef",
+          "tier1Off": null,
+          "cards": {
+            "total": 8666,
+            "decided": 4474,
+            "rejected": 1852,
+            "narrowed": 561,
+            "undecided": 1779
+          },
+          "clefEstimateUsd": 2.33
+        },
+        "cost": {
+          "turns": 126,
+          "inputTokens": 196,
+          "outputTokens": 99072,
+          "cacheReadTokens": 19307934,
+          "cacheCreationTokens": 349608,
+          "durationMs": 831014,
+          "notionalUsd": 8.848935800000005,
+          "clefUsd": 2.325449
+        },
+        "model": {
+          "elements": 265,
+          "relationships": 530,
+          "byLayer": {
+            "motivation": 15,
+            "product": 20,
+            "application": 56,
+            "technology": 26,
+            "api": 12,
+            "data-model": 34,
+            "data-store": 7,
+            "ux": 57,
+            "navigation": 16,
+            "apm": 6,
+            "testing": 16
+          },
+          "unlanded": 0
+        }
+      },
+      {
+        "id": "miniflux-opus",
+        "corpus": "miniflux",
+        "corpusCommit": "fb043227ef6ad98569c848e8cdade0d237dab87e",
+        "agent": "claude-code",
+        "agentModel": "opus",
+        "agentVersion": "2.1.340 (Claude Code)",
+        "test": false,
+        "status": "complete",
+        "note": null,
+        "modelDir": "/Users/austinsand/.dr-eval/builds/route-reach-54ffb6d-b6c55a/miniflux-opus/repo/documentation-robotics",
+        "scratchDir": "/Users/austinsand/.dr-eval/builds/route-reach-54ffb6d-b6c55a/miniflux-opus/repo",
+        "dr": "/Users/austinsand/.dr-eval/experiments/checkouts/54ffb6dd842c-f29913/cli/dist/cli.js",
+        "transcript": "/Users/austinsand/.dr-eval/builds/route-reach-54ffb6d-b6c55a/miniflux-opus/transcript.jsonl",
+        "startedAt": "2026-12-21T19:50:52.544Z",
+        "finishedAt": "2026-12-21T20:08:34.070Z",
+        "caps": {
+          "maxTurns": 400,
+          "maxMinutes": 150,
+          "clefCapUsd": 2.6
+        },
+        "extraction": {
+          "tier1": "cloudflare-workers-ai:clef",
+          "tier1Off": null,
+          "cards": {
+            "total": 3119,
+            "decided": 1241,
+            "rejected": 65,
+            "narrowed": 4,
+            "undecided": 1809
+          },
+          "clefEstimateUsd": 2.57
+        },
+        "cost": {
+          "turns": 106,
+          "inputTokens": 166,
+          "outputTokens": 125922,
+          "cacheReadTokens": 19476696,
+          "cacheCreationTokens": 379430,
+          "durationMs": 1031051,
+          "notionalUsd": 9.644396599999999,
+          "clefUsd": 2.599319
+        },
+        "model": {
+          "elements": 1766,
+          "relationships": 2402,
+          "byLayer": {
+            "application": 129,
+            "technology": 33,
+            "api": 178,
+            "data-model": 24,
+            "data-store": 18,
+            "ux": 33,
+            "apm": 15,
+            "testing": 1336
+          },
+          "unlanded": 0
+        }
+      },
+      {
+        "id": "umami-opus",
+        "corpus": "umami",
+        "corpusCommit": "b18d5144dfe7342edeeca6f61d13ba3baabed9ad",
+        "agent": "claude-code",
+        "agentModel": "opus",
+        "agentVersion": "2.1.340 (Claude Code)",
+        "test": false,
+        "status": "complete",
+        "note": null,
+        "modelDir": "/Users/austinsand/.dr-eval/builds/route-reach-54ffb6d-b6c55a/umami-opus/repo/documentation-robotics",
+        "scratchDir": "/Users/austinsand/.dr-eval/builds/route-reach-54ffb6d-b6c55a/umami-opus/repo",
+        "dr": "/Users/austinsand/.dr-eval/experiments/checkouts/54ffb6dd842c-f29913/cli/dist/cli.js",
+        "transcript": "/Users/austinsand/.dr-eval/builds/route-reach-54ffb6d-b6c55a/umami-opus/transcript.jsonl",
+        "startedAt": "2026-12-21T19:51:52.141Z",
+        "finishedAt": "2026-12-21T20:28:07.681Z",
+        "caps": {
+          "maxTurns": 400,
+          "maxMinutes": 150,
+          "clefCapUsd": 5.6
+        },
+        "extraction": {
+          "tier1": "cloudflare-workers-ai:clef",
+          "tier1Off": null,
+          "cards": {
+            "total": 6852,
+            "decided": 1628,
+            "rejected": 979,
+            "narrowed": 970,
+            "undecided": 3275
+          },
+          "clefEstimateUsd": 5.26
+        },
+        "cost": {
+          "turns": 153,
+          "inputTokens": 262,
+          "outputTokens": 221483,
+          "cacheReadTokens": 29542543,
+          "cacheCreationTokens": 621098,
+          "durationMs": 1851275,
+          "notionalUsd": 15.699224000000001,
+          "clefUsd": 5.598951
+        },
+        "model": {
+          "elements": 3560,
+          "relationships": 5240,
+          "byLayer": {
+            "motivation": 4,
+            "product": 42,
+            "security": 106,
+            "application": 404,
+            "technology": 32,
+            "api": 210,
+            "data-model": 131,
+            "data-store": 46,
+            "ux": 462,
+            "navigation": 67,
+            "testing": 2056
+          },
+          "unlanded": 0
+        }
+      }
+    ],
+    "judgments": [
+      {
+        "experiment": "route-reach-54ffb6d-b6c55a",
+        "corpus": "jaeger-ui",
+        "suiteVersion": 1,
+        "suiteFingerprint": "3cad2650bc7fc4fb",
+        "agentModel": "opus",
+        "key": "route-reach-54ffb6d-b6c55a/jaeger-ui@v1:3cad2650bc7fc4fb:opus",
+        "run": 1,
+        "status": "complete",
+        "model": {
+          "path": "/Users/austinsand/.dr-eval/builds/route-reach-54ffb6d-b6c55a/jaeger-ui-opus/repo/documentation-robotics",
+          "sha256": "4a2dfbe517ac4bcd"
+        },
+        "buildId": "jaeger-ui-opus",
+        "code": {
+          "path": "/Users/austinsand/workspace/eval-corpus/jaeger-ui",
+          "commit": "d6bbc16428e0e195f5e1e6bc7a2a400ef48a3c7b"
+        },
+        "verdicts": "experiments/judgments/route-reach-54ffb6d-b6c55a/jaeger-ui.v1.3cad2650bc7fc4fb.opus.json",
+        "counts": {
+          "questions": 35,
+          "answered": 35,
+          "yes": 0,
+          "counted": 0,
+          "unanswered": 0
+        },
+        "completeness": 0,
+        "sessions": [
+          {
+            "sessionId": "3d786d27-d81f-4935-a76a-9bf3ac5ab249",
+            "startedAt": "2026-12-21T20:06:12.853Z",
+            "finishedAt": "2026-12-21T20:09:50.201Z",
+            "stop": "complete",
+            "asked": [
+              "purpose-01",
+              "purpose-02",
+              "features-01",
+              "features-02",
+              "features-03",
+              "features-04",
+              "features-05",
+              "features-06",
+              "features-07",
+              "features-08",
+              "features-09",
+              "user-flows-01",
+              "user-flows-02",
+              "ui-01",
+              "api-01",
+              "api-02",
+              "data-01",
+              "data-02",
+              "data-03",
+              "async-01",
+              "request-path-01",
+              "request-path-02",
+              "deployment-01",
+              "deployment-02",
+              "structure-01",
+              "structure-02",
+              "dependencies-01",
+              "dependencies-02",
+              "configuration-01",
+              "configuration-02",
+              "security-01",
+              "security-02",
+              "observability-01",
+              "testing-01",
+              "testing-02"
+            ],
+            "answered": 35,
+            "unusable": [],
+            "agentModelId": "claude-opus-5-5",
+            "authSource": "none",
+            "mcpServers": [
+              {
+                "name": "dr",
+                "status": "connected"
+              },
+              {
+                "name": "codebase-memory-mcp",
+                "status": "connected"
+              }
+            ],
+            "turns": 41,
+            "inputTokens": 44,
+            "outputTokens": 26979,
+            "cacheReadTokens": 3816670,
+            "cacheCreationTokens": 145099,
+            "durationMs": 216154,
+            "wallMs": 217349,
+            "notionalUsd": 2.4638820000000003
+          }
+        ],
+        "cost": {
+          "sessions": 1,
+          "turns": 41,
+          "inputTokens": 44,
+          "outputTokens": 26979,
+          "cacheReadTokens": 3816670,
+          "cacheCreationTokens": 145099,
+          "durationMs": 216154,
+          "wallMs": 217349,
+          "notionalUsd": 2.4639
+        },
+        "started": "2026-12-21T20:06:12.850Z",
+        "updated": "2026-12-21T20:09:50.202Z"
+      },
+      {
+        "experiment": "route-reach-54ffb6d-b6c55a",
+        "corpus": "miniflux",
+        "suiteVersion": 1,
+        "suiteFingerprint": "54ec86e884fa6218",
+        "agentModel": "opus",
+        "key": "route-reach-54ffb6d-b6c55a/miniflux@v1:54ec86e884fa6218:opus",
+        "run": 1,
+        "status": "complete",
+        "model": {
+          "path": "/Users/austinsand/.dr-eval/builds/route-reach-54ffb6d-b6c55a/miniflux-opus/repo/documentation-robotics",
+          "sha256": "3a3ecc0acf9fa1ad"
+        },
+        "buildId": "miniflux-opus",
+        "code": {
+          "path": "/Users/austinsand/workspace/eval-corpus/miniflux",
+          "commit": "fb043227ef6ad98569c848e8cdade0d237dab87e"
+        },
+        "verdicts": "experiments/judgments/route-reach-54ffb6d-b6c55a/miniflux.v1.54ec86e884fa6218.opus.json",
+        "counts": {
+          "questions": 36,
+          "answered": 36,
+          "yes": 3,
+          "counted": 3,
+          "unanswered": 0
+        },
+        "completeness": 0.08333333333333333,
+        "sessions": [
+          {
+            "sessionId": "68c03cfc-4aac-4fa5-96f2-de5b39053875",
+            "startedAt": "2026-12-21T20:15:20.919Z",
+            "finishedAt": "2026-12-21T20:17:49.119Z",
+            "stop": "complete",
+            "asked": [
+              "purpose-01",
+              "purpose-02",
+              "purpose-03",
+              "structure-01",
+              "features-01",
+              "features-02",
+              "features-03",
+              "features-04",
+              "user-flows-01",
+              "user-flows-02",
+              "ui-01",
+              "ui-02",
+              "ui-03",
+              "api-01",
+              "api-02",
+              "data-01",
+              "data-02",
+              "data-03",
+              "async-01",
+              "async-02",
+              "request-path-01",
+              "request-path-02",
+              "request-path-03",
+              "deployment-01",
+              "deployment-02",
+              "deployment-03",
+              "dependencies-01",
+              "dependencies-02",
+              "configuration-01",
+              "configuration-02",
+              "security-01",
+              "security-02",
+              "security-03",
+              "observability-01",
+              "observability-02",
+              "testing-01"
+            ],
+            "answered": 36,
+            "unusable": [],
+            "agentModelId": "claude-opus-5-5",
+            "authSource": "none",
+            "mcpServers": [
+              {
+                "name": "dr",
+                "status": "connected"
+              },
+              {
+                "name": "codebase-memory-mcp",
+                "status": "connected"
+              }
+            ],
+            "turns": 26,
+            "inputTokens": 36,
+            "outputTokens": 17689,
+            "cacheReadTokens": 2743045,
+            "cacheCreationTokens": 102670,
+            "durationMs": 146949,
+            "wallMs": 148201,
+            "notionalUsd": 1.7238930000000001
+          }
+        ],
+        "cost": {
+          "sessions": 1,
+          "turns": 26,
+          "inputTokens": 36,
+          "outputTokens": 17689,
+          "cacheReadTokens": 2743045,
+          "cacheCreationTokens": 102670,
+          "durationMs": 146949,
+          "wallMs": 148201,
+          "notionalUsd": 1.7239
+        },
+        "started": "2026-12-21T20:15:20.914Z",
+        "updated": "2026-12-21T20:17:49.120Z"
+      },
+      {
+        "experiment": "route-reach-54ffb6d-b6c55a",
+        "corpus": "umami",
+        "suiteVersion": 1,
+        "suiteFingerprint": "588eb7c03ea6e6aa",
+        "agentModel": "opus",
+        "key": "route-reach-54ffb6d-b6c55a/umami@v1:588eb7c03ea6e6aa:opus",
+        "run": 1,
+        "status": "complete",
+        "model": {
+          "path": "/Users/austinsand/.dr-eval/builds/route-reach-54ffb6d-b6c55a/umami-opus/repo/documentation-robotics",
+          "sha256": "8b206c1a2a7ef60d"
+        },
+        "buildId": "umami-opus",
+        "code": {
+          "path": "/Users/austinsand/workspace/eval-corpus/umami",
+          "commit": "b18d5144dfe7342edeeca6f61d13ba3baabed9ad"
+        },
+        "verdicts": "experiments/judgments/route-reach-54ffb6d-b6c55a/umami.v1.588eb7c03ea6e6aa.opus.json",
+        "counts": {
+          "questions": 36,
+          "answered": 36,
+          "yes": 4,
+          "counted": 4,
+          "unanswered": 0
+        },
+        "completeness": 0.1111111111111111,
+        "sessions": [
+          {
+            "sessionId": "4b4b9854-cb23-48bc-a320-a731b845b6d3",
+            "startedAt": "2026-12-21T20:35:10.372Z",
+            "finishedAt": "2026-12-21T20:38:33.748Z",
+            "stop": "complete",
+            "asked": [
+              "purpose-01",
+              "purpose-02",
+              "structure-01",
+              "features-01",
+              "features-02",
+              "features-03",
+              "features-04",
+              "user-flows-01",
+              "user-flows-02",
+              "user-flows-03",
+              "ui-01",
+              "ui-02",
+              "api-01",
+              "api-02",
+              "api-03",
+              "api-04",
+              "data-01",
+              "data-02",
+              "data-03",
+              "data-04",
+              "async-01",
+              "request-path-01",
+              "request-path-02",
+              "request-path-03",
+              "request-path-04",
+              "deployment-01",
+              "deployment-02",
+              "dependencies-01",
+              "configuration-01",
+              "configuration-02",
+              "security-01",
+              "security-02",
+              "security-03",
+              "security-04",
+              "observability-01",
+              "testing-01"
+            ],
+            "answered": 36,
+            "unusable": [],
+            "agentModelId": "claude-opus-5-5",
+            "authSource": "none",
+            "mcpServers": [
+              {
+                "name": "dr",
+                "status": "connected"
+              },
+              {
+                "name": "codebase-memory-mcp",
+                "status": "connected"
+              }
+            ],
+            "turns": 50,
+            "inputTokens": 68,
+            "outputTokens": 23759,
+            "cacheReadTokens": 6220141,
+            "cacheCreationTokens": 150005,
+            "durationMs": 201284,
+            "wallMs": 203376,
+            "notionalUsd": 2.9195202000000005
+          }
+        ],
+        "cost": {
+          "sessions": 1,
+          "turns": 50,
+          "inputTokens": 68,
+          "outputTokens": 23759,
+          "cacheReadTokens": 6220141,
+          "cacheCreationTokens": 150005,
+          "durationMs": 201284,
+          "wallMs": 203376,
+          "notionalUsd": 2.9195
+        },
+        "started": "2026-12-21T20:35:10.366Z",
+        "updated": "2026-12-21T20:38:33.749Z"
+      }
+    ]
+  },
+  "comparison": {
+    "schema": 1,
+    "experiment": "route-reach-54ffb6d-b6c55a",
+    "baseline": "cascade-baseline-6fab409-25937e",
+    "baselinePicked": "arm",
+    "corpora": {
+      "compared": ["jaeger-ui", "miniflux", "umami"],
+      "baselineOnly": ["dr-cli", "eshop", "fastapi", "petclinic", "viewer"]
+    },
+    "made": "2026-12-21T20:38:33.931Z",
+    "inputs": {
+      "experiment": "ccf65fbb56b4",
+      "baseline": "ab093d82d3a3"
+    },
+    "report": "comparisons/route-reach-54ffb6d-b6c55a.md",
+    "verdict": {
+      "result": "cant-tell",
+      "decidedBy": null,
+      "reasons": [
+        "End to end, held out (jaeger-ui, miniflux, umami): completeness 10.3% -> 6.5% over 107 questions; the experiment lost 8 and gained 4 (p 0.388): no difference shown.",
+        "Per card, held out (jaeger-ui, miniflux, umami), type accuracy end to end: 80.8% -> 80.8% over 720 cards; the experiment lost 0 and gained 0 (p 1.000): too few to tell; layer accuracy: 83.3% -> 83.3% over 720 cards; the experiment lost 0 and gained 0 (p 1.000): too few to tell."
+      ]
+    },
+    "perCard": {
+      "scopes": [
+        {
+          "scope": "held-out",
+          "corpora": ["jaeger-ui", "miniflux", "umami"],
+          "pools": {
+            "all": {
+              "cards": 720,
+              "layer": {
+                "cards": 720,
+                "a": 600,
+                "b": 600,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 720,
+                "a": 582,
+                "b": 582,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            },
+            "modelAnswered": {
+              "cards": 600,
+              "layer": {
+                "cards": 600,
+                "a": 485,
+                "b": 485,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 600,
+                "a": 467,
+                "b": 467,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            },
+            "ruleDecidedBaseline": {
+              "cards": 120,
+              "layer": {
+                "cards": 120,
+                "a": 115,
+                "b": 115,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 120,
+                "a": 115,
+                "b": 115,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            },
+            "ruleDecidedExperiment": {
+              "cards": 120,
+              "layer": {
+                "cards": 120,
+                "a": 115,
+                "b": 115,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 120,
+                "a": 115,
+                "b": 115,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            }
+          },
+          "calibration": {
+            "baseline": {
+              "layer": {
+                "n": 600,
+                "brier": 0.3978035921833332,
+                "ece": 0.5152935
+              },
+              "type": {
+                "n": 276,
+                "brier": 0.3416751898550725,
+                "ece": 0.41976811594202895
+              }
+            },
+            "experiment": {
+              "layer": {
+                "n": 600,
+                "brier": 0.3978035921833332,
+                "ece": 0.5152935
+              },
+              "type": {
+                "n": 276,
+                "brier": 0.3416751898550725,
+                "ece": 0.41976811594202895
+              }
+            }
+          },
+          "spend": {
+            "baseline": {
+              "rows": 720,
+              "modelCalls": 600,
+              "failed": 0,
+              "costUsd": 0.6680841599999999,
+              "meanMs": 689.55,
+              "medianMs": 510.5
+            },
+            "experiment": {
+              "rows": 720,
+              "modelCalls": 600,
+              "failed": 0,
+              "costUsd": 0.6680841599999999,
+              "meanMs": 703.86,
+              "medianMs": 549
+            }
+          }
+        }
+      ],
+      "corpora": [
+        {
+          "scope": "corpus",
+          "corpora": ["jaeger-ui"],
+          "pools": {
+            "all": {
+              "cards": 223,
+              "layer": {
+                "cards": 223,
+                "a": 184,
+                "b": 184,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 223,
+                "a": 177,
+                "b": 177,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            },
+            "modelAnswered": {
+              "cards": 217,
+              "layer": {
+                "cards": 217,
+                "a": 178,
+                "b": 178,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 217,
+                "a": 171,
+                "b": 171,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            },
+            "ruleDecidedBaseline": {
+              "cards": 6,
+              "layer": {
+                "cards": 6,
+                "a": 6,
+                "b": 6,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 6,
+                "a": 6,
+                "b": 6,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            },
+            "ruleDecidedExperiment": {
+              "cards": 6,
+              "layer": {
+                "cards": 6,
+                "a": 6,
+                "b": 6,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 6,
+                "a": 6,
+                "b": 6,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            }
+          },
+          "calibration": {
+            "baseline": {
+              "layer": {
+                "n": 217,
+                "brier": 0.4084974064516128,
+                "ece": 0.5380783410138248
+              },
+              "type": {
+                "n": 72,
+                "brier": 0.36425561152777775,
+                "ece": 0.4038430555555556
+              }
+            },
+            "experiment": {
+              "layer": {
+                "n": 217,
+                "brier": 0.4084974064516128,
+                "ece": 0.5380783410138248
+              },
+              "type": {
+                "n": 72,
+                "brier": 0.36425561152777775,
+                "ece": 0.4038430555555556
+              }
+            }
+          },
+          "spend": {
+            "baseline": {
+              "rows": 223,
+              "modelCalls": 217,
+              "failed": 0,
+              "costUsd": 0.20731583999999995,
+              "meanMs": 534.7695852534562,
+              "medianMs": 442
+            },
+            "experiment": {
+              "rows": 223,
+              "modelCalls": 217,
+              "failed": 0,
+              "costUsd": 0.20731583999999995,
+              "meanMs": 676.2626728110599,
+              "medianMs": 505
+            }
+          }
+        },
+        {
+          "scope": "corpus",
+          "corpora": ["miniflux"],
+          "pools": {
+            "all": {
+              "cards": 295,
+              "layer": {
+                "cards": 295,
+                "a": 246,
+                "b": 246,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 295,
+                "a": 241,
+                "b": 241,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            },
+            "modelAnswered": {
+              "cards": 212,
+              "layer": {
+                "cards": 212,
+                "a": 167,
+                "b": 167,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 212,
+                "a": 162,
+                "b": 162,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            },
+            "ruleDecidedBaseline": {
+              "cards": 83,
+              "layer": {
+                "cards": 83,
+                "a": 79,
+                "b": 79,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 83,
+                "a": 79,
+                "b": 79,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            },
+            "ruleDecidedExperiment": {
+              "cards": 83,
+              "layer": {
+                "cards": 83,
+                "a": 79,
+                "b": 79,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 83,
+                "a": 79,
+                "b": 79,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            }
+          },
+          "calibration": {
+            "baseline": {
+              "layer": {
+                "n": 212,
+                "brier": 0.40183762047169796,
+                "ece": 0.5046264150943396
+              },
+              "type": {
+                "n": 101,
+                "brier": 0.39750887237623755,
+                "ece": 0.4435059405940594
+              }
+            },
+            "experiment": {
+              "layer": {
+                "n": 212,
+                "brier": 0.40183762047169796,
+                "ece": 0.5046264150943396
+              },
+              "type": {
+                "n": 101,
+                "brier": 0.39750887237623755,
+                "ece": 0.4435059405940594
+              }
+            }
+          },
+          "spend": {
+            "baseline": {
+              "rows": 295,
+              "modelCalls": 212,
+              "failed": 0,
+              "costUsd": 0.28199304,
+              "meanMs": 882.0188679245283,
+              "medianMs": 597.5
+            },
+            "experiment": {
+              "rows": 295,
+              "modelCalls": 212,
+              "failed": 0,
+              "costUsd": 0.28199304,
+              "meanMs": 753.1698113207547,
+              "medianMs": 582.5
+            }
+          }
+        },
+        {
+          "scope": "corpus",
+          "corpora": ["umami"],
+          "pools": {
+            "all": {
+              "cards": 202,
+              "layer": {
+                "cards": 202,
+                "a": 170,
+                "b": 170,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 202,
+                "a": 164,
+                "b": 164,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            },
+            "modelAnswered": {
+              "cards": 171,
+              "layer": {
+                "cards": 171,
+                "a": 140,
+                "b": 140,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 171,
+                "a": 134,
+                "b": 134,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            },
+            "ruleDecidedBaseline": {
+              "cards": 31,
+              "layer": {
+                "cards": 31,
+                "a": 30,
+                "b": 30,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 31,
+                "a": 30,
+                "b": 30,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            },
+            "ruleDecidedExperiment": {
+              "cards": 31,
+              "layer": {
+                "cards": 31,
+                "a": 30,
+                "b": 30,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              },
+              "type": {
+                "cards": 31,
+                "a": 30,
+                "b": 30,
+                "lost": 0,
+                "gained": 0,
+                "p": 1
+              }
+            }
+          },
+          "calibration": {
+            "baseline": {
+              "layer": {
+                "n": 171,
+                "brier": 0.37923182789473675,
+                "ece": 0.4996040935672515
+              },
+              "type": {
+                "n": 103,
+                "brier": 0.27114128407766974,
+                "ece": 0.40762330097087385
+              }
+            },
+            "experiment": {
+              "layer": {
+                "n": 171,
+                "brier": 0.37923182789473675,
+                "ece": 0.4996040935672515
+              },
+              "type": {
+                "n": 103,
+                "brier": 0.27114128407766974,
+                "ece": 0.40762330097087385
+              }
+            }
+          },
+          "spend": {
+            "baseline": {
+              "rows": 202,
+              "modelCalls": 171,
+              "failed": 0,
+              "costUsd": 0.17877528,
+              "meanMs": 647.3508771929825,
+              "medianMs": 527
+            },
+            "experiment": {
+              "rows": 202,
+              "modelCalls": 171,
+              "failed": 0,
+              "costUsd": 0.17877528,
+              "meanMs": 677.7485380116959,
+              "medianMs": 581
+            }
+          }
+        }
+      ],
+      "skipped": [],
+      "ranking": {
+        "baseline": {
+          "accept": false,
+          "notElement": true,
+          "acceptCards": 57,
+          "notElementCards": 137
+        },
+        "experiment": {
+          "accept": false,
+          "notElement": true,
+          "acceptCards": 57,
+          "notElementCards": 137
+        }
+      }
+    },
+    "endToEnd": {
+      "corpora": [
+        {
+          "corpus": "jaeger-ui",
+          "paired": true,
+          "suiteVersion": 1,
+          "suiteFingerprint": "3cad2650bc7fc4fb",
+          "agentModel": "opus",
+          "baselineJudgment": {
+            "key": "cascade-baseline-6fab409-25937e/jaeger-ui@v1:3cad2650bc7fc4fb:opus",
+            "run": 1,
+            "buildId": "jaeger-ui-opus"
+          },
+          "experimentJudgment": {
+            "key": "route-reach-54ffb6d-b6c55a/jaeger-ui@v1:3cad2650bc7fc4fb:opus",
+            "run": 1,
+            "buildId": "jaeger-ui-opus"
+          },
+          "tier1": true,
+          "questions": 35,
+          "baseline": {
+            "questions": 35,
+            "counted": 4,
+            "completeness": 0.11428571428571428,
+            "interval": {
+              "lo": 0.0453510585448975,
+              "hi": 0.2595179478812023
+            }
+          },
+          "experiment": {
+            "questions": 35,
+            "counted": 0,
+            "completeness": 0,
+            "interval": {
+              "lo": 0,
+              "hi": 0.09890426758938868
+            }
+          },
+          "lost": 4,
+          "gained": 0,
+          "p": 0.125,
+          "call": "too few to tell",
+          "byArea": {
+            "purpose": {
+              "questions": 2,
+              "lost": 0,
+              "gained": 0
+            },
+            "features": {
+              "questions": 9,
+              "lost": 1,
+              "gained": 0
+            },
+            "user-flows": {
+              "questions": 2,
+              "lost": 0,
+              "gained": 0
+            },
+            "ui": {
+              "questions": 1,
+              "lost": 0,
+              "gained": 0
+            },
+            "api": {
+              "questions": 2,
+              "lost": 0,
+              "gained": 0
+            },
+            "data": {
+              "questions": 3,
+              "lost": 2,
+              "gained": 0
+            },
+            "async": {
+              "questions": 1,
+              "lost": 0,
+              "gained": 0
+            },
+            "request-path": {
+              "questions": 2,
+              "lost": 1,
+              "gained": 0
+            },
+            "deployment": {
+              "questions": 2,
+              "lost": 0,
+              "gained": 0
+            },
+            "structure": {
+              "questions": 2,
+              "lost": 0,
+              "gained": 0
+            },
+            "dependencies": {
+              "questions": 2,
+              "lost": 0,
+              "gained": 0
+            },
+            "configuration": {
+              "questions": 2,
+              "lost": 0,
+              "gained": 0
+            },
+            "security": {
+              "questions": 2,
+              "lost": 0,
+              "gained": 0
+            },
+            "observability": {
+              "questions": 1,
+              "lost": 0,
+              "gained": 0
+            },
+            "testing": {
+              "questions": 2,
+              "lost": 0,
+              "gained": 0
+            }
+          }
+        },
+        {
+          "corpus": "miniflux",
+          "paired": true,
+          "suiteVersion": 1,
+          "suiteFingerprint": "54ec86e884fa6218",
+          "agentModel": "opus",
+          "baselineJudgment": {
+            "key": "cascade-baseline-6fab409-25937e/miniflux@v1:54ec86e884fa6218:opus",
+            "run": 1,
+            "buildId": "miniflux-opus"
+          },
+          "experimentJudgment": {
+            "key": "route-reach-54ffb6d-b6c55a/miniflux@v1:54ec86e884fa6218:opus",
+            "run": 1,
+            "buildId": "miniflux-opus"
+          },
+          "tier1": true,
+          "questions": 36,
+          "baseline": {
+            "questions": 36,
+            "counted": 3,
+            "completeness": 0.08333333333333333,
+            "interval": {
+              "lo": 0.0287480892712918,
+              "hi": 0.21827010276918848
+            }
+          },
+          "experiment": {
+            "questions": 36,
+            "counted": 3,
+            "completeness": 0.08333333333333333,
+            "interval": {
+              "lo": 0.0287480892712918,
+              "hi": 0.21827010276918848
+            }
+          },
+          "lost": 1,
+          "gained": 1,
+          "p": 1,
+          "call": "too few to tell",
+          "byArea": {
+            "purpose": {
+              "questions": 3,
+              "lost": 1,
+              "gained": 0
+            },
+            "structure": {
+              "questions": 1,
+              "lost": 0,
+              "gained": 1
+            },
+            "features": {
+              "questions": 4,
+              "lost": 0,
+              "gained": 0
+            },
+            "user-flows": {
+              "questions": 2,
+              "lost": 0,
+              "gained": 0
+            },
+            "ui": {
+              "questions": 3,
+              "lost": 0,
+              "gained": 0
+            },
+            "api": {
+              "questions": 2,
+              "lost": 0,
+              "gained": 0
+            },
+            "data": {
+              "questions": 3,
+              "lost": 0,
+              "gained": 0
+            },
+            "async": {
+              "questions": 2,
+              "lost": 0,
+              "gained": 0
+            },
+            "request-path": {
+              "questions": 3,
+              "lost": 0,
+              "gained": 0
+            },
+            "deployment": {
+              "questions": 3,
+              "lost": 0,
+              "gained": 0
+            },
+            "dependencies": {
+              "questions": 2,
+              "lost": 0,
+              "gained": 0
+            },
+            "configuration": {
+              "questions": 2,
+              "lost": 0,
+              "gained": 0
+            },
+            "security": {
+              "questions": 3,
+              "lost": 0,
+              "gained": 0
+            },
+            "observability": {
+              "questions": 2,
+              "lost": 0,
+              "gained": 0
+            },
+            "testing": {
+              "questions": 1,
+              "lost": 0,
+              "gained": 0
+            }
+          }
+        },
+        {
+          "corpus": "umami",
+          "paired": true,
+          "suiteVersion": 1,
+          "suiteFingerprint": "588eb7c03ea6e6aa",
+          "agentModel": "opus",
+          "baselineJudgment": {
+            "key": "cascade-baseline-6fab409-25937e/umami@v1:588eb7c03ea6e6aa:opus",
+            "run": 1,
+            "buildId": "umami-opus"
+          },
+          "experimentJudgment": {
+            "key": "route-reach-54ffb6d-b6c55a/umami@v1:588eb7c03ea6e6aa:opus",
+            "run": 1,
+            "buildId": "umami-opus"
+          },
+          "tier1": true,
+          "questions": 36,
+          "baseline": {
+            "questions": 36,
+            "counted": 4,
+            "completeness": 0.1111111111111111,
+            "interval": {
+              "lo": 0.04406568908741834,
+              "hi": 0.2531512901503632
+            }
+          },
+          "experiment": {
+            "questions": 36,
+            "counted": 4,
+            "completeness": 0.1111111111111111,
+            "interval": {
+              "lo": 0.04406568908741834,
+              "hi": 0.2531512901503632
+            }
+          },
+          "lost": 3,
+          "gained": 3,
+          "p": 1,
+          "call": "no difference shown",
+          "byArea": {
+            "purpose": {
+              "questions": 2,
+              "lost": 0,
+              "gained": 0
+            },
+            "structure": {
+              "questions": 1,
+              "lost": 0,
+              "gained": 1
+            },
+            "features": {
+              "questions": 4,
+              "lost": 1,
+              "gained": 0
+            },
+            "user-flows": {
+              "questions": 3,
+              "lost": 0,
+              "gained": 0
+            },
+            "ui": {
+              "questions": 2,
+              "lost": 0,
+              "gained": 0
+            },
+            "api": {
+              "questions": 4,
+              "lost": 1,
+              "gained": 0
+            },
+            "data": {
+              "questions": 4,
+              "lost": 1,
+              "gained": 0
+            },
+            "async": {
+              "questions": 1,
+              "lost": 0,
+              "gained": 0
+            },
+            "request-path": {
+              "questions": 4,
+              "lost": 0,
+              "gained": 1
+            },
+            "deployment": {
+              "questions": 2,
+              "lost": 0,
+              "gained": 0
+            },
+            "dependencies": {
+              "questions": 1,
+              "lost": 0,
+              "gained": 0
+            },
+            "configuration": {
+              "questions": 2,
+              "lost": 0,
+              "gained": 0
+            },
+            "security": {
+              "questions": 4,
+              "lost": 0,
+              "gained": 1
+            },
+            "observability": {
+              "questions": 1,
+              "lost": 0,
+              "gained": 0
+            },
+            "testing": {
+              "questions": 1,
+              "lost": 0,
+              "gained": 0
+            }
+          }
+        }
+      ],
+      "pooled": {
+        "corpora": ["jaeger-ui", "miniflux", "umami"],
+        "questions": 107,
+        "baseline": {
+          "questions": 107,
+          "counted": 11,
+          "completeness": 0.102803738317757,
+          "interval": {
+            "lo": 0.058378570464941416,
+            "hi": 0.1747613336865685
+          }
+        },
+        "experiment": {
+          "questions": 107,
+          "counted": 7,
+          "completeness": 0.06542056074766354,
+          "interval": {
+            "lo": 0.032047896397421095,
+            "hi": 0.12891693990952502
+          }
+        },
+        "lost": 8,
+        "gained": 4,
+        "p": 0.3876953125,
+        "call": "no difference shown"
+      }
+    },
+    "cost": {
+      "baseline": {
+        "perCard": {
+          "usd": 0.6680841599999999,
+          "rows": 720,
+          "usdPerCard": 0.0009278946666666666,
+          "modelCalls": 600,
+          "meanMs": 689.55,
+          "medianMs": 510.5
+        },
+        "builds": [
+          {
+            "id": "miniflux-opus",
+            "corpus": "miniflux",
+            "status": "complete",
+            "tier1": "cloudflare-workers-ai:clef",
+            "turns": 98,
+            "inputTokens": 148,
+            "outputTokens": 125480,
+            "cacheReadTokens": 17393592,
+            "cacheCreationTokens": 284042,
+            "durationMs": 991116,
+            "notionalUsd": 8.261246400000001,
+            "clefUsd": 2.078244,
+            "elements": 465
+          },
+          {
+            "id": "jaeger-ui-opus",
+            "corpus": "jaeger-ui",
+            "status": "complete",
+            "tier1": "cloudflare-workers-ai:clef",
+            "turns": 106,
+            "inputTokens": 144,
+            "outputTokens": 119772,
+            "cacheReadTokens": 13865775,
+            "cacheCreationTokens": 343288,
+            "durationMs": 1025825,
+            "notionalUsd": 8.156710400000001,
+            "clefUsd": 2.324389,
+            "elements": 353
+          },
+          {
+            "id": "umami-opus",
+            "corpus": "umami",
+            "status": "complete",
+            "tier1": "cloudflare-workers-ai:clef",
+            "turns": 131,
+            "inputTokens": 206,
+            "outputTokens": 187542,
+            "cacheReadTokens": 19798001,
+            "cacheCreationTokens": 453299,
+            "durationMs": 1584926,
+            "notionalUsd": 11.5762804,
+            "clefUsd": 5.225319,
+            "elements": 1308
+          }
+        ],
+        "judge": {
+          "sessions": 3,
+          "turns": 121,
+          "inputTokens": 174,
+          "outputTokens": 72775,
+          "cacheReadTokens": 14564452,
+          "cacheCreationTokens": 426035,
+          "durationMs": 608342,
+          "wallMs": 613825,
+          "notionalUsd": 7.7774
+        }
+      },
+      "experiment": {
+        "perCard": {
+          "usd": 0.6680841599999999,
+          "rows": 720,
+          "usdPerCard": 0.0009278946666666666,
+          "modelCalls": 600,
+          "meanMs": 703.86,
+          "medianMs": 549
+        },
+        "builds": [
+          {
+            "id": "jaeger-ui-opus",
+            "corpus": "jaeger-ui",
+            "status": "complete",
+            "tier1": "cloudflare-workers-ai:clef",
+            "turns": 126,
+            "inputTokens": 196,
+            "outputTokens": 99072,
+            "cacheReadTokens": 19307934,
+            "cacheCreationTokens": 349608,
+            "durationMs": 831014,
+            "notionalUsd": 8.848935800000005,
+            "clefUsd": 2.325449,
+            "elements": 265
+          },
+          {
+            "id": "miniflux-opus",
+            "corpus": "miniflux",
+            "status": "complete",
+            "tier1": "cloudflare-workers-ai:clef",
+            "turns": 106,
+            "inputTokens": 166,
+            "outputTokens": 125922,
+            "cacheReadTokens": 19476696,
+            "cacheCreationTokens": 379430,
+            "durationMs": 1031051,
+            "notionalUsd": 9.644396599999999,
+            "clefUsd": 2.599319,
+            "elements": 1766
+          },
+          {
+            "id": "umami-opus",
+            "corpus": "umami",
+            "status": "complete",
+            "tier1": "cloudflare-workers-ai:clef",
+            "turns": 153,
+            "inputTokens": 262,
+            "outputTokens": 221483,
+            "cacheReadTokens": 29542543,
+            "cacheCreationTokens": 621098,
+            "durationMs": 1851275,
+            "notionalUsd": 15.699224000000001,
+            "clefUsd": 5.598951,
+            "elements": 3560
+          }
+        ],
+        "judge": {
+          "sessions": 3,
+          "turns": 117,
+          "inputTokens": 148,
+          "outputTokens": 68427,
+          "cacheReadTokens": 12779856,
+          "cacheCreationTokens": 397774,
+          "durationMs": 564387,
+          "wallMs": 568926,
+          "notionalUsd": 7.1073
+        }
+      }
+    }
+  }
+}
