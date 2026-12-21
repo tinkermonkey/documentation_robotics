@@ -11,6 +11,7 @@
 
 import type { Plan, PlannedElementChange, VerifyElement } from "./changeset-verify.js";
 import { elementLocations } from "./code-matcher.js";
+import type { ExtractionCoverage } from "./extraction-observability.js";
 import { codeEvidenceInterpret, type VerifyInterpret } from "./verify-interpret.js";
 
 export interface CodeSite {
@@ -89,7 +90,7 @@ export const CODE_EVIDENCE_NOTE =
   "not in its file, but the name is in the other files listed (it may have moved: check). absent: the graph has no such symbol. " +
   "For a link, direct is a call from one end's symbol to the other's, throughCalls a path of calls between them (read it: an incidental " +
   "call is a path too), none no path found. The code graph sees calls, not intent: a link that is not about calls (a goal, an " +
-  "ownership, a data flow) can read none and be right. Read the code for any you are unsure of.";
+  "ownership, a data flow) can read none and be right; one no code edge maps to (a JSX render) is listed as not checked instead. Read the code for any you are unsure of.";
 
 /** A planned test sketch: its source symbol is a test's title (`describe > it`), not a code symbol. */
 const isTestSketch = (e: { layer: string; type: string } | undefined) => e?.layer === "testing" && e.type === "testcasesketch";
@@ -104,7 +105,18 @@ export interface CodeEvidenceOptions {
    * the plan doesn't change, the element itself.
    */
   lookup?: (id: string) => VerifyElement | undefined;
+  /**
+   * What extraction can see (the same table changeset_verify against an as-built reads, #2102): a link
+   * no code edge turns into (a JSX render is not a call, so `composes` between components) can't be
+   * looked up as a call path, so it is not checked rather than read as reach `none`.
+   */
+  coverage?: Pick<ExtractionCoverage, "relationship"> | null;
 }
+
+/** A React hook's name: the code graph holds no call edges to these symbols (seen on context-studio, #2102). */
+const HOOK_SYMBOL = /^use[A-Z0-9]/;
+const JS_FILE = /\.[cm]?[jt]sx?$/;
+const isHookSite = (s: CodeSite) => HOOK_SYMBOL.test(s.symbol.split(".").pop() ?? "") && JS_FILE.test(s.file);
 
 /** Reads the plan against the code graph. Every location of an element is tried, not only the first (#2159), with its base's. */
 export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: CodeEvidenceOptions = {}): Promise<CodeEvidenceReport> {
@@ -214,10 +226,19 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
     const from = fromSites[0];
     const to = toSites[0];
     const sketch = [rel.source, rel.target].filter((id) => isTestSketch(endOf(id)));
+    const sourceEl = endOf(rel.source);
+    const targetEl = endOf(rel.target);
+    const seen = options.coverage && sourceEl && targetEl && !sketch.length ? options.coverage.relationship(sourceEl, rel.predicate, targetEl) : null;
     if (from && to && sketch.length) {
       report.relationshipsNotChecked.push({
         planned: { source: rel.source, predicate: rel.predicate, target: rel.target, op: rel.op },
         reason: `${sketch.join(" and ")} ${sketch.length > 1 ? "are test cases" : "is a test case"}, which the code graph holds no node for, so no call path from ${sketch.length > 1 ? "them" : "it"} can be looked up; read the test for the call`,
+      });
+      report.summary.relationships.notChecked++;
+    } else if (from && to && seen && !seen.observable && !seen.inferredFromCall) {
+      report.relationshipsNotChecked.push({
+        planned: { source: rel.source, predicate: rel.predicate, target: rel.target, op: rel.op },
+        reason: `${seen.reason}, so a call path can't show it either way (a render or a reference is not a call): read the code for the link`,
       });
       report.summary.relationships.notChecked++;
     } else if (from && to) pairs.push({ rel, tries: fromSites.flatMap((f) => toSites.map((t) => ({ from: f, to: t }))) });
@@ -241,10 +262,17 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
     const found = [firstTry[i], ...otherTries.slice(next, (next += again[i].length))].filter((p): p is string[] => !!p && p.length > 1);
     const path = found.sort((a, b) => a.length - b.length)[0] ?? null;
     const planned = { source: rel.source, predicate: rel.predicate, target: rel.target, op: rel.op };
+    const hookEnd = path ? [] : [rel.source, rel.target].filter((id) => sitesOf(id).some(isHookSite));
     if (path && path.length > 1) {
       const reach = path.length === 2 ? "direct" : "throughCalls";
       report.relationships.push({ planned, reach, path });
       report.summary.relationships[reach]++;
+    } else if (hookEnd.length) {
+      report.relationshipsNotChecked.push({
+        planned,
+        reason: `no call path was found, but ${hookEnd.join(" and ")} ${hookEnd.length > 1 ? "are" : "is"} a hook (use…), and the code graph holds no call edges to hook symbols (an analyzer gap), so the absence says nothing: read the code for the call`,
+      });
+      report.summary.relationships.notChecked++;
     } else {
       report.relationships.push({ planned, reach: "none" });
       report.summary.relationships.none++;

@@ -69800,6 +69800,78 @@ testing.testcasesketch.verify-against-code-for-a-change-the-code-graph-cant-read
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-keeps-a-hook-links-call-path-when-one-is-2f6d6a17:
+  id: 77df87d7-45cd-428e-a930-ab308bdafc4d
+  path: testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-keeps-a-hook-links-call-path-when-one-is-2f6d6a17
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: verifyAgainstCode for links the code graph can't see (#2102) > keeps a hook link's call path when one is found
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: verifyAgainstCode for links the code graph can't see (#2102) > keeps a hook link's call path when one is found
+  metadata:
+    created_at: 2026-12-21T18:42:39.419Z
+    updated_at: 2026-12-21T18:42:39.419Z
+    version: 1
+testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-lists-a-link-no-code-edge-maps-to-as-not-a481a152:
+  id: 0eef32a5-8214-4b53-b452-39efd7a9f82b
+  path: testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-lists-a-link-no-code-edge-maps-to-as-not-a481a152
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: verifyAgainstCode for links the code graph can't see (#2102) > lists a link no code edge maps to as not checked, not as reach none
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: verifyAgainstCode for links the code graph can't see (#2102) > lists a link no code edge maps to as not checked, not as reach none
+  metadata:
+    created_at: 2026-12-21T18:42:39.419Z
+    updated_at: 2026-12-21T18:42:39.419Z
+    version: 1
+testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-marks-a-link-to-a-hook-not-checked-when-599860c8:
+  id: 9db3c429-c2e2-4bca-b2b6-b7d2ee978b53
+  path: testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-marks-a-link-to-a-hook-not-checked-when-599860c8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: verifyAgainstCode for links the code graph can't see (#2102) > marks a link to a hook not checked when no call path is found, since the graph holds no calls to hooks
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: verifyAgainstCode for links the code graph can't see (#2102) > marks a link to a hook not checked when no call path is found, since the graph holds no calls to hooks
+  metadata:
+    created_at: 2026-12-21T18:42:39.419Z
+    updated_at: 2026-12-21T18:42:39.419Z
+    version: 1
+testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-still-probes-a-link-only-a-call-suggests-c2a7f8dd:
+  id: b0b79bee-4702-4f50-a08c-ad71b4ef68b6
+  path: testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-still-probes-a-link-only-a-call-suggests-c2a7f8dd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: verifyAgainstCode for links the code graph can't see (#2102) > still probes a link only a call suggests, and reads a found path as evidence
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: verifyAgainstCode for links the code graph can't see (#2102) > still probes a link only a call suggests, and reads a found path as evidence
+  metadata:
+    created_at: 2026-12-21T18:42:39.419Z
+    updated_at: 2026-12-21T18:42:39.419Z
+    version: 1
 testing.testcasesketch.verify-against-code-with-test-sketches-1684-lists-every-sketch-as-not-checked-when-the-analyzer-4e3ad3e0:
   id: 3331ab91-d21e-4223-8dd4-4d3c8383d78e
   path: testing.testcasesketch.verify-against-code-with-test-sketches-1684-lists-every-sketch-as-not-checked-when-the-analyzer-4e3ad3e0

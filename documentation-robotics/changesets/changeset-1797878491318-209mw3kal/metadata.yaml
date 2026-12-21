@@ -1,0 +1,10 @@
+id: changeset-1797878491318-209mw3kal
+name: verify-code-unobservable-links-2102
+description: changeset_verify against the code lists links the code graph can't see (a JSX render, a hook call) as not checked, not reach none (#2102)
+created: 2026-12-21T18:41:31.403Z
+modified: 2026-12-21T18:53:09.260Z
+status: committed
+baseSnapshot: v2:sha256:4e92850466f6c9328bb5115ac89294548993068d315541e3b57638917a2708b9
+origin:
+  kind: plan
+purpose: plan

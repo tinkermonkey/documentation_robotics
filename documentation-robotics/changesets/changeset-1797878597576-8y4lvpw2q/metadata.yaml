@@ -1,0 +1,14 @@
+id: changeset-1797878597576-8y4lvpw2q
+name: extract-2102-as-built
+description: "As-built record of #2102: the four new test cases are the only cards that are model elements; the rest are local helpers and a constant."
+created: 2026-12-21T18:43:17.662Z
+modified: 2026-12-21T18:53:09.325Z
+status: recorded
+baseSnapshot: v2:sha256:4e92850466f6c9328bb5115ac89294548993068d315541e3b57638917a2708b9
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797878491318-209mw3kal
+scope:
+  since: origin/main
+  codeCommit: 70455d7380aea28d25ebc57e50839eb0ed3298a7
