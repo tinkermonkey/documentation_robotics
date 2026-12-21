@@ -771,6 +771,7 @@ describe("changeset_verify fix wave 3 (FINDINGS-ROUND2.md)", () => {
     git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "base");
     await mkdir(join(rootPath, "src", "utils"), { recursive: true });
     await writeFile(join(rootPath, "src/utils/layout.ts"), "export function layout() {}\n");
+    await writeFile(join(rootPath, "src/utils/orphan.ts"), "export const x = 1;\n");
     const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
     const plan = (await manager.load("graph-degree-plan"))!;
     const id = await createAsBuilt("range-as-built");
@@ -779,6 +780,9 @@ describe("changeset_verify fix wave 3 (FINDINGS-ROUND2.md)", () => {
     const report = await ok(await changesetVerifyHandler({ changeset: "graph-degree-plan", against: { changeset: "range-as-built" }, rootPath }));
     expect(report.onChangedFiles.first).toEqual([{ id: "application.applicationfunction.orthogonal-layout", files: ["src/utils/layout.ts"] }]);
     expect(report.notes.join(" ")).toContain("leads to check, not drift and not missing");
+    // #2389: a changed file no element references is a lead too.
+    expect(report.unreferencedChangedFiles.first).toEqual(["src/utils/orphan.ts"]);
+    expect(report.notes.join(" ")).toContain("named by no element's source reference");
   });
 
   it("#2170: a small as-built record against a big plan says the rest is unbuilt and names the scoped call", async () => {

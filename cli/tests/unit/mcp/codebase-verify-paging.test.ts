@@ -170,3 +170,30 @@ describe("in_model_only comes with a ready model_delete (#1979)", () => {
     expect(summary).not.toHaveProperty("model_delete");
   });
 });
+
+describe("suggested_to_check grouping (#2403)", () => {
+  it("groups suggestions by rule and kind, counted with a sample, instead of listing thousands", () => {
+    const base = layer(0, 0, 2);
+    const sug = (i: number, rule: string, as: string): LayerVerifyEntry => ({
+      ...entry(i),
+      id: `testing.x.s-${i}`,
+      suggested_by: rule,
+      suggestion: { as, rule, source: "tier0", confidence: "medium" },
+    });
+    const many = [
+      ...Array.from({ length: 500 }, (_, i) => sug(i, "test-case-rule", "testing.testcasesketch")),
+      ...Array.from({ length: 7 }, (_, i) => sug(1000 + i, "suite-rule", "testing.testsuite")),
+    ];
+    const { layer: paged } = pageLayerReport({ ...base, buckets: { ...base.buckets, suggested_to_check: many } }, {});
+    const b = paged.buckets as Record<string, any>;
+    expect(b.suggested_to_check).toBeUndefined();
+    expect(b.suggested_to_check_total).toBe(507);
+    expect(b.suggested_to_check_groups.map((g: any) => [g.suggested_by, g.as, g.count])).toEqual([
+      ["test-case-rule", "testing.testcasesketch", 500],
+      ["suite-rule", "testing.testsuite", 7],
+    ]);
+    expect(b.suggested_to_check_groups[0].sample).toHaveLength(3);
+    // The relationship differences stay whole beside them.
+    expect(paged.relationships!.in_graph_only).toHaveLength(2);
+  });
+});
