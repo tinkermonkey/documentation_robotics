@@ -9,14 +9,7 @@
 import { readExtractionRecord } from "../../../src/core/changeset-verify.js";
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { EventEmitter } from "node:events";
-import {
-  mkdir,
-  readFile,
-  readdir,
-  realpath,
-  rm,
-  writeFile
-} from "node:fs/promises";
+import { mkdir, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -31,74 +24,39 @@ import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tool
 import { modelDeleteHandler } from "../../../src/mcp/tools/model-delete.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { changesetVerifyHandler } from "../../../src/mcp/tools/changeset-verify.js";
-import {
-  codebaseExtractTool,
-  createCodebaseExtractHandler as createRealCodebaseExtractHandler,
-  isExtractionChangeset
-} from "../../../src/mcp/tools/codebase-extract.js";
+import { codebaseExtractTool, createCodebaseExtractHandler as createRealCodebaseExtractHandler, isExtractionChangeset } from "../../../src/mcp/tools/codebase-extract.js";
 import { acceptingAgent } from "../../helpers/accept-suggestions.js";
 
 /** The handler with an agent that accepts every suggestion: Tier 0 only suggests (#1492). Use createRealCodebaseExtractHandler for the handler as it is. */
-const createCodebaseExtractHandler: typeof createRealCodebaseExtractHandler = (
-  deps
-) => acceptingAgent(createRealCodebaseExtractHandler(deps));
+const createCodebaseExtractHandler: typeof createRealCodebaseExtractHandler = (deps) => acceptingAgent(createRealCodebaseExtractHandler(deps));
 
 import { extractionOrigin } from "../../../src/core/reconciliation.js";
 import { resetDetectJobs } from "../../../src/mcp/tools/codebase-extract-detect.js";
 import { createCodebaseIndexHandler } from "../../../src/mcp/tools/codebase-index.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
-import {
-  writeIndexMeta,
-  writeSession
-} from "../../../src/analyzers/session-state.js";
+import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
 import type { SpawnFn } from "../../../src/analyzers/index-job.js";
 import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
-import {
-  collectExtraction,
-  extractionConfigFrom
-} from "../../../src/analyzers/cards/extract.js";
-import type {
-  CardGraph,
-  GraphNode
-} from "../../../src/analyzers/cards/types.js";
+import { collectExtraction, extractionConfigFrom } from "../../../src/analyzers/cards/extract.js";
+import type { CardGraph, GraphNode } from "../../../src/analyzers/cards/types.js";
 import { tier0RulesFrom } from "../../../src/analyzers/tier0-rules.js";
 import { callGateFrom } from "../../../src/analyzers/call-evidence.js";
-import type {
-  AnalyzerHeuristic,
-  DetectedChanges
-} from "../../../src/analyzers/types.js";
+import type { AnalyzerHeuristic, DetectedChanges } from "../../../src/analyzers/types.js";
 import {
   changedInRange,
   codeChangesSince,
   parseHunks,
   parseNameStatus,
   sourceEditsSince,
-  type CodeChangesResult
+  type CodeChangesResult,
 } from "../../../src/analyzers/code-changes.js";
 import { FileLock } from "../../../src/utils/file-lock.js";
 import { rangeSize } from "../../../src/analyzers/range-size.js";
-import {
-  decisionKey,
-  describeDocstring,
-  extractedElementId,
-  modelAddName,
-  needsAttributesCard,
-  sameFact
-} from "../../../src/analyzers/extraction-plan.js";
-import {
-  TEST_PATH,
-  namedRoutePath,
-  routesCalledIn
-} from "../../../src/analyzers/cards/routes.js";
-import {
-  changesetDiscardHandler,
-  changesetUnstageHandler
-} from "../../../src/mcp/tools/changeset-editing.js";
+import { decisionKey, describeDocstring, extractedElementId, modelAddName, needsAttributesCard, sameFact } from "../../../src/analyzers/extraction-plan.js";
+import { TEST_PATH, namedRoutePath, routesCalledIn } from "../../../src/analyzers/cards/routes.js";
+import { changesetDiscardHandler, changesetUnstageHandler } from "../../../src/mcp/tools/changeset-editing.js";
 import { generateElementId } from "../../../src/utils/id-generator.js";
-import {
-  registeredInputSchema,
-  registeredToolNames
-} from "../../../src/mcp/tool-registry.js";
+import { registeredInputSchema, registeredToolNames } from "../../../src/mcp/tool-registry.js";
 import { drMcpAllowedTools } from "../../../src/coding-agents/drbot-mcp.js";
 import { changesetOnlyRefusal } from "../../../src/mcp/changeset-only.js";
 import { loadModel } from "../../../src/mcp/tools/shared.js";
@@ -115,17 +73,12 @@ import {
   springProject,
   type FakeCallEvidence,
   type FakeNode,
-  type FakeProject
+  type FakeProject,
 } from "../../helpers/fake-cbm-graph.js";
 
 const HEAD = "1111111111111111111111111111111111111111";
 const NEW_HEAD = "2222222222222222222222222222222222222222";
-const META = {
-  git_head: HEAD,
-  timestamp: "2026-11-09T12:00:00.000Z",
-  node_count: 120,
-  edge_count: 340
-};
+const META = { git_head: HEAD, timestamp: "2026-11-09T12:00:00.000Z", node_count: 120, edge_count: 340 };
 
 function parse(result: any): any {
   return JSON.parse(result.content[0].text);
@@ -157,17 +110,15 @@ function harness(): Harness {
     head: { value: HEAD },
     changes: { value: null },
     sinceCalls: [],
-    deps: undefined as unknown as CodebaseToolDeps
+    deps: undefined as unknown as CodebaseToolDeps,
   };
   const backend = {
     name: "cbm",
     detect: async () => ({ installed: true, binary_path: "/bin/cbm" }),
     // The graph is faked; cards, Tier 0 and the edge reads are the real code.
-    extract: async (_projectRoot: string, options: any) =>
-      collectExtraction(fakeGraph(h.project), CONFIG, "cbm", options)
+    extract: async (_projectRoot: string, options: any) => collectExtraction(fakeGraph(h.project), CONFIG, "cbm", options),
   } as unknown as AnalyzerBackend;
-  const spawn: SpawnFn = () =>
-    Object.assign(new EventEmitter(), { pid: 60000, unref() {} }) as any;
+  const spawn: SpawnFn = () => Object.assign(new EventEmitter(), { pid: 60000, unref() {} }) as any;
   h.deps = {
     getAnalyzer: async (name) => (name === "cbm" ? backend : undefined),
     discover: async () => ({ found: [], selected: "cbm" }),
@@ -179,7 +130,7 @@ function harness(): Harness {
       h.sinceCalls.push(since);
       if (!h.changes.value) throw new Error("no changes configured");
       return h.changes.value;
-    }
+    },
   };
   return h;
 }
@@ -190,10 +141,7 @@ beforeEach(async () => {
   clearModelCache();
   rootPath = await realpath(
     await (async () => {
-      const dir = join(
-        tmpdir(),
-        `dr-mcp-extract-${Date.now()}-${Math.random().toString(36).slice(2)}`
-      );
+      const dir = join(tmpdir(), `dr-mcp-extract-${Date.now()}-${Math.random().toString(36).slice(2)}`);
       await mkdir(dir, { recursive: true });
       return dir;
     })()
@@ -207,10 +155,7 @@ afterEach(async () => {
 });
 
 async function indexed(): Promise<void> {
-  await writeSession(
-    { active_analyzer: "cbm", selected_at: new Date().toISOString() },
-    rootPath
-  );
+  await writeSession({ active_analyzer: "cbm", selected_at: new Date().toISOString() }, rootPath);
   await writeIndexMeta(META, rootPath, "cbm");
 }
 
@@ -218,10 +163,7 @@ async function indexed(): Promise<void> {
 async function baseModelFiles(): Promise<Record<string, string>> {
   const dir = join(rootPath, "documentation-robotics", "model");
   const files: Record<string, string> = {};
-  for (const entry of await readdir(dir, {
-    recursive: true,
-    withFileTypes: true
-  })) {
+  for (const entry of await readdir(dir, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue;
     const file = join(entry.parentPath, entry.name);
     files[file] = await readFile(file, "utf-8");
@@ -270,15 +212,9 @@ const INFERRED_TEST = `${TEST_SKETCH}::tests::data-model.objectschema.owner`;
 describe("codebase_extract", () => {
   it("accepts every list a shortened list's hint names, and reads a run's contradicted gaps by it", async () => {
     // The hints of these four named a list the schema refused
-    const schema = registeredInputSchema(
-      "codebase_extract",
-      codebaseExtractTool.inputSchema
-    );
+    const schema = registeredInputSchema("codebase_extract", codebaseExtractTool.inputSchema);
     for (const list of ["contradictedGaps", "retiredDecisions", "rules"]) {
-      expect({ list, accepted: schema.safeParse({ list }).success }).toEqual({
-        list,
-        accepted: true
-      });
+      expect({ list, accepted: schema.safeParse({ list }).success }).toEqual({ list, accepted: true });
     }
 
     await indexed();
@@ -287,16 +223,8 @@ describe("codebase_extract", () => {
     // The handler, as extraction stages it, in the base model with an accepted gap for the
     // operation that realizes it: the code then contradicts the gap
     const first = ok(await handler({ rootPath }));
-    const record = (await changesetOf(first.changeset.id)).changes.find(
-      (c) => c.elementId === HANDLER
-    )!.after as Record<string, unknown>;
-    ok(
-      await changesetDiscardHandler({
-        changeset: first.changeset.id,
-        confirm: true,
-        rootPath
-      })
-    );
+    const record = (await changesetOf(first.changeset.id)).changes.find((c) => c.elementId === HANDLER)!.after as Record<string, unknown>;
+    ok(await changesetDiscardHandler({ changeset: first.changeset.id, confirm: true, rootPath }));
     const gap = {
       direction: "incoming",
       predicate: "realizes",
@@ -304,13 +232,10 @@ describe("codebase_extract", () => {
       reason: "test",
       decided_by: "test",
       decided_at: "2026-11-25T00:00:00.000Z",
-      changeset: "test"
+      changeset: "test",
     };
     await writeFile(
-      join(
-        rootPath,
-        "documentation-robotics/model/05_application/application_function.yaml"
-      ),
+      join(rootPath, "documentation-robotics/model/05_application/application_function.yaml"),
       JSON.stringify({ [HANDLER]: { ...record, accepted_gaps: [gap] } })
     );
     clearModelCache();
@@ -324,27 +249,12 @@ describe("codebase_extract", () => {
   it("does not stage a relationship type the spec the model declares lacks, and says so (#1411)", async () => {
     await indexed();
     // A test case tests an object schema only from spec 0.12.0
-    const manifestPath = join(
-      rootPath,
-      "documentation-robotics/model/manifest.yaml"
-    );
-    await writeFile(
-      manifestPath,
-      (await readFile(manifestPath, "utf-8")).replace(
-        /^spec_version:.*$/m,
-        "spec_version: 0.11.0"
-      )
-    );
+    const manifestPath = join(rootPath, "documentation-robotics/model/manifest.yaml");
+    await writeFile(manifestPath, (await readFile(manifestPath, "utf-8")).replace(/^spec_version:.*$/m, "spec_version: 0.11.0"));
     clearModelCache();
     const h = harness();
 
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        acceptLinks: [{ all: true }],
-        acceptDeletes: [{ all: true }],
-        rootPath
-      })
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
 
     expect(result.staged.relationships).toBe(2);
     expect(result.declaredSpec.modelVersion).toBe("0.11.0");
@@ -355,122 +265,62 @@ describe("codebase_extract", () => {
           kind: "relationship",
           id: `${TEST_SKETCH} --[tests]--> ${SCHEMA}`,
           type: "testing.testcasesketch.tests.data-model.objectschema",
-          since: "0.12.0"
-        }
-      ]
+          since: "0.12.0",
+        },
+      ],
     });
     // The reason is given once, for the whole list
-    expect(result.declaredSpec.note).toContain(
-      "spec 0.11.0, the model's version, has no such type or relationship type"
-    );
+    expect(result.declaredSpec.note).toContain("spec 0.11.0, the model's version, has no such type or relationship type");
     expect(result.declaredSpec.note).toContain("project_upgrade");
     const changeset = await changesetOf(result.changeset.id);
-    expect(changeset.changes.some((c) => c.elementId === INFERRED_TEST)).toBe(
-      false
-    );
+    expect(changeset.changes.some((c) => c.elementId === INFERRED_TEST)).toBe(false);
 
     // The whole list pages through list: "declaredSpecNotStaged"
-    const listed = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        rootPath,
-        list: "declaredSpecNotStaged"
-      })
-    );
+    const listed = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, list: "declaredSpecNotStaged" }));
     expect(listed.items).toHaveLength(1);
   });
 
   it("does not stage an element whose type the declared spec lacks, nor its relationships (#1411)", async () => {
     await indexed();
     // A business capability exists only from spec 0.10.0
-    const manifestPath = join(
-      rootPath,
-      "documentation-robotics/model/manifest.yaml"
-    );
-    await writeFile(
-      manifestPath,
-      (await readFile(manifestPath, "utf-8")).replace(
-        /^spec_version:.*$/m,
-        "spec_version: 0.9.0"
-      )
-    );
+    const manifestPath = join(rootPath, "documentation-robotics/model/manifest.yaml");
+    await writeFile(manifestPath, (await readFile(manifestPath, "utf-8")).replace(/^spec_version:.*$/m, "spec_version: 0.9.0"));
     clearModelCache();
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath, pageSize: 10 }));
-    const helpers = first.undecided.items.find(
-      (c: any) => c.symbol === "Helpers"
-    );
+    const helpers = first.undecided.items.find((c: any) => c.symbol === "Helpers");
     expect(helpers).toBeDefined();
 
     const run = ok(
-      await handler({
-        rootPath,
-        confirm: true,
-        decide: [
-          {
-            card: helpers.cardId,
-            as: "business.businesscapability",
-            reason: "test"
-          }
-        ]
-      })
+      await handler({ rootPath, confirm: true, decide: [{ card: helpers.cardId, as: "business.businesscapability", reason: "test" }] })
     );
-    const item = run.declaredSpec.notStaged.items.find(
-      (i: any) => i.kind === "element"
-    );
-    expect(item).toMatchObject({
-      kind: "element",
-      type: "business.businesscapability",
-      since: "0.10.0"
-    });
+    const item = run.declaredSpec.notStaged.items.find((i: any) => i.kind === "element");
+    expect(item).toMatchObject({ kind: "element", type: "business.businesscapability", since: "0.10.0" });
     const changeset = await changesetOf(run.changeset.id);
     expect(changeset.changes.some((c) => c.elementId === item.id)).toBe(false);
-    expect(changeset.changes.some((c) => c.elementId.includes(item.id))).toBe(
-      false
-    );
+    expect(changeset.changes.some((c) => c.elementId.includes(item.id))).toBe(false);
   });
 
   it("a decide item whose attribute value is invalid says which value and what is allowed, not needs-attributes (#1750)", async () => {
     await indexed();
     const handler = createCodebaseExtractHandler(harness().deps);
     const first = ok(await handler({ rootPath, pageSize: 10 }));
-    const helpers = first.undecided.items.find(
-      (c: any) => c.symbol === "Helpers"
-    );
+    const helpers = first.undecided.items.find((c: any) => c.symbol === "Helpers");
     const decideWith = async (attributes: Record<string, unknown>) =>
-      ok(
-        await handler({
-          rootPath,
-          verbose: true,
-          confirm: true,
-          decide: [
-            {
-              card: helpers.cardId,
-              as: "application.applicationcomponent",
-              attributes,
-              reason: "test"
-            }
-          ]
-        })
-      ).decide.results[0];
+      ok(await handler({ rootPath, verbose: true, confirm: true, decide: [{ card: helpers.cardId, as: "application.applicationcomponent", attributes, reason: "test" }] })).decide.results[0];
 
     // An enum value outside the allowed ones
     const enumResult = await decideWith({ type: "component" });
     expect(enumResult.status).toBe("invalid-attributes");
-    expect(enumResult.reason).toContain(
-      "attribute 'type' was sent as \"component\""
-    );
-    expect(enumResult.reason).toContain(
-      "value must be one of [generic, external, internal, service-component"
-    );
+    expect(enumResult.reason).toContain("attribute 'type' was sent as \"component\"");
+    expect(enumResult.reason).toContain("value must be one of [generic, external, internal, service-component");
     expect(enumResult.requiredAttributes).toBeDefined();
 
     // A value of the wrong type
     const typeResult = await decideWith({ type: ["generic"] });
     expect(typeResult.status).toBe("invalid-attributes");
-    expect(typeResult.reason).toContain(
-      "attribute 'type' was sent as [\"generic\"]"
-    );
+    expect(typeResult.reason).toContain("attribute 'type' was sent as [\"generic\"]");
     expect(typeResult.reason).toContain("expected string");
 
     // A valid value stages it
@@ -482,30 +332,17 @@ describe("codebase_extract", () => {
     const h = harness();
     const before = await baseModelFiles();
 
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        acceptLinks: [{ all: true }],
-        acceptDeletes: [{ all: true }],
-        rootPath
-      })
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
 
     expect(result.changeset.name).toBe(`extract-${HEAD.slice(0, 7)}`);
     expect(result.changeset.created).toBe(true);
-    expect(result.cards).toMatchObject({
-      cards: 8,
-      decided: 5,
-      rejected: 0,
-      narrowed: 1,
-      undecided: 2,
-      needsAttributes: 0
-    });
+    expect(result.cards).toMatchObject({ cards: 8, decided: 5, rejected: 0, narrowed: 1, undecided: 2, needsAttributes: 0 });
     expect(result.staged.adds).toBe(5);
     expect(result.staged.byLayer).toEqual({
       api: { adds: 1, updates: 0, relationships: 1 },
       application: { adds: 2, updates: 0, relationships: 1 },
       "data-model": { adds: 1, updates: 0, relationships: 0 },
-      testing: { adds: 1, updates: 0, relationships: 1 }
+      testing: { adds: 1, updates: 0, relationships: 1 },
     });
     // The two from the code, and the test case's link inferred from its file's name.
     expect(result.staged.relationships).toBe(3);
@@ -514,43 +351,20 @@ describe("codebase_extract", () => {
 
     const changeset = await changesetOf(result.changeset.id);
     const adds = changeset.changes.filter((c) => c.type === "add");
-    expect(adds.map((c) => c.elementId).sort()).toEqual(
-      [HANDLER, INTERFACE, OPERATION, SCHEMA, TEST_SKETCH].sort()
-    );
+    expect(adds.map((c) => c.elementId).sort()).toEqual([HANDLER, INTERFACE, OPERATION, SCHEMA, TEST_SKETCH].sort());
     const op = adds.find((c) => c.elementId === OPERATION)!.after as any;
-    expect(op.attributes).toMatchObject({
-      http_method: "GET",
-      http_path: "/owners/{ownerId}",
-      operationId: "get-owners-owner-id",
-      tags: "owners"
-    });
+    expect(op.attributes).toMatchObject({ http_method: "GET", http_path: "/owners/{ownerId}", operationId: "get-owners-owner-id", tags: "owners" });
     const schema = adds.find((c) => c.elementId === SCHEMA)!.after as any;
     expect(schema.description).toBe("An owner of pets.");
     expect(schema.attributes).toEqual({ type: "object" });
-    expect(schema.source_reference).toEqual({
-      provenance: "extracted",
-      locations: [{ file: OWNER_FILE, symbol: "Owner" }]
-    });
+    expect(schema.source_reference).toEqual({ provenance: "extracted", locations: [{ file: OWNER_FILE, symbol: "Owner" }] });
     const handler = adds.find((c) => c.elementId === HANDLER)!.after as any;
-    expect(handler.source_reference.locations).toEqual([
-      { file: CONTROLLER_FILE, symbol: "OwnerController.showOwner" }
-    ]);
-    const rels = changeset.changes
-      .filter((c) => c.type === "relationship-add")
-      .map((c) => c.elementId)
-      .sort();
-    expect(rels).toEqual(
-      [
-        `${OPERATION}::realizes::${HANDLER}`,
-        `${HANDLER}::accesses::${SCHEMA}`,
-        INFERRED_TEST
-      ].sort()
-    );
+    expect(handler.source_reference.locations).toEqual([{ file: CONTROLLER_FILE, symbol: "OwnerController.showOwner" }]);
+    const rels = changeset.changes.filter((c) => c.type === "relationship-add").map((c) => c.elementId).sort();
+    expect(rels).toEqual([`${OPERATION}::realizes::${HANDLER}`, `${HANDLER}::accesses::${SCHEMA}`, INFERRED_TEST].sort());
 
     // A constructor named after its class is not a card.
-    expect(result.undecided.items.map((c: any) => c.symbol)).not.toContain(
-      "OwnerController.OwnerController"
-    );
+    expect(result.undecided.items.map((c: any) => c.symbol)).not.toContain("OwnerController.OwnerController");
     expect(await baseModelFiles()).toEqual(before);
   });
 
@@ -558,31 +372,12 @@ describe("codebase_extract", () => {
     await indexed();
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
-    const first = ok(
-      await handler({
-        acceptLinks: [{ all: true }],
-        acceptDeletes: [{ all: true }],
-        rootPath
-      })
-    );
+    const first = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
     const count = (await changesetOf(first.changeset.id)).changes.length;
 
-    const again = ok(
-      await handler({
-        acceptLinks: [{ all: true }],
-        acceptDeletes: [{ all: true }],
-        rootPath
-      })
-    );
-    expect(again.changeset).toMatchObject({
-      id: first.changeset.id,
-      created: false
-    });
-    expect(again.staged).toMatchObject({
-      adds: 0,
-      updates: 0,
-      relationships: 0
-    });
+    const again = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    expect(again.changeset).toMatchObject({ id: first.changeset.id, created: false });
+    expect(again.staged).toMatchObject({ adds: 0, updates: 0, relationships: 0 });
     expect(again.unchanged).toMatchObject({ elements: 5, relationships: 2 });
     expect((await changesetOf(first.changeset.id)).changes.length).toBe(count);
   });
@@ -597,44 +392,24 @@ describe("codebase_extract", () => {
       attributes: { type: "object" },
       sourceFile: OWNER_FILE,
       sourceSymbol: "Owner",
-      sourceProvenance: "extracted"
+      sourceProvenance: "extracted",
     });
     const h = harness();
-    const unchanged = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        changeset: "as-built-1",
-        rootPath
-      })
-    );
+    const unchanged = ok(await createCodebaseExtractHandler(h.deps)({ changeset: "as-built-1", rootPath }));
     expect(unchanged.staged.updates).toBe(0);
     expect(unchanged.staged.adds).toBe(4);
     expect(unchanged.unchanged.elements).toBe(1);
 
     // The docstring changes in the code. The description is the one extraction wrote, so it follows.
-    await writeFile(
-      join(rootPath, ".dr", "analyzers", "extract", "descriptions.json"),
-      JSON.stringify({ [SCHEMA]: "An owner of pets." })
-    );
-    h.project.nodes.find((n) => n.name === "Owner")!.docstring =
-      "A pet owner, with contact details.";
-    const changed = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        changeset: "as-built-2",
-        rootPath
-      })
-    );
+    await writeFile(join(rootPath, ".dr", "analyzers", "extract", "descriptions.json"), JSON.stringify({ [SCHEMA]: "An owner of pets." }));
+    h.project.nodes.find((n) => n.name === "Owner")!.docstring = "A pet owner, with contact details.";
+    const changed = ok(await createCodebaseExtractHandler(h.deps)({ changeset: "as-built-2", rootPath }));
     expect(changed.staged.updates).toBe(1);
-    expect(changed.staged.updated.items).toEqual([
-      { id: SCHEMA, fields: ["description"] }
-    ]);
-    const update = (await changesetOf(changed.changeset.id)).changes.find(
-      (c) => c.type === "update"
-    )!;
+    expect(changed.staged.updated.items).toEqual([{ id: SCHEMA, fields: ["description"] }]);
+    const update = (await changesetOf(changed.changeset.id)).changes.find((c) => c.type === "update")!;
     expect(update.elementId).toBe(SCHEMA);
     expect((update.before as any).description).toBe("An owner of pets.");
-    expect((update.after as any).description).toBe(
-      "A pet owner, with contact details."
-    );
+    expect((update.after as any).description).toBe("A pet owner, with contact details.");
   });
 
   it("never overwrites a description someone wrote, and fills an empty one", async () => {
@@ -647,7 +422,7 @@ describe("codebase_extract", () => {
       attributes: { type: "object" },
       sourceFile: OWNER_FILE,
       sourceSymbol: "Owner",
-      sourceProvenance: "extracted"
+      sourceProvenance: "extracted",
     });
     await addToBase({
       layer: "application",
@@ -656,18 +431,12 @@ describe("codebase_extract", () => {
       attributes: { protocol: "HTTP" },
       sourceFile: CONTROLLER_FILE,
       sourceSymbol: "OwnerController",
-      sourceProvenance: "extracted"
+      sourceProvenance: "extracted",
     });
     const h = harness();
-    h.project.nodes.find((n) => n.name === "OwnerController")!.docstring =
-      "Pages for owners.";
+    h.project.nodes.find((n) => n.name === "OwnerController")!.docstring = "Pages for owners.";
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
-    expect(result.staged.updated.items).toEqual([
-      {
-        id: "application.applicationinterface.owner-controller",
-        fields: ["description"]
-      }
-    ]);
+    expect(result.staged.updated.items).toEqual([{ id: "application.applicationinterface.owner-controller", fields: ["description"] }]);
   });
 
   it("folds a change into an add the extraction changeset already stages", async () => {
@@ -675,37 +444,21 @@ describe("codebase_extract", () => {
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath }));
-    h.project.nodes.find((n) => n.name === "Owner")!.docstring =
-      "Someone who owns pets.";
+    h.project.nodes.find((n) => n.name === "Owner")!.docstring = "Someone who owns pets.";
     const again = ok(await handler({ rootPath }));
     expect(again.staged.updates).toBe(1);
     const changeset = await changesetOf(first.changeset.id);
-    expect(changeset.changes.filter((c) => c.type === "update")).toHaveLength(
-      0
-    );
-    expect(
-      (changeset.changes.find((c) => c.elementId === SCHEMA)!.after as any)
-        .description
-    ).toBe("Someone who owns pets.");
+    expect(changeset.changes.filter((c) => c.type === "update")).toHaveLength(0);
+    expect((changeset.changes.find((c) => c.elementId === SCHEMA)!.after as any).description).toBe("Someone who owns pets.");
   });
 
   it("limits the run to files changed since a ref", async () => {
     await indexed();
     const h = harness();
-    h.changes.value = {
-      base: "abc123",
-      changed: new Set([OWNER_FILE]),
-      deleted: new Map()
-    };
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
+    h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE]), deleted: new Map() };
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     expect(h.sinceCalls).toEqual(["main"]);
-    expect(result.scope).toMatchObject({
-      since: "main",
-      base: "abc123",
-      changedFiles: 1
-    });
+    expect(result.scope).toMatchObject({ since: "main", base: "abc123", changedFiles: 1 });
     expect(result.cards.cards).toBe(1);
     expect(result.staged.adds).toBe(1);
     const changeset = await changesetOf(result.changeset.id);
@@ -715,76 +468,28 @@ describe("codebase_extract", () => {
   it("records the merge base of a since run, so a later verify can say the record's base moved (#2090)", async () => {
     await indexed();
     const h = harness();
-    h.changes.value = {
-      base: "abc123",
-      changed: new Set([OWNER_FILE]),
-      deleted: new Map()
-    };
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
-    const record = JSON.parse(
-      await readFile(
-        join(
-          rootPath,
-          ".dr",
-          "analyzers",
-          "extract",
-          `${result.changeset.id}.json`
-        ),
-        "utf-8"
-      )
-    );
+    h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE]), deleted: new Map() };
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    const record = JSON.parse(await readFile(join(rootPath, ".dr", "analyzers", "extract", `${result.changeset.id}.json`), "utf-8"));
     expect(record).toMatchObject({ since: "main", base: "abc123" });
     // The committed summary carries it to another checkout.
-    const summary = JSON.parse(
-      await readFile(
-        join(
-          rootPath,
-          "documentation-robotics",
-          "changesets",
-          result.changeset.id,
-          "extraction.json"
-        ),
-        "utf-8"
-      )
-    );
+    const summary = JSON.parse(await readFile(join(rootPath, "documentation-robotics", "changesets", result.changeset.id, "extraction.json"), "utf-8"));
     expect(summary).toMatchObject({ since: "main", base: "abc123" });
-    expect(
-      (
-        await readExtractionRecord(rootPath, {
-          id: result.changeset.id,
-          name: result.changeset.name
-        })
-      )?.read
-    ).toMatchObject({ since: "main", base: "abc123" });
+    expect((await readExtractionRecord(rootPath, { id: result.changeset.id, name: result.changeset.name }))?.read).toMatchObject({ since: "main", base: "abc123" });
   });
 
   it("lists route registrations no Route card covers, for the agent to check, and stages nothing for them (#1722)", async () => {
     await indexed();
     const h = harness();
-    const files: Record<string, string> = {
-      "src/share.ts":
-        'shareRoutes.post("/share", handler);\nshareRoutes.get("/share/:id", handler);'
-    };
-    h.deps.codebaseFiles = () => ({
-      files: Object.keys(files),
-      read: (f) => files[f]
-    });
-    h.changes.value = {
-      base: "abc123",
-      changed: new Set(["src/share.ts"]),
-      deleted: new Map()
-    };
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
+    const files: Record<string, string> = { "src/share.ts": 'shareRoutes.post("/share", handler);\nshareRoutes.get("/share/:id", handler);' };
+    h.deps.codebaseFiles = () => ({ files: Object.keys(files), read: (f) => files[f] });
+    h.changes.value = { base: "abc123", changed: new Set(["src/share.ts"]), deleted: new Map() };
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     expect(result.staged.adds).toBe(0);
-    expect(
-      result.routeCandidates.items.map(
-        (c: any) => `${c.method} ${c.path} ${c.file}:${c.line}`
-      )
-    ).toEqual(["POST /share src/share.ts:1", "GET /share/:id src/share.ts:2"]);
+    expect(result.routeCandidates.items.map((c: any) => `${c.method} ${c.path} ${c.file}:${c.line}`)).toEqual([
+      "POST /share src/share.ts:1",
+      "GET /share/:id src/share.ts:2",
+    ]);
     expect(result.routeCandidates.items[0].check).toContain("mounted");
     expect(result.routeCandidates.note).toContain("never counted as missing");
   });
@@ -794,70 +499,30 @@ describe("codebase_extract", () => {
     const h = harness();
     // The graph has POST /v1/users only as a client's call from src/client.ts: an unhandled card.
     h.project.nodes.push(
-      {
-        label: "Route",
-        name: "__route__POST__/v1/users",
-        qualified_name: "__route__POST__/v1/users",
-        file_path: "",
-        method: "POST"
-      },
-      {
-        label: "Function",
-        name: "createUser",
-        qualified_name: qnOf("src/client.ts", "createUser"),
-        file_path: "src/client.ts"
-      }
+      { label: "Route", name: "__route__POST__/v1/users", qualified_name: "__route__POST__/v1/users", file_path: "", method: "POST" },
+      { label: "Function", name: "createUser", qualified_name: qnOf("src/client.ts", "createUser"), file_path: "src/client.ts" }
     );
-    h.project.edges.push({
-      type: "HTTP_CALLS",
-      from: qnOf("src/client.ts", "createUser"),
-      to: "__route__POST__/v1/users"
-    });
+    h.project.edges.push({ type: "HTTP_CALLS", from: qnOf("src/client.ts", "createUser"), to: "__route__POST__/v1/users" });
     const files: Record<string, string> = {
       "src/client.ts": 'api.post("/v1/users", body);',
-      "src/server.go":
-        'mux.HandleFunc("POST /v1/users", create)\n/** app.get("/doc", handler) in a doc comment */\nmux.HandleFunc("GET /v1/feeds", feeds)'
+      "src/server.go": 'mux.HandleFunc("POST /v1/users", create)\n/** app.get("/doc", handler) in a doc comment */\nmux.HandleFunc("GET /v1/feeds", feeds)',
     };
-    h.deps.codebaseFiles = () => ({
-      files: Object.keys(files),
-      read: (f) => files[f]
-    });
-    h.changes.value = {
-      base: "abc123",
-      changed: new Set(Object.keys(files)),
-      deleted: new Map()
-    };
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
+    h.deps.codebaseFiles = () => ({ files: Object.keys(files), read: (f) => files[f] });
+    h.changes.value = { base: "abc123", changed: new Set(Object.keys(files)), deleted: new Map() };
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     // The client's line is on the card the graph already has; the server's registration of the same route is not.
-    expect(
-      result.routeCandidates.items.map(
-        (c: any) => `${c.method} ${c.path} ${c.file}:${c.line}`
-      )
-    ).toEqual([
+    expect(result.routeCandidates.items.map((c: any) => `${c.method} ${c.path} ${c.file}:${c.line}`)).toEqual([
       "POST /v1/users src/server.go:1",
-      "GET /v1/feeds src/server.go:3"
+      "GET /v1/feeds src/server.go:3",
     ]);
-    expect(result.routeCandidates.byFile).toEqual([
-      { file: "src/server.go", candidates: 2 }
-    ]);
+    expect(result.routeCandidates.byFile).toEqual([{ file: "src/server.go", candidates: 2 }]);
     // The route's card is outside this run's range (no file in it), yet its reach still hides the client's line.
-    expect(
-      result.undecided.items.find((c: any) => c.symbol === "POST /v1/users")
-    ).toBeUndefined();
+    expect(result.undecided.items.find((c: any) => c.symbol === "POST /v1/users")).toBeUndefined();
     // Without a range, the card is there with its reach.
     h.changes.value = null as any;
-    const whole = ok(
-      await createCodebaseExtractHandler(h.deps)({ rootPath, pageSize: 100 })
-    );
-    const card = whole.undecided.items.find(
-      (c: any) => c.symbol === "POST /v1/users"
-    );
-    expect(card).toMatchObject({
-      kind: "unhandled-route",
-      reach: { edges: { HTTP_CALLS: 1 }, files: ["src/client.ts"] }
-    });
+    const whole = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, pageSize: 100 }));
+    const card = whole.undecided.items.find((c: any) => c.symbol === "POST /v1/users");
+    expect(card).toMatchObject({ kind: "unhandled-route", reach: { edges: { HTTP_CALLS: 1 }, files: ["src/client.ts"] } });
   });
 
   it("lists changed non-source files and the folders code names, never as drift or staged (#1196)", async () => {
@@ -866,48 +531,25 @@ describe("codebase_extract", () => {
     const files: Record<string, string> = {
       "integration/three-act/act1.layer.json": "{}",
       "integration/three-act/act2.layer.json": "{}",
-      "tests/three-act.test.ts":
-        'readFileSync("integration/three-act/act1.layer.json")'
+      "tests/three-act.test.ts": 'readFileSync("integration/three-act/act1.layer.json")',
     };
-    h.deps.codebaseFiles = () => ({
-      files: Object.keys(files),
-      read: (f) => files[f]
-    });
-    h.changes.value = {
-      base: "abc123",
-      changed: new Set([
-        "integration/three-act/act1.layer.json",
-        "integration/three-act/act2.layer.json"
-      ]),
-      deleted: new Map()
-    };
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
+    h.deps.codebaseFiles = () => ({ files: Object.keys(files), read: (f) => files[f] });
+    h.changes.value = { base: "abc123", changed: new Set(["integration/three-act/act1.layer.json", "integration/three-act/act2.layer.json"]), deleted: new Map() };
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     expect(result.staged.adds).toBe(0);
     expect(result.contentChanges.items).toEqual([
-      expect.objectContaining({
-        folder: "integration/three-act",
-        changed: 2,
-        deleted: 0,
-        referencedBy: expect.objectContaining({ tests: 1 })
-      })
+      expect.objectContaining({ folder: "integration/three-act", changed: 2, deleted: 0, referencedBy: expect.objectContaining({ tests: 1 }) }),
     ]);
     expect(result.storeCandidates.items[0]).toMatchObject({
       kind: "content-folder",
       folder: "integration/three-act",
       changedInRange: { files: 2 },
-      suggestion: { type: "database", attributes: { paradigm: "FILE_STORE" } }
+      suggestion: { type: "database", attributes: { paradigm: "FILE_STORE" } },
     });
     expect(result.message).toContain("contentChanges");
     expect(result.message).toContain("not drift");
     // Read in full from the run's record.
-    const listed = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        list: "contentChanges",
-        rootPath
-      })
-    );
+    const listed = ok(await createCodebaseExtractHandler(h.deps)({ list: "contentChanges", rootPath }));
     expect(listed.total).toBe(1);
     expect(result.changeset).toBeNull();
   });
@@ -922,13 +564,10 @@ describe("codebase_extract", () => {
         "  const st = fs.statSync(file);",
         '  const key = crypto.createHash("sha256").update(`${file}|${st.size}|${st.mtimeMs}`).digest("hex");',
         "  fs.writeFileSync(path.join(dir, `${key}.bin`), data);",
-        "}"
-      ].join("\n")
+        "}",
+      ].join("\n"),
     };
-    h.deps.codebaseFiles = () => ({
-      files: Object.keys(files),
-      read: (f) => files[f]
-    });
+    h.deps.codebaseFiles = () => ({ files: Object.keys(files), read: (f) => files[f] });
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
     // Evidence only: nothing in the data-store layer was staged for it.
     expect(JSON.stringify(result.staged.byLayer)).not.toContain("data-store");
@@ -936,17 +575,11 @@ describe("codebase_extract", () => {
       expect.objectContaining({
         kind: "written-directory",
         directory: "app.getPath('userData') / 'analysis-cache'",
-        writers: [
-          expect.objectContaining({ file: "src/main/cache.ts", line: 5 })
-        ],
-        suggestion: expect.objectContaining({
-          attributes: { engine: "filesystem", paradigm: "FILE_STORE" }
-        })
-      })
+        writers: [expect.objectContaining({ file: "src/main/cache.ts", line: 5 })],
+        suggestion: expect.objectContaining({ attributes: { engine: "filesystem", paradigm: "FILE_STORE" } }),
+      }),
     ]);
-    const keyText = result.storeCandidates.items[0].keyDerivation
-      .map((k: any) => k.text)
-      .join("\n");
+    const keyText = result.storeCandidates.items[0].keyDerivation.map((k: any) => k.text).join("\n");
     expect(keyText).toContain("createHash");
     expect(keyText).toContain("st.size");
     expect(result.storeCandidates.items[0].check.length).toBeGreaterThan(0);
@@ -961,64 +594,38 @@ describe("codebase_extract", () => {
       attributes: { type: "internal" },
       sourceFile: "src/legacy/Importer.java",
       sourceSymbol: "Importer",
-      sourceProvenance: "extracted"
+      sourceProvenance: "extracted",
     });
     const h = harness();
-    h.changes.value = {
-      base: "abc123",
-      changed: new Set([OWNER_FILE]),
-      deleted: new Map([["src/legacy/Importer.java", null]])
-    };
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        acceptLinks: [{ all: true }],
-        acceptDeletes: [{ all: true }],
-        since: "main",
-        rootPath
-      })
-    );
+    h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE]), deleted: new Map([["src/legacy/Importer.java", null]]) };
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], since: "main", rootPath }));
     expect(result.staged.deleted.items).toEqual([
       expect.objectContaining({
         id: "application.applicationcomponent.legacy-importer",
         evidence: "file-deleted",
-        file: "src/legacy/Importer.java"
-      })
+        file: "src/legacy/Importer.java",
+      }),
     ]);
     expect(result.candidateDeletes.items).toEqual([]);
     const changeset = await changesetOf(result.changeset.id);
     const deletes = changeset.changes.filter((c) => c.type === "delete");
-    expect(deletes.map((c) => c.elementId)).toEqual([
-      "application.applicationcomponent.legacy-importer"
-    ]);
-    expect(deletes[0].origin).toEqual({
-      by: "agent",
-      suggestedBy: "candidate-delete:file-deleted"
-    });
+    expect(deletes.map((c) => c.elementId)).toEqual(["application.applicationcomponent.legacy-importer"]);
+    expect(deletes[0].origin).toEqual({ by: "agent", suggestedBy: "candidate-delete:file-deleted" });
 
     // Without since, a missing file is the evidence.
-    const all = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        changeset: "whole",
-        rootPath
-      })
-    );
-    expect(
-      all.candidateDeletes.items.map((d: any) => [d.id, d.evidence])
-    ).toEqual([
-      ["application.applicationcomponent.legacy-importer", "file-missing"]
+    const all = ok(await createCodebaseExtractHandler(h.deps)({ changeset: "whole", rootPath }));
+    expect(all.candidateDeletes.items.map((d: any) => [d.id, d.evidence])).toEqual([
+      ["application.applicationcomponent.legacy-importer", "file-missing"],
     ]);
   });
 
   it("lists an element whose symbol the file no longer has, but not one whose name is still in the file", async () => {
     await indexed();
     await mkdir(join(rootPath, "src", "owner"), { recursive: true });
-    await writeFile(
-      join(rootPath, OWNER_FILE),
-      "@Entity\npublic class Owner extends Person {\n  private String nickname;\n}\n"
-    );
+    await writeFile(join(rootPath, OWNER_FILE), "@Entity\npublic class Owner extends Person {\n  private String nickname;\n}\n");
     for (const [name, symbol] of [
       ["Owner Pets", "listPets"],
-      ["Owner Nickname", "nickname"]
+      ["Owner Nickname", "nickname"],
     ]) {
       await addToBase({
         layer: "application",
@@ -1026,17 +633,13 @@ describe("codebase_extract", () => {
         name,
         sourceFile: OWNER_FILE,
         sourceSymbol: symbol,
-        sourceProvenance: "extracted"
+        sourceProvenance: "extracted",
       });
     }
     const h = harness();
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
     expect(result.candidateDeletes.items).toEqual([
-      expect.objectContaining({
-        id: "application.dataobject.owner-pets",
-        evidence: "symbol-missing",
-        symbol: "listPets"
-      })
+      expect.objectContaining({ id: "application.dataobject.owner-pets", evidence: "symbol-missing", symbol: "listPets" }),
     ]);
   });
 
@@ -1046,48 +649,27 @@ describe("codebase_extract", () => {
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ pageSize: 1, rootPath }));
     // Three cards are more than a page of one: the run groups them, and view reads the cards.
-    expect(first.undecided).toMatchObject({
-      total: 3,
-      pageSize: 1,
-      pages: 3,
-      groups: { total: 2, returned: 2 }
-    });
+    expect(first.undecided).toMatchObject({ total: 3, pageSize: 1, pages: 3, groups: { total: 2, returned: 2 } });
     expect(first.undecided.items).toBeUndefined();
-    expect(first.next.join(" ")).toContain(
-      "view: {} lists the cards a page at a time (3 pages)"
-    );
+    expect(first.next.join(" ")).toContain("view: {} lists the cards a page at a time (3 pages)");
     // A grouped run lists no cards, so it points at the card pages for what each type requires.
     expect(first.undecided.requiredAttributes).toBeUndefined();
-    expect(first.next.join(" ")).toContain(
-      "each page of cards, from view: {}, lists them under undecided.requiredAttributes"
-    );
+    expect(first.next.join(" ")).toContain("each page of cards, from view: {}, lists them under undecided.requiredAttributes");
     const listed = ok(await handler({ view: {}, pageSize: 1, rootPath }));
-    expect(listed.undecided).toMatchObject({
-      total: 3,
-      page: 1,
-      pageSize: 1,
-      pages: 3
-    });
+    expect(listed.undecided).toMatchObject({ total: 3, page: 1, pageSize: 1, pages: 3 });
     const [narrowed] = listed.undecided.items;
     expect(narrowed).toMatchObject({
       kind: "narrowed",
       symbol: "OwnerService",
       file: SERVICE_FILE,
-      candidates: [
-        "application.applicationservice",
-        "application.applicationcomponent"
-      ],
-      rule: "tier0_spring_service"
+      candidates: ["application.applicationservice", "application.applicationcomponent"],
+      rule: "tier0_spring_service",
     });
     expect(narrowed.reason).toContain("choosing needs judgment");
     // What each candidate type requires, once per page, so the model_add below needs no refusal first (#1153).
     expect(listed.undecided.requiredAttributes).toEqual({
-      "application.applicationcomponent": {
-        type: "one of [generic, external, internal, service-component, runnable-unit]"
-      },
-      "application.applicationservice": {
-        serviceType: "one of [synchronous, asynchronous, event-driven, batch]"
-      }
+      "application.applicationcomponent": { type: "one of [generic, external, internal, service-component, runnable-unit]" },
+      "application.applicationservice": { serviceType: "one of [synchronous, asynchronous, event-driven, batch]" },
     });
     expect(listed.next).toContain("page: 2");
 
@@ -1101,7 +683,7 @@ describe("codebase_extract", () => {
         sourceFile: narrowed.file,
         sourceSymbol: narrowed.symbol,
         sourceProvenance: "extracted",
-        rootPath
+        rootPath,
       })
     );
     const second = ok(await handler({ page: 2, pageSize: 1, rootPath }));
@@ -1110,18 +692,11 @@ describe("codebase_extract", () => {
       kind: "no-rule",
       label: "Class",
       symbol: "Helpers",
-      suggestion: {
-        as: "application.applicationcomponent",
-        rule: "label-default:Class",
-        confidence: "low",
-        source: "label-default"
-      }
+      suggestion: { as: "application.applicationcomponent", rule: "label-default:Class", confidence: "low", source: "label-default" },
     });
     // A no-rule card's label-default suggestion names a type too.
     expect(second.undecided.requiredAttributes).toEqual({
-      "application.applicationcomponent": {
-        type: "one of [generic, external, internal, service-component, runnable-unit]"
-      }
+      "application.applicationcomponent": { type: "one of [generic, external, internal, service-component, runnable-unit]" },
     });
     const firstAgain = ok(await handler({ page: 1, pageSize: 1, rootPath }));
     // Page 1 again re-runs, and the decided card is gone: it is modelled now.
@@ -1131,27 +706,18 @@ describe("codebase_extract", () => {
 
   it("leaves the extraction changeset active and returns the one active before", async () => {
     await indexed();
-    const plan = ok(
-      await changesetCreateHandler({ name: "add-owner-page", rootPath })
-    );
+    const plan = ok(await changesetCreateHandler({ name: "add-owner-page", rootPath }));
     const h = harness();
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
-    expect(result.previousActive).toEqual({
-      id: plan.id,
-      name: "add-owner-page"
-    });
+    expect(result.previousActive).toEqual({ id: plan.id, name: "add-owner-page" });
     expect(result.changeset.active).toBe(true);
     // Without since it is a bootstrap (#1171), declared in its metadata.
     expect(result.changeset.purpose).toBe("bootstrap");
     expect((await changesetOf(result.changeset.id)).purpose).toBe("bootstrap");
     clearModelCache();
     const model = await Model.load(rootPath);
-    expect(await new StagingAreaManager(rootPath, model).getActiveId()).toBe(
-      result.changeset.id
-    );
-    expect(result.next.join(" ")).toContain(
-      `changeset_activate with "${plan.id}"`
-    );
+    expect(await new StagingAreaManager(rootPath, model).getActiveId()).toBe(result.changeset.id);
+    expect(result.next.join(" ")).toContain(`changeset_activate with "${plan.id}"`);
     // The plan's own changes are not part of the as-built changeset.
     expect((await changesetOf(plan.id)).changes).toHaveLength(0);
   });
@@ -1164,61 +730,25 @@ describe("codebase_extract", () => {
         layer: "api",
         type: "operation",
         name: "GET /owners/{ownerId}",
-        attributes: {
-          operationId: "get-owners-owner-id",
-          summary: "Show an owner",
-          tags: "owners",
-          http_method: "GET",
-          http_path: "/owners/{ownerId}"
-        },
-        rootPath
+        attributes: { operationId: "get-owners-owner-id", summary: "Show an owner", tags: "owners", http_method: "GET", http_path: "/owners/{ownerId}" },
+        rootPath,
       })
     );
-    ok(
-      await modelAddHandler({
-        layer: "data-model",
-        type: "objectschema",
-        name: "Owner",
-        attributes: { type: "object" },
-        rootPath
-      })
-    );
+    ok(await modelAddHandler({ layer: "data-model", type: "objectschema", name: "Owner", attributes: { type: "object" }, rootPath }));
     const h = harness();
-    const extraction = ok(
-      await createCodebaseExtractHandler(h.deps)({ rootPath })
-    );
+    const extraction = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
     expect(extraction.previousActive.name).toBe("owner-page");
 
     clearModelCache();
-    const report = ok(
-      await changesetVerifyHandler({
-        detail: "full",
-        changeset: "owner-page",
-        against: { changeset: extraction.changeset.id },
-        rootPath
-      })
-    );
+    const report = ok(await changesetVerifyHandler({ detail: "full", changeset: "owner-page", against: { changeset: extraction.changeset.id }, rootPath }));
     expect(report.against.kind).toBe("changeset");
-    expect(report.summary.elements).toMatchObject({
-      planned: 2,
-      matched: 2,
-      missing: 0
-    });
-    expect(report.elements.matched.map((m: any) => m.built)).toEqual([
-      OPERATION,
-      SCHEMA
-    ]);
+    expect(report.summary.elements).toMatchObject({ planned: 2, matched: 2, missing: 0 });
+    expect(report.elements.matched.map((m: any) => m.built)).toEqual([OPERATION, SCHEMA]);
     // The operation matches by id: model_add and extraction derive the same one from the route's
     // name (#1225). Its summary differs, but extraction made its own up from the path (the code
     // states none), so it is not compared: unverifiable, never divergent (#1349).
     expect(report.elements.divergent).toEqual([]);
-    expect(report.elements.matched[0].unverifiableFields).toEqual([
-      {
-        field: "attributes.summary",
-        planned: "Show an owner",
-        built: "GET /owners/{ownerId}"
-      }
-    ]);
+    expect(report.elements.matched[0].unverifiableFields).toEqual([{ field: "attributes.summary", planned: "Show an owner", built: "GET /owners/{ownerId}" }]);
     expect(report).not.toHaveProperty("verdict");
     // What the build has that the plan didn't: the handler, the interface and the test.
     expect(report.summary.elements.unplanned).toBe(3);
@@ -1232,8 +762,7 @@ describe("codebase_extract", () => {
     const { Layer } = await import("../../../src/core/layer.js");
     const { Element } = await import("../../../src/core/element.js");
     const model = await Model.load(rootPath);
-    const layer =
-      (await model.getLayer("application")) ?? new Layer("application");
+    const layer = (await model.getLayer("application")) ?? new Layer("application");
     if (!(await model.getLayer("application"))) model.addLayer(layer);
     layer.addElement(
       new Element({
@@ -1244,7 +773,7 @@ describe("codebase_extract", () => {
         type: "applicationinterface",
         name: "OwnerController",
         attributes: {},
-        layer: "application"
+        layer: "application",
       })
     );
     await model.saveLayer("application");
@@ -1255,9 +784,7 @@ describe("codebase_extract", () => {
     const h = harness();
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
     const changeset = await changesetOf(result.changeset.id);
-    const ids = changeset.changes
-      .filter((c) => c.type === "add" || c.type === "update")
-      .map((c) => [c.type, c.elementId]);
+    const ids = changeset.changes.filter((c) => c.type === "add" || c.type === "update").map((c) => [c.type, c.elementId]);
     expect(ids).toContainEqual(["update", EARLIER]);
     expect(ids.map(([, id]) => id)).not.toContain(INTERFACE);
     expect(result.staged.adds).toBe(4);
@@ -1273,8 +800,7 @@ describe("codebase_extract", () => {
     const { Layer } = await import("../../../src/core/layer.js");
     const { Element } = await import("../../../src/core/element.js");
     const model = await Model.load(rootPath);
-    const layer =
-      (await model.getLayer("application")) ?? new Layer("application");
+    const layer = (await model.getLayer("application")) ?? new Layer("application");
     if (!(await model.getLayer("application"))) model.addLayer(layer);
     const element = new Element({
       id: "1b0f3c0e-5a55-4c58-9d8e-1a2b3c4d5e6f",
@@ -1284,19 +810,11 @@ describe("codebase_extract", () => {
       type: "applicationinterface",
       name: "OwnerController",
       attributes: {},
-      layer: "application"
+      layer: "application",
     });
-    element.setSourceReference({
-      provenance: "extracted",
-      locations: [
-        { file: "src/legacy/OwnerController.ts", symbol: "OwnerController" }
-      ]
-    });
+    element.setSourceReference({ provenance: "extracted", locations: [{ file: "src/legacy/OwnerController.ts", symbol: "OwnerController" }] });
     await mkdir(join(rootPath, "src/legacy"), { recursive: true });
-    await writeFile(
-      join(rootPath, "src/legacy/OwnerController.ts"),
-      "export class OwnerController {}\n"
-    );
+    await writeFile(join(rootPath, "src/legacy/OwnerController.ts"), "export class OwnerController {}\n");
     layer.addElement(element);
     await model.saveLayer("application");
     await model.saveManifest();
@@ -1306,13 +824,9 @@ describe("codebase_extract", () => {
     const h = harness();
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
     const changeset = await changesetOf(result.changeset.id);
-    const added = changeset.changes
-      .filter((c) => c.type === "add")
-      .map((c) => ({ id: c.elementId, name: (c.after as any).name }));
+    const added = changeset.changes.filter((c) => c.type === "add").map((c) => ({ id: c.elementId, name: (c.after as any).name }));
     expect(added.map((a) => a.id)).not.toContain(INTERFACE);
-    const controller = added.filter((a) =>
-      a.id.startsWith("application.applicationinterface.")
-    );
+    const controller = added.filter((a) => a.id.startsWith("application.applicationinterface."));
     expect(controller).toHaveLength(1);
     expect(controller[0].name).not.toBe("OwnerController");
     expect(controller[0].name).toContain("OwnerController");
@@ -1321,56 +835,37 @@ describe("codebase_extract", () => {
   it("stages only the layers asked for", async () => {
     await indexed();
     const h = harness();
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ layers: ["api"], rootPath })
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ layers: ["api"], rootPath }));
     expect(Object.keys(result.staged.byLayer)).toEqual(["api"]);
     expect(result.staged.adds).toBe(1);
-    const bad = fail(
-      await createCodebaseExtractHandler(h.deps)({
-        layers: ["datastore"],
-        rootPath
-      })
-    );
+    const bad = fail(await createCodebaseExtractHandler(h.deps)({ layers: ["datastore"], rootPath }));
     expect(bad.error).toContain("Unknown layer");
   });
 
   it("with autoIndex: false, points at codebase_index when the index is missing, stale or still running", async () => {
     const h = harness();
-    const missing = fail(
-      await createCodebaseExtractHandler(h.deps)({ rootPath, autoIndex: false })
-    );
+    const missing = fail(await createCodebaseExtractHandler(h.deps)({ rootPath, autoIndex: false }));
     expect(missing.error).toBe("The code is not indexed");
     expect(missing.suggestions[0]).toContain("codebase_index");
     expect(missing.suggestions[0]).toContain("codebase_extract");
 
     await indexed();
     h.head.value = NEW_HEAD;
-    const stale = fail(
-      await createCodebaseExtractHandler(h.deps)({ rootPath, autoIndex: false })
-    );
+    const stale = fail(await createCodebaseExtractHandler(h.deps)({ rootPath, autoIndex: false }));
     expect(stale.error).toContain("stale");
     expect(stale.suggestions[0]).toContain("codebase_index");
 
     ok(await createCodebaseIndexHandler(h.deps)({ force: true, rootPath }));
-    const running = fail(
-      await createCodebaseExtractHandler(h.deps)({ rootPath, autoIndex: false })
-    );
+    const running = fail(await createCodebaseExtractHandler(h.deps)({ rootPath, autoIndex: false }));
     expect(running.error).toContain("in progress");
     // Nothing was created.
     const model = await Model.load(rootPath);
-    expect(await new StagingAreaManager(rootPath, model).list()).toHaveLength(
-      0
-    );
+    expect(await new StagingAreaManager(rootPath, model).list()).toHaveLength(0);
   });
 });
 
 describe("codebase_extract review fixes", () => {
-  const OP_ATTRS = {
-    operationId: "show-owner",
-    summary: "Show an owner",
-    tags: "owners"
-  };
+  const OP_ATTRS = { operationId: "show-owner", summary: "Show an owner", tags: "owners" };
 
   it("B1: keeps an operation's named path parameters and trailing slash", async () => {
     await indexed();
@@ -1378,26 +873,15 @@ describe("codebase_extract review fixes", () => {
       layer: "api",
       type: "operation",
       name: "Show Owner",
-      attributes: {
-        ...OP_ATTRS,
-        http_method: "GET",
-        http_path: "/owners/{ownerId}/"
-      }
+      attributes: { ...OP_ATTRS, http_method: "GET", http_path: "/owners/{ownerId}/" },
     });
     const h = harness();
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
     expect(result.staged.adds).toBe(4);
     // Only the code location is new; method and path already say what the code says.
-    expect(result.staged.updated.items).toEqual([
-      { id: "api.operation.show-owner", fields: ["source_reference"] }
-    ]);
-    const update = (await changesetOf(result.changeset.id)).changes.find(
-      (c) => c.type === "update"
-    )!;
-    expect((update.after as any).attributes).toMatchObject({
-      http_method: "GET",
-      http_path: "/owners/{ownerId}/"
-    });
+    expect(result.staged.updated.items).toEqual([{ id: "api.operation.show-owner", fields: ["source_reference"] }]);
+    const update = (await changesetOf(result.changeset.id)).changes.find((c) => c.type === "update")!;
+    expect((update.after as any).attributes).toMatchObject({ http_method: "GET", http_path: "/owners/{ownerId}/" });
   });
 
   it("B2: matches a route element by its symbol with a named parameter, without a duplicate", async () => {
@@ -1409,45 +893,23 @@ describe("codebase_extract review fixes", () => {
       attributes: OP_ATTRS,
       sourceFile: CONTROLLER_FILE,
       sourceSymbol: "GET /owners/{ownerId}",
-      sourceProvenance: "extracted"
+      sourceProvenance: "extracted",
     });
     const h = harness();
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        acceptLinks: [{ all: true }],
-        acceptDeletes: [{ all: true }],
-        rootPath
-      })
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
     const changes = (await changesetOf(result.changeset.id)).changes;
-    expect(
-      changes.some(
-        (c) => c.type === "add" && c.elementId.startsWith("api.operation.")
-      )
-    ).toBe(false);
+    expect(changes.some((c) => c.type === "add" && c.elementId.startsWith("api.operation."))).toBe(false);
     // It gains the method and path the code gives, and keeps its own location.
     expect(result.staged.updated.items).toEqual([
-      {
-        id: "api.operation.show-owner",
-        fields: ["attributes.http_method", "attributes.http_path"]
-      }
+      { id: "api.operation.show-owner", fields: ["attributes.http_method", "attributes.http_path"] },
     ]);
-    expect(
-      changes.some(
-        (c) =>
-          c.type === "relationship-add" &&
-          c.elementId === `api.operation.show-owner::realizes::${HANDLER}`
-      )
-    ).toBe(true);
+    expect(changes.some((c) => c.type === "relationship-add" && c.elementId === `api.operation.show-owner::realizes::${HANDLER}`)).toBe(true);
   });
 
   it("#1559: a candidate delete for a retired route names the route that is it with scope segments added", async () => {
     await indexed();
     await mkdir(join(rootPath, "src", "owner"), { recursive: true });
-    await writeFile(
-      join(rootPath, CONTROLLER_FILE),
-      "class OwnerController {}\n"
-    );
+    await writeFile(join(rootPath, CONTROLLER_FILE), "class OwnerController {}\n");
     await addToBase({
       layer: "api",
       type: "operation",
@@ -1455,51 +917,24 @@ describe("codebase_extract review fixes", () => {
       attributes: { ...OP_ATTRS, http_method: "GET", http_path: "/{ownerId}" },
       sourceFile: CONTROLLER_FILE,
       sourceSymbol: "GET /{ownerId}",
-      sourceProvenance: "extracted"
+      sourceProvenance: "extracted",
     });
     const h = harness();
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
-    const gone = result.candidateDeletes.items.find(
-      (d: any) => d.id === "api.operation.show-pet"
-    );
-    expect(gone).toMatchObject({
-      evidence: "symbol-missing",
-      replacedByRoute: "GET /owners/{}"
-    });
+    const gone = result.candidateDeletes.items.find((d: any) => d.id === "api.operation.show-pet");
+    expect(gone).toMatchObject({ evidence: "symbol-missing", replacedByRoute: "GET /owners/{}" });
     expect(gone.detail).toContain("move this element's relationships");
     // Nothing is deleted or moved: the card only names it.
-    expect(
-      (await changesetOf(result.changeset.id)).changes.some(
-        (c) => c.type === "delete"
-      )
-    ).toBe(false);
+    expect((await changesetOf(result.changeset.id)).changes.some((c) => c.type === "delete")).toBe(false);
   });
 
   it("#1559: scopedReplacements names a route only for the segments an old one gained, and none when two tie", async () => {
-    const { scopedReplacements } =
-      await import("../../../src/analyzers/extraction-plan.js");
-    const served = [
-      "GET /api/projects/{}/proposals",
-      "GET /api/projects/{}/checkouts/{}/proposals",
-      "POST /api/projects/{}/proposals",
-      "GET /api/other"
-    ];
-    expect(scopedReplacements("GET /api/proposals", served)).toEqual([
-      "GET /api/projects/{}/proposals"
-    ]);
-    expect(
-      scopedReplacements("GET /api/proposals", [
-        "GET /api/a/{}/proposals",
-        "GET /api/b/{}/proposals"
-      ])
-    ).toEqual(["GET /api/a/{}/proposals", "GET /api/b/{}/proposals"]);
+    const { scopedReplacements } = await import("../../../src/analyzers/extraction-plan.js");
+    const served = ["GET /api/projects/{}/proposals", "GET /api/projects/{}/checkouts/{}/proposals", "POST /api/projects/{}/proposals", "GET /api/other"];
+    expect(scopedReplacements("GET /api/proposals", served)).toEqual(["GET /api/projects/{}/proposals"]);
+    expect(scopedReplacements("GET /api/proposals", ["GET /api/a/{}/proposals", "GET /api/b/{}/proposals"])).toEqual(["GET /api/a/{}/proposals", "GET /api/b/{}/proposals"]);
     expect(scopedReplacements("GET /api/health", served)).toEqual([]);
-    expect(
-      scopedReplacements("GET /api/proposals", [
-        "GET /api/proposals",
-        "GET /api/proposals/{}"
-      ])
-    ).toEqual([]);
+    expect(scopedReplacements("GET /api/proposals", ["GET /api/proposals", "GET /api/proposals/{}"])).toEqual([]);
   });
 
   it("#1561: an operation the model names by its handler function is the route's, so no second operation is staged", async () => {
@@ -1508,26 +943,14 @@ describe("codebase_extract review fixes", () => {
       layer: "api",
       type: "operation",
       name: "Show Owner",
-      attributes: {
-        ...OP_ATTRS,
-        http_method: "GET",
-        http_path: "/owners/{ownerId}"
-      },
+      attributes: { ...OP_ATTRS, http_method: "GET", http_path: "/owners/{ownerId}" },
       sourceFile: CONTROLLER_FILE,
       sourceSymbol: "OwnerController.showOwner",
-      sourceProvenance: "extracted"
+      sourceProvenance: "extracted",
     });
     const h = harness();
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        acceptLinks: [{ all: true }],
-        acceptDeletes: [{ all: true }],
-        rootPath
-      })
-    );
-    const adds = (await changesetOf(result.changeset.id)).changes
-      .filter((c) => c.type === "add")
-      .map((c) => c.elementId);
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    const adds = (await changesetOf(result.changeset.id)).changes.filter((c) => c.type === "add").map((c) => c.elementId);
     expect(adds.filter((id) => id.startsWith("api.operation."))).toEqual([]);
     expect(adds).not.toContain(OPERATION);
   });
@@ -1538,20 +961,14 @@ describe("codebase_extract review fixes", () => {
       layer: "api",
       type: "operation",
       name: "Show Owner",
-      attributes: {
-        ...OP_ATTRS,
-        http_method: "GET",
-        http_path: "/projects/{projectId}/owners/{ownerId}"
-      },
+      attributes: { ...OP_ATTRS, http_method: "GET", http_path: "/projects/{projectId}/owners/{ownerId}" },
       sourceFile: CONTROLLER_FILE,
       sourceSymbol: "OwnerController.showOwner",
-      sourceProvenance: "extracted"
+      sourceProvenance: "extracted",
     });
     const h = harness();
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
-    const adds = (await changesetOf(result.changeset.id)).changes
-      .filter((c) => c.type === "add")
-      .map((c) => c.elementId);
+    const adds = (await changesetOf(result.changeset.id)).changes.filter((c) => c.type === "add").map((c) => c.elementId);
     expect(adds).toContain(OPERATION);
   });
 
@@ -1566,7 +983,7 @@ describe("codebase_extract review fixes", () => {
       attributes: { status: "automated" },
       sourceFile: file,
       sourceSymbol: "testShow",
-      sourceProvenance: "extracted"
+      sourceProvenance: "extracted",
     });
     const h = harness();
     for (const cls of ["OwnerTests", "PetTests"]) {
@@ -1580,49 +997,25 @@ describe("codebase_extract review fixes", () => {
         end_line: 4,
         docstring: `${cls} shows.`,
         source: "@Test\nvoid testShow() {\n}",
-        decorators: ["@Test"]
+        decorators: ["@Test"],
       });
     }
     // Two routes that differ only by a trailing slash.
     h.project.nodes.push(
-      {
-        label: "Route",
-        name: "__route__GET__/health",
-        qualified_name: "__route__GET__/health",
-        file_path: CONTROLLER_FILE,
-        method: "GET"
-      },
-      {
-        label: "Route",
-        name: "__route__GET__/health/",
-        qualified_name: "__route__GET__/health/",
-        file_path: CONTROLLER_FILE,
-        method: "GET"
-      }
+      { label: "Route", name: "__route__GET__/health", qualified_name: "__route__GET__/health", file_path: CONTROLLER_FILE, method: "GET" },
+      { label: "Route", name: "__route__GET__/health/", qualified_name: "__route__GET__/health/", file_path: CONTROLLER_FILE, method: "GET" }
     );
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath }));
-    const ambiguous = first.undecided.items.filter(
-      (c: any) => c.kind === "ambiguous"
-    );
+    const ambiguous = first.undecided.items.filter((c: any) => c.kind === "ambiguous");
     expect(ambiguous.map((c: any) => c.symbol)).toEqual(["PetTests.testShow"]);
     expect(ambiguous[0].reason).toContain("testing.testcasesketch.show-test");
     expect(first.staged.adds).toBe(7);
 
     for (const run of [2, 3]) {
       const again = ok(await handler({ rootPath }));
-      expect({ run, ...again.staged }).toEqual({
-        run,
-        adds: 0,
-        updates: 0,
-        relationships: 0,
-        byLayer: {}
-      });
-      expect(
-        again.undecided.items
-          .filter((c: any) => c.kind === "ambiguous")
-          .map((c: any) => c.symbol)
-      ).toEqual(["PetTests.testShow"]);
+      expect({ run, ...again.staged }).toEqual({ run, adds: 0, updates: 0, relationships: 0, byLayer: {} });
+      expect(again.undecided.items.filter((c: any) => c.kind === "ambiguous").map((c: any) => c.symbol)).toEqual(["PetTests.testShow"]);
     }
   });
 
@@ -1637,7 +1030,7 @@ describe("codebase_extract review fixes", () => {
       attributes: { status: "automated" },
       sourceFile: file,
       sourceSymbol: "testShow",
-      sourceProvenance: "extracted"
+      sourceProvenance: "extracted",
     });
     const h = harness();
     for (const cls of ["OwnerTests", "PetTests"]) {
@@ -1650,43 +1043,22 @@ describe("codebase_extract review fixes", () => {
         start_line: 1,
         end_line: 4,
         source: "@Test\nvoid testShow() {\n}",
-        decorators: ["@Test"]
+        decorators: ["@Test"],
       });
     }
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath }));
     const card = first.undecided.items.find((c: any) => c.kind === "ambiguous");
     expect(card.symbol).toBe("PetTests.testShow");
-    const decided = ok(
-      await handler({
-        confirm: true,
-        decide: [
-          {
-            card: card.cardId,
-            as: "testing.testcasesketch",
-            attributes: { status: "automated" },
-            reason: "a separate test"
-          }
-        ],
-        verbose: true,
-        rootPath
-      })
-    );
-    expect(decided.decide.results[0]).toMatchObject({
-      status: "applied",
-      staged: 1
-    });
+    const decided = ok(await handler({ confirm: true, decide: [{ card: card.cardId, as: "testing.testcasesketch", attributes: { status: "automated" }, reason: "a separate test" }], verbose: true, rootPath }));
+    expect(decided.decide.results[0]).toMatchObject({ status: "applied", staged: 1 });
     const again = ok(await handler({ rootPath }));
-    expect(
-      again.undecided.items.filter((c: any) => c.kind === "ambiguous")
-    ).toEqual([]);
+    expect(again.undecided.items.filter((c: any) => c.kind === "ambiguous")).toEqual([]);
   });
 
   it("B4: returns previousActive on later runs too, while that changeset is staged", async () => {
     await indexed();
-    const plan = ok(
-      await changesetCreateHandler({ name: "owner-page", rootPath })
-    );
+    const plan = ok(await changesetCreateHandler({ name: "owner-page", rootPath }));
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath }));
@@ -1699,43 +1071,27 @@ describe("codebase_extract review fixes", () => {
 
   it("keeps the plan the first run replaced in the record when a later run happens under another plan", async () => {
     await indexed();
-    const plan = ok(
-      await changesetCreateHandler({ name: "owner-page", rootPath })
-    );
+    const plan = ok(await changesetCreateHandler({ name: "owner-page", rootPath }));
     const handler = createCodebaseExtractHandler(harness().deps);
     const first = ok(await handler({ rootPath }));
     const asBuiltId = first.changeset.id;
     // Another plan is opened, and extraction is re-run into the same as-built changeset.
-    const other = ok(
-      await changesetCreateHandler({ name: "unrelated-plan", rootPath })
-    );
+    const other = ok(await changesetCreateHandler({ name: "unrelated-plan", rootPath }));
     const again = ok(await handler({ rootPath, changeset: asBuiltId }));
     // The run reports what it replaced now...
-    expect(again.previousActive).toEqual({
-      id: other.id,
-      name: "unrelated-plan"
-    });
+    expect(again.previousActive).toEqual({ id: other.id, name: "unrelated-plan" });
     // ...and the record still names the plan this as-built side verifies.
-    const record = JSON.parse(
-      await readFile(
-        join(rootPath, ".dr", "analyzers", "extract", `${asBuiltId}.json`),
-        "utf-8"
-      )
-    );
+    const record = JSON.parse(await readFile(join(rootPath, ".dr", "analyzers", "extract", `${asBuiltId}.json`), "utf-8"));
     expect(record.previousActive).toEqual({ id: plan.id, name: "owner-page" });
     // ...and the next steps verify against that plan, not the one that happened to be active.
-    const verifyStep = again.next.find((step: string) =>
-      step.includes("changeset_verify")
-    );
+    const verifyStep = again.next.find((step: string) => step.includes("changeset_verify"));
     expect(verifyStep).toContain(plan.id);
     expect(verifyStep).not.toContain(other.id);
   });
 
   it("B5: with nothing to stage, creates and activates nothing", async () => {
     await indexed();
-    const plan = ok(
-      await changesetCreateHandler({ name: "owner-page", rootPath })
-    );
+    const plan = ok(await changesetCreateHandler({ name: "owner-page", rootPath }));
     const h = harness();
     h.project = { nodes: [], edges: [] };
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
@@ -1753,58 +1109,33 @@ describe("codebase_extract review fixes", () => {
     const h = harness();
     const controller = new AbortController();
     controller.abort();
-    const cancelled = fail(
-      await createCodebaseExtractHandler(h.deps)({ rootPath }, {
-        signal: controller.signal
-      } as any)
-    );
+    const cancelled = fail(await createCodebaseExtractHandler(h.deps)({ rootPath }, { signal: controller.signal } as any));
     expect(cancelled.error).toContain("cancelled");
 
-    const slow = fail(
-      await createCodebaseExtractHandler({ ...h.deps, budgetMs: -1 })({
-        rootPath
-      })
-    );
+    const slow = fail(await createCodebaseExtractHandler({ ...h.deps, budgetMs: -1 })({ rootPath }));
     expect(slow.error).toContain("budget");
     expect(slow.suggestions[0]).toContain("layers");
 
-    const lock = new FileLock(
-      join(rootPath, ".dr", "analyzers", "extract", "run")
-    );
+    const lock = new FileLock(join(rootPath, ".dr", "analyzers", "extract", "run"));
     await lock.acquire();
     try {
-      const busy = fail(
-        await createCodebaseExtractHandler(h.deps)({ rootPath })
-      );
+      const busy = fail(await createCodebaseExtractHandler(h.deps)({ rootPath }));
       expect(busy.error).toContain("in progress");
     } finally {
       await lock.release();
     }
     clearModelCache();
-    expect(
-      await new StagingAreaManager(rootPath, await Model.load(rootPath)).list()
-    ).toHaveLength(0);
+    expect(await new StagingAreaManager(rootPath, await Model.load(rootPath)).list()).toHaveLength(0);
   });
 
   it("names a since run after its range, apart from a whole-codebase run at the same commit", async () => {
     await indexed();
     const h = harness();
-    h.changes.value = {
-      base: "abc1234def",
-      changed: new Set([OWNER_FILE]),
-      deleted: new Map()
-    };
-    const since = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
+    h.changes.value = { base: "abc1234def", changed: new Set([OWNER_FILE]), deleted: new Map() };
+    const since = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     expect(since.changeset.name).toBe(`extract-abc1234..${HEAD.slice(0, 7)}`);
     // A plain run (no decide: the accepting agent's would be refused while the since run's extraction is active, #2067).
-    const whole = ok(
-      await createRealCodebaseExtractHandler(h.deps)({
-        rootPath,
-        intent: "the whole codebase"
-      })
-    );
+    const whole = ok(await createRealCodebaseExtractHandler(h.deps)({ rootPath, intent: "the whole codebase" }));
     expect(whole.changeset.name).toBe(`extract-${HEAD.slice(0, 7)}`);
   });
 
@@ -1814,20 +1145,14 @@ describe("codebase_extract review fixes", () => {
       layer: "api",
       type: "operation",
       name: "Other Service Owner",
-      attributes: {
-        ...OP_ATTRS,
-        http_method: "GET",
-        http_path: "/owners/{id}"
-      },
+      attributes: { ...OP_ATTRS, http_method: "GET", http_path: "/owners/{id}" },
       sourceFile: "services/other/OwnerApi.java",
       sourceSymbol: "getOwner",
-      sourceProvenance: "extracted"
+      sourceProvenance: "extracted",
     });
     const h = harness();
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
-    const adds = (await changesetOf(result.changeset.id)).changes
-      .filter((c) => c.type === "add")
-      .map((c) => c.elementId);
+    const adds = (await changesetOf(result.changeset.id)).changes.filter((c) => c.type === "add").map((c) => c.elementId);
     expect(adds).toContain(OPERATION);
   });
 
@@ -1836,39 +1161,15 @@ describe("codebase_extract review fixes", () => {
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
     ok(await handler({ layers: ["application"], pageSize: 1, rootPath }));
-    const other = fail(
-      await handler({ page: 2, pageSize: 1, layers: ["api"], rootPath })
-    );
+    const other = fail(await handler({ page: 2, pageSize: 1, layers: ["api"], rootPath }));
     // The error quotes both: what the call named and what the run had.
-    expect(other.error).toContain(
-      "layers: api (its run had layers: application; a re-run may name some of those)"
-    );
-    expect(
-      ok(
-        await handler({
-          page: 2,
-          pageSize: 1,
-          layers: ["application"],
-          rootPath
-        })
-      ).undecided.items
-    ).toHaveLength(1);
+    expect(other.error).toContain("layers: api (its run had layers: application; a re-run may name some of those)");
+    expect(ok(await handler({ page: 2, pageSize: 1, layers: ["application"], rootPath })).undecided.items).toHaveLength(1);
 
-    const stale = join(
-      rootPath,
-      ".dr",
-      "analyzers",
-      "extract",
-      "changeset-gone.json"
-    );
-    await writeFile(
-      stale,
-      JSON.stringify({ changesetId: "changeset-gone", cards: [] })
-    );
+    const stale = join(rootPath, ".dr", "analyzers", "extract", "changeset-gone.json");
+    await writeFile(stale, JSON.stringify({ changesetId: "changeset-gone", cards: [] }));
     ok(await handler({ layers: ["application"], rootPath }));
-    expect(
-      await readdir(join(rootPath, ".dr", "analyzers", "extract"))
-    ).not.toContain("changeset-gone.json");
+    expect(await readdir(join(rootPath, ".dr", "analyzers", "extract"))).not.toContain("changeset-gone.json");
   });
 
   it("warns about uncommitted source edits newer than the index", async () => {
@@ -1893,9 +1194,7 @@ function qnOf(file: string, ...names: string[]): string {
 }
 
 async function relationshipIds(changesetId: string): Promise<string[]> {
-  return (await changesetOf(changesetId)).changes
-    .filter((c) => c.type === "relationship-add")
-    .map((c) => c.elementId);
+  return (await changesetOf(changesetId)).changes.filter((c) => c.type === "relationship-add").map((c) => c.elementId);
 }
 
 describe("codebase_extract validation fixes (2026-11-10)", () => {
@@ -1910,26 +1209,15 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
     const again = ok(await handler({ rootPath }));
     expect(again.staged.adds).toBe(0);
     expect(again.notElements).toMatchObject({ total: 1, skipped: 1 });
-    expect(again.notElements.recorded.items).toEqual([
-      { symbol: "OwnerTests.testShowOwner", file: TEST_FILE, how: "unstaged" }
-    ]);
+    expect(again.notElements.recorded.items).toEqual([{ symbol: "OwnerTests.testShowOwner", file: TEST_FILE, how: "unstaged" }]);
 
     const third = ok(await handler({ rootPath }));
     expect(third.staged.adds).toBe(0);
     expect(third.notElements).toMatchObject({ total: 1, skipped: 1 });
     expect(third.notElements.recorded).toBeUndefined();
-    const stored = JSON.parse(
-      await readFile(
-        join(rootPath, ".dr", "analyzers", "extract", "decisions.json"),
-        "utf-8"
-      )
-    );
+    const stored = JSON.parse(await readFile(join(rootPath, ".dr", "analyzers", "extract", "decisions.json"), "utf-8"));
     expect(Object.values(stored.notElements)).toEqual([
-      expect.objectContaining({
-        how: "unstaged",
-        symbol: "OwnerTests.testShowOwner",
-        changeset: first.changeset.name
-      })
+      expect.objectContaining({ how: "unstaged", symbol: "OwnerTests.testShowOwner", changeset: first.changeset.name }),
     ]);
   });
 
@@ -1938,34 +1226,16 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath }));
-    expect(first.undecided.items.map((c: any) => c.symbol).sort()).toEqual([
-      "Helpers",
-      "Helpers.format",
-      "OwnerService"
-    ]);
-    const helpers = first.undecided.items.find(
-      (c: any) => c.symbol === "Helpers"
-    );
+    expect(first.undecided.items.map((c: any) => c.symbol).sort()).toEqual(["Helpers", "Helpers.format", "OwnerService"]);
+    const helpers = first.undecided.items.find((c: any) => c.symbol === "Helpers");
 
     // A call that names only an unknown card records nothing.
-    const bad = fail(
-      await handler({ reject: [{ card: "nope", reason: "x" }], rootPath })
-    );
+    const bad = fail(await handler({ reject: [{ card: "nope", reason: "x" }], rootPath }));
     expect(bad.error).toContain("nope");
-    expect(
-      existsSync(
-        join(rootPath, ".dr", "analyzers", "extract", "decisions.json")
-      )
-    ).toBe(false);
+    expect(existsSync(join(rootPath, ".dr", "analyzers", "extract", "decisions.json"))).toBe(false);
 
     const rejected = ok(
-      await handler({
-        reject: [
-          { card: helpers.cardId, reason: "a static utility" },
-          { card: "Helpers.format", reason: "a helper" }
-        ],
-        rootPath
-      })
+      await handler({ reject: [{ card: helpers.cardId, reason: "a static utility" }, { card: "Helpers.format", reason: "a helper" }], rootPath })
     );
     // Decisions only: nothing is extracted or staged.
     expect(rejected.notElements).toMatchObject({ total: 2 });
@@ -1973,141 +1243,60 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
     expect(rejected.undecided).toBeUndefined();
     expect(rejected.message).toContain("nothing was extracted");
     const rerun = ok(await handler({ rootPath }));
-    expect(rerun.undecided.items.map((c: any) => c.symbol)).toEqual([
-      "OwnerService"
-    ]);
+    expect(rerun.undecided.items.map((c: any) => c.symbol)).toEqual(["OwnerService"]);
     expect(rerun.notElements).toMatchObject({ total: 2, skipped: 2 });
 
     // Kept for the project: a run into another changeset leaves them out too.
     const other = ok(await handler({ changeset: "as-built-2", rootPath }));
-    expect(other.undecided.items.map((c: any) => c.symbol)).toEqual([
-      "OwnerService"
-    ]);
+    expect(other.undecided.items.map((c: any) => c.symbol)).toEqual(["OwnerService"]);
     expect(other.notElements.skipped).toBe(2);
 
-    ok(
-      await handler({
-        changeset: "as-built-2",
-        clearRejected: ["Helpers.format"],
-        rootPath
-      })
-    );
+    ok(await handler({ changeset: "as-built-2", clearRejected: ["Helpers.format"], rootPath }));
     const one = ok(await handler({ changeset: "as-built-2", rootPath }));
     expect(one.notElements).toMatchObject({ total: 1, skipped: 1 });
-    expect(one.undecided.items.map((c: any) => c.symbol).sort()).toEqual([
-      "Helpers.format",
-      "OwnerService"
-    ]);
-    expect(
-      ok(
-        await handler({
-          changeset: "as-built-2",
-          clearRejected: true,
-          rootPath
-        })
-      ).notElements
-    ).toMatchObject({ total: 0, cleared: 1 });
-    expect(
-      ok(await handler({ changeset: "as-built-2", rootPath })).undecided.total
-    ).toBe(3);
+    expect(one.undecided.items.map((c: any) => c.symbol).sort()).toEqual(["Helpers.format", "OwnerService"]);
+    expect(ok(await handler({ changeset: "as-built-2", clearRejected: true, rootPath })).notElements).toMatchObject({ total: 0, cleared: 1 });
+    expect(ok(await handler({ changeset: "as-built-2", rootPath })).undecided.total).toBe(3);
   });
 
   it("#2281: a reject with no run in this worktree records a card named file#symbol and says what to run for any other name", async () => {
     await indexed();
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
-    const byName = fail(
-      await handler({
-        reject: [{ card: "Helpers", reason: "a utility" }],
-        rootPath
-      })
-    );
+    const byName = fail(await handler({ reject: [{ card: "Helpers", reason: "a utility" }], rootPath }));
     expect(byName.error).toContain("codebase_extract with since");
     expect(byName.error).toContain("file#symbol");
-    expect(
-      existsSync(
-        join(rootPath, ".dr", "analyzers", "extract", "decisions.json")
-      )
-    ).toBe(false);
+    expect(existsSync(join(rootPath, ".dr", "analyzers", "extract", "decisions.json"))).toBe(false);
 
-    const named = ok(
-      await handler({
-        reject: [
-          { card: "src/owner/Helpers.java#Helpers", reason: "a utility" }
-        ],
-        rootPath
-      })
-    );
+    const named = ok(await handler({ reject: [{ card: "src/owner/Helpers.java#Helpers", reason: "a utility" }], rootPath }));
     expect(named.notElements.recorded.total).toBe(1);
-    const decisions = JSON.parse(
-      await readFile(
-        join(rootPath, ".dr", "analyzers", "extract", "decisions.json"),
-        "utf-8"
-      )
-    );
-    expect(
-      Object.values(decisions.notElements as Record<string, any>).map(
-        (d) => d.symbol
-      )
-    ).toEqual(["Helpers"]);
+    const decisions = JSON.parse(await readFile(join(rootPath, ".dr", "analyzers", "extract", "decisions.json"), "utf-8"));
+    expect(Object.values(decisions.notElements as Record<string, any>).map((d) => d.symbol)).toEqual(["Helpers"]);
   });
 
   it("bug 5: a route nothing handles is never decided as an operation; it is a last, unhandled-route card", async () => {
     await indexed();
     const h = harness();
     h.project.nodes.push(
-      {
-        label: "Route",
-        name: "__route__GET__/owners/1",
-        qualified_name: "__route__GET__/owners/1",
-        file_path: "",
-        method: "GET"
-      },
-      {
-        label: "Route",
-        name: "__route__GET__/owners?lastName=",
-        qualified_name: "__route__GET__/owners?lastName=",
-        file_path: "",
-        method: "GET"
-      }
+      { label: "Route", name: "__route__GET__/owners/1", qualified_name: "__route__GET__/owners/1", file_path: "", method: "GET" },
+      { label: "Route", name: "__route__GET__/owners?lastName=", qualified_name: "__route__GET__/owners?lastName=", file_path: "", method: "GET" }
     );
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ pageSize: 50, rootPath })
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ pageSize: 50, rootPath }));
     expect(result.staged.adds).toBe(5);
-    const ops = (await changesetOf(result.changeset.id)).changes.filter(
-      (c) => c.type === "add" && c.elementId.startsWith("api.")
-    );
+    const ops = (await changesetOf(result.changeset.id)).changes.filter((c) => c.type === "add" && c.elementId.startsWith("api."));
     expect(ops.map((c) => c.elementId)).toEqual([OPERATION]);
-    const unhandled = result.undecided.items.filter(
-      (c: any) => c.kind === "unhandled-route"
-    );
-    expect(unhandled.map((c: any) => c.symbol).sort()).toEqual([
-      "GET /owners/1",
-      "GET /owners?lastName="
-    ]);
+    const unhandled = result.undecided.items.filter((c: any) => c.kind === "unhandled-route");
+    expect(unhandled.map((c: any) => c.symbol).sort()).toEqual(["GET /owners/1", "GET /owners?lastName="]);
     expect(result.undecided.items.slice(-2)).toEqual(unhandled);
   });
 
   it("bug 6: a re-run stages relationships for an element the agent added from a card, through its members", async () => {
     await indexed();
     const h = harness();
-    h.project.edges.push({
-      type: "WRITES",
-      from: qnOf(HELPERS_FILE, "Helpers", "format"),
-      to: qnOf(OWNER_FILE, "Owner")
-    });
+    h.project.edges.push({ type: "WRITES", from: qnOf(HELPERS_FILE, "Helpers", "format"), to: qnOf(OWNER_FILE, "Owner") });
     const handler = createCodebaseExtractHandler(h.deps);
-    const first = ok(
-      await handler({
-        acceptLinks: [{ all: true }],
-        acceptDeletes: [{ all: true }],
-        rootPath
-      })
-    );
-    const helpers = first.undecided.items.find(
-      (c: any) => c.symbol === "Helpers"
-    );
+    const first = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    const helpers = first.undecided.items.find((c: any) => c.symbol === "Helpers");
     ok(
       await modelAddHandler({
         layer: "application",
@@ -2117,21 +1306,13 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
         sourceFile: helpers.file,
         sourceSymbol: helpers.symbol,
         sourceProvenance: "extracted",
-        rootPath
+        rootPath,
       })
     );
     clearModelCache();
-    const again = ok(
-      await handler({
-        acceptLinks: [{ all: true }],
-        acceptDeletes: [{ all: true }],
-        rootPath
-      })
-    );
+    const again = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
     expect(again.staged.relationships).toBe(1);
-    expect(await relationshipIds(first.changeset.id)).toContain(
-      `application.applicationcomponent.helpers::accesses::${SCHEMA}`
-    );
+    expect(await relationshipIds(first.changeset.id)).toContain(`application.applicationcomponent.helpers::accesses::${SCHEMA}`);
   });
 
   it("bug 6: maps INHERITS to specializes, and a test's calls and URLs to tests, where the catalog allows", async () => {
@@ -2141,16 +1322,7 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
     const person = qnOf(personFile, "Person");
     const urlTest = qnOf(TEST_FILE, "OwnerTests", "testOwnerPage");
     h.project.nodes.push(
-      {
-        label: "Class",
-        name: "Person",
-        qualified_name: person,
-        file_path: personFile,
-        start_line: 1,
-        end_line: 30,
-        source: "@MappedSuperclass\npublic class Person {\n}",
-        decorators: ["@MappedSuperclass"]
-      },
+      { label: "Class", name: "Person", qualified_name: person, file_path: personFile, start_line: 1, end_line: 30, source: "@MappedSuperclass\npublic class Person {\n}", decorators: ["@MappedSuperclass"] },
       {
         label: "Method",
         name: "testOwnerPage",
@@ -2159,34 +1331,19 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
         parent_class: qnOf(TEST_FILE, "OwnerTests"),
         start_line: 22,
         end_line: 30,
-        source:
-          '@Test\nvoid testOwnerPage() {\n  mockMvc.perform(get("/owners/{ownerId}", 1)).andExpect(status().isOk());\n}',
-        decorators: ["@Test"]
+        source: '@Test\nvoid testOwnerPage() {\n  mockMvc.perform(get("/owners/{ownerId}", 1)).andExpect(status().isOk());\n}',
+        decorators: ["@Test"],
       }
     );
     h.project.edges.push(
       { type: "INHERITS", from: qnOf(OWNER_FILE, "Owner"), to: person },
-      {
-        type: "CALLS",
-        from: qnOf(TEST_FILE, "OwnerTests", "testShowOwner"),
-        to: `${qnOf(CONTROLLER_FILE, "OwnerController")}.showOwner`
-      }
+      { type: "CALLS", from: qnOf(TEST_FILE, "OwnerTests", "testShowOwner"), to: `${qnOf(CONTROLLER_FILE, "OwnerController")}.showOwner` }
     );
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        acceptLinks: [{ all: true }],
-        acceptDeletes: [{ all: true }],
-        rootPath
-      })
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
     const rels = await relationshipIds(result.changeset.id);
-    expect(rels).toContain(
-      `${SCHEMA}::specializes::data-model.objectschema.person`
-    );
+    expect(rels).toContain(`${SCHEMA}::specializes::data-model.objectschema.person`);
     expect(rels).toContain(`${TEST_SKETCH}::tests::${HANDLER}`);
-    expect(rels).toContain(
-      `testing.testcasesketch.owner-tests-test-owner-page::tests::${OPERATION}`
-    );
+    expect(rels).toContain(`testing.testcasesketch.owner-tests-test-owner-page::tests::${OPERATION}`);
   });
 
   it("links a test to a class through a call to its member only when the test's file refers to the class", async () => {
@@ -2194,72 +1351,29 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
     // an entity's `name`. Round 3 found about 40 such false links on PetClinic.
     await indexed();
     const owner = qnOf(OWNER_FILE, "Owner");
-    const callsName = {
-      type: "CALLS",
-      from: qnOf(TEST_FILE, "OwnerTests", "testShowOwner"),
-      to: `${owner}.name`
-    };
+    const callsName = { type: "CALLS", from: qnOf(TEST_FILE, "OwnerTests", "testShowOwner"), to: `${owner}.name` };
 
     const unrelated = harness();
     unrelated.project.edges.push(callsName);
-    const withoutRun = ok(
-      await createCodebaseExtractHandler(unrelated.deps)({
-        acceptLinks: [{ all: true }],
-        acceptDeletes: [{ all: true }],
-        rootPath
-      })
-    );
+    const withoutRun = ok(await createCodebaseExtractHandler(unrelated.deps)({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
     // The member call does not make the link. The test file's name does (#1181), and says so in its origin.
     const testsSchema = async (changesetId: string) =>
-      (await changesetOf(changesetId)).changes.find(
-        (c) =>
-          c.type === "relationship-add" &&
-          c.elementId === `${TEST_SKETCH}::tests::${SCHEMA}`
-      );
-    expect((await testsSchema(withoutRun.changeset.id))?.origin).toEqual({
-      by: "agent",
-      suggestedBy: "edge:TEST_FILE_NAME"
-    });
+      (await changesetOf(changesetId)).changes.find((c) => c.type === "relationship-add" && c.elementId === `${TEST_SKETCH}::tests::${SCHEMA}`);
+    expect((await testsSchema(withoutRun.changeset.id))?.origin).toEqual({ by: "agent", suggestedBy: "edge:TEST_FILE_NAME" });
 
     await indexed();
     const related = harness();
-    related.project.edges.push(callsName, {
-      type: "USAGE",
-      from: qnOf(TEST_FILE, "OwnerTests", "testShowOwner"),
-      to: owner
-    });
-    const withUseRun = ok(
-      await createCodebaseExtractHandler(related.deps)({
-        acceptLinks: [{ all: true }],
-        acceptDeletes: [{ all: true }],
-        changeset: "with-use",
-        rootPath
-      })
-    );
+    related.project.edges.push(callsName, { type: "USAGE", from: qnOf(TEST_FILE, "OwnerTests", "testShowOwner"), to: owner });
+    const withUseRun = ok(await createCodebaseExtractHandler(related.deps)({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], changeset: "with-use", rootPath }));
     // Now the call makes it: not an inference from the name.
-    expect(
-      (await testsSchema(withUseRun.changeset.id))?.origin?.suggestedBy
-    ).not.toBe("edge:TEST_FILE_NAME");
+    expect((await testsSchema(withUseRun.changeset.id))?.origin?.suggestedBy).not.toBe("edge:TEST_FILE_NAME");
 
     // The index records `new Owner()` against the constructor, Owner.Owner: that refers to the class.
     await indexed();
     const constructs = harness();
-    constructs.project.edges.push(callsName, {
-      type: "CALLS",
-      from: qnOf(TEST_FILE, "OwnerTests", "testShowOwner"),
-      to: `${owner}.Owner`
-    });
-    const withNewRun = ok(
-      await createCodebaseExtractHandler(constructs.deps)({
-        acceptLinks: [{ all: true }],
-        acceptDeletes: [{ all: true }],
-        changeset: "with-new",
-        rootPath
-      })
-    );
-    expect(
-      (await testsSchema(withNewRun.changeset.id))?.origin?.suggestedBy
-    ).not.toBe("edge:TEST_FILE_NAME");
+    constructs.project.edges.push(callsName, { type: "CALLS", from: qnOf(TEST_FILE, "OwnerTests", "testShowOwner"), to: `${owner}.Owner` });
+    const withNewRun = ok(await createCodebaseExtractHandler(constructs.deps)({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], changeset: "with-new", rootPath }));
+    expect((await testsSchema(withNewRun.changeset.id))?.origin?.suggestedBy).not.toBe("edge:TEST_FILE_NAME");
   });
 
   it("bug 7: since leaves out DR's own files and files that are neither source nor named by the model", async () => {
@@ -2271,7 +1385,7 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
       name: "Owner Record",
       sourceFile: "docs/owner.schema.json",
       sourceSymbol: "Owner",
-      sourceProvenance: "extracted"
+      sourceProvenance: "extracted",
     });
     const h = harness();
     h.changes.value = {
@@ -2282,81 +1396,46 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
         "package.json",
         "docs/owner.schema.json",
         "documentation-robotics/changesets/x/changes.yaml",
-        ".dr/analyzers/extract/decisions.json"
+        ".dr/analyzers/extract/decisions.json",
       ]),
-      deleted: new Map([
-        ["documentation-robotics/changesets/y/changes.yaml", null]
-      ])
+      deleted: new Map([["documentation-robotics/changesets/y/changes.yaml", null]]),
     };
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     expect(result.scope).toMatchObject({ changedFiles: 2, deletedFiles: 0 });
   });
 
   it("bug 8: with since, a reference the file never had is reference-never-matched, not removed by the range", async () => {
     await indexed();
     await mkdir(join(rootPath, "src", "owner"), { recursive: true });
-    await writeFile(
-      join(rootPath, OWNER_FILE),
-      "@Entity\npublic class Owner extends Person {\n}\n"
-    );
+    await writeFile(join(rootPath, OWNER_FILE), "@Entity\npublic class Owner extends Person {\n}\n");
     for (const [name, symbol] of [
       ["Owner Pets", "listPets"],
-      ["Owner Visits", "listVisits"]
+      ["Owner Visits", "listVisits"],
     ]) {
-      await addToBase({
-        layer: "application",
-        type: "dataobject",
-        name,
-        sourceFile: OWNER_FILE,
-        sourceSymbol: symbol,
-        sourceProvenance: "extracted"
-      });
+      await addToBase({ layer: "application", type: "dataobject", name, sourceFile: OWNER_FILE, sourceSymbol: symbol, sourceProvenance: "extracted" });
     }
     const h = harness();
     h.changes.value = {
       base: "abc123",
       changed: new Set([OWNER_FILE]),
       deleted: new Map(),
-      fileAtBase: (f) =>
-        f === OWNER_FILE
-          ? "class Owner {\n  List<Pet> listPets() {}\n}\n"
-          : null
+      fileAtBase: (f) => (f === OWNER_FILE ? "class Owner {\n  List<Pet> listPets() {}\n}\n" : null),
     };
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        acceptDeletes: [{ evidence: "symbol-missing" }],
-        since: "main",
-        rootPath
-      })
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ acceptDeletes: [{ evidence: "symbol-missing" }], since: "main", rootPath }));
     // The symbol the range removed is accepted as a delete (#1375); the reference that never matched stays a suggestion.
-    expect(
-      result.staged.deleted.items.map((d: any) => [d.id, d.evidence])
-    ).toEqual([["application.dataobject.owner-pets", "symbol-missing"]]);
-    expect(result.staged.deleted.items[0].detail).toContain(
-      "had listPets at the start of the range"
-    );
+    expect(result.staged.deleted.items.map((d: any) => [d.id, d.evidence])).toEqual([["application.dataobject.owner-pets", "symbol-missing"]]);
+    expect(result.staged.deleted.items[0].detail).toContain("had listPets at the start of the range");
     const [never] = result.candidateDeletes.items;
     expect(result.candidateDeletes.items).toHaveLength(1);
-    expect([never.id, never.evidence]).toEqual([
-      "application.dataobject.owner-visits",
-      "reference-never-matched"
-    ]);
+    expect([never.id, never.evidence]).toEqual(["application.dataobject.owner-visits", "reference-never-matched"]);
     expect(never.detail).not.toContain("no longer");
     expect(result.next.join(" ")).toContain("reference-never-matched");
 
     // Without since there is no base to compare with: no claim about when it went.
-    const all = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        changeset: "whole",
-        rootPath
-      })
-    );
+    const all = ok(await createCodebaseExtractHandler(h.deps)({ changeset: "whole", rootPath }));
     expect(all.candidateDeletes.items.map((d: any) => d.detail)).toEqual([
       expect.stringContaining("has no listPets"),
-      expect.stringContaining("has no listVisits")
+      expect.stringContaining("has no listVisits"),
     ]);
   });
 
@@ -2366,20 +1445,14 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
     const repoFile = "src/owner/PetTypeRepository.java";
     const repo = qnOf(repoFile, "PetTypeRepository");
     h.project.nodes.push(
-      {
-        label: "Route",
-        name: "__route__GET__/",
-        qualified_name: "__route__GET__/",
-        file_path: CONTROLLER_FILE,
-        method: "GET"
-      },
+      { label: "Route", name: "__route__GET__/", qualified_name: "__route__GET__/", file_path: CONTROLLER_FILE, method: "GET" },
       {
         label: "Route",
         name: "__route__POST__/owners/{}/pets/{}/edit",
         qualified_name: "__route__POST__/owners/{}/pets/{}/edit",
         file_path: CONTROLLER_FILE,
         method: "POST",
-        cbm_name: "/owners/{ownerId}/pets/{petId}/edit"
+        cbm_name: "/owners/{ownerId}/pets/{petId}/edit",
       },
       {
         label: "Method",
@@ -2389,160 +1462,70 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
         parent_class: repo,
         start_line: 5,
         end_line: 7,
-        source:
-          '@Query("SELECT ptype FROM PetType ptype")\nList<PetType> findPetTypes();',
-        decorators: ['@Query("SELECT ptype FROM PetType ptype")']
+        source: '@Query("SELECT ptype FROM PetType ptype")\nList<PetType> findPetTypes();',
+        decorators: ['@Query("SELECT ptype FROM PetType ptype")'],
       }
     );
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ pageSize: 50, rootPath })
-    );
-    const adds = (await changesetOf(result.changeset.id)).changes.filter(
-      (c) => c.type === "add"
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ pageSize: 50, rootPath }));
+    const adds = (await changesetOf(result.changeset.id)).changes.filter((c) => c.type === "add");
     const root = adds.find((c) => c.elementId === "api.operation.get-root")!;
-    expect((root.after as any).attributes).toMatchObject({
-      http_path: "/",
-      operationId: "get-root"
-    });
-    const edit = adds.find(
-      (c) =>
-        c.elementId === "api.operation.post-owners-owner-id-pets-pet-id-edit"
-    )!;
-    expect((edit.after as any).attributes).toMatchObject({
-      http_path: "/owners/{ownerId}/pets/{petId}/edit",
-      operationId: "post-owners-owner-id-pets-pet-id-edit"
-    });
+    expect((root.after as any).attributes).toMatchObject({ http_path: "/", operationId: "get-root" });
+    const edit = adds.find((c) => c.elementId === "api.operation.post-owners-owner-id-pets-pet-id-edit")!;
+    expect((edit.after as any).attributes).toMatchObject({ http_path: "/owners/{ownerId}/pets/{petId}/edit", operationId: "post-owners-owner-id-pets-pet-id-edit" });
 
     // model_add with the card's proposed name gives the id extraction would use.
-    const card = result.undecided.items.find(
-      (c: any) => c.kind === "needs-attributes"
-    );
-    expect(card.proposed).toMatchObject({
-      name: "PetTypeRepository findPetTypes",
-      id: "data-store.accesspattern.pet-type-repository-find-pet-types"
-    });
-    expect(
-      generateElementId(
-        card.proposed.layer,
-        card.proposed.type,
-        card.proposed.name
-      )
-    ).toBe(card.proposed.id);
-    expect(
-      result.undecided.items.find((c: any) => c.symbol === "Helpers.format")
-        .name
-    ).toBe("Helpers format");
+    const card = result.undecided.items.find((c: any) => c.kind === "needs-attributes");
+    expect(card.proposed).toMatchObject({ name: "PetTypeRepository findPetTypes", id: "data-store.accesspattern.pet-type-repository-find-pet-types" });
+    expect(generateElementId(card.proposed.layer, card.proposed.type, card.proposed.name)).toBe(card.proposed.id);
+    expect(result.undecided.items.find((c: any) => c.symbol === "Helpers.format").name).toBe("Helpers format");
   });
 
   it("bug 10: a page call without since pages the run's cards; naming another since is refused, quoting both", async () => {
     await indexed();
     const h = harness();
-    h.changes.value = {
-      base: "abc123",
-      changed: new Set([OWNER_FILE, SERVICE_FILE, HELPERS_FILE]),
-      deleted: new Map(),
-      hunks: allLines(OWNER_FILE, SERVICE_FILE, HELPERS_FILE)
-    };
+    h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE, SERVICE_FILE, HELPERS_FILE]), deleted: new Map(), hunks: allLines(OWNER_FILE, SERVICE_FILE, HELPERS_FILE) };
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ since: "main", pageSize: 1, rootPath }));
     expect(first.undecided.pages).toBe(3);
-    const second = ok(
-      await handler({
-        changeset: first.changeset.name,
-        page: 2,
-        pageSize: 1,
-        rootPath
-      })
-    );
+    const second = ok(await handler({ changeset: first.changeset.name, page: 2, pageSize: 1, rootPath }));
     expect(second.scope.since).toBe("main");
     expect(second.undecided.items).toHaveLength(1);
     // Without the changeset either: the active extraction changeset's cards.
-    expect(
-      ok(await handler({ page: 3, pageSize: 1, rootPath })).changeset.name
-    ).toBe(first.changeset.name);
+    expect(ok(await handler({ page: 3, pageSize: 1, rootPath })).changeset.name).toBe(first.changeset.name);
     // develop starts somewhere else than the run's main did (abc123): another run.
     h.changes.value = { ...h.changes.value!, base: "def456" };
-    const other = fail(
-      await handler({
-        changeset: first.changeset.name,
-        page: 2,
-        since: "develop",
-        rootPath
-      })
-    );
-    expect(other.error).toContain(
-      "since: develop (its run had since: main, which starts at abc123; develop starts at def456)"
-    );
+    const other = fail(await handler({ changeset: first.changeset.name, page: 2, since: "develop", rootPath }));
+    expect(other.error).toContain("since: develop (its run had since: main, which starts at abc123; develop starts at def456)");
     // A ref that starts at the same place is the same range under another name, and the run's since stays (#2191).
     h.changes.value = { ...h.changes.value!, base: "abc123" };
-    const sameRange = ok(
-      await handler({
-        changeset: first.changeset.name,
-        page: 2,
-        pageSize: 1,
-        since: "origin/main",
-        rootPath
-      })
-    );
+    const sameRange = ok(await handler({ changeset: first.changeset.name, page: 2, pageSize: 1, since: "origin/main", rootPath }));
     expect(sameRange.scope.since).toBe("main");
     // A ref that is no commit says so, not only that it is another run's.
     h.deps.codeChanges = async () => {
       throw new Error("since is not a commit in this repository: typo");
     };
-    const typo = fail(
-      await handler({
-        changeset: first.changeset.name,
-        page: 2,
-        since: "typo",
-        rootPath
-      })
-    );
-    expect(typo.error).toContain(
-      "since: typo (its run had since: main, which starts at abc123; since is not a commit in this repository: typo)"
-    );
+    const typo = fail(await handler({ changeset: first.changeset.name, page: 2, since: "typo", rootPath }));
+    expect(typo.error).toContain("since: typo (its run had since: main, which starts at abc123; since is not a commit in this repository: typo)");
   });
 
   it("with since, marks cards whose lines changed in the range and puts them first", async () => {
     await indexed();
     const h = harness();
-    h.changes.value = {
-      base: "abc123",
-      changed: new Set([SERVICE_FILE, HELPERS_FILE]),
-      deleted: new Map(),
-      hunks: new Map([[HELPERS_FILE, [[5, 6]]]])
-    };
+    h.changes.value = { base: "abc123", changed: new Set([SERVICE_FILE, HELPERS_FILE]), deleted: new Map(), hunks: new Map([[HELPERS_FILE, [[5, 6]]]]) };
     const handler = createCodebaseExtractHandler(h.deps);
     const result = ok(await handler({ since: "main", rootPath }));
     // The change is inside Helpers.format, so that card is the run's pile; its class and the other
     // file's class are counted as untouched, not listed.
-    expect(result.undecided).toMatchObject({
-      total: 1,
-      untouched: { total: 2 }
-    });
+    expect(result.undecided).toMatchObject({ total: 1, untouched: { total: 2 } });
     expect(result.undecided.changedInRange).toBeUndefined();
-    expect(
-      result.undecided.items.map((c: any) => [
-        c.symbol,
-        c.changedInRange ?? false
-      ])
-    ).toEqual([["Helpers.format", true]]);
-    expect(result.next.join(" ")).toContain(
-      "The cards are the symbols the range changed. 2 more symbol(s)"
-    );
-    expect(result.next.join(" ")).toContain(
-      "view: {changed: false} lists them"
-    );
+    expect(result.undecided.items.map((c: any) => [c.symbol, c.changedInRange ?? false])).toEqual([["Helpers.format", true]]);
+    expect(result.next.join(" ")).toContain("The cards are the symbols the range changed. 2 more symbol(s)");
+    expect(result.next.join(" ")).toContain("view: {changed: false} lists them");
     // The untouched ones are a read away, and don't say changedInRange.
     const untouched = ok(await handler({ view: { changed: false }, rootPath }));
-    expect(
-      untouched.undecided.items.map((c: any) => [
-        c.symbol,
-        c.changedInRange ?? false
-      ])
-    ).toEqual([
+    expect(untouched.undecided.items.map((c: any) => [c.symbol, c.changedInRange ?? false])).toEqual([
       ["OwnerService", false],
-      ["Helpers", false]
+      ["Helpers", false],
     ]);
   });
 });
@@ -2550,12 +1533,7 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
 describe("codebase_extract review of PR 1061", () => {
   const sinceHarness = () => {
     const h = harness();
-    h.changes.value = {
-      base: "abc1234def",
-      changed: new Set([OWNER_FILE, SERVICE_FILE, HELPERS_FILE]),
-      deleted: new Map(),
-      hunks: allLines(OWNER_FILE, SERVICE_FILE, HELPERS_FILE)
-    };
+    h.changes.value = { base: "abc1234def", changed: new Set([OWNER_FILE, SERVICE_FILE, HELPERS_FILE]), deleted: new Map(), hunks: allLines(OWNER_FILE, SERVICE_FILE, HELPERS_FILE) };
     return h;
   };
 
@@ -2564,63 +1542,30 @@ describe("codebase_extract review of PR 1061", () => {
     const h = sinceHarness();
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ since: "main", rootPath }));
-    expect(first.next.join(" ")).toContain(
-      `changeset: "${first.changeset.name}", since: "main"`
-    );
+    expect(first.next.join(" ")).toContain(`changeset: "${first.changeset.name}", since: "main"`);
     const before = (await changesetOf(first.changeset.id)).changes.length;
-    const helpers = first.undecided.items.find(
-      (c: any) => c.symbol === "Helpers"
-    );
+    const helpers = first.undecided.items.find((c: any) => c.symbol === "Helpers");
 
     // No changeset named: the active extraction changeset's cards; nothing is extracted.
-    const rejected = ok(
-      await handler({
-        reject: [{ card: helpers.cardId, reason: "a utility" }],
-        rootPath
-      })
-    );
+    const rejected = ok(await handler({ reject: [{ card: helpers.cardId, reason: "a utility" }], rootPath }));
     expect(rejected.changeset.name).toBe(first.changeset.name);
     expect(rejected.notElements.recorded.total).toBe(1);
     expect((await changesetOf(first.changeset.id)).changes.length).toBe(before);
 
     // Re-running it by name keeps its since: no whole-codebase extraction lands in it.
     h.sinceCalls.length = 0;
-    const again = ok(
-      await handler({ changeset: first.changeset.name, rootPath })
-    );
+    const again = ok(await handler({ changeset: first.changeset.name, rootPath }));
     expect(h.sinceCalls).toEqual(["main"]);
     expect(again.scope).toMatchObject({ since: "main", changedFiles: 3 });
     expect(again.staged.adds).toBe(0);
-    expect(again.undecided.items.map((c: any) => c.symbol).sort()).toEqual([
-      "Helpers.format",
-      "OwnerService"
-    ]);
-    const stored = JSON.parse(
-      await readFile(
-        join(
-          rootPath,
-          ".dr",
-          "analyzers",
-          "extract",
-          `${first.changeset.id}.json`
-        ),
-        "utf-8"
-      )
-    );
+    expect(again.undecided.items.map((c: any) => c.symbol).sort()).toEqual(["Helpers.format", "OwnerService"]);
+    const stored = JSON.parse(await readFile(join(rootPath, ".dr", "analyzers", "extract", `${first.changeset.id}.json`), "utf-8"));
     expect(stored.since).toBe("main");
 
     // develop starts elsewhere than the run's main: another run (a ref that starts where main does is the same run, #2191).
     h.changes.value = { ...h.changes.value!, base: "0000000fff" };
-    const other = fail(
-      await handler({
-        changeset: first.changeset.name,
-        since: "develop",
-        rootPath
-      })
-    );
-    expect(other.error).toContain(
-      "since: develop (its run had since: main, which starts at abc1234; develop starts at 0000000)"
-    );
+    const other = fail(await handler({ changeset: first.changeset.name, since: "develop", rootPath }));
+    expect(other.error).toContain("since: develop (its run had since: main, which starts at abc1234; develop starts at 0000000)");
   });
 
   it("a page call with no changeset reads the active extraction run, even when another run has cards at this commit", async () => {
@@ -2638,39 +1583,17 @@ describe("codebase_extract review of PR 1061", () => {
   it("checks a renamed file's old path at the base", async () => {
     await indexed();
     await mkdir(join(rootPath, "src", "owner"), { recursive: true });
-    await writeFile(
-      join(rootPath, OWNER_FILE),
-      "@Entity\npublic class Owner {\n}\n"
-    );
-    await addToBase({
-      layer: "application",
-      type: "dataobject",
-      name: "Owner Pets",
-      sourceFile: OWNER_FILE,
-      sourceSymbol: "listPets",
-      sourceProvenance: "extracted"
-    });
+    await writeFile(join(rootPath, OWNER_FILE), "@Entity\npublic class Owner {\n}\n");
+    await addToBase({ layer: "application", type: "dataobject", name: "Owner Pets", sourceFile: OWNER_FILE, sourceSymbol: "listPets", sourceProvenance: "extracted" });
     const h = harness();
     h.changes.value = {
       base: "abc123",
       changed: new Set([OWNER_FILE]),
       deleted: new Map([["src/old/Owner.java", OWNER_FILE]]),
-      fileAtBase: (f) =>
-        f === "src/old/Owner.java"
-          ? "class Owner {\n  List<Pet> listPets() {}\n}\n"
-          : null
+      fileAtBase: (f) => (f === "src/old/Owner.java" ? "class Owner {\n  List<Pet> listPets() {}\n}\n" : null),
     };
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        acceptLinks: [{ all: true }],
-        acceptDeletes: [{ all: true }],
-        since: "main",
-        rootPath
-      })
-    );
-    expect(
-      result.staged.deleted.items.map((d: any) => [d.id, d.evidence])
-    ).toEqual([["application.dataobject.owner-pets", "symbol-missing"]]);
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], since: "main", rootPath }));
+    expect(result.staged.deleted.items.map((d: any) => [d.id, d.evidence])).toEqual([["application.dataobject.owner-pets", "symbol-missing"]]);
     expect(result.candidateDeletes.items).toEqual([]);
   });
 
@@ -2678,9 +1601,7 @@ describe("codebase_extract review of PR 1061", () => {
     await indexed();
     const h = sinceHarness();
     h.changes.value!.hunksError = "stdout maxBuffer length exceeded";
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     expect(result.hunksWarning).toContain("maxBuffer");
   });
 
@@ -2692,13 +1613,7 @@ describe("codebase_extract review of PR 1061", () => {
     ok(await changesetUnstageHandler({ elementId: TEST_SKETCH, rootPath }));
     clearModelCache();
     expect(ok(await handler({ rootPath })).notElements.total).toBe(1);
-    ok(
-      await changesetDiscardHandler({
-        changesetId: first.changeset.id,
-        confirm: true,
-        rootPath
-      })
-    );
+    ok(await changesetDiscardHandler({ changesetId: first.changeset.id, confirm: true, rootPath }));
     clearModelCache();
     const fresh = ok(await handler({ changeset: "as-built-2", rootPath }));
     expect(fresh.staged.adds).toBe(5);
@@ -2709,97 +1624,50 @@ describe("codebase_extract review of PR 1061", () => {
     await indexed();
     const h = harness();
     for (const file of ["src/a/tool.ts", "src/b/tool.ts"]) {
-      h.project.nodes.push({
-        label: "Function",
-        name: "main",
-        qualified_name: `${P}.${file.replace(/\.ts$/, "").replace(/\//g, ".")}.main`,
-        file_path: file,
-        start_line: 1,
-        end_line: 3,
-        source: "function main() {}"
-      });
+      h.project.nodes.push({ label: "Function", name: "main", qualified_name: `${P}.${file.replace(/\.ts$/, "").replace(/\//g, ".")}.main`, file_path: file, start_line: 1, end_line: 3, source: "function main() {}" });
     }
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ pageSize: 50, rootPath }));
     const mains = first.undecided.items.filter((c: any) => c.symbol === "main");
     expect(mains).toHaveLength(2);
-    const bad = fail(
-      await handler({ reject: [{ card: "main", reason: "x" }], rootPath })
-    );
+    const bad = fail(await handler({ reject: [{ card: "main", reason: "x" }], rootPath }));
     expect(bad.error).toContain("names more than one card");
     for (const c of mains) expect(bad.error).toContain(c.cardId);
 
-    const lock = new FileLock(
-      join(rootPath, ".dr", "analyzers", "extract", "run")
-    );
+    const lock = new FileLock(join(rootPath, ".dr", "analyzers", "extract", "run"));
     await lock.acquire();
     try {
-      const busy = fail(
-        await handler({
-          reject: [{ card: mains[0].cardId, reason: "x" }],
-          rootPath
-        })
-      );
+      const busy = fail(await handler({ reject: [{ card: mains[0].cardId, reason: "x" }], rootPath }));
       expect(busy.error).toContain("in progress");
     } finally {
       await lock.release();
     }
-    expect(
-      existsSync(
-        join(rootPath, ".dr", "analyzers", "extract", "decisions.json")
-      )
-    ).toBe(false);
+    expect(existsSync(join(rootPath, ".dr", "analyzers", "extract", "decisions.json"))).toBe(false);
   });
 
   it("treats any route with no file and no HANDLES edge as unhandled, whoever calls it", async () => {
     await indexed();
     const h = harness();
-    h.project.nodes.push({
-      label: "Route",
-      name: "__route__ANY__/users/{}",
-      qualified_name: "__route__ANY__/users/{}",
-      file_path: "",
-      method: "ANY"
-    });
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ pageSize: 50, rootPath })
-    );
-    expect(
-      result.undecided.items.find((c: any) => c.symbol === "ANY /users/{}")
-        ?.kind
-    ).toBe("unhandled-route");
+    h.project.nodes.push({ label: "Route", name: "__route__ANY__/users/{}", qualified_name: "__route__ANY__/users/{}", file_path: "", method: "ANY" });
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ pageSize: 50, rootPath }));
+    expect(result.undecided.items.find((c: any) => c.symbol === "ANY /users/{}")?.kind).toBe("unhandled-route");
   });
 
   it("keys a route decision by its file, so a rejected client URL can't hide a served route", () => {
-    expect(decisionKey("src/A.java", "GET /owners/{ownerId}")).toBe(
-      decisionKey("src/A.java", "GET /owners/{}")
-    );
-    expect(decisionKey(null, "GET /owners/{}")).not.toBe(
-      decisionKey("src/A.java", "GET /owners/{}")
-    );
+    expect(decisionKey("src/A.java", "GET /owners/{ownerId}")).toBe(decisionKey("src/A.java", "GET /owners/{}"));
+    expect(decisionKey(null, "GET /owners/{}")).not.toBe(decisionKey("src/A.java", "GET /owners/{}"));
   });
 
   it("matches only HTTP or test client calls to routes with a literal segment, and only test files", () => {
     const served = [
       { name: "__route__GET__/owners/new", method: "GET", path: "/owners/new" },
-      { name: "__route__GET__/{}", method: "GET", path: "/{}" }
+      { name: "__route__GET__/{}", method: "GET", path: "/{}" },
     ];
-    expect(
-      routesCalledIn(
-        'cache.get("/owners/new"); map.get("/x"); get("/owners/new");',
-        served
-      )
-    ).toEqual([]);
+    expect(routesCalledIn('cache.get("/owners/new"); map.get("/x"); get("/owners/new");', served)).toEqual([]);
     expect(routesCalledIn('client.get("/anything")', served)).toEqual([]);
-    expect(
-      routesCalledIn('mockMvc.perform(get("/owners/new"))', served)
-    ).toEqual(["__route__GET__/owners/new"]);
-    expect(routesCalledIn('await fetch("/owners/new")', served)).toEqual([
-      "__route__GET__/owners/new"
-    ]);
-    expect(
-      TEST_PATH.test("spec/schemas/nodes/api/operation.node.schema.json")
-    ).toBe(false);
+    expect(routesCalledIn('mockMvc.perform(get("/owners/new"))', served)).toEqual(["__route__GET__/owners/new"]);
+    expect(routesCalledIn('await fetch("/owners/new")', served)).toEqual(["__route__GET__/owners/new"]);
+    expect(TEST_PATH.test("spec/schemas/nodes/api/operation.node.schema.json")).toBe(false);
     expect(TEST_PATH.test("src/utils/graph.spec.ts")).toBe(true);
     expect(TEST_PATH.test("src/test/java/OwnerTests.java")).toBe(true);
   });
@@ -2807,16 +1675,10 @@ describe("codebase_extract review of PR 1061", () => {
 
 /** The extraction's stored record for a changeset (the file changeset_verify reads). */
 async function storedRecord(changesetId: string): Promise<any> {
-  return JSON.parse(
-    await readFile(
-      join(rootPath, ".dr", "analyzers", "extract", `${changesetId}.json`),
-      "utf-8"
-    )
-  );
+  return JSON.parse(await readFile(join(rootPath, ".dr", "analyzers", "extract", `${changesetId}.json`), "utf-8"));
 }
 
-const PENDING = () =>
-  join(rootPath, ".dr", "analyzers", "extract", "pending.json");
+const PENDING = () => join(rootPath, ".dr", "analyzers", "extract", "pending.json");
 
 describe("codebase_extract round-2 fixes (wave 3)", () => {
   it("bug 5: rejects symbols Tier 0 decided and staged, by symbol or element id, and unstages them", async () => {
@@ -2831,28 +1693,20 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
         reject: [
           { card: "Owner", reason: "a JPA detail" },
           { card: "GET /owners/{ownerId}", reason: "a demo endpoint" },
-          { card: HANDLER, reason: "a demo handler" }
+          { card: HANDLER, reason: "a demo handler" },
         ],
-        rootPath
+        rootPath,
       })
     );
     expect(rejected.notElements.recorded.total).toBe(3);
-    expect(rejected.unstaged.items.map((u: any) => u.id).sort()).toEqual(
-      [HANDLER, OPERATION, SCHEMA].sort()
-    );
+    expect(rejected.unstaged.items.map((u: any) => u.id).sort()).toEqual([HANDLER, OPERATION, SCHEMA].sort());
     expect(rejected.message).toContain("unstaged 3");
 
     // Gone from the changeset, with the relationships staged for them, and from the record of
     // what extraction staged.
     const changeset = await changesetOf(first.changeset.id);
-    expect(changeset.changes.map((c) => c.elementId).sort()).toEqual(
-      [INTERFACE, TEST_SKETCH].sort()
-    );
-    expect(
-      (await storedRecord(first.changeset.id)).staged
-        .map((s: any) => s.id)
-        .sort()
-    ).toEqual([INTERFACE, TEST_SKETCH].sort());
+    expect(changeset.changes.map((c) => c.elementId).sort()).toEqual([INTERFACE, TEST_SKETCH].sort());
+    expect((await storedRecord(first.changeset.id)).staged.map((s: any) => s.id).sort()).toEqual([INTERFACE, TEST_SKETCH].sort());
 
     // Later runs leave them out: nothing comes back.
     clearModelCache();
@@ -2866,9 +1720,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath }));
-    const helpers = first.undecided.items.find(
-      (c: any) => c.symbol === "Helpers"
-    );
+    const helpers = first.undecided.items.find((c: any) => c.symbol === "Helpers");
     ok(
       await modelAddHandler({
         layer: "application",
@@ -2878,39 +1730,19 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
         sourceFile: helpers.file,
         sourceSymbol: helpers.symbol,
         sourceProvenance: "extracted",
-        rootPath
+        rootPath,
       })
     );
     clearModelCache();
     // No re-run between the model_add and the reject: the reject reads the cards of the first run.
-    const rejected = ok(
-      await handler({
-        reject: [{ files: "src/**", reason: "the rest" }],
-        verbose: true,
-        rootPath
-      })
-    );
+    const rejected = ok(await handler({ reject: [{ files: "src/**", reason: "the rest" }], verbose: true, rootPath }));
     // What extraction staged in those files is decided, not undecided: a files reject leaves it staged (#1861); so is the element the agent just made with model_add.
     expect(rejected.unstaged).toBeUndefined();
-    expect(
-      (await changesetOf(first.changeset.id)).changes.map((c) => c.elementId)
-    ).toEqual(
-      expect.arrayContaining([
-        HANDLER,
-        INTERFACE,
-        OPERATION,
-        SCHEMA,
-        TEST_SKETCH
-      ])
-    );
-    expect(
-      rejected.notElements.recorded.items.map((i: any) => i.symbol)
-    ).not.toContain("Helpers");
+    expect((await changesetOf(first.changeset.id)).changes.map((c) => c.elementId)).toEqual(expect.arrayContaining([HANDLER, INTERFACE, OPERATION, SCHEMA, TEST_SKETCH]));
+    expect(rejected.notElements.recorded.items.map((i: any) => i.symbol)).not.toContain("Helpers");
     // Still staged: the next run sees the symbol modelled, not a card.
     const rerun = ok(await handler({ rootPath }));
-    expect(rerun.undecided.items.map((c: any) => c.symbol)).not.toContain(
-      "Helpers"
-    );
+    expect(rerun.undecided.items.map((c: any) => c.symbol)).not.toContain("Helpers");
   });
 
   it("#1861: a files reject leaves what this extraction already staged in those files, and counts it", async () => {
@@ -2919,17 +1751,9 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath }));
     expect(first.staged.adds).toBe(5);
-    const sketchFile = (await storedRecord(first.changeset.id)).staged.find(
-      (s: any) => s.id === TEST_SKETCH
-    ).file;
+    const sketchFile = (await storedRecord(first.changeset.id)).staged.find((s: any) => s.id === TEST_SKETCH).file;
 
-    const rejected = ok(
-      await handler({
-        reject: [{ files: sketchFile, reason: "outside the model" }],
-        verbose: true,
-        rootPath
-      })
-    );
+    const rejected = ok(await handler({ reject: [{ files: sketchFile, reason: "outside the model" }], verbose: true, rootPath }));
     expect(rejected.unstaged).toBeUndefined();
     expect(JSON.stringify(rejected.reject)).toContain('"staged":1');
     expect(rejected.reject.leftOut).toContain("staged");
@@ -2938,16 +1762,9 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
 
     // Unstaging one is a reject of its element id.
     clearModelCache();
-    const byId = ok(
-      await handler({
-        reject: [{ card: TEST_SKETCH, reason: "outside the model" }],
-        rootPath
-      })
-    );
+    const byId = ok(await handler({ reject: [{ card: TEST_SKETCH, reason: "outside the model" }], rootPath }));
     expect(byId.unstaged.items.map((u: any) => u.id)).toEqual([TEST_SKETCH]);
-    expect(
-      (await changesetOf(first.changeset.id)).changes.map((c) => c.elementId)
-    ).not.toContain(TEST_SKETCH);
+    expect((await changesetOf(first.changeset.id)).changes.map((c) => c.elementId)).not.toContain(TEST_SKETCH);
   });
 
   it("bug 5: rejects a card the agent modelled and then unstaged, and one it still has staged", async () => {
@@ -2955,12 +1772,8 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath }));
-    const helpers = first.undecided.items.find(
-      (c: any) => c.symbol === "Helpers"
-    );
-    const service = first.undecided.items.find(
-      (c: any) => c.symbol === "OwnerService"
-    );
+    const helpers = first.undecided.items.find((c: any) => c.symbol === "Helpers");
+    const service = first.undecided.items.find((c: any) => c.symbol === "OwnerService");
     const add = (name: string, card: any) =>
       modelAddHandler({
         layer: "application",
@@ -2970,73 +1783,31 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
         sourceFile: card.file,
         sourceSymbol: card.symbol,
         sourceProvenance: "extracted",
-        rootPath
+        rootPath,
       });
     ok(await add("Helpers", helpers));
     ok(await add("Owner Service", service));
     clearModelCache();
     // The re-run sees both modelled: neither is a card any more.
     const rerun = ok(await handler({ rootPath }));
-    expect(rerun.undecided.items.map((c: any) => c.symbol)).toEqual([
-      "Helpers.format"
-    ]);
+    expect(rerun.undecided.items.map((c: any) => c.symbol)).toEqual(["Helpers.format"]);
 
     // Unstaged by the agent, then rejected by the cardId the first run gave it.
-    ok(
-      await changesetUnstageHandler({
-        elementId: "application.applicationcomponent.helpers",
-        rootPath
-      })
-    );
+    ok(await changesetUnstageHandler({ elementId: "application.applicationcomponent.helpers", rootPath }));
     clearModelCache();
-    const byCard = ok(
-      await handler({
-        reject: [{ card: helpers.cardId, reason: "a static utility" }],
-        verbose: true,
-        rootPath
-      })
-    );
-    expect(byCard.notElements.recorded).toMatchObject({
-      total: 1,
-      rejected: 1,
-      unstaged: 0
-    });
-    expect(byCard.notElements.recorded.items).toEqual([
-      { symbol: "Helpers", file: HELPERS_FILE, how: "rejected" }
-    ]);
+    const byCard = ok(await handler({ reject: [{ card: helpers.cardId, reason: "a static utility" }], verbose: true, rootPath }));
+    expect(byCard.notElements.recorded).toMatchObject({ total: 1, rejected: 1, unstaged: 0 });
+    expect(byCard.notElements.recorded.items).toEqual([{ symbol: "Helpers", file: HELPERS_FILE, how: "rejected" }]);
     expect(byCard.unstaged).toBeUndefined();
 
     // Still staged: rejecting its element id unstages it.
-    const byElement = ok(
-      await handler({
-        reject: [
-          {
-            card: "application.applicationcomponent.owner-service",
-            reason: "wiring only"
-          }
-        ],
-        rootPath
-      })
-    );
-    expect(byElement.unstaged.items).toEqual([
-      {
-        id: "application.applicationcomponent.owner-service",
-        symbol: "OwnerService",
-        changes: 1
-      }
-    ]);
-    const ids = (await changesetOf(first.changeset.id)).changes.map(
-      (c) => c.elementId
-    );
+    const byElement = ok(await handler({ reject: [{ card: "application.applicationcomponent.owner-service", reason: "wiring only" }], rootPath }));
+    expect(byElement.unstaged.items).toEqual([{ id: "application.applicationcomponent.owner-service", symbol: "OwnerService", changes: 1 }]);
+    const ids = (await changesetOf(first.changeset.id)).changes.map((c) => c.elementId);
     expect(ids).not.toContain("application.applicationcomponent.owner-service");
 
     // Names nothing this extraction knows: refused, nothing recorded.
-    const bad = fail(
-      await handler({
-        reject: [{ card: "NoSuchThing", reason: "x" }],
-        rootPath
-      })
-    );
+    const bad = fail(await handler({ reject: [{ card: "NoSuchThing", reason: "x" }], rootPath }));
     expect(bad.error).toContain("not among the cards or staged symbols");
   });
 
@@ -3045,9 +1816,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath }));
-    const staged = (await storedRecord(first.changeset.id)).staged.find(
-      (s: any) => s.id === SCHEMA
-    );
+    const staged = (await storedRecord(first.changeset.id)).staged.find((s: any) => s.id === SCHEMA);
     // A planned element the agent pointed at the same symbol: it is the build of that code, the staged one a duplicate.
     ok(
       await modelAddHandler({
@@ -3058,28 +1827,16 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
         sourceFile: staged.file,
         sourceSymbol: staged.symbol,
         sourceProvenance: "manual",
-        rootPath
+        rootPath,
       })
     );
     clearModelCache();
-    const rejected = ok(
-      await handler({
-        reject: [
-          { card: SCHEMA, reason: "a duplicate of the planned element" }
-        ],
-        rootPath
-      })
-    );
+    const rejected = ok(await handler({ reject: [{ card: SCHEMA, reason: "a duplicate of the planned element" }], rootPath }));
     expect(rejected.unstaged.items.map((u: any) => u.id)).toEqual([SCHEMA]);
-    expect(JSON.stringify(rejected.reject)).toContain(
-      "application.applicationcomponent.planned-owner"
-    );
+    expect(JSON.stringify(rejected.reject)).toContain("application.applicationcomponent.planned-owner");
     // Nothing says the symbol is not an element: a run does not leave it out.
     expect(rejected.notElements?.recorded?.total ?? 0).toBe(0);
-    const decisions = await readFile(
-      join(rootPath, ".dr", "analyzers", "extract", "decisions.json"),
-      "utf-8"
-    ).catch(() => "{}");
+    const decisions = await readFile(join(rootPath, ".dr", "analyzers", "extract", "decisions.json"), "utf-8").catch(() => "{}");
     expect(decisions).not.toContain(staged.symbol);
   });
 
@@ -3087,9 +1844,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     await indexed();
     const handler = createCodebaseExtractHandler(harness().deps);
     const first = ok(await handler({ rootPath }));
-    const staged = (await storedRecord(first.changeset.id)).staged.find(
-      (s: any) => s.id === SCHEMA
-    );
+    const staged = (await storedRecord(first.changeset.id)).staged.find((s: any) => s.id === SCHEMA);
     ok(
       await modelAddHandler({
         layer: "application",
@@ -3099,7 +1854,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
         sourceFile: staged.file,
         sourceSymbol: staged.symbol,
         sourceProvenance: "extracted",
-        rootPath
+        rootPath,
       })
     );
     clearModelCache();
@@ -3107,17 +1862,12 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
       await handler({
         reject: [
           { card: SCHEMA, reason: "both duplicates" },
-          {
-            card: "application.applicationcomponent.second-owner",
-            reason: "both duplicates"
-          }
+          { card: "application.applicationcomponent.second-owner", reason: "both duplicates" },
         ],
-        rootPath
+        rootPath,
       })
     );
-    expect(rejected.unstaged.items.map((u: any) => u.id).sort()).toEqual(
-      [SCHEMA, "application.applicationcomponent.second-owner"].sort()
-    );
+    expect(rejected.unstaged.items.map((u: any) => u.id).sort()).toEqual([SCHEMA, "application.applicationcomponent.second-owner"].sort());
     expect(rejected.notElements.recorded.total).toBeGreaterThan(0);
   });
 
@@ -3127,11 +1877,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     h.deps.sourceEdits = async () => ["src/owner/Owner.java"];
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
     expect(result.warning).toContain("uncommitted edits");
-    expect(result.index).toMatchObject({
-      state: "fresh-with-uncommitted-edits",
-      fresh: false,
-      uncommittedEdits: ["src/owner/Owner.java"]
-    });
+    expect(result.index).toMatchObject({ state: "fresh-with-uncommitted-edits", fresh: false, uncommittedEdits: ["src/owner/Owner.java"] });
 
     h.deps.sourceEdits = async () => [];
     const clean = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
@@ -3141,32 +1887,17 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
 
   it("bug 8: a run that stages nothing but leaves cards creates and activates nothing; the cards still page and reject", async () => {
     await indexed();
-    const plan = ok(
-      await changesetCreateHandler({ name: "owner-page", rootPath })
-    );
+    const plan = ok(await changesetCreateHandler({ name: "owner-page", rootPath }));
     const h = harness();
     // Only uncommitted edits: the range starts at HEAD. The files have no decided symbols.
-    h.changes.value = {
-      base: HEAD,
-      changed: new Set([SERVICE_FILE, HELPERS_FILE]),
-      deleted: new Map(),
-      hunks: allLines(SERVICE_FILE, HELPERS_FILE)
-    };
+    h.changes.value = { base: HEAD, changed: new Set([SERVICE_FILE, HELPERS_FILE]), deleted: new Map(), hunks: allLines(SERVICE_FILE, HELPERS_FILE) };
     const handler = createCodebaseExtractHandler(h.deps);
     const result = ok(await handler({ since: "HEAD", pageSize: 2, rootPath }));
     const name = `extract-${HEAD.slice(0, 7)}+worktree`;
     expect(result.changeset).toBeNull();
-    expect(result.staged).toMatchObject({
-      adds: 0,
-      updates: 0,
-      relationships: 0
-    });
+    expect(result.staged).toMatchObject({ adds: 0, updates: 0, relationships: 0 });
     // The range changed all three symbols: they are the run's cards, grouped as they pass a page of two.
-    expect(result.undecided).toMatchObject({
-      total: 3,
-      pages: 2,
-      groups: { total: 2 }
-    });
+    expect(result.undecided).toMatchObject({ total: 3, pages: 2, groups: { total: 2 } });
     expect(result.undecided.items).toBeUndefined();
     expect(result.undecided.changedInRange).toBeUndefined();
     expect(result.undecided.untouched).toBeUndefined();
@@ -3174,14 +1905,9 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(result.next[0]).toContain(`'owner-page' is still active`);
     // The purpose note says how the verification purpose gets onto a changeset: changeset_create takes no purpose argument (#1731).
     expect(result.purposeNote).toContain("A verification record");
-    expect(result.purposeNote).toContain(
-      `changeset_create with name: "${name}" (it takes no purpose argument)`
-    );
+    expect(result.purposeNote).toContain(`changeset_create with name: "${name}" (it takes no purpose argument)`);
     clearModelCache();
-    const manager = new StagingAreaManager(
-      rootPath,
-      await Model.load(rootPath)
-    );
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
     expect(await manager.getActiveId()).toBe(plan.id);
     expect((await manager.list()).map((c) => c.name)).toEqual(["owner-page"]);
     expect(existsSync(PENDING())).toBe(true);
@@ -3196,12 +1922,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(p2.pending).toContain(name);
     const cards = [...p1.undecided.items, ...p2.undecided.items];
     const helpers = cards.find((c: any) => c.symbol === "Helpers");
-    const rejected = ok(
-      await handler({
-        reject: [{ card: helpers.cardId, reason: "a utility" }],
-        rootPath
-      })
-    );
+    const rejected = ok(await handler({ reject: [{ card: helpers.cardId, reason: "a utility" }], rootPath }));
     expect(rejected.changeset).toBeNull();
     expect(rejected.notElements.recorded.total).toBe(1);
 
@@ -3210,11 +1931,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     // run's verification record of the plan from its creation (#1171).
     const waitingFor = ok(await changesetCreateHandler({ name, rootPath }));
     expect(waitingFor.purpose).toBe("verification");
-    expect(await changesetOf(waitingFor.id)).toMatchObject({
-      purpose: "verification",
-      verifies: plan.id,
-      scope: { since: "HEAD", codeCommit: HEAD }
-    });
+    expect(await changesetOf(waitingFor.id)).toMatchObject({ purpose: "verification", verifies: plan.id, scope: { since: "HEAD", codeCommit: HEAD } });
     const format = cards.find((c: any) => c.symbol === "Helpers.format");
     ok(
       await modelAddHandler({
@@ -3224,22 +1941,16 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
         sourceFile: format.file,
         sourceSymbol: format.symbol,
         sourceProvenance: "extracted",
-        rootPath
+        rootPath,
       })
     );
     clearModelCache();
     h.sinceCalls.length = 0;
     const adopted = ok(await handler({ changeset: name, rootPath }));
     expect(h.sinceCalls).toEqual(["HEAD"]);
-    expect(adopted.changeset).toMatchObject({
-      name,
-      created: false,
-      active: true
-    });
+    expect(adopted.changeset).toMatchObject({ name, created: false, active: true });
     expect(adopted.previousActive).toEqual({ id: plan.id, name: "owner-page" });
-    expect(adopted.undecided.items.map((c: any) => c.symbol)).toEqual([
-      "OwnerService"
-    ]);
+    expect(adopted.undecided.items.map((c: any) => c.symbol)).toEqual(["OwnerService"]);
     expect(existsSync(PENDING())).toBe(false);
   });
 
@@ -3249,11 +1960,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const handler = createCodebaseExtractHandler(h.deps);
     const whole = ok(await handler({ rootPath }));
     expect(whole.changeset.active).toBe(true);
-    h.changes.value = {
-      base: HEAD,
-      changed: new Set([SERVICE_FILE, HELPERS_FILE]),
-      deleted: new Map()
-    };
+    h.changes.value = { base: HEAD, changed: new Set([SERVICE_FILE, HELPERS_FILE]), deleted: new Map() };
     const edits = ok(await handler({ since: "HEAD", pageSize: 1, rootPath }));
     expect(edits.changeset).toBeNull();
     const p2 = ok(await handler({ page: 2, pageSize: 1, rootPath }));
@@ -3265,21 +1972,12 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
   it("bug 8: a run with nothing to stage and nothing to decide leaves no waiting cards behind", async () => {
     await indexed();
     const h = harness();
-    h.changes.value = {
-      base: HEAD,
-      changed: new Set([SERVICE_FILE]),
-      deleted: new Map()
-    };
+    h.changes.value = { base: HEAD, changed: new Set([SERVICE_FILE]), deleted: new Map() };
     const handler = createCodebaseExtractHandler(h.deps);
     ok(await handler({ since: "HEAD", rootPath }));
     expect(existsSync(PENDING())).toBe(true);
     const card = JSON.parse(await readFile(PENDING(), "utf-8")).cards[0];
-    ok(
-      await handler({
-        reject: [{ card: card.cardId, reason: "wiring" }],
-        rootPath
-      })
-    );
+    ok(await handler({ reject: [{ card: card.cardId, reason: "wiring" }], rootPath }));
     const empty = ok(await handler({ since: "HEAD", rootPath }));
     expect(empty.changeset).toBeNull();
     expect(empty.message).toContain("Nothing to stage");
@@ -3291,60 +1989,20 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     await indexed();
     const h = harness();
     h.project.nodes.push(
-      {
-        label: "Module",
-        name: "graphDegree",
-        qualified_name: `${P}.src.utils.graphDegree`,
-        file_path: "src/utils/graphDegree.ts",
-        start_line: 1,
-        end_line: 40,
-        source: "export function degree() {}"
-      },
-      {
-        label: "Route",
-        name: "__route__GET__/owners/1",
-        qualified_name: "__route__GET__/owners/1",
-        file_path: "",
-        method: "GET"
-      }
+      { label: "Module", name: "graphDegree", qualified_name: `${P}.src.utils.graphDegree`, file_path: "src/utils/graphDegree.ts", start_line: 1, end_line: 40, source: "export function degree() {}" },
+      { label: "Route", name: "__route__GET__/owners/1", qualified_name: "__route__GET__/owners/1", file_path: "", method: "GET" }
     );
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ pageSize: 50, rootPath })
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ pageSize: 50, rootPath }));
     // A file is where an element was found, never a candidate element itself.
-    expect(
-      result.undecided.items.find((c: any) => c.label === "Module")
-    ).toBeUndefined();
-    expect(
-      result.undecided.items.find(
-        (c: any) => c.file === "src/utils/graphDegree.ts"
-      )
-    ).toBeUndefined();
-    const route = result.undecided.items.find(
-      (c: any) => c.kind === "unhandled-route"
-    );
-    expect(generateElementId("api", "operation", route.name)).toBe(
-      extractedElementId("api", "operation", route.symbol)
-    );
+    expect(result.undecided.items.find((c: any) => c.label === "Module")).toBeUndefined();
+    expect(result.undecided.items.find((c: any) => c.file === "src/utils/graphDegree.ts")).toBeUndefined();
+    const route = result.undecided.items.find((c: any) => c.kind === "unhandled-route");
+    expect(generateElementId("api", "operation", route.name)).toBe(extractedElementId("api", "operation", route.symbol));
   });
 
   it("bug 11: model_add with a card's name gives the id extraction gives the same symbol", () => {
-    for (const name of [
-      "PetTypeRepository.findPetTypes",
-      "GET /owners/{ownerId}",
-      "GET /",
-      "src/utils/graphDegree",
-      "Owner",
-      "OwnerController.showOwner",
-      "GET /owners/{ownerId}/pets/{param}"
-    ]) {
-      expect(
-        generateElementId(
-          "application",
-          "applicationcomponent",
-          modelAddName(name) ?? name
-        )
-      ).toBe(extractedElementId("application", "applicationcomponent", name));
+    for (const name of ["PetTypeRepository.findPetTypes", "GET /owners/{ownerId}", "GET /", "src/utils/graphDegree", "Owner", "OwnerController.showOwner", "GET /owners/{ownerId}/pets/{param}"]) {
+      expect(generateElementId("application", "applicationcomponent", modelAddName(name) ?? name)).toBe(extractedElementId("application", "applicationcomponent", name));
     }
     expect(modelAddName("Owner")).toBeUndefined();
     expect(modelAddName("GET /")).toBe("GET root");
@@ -3364,7 +2022,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
         end_line: i * 10 + 9,
         signature: `(input: ${"VeryLongTypeName".repeat(12)}, options: Record<string, unknown>)`,
         docstring: `/** Helper ${i}: ${"does something rather involved with the input and explains it at length. ".repeat(6)} */`,
-        source: `export function helper${i}() {}`
+        source: `export function helper${i}() {}`,
       } as FakeNode);
     }
     const handler = createCodebaseExtractHandler(h.deps);
@@ -3373,45 +2031,32 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(Buffer.byteLength(text)).toBeLessThanOrEqual(28 * 1024);
     // 123 cards are more than the page of 100: the run groups them. The page size is not capped.
     const first = parse(raw);
-    expect(first.undecided).toMatchObject({
-      total: 123,
-      pageSize: 100,
-      pages: 2
-    });
+    expect(first.undecided).toMatchObject({ total: 123, pageSize: 100, pages: 2 });
     expect(first.undecided.pageSizeCapped).toBeUndefined();
     expect(first.undecided.items).toBeUndefined();
     expect(first.undecided.groups.total).toBeGreaterThan(0);
 
     // The page itself: 100 cards don't fit, so they are shortened and the page is cut, and it says so.
     const p1raw = await handler({ view: {}, pageSize: 100, rootPath });
-    expect(
-      Buffer.byteLength((p1raw.content[0] as any).text)
-    ).toBeLessThanOrEqual(28 * 1024);
+    expect(Buffer.byteLength((p1raw.content[0] as any).text)).toBeLessThanOrEqual(28 * 1024);
     const p1 = parse(p1raw);
     expect(p1.undecided.pageSize).toBe(100);
     expect(p1.undecided.pageSizeCapped).toBeUndefined();
     const shown = p1.undecided.items.length;
     expect(shown).toBeGreaterThan(0);
     expect(shown).toBeLessThan(100);
-    expect(p1.undecided.cut).toContain(
-      `cut to its first ${shown} of 100 cards`
-    );
+    expect(p1.undecided.cut).toContain(`cut to its first ${shown} of 100 cards`);
     expect(p1.undecided.detail).toBe("compact");
     expect(p1.undecided.detailNote).toContain("smaller pageSize");
 
     const p2raw = await handler({ page: 2, pageSize: 100, rootPath });
-    expect(
-      Buffer.byteLength((p2raw.content[0] as any).text)
-    ).toBeLessThanOrEqual(28 * 1024);
+    expect(Buffer.byteLength((p2raw.content[0] as any).text)).toBeLessThanOrEqual(28 * 1024);
     expect(parse(p2raw).undecided.page).toBe(2);
 
     // A small page is shown in full.
     const small = ok(await handler({ view: {}, pageSize: 5, rootPath }));
     expect(small.undecided.detail).toBeUndefined();
-    expect(
-      small.undecided.items.find((c: any) => c.symbol.startsWith("helper"))
-        .docstring
-    ).toContain("rather involved");
+    expect(small.undecided.items.find((c: any) => c.symbol.startsWith("helper")).docstring).toContain("rather involved");
   });
 
   it("makes no card for a file's module node, whether the range edited the file or added it", async () => {
@@ -3419,51 +2064,16 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const h = harness();
     const moduleFile = "src/utils/graphDegree.ts";
     h.project.nodes.push(
-      {
-        label: "Module",
-        name: "graphDegree",
-        qualified_name: `${P}.src.utils.graphDegree`,
-        file_path: moduleFile,
-        start_line: 1,
-        end_line: 40,
-        source: ""
-      },
-      {
-        label: "Function",
-        name: "degree",
-        qualified_name: `${P}.src.utils.graphDegree.degree`,
-        file_path: moduleFile,
-        start_line: 10,
-        end_line: 20,
-        source: "export function degree() {}"
-      }
+      { label: "Module", name: "graphDegree", qualified_name: `${P}.src.utils.graphDegree`, file_path: moduleFile, start_line: 1, end_line: 40, source: "" },
+      { label: "Function", name: "degree", qualified_name: `${P}.src.utils.graphDegree.degree`, file_path: moduleFile, start_line: 10, end_line: 20, source: "export function degree() {}" }
     );
-    h.changes.value = {
-      base: "abc123",
-      changed: new Set([OWNER_FILE, moduleFile]),
-      deleted: new Map(),
-      hunks: new Map([[moduleFile, [[12, 13]]]])
-    };
-    const edited = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
-    const flags = (r: any) =>
-      Object.fromEntries(
-        r.undecided.items.map((c: any) => [c.symbol, c.changedInRange ?? false])
-      );
+    h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE, moduleFile]), deleted: new Map(), hunks: new Map([[moduleFile, [[12, 13]]]]) };
+    const edited = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    const flags = (r: any) => Object.fromEntries(r.undecided.items.map((c: any) => [c.symbol, c.changedInRange ?? false]));
     expect(flags(edited)).toEqual({ degree: true });
 
-    h.changes.value = {
-      ...h.changes.value,
-      hunks: new Map([[moduleFile, "all"]])
-    };
-    const added = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        changeset: "as-built-added",
-        since: "main",
-        rootPath
-      })
-    );
+    h.changes.value = { ...h.changes.value, hunks: new Map([[moduleFile, "all"]]) };
+    const added = ok(await createCodebaseExtractHandler(h.deps)({ changeset: "as-built-added", since: "main", rootPath }));
     expect(flags(added)).toEqual({ degree: true });
   });
 
@@ -3477,19 +2087,11 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(filtered.unchanged.outsideLayers).toBeGreaterThan(0);
     expect(filtered.message).toContain("Nothing to stage");
     expect(filtered.message).toContain("layer(s) asked for (motivation) only");
-    expect(filtered.message).toContain(
-      `${filtered.unchanged.outsideLayers} symbol(s) belong to other layers`
-    );
+    expect(filtered.message).toContain(`${filtered.unchanged.outsideLayers} symbol(s) belong to other layers`);
 
     // Without the filter the same message is not qualified, once everything is staged.
     ok(await handler({ changeset: "all-layers", rootPath }));
-    const whole = ok(
-      await handler({
-        changeset: "all-layers",
-        reject: [{ files: "src/**", reason: "decided" }],
-        rootPath
-      })
-    );
+    const whole = ok(await handler({ changeset: "all-layers", reject: [{ files: "src/**", reason: "decided" }], rootPath }));
     expect(whole.notApplied).toBeUndefined();
     const rerun = ok(await handler({ changeset: "all-layers", rootPath }));
     expect(rerun.message ?? "").not.toContain("only");
@@ -3501,32 +2103,12 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     // A module named after its main symbol, as the index reports a hook file.
     const moduleFile = "src/apps/embedded/data/useModel.ts";
     h.project.nodes.push(
-      {
-        label: "Module",
-        name: "useModel",
-        qualified_name: `${P}.src.apps.embedded.data.useModel`,
-        file_path: moduleFile,
-        start_line: 1,
-        end_line: 60,
-        source: ""
-      },
-      {
-        label: "Function",
-        name: "useModel",
-        qualified_name: `${P}.src.apps.embedded.data.useModel.useModel`,
-        file_path: moduleFile,
-        start_line: 10,
-        end_line: 50,
-        source: "export function useModel() {}"
-      }
+      { label: "Module", name: "useModel", qualified_name: `${P}.src.apps.embedded.data.useModel`, file_path: moduleFile, start_line: 1, end_line: 60, source: "" },
+      { label: "Function", name: "useModel", qualified_name: `${P}.src.apps.embedded.data.useModel.useModel`, file_path: moduleFile, start_line: 10, end_line: 50, source: "export function useModel() {}" }
     );
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ pageSize: 50, rootPath }));
-    expect(
-      first.undecided.items
-        .filter((c: any) => c.file === moduleFile)
-        .map((c: any) => [c.label, c.symbol])
-    ).toEqual([["Function", "useModel"]]);
+    expect(first.undecided.items.filter((c: any) => c.file === moduleFile).map((c: any) => [c.label, c.symbol])).toEqual([["Function", "useModel"]]);
 
     // The agent stages one element for the module, named after its main symbol.
     ok(
@@ -3538,21 +2120,15 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
         sourceFile: moduleFile,
         sourceSymbol: "useModel",
         sourceProvenance: "extracted",
-        rootPath
+        rootPath,
       })
     );
     clearModelCache();
     const rerun = ok(await handler({ pageSize: 50, rootPath }));
     // Neither the function nor the file's module node comes back, as a card of any kind.
-    expect(
-      rerun.undecided.items.filter((c: any) => c.file === moduleFile)
-    ).toEqual([]);
-    expect(
-      rerun.undecided.items.filter((c: any) => c.kind === "ambiguous")
-    ).toEqual([]);
-    expect(
-      rerun.undecided.items.find((c: any) => c.label === "Module")
-    ).toBeUndefined();
+    expect(rerun.undecided.items.filter((c: any) => c.file === moduleFile)).toEqual([]);
+    expect(rerun.undecided.items.filter((c: any) => c.kind === "ambiguous")).toEqual([]);
+    expect(rerun.undecided.items.find((c: any) => c.label === "Module")).toBeUndefined();
   });
 
   it("review: shortens the other lists when they alone would pass the budget, and says so", async () => {
@@ -3567,31 +2143,21 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
           attributes: { type: "internal" },
           sourceFile: `src/removed/package/deeply/nested/RemovedServiceNumber${i}.java`,
           sourceSymbol: `RemovedServiceNumber${i}`,
-          sourceProvenance: "extracted" as const
+          sourceProvenance: "extracted" as const,
         })),
-        rootPath
+        rootPath,
       })
     );
     clearModelCache();
     const h = harness();
     const raw = await createCodebaseExtractHandler(h.deps)({ rootPath });
-    expect(Buffer.byteLength((raw.content[0] as any).text)).toBeLessThanOrEqual(
-      28 * 1024
-    );
+    expect(Buffer.byteLength((raw.content[0] as any).text)).toBeLessThanOrEqual(28 * 1024);
     const result = parse(raw);
-    expect(result.candidateDeletes).toMatchObject({
-      total: 120,
-      returned: 20,
-      nextOffset: 20
-    });
+    expect(result.candidateDeletes).toMatchObject({ total: 120, returned: 20, nextOffset: 20 });
     expect(result.candidateDeletes.truncated).toBeUndefined();
-    expect(result.candidateDeletes.more).toContain(
-      'list: "candidateDeletes" and offset: 20'
-    );
+    expect(result.candidateDeletes.more).toContain('list: "candidateDeletes" and offset: 20');
     expect(result.candidateDeletes.items).toHaveLength(20);
-    expect(result.listsShortened).toContain(
-      `at most ${result.candidateDeletes.items.length} item`
-    );
+    expect(result.listsShortened).toContain(`at most ${result.candidateDeletes.items.length} item`);
     expect(result.overBudget).toBeUndefined();
   });
 
@@ -3608,32 +2174,24 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
         file_path: "src/big.ts",
         start_line: i * 10 + 1,
         end_line: i * 10 + 9,
-        source: "function f() {}"
+        source: "function f() {}",
       } as FakeNode);
     }
     // One card the agent stages so the run makes a changeset.
-    h.project.nodes.push(
-      ...springProject().nodes.filter((n) => n.name === "Owner")
-    );
+    h.project.nodes.push(...springProject().nodes.filter((n) => n.name === "Owner"));
     const handler = createCodebaseExtractHandler(h.deps);
     const raw = await handler({ pageSize: 30, rootPath });
-    expect(Buffer.byteLength((raw.content[0] as any).text)).toBeLessThanOrEqual(
-      28 * 1024
-    );
+    expect(Buffer.byteLength((raw.content[0] as any).text)).toBeLessThanOrEqual(28 * 1024);
     const first = parse(raw);
     const shown = first.undecided.items.length;
     expect(shown).toBeLessThan(30);
     expect(first.undecided.cut).toContain(`page: 2 and pageSize: ${shown}`);
     expect(first.next.join(" ")).toContain(`page: 2 and pageSize: ${shown}`);
-    expect(first.next.join(" ")).not.toContain(
-      "Read further pages with page: 2 and on"
-    );
+    expect(first.next.join(" ")).not.toContain("Read further pages with page: 2 and on");
 
     // Following it reads the card right after the cut.
     const rest = parse(await handler({ page: 2, pageSize: shown, rootPath }));
-    expect(rest.undecided.items[0].symbol.slice(0, 4)).toBe(
-      `fn${String(shown).padStart(2, "0")}`
-    );
+    expect(rest.undecided.items[0].symbol.slice(0, 4)).toBe(`fn${String(shown).padStart(2, "0")}`);
   });
 
   it("review: a response that can't fit says overBudget", async () => {
@@ -3641,15 +2199,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const h = harness();
     h.project = { nodes: [], edges: [] };
     const huge = "x".repeat(40 * 1024);
-    h.project.nodes.push({
-      label: "Function",
-      name: `f${huge}`,
-      qualified_name: `${P}.src.f${huge}`,
-      file_path: "src/f.ts",
-      start_line: 1,
-      end_line: 3,
-      source: ""
-    } as FakeNode);
+    h.project.nodes.push({ label: "Function", name: `f${huge}`, qualified_name: `${P}.src.f${huge}`, file_path: "src/f.ts", start_line: 1, end_line: 3, source: "" } as FakeNode);
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
     expect(result.overBudget).toContain("over about 28 KB");
     expect(result.undecided.items).toHaveLength(1);
@@ -3659,11 +2209,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
   it("review: waiting cards from another commit are not adopted, and are removed", async () => {
     await indexed();
     const h = harness();
-    h.changes.value = {
-      base: HEAD,
-      changed: new Set([SERVICE_FILE, HELPERS_FILE]),
-      deleted: new Map()
-    };
+    h.changes.value = { base: HEAD, changed: new Set([SERVICE_FILE, HELPERS_FILE]), deleted: new Map() };
     const handler = createCodebaseExtractHandler(h.deps);
     ok(await handler({ since: "HEAD", rootPath }));
     expect(existsSync(PENDING())).toBe(true);
@@ -3682,18 +2228,11 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
   it("review: a reject through adopted waiting cards writes the changeset's own record", async () => {
     await indexed();
     const h = harness();
-    h.changes.value = {
-      base: HEAD,
-      changed: new Set([SERVICE_FILE, HELPERS_FILE]),
-      deleted: new Map(),
-      hunks: allLines(SERVICE_FILE, HELPERS_FILE)
-    };
+    h.changes.value = { base: HEAD, changed: new Set([SERVICE_FILE, HELPERS_FILE]), deleted: new Map(), hunks: allLines(SERVICE_FILE, HELPERS_FILE) };
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ since: "HEAD", rootPath }));
     const name = `extract-${HEAD.slice(0, 7)}+worktree`;
-    const helpers = first.undecided.items.find(
-      (c: any) => c.symbol === "Helpers"
-    );
+    const helpers = first.undecided.items.find((c: any) => c.symbol === "Helpers");
     const created = ok(await changesetCreateHandler({ name, rootPath }));
     ok(
       await modelAddHandler({
@@ -3704,36 +2243,21 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
         sourceFile: helpers.file,
         sourceSymbol: helpers.symbol,
         sourceProvenance: "extracted",
-        rootPath
+        rootPath,
       })
     );
     clearModelCache();
-    const rejected = ok(
-      await handler({
-        reject: [{ card: helpers.cardId, reason: "a utility" }],
-        rootPath
-      })
-    );
+    const rejected = ok(await handler({ reject: [{ card: helpers.cardId, reason: "a utility" }], rootPath }));
     expect(rejected.changeset.name).toBe(name);
-    expect(rejected.unstaged.items.map((u: any) => u.id)).toEqual([
-      "application.applicationcomponent.helpers"
-    ]);
+    expect(rejected.unstaged.items.map((u: any) => u.id)).toEqual(["application.applicationcomponent.helpers"]);
     const record = await storedRecord(created.id);
-    expect(record).toMatchObject({
-      changesetId: created.id,
-      changesetName: name,
-      since: "HEAD"
-    });
+    expect(record).toMatchObject({ changesetId: created.id, changesetName: name, since: "HEAD" });
     expect(record.pending).toBeUndefined();
     expect(existsSync(PENDING())).toBe(false);
     // Still there after a run prunes the cards files of changesets no longer staged.
     clearModelCache();
     ok(await handler({ changeset: name, rootPath }));
-    expect(
-      existsSync(
-        join(rootPath, ".dr", "analyzers", "extract", `${created.id}.json`)
-      )
-    ).toBe(true);
+    expect(existsSync(join(rootPath, ".dr", "analyzers", "extract", `${created.id}.json`))).toBe(true);
   });
 
   it("review: reject never unstages a hand-authored element, nor touches a changeset with no extraction", async () => {
@@ -3741,67 +2265,24 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath }));
-    const helpers = first.undecided.items.find(
-      (c: any) => c.symbol === "Helpers"
-    );
+    const helpers = first.undecided.items.find((c: any) => c.symbol === "Helpers");
     // The agent models Helpers by hand (a manual reference) in the extraction changeset.
-    ok(
-      await modelAddHandler({
-        layer: "application",
-        type: "applicationcomponent",
-        name: "Helpers",
-        attributes: { type: "internal" },
-        sourceFile: helpers.file,
-        sourceSymbol: helpers.symbol,
-        rootPath
-      })
-    );
+    ok(await modelAddHandler({ layer: "application", type: "applicationcomponent", name: "Helpers", attributes: { type: "internal" }, sourceFile: helpers.file, sourceSymbol: helpers.symbol, rootPath }));
     clearModelCache();
-    const rejected = ok(
-      await handler({
-        reject: [{ card: helpers.cardId, reason: "a utility" }],
-        rootPath
-      })
-    );
+    const rejected = ok(await handler({ reject: [{ card: helpers.cardId, reason: "a utility" }], rootPath }));
     expect(rejected.notElements.recorded.total).toBe(1);
     expect(rejected.unstaged).toBeUndefined();
-    expect(
-      (await changesetOf(first.changeset.id)).changes.map((c) => c.elementId)
-    ).toContain("application.applicationcomponent.helpers");
+    expect((await changesetOf(first.changeset.id)).changes.map((c) => c.elementId)).toContain("application.applicationcomponent.helpers");
 
     // A design changeset with no extraction cards: nothing to reject from, nothing unstaged.
     ok(await changesetCreateHandler({ name: "my-design", rootPath }));
-    ok(
-      await modelAddHandler({
-        layer: "application",
-        type: "applicationcomponent",
-        name: "Owner Service",
-        attributes: { type: "internal" },
-        sourceFile: SERVICE_FILE,
-        sourceSymbol: "OwnerService",
-        sourceProvenance: "extracted",
-        rootPath
-      })
-    );
+    ok(await modelAddHandler({ layer: "application", type: "applicationcomponent", name: "Owner Service", attributes: { type: "internal" }, sourceFile: SERVICE_FILE, sourceSymbol: "OwnerService", sourceProvenance: "extracted", rootPath }));
     clearModelCache();
-    const refused = fail(
-      await handler({
-        changeset: "my-design",
-        reject: [{ card: "OwnerService", reason: "x" }],
-        rootPath
-      })
-    );
+    const refused = fail(await handler({ changeset: "my-design", reject: [{ card: "OwnerService", reason: "x" }], rootPath }));
     // A plan is never extracted into or rejected from (#2050): the refusal names what to pass instead.
-    expect(refused.error).toContain(
-      "'my-design' is a plan with 1 staged change(s)"
-    );
-    const design = await new StagingAreaManager(
-      rootPath,
-      await Model.load(rootPath)
-    ).load("my-design");
-    expect(design!.changes.map((c) => c.elementId)).toEqual([
-      "application.applicationcomponent.owner-service"
-    ]);
+    expect(refused.error).toContain("'my-design' is a plan with 1 staged change(s)");
+    const design = await new StagingAreaManager(rootPath, await Model.load(rootPath)).load("my-design");
+    expect(design!.changes.map((c) => c.elementId)).toEqual(["application.applicationcomponent.owner-service"]);
   });
 
   it("review: rejecting an element with two source locations takes both; rejecting one symbol keeps it staged", async () => {
@@ -3809,132 +2290,45 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath }));
-    const helpers = first.undecided.items.find(
-      (c: any) => c.symbol === "Helpers"
-    );
-    ok(
-      await modelAddHandler({
-        layer: "application",
-        type: "applicationcomponent",
-        name: "Toolkit",
-        attributes: { type: "internal" },
-        sourceFile: HELPERS_FILE,
-        sourceSymbol: "Helpers",
-        sourceProvenance: "extracted",
-        rootPath
-      })
-    );
+    const helpers = first.undecided.items.find((c: any) => c.symbol === "Helpers");
+    ok(await modelAddHandler({ layer: "application", type: "applicationcomponent", name: "Toolkit", attributes: { type: "internal" }, sourceFile: HELPERS_FILE, sourceSymbol: "Helpers", sourceProvenance: "extracted", rootPath }));
     // Give it a second location, as an element that covers two classes.
     clearModelCache();
     const model = await Model.load(rootPath);
     const manager = new StagingAreaManager(rootPath, model);
     const cs = (await manager.load(first.changeset.id))!;
-    const add = cs.changes.find(
-      (c) => c.elementId === "application.applicationcomponent.toolkit"
-    )!;
+    const add = cs.changes.find((c) => c.elementId === "application.applicationcomponent.toolkit")!;
     const after = structuredClone(add.after) as any;
-    after.source_reference.locations.push({
-      file: SERVICE_FILE,
-      symbol: "OwnerService"
-    });
-    await manager.stageMany(
-      cs.id!,
-      [],
-      [
-        {
-          elementId: add.elementId,
-          change: {
-            type: "add",
-            elementId: add.elementId,
-            layerName: add.layerName,
-            after
-          }
-        }
-      ]
-    );
+    after.source_reference.locations.push({ file: SERVICE_FILE, symbol: "OwnerService" });
+    await manager.stageMany(cs.id!, [], [{ elementId: add.elementId, change: { type: "add", elementId: add.elementId, layerName: add.layerName, after } }]);
     clearModelCache();
 
-    const one = ok(
-      await handler({
-        reject: [{ card: helpers.cardId, reason: "a utility" }],
-        rootPath
-      })
-    );
+    const one = ok(await handler({ reject: [{ card: helpers.cardId, reason: "a utility" }], rootPath }));
     expect(one.unstaged).toBeUndefined();
-    expect(one.kept.items).toEqual([
-      {
-        id: "application.applicationcomponent.toolkit",
-        alsoNames: [decisionKey(SERVICE_FILE, "OwnerService")]
-      }
-    ]);
+    expect(one.kept.items).toEqual([{ id: "application.applicationcomponent.toolkit", alsoNames: [decisionKey(SERVICE_FILE, "OwnerService")] }]);
 
-    const both = ok(
-      await handler({
-        reject: [
-          {
-            card: "application.applicationcomponent.toolkit",
-            reason: "not one thing"
-          }
-        ],
-        verbose: true,
-        rootPath
-      })
-    );
-    expect(
-      both.notElements.recorded.items.map((r: any) => r.symbol).sort()
-    ).toEqual(["Helpers", "OwnerService"]);
-    expect(both.unstaged.items.map((u: any) => u.id)).toEqual([
-      "application.applicationcomponent.toolkit"
-    ]);
+    const both = ok(await handler({ reject: [{ card: "application.applicationcomponent.toolkit", reason: "not one thing" }], verbose: true, rootPath }));
+    expect(both.notElements.recorded.items.map((r: any) => r.symbol).sort()).toEqual(["Helpers", "OwnerService"]);
+    expect(both.unstaged.items.map((u: any) => u.id)).toEqual(["application.applicationcomponent.toolkit"]);
   });
 
   it("review: a reject finds the extraction changeset when the plan is active, and keys by file", async () => {
     await indexed();
     const h = harness();
     for (const file of ["src/a/tool.ts", "src/b/tool.ts"]) {
-      h.project.nodes.push({
-        label: "Function",
-        name: "main",
-        qualified_name: `${P}.${file.replace(/\.ts$/, "").replace(/\//g, ".")}.main`,
-        file_path: file,
-        start_line: 1,
-        end_line: 3,
-        source: "function main() {}"
-      });
+      h.project.nodes.push({ label: "Function", name: "main", qualified_name: `${P}.${file.replace(/\.ts$/, "").replace(/\//g, ".")}.main`, file_path: file, start_line: 1, end_line: 3, source: "function main() {}" });
     }
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ pageSize: 50, rootPath }));
-    ok(
-      await modelAddHandler({
-        layer: "application",
-        type: "applicationfunction",
-        name: "Tool A Main",
-        sourceFile: "src/a/tool.ts",
-        sourceSymbol: "main",
-        sourceProvenance: "extracted",
-        rootPath
-      })
-    );
-    const plan = ok(
-      await changesetCreateHandler({ name: "owner-page", rootPath })
-    );
+    ok(await modelAddHandler({ layer: "application", type: "applicationfunction", name: "Tool A Main", sourceFile: "src/a/tool.ts", sourceSymbol: "main", sourceProvenance: "extracted", rootPath }));
+    const plan = ok(await changesetCreateHandler({ name: "owner-page", rootPath }));
     clearModelCache();
 
     // The plan is active; the reject still reaches the extraction run, and only b's main.
-    const rejected = ok(
-      await handler({
-        reject: [
-          { card: "src/b/tool.ts#main", reason: "a script" },
-          { card: "Owner", reason: "JPA" }
-        ],
-        rootPath
-      })
-    );
+    const rejected = ok(await handler({ reject: [{ card: "src/b/tool.ts#main", reason: "a script" }, { card: "Owner", reason: "JPA" }], rootPath }));
     expect(rejected.changeset.name).toBe(first.changeset.name);
     expect(rejected.unstaged.items.map((u: any) => u.id)).toEqual([SCHEMA]);
-    const ids = (await changesetOf(first.changeset.id)).changes.map(
-      (c) => c.elementId
-    );
+    const ids = (await changesetOf(first.changeset.id)).changes.map((c) => c.elementId);
     expect(ids).toContain("application.applicationfunction.tool-a-main");
     expect(ids).not.toContain(SCHEMA);
     expect((await changesetOf(plan.id)).changes).toHaveLength(0);
@@ -3944,74 +2338,34 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     await indexed();
     const h = harness();
     // Helpers is lines 1-20 and Helpers.format 4-8: code was removed after line 8.
-    h.changes.value = {
-      base: "abc123",
-      changed: new Set([OWNER_FILE, HELPERS_FILE]),
-      deleted: new Map(),
-      hunks: new Map([[HELPERS_FILE, [[8, 8, true]]]])
-    };
+    h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE, HELPERS_FILE]), deleted: new Map(), hunks: new Map([[HELPERS_FILE, [[8, 8, true]]]]) };
     const handler = createCodebaseExtractHandler(h.deps);
     const result = ok(await handler({ since: "main", rootPath }));
     // The class is the run's card; the member and Owner (a suggestion no one decided) are untouched, so they are counted and read by view.
-    expect(
-      result.undecided.items.map((c: any) => [
-        c.symbol,
-        c.changedInRange ?? false
-      ])
-    ).toEqual([["Helpers", true]]);
+    expect(result.undecided.items.map((c: any) => [c.symbol, c.changedInRange ?? false])).toEqual([["Helpers", true]]);
     expect(result.undecided.untouched.total).toBe(2);
     const untouched = ok(await handler({ view: { changed: false }, rootPath }));
-    expect(
-      untouched.undecided.items.map((c: any) => [
-        c.symbol,
-        c.changedInRange ?? false
-      ])
-    ).toEqual([
-      ["Owner", false],
-      ["Helpers.format", false]
-    ]);
+    expect(untouched.undecided.items.map((c: any) => [c.symbol, c.changedInRange ?? false])).toEqual([["Owner", false], ["Helpers.format", false]]);
   });
 
   it("review: a deletion inside a member is the member's change, not its class's", async () => {
     await indexed();
     const h = harness();
     // Helpers.format is lines 4-8: code removed after line 5 is inside it.
-    h.changes.value = {
-      base: "abc123",
-      changed: new Set([OWNER_FILE, HELPERS_FILE]),
-      deleted: new Map(),
-      hunks: new Map([[HELPERS_FILE, [[5, 5, true]]]])
-    };
+    h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE, HELPERS_FILE]), deleted: new Map(), hunks: new Map([[HELPERS_FILE, [[5, 5, true]]]]) };
     const handler = createCodebaseExtractHandler(h.deps);
     const result = ok(await handler({ since: "main", rootPath }));
     // The member is the run's card; its class is untouched, so it is counted and read by view.
-    expect(
-      result.undecided.items.map((c: any) => [
-        c.symbol,
-        c.changedInRange ?? false
-      ])
-    ).toEqual([["Helpers.format", true]]);
+    expect(result.undecided.items.map((c: any) => [c.symbol, c.changedInRange ?? false])).toEqual([["Helpers.format", true]]);
     expect(result.undecided.untouched.total).toBe(2);
     const untouched = ok(await handler({ view: { changed: false }, rootPath }));
-    expect(
-      untouched.undecided.items.map((c: any) => [
-        c.symbol,
-        c.changedInRange ?? false
-      ])
-    ).toEqual([
-      ["Owner", false],
-      ["Helpers", false]
-    ]);
+    expect(untouched.undecided.items.map((c: any) => [c.symbol, c.changedInRange ?? false])).toEqual([["Owner", false], ["Helpers", false]]);
   });
 
   it("review: with no changeset and several extraction runs at this commit, a reject is refused and names them", async () => {
     await indexed();
     const h = harness();
-    h.changes.value = {
-      base: "abc1234def",
-      changed: new Set([OWNER_FILE, SERVICE_FILE]),
-      deleted: new Map()
-    };
+    h.changes.value = { base: "abc1234def", changed: new Set([OWNER_FILE, SERVICE_FILE]), deleted: new Map() };
     const handler = createCodebaseExtractHandler(h.deps);
     const whole = ok(await handler({ rootPath }));
     const since = ok(await handler({ since: "main", rootPath }));
@@ -4019,33 +2373,17 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     ok(await changesetCreateHandler({ name: "owner-page", rootPath }));
     clearModelCache();
 
-    const refused = fail(
-      await handler({ reject: [{ card: "Owner", reason: "JPA" }], rootPath })
-    );
+    const refused = fail(await handler({ reject: [{ card: "Owner", reason: "JPA" }], rootPath }));
     expect(refused.error).toContain(`'${whole.changeset.name}'`);
     expect(refused.error).toContain(`'${since.changeset.name}'`);
     expect(refused.suggestions.join(" ")).toContain("changeset");
-    expect(
-      existsSync(
-        join(rootPath, ".dr", "analyzers", "extract", "decisions.json")
-      )
-    ).toBe(false);
-    expect(
-      (await changesetOf(whole.changeset.id)).changes.map((c) => c.elementId)
-    ).toContain(SCHEMA);
+    expect(existsSync(join(rootPath, ".dr", "analyzers", "extract", "decisions.json"))).toBe(false);
+    expect((await changesetOf(whole.changeset.id)).changes.map((c) => c.elementId)).toContain(SCHEMA);
 
     // Naming one works, and touches only that one.
-    const named = ok(
-      await handler({
-        changeset: since.changeset.name,
-        reject: [{ card: "Owner", reason: "JPA" }],
-        rootPath
-      })
-    );
+    const named = ok(await handler({ changeset: since.changeset.name, reject: [{ card: "Owner", reason: "JPA" }], rootPath }));
     expect(named.unstaged.items.map((u: any) => u.id)).toEqual([SCHEMA]);
-    expect(
-      (await changesetOf(whole.changeset.id)).changes.map((c) => c.elementId)
-    ).toContain(SCHEMA);
+    expect((await changesetOf(whole.changeset.id)).changes.map((c) => c.elementId)).toContain(SCHEMA);
   });
 
   it("track C: a card the agent staged is recorded in staged with its element, once, and leaves it when rejected", async () => {
@@ -4053,21 +2391,8 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath }));
-    const helpers = first.undecided.items.find(
-      (c: any) => c.symbol === "Helpers"
-    );
-    ok(
-      await modelAddHandler({
-        layer: "application",
-        type: "applicationcomponent",
-        name: "Helpers",
-        attributes: { type: "internal" },
-        sourceFile: helpers.file,
-        sourceSymbol: helpers.symbol,
-        sourceProvenance: "extracted",
-        rootPath
-      })
-    );
+    const helpers = first.undecided.items.find((c: any) => c.symbol === "Helpers");
+    ok(await modelAddHandler({ layer: "application", type: "applicationcomponent", name: "Helpers", attributes: { type: "internal" }, sourceFile: helpers.file, sourceSymbol: helpers.symbol, sourceProvenance: "extracted", rootPath }));
     clearModelCache();
     ok(await handler({ rootPath }));
     ok(await handler({ rootPath }));
@@ -4078,219 +2403,101 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
       label: "Class",
       name: "Helpers",
       attributes: { type: "internal" },
-      origin: { by: "agent" }
+      origin: { by: "agent" },
     };
     const staged = (await storedRecord(first.changeset.id)).staged;
     expect(staged.filter((s: any) => s.id === entry.id)).toEqual([entry]);
     expect(staged).toHaveLength(6);
 
-    const rejected = ok(
-      await handler({
-        reject: [{ card: helpers.cardId, reason: "a utility" }],
-        rootPath
-      })
-    );
+    const rejected = ok(await handler({ reject: [{ card: helpers.cardId, reason: "a utility" }], rootPath }));
     expect(rejected.unstaged.items.map((u: any) => u.id)).toEqual([entry.id]);
-    expect(
-      (await storedRecord(first.changeset.id)).staged.map((s: any) => s.id)
-    ).not.toContain(entry.id);
+    expect((await storedRecord(first.changeset.id)).staged.map((s: any) => s.id)).not.toContain(entry.id);
   });
 
   it("track C: the record lists the updates an update-only since run staged, and drops one that is unstaged", async () => {
     await indexed();
-    await addToBase({
-      layer: "data-model",
-      type: "objectschema",
-      name: "Owner",
-      description: "An owner of pets.",
-      attributes: { type: "object" },
-      sourceFile: OWNER_FILE,
-      sourceSymbol: "Owner",
-      sourceProvenance: "extracted"
-    });
-    await mkdir(join(rootPath, ".dr", "analyzers", "extract"), {
-      recursive: true
-    });
-    await writeFile(
-      join(rootPath, ".dr", "analyzers", "extract", "descriptions.json"),
-      JSON.stringify({ [SCHEMA]: "An owner of pets." })
-    );
+    await addToBase({ layer: "data-model", type: "objectschema", name: "Owner", description: "An owner of pets.", attributes: { type: "object" }, sourceFile: OWNER_FILE, sourceSymbol: "Owner", sourceProvenance: "extracted" });
+    await mkdir(join(rootPath, ".dr", "analyzers", "extract"), { recursive: true });
+    await writeFile(join(rootPath, ".dr", "analyzers", "extract", "descriptions.json"), JSON.stringify({ [SCHEMA]: "An owner of pets." }));
     const h = harness();
-    h.project.nodes.find((n) => n.name === "Owner")!.docstring =
-      "A pet owner, with contact details.";
-    h.changes.value = {
-      base: "abc123",
-      changed: new Set([OWNER_FILE]),
-      deleted: new Map()
-    };
+    h.project.nodes.find((n) => n.name === "Owner")!.docstring = "A pet owner, with contact details.";
+    h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE]), deleted: new Map() };
     const handler = createCodebaseExtractHandler(h.deps);
     const run = ok(await handler({ since: "main", rootPath }));
     expect(run.staged).toMatchObject({ adds: 0, updates: 1 });
     const record = await storedRecord(run.changeset.id);
-    expect(record.updated).toEqual([
-      {
-        id: SCHEMA,
-        fields: ["description"],
-        values: { description: "A pet owner, with contact details." }
-      }
-    ]);
+    expect(record.updated).toEqual([{ id: SCHEMA, fields: ["description"], values: { description: "A pet owner, with contact details." } }]);
     expect(record.staged).toEqual([]);
 
     // A re-run keeps it once; unstaging the update drops it.
     clearModelCache();
     ok(await handler({ changeset: run.changeset.name, rootPath }));
-    expect((await storedRecord(run.changeset.id)).updated).toEqual([
-      {
-        id: SCHEMA,
-        fields: ["description"],
-        values: { description: "A pet owner, with contact details." }
-      }
-    ]);
+    expect((await storedRecord(run.changeset.id)).updated).toEqual([{ id: SCHEMA, fields: ["description"], values: { description: "A pet owner, with contact details." } }]);
     ok(await changesetUnstageHandler({ elementId: SCHEMA, rootPath }));
     clearModelCache();
-    h.project.nodes.find((n) => n.name === "Owner")!.docstring =
-      "An owner of pets.";
+    h.project.nodes.find((n) => n.name === "Owner")!.docstring = "An owner of pets.";
     ok(await handler({ changeset: run.changeset.name, rootPath }));
     expect((await storedRecord(run.changeset.id)).updated).toBeUndefined();
   });
 
   it("track C: updated entries carry the value extraction wrote per field, the latest run's winning", async () => {
     await indexed();
-    await addToBase({
-      layer: "api",
-      type: "operation",
-      name: "Show Owner",
-      attributes: {
-        operationId: "show-owner",
-        summary: "Show an owner",
-        tags: "owners"
-      },
-      sourceFile: CONTROLLER_FILE,
-      sourceSymbol: "GET /owners/{ownerId}",
-      sourceProvenance: "extracted"
-    });
-    await addToBase({
-      layer: "data-model",
-      type: "objectschema",
-      name: "Owner",
-      description: "An owner of pets.",
-      attributes: { type: "object" },
-      sourceFile: OWNER_FILE,
-      sourceSymbol: "Owner",
-      sourceProvenance: "extracted"
-    });
-    await mkdir(join(rootPath, ".dr", "analyzers", "extract"), {
-      recursive: true
-    });
-    await writeFile(
-      join(rootPath, ".dr", "analyzers", "extract", "descriptions.json"),
-      JSON.stringify({ [SCHEMA]: "An owner of pets." })
-    );
+    await addToBase({ layer: "api", type: "operation", name: "Show Owner", attributes: { operationId: "show-owner", summary: "Show an owner", tags: "owners" }, sourceFile: CONTROLLER_FILE, sourceSymbol: "GET /owners/{ownerId}", sourceProvenance: "extracted" });
+    await addToBase({ layer: "data-model", type: "objectschema", name: "Owner", description: "An owner of pets.", attributes: { type: "object" }, sourceFile: OWNER_FILE, sourceSymbol: "Owner", sourceProvenance: "extracted" });
+    await mkdir(join(rootPath, ".dr", "analyzers", "extract"), { recursive: true });
+    await writeFile(join(rootPath, ".dr", "analyzers", "extract", "descriptions.json"), JSON.stringify({ [SCHEMA]: "An owner of pets." }));
     const h = harness();
     h.project.nodes.find((n) => n.name === "Owner")!.docstring = "A pet owner.";
     const handler = createCodebaseExtractHandler(h.deps);
     const run = ok(await handler({ rootPath }));
-    const byId = async () =>
-      Object.fromEntries(
-        (await storedRecord(run.changeset.id)).updated.map((u: any) => [
-          u.id,
-          u
-        ])
-      );
+    const byId = async () => Object.fromEntries((await storedRecord(run.changeset.id)).updated.map((u: any) => [u.id, u]));
     let updated = await byId();
     expect(updated["api.operation.show-owner"]).toEqual({
       id: "api.operation.show-owner",
       fields: ["attributes.http_method", "attributes.http_path"],
-      values: {
-        "attributes.http_method": "GET",
-        "attributes.http_path": "/owners/{ownerId}"
-      }
+      values: { "attributes.http_method": "GET", "attributes.http_path": "/owners/{ownerId}" },
     });
-    expect(updated[SCHEMA]).toEqual({
-      id: SCHEMA,
-      fields: ["description"],
-      values: { description: "A pet owner." }
-    });
+    expect(updated[SCHEMA]).toEqual({ id: SCHEMA, fields: ["description"], values: { description: "A pet owner." } });
 
     // The docstring changes again: the re-run's value replaces the first one; the operation's stay.
     clearModelCache();
-    h.project.nodes.find((n) => n.name === "Owner")!.docstring =
-      "A pet owner, with contact details.";
+    h.project.nodes.find((n) => n.name === "Owner")!.docstring = "A pet owner, with contact details.";
     ok(await handler({ rootPath }));
     updated = await byId();
-    expect(updated[SCHEMA].values).toEqual({
-      description: "A pet owner, with contact details."
-    });
-    expect(updated["api.operation.show-owner"].values).toEqual({
-      "attributes.http_method": "GET",
-      "attributes.http_path": "/owners/{ownerId}"
-    });
+    expect(updated[SCHEMA].values).toEqual({ description: "A pet owner, with contact details." });
+    expect(updated["api.operation.show-owner"].values).toEqual({ "attributes.http_method": "GET", "attributes.http_path": "/owners/{ownerId}" });
   });
 
   it("track C: a Tier-0 route add is recorded with its name and attributes", async () => {
     await indexed();
     const h = harness();
     const run = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
-    const op = (await storedRecord(run.changeset.id)).staged.find(
-      (s: any) => s.id === OPERATION
-    );
+    const op = (await storedRecord(run.changeset.id)).staged.find((s: any) => s.id === OPERATION);
     expect(op).toMatchObject({
       symbol: "GET /owners/{ownerId}",
       name: "GET /owners/{ownerId}",
-      attributes: {
-        http_method: "GET",
-        http_path: "/owners/{ownerId}",
-        operationId: "get-owners-owner-id",
-        tags: "owners"
-      }
+      attributes: { http_method: "GET", http_path: "/owners/{ownerId}", operationId: "get-owners-owner-id", tags: "owners" },
     });
   });
 
   it("track C: candidate deletes are recorded and accumulate across runs, waiting cards included", async () => {
     await indexed();
-    await addToBase({
-      layer: "application",
-      type: "applicationcomponent",
-      name: "Legacy Importer",
-      attributes: { type: "internal" },
-      sourceFile: "src/legacy/Importer.java",
-      sourceSymbol: "Importer",
-      sourceProvenance: "extracted"
-    });
+    await addToBase({ layer: "application", type: "applicationcomponent", name: "Legacy Importer", attributes: { type: "internal" }, sourceFile: "src/legacy/Importer.java", sourceSymbol: "Importer", sourceProvenance: "extracted" });
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
     // An edits-only range that stages nothing: the candidate delete waits with the cards. A renamed file is
     // weak evidence (file-renamed), so it is listed, not staged as a delete (#1375).
-    h.changes.value = {
-      base: HEAD,
-      changed: new Set([SERVICE_FILE]),
-      deleted: new Map([
-        ["src/legacy/Importer.java", "src/legacy/Importer2.java"]
-      ])
-    };
+    h.changes.value = { base: HEAD, changed: new Set([SERVICE_FILE]), deleted: new Map([["src/legacy/Importer.java", "src/legacy/Importer2.java"]]) };
     const waiting = ok(await handler({ since: "HEAD", rootPath }));
     expect(waiting.changeset).toBeNull();
-    expect(
-      JSON.parse(await readFile(PENDING(), "utf-8")).candidateDeletes
-    ).toEqual(["application.applicationcomponent.legacy-importer"]);
+    expect(JSON.parse(await readFile(PENDING(), "utf-8")).candidateDeletes).toEqual(["application.applicationcomponent.legacy-importer"]);
 
     // The changeset adopts them; a later run that no longer lists it keeps it recorded.
-    const created = ok(
-      await changesetCreateHandler({
-        name: `extract-${HEAD.slice(0, 7)}+worktree`,
-        rootPath
-      })
-    );
+    const created = ok(await changesetCreateHandler({ name: `extract-${HEAD.slice(0, 7)}+worktree`, rootPath }));
     clearModelCache();
-    h.changes.value = {
-      base: HEAD,
-      changed: new Set([SERVICE_FILE, OWNER_FILE]),
-      deleted: new Map()
-    };
+    h.changes.value = { base: HEAD, changed: new Set([SERVICE_FILE, OWNER_FILE]), deleted: new Map() };
     ok(await handler({ changeset: created.name, rootPath }));
-    expect((await storedRecord(created.id)).candidateDeletes).toEqual([
-      "application.applicationcomponent.legacy-importer"
-    ]);
+    expect((await storedRecord(created.id)).candidateDeletes).toEqual(["application.applicationcomponent.legacy-importer"]);
   });
 
   it("track C: earlierCards keep a card's candidates, name and proposed", async () => {
@@ -4298,265 +2505,118 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath }));
-    const service = first.undecided.items.find(
-      (c: any) => c.symbol === "OwnerService"
-    );
+    const service = first.undecided.items.find((c: any) => c.symbol === "OwnerService");
     expect(service.candidates.length).toBeGreaterThan(0);
-    ok(
-      await modelAddHandler({
-        layer: "application",
-        type: "applicationservice",
-        name: "Owner Service",
-        attributes: { serviceType: "synchronous" },
-        sourceFile: service.file,
-        sourceSymbol: service.symbol,
-        sourceProvenance: "extracted",
-        rootPath
-      })
-    );
+    ok(await modelAddHandler({ layer: "application", type: "applicationservice", name: "Owner Service", attributes: { serviceType: "synchronous" }, sourceFile: service.file, sourceSymbol: service.symbol, sourceProvenance: "extracted", rootPath }));
     clearModelCache();
     ok(await handler({ rootPath }));
     const record = await storedRecord(first.changeset.id);
-    const earlier = record.earlierCards.find(
-      (c: any) => c.cardId === service.cardId
-    );
-    expect(earlier).toMatchObject({
-      kind: "narrowed",
-      candidates: service.candidates,
-      rule: "tier0_spring_service"
-    });
+    const earlier = record.earlierCards.find((c: any) => c.cardId === service.cardId);
+    expect(earlier).toMatchObject({ kind: "narrowed", candidates: service.candidates, rule: "tier0_spring_service" });
     // And the element staged from it, as it was staged.
-    expect(
-      record.staged.find((s: any) => s.symbol === "OwnerService")
-    ).toMatchObject({
+    expect(record.staged.find((s: any) => s.symbol === "OwnerService")).toMatchObject({
       id: "application.applicationservice.owner-service",
       name: "Owner Service",
-      attributes: { serviceType: "synchronous" }
+      attributes: { serviceType: "synchronous" },
     });
   });
 
   it("verify mode: a run with nothing to stage or decide says so and gives the verify that still works", async () => {
     await indexed();
-    const plan = ok(
-      await changesetCreateHandler({ name: "owner-page", rootPath })
-    );
+    const plan = ok(await changesetCreateHandler({ name: "owner-page", rootPath }));
     const h = harness();
     // The range changed a file with no symbols extraction can see.
-    h.changes.value = {
-      base: "abc1234def",
-      changed: new Set(["src/empty.ts"]),
-      deleted: new Map()
-    };
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
+    h.changes.value = { base: "abc1234def", changed: new Set(["src/empty.ts"]), deleted: new Map() };
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     expect(result.changeset).toBeNull();
-    expect(result.message).toContain(
-      "nothing in the range is observable to extraction or differs from the model"
-    );
+    expect(result.message).toContain("nothing in the range is observable to extraction or differs from the model");
     expect(result.message).toContain("'owner-page' is still active");
     const next = result.next.join(" ");
     expect(next).toContain("no as-built changeset was created");
-    expect(next).toContain(
-      `changeset_verify with changeset: "${plan.id}" and against: {base: true, extracted: true}`
-    );
+    expect(next).toContain(`changeset_verify with changeset: "${plan.id}" and against: {base: true, extracted: true}`);
     clearModelCache();
-    const manager = new StagingAreaManager(
-      rootPath,
-      await Model.load(rootPath)
-    );
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
     expect(await manager.getActiveId()).toBe(plan.id);
     expect((await manager.list()).map((c) => c.name)).toEqual(["owner-page"]);
   });
 
   it("verify mode: a run that only leaves cards gives the verify wording, and to reactivate the plan", async () => {
     await indexed();
-    const plan = ok(
-      await changesetCreateHandler({ name: "owner-page", rootPath })
-    );
+    const plan = ok(await changesetCreateHandler({ name: "owner-page", rootPath }));
     const h = harness();
-    h.changes.value = {
-      base: HEAD,
-      changed: new Set([SERVICE_FILE, HELPERS_FILE]),
-      deleted: new Map(),
-      hunks: allLines(SERVICE_FILE, HELPERS_FILE)
-    };
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "HEAD", rootPath })
-    );
+    h.changes.value = { base: HEAD, changed: new Set([SERVICE_FILE, HELPERS_FILE]), deleted: new Map(), hunks: allLines(SERVICE_FILE, HELPERS_FILE) };
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "HEAD", rootPath }));
     const name = `extract-${HEAD.slice(0, 7)}+worktree`;
     expect(result.changeset).toBeNull();
     const next = result.next.join(" ");
     expect(next).toContain(`changeset_create with name: "${name}"`);
-    expect(next).toContain(
-      "never the plan's element, and never copy plan elements here"
-    );
-    expect(next).toContain(
-      "Ask the user about cards you can't place, in one short list"
-    );
-    expect(next).toContain(
-      `Call codebase_extract again with changeset: "${name}", since: "HEAD" for their relationships`
-    );
-    expect(next).toContain(
-      `changeset_verify with changeset: "${plan.id}" and against: {changeset: "${name}"}`
-    );
-    expect(next).toContain(
-      `changeset_activate with "${plan.id}" to resume the plan (changeset_create deactivated it)`
-    );
+    expect(next).toContain("never the plan's element, and never copy plan elements here");
+    expect(next).toContain("Ask the user about cards you can't place, in one short list");
+    expect(next).toContain(`Call codebase_extract again with changeset: "${name}", since: "HEAD" for their relationships`);
+    expect(next).toContain(`changeset_verify with changeset: "${plan.id}" and against: {changeset: "${name}"}`);
+    expect(next).toContain(`changeset_activate with "${plan.id}" to resume the plan (changeset_create deactivated it)`);
     expect(next).toContain("against: {base: true, extracted: true}");
     expect(next).not.toContain("nothing to land and nothing to clean up");
   });
 
   it("track D: a verify run's next steps keep the as-built side apart from the plan", async () => {
     await indexed();
-    const plan = ok(
-      await changesetCreateHandler({ name: "owner-page", rootPath })
-    );
+    const plan = ok(await changesetCreateHandler({ name: "owner-page", rootPath }));
     const h = harness();
-    h.changes.value = {
-      base: "abc1234def",
-      changed: new Set([OWNER_FILE, SERVICE_FILE, HELPERS_FILE]),
-      deleted: new Map(),
-      hunks: allLines(OWNER_FILE, SERVICE_FILE, HELPERS_FILE)
-    };
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
+    h.changes.value = { base: "abc1234def", changed: new Set([OWNER_FILE, SERVICE_FILE, HELPERS_FILE]), deleted: new Map(), hunks: allLines(OWNER_FILE, SERVICE_FILE, HELPERS_FILE) };
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     const next = result.next.join(" ");
-    expect(next).toContain(
-      "never the plan's element, and never copy plan elements here"
-    );
-    expect(next).toContain(
-      "Ask the user about cards you can't place, in one short list"
-    );
-    expect(next).toContain(
-      `changeset_verify with changeset: "${plan.id}" and against: {changeset: "${result.changeset.id}"}`
-    );
-    expect(next).toContain(
-      "the plan 'owner-page' lands (changeset_commit when the user asks), not this changeset"
-    );
+    expect(next).toContain("never the plan's element, and never copy plan elements here");
+    expect(next).toContain("Ask the user about cards you can't place, in one short list");
+    expect(next).toContain(`changeset_verify with changeset: "${plan.id}" and against: {changeset: "${result.changeset.id}"}`);
+    expect(next).toContain("the plan 'owner-page' lands (changeset_commit when the user asks), not this changeset");
     expect(next).toContain("the plan would need force");
     expect(next).not.toContain("changeset_brief");
     // Verify mode declares a verification record of the plan, with its scope (#1171).
     expect(result.changeset.purpose).toBe("verification");
     const record = await changesetOf(result.changeset.id);
-    expect(record).toMatchObject({
-      purpose: "verification",
-      verifies: plan.id,
-      scope: { since: "main", codeCommit: HEAD }
-    });
+    expect(record).toMatchObject({ purpose: "verification", verifies: plan.id, scope: { since: "main", codeCommit: HEAD } });
     expect((await changesetOf(plan.id)).purpose).toBe("plan");
   });
 
   it("never changes a plan's purpose: changeset naming a plan is refused, with what to pass instead (#2050)", async () => {
     await indexed();
-    const mine = ok(
-      await changesetCreateHandler({ name: "my-plan", rootPath })
-    );
+    const mine = ok(await changesetCreateHandler({ name: "my-plan", rootPath }));
     expect(mine.purpose).toBe("plan");
-    ok(
-      await modelAddHandler({
-        layer: "application",
-        type: "applicationcomponent",
-        name: "Owner Service",
-        attributes: { type: "internal" },
-        sourceFile: SERVICE_FILE,
-        sourceSymbol: "OwnerService",
-        sourceProvenance: "extracted",
-        rootPath
-      })
-    );
+    ok(await modelAddHandler({ layer: "application", type: "applicationcomponent", name: "Owner Service", attributes: { type: "internal" }, sourceFile: SERVICE_FILE, sourceSymbol: "OwnerService", sourceProvenance: "extracted", rootPath }));
     clearModelCache();
     const h = harness();
-    h.changes.value = {
-      base: "abc123",
-      changed: new Set([OWNER_FILE]),
-      deleted: new Map()
-    };
+    h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE]), deleted: new Map() };
     const handler = createCodebaseExtractHandler(h.deps);
     // A run, a run with since, a preview, a page read: each refused, none converting the plan.
-    for (const args of [
-      {},
-      { since: "main" },
-      { since: "main", preview: true },
-      { since: "main", intent: "verify" }
-    ]) {
-      const refused = fail(
-        await handler({ changeset: "my-plan", ...args, rootPath })
-      );
-      expect(refused.error).toContain(
-        "'my-plan' is a plan with 1 staged change(s)"
-      );
+    for (const args of [{}, { since: "main" }, { since: "main", preview: true }, { since: "main", intent: "verify" }]) {
+      const refused = fail(await handler({ changeset: "my-plan", ...args, rootPath }));
+      expect(refused.error).toContain("'my-plan' is a plan with 1 staged change(s)");
       expect(refused.error).toContain("would change its purpose");
     }
-    const withSince = fail(
-      await handler({ changeset: "my-plan", since: "main", rootPath })
-    );
-    expect(withSince.suggestions.join(" ")).toContain(
-      'pass plan: "my-plan" with since, and changeset: <a new changeset name>'
-    );
+    const withSince = fail(await handler({ changeset: "my-plan", since: "main", rootPath }));
+    expect(withSince.suggestions.join(" ")).toContain('pass plan: "my-plan" with since, and changeset: <a new changeset name>');
     const bootstrap = fail(await handler({ changeset: "my-plan", rootPath }));
-    expect(bootstrap.suggestions.join(" ")).toContain(
-      "pass changeset: <a changeset name that does not exist yet>"
-    );
+    expect(bootstrap.suggestions.join(" ")).toContain("pass changeset: <a changeset name that does not exist yet>");
     const after = await changesetOf(mine.id);
     expect(after).toMatchObject({ id: mine.id, purpose: "plan" });
     expect(after.verifies).toBeUndefined();
     expect(after.changes).toHaveLength(1);
-    expect(
-      existsSync(
-        join(rootPath, ".dr", "analyzers", "extract", `${mine.id}.json`)
-      )
-    ).toBe(false);
+    expect(existsSync(join(rootPath, ".dr", "analyzers", "extract", `${mine.id}.json`))).toBe(false);
 
     // What it says to pass works: the plan as plan, and a new name for the as-built record.
-    const verified = ok(
-      await handler({
-        plan: "my-plan",
-        changeset: "my-plan-as-built",
-        since: "main",
-        intent: "verify my-plan",
-        rootPath
-      })
-    );
-    expect(verified.changeset).toMatchObject({
-      name: "my-plan-as-built",
-      created: true,
-      purpose: "verification"
-    });
+    const verified = ok(await handler({ plan: "my-plan", changeset: "my-plan-as-built", since: "main", intent: "verify my-plan", rootPath }));
+    expect(verified.changeset).toMatchObject({ name: "my-plan-as-built", created: true, purpose: "verification" });
     // A verification record never lands: its base index stays out of git (the extraction summary travels) (#2298); a plan keeps them.
-    const ignored = (id: string) =>
-      join(rootPath, "documentation-robotics", "changesets", id, ".gitignore");
-    expect(await readFile(ignored(verified.changeset.id), "utf-8")).toBe(
-      "base-index.json\n"
-    );
+    const ignored = (id: string) => join(rootPath, "documentation-robotics", "changesets", id, ".gitignore");
+    expect(await readFile(ignored(verified.changeset.id), "utf-8")).toBe("base-index.json\n");
     expect(existsSync(ignored(mine.id))).toBe(false);
-    expect(await changesetOf(mine.id)).toMatchObject({
-      purpose: "plan",
-      changes: expect.any(Array)
-    });
+    expect(await changesetOf(mine.id)).toMatchObject({ purpose: "plan", changes: expect.any(Array) });
     // An empty changeset that says as-built is still the as-built side.
-    ok(
-      await changesetDiscardHandler({
-        changeset: verified.changeset.id,
-        confirm: true,
-        rootPath
-      })
-    );
-    ok(
-      await changesetCreateHandler({
-        name: "as-built-owner",
-        description: "as-built record",
-        rootPath
-      })
-    );
-    const asBuilt = ok(
-      await handler({ changeset: "as-built-owner", rootPath })
-    );
-    expect(asBuilt.changeset).toMatchObject({
-      name: "as-built-owner",
-      purpose: "bootstrap"
-    });
+    ok(await changesetDiscardHandler({ changeset: verified.changeset.id, confirm: true, rootPath }));
+    ok(await changesetCreateHandler({ name: "as-built-owner", description: "as-built record", rootPath }));
+    const asBuilt = ok(await handler({ changeset: "as-built-owner", rootPath }));
+    expect(asBuilt.changeset).toMatchObject({ name: "as-built-owner", purpose: "bootstrap" });
   });
 
   it("a read that finds cards and no changeset says the next step: codebase_extract again with the name and intent, a plan goes in plan (#2050)", async () => {
@@ -4565,59 +2625,32 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const handler = createRealCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath }));
     expect(first.changeset).toBeNull();
-    expect(first.message).toContain(
-      'call codebase_extract again with changeset: "extract-1111111" and intent'
-    );
-    expect(first.message).toContain(
-      "A plan you already have goes in plan, with since, never in changeset"
-    );
+    expect(first.message).toContain('call codebase_extract again with changeset: "extract-1111111" and intent');
+    expect(first.message).toContain("A plan you already have goes in plan, with since, never in changeset");
     const read = ok(await handler({ view: {}, rootPath }));
     expect(read.pending).toContain("No changeset yet");
-    expect(read.pending).toContain(
-      'codebase_extract again with changeset: "extract-1111111" and intent'
-    );
+    expect(read.pending).toContain('codebase_extract again with changeset: "extract-1111111" and intent');
     // The advised path is not refused: changeset_create with the run's name makes the as-built changeset (the waiting cards give it the run's purpose),
     // and a call that names it stages into it.
-    const made = ok(
-      await changesetCreateHandler({ name: "extract-1111111", rootPath })
-    );
-    const staged = await handler({
-      changeset: "extract-1111111",
-      intent: "extract the code",
-      rootPath
-    });
+    const made = ok(await changesetCreateHandler({ name: "extract-1111111", rootPath }));
+    const staged = await handler({ changeset: "extract-1111111", intent: "extract the code", rootPath });
     expect(staged.isError, JSON.stringify(staged)).toBeFalsy();
     expect(ok(staged).changeset.id).toBe(made.id);
   });
 
   it("track D: isExtractionChangeset tells an extraction changeset from a plan, waiting cards included", async () => {
     await indexed();
-    const plan = ok(
-      await changesetCreateHandler({ name: "owner-page", rootPath })
-    );
+    const plan = ok(await changesetCreateHandler({ name: "owner-page", rootPath }));
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
     const run = ok(await handler({ rootPath }));
     expect(await isExtractionChangeset(rootPath, run.changeset.id)).toBe(true);
-    expect(await isExtractionChangeset(rootPath, plan.id, "owner-page")).toBe(
-      false
-    );
+    expect(await isExtractionChangeset(rootPath, plan.id, "owner-page")).toBe(false);
 
-    h.changes.value = {
-      base: HEAD,
-      changed: new Set([SERVICE_FILE, HELPERS_FILE]),
-      deleted: new Map()
-    };
+    h.changes.value = { base: HEAD, changed: new Set([SERVICE_FILE, HELPERS_FILE]), deleted: new Map() };
     ok(await handler({ since: "HEAD", rootPath }));
-    const waiting = ok(
-      await changesetCreateHandler({
-        name: `extract-${HEAD.slice(0, 7)}+worktree`,
-        rootPath
-      })
-    );
-    expect(
-      await isExtractionChangeset(rootPath, waiting.id, waiting.name)
-    ).toBe(true);
+    const waiting = ok(await changesetCreateHandler({ name: `extract-${HEAD.slice(0, 7)}+worktree`, rootPath }));
+    expect(await isExtractionChangeset(rootPath, waiting.id, waiting.name)).toBe(true);
     expect(await isExtractionChangeset(rootPath, waiting.id)).toBe(false);
   });
 
@@ -4625,57 +2658,25 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     await indexed();
     const h = harness();
     const moduleFile = "src/utils/graphDegree.ts";
-    h.project.nodes.push({
-      label: "Module",
-      name: "graphDegree",
-      qualified_name: `${P}.src.utils.graphDegree`,
-      file_path: moduleFile,
-      start_line: 1,
-      end_line: 40,
-      source: ""
-    });
+    h.project.nodes.push({ label: "Module", name: "graphDegree", qualified_name: `${P}.src.utils.graphDegree`, file_path: moduleFile, start_line: 1, end_line: 40, source: "" });
     h.changes.value = {
       base: "abc123",
       changed: new Set([OWNER_FILE, moduleFile]),
       deleted: new Map([["src/utils/oldDegree.ts", moduleFile]]),
-      hunks: new Map([[moduleFile, [[12, 13]]]])
+      hunks: new Map([[moduleFile, [[12, 13]]]]),
     };
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
-    expect(
-      result.undecided.items.find((c: any) => c.label === "Module")
-    ).toBeUndefined();
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    expect(result.undecided.items.find((c: any) => c.label === "Module")).toBeUndefined();
   });
 
   it("keeps a class changedInRange when lines of its own changed, not only a changed member's", async () => {
     await indexed();
     const h = harness();
-    h.changes.value = {
-      base: "abc123",
-      changed: new Set([OWNER_FILE, HELPERS_FILE]),
-      deleted: new Map(),
-      hunks: new Map([
-        [
-          HELPERS_FILE,
-          [
-            [2, 2],
-            [5, 6]
-          ]
-        ]
-      ])
-    };
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
-    expect(
-      result.undecided.items.map((c: any) => [
-        c.symbol,
-        c.changedInRange ?? false
-      ])
-    ).toEqual([
+    h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE, HELPERS_FILE]), deleted: new Map(), hunks: new Map([[HELPERS_FILE, [[2, 2], [5, 6]]]]) };
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    expect(result.undecided.items.map((c: any) => [c.symbol, c.changedInRange ?? false])).toEqual([
       ["Helpers", true],
-      ["Helpers.format", true]
+      ["Helpers.format", true],
     ]);
   });
 });
@@ -4685,24 +2686,18 @@ describe("codebase_extract: rejecting relationships and files (#1095, #1097)", (
   const SLOW = 120_000;
   const WRONG = { source: HANDLER, predicate: "accesses", target: SCHEMA };
   const WRONG_KEY = `${HANDLER}::accesses::${SCHEMA}`;
-  const decisionsFile = () =>
-    join(rootPath, ".dr", "analyzers", "extract", "decisions.json");
+  const decisionsFile = () => join(rootPath, ".dr", "analyzers", "extract", "decisions.json");
 
   async function stagedChangesets() {
     clearModelCache();
     const model = await Model.load(rootPath);
-    return (await new StagingAreaManager(rootPath, model).list()).filter(
-      (c) => c.status === "staged"
-    );
+    return (await new StagingAreaManager(rootPath, model).list()).filter((c) => c.status === "staged");
   }
 
   async function land(id: string): Promise<void> {
     clearModelCache();
     const model = await Model.load(rootPath);
-    await new StagingAreaManager(rootPath, model).commit(model, id, {
-      validate: false,
-      force: true
-    });
+    await new StagingAreaManager(rootPath, model).commit(model, id, { validate: false, force: true });
     clearModelCache();
   }
 
@@ -4710,860 +2705,383 @@ describe("codebase_extract: rejecting relationships and files (#1095, #1097)", (
   function withDocsSite(h: Harness, pages = 25): void {
     for (let i = 0; i < pages; i++) {
       const file = `docs/site/Page${i}.java`;
-      h.project.nodes.push({
-        label: "Class",
-        name: `Page${i}`,
-        qualified_name: qnOf(file, `Page${i}`),
-        file_path: file,
-        start_line: 1,
-        end_line: 9,
-        source: `public class Page${i} {\n}`
-      });
+      h.project.nodes.push({ label: "Class", name: `Page${i}`, qualified_name: qnOf(file, `Page${i}`), file_path: file, start_line: 1, end_line: 9, source: `public class Page${i} {\n}` });
     }
   }
 
-  it(
-    "records a rejected relationship, unstages it, and later runs don't stage it",
-    async () => {
-      await indexed();
-      const h = harness();
-      const handler = createCodebaseExtractHandler(h.deps);
-      const first = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          rootPath
-        })
-      );
-      expect(await relationshipIds(first.changeset.id)).toContain(WRONG_KEY);
+  it("records a rejected relationship, unstages it, and later runs don't stage it", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    expect(await relationshipIds(first.changeset.id)).toContain(WRONG_KEY);
 
-      // A relationship nothing staged and the model doesn't have records nothing.
-      const bad = fail(
-        await handler({
-          reject: [
-            { relationship: { ...WRONG, predicate: "serves" }, reason: "x" }
-          ],
-          rootPath
-        })
-      );
-      expect(bad.error).toContain(`${HANDLER}::serves::${SCHEMA}`);
-      expect(existsSync(decisionsFile())).toBe(false);
-      // An item names exactly one of card, files and relationship.
-      expect(
-        fail(
-          await handler({
-            reject: [{ card: "Helpers", relationship: WRONG, reason: "x" }],
-            rootPath
-          })
-        ).error
-      ).toContain("names card and relationship");
-      expect(existsSync(decisionsFile())).toBe(false);
+    // A relationship nothing staged and the model doesn't have records nothing.
+    const bad = fail(await handler({ reject: [{ relationship: { ...WRONG, predicate: "serves" }, reason: "x" }], rootPath }));
+    expect(bad.error).toContain(`${HANDLER}::serves::${SCHEMA}`);
+    expect(existsSync(decisionsFile())).toBe(false);
+    // An item names exactly one of card, files and relationship.
+    expect(fail(await handler({ reject: [{ card: "Helpers", relationship: WRONG, reason: "x" }], rootPath })).error).toContain("names card and relationship");
+    expect(existsSync(decisionsFile())).toBe(false);
 
-      // A decision the caller sent is counted, not echoed; verbose lists it.
-      const rejected = ok(
-        await handler({
-          reject: [{ relationship: WRONG, reason: "the code never calls it" }],
-          verbose: true,
-          rootPath
-        })
-      );
-      expect(rejected.message).toContain("unstaged 1 relationship(s)");
-      expect(rejected.unstagedRelationships.items).toEqual([WRONG_KEY]);
-      expect(rejected.notRelationships).toMatchObject({
-        total: 1,
-        recorded: {
-          total: 1,
-          rejected: 1,
-          unstaged: 0,
-          items: [{ ...WRONG, how: "rejected" }]
-        }
-      });
-      expect(await relationshipIds(first.changeset.id)).not.toContain(
-        WRONG_KEY
-      );
-      const stored = JSON.parse(await readFile(decisionsFile(), "utf-8"));
-      expect(stored.notRelationships[WRONG_KEY]).toMatchObject({
-        ...WRONG,
-        how: "rejected",
-        reason: "the code never calls it"
-      });
+    // A decision the caller sent is counted, not echoed; verbose lists it.
+    const rejected = ok(await handler({ reject: [{ relationship: WRONG, reason: "the code never calls it" }], verbose: true, rootPath }));
+    expect(rejected.message).toContain("unstaged 1 relationship(s)");
+    expect(rejected.unstagedRelationships.items).toEqual([WRONG_KEY]);
+    expect(rejected.notRelationships).toMatchObject({ total: 1, recorded: { total: 1, rejected: 1, unstaged: 0, items: [{ ...WRONG, how: "rejected" }] } });
+    expect(await relationshipIds(first.changeset.id)).not.toContain(WRONG_KEY);
+    const stored = JSON.parse(await readFile(decisionsFile(), "utf-8"));
+    expect(stored.notRelationships[WRONG_KEY]).toMatchObject({ ...WRONG, how: "rejected", reason: "the code never calls it" });
 
-      clearModelCache();
-      const again = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          rootPath
-        })
-      );
-      expect(again.staged.relationships).toBe(0);
-      expect(again.notRelationships).toMatchObject({ total: 1, skipped: 1 });
-      expect(await relationshipIds(first.changeset.id)).not.toContain(
-        WRONG_KEY
-      );
-      // Kept for the project: a run into another changeset leaves it out too.
-      const other = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          changeset: "as-built-2",
-          rootPath
-        })
-      );
-      expect((await relationshipIds(other.changeset.id)).sort()).toEqual(
-        [`${OPERATION}::realizes::${HANDLER}`, INFERRED_TEST].sort()
-      );
+    clearModelCache();
+    const again = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    expect(again.staged.relationships).toBe(0);
+    expect(again.notRelationships).toMatchObject({ total: 1, skipped: 1 });
+    expect(await relationshipIds(first.changeset.id)).not.toContain(WRONG_KEY);
+    // Kept for the project: a run into another changeset leaves it out too.
+    const other = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], changeset: "as-built-2", rootPath }));
+    expect((await relationshipIds(other.changeset.id)).sort()).toEqual([`${OPERATION}::realizes::${HANDLER}`, INFERRED_TEST].sort());
 
-      // clearRejected forgets it by source::predicate::target.
-      expect(
-        ok(
-          await handler({
-            changeset: "as-built-2",
-            clearRejected: [WRONG_KEY],
-            rootPath
-          })
-        ).notRelationships
-      ).toMatchObject({ total: 0, cleared: 1 });
-      clearModelCache();
-      expect(
-        ok(
-          await handler({
-            acceptLinks: [{ all: true }],
-            acceptDeletes: [{ all: true }],
-            changeset: "as-built-2",
-            rootPath
-          })
-        ).staged.relationships
-      ).toBe(1);
-    },
-    SLOW
-  );
+    // clearRejected forgets it by source::predicate::target.
+    expect(ok(await handler({ changeset: "as-built-2", clearRejected: [WRONG_KEY], rootPath })).notRelationships).toMatchObject({ total: 0, cleared: 1 });
+    clearModelCache();
+    expect(ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], changeset: "as-built-2", rootPath })).staged.relationships).toBe(1);
+  }, SLOW);
 
-  it(
-    "rejects a test file's links as a group: files plus predicate (#1412)",
-    async () => {
-      await indexed();
-      const h = harness();
-      const handler = createCodebaseExtractHandler(h.deps);
-      const first = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          rootPath
-        })
-      );
-      expect(await relationshipIds(first.changeset.id)).toContain(
-        INFERRED_TEST
-      );
+  it("rejects a test file's links as a group: files plus predicate (#1412)", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    expect(await relationshipIds(first.changeset.id)).toContain(INFERRED_TEST);
 
-      // Nothing in that folder tests anything with another predicate; a typo records nothing.
-      expect(
-        fail(
-          await handler({
-            reject: [
-              { files: "src/nowhere/**", predicate: "tests", reason: "x" }
-            ],
-            rootPath
-          })
-        ).error
-      ).toContain("predicate: tests");
-      expect(
-        fail(
-          await handler({
-            reject: [
-              { files: TEST_FILE, predicate: "tests", card: "x", reason: "x" }
-            ],
-            rootPath
-          })
-        ).error
-      ).toContain("predicate");
-      expect(existsSync(decisionsFile())).toBe(false);
+    // Nothing in that folder tests anything with another predicate; a typo records nothing.
+    expect(fail(await handler({ reject: [{ files: "src/nowhere/**", predicate: "tests", reason: "x" }], rootPath })).error).toContain("predicate: tests");
+    expect(fail(await handler({ reject: [{ files: TEST_FILE, predicate: "tests", card: "x", reason: "x" }], rootPath })).error).toContain("predicate");
+    expect(existsSync(decisionsFile())).toBe(false);
 
-      const rejected = ok(
-        await handler({
-          reject: [
-            {
-              files: TEST_FILE,
-              predicate: "tests",
-              reason: "named the same, a different thing"
-            }
-          ],
-          verbose: true,
-          rootPath
-        })
-      );
-      expect(rejected.unstagedRelationships.items).toEqual([INFERRED_TEST]);
-      expect(await relationshipIds(first.changeset.id)).not.toContain(
-        INFERRED_TEST
-      );
-      const stored = JSON.parse(await readFile(decisionsFile(), "utf-8"));
-      expect(Object.keys(stored.notRelationships)).toEqual([INFERRED_TEST]);
-    },
-    SLOW
-  );
+    const rejected = ok(await handler({ reject: [{ files: TEST_FILE, predicate: "tests", reason: "named the same, a different thing" }], verbose: true, rootPath }));
+    expect(rejected.unstagedRelationships.items).toEqual([INFERRED_TEST]);
+    expect(await relationshipIds(first.changeset.id)).not.toContain(INFERRED_TEST);
+    const stored = JSON.parse(await readFile(decisionsFile(), "utf-8"));
+    expect(Object.keys(stored.notRelationships)).toEqual([INFERRED_TEST]);
+  }, SLOW);
 
-  it(
-    "review: a reject that names an end by UUID is keyed by the dotted id, unstaged, and skipped later",
-    async () => {
-      await indexed();
-      const h = harness();
-      const handler = createCodebaseExtractHandler(h.deps);
-      const first = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          rootPath
-        })
-      );
-      const handlerAdd = (await changesetOf(first.changeset.id)).changes.find(
-        (c) => c.type === "add" && c.elementId === HANDLER
-      )!;
-      const handlerUuid = (handlerAdd.after as { id?: string }).id!;
-      expect(handlerUuid).toBeTruthy();
-      expect(handlerUuid).not.toBe(HANDLER);
+  it("review: a reject that names an end by UUID is keyed by the dotted id, unstaged, and skipped later", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    const handlerAdd = (await changesetOf(first.changeset.id)).changes.find((c) => c.type === "add" && c.elementId === HANDLER)!;
+    const handlerUuid = (handlerAdd.after as { id?: string }).id!;
+    expect(handlerUuid).toBeTruthy();
+    expect(handlerUuid).not.toBe(HANDLER);
 
-      const rejected = ok(
-        await handler({
-          reject: [
-            {
-              relationship: { ...WRONG, source: handlerUuid },
-              reason: "not in the code"
-            }
-          ],
-          verbose: true,
-          rootPath
-        })
-      );
-      expect(rejected.unstagedRelationships.items).toEqual([WRONG_KEY]);
-      expect(rejected.notRelationships.recorded.items).toEqual([
-        { ...WRONG, how: "rejected" }
-      ]);
-      expect(await relationshipIds(first.changeset.id)).not.toContain(
-        WRONG_KEY
-      );
-      const stored = JSON.parse(await readFile(decisionsFile(), "utf-8"));
-      expect(Object.keys(stored.notRelationships)).toEqual([WRONG_KEY]);
+    const rejected = ok(await handler({ reject: [{ relationship: { ...WRONG, source: handlerUuid }, reason: "not in the code" }], verbose: true, rootPath }));
+    expect(rejected.unstagedRelationships.items).toEqual([WRONG_KEY]);
+    expect(rejected.notRelationships.recorded.items).toEqual([{ ...WRONG, how: "rejected" }]);
+    expect(await relationshipIds(first.changeset.id)).not.toContain(WRONG_KEY);
+    const stored = JSON.parse(await readFile(decisionsFile(), "utf-8"));
+    expect(Object.keys(stored.notRelationships)).toEqual([WRONG_KEY]);
 
-      clearModelCache();
-      const again = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          rootPath
-        })
-      );
-      expect(again.staged.relationships).toBe(0);
-      expect(again.notRelationships).toMatchObject({ total: 1, skipped: 1 });
-    },
-    SLOW
-  );
+    clearModelCache();
+    const again = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    expect(again.staged.relationships).toBe(0);
+    expect(again.notRelationships).toMatchObject({ total: 1, skipped: 1 });
+  }, SLOW);
 
-  it(
-    "records a relationship it staged that the agent unstaged, and later runs leave it out",
-    async () => {
-      await indexed();
-      const h = harness();
-      const handler = createCodebaseExtractHandler(h.deps);
-      const first = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          rootPath
-        })
-      );
-      expect(
-        (await storedRecord(first.changeset.id)).stagedRelationships.sort()
-      ).toEqual(
-        [`${OPERATION}::realizes::${HANDLER}`, WRONG_KEY, INFERRED_TEST].sort()
-      );
-      ok(await changesetUnstageHandler({ ...WRONG, rootPath }));
-      clearModelCache();
+  it("records a relationship it staged that the agent unstaged, and later runs leave it out", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    expect((await storedRecord(first.changeset.id)).stagedRelationships.sort()).toEqual([`${OPERATION}::realizes::${HANDLER}`, WRONG_KEY, INFERRED_TEST].sort());
+    ok(await changesetUnstageHandler({ ...WRONG, rootPath }));
+    clearModelCache();
 
-      const again = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          rootPath
-        })
-      );
-      expect(again.staged.relationships).toBe(0);
-      expect(again.notRelationships).toMatchObject({
-        total: 1,
-        skipped: 1,
-        recorded: { items: [{ ...WRONG, how: "unstaged" }] }
-      });
-      expect((await relationshipIds(first.changeset.id)).sort()).toEqual(
-        [`${OPERATION}::realizes::${HANDLER}`, INFERRED_TEST].sort()
-      );
-      expect(
-        (await storedRecord(first.changeset.id)).stagedRelationships.sort()
-      ).toEqual([`${OPERATION}::realizes::${HANDLER}`, INFERRED_TEST].sort());
+    const again = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    expect(again.staged.relationships).toBe(0);
+    expect(again.notRelationships).toMatchObject({ total: 1, skipped: 1, recorded: { items: [{ ...WRONG, how: "unstaged" }] } });
+    expect((await relationshipIds(first.changeset.id)).sort()).toEqual([`${OPERATION}::realizes::${HANDLER}`, INFERRED_TEST].sort());
+    expect((await storedRecord(first.changeset.id)).stagedRelationships.sort()).toEqual([`${OPERATION}::realizes::${HANDLER}`, INFERRED_TEST].sort());
 
-      const third = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          rootPath
-        })
-      );
-      expect(third.staged.relationships).toBe(0);
-      expect(third.notRelationships).toMatchObject({ total: 1, skipped: 1 });
-      expect(third.notRelationships.recorded).toBeUndefined();
+    const third = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    expect(third.staged.relationships).toBe(0);
+    expect(third.notRelationships).toMatchObject({ total: 1, skipped: 1 });
+    expect(third.notRelationships.recorded).toBeUndefined();
 
-      // Unstaging an element drops its relationships with it: that says nothing about them.
-      ok(await changesetUnstageHandler({ elementId: OPERATION, rootPath }));
-      clearModelCache();
-      const fourth = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          rootPath
-        })
-      );
-      expect(fourth.notRelationships.total).toBe(1);
-    },
-    SLOW
-  );
+    // Unstaging an element drops its relationships with it: that says nothing about them.
+    ok(await changesetUnstageHandler({ elementId: OPERATION, rootPath }));
+    clearModelCache();
+    const fourth = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    expect(fourth.notRelationships.total).toBe(1);
+  }, SLOW);
 
-  it(
-    "drops an unstaged relationship's decision when its changeset is discarded",
-    async () => {
-      await indexed();
-      const h = harness();
-      const handler = createCodebaseExtractHandler(h.deps);
-      const first = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          rootPath
-        })
-      );
-      ok(await changesetUnstageHandler({ ...WRONG, rootPath }));
-      clearModelCache();
-      expect(
-        ok(
-          await handler({
-            acceptLinks: [{ all: true }],
-            acceptDeletes: [{ all: true }],
-            rootPath
-          })
-        ).notRelationships.total
-      ).toBe(1);
-      ok(
-        await changesetDiscardHandler({
-          changesetId: first.changeset.id,
-          confirm: true,
-          rootPath
-        })
-      );
-      clearModelCache();
-      const fresh = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          changeset: "as-built-2",
-          rootPath
-        })
-      );
-      expect(fresh.staged.relationships).toBe(3);
-      expect(fresh.notRelationships).toBeUndefined();
-    },
-    SLOW
-  );
+  it("drops an unstaged relationship's decision when its changeset is discarded", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    ok(await changesetUnstageHandler({ ...WRONG, rootPath }));
+    clearModelCache();
+    expect(ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath })).notRelationships.total).toBe(1);
+    ok(await changesetDiscardHandler({ changesetId: first.changeset.id, confirm: true, rootPath }));
+    clearModelCache();
+    const fresh = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], changeset: "as-built-2", rootPath }));
+    expect(fresh.staged.relationships).toBe(3);
+    expect(fresh.notRelationships).toBeUndefined();
+  }, SLOW);
 
-  it(
-    "makes no changeset on unchanged code after landing without a relationship it had staged",
-    async () => {
-      await indexed();
-      const h = harness();
-      const handler = createCodebaseExtractHandler(h.deps);
-      const first = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          rootPath
-        })
-      );
-      // Unstaged and landed with no run in between: the next run still records it.
-      ok(await changesetUnstageHandler({ ...WRONG, rootPath }));
-      await land(first.changeset.id);
-      expect(await stagedChangesets()).toEqual([]);
+  it("makes no changeset on unchanged code after landing without a relationship it had staged", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    // Unstaged and landed with no run in between: the next run still records it.
+    ok(await changesetUnstageHandler({ ...WRONG, rootPath }));
+    await land(first.changeset.id);
+    expect(await stagedChangesets()).toEqual([]);
 
-      const rerun = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          rootPath
-        })
-      );
-      expect(rerun.changeset).toBeNull();
-      expect(rerun.staged).toMatchObject({
-        adds: 0,
-        updates: 0,
-        relationships: 0
-      });
-      expect(rerun.notRelationships).toMatchObject({
-        total: 1,
-        skipped: 1,
-        recorded: { items: [{ ...WRONG, how: "unstaged" }] }
-      });
-      expect(await stagedChangesets()).toEqual([]);
-      // It stays decided once its changeset has landed, and the landed record doesn't record it again.
-      const again = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          rootPath
-        })
-      );
-      expect(again.changeset).toBeNull();
-      expect(again.notRelationships).toMatchObject({ total: 1, skipped: 1 });
-      expect(again.notRelationships.recorded).toBeUndefined();
-    },
-    SLOW
-  );
+    const rerun = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    expect(rerun.changeset).toBeNull();
+    expect(rerun.staged).toMatchObject({ adds: 0, updates: 0, relationships: 0 });
+    expect(rerun.notRelationships).toMatchObject({ total: 1, skipped: 1, recorded: { items: [{ ...WRONG, how: "unstaged" }] } });
+    expect(await stagedChangesets()).toEqual([]);
+    // It stays decided once its changeset has landed, and the landed record doesn't record it again.
+    const again = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    expect(again.changeset).toBeNull();
+    expect(again.notRelationships).toMatchObject({ total: 1, skipped: 1 });
+    expect(again.notRelationships.recorded).toBeUndefined();
+  }, SLOW);
 
-  it(
-    "makes no changeset on unchanged code after a rejected relationship's changeset lands",
-    async () => {
-      await indexed();
-      const h = harness();
-      const handler = createCodebaseExtractHandler(h.deps);
-      const first = ok(await handler({ rootPath }));
-      ok(
-        await handler({
-          reject: [{ relationship: WRONG, reason: "not in the code" }],
-          rootPath
-        })
-      );
-      await land(first.changeset.id);
+  it("makes no changeset on unchanged code after a rejected relationship's changeset lands", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ rootPath }));
+    ok(await handler({ reject: [{ relationship: WRONG, reason: "not in the code" }], rootPath }));
+    await land(first.changeset.id);
 
-      const rerun = ok(await handler({ rootPath }));
-      expect(rerun.changeset).toBeNull();
-      expect(rerun.staged.relationships).toBe(0);
-      expect(rerun.notRelationships).toMatchObject({ total: 1, skipped: 1 });
-      expect(await stagedChangesets()).toEqual([]);
-    },
-    SLOW
-  );
+    const rerun = ok(await handler({ rootPath }));
+    expect(rerun.changeset).toBeNull();
+    expect(rerun.staged.relationships).toBe(0);
+    expect(rerun.notRelationships).toMatchObject({ total: 1, skipped: 1 });
+    expect(await stagedChangesets()).toEqual([]);
+  }, SLOW);
 
-  it(
-    "rejects every undecided card in the files a path or glob names",
-    async () => {
-      await indexed();
-      const h = harness();
-      withDocsSite(h);
-      const handler = createCodebaseExtractHandler(h.deps);
-      const first = ok(await handler({ rootPath }));
-      expect(first.undecided.total).toBe(28);
+  it("rejects every undecided card in the files a path or glob names", async () => {
+    await indexed();
+    const h = harness();
+    withDocsSite(h);
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ rootPath }));
+    expect(first.undecided.total).toBe(28);
 
-      // A call in which no pattern matches a card is refused and records nothing.
-      const bad = fail(
-        await handler({
-          reject: [
-            { files: "nope/**", reason: "x" },
-            { files: "barcut.html", reason: "y" }
-          ],
-          rootPath
-        })
-      );
-      expect(bad.error).toContain("'nope/**'");
-      expect(bad.error).toContain("'barcut.html'");
-      expect(bad.error).toContain("Nothing was recorded");
-      expect(existsSync(decisionsFile())).toBe(false);
+    // A call in which no pattern matches a card is refused and records nothing.
+    const bad = fail(await handler({ reject: [{ files: "nope/**", reason: "x" }, { files: "barcut.html", reason: "y" }], rootPath }));
+    expect(bad.error).toContain("'nope/**'");
+    expect(bad.error).toContain("'barcut.html'");
+    expect(bad.error).toContain("Nothing was recorded");
+    expect(existsSync(decisionsFile())).toBe(false);
 
-      const rejected = ok(
-        await handler({
-          reject: [
-            { files: "docs/**", reason: "the docs site" },
-            { files: "src/util/Helpers.java", reason: "a helper" }
-          ],
-          rootPath
-        })
-      );
-      expect(rejected.notElements).toMatchObject({
-        total: 27,
-        recorded: { total: 27 }
-      });
-      const rerun = ok(await handler({ rootPath }));
-      expect(rerun.undecided.items.map((c: any) => c.symbol)).toEqual([
-        "OwnerService"
-      ]);
-      expect(rerun.notElements).toMatchObject({ total: 27, skipped: 27 });
+    const rejected = ok(await handler({ reject: [{ files: "docs/**", reason: "the docs site" }, { files: "src/util/Helpers.java", reason: "a helper" }], rootPath }));
+    expect(rejected.notElements).toMatchObject({ total: 27, recorded: { total: 27 } });
+    const rerun = ok(await handler({ rootPath }));
+    expect(rerun.undecided.items.map((c: any) => c.symbol)).toEqual(["OwnerService"]);
+    expect(rerun.notElements).toMatchObject({ total: 27, skipped: 27 });
 
-      // A bare folder works as well as a glob.
-      ok(await handler({ clearRejected: true, rootPath }));
-      expect(ok(await handler({ rootPath })).undecided.total).toBe(28);
-      expect(
-        ok(
-          await handler({
-            reject: [{ files: "docs/site/", reason: "the docs site" }],
-            rootPath
-          })
-        ).notElements.total
-      ).toBe(25);
-    },
-    SLOW
-  );
+    // A bare folder works as well as a glob.
+    ok(await handler({ clearRejected: true, rootPath }));
+    expect(ok(await handler({ rootPath })).undecided.total).toBe(28);
+    expect(ok(await handler({ reject: [{ files: "docs/site/", reason: "the docs site" }], rootPath })).notElements.total).toBe(25);
+  }, SLOW);
 
-  it(
-    "#1213: a reject item that names nothing is reported and the other items are recorded",
-    async () => {
-      await indexed();
-      const h = harness();
-      withDocsSite(h);
-      const handler = createCodebaseExtractHandler(h.deps);
-      expect(ok(await handler({ rootPath })).undecided.total).toBe(28);
+  it("#1213: a reject item that names nothing is reported and the other items are recorded", async () => {
+    await indexed();
+    const h = harness();
+    withDocsSite(h);
+    const handler = createCodebaseExtractHandler(h.deps);
+    expect(ok(await handler({ rootPath })).undecided.total).toBe(28);
 
-      const mixed = ok(
-        await handler({
-          reject: [
-            { files: "docs/**", reason: "the docs site" },
-            { files: "barcut.html", reason: "a page" },
-            { card: "Helpers", reason: "a static utility" },
-            { files: "*.js", reason: "scripts" },
-            { card: "NoSuchThing", reason: "x" },
-            {
-              relationship: {
-                source: "a.b.c",
-                predicate: "uses",
-                target: "d.e.f"
-              },
-              reason: "not there"
-            }
-          ],
-          rootPath
-        })
-      );
-      // The two that apply are recorded: 25 docs cards and the Helpers card.
-      expect(mixed.notElements).toMatchObject({
-        total: 26,
-        recorded: { total: 26 }
-      });
-      expect(mixed.notRelationships).toBeUndefined();
-      // The four that name nothing are listed by their place in the call, with why.
-      expect(mixed.notApplied).toBeUndefined();
-      expect(mixed.reject).toMatchObject({
-        total: 6,
-        counts: { recorded: 2, "no-match": 2, unknown: 2 },
-        attentionTotal: 4
-      });
-      expect(
-        mixed.reject.attention.map((p: any) => [p.index, p.status, p.item])
-      ).toEqual([
-        [1, "no-match", "files: barcut.html"],
-        [3, "no-match", "files: *.js"],
-        [4, "unknown", "card: NoSuchThing"],
-        [5, "unknown", "relationship: a.b.c::uses::d.e.f"]
-      ]);
-      for (const p of mixed.reject.attention) expect(p.reason).toBeTruthy();
-      expect(mixed.message).toContain(
-        "Recorded 2 of 6 reject item(s); 4 named nothing"
-      );
-      const recorded = JSON.parse(await readFile(decisionsFile(), "utf-8"));
-      expect(Object.keys(recorded.notElements)).toHaveLength(26);
+    const mixed = ok(
+      await handler({
+        reject: [
+          { files: "docs/**", reason: "the docs site" },
+          { files: "barcut.html", reason: "a page" },
+          { card: "Helpers", reason: "a static utility" },
+          { files: "*.js", reason: "scripts" },
+          { card: "NoSuchThing", reason: "x" },
+          { relationship: { source: "a.b.c", predicate: "uses", target: "d.e.f" }, reason: "not there" },
+        ],
+        rootPath,
+      })
+    );
+    // The two that apply are recorded: 25 docs cards and the Helpers card.
+    expect(mixed.notElements).toMatchObject({ total: 26, recorded: { total: 26 } });
+    expect(mixed.notRelationships).toBeUndefined();
+    // The four that name nothing are listed by their place in the call, with why.
+    expect(mixed.notApplied).toBeUndefined();
+    expect(mixed.reject).toMatchObject({ total: 6, counts: { recorded: 2, "no-match": 2, unknown: 2 }, attentionTotal: 4 });
+    expect(mixed.reject.attention.map((p: any) => [p.index, p.status, p.item])).toEqual([
+      [1, "no-match", "files: barcut.html"],
+      [3, "no-match", "files: *.js"],
+      [4, "unknown", "card: NoSuchThing"],
+      [5, "unknown", "relationship: a.b.c::uses::d.e.f"],
+    ]);
+    for (const p of mixed.reject.attention) expect(p.reason).toBeTruthy();
+    expect(mixed.message).toContain("Recorded 2 of 6 reject item(s); 4 named nothing");
+    const recorded = JSON.parse(await readFile(decisionsFile(), "utf-8"));
+    expect(Object.keys(recorded.notElements)).toHaveLength(26);
 
-      // The rerun leaves out what was recorded.
-      const rerun = ok(await handler({ rootPath }));
-      expect(rerun.notElements).toMatchObject({ total: 26, skipped: 26 });
-      expect(rerun.notApplied).toBeUndefined();
-      expect(rerun.reject).toBeUndefined();
+    // The rerun leaves out what was recorded.
+    const rerun = ok(await handler({ rootPath }));
+    expect(rerun.notElements).toMatchObject({ total: 26, skipped: 26 });
+    expect(rerun.notApplied).toBeUndefined();
+    expect(rerun.reject).toBeUndefined();
 
-      // Items that did nothing are never dropped: each of 150 is accounted for by its index, the
-      // first 50 in full (limit) and the rest by position under their reason.
-      const many = ok(
-        await handler({
-          reject: [
-            { card: "OwnerService", reason: "wiring" },
-            ...Array.from({ length: 150 }, (_, i) => ({
-              files: `missing-${i}/**`,
-              reason: "x"
-            }))
-          ],
-          rootPath
-        })
-      );
-      const everyIndex = Array.from({ length: 150 }, (_, i) => i + 1);
-      expect(many.reject).toMatchObject({
-        total: 151,
-        counts: { recorded: 1, "no-match": 150 },
-        attentionTotal: 150
-      });
-      expect(many.reject.attention).toHaveLength(50);
-      expect(many.reject.attentionNotListed.count).toBe(100);
-      expect(
-        [
-          ...many.reject.attention.map((p: any) => p.index),
-          ...many.reject.attentionNotListed.groups.flatMap((g: any) =>
-            g.items.map((i: any) => i.index)
-          )
-        ].sort((a: number, b: number) => a - b)
-      ).toEqual(everyIndex);
-      expect(
-        many.reject.attentionNotListed.groups.every(
-          (g: any) => g.status === "no-match"
-        )
-      ).toBe(true);
-      expect(many.notElements.recorded.total).toBe(1);
+    // Items that did nothing are never dropped: each of 150 is accounted for by its index, the
+    // first 50 in full (limit) and the rest by position under their reason.
+    const many = ok(
+      await handler({
+        reject: [{ card: "OwnerService", reason: "wiring" }, ...Array.from({ length: 150 }, (_, i) => ({ files: `missing-${i}/**`, reason: "x" }))],
+        rootPath,
+      })
+    );
+    const everyIndex = Array.from({ length: 150 }, (_, i) => i + 1);
+    expect(many.reject).toMatchObject({ total: 151, counts: { recorded: 1, "no-match": 150 }, attentionTotal: 150 });
+    expect(many.reject.attention).toHaveLength(50);
+    expect(many.reject.attentionNotListed.count).toBe(100);
+    expect(
+      [...many.reject.attention.map((p: any) => p.index), ...many.reject.attentionNotListed.groups.flatMap((g: any) => g.items.map((i: any) => i.index))].sort((a: number, b: number) => a - b)
+    ).toEqual(everyIndex);
+    expect(many.reject.attentionNotListed.groups.every((g: any) => g.status === "no-match")).toBe(true);
+    expect(many.notElements.recorded.total).toBe(1);
 
-      // limit gives every one in full.
-      const full = ok(
-        await handler({
-          reject: [
-            { card: "Helpers.format", reason: "a helper" },
-            ...Array.from({ length: 150 }, (_, i) => ({
-              files: `missing-${i}/**`,
-              reason: "x"
-            }))
-          ],
-          limit: 150,
-          rootPath
-        })
-      );
-      expect(full.reject.attention.map((p: any) => p.index)).toEqual(
-        everyIndex
-      );
-      expect(full.reject.attentionNotListed).toBeUndefined();
-    },
-    SLOW
-  );
+    // limit gives every one in full.
+    const full = ok(await handler({ reject: [{ card: "Helpers.format", reason: "a helper" }, ...Array.from({ length: 150 }, (_, i) => ({ files: `missing-${i}/**`, reason: "x" }))], limit: 150, rootPath }));
+    expect(full.reject.attention.map((p: any) => p.index)).toEqual(everyIndex);
+    expect(full.reject.attentionNotListed).toBeUndefined();
+  }, SLOW);
 
-  it(
-    "suggests .cbmignore for the few folders most undecided cards come from",
-    async () => {
-      await indexed();
-      const h = harness();
-      withDocsSite(h);
-      // A page that holds the 28 cards: grouped cards (more than a page) get the group step in its place.
-      const result = ok(
-        await createCodebaseExtractHandler(h.deps)({ pageSize: 50, rootPath })
-      );
-      expect(result.ignoreCandidates).toEqual({
-        folders: [{ folder: "docs/", cards: 25 }],
-        cards: 25,
-        of: 28
-      });
-      const hint = result.next.find((s: string) => s.includes(".cbmignore"));
-      expect(hint).toContain("docs/ (25)");
-      expect(hint).toContain('reject: [{files: "docs/**", reason}]');
-      // The developer's lines are committed, so every checkout indexes the same files (#1300 review).
-      expect(hint).toContain("git add -f .cbmignore");
-      // Right after the step that says which changeset is active, before the cards are decided.
-      expect(result.next.indexOf(hint)).toBe(1);
+  it("suggests .cbmignore for the few folders most undecided cards come from", async () => {
+    await indexed();
+    const h = harness();
+    withDocsSite(h);
+    // A page that holds the 28 cards: grouped cards (more than a page) get the group step in its place.
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ pageSize: 50, rootPath }));
+    expect(result.ignoreCandidates).toEqual({ folders: [{ folder: "docs/", cards: 25 }], cards: 25, of: 28 });
+    const hint = result.next.find((s: string) => s.includes(".cbmignore"));
+    expect(hint).toContain("docs/ (25)");
+    expect(hint).toContain('reject: [{files: "docs/**", reason}]');
+    // The developer's lines are committed, so every checkout indexes the same files (#1300 review).
+    expect(hint).toContain("git add -f .cbmignore");
+    // Right after the step that says which changeset is active, before the cards are decided.
+    expect(result.next.indexOf(hint)).toBe(1);
 
-      // A handful of cards gets no suggestion.
-      const few = harness();
-      withDocsSite(few, 3);
-      const small = ok(
-        await createCodebaseExtractHandler(few.deps)({
-          changeset: "as-built-2",
-          rootPath
-        })
-      );
-      expect(small.ignoreCandidates).toBeUndefined();
-      expect(small.next.some((s: string) => s.includes(".cbmignore"))).toBe(
-        false
-      );
-    },
-    SLOW
-  );
+    // A handful of cards gets no suggestion.
+    const few = harness();
+    withDocsSite(few, 3);
+    const small = ok(await createCodebaseExtractHandler(few.deps)({ changeset: "as-built-2", rootPath }));
+    expect(small.ignoreCandidates).toBeUndefined();
+    expect(small.next.some((s: string) => s.includes(".cbmignore"))).toBe(false);
+  }, SLOW);
 
-  it(
-    "previews a long range without staging or recording, and says how far a run reaches with narrower options",
-    async () => {
-      await indexed();
-      const h = harness();
-      const changedFiles = [
-        CONTROLLER_FILE,
-        OWNER_FILE,
-        SERVICE_FILE,
-        HELPERS_FILE,
-        TEST_FILE
-      ];
-      h.changes.value = {
-        base: "abc123",
-        changed: new Set(changedFiles),
-        deleted: new Map(),
-        hunks: allLines(...changedFiles)
-      };
-      h.deps.rangeSize = (_root, base) => {
-        expect(base).toBe("abc123");
-        return {
-          commits: 127,
-          steps: [
-            {
-              ref: "a".repeat(40),
-              commitsBack: 10,
-              files: new Set([OWNER_FILE])
-            },
-            {
-              ref: "b".repeat(40),
-              commitsBack: 25,
-              files: new Set([OWNER_FILE, SERVICE_FILE])
-            }
-          ]
-        };
-      };
-      const handler = createCodebaseExtractHandler(h.deps);
-
-      // A preview may carry reject (#1322): checked like any reject, and nothing is recorded.
-      expect(
-        fail(
-          await handler({
-            since: "main",
-            preview: true,
-            reject: [{ card: "x", reason: "y" }],
-            rootPath
-          })
-        ).error
-      ).toContain("Nothing was recorded");
-
-      // A preview counts what the agent's decisions would stage: with none, nothing (Tier 0 only suggests, #1492).
-      const bare = ok(
-        await createRealCodebaseExtractHandler(h.deps)({
-          since: "main",
-          preview: true,
-          rootPath
-        })
-      );
-      expect(bare.wouldStage).toMatchObject({ adds: 0, relationships: 0 });
-      const preview = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          since: "main",
-          preview: true,
-          confirm: true,
-          decide: [
-            { where: { suggestedBy: "." }, as: "suggestion", reason: "accept" }
-          ],
-          rootPath
-        })
-      );
-      expect(preview.preview).toBe(true);
-      expect(preview.message).toContain("nothing was staged or recorded");
-      expect(preview.wouldStage).toMatchObject({ adds: 5, relationships: 3 });
-      expect(preview.undecided.total).toBe(3);
-      expect(preview.range).toEqual({
+  it("previews a long range without staging or recording, and says how far a run reaches with narrower options", async () => {
+    await indexed();
+    const h = harness();
+    const changedFiles = [CONTROLLER_FILE, OWNER_FILE, SERVICE_FILE, HELPERS_FILE, TEST_FILE];
+    h.changes.value = { base: "abc123", changed: new Set(changedFiles), deleted: new Map(), hunks: allLines(...changedFiles) };
+    h.deps.rangeSize = (_root, base) => {
+      expect(base).toBe("abc123");
+      return {
         commits: 127,
-        changedFiles: 5,
-        cards: 3,
-        long: true,
-        narrower: [
-          { since: "a".repeat(12), commitsBack: 10, estimatedCards: 0 },
-          { since: "b".repeat(12), commitsBack: 25, estimatedCards: 1 }
-        ]
-      });
-      expect(preview.next.join(" ")).toContain(
-        `"${"b".repeat(12)}" (the last 25 commits, about 1 cards)`
-      );
-      expect(await stagedChangesets()).toEqual([]);
-      expect(existsSync(PENDING())).toBe(false);
-      expect(existsSync(decisionsFile())).toBe(false);
-
-      // The run itself goes ahead, and says how far it reached.
-      const run = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          since: "main",
-          rootPath
-        })
-      );
-      expect(run.staged.adds).toBe(5);
-      expect(run.range).toMatchObject({ commits: 127, long: true });
-      expect(run.next[1]).toContain("reaches back 127 commit(s)");
-      expect(run.next[1]).toContain("preview: true");
-
-      // A short range says nothing about its length, and its narrower ranges aren't worked out.
-      let wanted: boolean | undefined;
-      h.deps.rangeSize = (_root, _base, wantSteps) => {
-        wanted = wantSteps?.(3);
-        return { commits: 3, steps: [] };
+        steps: [
+          { ref: "a".repeat(40), commitsBack: 10, files: new Set([OWNER_FILE]) },
+          { ref: "b".repeat(40), commitsBack: 25, files: new Set([OWNER_FILE, SERVICE_FILE]) },
+        ],
       };
-      const short = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          since: "main",
-          changeset: "short",
-          rootPath
-        })
-      );
-      expect(short.range).toBeUndefined();
-      expect(wanted).toBe(false);
-      // A preview of the same range does want them.
-      ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          since: "main",
-          changeset: "short-2",
-          preview: true,
-          rootPath
-        })
-      );
-      expect(wanted).toBe(true);
-    },
-    SLOW
-  );
+    };
+    const handler = createCodebaseExtractHandler(h.deps);
 
-  it(
-    "measures a range with git: its commits, and narrower ranges with the files they change",
-    async () => {
-      const repo = join(rootPath, "repo");
-      await mkdir(join(repo, "src"), { recursive: true });
-      const env = {
-        ...process.env,
-        GIT_AUTHOR_NAME: "t",
-        GIT_AUTHOR_EMAIL: "t@example.test",
-        GIT_COMMITTER_NAME: "t",
-        GIT_COMMITTER_EMAIL: "t@example.test"
-      };
-      const git = (...args: string[]) => {
-        const r = spawnSync("git", args, { cwd: repo, env, encoding: "utf-8" });
-        if (r.status !== 0) throw new Error(r.stderr);
-        return r.stdout.trim();
-      };
-      git("init", "-q", "-b", "main");
-      await writeFile(join(repo, "src", "base.ts"), "export const base = 0;\n");
+    // A preview may carry reject (#1322): checked like any reject, and nothing is recorded.
+    expect(fail(await handler({ since: "main", preview: true, reject: [{ card: "x", reason: "y" }], rootPath })).error).toContain("Nothing was recorded");
+
+    // A preview counts what the agent's decisions would stage: with none, nothing (Tier 0 only suggests, #1492).
+    const bare = ok(await createRealCodebaseExtractHandler(h.deps)({ since: "main", preview: true, rootPath }));
+    expect(bare.wouldStage).toMatchObject({ adds: 0, relationships: 0 });
+    const preview = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], since: "main", preview: true, confirm: true, decide: [{ where: { suggestedBy: "." }, as: "suggestion", reason: "accept" }], rootPath }));
+    expect(preview.preview).toBe(true);
+    expect(preview.message).toContain("nothing was staged or recorded");
+    expect(preview.wouldStage).toMatchObject({ adds: 5, relationships: 3 });
+    expect(preview.undecided.total).toBe(3);
+    expect(preview.range).toEqual({
+      commits: 127,
+      changedFiles: 5,
+      cards: 3,
+      long: true,
+      narrower: [
+        { since: "a".repeat(12), commitsBack: 10, estimatedCards: 0 },
+        { since: "b".repeat(12), commitsBack: 25, estimatedCards: 1 },
+      ],
+    });
+    expect(preview.next.join(" ")).toContain(`"${"b".repeat(12)}" (the last 25 commits, about 1 cards)`);
+    expect(await stagedChangesets()).toEqual([]);
+    expect(existsSync(PENDING())).toBe(false);
+    expect(existsSync(decisionsFile())).toBe(false);
+
+    // The run itself goes ahead, and says how far it reached.
+    const run = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], since: "main", rootPath }));
+    expect(run.staged.adds).toBe(5);
+    expect(run.range).toMatchObject({ commits: 127, long: true });
+    expect(run.next[1]).toContain("reaches back 127 commit(s)");
+    expect(run.next[1]).toContain("preview: true");
+
+    // A short range says nothing about its length, and its narrower ranges aren't worked out.
+    let wanted: boolean | undefined;
+    h.deps.rangeSize = (_root, _base, wantSteps) => {
+      wanted = wantSteps?.(3);
+      return { commits: 3, steps: [] };
+    };
+    const short = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], since: "main", changeset: "short", rootPath }));
+    expect(short.range).toBeUndefined();
+    expect(wanted).toBe(false);
+    // A preview of the same range does want them.
+    ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], since: "main", changeset: "short-2", preview: true, rootPath }));
+    expect(wanted).toBe(true);
+  }, SLOW);
+
+  it("measures a range with git: its commits, and narrower ranges with the files they change", async () => {
+    const repo = join(rootPath, "repo");
+    await mkdir(join(repo, "src"), { recursive: true });
+    const env = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.test", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.test" };
+    const git = (...args: string[]) => {
+      const r = spawnSync("git", args, { cwd: repo, env, encoding: "utf-8" });
+      if (r.status !== 0) throw new Error(r.stderr);
+      return r.stdout.trim();
+    };
+    git("init", "-q", "-b", "main");
+    await writeFile(join(repo, "src", "base.ts"), "export const base = 0;\n");
+    git("add", ".");
+    git("commit", "-q", "-m", "base");
+    const base = git("rev-parse", "HEAD");
+    for (let i = 1; i <= 12; i++) {
+      await writeFile(join(repo, "src", `f${i}.ts`), `export const f${i} = ${i};\n`);
       git("add", ".");
-      git("commit", "-q", "-m", "base");
-      const base = git("rev-parse", "HEAD");
-      for (let i = 1; i <= 12; i++) {
-        await writeFile(
-          join(repo, "src", `f${i}.ts`),
-          `export const f${i} = ${i};\n`
-        );
-        git("add", ".");
-        git("commit", "-q", "-m", `c${i}`);
-      }
-      await writeFile(join(repo, "src", "wip.ts"), "export const wip = 1;\n");
+      git("commit", "-q", "-m", `c${i}`);
+    }
+    await writeFile(join(repo, "src", "wip.ts"), "export const wip = 1;\n");
 
-      const size = rangeSize(await realpath(repo), base)!;
-      expect(size.commits).toBe(12);
-      expect(size.steps.map((s) => s.commitsBack)).toEqual([10]);
-      // The last 10 commits added f3..f12; the uncommitted file is in every range.
-      expect([...size.steps[0].files].sort()).toEqual(
-        [
-          ...Array.from({ length: 10 }, (_, i) => `src/f${i + 3}.ts`),
-          "src/wip.ts"
-        ].sort()
-      );
-      expect(rangeSize(await realpath(repo), "no-such-ref")).toBeNull();
-      // The commits are counted first; the narrower ranges only when the caller wants them.
-      const asked: number[] = [];
-      expect(
-        rangeSize(
-          await realpath(repo),
-          base,
-          (commits) => (asked.push(commits), false)
-        )
-      ).toEqual({ commits: 12, steps: [] });
-      expect(asked).toEqual([12]);
-    },
-    SLOW
-  );
+    const size = rangeSize(await realpath(repo), base)!;
+    expect(size.commits).toBe(12);
+    expect(size.steps.map((s) => s.commitsBack)).toEqual([10]);
+    // The last 10 commits added f3..f12; the uncommitted file is in every range.
+    expect([...size.steps[0].files].sort()).toEqual([...Array.from({ length: 10 }, (_, i) => `src/f${i + 3}.ts`), "src/wip.ts"].sort());
+    expect(rangeSize(await realpath(repo), "no-such-ref")).toBeNull();
+    // The commits are counted first; the narrower ranges only when the caller wants them.
+    const asked: number[] = [];
+    expect(rangeSize(await realpath(repo), base, (commits) => (asked.push(commits), false))).toEqual({ commits: 12, steps: [] });
+    expect(asked).toEqual([12]);
+  }, SLOW);
 });
 
 /**
@@ -5573,114 +3091,33 @@ describe("codebase_extract: rejecting relationships and files (#1095, #1097)", (
  * `cbm_name` the stored name.
  */
 function infraProject(): FakeProject {
-  const node = (
-    label: string,
-    qn: string,
-    searchName: string,
-    stored: string,
-    file = "",
-    lines?: [number, number]
-  ): FakeNode => ({
+  const node = (label: string, qn: string, searchName: string, stored: string, file = "", lines?: [number, number]): FakeNode => ({
     label,
     name: searchName,
     cbm_name: stored,
     qualified_name: qn,
     file_path: file,
-    ...(lines ? { start_line: lines[0], end_line: lines[1] } : {})
+    ...(lines ? { start_line: lines[0], end_line: lines[1] } : {}),
   });
   return {
     nodes: [
-      node(
-        "Table",
-        `${P}.db.h2.schema.owners`,
-        "owners",
-        "owners",
-        "db/h2/schema.sql",
-        [1, 5]
-      ),
-      node(
-        "Table",
-        `${P}.db.mysql.schema.owners`,
-        "owners",
-        "owners",
-        "db/mysql/schema.sql",
-        [1, 5]
-      ),
-      node(
-        "Resource",
-        `${P}.compose::compose/Service/-/db`,
-        "compose::compose/Service/-/db",
-        "Service/db",
-        "compose.yml",
-        [3, 9]
-      ),
-      node(
-        "Resource",
-        `${P}.compose.override::compose/Service/-/db`,
-        "override::compose/Service/-/db",
-        "Service/db",
-        "compose.override.yml",
-        [3, 6]
-      ),
-      node(
-        "Resource",
-        `${P}.compose::compose/Service/-/backend`,
-        "compose::compose/Service/-/backend",
-        "Service/backend",
-        "compose.yml",
-        [10, 20]
-      ),
-      node(
-        "Resource",
-        `${P}.k8s.web.yml::apps/Deployment/-/web`,
-        "yml::apps/Deployment/-/web",
-        "Deployment/web",
-        "k8s/web.yml",
-        [12, 40]
-      ),
-      node(
-        "Resource",
-        `${P}.k8s.web.yml::core/Service/-/web`,
-        "yml::core/Service/-/web",
-        "Service/web",
-        "k8s/web.yml",
-        [1, 10]
-      ),
-      node(
-        "Resource",
-        `${P}.k8s.web.yml::core/Secret/-/creds`,
-        "yml::core/Secret/-/creds",
-        "Secret/creds",
-        "k8s/web.yml",
-        [42, 50]
-      ),
+      node("Table", `${P}.db.h2.schema.owners`, "owners", "owners", "db/h2/schema.sql", [1, 5]),
+      node("Table", `${P}.db.mysql.schema.owners`, "owners", "owners", "db/mysql/schema.sql", [1, 5]),
+      node("Resource", `${P}.compose::compose/Service/-/db`, "compose::compose/Service/-/db", "Service/db", "compose.yml", [3, 9]),
+      node("Resource", `${P}.compose.override::compose/Service/-/db`, "override::compose/Service/-/db", "Service/db", "compose.override.yml", [3, 6]),
+      node("Resource", `${P}.compose::compose/Service/-/backend`, "compose::compose/Service/-/backend", "Service/backend", "compose.yml", [10, 20]),
+      node("Resource", `${P}.k8s.web.yml::apps/Deployment/-/web`, "yml::apps/Deployment/-/web", "Deployment/web", "k8s/web.yml", [12, 40]),
+      node("Resource", `${P}.k8s.web.yml::core/Service/-/web`, "yml::core/Service/-/web", "Service/web", "k8s/web.yml", [1, 10]),
+      node("Resource", `${P}.k8s.web.yml::core/Secret/-/creds`, "yml::core/Secret/-/creds", "Secret/creds", "k8s/web.yml", [42, 50]),
       node("Image", "__image__postgres", "__image__postgres", "postgres"),
-      node(
-        "Image",
-        "__image__mcr.microsoft.com/devcontainers/java",
-        "com/devcontainers/java",
-        "mcr.microsoft.com/devcontainers/java"
-      ),
+      node("Image", "__image__mcr.microsoft.com/devcontainers/java", "com/devcontainers/java", "mcr.microsoft.com/devcontainers/java"),
       node("Process", "__process__git", "__process__git", "git"),
-      node(
-        "Process",
-        "__process__<dynamic>",
-        "__process__<dynamic>",
-        "<dynamic>"
-      )
+      node("Process", "__process__<dynamic>", "__process__<dynamic>", "<dynamic>"),
     ],
     edges: [
-      {
-        type: "DEPENDS_ON",
-        from: `${P}.compose::compose/Service/-/backend`,
-        to: `${P}.compose::compose/Service/-/db`
-      },
-      {
-        type: "INFRA_MAPS",
-        from: `${P}.k8s.web.yml::core/Service/-/web`,
-        to: `${P}.k8s.web.yml::apps/Deployment/-/web`
-      }
-    ]
+      { type: "DEPENDS_ON", from: `${P}.compose::compose/Service/-/backend`, to: `${P}.compose::compose/Service/-/db` },
+      { type: "INFRA_MAPS", from: `${P}.k8s.web.yml::core/Service/-/web`, to: `${P}.k8s.web.yml::apps/Deployment/-/web` },
+    ],
   };
 }
 
@@ -5689,344 +3126,163 @@ describe("codebase_extract: decisions after landing, orphans, and waiting cards"
   const WRONG = { source: HANDLER, predicate: "accesses", target: SCHEMA };
   const WRONG_KEY = `${HANDLER}::accesses::${SCHEMA}`;
   const SKETCH_KEY = decisionKey(TEST_FILE, "OwnerTests.testShowOwner");
-  const decisions = async () =>
-    JSON.parse(
-      await readFile(
-        join(rootPath, ".dr", "analyzers", "extract", "decisions.json"),
-        "utf-8"
-      )
-    );
+  const decisions = async () => JSON.parse(await readFile(join(rootPath, ".dr", "analyzers", "extract", "decisions.json"), "utf-8"));
 
   async function land(id: string) {
     clearModelCache();
     const model = await Model.load(rootPath);
-    const result = await new StagingAreaManager(rootPath, model).commit(
-      model,
-      id,
-      { validate: false, force: true }
-    );
+    const result = await new StagingAreaManager(rootPath, model).commit(model, id, { validate: false, force: true });
     clearModelCache();
     return result;
   }
 
-  it(
-    "an element it staged, unstaged and landed without, is recorded by the next run and stays decided",
-    async () => {
-      await indexed();
-      const handler = createCodebaseExtractHandler(harness().deps);
-      const first = ok(await handler({ rootPath }));
-      // Unstaged and landed with no run in between.
-      ok(await changesetUnstageHandler({ elementId: TEST_SKETCH, rootPath }));
-      await land(first.changeset.id);
+  it("an element it staged, unstaged and landed without, is recorded by the next run and stays decided", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    const first = ok(await handler({ rootPath }));
+    // Unstaged and landed with no run in between.
+    ok(await changesetUnstageHandler({ elementId: TEST_SKETCH, rootPath }));
+    await land(first.changeset.id);
 
-      const rerun = ok(await handler({ rootPath }));
-      expect(rerun.staged.adds).toBe(0);
-      expect(rerun.notElements).toMatchObject({ total: 1, skipped: 1 });
-      expect(rerun.notElements.recorded.items).toEqual([
-        { symbol: "OwnerTests.testShowOwner", file: TEST_FILE, how: "unstaged" }
-      ]);
-      expect((await decisions()).notElements[SKETCH_KEY]).toMatchObject({
-        how: "unstaged",
-        changesetId: first.changeset.id
-      });
-      expect((await decisions()).notElements[SKETCH_KEY].reason).toContain(
-        "landed without it"
-      );
+    const rerun = ok(await handler({ rootPath }));
+    expect(rerun.staged.adds).toBe(0);
+    expect(rerun.notElements).toMatchObject({ total: 1, skipped: 1 });
+    expect(rerun.notElements.recorded.items).toEqual([{ symbol: "OwnerTests.testShowOwner", file: TEST_FILE, how: "unstaged" }]);
+    expect((await decisions()).notElements[SKETCH_KEY]).toMatchObject({ how: "unstaged", changesetId: first.changeset.id });
+    expect((await decisions()).notElements[SKETCH_KEY].reason).toContain("landed without it");
 
-      // Still decided on the run after, and the landed record doesn't record it again.
-      const again = ok(await handler({ rootPath }));
-      expect(again.staged.adds).toBe(0);
-      expect(again.notElements).toMatchObject({ total: 1, skipped: 1 });
-      expect(again.notElements.recorded).toBeUndefined();
-    },
-    SLOW
-  );
+    // Still decided on the run after, and the landed record doesn't record it again.
+    const again = ok(await handler({ rootPath }));
+    expect(again.staged.adds).toBe(0);
+    expect(again.notElements).toMatchObject({ total: 1, skipped: 1 });
+    expect(again.notElements.recorded).toBeUndefined();
+  }, SLOW);
 
-  it(
-    "an element unstaged and recorded while staged stays decided once its changeset lands",
-    async () => {
-      await indexed();
-      const handler = createCodebaseExtractHandler(harness().deps);
-      const first = ok(await handler({ rootPath }));
-      ok(await changesetUnstageHandler({ elementId: TEST_SKETCH, rootPath }));
-      clearModelCache();
-      expect(
-        ok(await handler({ rootPath })).notElements.recorded.items
-      ).toHaveLength(1);
-      await land(first.changeset.id);
+  it("an element unstaged and recorded while staged stays decided once its changeset lands", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    const first = ok(await handler({ rootPath }));
+    ok(await changesetUnstageHandler({ elementId: TEST_SKETCH, rootPath }));
+    clearModelCache();
+    expect(ok(await handler({ rootPath })).notElements.recorded.items).toHaveLength(1);
+    await land(first.changeset.id);
 
-      // Before landings kept it, this run dropped the decision and staged the element again.
-      const rerun = ok(await handler({ rootPath }));
-      expect(rerun.staged.adds).toBe(0);
-      expect(rerun.notElements).toMatchObject({ total: 1, skipped: 1 });
-      expect(rerun.notElements.recorded).toBeUndefined();
-    },
-    SLOW
-  );
+    // Before landings kept it, this run dropped the decision and staged the element again.
+    const rerun = ok(await handler({ rootPath }));
+    expect(rerun.staged.adds).toBe(0);
+    expect(rerun.notElements).toMatchObject({ total: 1, skipped: 1 });
+    expect(rerun.notElements.recorded).toBeUndefined();
+  }, SLOW);
 
-  it(
-    "drops an unstaged element's decision when its changeset is discarded",
-    async () => {
-      await indexed();
-      const handler = createCodebaseExtractHandler(harness().deps);
-      const first = ok(await handler({ rootPath }));
-      ok(await changesetUnstageHandler({ elementId: TEST_SKETCH, rootPath }));
-      clearModelCache();
-      expect(ok(await handler({ rootPath })).notElements.total).toBe(1);
-      ok(
-        await changesetDiscardHandler({
-          changesetId: first.changeset.id,
-          confirm: true,
-          rootPath
-        })
-      );
-      clearModelCache();
-      const fresh = ok(await handler({ changeset: "as-built-2", rootPath }));
-      expect(fresh.notElements).toBeUndefined();
-      expect(
-        (await changesetOf(fresh.changeset.id)).changes.some(
-          (c) => c.type === "add" && c.elementId === TEST_SKETCH
-        )
-      ).toBe(true);
-    },
-    SLOW
-  );
+  it("drops an unstaged element's decision when its changeset is discarded", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    const first = ok(await handler({ rootPath }));
+    ok(await changesetUnstageHandler({ elementId: TEST_SKETCH, rootPath }));
+    clearModelCache();
+    expect(ok(await handler({ rootPath })).notElements.total).toBe(1);
+    ok(await changesetDiscardHandler({ changesetId: first.changeset.id, confirm: true, rootPath }));
+    clearModelCache();
+    const fresh = ok(await handler({ changeset: "as-built-2", rootPath }));
+    expect(fresh.notElements).toBeUndefined();
+    expect((await changesetOf(fresh.changeset.id)).changes.some((c) => c.type === "add" && c.elementId === TEST_SKETCH)).toBe(true);
+  }, SLOW);
 
-  it(
-    "keeps a rejected relationship when its changeset is discarded, and the next run doesn't stage it again",
-    async () => {
-      await indexed();
-      const handler = createCodebaseExtractHandler(harness().deps);
-      const first = ok(await handler({ rootPath }));
-      ok(
-        await handler({
-          reject: [{ relationship: WRONG, reason: "not in the code" }],
-          rootPath
-        })
-      );
-      // Both ends now live nowhere: not in the base, and their changeset is gone.
-      ok(
-        await changesetDiscardHandler({
-          changesetId: first.changeset.id,
-          confirm: true,
-          rootPath
-        })
-      );
-      clearModelCache();
+  it("keeps a rejected relationship when its changeset is discarded, and the next run doesn't stage it again", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    const first = ok(await handler({ rootPath }));
+    ok(await handler({ reject: [{ relationship: WRONG, reason: "not in the code" }], rootPath }));
+    // Both ends now live nowhere: not in the base, and their changeset is gone.
+    ok(await changesetDiscardHandler({ changesetId: first.changeset.id, confirm: true, rootPath }));
+    clearModelCache();
 
-      const fresh = ok(await handler({ changeset: "as-built-2", rootPath }));
-      expect(fresh.notRelationships).toMatchObject({ total: 1, skipped: 1 });
-      expect(await relationshipIds(fresh.changeset.id)).not.toContain(
-        WRONG_KEY
-      );
-      expect((await decisions()).notRelationships[WRONG_KEY]).toMatchObject({
-        how: "rejected"
-      });
-    },
-    SLOW
-  );
+    const fresh = ok(await handler({ changeset: "as-built-2", rootPath }));
+    expect(fresh.notRelationships).toMatchObject({ total: 1, skipped: 1 });
+    expect(await relationshipIds(fresh.changeset.id)).not.toContain(WRONG_KEY);
+    expect((await decisions()).notRelationships[WRONG_KEY]).toMatchObject({ how: "rejected" });
+  }, SLOW);
 
-  it(
-    "keeps a rejected relationship when one of its ends is unstaged",
-    async () => {
-      await indexed();
-      const handler = createCodebaseExtractHandler(harness().deps);
-      ok(await handler({ rootPath }));
-      ok(
-        await handler({
-          reject: [{ relationship: WRONG, reason: "not in the code" }],
-          rootPath
-        })
-      );
-      ok(await changesetUnstageHandler({ elementId: SCHEMA, rootPath }));
-      clearModelCache();
+  it("keeps a rejected relationship when one of its ends is unstaged", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    ok(await handler({ rootPath }));
+    ok(await handler({ reject: [{ relationship: WRONG, reason: "not in the code" }], rootPath }));
+    ok(await changesetUnstageHandler({ elementId: SCHEMA, rootPath }));
+    clearModelCache();
 
-      const rerun = ok(await handler({ rootPath }));
-      expect(rerun.notRelationships).toMatchObject({ total: 1 });
-      expect((await decisions()).notRelationships[WRONG_KEY]).toMatchObject({
-        how: "rejected"
-      });
-    },
-    SLOW
-  );
+    const rerun = ok(await handler({ rootPath }));
+    expect(rerun.notRelationships).toMatchObject({ total: 1 });
+    expect((await decisions()).notRelationships[WRONG_KEY]).toMatchObject({ how: "rejected" });
+  }, SLOW);
 
-  it(
-    "keeps an unstaged relationship whose changeset landed outside this process (a stale cached model)",
-    async () => {
-      await indexed();
-      const handler = createCodebaseExtractHandler(harness().deps);
-      const first = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          rootPath
-        })
-      );
-      ok(await changesetUnstageHandler({ ...WRONG, rootPath }));
-      clearModelCache();
-      expect(
-        ok(
-          await handler({
-            acceptLinks: [{ all: true }],
-            acceptDeletes: [{ all: true }],
-            rootPath
-          })
-        ).notRelationships.recorded.items
-      ).toEqual([{ ...WRONG, how: "unstaged" }]);
-      // The viewer or the CLI lands it: the MCP model cache still holds the model from before.
-      const elsewhere = await Model.load(rootPath, { lazyLoad: false });
-      await new StagingAreaManager(rootPath, elsewhere).commit(
-        elsewhere,
-        first.changeset.id,
-        { validate: false, force: true }
-      );
+  it("keeps an unstaged relationship whose changeset landed outside this process (a stale cached model)", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    const first = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    ok(await changesetUnstageHandler({ ...WRONG, rootPath }));
+    clearModelCache();
+    expect(ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath })).notRelationships.recorded.items).toEqual([{ ...WRONG, how: "unstaged" }]);
+    // The viewer or the CLI lands it: the MCP model cache still holds the model from before.
+    const elsewhere = await Model.load(rootPath, { lazyLoad: false });
+    await new StagingAreaManager(rootPath, elsewhere).commit(elsewhere, first.changeset.id, { validate: false, force: true });
 
-      ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          rootPath
-        })
-      );
-      expect((await decisions()).notRelationships[WRONG_KEY]).toMatchObject({
-        how: "unstaged",
-        changesetId: first.changeset.id
-      });
-    },
-    SLOW
-  );
+    ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    expect((await decisions()).notRelationships[WRONG_KEY]).toMatchObject({ how: "unstaged", changesetId: first.changeset.id });
+  }, SLOW);
 
-  it(
-    "records an unstaged relationship whose changeset landed outside this process with no run between",
-    async () => {
-      await indexed();
-      const handler = createCodebaseExtractHandler(harness().deps);
-      const first = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          rootPath
-        })
-      );
-      ok(await changesetUnstageHandler({ ...WRONG, rootPath }));
-      // The viewer or the CLI lands it before any run records the unstage. The MCP server's cached
-      // model is the one from before the landing: its ends live only in the landed changeset.
-      const elsewhere = await Model.load(rootPath, { lazyLoad: false });
-      await new StagingAreaManager(rootPath, elsewhere).commit(
-        elsewhere,
-        first.changeset.id,
-        { validate: false, force: true }
-      );
+  it("records an unstaged relationship whose changeset landed outside this process with no run between", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    const first = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    ok(await changesetUnstageHandler({ ...WRONG, rootPath }));
+    // The viewer or the CLI lands it before any run records the unstage. The MCP server's cached
+    // model is the one from before the landing: its ends live only in the landed changeset.
+    const elsewhere = await Model.load(rootPath, { lazyLoad: false });
+    await new StagingAreaManager(rootPath, elsewhere).commit(elsewhere, first.changeset.id, { validate: false, force: true });
 
-      const rerun = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          rootPath
-        })
-      );
-      expect((await decisions()).notRelationships?.[WRONG_KEY]).toMatchObject({
-        how: "unstaged",
-        changesetId: first.changeset.id
-      });
-      if (rerun.changeset)
-        expect(await relationshipIds(rerun.changeset.id)).not.toContain(
-          WRONG_KEY
-        );
-    },
-    SLOW
-  );
+    const rerun = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    expect((await decisions()).notRelationships?.[WRONG_KEY]).toMatchObject({ how: "unstaged", changesetId: first.changeset.id });
+    if (rerun.changeset) expect(await relationshipIds(rerun.changeset.id)).not.toContain(WRONG_KEY);
+  }, SLOW);
 
-  it(
-    "drops an unstaged relationship once its changeset has landed and an end is deleted from the model",
-    async () => {
-      await indexed();
-      const handler = createCodebaseExtractHandler(harness().deps);
-      const first = ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          rootPath
-        })
-      );
-      ok(await changesetUnstageHandler({ ...WRONG, rootPath }));
-      await land(first.changeset.id);
-      expect(
-        ok(
-          await handler({
-            acceptLinks: [{ all: true }],
-            acceptDeletes: [{ all: true }],
-            rootPath
-          })
-        ).notRelationships.total
-      ).toBe(1);
+  it("drops an unstaged relationship once its changeset has landed and an end is deleted from the model", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    const first = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    ok(await changesetUnstageHandler({ ...WRONG, rootPath }));
+    await land(first.changeset.id);
+    expect(ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath })).notRelationships.total).toBe(1);
 
-      // A later change deletes its target from the model.
-      clearModelCache();
-      const drop = ok(
-        await changesetCreateHandler({ name: "drop-owner-schema", rootPath })
-      );
-      ok(await modelDeleteHandler({ id: SCHEMA, force: true, rootPath }));
-      await land(drop.id);
+    // A later change deletes its target from the model.
+    clearModelCache();
+    const drop = ok(await changesetCreateHandler({ name: "drop-owner-schema", rootPath }));
+    ok(await modelDeleteHandler({ id: SCHEMA, force: true, rootPath }));
+    await land(drop.id);
 
-      ok(
-        await handler({
-          acceptLinks: [{ all: true }],
-          acceptDeletes: [{ all: true }],
-          rootPath
-        })
-      );
-      expect((await decisions()).notRelationships?.[WRONG_KEY]).toBeUndefined();
-    },
-    SLOW
-  );
+    ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    expect((await decisions()).notRelationships?.[WRONG_KEY]).toBeUndefined();
+  }, SLOW);
 
-  it(
-    "keeps a relationship decision whose ends are in the base model",
-    async () => {
-      await indexed();
-      const handler = createCodebaseExtractHandler(harness().deps);
-      const first = ok(await handler({ rootPath }));
-      ok(
-        await handler({
-          reject: [{ relationship: WRONG, reason: "not in the code" }],
-          rootPath
-        })
-      );
-      await land(first.changeset.id);
-      const rerun = ok(await handler({ rootPath }));
-      expect(rerun.notRelationships).toMatchObject({ total: 1 });
-      expect((await decisions()).notRelationships[WRONG_KEY]).toMatchObject({
-        how: "rejected"
-      });
-    },
-    SLOW
-  );
+  it("keeps a relationship decision whose ends are in the base model", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    const first = ok(await handler({ rootPath }));
+    ok(await handler({ reject: [{ relationship: WRONG, reason: "not in the code" }], rootPath }));
+    await land(first.changeset.id);
+    const rerun = ok(await handler({ rootPath }));
+    expect(rerun.notRelationships).toMatchObject({ total: 1 });
+    expect((await decisions()).notRelationships[WRONG_KEY]).toMatchObject({ how: "rejected" });
+  }, SLOW);
 
   /** A run that stages nothing (a since run over the service file), and the changeset the agent makes for its cards. */
-  async function waitingCardsInAChangeset(
-    handler: ReturnType<typeof createCodebaseExtractHandler>,
-    h: Harness
-  ) {
-    h.changes.value = {
-      base: HEAD,
-      changed: new Set([SERVICE_FILE]),
-      deleted: new Map(),
-      hunks: allLines(SERVICE_FILE)
-    };
+  async function waitingCardsInAChangeset(handler: ReturnType<typeof createCodebaseExtractHandler>, h: Harness) {
+    h.changes.value = { base: HEAD, changed: new Set([SERVICE_FILE]), deleted: new Map(), hunks: allLines(SERVICE_FILE) };
     // purpose: reconcile says what a since run at an unstamped model is (by the rule it is a verification record, #1370).
-    const run = ok(
-      await handler({ since: "HEAD", purpose: "reconcile", rootPath })
-    );
+    const run = ok(await handler({ since: "HEAD", purpose: "reconcile", rootPath }));
     expect(run.changeset).toBeNull();
     const name = `extract-${HEAD.slice(0, 7)}+worktree`;
-    const created = ok(
-      await changesetCreateHandler({
-        name,
-        description: "The agent's own words",
-        rootPath
-      })
-    );
+    const created = ok(await changesetCreateHandler({ name, description: "The agent's own words", rootPath }));
     // A since run with no plan active: the changeset the agent makes for its cards is a reconcile (#1171).
     expect(created.purpose).toBe("reconcile");
     const card = run.undecided.items[0];
@@ -6038,82 +3294,49 @@ describe("codebase_extract: decisions after landing, orphans, and waiting cards"
         sourceFile: card.file,
         sourceSymbol: card.symbol,
         sourceProvenance: "extracted",
-        rootPath
+        rootPath,
       })
     );
     clearModelCache();
     return { name, id: created.id as string };
   }
 
-  it(
-    "keeps a created changeset extraction's when its waiting cards go stale, so landing it stamps the manifest",
-    async () => {
-      await indexed();
-      const h = harness();
-      const handler = createCodebaseExtractHandler(h.deps);
-      const { name, id } = await waitingCardsInAChangeset(handler, h);
-      expect(await isExtractionChangeset(rootPath, id, name)).toBe(true);
+  it("keeps a created changeset extraction's when its waiting cards go stale, so landing it stamps the manifest", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const { name, id } = await waitingCardsInAChangeset(handler, h);
+    expect(await isExtractionChangeset(rootPath, id, name)).toBe(true);
 
-      // The waiting cards were read at another commit: the next run removes them.
-      const waiting = JSON.parse(await readFile(PENDING(), "utf-8"));
-      await writeFile(
-        PENDING(),
-        JSON.stringify({ ...waiting, gitHead: "2".repeat(40) })
-      );
-      h.changes.value = null;
-      ok(await handler({ changeset: "elsewhere", rootPath }));
-      expect(existsSync(PENDING())).toBe(false);
+    // The waiting cards were read at another commit: the next run removes them.
+    const waiting = JSON.parse(await readFile(PENDING(), "utf-8"));
+    await writeFile(PENDING(), JSON.stringify({ ...waiting, gitHead: "2".repeat(40) }));
+    h.changes.value = null;
+    ok(await handler({ changeset: "elsewhere", rootPath }));
+    expect(existsSync(PENDING())).toBe(false);
 
-      expect(await storedRecord(id)).toMatchObject({
-        changesetId: id,
-        changesetName: name,
-        cards: [],
-        staged: []
-      });
-      expect(await isExtractionChangeset(rootPath, id, name)).toBe(true);
-      expect(
-        await extractionOrigin(rootPath, {
-          id,
-          name,
-          description: "The agent's own words"
-        })
-      ).toMatchObject({ asBuilt: true });
-      const landed = await land(id);
-      expect(landed.reconciled).toMatchObject({
-        changeset: name,
-        changeset_id: id
-      });
-    },
-    SLOW
-  );
+    expect(await storedRecord(id)).toMatchObject({ changesetId: id, changesetName: name, cards: [], staged: [] });
+    expect(await isExtractionChangeset(rootPath, id, name)).toBe(true);
+    expect(await extractionOrigin(rootPath, { id, name, description: "The agent's own words" })).toMatchObject({ asBuilt: true });
+    const landed = await land(id);
+    expect(landed.reconciled).toMatchObject({ changeset: name, changeset_id: id });
+  }, SLOW);
 
-  it(
-    "keeps a created changeset extraction's when another run's waiting cards replace its own",
-    async () => {
-      await indexed();
-      const h = harness();
-      const handler = createCodebaseExtractHandler(h.deps);
-      const { name, id } = await waitingCardsInAChangeset(handler, h);
+  it("keeps a created changeset extraction's when another run's waiting cards replace its own", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const { name, id } = await waitingCardsInAChangeset(handler, h);
 
-      // A run under another name that stages nothing writes its own waiting cards.
-      h.changes.value = {
-        base: HEAD,
-        changed: new Set([HELPERS_FILE]),
-        deleted: new Map()
-      };
-      const other = ok(
-        await handler({ since: "HEAD", changeset: "another-run", rootPath })
-      );
-      expect(other.changeset).toBeNull();
-      expect(JSON.parse(await readFile(PENDING(), "utf-8")).changesetName).toBe(
-        "another-run"
-      );
+    // A run under another name that stages nothing writes its own waiting cards.
+    h.changes.value = { base: HEAD, changed: new Set([HELPERS_FILE]), deleted: new Map() };
+    const other = ok(await handler({ since: "HEAD", changeset: "another-run", rootPath }));
+    expect(other.changeset).toBeNull();
+    expect(JSON.parse(await readFile(PENDING(), "utf-8")).changesetName).toBe("another-run");
 
-      expect(await isExtractionChangeset(rootPath, id, name)).toBe(true);
-      expect((await land(id)).reconciled).toMatchObject({ changeset_id: id });
-    },
-    SLOW
-  );
+    expect(await isExtractionChangeset(rootPath, id, name)).toBe(true);
+    expect((await land(id)).reconciled).toMatchObject({ changeset_id: id });
+  }, SLOW);
 });
 
 describe("codebase_extract infrastructure (#1081)", () => {
@@ -6127,72 +3350,36 @@ describe("codebase_extract infrastructure (#1081)", () => {
     await indexed();
     const h = harness();
     h.project = infraProject();
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        acceptLinks: [{ all: true }],
-        acceptDeletes: [{ all: true }],
-        rootPath
-      })
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
 
     const changeset = await changesetOf(result.changeset.id);
-    const adds = new Map(
-      changeset.changes
-        .filter((c) => c.type === "add")
-        .map((c) => [c.elementId, c.after as any])
-    );
+    const adds = new Map(changeset.changes.filter((c) => c.type === "add").map((c) => [c.elementId, c.after as any]));
     expect([...adds.keys()].sort()).toEqual(
-      [
-        TABLE,
-        DB,
-        BACKEND,
-        WORKLOAD,
-        "technology.artifact.postgres",
-        "technology.artifact.mcr-microsoft-com-devcontainers-java",
-        "technology.artifact.secret-creds"
-      ].sort()
+      [TABLE, DB, BACKEND, WORKLOAD, "technology.artifact.postgres", "technology.artifact.mcr-microsoft-com-devcontainers-java", "technology.artifact.secret-creds"].sort()
     );
     // Declared in two files, staged once with both locations.
     expect(adds.get(TABLE).attributes).toEqual({ collectionType: "TABLE" });
     expect(adds.get(TABLE).source_reference.locations).toEqual([
       { file: "db/h2/schema.sql", symbol: "owners" },
-      { file: "db/mysql/schema.sql", symbol: "owners" }
+      { file: "db/mysql/schema.sql", symbol: "owners" },
     ]);
     expect(adds.get(DB).name).toBe("Service/db");
     expect(adds.get(DB).attributes).toEqual({ nodeType: "container" });
-    expect(
-      adds.get(DB).source_reference.locations.map((l: any) => l.file)
-    ).toEqual(["compose.override.yml", "compose.yml"]);
-    expect(adds.get("technology.artifact.postgres").attributes).toEqual({
-      artifactType: "container-image"
-    });
-    expect(
-      adds.get("technology.artifact.postgres").source_reference
-    ).toBeUndefined();
+    expect(adds.get(DB).source_reference.locations.map((l: any) => l.file)).toEqual(["compose.override.yml", "compose.yml"]);
+    expect(adds.get("technology.artifact.postgres").attributes).toEqual({ artifactType: "container-image" });
+    expect(adds.get("technology.artifact.postgres").source_reference).toBeUndefined();
     // A Kubernetes Secret is configuration deployed with the workloads.
-    expect(adds.get("technology.artifact.secret-creds").attributes).toEqual({
-      artifactType: "configuration"
-    });
-    expect(
-      adds.get("technology.artifact.secret-creds").source_reference.locations
-    ).toEqual([{ file: "k8s/web.yml", symbol: "Secret/creds" }]);
+    expect(adds.get("technology.artifact.secret-creds").attributes).toEqual({ artifactType: "configuration" });
+    expect(adds.get("technology.artifact.secret-creds").source_reference.locations).toEqual([{ file: "k8s/web.yml", symbol: "Secret/creds" }]);
 
     // A Kubernetes Service and a program need an attribute the graph doesn't give.
-    const needs = result.undecided.items.filter(
-      (c: any) => c.kind === "needs-attributes"
-    );
-    expect(needs.map((c: any) => c.proposed.id).sort()).toEqual(
-      [K8S_SERVICE, "technology.systemsoftware.git"].sort()
-    );
+    const needs = result.undecided.items.filter((c: any) => c.kind === "needs-attributes");
+    expect(needs.map((c: any) => c.proposed.id).sort()).toEqual([K8S_SERVICE, "technology.systemsoftware.git"].sort());
     // A program named at run time is not an element.
-    expect(result.undecided.items.map((c: any) => c.symbol)).not.toContain(
-      "<dynamic>"
-    );
+    expect(result.undecided.items.map((c: any) => c.symbol)).not.toContain("<dynamic>");
 
     // compose depends_on between two staged nodes; INFRA_MAPS waits for the technology service.
-    const rels = changeset.changes
-      .filter((c) => c.type === "relationship-add")
-      .map((c) => c.elementId);
+    const rels = changeset.changes.filter((c) => c.type === "relationship-add").map((c) => c.elementId);
     expect(rels).toEqual([`${BACKEND}::depends-on::${DB}`]);
   });
 
@@ -6201,13 +3388,7 @@ describe("codebase_extract infrastructure (#1081)", () => {
     const h = harness();
     h.project = infraProject();
     const handler = createCodebaseExtractHandler(h.deps);
-    const first = ok(
-      await handler({
-        acceptLinks: [{ all: true }],
-        acceptDeletes: [{ all: true }],
-        rootPath
-      })
-    );
+    const first = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
 
     // The agent stages the Kubernetes Service card with its serviceType.
     ok(
@@ -6219,27 +3400,15 @@ describe("codebase_extract infrastructure (#1081)", () => {
         attributes: { serviceType: "compute" },
         sourceFile: "k8s/web.yml",
         sourceSymbol: "Service/web",
-        sourceProvenance: "extracted"
+        sourceProvenance: "extracted",
       } as any)
     );
     clearModelCache();
 
-    const again = ok(
-      await handler({
-        acceptLinks: [{ all: true }],
-        acceptDeletes: [{ all: true }],
-        rootPath
-      })
-    );
+    const again = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
     expect(again.changeset.id).toBe(first.changeset.id);
-    expect(again.staged).toMatchObject({
-      adds: 0,
-      updates: 0,
-      relationships: 1
-    });
-    const rels = (await changesetOf(first.changeset.id)).changes
-      .filter((c) => c.type === "relationship-add")
-      .map((c) => c.elementId);
+    expect(again.staged).toMatchObject({ adds: 0, updates: 0, relationships: 1 });
+    const rels = (await changesetOf(first.changeset.id)).changes.filter((c) => c.type === "relationship-add").map((c) => c.elementId);
     expect(rels).toContain(`${WORKLOAD}::realizes::${K8S_SERVICE}`);
   });
 
@@ -6252,22 +3421,17 @@ describe("codebase_extract infrastructure (#1081)", () => {
       attributes: { collectionType: "TABLE" },
       sourceFile: "db/h2/schema.sql",
       sourceSymbol: "owners",
-      sourceProvenance: "extracted"
+      sourceProvenance: "extracted",
     });
     const h = harness();
-    h.project = {
-      nodes: infraProject().nodes.filter((n) => n.label === "Table"),
-      edges: []
-    };
+    h.project = { nodes: infraProject().nodes.filter((n) => n.label === "Table"), edges: [] };
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
     expect(result.staged).toMatchObject({ adds: 0, updates: 1 });
-    const update = (await changesetOf(result.changeset.id)).changes.find(
-      (c) => c.type === "update"
-    )!;
+    const update = (await changesetOf(result.changeset.id)).changes.find((c) => c.type === "update")!;
     expect(update.elementId).toBe(TABLE);
     expect((update.after as any).source_reference.locations).toEqual([
       { file: "db/h2/schema.sql", symbol: "owners" },
-      { file: "db/mysql/schema.sql", symbol: "owners" }
+      { file: "db/mysql/schema.sql", symbol: "owners" },
     ]);
   });
 
@@ -6280,36 +3444,22 @@ describe("codebase_extract infrastructure (#1081)", () => {
       attributes: { nodeType: "container" },
       sourceFile: "compose.yml",
       sourceSymbol: "Service/db",
-      sourceProvenance: "extracted"
+      sourceProvenance: "extracted",
     });
     const h = harness();
-    const compose = infraProject().nodes.find(
-      (n) => n.file_path === "compose.yml" && n.cbm_name === "Service/db"
-    )!;
+    const compose = infraProject().nodes.find((n) => n.file_path === "compose.yml" && n.cbm_name === "Service/db")!;
     h.project = {
       nodes: [
         compose,
-        {
-          label: "Resource",
-          name: "yml::core/Service/-/db",
-          cbm_name: "Service/db",
-          qualified_name: `${P}.k8s.db.yml::core/Service/-/db`,
-          file_path: "k8s/db.yml",
-          start_line: 1,
-          end_line: 10
-        }
+        { label: "Resource", name: "yml::core/Service/-/db", cbm_name: "Service/db", qualified_name: `${P}.k8s.db.yml::core/Service/-/db`, file_path: "k8s/db.yml", start_line: 1, end_line: 10 },
       ],
-      edges: []
+      edges: [],
     };
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
     // The compose service is the modelled node; the Kubernetes Service is not that node retyped.
     expect(result.retyped).toBeUndefined();
-    const needs = result.undecided.items.filter(
-      (c: any) => c.kind === "needs-attributes"
-    );
-    expect(needs.map((c: any) => c.proposed.id)).toEqual([
-      "technology.technologyservice.service-db"
-    ]);
+    const needs = result.undecided.items.filter((c: any) => c.kind === "needs-attributes");
+    expect(needs.map((c: any) => c.proposed.id)).toEqual(["technology.technologyservice.service-db"]);
     expect(needs[0].file).toBe("k8s/db.yml");
   });
 
@@ -6322,7 +3472,7 @@ describe("codebase_extract infrastructure (#1081)", () => {
       attributes: { artifactType: "configuration" },
       sourceFile: "k8s/base/config.yml",
       sourceSymbol: "ConfigMap/app-config",
-      sourceProvenance: "extracted"
+      sourceProvenance: "extracted",
     });
     const h = harness();
     const configMap = (file: string, scope: string): FakeNode => ({
@@ -6332,31 +3482,22 @@ describe("codebase_extract infrastructure (#1081)", () => {
       qualified_name: `${P}.${scope}::core/ConfigMap/-/app-config`,
       file_path: file,
       start_line: 1,
-      end_line: 8
+      end_line: 8,
     });
     h.project = {
-      nodes: [
-        configMap("k8s/base/config.yml", "k8s.base.config.yml"),
-        configMap(
-          "k8s/overlays/prod/config.yml",
-          "k8s.overlays.prod.config.yml"
-        )
-      ],
-      edges: []
+      nodes: [configMap("k8s/base/config.yml", "k8s.base.config.yml"), configMap("k8s/overlays/prod/config.yml", "k8s.overlays.prod.config.yml")],
+      edges: [],
     };
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
     // No rule decides a ConfigMap, but the overlay's is the same element: one more location, no card.
-    expect(
-      (result.undecided?.items ?? []).map((c: any) => c.file)
-    ).not.toContain("k8s/overlays/prod/config.yml");
+    expect((result.undecided?.items ?? []).map((c: any) => c.file)).not.toContain("k8s/overlays/prod/config.yml");
     expect(result.staged).toMatchObject({ adds: 0, updates: 1 });
-    const update = (await changesetOf(result.changeset.id)).changes.find(
-      (c) => c.type === "update"
-    )!;
+    const update = (await changesetOf(result.changeset.id)).changes.find((c) => c.type === "update")!;
     expect(update.elementId).toBe("technology.artifact.config-map-app-config");
-    expect(
-      (update.after as any).source_reference.locations.map((l: any) => l.file)
-    ).toEqual(["k8s/base/config.yml", "k8s/overlays/prod/config.yml"]);
+    expect((update.after as any).source_reference.locations.map((l: any) => l.file)).toEqual([
+      "k8s/base/config.yml",
+      "k8s/overlays/prod/config.yml",
+    ]);
   });
 
   it("an update to an element the model already has is a suggestion until the agent decides (#1492)", async () => {
@@ -6368,7 +3509,7 @@ describe("codebase_extract infrastructure (#1081)", () => {
       attributes: { artifactType: "configuration" },
       sourceFile: "k8s/base/config.yml",
       sourceSymbol: "ConfigMap/app-config",
-      sourceProvenance: "extracted"
+      sourceProvenance: "extracted",
     });
     const h = harness();
     const configMap = (file: string, scope: string): FakeNode => ({
@@ -6378,60 +3519,34 @@ describe("codebase_extract infrastructure (#1081)", () => {
       qualified_name: `${P}.${scope}::core/ConfigMap/-/app-config`,
       file_path: file,
       start_line: 1,
-      end_line: 8
+      end_line: 8,
     });
     h.project = {
-      nodes: [
-        configMap("k8s/base/config.yml", "k8s.base.config.yml"),
-        configMap(
-          "k8s/overlays/prod/config.yml",
-          "k8s.overlays.prod.config.yml"
-        )
-      ],
-      edges: []
+      nodes: [configMap("k8s/base/config.yml", "k8s.base.config.yml"), configMap("k8s/overlays/prod/config.yml", "k8s.overlays.prod.config.yml")],
+      edges: [],
     };
     const handler = createRealCodebaseExtractHandler(h.deps);
     const bare = ok(await handler({ rootPath }));
     expect(bare.staged).toMatchObject({ adds: 0, updates: 0 });
     expect(bare.suggested.updates.items).toEqual([
-      expect.objectContaining({
-        id: "technology.artifact.config-map-app-config",
-        file: "k8s/overlays/prod/config.yml",
-        fields: ["source_reference"]
-      })
+      expect.objectContaining({ id: "technology.artifact.config-map-app-config", file: "k8s/overlays/prod/config.yml", fields: ["source_reference"] }),
     ]);
     expect(bare.suggested.updates.note).toContain("Not staged");
     expect(bare.interpret.suggestions.updates).toBe(1);
     expect(bare.changeset).toBeNull();
     // The agent accepts what the code says, as its decision, and it is staged.
     // The list stays readable with no changeset and no cards (true total, paged).
-    expect(
-      ok(await handler({ rootPath, list: "suggestedUpdates" }))
-    ).toMatchObject({ total: 1 });
+    expect(ok(await handler({ rootPath, list: "suggestedUpdates" }))).toMatchObject({ total: 1 });
     const previewed = ok(await handler({ rootPath, preview: true }));
     expect(previewed.suggested?.updates).toMatchObject({ total: 1 });
-    const decide = [
-      {
-        name: "overlay-config",
-        where: { files: "k8s/overlays/" },
-        as: "suggestion",
-        reason: "the overlay declares the same ConfigMap",
-        keep: false
-      }
-    ];
+    const decide = [{ name: "overlay-config", where: { files: "k8s/overlays/" }, as: "suggestion", reason: "the overlay declares the same ConfigMap", keep: false }];
     const run = ok(await handler({ rootPath, decide, verbose: true }));
     expect(run.staged).toMatchObject({ adds: 0, updates: 1 });
     // Taken: nothing is left to suggest, said as an empty list (#1992).
     expect(run.suggested?.updates).toMatchObject({ total: 0, items: [] });
     // The decide item says what it did: it updated an element, it did not match nothing.
-    expect(run.decide.results[0]).toMatchObject({
-      status: "applied",
-      updated: 1,
-      matched: 1
-    });
-    expect(
-      run.rules.decided.items.find((r: any) => r.rule === "overlay-config")
-    ).toMatchObject({ updated: 1 });
+    expect(run.decide.results[0]).toMatchObject({ status: "applied", updated: 1, matched: 1 });
+    expect(run.rules.decided.items.find((r: any) => r.rule === "overlay-config")).toMatchObject({ updated: 1 });
   });
 });
 
@@ -6440,77 +3555,31 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
   const CONTROLLER_QN = `${P}.src.owner.OwnerController.OwnerController`;
   const FORMAT_QN = `${P}.src.util.Helpers.Helpers.format`;
   /** A range whose only changed line (2) is in the class Helpers, outside its method format (4-8). */
-  const range = (): CodeChangesResult => ({
-    base: "abc123",
-    changed: new Set([HELPERS_FILE]),
-    deleted: new Map(),
-    hunks: new Map([[HELPERS_FILE, [[2, 2]]]])
-  });
+  const range = (): CodeChangesResult => ({ base: "abc123", changed: new Set([HELPERS_FILE]), deleted: new Map(), hunks: new Map([[HELPERS_FILE, [[2, 2]]]]) });
   const detected = (over: Partial<DetectedChanges> = {}): DetectedChanges => ({
     mergeBase: "abc123",
     changedFiles: [HELPERS_FILE, "README.md"],
-    seeds: [
-      {
-        qualifiedName: FORMAT_QN,
-        label: "Method",
-        file: HELPERS_FILE,
-        startLine: 4,
-        endLine: 8,
-        reason: "hunk"
-      }
-    ],
+    seeds: [{ qualifiedName: FORMAT_QN, label: "Method", file: HELPERS_FILE, startLine: 4, endLine: 8, reason: "hunk" }],
     impacted: [
-      {
-        qualifiedName: `${CONTROLLER_QN}.showOwner`,
-        label: "Method",
-        file: CONTROLLER_FILE,
-        hop: 1,
-        viaQualifiedName: FORMAT_QN,
-        viaEdge: "CALLS"
-      },
+      { qualifiedName: `${CONTROLLER_QN}.showOwner`, label: "Method", file: CONTROLLER_FILE, hop: 1, viaQualifiedName: FORMAT_QN, viaEdge: "CALLS" },
       // initBinder has no element of its own: the hint goes on its class's element.
-      {
-        qualifiedName: `${CONTROLLER_QN}.initBinder`,
-        label: "Method",
-        file: CONTROLLER_FILE,
-        hop: 2,
-        viaQualifiedName: `${CONTROLLER_QN}.showOwner`,
-        viaEdge: "CALLS"
-      },
+      { qualifiedName: `${CONTROLLER_QN}.initBinder`, label: "Method", file: CONTROLLER_FILE, hop: 2, viaQualifiedName: `${CONTROLLER_QN}.showOwner`, viaEdge: "CALLS" },
       // A caller no element names: no hint.
-      {
-        qualifiedName: `${P}.scripts.tool.main`,
-        label: "Function",
-        file: "scripts/tool.ts",
-        hop: 1,
-        viaQualifiedName: FORMAT_QN,
-        viaEdge: "CALLS"
-      }
+      { qualifiedName: `${P}.scripts.tool.main`, label: "Function", file: "scripts/tool.ts", hop: 1, viaQualifiedName: FORMAT_QN, viaEdge: "CALLS" },
     ],
-    ...over
+    ...over,
   });
   /**
    * Every card of the changed files as [symbol, changedInRange]: the run's own cards (what the
    * range changed), then the ones it counts as untouched, read with view: {changed: false}.
    */
-  const changedCards = async (
-    h: Harness,
-    result: any
-  ): Promise<Array<[string, boolean]>> => {
-    const flags = (r: any): Array<[string, boolean]> =>
-      r.undecided.items.map((c: any) => [c.symbol, c.changedInRange ?? false]);
+  const changedCards = async (h: Harness, result: any): Promise<Array<[string, boolean]>> => {
+    const flags = (r: any): Array<[string, boolean]> => r.undecided.items.map((c: any) => [c.symbol, c.changedInRange ?? false]);
     const listed = flags(result);
     if (!result.undecided.untouched) return listed;
     // Known changed lines: the pile holds only what the range changed, and counts the rest.
     expect(listed.every(([, changed]) => changed)).toBe(true);
-    const untouched = flags(
-      ok(
-        await createCodebaseExtractHandler(h.deps)({
-          view: { changed: false },
-          rootPath
-        })
-      )
-    );
+    const untouched = flags(ok(await createCodebaseExtractHandler(h.deps)({ view: { changed: false }, rootPath })));
     expect(untouched).toHaveLength(result.undecided.untouched.total);
     expect(untouched.every(([, changed]) => !changed)).toBe(true);
     return [...listed, ...untouched];
@@ -6523,7 +3592,7 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
       name: "OwnerController showOwner",
       sourceFile: CONTROLLER_FILE,
       sourceSymbol: "OwnerController.showOwner",
-      sourceProvenance: "extracted"
+      sourceProvenance: "extracted",
     });
     await addToBase({
       layer: "application",
@@ -6532,15 +3601,11 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
       attributes: { protocol: "HTTP" },
       sourceFile: CONTROLLER_FILE,
       sourceSymbol: "OwnerController",
-      sourceProvenance: "extracted"
+      sourceProvenance: "extracted",
     });
   }
 
-  async function setup(
-    detect?: AnalyzerBackend["detectChanges"]
-  ): Promise<
-    Harness & { detectCalls: Array<{ since: string; codebaseRoot?: string }> }
-  > {
+  async function setup(detect?: AnalyzerBackend["detectChanges"]): Promise<Harness & { detectCalls: Array<{ since: string; codebaseRoot?: string }> }> {
     await indexed();
     await withCallers();
     const h = harness();
@@ -6549,10 +3614,7 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
     if (detect) {
       const backend = (await h.deps.getAnalyzer("cbm"))!;
       backend.detectChanges = async (projectRoot, options) => {
-        detectCalls.push({
-          since: options.since,
-          codebaseRoot: options.codebaseRoot
-        });
+        detectCalls.push({ since: options.since, codebaseRoot: options.codebaseRoot });
         return detect(projectRoot, options);
       };
     }
@@ -6561,384 +3623,180 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
 
   it("marks the cards detect_changes seeds, and flags the existing elements that call the changed code without staging them", async () => {
     const h = await setup(async () => detected());
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     // The commit git resolved in the checkout the call names (#1890), not the ref: the analyzer's own git may not see it.
-    expect(h.detectCalls).toEqual([
-      { since: "abc123", codebaseRoot: rootPath }
-    ]);
-    expect(result.scope.changedSymbols).toEqual({
-      method: "detect_changes",
-      seeds: 1,
-      impactedCallers: 3
-    });
+    expect(h.detectCalls).toEqual([{ since: "abc123", codebaseRoot: rootPath }]);
+    expect(result.scope.changedSymbols).toEqual({ method: "detect_changes", seeds: 1, impactedCallers: 3 });
     // The seed is the method; the hunk alone would have marked the class.
     expect(await changedCards(h, result)).toEqual([
       ["Helpers.format", true],
-      ["Helpers", false]
+      ["Helpers", false],
     ]);
     expect(result.impacted.items).toEqual([
-      {
-        id: HANDLER,
-        symbol: "src.owner.OwnerController.OwnerController.showOwner",
-        hop: 1,
-        via: "src.util.Helpers.Helpers.format",
-        viaEdge: "CALLS"
-      },
+      { id: HANDLER, symbol: "src.owner.OwnerController.OwnerController.showOwner", hop: 1, via: "src.util.Helpers.Helpers.format", viaEdge: "CALLS" },
       {
         id: INTERFACE,
         symbol: "src.owner.OwnerController.OwnerController.initBinder",
         hop: 2,
         via: "src.owner.OwnerController.OwnerController.showOwner",
         viaEdge: "CALLS",
-        rolledUp: true
-      }
+        rolledUp: true,
+      },
     ]);
     expect(result.impacted.note).toContain("Not staged");
-    expect(result.next.join(" ")).toContain(
-      `2 existing element(s) call code this range changed (impacted: ${HANDLER}, ${INTERFACE})`
-    );
+    expect(result.next.join(" ")).toContain(`2 existing element(s) call code this range changed (impacted: ${HANDLER}, ${INTERFACE})`);
     // Review hints only: nothing is staged for the callers.
     expect(result.changeset).toBeNull();
-    expect(result.staged).toMatchObject({
-      adds: 0,
-      updates: 0,
-      relationships: 0
-    });
+    expect(result.staged).toMatchObject({ adds: 0, updates: 0, relationships: 0 });
     // The same list on the next run comes as its count, and list: "impacted" reads it (#1350).
-    const again = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
+    const again = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     expect(again.impacted.items).toBeUndefined();
     expect(again.impacted).toMatchObject({ total: 2 });
     expect(again.impacted.unchanged).toContain('list: "impacted"');
     expect(again.next.join(" ")).not.toContain("call code this range changed");
-    expect(
-      ok(
-        await createCodebaseExtractHandler(h.deps)({
-          list: "impacted",
-          rootPath
-        })
-      ).total
-    ).toBe(2);
+    expect(ok(await createCodebaseExtractHandler(h.deps)({ list: "impacted", rootPath })).total).toBe(2);
   });
 
   it("keeps the line rule for a file detect_changes seeded whole though git places its lines", async () => {
-    const whole = (name: string, startLine: number, endLine: number) => ({
-      qualifiedName: `${P}.src.util.Helpers.${name}`,
-      label: "Method",
-      file: HELPERS_FILE,
-      startLine,
-      endLine,
-      reason: "whole_file"
-    });
-    const h = await setup(async () =>
-      detected({
-        seeds: [whole("Helpers", 1, 20), whole("Helpers.format", 4, 8)],
-        impacted: []
-      })
-    );
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
-    expect(result.scope.changedSymbols).toEqual({
-      method: "detect_changes",
-      seeds: 2,
-      impactedCallers: 0,
-      lineRuleFiles: 1
-    });
+    const whole = (name: string, startLine: number, endLine: number) => ({ qualifiedName: `${P}.src.util.Helpers.${name}`, label: "Method", file: HELPERS_FILE, startLine, endLine, reason: "whole_file" });
+    const h = await setup(async () => detected({ seeds: [whole("Helpers", 1, 20), whole("Helpers.format", 4, 8)], impacted: [] }));
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    expect(result.scope.changedSymbols).toEqual({ method: "detect_changes", seeds: 2, impactedCallers: 0, lineRuleFiles: 1 });
     expect(await changedCards(h, result)).toEqual([
       ["Helpers", true],
-      ["Helpers.format", false]
+      ["Helpers.format", false],
     ]);
   });
 
   it("trusts whole-file seeds only for a file git says changed whole, not one whose lines it couldn't place", async () => {
-    const whole = (name: string, startLine: number, endLine: number) => ({
-      qualifiedName: `${P}.src.util.Helpers.${name}`,
-      label: "Method",
-      file: HELPERS_FILE,
-      startLine,
-      endLine,
-      reason: "whole_file"
-    });
-    const seeded = () =>
-      detected({
-        seeds: [whole("Helpers", 1, 20), whole("Helpers.format", 4, 8)],
-        impacted: []
-      });
+    const whole = (name: string, startLine: number, endLine: number) => ({ qualifiedName: `${P}.src.util.Helpers.${name}`, label: "Method", file: HELPERS_FILE, startLine, endLine, reason: "whole_file" });
+    const seeded = () => detected({ seeds: [whole("Helpers", 1, 20), whole("Helpers.format", 4, 8)], impacted: [] });
 
     // No hunks for the file: the line rule, which marks nothing.
     const h = await setup(async () => seeded());
     h.changes.value = { ...range(), hunks: new Map() };
-    const unplaced = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
+    const unplaced = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     expect(unplaced.scope.changedSymbols).toMatchObject({ lineRuleFiles: 1 });
     expect(await changedCards(h, unplaced)).toEqual([
       ["Helpers", false],
-      ["Helpers.format", false]
+      ["Helpers.format", false],
     ]);
 
     // A file new in the range: every seed stands.
     h.changes.value = { ...range(), hunks: new Map([[HELPERS_FILE, "all"]]) };
-    const added = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        since: "main",
-        rootPath,
-        changeset: "extract-new-file"
-      })
-    );
-    expect(added.scope.changedSymbols).toEqual({
-      method: "detect_changes",
-      seeds: 2,
-      impactedCallers: 0,
-      cached: true
-    });
-    expect(
-      (await changedCards(h, added)).every(
-        ([, changed]: [string, boolean]) => changed
-      )
-    ).toBe(true);
+    const added = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath, changeset: "extract-new-file" }));
+    expect(added.scope.changedSymbols).toEqual({ method: "detect_changes", seeds: 2, impactedCallers: 0, cached: true });
+    expect((await changedCards(h, added)).every(([, changed]: [string, boolean]) => changed)).toBe(true);
   });
 
   it("review: trusts whole-file seeds when git's diff failed, since no lines are left to check them by", async () => {
-    const whole = (name: string, startLine: number, endLine: number) => ({
-      qualifiedName: `${P}.src.util.Helpers.${name}`,
-      label: "Method",
-      file: HELPERS_FILE,
-      startLine,
-      endLine,
-      reason: "whole_file"
-    });
-    const h = await setup(async () =>
-      detected({
-        seeds: [whole("Helpers", 1, 20), whole("Helpers.format", 4, 8)],
-        impacted: []
-      })
-    );
-    h.changes.value = {
-      ...range(),
-      hunks: new Map(),
-      hunksError: "stdout maxBuffer length exceeded"
-    };
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
-    expect(result.scope.changedSymbols).toEqual({
-      method: "detect_changes",
-      seeds: 2,
-      impactedCallers: 0
-    });
-    expect(
-      (await changedCards(h, result)).every(
-        ([, changed]: [string, boolean]) => changed
-      )
-    ).toBe(true);
+    const whole = (name: string, startLine: number, endLine: number) => ({ qualifiedName: `${P}.src.util.Helpers.${name}`, label: "Method", file: HELPERS_FILE, startLine, endLine, reason: "whole_file" });
+    const h = await setup(async () => detected({ seeds: [whole("Helpers", 1, 20), whole("Helpers.format", 4, 8)], impacted: [] }));
+    h.changes.value = { ...range(), hunks: new Map(), hunksError: "stdout maxBuffer length exceeded" };
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    expect(result.scope.changedSymbols).toEqual({ method: "detect_changes", seeds: 2, impactedCallers: 0 });
+    expect((await changedCards(h, result)).every(([, changed]: [string, boolean]) => changed)).toBe(true);
     expect(result.hunksWarning).toContain("maxBuffer");
     expect(result.hunksWarning).toContain("whole_file");
   });
 
   it("reports how changed symbols were found, and the impacted count, in a preview", async () => {
     const h = await setup(async () => detected());
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        since: "main",
-        rootPath,
-        preview: true
-      })
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath, preview: true }));
     expect(result.preview).toBe(true);
-    expect(result.scope.changedSymbols).toEqual({
-      method: "detect_changes",
-      seeds: 1,
-      impactedCallers: 3
-    });
+    expect(result.scope.changedSymbols).toEqual({ method: "detect_changes", seeds: 1, impactedCallers: 3 });
     expect(result.impacted).toEqual({ total: 2 });
   });
 
   it("leaves out an impacted element whose own code the range changed", async () => {
     const h = await setup(async () =>
-      detected({
-        impacted: [
-          {
-            qualifiedName: FORMAT_QN,
-            label: "Method",
-            file: HELPERS_FILE,
-            hop: 1,
-            viaQualifiedName: FORMAT_QN,
-            viaEdge: "CALLS"
-          }
-        ]
-      })
+      detected({ impacted: [{ qualifiedName: FORMAT_QN, label: "Method", file: HELPERS_FILE, hop: 1, viaQualifiedName: FORMAT_QN, viaEdge: "CALLS" }] })
     );
-    await addToBase({
-      layer: "application",
-      type: "applicationfunction",
-      name: "Helpers format",
-      sourceFile: HELPERS_FILE,
-      sourceSymbol: "Helpers.format",
-      sourceProvenance: "extracted"
-    });
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
+    await addToBase({ layer: "application", type: "applicationfunction", name: "Helpers format", sourceFile: HELPERS_FILE, sourceSymbol: "Helpers.format", sourceProvenance: "extracted" });
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     expect(result.scope.changedSymbols.method).toBe("detect_changes");
     expect(result.impacted.total).toBe(0);
     expect(result.next.join(" ")).not.toContain("call code this range changed");
   });
 
-  it(
-    "leaves out a caller the index reached across languages, and one reached by a name alone (#1642)",
-    async () => {
-      // The changed symbol is in a Python file; its "caller" is Java code that only shares the name.
-      const cross = await setup(async () =>
-        detected({
-          seeds: [
-            {
-              qualifiedName: FORMAT_QN,
-              label: "Method",
-              file: "src/util/helpers.py",
-              startLine: 4,
-              endLine: 8,
-              reason: "hunk"
-            }
-          ]
-        })
-      );
-      const crossRun = ok(
-        await createCodebaseExtractHandler(cross.deps)({
-          since: "main",
-          rootPath
-        })
-      );
-      expect(crossRun.impacted.total).toBe(0);
-    },
-    SLOW_IMPACT
-  );
+  it("leaves out a caller the index reached across languages, and one reached by a name alone (#1642)", async () => {
+    // The changed symbol is in a Python file; its "caller" is Java code that only shares the name.
+    const cross = await setup(async () => detected({ seeds: [{ qualifiedName: FORMAT_QN, label: "Method", file: "src/util/helpers.py", startLine: 4, endLine: 8, reason: "hunk" }] }));
+    const crossRun = ok(await createCodebaseExtractHandler(cross.deps)({ since: "main", rootPath }));
+    expect(crossRun.impacted.total).toBe(0);
+  }, SLOW_IMPACT);
 
-  it(
-    "leaves out a caller whose call to the changed code the index resolved by name alone, and what is reached through it (#1642)",
-    async () => {
-      const h = await setup(async () => detected());
-      // showOwner -> format was matched by the callee's name (a different `format`): low confidence, nothing corroborating.
-      h.project.edges.push({
-        type: "CALLS",
-        from: `${CONTROLLER_QN}.showOwner`,
-        to: FORMAT_QN,
-        evidence: {
-          strategy: "unique_name",
-          confidence: 0.38,
-          candidates: 1,
-          callee: "format",
-          importance: 4
-        }
-      });
-      const result = ok(
-        await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-      );
-      // initBinder reaches the change only through showOwner, so it goes too.
-      expect(result.impacted.total).toBe(0);
-    },
-    SLOW_IMPACT
-  );
+  it("leaves out a caller whose call to the changed code the index resolved by name alone, and what is reached through it (#1642)", async () => {
+    const h = await setup(async () => detected());
+    // showOwner -> format was matched by the callee's name (a different `format`): low confidence, nothing corroborating.
+    h.project.edges.push({
+      type: "CALLS",
+      from: `${CONTROLLER_QN}.showOwner`,
+      to: FORMAT_QN,
+      evidence: { strategy: "unique_name", confidence: 0.38, candidates: 1, callee: "format", importance: 4 },
+    });
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    // initBinder reaches the change only through showOwner, so it goes too.
+    expect(result.impacted.total).toBe(0);
+  }, SLOW_IMPACT);
 
   it("falls back to the hunk mapping when the analyzer has no detect_changes", async () => {
     const h = await setup();
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
-    expect(result.scope.changedSymbols).toEqual({
-      method: "git-hunks",
-      fallback: "the analyzer has no detect_changes"
-    });
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    expect(result.scope.changedSymbols).toEqual({ method: "git-hunks", fallback: "the analyzer has no detect_changes" });
     expect(await changedCards(h, result)).toEqual([
       ["Helpers", true],
-      ["Helpers.format", false]
+      ["Helpers.format", false],
     ]);
     expect(result.impacted).toBeUndefined();
   });
 
-  const fallbacks: Array<
-    [string, NonNullable<AnalyzerBackend["detectChanges"]>, string]
-  > = [
+  const fallbacks: Array<[string, NonNullable<AnalyzerBackend["detectChanges"]>, string]> = [
     [
       "detect_changes fails",
       async () => {
-        throw new Error(
-          "codebase-memory-mcp detect_changes failed: project not found or not indexed"
-        );
+        throw new Error("codebase-memory-mcp detect_changes failed: project not found or not indexed");
       },
-      "detect_changes failed: codebase-memory-mcp detect_changes failed: project not found or not indexed"
+      "detect_changes failed: codebase-memory-mcp detect_changes failed: project not found or not indexed",
     ],
-    [
-      "it diffs from another base",
-      async () => detected({ mergeBase: "def4567890" }),
-      "detect_changes diffed from def4567, not the range's merge base abc123"
-    ],
+    ["it diffs from another base", async () => detected({ mergeBase: "def4567890" }), "detect_changes diffed from def4567, not the range's merge base abc123"],
     [
       "it misses a changed file (the index predates it)",
       async () => detected({ changedFiles: ["README.md"] }),
-      `detect_changes didn't see 1 changed file(s) (${HELPERS_FILE}), so the index may predate them`
-    ]
+      `detect_changes didn't see 1 changed file(s) (${HELPERS_FILE}), so the index may predate them`,
+    ],
   ];
   it("refuses a decide that names no since and no changeset while a since run's extraction is active, naming what to pass (#2067)", async () => {
     const h = await setup();
     const handler = createCodebaseExtractHandler(h.deps);
-    const run = ok(
-      await handler({ since: "main", intent: "verify the build", rootPath })
-    );
-    const refused = await handler({
-      decide: [
-        { where: { files: HELPERS_FILE }, as: "none", reason: "helpers" }
-      ],
-      view: {},
-      rootPath
-    });
+    const run = ok(await handler({ since: "main", intent: "verify the build", rootPath }));
+    const refused = await handler({ decide: [{ where: { files: HELPERS_FILE }, as: "none", reason: "helpers" }], view: {}, rootPath });
     expect(refused.isError).toBe(true);
     const text = JSON.parse(refused.content[0].text);
     expect(text.error).toContain("extraction of a since run");
     expect(text.suggestions[0]).toContain(`changeset: "${run.changeset.name}"`);
     // Naming the changeset (or the same since) is the call it asks for.
-    const again = await handler({
-      decide: [
-        { where: { files: HELPERS_FILE }, as: "none", reason: "helpers" }
-      ],
-      view: {},
-      changeset: run.changeset.name,
-      rootPath
-    });
+    const again = await handler({ decide: [{ where: { files: HELPERS_FILE }, as: "none", reason: "helpers" }], view: {}, changeset: run.changeset.name, rootPath });
     expect(again.isError).toBeFalsy();
   });
 
   for (const [when, detect, fallback] of fallbacks) {
     it(`falls back to the hunk mapping, and says why, when ${when}`, async () => {
       const h = await setup(detect);
-      const result = ok(
-        await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-      );
-      expect(result.scope.changedSymbols).toEqual({
-        method: "git-hunks",
-        fallback
-      });
+      const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+      expect(result.scope.changedSymbols).toEqual({ method: "git-hunks", fallback });
       // Said first too, with what it costs and what to do (#1991).
-      expect(result.detectChangesFallback).toMatchObject({
-        method: "git-hunks",
-        why: `detect_changes did not answer: ${fallback}`,
-        next: expect.any(String)
-      });
+      expect(result.detectChangesFallback).toMatchObject({ method: "git-hunks", why: `detect_changes did not answer: ${fallback}`, next: expect.any(String) });
       expect(Object.keys(result)[0]).toBe("detectChangesFallback");
       expect(await changedCards(h, result)).toEqual([
         ["Helpers", true],
-        ["Helpers.format", false]
+        ["Helpers.format", false],
       ]);
       expect(result.impacted).toBeUndefined();
     });
   }
 
-  const NOT_A_COMMIT =
-    'detect_changes failed: base_branch "main" or HEAD is not a commit';
+  const NOT_A_COMMIT = 'detect_changes failed: base_branch "main" or HEAD is not a commit';
 
   it("asks detect_changes once more when it answers that the ref is not a commit (#1695)", async () => {
     let asks = 0;
@@ -6946,28 +3804,18 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
       if (++asks === 1) throw new Error(NOT_A_COMMIT);
       return detected();
     });
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     expect(h.detectCalls).toHaveLength(2);
-    expect(result.scope.changedSymbols).toMatchObject({
-      method: "detect_changes",
-      seeds: 1
-    });
+    expect(result.scope.changedSymbols).toMatchObject({ method: "detect_changes", seeds: 1 });
   });
 
   it("falls back to the hunk mapping when the retry says not a commit too, after asking only twice (#1695)", async () => {
     const h = await setup(async () => {
       throw new Error(NOT_A_COMMIT);
     });
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     expect(h.detectCalls).toHaveLength(2);
-    expect(result.scope.changedSymbols).toEqual({
-      method: "git-hunks",
-      fallback: `detect_changes failed: ${NOT_A_COMMIT}`
-    });
+    expect(result.scope.changedSymbols).toEqual({ method: "git-hunks", fallback: `detect_changes failed: ${NOT_A_COMMIT}` });
   });
 
   it("does not retry another failure (#1695)", async () => {
@@ -6985,14 +3833,10 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
       return detected();
     });
     h.deps.sourceEdits = async () => [HELPERS_FILE];
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath })
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     expect(asked).toBe(false);
     expect(result.scope.changedSymbols.method).toBe("git-hunks");
-    expect(result.scope.changedSymbols.fallback).toContain(
-      "uncommitted edits the index hasn't seen"
-    );
+    expect(result.scope.changedSymbols.fallback).toContain("uncommitted edits the index hasn't seen");
   });
 
   it("isn't asked without since", async () => {
@@ -7032,10 +3876,7 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
 
       // Still running: status says so, with the call that continues it.
       const running = ok(await slow({ status: true, rootPath }));
-      expect(running.job).toMatchObject({
-        state: "running",
-        id: first.detect.job.id
-      });
+      expect(running.job).toMatchObject({ state: "running", id: first.detect.job.id });
       expect(running.interpret).toContain("still running");
 
       release();
@@ -7047,20 +3888,12 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
       const resumed = ok(await slow({ since: "main", rootPath }));
       expect(resumed.resumable).toBeUndefined();
       expect(h.detectCalls).toHaveLength(1);
-      expect(resumed.scope.changedSymbols).toEqual({
-        method: "detect_changes",
-        seeds: 1,
-        impactedCallers: 3,
-        cached: true
-      });
+      expect(resumed.scope.changedSymbols).toEqual({ method: "detect_changes", seeds: 1, impactedCallers: 3, cached: true });
       expect(await changedCards(h, resumed)).toEqual([
         ["Helpers.format", true],
-        ["Helpers", false]
+        ["Helpers", false],
       ]);
-      expect(resumed.impacted.items.map((i: any) => i.id)).toEqual([
-        HANDLER,
-        INTERFACE
-      ]);
+      expect(resumed.impacted.items.map((i: any) => i.id)).toEqual([HANDLER, INTERFACE]);
     });
 
     it("a second call over the range, and a narrowed one, read the cached detect_changes", async () => {
@@ -7071,9 +3904,7 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
       expect(first.scope.changedSymbols.cached).toBeUndefined();
       const second = ok(await handler({ since: "main", rootPath }));
       expect(second.scope.changedSymbols.cached).toBe(true);
-      const narrowed = ok(
-        await handler({ since: "main", layers: ["application"], rootPath })
-      );
+      const narrowed = ok(await handler({ since: "main", layers: ["application"], rootPath }));
       expect(narrowed.scope.changedSymbols.cached).toBe(true);
       expect(h.detectCalls).toHaveLength(1);
     });
@@ -7089,14 +3920,9 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
       const handler = createCodebaseExtractHandler(h.deps);
       const first = ok(await handler({ since: "main", rootPath }));
       expect(first.scope.changedSymbols.method).toBe("git-hunks");
-      expect(first.scope.changedSymbols.fallback).toContain(
-        "detect_changes failed: boom: analyzer exited"
-      );
+      expect(first.scope.changedSymbols.fallback).toContain("detect_changes failed: boom: analyzer exited");
       const status = ok(await handler({ status: true, rootPath }));
-      expect(status.job).toMatchObject({
-        state: "failed",
-        error: "boom: analyzer exited"
-      });
+      expect(status.job).toMatchObject({ state: "failed", error: "boom: analyzer exited" });
       expect(status.cached).toBe(false);
       expect(status.interpret).toContain("boom: analyzer exited");
       const retry = ok(await handler({ since: "main", rootPath }));
@@ -7107,9 +3933,7 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
     it("status with no job says so", async () => {
       resetDetectJobs();
       const h = await setup(async () => detected());
-      const status = ok(
-        await createCodebaseExtractHandler(h.deps)({ status: true, rootPath })
-      );
+      const status = ok(await createCodebaseExtractHandler(h.deps)({ status: true, rootPath }));
       expect(status.job).toBeNull();
       expect(status.interpret).toContain("No detect_changes job");
     });
@@ -7118,64 +3942,25 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
 
 describe("extraction helpers (2026-11-10)", () => {
   it("names a route's parameters from CBM's name, a path literal, path-marked parameters, or plain ones", () => {
-    expect(
-      namedRoutePath(
-        "/owners/{}/pets/{}",
-        "/owners/{ownerId}/pets/{petId}",
-        null
-      )
-    ).toBe("/owners/{ownerId}/pets/{petId}");
-    expect(
-      namedRoutePath(
-        "/owners/{}",
-        "/owners/{}",
-        '@GetMapping("/owners/{ownerId}")\npublic String show(int id) {'
-      )
-    ).toBe("/owners/{ownerId}");
-    expect(
-      namedRoutePath(
-        "/owners/{}/pets/new",
-        null,
-        '@GetMapping("/pets/new")\npublic String init(@PathVariable("ownerId") int id, ModelMap model) {'
-      )
-    ).toBe("/owners/{ownerId}/pets/new");
-    expect(
-      namedRoutePath(
-        "/users/{}",
-        null,
-        "async def get_user(user_id: int, db: Session = Depends(get_db)):"
-      )
-    ).toBe("/users/{user_id}");
-    // An entity parameter is not a path segment: the parameter stays unnamed.
-    expect(
-      namedRoutePath(
-        "/owners/{}/pets/new",
-        null,
-        "public String init(Owner owner, ModelMap model) {"
-      )
-    ).toBe("/owners/{}/pets/new");
-    expect(extractedElementId("api", "operation", "GET /")).toBe(
-      "api.operation.get-root"
+    expect(namedRoutePath("/owners/{}/pets/{}", "/owners/{ownerId}/pets/{petId}", null)).toBe("/owners/{ownerId}/pets/{petId}");
+    expect(namedRoutePath("/owners/{}", "/owners/{}", '@GetMapping("/owners/{ownerId}")\npublic String show(int id) {')).toBe("/owners/{ownerId}");
+    expect(namedRoutePath("/owners/{}/pets/new", null, '@GetMapping("/pets/new")\npublic String init(@PathVariable("ownerId") int id, ModelMap model) {')).toBe(
+      "/owners/{ownerId}/pets/new"
     );
+    expect(namedRoutePath("/users/{}", null, "async def get_user(user_id: int, db: Session = Depends(get_db)):")).toBe("/users/{user_id}");
+    // An entity parameter is not a path segment: the parameter stays unnamed.
+    expect(namedRoutePath("/owners/{}/pets/new", null, "public String init(Owner owner, ModelMap model) {")).toBe("/owners/{}/pets/new");
+    expect(extractedElementId("api", "operation", "GET /")).toBe("api.operation.get-root");
   });
 
   it("finds the served routes a test calls by URL", () => {
     const served = [
       { name: "__route__GET__/owners/{}", method: "GET", path: "/owners/{}" },
       { name: "__route__GET__/owners/new", method: "GET", path: "/owners/new" },
-      {
-        name: "__route__POST__/owners/new",
-        method: "POST",
-        path: "/owners/new"
-      }
+      { name: "__route__POST__/owners/new", method: "POST", path: "/owners/new" },
     ];
-    const source =
-      'mockMvc.perform(get("/owners/new")); mockMvc.perform(post("/owners/new").param("x", "y")); restTemplate.getForEntity("/owners/1?x=2", String.class);';
-    expect(routesCalledIn(source, served).sort()).toEqual([
-      "__route__GET__/owners/new",
-      "__route__GET__/owners/{}",
-      "__route__POST__/owners/new"
-    ]);
+    const source = 'mockMvc.perform(get("/owners/new")); mockMvc.perform(post("/owners/new").param("x", "y")); restTemplate.getForEntity("/owners/1?x=2", String.class);';
+    expect(routesCalledIn(source, served).sort()).toEqual(["__route__GET__/owners/new", "__route__GET__/owners/{}", "__route__POST__/owners/new"]);
     expect(routesCalledIn('get("/vets")', served)).toEqual([]);
   });
 
@@ -7190,13 +3975,13 @@ describe("extraction helpers (2026-11-10)", () => {
       "new file mode 100644",
       "--- /dev/null",
       "+++ b/src/new.ts",
-      "@@ -0,0 +1,4 @@"
+      "@@ -0,0 +1,4 @@",
     ].join("\n");
     const hunks = parseHunks(diff);
     // A pure deletion is the line before it, marked.
     expect(hunks.get("src/a.ts")).toEqual([
       [3, 4],
-      [11, 11, true]
+      [11, 11, true],
     ]);
     expect(hunks.get("src/new.ts")).toBe("all");
     expect(changedInRange(hunks.get("src/a.ts"), 1, 3)).toBe(true);
@@ -7211,46 +3996,16 @@ describe("extraction helpers (2026-11-10)", () => {
   it("builds a needs-attributes card whose proposed name gives its id through model_add", () => {
     const symbol = {
       qualifiedName: "p.Repo.findAll",
-      card: {
-        id: "c1",
-        label: "Method",
-        name: "findAll",
-        qualified_name: "Repo.findAll",
-        file_path: "Repo.java",
-        start_line: 1,
-        end_line: 2,
-        parent_class: "Repo",
-        docstring: null,
-        signature: null
-      },
-      facts: {
-        decorators: [],
-        decorator_names: [],
-        file_importers: 0,
-        methods: 0,
-        usage_files: 0
-      },
-      tier0: null
+      card: { id: "c1", label: "Method", name: "findAll", qualified_name: "Repo.findAll", file_path: "Repo.java", start_line: 1, end_line: 2, parent_class: "Repo", docstring: null, signature: null },
+      facts: { decorators: [], decorator_names: [], file_importers: 0, methods: 0, usage_files: 0 },
+      tier0: null,
     } as any;
     const card = needsAttributesCard(
-      {
-        id: "data-store.accesspattern.repo-find-all",
-        layer: "data-store",
-        type: "accesspattern",
-        name: "Repo.findAll",
-        attributes: {},
-        symbol,
-        rule: "r"
-      },
+      { id: "data-store.accesspattern.repo-find-all", layer: "data-store", type: "accesspattern", name: "Repo.findAll", attributes: {}, symbol, rule: "r" },
       ["needs targetCollection"]
     );
-    expect(card.proposed).toMatchObject({
-      name: "Repo findAll",
-      id: "data-store.accesspattern.repo-find-all"
-    });
-    expect(
-      generateElementId("data-store", "accesspattern", card.proposed!.name)
-    ).toBe(card.proposed!.id);
+    expect(card.proposed).toMatchObject({ name: "Repo findAll", id: "data-store.accesspattern.repo-find-all" });
+    expect(generateElementId("data-store", "accesspattern", card.proposed!.name)).toBe(card.proposed!.id);
   });
 });
 
@@ -7261,46 +4016,23 @@ describe("registration", () => {
 
   it("is kept off DrBot's allowlists", () => {
     for (const mode of ["read-safe", "changesets"] as const) {
-      expect(drMcpAllowedTools(mode)).not.toContain(
-        "mcp__dr__codebase_extract"
-      );
+      expect(drMcpAllowedTools(mode)).not.toContain("mcp__dr__codebase_extract");
     }
   });
 
   it("is allowed in changeset-only mode, since it only writes a changeset", async () => {
-    expect(
-      await changesetOnlyRefusal("codebase_extract", rootPath, loadModel, {
-        DR_CHANGESET_ONLY: "true"
-      })
-    ).toBeNull();
+    expect(await changesetOnlyRefusal("codebase_extract", rootPath, loadModel, { DR_CHANGESET_ONLY: "true" })).toBeNull();
   });
 });
 
 describe("helpers", () => {
   it("parses git name-status output, renames included", () => {
-    const into = {
-      changed: new Set<string>(),
-      deleted: new Map<string, string | null>()
-    };
-    parseNameStatus(
-      [
-        "M",
-        "a.ts",
-        "D",
-        "b.ts",
-        "R087",
-        "old.ts",
-        "new.ts",
-        "A",
-        "c.ts",
-        ""
-      ].join("\0"),
-      into
-    );
+    const into = { changed: new Set<string>(), deleted: new Map<string, string | null>() };
+    parseNameStatus(["M", "a.ts", "D", "b.ts", "R087", "old.ts", "new.ts", "A", "c.ts", ""].join("\0"), into);
     expect([...into.changed].sort()).toEqual(["a.ts", "c.ts", "new.ts"]);
     expect([...into.deleted]).toEqual([
       ["b.ts", null],
-      ["old.ts", "new.ts"]
+      ["old.ts", "new.ts"],
     ]);
   });
 
@@ -7308,23 +4040,13 @@ describe("helpers", () => {
     const repo = join(rootPath, "repo");
     const code = join(repo, "app");
     await mkdir(join(code, "src"), { recursive: true });
-    const env = {
-      ...process.env,
-      GIT_AUTHOR_NAME: "t",
-      GIT_AUTHOR_EMAIL: "t@example.test",
-      GIT_COMMITTER_NAME: "t",
-      GIT_COMMITTER_EMAIL: "t@example.test"
-    };
+    const env = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.test", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.test" };
     const git = (...args: string[]) => {
       const r = spawnSync("git", args, { cwd: repo, env, encoding: "utf-8" });
       if (r.status !== 0) throw new Error(r.stderr);
     };
     git("init", "-q", "-b", "main");
-    for (const f of ["keep.ts", "edit.ts", "gone.ts", "move.ts"])
-      await writeFile(
-        join(code, "src", f),
-        `export const ${f.replace(".ts", "")} = "${f}";\n`
-      );
+    for (const f of ["keep.ts", "edit.ts", "gone.ts", "move.ts"]) await writeFile(join(code, "src", f), `export const ${f.replace(".ts", "")} = "${f}";\n`);
     await writeFile(join(repo, "README.md"), "outside the codebase root\n");
     git("add", ".");
     git("commit", "-q", "-m", "base");
@@ -7338,49 +4060,28 @@ describe("helpers", () => {
     await writeFile(join(code, "src", "new.ts"), "export const fresh = 1;\n");
 
     const changes = await codeChangesSince(await realpath(code), "main");
-    expect([...changes.changed].sort()).toEqual([
-      "src/edit.ts",
-      "src/moved.ts",
-      "src/new.ts"
-    ]);
+    expect([...changes.changed].sort()).toEqual(["src/edit.ts", "src/moved.ts", "src/new.ts"]);
     expect([...changes.deleted].sort()).toEqual([
       ["src/gone.ts", null],
-      ["src/move.ts", "src/moved.ts"]
+      ["src/move.ts", "src/moved.ts"],
     ]);
-    await expect(
-      codeChangesSince(await realpath(code), "no-such-branch")
-    ).rejects.toThrow("not a commit");
+    await expect(codeChangesSince(await realpath(code), "no-such-branch")).rejects.toThrow("not a commit");
 
     // A deleted file recreated and left untracked is there again, not deleted.
     await writeFile(join(code, "src", "gone.ts"), "export const back = 1;\n");
     const again = await codeChangesSince(await realpath(code), "main");
-    expect([...again.changed].sort()).toEqual([
-      "src/edit.ts",
-      "src/gone.ts",
-      "src/moved.ts",
-      "src/new.ts"
-    ]);
+    expect([...again.changed].sort()).toEqual(["src/edit.ts", "src/gone.ts", "src/moved.ts", "src/new.ts"]);
     expect([...again.deleted]).toEqual([["src/move.ts", "src/moved.ts"]]);
 
     // Edits newer than the index, uncommitted: the new and recreated files, not the committed ones.
-    const edited = await sourceEditsSince(
-      await realpath(code),
-      Date.now() - 60_000,
-      (f) => f.endsWith(".ts")
-    );
+    const edited = await sourceEditsSince(await realpath(code), Date.now() - 60_000, (f) => f.endsWith(".ts"));
     expect(edited).toEqual(["src/gone.ts", "src/new.ts"]);
   });
 
   it("names a since branch that is behind its upstream, and the range the upstream's merge base gives (#2191)", async () => {
     const repo = join(rootPath, "repo-behind");
     await mkdir(join(repo, "src"), { recursive: true });
-    const env = {
-      ...process.env,
-      GIT_AUTHOR_NAME: "t",
-      GIT_AUTHOR_EMAIL: "t@example.test",
-      GIT_COMMITTER_NAME: "t",
-      GIT_COMMITTER_EMAIL: "t@example.test"
-    };
+    const env = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.test", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.test" };
     const git = (...args: string[]) => {
       const r = spawnSync("git", args, { cwd: repo, env, encoding: "utf-8" });
       if (r.status !== 0) throw new Error(r.stderr);
@@ -7392,24 +4093,13 @@ describe("helpers", () => {
     git("commit", "-q", "-m", "A");
     const stale = git("rev-parse", "HEAD");
     // Two PRs merged to main since the local main was last pulled.
-    await writeFile(
-      join(repo, "src", "earlier-1.ts"),
-      "export const e1 = 1;\n"
-    );
+    await writeFile(join(repo, "src", "earlier-1.ts"), "export const e1 = 1;\n");
     // DR's own folder is no part of a range, so no part of the counts the warning gives.
-    await mkdir(join(repo, "documentation-robotics", "model"), {
-      recursive: true
-    });
-    await writeFile(
-      join(repo, "documentation-robotics", "model", "x.yaml"),
-      "a: 1\n"
-    );
+    await mkdir(join(repo, "documentation-robotics", "model"), { recursive: true });
+    await writeFile(join(repo, "documentation-robotics", "model", "x.yaml"), "a: 1\n");
     git("add", ".");
     git("commit", "-q", "-m", "earlier PR 1");
-    await writeFile(
-      join(repo, "src", "earlier-2.ts"),
-      "export const e2 = 1;\n"
-    );
+    await writeFile(join(repo, "src", "earlier-2.ts"), "export const e2 = 1;\n");
     git("add", ".");
     git("commit", "-q", "-m", "earlier PR 2");
     const upstreamTip = git("rev-parse", "HEAD");
@@ -7423,19 +4113,8 @@ describe("helpers", () => {
     const dir = await realpath(repo);
 
     const stalerange = await codeChangesSince(dir, "main");
-    expect([...stalerange.changed].sort()).toEqual([
-      "src/earlier-1.ts",
-      "src/earlier-2.ts",
-      "src/mine.ts"
-    ]);
-    expect(stalerange.behindUpstream).toEqual({
-      branch: "main",
-      upstream: "origin/main",
-      upstreamBase: upstreamTip,
-      behind: 2,
-      files: 3,
-      upstreamFiles: 1
-    });
+    expect([...stalerange.changed].sort()).toEqual(["src/earlier-1.ts", "src/earlier-2.ts", "src/mine.ts"]);
+    expect(stalerange.behindUpstream).toEqual({ branch: "main", upstream: "origin/main", upstreamBase: upstreamTip, behind: 2, files: 3, upstreamFiles: 1 });
     // The upstream's own range is the one the work made, and says nothing.
     const right = await codeChangesSince(dir, "origin/main");
     expect([...right.changed]).toEqual(["src/mine.ts"]);
@@ -7444,147 +4123,68 @@ describe("helpers", () => {
     // A tracking branch names its upstream (here under another name).
     git("update-ref", "refs/remotes/upstream/trunk", upstreamTip);
     git("config", "remote.upstream.url", "https://example.test/repo.git");
-    git(
-      "config",
-      "remote.upstream.fetch",
-      "+refs/heads/*:refs/remotes/upstream/*"
-    );
+    git("config", "remote.upstream.fetch", "+refs/heads/*:refs/remotes/upstream/*");
     git("config", "branch.main.remote", "upstream");
     git("config", "branch.main.merge", "refs/heads/trunk");
-    expect((await codeChangesSince(dir, "main")).behindUpstream).toMatchObject({
-      upstream: "upstream/trunk",
-      behind: 2
-    });
+    expect((await codeChangesSince(dir, "main")).behindUpstream).toMatchObject({ upstream: "upstream/trunk", behind: 2 });
 
     // A branch that has diverged from its upstream (it has commits of its own) says nothing: it is not merely behind.
     git("branch", "-f", "main", stale);
     git("checkout", "-q", "main");
-    await writeFile(
-      join(repo, "src", "main-only.ts"),
-      "export const mo = 1;\n"
-    );
+    await writeFile(join(repo, "src", "main-only.ts"), "export const mo = 1;\n");
     git("add", ".");
     git("commit", "-q", "-m", "a commit only the local main has");
     git("checkout", "-q", "feature");
-    expect(
-      (await codeChangesSince(dir, "main")).behindUpstream
-    ).toBeUndefined();
+    expect((await codeChangesSince(dir, "main")).behindUpstream).toBeUndefined();
 
     // A branch level with its upstream, or ahead of it, says nothing; nor does a tag or a commit.
     git("branch", "-f", "main", upstreamTip);
-    expect(
-      (await codeChangesSince(dir, "main")).behindUpstream
-    ).toBeUndefined();
+    expect((await codeChangesSince(dir, "main")).behindUpstream).toBeUndefined();
     git("tag", "start", stale);
-    expect(
-      (await codeChangesSince(dir, "start")).behindUpstream
-    ).toBeUndefined();
+    expect((await codeChangesSince(dir, "start")).behindUpstream).toBeUndefined();
     expect((await codeChangesSince(dir, stale)).behindUpstream).toBeUndefined();
   });
 
   it("a since run says when the branch is behind its upstream, keeps the range asked for, and a corrected re-run is its own run (#2191)", async () => {
     await indexed();
     const h = harness();
-    const behindUpstream = {
-      branch: "main",
-      upstream: "origin/main",
-      upstreamBase: "def4567890abcdef",
-      behind: 4,
-      files: 40,
-      upstreamFiles: 9
-    };
-    h.changes.value = {
-      base: "abc1234567890abc",
-      changed: new Set([OWNER_FILE]),
-      deleted: new Map(),
-      behindUpstream
-    };
+    const behindUpstream = { branch: "main", upstream: "origin/main", upstreamBase: "def4567890abcdef", behind: 4, files: 40, upstreamFiles: 9 };
+    h.changes.value = { base: "abc1234567890abc", changed: new Set([OWNER_FILE]), deleted: new Map(), behindUpstream };
     const handler = createRealCodebaseExtractHandler(h.deps);
-    const stale = ok(
-      await handler({ since: "main", intent: "extract my work", rootPath })
-    );
+    const stale = ok(await handler({ since: "main", intent: "extract my work", rootPath }));
     expect(stale.scope.base).toBe("abc1234567890abc");
-    expect(stale.sinceWarning).toContain(
-      "since: main is a local branch 4 commit(s) behind origin/main"
-    );
-    expect(stale.sinceWarning).toContain(
-      "and reads 40 file(s), earlier work included"
-    );
+    expect(stale.sinceWarning).toContain("since: main is a local branch 4 commit(s) behind origin/main");
+    expect(stale.sinceWarning).toContain("and reads 40 file(s), earlier work included");
     expect(stale.sinceWarning).toContain("merge base def4567) it reads 9");
-    expect(stale.sinceWarning).toContain(
-      'call again with since: "origin/main"'
-    );
+    expect(stale.sinceWarning).toContain('call again with since: "origin/main"');
     expect(stale.changeset.name).toBe("extract-abc1234..1111111");
 
     // The corrected re-run, with no changeset named, is a run of its own: its default name is made from the new base, not refused.
-    h.changes.value = {
-      base: "def4567890abcdef",
-      changed: new Set([OWNER_FILE]),
-      deleted: new Map()
-    };
-    const corrected = ok(
-      await handler({
-        since: "origin/main",
-        intent: "extract my work",
-        rootPath
-      })
-    );
+    h.changes.value = { base: "def4567890abcdef", changed: new Set([OWNER_FILE]), deleted: new Map() };
+    const corrected = ok(await handler({ since: "origin/main", intent: "extract my work", rootPath }));
     expect(corrected.sinceWarning).toBeUndefined();
-    expect(corrected.changeset).toMatchObject({
-      name: "extract-def4567..1111111",
-      created: true
-    });
+    expect(corrected.changeset).toMatchObject({ name: "extract-def4567..1111111", created: true });
     // Another ref that gives the same base is the same range, so the same default name: not another run's since.
-    h.changes.value = {
-      base: "def4567890abcdef",
-      changed: new Set([OWNER_FILE]),
-      deleted: new Map()
-    };
-    const spelledOtherwise = await handler({
-      since: "refs/remotes/origin/main",
-      intent: "extract my work",
-      rootPath
-    });
-    expect(
-      spelledOtherwise.isError,
-      JSON.stringify(spelledOtherwise)
-    ).toBeFalsy();
-    expect(ok(spelledOtherwise).changeset.name).toBe(
-      "extract-def4567..1111111"
-    );
+    h.changes.value = { base: "def4567890abcdef", changed: new Set([OWNER_FILE]), deleted: new Map() };
+    const spelledOtherwise = await handler({ since: "refs/remotes/origin/main", intent: "extract my work", rootPath });
+    expect(spelledOtherwise.isError, JSON.stringify(spelledOtherwise)).toBeFalsy();
+    expect(ok(spelledOtherwise).changeset.name).toBe("extract-def4567..1111111");
   });
 
   it("bug 7: leaves DR's own folders out of a range, and gives each file's changed lines and its text at the base", async () => {
     const repo = join(rootPath, "repo-dr");
     await mkdir(join(repo, "src"), { recursive: true });
-    const env = {
-      ...process.env,
-      GIT_AUTHOR_NAME: "t",
-      GIT_AUTHOR_EMAIL: "t@example.test",
-      GIT_COMMITTER_NAME: "t",
-      GIT_COMMITTER_EMAIL: "t@example.test"
-    };
+    const env = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.test", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.test" };
     const git = (...args: string[]) => {
       const r = spawnSync("git", args, { cwd: repo, env, encoding: "utf-8" });
       if (r.status !== 0) throw new Error(r.stderr);
     };
     git("init", "-q", "-b", "main");
-    await writeFile(
-      join(repo, "src", "a.ts"),
-      "export const one = 1;\nexport const two = 2;\nexport const three = 3;\n"
-    );
-    await mkdir(join(repo, "documentation-robotics", "changesets", "c1"), {
-      recursive: true
-    });
-    await writeFile(
-      join(repo, "documentation-robotics", "changesets", "c1", "changes.yaml"),
-      "[]\n"
-    );
+    await writeFile(join(repo, "src", "a.ts"), "export const one = 1;\nexport const two = 2;\nexport const three = 3;\n");
+    await mkdir(join(repo, "documentation-robotics", "changesets", "c1"), { recursive: true });
+    await writeFile(join(repo, "documentation-robotics", "changesets", "c1", "changes.yaml"), "[]\n");
     // A file bigger than spawnSync's default 1 MB buffer, and a doc.
-    const big = Array.from(
-      { length: 40_000 },
-      (_, i) => `export const value${i} = "${"x".repeat(20)}";`
-    );
+    const big = Array.from({ length: 40_000 }, (_, i) => `export const value${i} = "${"x".repeat(20)}";`);
     await writeFile(join(repo, "src", "big.ts"), big.join("\n") + "\n");
     await writeFile(join(repo, "README.md"), "readme\n");
     git("add", ".");
@@ -7593,70 +4193,39 @@ describe("helpers", () => {
     await writeFile(join(repo, "src", "big.ts"), big.join("\n") + "\n");
     await writeFile(join(repo, "README.md"), "readme, edited\n");
     // The work: one line of code, plus what DR itself writes (a changeset, .dr state).
-    await writeFile(
-      join(repo, "src", "a.ts"),
-      "export const one = 1;\nexport const two = 22;\nexport const three = 3;\n"
-    );
+    await writeFile(join(repo, "src", "a.ts"), "export const one = 1;\nexport const two = 22;\nexport const three = 3;\n");
     await writeFile(join(repo, "src", "new.ts"), "export const fresh = 1;\n");
-    await writeFile(
-      join(repo, "documentation-robotics", "changesets", "c1", "changes.yaml"),
-      "- {}\n"
-    );
-    await mkdir(join(repo, "documentation-robotics", "changesets", "c2"), {
-      recursive: true
-    });
-    await writeFile(
-      join(repo, "documentation-robotics", "changesets", "c2", "metadata.yaml"),
-      "id: c2\n"
-    );
+    await writeFile(join(repo, "documentation-robotics", "changesets", "c1", "changes.yaml"), "- {}\n");
+    await mkdir(join(repo, "documentation-robotics", "changesets", "c2"), { recursive: true });
+    await writeFile(join(repo, "documentation-robotics", "changesets", "c2", "metadata.yaml"), "id: c2\n");
     await mkdir(join(repo, ".dr", "analyzers", "extract"), { recursive: true });
-    await writeFile(
-      join(repo, ".dr", "analyzers", "extract", "decisions.json"),
-      "{}\n"
-    );
+    await writeFile(join(repo, ".dr", "analyzers", "extract", "decisions.json"), "{}\n");
 
     const changes = await codeChangesSince(await realpath(repo), "main");
-    expect([...changes.changed].sort()).toEqual([
-      "README.md",
-      "src/a.ts",
-      "src/big.ts",
-      "src/new.ts"
-    ]);
+    expect([...changes.changed].sort()).toEqual(["README.md", "src/a.ts", "src/big.ts", "src/new.ts"]);
     // Changed lines only for source files, even past 1 MB of diff and file text.
     expect([...changes.hunks!].sort()).toEqual([
       ["src/a.ts", [[2, 2]]],
       ["src/big.ts", [[20_001, 20_001]]],
-      ["src/new.ts", "all"]
+      ["src/new.ts", "all"],
     ]);
     expect(changes.hunksError).toBeUndefined();
     expect(changes.fileAtBase!("src/a.ts")).toContain("two = 2;");
-    expect(changes.fileAtBase!("src/big.ts")!.length).toBeGreaterThan(
-      1024 * 1024
-    );
+    expect(changes.fileAtBase!("src/big.ts")!.length).toBeGreaterThan(1024 * 1024);
     expect(changes.fileAtBase!("src/new.ts")).toBeNull();
   });
 
   it("compares an operation's method and path the way the code can give them", () => {
-    expect(sameFact("http_path", "/owners/{ownerId}/", "/owners/{}")).toBe(
-      true
-    );
+    expect(sameFact("http_path", "/owners/{ownerId}/", "/owners/{}")).toBe(true);
     expect(sameFact("http_path", "/owners/:id", "/owners/{}")).toBe(true);
-    expect(sameFact("http_path", "/owners/{id}/pets", "/owners/{}")).toBe(
-      false
-    );
+    expect(sameFact("http_path", "/owners/{id}/pets", "/owners/{}")).toBe(false);
     expect(sameFact("http_method", "get", "GET")).toBe(true);
     expect(sameFact("http_method", "POST", "GET")).toBe(false);
   });
 
   it("describes a docstring by its first paragraph, without comment markers", () => {
-    expect(
-      describeDocstring(
-        "/**\n * Lists owners.\n * Paged.\n *\n * @param x\n */"
-      )
-    ).toBe("Lists owners. Paged.");
-    expect(describeDocstring('"""Create a user.\n\nLong text."""')).toBe(
-      "Create a user."
-    );
+    expect(describeDocstring("/**\n * Lists owners.\n * Paged.\n *\n * @param x\n */")).toBe("Lists owners. Paged.");
+    expect(describeDocstring('"""Create a user.\n\nLong text."""')).toBe("Create a user.");
     expect(describeDocstring(null)).toBeUndefined();
     // #2330: a long docstring ends at a sentence boundary, never mid-sentence.
     const long = `${"Alpha beta gamma. ".repeat(10)}${"Delta epsilon zeta eta. ".repeat(10)}`;
@@ -7668,11 +4237,7 @@ describe("helpers", () => {
     // No sentence end below 600 characters: kept whole, not cut. An abbreviation ends no sentence.
     const noStop = `${"word ".repeat(70)}last`;
     expect(describeDocstring(noStop)).toBe(noStop);
-    expect(
-      describeDocstring(
-        `Reads the config, e.g. ${"word ".repeat(60)}ends here. ${"More text. ".repeat(10)}`
-      )!.startsWith("Reads the config, e.g. word")
-    ).toBe(true);
+    expect(describeDocstring(`Reads the config, e.g. ${"word ".repeat(60)}ends here. ${"More text. ".repeat(10)}`)!.startsWith("Reads the config, e.g. word")).toBe(true);
     const endless = "word ".repeat(300);
     const marked = describeDocstring(endless)!;
     expect(marked.endsWith("...")).toBe(true);
@@ -7682,37 +4247,20 @@ describe("helpers", () => {
 
 describe("codebase_extract call-edge evidence and OTEL exporters (#1086)", () => {
   const caller = () => qnOf(TEST_FILE, "OwnerTests", "testShowOwner");
-  const handlerQn = () =>
-    `${qnOf(CONTROLLER_FILE, "OwnerController")}.showOwner`;
+  const handlerQn = () => `${qnOf(CONTROLLER_FILE, "OwnerController")}.showOwner`;
   const TESTS_HANDLER = `${TEST_SKETCH}::tests::${HANDLER}`;
 
-  async function runWith(
-    evidence: FakeCallEvidence | undefined,
-    imports?: FakeProject["imports"]
-  ) {
+  async function runWith(evidence: FakeCallEvidence | undefined, imports?: FakeProject["imports"]) {
     // A fresh model per run: a relationship an earlier run staged would otherwise still be there.
     clearModelCache();
     await rm(rootPath, { recursive: true, force: true });
     await mkdir(rootPath, { recursive: true });
-    await Model.init(rootPath, {
-      name: "Extract Test Model",
-      version: "0.1.0"
-    });
+    await Model.init(rootPath, { name: "Extract Test Model", version: "0.1.0" });
     await indexed();
     const h = harness();
-    h.project.edges.push({
-      type: "CALLS",
-      from: caller(),
-      to: handlerQn(),
-      ...(evidence ? { evidence } : {})
-    });
+    h.project.edges.push({ type: "CALLS", from: caller(), to: handlerQn(), ...(evidence ? { evidence } : {}) });
     if (imports) h.project.imports = imports;
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        acceptLinks: [{ all: true }],
-        rootPath
-      })
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ acceptLinks: [{ all: true }], rootPath }));
     return { result, rels: await relationshipIds(result.changeset.id) };
   }
 
@@ -7726,7 +4274,7 @@ describe("codebase_extract call-edge evidence and OTEL exporters (#1086)", () =>
       file_path: file,
       start_line: line,
       end_line: line + 8,
-      source: `export function ${name}() {}`
+      source: `export function ${name}() {}`,
     });
     const panel = fn("src/ui/Panel.tsx", "Panel");
     const chip = fn("src/ui/Chip.tsx", "Chip");
@@ -7734,80 +4282,29 @@ describe("codebase_extract call-edge evidence and OTEL exporters (#1086)", () =>
     const run = fn("src/commands/run.ts", "runCommand");
     const helper = fn("src/core/plan.ts", "buildPlan");
     h.project.nodes.push(panel, chip, toolbar, run, helper);
-    const lsp = (strategy: string, callee: string) => ({
-      strategy,
-      confidence: 0.95,
-      candidates: 1,
-      callee,
-      importance: 4
-    });
+    const lsp = (strategy: string, callee: string) => ({ strategy, confidence: 0.95, candidates: 1, callee, importance: 4 });
     h.project.edges.push(
-      {
-        type: "CALLS",
-        from: panel.qualified_name,
-        to: chip.qualified_name,
-        evidence: lsp("lsp_ts_jsx_import", "Chip")
-      },
-      {
-        type: "CALLS",
-        from: panel.qualified_name,
-        to: toolbar.qualified_name,
-        evidence: lsp("lsp_ts_import", "Toolbar")
-      },
-      {
-        type: "CALLS",
-        from: run.qualified_name,
-        to: helper.qualified_name,
-        evidence: lsp("lsp_ts_import", "buildPlan")
-      }
+      { type: "CALLS", from: panel.qualified_name, to: chip.qualified_name, evidence: lsp("lsp_ts_jsx_import", "Chip") },
+      { type: "CALLS", from: panel.qualified_name, to: toolbar.qualified_name, evidence: lsp("lsp_ts_import", "Toolbar") },
+      { type: "CALLS", from: run.qualified_name, to: helper.qualified_name, evidence: lsp("lsp_ts_import", "buildPlan") }
     );
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ pageSize: 50, rootPath }));
-    const component = (name: string, file: string) => ({
-      layer: "application",
-      type: "applicationcomponent",
-      name,
-      attributes: { type: "internal" },
-      sourceFile: file,
-      sourceSymbol: name,
-      sourceProvenance: "extracted" as const
-    });
+    const component = (name: string, file: string) => ({ layer: "application", type: "applicationcomponent", name, attributes: { type: "internal" }, sourceFile: file, sourceSymbol: name, sourceProvenance: "extracted" as const });
     ok(
       await modelAddHandler({
         elements: [
           component("Panel", panel.file_path),
           component("Chip", chip.file_path),
           component("Toolbar", toolbar.file_path),
-          {
-            layer: "application",
-            type: "applicationservice",
-            name: "runCommand",
-            attributes: { serviceType: "synchronous" },
-            sourceFile: run.file_path,
-            sourceSymbol: "runCommand",
-            sourceProvenance: "extracted"
-          },
-          {
-            layer: "application",
-            type: "applicationfunction",
-            name: "buildPlan",
-            sourceFile: helper.file_path,
-            sourceSymbol: "buildPlan",
-            sourceProvenance: "extracted"
-          }
+          { layer: "application", type: "applicationservice", name: "runCommand", attributes: { serviceType: "synchronous" }, sourceFile: run.file_path, sourceSymbol: "runCommand", sourceProvenance: "extracted" },
+          { layer: "application", type: "applicationfunction", name: "buildPlan", sourceFile: helper.file_path, sourceSymbol: "buildPlan", sourceProvenance: "extracted" },
         ],
-        rootPath
+        rootPath,
       })
     );
     clearModelCache();
-    ok(
-      await handler({
-        acceptLinks: [{ all: true }],
-        acceptDeletes: [{ all: true }],
-        changeset: first.changeset.name,
-        rootPath
-      })
-    );
+    ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], changeset: first.changeset.name, rootPath }));
     const rels = await relationshipIds(first.changeset.id);
     const C = "application.applicationcomponent";
     // Rendered as a JSX element: composition. Called as a function: use.
@@ -7816,9 +4313,7 @@ describe("codebase_extract call-edge evidence and OTEL exporters (#1086)", () =>
     expect(rels).toContain(`${C}.panel::uses::${C}.toolbar`);
     expect(rels).not.toContain(`${C}.panel::composes::${C}.toolbar`);
     // The service calls the function, so the function realizes the service.
-    expect(rels).toContain(
-      "application.applicationfunction.build-plan::realizes::application.applicationservice.run-command"
-    );
+    expect(rels).toContain("application.applicationfunction.build-plan::realizes::application.applicationservice.run-command");
   });
 
   it("a call to a function no element names is listed as unmodelled, not linked to another function in its file (#2019)", async () => {
@@ -7831,175 +4326,64 @@ describe("codebase_extract call-edge evidence and OTEL exporters (#1086)", () =>
       file_path: file,
       start_line: 1,
       end_line: 9,
-      source: `export function ${name}() {}`
+      source: `export function ${name}() {}`,
     });
     const check = fn("src/scripts/completeness.ts", "main");
     const fetch = fn("src/scripts/corpora.ts", "fetchCorpora");
     const inspect = fn("src/scripts/corpora.ts", "inspectClone");
     h.project.nodes.push(check, fetch, inspect);
-    h.project.edges.push({
-      type: "CALLS",
-      from: check.qualified_name,
-      to: inspect.qualified_name,
-      evidence: {
-        strategy: "lsp_ts_import",
-        confidence: 0.95,
-        candidates: 1,
-        callee: "inspectClone",
-        importance: 4
-      }
-    });
+    h.project.edges.push({ type: "CALLS", from: check.qualified_name, to: inspect.qualified_name, evidence: { strategy: "lsp_ts_import", confidence: 0.95, candidates: 1, callee: "inspectClone", importance: 4 } });
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ pageSize: 50, rootPath }));
-    const fnElement = (name: string, file: string) => ({
-      layer: "application",
-      type: "applicationfunction",
-      name,
-      sourceFile: file,
-      sourceSymbol: name,
-      sourceProvenance: "extracted" as const
-    });
-    ok(
-      await modelAddHandler({
-        elements: [
-          fnElement("main", check.file_path),
-          fnElement("fetchCorpora", fetch.file_path)
-        ],
-        rootPath
-      })
-    );
+    const fnElement = (name: string, file: string) => ({ layer: "application", type: "applicationfunction", name, sourceFile: file, sourceSymbol: name, sourceProvenance: "extracted" as const });
+    ok(await modelAddHandler({ elements: [fnElement("main", check.file_path), fnElement("fetchCorpora", fetch.file_path)], rootPath }));
     clearModelCache();
-    const second = ok(
-      await handler({
-        acceptLinks: [{ all: true }],
-        changeset: first.changeset.name,
-        rootPath
-      })
-    );
-    expect(
-      (await relationshipIds(first.changeset.id)).filter(
-        (r) =>
-          r.includes("completeness") ||
-          r.includes("corpora") ||
-          r.includes("main") ||
-          r.includes("fetch-corpora")
-      )
-    ).toEqual([]);
+    const second = ok(await handler({ acceptLinks: [{ all: true }], changeset: first.changeset.name, rootPath }));
+    expect((await relationshipIds(first.changeset.id)).filter((r) => r.includes("completeness") || r.includes("corpora") || r.includes("main") || r.includes("fetch-corpora"))).toEqual([]);
     // The agent is told which call it is and what to do, instead of a link to fetchCorpora.
-    expect(second.unchanged.unmodelledCalls.items).toEqual([
-      expect.objectContaining({
-        callee: "src.scripts.corpora.inspectClone",
-        file: "src/scripts/corpora.ts",
-        calls: 1,
-        callerCount: 1
-      })
-    ]);
+    expect(second.unchanged.unmodelledCalls.items).toEqual([expect.objectContaining({ callee: "src.scripts.corpora.inspectClone", file: "src/scripts/corpora.ts", calls: 1, callerCount: 1 })]);
     expect(second.unchanged.unmodelledCalls.note).toContain("no element names");
   });
 
   it("keeps a call CBM resolved confidently, or without evidence", async () => {
-    expect(
-      (
-        await runWith({
-          strategy: "lsp_type_dispatch",
-          confidence: 0.95,
-          candidates: 1,
-          callee: "controller.showOwner",
-          importance: 4
-        })
-      ).rels
-    ).toContain(TESTS_HANDLER);
+    expect((await runWith({ strategy: "lsp_type_dispatch", confidence: 0.95, candidates: 1, callee: "controller.showOwner", importance: 4 })).rels).toContain(TESTS_HANDLER);
     expect((await runWith(undefined)).rels).toContain(TESTS_HANDLER);
   });
 
   it("leaves out a low-confidence name match nothing corroborates, and counts it", async () => {
     // packClusters -> galaxyLayout.radiusOf on heimdall (#1095): a callback parameter named like a
     // function in another file, suffix_match at 0.28 among 3 candidates.
-    const { result, rels } = await runWith({
-      strategy: "suffix_match",
-      confidence: 0.28,
-      candidates: 3,
-      callee: "showOwner",
-      importance: 4
-    });
+    const { result, rels } = await runWith({ strategy: "suffix_match", confidence: 0.28, candidates: 3, callee: "showOwner", importance: 4 });
     expect(rels).not.toContain(TESTS_HANDLER);
     expect(result.unchanged.weakCalls).toBe(1);
     // Listed as a hint for the agent to check, with the count the list is of.
-    expect(result.unchanged.weakCallPairs.items).toEqual([
-      expect.objectContaining({
-        predicate: "tests",
-        edge: "CALLS",
-        reason: "name-matched"
-      })
-    ]);
+    expect(result.unchanged.weakCallPairs.items).toEqual([expect.objectContaining({ predicate: "tests", edge: "CALLS", reason: "name-matched" })]);
     expect(result.unchanged.weakCallsNote).toContain("hints, not drift");
   });
 
   it("keeps a low-confidence call its file imports from the callee's file, or from an index above it", async () => {
-    const evidence = {
-      strategy: "unique_name",
-      confidence: 0.38,
-      candidates: 1,
-      callee: "showOwner",
-      importance: 4
-    };
-    const direct = await runWith(evidence, [
-      { file: TEST_FILE, name: "showOwner", to: CONTROLLER_FILE }
-    ]);
+    const evidence = { strategy: "unique_name", confidence: 0.38, candidates: 1, callee: "showOwner", importance: 4 };
+    const direct = await runWith(evidence, [{ file: TEST_FILE, name: "showOwner", to: CONTROLLER_FILE }]);
     expect(direct.rels).toContain(TESTS_HANDLER);
     expect(direct.result.unchanged.weakCalls).toBeUndefined();
-    expect(
-      (
-        await runWith(evidence, [
-          { file: TEST_FILE, name: "showOwner", to: "src/index.ts" }
-        ])
-      ).rels
-    ).toContain(TESTS_HANDLER);
+    expect((await runWith(evidence, [{ file: TEST_FILE, name: "showOwner", to: "src/index.ts" }])).rels).toContain(TESTS_HANDLER);
     // Imported from somewhere else (a library namesake, like fs/promises' writeFile): left out.
-    expect(
-      (
-        await runWith(evidence, [
-          { file: TEST_FILE, name: "showOwner", to: "src/util/other.ts" }
-        ])
-      ).rels
-    ).not.toContain(TESTS_HANDLER);
+    expect((await runWith(evidence, [{ file: TEST_FILE, name: "showOwner", to: "src/util/other.ts" }])).rels).not.toContain(TESTS_HANDLER);
   });
 
   it("keeps a low-confidence call on a receiver when the name is unique, but never one to a field", async () => {
-    const member = {
-      strategy: "unique_name",
-      confidence: 0.38,
-      candidates: 1,
-      callee: "controller.showOwner"
-    };
-    expect((await runWith({ ...member, importance: 4 })).rels).toContain(
-      TESTS_HANDLER
-    );
+    const member = { strategy: "unique_name", confidence: 0.38, candidates: 1, callee: "controller.showOwner" };
+    expect((await runWith({ ...member, importance: 4 })).rels).toContain(TESTS_HANDLER);
     // No importance: CBM landed the call on a field or a variable (`view().name` on an entity's name).
     expect((await runWith(member)).rels).not.toContain(TESTS_HANDLER);
     // A suffix match among several candidates is not unique.
-    expect(
-      (
-        await runWith({
-          ...member,
-          strategy: "suffix_match",
-          confidence: 0.11,
-          candidates: 15,
-          importance: 4
-        })
-      ).rels
-    ).not.toContain(TESTS_HANDLER);
+    expect((await runWith({ ...member, strategy: "suffix_match", confidence: 0.11, candidates: 15, importance: 4 })).rels).not.toContain(TESTS_HANDLER);
   });
 
   it("decides an OTEL exporter endpoint a deployment file sets as an apm.exporterconfig, and no other variable", async () => {
     await indexed();
     const h = harness();
-    const env = (
-      container: string,
-      key: string,
-      line: number,
-      source: string
-    ): FakeNode => ({
+    const env = (container: string, key: string, line: number, source: string): FakeNode => ({
       label: "EnvVar",
       name: key,
       qualified_name: `${P}.compose::compose/Service/-/${container}#env/${container}/${key}`,
@@ -8007,71 +4391,26 @@ describe("codebase_extract call-edge evidence and OTEL exporters (#1086)", () =>
       start_line: line,
       end_line: line,
       env_key: key,
-      source
+      source,
     });
     h.project.nodes.push(
-      env(
-        "backend",
-        "OTEL_EXPORTER_OTLP_ENDPOINT",
-        12,
-        "      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318"
-      ),
-      env(
-        "backend",
-        "OTEL_EXPORTER_OTLP_PROTOCOL",
-        13,
-        "      - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf"
-      ),
-      env(
-        "backend",
-        "OTEL_EXPORTER_OTLP_COMPRESSION",
-        14,
-        "      - OTEL_EXPORTER_OTLP_COMPRESSION=gzip"
-      ),
+      env("backend", "OTEL_EXPORTER_OTLP_ENDPOINT", 12, "      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318"),
+      env("backend", "OTEL_EXPORTER_OTLP_PROTOCOL", 13, "      - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf"),
+      env("backend", "OTEL_EXPORTER_OTLP_COMPRESSION", 14, "      - OTEL_EXPORTER_OTLP_COMPRESSION=gzip"),
       // Another container's protocol says nothing about backend's exporter.
-      env(
-        "worker",
-        "OTEL_EXPORTER_OTLP_PROTOCOL",
-        40,
-        "      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc"
-      ),
-      env(
-        "db",
-        "POSTGRES_PASSWORD",
-        30,
-        "      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD?Variable not set}"
-      ),
+      env("worker", "OTEL_EXPORTER_OTLP_PROTOCOL", 40, "      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc"),
+      env("db", "POSTGRES_PASSWORD", 30, "      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD?Variable not set}"),
       // Read by the code only: no file, so no card.
-      {
-        label: "EnvVar",
-        name: "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
-        qualified_name: "__env__OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
-        file_path: "",
-        env_key: "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"
-      }
+      { label: "EnvVar", name: "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", qualified_name: "__env__OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", file_path: "", env_key: "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT" }
     );
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
-    const adds = (await changesetOf(result.changeset.id)).changes.filter(
-      (c) => c.type === "add" && c.elementId.startsWith("apm.")
-    );
-    expect(adds.map((c) => c.elementId)).toEqual([
-      "apm.exporterconfig.backend-otel-exporter-otlp-endpoint"
-    ]);
+    const adds = (await changesetOf(result.changeset.id)).changes.filter((c) => c.type === "add" && c.elementId.startsWith("apm."));
+    expect(adds.map((c) => c.elementId)).toEqual(["apm.exporterconfig.backend-otel-exporter-otlp-endpoint"]);
     // The same container's protocol and compression keys fill the exporter's attributes.
-    expect((adds[0].after as any).attributes).toEqual({
-      type: "otlp",
-      endpoint: "http://otel-collector:4318",
-      protocol: "http/protobuf",
-      compression: "gzip"
-    });
-    expect((adds[0].after as any).source_reference.locations[0]).toMatchObject({
-      file: "compose.yml",
-      symbol: "OTEL_EXPORTER_OTLP_ENDPOINT"
-    });
+    expect((adds[0].after as any).attributes).toEqual({ type: "otlp", endpoint: "http://otel-collector:4318", protocol: "http/protobuf", compression: "gzip" });
+    expect((adds[0].after as any).source_reference.locations[0]).toMatchObject({ file: "compose.yml", symbol: "OTEL_EXPORTER_OTLP_ENDPOINT" });
     // The protocol key and the database password are rejected, not handed to the agent.
-    expect(result.undecided.items.some((c: any) => c.label === "EnvVar")).toBe(
-      false
-    );
+    expect(result.undecided.items.some((c: any) => c.label === "EnvVar")).toBe(false);
     expect(result.cards.rejected).toBeGreaterThanOrEqual(2);
   });
 
@@ -8086,29 +4425,19 @@ describe("codebase_extract call-edge evidence and OTEL exporters (#1086)", () =>
       start_line: line,
       end_line: line,
       env_key: key,
-      source: `      - ${key}=${value}`
+      source: `      - ${key}=${value}`,
     });
     h.project.nodes.push(
-      env(
-        "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
-        12,
-        "http://otel-collector:4318/v1/traces"
-      ),
+      env("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", 12, "http://otel-collector:4318/v1/traces"),
       env("OTEL_EXPORTER_OTLP_PROTOCOL", 13, "grpc"),
       env("OTEL_EXPORTER_OTLP_TRACES_PROTOCOL", 14, "http/protobuf"),
       env("OTEL_EXPORTER_OTLP_COMPRESSION", 15, "gzip"),
       env("OTEL_EXPORTER_OTLP_TRACES_COMPRESSION", 16, "none")
     );
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
-    const adds = (await changesetOf(result.changeset.id)).changes.filter(
-      (c) => c.type === "add" && c.elementId.startsWith("apm.")
-    );
+    const adds = (await changesetOf(result.changeset.id)).changes.filter((c) => c.type === "add" && c.elementId.startsWith("apm."));
     expect(adds).toHaveLength(1);
-    expect((adds[0].after as any).attributes).toMatchObject({
-      type: "otlp",
-      protocol: "http/protobuf",
-      compression: "none"
-    });
+    expect((adds[0].after as any).attributes).toMatchObject({ type: "otlp", protocol: "http/protobuf", compression: "none" });
   });
 
   it("hands an exporter endpoint whose value the declaring line doesn't hold to the agent", async () => {
@@ -8122,19 +4451,11 @@ describe("codebase_extract call-edge evidence and OTEL exporters (#1086)", () =>
       start_line: 20,
       end_line: 20,
       env_key: "OTEL_EXPORTER_OTLP_ENDPOINT",
-      source: "        - name: OTEL_EXPORTER_OTLP_ENDPOINT"
+      source: "        - name: OTEL_EXPORTER_OTLP_ENDPOINT",
     });
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
-    const card = result.undecided.items.find(
-      (c: any) => c.kind === "needs-attributes"
-    );
-    expect(card).toMatchObject({
-      candidates: ["apm.exporterconfig"],
-      proposed: {
-        id: "apm.exporterconfig.app-otel-exporter-otlp-endpoint",
-        attributes: { type: "otlp" }
-      }
-    });
+    const card = result.undecided.items.find((c: any) => c.kind === "needs-attributes");
+    expect(card).toMatchObject({ candidates: ["apm.exporterconfig"], proposed: { id: "apm.exporterconfig.app-otel-exporter-otlp-endpoint", attributes: { type: "otlp" } } });
   });
 });
 
@@ -8142,51 +4463,21 @@ describe("codebase_extract clusters", () => {
   const SERVICE = `${P}.src.owner.OwnerService.OwnerService`;
   const HELPERS = `${P}.src.util.Helpers.Helpers`;
   /** get_architecture: system_structure pending `pendings` times, then a community over the service's and the helpers' files. */
-  function architecture(
-    pendings: number
-  ): NonNullable<FakeProject["architecture"]> {
+  function architecture(pendings: number): NonNullable<FakeProject["architecture"]> {
     let n = 0;
-    const node = (qualified_name: string, file_path: string) => ({
-      qualified_name,
-      file_path,
-      component_id: "component-7"
-    });
+    const node = (qualified_name: string, file_path: string) => ({ qualified_name, file_path, component_id: "component-7" });
     return async (args) => {
-      if ((args.aspects as string[])[0] === "clusters")
-        return {
-          clusters: {
-            cols: ["id", "label", "members", "cohesion", "top_nodes"],
-            rows: []
-          }
-        };
-      if (n++ < pendings)
-        return { status: "pending", generation: "g1", retry_after_ms: 100 };
+      if ((args.aspects as string[])[0] === "clusters") return { clusters: { cols: ["id", "label", "members", "cohesion", "top_nodes"], rows: [] } };
+      if (n++ < pendings) return { status: "pending", generation: "g1", retry_after_ms: 100 };
       return {
         status: "ready",
         result: {
           components: [
-            {
-              id: "component-7",
-              label: "OwnerService",
-              basis: "interaction_community",
-              member_count: 9,
-              file_count: 2,
-              role: "non_test",
-              representatives: [node(SERVICE, SERVICE_FILE)]
-            }
+            { id: "component-7", label: "OwnerService", basis: "interaction_community", member_count: 9, file_count: 2, role: "non_test", representatives: [node(SERVICE, SERVICE_FILE)] },
           ],
-          dependencies: [
-            {
-              witnesses: [
-                {
-                  source: node(SERVICE, SERVICE_FILE),
-                  target: node(HELPERS, HELPERS_FILE)
-                }
-              ]
-            }
-          ],
-          totals: { components: 12 }
-        }
+          dependencies: [{ witnesses: [{ source: node(SERVICE, SERVICE_FILE), target: node(HELPERS, HELPERS_FILE) }] }],
+          totals: { components: 12 },
+        },
       };
     };
   }
@@ -8194,63 +4485,30 @@ describe("codebase_extract clusters", () => {
   it("puts each undecided card's cluster on it and proposes the cluster, staging what a run without clusters stages", async () => {
     await indexed();
     const plain = harness();
-    const without = ok(
-      await createCodebaseExtractHandler(plain.deps)({
-        rootPath,
-        changeset: "plain"
-      })
-    );
+    const without = ok(await createCodebaseExtractHandler(plain.deps)({ rootPath, changeset: "plain" }));
 
     const h = harness();
     h.project.architecture = architecture(1);
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        rootPath,
-        changeset: "clustered",
-        clusters: true
-      })
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, changeset: "clustered", clusters: true }));
 
     expect(result.staged).toEqual(without.staged);
     expect(result.cards).toEqual(without.cards);
     expect(without.clusters).toBeUndefined();
-    expect(result.clusters).toMatchObject({
-      status: "ready",
-      components: 12,
-      cardsWithCluster: 3
-    });
+    expect(result.clusters).toMatchObject({ status: "ready", components: 12, cardsWithCluster: 3 });
     expect(result.clusters.proposals.items).toEqual([
-      expect.objectContaining({
-        cluster: "component-7",
-        label: "OwnerService",
-        members: 9,
-        files: 2,
-        cards: 3
-      })
+      expect.objectContaining({ cluster: "component-7", label: "OwnerService", members: 9, files: 2, cards: 3 }),
     ]);
-    const clusterOf = Object.fromEntries(
-      result.undecided.items.map((c: any) => [c.symbol, c.cluster?.id ?? null])
-    );
-    expect(clusterOf).toMatchObject({
-      OwnerService: "component-7",
-      Helpers: "component-7",
-      "Helpers.format": "component-7"
-    });
+    const clusterOf = Object.fromEntries(result.undecided.items.map((c: any) => [c.symbol, c.cluster?.id ?? null]));
+    expect(clusterOf).toMatchObject({ OwnerService: "component-7", Helpers: "component-7", "Helpers.format": "component-7" });
   });
 
   it("goes on without clusters when the analyzer is still computing them", async () => {
     await indexed();
     const h = harness();
-    h.project.architecture = async () => ({
-      status: "pending",
-      generation: "g1",
-      retry_after_ms: 2_000
-    });
+    h.project.architecture = async () => ({ status: "pending", generation: "g1", retry_after_ms: 2_000 });
     // A tight budget: the cluster wait stops at the deadline's margin, and the run still stages.
     h.deps.budgetMs = 16_000;
-    const result = ok(
-      await createCodebaseExtractHandler(h.deps)({ rootPath, clusters: true })
-    );
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, clusters: true }));
     expect(result.clusters.status).toBe("pending");
     expect(result.staged.adds).toBe(5);
     expect(result.undecided.items.some((c: any) => c.cluster)).toBe(false);
@@ -8265,13 +4523,7 @@ describe("codebase_extract clusters", () => {
       calls.push(args);
       return answer(args);
     };
-    const preview = ok(
-      await createCodebaseExtractHandler(h.deps)({
-        rootPath,
-        preview: true,
-        clusters: true
-      })
-    );
+    const preview = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, preview: true, clusters: true }));
     expect(preview.preview).toBe(true);
     expect(calls).toEqual([]);
     expect(preview.clusters).toBeUndefined();
@@ -8284,638 +4536,294 @@ describe("codebase_extract: the purpose of a since run by rule (#1370)", () => {
 
   /** A since run over one file; intent makes the changeset even though the rules stage nothing. */
   function sinceRun(h: Harness, extra: Record<string, unknown> = {}) {
-    h.changes.value = {
-      base: HEAD,
-      changed: new Set([SERVICE_FILE]),
-      deleted: new Map(),
-      hunks: allLines(SERVICE_FILE)
-    };
-    return createCodebaseExtractHandler(h.deps)({
-      since: "release-base",
-      intent: "What was built",
-      rootPath,
-      ...extra
-    });
+    h.changes.value = { base: HEAD, changed: new Set([SERVICE_FILE]), deleted: new Map(), hunks: allLines(SERVICE_FILE) };
+    return createCodebaseExtractHandler(h.deps)({ since: "release-base", intent: "What was built", rootPath, ...extra });
   }
 
   /** Stamps the manifest as a reconciling landing would, and makes `ref` resolve to commits. */
-  async function reconciledAt(
-    h: Harness,
-    commit: string,
-    resolves: Record<string, string>
-  ) {
-    const manifestPath = join(
-      rootPath,
-      "documentation-robotics/model/manifest.yaml"
-    );
+  async function reconciledAt(h: Harness, commit: string, resolves: Record<string, string>) {
+    const manifestPath = join(rootPath, "documentation-robotics/model/manifest.yaml");
     const manifest = parseYaml(await readFile(manifestPath, "utf-8"));
-    manifest.reconciled = {
-      changeset: "earlier",
-      changeset_id: "cs-earlier",
-      landed_at: "2026-01-01T00:00:00.000Z",
-      code_commit: commit
-    };
+    manifest.reconciled = { changeset: "earlier", changeset_id: "cs-earlier", landed_at: "2026-01-01T00:00:00.000Z", code_commit: commit };
     await writeFile(manifestPath, stringifyYaml(manifest));
     clearModelCache();
     h.deps.resolveCommit = (_root, ref) => resolves[ref];
   }
 
-  it(
-    "makes a since equal to the reconciled commit a reconcile",
-    async () => {
-      await indexed();
-      const h = harness();
-      await reconciledAt(h, RECONCILED, { "release-base": RECONCILED });
-      const result = ok(await sinceRun(h));
-      expect(result.changeset.purpose).toBe("reconcile");
-      expect(result.purposeNote).toContain("reconcile");
-      expect(await changesetOf(result.changeset.id)).toMatchObject({
-        purpose: "reconcile"
-      });
-    },
-    SLOW
-  );
+  it("makes a since equal to the reconciled commit a reconcile", async () => {
+    await indexed();
+    const h = harness();
+    await reconciledAt(h, RECONCILED, { "release-base": RECONCILED });
+    const result = ok(await sinceRun(h));
+    expect(result.changeset.purpose).toBe("reconcile");
+    expect(result.purposeNote).toContain("reconcile");
+    expect(await changesetOf(result.changeset.id)).toMatchObject({ purpose: "reconcile" });
+  }, SLOW);
 
-  it(
-    "makes any other since a verification record, and says there is no plan to verify",
-    async () => {
-      await indexed();
-      const h = harness();
-      await reconciledAt(h, RECONCILED, { "release-base": "3".repeat(40) });
-      const result = ok(await sinceRun(h));
-      expect(result.changeset.purpose).toBe("verification");
-      expect(result.purposeNote).toContain("found no staged plan");
-      const made = await changesetOf(result.changeset.id);
-      expect(made.verifies).toBeUndefined();
-      expect(made.scope).toMatchObject({
-        since: "release-base",
-        codeCommit: HEAD
-      });
-    },
-    SLOW
-  );
+  it("makes any other since a verification record, and says there is no plan to verify", async () => {
+    await indexed();
+    const h = harness();
+    await reconciledAt(h, RECONCILED, { "release-base": "3".repeat(40) });
+    const result = ok(await sinceRun(h));
+    expect(result.changeset.purpose).toBe("verification");
+    expect(result.purposeNote).toContain("found no staged plan");
+    const made = await changesetOf(result.changeset.id);
+    expect(made.verifies).toBeUndefined();
+    expect(made.scope).toMatchObject({ since: "release-base", codeCommit: HEAD });
+  }, SLOW);
 
-  it(
-    "names the one staged plan a since record verifies, though none is active",
-    async () => {
-      await indexed();
-      const h = harness();
-      await reconciledAt(h, RECONCILED, { "release-base": "3".repeat(40) });
-      const plan = ok(
-        await changesetCreateHandler({ name: "the-plan", rootPath })
-      );
-      clearModelCache();
-      const manager = new StagingAreaManager(
-        rootPath,
-        await Model.load(rootPath)
-      );
-      await manager.clearActive();
-      const result = ok(await sinceRun(h));
-      expect(result.changeset.purpose).toBe("verification");
-      expect(result.purposeNote).toContain("verifies the plan 'the-plan'");
-      expect((await changesetOf(result.changeset.id)).verifies).toBe(plan.id);
-    },
-    SLOW
-  );
+  it("names the one staged plan a since record verifies, though none is active", async () => {
+    await indexed();
+    const h = harness();
+    await reconciledAt(h, RECONCILED, { "release-base": "3".repeat(40) });
+    const plan = ok(await changesetCreateHandler({ name: "the-plan", rootPath }));
+    clearModelCache();
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+    await manager.clearActive();
+    const result = ok(await sinceRun(h));
+    expect(result.changeset.purpose).toBe("verification");
+    expect(result.purposeNote).toContain("verifies the plan 'the-plan'");
+    expect((await changesetOf(result.changeset.id)).verifies).toBe(plan.id);
+  }, SLOW);
 
-  it(
-    "lets an explicit purpose override the rule, either way",
-    async () => {
-      await indexed();
-      const h = harness();
-      await reconciledAt(h, RECONCILED, { "release-base": RECONCILED });
-      const verification = ok(
-        await sinceRun(h, {
-          purpose: "verification",
-          changeset: "as-verification"
-        })
-      );
-      expect(verification.changeset.purpose).toBe("verification");
+  it("lets an explicit purpose override the rule, either way", async () => {
+    await indexed();
+    const h = harness();
+    await reconciledAt(h, RECONCILED, { "release-base": RECONCILED });
+    const verification = ok(await sinceRun(h, { purpose: "verification", changeset: "as-verification" }));
+    expect(verification.changeset.purpose).toBe("verification");
 
-      await reconciledAt(h, "4".repeat(40), { "release-base": "3".repeat(40) });
-      const reconcile = ok(
-        await sinceRun(h, { purpose: "reconcile", changeset: "as-reconcile" })
-      );
-      expect(reconcile.changeset.purpose).toBe("reconcile");
-    },
-    SLOW
-  );
+    await reconciledAt(h, "4".repeat(40), { "release-base": "3".repeat(40) });
+    const reconcile = ok(await sinceRun(h, { purpose: "reconcile", changeset: "as-reconcile" }));
+    expect(reconcile.changeset.purpose).toBe("reconcile");
+  }, SLOW);
 
-  it(
-    "refuses a later purpose for an existing changeset and says what to do instead (#1685)",
-    async () => {
-      await indexed();
-      const h = harness();
-      await reconciledAt(h, "4".repeat(40), { "release-base": "3".repeat(40) });
-      const verification = ok(
-        await sinceRun(h, { changeset: "as-built-record" })
-      );
-      expect(verification.changeset.purpose).toBe("verification");
+  it("refuses a later purpose for an existing changeset and says what to do instead (#1685)", async () => {
+    await indexed();
+    const h = harness();
+    await reconciledAt(h, "4".repeat(40), { "release-base": "3".repeat(40) });
+    const verification = ok(await sinceRun(h, { changeset: "as-built-record" }));
+    expect(verification.changeset.purpose).toBe("verification");
 
-      const again = fail(
-        await sinceRun(h, {
-          purpose: "reconcile",
-          changeset: "as-built-record"
-        })
-      );
-      expect(again.error).toContain("holds another run's extraction");
-      expect(again.error).toContain(
-        "purpose: reconcile (its run was a verification)"
-      );
-      expect(JSON.stringify(again)).toContain(
-        "A changeset's purpose is fixed when it is made"
-      );
-      expect(JSON.stringify(again)).toContain("another changeset name");
-      // The changeset is as it was.
-      expect(await changesetOf(verification.changeset.id)).toMatchObject({
-        purpose: "verification"
-      });
+    const again = fail(await sinceRun(h, { purpose: "reconcile", changeset: "as-built-record" }));
+    expect(again.error).toContain("holds another run's extraction");
+    expect(again.error).toContain("purpose: reconcile (its run was a verification)");
+    expect(JSON.stringify(again)).toContain("A changeset's purpose is fixed when it is made");
+    expect(JSON.stringify(again)).toContain("another changeset name");
+    // The changeset is as it was.
+    expect(await changesetOf(verification.changeset.id)).toMatchObject({ purpose: "verification" });
 
-      // The way forward it names works.
-      const reconcile = ok(
-        await sinceRun(h, { purpose: "reconcile", changeset: "as-reconcile" })
-      );
-      expect(reconcile.changeset.purpose).toBe("reconcile");
-    },
-    SLOW
-  );
+    // The way forward it names works.
+    const reconcile = ok(await sinceRun(h, { purpose: "reconcile", changeset: "as-reconcile" }));
+    expect(reconcile.changeset.purpose).toBe("reconcile");
+  }, SLOW);
 
-  it(
-    "keeps the decision for a changeset the agent creates for waiting cards",
-    async () => {
-      await indexed();
-      const h = harness();
-      await reconciledAt(h, RECONCILED, { "release-base": RECONCILED });
-      h.changes.value = {
-        base: HEAD,
-        changed: new Set([SERVICE_FILE]),
-        deleted: new Map(),
-        hunks: allLines(SERVICE_FILE)
-      };
-      // No intent, and nothing the rules stage: cards wait for the changeset the agent creates.
-      const run = ok(
-        await createCodebaseExtractHandler(h.deps)({
-          since: "release-base",
-          purpose: "verification",
-          rootPath
-        })
-      );
-      expect(run.changeset).toBeNull();
-      expect(run.purposeNote).toContain("verification record");
-      const created = ok(
-        await changesetCreateHandler({
-          name: `extract-${HEAD.slice(0, 7)}+worktree`,
-          rootPath
-        })
-      );
-      // The rule alone would say reconcile; the run was asked for a verification record.
-      expect(created.purpose).toBe("verification");
-    },
-    SLOW
-  );
+  it("keeps the decision for a changeset the agent creates for waiting cards", async () => {
+    await indexed();
+    const h = harness();
+    await reconciledAt(h, RECONCILED, { "release-base": RECONCILED });
+    h.changes.value = { base: HEAD, changed: new Set([SERVICE_FILE]), deleted: new Map(), hunks: allLines(SERVICE_FILE) };
+    // No intent, and nothing the rules stage: cards wait for the changeset the agent creates.
+    const run = ok(await createCodebaseExtractHandler(h.deps)({ since: "release-base", purpose: "verification", rootPath }));
+    expect(run.changeset).toBeNull();
+    expect(run.purposeNote).toContain("verification record");
+    const created = ok(await changesetCreateHandler({ name: `extract-${HEAD.slice(0, 7)}+worktree`, rootPath }));
+    // The rule alone would say reconcile; the run was asked for a verification record.
+    expect(created.purpose).toBe("verification");
+  }, SLOW);
 
-  it(
-    "makes an empty reconcile for an intent or a named changeset, though nothing stages (#1331)",
-    async () => {
-      await indexed();
-      const h = harness();
-      await reconciledAt(h, RECONCILED, { "release-base": RECONCILED });
-      h.changes.value = {
-        base: HEAD,
-        changed: new Set([SERVICE_FILE]),
-        deleted: new Map(),
-        hunks: allLines(SERVICE_FILE)
-      };
-      const handler = createCodebaseExtractHandler(h.deps);
-      // The first run's card is rejected, so the next run has nothing to stage or decide.
-      const first = ok(await handler({ since: "release-base", rootPath }));
-      expect(first.changeset).toBeNull();
-      const card = JSON.parse(await readFile(PENDING(), "utf-8")).cards[0];
-      ok(
-        await handler({
-          reject: [{ card: card.cardId, reason: "wiring" }],
-          rootPath
-        })
-      );
+  it("makes an empty reconcile for an intent or a named changeset, though nothing stages (#1331)", async () => {
+    await indexed();
+    const h = harness();
+    await reconciledAt(h, RECONCILED, { "release-base": RECONCILED });
+    h.changes.value = { base: HEAD, changed: new Set([SERVICE_FILE]), deleted: new Map(), hunks: allLines(SERVICE_FILE) };
+    const handler = createCodebaseExtractHandler(h.deps);
+    // The first run's card is rejected, so the next run has nothing to stage or decide.
+    const first = ok(await handler({ since: "release-base", rootPath }));
+    expect(first.changeset).toBeNull();
+    const card = JSON.parse(await readFile(PENDING(), "utf-8")).cards[0];
+    ok(await handler({ reject: [{ card: card.cardId, reason: "wiring" }], rootPath }));
 
-      const empty = ok(
-        await handler({
-          since: "release-base",
-          intent: "Reconcile after the release",
-          rootPath
-        })
-      );
-      expect(empty.changeset).toMatchObject({
-        created: true,
-        active: true,
-        purpose: "reconcile"
-      });
-      expect(empty.message).toContain(
-        "landing it as it is records that the model matches the code"
-      );
-      expect(await changesetOf(empty.changeset.id)).toMatchObject({
-        purpose: "reconcile"
-      });
+    const empty = ok(await handler({ since: "release-base", intent: "Reconcile after the release", rootPath }));
+    expect(empty.changeset).toMatchObject({ created: true, active: true, purpose: "reconcile" });
+    expect(empty.message).toContain("landing it as it is records that the model matches the code");
+    expect(await changesetOf(empty.changeset.id)).toMatchObject({ purpose: "reconcile" });
 
-      // A verification record of nothing is not made: there is nothing to record.
-      const verification = ok(
-        await handler({
-          since: "release-base",
-          purpose: "verification",
-          intent: "x",
-          changeset: "none-to-record",
-          rootPath
-        })
-      );
-      expect(verification.changeset).toBeNull();
-    },
-    SLOW
-  );
+    // A verification record of nothing is not made: there is nothing to record.
+    const verification = ok(await handler({ since: "release-base", purpose: "verification", intent: "x", changeset: "none-to-record", rootPath }));
+    expect(verification.changeset).toBeNull();
+  }, SLOW);
 
-  it(
-    "refuses a purpose with no since",
-    async () => {
-      await indexed();
-      const result = fail(
-        await createCodebaseExtractHandler(harness().deps)({
-          purpose: "reconcile",
-          rootPath
-        })
-      );
-      expect(result.error).toContain("no since");
-    },
-    SLOW
-  );
+  it("refuses a purpose with no since", async () => {
+    await indexed();
+    const result = fail(await createCodebaseExtractHandler(harness().deps)({ purpose: "reconcile", rootPath }));
+    expect(result.error).toContain("no since");
+  }, SLOW);
 });
 
 describe("codebase_extract: links and deletes are suggestions the agent accepts (#1492)", () => {
   const SLOW = 120_000;
-  it(
-    "stages no relationship without the agent: each is suggested with its evidence",
-    async () => {
-      await indexed();
-      const h = harness();
-      const handler = createCodebaseExtractHandler(h.deps);
+  it("stages no relationship without the agent: each is suggested with its evidence", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
 
-      const first = ok(await handler({ rootPath }));
-      expect(first.staged.relationships).toBe(0);
-      expect(
-        (await changesetOf(first.changeset.id)).changes.filter(
-          (c) => c.type === "relationship-add"
-        )
-      ).toEqual([]);
-      // Three links, each a suggestion with the edge it rests on, how many call it, and the call sites.
-      expect(first.suggested.links.total).toBe(3);
-      expect(first.suggested.links.byEdge.map((e: any) => e.value)).toContain(
-        "TEST_FILE_NAME"
-      );
-      expect(
-        first.suggested.links.byEdge.reduce(
-          (n: number, e: any) => n + e.count,
-          0
-        )
-      ).toBe(3);
-      const inferred = first.suggested.links.items.find(
-        (l: any) => l.key === INFERRED_TEST
-      );
-      expect(inferred).toMatchObject({
-        suggested: true,
-        by: "edge:TEST_FILE_NAME",
-        evidence: { kind: "edge:TEST_FILE_NAME", edges: 1 }
-      });
-      expect(inferred.evidence.inferredFrom).toContain("is named after");
-      const called = first.suggested.links.items.find(
-        (l: any) => l.key === `${HANDLER}::accesses::${SCHEMA}`
-      );
-      expect(called.evidence.sites.length).toBeGreaterThan(0);
-      expect(called.evidence.sites[0]).toMatchObject({
-        fromFile: expect.any(String),
-        toFile: expect.any(String)
-      });
-      expect(first.next.join(" ")).toContain("acceptLinks");
+    const first = ok(await handler({ rootPath }));
+    expect(first.staged.relationships).toBe(0);
+    expect((await changesetOf(first.changeset.id)).changes.filter((c) => c.type === "relationship-add")).toEqual([]);
+    // Three links, each a suggestion with the edge it rests on, how many call it, and the call sites.
+    expect(first.suggested.links.total).toBe(3);
+    expect(first.suggested.links.byEdge.map((e: any) => e.value)).toContain("TEST_FILE_NAME");
+    expect(first.suggested.links.byEdge.reduce((n: number, e: any) => n + e.count, 0)).toBe(3);
+    const inferred = first.suggested.links.items.find((l: any) => l.key === INFERRED_TEST);
+    expect(inferred).toMatchObject({ suggested: true, by: "edge:TEST_FILE_NAME", evidence: { kind: "edge:TEST_FILE_NAME", edges: 1 } });
+    expect(inferred.evidence.inferredFrom).toContain("is named after");
+    const called = first.suggested.links.items.find((l: any) => l.key === `${HANDLER}::accesses::${SCHEMA}`);
+    expect(called.evidence.sites.length).toBeGreaterThan(0);
+    expect(called.evidence.sites[0]).toMatchObject({ fromFile: expect.any(String), toFile: expect.any(String) });
+    expect(first.next.join(" ")).toContain("acceptLinks");
 
-      // A run that only looks at them changes nothing.
-      clearModelCache();
-      const again = ok(
-        await handler({ changeset: first.changeset.name, rootPath })
-      );
-      expect(again.suggested.links.total).toBe(3);
-      expect(
-        (await changesetOf(first.changeset.id)).changes.filter(
-          (c) => c.type === "relationship-add"
-        )
-      ).toEqual([]);
-    },
-    SLOW
-  );
+    // A run that only looks at them changes nothing.
+    clearModelCache();
+    const again = ok(await handler({ changeset: first.changeset.name, rootPath }));
+    expect(again.suggested.links.total).toBe(3);
+    expect((await changesetOf(first.changeset.id)).changes.filter((c) => c.type === "relationship-add")).toEqual([]);
+  }, SLOW);
 
-  it(
-    "acceptLinks with view and pageSize accepts the links and answers with a bounded page (#1739)",
-    async () => {
-      await indexed();
-      const h = harness();
-      const handler = createCodebaseExtractHandler(h.deps);
-      const first = ok(await handler({ rootPath }));
+  it("acceptLinks with view and pageSize accepts the links and answers with a bounded page (#1739)", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ rootPath }));
 
-      clearModelCache();
-      const run = ok(
-        await handler({
-          changeset: first.changeset.name,
-          acceptLinks: [{ edge: "TEST_FILE_NAME" }],
-          view: {},
-          pageSize: 1,
-          rootPath
-        })
-      );
-      expect(run.staged.relationships).toBe(1);
-      expect(await relationshipIds(first.changeset.id)).toEqual([
-        INFERRED_TEST
-      ]);
-      expect(run.undecided.items.length).toBeLessThanOrEqual(1);
-      expect(run.undecided.pageSize).toBe(1);
+    clearModelCache();
+    const run = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ edge: "TEST_FILE_NAME" }], view: {}, pageSize: 1, rootPath }));
+    expect(run.staged.relationships).toBe(1);
+    expect(await relationshipIds(first.changeset.id)).toEqual([INFERRED_TEST]);
+    expect(run.undecided.items.length).toBeLessThanOrEqual(1);
+    expect(run.undecided.pageSize).toBe(1);
 
-      // A page without view, or a list, is still a read of the last run: refused, naming what to add or drop.
-      const paged = await handler({
-        changeset: first.changeset.name,
-        acceptLinks: [{ all: true }],
-        page: 2,
-        rootPath
-      });
-      expect(JSON.stringify(paged)).toContain("page without view");
-      const listed = await handler({
-        changeset: first.changeset.name,
-        acceptDeletes: [{ all: true }],
-        list: {},
-        rootPath
-      } as any);
-      expect(JSON.stringify(listed)).toContain("drop list");
-    },
-    SLOW
-  );
+    // A page without view, or a list, is still a read of the last run: refused, naming what to add or drop.
+    const paged = await handler({ changeset: first.changeset.name, acceptLinks: [{ all: true }], page: 2, rootPath });
+    expect(JSON.stringify(paged)).toContain("page without view");
+    const listed = await handler({ changeset: first.changeset.name, acceptDeletes: [{ all: true }], list: {}, rootPath } as any);
+    expect(JSON.stringify(listed)).toContain("drop list");
+  }, SLOW);
 
-  it(
-    "accepts suggested links in bulk, by evidence, as the agent's own decision",
-    async () => {
-      await indexed();
-      const h = harness();
-      const handler = createCodebaseExtractHandler(h.deps);
-      const first = ok(await handler({ rootPath }));
+  it("accepts suggested links in bulk, by evidence, as the agent's own decision", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ rootPath }));
 
-      clearModelCache();
-      const one = ok(
-        await handler({
-          changeset: first.changeset.name,
-          acceptLinks: [{ edge: "TEST_FILE_NAME" }],
-          detail: "full",
-          rootPath
-        })
-      );
-      expect(one.staged.relationships).toBe(1);
-      expect(one.suggested.accepted.links.items).toEqual([
-        { index: 0, matched: 1 }
-      ]);
-      expect(await relationshipIds(first.changeset.id)).toEqual([
-        INFERRED_TEST
-      ]);
-      const staged = (await changesetOf(first.changeset.id)).changes.find(
-        (c) => c.type === "relationship-add"
-      )!;
-      expect(staged.origin).toEqual({
-        by: "agent",
-        suggestedBy: "edge:TEST_FILE_NAME"
-      });
-      expect(one.suggested.links.items.map((l: any) => l.key)).not.toContain(
-        INFERRED_TEST
-      );
+    clearModelCache();
+    const one = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ edge: "TEST_FILE_NAME" }], detail: "full", rootPath }));
+    expect(one.staged.relationships).toBe(1);
+    expect(one.suggested.accepted.links.items).toEqual([{ index: 0, matched: 1 }]);
+    expect(await relationshipIds(first.changeset.id)).toEqual([INFERRED_TEST]);
+    const staged = (await changesetOf(first.changeset.id)).changes.find((c) => c.type === "relationship-add")!;
+    expect(staged.origin).toEqual({ by: "agent", suggestedBy: "edge:TEST_FILE_NAME" });
+    expect(one.suggested.links.items.map((l: any) => l.key)).not.toContain(INFERRED_TEST);
 
-      // An item that names nothing, or matches nothing, is said, not guessed at.
-      clearModelCache();
-      const bad = ok(
-        await handler({
-          changeset: first.changeset.name,
-          acceptLinks: [{}, { predicate: "serves" }],
-          rootPath
-        })
-      );
-      expect(bad.staged.relationships).toBe(0);
-      expect(bad.suggested.accepted.links.problems).toEqual([
-        expect.objectContaining({ index: 0 })
-      ]);
-      expect(bad.suggested.accepted.links.matchedNothing).toEqual([1]);
+    // An item that names nothing, or matches nothing, is said, not guessed at.
+    clearModelCache();
+    const bad = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{}, { predicate: "serves" }], rootPath }));
+    expect(bad.staged.relationships).toBe(0);
+    expect(bad.suggested.accepted.links.problems).toEqual([expect.objectContaining({ index: 0 })]);
+    expect(bad.suggested.accepted.links.matchedNothing).toEqual([1]);
 
-      // The rest in one call.
-      clearModelCache();
-      const rest = ok(
-        await handler({
-          changeset: first.changeset.name,
-          acceptLinks: [{ all: true }],
-          rootPath
-        })
-      );
-      expect(rest.staged.relationships).toBe(2);
-      expect(await relationshipIds(first.changeset.id)).toHaveLength(3);
-    },
-    SLOW
-  );
+    // The rest in one call.
+    clearModelCache();
+    const rest = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ all: true }], rootPath }));
+    expect(rest.staged.relationships).toBe(2);
+    expect(await relationshipIds(first.changeset.id)).toHaveLength(3);
+  }, SLOW);
 
-  it(
-    "a call that accepts links answers with counts: the links left show their total, and detail: full lists them (#1650)",
-    async () => {
-      await indexed();
-      const h = harness();
-      const handler = createCodebaseExtractHandler(h.deps);
-      const first = ok(await handler({ rootPath }));
+  it("a call that accepts links answers with counts: the links left show their total, and detail: full lists them (#1650)", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ rootPath }));
 
-      clearModelCache();
-      const one = ok(
-        await handler({
-          changeset: first.changeset.name,
-          acceptLinks: [{ edge: "TEST_FILE_NAME" }],
-          rootPath,
-          acceptSuggestions: false
-        })
-      );
-      expect(one.staged.relationships).toBe(1);
-      expect(one.suggested.accepted.links.items).toEqual([
-        { index: 0, matched: 1 }
-      ]);
-      expect(one.suggested.links.total).toBe(2);
-      expect(one.suggested.links.items).toEqual([]);
-      expect(one.suggested.links.more).toContain("suggestedLinks");
-      expect(one.undecided.items).toBeUndefined();
-      expect(one.detailNote).toContain('detail: "full"');
-      // What needs attention still comes back in full.
-      clearModelCache();
-      const bad = ok(
-        await handler({
-          changeset: first.changeset.name,
-          acceptLinks: [{}, { predicate: "serves" }],
-          rootPath,
-          acceptSuggestions: false
-        })
-      );
-      expect(bad.suggested.accepted.links.problems).toEqual([
-        expect.objectContaining({ index: 0 })
-      ]);
-      expect(bad.suggested.accepted.links.matchedNothing).toEqual([1]);
-      // The same call with detail: full lists the links left.
-      clearModelCache();
-      const full = ok(
-        await handler({
-          changeset: first.changeset.name,
-          acceptLinks: [{ predicate: "serves" }],
-          detail: "full",
-          rootPath,
-          acceptSuggestions: false
-        })
-      );
-      expect(full.suggested.links.items.length).toBe(2);
-      expect(full.undecided.items.length).toBeGreaterThan(0);
-    },
-    SLOW
-  );
+    clearModelCache();
+    const one = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ edge: "TEST_FILE_NAME" }], rootPath, acceptSuggestions: false }));
+    expect(one.staged.relationships).toBe(1);
+    expect(one.suggested.accepted.links.items).toEqual([{ index: 0, matched: 1 }]);
+    expect(one.suggested.links.total).toBe(2);
+    expect(one.suggested.links.items).toEqual([]);
+    expect(one.suggested.links.more).toContain("suggestedLinks");
+    expect(one.undecided.items).toBeUndefined();
+    expect(one.detailNote).toContain('detail: "full"');
+    // What needs attention still comes back in full.
+    clearModelCache();
+    const bad = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{}, { predicate: "serves" }], rootPath, acceptSuggestions: false }));
+    expect(bad.suggested.accepted.links.problems).toEqual([expect.objectContaining({ index: 0 })]);
+    expect(bad.suggested.accepted.links.matchedNothing).toEqual([1]);
+    // The same call with detail: full lists the links left.
+    clearModelCache();
+    const full = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ predicate: "serves" }], detail: "full", rootPath, acceptSuggestions: false }));
+    expect(full.suggested.links.items.length).toBe(2);
+    expect(full.undecided.items.length).toBeGreaterThan(0);
+  }, SLOW);
 
-  it(
-    "rejecting a suggested link records it, and later runs don't suggest it",
-    async () => {
-      await indexed();
-      const h = harness();
-      const handler = createCodebaseExtractHandler(h.deps);
-      const first = ok(await handler({ rootPath }));
-      expect(first.suggested.links.items.map((l: any) => l.key)).toContain(
-        `${HANDLER}::accesses::${SCHEMA}`
-      );
+  it("rejecting a suggested link records it, and later runs don't suggest it", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ rootPath }));
+    expect(first.suggested.links.items.map((l: any) => l.key)).toContain(`${HANDLER}::accesses::${SCHEMA}`);
 
-      clearModelCache();
-      const rejected = ok(
-        await handler({
-          reject: [
-            {
-              relationship: {
-                source: HANDLER,
-                predicate: "accesses",
-                target: SCHEMA
-              },
-              reason: "the code only reads a DTO"
-            }
-          ],
-          rootPath
-        })
-      );
-      expect(rejected.notRelationships).toMatchObject({ total: 1 });
+    clearModelCache();
+    const rejected = ok(await handler({ reject: [{ relationship: { source: HANDLER, predicate: "accesses", target: SCHEMA }, reason: "the code only reads a DTO" }], rootPath }));
+    expect(rejected.notRelationships).toMatchObject({ total: 1 });
 
-      clearModelCache();
-      const again = ok(
-        await handler({
-          changeset: first.changeset.name,
-          acceptLinks: [{ all: true }],
-          rootPath
-        })
-      );
-      expect(again.staged.relationships).toBe(2);
-      expect(await relationshipIds(first.changeset.id)).not.toContain(
-        `${HANDLER}::accesses::${SCHEMA}`
-      );
-    },
-    SLOW
-  );
+    clearModelCache();
+    const again = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ all: true }], rootPath }));
+    expect(again.staged.relationships).toBe(2);
+    expect(await relationshipIds(first.changeset.id)).not.toContain(`${HANDLER}::accesses::${SCHEMA}`);
+  }, SLOW);
 
-  it(
-    "a rejected suggestion is decided for changeset_verify at once, not left to check until the next run",
-    async () => {
-      await indexed();
-      const handler = createCodebaseExtractHandler(harness().deps);
-      const first = ok(await handler({ rootPath }));
-      const read = async () =>
-        (await readExtractionRecord(rootPath, {
-          id: first.changeset.id,
-          name: first.changeset.name
-        }))!.suggestedLinks;
-      expect(await read()).toContain(`${HANDLER}::accesses::${SCHEMA}`);
+  it("a rejected suggestion is decided for changeset_verify at once, not left to check until the next run", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    const first = ok(await handler({ rootPath }));
+    const read = async () => (await readExtractionRecord(rootPath, { id: first.changeset.id, name: first.changeset.name }))!.suggestedLinks;
+    expect(await read()).toContain(`${HANDLER}::accesses::${SCHEMA}`);
 
-      clearModelCache();
-      ok(
-        await handler({
-          reject: [
-            {
-              relationship: {
-                source: HANDLER,
-                predicate: "accesses",
-                target: SCHEMA
-              },
-              reason: "not in the code"
-            }
-          ],
-          rootPath
-        })
-      );
-      const after = await read();
-      expect(after).not.toContain(`${HANDLER}::accesses::${SCHEMA}`);
-      expect(after).toContain(INFERRED_TEST);
-    },
-    SLOW
-  );
+    clearModelCache();
+    ok(await handler({ reject: [{ relationship: { source: HANDLER, predicate: "accesses", target: SCHEMA }, reason: "not in the code" }], rootPath }));
+    const after = await read();
+    expect(after).not.toContain(`${HANDLER}::accesses::${SCHEMA}`);
+    expect(after).toContain(INFERRED_TEST);
+  }, SLOW);
 
-  it(
-    "deletes nothing without the agent: the element whose file is gone is a suggested delete",
-    async () => {
-      await indexed();
-      await addToBase({
-        layer: "application",
-        type: "applicationcomponent",
-        name: "Legacy Importer",
-        attributes: { type: "internal" },
-        sourceFile: "src/legacy/Importer.java",
-        sourceSymbol: "Importer",
-        sourceProvenance: "extracted"
-      });
-      const h = harness();
-      h.changes.value = {
-        base: "abc123",
-        changed: new Set([OWNER_FILE]),
-        deleted: new Map([["src/legacy/Importer.java", null]])
-      };
-      const handler = createCodebaseExtractHandler(h.deps);
+  it("deletes nothing without the agent: the element whose file is gone is a suggested delete", async () => {
+    await indexed();
+    await addToBase({
+      layer: "application",
+      type: "applicationcomponent",
+      name: "Legacy Importer",
+      attributes: { type: "internal" },
+      sourceFile: "src/legacy/Importer.java",
+      sourceSymbol: "Importer",
+      sourceProvenance: "extracted",
+    });
+    const h = harness();
+    h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE]), deleted: new Map([["src/legacy/Importer.java", null]]) };
+    const handler = createCodebaseExtractHandler(h.deps);
 
-      const first = ok(await handler({ since: "main", rootPath }));
-      expect(first.staged.deleted).toBeUndefined();
-      expect(first.candidateDeletes.items).toEqual([
-        expect.objectContaining({
-          id: "application.applicationcomponent.legacy-importer",
-          evidence: "file-deleted"
-        })
-      ]);
-      expect(
-        (await changesetOf(first.changeset.id)).changes.filter(
-          (c) => c.type === "delete"
-        )
-      ).toEqual([]);
-      expect(first.next.join(" ")).toContain("acceptDeletes");
+    const first = ok(await handler({ since: "main", rootPath }));
+    expect(first.staged.deleted).toBeUndefined();
+    expect(first.candidateDeletes.items).toEqual([expect.objectContaining({ id: "application.applicationcomponent.legacy-importer", evidence: "file-deleted" })]);
+    expect((await changesetOf(first.changeset.id)).changes.filter((c) => c.type === "delete")).toEqual([]);
+    expect(first.next.join(" ")).toContain("acceptDeletes");
 
-      clearModelCache();
-      const accepted = ok(
-        await handler({
-          since: "main",
-          changeset: first.changeset.name,
-          acceptDeletes: [{ evidence: "file-deleted" }],
-          rootPath
-        })
-      );
-      expect(accepted.staged.deleted.items).toEqual([
-        expect.objectContaining({
-          id: "application.applicationcomponent.legacy-importer"
-        })
-      ]);
-      const del = (await changesetOf(first.changeset.id)).changes.find(
-        (c) => c.type === "delete"
-      )!;
-      expect(del.origin).toEqual({
-        by: "agent",
-        suggestedBy: "candidate-delete:file-deleted"
-      });
-    },
-    SLOW
-  );
+    clearModelCache();
+    const accepted = ok(await handler({ since: "main", changeset: first.changeset.name, acceptDeletes: [{ evidence: "file-deleted" }], rootPath }));
+    expect(accepted.staged.deleted.items).toEqual([expect.objectContaining({ id: "application.applicationcomponent.legacy-importer" })]);
+    const del = (await changesetOf(first.changeset.id)).changes.find((c) => c.type === "delete")!;
+    expect(del.origin).toEqual({ by: "agent", suggestedBy: "candidate-delete:file-deleted" });
+  }, SLOW);
 });
 
 describe("codebase_extract: a re-run into a large changeset narrows inside its range, and a timeout says how to go on (#1423)", () => {
@@ -8925,221 +4833,95 @@ describe("codebase_extract: a re-run into a large changeset narrows inside its r
     await indexed();
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
-    const first = ok(
-      await handler({ rootPath, ...(layers ? { layers } : {}) })
-    );
+    const first = ok(await handler({ rootPath, ...(layers ? { layers } : {}) }));
     clearModelCache();
     return { h, handler, first };
   }
 
-  it(
-    "takes fewer layers than the run had, keeps the run's own layers and cards, and counts what it did not read",
-    async () => {
-      const { handler, first } = await firstRun();
-      const before = await storedRecord(first.changeset.id);
-      expect(first.suggested.links.total).toBe(3);
+  it("takes fewer layers than the run had, keeps the run's own layers and cards, and counts what it did not read", async () => {
+    const { handler, first } = await firstRun();
+    const before = await storedRecord(first.changeset.id);
+    expect(first.suggested.links.total).toBe(3);
 
-      const narrower = ok(
-        await handler({
-          changeset: first.changeset.name,
-          layers: ["testing"],
-          rootPath
-        })
-      );
-      expect(narrower.scope.narrowed).toMatchObject({ runLayers: "all" });
-      expect(narrower.scope.layers).toEqual(["testing"]);
-      // The links this pass read plus the run's others it did not read are the run's suggestions: none is lost.
-      expect(
-        narrower.suggested.links.total +
-          narrower.scope.narrowed.suggestedLinksElsewhere
-      ).toBe(3);
-      const after = await storedRecord(first.changeset.id);
-      expect(after.layers).toBeNull();
-      expect(after.cards.map((c: any) => c.cardId).sort()).toEqual(
-        before.cards.map((c: any) => c.cardId).sort()
-      );
-      expect(after.suggestedLinks.map((l: any) => l.key).sort()).toEqual(
-        before.suggestedLinks.map((l: any) => l.key).sort()
-      );
-    },
-    SLOW
-  );
+    const narrower = ok(await handler({ changeset: first.changeset.name, layers: ["testing"], rootPath }));
+    expect(narrower.scope.narrowed).toMatchObject({ runLayers: "all" });
+    expect(narrower.scope.layers).toEqual(["testing"]);
+    // The links this pass read plus the run's others it did not read are the run's suggestions: none is lost.
+    expect(narrower.suggested.links.total + narrower.scope.narrowed.suggestedLinksElsewhere).toBe(3);
+    const after = await storedRecord(first.changeset.id);
+    expect(after.layers).toBeNull();
+    expect(after.cards.map((c: any) => c.cardId).sort()).toEqual(before.cards.map((c: any) => c.cardId).sort());
+    expect(after.suggestedLinks.map((l: any) => l.key).sort()).toEqual(before.suggestedLinks.map((l: any) => l.key).sort());
+  }, SLOW);
 
-  it(
-    "still refuses layers the run did not have",
-    async () => {
-      const { handler, first } = await firstRun(["testing"]);
-      const r = fail(
-        await handler({
-          changeset: first.changeset.name,
-          layers: ["api"],
-          rootPath
-        })
-      );
-      expect(r.error).toContain("holds another run's extraction");
-      expect(r.error).toContain("layers: api");
-    },
-    SLOW
-  );
+  it("still refuses layers the run did not have", async () => {
+    const { handler, first } = await firstRun(["testing"]);
+    const r = fail(await handler({ changeset: first.changeset.name, layers: ["api"], rootPath }));
+    expect(r.error).toContain("holds another run's extraction");
+    expect(r.error).toContain("layers: api");
+  }, SLOW);
 
-  it(
-    "narrows to files, and leaves the cards outside them in the record",
-    async () => {
-      const { handler, first } = await firstRun();
-      const before = await storedRecord(first.changeset.id);
-      const narrower = ok(
-        await handler({
-          changeset: first.changeset.name,
-          files: [TEST_FILE],
-          rootPath
-        })
-      );
-      expect(narrower.scope.narrowed).toMatchObject({
-        by: ["files"],
-        files: 1
-      });
-      const after = await storedRecord(first.changeset.id);
-      expect(after.cards.length).toBe(before.cards.length);
-      expect(after.suggestedLinks.length).toBe(before.suggestedLinks.length);
-    },
-    SLOW
-  );
+  it("narrows to files, and leaves the cards outside them in the record", async () => {
+    const { handler, first } = await firstRun();
+    const before = await storedRecord(first.changeset.id);
+    const narrower = ok(await handler({ changeset: first.changeset.name, files: [TEST_FILE], rootPath }));
+    expect(narrower.scope.narrowed).toMatchObject({ by: ["files"], files: 1 });
+    const after = await storedRecord(first.changeset.id);
+    expect(after.cards.length).toBe(before.cards.length);
+    expect(after.suggestedLinks.length).toBe(before.suggestedLinks.length);
+  }, SLOW);
 
-  it(
-    "forAdded reads only the files of elements the agent added, and says so when there are none",
-    async () => {
-      const { h, handler, first } = await firstRun();
-      const none = ok(
-        await handler({
-          changeset: first.changeset.name,
-          forAdded: true,
-          rootPath
-        })
-      );
-      expect(none.nothingToRun).toBe(true);
+  it("forAdded reads only the files of elements the agent added, and says so when there are none", async () => {
+    const { h, handler, first } = await firstRun();
+    const none = ok(await handler({ changeset: first.changeset.name, forAdded: true, rootPath }));
+    expect(none.nothingToRun).toBe(true);
 
-      await new StagingAreaManager(
-        rootPath,
-        await Model.load(rootPath)
-      ).setActive(first.changeset.id);
-      clearModelCache();
-      ok(
-        await modelAddHandler({
-          rootPath,
-          layer: "data-model",
-          type: "objectschema",
-          name: "Pet Record",
-          attributes: { type: "object" },
-          sourceFile: OWNER_FILE,
-          sourceSymbol: "PetRecord",
-          sourceProvenance: "extracted"
-        } as any)
-      );
-      clearModelCache();
-      const run = ok(
-        await handler({
-          changeset: first.changeset.name,
-          forAdded: true,
-          rootPath
-        })
-      );
-      expect(run.scope.narrowed).toMatchObject({ by: ["forAdded"], files: 1 });
-      expect(
-        run.suggested.links.total + run.scope.narrowed.suggestedLinksElsewhere
-      ).toBeGreaterThanOrEqual(first.suggested.links.total - 1);
-      expect(h.project.nodes.length).toBeGreaterThan(0);
-    },
-    SLOW
-  );
+    await new StagingAreaManager(rootPath, await Model.load(rootPath)).setActive(first.changeset.id);
+    clearModelCache();
+    ok(await modelAddHandler({ rootPath, layer: "data-model", type: "objectschema", name: "Pet Record", attributes: { type: "object" }, sourceFile: OWNER_FILE, sourceSymbol: "PetRecord", sourceProvenance: "extracted" } as any));
+    clearModelCache();
+    const run = ok(await handler({ changeset: first.changeset.name, forAdded: true, rootPath }));
+    expect(run.scope.narrowed).toMatchObject({ by: ["forAdded"], files: 1 });
+    expect(run.suggested.links.total + run.scope.narrowed.suggestedLinksElsewhere).toBeGreaterThanOrEqual(first.suggested.links.total - 1);
+    expect(h.project.nodes.length).toBeGreaterThan(0);
+  }, SLOW);
 
-  it(
-    "forAdded with acceptLinks reads the files of the elements the run just staged (#1664)",
-    async () => {
-      const { handler, first } = await firstRun();
-      // Without acceptLinks the elements the run staged are not read again.
-      expect(
-        ok(
-          await handler({
-            changeset: first.changeset.name,
-            forAdded: true,
-            rootPath
-          })
-        ).nothingToRun
-      ).toBe(true);
-      const pass = ok(
-        await handler({
-          changeset: first.changeset.name,
-          forAdded: true,
-          acceptLinks: [{ all: true }],
-          rootPath
-        })
-      );
-      expect(pass.nothingToRun).toBeUndefined();
-      expect(pass.scope.narrowed).toMatchObject({ by: ["forAdded"] });
-    },
-    SLOW
-  );
+  it("forAdded with acceptLinks reads the files of the elements the run just staged (#1664)", async () => {
+    const { handler, first } = await firstRun();
+    // Without acceptLinks the elements the run staged are not read again.
+    expect(ok(await handler({ changeset: first.changeset.name, forAdded: true, rootPath })).nothingToRun).toBe(true);
+    const pass = ok(await handler({ changeset: first.changeset.name, forAdded: true, acceptLinks: [{ all: true }], rootPath }));
+    expect(pass.nothingToRun).toBeUndefined();
+    expect(pass.scope.narrowed).toMatchObject({ by: ["forAdded"] });
+  }, SLOW);
 
-  it(
-    "without a since, files takes exact paths: a folder or glob is refused, not matched against nothing",
-    async () => {
-      const { handler, first } = await firstRun();
-      const r = fail(
-        await handler({
-          changeset: first.changeset.name,
-          files: ["src/owner/"],
-          rootPath
-        })
-      );
-      expect(r.error).toContain("exact file paths");
-    },
-    SLOW
-  );
+  it("without a since, files takes exact paths: a folder or glob is refused, not matched against nothing", async () => {
+    const { handler, first } = await firstRun();
+    const r = fail(await handler({ changeset: first.changeset.name, files: ["src/owner/"], rootPath }));
+    expect(r.error).toContain("exact file paths");
+  }, SLOW);
 
-  it(
-    "files and forAdded are refused when there is no run to narrow",
-    async () => {
-      await indexed();
-      const r = fail(
-        await createCodebaseExtractHandler(harness().deps)({
-          files: [TEST_FILE],
-          rootPath
-        })
-      );
-      expect(r.error).toContain("narrow a re-run");
-    },
-    SLOW
-  );
+  it("files and forAdded are refused when there is no run to narrow", async () => {
+    await indexed();
+    const r = fail(await createCodebaseExtractHandler(harness().deps)({ files: [TEST_FILE], rootPath }));
+    expect(r.error).toContain("narrow a re-run");
+  }, SLOW);
 
-  it(
-    "a run past its budget says how far it got, with true totals, the exact calls, and that nothing was staged",
-    async () => {
-      const { h, handler, first } = await firstRun();
-      const slow = createCodebaseExtractHandler({ ...h.deps, budgetMs: -1 });
-      const rerun = fail(
-        await slow({ changeset: first.changeset.name, rootPath })
-      );
-      expect(rerun.error).toContain("no card or change was staged");
-      expect(rerun.error).toContain("the whole codebase");
-      const calls = rerun.suggestions.join(" ");
-      expect(calls).toContain(
-        `codebase_extract with changeset: "${first.changeset.name}", forAdded: true`
-      );
-      expect(calls).toContain('files: ["<exact file>"]');
-      clearModelCache();
-      h.changes.value = {
-        base: "abc123",
-        changed: new Set([OWNER_FILE]),
-        deleted: new Map()
-      };
-      const firstSlow = fail(
-        await slow({ since: "main", changeset: "fresh-one", rootPath })
-      );
-      expect(firstSlow.suggestions.join(" ")).toContain('layers: ["<layer>"]');
-      expect(handler).toBeDefined();
-    },
-    SLOW
-  );
+  it("a run past its budget says how far it got, with true totals, the exact calls, and that nothing was staged", async () => {
+    const { h, handler, first } = await firstRun();
+    const slow = createCodebaseExtractHandler({ ...h.deps, budgetMs: -1 });
+    const rerun = fail(await slow({ changeset: first.changeset.name, rootPath }));
+    expect(rerun.error).toContain("no card or change was staged");
+    expect(rerun.error).toContain("the whole codebase");
+    const calls = rerun.suggestions.join(" ");
+    expect(calls).toContain(`codebase_extract with changeset: "${first.changeset.name}", forAdded: true`);
+    expect(calls).toContain('files: ["<exact file>"]');
+    clearModelCache();
+    h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE]), deleted: new Map() };
+    const firstSlow = fail(await slow({ since: "main", changeset: "fresh-one", rootPath }));
+    expect(firstSlow.suggestions.join(" ")).toContain('layers: ["<layer>"]');
+    expect(handler).toBeDefined();
+  }, SLOW);
 });
 
 describe("codebase_extract acceptLinks: one parent per target (#2047) and the items it takes (#2252)", () => {
@@ -9158,332 +4940,127 @@ describe("codebase_extract acceptLinks: one parent per target (#2047) and the it
       file_path: file,
       start_line: 1,
       end_line: 9,
-      source: `export function ${name}() {}`
+      source: `export function ${name}() {}`,
     });
     const panel = fn("src/ui/Panel.tsx", "Panel");
     const sheet = fn("src/ui/Sheet.tsx", "Sheet");
     const chip = fn("src/ui/Chip.tsx", "Chip");
     h.project.nodes.push(panel, sheet, chip);
-    const jsx = {
-      strategy: "lsp_ts_jsx_import",
-      confidence: 0.95,
-      candidates: 1,
-      callee: "Chip",
-      importance: 4
-    };
+    const jsx = { strategy: "lsp_ts_jsx_import", confidence: 0.95, candidates: 1, callee: "Chip", importance: 4 };
     h.project.edges.push(
-      {
-        type: "CALLS",
-        from: panel.qualified_name,
-        to: chip.qualified_name,
-        evidence: jsx
-      },
-      {
-        type: "CALLS",
-        from: sheet.qualified_name,
-        to: chip.qualified_name,
-        evidence: jsx
-      }
+      { type: "CALLS", from: panel.qualified_name, to: chip.qualified_name, evidence: jsx },
+      { type: "CALLS", from: sheet.qualified_name, to: chip.qualified_name, evidence: jsx }
     );
     const handler = createRealCodebaseExtractHandler(h.deps);
     // The as-built side is made by codebase_extract with intent (a plan made by changeset_create is never extracted into, #2050).
-    const created = ok(
-      await handler({
-        changeset: "render-links",
-        intent: "the views that render a chip",
-        rootPath
-      })
-    );
-    const first = {
-      changeset: { id: created.changeset.id as string, name: "render-links" }
-    };
-    const element = (
-      type: string,
-      name: string,
-      file: string,
-      attributes?: Record<string, unknown>
-    ) => ({
+    const created = ok(await handler({ changeset: "render-links", intent: "the views that render a chip", rootPath }));
+    const first = { changeset: { id: created.changeset.id as string, name: "render-links" } };
+    const element = (type: string, name: string, file: string, attributes?: Record<string, unknown>) => ({
       layer: "ux",
       type,
       name,
       ...(attributes ? { attributes } : {}),
       sourceFile: file,
       sourceSymbol: name,
-      sourceProvenance: "extracted" as const
+      sourceProvenance: "extracted" as const,
     });
     ok(
       await modelAddHandler({
         elements: [
           element("view", "Panel", panel.file_path, { type: "page" }),
           element("view", "Sheet", sheet.file_path, { type: "page" }),
-          element("actioncomponent", "Chip", chip.file_path, { type: "button" })
+          element("actioncomponent", "Chip", chip.file_path, { type: "button" }),
         ],
-        rootPath
+        rootPath,
       })
     );
     clearModelCache();
     return { handler, first };
   }
 
-  it(
-    "does not stage a second composes parent: it stays a suggestion with the parent it has on its card",
-    async () => {
-      const { handler, first } = await renderedBy();
-      const run = ok(
-        await handler({
-          changeset: first.changeset.name,
-          acceptLinks: [{ predicate: "composes" }],
-          detail: "full",
-          rootPath
-        })
-      );
-      // One of the two views is staged; the other would be a second parent of the chip.
-      expect(run.staged.relationships).toBe(1);
-      const staged = (await relationshipIds(first.changeset.id))[0];
-      const conflicting = staged.startsWith(VIEW("panel"))
-        ? VIEW("sheet")
-        : VIEW("panel");
-      const held = staged.split("::")[0];
-      const link = run.suggested.links.items.find(
-        (l: any) => l.key === `${conflicting}::composes::${CHIP}`
-      );
-      expect(link.conflict.holder).toBe(`${held} --[composes]--> ${CHIP}`);
-      expect(link.conflict.message).toContain(
-        `${CHIP} already has a "composes" parent, ${held} (accepted earlier in this call)`
-      );
-      expect(link.conflict.message).toContain("Not staged");
-      expect(link.conflict.message).toContain("reject this suggestion");
-      expect(run.suggested.accepted.links.notStaged.count).toBe(1);
-      expect(run.suggested.accepted.links.notStaged.note).toContain(
-        "Nothing was rejected"
-      );
-      // Nothing is recorded as rejected: the suggestion is still offered on the next run.
-      clearModelCache();
-      const again = ok(
-        await handler({
-          changeset: first.changeset.name,
-          detail: "full",
-          rootPath
-        })
-      );
-      expect(again.suggested.links.items.map((l: any) => l.key)).toContain(
-        `${conflicting}::composes::${CHIP}`
-      );
-    },
-    SLOW
-  );
+  it("does not stage a second composes parent: it stays a suggestion with the parent it has on its card", async () => {
+    const { handler, first } = await renderedBy();
+    const run = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ predicate: "composes" }], detail: "full", rootPath }));
+    // One of the two views is staged; the other would be a second parent of the chip.
+    expect(run.staged.relationships).toBe(1);
+    const staged = (await relationshipIds(first.changeset.id))[0];
+    const conflicting = staged.startsWith(VIEW("panel")) ? VIEW("sheet") : VIEW("panel");
+    const held = staged.split("::")[0];
+    const link = run.suggested.links.items.find((l: any) => l.key === `${conflicting}::composes::${CHIP}`);
+    expect(link.conflict.holder).toBe(`${held} --[composes]--> ${CHIP}`);
+    expect(link.conflict.message).toContain(`${CHIP} already has a "composes" parent, ${held} (accepted earlier in this call)`);
+    expect(link.conflict.message).toContain("Not staged");
+    expect(link.conflict.message).toContain("reject this suggestion");
+    expect(run.suggested.accepted.links.notStaged.count).toBe(1);
+    expect(run.suggested.accepted.links.notStaged.note).toContain("Nothing was rejected");
+    // Nothing is recorded as rejected: the suggestion is still offered on the next run.
+    clearModelCache();
+    const again = ok(await handler({ changeset: first.changeset.name, detail: "full", rootPath }));
+    expect(again.suggested.links.items.map((l: any) => l.key)).toContain(`${conflicting}::composes::${CHIP}`);
+  }, SLOW);
 
-  it(
-    "names a parent the model or the changeset already has, whatever type it is, before anything is accepted",
-    async () => {
-      const { handler, first } = await renderedBy();
-      // A subview composes the chip: its own entry is many-to-many, but the chip has its parent.
-      ok(
-        await modelAddHandler({
-          elements: [{ layer: "ux", type: "subview", name: "inspector" }],
-          rootPath
-        })
-      );
-      const added = parse(
-        await relationshipAddHandler({
-          relationships: [
-            {
-              source: "ux.subview.inspector",
-              predicate: "composes",
-              target: CHIP
-            }
-          ],
-          verbose: true,
-          rootPath
-        } as any)
-      );
-      expect(added.results[0].status).toBe("staged");
-      clearModelCache();
-      const looked = ok(
-        await handler({
-          changeset: first.changeset.name,
-          detail: "full",
-          rootPath
-        })
-      );
-      for (const view of ["panel", "sheet"]) {
-        const link = looked.suggested.links.items.find(
-          (l: any) => l.key === `${VIEW(view)}::composes::${CHIP}`
-        );
-        expect(link.conflict.holder).toBe(
-          `ux.subview.inspector --[composes]--> ${CHIP}`
-        );
-        expect(link.conflict.message).toContain(
-          '"composes" is one-to-many, so a target takes one'
-        );
-      }
-      clearModelCache();
-      const run = ok(
-        await handler({
-          changeset: first.changeset.name,
-          acceptLinks: [{ all: true }],
-          rootPath
-        })
-      );
-      expect(run.staged.relationships).toBe(0);
-      expect(run.suggested.accepted.links.notStaged.count).toBe(2);
-      expect(await relationshipIds(first.changeset.id)).toEqual([
-        "ux.subview.inspector::composes::" + CHIP
-      ]);
-    },
-    SLOW
-  );
+  it("names a parent the model or the changeset already has, whatever type it is, before anything is accepted", async () => {
+    const { handler, first } = await renderedBy();
+    // A subview composes the chip: its own entry is many-to-many, but the chip has its parent.
+    ok(await modelAddHandler({ elements: [{ layer: "ux", type: "subview", name: "inspector" }], rootPath }));
+    const added = parse(await relationshipAddHandler({ relationships: [{ source: "ux.subview.inspector", predicate: "composes", target: CHIP }], verbose: true, rootPath } as any));
+    expect(added.results[0].status).toBe("staged");
+    clearModelCache();
+    const looked = ok(await handler({ changeset: first.changeset.name, detail: "full", rootPath }));
+    for (const view of ["panel", "sheet"]) {
+      const link = looked.suggested.links.items.find((l: any) => l.key === `${VIEW(view)}::composes::${CHIP}`);
+      expect(link.conflict.holder).toBe(`ux.subview.inspector --[composes]--> ${CHIP}`);
+      expect(link.conflict.message).toContain('"composes" is one-to-many, so a target takes one');
+    }
+    clearModelCache();
+    const run = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ all: true }], rootPath }));
+    expect(run.staged.relationships).toBe(0);
+    expect(run.suggested.accepted.links.notStaged.count).toBe(2);
+    expect(await relationshipIds(first.changeset.id)).toEqual(["ux.subview.inspector::composes::" + CHIP]);
+  }, SLOW);
 
-  it(
-    "a parent this call deletes still holds the slot: the card says to accept the link again once the delete is staged",
-    async () => {
-      const { handler, first } = await renderedBy();
-      // A view whose code is gone composes the chip; the code moved to Panel and Sheet.
-      ok(
-        await modelAddHandler({
-          elements: [
-            {
-              layer: "ux",
-              type: "view",
-              name: "Gone",
-              attributes: { type: "page" },
-              sourceFile: "src/ui/Gone.tsx",
-              sourceSymbol: "Gone",
-              sourceProvenance: "extracted"
-            }
-          ],
-          rootPath
-        })
-      );
-      ok(
-        await relationshipAddHandler({
-          relationships: [
-            { source: VIEW("gone"), predicate: "composes", target: CHIP }
-          ],
-          rootPath
-        } as any)
-      );
-      clearModelCache();
-      const run = ok(
-        await handler({
-          changeset: first.changeset.name,
-          acceptLinks: [{ predicate: "composes" }],
-          acceptDeletes: { ids: [VIEW("gone")] },
-          detail: "full",
-          rootPath
-        })
-      );
-      const link = run.suggested.links.items.find(
-        (l: any) => l.key === `${VIEW("panel")}::composes::${CHIP}`
-      );
-      expect(link.conflict.holder).toBe(
-        `${VIEW("gone")} --[composes]--> ${CHIP}`
-      );
-      expect(link.conflict.message).toContain(
-        "names an element this call's acceptDeletes deletes"
-      );
-      expect(link.conflict.message).toContain(
-        "Accept this link again once the delete is staged"
-      );
-      expect(link.conflict.message).not.toContain("relationship_delete");
-    },
-    SLOW
-  );
+  it("a parent this call deletes still holds the slot: the card says to accept the link again once the delete is staged", async () => {
+    const { handler, first } = await renderedBy();
+    // A view whose code is gone composes the chip; the code moved to Panel and Sheet.
+    ok(await modelAddHandler({ elements: [{ layer: "ux", type: "view", name: "Gone", attributes: { type: "page" }, sourceFile: "src/ui/Gone.tsx", sourceSymbol: "Gone", sourceProvenance: "extracted" }], rootPath }));
+    ok(await relationshipAddHandler({ relationships: [{ source: VIEW("gone"), predicate: "composes", target: CHIP }], rootPath } as any));
+    clearModelCache();
+    const run = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ predicate: "composes" }], acceptDeletes: { ids: [VIEW("gone")] }, detail: "full", rootPath }));
+    const link = run.suggested.links.items.find((l: any) => l.key === `${VIEW("panel")}::composes::${CHIP}`);
+    expect(link.conflict.holder).toBe(`${VIEW("gone")} --[composes]--> ${CHIP}`);
+    expect(link.conflict.message).toContain("names an element this call's acceptDeletes deletes");
+    expect(link.conflict.message).toContain("Accept this link again once the delete is staged");
+    expect(link.conflict.message).not.toContain("relationship_delete");
+  }, SLOW);
 
-  it(
-    "an acceptLinks item takes a reason and keeps it on the staged link's origin (#2252)",
-    async () => {
-      const { handler, first } = await renderedBy();
-      const run = ok(
-        await handler({
-          changeset: first.changeset.name,
-          acceptLinks: [
-            {
-              edge: "CALLS",
-              predicate: "composes",
-              reason: "the views render the chip"
-            }
-          ],
-          rootPath
-        })
-      );
-      expect(run.staged.relationships).toBe(1);
-      const change = (await changesetOf(first.changeset.id)).changes.find(
-        (c) => c.type === "relationship-add"
-      )!;
-      expect(change.origin).toMatchObject({
-        by: "agent",
-        reason: "the views render the chip"
-      });
-      // changeset_show and the brief say it in the origin's line.
-      expect(originLabel(change.origin!)).toBe(
-        "agent accepted edge:CALLS: the views render the chip"
-      );
-    },
-    SLOW
-  );
+  it("an acceptLinks item takes a reason and keeps it on the staged link's origin (#2252)", async () => {
+    const { handler, first } = await renderedBy();
+    const run = ok(await handler({ changeset: first.changeset.name, acceptLinks: [{ edge: "CALLS", predicate: "composes", reason: "the views render the chip" }], rootPath }));
+    expect(run.staged.relationships).toBe(1);
+    const change = (await changesetOf(first.changeset.id)).changes.find((c) => c.type === "relationship-add")!;
+    expect(change.origin).toMatchObject({ by: "agent", reason: "the views render the chip" });
+    // changeset_show and the brief say it in the origin's line.
+    expect(originLabel(change.origin!)).toBe("agent accepted edge:CALLS: the views render the chip");
+  }, SLOW);
 
-  it(
-    "an item with an unknown key names it and the keys an item takes, sent as an object or as JSON text (#2252)",
-    async () => {
-      const { handler, first } = await renderedBy();
-      const schema = registeredInputSchema(
-        "codebase_extract",
-        codebaseExtractTool.inputSchema
-      );
-      const refused = schema.safeParse({
-        acceptLinks: [{ predicate: "composes", why: "x" }]
-      });
-      expect(refused.success).toBe(false);
-      expect(JSON.stringify(refused.error?.issues)).toContain(
-        "An acceptLinks[] item doesn't take 'why'"
-      );
-      expect(
-        schema.safeParse({
-          acceptLinks: [
-            { predicate: "composes", reason: "the views render it" }
-          ]
-        }).success
-      ).toBe(true);
-      const asText = fail(
-        await handler({
-          changeset: first.changeset.name,
-          acceptLinks: JSON.stringify([{ predicate: "composes", why: "x" }]),
-          rootPath
-        })
-      );
-      expect(asText.error).toContain(
-        "An acceptLinks[] item doesn't take 'why'"
-      );
-      expect(asText.error).toContain(
-        "It takes: edge, predicate, files, source, target, minConfidence, keys, all, reason"
-      );
-      expect(asText.suggestions.join(" ")).toContain("reason");
-      // JSON text that is a valid item is read as the item.
-      clearModelCache();
-      const run = ok(
-        await handler({
-          changeset: first.changeset.name,
-          acceptLinks: JSON.stringify([
-            { edge: "CALLS", predicate: "composes", reason: "rendered" }
-          ]),
-          rootPath
-        })
-      );
-      expect(run.staged.relationships).toBe(1);
-      // A string that is neither says what an item takes, reason included.
-      const bad = fail(
-        await handler({
-          changeset: first.changeset.name,
-          acceptLinks: "composes",
-          rootPath
-        })
-      );
-      expect(bad.error).toContain("'composes' is not an item");
-      expect(bad.suggestions.join(" ")).toContain(
-        "minConfidence, keys, all, reason"
-      );
-    },
-    SLOW
-  );
+  it("an item with an unknown key names it and the keys an item takes, sent as an object or as JSON text (#2252)", async () => {
+    const { handler, first } = await renderedBy();
+    const schema = registeredInputSchema("codebase_extract", codebaseExtractTool.inputSchema);
+    const refused = schema.safeParse({ acceptLinks: [{ predicate: "composes", why: "x" }] });
+    expect(refused.success).toBe(false);
+    expect(JSON.stringify(refused.error?.issues)).toContain("An acceptLinks[] item doesn't take 'why'");
+    expect(schema.safeParse({ acceptLinks: [{ predicate: "composes", reason: "the views render it" }] }).success).toBe(true);
+    const asText = fail(await handler({ changeset: first.changeset.name, acceptLinks: JSON.stringify([{ predicate: "composes", why: "x" }]), rootPath }));
+    expect(asText.error).toContain("An acceptLinks[] item doesn't take 'why'");
+    expect(asText.error).toContain("It takes: edge, predicate, files, source, target, minConfidence, keys, all, reason");
+    expect(asText.suggestions.join(" ")).toContain("reason");
+    // JSON text that is a valid item is read as the item.
+    clearModelCache();
+    const run = ok(await handler({ changeset: first.changeset.name, acceptLinks: JSON.stringify([{ edge: "CALLS", predicate: "composes", reason: "rendered" }]), rootPath }));
+    expect(run.staged.relationships).toBe(1);
+    // A string that is neither says what an item takes, reason included.
+    const bad = fail(await handler({ changeset: first.changeset.name, acceptLinks: "composes", rootPath }));
+    expect(bad.error).toContain("'composes' is not an item");
+    expect(bad.suggestions.join(" ")).toContain("minConfidence, keys, all, reason");
+  }, SLOW);
 });
