@@ -16,13 +16,19 @@
     "agentModel": "opus",
     "kindNarrow": true,
     "tier0": true,
-    "corpora": ["jaeger-ui", "miniflux", "umami"],
+    "corpora": [
+      "jaeger-ui",
+      "miniflux",
+      "umami"
+    ],
     "limit": null
   },
   "configKey": "b6c55a61",
+  "cbmVersion": "0.13.0",
+  "recordedBaseline": true,
   "rerunOf": null,
   "created": "2026-12-21T20:57:41.240Z",
-  "updated": "2026-12-21T21:40:58.548Z",
+  "updated": "2026-12-21T22:59:50.168Z",
   "status": "complete",
   "note": null,
   "checkout": {
@@ -44,7 +50,9 @@
         "failed": 0,
         "costUsd": 0.207316,
         "dataSha256": "edfe3dfbfe44dd7da7dab565521858a1c5d6859938b10032b410750d6a6b1efb",
-        "qsetAsked": ["dr-qset-2"],
+        "qsetAsked": [
+          "dr-qset-2"
+        ],
         "finishedAt": "2026-12-21T20:58:19.580Z"
       },
       "miniflux": {
@@ -54,7 +62,9 @@
         "failed": 0,
         "costUsd": 0.281993,
         "dataSha256": "c3d521164cf2250d3869d4bc1bf3b61ddc71af484dd6f391d5a511563ccba5e5",
-        "qsetAsked": ["dr-qset-2"],
+        "qsetAsked": [
+          "dr-qset-2"
+        ],
         "finishedAt": "2026-12-21T20:59:06.028Z"
       },
       "umami": {
@@ -64,7 +74,9 @@
         "failed": 0,
         "costUsd": 0.178775,
         "dataSha256": "aaa5d5fa29e71f15c32343d55843df39259f737ce07447ea2da61d6719de78a7",
-        "qsetAsked": ["dr-qset-2"],
+        "qsetAsked": [
+          "dr-qset-2"
+        ],
         "finishedAt": "2026-12-21T20:59:32.121Z"
       }
     }
@@ -652,21 +664,36 @@
     "schema": 1,
     "experiment": "cascade-baseline-cbm013-6fab409-b6c55a",
     "baseline": "cascade-baseline-6fab409-25937e",
-    "baselinePicked": "arm",
-    "corpora": {
-      "compared": ["jaeger-ui", "miniflux", "umami"],
-      "baselineOnly": ["dr-cli", "eshop", "fastapi", "petclinic", "viewer"]
+    "baselinePicked": "named",
+    "cbm": {
+      "baseline": "0.12.1",
+      "experiment": "0.13.0"
     },
-    "made": "2026-12-21T21:40:58.547Z",
+    "corpora": {
+      "compared": [
+        "jaeger-ui",
+        "miniflux",
+        "umami"
+      ],
+      "baselineOnly": [
+        "dr-cli",
+        "eshop",
+        "fastapi",
+        "petclinic",
+        "viewer"
+      ]
+    },
+    "made": "2026-12-21T22:59:50.167Z",
     "inputs": {
-      "experiment": "0231baaf9587",
-      "baseline": "ab093d82d3a3"
+      "experiment": "c3eb3379db39",
+      "baseline": "9757838f319e"
     },
     "report": "comparisons/cascade-baseline-cbm013-6fab409-b6c55a.md",
     "verdict": {
       "result": "cant-tell",
       "decidedBy": null,
       "reasons": [
+        "The two were indexed on different codebase-memory versions (baseline 0.12.1, experiment 0.13.0): the difference includes the analyzer itself.",
         "End to end, held out (jaeger-ui, miniflux, umami): completeness 10.3% -> 11.2% over 107 questions; the experiment lost 4 and gained 5 (p 1.000): no difference shown.",
         "Per card, held out (jaeger-ui, miniflux, umami), type accuracy end to end: 80.8% -> 80.8% over 720 cards; the experiment lost 0 and gained 0 (p 1.000): too few to tell; layer accuracy: 83.3% -> 83.3% over 720 cards; the experiment lost 0 and gained 0 (p 1.000): too few to tell."
       ]
@@ -675,7 +702,11 @@
       "scopes": [
         {
           "scope": "held-out",
-          "corpora": ["jaeger-ui", "miniflux", "umami"],
+          "corpora": [
+            "jaeger-ui",
+            "miniflux",
+            "umami"
+          ],
           "pools": {
             "all": {
               "cards": 720,
@@ -803,7 +834,9 @@
       "corpora": [
         {
           "scope": "corpus",
-          "corpora": ["jaeger-ui"],
+          "corpora": [
+            "jaeger-ui"
+          ],
           "pools": {
             "all": {
               "cards": 223,
@@ -929,7 +962,9 @@
         },
         {
           "scope": "corpus",
-          "corpora": ["miniflux"],
+          "corpora": [
+            "miniflux"
+          ],
           "pools": {
             "all": {
               "cards": 295,
@@ -1055,7 +1090,9 @@
         },
         {
           "scope": "corpus",
-          "corpora": ["umami"],
+          "corpora": [
+            "umami"
+          ],
           "pools": {
             "all": {
               "cards": 202,
@@ -1554,7 +1591,11 @@
         }
       ],
       "pooled": {
-        "corpora": ["jaeger-ui", "miniflux", "umami"],
+        "corpora": [
+          "jaeger-ui",
+          "miniflux",
+          "umami"
+        ],
         "questions": 107,
         "baseline": {
           "questions": 107,

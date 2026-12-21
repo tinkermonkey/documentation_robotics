@@ -20,7 +20,7 @@
  */
 import { accuracyOf, mcnemar, runCalibration, spendOf, splitOf, type Accuracy, type ArmCard, type Calibration, type Paired, type Spend } from "./arms.js";
 import type { CorpusRole } from "./corpora.js";
-import { armKey, baselineOf, coversCorpora, type ComparisonSummary, type CorpusBuild, type ExperimentEntry } from "./experiment-registry.js";
+import { armKey, baselineOf, cbmDiffers, coversCorpora, type ComparisonSummary, type CorpusBuild, type ExperimentEntry } from "./experiment-registry.js";
 import { scoreJudgments, type CompletenessScore, type Judgment, type JudgeCost, type VerdictsFile } from "./judge.js";
 
 export const COMPARISON_SCHEMA = 1;
@@ -75,10 +75,11 @@ export function comparisonRefusal(entries: ExperimentEntry[], experiment: Experi
     if (!coversCorpora(b.configuration, experiment.configuration))
       return { refusal: `${named} was not run on ${experiment.configuration.corpora.filter((c) => !b.configuration.corpora.includes(c)).join(", ")}: a baseline covers every corpus of the experiment it is compared with` };
     if (b.status !== "complete") return { refusal: `${named} is ${b.status}: only a complete run is a baseline` };
+    // Named across codebase-memory versions is allowed (it is how a CBM upgrade is measured): the report and the verdict say so.
     return { baseline: b, picked: "named" };
   }
-  const b = baselineOf(entries, experiment.configuration);
-  if (!b) return { refusal: `no baseline is registered for ${experiment.id}'s arm (${armText(experiment)}): a baseline is a complete run of the arm with the suggestions on` };
+  const b = baselineOf(entries, experiment.configuration, experiment.cbmVersion);
+  if (!b) return { refusal: `no baseline is registered for ${experiment.id}'s arm (${armText(experiment)}${experiment.cbmVersion ? `, codebase-memory ${experiment.cbmVersion}` : ""}): a baseline is a complete run of the arm with the suggestions on` };
   if (b.id === experiment.id) return { refusal: `${experiment.id} is its arm's baseline (the earliest complete run of ${armText(experiment)} with the suggestions on): compare an experiment of the arm against it` };
   return { baseline: b, picked: "arm" };
 }
@@ -578,6 +579,7 @@ export function comparisonReport(c: ExperimentComparison, experiment: Experiment
     "",
     `- **Experiment:** \`${experiment.id}\`: ${experiment.changes}`,
     `- **Baseline:** \`${baseline.id}\` (${c.baselinePicked === "arm" ? "the arm's baseline: its earliest complete run with the suggestions on" : "named with --baseline"}): ${baseline.changes}`,
+    `- **Codebase-memory:** baseline ${baseline.cbmVersion ?? "unknown"}, experiment ${experiment.cbmVersion ?? "unknown"}${cbmDiffers(baseline.cbmVersion, experiment.cbmVersion) ? ": **different versions**, so the difference includes the analyzer itself" : ""}.`,
     `- **Arm:** ${armText(experiment)}. Suggestions: baseline Tier 0 ${baseline.configuration.tier0 ? "on" : "off"}, kind rule ${baseline.configuration.kindNarrow ? "on" : "off"}; experiment Tier 0 ${experiment.configuration.tier0 ? "on" : "off"}, kind rule ${experiment.configuration.kindNarrow ? "on" : "off"}.`,
     `- **Corpora compared:** ${c.corpora.compared.join(", ")}${c.corpora.baselineOnly.length ? `; the baseline's ${c.corpora.baselineOnly.join(", ")} left out (the experiment was not run on them)` : ""}.`,
     `- **Sources:** baseline at \`${baseline.source.commit.slice(0, 7)}\`, experiment at \`${experiment.source.commit.slice(0, 7)}\`.`,

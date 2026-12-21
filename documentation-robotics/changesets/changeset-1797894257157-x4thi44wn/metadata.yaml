@@ -1,0 +1,14 @@
+id: changeset-1797894257157-x4thi44wn
+name: extract-6e9d7f0..19b541b
+description: As-built record of the experiment registry's codebase-memory version change (#2410), to verify the plan.
+created: 2026-12-21T23:04:17.210Z
+modified: 2026-12-21T23:37:20.912Z
+status: recorded
+baseSnapshot: v2:sha256:c3c822e8cdac58a25b47d64231e6bbdf32e041149819a17a0813b1e339216b7b
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797894095533-xef8a8ny2
+scope:
+  since: 6e9d7f032f82ee86e5f5576489b936618dfa5d17
+  codeCommit: 19b541b2bd3ada41c4ead1885b90908d24a7bcdd

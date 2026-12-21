@@ -455,6 +455,10 @@ export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | 
     low = true;
     because.push("compared with the base model, which holds the plan itself: every match is the plan matching itself and says nothing about the build (verify against the as-built changeset, or against: {code: true})");
   }
+  if (report.alreadyInBase?.emptyRecord) {
+    low = true;
+    because.push("the as-built record changes nothing over the base (its plan landed), so nothing of the plan was compared with the code: run changeset_verify with against: {code: true}");
+  }
   if (report.alreadyInBase) because.push("the plan was applied before it was built (alreadyInBase): its matches may be the plan matching itself");
   const onAgent = [...(report.elements?.matched ?? []), ...(report.elements?.divergent ?? [])].filter((m) => m.builtByAgent).length;
   if (onAgent > 0) because.push(`${onAgent} match(es) rest on as-built elements extraction didn't stage or that were edited after it (builtByAgent): confirm them in the code`);
@@ -819,7 +823,7 @@ export interface VerifyReport {
    * elements and source references don't name is unverifiable, with the reason. Present only when
    * there are some, or when the plan is already committed.
    */
-  alreadyInBase?: { elements: number; relationships: number; planCommitted: boolean; /** The built side is the base that holds the plan: every match is the plan with itself (#2176). */ selfComparison?: true };
+  alreadyInBase?: { elements: number; relationships: number; planCommitted: boolean; /** The built side is the base that holds the plan: every match is the plan with itself (#2176). */ selfComparison?: true; /** The as-built record changes nothing over the base (its plan landed): nothing was compared (#2418). */ emptyRecord?: true };
   /**
    * Model elements sourced to a file the build's range changed, that neither the plan nor the as-built
    * record touches (#2175). Leads for the agent to check against the code: never drift, never counted missing.
@@ -1399,6 +1403,7 @@ export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: Ve
       ? {
           alreadyInBase: {
             ...(report.alreadyInBase.selfComparison ? { elements: report.alreadyInBase.elements, relationships: report.alreadyInBase.relationships, selfComparison: true as const } : keptBase),
+            ...(report.alreadyInBase.emptyRecord ? { emptyRecord: true as const } : {}),
             planCommitted: report.alreadyInBase.planCommitted,
           },
         }
@@ -3156,6 +3161,15 @@ export async function verifyChangesetInModel(
     if (committed && trivial > 0) {
       bits.push(
         `${trivial} of ${totalMatches} matches are against elements the as-built changeset didn't change (updates and deletes already in the base) and say nothing about the build.`
+      );
+    }
+    if (committed && "changeset" in options.against && (built.changedElements ?? []).length === 0 && (built.changedRelationships ?? []).length === 0) {
+      // #2418: the as-built record's staged changes landed with the plan, so read over the base it changes nothing: nothing was compared.
+      report.alreadyInBase = { ...report.alreadyInBase, emptyRecord: true };
+      bits.push(
+        `The as-built changeset '${options.against.changeset.name}' (${options.against.changeset.status}) holds nothing to compare: its plan landed, so everything it staged is in the base already, ` +
+          "and this report checked none of the plan against the code. To check the landed plan against the code as it is now, run codebase_index, then changeset_verify with " +
+          `changeset: '${planned.name}' and against: {code: true}.`
       );
     }
     if (committed && !("changeset" in options.against)) {

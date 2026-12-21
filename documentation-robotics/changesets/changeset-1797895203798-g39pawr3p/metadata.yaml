@@ -1,0 +1,14 @@
+id: changeset-1797895203798-g39pawr3p
+name: recorded-as-built-says-what-checks-the-landed-plan
+description: |-
+  A review after a plan landed can verify it: changeset_verify against an as-built record whose changes are all in the base says plainly that the record holds nothing to compare (not "unverifiable, 0 missing") and names the one call that checks the landed plan (`against: {code: true}` after `codebase_index`). codebase_extract's refusals (record recorded, plan committed) name the same call. #2418.
+
+  **In scope:** `core/changeset-verify.ts` (the empty-record note), `mcp/tools/codebase-extract.ts` (refusal hints), tests.
+  **Done when:** the empty-record report names the step; unit test covers it; zero or few model cards.
+created: 2026-12-21T23:20:03.862Z
+modified: 2026-12-21T23:30:49.241Z
+status: committed
+baseSnapshot: v2:sha256:da40a81221dfcf95deea45cd6db38e4141e8056d793ac79699f9875e46a9a4b1
+origin:
+  kind: plan
+purpose: plan

@@ -4189,6 +4189,40 @@ application.applicationfunction.cbm-card-graph:
     created_at: 2026-11-20T15:06:35.166Z
     updated_at: 2026-11-20T15:06:35.166Z
     version: 1
+application.applicationfunction.cbm-compatible:
+  id: 97e7c4ba-c9e8-49fc-b473-eec03bbefa4d
+  path: application.applicationfunction.cbm-compatible
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: cbmCompatible
+  description: "Whether two runs may be compared as one measurement as far as the codebase-memory version goes: the same version, or one of them unknown."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: cbmCompatible
+  metadata:
+    created_at: 2026-12-21T23:03:18.981Z
+    updated_at: 2026-12-21T23:03:18.981Z
+    version: 1
+application.applicationfunction.cbm-differs:
+  id: 74af3aa4-ce2f-4e2f-bf51-d31b836a9c5d
+  path: application.applicationfunction.cbm-differs
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: cbmDiffers
+  description: "Both codebase-memory versions known and different: a comparison of such a pair measures the analyzer upgrade too, and says so."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: cbmDiffers
+  metadata:
+    created_at: 2026-12-21T23:03:18.981Z
+    updated_at: 2026-12-21T23:03:18.981Z
+    version: 1
 application.applicationfunction.cbm-ignored:
   id: 1ced51fd-b7c8-4e2f-8b51-70a7740956a9
   path: application.applicationfunction.cbm-ignored
@@ -10565,6 +10599,23 @@ application.applicationfunction.detect-cache-key:
   metadata:
     created_at: 2026-12-12T19:01:23.778Z
     updated_at: 2026-12-12T19:01:23.778Z
+application.applicationfunction.detect-cbm-version:
+  id: 5da2cda4-85c2-4eed-8a37-a6ed39a4c30f
+  path: application.applicationfunction.detect-cbm-version
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: detectCbmVersion
+  description: "The installed codebase-memory version (`codebase-memory-mcp --version`), or null when it can't be run: what an experiment and a build record as cbmVersion."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/cbm-version.ts
+        symbol: detectCbmVersion
+  metadata:
+    created_at: 2026-12-21T23:03:18.981Z
+    updated_at: 2026-12-21T23:03:18.981Z
+    version: 1
 application.applicationfunction.detect-changed-symbols:
   id: 1f0fb1aa-b390-43d0-85d3-745eca261693
   path: application.applicationfunction.detect-changed-symbols
@@ -23912,6 +23963,23 @@ application.applicationfunction.parse-agent-frontmatter-tools:
   metadata:
     created_at: 2026-11-20T15:05:58.731Z
     updated_at: 2026-11-20T15:05:58.731Z
+    version: 1
+application.applicationfunction.parse-cbm-version:
+  id: 51185143-4333-44c2-8a79-9f197ff14a32
+  path: application.applicationfunction.parse-cbm-version
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: parseCbmVersion
+  description: The codebase-memory version a `codebase-memory-mcp --version` output names, or null.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/cbm-version.ts
+        symbol: parseCbmVersion
+  metadata:
+    created_at: 2026-12-21T23:03:18.981Z
+    updated_at: 2026-12-21T23:03:18.981Z
     version: 1
 application.applicationfunction.parse-changeset-file:
   id: f124eeef-17b6-4625-930c-3020700a2a11
