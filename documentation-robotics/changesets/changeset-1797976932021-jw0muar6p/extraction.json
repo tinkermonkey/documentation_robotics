@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797976932021-jw0muar6p",
+  "changesetName": "extract-c66a7c3..68df8df",
+  "gitHead": "68df8df76ebd37125595576697f0a5234052f2a6",
+  "since": "origin/main",
+  "base": "c66a7c3b2d4b7089fad0965b1f3304bc248a88ba",
+  "layers": null,
+  "writtenAt": "2026-12-22T22:02:44.677Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.argument-vocabulary",
+      "file": "cli/src/mcp/argument-vocabulary.ts",
+      "symbol": "sharedArgument",
+      "name": "Argument Vocabulary",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-verify-without-against-says-it-is-1ecd00b1",
+    "testing.testcasesketch.changeset-adopt-unplanned-2064-needs-against",
+    "testing.testcasesketch.registered-input-schema-refuses-changeset-for-changeset-id-and-the-other-way-round-even-when-the-49b356e7"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": [
+    "testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-verify-without-against-says-it-is-1ecd00b1",
+    "testing.testcasesketch.changeset-adopt-unplanned-2064-needs-against",
+    "testing.testcasesketch.registered-input-schema-refuses-changeset-for-changeset-id-and-the-other-way-round-even-when-the-49b356e7"
+  ]
+}

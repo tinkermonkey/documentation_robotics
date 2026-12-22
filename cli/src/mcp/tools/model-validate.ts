@@ -19,6 +19,7 @@
  */
 
 import { z } from "zod";
+import { changesetArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { Model } from "../../core/model.js";
 import { getAllLayerIds, isValidLayer } from "../../generated/layer-registry.js";
@@ -94,14 +95,9 @@ const inputSchema = {
         "list are then of those elements, and the whole model is still what is checked. An id the model (as the view " +
         "has it) lacks is refused. With changeset, the elements of both."
     ),
-  changeset: z
-    .string()
-    .optional()
-    .describe(
-      "Only the errors, warnings and orphans about the elements this changeset adds or updates (ID or name), checked " +
+  changeset: changesetArgument("Only the errors, warnings and orphans about the elements this changeset adds or updates (ID or name), checked " +
         "in the model as that changeset leaves it, active or not. valid, the counts and every list are then of those " +
-        "elements. With ids, the elements of both."
-    ),
+        "elements. With ids, the elements of both."),
   reports: z
     .literal(true)
     .optional()

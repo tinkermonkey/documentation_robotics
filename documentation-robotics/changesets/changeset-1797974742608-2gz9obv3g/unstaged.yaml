@@ -1,0 +1,2 @@
+- {"sequence":3,"removedAt":11,"change":{"type":"relationship-add","elementId":"application.applicationfunction.registered-input-schema::depends-on::application.applicationfunction.argument-vocabulary","layerName":"application","after":{"source":"application.applicationfunction.registered-input-schema","target":"application.applicationfunction.argument-vocabulary","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-22T21:25:50.927Z"}}
+#

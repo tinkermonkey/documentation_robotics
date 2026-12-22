@@ -25,13 +25,9 @@ function refusal(tool: { name: string; inputSchema: any }, args: Record<string, 
 }
 
 describe("argument errors name the argument and its shapes (#1928)", () => {
-  it("changeset_verify without against says it is required and lists the shapes", () => {
-    const message = refusal(changesetVerifyTool, { changeset: "plan" });
-    expect(message).toContain("'against' is required");
-    expect(message).toContain('{"changeset"');
-    expect(message).toContain('{"base": true}');
-    expect(message).toContain('{"code": true}');
-    expect(message).not.toBe("Invalid input");
+  it("changeset_verify takes a call without against (it defaults to the plan's only as-built record, #2297), and its schema names the default", () => {
+    expect(registeredInputSchema(changesetVerifyTool.name, changesetVerifyTool.inputSchema).safeParse({ changeset: "plan" }).success).toBe(true);
+    expect(changesetVerifyTool.inputSchema.against.description).toContain("Default: the plan's only staged as-built record");
   });
 
   it("changeset_verify with an against of the wrong type says what it got", () => {
@@ -60,8 +56,8 @@ describe("argument errors name the argument and its shapes (#1928)", () => {
   });
 
   it("names the synonym's canonical argument when the call also sends the canonical one", () => {
-    expect(refusal(changesetVerifyTool, { changeset: "plan", from: "built", against: "other" })).toContain("did you mean 'against' for 'from'");
-    expect(refusal(changesetCreateTool, { name: "x", intent: "a", purpose: "b" })).toContain("did you mean 'intent' for 'purpose'");
+    expect(refusal(changesetVerifyTool, { changeset: "plan", from: "built", against: "other" })).toContain("did you mean 'against' (a string or an object {changeset, changesetId, base, extracted, code}) for 'from'");
+    expect(refusal(changesetCreateTool, { name: "x", intent: "a", purpose: "b" })).toContain("did you mean 'intent' (a string) for 'purpose'");
   });
 });
 

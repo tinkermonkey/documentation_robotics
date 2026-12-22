@@ -69,6 +69,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
+import { changesetArgument, countLimitArgument } from "../argument-vocabulary.js";
 import { requiredAttributesFor } from "../../utils/required-attributes.js";
 import { itemOrOther, strictItem } from "../strict-schema.js";
 import { suggestedLinkConflicts, type SuggestedLinkConflict } from "../../core/cardinality.js";
@@ -392,17 +393,11 @@ const acceptDeleteItemSchema = strictItem("An acceptDeletes[] item", {
 });
 
 const inputSchema = {
-  changeset: z
-    .string()
-    .min(1)
-    .optional()
-    .describe(
-      "Name (or id) of the as-built changeset to stage into. Created when absent, reused when it is staged. " +
+  changeset: changesetArgument("Name (or id) of the as-built changeset to stage into. Created when absent, reused when it is staged. " +
         "Default: extract-<short git HEAD>, or extract-<since base>..<HEAD> with since; but a call with decide and no changeset stages into the active changeset when that is an as-built record " +
         "(an extraction with the same since, or an empty one that says as-built in its name or description), and changesetChosen says so. " +
         "Never a plan: a changeset that is a plan (changeset_create made it) is refused, because staging into it would change its purpose; pass the plan as plan (with since) " +
-        "and a name that does not exist yet here, or leave this out."
-    ),
+        "and a name that does not exist yet here, or leave this out.", { minLength: 1 }),
   since: z
     .string()
     .min(1)
@@ -637,12 +632,7 @@ const inputSchema = {
         "which name to pass here. ruleDecided needs rule (the rule's name). notElements reads this checkout's recorded decisions, run or no run."
     ),
   rule: z.string().min(1).optional().describe("With list: \"ruleDecided\": the project rule whose decisions to list."),
-  limit: z
-    .number()
-    .int()
-    .min(0)
-    .optional()
-    .describe(
+  limit: countLimitArgument(
       "With list, or for a run's groups: how many items a page holds (default 50 groups, 100 for other lists). For reject and decide: how many of " +
         "the items that need attention come back in full (default 50); the rest are never dropped, each is listed by position under its reason."
     ),

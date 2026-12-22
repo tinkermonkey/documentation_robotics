@@ -281,16 +281,17 @@ describe("dr mcp", () => {
       expect.arrayContaining(["changeset", "changesetId", "sections", "layers", "ids", "rootPath"])
     );
 
-    // A misnamed argument is refused, not silently dropped.
+    // A misnamed argument is refused, not silently dropped, naming the argument meant and its shape.
+    // (A name the vocabulary knows, `changesetName`, is read as `changeset` with a note, #2171.)
     sendRequest(state.proc, {
       jsonrpc: "2.0",
       id: 3,
       method: "tools/call",
-      params: { name: "changeset_brief", arguments: { changesetName: "x" } },
+      params: { name: "changeset_brief", arguments: { changesetNme: "x" } },
     });
     const misnamed = await waitForResponse(state, 3);
     expect(misnamed.result.isError).toBe(true);
-    expect(misnamed.result.content[0].text).toContain("did you mean 'changeset' for 'changesetName'");
+    expect(misnamed.result.content[0].text).toContain("did you mean 'changeset' (a string) for 'changesetNme'");
 
     // `changeset` names the changeset (#1158): it reaches the tool, which looks it up.
     sendRequest(state.proc, {

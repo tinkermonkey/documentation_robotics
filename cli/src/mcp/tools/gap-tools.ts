@@ -10,6 +10,7 @@
  */
 
 import { z } from "zod";
+import { elementIdArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
   acceptedGapKey,
@@ -35,7 +36,7 @@ import { findElementLayer } from "../../utils/element-utils.js";
 import { jsonResult, loadModel, reloadModel, rootPathSchema, runTool, withProjectWriteLock, type McpToolDefinition } from "./shared.js";
 
 const tripleSchema = {
-  element: z.string().describe("Element ID or path the gap is on (e.g. 'api.operation.export-layout')."),
+  element: elementIdArgument("Element ID or path the gap is on (e.g. 'api.operation.export-layout').", { required: true }),
   direction: z
     .enum(["outgoing", "incoming"])
     .describe("'outgoing' when the element would be the relationship's source, 'incoming' when it would be the target."),

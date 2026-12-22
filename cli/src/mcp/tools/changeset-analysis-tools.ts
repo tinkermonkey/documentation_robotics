@@ -4,6 +4,7 @@
  */
 
 import { z } from "zod";
+import { limitArgument, sectionsArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { AnnotationStore } from "../../core/annotation-store.js";
 import {
@@ -56,12 +57,7 @@ const impactInputSchema = {
         `(an id the changeset itself changes is marked). "full": each with its name, type, hop, the relationship ` +
         `that reached it and its source files, ${IMPACT_LIMITS.full} a page.`
     ),
-  limit: z
-    .number()
-    .int()
-    .positive()
-    .optional()
-    .describe(
+  limit: limitArgument(
       `How many reached elements to list, nearest first (default ${IMPACT_LIMITS.compact} compact, ${IMPACT_LIMITS.full} full). ` +
         "A page size: reached, reachedByLayer, perHop and hubs always count everything the walk reaches, and page has " +
         "total, returned, offset and, when more are left, nextOffset. maxElements is the older name."
@@ -185,11 +181,7 @@ const briefInputSchema = {
         "the whole brief (attributes, connection names and layers, unwired listing, code per element), far past one " +
         "tool result on a large plan; with sections, only those sections, in full."
     ),
-  sections: z
-    .array(z.enum(BRIEF_SECTIONS))
-    .optional()
-    .describe(
-      "Return only these sections, with a small header (revision, the changeset's id, name and status, summary " +
+  sections: sectionsArgument(BRIEF_SECTIONS, "Return only these sections, with a small header (revision, the changeset's id, name and status, summary " +
         "counts), each in a compact form. Every list in the answer is the same page (limit items from offset): page " +
         "has each list's true total (totals) and how many items the answer holds (returned), and nextOffset while " +
         "any list has more, so the same call with that offset continues them all. Nothing is dropped, and counts " +
@@ -207,8 +199,7 @@ const briefInputSchema = {
         "[\"codeTouched\"]: files with their changed ids. [\"unreferenced\"]: added and updated code elements (outside motivation, business, product, testing) with no source reference, paged with a true total, no as-built changeset needed. Others: reach, changesByType, neighborFiles, alreadyInBase, " +
         "acceptedGaps, relationshipChanges, feedback, changeset. With since, the delta comes too, its lists paged with the others " +
         "when delta is named. detail: \"full\" returns the named sections as the full brief has them, all at once, " +
-        "whatever their size."
-    ),
+        "whatever their size."),
   layers: z
     .array(z.string())
     .optional()
@@ -267,12 +258,7 @@ const briefInputSchema = {
       "With sections: skip this many items of every list in the answer (elements, gaps, untraced ids, files). " +
         "Repeat the call with the same arguments and the previous answer's page.nextOffset for the next page."
     ),
-  limit: z
-    .number()
-    .int()
-    .positive()
-    .optional()
-    .describe(
+  limit: limitArgument(
       "With sections: the most items of each list in one answer (default: as many as keep the answer near " +
         "targetBytes); the page holds fewer when that many would take the answer past targetBytes, and says so. " +
         `Without sections: the entries each id list of the compact brief holds (default ${LIST_LIMIT}: ` +
@@ -551,12 +537,7 @@ const overlapsInputSchema = {
     .min(2)
     .optional()
     .describe("Staged changesets (IDs or names) to compare with each other, in the order to consider them: this checkout's, or plans staged in the project's other checkouts (worktrees). Default: every staged plan in this checkout and the other checkouts."),
-  limit: z
-    .number()
-    .int()
-    .positive()
-    .optional()
-    .describe("How many overlaps to list (default all), conflicts first. A page size: counts are whole."),
+  limit: limitArgument("How many overlaps to list (default all), conflicts first. A page size: counts are whole."),
   offset: z.number().int().min(0).optional().describe("Where in the list to start; pass page.nextOffset to go on."),
   rootPath: rootPathSchema,
 };

@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, statSync, type Dirent } from "node:fs";
 import path from "node:path";
 import { z, type ZodRawShape } from "zod";
+import { sharedArgument } from "../argument-vocabulary.js";
 import type { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import type { CallToolResult, RequestId } from "@modelcontextprotocol/sdk/types.js";
 import { Model } from "../../core/model.js";
@@ -63,7 +64,7 @@ export function detailField<const E extends readonly string[] = [], const A exte
         issue.code === "invalid_value" ? `detail takes ${takes.join(", ")}${aliasNote}: compact is the short form, full the whole one.` : undefined,
     })
     .optional();
-  return field as unknown as z.ZodOptional<z.ZodEnum<{ [K in (typeof DETAIL_LEVELS)[number] | E[number] | A[number]]: K }>>;
+  return sharedArgument("detail", field) as unknown as z.ZodOptional<z.ZodEnum<{ [K in (typeof DETAIL_LEVELS)[number] | E[number] | A[number]]: K }>>;
 }
 
 /**

@@ -346,6 +346,7 @@ application.applicationservice.changeset-commit-handler:
   type: applicationservice
   layer_id: application
   name: changesetCommitHandler
+  description: "changeset_commit: lands staged changesets. The as-built records it moves to recorded are listed in filesToCommit with what to do: commit each record folder beside the plan (a kept record), or changeset_discard it."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -355,8 +356,8 @@ application.applicationservice.changeset-commit-handler:
         symbol: changesetCommitHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-11-20T15:05:59.974Z
-    version: 1
+    updated_at: 2026-12-22T22:03:53.020Z
+    version: 2
 application.applicationservice.changeset-commit-preview-handler:
   id: a009f07a-c024-4483-9e33-cd7aced97a7d
   path: application.applicationservice.changeset-commit-preview-handler
@@ -839,6 +840,7 @@ application.applicationservice.changeset-update-handler:
   type: applicationservice
   layer_id: application
   name: changesetUpdateHandler
+  description: "changeset_update: edits the changeset itself (name, intent, dependsOn, rebaseline). A call with an element's fields is refused, pointing at changeset_activate on the changeset and model_update on the element."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -848,8 +850,8 @@ application.applicationservice.changeset-update-handler:
         symbol: changesetUpdateHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-11-20T15:05:59.974Z
-    version: 1
+    updated_at: 2026-12-22T22:03:53.020Z
+    version: 2
 application.applicationservice.changeset-verify-command:
   id: cbe1afa9-b405-4944-ad0c-2712fc013bc3
   path: application.applicationservice.changeset-verify-command
@@ -875,6 +877,7 @@ application.applicationservice.changeset-verify-handler:
   type: applicationservice
   layer_id: application
   name: changesetVerifyHandler
+  description: "changeset_verify: compares a plan with what was built. With no against it uses the plan's only staged as-built record (codebase_extract's verification record) and says so in its notes; with several it refuses naming them, and with none it names the forms against takes."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -884,8 +887,8 @@ application.applicationservice.changeset-verify-handler:
         symbol: changesetVerifyHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-11-20T15:05:59.974Z
-    version: 1
+    updated_at: 2026-12-22T22:03:53.020Z
+    version: 2
 application.applicationservice.chat-command:
   id: d58924f4-eb07-4679-9687-7b127f751b42
   path: application.applicationservice.chat-command

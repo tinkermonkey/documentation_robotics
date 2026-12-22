@@ -10,6 +10,7 @@
  */
 
 import { z } from "zod";
+import { changesetArgument, elementIdArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { Model } from "../../core/model.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
@@ -37,13 +38,8 @@ const inputSchema = {
         "annotation: an annotation thread (needs annotation). changeset: a changeset for review (default the active one)."
     ),
   layer: z.string().optional().describe("Canonical layer name, e.g. 'api', 'data-model'. For target layer; with spec_type, the layer of a short type name."),
-  element: z
-    .string()
-    .optional()
-    .describe(
-      "Element id, e.g. 'api.operation.create-order' (the dotted id the other tools use). The element, the " +
-        "relationship's source, the diagram's focus, or the element a changeset opens on."
-    ),
+  element: elementIdArgument("Element id, e.g. 'api.operation.create-order' (the dotted id the other tools use). The element, the " +
+        "relationship's source, the diagram's focus, or the element a changeset opens on."),
   show: z
     .enum(ELEMENT_VIEWS)
     .optional()
@@ -57,13 +53,8 @@ const inputSchema = {
   predicate: z.string().optional().describe("With target relationship: its predicate, e.g. 'realizes'."),
   to: z.string().optional().describe("With target relationship: the id of the element it points to."),
   annotation: z.string().optional().describe("With target annotation: the annotation id. The element is read from the annotation."),
-  changeset: z
-    .string()
-    .optional()
-    .describe(
-      "Changeset ID or name. For target changeset, default the active one. With element, annotation or diagram, " +
-        "open it in that changeset's review (the diagram with the plan laid over it)."
-    ),
+  changeset: changesetArgument("Changeset ID or name. For target changeset, default the active one. With element, annotation or diagram, " +
+        "open it in that changeset's review (the diagram with the plan laid over it)."),
   restart: z
     .boolean()
     .optional()

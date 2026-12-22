@@ -4508,6 +4508,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.mcp-tool-registry
+  target: application.applicationfunction.argument-vocabulary
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.mcp-tool-registry
   target: application.applicationfunction.mcp-tool-registry-register-all
   predicate: assigned-to
   layer: application
@@ -9317,6 +9322,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.argument-vocabulary
+  target: motivation.requirement.the-dr-mcp-tools-share-one-argument-vocabulary
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.arm-key
   target: data-model.objectschema.experiment-configuration
   predicate: accesses
@@ -13315,6 +13326,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.changeset-merge-handler
+  target: application.applicationfunction.argument-vocabulary
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.changeset-merge-handler
   target: application.applicationfunction.compute-model-merge
@@ -18507,6 +18523,11 @@
 - source: application.applicationfunction.description-lines
   target: application.applicationservice.changeset-show-command
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.detail-field
+  target: application.applicationfunction.argument-vocabulary
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.detail-field
@@ -29238,6 +29259,11 @@
   category: structural
 - source: application.applicationfunction.normalize-search-graph
   target: application.applicationfunction.parse-route-name
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.normalize-tool-arguments
+  target: application.applicationfunction.argument-vocabulary
   predicate: depends-on
   layer: application
   category: structural
@@ -43183,6 +43209,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.unknown-arguments-message
+  target: application.applicationfunction.argument-vocabulary
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.unlanded-dependencies
   target: application.applicationfunction.load-dependency-chain
@@ -61408,6 +61439,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-pairs-plan-elements-that-name-no-source-36a6115c
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-reports-planned-links-as-unverifiable-12f56079
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-says-in-confidence-that-planned-links-9550a7f1
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.changeset-verify-against-an-as-built-pairs-route-symbols-whatever-their-parameter-names-2274-pairs-a9a5f672
   target: application.applicationfunction.match-planned-elements
   predicate: tests
@@ -62740,6 +62789,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.changeset-verify-dogfood-regressions-a-planned-description-update-the-as-built-worded-differently-5c55d8f7
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.changeset-verify-dogfood-regressions-bug-5-against-the-base-elements-that-predate-the-plan-are-not-b89442ec
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
@@ -62838,6 +62893,54 @@
   category: structural
 - source: testing.testcasesketch.changeset-verify-finds-nothing-to-report-when-the-build-leaves-the-gap-open
   target: application.applicationservice.relationship-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2170-a-small-as-built-record-against-a-big-plan-says-fa5fa94d
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2174-with-no-plan-named-and-the-as-built-changeset-057c0d13
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2174-with-no-plan-to-default-to-the-as-built-6c75f313
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2175-an-element-sourced-to-a-file-the-range-changed-aa19113e
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2176-against-the-base-a-committed-plan-reads-low-8ab19492
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2243-an-element-a-decide-staged-from-a-card-is-b04d1bf1
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2393-an-element-named-like-the-plans-with-a-symbol-13fb9f1f
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2418-a-landed-plan-against-its-recorded-as-built-113df766
+  target: application.applicationservice.changeset-verify-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -63286,6 +63389,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.changeset-verify-pr-1066-review-2-a-card-a-decide-item-staged-with-a-type-other-than-its-suggestion-9eb4487e
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.changeset-verify-pr-1066-review-2-a-card-staged-element-carried-into-staged-still-needs-a-type-its-6f0c9db6
   target: application.applicationservice.changeset-create-handler
   predicate: tests
@@ -63372,6 +63481,12 @@
   category: structural
 - source: testing.testcasesketch.changeset-verify-pr-1066-review-2-cards-modelled-in-earlier-runs-earlier-cards-still-confirm-the-06a7c700
   target: application.applicationservice.relationship-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-pr-1066-review-2398-a-planned-link-between-hand-staged-ends-is-listed-to-read-not-25704890
+  target: application.applicationservice.changeset-verify-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -63588,6 +63703,12 @@
   category: structural
 - source: testing.testcasesketch.changeset-verify-reports-an-accepted-gap-in-the-plan-that-the-build-contradicts
   target: application.applicationservice.relationship-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-review-fixes-pr-1057-a-name-only-update-of-an-existing-element-is-unverifiable-not-10165fc0
+  target: application.applicationservice.changeset-verify-handler
   predicate: tests
   layer: testing
   targetLayer: application

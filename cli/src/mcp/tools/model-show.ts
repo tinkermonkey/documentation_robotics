@@ -8,6 +8,7 @@
  */
 
 import { z } from "zod";
+import { elementIdArgument, limitArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { acceptedGapsWithEvidence } from "../../core/accepted-gaps.js";
 import type { Changeset } from "../../core/changeset.js";
@@ -26,10 +27,8 @@ import { detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpTo
 export const SHOW_IDS_LIMITS = { compact: 25, full: 5 } as const;
 
 const inputSchema = {
-  id: z.string().optional().describe(
-      "Element ID or path (e.g. 'api.operation.create-order'). Use id or ids. Read whole by default; " +
-        'detail: "compact" gives the card ids gives (counts per predicate, a few connections listed).'
-    ),
+  id: elementIdArgument("Element ID or path (e.g. 'api.operation.create-order'). Use id or ids. Read whole by default; " +
+        'detail: "compact" gives the card ids gives (counts per predicate, a few connections listed).'),
   ids: z
     .array(z.string())
     .min(1)
@@ -50,12 +49,7 @@ const inputSchema = {
     .min(0)
     .optional()
     .describe(`With ids, or id with detail "compact": connections listed per predicate and direction on a card (default ${CARD_CONNECTIONS}).`),
-  limit: z
-    .number()
-    .int()
-    .positive()
-    .optional()
-    .describe(
+  limit: limitArgument(
       `With ids: the most elements in one call (default ${SHOW_IDS_LIMITS.compact} compact, ${SHOW_IDS_LIMITS.full} full). ` +
         "A page size, not a cut-off: page.total is the true count and page.nextOffset the next page."
     ),

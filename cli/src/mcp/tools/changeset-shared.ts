@@ -5,6 +5,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { changesetArgument } from "../argument-vocabulary.js";
 import type { Changeset } from "../../core/changeset.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import type { Model } from "../../core/model.js";
@@ -24,8 +25,8 @@ export const CHANGESET_ALIAS_DESCRIPTION = "Older name for 'changeset'; accepted
  */
 export function changesetArgFields(description: string) {
   return {
-    changeset: z.string().optional().describe(description),
-    changesetId: z.string().optional().describe(CHANGESET_ALIAS_DESCRIPTION),
+    changeset: changesetArgument(description),
+    changesetId: changesetArgument(CHANGESET_ALIAS_DESCRIPTION),
   };
 }
 

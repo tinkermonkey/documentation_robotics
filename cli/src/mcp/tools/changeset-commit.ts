@@ -36,6 +36,7 @@
 
 import path from "node:path";
 import { z } from "zod";
+import { changesetArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { Model } from "../../core/model.js";
 import { conflictsOfOverlaps, LandingConflictError, mergeSummary, type LandingMerge } from "../../core/landing-merge.js";
@@ -572,11 +573,7 @@ export async function summarizeLanding(target: LandingTarget, toolName: string):
 }
 
 const inputSchema = {
-  changeset: z
-    .string()
-    .min(1)
-    .optional()
-    .describe("Changeset ID or name to land. It need not be the active changeset. Give this or changesets."),
+  changeset: changesetArgument("Changeset ID or name to land. It need not be the active changeset. Give this or changesets.", { minLength: 1 }),
   changesets: z
     .array(z.string().min(1))
     .min(1)
@@ -764,6 +761,17 @@ export async function landOne(
       recordedChangesetIds: result.recordedChangesetIds,
       replacedLandings,
     }).catch(() => [path.join("documentation-robotics")]),
+    // The plan's as-built records are now recorded (#2297): say what their folders in filesToCommit are for.
+    ...(result.recordedChangesetIds?.length
+      ? {
+          recordedAsBuilt: {
+            changesets: result.recordedChangesetIds,
+            note:
+              "The plan's as-built record(s) moved from staged to recorded: they never land. Their folders under documentation-robotics/changesets/ " +
+              "are in filesToCommit: commit them with the plan, as the record of what was verified. One you don't want kept: changeset_discard it and leave its folder out.",
+          },
+        }
+      : {}),
     // A reland replaces the plan's earlier landing record (#2240): its removal goes in the commit too.
     ...(replacedLandings.length
       ? {
@@ -929,7 +937,7 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
 };
 
 const previewInputSchema = {
-  changeset: z.string().min(1).describe("Changeset ID or name to land."),
+  changeset: changesetArgument("Changeset ID or name to land.", { required: true, minLength: 1 }),
   ...partFields,
   force: z.boolean().optional().describe("Deprecated and ignored: drift does not refuse a commit, and force does not land a field both the plan and the base changed."),
   rootPath: rootPathSchema,

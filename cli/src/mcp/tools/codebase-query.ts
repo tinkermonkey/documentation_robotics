@@ -20,6 +20,7 @@
  */
 
 import { z } from "zod";
+import { limitArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { pageOf, type ListPage } from "../../core/list-page.js";
 import { ArchitectureRequest, LOUVAIN_ASPECT, SYSTEM_STRUCTURE_ASPECT } from "../../analyzers/cards/clusters.js";
@@ -63,12 +64,7 @@ const inputSchema = {
         "(declared modules and communities of files that call and use each other). clusters: communities over the call graph, with " +
         "member counts and top symbols. Not with cypher."
     ),
-  limit: z
-    .number()
-    .int()
-    .positive()
-    .optional()
-    .describe(`The most rows (or components, clusters) to return (default ${QUERY_PAGE_SIZE}; any size is accepted). A page size, not a cut-off: page.total is the true length.`),
+  limit: limitArgument(`The most rows (or components, clusters) to return (default ${QUERY_PAGE_SIZE}; any size is accepted). A page size, not a cut-off: page.total is the true length.`),
   offset: z
     .number()
     .int()

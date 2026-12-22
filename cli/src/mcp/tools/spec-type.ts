@@ -12,6 +12,7 @@
  */
 
 import { z } from "zod";
+import { elementIdArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { SpecDataLoader } from "../../core/spec-loader.js";
 import { getAllLayerIds, isValidLayer } from "../../generated/layer-registry.js";
@@ -74,13 +75,8 @@ const inputSchema = {
     .boolean()
     .optional()
     .describe("Catalog query with no other filter: every relationship the catalog allows from and to the layer's types."),
-  element: z
-    .string()
-    .optional()
-    .describe(
-      "An element of this layer (id or path): its type is looked up when type is omitted, and each relationship it " +
-        "accepted as a gap (gap_accept) is marked accepted, with the reason. Read as the active changeset leaves it."
-    ),
+  element: elementIdArgument("An element of this layer (id or path): its type is looked up when type is omitted, and each relationship it " +
+        "accepted as a gap (gap_accept) is marked accepted, with the reason. Read as the active changeset leaves it."),
   rootPath: rootPathSchema,
 };
 
