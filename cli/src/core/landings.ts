@@ -71,7 +71,11 @@ export function landedFromFileNames(
   const landed = new Map<string, string | undefined>();
   for (const file of files) {
     const m = /^([0-9A-Za-z]+)-committed-(.+)\.yaml$/.exec(path.basename(file));
-    if (m) landed.set(m[2], stampToIso(m[1]));
+    if (!m) continue;
+    // The same name can land more than once (and a directory listing is in no order): keep the latest.
+    const at = stampToIso(m[1]);
+    const before = landed.get(m[2]);
+    if (!landed.has(m[2]) || (at && (!before || at > before))) landed.set(m[2], at);
   }
   return landed;
 }

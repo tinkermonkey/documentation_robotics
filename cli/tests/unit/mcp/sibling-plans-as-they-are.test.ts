@@ -530,3 +530,92 @@ describe("#2409: changeset_overlaps reads the plans changeset_create lists", () 
     );
   });
 });
+
+describe("review of #2482: a live plan is never read as landed or lost", () => {
+  it("does not call a plan landed when its branch was reset onto the base after a commit", async () => {
+    await farm.register();
+    const reset = await farm.addWorktree("reset");
+    const mine = await farm.addWorktree("mine");
+    await changesetCreateHandler({ name: "reset-work-911", rootPath: reset });
+    await writeFile(path.join(reset, "wip.txt"), "wip\n");
+    git(reset, "add", "wip.txt");
+    git(reset, "commit", "-q", "-m", "wip");
+    // The commit is discarded: the branch sits on main again, with a reflog entry for a commit main does not hold.
+    git(reset, "reset", "-q", "--hard", "main");
+    const result = parsed(
+      await changesetCreateHandler({ name: "unrelated-thing", rootPath: mine })
+    );
+    const found = result.siblingPlans.find(
+      (p: any) => p.name === "reset-work-911"
+    );
+    expect(found).toBeDefined();
+    expect(found.landed).toBeUndefined();
+  });
+
+  it("does not read a date in a name or branch as an issue number", () => {
+    expect(
+      [
+        ...planIssues({
+          name: "reconcile-model-2026-12-22",
+          branch: "dr-sync-2026-12-22"
+        }).keys()
+      ]
+    ).toEqual([]);
+    expect([...planIssues({ name: "fix-2024-sibling-plans" }).keys()]).toEqual([
+      "2024"
+    ]);
+    expect(
+      matchSiblingPlans(
+        { name: "sync-milestones-2026-12-22", branch: "sync-2026-12-22" },
+        [plan("reconcile-2026-12-22", { branch: "dr-2026-12-22" }) as any]
+      )
+    ).toEqual([]);
+  });
+
+  it("does not count a landing with no readable time, and keeps the latest of a repeated name", () => {
+    const staged = at(-60_000);
+    const stagedPlan = plan("repeat-name", { created: staged }) as any;
+    expect(
+      landedByRecord(stagedPlan, [
+        { where: "main", landed: new Map([[landingSlug("repeat-name"), undefined]]) }
+      ])
+    ).toBeUndefined();
+    const listed = landedFromFileNames([
+      `${"20301201T000000000Z"}-committed-repeat-name.yaml`,
+      `${"20200101T000000000Z"}-committed-repeat-name.yaml`
+    ]);
+    expect(listed.get("repeat-name")).toBe("2030-12-01T00:00:00.000Z");
+    const backwards = landedFromFileNames([
+      `${"20200101T000000000Z"}-committed-repeat-name.yaml`,
+      `${"20301201T000000000Z"}-committed-repeat-name.yaml`
+    ]);
+    expect(backwards.get("repeat-name")).toBe("2030-12-01T00:00:00.000Z");
+  });
+
+  it("changeset_overlaps compares the rest and says so when one plan in another worktree can't be read", async () => {
+    await farm.register();
+    const other = await farm.addWorktree("other");
+    const broken = await farm.addWorktree("broken");
+    const mine = await farm.addWorktree("mine");
+    const made = parsed(
+      await changesetCreateHandler({ name: "broken-plan-5", rootPath: broken })
+    );
+    await changesetCreateHandler({ name: "other-plan-6", rootPath: other });
+    await changesetCreateHandler({ name: "mine-plan-7", rootPath: mine });
+    await rm(
+      path.join(
+        broken,
+        "documentation-robotics",
+        "changesets",
+        made.id,
+        "changes.yaml"
+      ),
+      { force: true }
+    );
+    const result = parsed(await changesetOverlapsHandler({ rootPath: mine }));
+    expect(result.siblingPlansNotRead.join("\n")).toContain("broken-plan-5");
+    expect(result.inOtherCheckouts.map((p: any) => p.name)).toContain(
+      "other-plan-6"
+    );
+  });
+});

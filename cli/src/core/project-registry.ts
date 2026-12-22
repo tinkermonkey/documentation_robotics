@@ -32,7 +32,7 @@ import {
 } from "./checkout-types.js";
 import { landedFromFileNames, landingsDir, readLandedNames } from "./landings.js";
 import { baseRef, gitOut } from "./reconciliation.js";
-import { landedByBranch, landedByRecord, RECORD_PURPOSES, type LandedSource } from "./sibling-plans.js";
+import { landedByBranch, landedByRecord, RECORD_PURPOSES, type BranchFactsCache, type LandedSource } from "./sibling-plans.js";
 import { getErrorMessage } from "../utils/errors.js";
 import { findFarmRoot, resolveModelDirectory } from "../utils/project-paths.js";
 
@@ -768,12 +768,13 @@ export class ProjectRegistry {
     repository: string,
     base: string | null,
     sources: LandedSource[],
-    planFolder: string
+    planFolder: string,
+    cache: BranchFactsCache
   ): string | undefined {
     if (plan.purpose && RECORD_PURPOSES.has(plan.purpose)) return undefined;
     return (
       landedByRecord(plan, sources) ??
-      landedByBranch(plan, repository, base, planFolder)
+      landedByBranch(plan, repository, base, planFolder, cache)
     );
   }
 
@@ -794,7 +795,7 @@ export class ProjectRegistry {
     const ownRoot = own ? rootOf(own) : null;
     const repository = main;
     const ownLanded = ownRoot ? await readLandedNames(ownRoot) : null;
-    // The base branch and what landed on it, asked of git once and only when a plan needs them.
+    // The base branch and what landed on it, asked of git once per listing, and what git says of each branch once.
     let baseRefName: string | null | undefined;
     const base = () =>
       baseRefName === undefined
@@ -825,6 +826,7 @@ export class ProjectRegistry {
     };
     const plans: SiblingPlan[] = [];
     const notes: string[] = [];
+    const branchCache: BranchFactsCache = new Map();
     for (const checkout of checkouts) {
       if (checkout.key === except) continue;
       if (checkout.state !== "present") {
@@ -871,7 +873,8 @@ export class ProjectRegistry {
               path.join(root, "documentation-robotics", "changesets", plan.id)
             )
             .split(path.sep)
-            .join("/")
+            .join("/"),
+          branchCache
         );
         plans.push(landed ? { ...plan, landed } : plan);
       }

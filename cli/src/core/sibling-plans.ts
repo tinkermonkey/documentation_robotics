@@ -69,7 +69,9 @@ export function issueRefs(text: string): Set<string> {
 /** The issue numbers a name or branch carries: `718` in `confirm-dialog-initial-focus-718`, `2024` in `2024-sibling-plan-fix`. */
 function slugIssues(slug: string): Set<string> {
   const found = new Set<string>();
-  for (const m of slug.matchAll(/(?<![0-9a-z])(\d{3,5})(?![0-9a-z])/gi)) found.add(m[1]);
+  // A date in a name or branch ("reconcile-2026-12-22") is not an issue number.
+  const undated = slug.replace(/(?<![0-9])(?:19|20)\d{2}-\d{2}(?:-\d{2})?(?![0-9])/g, " ");
+  for (const m of undated.matchAll(/(?<![0-9a-z])(\d{3,5})(?![0-9a-z])/gi)) found.add(m[1]);
   return found;
 }
 
@@ -170,37 +172,63 @@ export function landedByRecord(plan: SiblingPlan, sources: LandedSource[]): stri
   for (const { where, landed } of sources) {
     if (!landed.has(slug)) continue;
     const at = landed.get(slug);
-    if (at && !Number.isNaN(staged) && Date.parse(at) < staged) continue;
-    return `its name is in the landings of ${where}${at ? ` (landed ${at.slice(0, 10)})` : ""}`;
+    // A landing with no readable time can't be told from an earlier plan of the same name: it is not evidence.
+    if (!at || Number.isNaN(Date.parse(at))) continue;
+    if (!Number.isNaN(staged) && Date.parse(at) < staged) continue;
+    return `its name is in the landings of ${where} (landed ${at.slice(0, 10)})`;
   }
   return undefined;
+}
+
+/** What git says of a branch against the base, asked once per branch in a listing. */
+export interface BranchFacts {
+  tip: string | null;
+  merged: boolean;
+  /** The branch's own commits (from its reflog) with when each was made, and whether the base holds it. */
+  commits: Array<{ hash: string; when: number; inBase: boolean }>;
+}
+export type BranchFactsCache = Map<string, BranchFacts>;
+
+function branchFacts(repository: string, base: string, branch: string, cache?: BranchFactsCache): BranchFacts {
+  const key = `${base}\0${branch}`;
+  const known = cache?.get(key);
+  if (known) return known;
+  const tip = gitOut(repository, ["rev-parse", "--verify", "-q", `refs/heads/${branch}^{commit}`]);
+  const facts: BranchFacts = { tip, merged: !!tip && isAncestor(repository, tip, base), commits: [] };
+  if (facts.merged) {
+    const reflog = gitOut(repository, ["reflog", "show", "--date=unix", "--format=%H%x09%gd%x09%gs", `refs/heads/${branch}`]) ?? "";
+    for (const line of reflog.split("\n")) {
+      const [hash, ref = "", subject = ""] = line.split("\t");
+      const when = /@\{(\d+)\}$/.exec(ref)?.[1];
+      if (hash && when !== undefined && subject.startsWith("commit")) facts.commits.push({ hash, when: Number(when), inBase: isAncestor(repository, hash, base) });
+    }
+  }
+  cache?.set(key, facts);
+  return facts;
 }
 
 /**
  * Whether the plan's branch is merged into `base` (#2024). Three things must hold, because a branch
  * that merely sits at or behind the base is an ancestor of it too:
  * - the branch tip is in the base, and the branch is not the base branch itself;
- * - the branch gained commits of its own after the plan was staged (its reflog says so): a worktree
- *   cut from an older base and left alone has none, and its plan is work in progress;
+ * - the branch made a commit of its own after the plan was staged (its reflog says so) and the base
+ *   holds that commit: a worktree cut from an older base and left alone has none, and one reset onto
+ *   the base after a commit made its commit unreachable from it, so neither plan is landed;
  * - the plan's folder is not in the base: one committed to the base is every checkout's copy of a
  *   plan that is staged there, not this branch's work.
- * A squash-merged branch is no ancestor, so its landing record is the signal there.
+ * A squash-merged branch is no ancestor, so its landing record is the signal there. The reason says
+ * what was read; whether the plan's own work went with the merge is for the agent to judge.
  *
  * @param planFolder the plan's folder relative to the repository root
+ * @param cache what git said of each branch earlier in the same listing
  */
-export function landedByBranch(plan: SiblingPlan, repository: string, base: string | null, planFolder: string): string | undefined {
+export function landedByBranch(plan: SiblingPlan, repository: string, base: string | null, planFolder: string, cache?: BranchFactsCache): string | undefined {
   if (!plan.branch || !base || plan.branch === base.replace(/^origin\//, "")) return undefined;
-  const tip = gitOut(repository, ["rev-parse", "--verify", "-q", `refs/heads/${plan.branch}^{commit}`]);
-  if (!tip || !isAncestor(repository, tip, base)) return undefined;
   const staged = stagedAt(plan);
   if (Number.isNaN(staged)) return undefined;
-  const reflog = gitOut(repository, ["reflog", "show", "--date=unix", "--format=%gd%x09%gs", `refs/heads/${plan.branch}`]) ?? "";
-  const committed = reflog.split("\n").some((line) => {
-    const [ref, subject = ""] = line.split("\t");
-    const when = /@\{(\d+)\}$/.exec(ref)?.[1];
-    return subject.startsWith("commit") && when !== undefined && Number(when) >= Math.floor(staged / 1000);
-  });
-  if (!committed) return undefined;
+  const facts = branchFacts(repository, base, plan.branch, cache);
+  if (!facts.tip || !facts.merged) return undefined;
+  if (!facts.commits.some((c) => c.inBase && c.when >= Math.floor(staged / 1000))) return undefined;
   if (gitOut(repository, ["ls-tree", "--name-only", base, "--", planFolder])) return undefined;
-  return `its branch "${plan.branch}" is merged into ${base} (tip ${tip.slice(0, 7)}), with commits made after the plan was staged`;
+  return `its branch "${plan.branch}" is merged into ${base} (tip ${facts.tip.slice(0, 7)}), with commits made after the plan was staged`;
 }

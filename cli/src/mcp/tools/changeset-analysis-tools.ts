@@ -688,8 +688,17 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
               });
             continue;
           }
-          const changeset = await set.load(plan);
-          if (!changeset) continue;
+          let changeset: Changeset | null = null;
+          try {
+            changeset = await set.load(plan);
+          } catch (error) {
+            notes.push(`Plan ${plan.name} (checkout ${plan.checkout}) could not be read, so it was not compared: ${getErrorMessage(error)}`);
+            continue;
+          }
+          if (!changeset) {
+            notes.push(`Plan ${plan.name} (checkout ${plan.checkout}) is no longer there, so it was not compared.`);
+            continue;
+          }
           seen.add(plan.id);
           add(changeset, plan);
         }
