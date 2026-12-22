@@ -26,6 +26,7 @@
  */
 
 import { z } from "zod";
+import { changesetArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { ServerRecord } from "../../core/checkout-types.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
@@ -47,7 +48,7 @@ import {
 } from "./central-viewer.js";
 
 const inputSchema = {
-  changeset: z.string().optional().describe("Changeset ID or name. Defaults to the active changeset."),
+  changeset: changesetArgument("Changeset ID or name. Defaults to the active changeset."),
   restart: z
     .boolean()
     .optional()

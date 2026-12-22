@@ -13,6 +13,7 @@
  */
 
 import { z } from "zod";
+import { limitArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { changesetShowView, SHOW_LIMITS } from "../../core/changeset-show-view.js";
@@ -59,12 +60,7 @@ const inputSchema = {
       "Only the element changes sourced to this file, or to a folder (a path under it, e.g. " +
         '"cli/src/mcp/tools"). With operations: ["add"] and detail: "ids" it lists the ids of the adds from that code.'
     ),
-  limit: z
-    .number()
-    .int()
-    .positive()
-    .optional()
-    .describe(
+  limit: limitArgument(
       `The most changes to list in one call (default ${SHOW_LIMITS.compact} compact, ${SHOW_LIMITS.ids} ids, ${SHOW_LIMITS.summary} summary, ` +
         `${SHOW_LIMITS.full} full). A page size, not a cut-off: page.total is the true count and page.nextOffset the next page.`
     ),

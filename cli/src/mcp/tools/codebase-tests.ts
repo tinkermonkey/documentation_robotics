@@ -19,6 +19,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
+import { limitArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { loadTypeScript, parseJsImports, parseJsTestCalls, JS_SOURCE } from "../../analyzers/cards/js-tests.js";
 import { suggestTests, type TestClusterSuggestion, type TestLinkSuggestion, type TestFileRead } from "../../analyzers/test-suggestions.js";
@@ -65,7 +66,7 @@ const inputSchema = {
         "A sketch another coverage target already composes is left where it is. Needs the rest of the call's arguments (files, elements) as the overview had them."
     ),
   acceptLinks: z.array(acceptLinkItem).optional().describe("Accept suggested tests links (sketch tests element) as your own decision, by keys, target, files or all: true."),
-  limit: z.number().int().positive().optional().describe(`The most entries of each list to return (default ${TESTS_PAGE_SIZE}; any size is accepted). A page size, not a cut-off: page.totals are the true lengths.`),
+  limit: limitArgument(`The most entries of each list to return (default ${TESTS_PAGE_SIZE}; any size is accepted). A page size, not a cut-off: page.totals are the true lengths.`),
   offset: z.number().int().min(0).optional().describe("Skip this many of each list: repeat the call with the same arguments and page.nextOffset."),
   rootPath: rootPathSchema,
 };

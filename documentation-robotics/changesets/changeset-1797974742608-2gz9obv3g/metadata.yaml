@@ -1,0 +1,20 @@
+id: changeset-1797974742608-2gz9obv3g
+name: 2171-shared-argument-vocabulary
+description: |-
+  The dr MCP tools share one argument vocabulary (#2171, with #2436 and #2297; milestone 0.24.0 — One tool contract).
+
+  **In scope:**
+  - `application.applicationfunction.argument-vocabulary` (new, `cli/src/mcp/argument-vocabulary.ts`): one zod fragment per canonical argument (`changeset`, `id`, `base`, `detail`, `sections`, `limit`), the names each concept goes by (one synonym table), and the short shape description a refusal names.
+  - `normalizeToolArguments` reads any name of a concept as the name the tool takes, with an `argumentNotes` line; `unknownArgumentsMessage` names the closest argument the tool takes and its shape.
+  - `changeset_verify` with no `against` uses the only staged as-built record of the plan and says so, or refuses naming the candidates.
+  - `changeset_update` refuses element fields, pointing at `changeset_activate` + `model_update`.
+  - `changeset_commit` says what to do with an as-built record folder it moved to recorded (commit it beside the plan).
+
+  **Done when:** every tool that takes one of the six concepts uses the shared fragment, tools/list is unchanged for calls that work today, and tests cover synonyms, refusals and the verify default.
+created: 2026-12-22T21:25:42.662Z
+modified: 2026-12-22T22:03:55.114Z
+status: committed
+baseSnapshot: v2:sha256:6124a23cc3ba90101a88a19d0af23af8b90b0faa35a6e8e249fd4743f358348d
+origin:
+  kind: plan
+purpose: plan

@@ -8,6 +8,7 @@
  */
 
 import { z } from "zod";
+import { limitArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { ProjectListEntry } from "../../core/checkout-types.js";
 import type { FarmSource } from "../../core/project-registry.js";
@@ -19,12 +20,7 @@ import { pageOf, type ListPage } from "./project-status-collectors.js";
 export const PROJECT_LIST_PAGE_DEFAULT = 25;
 
 const inputSchema = {
-  limit: z
-    .number()
-    .int()
-    .min(1)
-    .optional()
-    .describe(`How many projects to return (default ${PROJECT_LIST_PAGE_DEFAULT}). No upper bound: pass page.total for all of them.`),
+  limit: limitArgument(`How many projects to return (default ${PROJECT_LIST_PAGE_DEFAULT}). No upper bound: pass page.total for all of them.`),
   offset: z.number().int().min(0).optional().describe("How many projects to skip (default 0). The result's page.nextOffset is the next one."),
   rootPath: z
     .string()

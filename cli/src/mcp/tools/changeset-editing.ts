@@ -13,6 +13,7 @@
  */
 
 import { z } from "zod";
+import { elementIdArgument, limitArgument } from "../argument-vocabulary.js";
 import { strictItem } from "../strict-schema.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { DRIFT_LIST_LIMIT, type ChangesetDrift } from "../../core/changeset-base-index.js";
@@ -70,12 +71,7 @@ const updateInputSchema = {
         "true against the base as it is now stays until the plan resolves it (each one's resolve says how), and the " +
         "landing summary still lists it and says the changeset was re-baselined. Staged changes are untouched."
     ),
-  limit: z
-    .number()
-    .int()
-    .min(1)
-    .optional()
-    .describe(
+  limit: limitArgument(
       `With rebaseline: how many entries of each list of what moved to return (default ${DRIFT_LIST_LIMIT}; no upper ` +
         "bound, so a large value returns everything). Counts, layers and overlaps are whole whatever the limit."
     ),
@@ -230,7 +226,8 @@ export const changesetUpdateTool: McpToolDefinition<typeof updateInputSchema> = 
     "Rename a changeset, change its intent (markdown, stored as its description) or its dependsOn (the staged changesets it builds on), or re-baseline it (rebaseline: true): " +
     "take the base model as it is now as its base and get back what moved under it. rebaseline: \"preview\" returns " +
     `the same and writes nothing. What moved is listed ${DRIFT_LIST_LIMIT} entries per list by default (limit, offset; ` +
-    "moved.page has the true totals). Staged changes are untouched. A landed plan is a fixed record and is refused: fixes after it go in a new plan (changeset_create). Defaults to the active changeset.",
+    "moved.page has the true totals). Staged changes are untouched. A landed plan is a fixed record and is refused: fixes after it go in a new plan (changeset_create). Defaults to the active changeset. " +
+    "It edits the changeset, not its staged elements: to change a staged element, changeset_activate the changeset and model_update the element.",
   inputSchema: updateInputSchema,
   handler: changesetUpdateHandler,
 };
@@ -239,10 +236,7 @@ export const changesetUpdateTool: McpToolDefinition<typeof updateInputSchema> = 
 // changeset_unstage
 // ---------------------------------------------------------------------------
 
-const elementIdField = z
-  .string()
-  .optional()
-  .describe("Drop every staged change to this element (its add, updates or delete). ID or path.");
+const elementIdField = elementIdArgument("Drop every staged change to this element (its add, updates or delete). ID or path.");
 const sourceField = z
   .string()
   .optional()

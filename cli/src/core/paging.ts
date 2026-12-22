@@ -37,6 +37,7 @@
  */
 
 import { z } from "zod";
+import { limitArgument } from "../mcp/argument-vocabulary.js";
 
 export interface PageArgs {
   limit?: number;
@@ -56,15 +57,10 @@ export interface Page {
 /** The `limit` and `offset` arguments of a tool that pages `what` (e.g. "errors"). */
 export function pagingFields(what: string, defaultLimit: string) {
   return {
-    limit: z
-      .number()
-      .int()
-      .positive()
-      .optional()
-      .describe(
-        `The most ${what} to return in one call (default ${defaultLimit}). A page size, not a cut-off: the result ` +
-          "gives the true total, and nextOffset when there are more."
-      ),
+    limit: limitArgument(
+      `The most ${what} to return in one call (default ${defaultLimit}). A page size, not a cut-off: the result ` +
+        "gives the true total, and nextOffset when there are more."
+    ),
     offset: z
       .number()
       .int()

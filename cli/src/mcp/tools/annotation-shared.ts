@@ -3,6 +3,7 @@
  */
 
 import { z } from "zod";
+import { changesetArgument, elementIdArgument } from "../argument-vocabulary.js";
 import { AnnotationStore, type Annotation } from "../../core/annotation-store.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import type { Model } from "../../core/model.js";
@@ -10,10 +11,7 @@ import { CLIError, ErrorCategory } from "../../utils/errors.js";
 
 export const annotationIdSchema = z.string().min(1).describe("Annotation ID (e.g. 'ann-1700000000000-a1b2c3d4').");
 
-export const elementIdSchema = z
-  .string()
-  .min(1)
-  .describe("Target element ID (e.g. 'api.operation.create-order').");
+export const elementIdSchema = elementIdArgument("Target element ID (e.g. 'api.operation.create-order').", { required: true, minLength: 1 });
 
 export const annotationContentSchema = z
   .string()
@@ -31,10 +29,7 @@ export const annotationTagsSchema = z
   .optional()
   .describe("Tags to attach to the annotation.");
 
-export const annotationChangesetSchema = z
-  .string()
-  .optional()
-  .describe(
+export const annotationChangesetSchema = changesetArgument(
     "The changeset (ID or name) to stage the annotation in. Default: the active changeset, if there is one; " +
       "with none, the annotation is written to the base model straight away. A staged annotation lands with the " +
       "plan and is discarded with it."

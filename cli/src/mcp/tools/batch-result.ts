@@ -38,6 +38,7 @@
  */
 
 import { z } from "zod";
+import { countLimitArgument } from "../argument-vocabulary.js";
 
 /**
  * The line width batch results are written at (jsonResult's compact form): wide enough that an
@@ -56,12 +57,7 @@ export const verboseSchema = z
       "attention. Costs about 250 bytes an item; leave it off unless you need the id of every item."
   );
 
-export const limitSchema = z
-  .number()
-  .int()
-  .min(0)
-  .optional()
-  .describe(
+export const limitSchema = countLimitArgument(
     `Batch form only. How many of the items that need attention are listed by position under their cause (default ` +
       `${DEFAULT_ATTENTION_LIMIT}), across the causes: one of every cause first. It caps the causes listed too (at ` +
       "least one); causesTotal and notListed count what is left out. Pass a larger number to list more."

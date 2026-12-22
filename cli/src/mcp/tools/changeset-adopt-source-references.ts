@@ -9,6 +9,7 @@
  */
 
 import { z } from "zod";
+import { limitArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { adoptVerifiedSourceReferences, type ConfirmedReference, type VerifiedAdoptionInputs, type VerifiedAdoptionReport } from "../../core/source-reference-adoption.js";
 import { jsonResult, reloadModel, runTool, type McpToolDefinition } from "./shared.js";
@@ -65,12 +66,7 @@ const inputSchema = {
         "the codebase root, with provenance manual; a folder or a path outside the root is skipped with the reason. An element may " +
         "appear in several items, or carry a locations list: every location is appended."
     ),
-  limit: z
-    .number()
-    .int()
-    .positive()
-    .optional()
-    .describe(
+  limit: limitArgument(
       "How many adopted, confirmed and skipped items come back in full (default 50; any size is accepted). counts is always " +
         "over all of them; past the limit each copied reference is still named by its element id and each skipped one is " +
         "listed under its reason."

@@ -12,6 +12,7 @@
  */
 
 import { z } from "zod";
+import { limitArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type {
   TakeBuiltCall,
@@ -24,7 +25,7 @@ import {
   runTool,
   type McpToolDefinition
 } from "./shared.js";
-import { runVerify, verifyComparisonInputs } from "./changeset-verify.js";
+import { defaultAgainst, runVerify, verifyComparisonInputs } from "./changeset-verify.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { deriveElementId } from "../../utils/id-generator.js";
 import { modelAddHandler, type ModelAddArgs } from "./model-add.js";
@@ -72,12 +73,7 @@ const inputSchema = {
     .describe(
       "false (default): preview what would be taken, stage nothing. true: stage it into the plan, which becomes the active changeset."
     ),
-  limit: z
-    .number()
-    .int()
-    .positive()
-    .optional()
-    .describe(
+  limit: limitArgument(
       "How many items the preview lists in full (default 50); counts cover all of them."
     )
 };
@@ -252,19 +248,20 @@ export async function changesetAdoptUnplannedHandler(
   args: ChangesetAdoptUnplannedArgs
 ): Promise<CallToolResult> {
   return runTool(async () => {
-    if (!args.against) {
+    // No against: the plan's only staged as-built record, as for changeset_verify (#2297).
+    const defaulted = args.against === undefined ? await defaultAgainst(args) : undefined;
+    const against = args.against ?? defaulted?.against;
+    if (!against) {
       throw new CLIError(
-        "changeset_adopt_unplanned needs against: the as-built changeset to take from",
+        "changeset_adopt_unplanned needs against: the as-built changeset to take from, and the plan has no staged as-built record",
         ErrorCategory.USER,
         [
+          "Run codebase_extract with since (the branch's base) to read the build into an as-built record of the plan",
           'Pass "against": {"changeset": "<as-built changeset>"} (the one codebase_extract made)'
         ]
       );
     }
-    const { planned, report } = await runVerify({
-      ...args,
-      against: args.against
-    });
+    const { planned, report } = await runVerify({ ...args, against });
     const selection = selectUnplanned(
       report.elements.unplanned,
       report.relationships.unplanned,
@@ -276,6 +273,7 @@ export async function changesetAdoptUnplannedHandler(
       .map((e) => e.item.id);
     const summary = {
       plannedChangeset: { id: planned.id, name: planned.name },
+      ...(defaulted?.note ? { notes: [defaulted.note] } : {}),
       counts: {
         elements: selection.elements.length,
         relationships: selection.relationships.length,

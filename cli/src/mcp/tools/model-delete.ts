@@ -10,6 +10,7 @@
  */
 
 import { z } from "zod";
+import { elementIdArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { unstagedElementAdd } from "../../core/relationship-staging.js";
@@ -34,7 +35,7 @@ import {
 const idsSchema = z.array(z.string().min(1));
 
 const inputSchema = {
-  id: z.string().optional().describe("Element ID or path to delete. Single form."),
+  id: elementIdArgument("Element ID or path to delete. Single form."),
   ids: idsSchema
     .optional()
     .describe(
