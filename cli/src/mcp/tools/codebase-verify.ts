@@ -15,6 +15,7 @@
  */
 
 import { z } from "zod";
+import { limitArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { splitVerifyLayers, VERIFIABLE_LAYERS } from "../../analyzers/active-analyzer.js";
 import { apiLayerReport } from "../../analyzers/verify-engine.js";
@@ -60,12 +61,7 @@ const inputSchema = {
     .array(z.string())
     .optional()
     .describe(`Layers to verify (default: all of ${VERIFIABLE_LAYERS.join(", ")}, the layers with a check); others are listed as not verified.`),
-  limit: z
-    .number()
-    .int()
-    .positive()
-    .optional()
-    .describe(
+  limit: limitArgument(
       `The most entries to return from each list (default: as many as fit about ${Math.round(VERIFY_SIZE_TARGET / 1000)} KB, ` +
         `${VERIFY_MIN_PAGE_SIZE} to ${VERIFY_MAX_PAGE_SIZE}; page.limit says what was used; any size is accepted). A page size, not a cut-off: ` +
         "statuses, coverage and summary counts are over everything, and each layer's page.totals gives every list's true length."

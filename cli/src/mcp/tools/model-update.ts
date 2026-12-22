@@ -8,6 +8,7 @@
  */
 
 import { z } from "zod";
+import { elementIdArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { BATCH_FILE_DESCRIPTION, readBatchFile } from "../batch-file.js";
 import { strictItem } from "../strict-schema.js";
@@ -135,14 +136,14 @@ const updateFields = {
 };
 
 const updateItemSchema = strictItem("An updates[] item", {
-  id: z.string().describe("Element ID or path to update."),
+  id: elementIdArgument("Element ID or path to update.", { required: true }),
   ...updateFields,
 });
 
 const updatesSchema = z.array(updateItemSchema);
 
 const inputSchema = {
-  id: z.string().optional().describe("Element ID or path to update. Single form."),
+  id: elementIdArgument("Element ID or path to update. Single form."),
   ...updateFields,
   updates: updatesSchema
     .optional()

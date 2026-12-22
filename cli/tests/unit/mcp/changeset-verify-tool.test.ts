@@ -433,7 +433,7 @@ describe("changeset_verify and changeset_adopt_source_references argument names 
     const { changesetVerifyTool } = await import("../../../src/mcp/tools/changeset-verify.js");
     const schema = changesetVerifyTool.inputSchema as any;
     expect(schema.planned.description).toContain("Older name for 'changeset'");
-    expect((schema.against.options ?? schema.against._def.options).find((o: any) => o.shape).shape.changesetId.description).toContain("Older name for 'changeset'");
+    expect(schema.against.unwrap().options.find((o: any) => o.shape).shape.changesetId.description).toContain("Older name for 'changeset'");
     expect(schema.changeset.description).toContain("planned changeset");
   });
 });
@@ -507,5 +507,59 @@ describe("changeset_verify, a plan with no source references (#1647, #1759)", ()
     expect(report.relationships.unverifiable[0].reason).toContain("the as-built changeset has no relationships");
     expect(report.noBuiltRelationships).toBe(1);
     expect(report.notes.join(" ")).toContain("The as-built changeset has no relationships");
+  });
+});
+
+describe("changeset_verify with no against (#2297)", () => {
+  async function markAsBuilt(name: string, plan: string): Promise<void> {
+    const manager = new StagingAreaManager(rootPath, await loadModel(rootPath));
+    const planned = await manager.load(plan);
+    await manager.declarePurpose(name, { purpose: "verification", verifies: planned!.id! });
+  }
+
+  it("uses the plan's only staged as-built record and says so", async () => {
+    await stagePlan("plan");
+    await stagePlan("as-built", "export-order-csv");
+    await markAsBuilt("as-built", "plan");
+
+    const report = await ok(await changesetVerifyHandler({ changeset: "plan", rootPath }));
+    expect(JSON.stringify(report)).toContain("the plan's only staged as-built record, 'as-built', was used");
+    expect(report.against.kind).toBe("changeset");
+  });
+
+  it("with the as-built record active and no plan named, compares it with the plan it verifies", async () => {
+    await stagePlan("plan");
+    await stagePlan("as-built", "export-order-csv");
+    await markAsBuilt("as-built", "plan");
+    const manager = new StagingAreaManager(rootPath, await loadModel(rootPath));
+    await manager.setActive((await manager.load("as-built"))!.id!);
+
+    const report = await ok(await changesetVerifyHandler({ rootPath }));
+    expect(report.plannedChangeset.name).toBe("plan");
+    expect(JSON.stringify(report)).toContain("is an as-built record: it was compared with the plan it verifies");
+  });
+
+  it("refuses naming the records when the plan has several", async () => {
+    await stagePlan("plan");
+    await stagePlan("as-built-1", "export-order-csv");
+    await stagePlan("as-built-2", "export-order-csv");
+    await markAsBuilt("as-built-1", "plan");
+    await markAsBuilt("as-built-2", "plan");
+
+    const result = await changesetVerifyHandler({ changeset: "plan", rootPath });
+    expect(result.isError).toBe(true);
+    const text = (result.content[0] as { text: string }).text;
+    expect(text).toContain("has 2 staged as-built records");
+    expect(text).toContain("'as-built-1'");
+    expect(text).toContain("'as-built-2'");
+  });
+
+  it("with no as-built record, says how to make one", async () => {
+    await stagePlan("plan");
+    const result = await changesetVerifyHandler({ changeset: "plan", rootPath });
+    expect(result.isError).toBe(true);
+    const text = (result.content[0] as { text: string }).text;
+    expect(text).toContain("Nothing to verify against");
+    expect(text).toContain("Run codebase_extract with since");
   });
 });

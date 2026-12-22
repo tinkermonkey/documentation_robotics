@@ -6,20 +6,21 @@
  */
 
 import { z, type ZodRawShape } from "zod";
+import { ARGUMENT_CONCEPTS, conceptOf, conceptTarget, describeShape } from "./argument-vocabulary.js";
 
-/** Edit distance between two short strings (insertions, deletions, substitutions). */
+/**
+ * Edit distance between two short strings: insertions, deletions, substitutions, and two neighbouring
+ * letters swapped (`detial` is one edit from `detail`, #2171).
+ */
 function editDistance(a: string, b: string): number {
-  const row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
   for (let i = 1; i <= a.length; i++) {
-    let diagonal = row[0];
-    row[0] = i;
     for (let j = 1; j <= b.length; j++) {
-      const above = row[j];
-      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
-      diagonal = above;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
     }
   }
-  return row[b.length];
+  return d[a.length][b.length];
 }
 
 /**
@@ -49,9 +50,12 @@ function meantName(key: string, accepted: string[]): string | undefined {
 }
 
 /**
- * Names callers reach for that no edit distance finds (#1928, #1973): the argument another tool, an
- * older release or a neighbouring tool takes for the same thing. Keyed by tool; checked against what
- * the tool accepts, so a stale entry names nothing. The tool reads the name as its canonical one
+ * Names callers reach for that no edit distance finds (#1928, #1973), for one tool: the names that
+ * mean the same thing wherever they are sent are the argument vocabulary's concepts
+ * (argument-vocabulary.ts ARGUMENT_CONCEPTS: `changesetId` for `changeset`, `elementId` for `id`, ...),
+ * read for every tool. These are the ones that hold for some tools only (`name` is a changeset's on
+ * changeset_activate and an element's on model_add). Keyed by tool; checked against what the tool
+ * accepts, so a stale entry names nothing. The tool reads the name as its canonical one
  * (normalizeToolArguments) and says so in the result's argumentNotes; nothing is renamed, so a call
  * with the canonical name is unchanged.
  *
@@ -59,8 +63,11 @@ function meantName(key: string, accepted: string[]): string | undefined {
  */
 type Synonym = string | { to: string; convert: (value: unknown, sent: Record<string, unknown>) => { to: string; value: unknown } | undefined };
 
-/** The changeset a tool acts on is `changeset`; `name` is what changeset_create was given, `changesetId` what changeset_brief takes. */
-const CHANGESET_TARGET: Record<string, Synonym> = { name: "changeset", changesetId: "changeset" };
+/**
+ * A tool that acts on a changeset and takes no element id: `name` is what changeset_create was given,
+ * and `id` the changeset's id (#2171: changeset_activate with `id` was refused).
+ */
+const CHANGESET_TARGET: Record<string, Synonym> = { name: "changeset", id: "changeset" };
 
 /** What a call that sent several `ids` to a tool that takes one `elementId` or a `changes` list meant. */
 const IDS_AS_ELEMENT_ID: Synonym = {
@@ -83,15 +90,16 @@ const ARGUMENT_SYNONYMS: Record<string, Record<string, Synonym>> = {
   changeset_create: { purpose: "intent" },
   changeset_commit: CHANGESET_TARGET,
   changeset_commit_preview: CHANGESET_TARGET,
-  changeset_show: { ...CHANGESET_TARGET, id: "changeset" },
-  changeset_activate: { name: "changeset" },
-  changeset_discard: { name: "changeset" },
-  changeset_brief: { name: "changeset" },
-  changeset_impact: { name: "changeset" },
+  changeset_show: CHANGESET_TARGET,
+  changeset_activate: CHANGESET_TARGET,
+  changeset_discard: CHANGESET_TARGET,
+  changeset_brief: CHANGESET_TARGET,
+  changeset_impact: CHANGESET_TARGET,
   review_open: CHANGESET_TARGET,
   changeset_unstage: { ids: IDS_AS_ELEMENT_ID, name: "changeset" },
   changeset_verify: { from: "against", name: "changeset", plan: "changeset" },
   changeset_adopt_source_references: { from: "against", name: "changeset", plan: "changeset" },
+  changeset_adopt_unplanned: { from: "against", name: "changeset", plan: "changeset" },
   model_update: { changes: CHANGES_AS_UPDATES, path: "id" },
   model_show: { path: "id" },
   model_trace: { path: "id" },
@@ -99,6 +107,14 @@ const ARGUMENT_SYNONYMS: Record<string, Record<string, Synonym>> = {
   gap_accept: { type: "otherType" },
   gap_reopen: { type: "otherType" },
 };
+
+/** The argument a tool takes that `key` (which it doesn't take) stands for: its own synonym, else the vocabulary's concept. */
+function synonymTarget(toolName: string | undefined, key: string, accepted: readonly string[]): string | undefined {
+  const synonym = toolName ? ARGUMENT_SYNONYMS[toolName]?.[key] : undefined;
+  const to = typeof synonym === "string" ? synonym : synonym?.to;
+  if (to && accepted.includes(to)) return to;
+  return conceptTarget(key, accepted);
+}
 
 /**
  * An argument that is a form of another one, said where the call sent it at the top level (#1965):
@@ -114,6 +130,19 @@ const ARGUMENT_HINTS: Record<string, Record<string, string>> = {
     code: 'it is a form of against: pass against: {"code": true} to read the plan against the code graph, with no as-built changeset',
   },
   changeset_adopt_source_references: VERIFY_AGAINST_HINTS,
+};
+
+/**
+ * A tool that is often sent another tool's arguments (#2297): changeset_update edits the changeset
+ * itself, and a call with an element's fields is answered with the calls that change a staged element.
+ */
+const OTHER_TOOLS_ARGUMENTS: Record<string, { keys: readonly string[]; hint: string }> = {
+  changeset_update: {
+    keys: ["id", "ids", "elementId", "element", "updates", "changes", "attributes", "attributePatch", "type", "layer", "sourceFile", "sourceSymbol", "newId"],
+    hint:
+      "changeset_update edits the changeset itself (its name, intent, dependsOn, rebaseline), not a staged element: to change a staged element, " +
+      "changeset_activate the changeset, then model_update the element (it restages the change); changeset_unstage takes a change out",
+  },
 };
 
 /**
@@ -150,23 +179,36 @@ export function withoutNulls(args: Record<string, unknown>): Record<string, unkn
   return out;
 }
 
-/** The arguments with nulls removed and synonyms read as the tool's own names, and a note for each synonym read. */
+/**
+ * The arguments with nulls removed and synonyms read as the tool's own names, and a note for each
+ * synonym read: the tool's own synonyms first, then the argument vocabulary's concepts (a name that
+ * means the same argument for every tool). With `shape`, a concept's name is read only when its value
+ * fits the argument it is read as (a `since` revision on changeset_brief is not a git ref), else it
+ * is refused, naming that argument and its shape.
+ */
 export function normalizeToolArguments(
   toolName: string,
   args: unknown,
-  accepted: string[]
+  accepted: string[],
+  shape?: ZodRawShape
 ): { args: unknown; notes: string[] } {
   if (!isPlainObject(args)) return { args, notes: [] };
   const out = withoutNulls(args);
   const notes: string[] = [];
   const synonyms = ARGUMENT_SYNONYMS[toolName] ?? {};
   for (const key of Object.keys(out)) {
+    if (accepted.includes(key)) continue;
     const synonym = synonyms[key];
-    if (!synonym || accepted.includes(key)) continue;
-    const read =
-      typeof synonym === "string"
-        ? { to: synonym, value: out[key] }
-        : synonym.convert(out[key], out);
+    let read: { to: string; value: unknown } | undefined;
+    if (synonym) {
+      read = typeof synonym === "string" ? { to: synonym, value: out[key] } : synonym.convert(out[key], out);
+    } else {
+      const to = conceptTarget(key, accepted);
+      const concept = conceptOf(key);
+      const value = to && concept ? (ARGUMENT_CONCEPTS[concept].read?.(out[key]) ?? out[key]) : undefined;
+      const fits = to !== undefined && (!shape?.[to] || z.safeParse(shape[to], value).success);
+      read = to && fits ? { to, value } : undefined;
+    }
     // Never over the canonical argument the call also sent: the strict refusal names the synonym.
     if (!read || !accepted.includes(read.to) || read.to in out) continue;
     delete out[key];
@@ -193,11 +235,11 @@ export function normalizeToolArguments(
 const WRAPPER_NAMES = new Set(["properties", "props", "fields", "values", "data"]);
 
 /**
- * " (did you mean 'x' for 'y'?)", or "" when no key has a likely match. A key that wraps the fields
- * of an element (`properties: {description}`) says they are top-level instead.
+ * " (did you mean 'x' (its shape) for 'y'?)", or "" when no key has a likely match. A key that wraps
+ * the fields of an element (`properties: {description}`) says they are top-level instead; a key
+ * that is another tool's argument says which calls take it.
  */
-function hintFor(accepted: string[], unknown: string[], toolName?: string): string {
-  const synonyms = (toolName && ARGUMENT_SYNONYMS[toolName]) || {};
+function hintFor(accepted: string[], unknown: string[], toolName?: string, shape?: ZodRawShape): string {
   const wrapper = unknown.find((key) => WRAPPER_NAMES.has(key) && accepted.includes("description") && accepted.includes("attributes"));
   if (wrapper) {
     return (
@@ -208,20 +250,25 @@ function hintFor(accepted: string[], unknown: string[], toolName?: string): stri
   const formOf = toolName ? ARGUMENT_HINTS[toolName] : undefined;
   const form = unknown.find((key) => formOf?.[key]);
   if (form) return ` ('${form}' is not an argument of its own: ${formOf![form]})`;
+  const other = toolName ? OTHER_TOOLS_ARGUMENTS[toolName] : undefined;
+  if (other && unknown.some((key) => other.keys.includes(key))) return ` (${other.hint})`;
   const hints = unknown
     .map((key) => {
-      const synonym = synonyms[key];
-      const to = typeof synonym === "string" ? synonym : synonym?.to;
-      const meant = to && accepted.includes(to) ? to : meantName(key, accepted);
-      return meant ? `'${meant}' for '${key}'` : undefined;
+      const meant = synonymTarget(toolName, key, accepted) ?? meantName(key, accepted);
+      if (!meant) return undefined;
+      return shape?.[meant] ? `'${meant}' (${describeShape(shape[meant] as z.ZodType)}) for '${key}'` : `'${meant}' for '${key}'`;
     })
     .filter((hint): hint is string => hint !== undefined);
   return hints.length > 0 ? ` (did you mean ${hints.join(", ")}?)` : "";
 }
 
-/** The message for arguments a tool doesn't take, with the argument that was probably meant. */
-export function unknownArgumentsMessage(toolName: string, accepted: string[], unknown: string[]): string {
-  return `${toolName} doesn't take ${unknown.map((key) => `'${key}'`).join(", ")}${hintFor(accepted, unknown, toolName)}. It takes: ${accepted.join(", ")}.`;
+/**
+ * The message for arguments a tool doesn't take: the argument it takes that was probably meant (by
+ * name, or a name the vocabulary or the tool knows for it), with that argument's shape when `shape`
+ * is given, and every argument it takes.
+ */
+export function unknownArgumentsMessage(toolName: string, accepted: string[], unknown: string[], shape?: ZodRawShape): string {
+  return `${toolName} doesn't take ${unknown.map((key) => `'${key}'`).join(", ")}${hintFor(accepted, unknown, toolName, shape)}. It takes: ${accepted.join(", ")}.`;
 }
 
 /**
@@ -233,7 +280,7 @@ export function strictItem<T extends ZodRawShape>(what: string, shape: T) {
   return z.strictObject(shape, {
     error: (issue) =>
       issue.code === "unrecognized_keys"
-        ? `${what} doesn't take ${issue.keys.map((key) => `'${key}'`).join(", ")}${hintFor(accepted, issue.keys)}. It takes: ${accepted.join(", ")}.`
+        ? `${what} doesn't take ${issue.keys.map((key) => `'${key}'`).join(", ")}${hintFor(accepted, issue.keys, undefined, shape)}. It takes: ${accepted.join(", ")}.`
         : undefined,
   });
 }

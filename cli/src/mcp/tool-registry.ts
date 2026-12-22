@@ -188,11 +188,11 @@ export function registeredInputSchema(toolName: string, shape: ZodRawShape) {
   const accepted = Object.keys(full);
   const schema = z.strictObject(full, {
     error: (issue) =>
-      issue.code === "unrecognized_keys" ? unknownArgumentsMessage(toolName, accepted, issue.keys) : undefined,
+      issue.code === "unrecognized_keys" ? unknownArgumentsMessage(toolName, accepted, issue.keys, full) : undefined,
   });
   const run = schema._zod.run;
   schema._zod.run = (payload, ctx) => {
-    const { args, notes } = normalizeToolArguments(toolName, payload.value, accepted);
+    const { args, notes } = normalizeToolArguments(toolName, payload.value, accepted, full);
     payload.value = readStringBooleans(full, args);
     const noted = (result: typeof payload) => {
       if (notes.length > 0 && result.value !== null && typeof result.value === "object") {

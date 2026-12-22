@@ -24,18 +24,19 @@ describe("registeredInputSchema", () => {
     expect(schema.safeParse({}).success).toBe(true);
   });
 
-  it("refuses changeset for changesetId, and the other way round, even when the meant one is required", () => {
-    expect(refusal(registeredInputSchema("changeset_brief", BRIEF), { changeset: "x" })).toBe(
-      "changeset_brief doesn't take 'changeset' (did you mean 'changesetId' for 'changeset'?). It takes: changesetId, sections, rootPath."
-    );
-    expect(refusal(registeredInputSchema("a_tool", COMMIT), { changesetId: "x" })).toContain(
-      "did you mean 'changeset' for 'changesetId'"
-    );
-    // changeset_commit knows changesetId as a synonym (#1973): it reads it as changeset.
-    expect(registeredInputSchema("changeset_commit", COMMIT).safeParse({ changesetId: "x" })).toMatchObject({
+  it("reads changeset as changesetId, and the other way round, for any tool (the argument vocabulary, #2171)", () => {
+    expect(registeredInputSchema("changeset_brief", BRIEF).safeParse({ changeset: "x" })).toMatchObject({
+      success: true,
+      data: { changesetId: "x" },
+    });
+    expect(registeredInputSchema("a_tool", COMMIT).safeParse({ changesetId: "x" })).toMatchObject({
       success: true,
       data: { changeset: "x" },
     });
+    // Beside the argument it stands for, it is refused, naming that argument and its shape.
+    expect(refusal(registeredInputSchema("a_tool", COMMIT), { changeset: "x", changesetId: "y" })).toContain(
+      "did you mean 'changeset' (a string) for 'changesetId'"
+    );
   });
 
   it("gives every tool the optional rootPath", () => {
@@ -73,7 +74,7 @@ describe("strict arguments inside arrays and nested objects (round 3)", () => {
     const message = refusal(registeredInputSchema("model_add", modelAddTool.inputSchema), {
       elements: [{ layer: "application", type: "applicationcomponent", name: "C", sourceFile: "x.ts", sourceSymbl: "C" }],
     });
-    expect(message).toContain("An elements[] item doesn't take 'sourceSymbl' (did you mean 'sourceSymbol' for 'sourceSymbl'?)");
+    expect(message).toContain("An elements[] item doesn't take 'sourceSymbl' (did you mean 'sourceSymbol' (a string) for 'sourceSymbl'?)");
     expect(message).toContain("It takes: layer, type, name,");
   });
 
@@ -94,7 +95,7 @@ describe("strict arguments inside arrays and nested objects (round 3)", () => {
     const verify = refusal(registeredInputSchema("changeset_verify", tools.changesetVerifyTool.inputSchema), {
       against: { base: true, extract: true },
     });
-    expect(verify).toContain("against doesn't take 'extract' (did you mean 'extracted' for 'extract'?)");
+    expect(verify).toContain("against doesn't take 'extract' (did you mean 'extracted' (true or false) for 'extract'?)");
     // against also takes the as-built changeset's name as a string (#1907), and acceptLinks a string, an item or a list.
     const against = registeredInputSchema("changeset_verify", tools.changesetVerifyTool.inputSchema);
     expect(against.safeParse({ against: "as-built" }).success).toBe(true);

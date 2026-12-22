@@ -9,6 +9,7 @@
 
 import path from "node:path";
 import { z } from "zod";
+import { limitArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { Model } from "../../core/model.js";
 import { findProjectRoot } from "../../utils/project-paths.js";
@@ -86,12 +87,7 @@ const inputSchema = {
         "unreferencedFiles, landedSince (latest first), changedSinceIndex, uncommittedEdits, otherCheckouts (the project's " +
         "other checkouts), siblingPlans (plans staged in them) or checkouts (the registered checkouts under a root with no model, nearest the session's working directory first). The status's more lines name the call."
     ),
-  limit: z
-    .number()
-    .int()
-    .min(1)
-    .optional()
-    .describe(`With list: how many entries to return (default ${LIST_PAGE_DEFAULT}). No upper bound: pass the list's total for all of it.`),
+  limit: limitArgument(`With list: how many entries to return (default ${LIST_PAGE_DEFAULT}). No upper bound: pass the list's total for all of it.`),
   offset: z.number().int().min(0).optional().describe("With list: how many entries to skip (default 0). The result's page.nextOffset is the next one."),
 };
 

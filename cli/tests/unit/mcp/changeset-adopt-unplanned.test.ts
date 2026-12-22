@@ -11,6 +11,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Model } from "../../../src/core/model.js";
+import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { McpToolRegistry } from "../../../src/mcp/tool-registry.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
@@ -216,11 +217,26 @@ describe("changeset_adopt_unplanned (#2064)", () => {
     expect(said.next).toContain("Nothing to take");
   });
 
-  it("needs against", async () => {
+  it("needs against when the plan has no as-built record, and names codebase_extract", async () => {
     const result = await call("changeset_adopt_unplanned", {
       changeset: "plan"
     });
     expect(result.isError).toBe(true);
     expect(text(result)).toContain("against");
+    expect(text(result)).toContain("codebase_extract");
+  });
+
+  it("with no against takes from the plan's only as-built record, and says so (#2297)", async () => {
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+    const plan = await manager.load("plan");
+    await manager.declarePurpose("built", { purpose: "verification", verifies: plan!.id! });
+    clearModelCache();
+    const result = await call("changeset_adopt_unplanned", {
+      changeset: "plan"
+    });
+    expect(result.isError).toBeFalsy();
+    const said = JSON.parse(text(result));
+    expect(said.counts).toMatchObject({ elements: 2, relationships: 2 });
+    expect(said.notes[0]).toContain("only staged as-built record, 'built'");
   });
 });

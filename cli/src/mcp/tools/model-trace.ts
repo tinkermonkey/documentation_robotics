@@ -12,6 +12,7 @@
  */
 
 import { z } from "zod";
+import { elementIdArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import type { Changeset } from "../../core/changeset.js";
@@ -36,7 +37,7 @@ import { listsPager, pagingFields } from "../../core/paging.js";
 export const TRACE_LIST_LIMIT = 100;
 
 const inputSchema = {
-  id: z.string().describe("Element ID or path to trace."),
+  id: elementIdArgument("Element ID or path to trace.", { required: true }),
   direction: z
     .enum(["up", "down", "both"])
     .optional()

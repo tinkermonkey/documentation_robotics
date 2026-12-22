@@ -6,6 +6,7 @@
  */
 
 import { z } from "zod";
+import { changesetArgument, limitArgument, sectionsArgument } from "../argument-vocabulary.js";
 import { itemOrOther, strictItem } from "../strict-schema.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { Changeset } from "../../core/changeset.js";
@@ -93,6 +94,16 @@ export function normalizeAgainst(against: string | AgainstObject | undefined): A
   return typeof against === "string" ? { changeset: against } : against;
 }
 
+/**
+ * changeset_brief's sections a call may send here too (#2436): why verify has none of them. Its counts
+ * head every answer, so there is no summary section to ask for.
+ */
+const VERIFY_SECTIONS_NOT_TAKEN: Record<string, string> = {
+  summary: "the counts head every changeset_verify answer: leave sections out for the compact report, which is the summary",
+  byLayer: "pass layers to narrow the items and their counts to some layers",
+  changes: "that is a changeset_brief section: changeset_verify lists matched, missing, divergent and the others",
+};
+
 /** The forms `against` takes, said whenever it is missing or wrong (#1928). */
 const AGAINST_FORMS =
   'the as-built changeset\'s name or id as a string, or an object: {"changeset": "<as-built changeset>"}, ' +
@@ -100,13 +111,14 @@ const AGAINST_FORMS =
 
 /** The plan and what it was built as: the inputs changeset_verify and changeset_adopt_source_references share. */
 export const verifyComparisonInputs = {
-  changeset: z
-    .string()
-    .optional()
-    .describe("The planned changeset, by ID or name. Defaults to the active changeset."),
+  changeset: changesetArgument("The planned changeset, by ID or name. Defaults to the active changeset."),
   planned: z.string().optional().describe(CHANGESET_ALIAS_DESCRIPTION),
   against: itemOrOther([z.string().min(1), againstShape], { name: "against", forms: AGAINST_FORMS })
-    .describe('What was built: the as-built changeset\'s name or id as a string, or {"changeset": "..."}, {"base": true} (with "extracted": true after an extraction landed), or {"code": true}.'),
+    .optional()
+    .describe(
+      'What was built: the as-built changeset\'s name or id as a string, or {"changeset": "..."}, {"base": true} (with "extracted": true after an extraction landed), or {"code": true}. ' +
+        "Default: the plan's only staged as-built record (codebase_extract's verification record of it), named in the notes; with several, the call is refused naming them."
+    ),
   matchBySource: z
     .boolean()
     .optional()
@@ -124,18 +136,13 @@ const inputSchema = {
         "references; the warning; unverifiable items one line per reason; unplanned changes counted per type. full: " +
         "the whole report (every match with its notes and unverifiable fields, every unplanned item)."
     ),
-  sections: z
-    .array(z.enum(VERIFY_SECTIONS))
-    .optional()
-    .describe(
-      "Return only these sections, each in full (elements and relationships), under the counts. " +
+  sections: sectionsArgument(VERIFY_SECTIONS, "Return only these sections, each in full (elements and relationships), under the counts. " +
         '["unplanned"] lists the unplanned items the compact report counts; ["matched"] every match with its notes; ' +
         '["probable"] the probable matches with their reasons; ["sourceReferences"] each gap with the reference to adopt. ' +
         '["divergent"] carries takeBuilt on each item: ready model_update, relationship_delete and relationship_add calls ' +
         'that take the built value; ["unplanned"] carries takeBuilt on each item the build added: a ready model_add (and a ' +
         "relationship_add per link to the plan or the model), a ready relationship_add, or a ready model_delete for an element the build deleted that the plan keeps. They are offered, never applied: " +
-        "judge each first, activate the plan, then make the call."
-    ),
+        "judge each first, activate the plan, then make the call.", VERIFY_SECTIONS_NOT_TAKEN),
   layers: z
     .array(z.string())
     .optional()
@@ -152,12 +159,7 @@ const inputSchema = {
         "complete when its own elements are), with the whole plan's in wholePlan."
     ),
   milestone: milestoneField,
-  limit: z
-    .number()
-    .int()
-    .positive()
-    .optional()
-    .describe(
+  limit: limitArgument(
       `The most entries to return from each list: lines of the compact report (default ${VERIFY_LIST_LIMIT}) or items of a section ` +
         `(default ${VERIFY_SECTION_PAGE_SIZE}), fewer when the default would make the answer larger than about ${VERIFY_RESULT_TARGET / 1000} KB (page.limit says what was used); ` +
         "any size is accepted and taken as given. A page size, not a cut-off: the summary counts are " +
@@ -212,6 +214,7 @@ export async function runVerify(
   }
   if (!asBuiltName && !against?.base) {
     throw new CLIError("Nothing to verify against", ErrorCategory.USER, [
+      "Run codebase_extract with since (the branch's base) to read the build into an as-built record of the plan, then verify again",
       'Pass "against": {"changeset": "<as-built changeset>"} to compare with another changeset',
       'Pass "against": {"base": true} to compare with the base model',
       ...(extra.offerCode
@@ -324,7 +327,7 @@ async function codeGraphCallPaths(rootPath: string | undefined, deps: CodebaseTo
 
 /** changeset_verify against the code graph (#1465): evidence per planned element and link, no verdict. */
 export async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
-  const against = normalizeAgainst(args.against);
+  const against = normalizeAgainst(args.against) ?? {};
   if (againstChangeset(against) || against.base || against.extracted) {
     throw new CLIError('Pass "against": {"code": true} alone', ErrorCategory.USER, [
       'Use "against": {"changeset": ...} or {"base": true} to compare with an as-built changeset or the base model',
@@ -371,10 +374,49 @@ export async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: Co
   );
 }
 
+/**
+ * What a call with no `against` compares with (#2297): the plan's only staged as-built record, with a
+ * note saying so. With the as-built record active and no plan named, the record itself (runVerify then
+ * reads the plan it verifies). Several records are refused, naming them; none leaves `against` unset,
+ * and runVerify's refusal says how to make one.
+ */
+export async function defaultAgainst(args: Pick<ChangesetVerifyArgs, "changeset" | "planned" | "rootPath">): Promise<{ against: string; note: string } | undefined> {
+  const named = changesetArg(args, { alias: "planned" });
+  await assertChangesetsExist(args.rootPath, [named]);
+  const model = await loadModel(args.rootPath);
+  const manager = new StagingAreaManager(model.rootPath, model);
+  const plan = await resolveChangeset(manager, named, "changeset");
+  if (!named && (await manager.purposeOf(plan)).purpose === "verification") {
+    return {
+      against: plan.id!,
+      note: `No against was given and the active changeset, '${plan.name}', is an as-built record: it was compared with the plan it verifies. Pass against to compare with another.`,
+    };
+  }
+  const records = await manager.verificationsOf(plan);
+  if (records.length === 0) return undefined;
+  const names = (await Promise.all(records.map(async (id) => (await manager.load(id))?.name ?? id))).sort();
+  if (records.length > 1) {
+    throw new CLIError(
+      `No against was given, and the plan '${plan.name}' has ${records.length} staged as-built records: ${names.map((n) => `'${n}'`).join(", ")}`,
+      ErrorCategory.USER,
+      [`Pass "against": the one to compare with (${names.map((n) => JSON.stringify(n)).join(" or ")})`, 'Use "changeset_list" to see when each was made']
+    );
+  }
+  return {
+    against: records[0],
+    note: `No against was given: the plan's only staged as-built record, '${names[0]}', was used. Pass against to compare with another.`,
+  };
+}
+
 export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise<CallToolResult> {
   return runTool(async () => {
     if (normalizeAgainst(args.against)?.code) return jsonResult(await verifyAgainstCodeGraph(args), { compact: true });
-    const { report, model, planned } = await runVerify(args, { callPaths: await codeGraphCallPaths(args.rootPath), offerCode: true });
+    const defaulted = args.against === undefined ? await defaultAgainst(args) : undefined;
+    const { report, model, planned } = await runVerify(defaulted ? { ...args, against: defaulted.against } : args, {
+      callPaths: await codeGraphCallPaths(args.rootPath),
+      offerCode: true,
+    });
+    if (defaulted) report.notes.unshift(defaulted.note);
     const milestone = await milestoneFilter(model, planned, args.milestone);
     const result = fitVerifyReport(report, {
       detail: args.detail,
@@ -394,7 +436,7 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
   name: "changeset_verify",
   description:
     "Every answer carries `interpret`: what each list is, where each pairing or suggestion came from, that the judgement is yours, and how to start. " +
-    "Evidence for the agent to judge, with a `confidence` that says how far it goes (there is no one-word verdict: you judge). Compare a planned changeset (changeset) with what was built (against): the as-built changeset, made from " +
+    "Evidence for the agent to judge, with a `confidence` that says how far it goes (there is no one-word verdict: you judge). Compare a planned changeset (changeset) with what was built (against; default the plan's only staged as-built record, said in the notes): the as-built changeset, made from " +
     "codebase_extract's cards (with since, the branch's base) and your own reading of the code, or the base model. Elements match by id, then by layer + type + name " +
     "ignoring case and separators, then by source file; relationships match through those element matches. The " +
     "summary counts matched, missing (planned, not built), unverifiable (planned, but extraction can't see it: intent, " +

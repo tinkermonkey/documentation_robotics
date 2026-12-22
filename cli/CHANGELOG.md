@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The dr MCP tools share one argument vocabulary (#2171):** `changeset`, `id`, `base`, `detail`, `sections` and `limit` are built from one set of fragments (`cli/src/mcp/argument-vocabulary.ts`), so every tool that takes the concept takes it the same way; no argument is renamed and tools/list is unchanged. One concept table reads each concept's other names as the name a tool takes, with an `argumentNotes` line: `changesetId`/`changesetName` as `changeset` (and the other way round), `elementId`/`element` as `id`, `since`/`baseRef` as `base`, `detailLevel` as `detail`, a single `section` as `sections`, `pageSize`/`maxResults` as `limit`. A name is read only when its value fits; a call that sends both a name and the one it is read as is still refused. `changeset_activate` and the other one-changeset tools read `id` as the changeset.
+- **A refused argument names the closest one and its shape (#2436):** `model_show` with `detial` answers "did you mean 'detail' (one of compact, full) for 'detial'". A transposed pair of letters counts as one edit. `changeset_adopt_source_references` and `acceptDeletes` name the shapes they take, and `from` on the adopt tools is read as `against`. A `sections` value a tool doesn't take is refused listing the ones it does, with why where it matters (`changeset_verify`'s `summary` heads every answer).
+- **`changeset_verify` with no `against` uses the plan's only staged as-built record (#2297):** the notes say which record was used; an active as-built record is compared with the plan it verifies; with several records the call is refused naming them, and with none it names `codebase_extract` with `since`. `changeset_adopt_unplanned` takes the same default. `changeset_update` sent element fields says it edits the changeset, and names `changeset_activate` then `model_update` for a staged element. `changeset_commit` says when the plan's as-built records moved to recorded, that their folders are in `filesToCommit`, and how to drop one.
+
 ## [0.23.0] - 2026-12-21
 
 One verdict on the code: extraction, `changeset_verify`, `codebase_verify` and `project_status` now pair model elements with code through one matcher and measure drift by one rule, and what a tool can't see is listed for the agent to check instead of counted as missing. `dr upgrade` gains `--model-only` and `--relayout-only`, and `dr serve --restart` moves the shared DR process onto a new CLI without dropping work.
