@@ -758,6 +758,21 @@ motivation.requirement.the-agent-models-what-the-code-graph-does-not-report:
     created_at: 2026-11-18T18:04:53.572Z
     updated_at: 2026-11-18T18:04:53.572Z
     version: 1
+motivation.requirement.the-dr-mcp-tools-share-one-argument-vocabulary:
+  id: 95e0edcd-5ed3-46ec-b3c0-4f2d4339f1ce
+  path: motivation.requirement.the-dr-mcp-tools-share-one-argument-vocabulary
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: The dr MCP tools share one argument vocabulary
+  description: Every dr MCP tool that takes one of the common concepts (the changeset it acts on, an element id, a git base, detail, sections, limit) takes it under one canonical name and shape, reads the other common names for it with an argumentNotes line, and refuses an argument it doesn't take by naming the closest argument it does take and that argument's shape (#2171, milestone 0.24.0 — One tool contract).
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-12-22T21:26:19.125Z
+    updated_at: 2026-12-22T21:26:19.125Z
+    version: 1
 motivation.requirement.verification-says-what-it-could-not-check:
   id: b78f9db9-77a1-4de5-8bcf-edee2ee5644c
   path: motivation.requirement.verification-says-what-it-could-not-check

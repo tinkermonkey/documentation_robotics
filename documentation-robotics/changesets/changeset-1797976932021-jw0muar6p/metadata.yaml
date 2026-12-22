@@ -1,0 +1,14 @@
+id: changeset-1797976932021-jw0muar6p
+name: extract-c66a7c3..68df8df
+description: "As-built record of the #2171 shared argument vocabulary build, to verify plan 2171-shared-argument-vocabulary"
+created: 2026-12-22T22:02:12.075Z
+modified: 2026-12-22T22:03:55.154Z
+status: recorded
+baseSnapshot: v2:sha256:6124a23cc3ba90101a88a19d0af23af8b90b0faa35a6e8e249fd4743f358348d
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797974742608-2gz9obv3g
+scope:
+  since: origin/main
+  codeCommit: 68df8df76ebd37125595576697f0a5234052f2a6
