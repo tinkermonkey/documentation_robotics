@@ -1,0 +1,10 @@
+id: changeset-1797953465949-i17zcc7yq
+name: house-milestones-2026-12-22
+description: "Mirror House's Documentation Robotics milestones (the project's own, not its sub-projects) as product.milestone. Adds 0.11.0-era through 0.25.0 and the open ones; status changes: CLI 0.8.0 (renamed One DR process per user): planned → completed."
+created: 2026-12-22T15:31:06.040Z
+modified: 2026-12-22T15:32:03.027Z
+status: committed
+baseSnapshot: v2:sha256:e93b5d4851d766a35213a5585ce2cc79b1121791a12e201171457059db3aa8e8
+origin:
+  kind: plan
+purpose: plan

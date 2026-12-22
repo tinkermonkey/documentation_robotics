@@ -1,16 +1,156 @@
-product.milestone.cli-0-8-0:
-  id: ade0ad49-4a2c-4bda-855b-5b9d3c928972
-  path: product.milestone.cli-0-8-0
+product.milestone.a-verify-step-you-can-trust:
+  id: 14f061e0-a750-4b63-97ed-350e565f5b5d
+  path: product.milestone.a-verify-step-you-can-trust
   spec_node_id: product.milestone
   type: milestone
   layer_id: product
-  name: CLI 0.8.0
-  description: "The CLI 0.8.0 release (GitHub milestone): user-level DR, issues 1279 and 1285."
+  name: A verify step you can trust
   attributes:
-    status: planned
+    status: completed
+    documentation: "CLI 0.10.0: step 6 of /dr-plan made dependable: changeset purpose and lifecycle, verify matching and verdicts, extract with since, Tier 0 recognising more code, and several changesets at once. Reached on 2026-12-01, with all six criteria met."
   metadata:
-    created_at: 2026-11-21T17:14:10.885Z
-    updated_at: 2026-11-21T17:14:10.885Z
+    created_at: 2026-12-22T15:31:39.032Z
+    updated_at: 2026-12-22T15:31:39.032Z
+    version: 1
+product.milestone.agent-tooling-you-can-rely-on:
+  id: 6109032c-c152-4a5d-b9b9-63ade21b82a6
+  path: product.milestone.agent-tooling-you-can-rely-on
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: Agent tooling you can rely on
+  attributes:
+    status: completed
+    documentation: "CLI 0.12.0: the dr tools, build and instructions a local or cloud agent uses work without hand edits or workarounds: builds and CI, MCP availability, changeset handling, guidance that matches the tools, and links and verify across checkouts. Reached on 2026-12-04, with all six criteria met."
+  metadata:
+    created_at: 2026-12-22T15:31:39.032Z
+    updated_at: 2026-12-22T15:31:39.032Z
+    version: 1
+product.milestone.agent-workflow-reaches-every-checkout:
+  id: 4d0c2e30-45ea-4dc6-9674-9006487d9a60
+  path: product.milestone.agent-workflow-reaches-every-checkout
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: Agent workflow reaches every checkout
+  attributes:
+    status: completed
+    documentation: "CLI 0.12.0: an agent's dr workflow works across branches and checkouts and covers the code index and content-only changes. Reached on 2026-12-04, with all five criteria met."
+  metadata:
+    created_at: 2026-12-22T15:31:39.032Z
+    updated_at: 2026-12-22T15:31:39.032Z
+    version: 1
+product.milestone.c4-diagrams:
+  id: f692f49b-11fe-47b5-bec6-3a096ab9a231
+  path: product.milestone.c4-diagrams
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: C4 diagrams
+  attributes:
+    status: active
+    documentation: C4 diagrams name the system, place every component, show a changeset on every tab, and can be drawn headless. 0 of 3 criteria met.
+  metadata:
+    created_at: 2026-12-22T15:31:39.033Z
+    updated_at: 2026-12-22T15:31:39.033Z
+    version: 1
+product.milestone.c4-through-spec-mappings:
+  id: 140eb7f5-acc9-4ff7-b6f2-3233a4eccc24
+  path: product.milestone.c4-through-spec-mappings
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: C4 through spec mappings
+  attributes:
+    status: cancelled
+    documentation: Duplicate of Spec mappings, C4 first. Dropped on 2026-11-25.
+  metadata:
+    created_at: 2026-12-22T15:31:39.033Z
+    updated_at: 2026-12-22T15:31:39.033Z
+    version: 1
+product.milestone.catalog-gaps-and-model-grain:
+  id: 1aa65814-e4c7-4473-861c-2ef8f3ebfbd9
+  path: product.milestone.catalog-gaps-and-model-grain
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: Catalog gaps and model grain
+  attributes:
+    status: completed
+    documentation: "CLI 0.12.0: the catalog gaps found modelling real projects proposed through Context Studio and landed, the heimdall pilot rulings landed, and tests and file-based caches modelled at a reviewable grain. Reached on 2026-12-04, with all three criteria met."
+  metadata:
+    created_at: 2026-12-22T15:31:39.032Z
+    updated_at: 2026-12-22T15:31:39.032Z
+    version: 1
+product.milestone.change-modeling-in-real-use:
+  id: a98d63dd-0b61-4d62-abcf-d1f88c609081
+  path: product.milestone.change-modeling-in-real-use
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: Change modeling in real use
+  attributes:
+    status: completed
+    documentation: "The VISION MVP: DR is the spec for real changes across the projects in use, and planning through it pays off. Reached on 2026-12-14, with all four criteria met."
+  metadata:
+    created_at: 2026-12-22T15:31:39.032Z
+    updated_at: 2026-12-22T15:31:39.032Z
+    version: 1
+product.milestone.change-modeling-tools:
+  id: 34e4472a-f848-4ecb-bb1b-36e76cba49a1
+  path: product.milestone.change-modeling-tools
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: Change modeling tools
+  attributes:
+    status: completed
+    documentation: "The mechanics for planning a change as a changeset: changeset CRUD over MCP, DrBot on dr mcp, changeset_verify, /dr-plan and the planning skill, and the iteration tools. Reached on 2026-11-25, with all five criteria met."
+  metadata:
+    created_at: 2026-12-22T15:31:39.032Z
+    updated_at: 2026-12-22T15:31:39.032Z
+    version: 1
+product.milestone.changes-planned-across-farm-projects:
+  id: 38056fa3-6762-4867-aeb4-2b0276b3b39a
+  path: product.milestone.changes-planned-across-farm-projects
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: Changes planned across farm projects
+  attributes:
+    status: active
+    documentation: "A change that spans two projects in a user's farm (the DR CLI and the viewer first) is planned, reviewed and verified as one change: the plan records its cross-model references and the planning tools follow them into the other model. 0 of 4 criteria met."
+  metadata:
+    created_at: 2026-12-22T15:31:39.033Z
+    updated_at: 2026-12-22T15:31:39.033Z
+    version: 1
+product.milestone.dogfood-friction-fixed:
+  id: b43ff626-2dfa-458d-9c41-c13f2bdfaeef
+  path: product.milestone.dogfood-friction-fixed
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: Dogfood friction fixed
+  attributes:
+    status: completed
+    documentation: "CLI 0.7.0: the agent-facing friction from the first weeks of dogfooding fixed in 11 tranches (45 issues). Reached on 2026-11-25, with both criteria met."
+  metadata:
+    created_at: 2026-12-22T15:31:39.032Z
+    updated_at: 2026-12-22T15:31:39.032Z
+    version: 1
+product.milestone.dr-exchanges-with-context-studio-through-standard-formats:
+  id: 46af837e-eead-4a01-ae6e-89d7c328c266
+  path: product.milestone.dr-exchanges-with-context-studio-through-standard-formats
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: DR exchanges with Context Studio through standard formats
+  attributes:
+    status: completed
+    documentation: DR takes over the translation Context Studio held (reading the DR spec, spec-change export, predicate rules, claims, model import), so DR talks to Context Studio only through its standard bundle and exports. Reached on 2026-12-14, with all three criteria met.
+  metadata:
+    created_at: 2026-12-22T15:31:39.032Z
+    updated_at: 2026-12-22T15:31:39.032Z
     version: 1
 product.milestone.extraction-evaluation-framework:
   id: 826f491d-9b52-4b45-aecc-35f0c814179e
@@ -26,6 +166,104 @@ product.milestone.extraction-evaluation-framework:
     created_at: 2026-12-13T13:47:53.659Z
     updated_at: 2026-12-13T13:47:53.659Z
     version: 1
+product.milestone.mcp-gateway-tools:
+  id: 1c4bea09-5c1b-4f12-8889-15ab7b8b54fd
+  path: product.milestone.mcp-gateway-tools
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: MCP gateway tools
+  attributes:
+    status: completed
+    documentation: "The dr MCP server as the gateway for agents: changeset_commit with elicitation, review_open, codebase_index and codebase_extract, code drift in project_status, and the DrBot fixes. Released as CLI 0.4.0. Reached on 2026-11-25, with all three criteria met."
+  metadata:
+    created_at: 2026-12-22T15:31:39.032Z
+    updated_at: 2026-12-22T15:31:39.032Z
+    version: 1
+product.milestone.n-0-13-0-agent-calls-answer-small-and-right:
+  id: 7c68da5d-84ae-4d6b-a72b-18f1ae92e7b9
+  path: product.milestone.n-0-13-0-agent-calls-answer-small-and-right
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: 0.13.0 — Agent calls answer small and right
+  attributes:
+    status: completed
+    documentation: "CLI 0.13.0: a dogfood hardening release; agent-facing calls answer with what the next step needs, suggest the right links, and stop needing workarounds. Reached on 2026-12-09 with 2 of 3 criteria met: the workaround-free extract, verify and land loop carries on in 0.23.0."
+  metadata:
+    created_at: 2026-12-22T15:31:39.032Z
+    updated_at: 2026-12-22T15:31:39.032Z
+    version: 1
+product.milestone.n-0-14-0-every-agent-client-knows-how-to-map-and-update-the-model:
+  id: 4bde7743-da1a-4496-8d94-068de5842319
+  path: product.milestone.n-0-14-0-every-agent-client-knows-how-to-map-and-update-the-model
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: 0.14.0 — Every agent client knows how to map and update the model
+  attributes:
+    status: completed
+    documentation: "CLI 0.14.0: a Claude Code user with the plugin and a GitHub Copilot user without it can each start a map or a reconcile from one named entry point. Reached on 2026-12-08, with all three criteria met."
+  metadata:
+    created_at: 2026-12-22T15:31:39.032Z
+    updated_at: 2026-12-22T15:31:39.032Z
+    version: 1
+product.milestone.n-0-16-0-verify-and-landings-you-can-trust:
+  id: e9a23c65-8acd-4936-a828-520b18c7cd82
+  path: product.milestone.n-0-16-0-verify-and-landings-you-can-trust
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: 0.16.0 — Verify and landings you can trust
+  attributes:
+    status: completed
+    documentation: "CLI 0.16.0 (with spec 0.20.0): changeset_verify hands what extraction can't settle to the coding agent instead of calling it missing, landings commit and merge cleanly, and gaps found using DR on real projects are closed. Reached on 2026-12-08, with all three criteria met."
+  metadata:
+    created_at: 2026-12-22T15:31:39.032Z
+    updated_at: 2026-12-22T15:31:39.032Z
+    version: 1
+product.milestone.n-0-17-0-layer-reports-in-the-viewer:
+  id: a1eb95bb-a414-41b9-99ac-0a958ed3bb2f
+  path: product.milestone.n-0-17-0-layer-reports-in-the-viewer
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: 0.17.0 — Layer reports in the viewer
+  attributes:
+    status: completed
+    documentation: "CLI 0.17.0 (with spec 0.21.0, bundling viewer 0.22.0): structured layer-report data from the CLI server API, shown on the viewer's layer page. Reached on 2026-12-09, with both criteria met."
+  metadata:
+    created_at: 2026-12-22T15:31:39.033Z
+    updated_at: 2026-12-22T15:31:39.033Z
+    version: 1
+product.milestone.n-0-18-0-dogfood-fixes-after-0-17-0:
+  id: 9f93275e-4a61-40b1-b051-ca598112dbda
+  path: product.milestone.n-0-18-0-dogfood-fixes-after-0-17-0
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: 0.18.0 — Dogfood fixes after 0.17.0
+  attributes:
+    status: completed
+    documentation: "CLI 0.18.0: the dogfood fixes left over once 0.17.0 shipped, starting with codebase_extract's remaining link miss. Reached on 2026-12-10."
+  metadata:
+    created_at: 2026-12-22T15:31:39.033Z
+    updated_at: 2026-12-22T15:31:39.033Z
+    version: 1
+product.milestone.n-0-19-0-dogfood-fixes:
+  id: 8db30c73-c441-41b2-99d0-de5b8dad900d
+  path: product.milestone.n-0-19-0-dogfood-fixes
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: 0.19.0 — Dogfood fixes
+  attributes:
+    status: completed
+    documentation: "CLI 0.19.0, bundling viewer 0.24.0: the open dogfood fixes and the flaky telemetry test. Reached on 2026-12-13, with both criteria met."
+  metadata:
+    created_at: 2026-12-22T15:31:39.033Z
+    updated_at: 2026-12-22T15:31:39.033Z
+    version: 1
 product.milestone.n-0-20-0-dogfood-fixes-after-0-19-0:
   id: 4994a6b5-bc40-4a74-9e83-9ef922a7d260
   path: product.milestone.n-0-20-0-dogfood-fixes-after-0-19-0
@@ -39,4 +277,158 @@ product.milestone.n-0-20-0-dogfood-fixes-after-0-19-0:
   metadata:
     created_at: 2026-12-14T12:24:25.551Z
     updated_at: 2026-12-14T12:24:25.551Z
+    version: 1
+product.milestone.n-0-21-0-safe-upgrades-and-safe-writes:
+  id: eeaf3e05-9bf5-4862-abb2-43423cc7b51a
+  path: product.milestone.n-0-21-0-safe-upgrades-and-safe-writes
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: 0.21.0 — Safe upgrades and safe writes
+  attributes:
+    status: completed
+    documentation: "CLI 0.21.0: upgrading the CLI never blocks a session, and staging writes do what they say. Reached on 2026-12-15, with all five criteria met."
+  metadata:
+    created_at: 2026-12-22T15:31:39.033Z
+    updated_at: 2026-12-22T15:31:39.033Z
+    version: 1
+product.milestone.n-0-22-0-parallel-branches-merge-cleanly:
+  id: 0a4677d2-b48b-4570-b375-83813e92de22
+  path: product.milestone.n-0-22-0-parallel-branches-merge-cleanly
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: 0.22.0 — Parallel branches merge cleanly
+  attributes:
+    status: completed
+    documentation: "CLI 0.22.0: parallel PRs that land different elements merge without conflicts. Reached on 2026-12-18, with all six criteria met."
+  metadata:
+    created_at: 2026-12-22T15:31:39.033Z
+    updated_at: 2026-12-22T15:31:39.033Z
+    version: 1
+product.milestone.n-0-23-0-one-verdict-on-the-code:
+  id: 4f73dd9c-00d3-4735-93b8-bda870ce5f63
+  path: product.milestone.n-0-23-0-one-verdict-on-the-code
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: 0.23.0 — One verdict on the code
+  attributes:
+    status: completed
+    documentation: "CLI 0.23.0: codebase_extract, changeset_verify and codebase_verify agree on the same evidence, and drift follows one rule. Reached on 2026-12-22, with all four criteria met."
+  metadata:
+    created_at: 2026-12-22T15:31:39.033Z
+    updated_at: 2026-12-22T15:31:39.033Z
+    version: 1
+product.milestone.n-0-24-0-one-tool-contract:
+  id: 2830912f-fd22-41e5-8912-b520177cb9fb
+  path: product.milestone.n-0-24-0-one-tool-contract
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: 0.24.0 — One tool contract
+  attributes:
+    status: proposed
+    documentation: "CLI 0.24.0: the dr MCP tools share one contract, checked by tests (shared argument names, every list answers, every hint is a call that works, answers within a size budget). Not started: 0 of 5 criteria."
+  metadata:
+    created_at: 2026-12-22T15:31:39.033Z
+    updated_at: 2026-12-22T15:31:39.033Z
+    version: 1
+product.milestone.n-0-25-0-every-change-lands-intact:
+  id: 366db69d-403a-47cd-937d-ebf326d317e8
+  path: product.milestone.n-0-25-0-every-change-lands-intact
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: 0.25.0 — Every change lands intact
+  attributes:
+    status: proposed
+    documentation: "CLI 0.25.0: a plan stages, lands and is checked without losing or inventing anything, from the first staged edit to the landing on main. Criteria still to be set."
+  metadata:
+    created_at: 2026-12-22T15:31:39.033Z
+    updated_at: 2026-12-22T15:31:39.033Z
+    version: 1
+product.milestone.one-dr-process-per-user:
+  id: ff343b9f-920e-484e-9989-79e4db290437
+  path: product.milestone.one-dr-process-per-user
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: One DR process per user
+  attributes:
+    status: completed
+    documentation: "CLI 0.8.0 (GitHub milestone CLI 0.8.0): one central DR process per user serves every mapped codebase to MCP and the viewer, with checkouts as first-class {project, checkout} pairs (user-level DR, issues 1279 and 1285). Released with spec 0.15.0 and viewer 0.17.0. Reached on 2026-11-25, with all three criteria met."
+  metadata:
+    created_at: 2026-11-21T17:14:10.885Z
+    updated_at: 2026-12-22T15:31:20.074Z
+    version: 1
+product.milestone.our-models-current:
+  id: f276e237-6d55-473a-bcf6-33ce7e94bdfb
+  path: product.milestone.our-models-current
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: Our models current
+  attributes:
+    status: cancelled
+    documentation: DR's own model and the viewer's model describe their code accurately at every release. Dropped.
+  metadata:
+    created_at: 2026-12-22T15:31:39.033Z
+    updated_at: 2026-12-22T15:31:39.033Z
+    version: 1
+product.milestone.spec-gaps-landed-in-0-11-0:
+  id: 82227656-9601-488e-95d5-36375a2ea069
+  path: product.milestone.spec-gaps-landed-in-0-11-0
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: Spec gaps landed in 0.11.0
+  attributes:
+    status: completed
+    documentation: "CLI 0.11.0: the systemsoftware library/CLI type and the ApplicationInterface protocol reshape. Reached on 2026-12-03, with all three criteria met."
+  metadata:
+    created_at: 2026-12-22T15:31:39.032Z
+    updated_at: 2026-12-22T15:31:39.032Z
+    version: 1
+product.milestone.spec-mappings-c4-first:
+  id: b9f2165c-295f-4d26-bc72-31e8cad4e031
+  path: product.milestone.spec-mappings-c4-first
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: Spec mappings, C4 first
+  attributes:
+    status: completed
+    documentation: "CLI 0.12.0 (epic 1397): DR maps other ontologies onto its spec with a generic mapping format and engine; the C4 mapping is the first. Reached on 2026-12-04 with the second-ontology proof still unmet on purpose (6 of 7 criteria): no second mapping is planned yet."
+  metadata:
+    created_at: 2026-12-22T15:31:39.032Z
+    updated_at: 2026-12-22T15:31:39.032Z
+    version: 1
+product.milestone.suggestion-quality-measured:
+  id: 95d154da-c598-40da-91ca-5239517a3b0b
+  path: product.milestone.suggestion-quality-measured
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: Suggestion quality measured
+  attributes:
+    status: completed
+    documentation: "Not tied to a CLI release: an agent with suggestions measured against one without on the classify-eval corpora. Reached on 2026-12-13."
+  metadata:
+    created_at: 2026-12-22T15:31:39.032Z
+    updated_at: 2026-12-22T15:31:39.032Z
+    version: 1
+product.milestone.tool-ergonomics:
+  id: 7654cb88-d5a5-44b0-a088-1726b8e037df
+  path: product.milestone.tool-ergonomics
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: Tool ergonomics
+  attributes:
+    status: completed
+    documentation: "CLI 0.9.0: the agent-facing friction found in dogfooding after 0.7.0, fixed in five tranches (compact changeset reads, clear write results, status and validate, dependable server and viewer processes, extract output and decide). Reached on 2026-11-26, with all six criteria met."
+  metadata:
+    created_at: 2026-12-22T15:31:39.032Z
+    updated_at: 2026-12-22T15:31:39.032Z
     version: 1

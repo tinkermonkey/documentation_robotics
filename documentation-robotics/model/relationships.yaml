@@ -47356,7 +47356,7 @@
   targetLayer: motivation
   category: structural
 - source: product.feature.central-dr-process
-  target: product.milestone.cli-0-8-0
+  target: product.milestone.one-dr-process-per-user
   predicate: scheduled-for
   layer: product
   category: structural
@@ -47786,7 +47786,7 @@
   targetLayer: motivation
   category: structural
 - source: product.feature.dr-bot-per-checkout
-  target: product.milestone.cli-0-8-0
+  target: product.milestone.one-dr-process-per-user
   predicate: scheduled-for
   layer: product
   category: structural
@@ -48009,7 +48009,7 @@
   targetLayer: motivation
   category: structural
 - source: product.feature.farm-v2-migration
-  target: product.milestone.cli-0-8-0
+  target: product.milestone.one-dr-process-per-user
   predicate: scheduled-for
   layer: product
   category: structural
@@ -48200,7 +48200,7 @@
   targetLayer: motivation
   category: structural
 - source: product.feature.project-checkouts
-  target: product.milestone.cli-0-8-0
+  target: product.milestone.one-dr-process-per-user
   predicate: scheduled-for
   layer: product
   category: structural
@@ -48221,7 +48221,7 @@
   targetLayer: motivation
   category: structural
 - source: product.feature.project-registry
-  target: product.milestone.cli-0-8-0
+  target: product.milestone.one-dr-process-per-user
   predicate: scheduled-for
   layer: product
   category: structural
@@ -48363,7 +48363,7 @@
   targetLayer: motivation
   category: structural
 - source: product.feature.shared-viewer
-  target: product.milestone.cli-0-8-0
+  target: product.milestone.one-dr-process-per-user
   predicate: scheduled-for
   layer: product
   category: structural
@@ -48620,6 +48620,66 @@
   predicate: serves
   layer: product
   category: structural
+- source: product.milestone.a-verify-step-you-can-trust
+  target: product.milestone.spec-gaps-landed-in-0-11-0
+  predicate: precedes
+  layer: product
+  category: structural
+- source: product.milestone.agent-tooling-you-can-rely-on
+  target: product.milestone.agent-workflow-reaches-every-checkout
+  predicate: precedes
+  layer: product
+  category: structural
+- source: product.milestone.agent-tooling-you-can-rely-on
+  target: product.milestone.catalog-gaps-and-model-grain
+  predicate: precedes
+  layer: product
+  category: structural
+- source: product.milestone.n-0-19-0-dogfood-fixes
+  target: product.milestone.n-0-20-0-dogfood-fixes-after-0-19-0
+  predicate: precedes
+  layer: product
+  category: structural
+- source: product.milestone.n-0-20-0-dogfood-fixes-after-0-19-0
+  target: product.milestone.n-0-21-0-safe-upgrades-and-safe-writes
+  predicate: precedes
+  layer: product
+  category: structural
+- source: product.milestone.n-0-21-0-safe-upgrades-and-safe-writes
+  target: product.milestone.c4-diagrams
+  predicate: precedes
+  layer: product
+  category: structural
+- source: product.milestone.n-0-21-0-safe-upgrades-and-safe-writes
+  target: product.milestone.n-0-22-0-parallel-branches-merge-cleanly
+  predicate: precedes
+  layer: product
+  category: structural
+- source: product.milestone.n-0-21-0-safe-upgrades-and-safe-writes
+  target: product.milestone.n-0-24-0-one-tool-contract
+  predicate: precedes
+  layer: product
+  category: structural
+- source: product.milestone.n-0-22-0-parallel-branches-merge-cleanly
+  target: product.milestone.n-0-23-0-one-verdict-on-the-code
+  predicate: precedes
+  layer: product
+  category: structural
+- source: product.milestone.spec-gaps-landed-in-0-11-0
+  target: product.milestone.c4-through-spec-mappings
+  predicate: precedes
+  layer: product
+  category: structural
+- source: product.milestone.spec-gaps-landed-in-0-11-0
+  target: product.milestone.spec-mappings-c4-first
+  predicate: precedes
+  layer: product
+  category: structural
+- source: product.milestone.tool-ergonomics
+  target: product.milestone.a-verify-step-you-can-trust
+  predicate: precedes
+  layer: product
+  category: structural
 - source: product.softwarecapability.change-modeling
   target: motivation.goal.dr-is-the-spec-for-software-changes
   predicate: supports
@@ -48684,7 +48744,7 @@
   targetLayer: motivation
   category: structural
 - source: product.softwarecapability.multi-project-dr
-  target: product.milestone.cli-0-8-0
+  target: product.milestone.one-dr-process-per-user
   predicate: scheduled-for
   layer: product
   category: structural
