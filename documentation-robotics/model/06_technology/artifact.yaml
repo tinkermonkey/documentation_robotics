@@ -42,7 +42,7 @@ technology.artifact.dr-viewer-bundle:
   type: artifact
   layer_id: technology
   name: dr-viewer bundle
-  description: The viewer build (dr-viewer-bundle-<version>.zip from the viewer repository's releases, v0.24.0 today, pinned in cli/scripts/download-viewer.sh) that the CLI build downloads into src/viewer and the server serves. npm run build:dist builds without it, which is all the unit tests need.
+  description: The viewer build (dr-viewer-bundle-<version>.zip from the viewer repository's releases, v0.26.0 today, pinned in cli/scripts/download-viewer.sh) that the CLI build downloads into src/viewer and the server serves. npm run build:dist builds without it, which is all the unit tests need.
   attributes:
     artifactType: archive
   source_reference:
@@ -51,8 +51,8 @@ technology.artifact.dr-viewer-bundle:
       - file: cli/scripts/download-viewer.sh
   metadata:
     created_at: 2026-11-21T17:21:34.233Z
-    updated_at: 2026-11-21T17:21:34.233Z
-    version: 1
+    updated_at: 2026-12-22T11:31:51.001Z
+    version: 2
 technology.artifact.server-entry-js:
   id: 4d7b0adf-ec74-43a8-a5ed-f5a54a78bd4e
   path: technology.artifact.server-entry-js

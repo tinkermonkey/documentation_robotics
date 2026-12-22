@@ -1,0 +1,10 @@
+id: changeset-1797938310086-a4j7qhf6g
+name: viewer-0-26-0-pin
+description: "Bundled viewer pin moves from 0.24.0 to 0.26.0: update the dr-viewer bundle artifact's description."
+created: 2026-12-22T11:18:30.140Z
+modified: 2026-12-22T11:31:51.006Z
+status: committed
+baseSnapshot: v2:sha256:aafa44f5db8fd645f34ff73a5997c5742c0ed372ea403f0d4cb4393e18679a4f
+origin:
+  kind: plan
+purpose: plan
