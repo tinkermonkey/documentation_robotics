@@ -1,0 +1,10 @@
+id: changeset-1797977981109-n5eal19js
+name: 2171-base-is-committed-model-switch
+description: "The shared base is the switch that reads the committed model, not a git ref (maintainer answer on #2171): correct the vocabulary requirement's wording."
+created: 2026-12-22T22:19:41.170Z
+modified: 2026-12-22T22:26:51.168Z
+status: committed
+baseSnapshot: v2:sha256:8ad91b64a15b02f7d61ecbdbc4f6fb687348919e0d3c9b15183a01a420572437
+origin:
+  kind: plan
+purpose: plan

@@ -765,14 +765,14 @@ motivation.requirement.the-dr-mcp-tools-share-one-argument-vocabulary:
   type: requirement
   layer_id: motivation
   name: The dr MCP tools share one argument vocabulary
-  description: Every dr MCP tool that takes one of the common concepts (the changeset it acts on, an element id, a git base, detail, sections, limit) takes it under one canonical name and shape, reads the other common names for it with an argumentNotes line, and refuses an argument it doesn't take by naming the closest argument it does take and that argument's shape (#2171, milestone 0.24.0 — One tool contract).
+  description: "Every dr MCP tool that takes one of the common concepts (the changeset it acts on, an element id, base: the switch that reads the committed model rather than the active changeset's view, detail, sections, limit) takes it under one canonical name and shape, reads the other common names for it with an argumentNotes line, and refuses an argument it doesn't take by naming the closest argument it does take and that argument's shape. A git ref is since, not base; changeset_merge's string base (the merge base) is its own meaning (#2171, milestone 0.24.0 — One tool contract)."
   attributes:
     requirementType: functional
     priority: high
   metadata:
     created_at: 2026-12-22T21:26:19.125Z
-    updated_at: 2026-12-22T21:26:19.125Z
-    version: 1
+    updated_at: 2026-12-22T22:26:51.129Z
+    version: 2
 motivation.requirement.verification-says-what-it-could-not-check:
   id: b78f9db9-77a1-4de5-8bcf-edee2ee5644c
   path: motivation.requirement.verification-says-what-it-could-not-check
