@@ -25226,7 +25226,7 @@ application.applicationfunction.plan-landed-signal:
   type: applicationfunction
   layer_id: application
   name: planLandedSignal
-  description: "Says whether a sibling plan already landed (#2024): its name is in a landing record or the history of the asking checkout, the plan's own checkout or the base branch, or its checkout's branch is merged into the base after the plan was staged. Returns the reason in words; the plan is listed as landed, never warned about."
+  description: "Whether a sibling plan has already landed (#2024), from two signals read apart: its name is in a landing record (the base branch's landings, the asking checkout's or the holder's; a landing with no readable time, or older than the plan, is not counted: it may be an earlier plan of the same name), or its branch is merged into the base (tip in the base, a commit of the branch made after the plan was staged per its reflog that the base holds, and the plan folder not in the base; git is asked once per branch in a listing). ProjectRegistry.siblingPlans joins them in landedReason and sets SiblingPlan.landed, in words; matchSiblingPlans skips such plans. The reason names what was read; the agent judges whether the plan's work went with it."
   source_reference:
     provenance: manual
     locations:
@@ -25236,10 +25236,18 @@ application.applicationfunction.plan-landed-signal:
         symbol: landedByBranch
       - file: cli/src/core/landings.ts
         symbol: readLandedNames
+      - file: cli/src/core/landings.ts
+        symbol: landedFromFileNames
+      - file: cli/src/core/landings.ts
+        symbol: landingSlug
+      - file: cli/src/core/project-registry.ts
+        symbol: ProjectRegistry.landedReason
+      - file: cli/src/core/project-registry.ts
+        symbol: ProjectRegistry.siblingPlans
   metadata:
     created_at: 2026-12-22T21:25:55.424Z
-    updated_at: 2026-12-22T21:25:55.424Z
-    version: 1
+    updated_at: 2026-12-22T22:27:31.019Z
+    version: 2
 application.applicationfunction.plan-layer-files:
   id: 4442990b-70b7-4b78-b572-966c4e7e532f
   path: application.applicationfunction.plan-layer-files
@@ -33072,6 +33080,10 @@ application.applicationfunction.sibling-changeset-loader:
         symbol: collectSiblingChangesets
       - file: cli/src/core/project-registry.ts
         symbol: ProjectRegistry.siblingChangeset
+      - file: cli/src/mcp/tools/changeset-shared.ts
+        symbol: missingChangesets
+      - file: cli/src/mcp/tools/sibling-plans.ts
+        symbol: findSiblingPlan
   accepted_gaps:
     - direction: outgoing
       predicate: depends-on
@@ -33089,8 +33101,8 @@ application.applicationfunction.sibling-changeset-loader:
       changeset: changeset-1797974739906-vaatu75py
   metadata:
     created_at: 2026-12-22T21:25:55.424Z
-    updated_at: 2026-12-22T21:25:55.424Z
-    version: 1
+    updated_at: 2026-12-22T22:27:31.019Z
+    version: 2
 application.applicationfunction.sibling-plan-fields:
   id: bcdb5b28-4927-428b-a775-6595fa1e3134
   path: application.applicationfunction.sibling-plan-fields
