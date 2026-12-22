@@ -92,6 +92,12 @@ export interface SiblingPlan {
   created?: string;
   /** It is that checkout's active changeset. */
   active: boolean;
+  /**
+   * Set when the plan already landed (#2024), in words: which landing record has its name, or which
+   * branch merged into the base after it was staged. A landed plan is a leftover to clear, never
+   * work to repeat, so it is listed but never matched as the same work.
+   */
+  landed?: string;
 }
 
 /** One checkout as a project listing shows it. */

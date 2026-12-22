@@ -29,12 +29,15 @@ import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js"
 import { milestoneLabel, milestoneScope, scopeViewOfGraph } from "../../core/milestone-scope.js";
 import { computeChangesetOverlaps } from "../../core/changeset-overlaps.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
+import type { SiblingPlan } from "../../core/checkout-types.js";
+import { RECORD_PURPOSES } from "../../core/sibling-plans.js";
+import { collectSiblingChangesets, findSiblingPlan, type SiblingChangesets } from "./sibling-plans.js";
 import type { Changeset } from "../../core/changeset.js";
 import { reviewForAgent } from "../../core/changeset-review.js";
 import { nextPageCall } from "../../core/paging.js";
-import { detailField, compactJson, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { detailField, compactJson, jsonResult, loadModel, rootPathSchema, runTool, writeLockRoot, type McpToolDefinition } from "./shared.js";
 import { elementCard, graphConnections } from "./element-card.js";
-import { assertChangesetsExist, changesetArg, changesetArgFields, loadChangesetGraph, milestoneArgs, milestoneField } from "./changeset-shared.js";
+import { assertChangesetsExist, changesetArg, changesetArgFields, changesetNotFound, loadChangesetGraph, milestoneArgs, milestoneField, missingChangesets } from "./changeset-shared.js";
 
 const changesetFields = changesetArgFields("Changeset ID or name. Defaults to the active changeset.");
 
@@ -533,7 +536,7 @@ const overlapsInputSchema = {
     .array(z.string().min(1))
     .min(2)
     .optional()
-    .describe("Staged changesets (IDs or names) to compare with each other, in the order to consider them. Default: every staged plan."),
+    .describe("Staged changesets (IDs or names) to compare with each other, in the order to consider them: this checkout's, or plans staged in the project's other checkouts (worktrees). Default: every staged plan in this checkout and the other checkouts."),
   limit: limitArgument("How many overlaps to list (default all), conflicts first. A page size: counts are whole."),
   offset: z.number().int().min(0).optional().describe("Where in the list to start; pass page.nextOffset to go on."),
   rootPath: rootPathSchema,
@@ -543,28 +546,158 @@ export type ChangesetOverlapsArgs = z.infer<z.ZodObject<typeof overlapsInputSche
 
 export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Promise<CallToolResult> {
   return runTool(async () => {
-    await assertChangesetsExist(args.rootPath, args.changesets ?? []);
+    // One plan set with changeset_create's siblingPlans (#2409): this checkout's staged plans and the
+    // project's other worktrees', each plan once. A name this checkout lacks is looked for there.
+    const named = args.changesets?.length ? [...new Set(args.changesets)] : [];
+    const missing = await missingChangesets(args.rootPath, named);
+    let siblings: SiblingChangesets | undefined;
+    const siblingSet = async () =>
+      (siblings ??= await collectSiblingChangesets(
+        await writeLockRoot(args.rootPath)
+      ));
+    const found = new Map<
+      string,
+      { plan: SiblingPlan; changeset: Changeset }
+    >();
+    for (const ref of missing) {
+      const set = await siblingSet();
+      const hit = set.status === "ok" ? findSiblingPlan(set.plans, ref) : null;
+      if (hit && "ambiguous" in hit) {
+        throw new CLIError(
+          `'${ref}' names more than one plan in the other checkouts: ${[...new Map(hit.ambiguous.map((p) => [p.id, p])).values()].map((p) => `${p.id} (checkout ${p.checkout})`).join(", ")}`,
+          ErrorCategory.USER,
+          ["Name the plan by its id"]
+        );
+      }
+      const changeset =
+        hit && set.status === "ok" ? await set.load(hit.plan) : null;
+      if (!hit || !changeset) {
+        const manager = new StagingAreaManager(
+          await writeLockRoot(args.rootPath)
+        );
+        const error = await changesetNotFound(manager, ref);
+        throw new CLIError(
+          error.message +
+            (set.status === "ok"
+              ? ", here or in the project's other checkouts"
+              : `. The other checkouts were not searched: ${set.reason}`),
+          ErrorCategory.NOT_FOUND,
+          error.suggestions
+        );
+      }
+      found.set(ref, { plan: hit.plan, changeset });
+    }
     const model = await loadModel(args.rootPath);
     const manager = new StagingAreaManager(model.rootPath, model);
     const loaded: Changeset[] = [];
-    if (args.changesets?.length) {
-      for (const ref of new Set(args.changesets)) {
-        const found = await manager.load(ref);
-        if (!found) throw new CLIError(`Changeset ${ref} not found`, ErrorCategory.NOT_FOUND, ['Use "changeset_list" to see the staged changesets']);
-        if (found.status !== "staged") throw new CLIError(`Changeset '${found.name}' is ${found.status}: only staged changesets can overlap`, ErrorCategory.USER);
-        if (!loaded.some((c) => c.id === found.id)) loaded.push(found);
+    const elsewhere: Array<{
+      id: string;
+      name: string;
+      checkout: string;
+      branch: string | null;
+      path: string;
+      landed?: string;
+    }> = [];
+    const leftOut: Array<{
+      id: string;
+      name: string;
+      checkout: string;
+      why: string;
+    }> = [];
+    const notes: string[] = [];
+    const add = (changeset: Changeset, plan?: SiblingPlan) => {
+      if (loaded.some((c) => c.id === changeset.id)) return;
+      if (plan) {
+        // The report names plans by name: a sibling plan sharing a local plan's name is told apart by its checkout.
+        if (loaded.some((c) => c.name === changeset.name))
+          changeset.name = `${changeset.name} (checkout ${plan.checkout})`;
+        elsewhere.push({
+          id: changeset.id,
+          name: changeset.name,
+          checkout: plan.checkout,
+          branch: plan.branch,
+          path: plan.path,
+          ...(plan.landed ? { landed: plan.landed } : {})
+        });
+      }
+      loaded.push(changeset);
+    };
+    if (named.length > 0) {
+      for (const ref of named) {
+        const sibling = found.get(ref);
+        const changeset = sibling?.changeset ?? (await manager.load(ref));
+        if (!changeset)
+          throw new CLIError(
+            `Changeset ${ref} not found`,
+            ErrorCategory.NOT_FOUND,
+            ['Use "changeset_list" to see the staged changesets']
+          );
+        if (changeset.status !== "staged")
+          throw new CLIError(
+            `Changeset '${changeset.name}' is ${changeset.status}: only staged changesets can overlap`,
+            ErrorCategory.USER
+          );
+        add(changeset, sibling?.plan);
       }
     } else {
       for (const cs of await manager.list()) {
         if (cs.status !== "staged") continue;
         // Plans only: a verification record or an upgrade record never lands.
-        if ((await manager.landingRefusal(cs)) === null) loaded.push(cs);
+        if ((await manager.landingRefusal(cs)) === null) add(cs);
+      }
+      const set = await siblingSet();
+      if (set.status === "unavailable") {
+        notes.push(
+          `Plans in the project's other checkouts were not compared: ${set.reason}`
+        );
+      } else {
+        notes.push(...set.notes);
+        const seen = new Set(loaded.map((c) => c.id));
+        for (const plan of set.plans) {
+          if (
+            seen.has(plan.id) ||
+            (plan.purpose && RECORD_PURPOSES.has(plan.purpose))
+          )
+            continue;
+          if (plan.landed) {
+            if (!leftOut.some((l) => l.id === plan.id))
+              leftOut.push({
+                id: plan.id,
+                name: plan.name,
+                checkout: plan.checkout,
+                why: `already landed: ${plan.landed}`
+              });
+            continue;
+          }
+          let changeset: Changeset | null = null;
+          try {
+            changeset = await set.load(plan);
+          } catch (error) {
+            notes.push(`Plan ${plan.name} (checkout ${plan.checkout}) could not be read, so it was not compared: ${getErrorMessage(error)}`);
+            continue;
+          }
+          if (!changeset) {
+            notes.push(`Plan ${plan.name} (checkout ${plan.checkout}) is no longer there, so it was not compared.`);
+            continue;
+          }
+          seen.add(plan.id);
+          add(changeset, plan);
+        }
       }
     }
+    const siblingFields = {
+      ...(elsewhere.length > 0 ? { inOtherCheckouts: elsewhere } : {}),
+      ...(leftOut.length > 0 ? { leftOut } : {}),
+      ...(notes.length > 0 ? { siblingPlansNotRead: notes } : {})
+    };
     if (loaded.length < 2) {
       return jsonResult({
         changesets: loaded.map((c) => ({ id: c.id, name: c.name })),
-        message: loaded.length === 1 ? `Only '${loaded[0].name}' is staged: nothing to compare it with.` : "No changesets are staged.",
+        message:
+          loaded.length === 1
+            ? `Only '${loaded[0].name}' is staged: nothing to compare it with.`
+            : "No changesets are staged.",
+        ...siblingFields
       });
     }
     const report = computeChangesetOverlaps(loaded, { limit: args.limit, offset: args.offset });
@@ -575,7 +708,13 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
     return jsonResult(
       {
         ...report,
-        page: { total, returned, offset, ...(nextOffset !== undefined ? { nextOffset } : {}) },
+        ...siblingFields,
+        page: {
+          total,
+          returned,
+          offset,
+          ...(nextOffset !== undefined ? { nextOffset } : {})
+        },
         ...(nextOffset !== undefined
           ? { more: `${returned} of ${total} overlaps listed: changeset_overlaps with offset: ${nextOffset}${args.limit ? `, limit: ${args.limit}` : ""} lists the rest.` }
           : {}),
@@ -600,7 +739,7 @@ export const changesetOverlapsTool: McpToolDefinition<typeof overlapsInputSchema
     "update carrying both would need. Each overlap has a severity (conflict: cannot both land as they are; ordered; " +
     "agrees; info). It suggests a landing order (dependsOn, an element's adder before what links to it, a delete last). " +
     "It never merges anything: the agent decides. The counts are whole; limit and offset page the list, conflicts first. " +
-    "Default: every staged plan; changesets names some.",
+    "Default: every staged plan here and in the project's other checkouts (the plans changeset_create lists as siblingPlans, landed ones left out and listed); changesets names some, by id or name, from any checkout (inOtherCheckouts says where each lives).",
   inputSchema: overlapsInputSchema,
   handler: changesetOverlapsHandler,
 };

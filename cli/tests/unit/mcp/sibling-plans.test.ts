@@ -39,15 +39,31 @@ describe("changeset_create and sibling plans", () => {
     await farm.register();
     const other = await farm.addWorktree("other");
     const mine = await farm.addWorktree("mine");
-    await changesetCreateHandler({ name: "scoped-checkout-routes", intent: "Scope the routes by checkout, issue #623.", rootPath: other });
+    await changesetCreateHandler({
+      name: "scoped-checkout-routes-623",
+      intent: "Scope the routes by checkout.",
+      rootPath: other
+    });
 
-    const result = created(await changesetCreateHandler({ name: "checkout-scoped-viewer", intent: "The viewer picks a checkout (#623).", rootPath: mine }));
-    expect(result.name).toBe("checkout-scoped-viewer");
+    const result = created(
+      await changesetCreateHandler({
+        name: "checkout-scoped-viewer-623",
+        intent: "The viewer picks a checkout.",
+        rootPath: mine
+      })
+    );
+    expect(result.name).toBe("checkout-scoped-viewer-623");
     expect(result.active).toBe(true);
     expect(result.siblingPlans).toHaveLength(1);
-    expect(result.siblingPlans[0]).toMatchObject({ checkout: "other", branch: "branch-other", name: "scoped-checkout-routes" });
-    expect(result.siblingWarning).toContain("scoped-checkout-routes");
-    expect(result.siblingWarning).toContain("#623");
+    expect(result.siblingPlans[0]).toMatchObject({
+      checkout: "other",
+      branch: "branch-other",
+      name: "scoped-checkout-routes-623"
+    });
+    expect(result.siblingWarning).toContain("scoped-checkout-routes-623");
+    expect(result.siblingWarning).toContain(
+      'the same issue #623 (this plan: name "checkout-scoped-viewer-623"; that plan: name "scoped-checkout-routes-623")'
+    );
     expect(result.siblingWarning).toContain("nothing was refused");
   });
 
@@ -156,14 +172,24 @@ describe("matchSiblingPlans", () => {
     const plans = [
       plan("add-order-export"),
       plan("export-order-add-csv"),
-      plan("other", "fixes #771 properly"),
-      plan("viewer-dark-mode", "Dark theme for the viewer panes and the toolbar and the menus"),
+      plan("other", "Fixes #771 properly"),
+      plan(
+        "viewer-dark-mode",
+        "Dark theme for the viewer panes and the toolbar and the menus"
+      )
     ];
     const hit = (name: string, description?: string) => matchSiblingPlans({ name, description }, plans).map((m) => m.plan.name);
     expect(hit("add-order-export")).toContain("add-order-export");
     expect(hit("order-export-csv")).toContain("export-order-add-csv");
-    expect(hit("something", "see issue #771")).toEqual(["other"]);
-    expect(hit("themes", "Dark theme for the viewer panes and the toolbar and the menus too")).toEqual(["viewer-dark-mode"]);
+    // An issue the intent only mentions is no sign of the same work (#2366); a closing line is.
+    expect(hit("something", "see issue #771")).toEqual([]);
+    expect(hit("something", "Closes #771.")).toEqual(["other"]);
+    expect(
+      hit(
+        "themes",
+        "Dark theme for the viewer panes and the toolbar and the menus too"
+      )
+    ).toEqual(["viewer-dark-mode"]);
     expect(hit("billing-reports", "Quarterly billing")).toEqual([]);
     // One shared word is not the same work, even against a one-word name; a colour or a step number is not an issue.
     expect(matchSiblingPlans({ name: "viewer-dark" }, [plan("viewer-routes-checkout-scope")])).toEqual([]);

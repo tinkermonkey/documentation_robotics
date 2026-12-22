@@ -120,7 +120,7 @@ export function changesetArg(args: object, options: ChangesetArgOptions = {}): s
  * can't be read, the one asked for may be among them (a lookup by name skips them): the refusal
  * names each with its error, so the answer is to fix the file, not "not found" (#2302).
  */
-async function changesetNotFound(manager: StagingAreaManager, id: string): Promise<CLIError> {
+export async function changesetNotFound(manager: StagingAreaManager, id: string): Promise<CLIError> {
   const { unreadable } = await manager.listWithProblems().catch(() => ({ unreadable: [] as { id: string; error: string }[] }));
   if (unreadable.length > 0) {
     return new CLIError(
@@ -151,6 +151,22 @@ export async function assertChangesetsExist(rootPath: string | undefined, names:
   for (const name of wanted) {
     if (!(await manager.load(name))) throw await changesetNotFound(manager, name);
   }
+}
+
+/**
+ * The names (of those given) that no changeset of this checkout has, read from its changeset folder
+ * alone like assertChangesetsExist. For a call that may find them in the project's other checkouts
+ * (changeset_overlaps, #2409) instead of refusing.
+ */
+export async function missingChangesets(rootPath: string | undefined, names: ReadonlyArray<string | undefined>): Promise<string[]> {
+  const wanted = [...new Set(names.filter((n): n is string => typeof n === "string" && n.length > 0))];
+  if (wanted.length === 0) return [];
+  const root = await writeLockRoot(rootPath);
+  if (!existsSync(path.join(root, "documentation-robotics"))) return [];
+  const manager = new StagingAreaManager(root);
+  const missing: string[] = [];
+  for (const name of wanted) if (!(await manager.load(name))) missing.push(name);
+  return missing;
 }
 
 /** Loads a changeset by id or name, or the active one when none is named. */

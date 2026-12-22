@@ -20560,7 +20560,7 @@ application.applicationfunction.match-sibling-plans:
   type: applicationfunction
   layer_id: application
   name: matchSiblingPlans
-  description: Flags sibling plans whose name, cited issue or intent looks like a new plan's.
+  description: "Flags sibling plans that look like a new plan's work, saying which text matched: the same issue (named in the plans' names, branches, titles or closing lines, never in any #n of the intent), a similar name, a similar intent. Skips records and plans that already landed (#2366)."
   source_reference:
     provenance: extracted
     locations:
@@ -20568,8 +20568,8 @@ application.applicationfunction.match-sibling-plans:
         symbol: matchSiblingPlans
   metadata:
     created_at: 2026-11-26T14:32:37.975Z
-    updated_at: 2026-11-26T14:32:37.975Z
-    version: 1
+    updated_at: 2026-12-22T22:13:43.167Z
+    version: 2
 application.applicationfunction.mcnemar:
   id: fa870525-22a7-4b17-b7a6-438c769c4144
   path: application.applicationfunction.mcnemar
@@ -25270,6 +25270,35 @@ application.applicationfunction.plan-holds-suggestions:
     created_at: 2026-12-13T19:15:36.020Z
     updated_at: 2026-12-13T19:15:36.020Z
     version: 1
+application.applicationfunction.plan-landed-signal:
+  id: 8dae0f1e-3e02-459f-a518-afde64fdf1c0
+  path: application.applicationfunction.plan-landed-signal
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: planLandedSignal
+  description: "Whether a sibling plan has already landed (#2024), from two signals read apart: its name is in a landing record (the base branch's landings, the asking checkout's or the holder's; a landing with no readable time, or older than the plan, is not counted: it may be an earlier plan of the same name), or its branch is merged into the base (tip in the base, a commit of the branch made after the plan was staged per its reflog that the base holds, and the plan folder not in the base; git is asked once per branch in a listing). ProjectRegistry.siblingPlans joins them in landedReason and sets SiblingPlan.landed, in words; matchSiblingPlans skips such plans. The reason names what was read; the agent judges whether the plan's work went with it."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/sibling-plans.ts
+        symbol: landedByRecord
+      - file: cli/src/core/sibling-plans.ts
+        symbol: landedByBranch
+      - file: cli/src/core/landings.ts
+        symbol: readLandedNames
+      - file: cli/src/core/landings.ts
+        symbol: landedFromFileNames
+      - file: cli/src/core/landings.ts
+        symbol: landingSlug
+      - file: cli/src/core/project-registry.ts
+        symbol: ProjectRegistry.landedReason
+      - file: cli/src/core/project-registry.ts
+        symbol: ProjectRegistry.siblingPlans
+  metadata:
+    created_at: 2026-12-22T21:25:55.424Z
+    updated_at: 2026-12-22T22:27:31.019Z
+    version: 2
 application.applicationfunction.plan-layer-files:
   id: 4442990b-70b7-4b78-b572-966c4e7e532f
   path: application.applicationfunction.plan-layer-files
@@ -33087,6 +33116,44 @@ application.applicationfunction.shutdown-telemetry:
     created_at: 2026-11-20T15:07:40.543Z
     updated_at: 2026-11-20T15:07:40.543Z
     version: 1
+application.applicationfunction.sibling-changeset-loader:
+  id: 4a450b27-a26c-4778-bb11-215b681a75fc
+  path: application.applicationfunction.sibling-changeset-loader
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: siblingChangesetLoader
+  description: Loads a sibling plan's changeset from the checkout that holds it, so changeset_overlaps compares the plans changeset_create lists, worktrees included (#2409).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/sibling-plans.ts
+        symbol: collectSiblingChangesets
+      - file: cli/src/core/project-registry.ts
+        symbol: ProjectRegistry.siblingChangeset
+      - file: cli/src/mcp/tools/changeset-shared.ts
+        symbol: missingChangesets
+      - file: cli/src/mcp/tools/sibling-plans.ts
+        symbol: findSiblingPlan
+  accepted_gaps:
+    - direction: outgoing
+      predicate: depends-on
+      other_spec_node_id: application.applicationfunction
+      reason: The loader reads sibling plans through ProjectRegistry.siblingChangeset and StagedChangesetStorage; those are not modelled as separate functions, so there is no function for it to depend on.
+      decided_by: agent
+      decided_at: 2026-12-22T21:54:07.490Z
+      changeset: changeset-1797974739906-vaatu75py
+    - direction: incoming
+      predicate: depends-on
+      other_spec_node_id: application.applicationfunction
+      reason: Only the changeset_overlaps handler uses the loader, and that is modelled as an application service that it realizes, not as a function that depends on it.
+      decided_by: agent
+      decided_at: 2026-12-22T21:54:09.832Z
+      changeset: changeset-1797974739906-vaatu75py
+  metadata:
+    created_at: 2026-12-22T21:25:55.424Z
+    updated_at: 2026-12-22T22:27:31.019Z
+    version: 2
 application.applicationfunction.sibling-plan-fields:
   id: bcdb5b28-4927-428b-a775-6595fa1e3134
   path: application.applicationfunction.sibling-plan-fields
@@ -33111,7 +33178,7 @@ application.applicationfunction.sibling-plans-warning:
   type: applicationfunction
   layer_id: application
   name: siblingPlansWarning
-  description: A section's sentence, or what to do about it, for the agent planning here.
+  description: A section's sentence, or what to do about it, for the agent planning here. Names what matched and why, so the agent can judge it, and points at changeset_overlaps to compare staged elements.
   source_reference:
     provenance: extracted
     locations:
@@ -33119,8 +33186,8 @@ application.applicationfunction.sibling-plans-warning:
         symbol: siblingPlansWarning
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
+    updated_at: 2026-12-22T22:13:43.167Z
+    version: 2
 application.applicationfunction.side-cost:
   id: 443fecd8-953c-4229-b114-d745cb32fabd
   path: application.applicationfunction.side-cost

@@ -1,0 +1,17 @@
+id: changeset-1797977868792-5wkufakyv
+name: close-model-gaps-pr-2482
+description: |-
+  Close the model gaps found reviewing PR #2482 (sibling plans read as they are).
+
+  **In scope**
+  - `application.applicationfunction.plan-landed-signal`: description states the staleness and reflog conditions; source locations add `landedFromFileNames`, `landingSlug` and `ProjectRegistry.landedReason`
+  - `application.applicationservice.changeset-overlaps-handler`: description names `inOtherCheckouts`, `leftOut`, `siblingPlansNotRead` and the by-name lookup in other checkouts; it accesses `data-model.objectschema.sibling-plan`
+
+  **Done when** the model says what the PR built.
+created: 2026-12-22T22:17:48.860Z
+modified: 2026-12-22T22:27:32.791Z
+status: committed
+baseSnapshot: v2:sha256:1464b76072a6922b9853c4cd9604dc566c07257aba885b254b4ea459b6f6348d
+origin:
+  kind: plan
+purpose: plan
