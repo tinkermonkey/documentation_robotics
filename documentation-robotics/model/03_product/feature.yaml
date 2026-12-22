@@ -853,6 +853,27 @@ product.feature.project-status:
     created_at: 2026-11-09T22:04:38.150Z
     updated_at: 2026-11-09T22:04:38.150Z
     version: 1
+product.feature.relayout-only-upgrade:
+  id: c55b3606-9b55-4068-832c-6f843a7eaf21
+  path: product.feature.relayout-only-upgrade
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Relayout-only upgrade
+  description: "dr upgrade --relayout-only (project_upgrade relayoutOnly) sorts and lays out the model's element files at the spec the model is on and writes nothing else: no spec migration, spec reference, relationships.yaml or files outside the model. A model that is invalid or far behind the spec takes the sorted layout in a commit of its own, and the migration runs after it (#2346)."
+  attributes:
+    priority: high
+    status: delivered
+    documentation: "cli/src/core/upgrade-plan.ts (scanUpgrades relayoutOnly), cli/src/commands/upgrade.ts. Issue #2346."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/upgrade-plan.ts
+        symbol: planRelayout
+  metadata:
+    created_at: 2026-12-21T15:42:49.656Z
+    updated_at: 2026-12-21T15:42:49.656Z
+    version: 1
 product.feature.retire-cli-driven-extraction-guidance:
   id: 78179334-b0eb-4dbb-8254-a6f05aa9aa37
   path: product.feature.retire-cli-driven-extraction-guidance
@@ -1163,15 +1184,15 @@ product.feature.upgrade-plan-outside-the-model:
   type: feature
   layer_id: product
   name: Upgrade plan outside the model
-  description: "The upgrade plan and dry run list every file the run touches outside documentation-robotics/model/, by group: spec reference, each installed integration's files, layer reports, .gitignore and .prettierignore lines, git's index. The dry run rehearses the model step on a copy and names the model files it would write. --model-only (modelOnly) leaves the rest alone. Leftovers of older integration layouts (names an earlier dr installed) are listed and removed only when chosen. Long lists give their totals; --full (detail: full) lists all."
+  description: "The upgrade plan and dry run list every file the run touches outside documentation-robotics/model/, by group: spec reference, each installed integration's files, layer reports, .gitignore and .prettierignore lines, git's index. The dry run rehearses the model step on a copy and names the model files it would write. --model-only (modelOnly) writes inside the model only (#2345): it leaves the reports, .gitattributes, the merge driver and every new changeset alone (the dropped relationships and the values left empty are listed instead of recorded), and the dry run, which runs the same options, lists what it leaves alone. Leftovers of older integration layouts (names an earlier dr installed) are listed and removed only when chosen. Long lists give their totals; --full (detail: full) lists all."
   attributes:
     priority: high
     status: delivered
     documentation: "cli/src/core/upgrade-outside-model.ts, upgrade-rehearsal.ts, cli/src/integrations/shipped-entries.ts. Issue #1165."
   metadata:
     created_at: 2026-11-20T18:10:01.969Z
-    updated_at: 2026-11-20T18:10:01.969Z
-    version: 1
+    updated_at: 2026-12-22T00:56:18.784Z
+    version: 2
 product.feature.verify-the-model-against-the-code:
   id: 0ad07fb2-890e-4594-83ed-35f12879c35f
   path: product.feature.verify-the-model-against-the-code

@@ -327,7 +327,18 @@ const upgradeInputSchema = {
     .boolean()
     .optional()
     .describe(
-      "Only with apply: true. Upgrade the model and the per-checkout spec reference and nothing else: no .gitignore or .prettierignore lines, no merge driver."
+      "Upgrade the model and the per-checkout spec reference and nothing else, previewed and applied alike: no .gitignore or " +
+        ".prettierignore lines, no merge driver or .gitattributes, no generated reports removed, and no new changeset (the " +
+        "dropped relationships and the values left empty are in the answer instead of a drop record and a fills changeset). " +
+        "Staged changesets in step with the model are still re-baselined (their metadata.yaml)."
+    ),
+  relayoutOnly: z
+    .boolean()
+    .optional()
+    .describe(
+      "Only the relayout (relayout: true), at the spec the model is on: no spec migration, spec reference, relationships.yaml " +
+        "rewrite or anything outside the model's element files. For a model that is invalid or far behind the spec, so its files " +
+        "are sorted before the migration, in a commit of their own. Implies modelOnly."
     ),
   upgradeIntegrations: z
     .boolean()
@@ -662,8 +673,9 @@ function unfilledReport(unfilled: UnfilledRequired[] | undefined) {
 }
 
 /** upgradeModel's options for a scanned model action. */
-function modelUpgradeOptions(action: UpgradeAction, force: boolean): ModelUpgradeOptions {
+function modelUpgradeOptions(action: UpgradeAction, force: boolean, modelOnly = false): ModelUpgradeOptions {
   return {
+    ...(modelOnly ? { modelOnly: true } : {}),
     fromVersion: action.fromVersion!,
     toVersion: action.toVersion,
     // As `dr upgrade --force`: skip migration validation
@@ -678,11 +690,11 @@ function modelUpgradeOptions(action: UpgradeAction, force: boolean): ModelUpgrad
  * the changeset files, the validation errors the upgraded model would have, the values it would
  * derive and the required attributes it would leave empty.
  */
-async function rehearsalReport(projectRoot: string, scan: UpgradeScan, force: boolean) {
+async function rehearsalReport(projectRoot: string, scan: UpgradeScan, force: boolean, modelOnly = false) {
   const action = scan.actions.find((candidate) => candidate.type === "model");
   if (!action) return {};
   try {
-    const { result, modelFiles, otherFiles } = await rehearseModelUpgrade(projectRoot, modelUpgradeOptions(action, force));
+    const { result, modelFiles, otherFiles } = await rehearseModelUpgrade(projectRoot, modelUpgradeOptions(action, force, modelOnly));
     const errors = result.validationErrors;
     return {
       migration: migrationKindReport(scan, modelFiles, otherFiles),
@@ -1223,7 +1235,8 @@ export async function projectUpgradeHandler(args: ProjectUpgradeArgs): Promise<C
   return callDetail.run({ full: args.detail === "full", apply: args.apply === true }, () => runProjectUpgrade(args));
 }
 
-async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResult> {
+async function runProjectUpgrade(given: ProjectUpgradeArgs): Promise<CallToolResult> {
+  const args: ProjectUpgradeArgs = given.relayoutOnly ? { ...given, modelOnly: true, relayout: true } : given;
   return runTool(() => withConsoleOnStderr(() => lockedWhenApplying(args, async () => {
     if (args.force && !args.apply) {
       throw new CLIError("force is only used together with apply: true", ErrorCategory.USER, [
@@ -1239,7 +1252,13 @@ async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResu
     }
     const projectRoot = await upgradeRoot(args.rootPath);
     const force = args.force === true;
-    const scan = await scanUpgrades(projectRoot, { targetBundledSpec: true, force, relayout: args.relayout === true });
+    const scan = await scanUpgrades(projectRoot, {
+      targetBundledSpec: true,
+      force,
+      relayout: args.relayout === true,
+      relayoutOnly: args.relayoutOnly === true,
+      modelOnly: args.modelOnly === true,
+    });
     const relayoutPending = relayoutReport(scan);
 
     // A manifest with no spec_version is read as 0.6.0 (scan.model.assumed), so only a project
@@ -1352,7 +1371,13 @@ async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResu
         status: "up-to-date",
         rootPath: projectRoot,
         ...versions(scan),
-        message: `The model is at spec v${specVersion}, the version this dr carries. Nothing to upgrade.`,
+        message: args.relayoutOnly
+          ? `Nothing to sort or lay out: the element files are in dr's layout. relayoutOnly leaves the spec migration alone${
+              scan.model?.state === "found" && scan.model.specVersion !== scan.model.targetSpecVersion
+                ? `; the model is at spec v${scan.model.specVersion} and this dr carries v${scan.model.targetSpecVersion}, so a migration is still pending`
+                : ""
+            }.`
+          : `The model is at spec v${specVersion}, the version this dr carries. Nothing to upgrade.`,
         ...gitignore,
         ...prettierignore,
         ...mergeDriver,
@@ -1386,7 +1411,7 @@ async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResu
     if (!args.apply) {
       const catalog = await previewCatalog(projectRoot, scan);
       const rehearsal: Awaited<ReturnType<typeof rehearsalReport>> & { migration?: { kind: string } } =
-        await rehearsalReport(projectRoot, scan, force);
+        await rehearsalReport(projectRoot, scan, force, args.modelOnly === true);
       const errors = [...new Set([...checkErrors, ...catalog.errors])];
       return jsonResult(
         {
@@ -1396,10 +1421,21 @@ async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResu
           steps: scan.steps,
           actions: scan.actions.map(actionSummary),
           ...catalogReport(catalog.details, errors),
-          ...dropRecordReport(await previewDropRecord(projectRoot, scan, catalog.details).catch(() => undefined), false),
+          // modelOnly records no changeset, so the preview names none: the drops are in catalogReport (#2345)
+          ...(args.modelOnly
+            ? {}
+            : dropRecordReport(await previewDropRecord(projectRoot, scan, catalog.details).catch(() => undefined), false)),
           ...(await wouldOrphan(projectRoot, catalog.details)),
           ...rehearsal,
           ...relayoutPending,
+          ...(scan.leftAloneReports?.length
+            ? {
+                leftAlone: {
+                  reports: scan.leftAloneReports,
+                  note: "modelOnly leaves the generated README and layer reports alone; applying without it removes them.",
+                },
+              }
+            : {}),
           ...(await outsideModelReport(projectRoot, scan)),
           ...(await integrationsReport(projectRoot, { upgrade: upgradesIntegrations(args) })),
           next:
@@ -1443,7 +1479,7 @@ async function runProjectUpgrade(args: ProjectUpgradeArgs): Promise<CallToolResu
               const relayout = await relayoutModelFiles(projectRoot);
               applied.push({ ...actionSummary(action), files: relayout.files.length });
             } else if (action.type === "model") {
-              const result = await upgradeModel(projectRoot, modelUpgradeOptions(action, force));
+              const result = await upgradeModel(projectRoot, modelUpgradeOptions(action, force, args.modelOnly === true));
               modelResult = result;
               changesets = result.changesets;
               dropRecord = result.dropRecord;

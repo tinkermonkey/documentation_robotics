@@ -15,6 +15,7 @@
  * are staged in another, for review (upgrade-fills.ts).
  */
 
+import { withoutMergeRuleWrites } from "./git-attributes.js";
 import { readdir } from "fs/promises";
 import { Model } from "./model.js";
 import { MigrationRegistry, type ApplyMigrationsResult } from "./migration-registry.js";
@@ -53,6 +54,13 @@ export interface ModelUpgradeOptions {
    * changeset for review (default true). Never done when the spec version doesn't change.
    */
   stageFills?: boolean;
+  /**
+   * Write inside the model only (#2345): no drop record or fills changeset (new folders under
+   * changesets/), and no `.gitattributes` or merge driver set up on the way. The dropped relationships
+   * and the values left empty are in the result, for the caller to list. Staged changesets in step are
+   * still re-baselined, which rewrites their own metadata.yaml.
+   */
+  modelOnly?: boolean;
 }
 
 /** A staged changeset, by directory id and name */
@@ -122,6 +130,10 @@ export async function upgradeModel(
   startPath: string,
   options: ModelUpgradeOptions
 ): Promise<ModelUpgradeResult> {
+  return options.modelOnly ? withoutMergeRuleWrites(() => upgradeModelFiles(startPath, options)) : upgradeModelFiles(startPath, options);
+}
+
+async function upgradeModelFiles(startPath: string, options: ModelUpgradeOptions): Promise<ModelUpgradeResult> {
   // Load every layer, as `dr changeset commit` does before it checks for drift
   const model = await Model.load(startPath, { lazyLoad: false });
   const baselines = await captureChangesetBaselines(model);
@@ -169,8 +181,8 @@ export async function upgradeModel(
   }
 
   const changesets = await rebaselineChangesets(startPath, baselines);
-  const dropRecord = await recordDrops(model.rootPath, options, droppedByMigration(migration));
-  const filled = await fillRequired(model.rootPath, options);
+  const dropRecord = options.modelOnly ? undefined : await recordDrops(model.rootPath, options, droppedByMigration(migration));
+  const filled = await fillRequired(model.rootPath, options.modelOnly ? { ...options, stageFills: false } : options);
   return { migration, changesets, ...(dropRecord ? { dropRecord } : {}), ...filled };
 }
 

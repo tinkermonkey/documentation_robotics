@@ -237,7 +237,9 @@ with the file's name. `project_upgrade` with `relayout: true` (`dr upgrade
 --relayout`) does that, as a step of its own to commit apart: it sorts each file's entries and lays
 them out as dr writes them, data unchanged (#1439). Without it an upgrade only counts the files
 (`relayout`, with `unsorted` for the ones out of order), and `project_status` says how many are not
-in id order (`model.layout`).
+in id order (`model.layout`). `dr upgrade --relayout-only` (`relayoutOnly: true`) does the sort and
+nothing else, so a model with a spec migration pending can be laid out first and the migration
+reviewed as a diff of its own (#2346).
 
 ### What an upgrade drops
 
@@ -264,6 +266,13 @@ cs-177ff609-...`). A staged add the upgrade removed from another changeset is re
   reader's call. `dr upgrade --dry-run` prints the same list and the name of the changeset it would
   write; `project_upgrade` returns both as `dropRecord` (`changeset`, `relationships`, `routes`),
   in the preview and in the applied result.
+- **`--model-only`.** The upgrade then writes inside `documentation-robotics/model/` only: no record
+  changeset, no fills changeset, no `.gitattributes` or merge driver, and the generated README and
+  `reports/` are left alone (the dry run lists them as left alone). The drops and rewrites are
+  listed in the output instead of recorded (#2345).
+- **Every change is listed.** The dry run and the run print one line per relationship the migration
+  rewrites (`rewritten <old> to <new>`, with the catalog rule), drops as a duplicate of one it
+  keeps, or drops with no replacement, so the counts before and after reconcile (#2346).
 - **It never lands.** `actions` is `discard` only, base drift is `not-applicable`, and it cannot be
   made active: `dr changeset activate` and `changeset_activate` refuse it, so nothing is staged
   into a changeset that could never land. Later migrations leave it alone, and the upgrade does not re-baseline it. If its

@@ -1026,7 +1026,9 @@ program
   .option("--force", "Force all upgrades regardless of current versions; skips migration validation")
   .option(
     "--model-only",
-    "Upgrade the model and the per-checkout spec reference only: no integration files, reports or ignore-file lines"
+    "Upgrade the model and the per-checkout spec reference only: no integration files, no report removal, no ignore-file " +
+      "lines, no .gitattributes or merge driver, and no new changeset (the dropped relationships and the values left empty " +
+      "are listed instead). Staged changesets in step with the model are still re-baselined"
   )
   .addOption(
     new Option(
@@ -1044,6 +1046,11 @@ program
     "Also sort the model files whose entries are not in id order, and lay out the ones an earlier dr wrote (long " +
       "strings folded at 80 columns), as this dr writes them, data unchanged"
   )
+  .option(
+    "--relayout-only",
+    "Only sort the model files and lay them out (as --relayout), at the spec the model is on: no spec migration, " +
+      "no spec reference, nothing else is written. For a model that is invalid or far behind the spec"
+  )
   .addHelpText(
     "after",
     `
@@ -1054,6 +1061,7 @@ Examples:
   $ dr upgrade --yes        # Upgrade without prompting
   $ dr upgrade --model-only # Migrate the model; leave integrations, reports and ignore files alone
   $ dr upgrade --relayout   # Also sort the model files and lay them out as this dr writes them (commit it on its own)
+  $ dr upgrade --relayout-only  # Sort and lay out the model files only, without the spec migration
   $ dr upgrade --force      # Force all upgrades, ignoring version checks`
   )
   .action(async (options) => {
@@ -1066,6 +1074,7 @@ Examples:
       removeStale: options.removeStale,
       full: options.full,
       relayout: options.relayout,
+      relayoutOnly: options.relayoutOnly,
     });
   });
 

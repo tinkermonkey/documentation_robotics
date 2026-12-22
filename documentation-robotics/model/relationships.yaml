@@ -32367,6 +32367,23 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.relationship-change-line
+  target: data-model.objectschema.relationship-rewrite-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.relationship-change-line
+  target: application.applicationservice.upgrade-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.relationship-change-line
+  target: motivation.requirement.an-upgrade-changes-only-what-it-says
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.relationship-classifier-analyze-patterns
   target: data-model.objectschema.classified-relationship
   predicate: accesses
@@ -41226,6 +41243,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.upgrade-model
+  target: application.applicationfunction.without-merge-rule-writes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.upgrade-model
   target: application.applicationservice.upgrade-command
   predicate: realizes
   layer: application
@@ -43130,6 +43152,17 @@
   category: structural
 - source: application.applicationfunction.with-writing-tool
   target: motivation.requirement.a-session-whose-dr-process-predates-a-cli-upgrade-keeps-working
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.without-merge-rule-writes
+  target: application.applicationservice.upgrade-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.without-merge-rule-writes
+  target: motivation.requirement.an-upgrade-changes-only-what-it-says
   predicate: satisfies
   layer: application
   targetLayer: motivation
@@ -45664,6 +45697,12 @@
   targetLayer: product
   category: structural
 - source: application.applicationservice.project-upgrade-handler
+  target: product.feature.relayout-only-upgrade
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
+- source: application.applicationservice.project-upgrade-handler
   target: product.feature.tracked-dot-dr-decision
   predicate: realizes
   layer: application
@@ -46222,6 +46261,12 @@
   category: structural
 - source: application.applicationservice.upgrade-command
   target: product.feature.model-upgrade
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
+- source: application.applicationservice.upgrade-command
+  target: product.feature.relayout-only-upgrade
   predicate: realizes
   layer: application
   targetLayer: product
@@ -48207,6 +48252,21 @@
   layer: product
   category: structural
 - source: product.feature.project-status
+  target: product.persona.project-maintainer
+  predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.relayout-only-upgrade
+  target: product.feature.model-upgrade
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: product.feature.relayout-only-upgrade
+  target: product.softwarecapability.spec-migration
+  predicate: realizes
+  layer: product
+  category: structural
+- source: product.feature.relayout-only-upgrade
   target: product.persona.project-maintainer
   predicate: serves
   layer: product
@@ -72818,6 +72878,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.dr-upgrade-model-only-writes-inside-the-model-only-2345-leaves-the-generated-reports-gitattributes-1f91873b
+  target: application.applicationservice.upgrade-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-upgrade-model-only-writes-inside-the-model-only-2345-without-model-only-still-removes-the-def6fb37
+  target: application.applicationservice.upgrade-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-upgrade-relayout-only-sorts-the-models-files-without-the-spec-migration-2346-says-there-is-5ff58e8a
+  target: application.applicationservice.upgrade-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-upgrade-relayout-only-sorts-the-models-files-without-the-spec-migration-2346-writes-only-the-e72fd0bd
+  target: application.applicationservice.upgrade-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.dr-validate-and-the-models-spec-version-1168-says-in-one-line-when-the-model-is-behind-and-how-to-04e8d3c3
   target: application.applicationfunction.model-spec-standing
   predicate: tests
@@ -86444,6 +86528,12 @@
   layer: testing
   targetLayer: product
   category: structural
+- source: testing.testcasesketch.project-upgrade-model-only-2345-previews-no-drop-record-changeset-and-an-apply-writes-no-changeset-0bdf0296
+  target: application.applicationservice.project-upgrade-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.project-upgrade-over-mcp-gives-a-model-already-at-the-current-spec-the-prettierignore-entry-the-bd5fc796
   target: application.applicationservice.project-upgrade-handler
   predicate: tests
@@ -86553,6 +86643,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.project-upgrade-previews-the-whole-version-path-marking-the-steps-that-rewrite-the-catalog
+  target: application.applicationservice.project-upgrade-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-upgrade-relayout-only-2346-does-not-say-the-model-is-on-the-spec-this-dr-carries-when-a-c68b4345
   target: application.applicationservice.project-upgrade-handler
   predicate: tests
   layer: testing
@@ -88120,6 +88216,18 @@
   category: structural
 - source: testing.testcasesketch.relationship-catalog-migration-of-staged-changesets-0-9-0-0-10-0-drops-staged-adds-that-become-95c1b705
   target: application.applicationfunction.staging-area-manager-stage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.relationship-change-line-2346-names-the-new-relationship-and-the-rule-of-a-rewrite
+  target: application.applicationfunction.relationship-change-line
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.relationship-change-line-2346-says-a-duplicate-is-now-the-same-as-the-one-kept-and-a-drop-has-no-cef93bdc
+  target: application.applicationfunction.relationship-change-line
   predicate: tests
   layer: testing
   targetLayer: application
@@ -90004,6 +90112,18 @@
   category: structural
 - source: testing.testcasesketch.scan-outside-model-1165-has-nothing-to-list-for-a-project-where-it-is-all-in-place
   target: application.applicationfunction.touches-outside-model
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.scan-upgrades-with-model-only-2345-plans-the-report-removal-without-it-and-lists-the-reports-as-2b383bee
+  target: application.applicationfunction.scan-upgrades
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.scan-upgrades-with-relayout-only-2346-plans-only-the-relayout-though-a-spec-migration-and-the-bb13694d
+  target: application.applicationfunction.scan-upgrades
   predicate: tests
   layer: testing
   targetLayer: application
@@ -99826,6 +99946,18 @@
   category: structural
 - source: testing.testcasesketch.without-a-base-index-a-changed-hash-warns-also-when-nothing-overlaps-the-two-cant-be-told-apart-and-4427c645
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.without-merge-rule-writes-2345-sets-up-no-gitattributes-inside-it-and-does-outside-it
+  target: application.applicationfunction.ensure-merge-rules-for-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.without-merge-rule-writes-2345-sets-up-no-gitattributes-inside-it-and-does-outside-it
+  target: application.applicationfunction.without-merge-rule-writes
   predicate: tests
   layer: testing
   targetLayer: application

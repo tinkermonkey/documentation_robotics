@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797900770522-1178iqry1",
+  "changesetName": "asbuilt-upgrade-model-only-and-relayout-only",
+  "gitHead": "ae5c90ad2dcb70ab21c4db0b6783a492988fa211",
+  "since": "origin/main",
+  "base": "6a3930947275326afbb0117c98f0e60392a1b0bc",
+  "layers": null,
+  "writtenAt": "2026-12-22T00:54:51.586Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.relationship-change-line",
+      "file": "cli/src/commands/upgrade.ts",
+      "symbol": "relationshipChangeLine",
+      "name": "relationshipChangeLine",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.without-merge-rule-writes",
+      "file": "cli/src/core/git-attributes.ts",
+      "symbol": "withoutMergeRuleWrites",
+      "name": "withoutMergeRuleWrites",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-model-only-writes-inside-the-model-only-2345-leaves-the-generated-reports-gitattributes-1f91873b",
+      "file": "cli/tests/integration/upgrade-model-only-relayout-only.test.ts",
+      "symbol": "dr upgrade --model-only writes inside the model only (#2345) > leaves the generated reports, .gitattributes and changesets alone, and lists what it dropped or rewrote",
+      "name": "dr upgrade --model-only writes inside the model only (#2345) > leaves the generated reports, .gitattributes and changesets alone, and lists what it dropped or rewrote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-model-only-writes-inside-the-model-only-2345-without-model-only-still-removes-the-def6fb37",
+      "file": "cli/tests/integration/upgrade-model-only-relayout-only.test.ts",
+      "symbol": "dr upgrade --model-only writes inside the model only (#2345) > without --model-only still removes the reports and records the drops, as before",
+      "name": "dr upgrade --model-only writes inside the model only (#2345) > without --model-only still removes the reports and records the drops, as before",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-relayout-only-sorts-the-models-files-without-the-spec-migration-2346-says-there-is-5ff58e8a",
+      "file": "cli/tests/integration/upgrade-model-only-relayout-only.test.ts",
+      "symbol": "dr upgrade --relayout-only sorts the model's files without the spec migration (#2346) > says there is nothing to sort when the files are in dr's layout",
+      "name": "dr upgrade --relayout-only sorts the model's files without the spec migration (#2346) > says there is nothing to sort when the files are in dr's layout",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-relayout-only-sorts-the-models-files-without-the-spec-migration-2346-writes-only-the-e72fd0bd",
+      "file": "cli/tests/integration/upgrade-model-only-relayout-only.test.ts",
+      "symbol": "dr upgrade --relayout-only sorts the model's files without the spec migration (#2346) > writes only the unsorted element files, leaving the migration, the manifest and everything else pending",
+      "name": "dr upgrade --relayout-only sorts the model's files without the spec migration (#2346) > writes only the unsorted element files, leaving the migration, the manifest and everything else pending",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.relationship-change-line-2346-names-the-new-relationship-and-the-rule-of-a-rewrite",
+      "file": "cli/tests/integration/upgrade-model-only-scan.test.ts",
+      "symbol": "relationshipChangeLine (#2346) > names the new relationship and the rule of a rewrite",
+      "name": "relationshipChangeLine (#2346) > names the new relationship and the rule of a rewrite",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.relationship-change-line-2346-says-a-duplicate-is-now-the-same-as-the-one-kept-and-a-drop-has-no-cef93bdc",
+      "file": "cli/tests/integration/upgrade-model-only-scan.test.ts",
+      "symbol": "relationshipChangeLine (#2346) > says a duplicate is now the same as the one kept, and a drop has no replacement",
+      "name": "relationshipChangeLine (#2346) > says a duplicate is now the same as the one kept, and a drop has no replacement",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.scan-upgrades-with-model-only-2345-plans-the-report-removal-without-it-and-lists-the-reports-as-2b383bee",
+      "file": "cli/tests/integration/upgrade-model-only-scan.test.ts",
+      "symbol": "scanUpgrades with modelOnly (#2345) > plans the report removal without it, and lists the reports as left alone with it",
+      "name": "scanUpgrades with modelOnly (#2345) > plans the report removal without it, and lists the reports as left alone with it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.scan-upgrades-with-relayout-only-2346-plans-only-the-relayout-though-a-spec-migration-and-the-bb13694d",
+      "file": "cli/tests/integration/upgrade-model-only-scan.test.ts",
+      "symbol": "scanUpgrades with relayoutOnly (#2346) > plans only the relayout, though a spec migration and the reports are pending",
+      "name": "scanUpgrades with relayoutOnly (#2346) > plans only the relayout, though a spec migration and the reports are pending",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.without-merge-rule-writes-2345-sets-up-no-gitattributes-inside-it-and-does-outside-it",
+      "file": "cli/tests/integration/upgrade-model-only-scan.test.ts",
+      "symbol": "withoutMergeRuleWrites (#2345) > sets up no .gitattributes inside it, and does outside it",
+      "name": "withoutMergeRuleWrites (#2345) > sets up no .gitattributes inside it, and does outside it",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.ensure-merge-rules-for-write::depends-on::application.applicationfunction.ensure-changeset-merge-rule",
+    "application.applicationfunction.ensure-merge-rules-for-write::depends-on::application.applicationfunction.log-debug"
+  ],
+  "suggestedDeletes": []
+}

@@ -1,0 +1,14 @@
+id: changeset-1797900770522-1178iqry1
+name: asbuilt-upgrade-model-only-and-relayout-only
+description: "As built: dr upgrade --model-only writes inside the model only, --relayout-only, and the migration lists every relationship change (#2345, #2346)."
+created: 2026-12-22T00:52:50.568Z
+modified: 2026-12-22T00:56:24.869Z
+status: recorded
+baseSnapshot: v2:sha256:3b49dbab339a1df6b4c29ca1904335c434f90f91275a4666f54af9b841771efe
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797865376989-064zajv7e
+scope:
+  since: origin/main
+  codeCommit: ae5c90ad2dcb70ab21c4db0b6783a492988fa211

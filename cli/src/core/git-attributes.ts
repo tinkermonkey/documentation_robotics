@@ -27,6 +27,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { AsyncLocalStorage } from "node:async_hooks";
 import path from "node:path";
 import { logDebug } from "../utils/globals.js";
 
@@ -191,6 +192,18 @@ export async function ensureModelMergeDriver(projectRoot: string): Promise<Model
 
 const registeredRoots = new Set<string>();
 
+/** False inside {@link withoutMergeRuleWrites}: a changeset write then keeps no merge rule in place. */
+const mergeRuleWrites = new AsyncLocalStorage<boolean>();
+
+/**
+ * Run fn with changeset writes leaving the merge rules alone: no `.gitattributes` is written under
+ * `documentation-robotics/` and no driver is registered in `.git/config`. `dr upgrade --model-only`
+ * promises to write inside the model only (#2345), and re-baselining a staged changeset is a write.
+ */
+export function withoutMergeRuleWrites<T>(fn: () => Promise<T>): Promise<T> {
+  return mergeRuleWrites.run(false, fn);
+}
+
 /**
  * {@link ensureModelMergeDriver} for the places that write on the way to something else (a changeset
  * write): it never throws, returns the failure for the caller to word, and skips the git calls once
@@ -213,6 +226,7 @@ export async function keepModelMergeDriver(projectRoot: string): Promise<{ error
  * and goes to the debug log.
  */
 export async function ensureMergeRulesForWrite(projectRoot: string): Promise<void> {
+  if (mergeRuleWrites.getStore() === false) return;
   await ensureChangesetMergeRule(projectRoot);
   const { error } = await keepModelMergeDriver(projectRoot);
   if (error) logDebug(`Registering the model merge driver failed (non-fatal): ${error}`);

@@ -106,6 +106,11 @@ export interface UpgradeOptions {
    * writes them, data unchanged, as a step of its own (#1439). Without it the plan only counts them.
    */
   relayout?: boolean;
+  /**
+   * Only the relayout, at the spec the model is on (#2346): no spec migration, spec reference or
+   * anything outside the model. Implies `relayout` and `modelOnly`.
+   */
+  relayoutOnly?: boolean;
 }
 
 /** -1, 0 or 1 as version a is older than, the same as, or newer than b (numeric dotted parts) */
@@ -188,7 +193,8 @@ interface OutsideContext {
   upToDate: string[];
 }
 
-export async function upgradeCommand(options: UpgradeOptions = {}): Promise<void> {
+export async function upgradeCommand(given: UpgradeOptions = {}): Promise<void> {
+  const options: UpgradeOptions = given.relayoutOnly ? { ...given, modelOnly: true, relayout: true } : given;
   const commandSpan = isTelemetryEnabled
     ? startSpan("upgrade.execute", {
         "upgrade.yes": options.yes || false,
@@ -228,7 +234,13 @@ export async function upgradeCommand(options: UpgradeOptions = {}): Promise<void
     try {
       // Target the spec this dr carries, so the model moves in the same run as a stale or
       // missing spec reference rather than on the next one
-      scan = await scanUpgrades(projectRoot, { force: options.force, targetBundledSpec: true, relayout: options.relayout });
+      scan = await scanUpgrades(projectRoot, {
+        force: options.force,
+        targetBundledSpec: true,
+        relayout: options.relayout,
+        relayoutOnly: options.relayoutOnly,
+        modelOnly: options.modelOnly,
+      });
     } catch (error) {
       // The spec reference or model manifest exists but is corrupted or unreadable
       if (error instanceof UpgradeScanError) {
@@ -323,11 +335,13 @@ export async function upgradeCommand(options: UpgradeOptions = {}): Promise<void
         commandSpan.setAttribute("upgrade.result", "up_to_date");
         commandSpan.setAttribute("upgrade.actions_count", 0);
       }
-      console.log(ansis.green("✓ Everything is up to date!\n"));
+      console.log(
+        ansis.green(options.relayoutOnly ? "✓ Nothing to sort or lay out: the model's element files are in dr's layout\n" : "✓ Everything is up to date!\n")
+      );
       console.log(ansis.dim(`  Spec reference: v${currentSpecVersion || bundledSpecVersion}`));
       console.log(ansis.dim(`  Model: v${modelSpecVersion}\n`));
       // Still due outside the model: ignore-file lines, reports, stale integration files
-      printOutsideModelPlan(context, options);
+      printOutsideModelPlan(context, options, scan);
       if (!options.dryRun && !options.modelOnly) {
         await applyOutsideModel(projectRoot, options, context);
         await printCommitHookNote(projectRoot, options);
@@ -383,6 +397,7 @@ function modelUpgradeOptions(action: UpgradeAction, options: UpgradeOptions): Mo
     ...(action.versionBumpOnly ? { versionBumpOnly: true } : {}),
     ...(action.catalogOnly ? { catalogOnly: true } : {}),
     validate: !options.force,
+    ...(options.modelOnly ? { modelOnly: true } : {}),
   };
 }
 
@@ -432,13 +447,13 @@ async function handleUpgrade(
   }
 
   // Every file outside the model the run would touch, before anything is written
-  printOutsideModelPlan(context, options);
+  printOutsideModelPlan(context, options, scan);
 
   // Before anything is written, say which relationships the migration would drop, and rehearse
   // the model step on a copy: the files it would write and what the model would still need
   const modelAction = actions.find((a) => a.type === "model");
   if (scan && modelAction && (options.dryRun || !options.yes)) {
-    await printDroppedRelationshipPreview(projectRoot, scan);
+    await printDroppedRelationshipPreview(projectRoot, scan, options.modelOnly === true);
     await printRehearsal(projectRoot, modelAction, options);
   }
 
@@ -541,7 +556,7 @@ async function handleUpgrade(
 
   // Drifted changesets lead the summary, where they can't be missed at the end of a long log
   printDriftedChangesets(modelResult?.changesets.drifted ?? []);
-  await printUpgradeOutcome(projectRoot);
+  await printUpgradeOutcome(projectRoot, options.relayoutOnly === true);
   if (!options.modelOnly) {
     await printCommitHookNote(projectRoot, options);
   }
@@ -596,14 +611,29 @@ function printFilesWritten(written: FilesChanged, options: UpgradeOptions): void
  * What the run touches outside the model, by group, before it writes: or, with --model-only,
  * what it leaves alone. Says nothing when there is nothing.
  */
-function printOutsideModelPlan(context: OutsideContext, options: UpgradeOptions): void {
+function printOutsideModelPlan(context: OutsideContext, options: UpgradeOptions, scan?: UpgradeScan): void {
   const { outside, integrations } = context;
-  if (!touchesOutsideModel(outside, integrations)) {
+
+  if (options.relayoutOnly) {
+    console.log(
+      ansis.dim(
+        "--relayout-only sorts and lays out the model's element files and writes nothing else: no spec migration, spec reference, " +
+          "relationships.yaml, reports or files outside the model.\n"
+      )
+    );
     return;
   }
 
   if (options.modelOnly) {
     const lines = outsideModelLines(outside, integrations, { skipped: true, full: options.full });
+    // What the migration would write beside the model is left alone too (#2345): the merge rules a
+    // changeset write sets up, the drop record and the fills changeset (listed instead), and the reports
+    const reports = scan?.leftAloneReports ?? [];
+    if (reports.length > 0) {
+      lines.push(
+        `  remove   ${reports.length} generated report file(s) under ${DR_FOLDER}/reports/ and ${DR_FOLDER}/README.md (dr reports regenerate writes them on request)`
+      );
+    }
     if (outside.specReference) {
       console.log(ansis.dim(`Spec reference: ${outside.specReference.description}`));
     }
@@ -611,7 +641,16 @@ function printOutsideModelPlan(context: OutsideContext, options: UpgradeOptions)
       console.log(ansis.bold("Left alone (--model-only); dr upgrade without it would change:"));
       lines.forEach((line) => console.log(ansis.dim(line)));
     }
-    console.log();
+    console.log(
+      ansis.dim(
+        "--model-only also writes no .gitattributes or merge driver and no new changeset: the relationships a migration drops and the " +
+          "values it leaves empty are listed in the output instead of recorded.\n"
+      )
+    );
+    return;
+  }
+
+  if (!touchesOutsideModel(outside, integrations)) {
     return;
   }
 
@@ -993,12 +1032,18 @@ function printFills(fills: UpgradeFills | undefined, options: UpgradeOptions, wo
  * Say where the upgrade left the model: at the spec version this dr carries, or not, in which
  * case the success line would mislead
  */
-async function printUpgradeOutcome(projectRoot: string): Promise<void> {
+async function printUpgradeOutcome(projectRoot: string, relayoutOnly = false): Promise<void> {
   const bundledSpecVersion = getCliBundledSpecVersion();
   const modelPath = await getModelPath(projectRoot);
   const modelSpecVersion = modelPath ? await getModelSpecVersion(modelPath).catch(() => null) : null;
 
-  if (!modelSpecVersion) {
+  if (relayoutOnly) {
+    console.log(
+      ansis.green(
+        `\n✓ Sorted and laid out the model's files; the model stays at spec v${modelSpecVersion ?? "(unknown)"}. Commit this on its own, then dr upgrade migrates it.\n`
+      )
+    );
+  } else if (!modelSpecVersion) {
     console.log(ansis.green("\n✓ All upgrades completed successfully!\n"));
   } else if (modelSpecVersion === bundledSpecVersion) {
     console.log(
@@ -1208,7 +1253,7 @@ function printStagedRetiredAttributeChanges(changes: unknown): void {
  * Before the upgrade runs: count the relationships the catalog migration would drop for want of
  * a replacement, by predicate and source and target type
  */
-async function printDroppedRelationshipPreview(projectRoot: string, scan: UpgradeScan): Promise<void> {
+async function printDroppedRelationshipPreview(projectRoot: string, scan: UpgradeScan, modelOnly = false): Promise<void> {
   const { details, errors } = await previewCatalog(projectRoot, scan);
   for (const error of errors) {
     console.log(ansis.yellow(`⚠ ${error}`));
@@ -1216,7 +1261,7 @@ async function printDroppedRelationshipPreview(projectRoot: string, scan: Upgrad
 
   const dropped = countDroppedRelationships(details.relationshipChanges);
   const stagedDropped = details.stagedRelationshipChanges.filter((change) => change.action === "dropped").length;
-  if (dropped.length === 0 && stagedDropped === 0) {
+  if (details.relationshipChanges.length === 0 && stagedDropped === 0) {
     return;
   }
 
@@ -1229,20 +1274,32 @@ async function printDroppedRelationshipPreview(projectRoot: string, scan: Upgrad
       console.log(ansis.dim(`   ${entry.count} × ${entry.sourceType} --[${entry.predicate}]--> ${entry.targetType}`));
     }
   }
+  if (details.relationshipChanges.length > 0) {
+    // Every one, with why: the model has fewer relationships afterwards (#2346), and the agent reviewing
+    // the upgrade decides about each. The totals above are the shape; these are the relationships.
+    console.log(
+      ansis.yellow(
+        `⚠ ${summarizeRelationshipChanges(details.relationshipChanges, "The migration would change the model's relationships")}; each one:`
+      )
+    );
+    printRelationshipChangeLines(details.relationshipChanges, "   ");
+  }
   if (stagedDropped > 0) {
     console.log(
       ansis.yellow(`⚠ The migration would drop ${stagedDropped} staged relationship change(s) that have no replacement in the catalog`)
     );
   }
   const record = await previewDropRecord(projectRoot, scan, details).catch(() => undefined);
-  if (record) {
+  if (record && !modelOnly) {
     console.log(
       ansis.dim(
         `   They would be recorded in a staged changeset, '${record.name}' (${record.count} relationship(s)), to review and restore from; it never lands`
       )
     );
-    printDropRoutes(record);
+  } else if (modelOnly) {
+    console.log(ansis.dim("   --model-only records none of this in a changeset: they are listed here and in the run's output"));
   }
+  if (record) printDropRoutes(record);
   console.log();
 }
 
@@ -1299,19 +1356,31 @@ function printRelationshipChanges(changes: unknown): void {
   const relationshipChanges = changes as RelationshipRewriteChange[];
 
   console.log(ansis.dim(`    ${summarizeRelationshipChanges(relationshipChanges)}`));
-  for (const change of relationshipChanges) {
-    if (change.action === "dropped-duplicate" && change.after) {
-      console.log(
-        ansis.dim(
-          `      dropped ${formatRelationship(change.before)} (now the same as ${formatRelationship(change.after)})`
-        )
-      );
-    } else if (change.action === "dropped") {
-      console.log(
-        ansis.dim(`      dropped ${formatRelationship(change.before)} (no replacement in the catalog)`)
-      );
-    }
+  printRelationshipChangeLines(relationshipChanges, "      ");
+}
+
+/**
+ * Every relationship a migration drops or rewrites, one line each with the reason, so the agent
+ * reviewing the upgrade can tell the migration's data changes from the layout (#2346). Nothing is
+ * left out or counted away: the list is as long as the changes.
+ */
+function printRelationshipChangeLines(changes: RelationshipRewriteChange[], indent: string): void {
+  for (const change of changes) {
+    console.log(ansis.dim(`${indent}${relationshipChangeLine(change)}`));
   }
+}
+
+/** One migration change to a relationship, with why */
+export function relationshipChangeLine(change: RelationshipRewriteChange): string {
+  const rules = change.rules.length > 0 ? `: ${change.rules.join("; ")}` : "";
+  if (change.action === "rewritten" && change.after) {
+    return `rewritten ${formatRelationship(change.before)} to ${formatRelationship(change.after)} (catalog rule${rules})`;
+  }
+  if (change.action === "dropped-duplicate" && change.after) {
+    return `dropped ${formatRelationship(change.before)} (now the same as ${formatRelationship(change.after)}${rules ? `; catalog rule${rules}` : ""})`;
+  }
+  const retired = change.dropped ? `its type ${change.dropped.type} is retired` : "its type is retired";
+  return `dropped ${formatRelationship(change.before)} (no replacement in the catalog: ${retired})`;
 }
 
 /**
