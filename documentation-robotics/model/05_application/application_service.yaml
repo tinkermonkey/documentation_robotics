@@ -671,7 +671,7 @@ application.applicationservice.changeset-overlaps-handler:
   type: applicationservice
   layer_id: application
   name: changesetOverlapsHandler
-  description: "The changeset_overlaps MCP tool: compares staged changesets with each other, paged with true totals."
+  description: "The changeset_overlaps MCP tool: compares staged changesets with each other, paged with true totals. Reads the plan set changeset_create lists as siblings: this checkout's plans and those in the project's other worktrees (#2409)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -681,8 +681,8 @@ application.applicationservice.changeset-overlaps-handler:
         symbol: changesetOverlapsHandler
   metadata:
     created_at: 2026-11-28T13:33:42.094Z
-    updated_at: 2026-11-28T13:33:42.094Z
-    version: 1
+    updated_at: 2026-12-22T22:13:43.167Z
+    version: 2
 application.applicationservice.changeset-preview-command:
   id: bb940ba9-867a-4ce4-92c6-2313d7dd2ae3
   path: application.applicationservice.changeset-preview-command

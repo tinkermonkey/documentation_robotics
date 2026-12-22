@@ -26447,6 +26447,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.match-sibling-plans
+  target: application.applicationfunction.plan-landed-signal
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.mcp-http-endpoint
   target: data-model.objectschema.ensure-central-server
   predicate: accesses
@@ -30899,6 +30904,12 @@
   target: application.applicationservice.model-add-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.plan-landed-signal
+  target: data-model.objectschema.sibling-plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.plan-layer-files
   target: motivation.requirement.an-upgrade-changes-only-what-it-says
@@ -38314,6 +38325,17 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.sibling-changeset-loader
+  target: data-model.objectschema.sibling-plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.sibling-changeset-loader
+  target: application.applicationservice.changeset-overlaps-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.sibling-plan-fields
   target: application.applicationfunction.listable-plans
