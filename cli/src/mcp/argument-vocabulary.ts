@@ -58,7 +58,8 @@ export function vocabularyArgumentOf(schema: z.ZodType | undefined): VocabularyA
 export const ARGUMENT_CONCEPTS: Record<VocabularyArgument, { names: readonly string[]; read?: (value: unknown) => unknown }> = {
   changeset: { names: ["changeset", "changesetId", "changesetName"] },
   id: { names: ["id", "elementId", "element", "elementID"] },
-  base: { names: ["base", "since", "baseRef", "mergeBase"] },
+  // A git ref is not base: its name is since (codebase_extract); changeset_merge's string base is its own (#2171).
+  base: { names: ["base"] },
   detail: { names: ["detail", "detailLevel", "verbosity"] },
   sections: { names: ["sections", "section"], read: (value) => (typeof value === "string" ? [value] : value) },
   limit: { names: ["limit", "pageSize", "maxResults", "max"] },
@@ -99,9 +100,20 @@ export function elementIdArgument(description: string, options: { required?: boo
   return sharedArgument("id", options.required ? base.describe(description) : base.optional().describe(description));
 }
 
-/** `base`: a git ref the call compares with (a branch, tag or commit both sides share). */
+/**
+ * `base`: true reads the committed model only, not the active changeset's view of it (model_trace;
+ * changeset_verify's `against: {base: true}`; the model reads after #2164). A git ref is not base:
+ * it goes in `since` (codebase_extract), and a merge base in changeset_merge's own string `base`.
+ */
 export function baseArgument(description: string) {
-  return sharedArgument("base", z.string().min(1).optional().describe(description));
+  const flag = z.boolean({
+    error: (issue) =>
+      issue.code === "invalid_type"
+        ? "base is true or false: true reads the committed model only, not the active changeset's view. " +
+          "A git ref goes in since (codebase_extract), or in changeset_merge's base for a merge base."
+        : undefined,
+  });
+  return sharedArgument("base", flag.optional().describe(description));
 }
 
 /**

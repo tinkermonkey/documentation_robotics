@@ -8,7 +8,7 @@
  */
 
 import { z } from "zod";
-import { baseArgument, changesetArgument, limitArgument } from "../argument-vocabulary.js";
+import { changesetArgument, limitArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { computeModelMerge, loadModelSide, mergeBaseOf, modelSideAtRef } from "../../core/model-merge.js";
 import { resolveOrigin } from "../../core/changeset-review.js";
@@ -19,7 +19,14 @@ import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition 
 
 const inputSchema = {
   from: z.string().min(1).describe("The branch, tag or commit whose model changes to carry onto this checkout's model."),
-  base: baseArgument("The common ancestor to compare against: a git ref (branch, tag or commit) both sides contain. Default: the merge base of HEAD and `from`."),
+  // Its own meaning, not the shared base (true reads the committed model): the merge base's git ref (#2171).
+  base: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      "The common ancestor to compare against: a git ref (branch, tag or commit) both sides contain; not the shared `base` (true or false) other tools take. Default: the merge base of HEAD and `from`."
+    ),
   stage: z
     .boolean()
     .optional()

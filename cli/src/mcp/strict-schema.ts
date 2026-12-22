@@ -118,6 +118,8 @@ const ARGUMENT_SYNONYMS: Record<string, Record<string, Synonym | typeof NOT_READ
   viewer_link: { id: NOT_READ },
   // Two page sizes: pageSize for its cards, limit for its lists. A maximum asked for is the cards'.
   codebase_extract: { maxResults: "pageSize", max: "pageSize" },
+  // Its base is the merge base's git ref, its own meaning (#2171).
+  changeset_merge: { mergeBase: "base", baseRef: "base" },
 };
 
 /** The argument a tool takes that `key` (which it doesn't take) stands for: its own synonym, else the vocabulary's concept. */
@@ -148,7 +150,10 @@ const ARGUMENT_HINTS: Record<string, Record<string, string>> = {
   },
   // A git ref is not model_trace's: its base is true or false (trace the base model, not the changeset's view).
   model_trace: {
-    since: "model_trace's base is true or false (trace the base model rather than the active changeset's view); a git ref goes to changeset_merge (base) or codebase_extract (since)",
+    since: "model_trace's base is true or false (trace the committed model rather than the active changeset's view); a git ref goes in since on codebase_extract, or in changeset_merge's base for a merge base",
+  },
+  codebase_extract: {
+    base: "the git ref codebase_extract reads changes from is since (a branch, tag or commit); base is the true-or-false switch other tools take for reading the committed model",
   },
 };
 

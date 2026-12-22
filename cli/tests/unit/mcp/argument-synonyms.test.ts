@@ -292,11 +292,25 @@ describe("the shared argument vocabulary (#2171)", () => {
     // viewer_link's target may be a changeset or an annotation: `id` is not read as its element.
     expect(refusal("viewer_link", { target: "changeset", id: "my-plan" })).toContain("name what to open by its target");
     // model_trace's base is true or false: a git ref sent as since is refused, naming where a ref goes.
-    expect(refusal("model_trace", { id: "a.b.c", since: "origin/main" })).toContain("changeset_merge (base) or codebase_extract (since)");
+    expect(refusal("model_trace", { id: "a.b.c", since: "origin/main" })).toContain("a git ref goes in since on codebase_extract");
+  });
+
+  it("base is the shared true-or-false switch; a git ref is since, and changeset_merge's base is its own (#2171)", () => {
+    expect(vocabularyArgumentOf(tool("model_trace").inputSchema.base as z.ZodType)).toBe("base");
+    expect(vocabularyArgumentOf(tool("changeset_merge").inputSchema.base as z.ZodType)).toBeUndefined();
+    expect(parse("model_trace", { id: "a.b.c", base: true })).toMatchObject({ success: true });
+    // A string where the switch is expected is refused, naming since and changeset_merge.
+    expect(refusal("model_trace", { id: "a.b.c", base: "origin/main" })).toContain("A git ref goes in since (codebase_extract)");
+    // codebase_extract doesn't read base as since: it refuses it, naming since.
+    expect(notes("codebase_extract", { base: "origin/main" })).toEqual([]);
+    expect(refusal("codebase_extract", { base: "origin/main" })).toContain("is since");
+    // changeset_merge's merge base, under its other names.
+    expect(parse("changeset_merge", { from: "feature", mergeBase: "abc123" })).toMatchObject({ success: true, data: { base: "abc123" } });
+    expect(refusal("changeset_merge", { from: "feature", since: "abc123" })).toContain("doesn't take 'since'");
   });
 
   it("reads a name only when its value fits the argument it would be read as", () => {
-    // changeset_brief's since is a brief's revision, not a git ref: a branch name sent as base is refused, not read.
+    // changeset_brief takes no base: a branch name sent as base is refused, not read as its since (a brief's revision).
     expect(notes("changeset_brief", { base: "origin/main" })).toEqual([]);
     expect(refusal("changeset_brief", { base: "origin/main" })).toContain("doesn't take 'base'");
   });

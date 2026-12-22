@@ -12,7 +12,7 @@
  */
 
 import { z } from "zod";
-import { elementIdArgument } from "../argument-vocabulary.js";
+import { baseArgument, elementIdArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import type { Changeset } from "../../core/changeset.js";
@@ -57,7 +57,7 @@ const inputSchema = {
   ...changesetArgFields(
     "Trace through this changeset's projected graph (ID or name). Defaults to the active changeset, if any."
   ),
-  base: z.boolean().optional().describe("Trace the committed base model only, ignoring any active changeset."),
+  base: baseArgument("Trace the committed base model only, ignoring any active changeset."),
   rootPath: rootPathSchema,
 };
 
