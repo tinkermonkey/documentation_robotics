@@ -56,7 +56,7 @@ export async function changesetCreateHandler(args: ChangesetCreateArgs): Promise
     // never a refusal. Read before creating so the warning is about the world this plan joins.
     const siblings = await collectSiblingPlans(model.rootPath);
     const intent = intentArg(args);
-    const siblingMatches = siblings.status === "ok" ? matchSiblingPlans({ name: args.name, description: intent }, siblings.plans) : [];
+    const siblingMatches = siblings.status === "ok" ? matchSiblingPlans({ name: args.name, description: intent, branch: siblings.branch }, siblings.plans) : [];
 
     // A plan, unless DrBot (in `dr visualize`) is the one creating it. Its purpose is declared by
     // StagingAreaManager.create: `plan`, `chat` for DrBot, or the extraction's when it is the
@@ -99,7 +99,7 @@ export const changesetCreateTool: McpToolDefinition<typeof createInputSchema> = 
     "take the name and intent from what was asked (a human can rename it) and keep it accurate with changeset_update as the change moves. " +
     "The intent is markdown, stored as the changeset's description (description is accepted for it too). Land it with the code that builds it: changeset_commit " +
     "(git and the PR are the gate), or the human applies it in the viewer. The result lists plans staged in the project's other checkouts (worktrees) and warns when " +
-    "one looks like the same work (siblingPlans, siblingWarning); when the farm can't list them it says so. dependsOn names staged " +
+    "one looks like the same work, saying what matched (siblingPlans, siblingWarning; a plan that already landed is listed with landed, not warned about); when the farm can't list them it says so. dependsOn names staged " +
     "changesets this one builds on: their staged elements resolve as targets for its writes and reads, and it lands only after they have. " +
     "Arguments: name (required), intent (or description), activate (default true), dependsOn and rootPath. It takes no purpose: " +
     "a plan's purpose is set when it is made, except that a changeset codebase_extract is waiting to make (the run staged nothing) takes the run's purpose.",

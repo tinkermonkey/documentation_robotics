@@ -35,9 +35,75 @@ export function landingFileName(entry: ChangesetHistoryEntry): string {
   return landingFileNameAt(entry.name, entry.action, entry.committed_at.replace(/[^0-9A-Za-z]/g, ""));
 }
 
-function landingFileNameAt(name: string, action: string, stamp: string): string {
-  const slug = name.replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^\.+/, "_").slice(0, 80);
-  return `${stamp}-${action}-${slug}.yaml`;
+/** A changeset's name as a landing file's name carries it (lossy: the same slug can stand for two names). */
+export function landingSlug(name: string): string {
+  return name
+    .replace(/[^A-Za-z0-9._-]+/g, "_")
+    .replace(/^\.+/, "_")
+    .slice(0, 80);
+}
+
+function landingFileNameAt(
+  name: string,
+  action: string,
+  stamp: string
+): string {
+  return `${stamp}-${action}-${landingSlug(name)}.yaml`;
+}
+
+/** A landing file's time stamp (`20261109T220053800Z`) as an ISO time, or undefined when it isn't one. */
+function stampToIso(stamp: string): string | undefined {
+  const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(\d{3})?Z$/.exec(
+    stamp
+  );
+  return m
+    ? `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}.${m[7] ?? "000"}Z`
+    : undefined;
+}
+
+/**
+ * The changesets that landed, from the names of landing files (a `git ls-tree` listing, say): each
+ * landing slug with when it landed, when the file name says. A discarded changeset never landed.
+ */
+export function landedFromFileNames(
+  files: Iterable<string>
+): Map<string, string | undefined> {
+  const landed = new Map<string, string | undefined>();
+  for (const file of files) {
+    const m = /^([0-9A-Za-z]+)-committed-(.+)\.yaml$/.exec(path.basename(file));
+    if (m) landed.set(m[2], stampToIso(m[1]));
+  }
+  return landed;
+}
+
+/**
+ * The changesets landed in the model at `rootPath`, by landing slug with when they landed: the
+ * landing files' names plus the manifest's own `changeset_history` (older models keep it there). Empty
+ * when neither can be read.
+ */
+export async function readLandedNames(
+  rootPath: string
+): Promise<Map<string, string | undefined>> {
+  // From the file names alone: a listing of a project with hundreds of landings parses none of them.
+  const landed = landedFromFileNames(await landingFileNames(rootPath));
+  try {
+    const manifest = parse(
+      await fs.readFile(
+        path.join(rootPath, "documentation-robotics", "model", "manifest.yaml"),
+        "utf-8"
+      )
+    ) as { changeset_history?: unknown } | null;
+    for (const raw of Array.isArray(manifest?.changeset_history)
+      ? manifest.changeset_history
+      : []) {
+      const entry = readChangesetHistoryEntry(raw);
+      if (entry?.action === "committed" && !landed.has(landingSlug(entry.name)))
+        landed.set(landingSlug(entry.name), entry.committed_at);
+    }
+  } catch {
+    // No manifest, or one that doesn't parse: the landing files are what there is
+  }
+  return landed;
 }
 
 /** The file name a landing of `name` will have, with its time not yet known: what the preview names (#2188). */

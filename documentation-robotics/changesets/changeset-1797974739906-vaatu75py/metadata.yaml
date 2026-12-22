@@ -1,0 +1,19 @@
+id: changeset-1797974739906-vaatu75py
+name: sibling-plans-read-as-they-are
+description: |-
+  Sibling-plan matching reads plans as they are (#2024, #2366, #2409): a plan that has landed, or whose branch is merged, is listed as landed and never warned about; `siblingWarning` matches on the issues a plan closes or is for (its name, branch, title, a closing line) and says which text matched; `changeset_overlaps` reads the same plan set `changeset_create` lists, including plans in other worktrees.
+
+  **In scope**
+  - `application.applicationfunction.match-sibling-plans` (issue refs from name/branch/title/closing line only; reasons name the text; landed plans skipped)
+  - `application.applicationfunction.sibling-plans-warning`, `application.applicationfunction.collect-sibling-plans`, `application.applicationfunction.sibling-plan-fields` (landed plans listed as landed)
+  - `data-model.objectschema.sibling-plan` (gains `landed`: why the plan already landed; additive, so `collect-checkout` and `listable-plans` that read it are unaffected)
+  - `application.applicationservice.changeset-overlaps-handler` (resolves names and defaults over the sibling plan set)
+  - new: `application.applicationfunction.plan-landed-signal` (landing record or merged branch), `application.applicationfunction.sibling-changeset-loader`
+
+  **Done when** the three issues' behaviours have unit tests, `npm run test:unit` and `test:integration` pass, and the model check at PR time has zero unaccounted cards.
+created: 2026-12-22T21:25:39.963Z
+status: staged
+baseSnapshot: v2:sha256:6124a23cc3ba90101a88a19d0af23af8b90b0faa35a6e8e249fd4743f358348d
+origin:
+  kind: plan
+purpose: plan

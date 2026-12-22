@@ -37,7 +37,7 @@ function gitHead(dir: string): string | null {
   }
 }
 
-function gitOut(dir: string, args: string[]): string | null {
+export function gitOut(dir: string, args: string[]): string | null {
   try {
     const r = spawnSync("git", args, { cwd: dir, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
     return r.status === 0 ? r.stdout.trim() || null : null;
@@ -47,7 +47,7 @@ function gitOut(dir: string, args: string[]): string | null {
 }
 
 /** The base branch a PR merges into: origin's default branch, else origin/main, origin/master, main, master. */
-function baseRef(codeRoot: string): string | null {
+export function baseRef(codeRoot: string): string | null {
   const head = gitOut(codeRoot, ["symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD"]);
   for (const ref of [head, "origin/main", "origin/master", "main", "master"]) {
     if (ref && gitOut(codeRoot, ["rev-parse", "--verify", "-q", `${ref}^{commit}`])) return ref;
@@ -91,7 +91,7 @@ function isCommitted(codeRoot: string, file: string): boolean | null {
 }
 
 /** Whether `ancestor` is an ancestor of (or is) `descendant` in the repository at `codeRoot`. */
-function isAncestor(codeRoot: string, ancestor: string, descendant: string): boolean {
+export function isAncestor(codeRoot: string, ancestor: string, descendant: string): boolean {
   try {
     return spawnSync("git", ["merge-base", "--is-ancestor", ancestor, descendant], { cwd: codeRoot, stdio: "pipe", timeout: 10_000 }).status === 0;
   } catch {

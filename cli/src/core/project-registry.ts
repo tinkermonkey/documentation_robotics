@@ -16,6 +16,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { readActiveMarker } from "./active-changeset-marker.js";
 import { FarmManifest, farmPathFor, resolveFarmPath, type FarmProject } from "./farm-manifest.js";
+import type { Changeset } from "./changeset.js";
 import { StagedChangesetStorage, type StatusCounts } from "./staged-changeset-storage.js";
 import {
   MAIN_CHECKOUT,
@@ -29,6 +30,9 @@ import {
   type ResolvedCheckout,
   type SiblingPlan,
 } from "./checkout-types.js";
+import { landedFromFileNames, landingsDir, readLandedNames } from "./landings.js";
+import { baseRef, gitOut } from "./reconciliation.js";
+import { landedByBranch, landedByRecord, RECORD_PURPOSES, type LandedSource } from "./sibling-plans.js";
 import { getErrorMessage } from "../utils/errors.js";
 import { findFarmRoot, resolveModelDirectory } from "../utils/project-paths.js";
 
@@ -758,6 +762,21 @@ export class ProjectRegistry {
     return listing;
   }
 
+  /** Why a staged plan already landed (#2024), in words: a landing record has its name, or its branch merged into the base. */
+  private landedReason(
+    plan: SiblingPlan,
+    repository: string,
+    base: string | null,
+    sources: LandedSource[],
+    planFolder: string
+  ): string | undefined {
+    if (plan.purpose && RECORD_PURPOSES.has(plan.purpose)) return undefined;
+    return (
+      landedByRecord(plan, sources) ??
+      landedByBranch(plan, repository, base, planFolder)
+    );
+  }
+
   /**
    * The staged plans in the project's other checkouts (#1368), from each changeset's metadata.yaml.
    * `except` is the checkout asking (its own plans are not siblings'). `notes` says what could not
@@ -773,6 +792,37 @@ export class ProjectRegistry {
     const own = checkouts.find((c) => c.key === except);
     // A model kept outside the repository is one folder for every checkout: its plans are not siblings'.
     const ownRoot = own ? rootOf(own) : null;
+    const repository = main;
+    const ownLanded = ownRoot ? await readLandedNames(ownRoot) : null;
+    // The base branch and what landed on it, asked of git once and only when a plan needs them.
+    let baseRefName: string | null | undefined;
+    const base = () =>
+      baseRefName === undefined
+        ? (baseRefName = baseRef(repository))
+        : baseRefName;
+    const baseName = () => base() ?? "the base branch";
+    let baseLandedNames: Map<string, string | undefined> | undefined;
+    const baseLanded = () => {
+      if (baseLandedNames) return baseLandedNames;
+      const ref = base();
+      const mainCheckout = checkouts.find((c) => c.isMain);
+      if (!ref || !mainCheckout) return (baseLandedNames = new Map());
+      const dir = path
+        .relative(repository, landingsDir(rootOf(mainCheckout)))
+        .split(path.sep)
+        .join("/");
+      const listed = gitOut(repository, [
+        "ls-tree",
+        "-r",
+        "--name-only",
+        ref,
+        "--",
+        dir
+      ]);
+      return (baseLandedNames = landedFromFileNames(
+        listed ? listed.split("\n") : []
+      ));
+    };
     const plans: SiblingPlan[] = [];
     const notes: string[] = [];
     for (const checkout of checkouts) {
@@ -795,11 +845,60 @@ export class ProjectRegistry {
           `Checkout ${checkout.key}: ${unreadable.length} changeset folder(s) could not be read, so a plan there may be missing (${unreadable.slice(0, 3).join("; ")}).`
         );
       }
+      const landedHere = await readLandedNames(root);
       for (const summary of summaries) {
-        plans.push({ checkout: checkout.key, branch: checkout.branch, path: checkout.path, ...summary, active: summary.id === active });
+        const plan: SiblingPlan = {
+          checkout: checkout.key,
+          branch: checkout.branch,
+          path: checkout.path,
+          ...summary,
+          active: summary.id === active
+        };
+        const landed = this.landedReason(
+          plan,
+          repository,
+          base(),
+          [
+            ...(ownLanded
+              ? [{ where: `checkout ${except}`, landed: ownLanded }]
+              : []),
+            { where: `checkout ${checkout.key}`, landed: landedHere },
+            { where: baseName(), landed: baseLanded() }
+          ],
+          path
+            .relative(
+              checkout.path,
+              path.join(root, "documentation-robotics", "changesets", plan.id)
+            )
+            .split(path.sep)
+            .join("/")
+        );
+        plans.push(landed ? { ...plan, landed } : plan);
       }
     }
     return { plans, notes };
+  }
+
+  /**
+   * A staged plan of another checkout, loaded whole (its changes included) from the checkout that
+   * holds it (#2409): what changeset_overlaps compares. Null when that checkout or plan is gone.
+   * Throws on an unknown project.
+   */
+  async siblingChangeset(
+    projectName: string,
+    checkoutKey: string,
+    changesetId: string
+  ): Promise<Changeset | null> {
+    const project = this.manifest.getProject(projectName);
+    if (!project) throw new Error(`Unknown project '${projectName}'`);
+    const checkouts = await this.checkouts(projectName);
+    const main =
+      checkouts.find((c) => c.isMain)?.path ?? this.repositoryPath(project);
+    const checkout = checkouts.find((c) => c.key === checkoutKey);
+    if (!checkout || checkout.state !== "present") return null;
+    return new StagedChangesetStorage(
+      projectRootOf(this.modelPathFor(project, checkout, main), checkout.path)
+    ).load(changesetId);
   }
 
   private async listEntry(project: FarmProject, counts?: StatusCounts): Promise<ProjectListEntry> {

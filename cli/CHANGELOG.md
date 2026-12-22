@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Sibling plans read as they are (#2024, #2366, #2409):** `changeset_create` and `project_status` list a sibling plan that already landed (its name is in a landing record of the asking checkout, of the checkout that holds it or of the base branch, or its branch merged into the base after the plan was staged, with commits of its own) with `landed` saying why, and never raise it as `siblingWarning`. The warning matches the same issue only where a plan names it (its name, branch, a leading `# title`, or a `Closes #n` line), no longer on any `#n` in its intent, and each reason names the text that matched (the issue and where each plan says it, the words a name or intent shares). `changeset_overlaps` reads the same plan set as `changeset_create`: a plan named from another worktree is loaded from it and compared, and with no `changesets` it compares this checkout's staged plans with the other worktrees' (landed plans and records are left out and listed); `inOtherCheckouts` says where each one lives, and it says when the other checkouts could not be read.
+
 ## [0.23.0] - 2026-12-21
 
 One verdict on the code: extraction, `changeset_verify`, `codebase_verify` and `project_status` now pair model elements with code through one matcher and measure drift by one rule, and what a tool can't see is listed for the agent to check instead of counted as missing. `dr upgrade` gains `--model-only` and `--relayout-only`, and `dr serve --restart` moves the shared DR process onto a new CLI without dropping work.
