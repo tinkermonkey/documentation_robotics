@@ -97,7 +97,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
 
 A changeset is for a change to the model; a change to behavior only, which leaves the model as it is, needs none.
 
-1. **Frame.** `project_status` with `task: "plan"` (small drift is then information; a missing or stale index, or large drift, is the step),
+1. **Frame.** `project_status` with `task: "plan"` (drift is then information, never the step; a missing or stale index is the step),
    then `changeset_list`: if a changeset for this change exists, `changeset_activate` it and
    continue. Otherwise create one without asking: a changeset is a communication tool, not a gate.
    Call `changeset_create` with a short kebab-case `name` and the change's `intent`, both taken from
@@ -336,19 +336,39 @@ A changeset is for a change to the model; a change to behavior only, which leave
    `changeset_commit_preview(changeset=<id>)` is the read-only dry run (it needs `changeset`, the id or name, and previews one at a time), if you want its `summary` first. Drift doesn't
    refuse it: the result lists each staged change the base overlapped and what landing did about it, so
    tell them that (`force` is ignored; `changeset_update` with `rebaseline: true` re-baselines a plan
-   Part of a plan can land while the rest stays planned (what is built, say): choose it with `ids`, `milestone`
-   or `withSourceReference` on `changeset_commit_preview` (it lists the staged links that cross the boundary;
-   `crossing: "include"` brings their far ends, `"leave"` keeps those links staged), then call `changeset_commit`
-   with the same arguments. The part lands as its own committed changeset; the plan stays staged with the rest.
    whose base moved). Then commit the result's `filesToCommit`: the model's changed files, the manifest
    and the changeset's folder, with the code on the branch (`project_status` warns when a landed
    changeset's folder is untracked). A validation error refuses it, and so does a changeset-only
    (DrBot) session: there the user lands it in the viewer (`review_open`, then Apply on the changeset).
+   Part of a plan can land while the rest stays planned (what is built, say): choose it with `ids`, `milestone`
+   or `withSourceReference` on `changeset_commit_preview` (it lists the staged links that cross the boundary;
+   `crossing: "include"` brings their far ends, `"leave"` keeps those links staged), then call `changeset_commit`
+   with the same arguments. The part lands as its own committed changeset; the plan stays staged with the rest. It is named
+   `<plan>-landed-<hash of its changes>` and recorded in a file of its own in the plan's folder, so parts
+   of one plan landed on parallel branches merge cleanly. It lands when the elements it needs are in the
+   base, even when a plan it depends on landed only in parts; otherwise it is refused, naming them.
+   After a part lands, the rest reads the base as moved (content-free drift): it needs no re-baseline,
+   which would rewrite the plan's base files on this branch and bring back the merge conflict.
    Never point them to the `dr` CLI. Once the model has an as-built landing
    (a bootstrap, or a keep-as-built changeset from `codebase_extract`), landing the plan doesn't
    reconcile the model with the code: `project_status` keeps counting code drift from that landing.
    A model with none yet counts drift from its last commit, so committing the landed plan resets
    it. `changeset_commit`'s `codeDrift` says which applies.
+
+   **When main moves after the landing.** Another PR's landing into the same model files is
+   normal while several branches build at once. Merge main into the branch locally (GitHub's merge
+   button runs no custom merge driver), and keep the landing commit: don't drop or skip it to get
+   past a conflict, since it carries the plan's folder and landing record. With DR's merge driver
+   (`dr merge-model`, registered in each clone by the first dr write, with a dr 0.22.0 or later on
+   the PATH) the model files merge by element and the landing survives. If the merge stops with
+   conflict markers in model files, `project_status` gives the steps that finish it (register the
+   driver, `git checkout -m -- <files>`, decide what is still marked), and every landing
+   (`changeset_commit`, its preview, the viewer's Apply) refuses until then. After the merge, `changeset_commit_preview` on each plan the branch landed:
+   `already-landed` means nothing more to do; `landed-not-in-base` means `changeset_commit` with
+   `reland: true`, which lands it again and replaces its earlier landing record (commit the
+   removal with the rest of `filesToCommit`).
+
+   A landed plan stays a fixed record. Fixes made after it landed (review fixes, say) go into a new, small plan: `changeset_create`, stage the fixes, verify it, and land it as the PR's last commit. Don't reactivate or edit the landed plan, and don't `reland` it to amend it: `changeset_activate`, `changeset_update`, `changeset_unstage` and staging into a landed plan are refused with this step, and `reland: true` lands a plan again only when its landing is missing from the base after a merge, answering `already-landed` (with this step) when the landing is there.
 
 ## Bootstrap and reconcile
 
