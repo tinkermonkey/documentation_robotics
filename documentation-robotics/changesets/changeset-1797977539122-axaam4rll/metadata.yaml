@@ -1,0 +1,10 @@
+id: changeset-1797977539122-axaam4rll
+name: extract-lists-answer-review-fixes
+description: "Close the model gap found reviewing PR 2481: noRecordHints reads the StoredCards records."
+created: 2026-12-22T22:12:19.224Z
+modified: 2026-12-22T22:14:12.283Z
+status: committed
+baseSnapshot: v2:sha256:9593e80f0aa1687558b073a5fa2d35ac5be604e1e31e0157cd27827311fce980
+origin:
+  kind: plan
+purpose: plan

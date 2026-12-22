@@ -1901,7 +1901,9 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(result.undecided.items).toBeUndefined();
     expect(result.undecided.changedInRange).toBeUndefined();
     expect(result.undecided.untouched).toBeUndefined();
-    expect(result.message).toContain(`changeset_create with name: "${name}"`);
+    // One line says nothing was staged and what to call next (#2054); the other way to make the changeset is the first next step.
+    expect(result.message).toContain("Nothing was staged, so no changeset was made.");
+    expect(result.next[0]).toContain(`changeset_create with name: "${name}"`);
     expect(result.next[0]).toContain(`'owner-page' is still active`);
     // The purpose note says how the verification purpose gets onto a changeset: changeset_create takes no purpose argument (#1731).
     expect(result.purposeNote).toContain("A verification record");
@@ -3662,6 +3664,22 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
     expect(ok(await createCodebaseExtractHandler(h.deps)({ list: "impacted", rootPath })).total).toBe(2);
   });
 
+  it("a run that staged nothing keeps the lists it held, so list answers them rather than an empty total (#2054)", async () => {
+    const h = await setup(async () => detected());
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ since: "main", rootPath }));
+    const cards = (await changedCards(h, first)).map(([symbol]) => symbol);
+    expect(cards.length).toBeGreaterThan(0);
+    const pending = JSON.parse(await readFile(join(rootPath, ".dr", "analyzers", "extract", "pending.json"), "utf-8"));
+    ok(await handler({ reject: pending.cards.map((c: any) => ({ card: c.cardId, reason: "not an element" })), rootPath }));
+    const again = ok(await handler({ since: "main", rootPath }));
+    expect(again.undecided.total).toBe(0);
+    expect(existsSync(join(rootPath, ".dr", "analyzers", "extract", "last-run.json"))).toBe(true);
+    const impacted = ok(await handler({ list: "impacted", rootPath }));
+    expect(impacted.total).toBeGreaterThan(0);
+    expect(impacted.items.length).toBeGreaterThan(0);
+  });
+
   it("keeps the line rule for a file detect_changes seeded whole though git places its lines", async () => {
     const whole = (name: string, startLine: number, endLine: number) => ({ qualifiedName: `${P}.src.util.Helpers.${name}`, label: "Method", file: HELPERS_FILE, startLine, endLine, reason: "whole_file" });
     const h = await setup(async () => detected({ seeds: [whole("Helpers", 1, 20), whole("Helpers.format", 4, 8)], impacted: [] }));
@@ -3710,7 +3728,11 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
     const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath, preview: true }));
     expect(result.preview).toBe(true);
     expect(result.scope.changedSymbols).toEqual({ method: "detect_changes", seeds: 1, impactedCallers: 3 });
-    expect(result.impacted).toEqual({ total: 2 });
+    // The count comes with the call that lists what it counts (#2073): a preview's list is read with preview: true.
+    expect(result.impacted).toMatchObject({
+      total: 2,
+      more: expect.stringContaining('preview: true, list: "impacted"'),
+    });
   });
 
   it("leaves out an impacted element whose own code the range changed", async () => {
@@ -5068,4 +5090,226 @@ describe("codebase_extract acceptLinks: one parent per target (#2047) and the it
     expect(bad.error).toContain("'composes' is not an item");
     expect(bad.suggestions.join(" ")).toContain("minConfidence, keys, all, reason");
   }, SLOW);
+});
+
+describe("codebase_extract lists answer: after a run that staged nothing, after HEAD moved, and from a preview (#2054, #2073, #2433)", () => {
+  /** A since run of one file, its one card rejected, and a run again: nothing is staged and nothing is left. */
+  async function emptyRun() {
+    await indexed();
+    const h = harness();
+    h.changes.value = {
+      base: HEAD,
+      changed: new Set([SERVICE_FILE]),
+      deleted: new Map(),
+    };
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    ok(await handler({ since: "HEAD", rootPath }));
+    const card = JSON.parse(await readFile(PENDING(), "utf-8")).cards[0];
+    ok(
+      await handler({
+        reject: [{ card: card.cardId, reason: "wiring" }],
+        rootPath,
+      }),
+    );
+    const empty = ok(await handler({ since: "HEAD", rootPath }));
+    expect(empty.changeset).toBeNull();
+    expect(existsSync(PENDING())).toBe(false);
+    return { h, handler };
+  }
+
+  /** The code moves on to a commit that touched no source file: the index is taken there again. */
+  async function moveHead(h: Harness) {
+    h.head.value = NEW_HEAD;
+    await writeIndexMeta({ ...META, git_head: NEW_HEAD }, rootPath, "cbm");
+  }
+
+  it("view and list after a run that staged nothing and left nothing answer that run's empty lists, in one line saying no changeset was made (#2054)", async () => {
+    const { handler } = await emptyRun();
+    const read = ok(await handler({ view: {}, rootPath }));
+    expect(read.changeset).toBeNull();
+    expect(read.pending).toContain("staged nothing");
+    expect(read.pending).toContain("no changeset was made");
+    expect(read.undecided).toMatchObject({ total: 0 });
+    for (const list of ["suggestedLinks", "impacted", "suggestedUpdates", "candidateDeletes"]) {
+      expect(ok(await handler({ list: list as any, rootPath }))).toMatchObject({
+        list,
+        total: 0,
+        items: [],
+      });
+    }
+    // The record of the run names the run's own range, not the default name of another.
+    expect(read.scope.since).toBe("HEAD");
+    // A run that leaves something replaces it.
+    ok(await handler({ rootPath }));
+    expect(existsSync(join(rootPath, ".dr", "analyzers", "extract", "last-run.json"))).toBe(false);
+  });
+
+  it("view and list after HEAD moved read the run's record, saying the code moved, and offer none of its cards to decide (#2054)", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ rootPath }));
+    expect(first.changeset).toBeNull();
+    // A run that staged nothing says so in one line, and what to call next, without the changeset_create alternative (it is in next).
+    expect(first.message).toContain("Nothing was staged, so no changeset was made.");
+    expect(first.message).not.toContain("changeset_create");
+    expect(first.message.length).toBeLessThan(450);
+    const total = first.undecided.total;
+    expect(total).toBeGreaterThan(0);
+    await moveHead(h);
+    const read = ok(await handler({ view: {}, rootPath }));
+    expect(read.undecided.total).toBe(total);
+    expect(read.stale).toMatchObject({
+      readAt: HEAD.slice(0, 7),
+      now: NEW_HEAD.slice(0, 7),
+    });
+    expect(read.stale.note).toContain("call codebase_extract again without page, view or list");
+    const listed = ok(await handler({ list: "suggestedLinks", rootPath }));
+    expect(listed).toMatchObject({ list: "suggestedLinks" });
+    expect(listed.stale).toBeDefined();
+    // The record is still there to read again: a read removes nothing.
+    expect(existsSync(PENDING())).toBe(true);
+    // A run at the new commit replaces it, as before.
+    ok(await handler({ rootPath }));
+    expect(JSON.parse(await readFile(PENDING(), "utf-8")).gitHead).toBe(NEW_HEAD);
+    expect(ok(await handler({ view: {}, rootPath })).stale).toBeUndefined();
+  });
+
+  it("view and list after HEAD moved on a run that left nothing read its empty record (#2054)", async () => {
+    const { h, handler } = await emptyRun();
+    await moveHead(h);
+    const read = ok(await handler({ view: {}, rootPath }));
+    expect(read.undecided).toMatchObject({ total: 0 });
+    expect(read.stale).toMatchObject({
+      readAt: HEAD.slice(0, 7),
+      now: NEW_HEAD.slice(0, 7),
+    });
+    expect(ok(await handler({ list: "suggestedLinks", rootPath }))).toMatchObject({
+      total: 0,
+      items: [],
+    });
+  });
+
+  it("a read with no record says nothing was read or created under that name, and the calls that read what there is (#2054, #2073)", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    const none = fail(await handler({ view: {}, changeset: "never-run", rootPath }));
+    expect(none.error).toContain("nothing has been read or created under that name");
+    expect(none.suggestions.join(" ")).toContain("without page, view or list");
+    // Another run's waiting cards are named, with the call that reads them.
+    ok(await handler({ rootPath }));
+    const other = fail(await handler({ view: {}, changeset: "never-run", rootPath }));
+    expect(other.suggestions.join(" ")).toContain('changeset: "extract-1111111"');
+  });
+
+  it("a read naming a plan is refused with nothing read, staged or created, not pointed at a run into it (#2054)", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    ok(await changesetCreateHandler({ name: "a-plan", rootPath }));
+    const none = fail(await handler({ list: "impacted", changeset: "a-plan", rootPath }));
+    expect(none.error).toContain("Nothing was read, staged or created");
+  });
+
+  it("a refusal for a taken changeset name says nothing was created (#2054)", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    ok(
+      await changesetCreateHandler({
+        name: "my-plan",
+        description: "a plan",
+        rootPath,
+      }),
+    );
+    const refused = fail(await handler({ changeset: "my-plan", intent: "extract", rootPath }));
+    expect(refused.error).toContain("Nothing was read, staged or created");
+  });
+
+  it("a preview's pointer names the list that lists what it counts, and a read without preview says a preview's lists need it (#2073)", async () => {
+    await indexed();
+    await addToBase({
+      layer: "technology",
+      type: "artifact",
+      name: "ConfigMap app-config",
+      attributes: { artifactType: "configuration" },
+      sourceFile: "k8s/base/config.yml",
+      sourceSymbol: "ConfigMap/app-config",
+      sourceProvenance: "extracted",
+    });
+    const h = harness();
+    const configMap = (file: string, scope: string): FakeNode => ({
+      label: "Resource",
+      name: "yml::core/ConfigMap/-/app-config",
+      cbm_name: "ConfigMap/app-config",
+      qualified_name: `${P}.${scope}::core/ConfigMap/-/app-config`,
+      file_path: file,
+      start_line: 1,
+      end_line: 8,
+    });
+    h.project = {
+      nodes: [
+        configMap("k8s/base/config.yml", "k8s.base.config.yml"),
+        configMap("k8s/overlays/prod/config.yml", "k8s.overlays.prod.config.yml"),
+      ],
+      edges: [],
+    };
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    const previewed = ok(await handler({ rootPath, preview: true }));
+    expect(previewed.suggested.updates).toMatchObject({ total: 1 });
+    expect(previewed.suggested.updates.more).toContain(
+      'Call codebase_extract with preview: true, list: "suggestedUpdates"',
+    );
+    // The call it names lists them.
+    expect(ok(await handler({ rootPath, preview: true, list: "suggestedUpdates" }))).toMatchObject({
+      preview: true,
+      total: 1,
+      items: [
+        expect.objectContaining({
+          id: "technology.artifact.config-map-app-config",
+        }),
+      ],
+    });
+    // Without preview there is no run to read: the refusal says a preview's lists are read with preview: true.
+    const refused = fail(await handler({ rootPath, list: "suggestedUpdates" }));
+    expect(refused.suggestions.join(" ")).toContain("preview: true");
+  });
+
+  it("a compact answer lists the content changes it counts, and a list shown with no items names the call that lists it (#2433)", async () => {
+    await indexed();
+    const h = harness();
+    const files: Record<string, string> = {
+      "integration/three-act/act1.layer.json": "{}",
+      "integration/three-act/act2.layer.json": "{}",
+    };
+    h.deps.codebaseFiles = () => ({
+      files: Object.keys(files),
+      read: (f) => files[f],
+    });
+    h.changes.value = {
+      base: "abc123",
+      changed: new Set(Object.keys(files)),
+      deleted: new Map(),
+    };
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    const compact = ok(await handler({ since: "main", detail: "compact", rootPath }));
+    expect(compact.contentChanges.total).toBeGreaterThan(0);
+    expect(compact.contentChanges.items).toHaveLength(compact.contentChanges.total);
+    expect(compact.message).toContain('list: "contentChanges"');
+    // A bulk list a compact answer shows only as a count says the call that lists it, not "the rest from offset 0".
+    const whole = ok(
+      await createCodebaseExtractHandler(harness().deps)({
+        changeset: "whole-run",
+        detail: "compact",
+        rootPath,
+      }),
+    );
+    const links = whole.suggested.links;
+    expect(links, JSON.stringify(Object.keys(whole.suggested))).toBeDefined();
+    expect(links.total).toBeGreaterThan(0);
+    expect(links.items).toEqual([]);
+    expect(links.more).toContain('list: "suggestedLinks"');
+    expect(links.more).toContain(`None of the ${links.total}`);
+  });
 });

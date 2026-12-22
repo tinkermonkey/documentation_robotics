@@ -1,0 +1,14 @@
+id: changeset-1797977590770-egs3l8ao7
+name: extract-lists-answer-as-built-2
+description: As-built record of PR 2481 after review fixes
+created: 2026-12-22T22:13:10.832Z
+modified: 2026-12-22T22:14:12.334Z
+status: recorded
+baseSnapshot: v2:sha256:9593e80f0aa1687558b073a5fa2d35ac5be604e1e31e0157cd27827311fce980
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797977539122-axaam4rll
+scope:
+  since: origin/main
+  codeCommit: 7bcce1c15baeef7bebf9b1eb331d98e48ae42d1b

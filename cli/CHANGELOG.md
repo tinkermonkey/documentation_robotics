@@ -13,6 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A refused argument names the closest one and its shape (#2436):** `model_show` with `detial` answers "did you mean 'detail' (one of compact, full) for 'detial'". A transposed pair of letters counts as one edit. `changeset_adopt_source_references` and `acceptDeletes` name the shapes they take, and `from` on the adopt tools is read as `against`. A `sections` value a tool doesn't take is refused listing the ones it does, with why where it matters (`changeset_verify`'s `summary` heads every answer).
 - **`changeset_verify` with no `against` uses the plan's only staged as-built record (#2297):** the notes say which record was used; an active as-built record is compared with the plan it verifies; with several records the call is refused naming them, and with none it names `codebase_extract` with `since`. `changeset_adopt_unplanned` takes the same default. `changeset_update` sent element fields says it edits the changeset, and names `changeset_activate` then `model_update` for a staged element. `changeset_commit` says when the plan's as-built records moved to recorded, that their folders are in `filesToCommit`, and how to drop one.
 
+### Fixed
+
+- **`codebase_extract`'s lists answer (#2054, #2073, #2433):**
+  - `view` and `list` after a run that staged nothing and left nothing read that run's record (`last-run.json`) and answer its empty lists (`total: 0`) in one line saying no changeset was made, instead of "No extraction changeset … yet". After HEAD moved they read the run's record too, with a `stale` block (read at, now, the cards' files the commits since changed) instead of a refusal; the cards of a stale read are not offered to `decide`, and a read removes nothing.
+  - A read with no record says nothing was read or created under that name, names the run's record or a preview's that exists, and gives the call that reads it. The refusals for a taken changeset name say nothing was read, staged or created.
+  - A preview's `suggested.updates` and `impacted` counts carry the call that lists them (`preview: true` with `list`), and a read without `preview` says a preview's lists are read with `preview: true`.
+  - `contentChanges` is listed in a compact answer (it is for you to check, not a bulk suggestion), and a list an answer shows only as a count says the call that lists all of it, not "the rest from offset 0".
+
 ## [0.23.0] - 2026-12-21
 
 One verdict on the code: extraction, `changeset_verify`, `codebase_verify` and `project_status` now pair model elements with code through one matcher and measure drift by one rule, and what a tool can't see is listed for the agent to check instead of counted as missing. `dr upgrade` gains `--model-only` and `--relayout-only`, and `dr serve --restart` moves the shared DR process onto a new CLI without dropping work.

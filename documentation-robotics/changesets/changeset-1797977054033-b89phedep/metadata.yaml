@@ -1,0 +1,14 @@
+id: changeset-1797977054033-b89phedep
+name: extract-lists-answer-as-built
+description: "As-built record of #2054/#2073/#2433: codebase_extract's lists answer"
+created: 2026-12-22T22:04:14.093Z
+modified: 2026-12-22T22:05:55.112Z
+status: recorded
+baseSnapshot: v2:sha256:6124a23cc3ba90101a88a19d0af23af8b90b0faa35a6e8e249fd4743f358348d
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797974660758-r5n9hga5z
+scope:
+  since: origin/main
+  codeCommit: 07c93124cdb946a1836268215c57ee00091f6eea
