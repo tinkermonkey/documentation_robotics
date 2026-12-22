@@ -14008,7 +14008,7 @@ application.applicationfunction.files-changed-between:
   type: applicationfunction
   layer_id: application
   name: filesChangedBetween
-  description: Names the files two commits differ in, so codebase_extract view and page answer after a later commit that touches none of the cards' files.
+  description: "Names the files two commits differ in, so a codebase_extract view or list after a later commit says which of the cards' files the commits since changed (a stale read, still answered, #2054), and reads a record untouched by them as it was."
   source_reference:
     provenance: extracted
     locations:
@@ -14016,8 +14016,8 @@ application.applicationfunction.files-changed-between:
         symbol: filesChangedBetween
   metadata:
     created_at: 2026-12-04T20:14:20.171Z
-    updated_at: 2026-12-04T20:14:20.171Z
-    version: 1
+    updated_at: 2026-12-22T22:05:49.182Z
+    version: 2
 application.applicationfunction.files-changed-since:
   id: bfb5f81c-178d-426b-ac48-fc67df455535
   path: application.applicationfunction.files-changed-since
@@ -19474,6 +19474,23 @@ application.applicationfunction.link-touches-range:
     created_at: 2026-12-04T20:37:01.034Z
     updated_at: 2026-12-04T20:37:01.034Z
     version: 1
+application.applicationfunction.list-all-call:
+  id: ec33d0f3-757f-473c-9193-03e08cd6335c
+  path: application.applicationfunction.list-all-call
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: listAllCall
+  description: The call that lists a codebase_extract list whose items an answer shows none of, so a count never comes without the call that lists what it counts (#2433).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: listAllCall
+  metadata:
+    created_at: 2026-12-22T21:34:23.512Z
+    updated_at: 2026-12-22T21:34:23.512Z
+    version: 1
 application.applicationfunction.list-chat-sessions:
   id: 0ed7e79f-a679-49e9-b7db-50951f5bb0b0
   path: application.applicationfunction.list-chat-sessions
@@ -22957,6 +22974,23 @@ application.applicationfunction.no-model-at-root-message:
   metadata:
     created_at: 2026-12-12T12:40:50.035Z
     updated_at: 2026-12-12T12:40:50.035Z
+    version: 1
+application.applicationfunction.no-record-hints:
+  id: c14ae676-2db7-4ab6-b422-f4fdd911fa04
+  path: application.applicationfunction.no-record-hints
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: noRecordHints
+  description: "What a codebase_extract view or list that finds no run record says to do (#2054, #2073): which record exists (a preview's, a waiting run's, the last run's, under which name), the call that reads it, and that nothing was read or created under the name asked for."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: noRecordHints
+  metadata:
+    created_at: 2026-12-22T21:34:23.512Z
+    updated_at: 2026-12-22T21:34:23.512Z
     version: 1
 application.applicationfunction.no-usable-analyzers-report:
   id: d2e6a085-0c9e-41fa-bd26-4912c0c5e9df

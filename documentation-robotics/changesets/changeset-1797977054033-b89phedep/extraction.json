@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797977054033-b89phedep",
+  "changesetName": "extract-lists-answer-as-built",
+  "gitHead": "07c93124cdb946a1836268215c57ee00091f6eea",
+  "since": "origin/main",
+  "base": "c66a7c3b2d4b7089fad0965b1f3304bc248a88ba",
+  "layers": null,
+  "writtenAt": "2026-12-22T22:04:55.121Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.list-all-call",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "listAllCall",
+      "name": "listAllCall",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.no-record-hints",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "noRecordHints",
+      "name": "noRecordHints",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-lists-answer-after-a-run-that-staged-nothing-after-head-moved-and-from-a-preview-68825a20",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract lists answer: after a run that staged nothing, after HEAD moved, and from a preview (#2054, #2073, #2433) > a compact answer lists the content changes it counts, and a list shown with no items names the call that lists it (#2433)",
+      "name": "codebase_extract lists answer: after a run that staged nothing, after HEAD moved, and from a preview (#2054, #2073, #2433) > a compact answer lists the content changes it counts, and a list shown with no items names the call that lists it (#2433)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-lists-answer-after-a-run-that-staged-nothing-after-head-moved-and-from-a-preview-6e8d92b6",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract lists answer: after a run that staged nothing, after HEAD moved, and from a preview (#2054, #2073, #2433) > a preview's pointer names the list that lists what it counts, and a read without preview says a preview's lists need it (#2073)",
+      "name": "codebase_extract lists answer: after a run that staged nothing, after HEAD moved, and from a preview (#2054, #2073, #2433) > a preview's pointer names the list that lists what it counts, and a read without preview says a preview's lists need it (#2073)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-lists-answer-after-a-run-that-staged-nothing-after-head-moved-and-from-a-preview-b9856ba6",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract lists answer: after a run that staged nothing, after HEAD moved, and from a preview (#2054, #2073, #2433) > a read with no record says nothing was read or created under that name, and the calls that read what there is (#2054, #2073)",
+      "name": "codebase_extract lists answer: after a run that staged nothing, after HEAD moved, and from a preview (#2054, #2073, #2433) > a read with no record says nothing was read or created under that name, and the calls that read what there is (#2054, #2073)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-lists-answer-after-a-run-that-staged-nothing-after-head-moved-and-from-a-preview-81bbc8a7",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract lists answer: after a run that staged nothing, after HEAD moved, and from a preview (#2054, #2073, #2433) > a refusal for a taken changeset name says nothing was created (#2054)",
+      "name": "codebase_extract lists answer: after a run that staged nothing, after HEAD moved, and from a preview (#2054, #2073, #2433) > a refusal for a taken changeset name says nothing was created (#2054)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-lists-answer-after-a-run-that-staged-nothing-after-head-moved-and-from-a-preview-3e7e3f5a",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract lists answer: after a run that staged nothing, after HEAD moved, and from a preview (#2054, #2073, #2433) > view and list after a run that staged nothing and left nothing answer that run's empty lists, in one line saying no changeset was made (#2054)",
+      "name": "codebase_extract lists answer: after a run that staged nothing, after HEAD moved, and from a preview (#2054, #2073, #2433) > view and list after a run that staged nothing and left nothing answer that run's empty lists, in one line saying no changeset was made (#2054)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-lists-answer-after-a-run-that-staged-nothing-after-head-moved-and-from-a-preview-8621bd15",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract lists answer: after a run that staged nothing, after HEAD moved, and from a preview (#2054, #2073, #2433) > view and list after HEAD moved on a run that left nothing read its empty record (#2054)",
+      "name": "codebase_extract lists answer: after a run that staged nothing, after HEAD moved, and from a preview (#2054, #2073, #2433) > view and list after HEAD moved on a run that left nothing read its empty record (#2054)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-lists-answer-after-a-run-that-staged-nothing-after-head-moved-and-from-a-preview-55f66f7f",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract lists answer: after a run that staged nothing, after HEAD moved, and from a preview (#2054, #2073, #2433) > view and list after HEAD moved read the run's record, saying the code moved, and offer none of its cards to decide (#2054)",
+      "name": "codebase_extract lists answer: after a run that staged nothing, after HEAD moved, and from a preview (#2054, #2073, #2433) > view and list after HEAD moved read the run's record, saying the code moved, and offer none of its cards to decide (#2054)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.no-record-hints::accesses::data-model.objectschema.stored-cards"
+  ],
+  "suggestedDeletes": []
+}
