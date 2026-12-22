@@ -16193,7 +16193,7 @@ data-model.objectschema.project-upgrade-args:
   type: objectschema
   layer_id: data-model
   name: ProjectUpgradeArgs
-  description: "project_upgrade's input: rootPath, apply, force, modelOnly, gitignore, detail, upgradeIntegrations (with apply: bring the per-project integration files an older dr installed up to this dr, as dr upgrade does; refused with modelOnly), and relayout (lay out model files an earlier dr wrote in dr's layout, data unchanged, as a step of its own)."
+  description: "project_upgrade's input: rootPath, apply, force, modelOnly (writes inside the model only, previewed and applied alike), relayoutOnly (only the relayout, at the spec the model is on; implies modelOnly), gitignore, detail, upgradeIntegrations (with apply: bring the per-project integration files an earlier dr installed up to this dr), relayout."
   attributes:
     type: object
   source_reference:
@@ -16203,8 +16203,8 @@ data-model.objectschema.project-upgrade-args:
         symbol: ProjectUpgradeArgs
   metadata:
     created_at: 2026-11-20T15:05:47.924Z
-    updated_at: 2026-11-20T15:05:47.924Z
-    version: 1
+    updated_at: 2026-12-22T00:56:18.784Z
+    version: 2
 data-model.objectschema.projected-model:
   id: 7f393968-35db-4bb6-94d8-a72e1e790c65
   path: data-model.objectschema.projected-model

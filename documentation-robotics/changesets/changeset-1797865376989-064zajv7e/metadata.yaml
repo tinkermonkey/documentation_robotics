@@ -1,0 +1,10 @@
+id: changeset-1797865376989-064zajv7e
+name: upgrade-model-only-and-relayout-only
+description: "#2345 --model-only writes only inside the model (no report removal, no .gitattributes, no new changeset folders; dry run matches); #2346 --relayout runs without a pending spec migration, and the migration lists every relationship it drops or rewrites with the reason."
+created: 2026-12-21T15:02:57.060Z
+modified: 2026-12-22T00:56:24.710Z
+status: committed
+baseSnapshot: v2:sha256:3b49dbab339a1df6b4c29ca1904335c434f90f91275a4666f54af9b841771efe
+origin:
+  kind: plan
+purpose: plan

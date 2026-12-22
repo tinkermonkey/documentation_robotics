@@ -27769,6 +27769,23 @@ application.applicationfunction.relationship-catalog-search:
     created_at: 2026-11-20T15:04:10.839Z
     updated_at: 2026-11-20T15:04:10.839Z
     version: 1
+application.applicationfunction.relationship-change-line:
+  id: bc7d77ea-f22c-434b-98ca-96d0a6fca55b
+  path: application.applicationfunction.relationship-change-line
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: relationshipChangeLine
+  description: "One line for a relationship the migration drops or rewrites, with the reason: the catalog rule of a rewrite, what a duplicate is now the same as, or that a drop's type is retired. dr upgrade prints one per change, in the dry run and the run (#2346)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/commands/upgrade.ts
+        symbol: relationshipChangeLine
+  metadata:
+    created_at: 2026-12-21T15:42:51.895Z
+    updated_at: 2026-12-21T15:42:51.895Z
+    version: 1
 application.applicationfunction.relationship-classifier-analyze-patterns:
   id: d16a90e1-2624-4ba3-ad97-47284710fe1f
   path: application.applicationfunction.relationship-classifier-analyze-patterns
@@ -38517,6 +38534,23 @@ application.applicationfunction.without-comments:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.without-merge-rule-writes:
+  id: 9c03238a-acf3-47de-9913-94497e9008ce
+  path: application.applicationfunction.without-merge-rule-writes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withoutMergeRuleWrites
+  description: "Run a function with changeset writes leaving the merge rules alone: no .gitattributes under documentation-robotics/ and no merge driver registered, so dr upgrade --model-only writes inside the model only (#2345)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/git-attributes.ts
+        symbol: withoutMergeRuleWrites
+  metadata:
+    created_at: 2026-12-21T15:42:50.782Z
+    updated_at: 2026-12-21T15:42:50.782Z
     version: 1
 application.applicationfunction.without-staged:
   id: e7b8f239-f28a-4047-a491-753218b812e5

@@ -30032,6 +30032,78 @@ testing.testcasesketch.dr-trace-reads-the-same-direction-rule-builds-the-tracker
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.dr-upgrade-model-only-writes-inside-the-model-only-2345-leaves-the-generated-reports-gitattributes-1f91873b:
+  id: 9f59689c-41b7-4cc5-b5a5-e7a6185994a7
+  path: testing.testcasesketch.dr-upgrade-model-only-writes-inside-the-model-only-2345-leaves-the-generated-reports-gitattributes-1f91873b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr upgrade --model-only writes inside the model only (#2345) > leaves the generated reports, .gitattributes and changesets alone, and lists what it dropped or rewrote
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-model-only-relayout-only.test.ts
+        symbol: dr upgrade --model-only writes inside the model only (#2345) > leaves the generated reports, .gitattributes and changesets alone, and lists what it dropped or rewrote
+  metadata:
+    created_at: 2026-12-22T00:55:45.446Z
+    updated_at: 2026-12-22T00:55:45.446Z
+    version: 1
+testing.testcasesketch.dr-upgrade-model-only-writes-inside-the-model-only-2345-without-model-only-still-removes-the-def6fb37:
+  id: d1c78f57-f7f6-48e3-b1b1-99b8595d7af3
+  path: testing.testcasesketch.dr-upgrade-model-only-writes-inside-the-model-only-2345-without-model-only-still-removes-the-def6fb37
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr upgrade --model-only writes inside the model only (#2345) > without --model-only still removes the reports and records the drops, as before
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-model-only-relayout-only.test.ts
+        symbol: dr upgrade --model-only writes inside the model only (#2345) > without --model-only still removes the reports and records the drops, as before
+  metadata:
+    created_at: 2026-12-22T00:55:45.446Z
+    updated_at: 2026-12-22T00:55:45.446Z
+    version: 1
+testing.testcasesketch.dr-upgrade-relayout-only-sorts-the-models-files-without-the-spec-migration-2346-says-there-is-5ff58e8a:
+  id: 3eda9da0-8a30-41d0-b49e-b8a9e9869370
+  path: testing.testcasesketch.dr-upgrade-relayout-only-sorts-the-models-files-without-the-spec-migration-2346-says-there-is-5ff58e8a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr upgrade --relayout-only sorts the model's files without the spec migration (#2346) > says there is nothing to sort when the files are in dr's layout
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-model-only-relayout-only.test.ts
+        symbol: dr upgrade --relayout-only sorts the model's files without the spec migration (#2346) > says there is nothing to sort when the files are in dr's layout
+  metadata:
+    created_at: 2026-12-22T00:55:45.447Z
+    updated_at: 2026-12-22T00:55:45.447Z
+    version: 1
+testing.testcasesketch.dr-upgrade-relayout-only-sorts-the-models-files-without-the-spec-migration-2346-writes-only-the-e72fd0bd:
+  id: cc837521-b8e0-44ee-948d-eb5be20f6ad8
+  path: testing.testcasesketch.dr-upgrade-relayout-only-sorts-the-models-files-without-the-spec-migration-2346-writes-only-the-e72fd0bd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr upgrade --relayout-only sorts the model's files without the spec migration (#2346) > writes only the unsorted element files, leaving the migration, the manifest and everything else pending
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-model-only-relayout-only.test.ts
+        symbol: dr upgrade --relayout-only sorts the model's files without the spec migration (#2346) > writes only the unsorted element files, leaving the migration, the manifest and everything else pending
+  metadata:
+    created_at: 2026-12-22T00:55:45.447Z
+    updated_at: 2026-12-22T00:55:45.447Z
+    version: 1
 testing.testcasesketch.dr-validate-and-the-models-spec-version-1168-says-in-one-line-when-the-model-is-behind-and-how-to-04e8d3c3:
   id: 20463aef-840e-47a7-bb64-9541857e5025
   path: testing.testcasesketch.dr-validate-and-the-models-spec-version-1168-says-in-one-line-when-the-model-is-behind-and-how-to-04e8d3c3
@@ -55972,6 +56044,42 @@ testing.testcasesketch.relationship-catalog-migration-of-staged-changesets-0-9-0
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.relationship-change-line-2346-names-the-new-relationship-and-the-rule-of-a-rewrite:
+  id: 61644fde-84d1-49fc-aede-dc6f9caa6c7b
+  path: testing.testcasesketch.relationship-change-line-2346-names-the-new-relationship-and-the-rule-of-a-rewrite
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: relationshipChangeLine (#2346) > names the new relationship and the rule of a rewrite
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-model-only-scan.test.ts
+        symbol: relationshipChangeLine (#2346) > names the new relationship and the rule of a rewrite
+  metadata:
+    created_at: 2026-12-22T00:55:45.447Z
+    updated_at: 2026-12-22T00:55:45.447Z
+    version: 1
+testing.testcasesketch.relationship-change-line-2346-says-a-duplicate-is-now-the-same-as-the-one-kept-and-a-drop-has-no-cef93bdc:
+  id: 2b894396-c391-446c-83de-2feb8cc51295
+  path: testing.testcasesketch.relationship-change-line-2346-says-a-duplicate-is-now-the-same-as-the-one-kept-and-a-drop-has-no-cef93bdc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: relationshipChangeLine (#2346) > says a duplicate is now the same as the one kept, and a drop has no replacement
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-model-only-scan.test.ts
+        symbol: relationshipChangeLine (#2346) > says a duplicate is now the same as the one kept, and a drop has no replacement
+  metadata:
+    created_at: 2026-12-22T00:55:45.447Z
+    updated_at: 2026-12-22T00:55:45.447Z
+    version: 1
 testing.testcasesketch.relationship-matching-a-plan-of-only-tests-links-to-check-is-not-read-as-an-exact-match-1413:
   id: 0c01be63-da43-4fa6-947b-ae1805154ba1
   path: testing.testcasesketch.relationship-matching-a-plan-of-only-tests-links-to-check-is-not-read-as-an-exact-match-1413
@@ -58815,6 +58923,42 @@ testing.testcasesketch.scan-outside-model-1165-has-nothing-to-list-for-a-project
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.scan-upgrades-with-model-only-2345-plans-the-report-removal-without-it-and-lists-the-reports-as-2b383bee:
+  id: 0a7a163b-b8b1-40e5-b953-4bd4233c41c6
+  path: testing.testcasesketch.scan-upgrades-with-model-only-2345-plans-the-report-removal-without-it-and-lists-the-reports-as-2b383bee
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: scanUpgrades with modelOnly (#2345) > plans the report removal without it, and lists the reports as left alone with it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-model-only-scan.test.ts
+        symbol: scanUpgrades with modelOnly (#2345) > plans the report removal without it, and lists the reports as left alone with it
+  metadata:
+    created_at: 2026-12-22T00:55:45.447Z
+    updated_at: 2026-12-22T00:55:45.447Z
+    version: 1
+testing.testcasesketch.scan-upgrades-with-relayout-only-2346-plans-only-the-relayout-though-a-spec-migration-and-the-bb13694d:
+  id: 28ad040e-84ef-4ef1-b1b3-761d280cb112
+  path: testing.testcasesketch.scan-upgrades-with-relayout-only-2346-plans-only-the-relayout-though-a-spec-migration-and-the-bb13694d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: scanUpgrades with relayoutOnly (#2346) > plans only the relayout, though a spec migration and the reports are pending
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-model-only-scan.test.ts
+        symbol: scanUpgrades with relayoutOnly (#2346) > plans only the relayout, though a spec migration and the reports are pending
+  metadata:
+    created_at: 2026-12-22T00:55:45.447Z
+    updated_at: 2026-12-22T00:55:45.447Z
     version: 1
 testing.testcasesketch.scan-viewer-processes-counts-a-dist-server-entry-js-it-cannot-confirm-without-listing-it:
   id: efc5ff4b-9477-4868-b926-6445a3bb0b7f
@@ -76463,6 +76607,24 @@ testing.testcasesketch.without-a-base-index-a-changed-hash-warns-also-when-nothi
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.without-merge-rule-writes-2345-sets-up-no-gitattributes-inside-it-and-does-outside-it:
+  id: 531ede77-cae1-4eb0-8da1-f1fba447461a
+  path: testing.testcasesketch.without-merge-rule-writes-2345-sets-up-no-gitattributes-inside-it-and-does-outside-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: withoutMergeRuleWrites (#2345) > sets up no .gitattributes inside it, and does outside it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-model-only-scan.test.ts
+        symbol: withoutMergeRuleWrites (#2345) > sets up no .gitattributes inside it, and does outside it
+  metadata:
+    created_at: 2026-12-22T00:55:45.447Z
+    updated_at: 2026-12-22T00:55:45.447Z
     version: 1
 testing.testcasesketch.workflow-prompts-lists-extract-and-plan:
   id: 90224a7e-1b88-4157-acf9-de0d4f09fe33
