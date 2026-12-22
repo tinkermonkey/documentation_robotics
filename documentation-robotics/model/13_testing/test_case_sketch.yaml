@@ -18846,6 +18846,24 @@ testing.testcasesketch.codebase-extract-lists-answer-after-a-run-that-staged-not
     created_at: 2026-12-22T22:05:26.337Z
     updated_at: 2026-12-22T22:05:26.337Z
     version: 1
+testing.testcasesketch.codebase-extract-lists-answer-after-a-run-that-staged-nothing-after-head-moved-and-from-a-preview-de3c264f:
+  id: 9a54bad5-e128-4417-be90-585694e33cd1
+  path: testing.testcasesketch.codebase-extract-lists-answer-after-a-run-that-staged-nothing-after-head-moved-and-from-a-preview-de3c264f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract lists answer: after a run that staged nothing, after HEAD moved, and from a preview (#2054, #2073, #2433) > a read naming a plan is refused with nothing read, staged or created, not pointed at a run into it (#2054)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract lists answer: after a run that staged nothing, after HEAD moved, and from a preview (#2054, #2073, #2433) > a read naming a plan is refused with nothing read, staged or created, not pointed at a run into it (#2054)"
+  metadata:
+    created_at: 2026-12-22T22:13:51.676Z
+    updated_at: 2026-12-22T22:13:51.676Z
+    version: 1
 testing.testcasesketch.codebase-extract-lists-changed-non-source-files-and-the-folders-code-names-never-as-drift-or-staged-9f0a2287:
   id: e132bbe0-b346-4882-91aa-5788b8db513d
   path: testing.testcasesketch.codebase-extract-lists-changed-non-source-files-and-the-folders-code-names-never-as-drift-or-staged-9f0a2287
@@ -20681,6 +20699,24 @@ testing.testcasesketch.codebase-extract-shared-helpers-and-relationship-rules-re
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.codebase-extract-since-detect-changes-1084-a-run-that-staged-nothing-keeps-the-lists-it-held-so-2ba4c81e:
+  id: aaafd010-86f4-49ab-a752-419749c16e37
+  path: testing.testcasesketch.codebase-extract-since-detect-changes-1084-a-run-that-staged-nothing-keeps-the-lists-it-held-so-2ba4c81e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract since: detect_changes (#1084) > a run that staged nothing keeps the lists it held, so list answers them rather than an empty total (#2054)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract since: detect_changes (#1084) > a run that staged nothing keeps the lists it held, so list answers them rather than an empty total (#2054)"
+  metadata:
+    created_at: 2026-12-22T22:13:51.676Z
+    updated_at: 2026-12-22T22:13:51.676Z
     version: 1
 testing.testcasesketch.codebase-extract-since-detect-changes-1084-asks-detect-changes-once-more-when-it-answers-that-the-17020379:
   id: 22911811-6b12-49b8-97c2-612e0ce9a14b

@@ -28784,6 +28784,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.no-record-hints
+  target: data-model.objectschema.stored-cards
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.no-record-hints
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
