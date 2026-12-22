@@ -988,6 +988,9 @@ export async function writeShown(
   });
 }
 
+/** How many content-change folders a compact answer lists: enough to see what changed, with the rest one `list` call away (#2433). */
+const COMPACT_CONTENT_CHANGES = 20;
+
 const KEEP_FILES = new Set([DESCRIPTIONS_FILE, DECISIONS_FILE, PENDING_FILE, LAST_RUN_FILE, PREVIEW_FILE, SHOWN_FILE]);
 
 function extractDir(projectRoot: string): string {
@@ -2506,7 +2509,7 @@ function noChangesetYet(name: string, record?: Pick<StoredCards, "cards" | "list
  * What a read that found no record says to do (#2054, #2073): what record there is (a preview's, a waiting run's, the last run's, under which
  * name), and the call that reads it, or the one that makes a run to read.
  */
-async function noRecordHints(projectRoot: string, name: string): Promise<string[]> {
+async function noRecordHints(projectRoot: string, name: string, changesetExists: boolean): Promise<string[]> {
   const dir = extractDir(projectRoot);
   const hints: string[] = [];
   const preview = await readJson<StoredCards>(path.join(dir, PREVIEW_FILE));
@@ -2523,7 +2526,9 @@ async function noRecordHints(projectRoot: string, name: string): Promise<string[
     }
   }
   hints.push(
-    `Nothing has been read or created under '${name}': call codebase_extract without page, view or list to run it (it makes a changeset only when it stages something, or when you pass intent)`
+    changesetExists
+      ? `Changeset '${name}' holds no extraction run: call codebase_extract with a new changeset name (and intent), or with plan: "${name}" and since when '${name}' is a plan, to run one`
+      : `Nothing has been read or created under '${name}': call codebase_extract without page, view or list to run it (it makes a changeset only when it stages something, or when you pass intent)`
   );
   return hints;
 }
@@ -4389,7 +4394,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 ? `No cards recorded for '${changeset.name}'`
                 : `No extraction changeset or run record named '${name}' yet: nothing has been read or created under that name`,
               ErrorCategory.USER,
-              await noRecordHints(projectRoot, name)
+              await noRecordHints(projectRoot, name, !!changeset)
             );
           }
           const runName = changeset?.name ?? stored.changesetName;
@@ -4400,7 +4405,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             const changed = filesChangedBetween(codebaseRoot, stored.gitHead, head);
             const cardFiles = new Set(stored.cards.map((c) => normFile(c.file)).filter(Boolean));
             const touched = changed ? changed.filter((f) => cardFiles.has(normFile(f))) : undefined;
-            if (!changed || touched!.length > 0) {
+            // A record with no cards has no file to check the commits against: it is read as of its commit, and says so.
+            if (!changed || touched!.length > 0 || !cardFiles.size) {
               stale = {
                 readAt: stored.gitHead.slice(0, 7),
                 now: head.slice(0, 7),
@@ -6317,11 +6323,15 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             layers: recordLayers ?? null,
             baseModified,
             previousActive,
+            ...(namedPlan ? { planNamed: true } : {}),
             ...recordedPurpose(purposeDecision),
+            ...uncommittedRecord,
             createdAt: now,
             cards: [],
             staged: [],
             ...(rangeOnly ? { rangeOnly: true } : {}),
+            // The lists the run held that are not suggestions to decide (impacted elements, plan coverage, calls): a list read answers them, not an empty total.
+            ...(Object.keys(runLists).length ? { lists: runLists } : {}),
             pending: true,
           };
           await writeFile(lastRunPath, JSON.stringify(empty), "utf-8");
@@ -6491,7 +6501,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ? {
                   contentChanges: {
                     // Listed for the agent to check, not a bulk suggestion: a compact answer keeps them (#2433), and one held to the budget says the call that lists them.
-                    ...capped(contentChanges, fit.listLimit, "contentChanges"),
+                    ...capped(contentChanges, fit.compact ? COMPACT_CONTENT_CHANGES : fit.listLimit, "contentChanges"),
                     note: CONTENT_CHANGES_NOTE,
                   },
                 }

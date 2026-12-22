@@ -3664,6 +3664,22 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
     expect(ok(await createCodebaseExtractHandler(h.deps)({ list: "impacted", rootPath })).total).toBe(2);
   });
 
+  it("a run that staged nothing keeps the lists it held, so list answers them rather than an empty total (#2054)", async () => {
+    const h = await setup(async () => detected());
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ since: "main", rootPath }));
+    const cards = (await changedCards(h, first)).map(([symbol]) => symbol);
+    expect(cards.length).toBeGreaterThan(0);
+    const pending = JSON.parse(await readFile(join(rootPath, ".dr", "analyzers", "extract", "pending.json"), "utf-8"));
+    ok(await handler({ reject: pending.cards.map((c: any) => ({ card: c.cardId, reason: "not an element" })), rootPath }));
+    const again = ok(await handler({ since: "main", rootPath }));
+    expect(again.undecided.total).toBe(0);
+    expect(existsSync(join(rootPath, ".dr", "analyzers", "extract", "last-run.json"))).toBe(true);
+    const impacted = ok(await handler({ list: "impacted", rootPath }));
+    expect(impacted.total).toBeGreaterThan(0);
+    expect(impacted.items.length).toBeGreaterThan(0);
+  });
+
   it("keeps the line rule for a file detect_changes seeded whole though git places its lines", async () => {
     const whole = (name: string, startLine: number, endLine: number) => ({ qualifiedName: `${P}.src.util.Helpers.${name}`, label: "Method", file: HELPERS_FILE, startLine, endLine, reason: "whole_file" });
     const h = await setup(async () => detected({ seeds: [whole("Helpers", 1, 20), whole("Helpers.format", 4, 8)], impacted: [] }));
@@ -5185,6 +5201,15 @@ describe("codebase_extract lists answer: after a run that staged nothing, after 
     ok(await handler({ rootPath }));
     const other = fail(await handler({ view: {}, changeset: "never-run", rootPath }));
     expect(other.suggestions.join(" ")).toContain('changeset: "extract-1111111"');
+  });
+
+  it("a read naming a plan is refused with nothing read, staged or created, not pointed at a run into it (#2054)", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    ok(await changesetCreateHandler({ name: "a-plan", rootPath }));
+    const none = fail(await handler({ list: "impacted", changeset: "a-plan", rootPath }));
+    expect(none.error).toContain("Nothing was read, staged or created");
   });
 
   it("a refusal for a taken changeset name says nothing was created (#2054)", async () => {
