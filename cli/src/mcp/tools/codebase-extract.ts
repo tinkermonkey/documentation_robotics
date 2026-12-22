@@ -926,6 +926,13 @@ const DEFAULT_HELD_SYMBOLS = 50;
 const PENDING_FILE = "pending.json";
 
 /**
+ * The record of the last run that staged nothing and left nothing to wait for (no cards, links, updates or content changes), so made
+ * no changeset and has no waiting cards (#2054): `view` and `list` read it, and answer that run's empty lists, instead of being refused.
+ * It is replaced by the next run and never adopted by a changeset.
+ */
+const LAST_RUN_FILE = "last-run.json";
+
+/**
  * The cards the last answer listed one by one: what a decide item may cover without `confirm` (#1941). The answer that groups a
  * pile, or answers compactly, lists none, so an agent that has only read groups confirms what it sweeps.
  */
@@ -981,7 +988,10 @@ export async function writeShown(
   });
 }
 
-const KEEP_FILES = new Set([DESCRIPTIONS_FILE, DECISIONS_FILE, PENDING_FILE, PREVIEW_FILE, SHOWN_FILE]);
+/** How many content-change folders a compact answer lists: enough to see what changed, with the rest one `list` call away (#2433). */
+const COMPACT_CONTENT_CHANGES = 20;
+
+const KEEP_FILES = new Set([DESCRIPTIONS_FILE, DECISIONS_FILE, PENDING_FILE, LAST_RUN_FILE, PREVIEW_FILE, SHOWN_FILE]);
 
 function extractDir(projectRoot: string): string {
   return path.join(projectRoot, ".dr", "analyzers", "extract");
@@ -1057,6 +1067,11 @@ function listCall(name: RunListName, nextOffset: number): string {
   return `Call codebase_extract with list: "${name}" and offset: ${nextOffset} for the rest (nothing is extracted or staged).`;
 }
 
+/** The call that lists a list none of whose items an answer shows: the answer's count is of these, and they are one call away (#2433). */
+function listAllCall(name: RunListName, total: number): string {
+  return `None of the ${total} are listed in this answer: call codebase_extract with list: "${name}" to list them (nothing is extracted or staged).`;
+}
+
 /** What a run says about the non-source files a range changed (#1196). */
 const CONTENT_CHANGES_NOTE =
   "Files this range changed that extraction reads no card from (fixtures, sample projects, data files), grouped by folder. They are not drift and nothing was staged for them: " +
@@ -1096,7 +1111,8 @@ const STORE_CANDIDATES_NOTE =
  * shortened, the call that returns the rest (`list: <name>`, which reads the run's record).
  */
 function capped<T>(items: T[], limit = MAX_LISTED, name?: RunListName) {
-  return pageOf(items, limit, 0, name ? (next) => listCall(name, next) : undefined);
+  // A list shown with no items (the compact answer, a response held to its budget) says the call that lists them all, not "the rest" from offset 0 (#2433).
+  return pageOf(items, limit, 0, name ? (next) => (next === 0 ? listAllCall(name, items.length) : listCall(name, next)) : undefined);
 }
 
 /** The clusters report, its proposals shortened with the other lists and its communities left out when they are. */
@@ -2478,9 +2494,43 @@ function behindUpstreamWarning(b: BehindUpstream, changes: Pick<CodeChangesResul
   );
 }
 
-/** The `pending` line of a read that finds cards but no changeset yet (the run that read them staged nothing). */
-function noChangesetYet(name: string): string {
+/**
+ * The `pending` line of a read that finds a run's record but no changeset (the run staged nothing). A run that left no cards, links
+ * or updates says so in one line: nothing was staged, no changeset was made, and its lists are empty (#2054).
+ */
+function noChangesetYet(name: string, record?: Pick<StoredCards, "cards" | "lists">): string {
+  if (record && !record.cards.length && !Object.keys(record.lists ?? {}).length) {
+    return `The run '${name}' staged nothing and left nothing to decide, so no changeset was made and every list of it is empty (total 0). Next: ${nextStepToStage(name)}`;
+  }
   return `No changeset yet: the run that read these cards staged nothing. Next: ${nextStepToStage(name)}`;
+}
+
+/**
+ * What a read that found no record says to do (#2054, #2073): what record there is (a preview's, a waiting run's, the last run's, under which
+ * name), and the call that reads it, or the one that makes a run to read.
+ */
+async function noRecordHints(projectRoot: string, name: string, changesetExists: boolean): Promise<string[]> {
+  const dir = extractDir(projectRoot);
+  const hints: string[] = [];
+  const preview = await readJson<StoredCards>(path.join(dir, PREVIEW_FILE));
+  if (preview)
+    hints.push(
+      `A preview's cards and lists are read with preview: true: call codebase_extract with preview: true and the same view or list (the last preview was of '${preview.changesetName}')`
+    );
+  for (const file of [PENDING_FILE, LAST_RUN_FILE]) {
+    const record = await readJson<StoredCards>(path.join(dir, file));
+    if (record?.changesetName && record.changesetName !== name) {
+      hints.push(
+        `The last run that staged nothing was '${record.changesetName}' (read at ${record.gitHead.slice(0, 7)}): call codebase_extract with changeset: "${record.changesetName}" and the same view or list to read it, or with no changeset`
+      );
+    }
+  }
+  hints.push(
+    changesetExists
+      ? `Changeset '${name}' holds no extraction run: call codebase_extract with a new changeset name (and intent), or with plan: "${name}" and since when '${name}' is a plan, to run one`
+      : `Nothing has been read or created under '${name}': call codebase_extract without page, view or list to run it (it makes a changeset only when it stages something, or when you pass intent)`
+  );
+  return hints;
 }
 
 /**
@@ -2506,7 +2556,7 @@ function planAsBuiltRefusal(changeset: Changeset, since: string | undefined): CL
   const stagedNote = staged ? ` with ${staged} staged change(s)` : "";
   const asBuiltName = since ? "<a new changeset name>" : "<a changeset name that does not exist yet>";
   return new CLIError(
-    `'${changeset.name}' is a ${held}${stagedNote}: codebase_extract stages the as-built record, and staging into it would change its purpose and drop what it plans from what can land`,
+    `'${changeset.name}' is a ${held}${stagedNote}: codebase_extract stages the as-built record, and staging into it would change its purpose and drop what it plans from what can land. Nothing was read, staged or created`,
     ErrorCategory.USER,
     [
       since
@@ -3531,8 +3581,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
       // Cards read at another commit are stale: not adopted (their since would be another run's),
       // and removed under the lock below.
       const pendingRecord = await readJson<StoredCards>(path.join(extractDir(projectRoot), PENDING_FILE));
-      const pending = pendingRecord?.pending && pendingRecord.gitHead === head ? pendingRecord : null;
-      const stalePending = !!pendingRecord?.pending && pendingRecord.gitHead !== head;
+      // A read (view, list, page) takes the waiting cards of any commit: it says when the code has moved since, and never removes them (#2054).
+      const pending = pendingRecord?.pending && (pendingRecord.gitHead === head || paging) ? pendingRecord : null;
+      const stalePending = !!pendingRecord?.pending && pendingRecord.gitHead !== head && !paging;
       const pendingFor = (n: string | undefined) => (pending && n && pending.changesetName === n ? pending : null);
       let stored = changeset ? await readJson<StoredCards>(cardsPath(projectRoot, changeset.id!)) : null;
       stored ??= pendingFor(changeset?.name ?? args.changeset);
@@ -3549,6 +3600,15 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         changeset = named?.status === "staged" ? named : null;
         name = pending.changesetName;
         stored = pending;
+      }
+      // A read after a run that staged nothing and left nothing waiting: the record of that run (#2054), at whatever commit it was read.
+      if (paging && !previewRead && (args.changeset ? !changeset && !stored : true)) {
+        const record = await readJson<StoredCards>(path.join(extractDir(projectRoot), LAST_RUN_FILE));
+        if (record && (args.changeset ? args.changeset === record.changesetName : !stored || stored.createdAt < record.createdAt)) {
+          changeset = null;
+          stored = record;
+          name = record.changesetName;
+        }
       }
 
       // decide with no changeset named stages into the active changeset when that is an as-built record (an extraction already, or an
@@ -3625,7 +3685,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         }
         if (conflicts.length) {
           const purposeFixed = !!(args.purpose && stored.purpose && args.purpose !== stored.purpose);
-          throw new CLIError(`'${stored.changesetName}' holds another run's extraction: this call names ${conflicts.join(" and ")}`, ErrorCategory.USER, [
+          throw new CLIError(`'${stored.changesetName}' holds another run's extraction: this call names ${conflicts.join(" and ")}. Nothing was read, staged or created`, ErrorCategory.USER, [
             ...(purposeFixed ? [purposeFixedHint(stored.changesetName, stored.purpose!, args.purpose!)] : []),
             "Leave since and layers out to use that run's",
             "Or pass another changeset name for a run with these arguments",
@@ -3708,7 +3768,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         for (let n = isRecord ? 3 : 2; await manager.load(again); n++) again = `${base}-${n}`;
         // A landed plan can't be named as plan (#2418): it's committed, so there is nothing left to compare a build with. Its check is against the code.
         const planArg = isRecord || changeset.status === "committed" ? "" : `, plan: "${changeset.name}"`;
-        throw new CLIError(`Changeset '${changeset.name}' is ${changeset.status} and can't take the extraction`, ErrorCategory.USER, [
+        throw new CLIError(`Changeset '${changeset.name}' is ${changeset.status} and can't take the extraction: nothing was read, staged or created`, ErrorCategory.USER, [
           isRecord
             ? `To read the code as it is now, run codebase_extract again with changeset: "${again}"${since ? ` and since: "${since}"` : ""}: '${changeset.name}' stays as the record of what was read when it was made, so a run into it would stage nothing new`
             : `A ${changeset.status} plan is not where an extraction is read into. To read the code as it is now, run codebase_extract again with changeset: "${again}"${planArg}${since ? `, since: "${since}"` : ""}: ${changeset.status === "committed" ? "a new as-built record of the code, read with no plan to compare (a landed plan is not a plan to name)" : "that is the as-built record the plan is checked against"}`,
@@ -4330,24 +4390,36 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           }
           if (!stored) {
             throw new CLIError(
-              changeset ? `No cards recorded for '${changeset.name}'` : `No extraction changeset '${name}' yet`,
+              changeset
+                ? `No cards recorded for '${changeset.name}'`
+                : `No extraction changeset or run record named '${name}' yet: nothing has been read or created under that name`,
               ErrorCategory.USER,
-              ["Call codebase_extract without page, view or list first"]
+              await noRecordHints(projectRoot, name, !!changeset)
             );
           }
           const runName = changeset?.name ?? stored.changesetName;
+          // The code moved since the run: its record is still read (#2054), with what the commits since changed among the cards' files, for the agent to weigh.
+          let stale: Record<string, unknown> | undefined;
           if (stored.gitHead !== head) {
             // A later commit that touches none of the files the cards are in leaves them as read (#1697).
             const changed = filesChangedBetween(codebaseRoot, stored.gitHead, head);
             const cardFiles = new Set(stored.cards.map((c) => normFile(c.file)).filter(Boolean));
             const touched = changed ? changed.filter((f) => cardFiles.has(normFile(f))) : undefined;
-            if (!changed || touched!.length > 0) {
-              throw new CLIError(
-                `The cards for '${runName}' were read at ${stored.gitHead.slice(0, 7)}; the code is now at ${head.slice(0, 7)}` +
-                  (touched?.length ? `, and the commits since changed ${touched.length} file(s) the cards are in (${touched.slice(0, 3).join(", ")}${touched.length > 3 ? ", ..." : ""})` : ""),
-                ErrorCategory.USER,
-                ["Call codebase_extract without page, view or list to extract again"]
-              );
+            // A record with no cards has no file to check the commits against: it is read as of its commit, and says so.
+            if (!changed || touched!.length > 0 || !cardFiles.size) {
+              stale = {
+                readAt: stored.gitHead.slice(0, 7),
+                now: head.slice(0, 7),
+                ...(touched?.length ? { changedCardFiles: { total: touched.length, files: touched.slice(0, 5) } } : {}),
+                note:
+                  `'${runName}' was read at ${stored.gitHead.slice(0, 7)}; the code is now at ${head.slice(0, 7)}` +
+                  (touched?.length
+                    ? `, and the commits since changed ${touched.length} file(s) the cards are in`
+                    : changed
+                      ? ""
+                      : " (the files they changed could not be read)") +
+                  `. The record is read as it was: check it against the code, and call codebase_extract again without page, view or list to read the code as it is now.`,
+              };
             }
           }
           const graph = await ChangesetGraph.build(model, changeset ?? emptyChangeset());
@@ -4379,7 +4451,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ? { preview: true, note: "The last preview's cards and lists: nothing was staged or recorded." }
               : changeset
                 ? {}
-                : { pending: noChangesetYet(runName) }),
+                : { pending: noChangesetYet(runName, stored) }),
+            ...(stale ? { stale } : {}),
             scope: { since: stored.since, layers: stored.layers ?? "all" },
             ...(stored.baseModified !== baseModified
               ? { warning: "The base model changed since these cards were read; call codebase_extract without page, view or list to refresh them." }
@@ -4444,7 +4517,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const p = page(readFolded.cards, pageNumber, effectivePageSize);
           const viewArg = viewCallArgs(args);
           // The cards this page lists are in the agent's view: a decide item covering only those needs no confirm (#1941).
-          if (!previewRead) await writeShown(projectRoot, runName, head, p.items, true, codebaseRoot);
+          // Not for cards of a run the code has moved on from (stale): they are read, not offered to decide.
+          if (!previewRead && !stale) await writeShown(projectRoot, runName, head, p.items, true, codebaseRoot);
           return jsonResult(
             asPreviewReads(previewRead, fitCards(p.items, p, (items, fit) => ({
               ...readHeader,
@@ -5865,7 +5939,14 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 ...(detection ? { changedSymbols: describeDetection(detection) } : {}),
                 layers: layers ?? "all",
               },
-              ...(detection?.method === "detect_changes" ? { impacted: { total: impactHints.length } } : {}),
+              ...(detection?.method === "detect_changes"
+                ? {
+                    impacted: {
+                      total: impactHints.length,
+                      ...(impactHints.length ? { more: 'Call codebase_extract with list: "impacted" to list them.' } : {}),
+                    },
+                  }
+                : {}),
               ...(range ? { range } : {}),
               wouldStage: {
                 adds: summary.adds,
@@ -5875,7 +5956,16 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 ...(crossModel?.staged.length ? { references: crossModel.staged.length } : {}),
                 byLayer: byLayer(adds, stagedUpdates, relationships),
               },
-              ...(suggestedUpdatesList.length ? { suggested: { updates: { total: suggestedUpdatesList.length, note: "Not staged: updates to elements the model has that you would accept with decide as: suggestion." } } } : {}),
+              ...(suggestedUpdatesList.length ? {
+                    suggested: {
+                      updates: {
+                        total: suggestedUpdatesList.length,
+                        note: "Not staged: updates to elements the model has that you would accept with decide as: suggestion.",
+                        // asPreviewReads makes this call a read of the preview's own record: preview: true.
+                        more: 'Call codebase_extract with list: "suggestedUpdates" to list them.',
+                      },
+                    },
+                  } : {}),
               // What a run would say about federation: an unreadable cross-repo.json, models no
               // longer declared, model files that couldn't be parsed.
               ...(crossDeclared?.undeclared.length || crossWarnings.length
@@ -6142,6 +6232,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         };
         keepList("planCoverage", coverage);
         const pendingPath = path.join(extractDir(projectRoot), PENDING_FILE);
+        const lastRunPath = path.join(extractDir(projectRoot), LAST_RUN_FILE);
         // The files with uncommitted changes the run read: those the index saw and those it didn't.
         // Files the index read are hashed; files edited after the index was taken were not read, so they are marked
         // never to settle: committing them must not move the reconciled commit past code the model lacks.
@@ -6151,6 +6242,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           ...Object.fromEntries(indexJudgement.editedSince.map((f) => [f, UNREAD_EDIT])),
         };
         const uncommittedRecord: Pick<StoredCards, "uncommitted"> = Object.keys(uncommittedHashes).length ? { uncommitted: uncommittedHashes } : {};
+        // The record of the last run is this run's: an earlier run's empty record goes.
+        await rm(lastRunPath, { force: true });
         if (changeset) {
           const staged = [...stillStaged];
           for (const a of adds) {
@@ -6218,8 +6311,30 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const replaced = await readJson<StoredCards>(pendingPath);
           if (replaced?.pending && replaced.changesetName !== name) await keepPendingAsRecord(projectRoot, manager, replaced);
           await writeFile(pendingPath, JSON.stringify(record), "utf-8");
-        } else if (pending?.changesetName === name) {
-          await rm(pendingPath, { force: true });
+        } else {
+          if (pending?.changesetName === name) await rm(pendingPath, { force: true });
+          // The run staged nothing and left nothing to wait for: its record says so, so view and list answer its empty lists instead of being refused (#2054).
+          const empty: StoredCards = {
+            changesetId: "",
+            changesetName: name,
+            gitHead: head,
+            since: since ?? null,
+            ...(since && changes?.base ? { base: changes.base } : {}),
+            layers: recordLayers ?? null,
+            baseModified,
+            previousActive,
+            ...(namedPlan ? { planNamed: true } : {}),
+            ...recordedPurpose(purposeDecision),
+            ...uncommittedRecord,
+            createdAt: now,
+            cards: [],
+            staged: [],
+            ...(rangeOnly ? { rangeOnly: true } : {}),
+            // The lists the run held that are not suggestions to decide (impacted elements, plan coverage, calls): a list read answers them, not an empty total.
+            ...(Object.keys(runLists).length ? { lists: runLists } : {}),
+            pending: true,
+          };
+          await writeFile(lastRunPath, JSON.stringify(empty), "utf-8");
         }
         await pruneCardFiles(projectRoot, manager);
         // A real run supersedes the last preview: its store (cards and lists, about 2 MB on a large codebase) goes.
@@ -6295,13 +6410,13 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 ? `Nothing staged, but the code disagrees with the model: ${contradiction} No changeset was created or activated.`
                 : "Nothing to stage: the model already says what this code says. No changeset was created or activated."
           : !changeset
-            ? `Nothing to stage, so no changeset was created or activated. ${shown.length} card(s)` +
+            ? `Nothing was staged, so no changeset was made. ${shown.length} card(s)` +
               `${changedCards ? ` (${changedCards} changed in the range)` : ""} and ${plan.candidateDeletes.length} candidate delete(s) are left for you to decide; ` +
-              `to stage any, ${nextStepToStage(name)}`
+              `to stage any, call codebase_extract again with changeset: "${name}" and intent. A plan you already have goes in plan, with since, never in changeset (next says how).`
             : undefined;
         const contentNote = contentChanges.length
           ? ` The range also changed ${contentChanges.reduce((n, g) => n + g.changed + g.deleted, 0)} file(s) extraction reads no card from, in ${contentChanges.length} folder(s) (contentChanges): ` +
-            "not drift, listed for you to check; a plan for them starts from storeCandidates or the model's elements for those folders."
+            "not drift, listed for you to check (list: \"contentChanges\" lists them); a plan for them starts from storeCandidates or the model's elements for those folders."
           : "";
         const message = baseMessage ? `${baseMessage}${!hasWork ? outsideNote : ""}${contentNote}` : baseMessage;
         const interpret = interpretBlock(
@@ -6385,7 +6500,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(contentChanges.length
               ? {
                   contentChanges: {
-                    ...capped(contentChanges, bulk, "contentChanges"),
+                    // Listed for the agent to check, not a bulk suggestion: a compact answer keeps them (#2433), and one held to the budget says the call that lists them.
+                    ...capped(contentChanges, fit.compact ? COMPACT_CONTENT_CHANGES : fit.listLimit, "contentChanges"),
                     note: CONTENT_CHANGES_NOTE,
                   },
                 }

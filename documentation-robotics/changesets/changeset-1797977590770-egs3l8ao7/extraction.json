@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797977590770-egs3l8ao7",
+  "changesetName": "extract-lists-answer-as-built-2",
+  "gitHead": "7bcce1c15baeef7bebf9b1eb331d98e48ae42d1b",
+  "since": "origin/main",
+  "base": "c66a7c3b2d4b7089fad0965b1f3304bc248a88ba",
+  "layers": null,
+  "writtenAt": "2026-12-22T22:13:51.465Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.codebase-extract-lists-answer-after-a-run-that-staged-nothing-after-head-moved-and-from-a-preview-de3c264f",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract lists answer: after a run that staged nothing, after HEAD moved, and from a preview (#2054, #2073, #2433) > a read naming a plan is refused with nothing read, staged or created, not pointed at a run into it (#2054)",
+      "name": "codebase_extract lists answer: after a run that staged nothing, after HEAD moved, and from a preview (#2054, #2073, #2433) > a read naming a plan is refused with nothing read, staged or created, not pointed at a run into it (#2054)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-since-detect-changes-1084-a-run-that-staged-nothing-keeps-the-lists-it-held-so-2ba4c81e",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract since: detect_changes (#1084) > a run that staged nothing keeps the lists it held, so list answers them rather than an empty total (#2054)",
+      "name": "codebase_extract since: detect_changes (#1084) > a run that staged nothing keeps the lists it held, so list answers them rather than an empty total (#2054)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.no-record-hints::accesses::data-model.objectschema.stored-cards"
+  ],
+  "suggestedDeletes": []
+}
