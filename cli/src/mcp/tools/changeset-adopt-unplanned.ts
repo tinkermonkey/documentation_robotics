@@ -273,7 +273,7 @@ export async function changesetAdoptUnplannedHandler(
       .map((e) => e.item.id);
     const summary = {
       plannedChangeset: { id: planned.id, name: planned.name },
-      ...(defaulted ? { notes: [defaulted.note] } : {}),
+      ...(defaulted?.note ? { notes: [defaulted.note] } : {}),
       counts: {
         elements: selection.elements.length,
         relationships: selection.relationships.length,

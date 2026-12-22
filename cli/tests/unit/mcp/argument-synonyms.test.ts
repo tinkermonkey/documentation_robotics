@@ -283,6 +283,16 @@ describe("the shared argument vocabulary (#2171)", () => {
     expect(parse("changeset_brief", { section: "changes" })).toMatchObject({ success: true, data: { sections: ["changes"] } });
     // codebase_extract takes pageSize itself: it is not read as limit there.
     expect(notes("codebase_extract", { pageSize: 5 })).toEqual([]);
+    // It has two page sizes: a maximum asked for is its cards' page size, not its lists' limit.
+    expect(parse("codebase_extract", { maxResults: 20 })).toMatchObject({ success: true, data: { pageSize: 20 } });
+    expect(parse("codebase_extract", { max: 20 })).toMatchObject({ success: true, data: { pageSize: 20 } });
+  });
+
+  it("does not read a name that means something else on a tool", () => {
+    // viewer_link's target may be a changeset or an annotation: `id` is not read as its element.
+    expect(refusal("viewer_link", { target: "changeset", id: "my-plan" })).toContain("name what to open by its target");
+    // model_trace's base is true or false: a git ref sent as since is refused, naming where a ref goes.
+    expect(refusal("model_trace", { id: "a.b.c", since: "origin/main" })).toContain("changeset_merge (base) or codebase_extract (since)");
   });
 
   it("reads a name only when its value fits the argument it would be read as", () => {

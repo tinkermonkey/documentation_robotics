@@ -380,17 +380,15 @@ export async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: Co
  * reads the plan it verifies). Several records are refused, naming them; none leaves `against` unset,
  * and runVerify's refusal says how to make one.
  */
-export async function defaultAgainst(args: Pick<ChangesetVerifyArgs, "changeset" | "planned" | "rootPath">): Promise<{ against: string; note: string } | undefined> {
+export async function defaultAgainst(args: Pick<ChangesetVerifyArgs, "changeset" | "planned" | "rootPath">): Promise<{ against: string; note?: string } | undefined> {
   const named = changesetArg(args, { alias: "planned" });
   await assertChangesetsExist(args.rootPath, [named]);
   const model = await loadModel(args.rootPath);
   const manager = new StagingAreaManager(model.rootPath, model);
   const plan = await resolveChangeset(manager, named, "changeset");
   if (!named && (await manager.purposeOf(plan)).purpose === "verification") {
-    return {
-      against: plan.id!,
-      note: `No against was given and the active changeset, '${plan.name}', is an as-built record: it was compared with the plan it verifies. Pass against to compare with another.`,
-    };
+    // runVerify reads the plan it verifies, and its note says so.
+    return { against: plan.id! };
   }
   const records = await manager.verificationsOf(plan);
   if (records.length === 0) return undefined;
@@ -416,7 +414,7 @@ export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise
       callPaths: await codeGraphCallPaths(args.rootPath),
       offerCode: true,
     });
-    if (defaulted) report.notes.unshift(defaulted.note);
+    if (defaulted?.note) report.notes.unshift(defaulted.note);
     const milestone = await milestoneFilter(model, planned, args.milestone);
     const result = fitVerifyReport(report, {
       detail: args.detail,

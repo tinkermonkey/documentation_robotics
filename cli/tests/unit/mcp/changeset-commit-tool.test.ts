@@ -287,6 +287,9 @@ describe("changeset_commit", () => {
     expect(result.filesToCommit).toContain(join("documentation-robotics", "model", "landings", landings[0]));
     expect(result.filesToCommit).toContain(join("documentation-robotics", "changesets", record.id));
     expect(yaml.parse(await readFile(metadataPath, "utf-8")).status).toBe("recorded");
+    // It says what the recorded record's folder is for, and how to drop one (#2297).
+    expect(result.recordedAsBuilt.changesets).toEqual([record.id]);
+    expect(result.recordedAsBuilt.note).toContain("commit them with the plan");
 
     // Every file the landing changed in the model folder is in the list (.dr/ is local state git ignores).
     const changed = git("status", "--porcelain", "--untracked-files=all")

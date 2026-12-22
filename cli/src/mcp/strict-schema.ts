@@ -64,8 +64,16 @@ function meantName(key: string, accepted: string[]): string | undefined {
 type Synonym = string | { to: string; convert: (value: unknown, sent: Record<string, unknown>) => { to: string; value: unknown } | undefined };
 
 /**
- * A tool that acts on a changeset and takes no element id: `name` is what changeset_create was given,
- * and `id` the changeset's id (#2171: changeset_activate with `id` was refused).
+ * A name the vocabulary's concepts would read that means something else on this tool, so it is not
+ * read (viewer_link's `id` could be an element, a changeset or an annotation, by its target).
+ */
+const NOT_READ = null;
+
+/**
+ * A tool that acts on one changeset: `name` is what changeset_create was given, and `id` the
+ * changeset's id (#2171: changeset_activate with `id` was refused). Some of them also take element
+ * `ids`; a single `id` is still the changeset, and an element id sent there is refused as a changeset
+ * that doesn't exist.
  */
 const CHANGESET_TARGET: Record<string, Synonym> = { name: "changeset", id: "changeset" };
 
@@ -86,7 +94,7 @@ const CHANGES_AS_UPDATES: Synonym = {
   convert: (value) => ({ to: "updates", value: Array.isArray(value) ? value : value !== null && typeof value === "object" ? [value] : value }),
 };
 
-const ARGUMENT_SYNONYMS: Record<string, Record<string, Synonym>> = {
+const ARGUMENT_SYNONYMS: Record<string, Record<string, Synonym | typeof NOT_READ>> = {
   changeset_create: { purpose: "intent" },
   changeset_commit: CHANGESET_TARGET,
   changeset_commit_preview: CHANGESET_TARGET,
@@ -106,11 +114,16 @@ const ARGUMENT_SYNONYMS: Record<string, Record<string, Synonym>> = {
   model_delete: { path: "id" },
   gap_accept: { type: "otherType" },
   gap_reopen: { type: "otherType" },
+  // Its target is an element, a changeset or an annotation: `id` names none of them on its own.
+  viewer_link: { id: NOT_READ },
+  // Two page sizes: pageSize for its cards, limit for its lists. A maximum asked for is the cards'.
+  codebase_extract: { maxResults: "pageSize", max: "pageSize" },
 };
 
 /** The argument a tool takes that `key` (which it doesn't take) stands for: its own synonym, else the vocabulary's concept. */
 function synonymTarget(toolName: string | undefined, key: string, accepted: readonly string[]): string | undefined {
   const synonym = toolName ? ARGUMENT_SYNONYMS[toolName]?.[key] : undefined;
+  if (synonym === NOT_READ) return undefined;
   const to = typeof synonym === "string" ? synonym : synonym?.to;
   if (to && accepted.includes(to)) return to;
   return conceptTarget(key, accepted);
@@ -130,6 +143,13 @@ const ARGUMENT_HINTS: Record<string, Record<string, string>> = {
     code: 'it is a form of against: pass against: {"code": true} to read the plan against the code graph, with no as-built changeset',
   },
   changeset_adopt_source_references: VERIFY_AGAINST_HINTS,
+  viewer_link: {
+    id: "name what to open by its target: element (an element id), changeset (with target: \"changeset\") or annotation (with target: \"annotation\")",
+  },
+  // A git ref is not model_trace's: its base is true or false (trace the base model, not the changeset's view).
+  model_trace: {
+    since: "model_trace's base is true or false (trace the base model rather than the active changeset's view); a git ref goes to changeset_merge (base) or codebase_extract (since)",
+  },
 };
 
 /**
@@ -199,6 +219,7 @@ export function normalizeToolArguments(
   for (const key of Object.keys(out)) {
     if (accepted.includes(key)) continue;
     const synonym = synonyms[key];
+    if (synonym === NOT_READ) continue;
     let read: { to: string; value: unknown } | undefined;
     if (synonym) {
       read = typeof synonym === "string" ? { to: synonym, value: out[key] } : synonym.convert(out[key], out);

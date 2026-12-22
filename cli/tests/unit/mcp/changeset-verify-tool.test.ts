@@ -536,7 +536,7 @@ describe("changeset_verify with no against (#2297)", () => {
 
     const report = await ok(await changesetVerifyHandler({ rootPath }));
     expect(report.plannedChangeset.name).toBe("plan");
-    expect(JSON.stringify(report)).toContain("is an as-built record: it was compared with the plan it verifies");
+    expect(JSON.stringify(report)).toContain("the active one is the as-built record, so the plan it verifies");
   });
 
   it("refuses naming the records when the plan has several", async () => {
