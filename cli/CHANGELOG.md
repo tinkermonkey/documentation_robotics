@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-21
+
+One verdict on the code: extraction, `changeset_verify`, `codebase_verify` and `project_status` now pair model elements with code through one matcher and measure drift by one rule, and what a tool can't see is listed for the agent to check instead of counted as missing. `dr upgrade` gains `--model-only` and `--relayout-only`, and `dr serve --restart` moves the shared DR process onto a new CLI without dropping work.
+
+**Specification Support:** v0.21.0
+
 ### Added
 
+- **`scope.notRead` lists the changed code files extraction could not read (#2199):** a `since` extract names the changed files the graph has no nodes in, and non-code or `.cbmignore`d files, as evidence to read, never as missing or drift.
 - **`dr upgrade --relayout-only` and `project_upgrade` `relayoutOnly` (#2346):** sort and lay out the model's element files at the spec the model is on, and write nothing else: no spec migration, spec reference, `relationships.yaml` rewrite, reports or files outside the model. A model that is invalid, or far behind the spec, can take the sorted layout in a commit of its own, and the migration runs after it.
 - **`dr serve --restart` moves the shared DR process onto the installed CLI without dropping other sessions' work (#2369):** the process stops taking DrBot turns, waits for a moment with no request or turn in flight (`--wait <seconds>`, default 300), refuses new work, gives up its record and exits (`POST /server/handover`, behind the token); a process on the installed CLI starts on the same port with the same token, so browser tabs and `dr mcp` sessions reconnect to it. Still busy when the wait ends: nothing is cut, the old process serves on and the command exits 1. A process from CLI 0.22.0 or earlier can't hand over: when idle it is replaced on its port, when in use a new process starts beside it. A process attached to a terminal is refused. `--json` prints the outcome. It is the command an install runs after it installs a new `dr`. Every message that advised `dr serve --stop` for a stale process now names `dr serve --restart`.
 - **`project_status` reports this session's `dr mcp` bridge (#2227):** the bridge sends its own CLI version and the dr installed where it was loaded from. `server.bridge` is `behind` when it predates CLI 0.23.0 or runs older code than the process (reconnect it in the client), and `server.status` is `stale` when the bridge's install is newer than the process's own (`installedSeenBy: "bridge"`), which reading the process's own package folder could not see.
@@ -17,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Cards used by two or more files carry `sharedUse` (#2362):** who uses the element, the spec's own `x-dr-distinguish` alternatives and a question for the agent. Nothing is staged or decided.
+- **Verify pairs renamed files and offers compatible cards (#2391, #2393):** same-file evidence reads renamed files, suite cards list the sketches and elements that name them, `planCoverage` offers a file's compatible cards when the plan's symbol isn't the code's, and a plan-named as-built element declared `extracted` is read from the code. Offering test sketches for a new test file is #2401.
+- **Changeset loads read metadata only (#2194):** by-name loads and listings no longer parse every `changes.yaml` in full, and budget errors name stage timings. A mitigation for slow `since` previews, not a reproduced fix.
 - **The migration lists every relationship it drops or rewrites, with why (#2346):** the dry run and the run print one line per relationship: `rewritten <old> to <new> (catalog rule: ...)`, `dropped <relationship> (now the same as ...)` for a duplicate, and `dropped <relationship> (no replacement in the catalog: its type ... is retired)`. Before, a rewrite was not listed and the drops were counted by type in the dry run. The `relationships.yaml` sort step no longer says "the relationships are unchanged" beside a migration that changes them: it says the step changes none and where the migration's are listed.
 
 - **A component used from several files carries `sharedUse` (#2425):** a JSX element (`<ImageTile/>`) is a `CALLS` edge in the code graph, and `sharedUse` counted only `USAGE` edges, so the shared components of a React app had none while same-named local helpers did. A call from a `.tsx`/`.jsx` file into a symbol a `.tsx`/`.jsx` file defines now counts as use, with its users listed. On image-board (#2364) `ImageTile`, `Lightbox`, `LabelChip` and the shared dialogs now come with `ux.librarycomponent` and `ux.componentinstance` as the spec's alternatives. Evidence only: nothing is decided or staged.
