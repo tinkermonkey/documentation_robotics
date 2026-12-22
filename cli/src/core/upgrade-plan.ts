@@ -185,6 +185,8 @@ export async function scanUpgrades(projectRoot: string, options: UpgradeScanOpti
   // Model
   const modelPath = await getModelPath(projectRoot);
   if (!modelPath) {
+    // relayoutOnly plans nothing outside the model, the spec reference included (#2346)
+    if (options.relayoutOnly) actions.length = 0;
     return scan;
   }
 

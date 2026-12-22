@@ -1371,7 +1371,13 @@ async function runProjectUpgrade(given: ProjectUpgradeArgs): Promise<CallToolRes
         status: "up-to-date",
         rootPath: projectRoot,
         ...versions(scan),
-        message: `The model is at spec v${specVersion}, the version this dr carries. Nothing to upgrade.`,
+        message: args.relayoutOnly
+          ? `Nothing to sort or lay out: the element files are in dr's layout. relayoutOnly leaves the spec migration alone${
+              scan.model?.state === "found" && scan.model.specVersion !== scan.model.targetSpecVersion
+                ? `; the model is at spec v${scan.model.specVersion} and this dr carries v${scan.model.targetSpecVersion}, so a migration is still pending`
+                : ""
+            }.`
+          : `The model is at spec v${specVersion}, the version this dr carries. Nothing to upgrade.`,
         ...gitignore,
         ...prettierignore,
         ...mergeDriver,
@@ -1415,7 +1421,10 @@ async function runProjectUpgrade(given: ProjectUpgradeArgs): Promise<CallToolRes
           steps: scan.steps,
           actions: scan.actions.map(actionSummary),
           ...catalogReport(catalog.details, errors),
-          ...dropRecordReport(await previewDropRecord(projectRoot, scan, catalog.details).catch(() => undefined), false),
+          // modelOnly records no changeset, so the preview names none: the drops are in catalogReport (#2345)
+          ...(args.modelOnly
+            ? {}
+            : dropRecordReport(await previewDropRecord(projectRoot, scan, catalog.details).catch(() => undefined), false)),
           ...(await wouldOrphan(projectRoot, catalog.details)),
           ...rehearsal,
           ...relayoutPending,
