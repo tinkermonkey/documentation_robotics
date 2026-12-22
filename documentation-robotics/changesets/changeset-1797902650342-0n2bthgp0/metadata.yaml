@@ -1,0 +1,14 @@
+id: changeset-1797902650342-0n2bthgp0
+name: asbuilt-review-fixes-2368
+description: "As built: review fixes on PR #2368 (the MCP modelOnly preview, relayoutOnly's answer, and their tests)."
+created: 2026-12-22T01:24:10.400Z
+modified: 2026-12-22T01:25:22.251Z
+status: recorded
+baseSnapshot: v2:sha256:d3028a57c344c4df1783c46a9589c3caf4fabaad88dd1e5d49f460ea1f149536
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797902616219-eifdav7f4
+scope:
+  since: 2785610e
+  codeCommit: 7357bc35f147e8d78ee4f5f9ea145b0d8d6758da

@@ -86528,6 +86528,12 @@
   layer: testing
   targetLayer: product
   category: structural
+- source: testing.testcasesketch.project-upgrade-model-only-2345-previews-no-drop-record-changeset-and-an-apply-writes-no-changeset-0bdf0296
+  target: application.applicationservice.project-upgrade-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.project-upgrade-over-mcp-gives-a-model-already-at-the-current-spec-the-prettierignore-entry-the-bd5fc796
   target: application.applicationservice.project-upgrade-handler
   predicate: tests
@@ -86637,6 +86643,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.project-upgrade-previews-the-whole-version-path-marking-the-steps-that-rewrite-the-catalog
+  target: application.applicationservice.project-upgrade-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-upgrade-relayout-only-2346-does-not-say-the-model-is-on-the-spec-this-dr-carries-when-a-c68b4345
   target: application.applicationservice.project-upgrade-handler
   predicate: tests
   layer: testing

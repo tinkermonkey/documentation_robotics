@@ -1,0 +1,10 @@
+id: changeset-1797902616219-eifdav7f4
+name: review-fixes-2368
+description: "Review fixes on PR #2368 (#2345, #2346): the MCP project_upgrade modelOnly preview names no drop record, relayoutOnly says a migration is pending, and the two test cases that check them."
+created: 2026-12-22T01:23:36.289Z
+modified: 2026-12-22T01:25:22.218Z
+status: committed
+baseSnapshot: v2:sha256:d3028a57c344c4df1783c46a9589c3caf4fabaad88dd1e5d49f460ea1f149536
+origin:
+  kind: plan
+purpose: plan

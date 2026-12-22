@@ -53866,6 +53866,24 @@ testing.testcasesketch.project-upgrade-dropped-relationships-and-unfilled-requir
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.project-upgrade-model-only-2345-previews-no-drop-record-changeset-and-an-apply-writes-no-changeset-0bdf0296:
+  id: f342d237-bc30-4ac8-aca8-24d54b34f50f
+  path: testing.testcasesketch.project-upgrade-model-only-2345-previews-no-drop-record-changeset-and-an-apply-writes-no-changeset-0bdf0296
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_upgrade modelOnly (#2345) > previews no drop-record changeset, and an apply writes no changeset folder or .gitattributes
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-model-only-mcp.test.ts
+        symbol: project_upgrade modelOnly (#2345) > previews no drop-record changeset, and an apply writes no changeset folder or .gitattributes
+  metadata:
+    created_at: 2026-12-22T01:23:42.018Z
+    updated_at: 2026-12-22T01:23:42.018Z
+    version: 1
 testing.testcasesketch.project-upgrade-over-mcp-gives-a-model-already-at-the-current-spec-the-prettierignore-entry-the-bd5fc796:
   id: c0ceb8ad-d5eb-4828-a2b9-8bc2e4491494
   path: testing.testcasesketch.project-upgrade-over-mcp-gives-a-model-already-at-the-current-spec-the-prettierignore-entry-the-bd5fc796
@@ -54063,6 +54081,24 @@ testing.testcasesketch.project-upgrade-previews-the-whole-version-path-marking-t
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.project-upgrade-relayout-only-2346-does-not-say-the-model-is-on-the-spec-this-dr-carries-when-a-c68b4345:
+  id: ebf0fb7d-58a7-4d3a-9e5b-62ac15edcc89
+  path: testing.testcasesketch.project-upgrade-relayout-only-2346-does-not-say-the-model-is-on-the-spec-this-dr-carries-when-a-c68b4345
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_upgrade relayoutOnly (#2346) > does not say the model is on the spec this dr carries when a migration is pending
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-model-only-mcp.test.ts
+        symbol: project_upgrade relayoutOnly (#2346) > does not say the model is on the spec this dr carries when a migration is pending
+  metadata:
+    created_at: 2026-12-22T01:23:42.018Z
+    updated_at: 2026-12-22T01:23:42.018Z
     version: 1
 testing.testcasesketch.project-upgrade-review-fixes-adds-the-documentation-robotics-folder-to-prettierignore-on-apply-when-471416f5:
   id: 6b8368ea-0fc2-4f91-9dd8-f72179dc0908

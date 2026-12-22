@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797902650342-0n2bthgp0",
+  "changesetName": "asbuilt-review-fixes-2368",
+  "gitHead": "7357bc35f147e8d78ee4f5f9ea145b0d8d6758da",
+  "since": "2785610e",
+  "base": "2785610e5e0f0eee2d142de3688c45cb6a63d208",
+  "layers": null,
+  "writtenAt": "2026-12-22T01:24:39.988Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.project-upgrade-model-only-2345-previews-no-drop-record-changeset-and-an-apply-writes-no-changeset-0bdf0296",
+      "file": "cli/tests/integration/upgrade-model-only-mcp.test.ts",
+      "symbol": "project_upgrade modelOnly (#2345) > previews no drop-record changeset, and an apply writes no changeset folder or .gitattributes",
+      "name": "project_upgrade modelOnly (#2345) > previews no drop-record changeset, and an apply writes no changeset folder or .gitattributes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-upgrade-relayout-only-2346-does-not-say-the-model-is-on-the-spec-this-dr-carries-when-a-c68b4345",
+      "file": "cli/tests/integration/upgrade-model-only-mcp.test.ts",
+      "symbol": "project_upgrade relayoutOnly (#2346) > does not say the model is on the spec this dr carries when a migration is pending",
+      "name": "project_upgrade relayoutOnly (#2346) > does not say the model is on the spec this dr carries when a migration is pending",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
