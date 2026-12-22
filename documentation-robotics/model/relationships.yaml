@@ -25467,6 +25467,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.list-all-call
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.list-chat-sessions
   target: application.applicationfunction.chat-logger-get-log-directory
   predicate: depends-on
@@ -28776,6 +28781,11 @@
 - source: application.applicationfunction.no-model-at-root-message
   target: application.applicationfunction.nearest-checkouts
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.no-record-hints
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.no-usable-analyzers-report
