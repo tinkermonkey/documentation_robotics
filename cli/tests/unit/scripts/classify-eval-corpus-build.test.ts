@@ -6,6 +6,7 @@
 import { describe, expect, it } from "bun:test";
 import path from "node:path";
 import {
+  agentSignInProblem,
   BUILDER_ALLOWED_TOOLS,
   buildPrompt,
   buildRefusal,
@@ -14,11 +15,14 @@ import {
   buildStem,
   changesetStatus,
   clefEstimate,
+  ledgerCards,
   ledgerUsd,
   modelSizeOf,
   nextBuildId,
   pricePerAskedCard,
   recordBuild,
+  rerunEstimate,
+  reusableBuild,
   sameBuilds,
   scratchDirFor,
   withModelOutput,
@@ -93,6 +97,17 @@ describe("corpus build: Clef estimate", () => {
   it("sums a spend ledger, skipping a line cut short", () => {
     expect(ledgerUsd('{"costUsd":0.5}\n{"costUsd":0.25}\n{"costU\n\n')).toBe(0.75);
   });
+  it("sums the cards a spend ledger holds, skipping a line cut short", () => {
+    const line = '{"at":"2026-12-20T10:00:00Z","source":"classify","provider":"cloudflare-workers-ai","model":"@cf/cloudflare/clef","cards":1,"inputTokens":3311,"costUsd":0.000795}';
+    expect(ledgerCards(`${line}\n${line.replace('"cards":1', '"cards":4')}\n{"cards":\n\n`)).toBe(5);
+    expect(ledgerCards("")).toBe(0);
+    expect(ledgerCards('{"cards":"3"}\n{"cards":2}')).toBe(2);
+  });
+  it("estimates a rerun as what was spent plus the cards not yet asked", () => {
+    expect(rerunEstimate(0, 0, 1000, 0.001)).toBe(1);
+    expect(rerunEstimate(3.6842, 3034, 4245, 0.0013)).toBe(5.26);
+    expect(rerunEstimate(2.5, 2000, 1813, 0.00127)).toBe(2.5); // more asked than Tier 0 leaves now: nothing more
+  });
 });
 
 describe("corpus build: ids and repeats", () => {
@@ -120,6 +135,17 @@ describe("corpus build: ids and repeats", () => {
     expect(buildRefusal([build({ status: "failed" })], false)).toBeNull();
     expect(buildRefusal([build({ test: true })], false)).toContain("a test run");
   });
+  it("reruns a failed build in place only when it is the last of its kind and kept a scratch copy", () => {
+    const failed = build({ status: "failed" });
+    expect(reusableBuild([failed])?.id).toBe("miniflux-opus");
+    expect(reusableBuild([build({ id: "a", status: "failed" }), build({ id: "b", status: "failed" })])?.id).toBe("b");
+    expect(reusableBuild([build({ status: "complete" })])).toBeNull();
+    expect(reusableBuild([build({ status: "running" })])).toBeNull();
+    expect(reusableBuild([])).toBeNull();
+    expect(reusableBuild([build({ id: "a", status: "failed" }), build({ id: "b", status: "complete" })])).toBeNull();
+    expect(reusableBuild([build({ id: "a", status: "failed" }), build({ id: "b", status: "running" })])).toBeNull();
+    expect(reusableBuild([build({ status: "failed", scratchDir: "" })])).toBeNull();
+  });
   it("records a stop as a build status, and an error that built nothing as failed", () => {
     const some = { elements: 12 };
     expect(buildStatusOf("complete", some)).toBe("complete");
@@ -138,6 +164,24 @@ describe("corpus build: ids and repeats", () => {
 });
 
 describe("corpus build: the agent", () => {
+  it("reads the builder's sign-in from `claude auth status --json` before anything spends", () => {
+    expect(agentSignInProblem('{"loggedIn":true,"authMethod":"claude.ai"}')).toBeNull();
+    const out = agentSignInProblem('{"loggedIn":false,"authMethod":"none"}');
+    expect(out).toContain("not signed in");
+    expect(out).toContain("claude auth login");
+    expect(out).toContain("claude setup-token");
+    expect(out).toContain("CLAUDE_CODE_OAUTH_TOKEN");
+    expect(agentSignInProblem("not json")).toContain("claude auth login");
+    expect(agentSignInProblem("")).toContain("unconfirmed");
+    expect(agentSignInProblem("null")).toContain("unconfirmed");
+    expect(agentSignInProblem('{"authMethod":"claude.ai"}')).toContain("not signed in");
+    expect(agentSignInProblem('{"loggedIn":"true"}')).toContain("not signed in");
+  });
+  it("refuses a sign-in the builder's session would be ended for: another provider or an API key", () => {
+    expect(agentSignInProblem('{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty"}')).toBeNull();
+    expect(agentSignInProblem('{"loggedIn":true,"authMethod":"third_party","apiProvider":"bedrock"}')).toContain("through bedrock");
+    expect(agentSignInProblem('{"loggedIn":true,"authMethod":"api_key","apiProvider":"firstParty"}')).toContain("signed in with api_key");
+  });
   const prompt = buildPrompt({ corpus: "miniflux", sourceRepository: "miniflux/v2", commit: "fb043227ef6ad98569c848e8cdade0d237dab87e", cbmProject: "p", maxTurns: 400, maxMinutes: 150, tier1: true });
   it("asks for a whole-repository model through the extract flow, interpreting every suggestion, and landing the work", () => {
     expect(prompt).toContain("miniflux/v2 at fb043227ef6a");

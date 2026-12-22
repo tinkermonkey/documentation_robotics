@@ -4,7 +4,7 @@
  * mention code). Run from cli/ after a CBM upgrade:
  *
  *   codebase-memory-mcp cli index_repository '{"repo_path":"'$PWD'/tests/fixtures/cbm-docs-repo"}'
- *   bun tests/fixtures/cbm-0.12.1/record-cbm-docs-repo.ts
+ *   bun tests/fixtures/cbm-0.13.0/record-cbm-docs-repo.ts
  *
  * Every tool call collectExtraction makes is recorded with its response, the CBM project name and
  * the fixture's absolute path replaced by `docs-repo`, so the recording doesn't depend on where the
@@ -48,5 +48,5 @@ const edgeMappings = mapping.getEdgeTypes().map((t) => mapping.getEdgeMapping(t)
 const config = extractionConfigFrom(tier0RulesFrom(mapping.getHeuristics()), edgeMappings, nodeMappings);
 await collectExtraction(cbmCardGraph(new CbmTools(invoker), PROJECT), config, "cbm", { sourceRoot: ROOT });
 const out = join(import.meta.dir, "cbm-docs-repo.responses.json");
-writeFileSync(out, JSON.stringify({ cbm: "0.12.1", project: ALIAS, calls: recorded }, null, 1) + "\n");
+writeFileSync(out, JSON.stringify({ cbm: "0.13.0", project: ALIAS, calls: recorded }, null, 1) + "\n");
 console.log(`recorded ${recorded.length} calls to ${out}`);

@@ -1,0 +1,13 @@
+id: changeset-1797883109427-xzqfusy4z
+name: 2194-extract-cards-and-pairing
+description: |-
+  0.23.0 extraction batch (#2194, #2199, #2362, #2391, #2393): since-extract names the changed files it read no cards from (RangeCoverage, evidence only); cards carry shared use and the spec's own alternative types (SharedUse, a question, never a decision); changeset loads by name and the run's listings read metadata only (#2194); plan coverage offers a file's cards when the plan's symbol isn't the code's; renamed files in same-file evidence; suite cards say which sketches name them; a plan-named as-built element whose symbols the plan didn't name reads as read from the code.
+
+  **Review of the plan:** brief shows 7 added elements, all wired to the codebase_extract handler service (the one hub reached by impact, 273 relationships: expected, not walked). Nothing in the spec changes. The founding rule holds: every addition is evidence or a question on a card or an answer; nothing is staged, hidden, linked or deleted by DR. Not built, left as a follow-up: #2391 item 4 (sketches for a new test file offered for the as-built record: the report doesn't say what 'offered' should show).
+created: 2026-12-21T19:58:29.484Z
+modified: 2026-12-21T21:01:45.098Z
+status: committed
+baseSnapshot: v2:sha256:5d06e016e4a79e02a014abb48c46440f76eb4becffb6f5304bd7afed8db9ec47
+origin:
+  kind: plan
+purpose: plan

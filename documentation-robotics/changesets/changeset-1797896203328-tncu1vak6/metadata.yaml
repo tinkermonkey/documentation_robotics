@@ -1,0 +1,12 @@
+id: changeset-1797896203328-tncu1vak6
+name: as-built-2425
+description: "As-built record of the #2425 build"
+created: 2026-12-21T23:36:43.391Z
+status: staged
+baseSnapshot: v2:sha256:9b20dd55404e5ee50850bfb95f3048a1692bf317e4606d4876340cdefef2d695
+origin:
+  kind: extract
+purpose: verification
+scope:
+  since: e4ff2349dbd6ae9fcb8df3122f1d971928773851
+  codeCommit: b3052fe53e68683de58a7cb85f83453cdd7a69c7

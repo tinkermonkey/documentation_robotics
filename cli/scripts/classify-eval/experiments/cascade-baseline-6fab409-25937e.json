@@ -29,6 +29,8 @@
     "limit": null
   },
   "configKey": "25937e53",
+  "cbmVersion": "0.12.1",
+  "recordedBaseline": true,
   "rerunOf": null,
   "created": "2026-12-13T15:54:04.082Z",
   "updated": "2026-12-13T17:12:28.153Z",

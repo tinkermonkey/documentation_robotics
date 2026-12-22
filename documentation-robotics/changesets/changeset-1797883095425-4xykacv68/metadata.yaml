@@ -1,0 +1,15 @@
+id: changeset-1797883095425-4xykacv68
+name: verify-test-sketches-one-drift-rule
+description: |-
+  One verdict on test sketches (#2098, #2103, #2178, #2245). Inferred `tests` links (TEST_FILE_NAME, TEST_CALL_VIA_REJECTED) are listed for the agent to check, apart from the drift count; a pairing failure names the sketch that already pairs the case; consumedApis skips test sketches; changeset_verify (code and as-built) pairs test sketches by title, suite prefix and describe.each template, and Python sketches by symbol; a probable file-only pairing offers no rename.
+
+  **In scope:** `application.applicationfunction.test-title-matches`, `...pair-test-sketches-by-title`, `...inferred-tests-links`.
+
+  **Done when:** codebase_verify's testing layer no longer reads drifted from inferred links alone, changeset_verify pairs JS/TS and Python sketches, and tests cover each.
+created: 2026-12-21T19:58:15.490Z
+modified: 2026-12-21T20:35:14.460Z
+status: committed
+baseSnapshot: v2:sha256:5d06e016e4a79e02a014abb48c46440f76eb4becffb6f5304bd7afed8db9ec47
+origin:
+  kind: plan
+purpose: plan

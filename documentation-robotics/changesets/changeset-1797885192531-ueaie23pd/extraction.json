@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797885192531-ueaie23pd",
+  "changesetName": "extract-e578abe..d42e124",
+  "gitHead": "d42e124da27d17508be22e1e8e089897e4c66d73",
+  "since": "origin/main",
+  "base": "e578abe99be00d441338a545d832a0db52a70472",
+  "layers": null,
+  "writtenAt": "2026-12-21T20:33:15.029Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.group-suite-sketches",
+      "file": "cli/src/core/changeset-matching.ts",
+      "symbol": "groupSuiteSketches",
+      "name": "groupSuiteSketches",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.shared-titles",
+      "file": "cli/src/core/changeset-matching.ts",
+      "symbol": "sharedTitles",
+      "name": "sharedTitles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.test-title-matches",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "testTitleMatches",
+      "name": "testTitleMatches",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.check-consumed-apis::accesses::data-model.objectschema.api-client-candidate",
+    "application.applicationfunction.check-consumed-apis::accesses::data-model.objectschema.checked-element",
+    "application.applicationfunction.check-consumed-apis::accesses::data-model.objectschema.checked-relationship",
+    "application.applicationfunction.check-consumed-apis::accesses::data-model.objectschema.consumed-api-check",
+    "application.applicationfunction.check-consumed-apis::accesses::data-model.objectschema.consumed-api-finding",
+    "application.applicationfunction.group-suite-sketches::accesses::data-model.objectschema.planned-element-change",
+    "application.applicationfunction.group-suite-sketches::accesses::data-model.objectschema.verify-element",
+    "application.applicationfunction.group-suite-sketches::depends-on::application.applicationfunction.element-locations",
+    "application.applicationfunction.group-suite-sketches::depends-on::application.applicationfunction.test-title-matches",
+    "application.applicationfunction.match-planned-elements::depends-on::application.applicationfunction.group-planned-test-file-sketch",
+    "application.applicationfunction.match-planned-elements::depends-on::application.applicationfunction.group-suite-sketches",
+    "application.applicationfunction.shared-titles::accesses::data-model.objectschema.verify-element",
+    "application.applicationfunction.shared-titles::depends-on::application.applicationfunction.element-locations",
+    "application.applicationfunction.shared-titles::depends-on::application.applicationfunction.test-title-matches",
+    "application.applicationfunction.test-sketch-still-there::accesses::data-model.objectschema.layer-verify-entry",
+    "application.applicationfunction.test-sketch-still-there::accesses::data-model.objectschema.layer-verify-input",
+    "application.applicationfunction.verify-against-code::accesses::application.dataobject.extraction-coverage",
+    "application.applicationfunction.verify-against-code::depends-on::application.applicationfunction.test-title-matches",
+    "testing.testcasesketch.changeset-verify-against-an-as-built-pairs-route-symbols-whatever-their-parameter-names-2274-pairs-a9a5f672::tests::application.applicationfunction.match-planned-elements",
+    "testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-keeps-a-hook-links-call-path-when-one-is-2f6d6a17::tests::application.applicationfunction.verify-against-code",
+    "testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-lists-a-link-no-code-edge-maps-to-as-not-a481a152::tests::application.applicationfunction.verify-against-code",
+    "testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-marks-a-link-to-a-hook-not-checked-when-599860c8::tests::application.applicationfunction.verify-against-code",
+    "testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-still-probes-a-link-only-a-call-suggests-c2a7f8dd::tests::application.applicationfunction.verify-against-code"
+  ],
+  "suggestedDeletes": []
+}

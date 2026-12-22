@@ -1,0 +1,14 @@
+id: changeset-1797890573255-dl6gdcz2l
+name: extract-908657a..260037c
+description: "As-built record of the #2369/#2350/#2365/#2227/#2379 build: verifies plan 2369-graceful-restart-and-stale-process-status"
+created: 2026-12-21T22:02:53.324Z
+modified: 2026-12-21T22:16:09.057Z
+status: recorded
+baseSnapshot: v2:sha256:7669ed456d6e633ae035e44089e8caf182ad785be1159a17128ab0ad3474b232
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797889106387-0al8tfeka
+scope:
+  since: 908657ac
+  codeCommit: 260037ce3c6e96899bde64b64383521d4ebeff7e

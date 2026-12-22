@@ -545,6 +545,12 @@ export interface LayerVerifyEntry {
   suggestion?: { as: string; rule: string; source: string; confidence: string };
   /** For in_model_only, not_indexed and ignored: why. */
   reason?: string;
+  /**
+   * For a test sketch in_model_only: the tests in its file no element names that are probably it
+   * renamed (the one matcher's renamedTitleCandidates, as codebase_extract's candidate delete has them
+   * in renamedTo, #2057). Evidence: update the sketch's source symbol if it is one, rather than delete it.
+   */
+  renamed_to?: Array<{ file: string; symbol: string; why: "near" | "only-unpaired" }>;
 }
 
 export interface LayerVerifyRelationship {
@@ -630,6 +636,11 @@ export interface LayerVerifyReport {
      */
     tests_to_check: LayerVerifyRelationship[];
     /**
+     * Links the code graph shows only by inference (the test file's name, or calls through a symbol a decision
+     * rejected). For the agent to check: not drift, and not counted against the layer's status (#2178).
+     */
+    inferred_to_check?: LayerVerifyRelationship[];
+    /**
      * Links the code shows that an accepted gap on the test case says are absent (#1469). Listed
      * with the gap's reason so the agent can see its earlier decision; not a difference to resolve.
      */
@@ -637,6 +648,8 @@ export interface LayerVerifyReport {
   };
   /** What checking `relationships.tests_to_check` means. Present when that list is not empty. */
   tests_to_check_note?: string;
+  /** What checking `relationships.inferred_to_check` means. Present when that list is not empty. */
+  inferred_to_check_note?: string;
   summary: {
     matched_count: number;
     /** In the code, not the model. */
@@ -653,7 +666,7 @@ export interface LayerVerifyReport {
     ignored_count?: number;
     /** Symbols a rule suggests are elements the model lacks: for the agent to check, not a gap (see `buckets.suggested_to_check`). */
     suggested_to_check_count?: number;
-    relationships?: { matched_count: number; gap_count: number; drift_count: number; tests_to_check_count?: number };
+    relationships?: { matched_count: number; gap_count: number; drift_count: number; tests_to_check_count?: number; inferred_to_check_count?: number };
   };
 }
 

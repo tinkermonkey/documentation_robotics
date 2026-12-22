@@ -12,6 +12,7 @@ import type { Changeset } from "../../core/changeset.js";
 import {
   type CallPathFinder,
   compactVerifyReport,
+  fromGraphElement,
   planFromModel,
   verifyChangesetInModel,
   VERIFY_LIST_LIMIT,
@@ -26,6 +27,10 @@ import { findCallPath, findSymbol } from "../../analyzers/call-path.js";
 import { cardId } from "../../analyzers/cards/build.js";
 import { collectJsTestCases } from "../../analyzers/cards/test-cases.js";
 import { verifyAgainstCode } from "../../core/code-evidence.js";
+import { loadExtractionCoverage } from "../../core/extraction-observability.js";
+import { routerPrefixReader } from "../../core/code-matcher.js";
+import { readFileSync } from "node:fs";
+import * as nodePath from "node:path";
 import { detailField, compactJson, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { assertChangesetsExist, CHANGESET_ALIAS_DESCRIPTION, changesetArg, milestoneArgs, milestoneField, resolveChangeset } from "./changeset-shared.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
@@ -226,14 +231,27 @@ export async function runVerify(
   // started. Verify is infrequent, so the reload is cheap insurance.
   const model = await reloadModel(args.rootPath);
   const manager = new StagingAreaManager(model.rootPath, model);
-  const planned = await resolveChangeset(manager, plannedName, "changeset");
+  let planned = await resolveChangeset(manager, plannedName, "changeset");
   const asBuilt = asBuiltName ? await resolveChangeset(manager, asBuiltName) : undefined;
+  // After codebase_extract the as-built changeset is the active one, and no plan named defaults to it: that compares it with itself (#2174).
+  // The plan is the one the extraction record says it verifies, else the call is refused.
+  let defaultedPlan: string | undefined;
+  if (asBuilt && !plannedName && planned.id === asBuilt.id) {
+    if (!asBuilt.verifies) {
+      throw new CLIError(`"${asBuilt.name}" is the active changeset and the as-built one: with no changeset named it would be compared with itself`, ErrorCategory.USER, [
+        'Pass "changeset": "<the plan>" to name the plan, or changeset_activate the plan first',
+      ]);
+    }
+    planned = await resolveChangeset(manager, asBuilt.verifies, "changeset");
+    defaultedPlan = `No changeset was named and the active one is the as-built record, so the plan it verifies, '${planned.name}', was used. Pass changeset to name another.`;
+  }
   const report = await verifyChangesetInModel(model, {
     planned,
     against: asBuilt ? { changeset: asBuilt } : { base: true, extracted: against!.extracted === true },
     matchBySource: args.matchBySource,
     ...(extra.callPaths ? { callPaths: extra.callPaths } : {}),
   });
+  if (defaultedPlan) report.notes.unshift(defaultedPlan);
   return { model, manager, planned, ...(plannedName ? { plannedName } : {}), ...(asBuilt ? { asBuilt } : {}), report };
 }
 
@@ -305,7 +323,7 @@ async function codeGraphCallPaths(rootPath: string | undefined, deps: CodebaseTo
 }
 
 /** changeset_verify against the code graph (#1465): evidence per planned element and link, no verdict. */
-async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
+export async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
   const against = normalizeAgainst(args.against);
   if (againstChangeset(against) || against.base || against.extracted) {
     throw new CLIError('Pass "against": {"code": true} alone', ErrorCategory.USER, [
@@ -321,21 +339,34 @@ async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: CodebaseT
   const { analyzer } = await requireFreshIndex(projectRoot, codebaseRoot, deps, "changeset_verify", { uncommittedEdits: true });
   const backend = await deps.getAnalyzer(analyzer);
   if (!backend?.withCodeGraph) throw new CLIError(`The ${analyzer} analyzer can't be read for call paths`, ErrorCategory.USER);
+  // The element as the plan leaves it: an update's base locations, and a link's end the plan doesn't change (#2351).
+  const projected = await ChangesetGraph.build(model, planned);
+  const lookup = (id: string) => {
+    const element = projected.getElement(id);
+    return element ? fromGraphElement(element) : undefined;
+  };
+  // The router prefixes a route's file declares, so a route the graph reads without its prefix pairs (#2159, #2274).
+  const coverage = await loadExtractionCoverage(analyzer);
+  const prefixesOf = routerPrefixReader((file) => readFileSync(nodePath.join(codebaseRoot, file), "utf-8"));
   return backend.withCodeGraph(
     projectRoot,
     (graph) =>
       verifyAgainstCode(plan, {
-        symbols: async (sites) => Promise.all(sites.map((site) => findSymbol(graph, site))),
+        symbols: async (sites) => Promise.all(sites.map((site) => findSymbol(graph, site, { prefixesOf }))),
         testTitles: async (files) => {
           const read = await collectJsTestCases(graph, (qn) => cardId(graph.project, qn), { sourceRoot: codebaseRoot, files: new Set(files), edgeTypes: new Set() });
           return Object.fromEntries(read.filesRead.map((f) => [f, { cases: read.fileCases[f] ?? [], suites: read.fileSuites[f] ?? [] }]));
+        },
+        testCalls: async (files) => {
+          const read = await collectJsTestCases(graph, (qn) => cardId(graph.project, qn), { sourceRoot: codebaseRoot, files: new Set(files), edgeTypes: new Set(["CALLS"]) });
+          return read.calls;
         },
         paths: async (pairs) => {
           const out: Array<string[] | null> = [];
           for (const { from, to } of pairs) out.push(await findCallPath(graph, from, to));
           return out;
         },
-      }),
+      }, { lookup, coverage }),
     { codebaseRoot }
   );
 }
@@ -367,7 +398,7 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "codebase_extract's cards (with since, the branch's base) and your own reading of the code, or the base model. Elements match by id, then by layer + type + name " +
     "ignoring case and separators, then by source file; relationships match through those element matches. The " +
     "summary counts matched, missing (planned, not built), unverifiable (planned, but extraction can't see it: intent, " +
-    "re-exports, planned JavaScript and TypeScript test cases, a service or operation the code may register by a name " +
+    "re-exports, a service or operation the code may register by a name " +
     "string such as an MCP tool (text evidence: a note names it until you confirm " +
     "it), relationships no code edge maps to; counted in no other category, and never missing or drift: they are yours to check in the code; each with its reason), unplanned (built, not planned), divergent (matched but type, name or attributes differ, with both " +
     "values), and planned deletions that still exist. Description differences are notes on a match, not divergence: " +
@@ -402,6 +433,8 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "The way to verify a change whose code codebase_extract can't read (Ansible, GitHub workflow files, other configuration): extraction stages no cards, so there is no as-built changeset; " +
     "pass against: {code: true} alone. Every item such a file holds comes back not checked, with toRead (the files to read, each with its elements) and noSourceFile: that is what the graph can't see, never drift or missing, " +
     "and the check is your reading of each file, element by element. Then set the source references you confirmed with changeset_adopt_source_references and references, with no against. " +
+    "With no changeset named and the as-built changeset active, the plan is the one that record verifies. Against the base, a committed plan is compared with itself: low confidence. A small as-built record against a big plan says so and names the ids call that counts only the part built. " +
+    "onChangedFiles lists model elements sourced to files the as-built range changed that neither the plan nor the as-built record touches: leads to check in the code, never drift or missing. unreferencedChangedFiles lists files the range changed that no element references: leads too. " +
     "Reads the model fresh from disk, so a commit made outside MCP is seen. Read-only.",
   inputSchema,
   handler: changesetVerifyHandler,

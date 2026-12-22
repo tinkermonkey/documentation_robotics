@@ -1,0 +1,24 @@
+id: changeset-1797865459208-85qalhdvv
+name: 2351-shared-matcher
+description: |-
+  One element-to-code matcher (`cli/src/core/code-matcher.ts`) that `codebase_extract`, `changeset_verify` and `codebase_verify` all pair model elements with code through, so they agree on the same evidence (#2351, milestone 0.23.0).
+
+  The matcher reads every source location of an element (not only the first), merges in the base element's locations for an update, follows git renames of files, normalises routes (path parameters, trailing slash, method case, a router prefix read from the route's file), and offers renamed test titles as candidates. It produces evidence; it never decides.
+
+  **In scope:**
+  - new `code-matcher` component and its functions (`elementLocations`, `routeKey`, `routerPrefixes`, `CodeMatcher`, `renamedTitleCandidates`)
+  - `VerifyEngine.computeReport` (api layer): every location, router prefix (#2159)
+  - `verifyAgainstCode` / `findSymbol`: routes looked up by route key, every location, base element merged (#2274)
+  - `indexExisting` / `planElements` / candidate deletes: renamed files and renamed test titles (#2107, #2057)
+  - `matchPlannedElements`: route keys in the source-symbol tier
+  - `verifyLayers`: renamed-test candidates on a sketch in the model only
+  - as built: `routeKey`, `normPath` and `parseRouteName` move to the matcher (their elements' locations move); verify-engine's own `IndexEntry` and `ModelElementRef` are gone; the new tests' sketches, and one #2260 sketch whose test was renamed
+
+  **Done when:** the three tools pair through the matcher, the four issues' cases are covered by unit and integration tests, and the suites pass.
+created: 2026-12-21T15:04:19.266Z
+modified: 2026-12-21T16:41:06.693Z
+status: committed
+baseSnapshot: v2:sha256:3b49dbab339a1df6b4c29ca1904335c434f90f91275a4666f54af9b841771efe
+origin:
+  kind: plan
+purpose: plan

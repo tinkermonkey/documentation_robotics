@@ -12,7 +12,7 @@
  *
  * Pure: it reads the file list and source text it is given. `codebase_extract` supplies them.
  */
-import { routeKey } from "../extraction-plan.js";
+import { routeKey } from "../../core/code-matcher.js";
 import { INFRA_FILE, SOURCE_EXT, VENDOR_EXCLUDE } from "./build.js";
 import { TEST_PATH } from "./routes.js";
 import type { StoreSources } from "./store-candidates.js";

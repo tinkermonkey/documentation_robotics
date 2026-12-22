@@ -7,6 +7,7 @@
  */
 
 import type { CardGraph } from "./cards/types.js";
+import { routeAnswers, routeKey } from "../core/code-matcher.js";
 
 /** A code location: the file and the symbol (the function, method or class name) in it. */
 export interface CodeSymbol {
@@ -31,7 +32,11 @@ interface NodeRef {
 
 /** A Cypher string literal. CBM's parser escapes a quote with a backslash; a doubled quote ends the string (#1597). */
 const quote = (s: string) => `'${s.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
-const asNumber = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+/** A number from the graph: CBM returns a line as a string (`"458"`) as often as a number (#2138). */
+const asNumber = (v: unknown): number | null => {
+  const n = typeof v === "number" ? v : typeof v === "string" && /^\d+$/.test(v.trim()) ? Number(v) : NaN;
+  return Number.isFinite(n) ? n : null;
+};
 
 function toRef(row: unknown[]): NodeRef | null {
   const [qualifiedName, file, name, start, end] = row;
@@ -169,8 +174,56 @@ async function fileHoldsNoCode(graph: CardGraph, file: string): Promise<boolean>
   return labels.length > 0 && labels.every((l) => NON_CODE_LABELS.has(l));
 }
 
-/** Looks a symbol up in the code graph: in its own file, else by name elsewhere (it may have moved). */
-export async function findSymbol(graph: CardGraph, at: CodeSymbol): Promise<SymbolHit> {
+export interface FindSymbolOptions {
+  /** The router prefixes a file declares (core/code-matcher.ts routerPrefixes), for a route the graph reads without its prefix. */
+  prefixesOf?: (file: string) => readonly string[];
+}
+
+const routeCache = new WeakMap<CardGraph, Promise<Array<NodeRef & { handlerFiles: string[] }>>>();
+
+/** Every Route node of the graph, with the files of the handlers that serve it, read once per graph. */
+function routeNodes(graph: CardGraph): Promise<Array<NodeRef & { handlerFiles: string[] }>> {
+  let cached = routeCache.get(graph);
+  if (!cached) {
+    cached = (async () => {
+      const routes = (await graph.rows(`MATCH (n:Route) RETURN ${COLUMNS}`)).map(toRef).filter((r): r is NodeRef => !!r);
+      const handlers = new Map<string, string[]>();
+      for (const [qn, file] of await graph.rows("MATCH (f)-[:HANDLES]->(n:Route) RETURN n.qualified_name, f.file_path")) {
+        if (typeof qn === "string" && typeof file === "string" && file) handlers.set(qn, [...(handlers.get(qn) ?? []), file]);
+      }
+      return routes.map((r) => ({ ...r, handlerFiles: handlers.get(r.qualifiedName) ?? [] }));
+    })();
+    routeCache.set(graph, cached);
+  }
+  return cached;
+}
+
+/**
+ * A route symbol (`POST /api/boards/{boardId}/generate`) looked up among the graph's Route nodes by
+ * the one matcher's route key (#2274): parameters unnamed, and the router prefix the route's file, or
+ * its handler's, declares. Found when the route or a handler of it is in the symbol's file; elsewhere
+ * when only other files serve it; null when no Route node is it (the name lookup then answers).
+ */
+async function findRoute(graph: CardGraph, at: CodeSymbol, key: string, options: FindSymbolOptions): Promise<SymbolHit | null> {
+  const found = (await routeNodes(graph)).filter((r) => {
+    const name = routeKey(r.name) ? r.name : r.qualifiedName.slice(r.qualifiedName.indexOf("__route__"));
+    const prefixes = [r.file, ...r.handlerFiles].filter(Boolean).flatMap((f) => options.prefixesOf?.(f) ?? []);
+    return routeAnswers(name, key, [...new Set(prefixes)]);
+  });
+  if (!found.length) return null;
+  const here = found.find((r) => r.file === at.file || r.handlerFiles.includes(at.file));
+  if (here) return { exact: { file: at.file, symbol: at.symbol, line: here.file === at.file ? here.start : null }, elsewhere: [] };
+  const elsewhere = found.flatMap((r) => [r.file, ...r.handlerFiles].filter(Boolean).map((f) => `${f}#${at.symbol}`));
+  return { exact: null, elsewhere: [...new Set(elsewhere)].slice(0, MAX_ELSEWHERE) };
+}
+
+/** Looks a symbol up in the code graph: in its own file, else by name elsewhere (it may have moved). A route is looked up by its route key. */
+export async function findSymbol(graph: CardGraph, at: CodeSymbol, options: FindSymbolOptions = {}): Promise<SymbolHit> {
+  const key = routeKey(at.symbol);
+  if (key) {
+    const route = await findRoute(graph, at, key, options);
+    if (route) return route;
+  }
   const own = await nodesOf(graph, at);
   if (own.length > 0) return { exact: { file: at.file, symbol: at.symbol, line: own[0].start }, elsewhere: [] };
   const rows = await graph.rows(`MATCH (n) WHERE n.name = ${quote(simpleName(at.symbol))} RETURN ${COLUMNS}`);

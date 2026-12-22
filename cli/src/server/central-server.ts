@@ -74,12 +74,14 @@ export async function startCentralServerWith(
       defaultCheckout,
       serverId: options.serverId,
       removalCheckMs: extra.removalCheckMs,
+      ...(options.onHandover ? { onHandover: options.onHandover } : {}),
     },
   });
   await server.start(options.port);
   return {
     port: server.listeningPort() ?? options.port,
     activity: () => server.centralActivity(),
+    setHandoverState: (state) => server.setHandoverState(state),
     // stopCentral is idempotent, and honours a later call's processExiting.
     stop: (stopOptions) => server.stopCentral(stopOptions),
   };

@@ -111,7 +111,7 @@ async function initModel(rootPath: string): Promise<void> {
 /** The manifest's `reconciled` block, as an as-built landing writes it. */
 async function stampReconciled(
   rootPath: string,
-  stamp: { changeset: string; codeCommit?: string; landedAt?: string }
+  stamp: { changeset: string; codeCommit?: string; readCommit?: string; landedAt?: string }
 ): Promise<void> {
   const manifest = join(rootPath, "documentation-robotics", "model", "manifest.yaml");
   const text = await readFile(manifest, "utf-8");
@@ -120,7 +120,8 @@ async function stampReconciled(
     manifest,
     `${text.trimEnd()}\nreconciled:\n  changeset: ${stamp.changeset}\n  changeset_id: changeset-${stamp.changeset}\n` +
       `  landed_at: ${stamp.landedAt ?? "2020-01-01T00:00:00.000Z"}\n` +
-      (stamp.codeCommit ? `  code_commit: "${stamp.codeCommit}"\n` : "")
+      (stamp.codeCommit ? `  code_commit: "${stamp.codeCommit}"\n` : "") +
+      (stamp.readCommit ? `  read_commit: "${stamp.readCommit}"\n` : "")
   );
   clearModelCache();
 }
@@ -266,7 +267,7 @@ describe("project_status", () => {
       serving: expect.objectContaining({ mode: "central" }),
     });
     expect(data.spec.reason).toContain("update the dr CLI");
-    expect(data.nextStep.summary).toContain("restart the DR process (a new session, or the dr MCP server reconnected");
+    expect(data.nextStep.summary).toContain("run `dr serve --restart` in a terminal: the shared DR process");
   });
 
   describe("a dr server older than the checkout's own cli/ code (#1588)", () => {
@@ -292,7 +293,7 @@ describe("project_status", () => {
       // Without replacing the installed dr: a dr mcp that is not the installed one serves in process (#2042).
       expect((data.server as any).note).toContain("dist/cli.js mcp");
       expect((data.server as any).note).toContain("serves in process with this checkout's own code");
-      expect((data.server as any).note).toContain("dr serve --stop");
+      expect((data.server as any).note).toContain("dr serve --restart");
     });
 
     it("says the version that answered when the checkout's cli/ is an older version, and points at no build", async () => {
@@ -371,6 +372,48 @@ describe("project_status", () => {
     });
   });
 
+  describe("this session's dr mcp bridge (#2227)", () => {
+    it("says stale when the bridge was loaded from a newer install than the process's own", async () => {
+      await initModel(rootPath);
+      const data = await projectStatus({ rootPath }, { bridge: { version: "99.1.0", installed: "99.1.0" } });
+
+      expect(data.server).toMatchObject({ status: "stale", installed: { version: "99.1.0" }, installedSeenBy: "bridge" });
+      expect(data.server.note).toContain(`runs CLI ${getCliVersion()}, and this session's dr mcp was loaded from an install of CLI 99.1.0`);
+      expect(data.server.note).toContain("dr serve --restart");
+      expect(data.server.bridge).toMatchObject({ status: "current", version: "99.1.0" });
+      expect(data.nextStep.summary).toContain("this session's dr mcp was loaded from an install of CLI 99.1.0");
+    });
+
+    it("says the bridge is behind when it predates CLI 0.23.0, and how to reconnect it", async () => {
+      await initModel(rootPath);
+      const data = await projectStatus({ rootPath }, { bridge: { version: null, installed: null } });
+
+      expect(data.server.status).toBe("current");
+      expect(data.server.bridge).toMatchObject({ status: "behind", version: null });
+      expect(data.nextStep.summary).toContain("This session's dr mcp bridge is from before CLI 0.23.0");
+      expect(data.nextStep.summary).toContain("Reconnect the dr MCP server");
+    });
+
+    it("says the bridge is behind when it runs older code than the process", async () => {
+      await initModel(rootPath);
+      const data = await projectStatus({ rootPath }, { bridge: { version: "0.0.1", installed: getCliVersion() } });
+
+      expect(data.server.status).toBe("current");
+      expect(data.server.bridge).toMatchObject({ status: "behind", version: "0.0.1" });
+      expect(data.server.bridge.note).toContain(`runs CLI 0.0.1, older than CLI ${getCliVersion()}`);
+    });
+
+    it("says nothing more for a current bridge, and has no bridge part without one", async () => {
+      await initModel(rootPath);
+      const current = await projectStatus({ rootPath }, { bridge: { version: getCliVersion(), installed: getCliVersion() } });
+      expect(current.server).toMatchObject({ status: "current", bridge: { status: "current" } });
+      expect(current.nextStep.summary).not.toContain("dr mcp bridge");
+
+      const none = await projectStatus({ rootPath }, { bridge: null });
+      expect(none.server).not.toHaveProperty("bridge");
+    });
+  });
+
   describe("a dr server older than the installed CLI", () => {
     const installed = (version: string, spec: string | null) => ({ installedCli: async () => ({ version, spec }) });
 
@@ -382,15 +425,15 @@ describe("project_status", () => {
 
       expect(data.server).toMatchObject({ status: "stale", version: getCliVersion(), installed: { version: "99.1.0", spec: "99.0.0" } });
       expect(data.spec.status).toBe("ahead");
-      expect(data.spec.reason).toContain("Restart the DR process (a new session, or the dr MCP server reconnected");
+      expect(data.spec.reason).toContain("Run `dr serve --restart` in a terminal: the shared DR process");
       expect(data.spec.reason).not.toContain("update the dr CLI");
       expect(data.nextStep.tool).toBeNull();
       expect(data.nextStep.summary).toContain("The dr CLI installed now is already 99.1.0 (spec 99.0.0)");
-      expect(data.nextStep.summary).toContain("Restart the DR process (a new session, or the dr MCP server reconnected");
+      expect(data.nextStep.summary).toContain("Run `dr serve --restart` in a terminal: the shared DR process");
       expect(data.nextStep.summary).toContain("the CLI needs no update");
       expect(data.nextStep.summary).not.toContain("Update the dr CLI");
       // The restart is said once.
-      expect(data.nextStep.summary.match(/restart the DR process/gi)).toHaveLength(1);
+      expect(data.nextStep.summary.match(/dr serve --restart/gi)).toHaveLength(1);
     });
 
     it("still says update when the installed CLI is too old for the model as well", async () => {
@@ -401,8 +444,8 @@ describe("project_status", () => {
 
       expect(data.server.status).toBe("stale");
       expect(data.spec.reason).toContain("update the dr CLI");
-      expect(data.nextStep.summary).toContain("Update the dr CLI, then restart the DR process");
-      expect(data.nextStep.summary.match(/restart the DR process/gi)).toHaveLength(1);
+      expect(data.nextStep.summary).toContain("Update the dr CLI, then run `dr serve --restart`");
+      expect(data.nextStep.summary.match(/dr serve --restart/gi)).toHaveLength(1);
     });
 
     it("sends the upgrade of an older model to the installed CLI: restart first", async () => {
@@ -425,8 +468,8 @@ describe("project_status", () => {
       expect(data.server.status).toBe("stale");
       expect((data.server as any).note).toContain("still runs the old code");
       expect(data.nextStep.tool).toBe("codebase_index");
-      expect(data.nextStep.summary).toContain(`Also: This DR process runs CLI ${getCliVersion()}, and CLI 99.1.0 is installed now`);
-      expect(data.nextStep.summary).toContain("Restart the DR process (a new session, or the dr MCP server reconnected");
+      expect(data.nextStep.summary).toContain(`which every session's dr MCP calls and browser tabs use) runs CLI ${getCliVersion()}, and CLI 99.1.0 is installed now`);
+      expect(data.nextStep.summary).toContain("Run `dr serve --restart` in a terminal: the shared DR process");
     });
 
     it("sees the same version installed or built again after the server started, by its files' time", async () => {
@@ -438,10 +481,10 @@ describe("project_status", () => {
       const rebuilt = await projectStatus({ rootPath }, sameVersion(Date.now() + 60_000));
       expect(rebuilt.server).toMatchObject({ status: "stale", version: getCliVersion(), installed: { version: getCliVersion() } });
       expect((rebuilt.server as any).changedAt).toBeTruthy();
-      expect((rebuilt.server as any).note).toContain(`after this DR process started (the version is still ${getCliVersion()})`);
+      expect((rebuilt.server as any).note).toContain(`which every session's dr MCP calls and browser tabs use) started (the version is still ${getCliVersion()})`);
       expect(rebuilt.nextStep.tool).toBe("codebase_index");
-      // The same version again: no handover moves a session, so only stopping the process does.
-      expect(rebuilt.nextStep.summary).toContain("`dr serve --stop` stops it");
+      // The same version again: no version compare moves a session, so the restart does.
+      expect(rebuilt.nextStep.summary).toContain("a process on the rebuilt CLI");
 
       // Files older than the process are the ones it was started from.
       const asStarted = await projectStatus({ rootPath }, sameVersion(Date.now() - 24 * 60 * 60 * 1000));
@@ -456,12 +499,12 @@ describe("project_status", () => {
       const bumped = await projectStatus({ rootPath }, { installedCli: at("99.2.0"), runningCodeBaseline: at("99.2.0") });
       expect(bumped.server).toMatchObject({ status: "current", version: getCliVersion() });
       expect((bumped.server as any).note).toContain(`This build of the dr CLI is ${getCliVersion()}, but its package.json said 99.2.0`);
-      expect(bumped.nextStep.summary).not.toContain("Restart the DR process");
+      expect(bumped.nextStep.summary).not.toContain("Run `dr serve --restart`");
 
       // Installed over after the start: stale, and the restart.
       const upgraded = await projectStatus({ rootPath }, { installedCli: at("99.3.0"), runningCodeBaseline: at("99.2.0") });
       expect(upgraded.server).toMatchObject({ status: "stale", installed: { version: "99.3.0" } });
-      expect(upgraded.nextStep.summary).toContain("Restart the DR process");
+      expect(upgraded.nextStep.summary).toContain("Run `dr serve --restart`");
     });
 
     it("says what answers the session: the shared DR process by default, this dr mcp in process when it serves so (#2042)", async () => {
@@ -1271,6 +1314,113 @@ describe("project_status", () => {
         expect(data.nextStep.summary).not.toContain("in step");
       });
 
+      it("counts from the stamp's read_commit when the repository has it, else from its code_commit (#2352)", async () => {
+        await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 2;\n");
+        git(rootPath, "commit", "-q", "-am", "first change");
+        const readSha = git(rootPath, "rev-parse", "HEAD");
+        await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 3;\n");
+        git(rootPath, "commit", "-q", "-am", "second change");
+        await stampReconciled(rootPath, { changeset: "extract-bootstrap", codeCommit: modelSha, readCommit: readSha });
+        commitModel();
+
+        const data = await status(rootPath);
+
+        expect(data.codeDrift.countedFrom.sha).toBe(readSha);
+        expect(data.codeDrift.commitsSince).toBe(1);
+      });
+
+      it("falls back to the stamp's code_commit when its read_commit is not in the repository (#2352)", async () => {
+        await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 2;\n");
+        git(rootPath, "commit", "-q", "-am", "a change");
+        await stampReconciled(rootPath, { changeset: "extract-bootstrap", codeCommit: modelSha, readCommit: "deadbeef".repeat(5) });
+        commitModel();
+
+        const data = await status(rootPath);
+
+        expect(data.codeDrift.countedFrom.sha).toBe(modelSha);
+        expect(data.codeDrift.incompleteHistory).toBeUndefined();
+        expect(data.codeDrift.status).toBe("drift");
+      });
+
+      it("counts the files a kept `as: none` rule decides apart, naming the rule, not as unreferenced (#2142)", async () => {
+        await writeFile(
+          join(rootPath, "documentation-robotics", "extraction-rules.yaml"),
+          "version: 1\nrules:\n  - name: probe-scripts\n    where:\n      files: scripts/**\n    as: none\n    reason: run-record probes\n" +
+            "  - name: only-tests\n    where:\n      files: src/**\n      label: Function\n    as: none\n    reason: a narrower rule\n"
+        );
+        await mkdir(join(rootPath, "scripts"), { recursive: true });
+        await writeFile(join(rootPath, "scripts", "probe.mjs"), "export const probe = 1;\n");
+        await writeFile(join(rootPath, "src", "lighting.ts"), "export const lighting = 1;\n");
+        git(rootPath, "add", "-A");
+        git(rootPath, "commit", "-q", "-m", "probe and lighting");
+        await stampReconciled(rootPath, { changeset: "extract-bootstrap", codeCommit: modelSha });
+        commitModel();
+
+        const data = await status(rootPath);
+
+        // scripts/probe.mjs is decided whole; src/lighting.ts is under a rule that decides only some symbols: still counted.
+        expect(data.codeDrift.unreferenced).toMatchObject({
+          files: 1,
+          sourceFiles: 1,
+          newSourceFiles: 1,
+          first: ["src/lighting.ts"],
+          excludedByRule: { files: 1, rules: [{ rule: "probe-scripts", reason: "run-record probes", files: ["scripts/probe.mjs"] }] },
+        });
+      });
+
+      describe("a verified, landed plan reconciles the files its as-built record covers (#2025)", () => {
+        async function recordVerification(codeCommit: string, file: string): Promise<void> {
+          const id = "changeset-verified-1";
+          const dir = join(rootPath, "documentation-robotics", "changesets", id);
+          await mkdir(dir, { recursive: true });
+          await writeFile(
+            join(dir, "metadata.yaml"),
+            `id: ${id}\nname: extract-a..b\ndescription: as built\ncreated: 2026-12-01T00:00:00.000Z\nmodified: 2026-12-01T00:00:00.000Z\n` +
+              `status: recorded\nbaseSnapshot: v2:sha256:00\norigin:\n  kind: extract\npurpose: verification\nverifies: changeset-plan-1\n` +
+              `scope:\n  since: origin/main\n  codeCommit: ${codeCommit}\nstats:\n  additions: 1\n  modifications: 0\n  deletions: 0\nlastSequence: 1\n`
+          );
+          await writeFile(
+            join(dir, "changes.yaml"),
+            `- type: add\n  elementId: application.applicationservice.checkout\n  layerName: application\n  after:\n    id: x\n    path: application.applicationservice.checkout\n` +
+              `    name: checkout\n    source_reference:\n      provenance: extracted\n      locations:\n        - file: ${file}\n  timestamp: 2026-12-01T00:00:00.000Z\n  sequenceNumber: 0\n`
+          );
+        }
+
+        it("does not count a covered file unchanged since the code the record read, and lists it apart; counts it again once it changes", async () => {
+          await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 2;\n");
+          git(rootPath, "commit", "-q", "-am", "the plan's build");
+          const built = git(rootPath, "rev-parse", "HEAD");
+          await stampReconciled(rootPath, { changeset: "extract-bootstrap", codeCommit: modelSha });
+          await recordVerification(built, "src/checkout.ts");
+          commitModel();
+
+          const covered = await status(rootPath);
+          expect(covered.codeDrift.status).toBe("in-step");
+          expect(covered.codeDrift.referencedFilesChanged).toBe(0);
+          expect(covered.codeDrift.coveredByVerifiedPlans).toEqual({ files: 1, first: [{ file: "src/checkout.ts", plan: "changeset-plan-1" }] });
+
+          await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 3;\n");
+          git(rootPath, "commit", "-q", "-am", "changed after the record read it");
+          const drifted = await status(rootPath);
+          expect(drifted.codeDrift.status).toBe("drift");
+          expect(drifted.codeDrift.changedSourceFiles.map((f: any) => f.file)).toEqual(["src/checkout.ts"]);
+          expect(drifted.codeDrift.coveredByVerifiedPlans).toBeUndefined();
+        });
+
+        it("keeps a changed file the record does not name as drift", async () => {
+          await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 2;\n");
+          git(rootPath, "commit", "-q", "-am", "the plan's build");
+          const built = git(rootPath, "rev-parse", "HEAD");
+          await stampReconciled(rootPath, { changeset: "extract-bootstrap", codeCommit: modelSha });
+          await recordVerification(built, "src/something-else.ts");
+          commitModel();
+
+          const data = await status(rootPath);
+          expect(data.codeDrift.status).toBe("drift");
+          expect(data.codeDrift.coveredByVerifiedPlans).toBeUndefined();
+        });
+      });
+
       it("offers the catch-up when only new, unreferenced source files merged in between (#1195)", async () => {
         await writeFile(join(rootPath, "src", "lighting.ts"), "export const lighting = 1;\n");
         git(rootPath, "add", "-A");
@@ -1597,9 +1747,14 @@ describe("project_status", () => {
             });
           }
 
-          it("with large drift, says the reconcile that follows the index and is gating", async () => {
+          it("with large drift, says the reconcile that follows the index and is gating for a review, not a plan (#2025)", async () => {
             await driftLarge();
-            const data = await statusFor("plan");
+            const plan = await statusFor("plan");
+            expect(plan.nextStep.tool).toBe("codebase_index");
+            expect(plan.nextStep.gating).toBeUndefined();
+            expect(plan.nextStep.then?.tool).toBe("codebase_verify");
+
+            const data = await statusFor("review");
 
             expect(data.nextStep.tool).toBe("codebase_index");
             expect(data.nextStep.gating).toBe(true);
@@ -1753,7 +1908,16 @@ describe("project_status", () => {
             );
           });
 
-          for (const task of ["plan", "review"] as const) {
+          it("does not gate a plan on the reconcile: the plan step goes on, with the drift in info (#2025)", async () => {
+            const data = await statusFor("plan");
+
+            expect(data.nextStep.tool).toBe("changeset_create");
+            expect(data.nextStep.gating).toBeUndefined();
+            expect(data.nextStep.info).toContain("Not this session's task");
+            expect(data.nextStep.info).toContain("source file");
+          });
+
+          for (const task of ["review"] as const) {
             it(`makes the reconcile the gating step for task ${task}`, async () => {
               if (task === "review")
                 await stagePlan(rootPath, "add-refunds", "refunds");
@@ -1783,6 +1947,78 @@ describe("project_status", () => {
               });
               expect(data.nextStep.gating).toBeUndefined();
             }
+          });
+
+          describe("on a branch that left its base after the drift began (#2379)", () => {
+            let base: string;
+            let mergeBase: string;
+            const branchCommit = async (file: string, content: string) => {
+              await writeFile(join(rootPath, "src", file), content);
+              git(rootPath, "add", "-A");
+              git(rootPath, "commit", "-q", "-m", `branch change to ${file}`);
+            };
+            beforeEach(async () => {
+              base = git(rootPath, "rev-parse", "--abbrev-ref", "HEAD");
+              mergeBase = git(rootPath, "rev-parse", "HEAD");
+              git(rootPath, "checkout", "-q", "-b", "feature");
+              await stagePlan(rootPath, "add-refunds", "refunds");
+            });
+
+            it("splits the drift at the base, and doesn't gate a review on the part from before it", async () => {
+              await branchCommit("checkout.ts", "export const checkout = 999;\n");
+              await freshIndex();
+              const data = await statusFor("review");
+
+              expect(data.codeDrift.branch).toMatchObject({
+                base,
+                mergeBase,
+                sinceBase: { referencedFilesChanged: 1, commits: 1, files: ["src/checkout.ts"] },
+                beforeBase: { referencedFilesChanged: 0 },
+              });
+              expect(data.codeDrift.branch.beforeBase.commits).toBeGreaterThanOrEqual(LARGE_DRIFT.commits);
+              expect(data.nextStep.gating).toBeUndefined();
+              expect(data.nextStep.tool).toBe("changeset_brief");
+              expect(data.nextStep.info).toContain(`This branch's own part (since it left ${base} at ${mergeBase.slice(0, 7)})`);
+              expect(data.nextStep.info).toContain(`its PR clears that (codebase_extract since "${mergeBase.slice(0, 7)}"`);
+            });
+
+            it("names the one reconcile on the base that clears drift from before it, and its size", async () => {
+              // The branch changes no file the model references: every referenced change is from before the base.
+              await branchCommit("unrelated.ts", "export const unrelated = 1;\n");
+              await freshIndex();
+              const data = await statusFor("review");
+
+              expect(data.codeDrift.branch).toMatchObject({
+                sinceBase: { referencedFilesChanged: 0, commits: 1 },
+                beforeBase: { referencedFilesChanged: 1 },
+              });
+              expect(data.nextStep.gating).toBeUndefined();
+              expect(data.nextStep.info).toContain(`None of it is this branch's own (it left ${base} at ${mergeBase.slice(0, 7)})`);
+              expect(data.nextStep.info).toContain(`The other 1 referenced file (`);
+              expect(data.nextStep.info).toContain(`only one reconcile on ${base} (codebase_extract since "${modelSha.slice(0, 7)}" with no plan active`);
+            });
+
+            it("reads a local base branch ahead of its remote as the base, not as a branch", async () => {
+              git(rootPath, "checkout", "-q", base);
+              git(rootPath, "update-ref", `refs/remotes/origin/${base}`, `${mergeBase}~1`);
+              await freshIndex();
+              const data = await statusFor("review");
+
+              expect(data.codeDrift.branch).toBeUndefined();
+              expect(data.nextStep.gating).toBe(true);
+            });
+
+            it("gates a review on the branch's own large drift, checked from its base", async () => {
+              for (let i = 0; i < LARGE_DRIFT.commits; i++) await branchCommit("checkout.ts", `export const checkout = ${i + 1000};\n`);
+              await freshIndex();
+              const data = await statusFor("review");
+
+              expect(data.nextStep.gating).toBe(true);
+              expect(data.nextStep.tool).toBe("codebase_extract");
+              expect(data.nextStep.args).toEqual({ since: mergeBase, rootPath });
+              expect(data.nextStep.summary).toContain("This branch's own part is large drift");
+              expect(data.nextStep.then.tool).toBe("changeset_brief");
+            });
           });
         });
 

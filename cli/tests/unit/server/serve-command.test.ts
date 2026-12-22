@@ -377,6 +377,9 @@ describe("an isolated process for a test suite (#1376, #1369)", () => {
     expect(restartsItselfWhenStale({}, { ...run, exactPort: true })).toBe(false);
     expect(restartsItselfWhenStale({}, { ...run, tokenFile: "/t" })).toBe(false);
     expect(restartsItselfWhenStale({}, { ...run, sweep: false })).toBe(false);
+    // A restart's process keeps its predecessor's "never restarts itself" (#2369).
+    expect(restartsItselfWhenStale({}, { ...run, handover: true, keepWhenStale: true })).toBe(false);
+    expect(restartsItselfWhenStale({}, { ...run, handover: true, exactPort: true, tokenFile: "/t" })).toBe(true);
   });
 
   it("hands the run options to serve-entry in its environment, and nothing inherited", () => {

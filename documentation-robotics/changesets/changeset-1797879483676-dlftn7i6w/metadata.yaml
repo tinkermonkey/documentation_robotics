@@ -1,0 +1,14 @@
+id: changeset-1797879483676-dlftn7i6w
+name: extract-54ffb6d..02bfe13
+description: As-built record of the build for 2064-adopt-unplanned
+created: 2026-12-21T18:58:03.747Z
+modified: 2026-12-21T18:59:21.990Z
+status: recorded
+baseSnapshot: v2:sha256:4e92850466f6c9328bb5115ac89294548993068d315541e3b57638917a2708b9
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797877899012-5ky71wenk
+scope:
+  since: 54ffb6dd842ceb7bb10e94aef18c821f641c9ca2
+  codeCommit: 02bfe13abe948ed3787c2927cbfec392062ab9ed

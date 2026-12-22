@@ -28,7 +28,7 @@ import { SESSION_ENV_KEYS, type SessionEnvValues } from "../core/session-env.js"
 import { getErrorMessage } from "../utils/errors.js";
 import { getCliVersion } from "../utils/spec-version.js";
 import { McpSession } from "./mcp-session.js";
-import { registryCheckoutResolver, type SessionCheckoutResolver } from "./project-root.js";
+import { registryCheckoutResolver, type BridgeCli, type SessionCheckoutResolver } from "./project-root.js";
 import { McpResourceRegistry } from "./resource-registry.js";
 import { registerWorkflowPrompts } from "./workflow-prompts.js";
 import { SERVER_INSTRUCTIONS } from "./server-instructions.js";
@@ -50,6 +50,26 @@ export const MCP_SESSION_ENV_HEADER = "x-dr-mcp-session-env";
  * `/mcp` directly) does.
  */
 export const MCP_BRIDGE_HEADER = "x-dr-mcp-bridge";
+/**
+ * The header the bridge (CLI 0.23.0 on) sends its CLI in, as JSON `{ version, installed }`: its own
+ * version and the dr installed where it was loaded from. project_status compares them with the
+ * process's (#2227).
+ */
+export const MCP_BRIDGE_CLI_HEADER = "x-dr-mcp-bridge-cli";
+
+/** The bridge's CLI from its headers: a bridge without MCP_BRIDGE_CLI_HEADER predates CLI 0.23.0. */
+export function readBridgeCli(headers: Headers): BridgeCli | undefined {
+  if (headers.get(MCP_BRIDGE_HEADER) !== "1") return undefined;
+  const raw = headers.get(MCP_BRIDGE_CLI_HEADER);
+  if (!raw) return { version: null, installed: null };
+  try {
+    const parsed = JSON.parse(raw) as { version?: unknown; installed?: unknown };
+    const text = (value: unknown) => (typeof value === "string" && value.length > 0 && value.length < 64 ? value : null);
+    return { version: text(parsed.version), installed: text(parsed.installed) };
+  } catch {
+    return { version: null, installed: null };
+  }
+}
 
 /** A session with no open event stream and no request for this long is closed (DR_MCP_SESSION_IDLE_MINUTES). */
 const DEFAULT_SESSION_IDLE_MINUTES = 60;
@@ -224,12 +244,14 @@ export class CentralMcpEndpoint {
     // folder no project owns keeps the process's default checkout, as before.
     const cwdKnown = callerCwd && this.resolver ? await this.resolver.resolve(callerCwd, { register: false }).catch(() => null) : null;
     const fallback = pinnedRoot ? undefined : cwdKnown ? callerCwd : await this.options.fallbackRoot?.().catch(() => undefined);
+    const bridgeCli = readBridgeCli(request.headers);
     const session = new McpSession({
       resolver: this.resolver,
       pinnedRoot,
       fallback,
       callerCwd,
       env: decodeSessionEnv(request.headers.get(MCP_SESSION_ENV_HEADER)),
+      ...(bridgeCli ? { bridge: bridgeCli } : {}),
       log: this.log,
     });
     const server = await createDrMcpServer(session);

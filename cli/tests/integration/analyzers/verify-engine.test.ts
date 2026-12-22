@@ -2,7 +2,7 @@
  * Verify Engine Integration Tests
  *
  * Tests the verification engine for:
- * - Dual-index matching (source_reference + http_method:http_path)
+ * - Pairing through the one code matcher: source locations, then http_method:http_path
  * - Changeset-aware model view resolution
  * - Bucket computation (matched, in_graph_only, in_model_only, ignored)
  * - File-existence filtering for in_model_only

@@ -53,6 +53,7 @@ const MODEL_TOOL_NAMES = [
   "changeset_discard",
   "changeset_verify",
   "changeset_adopt_source_references",
+  "changeset_adopt_unplanned",
   "project_init",
   "project_upgrade",
   "codebase_index",

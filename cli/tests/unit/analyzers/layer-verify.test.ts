@@ -354,6 +354,15 @@ describe("layer-verify (#1082)", () => {
     expect(testing.summary.elements_not_checked).toBe(3);
   });
 
+  it("says another sketch already pairs the case when a second sketch names it (#2098)", async () => {
+    await add("testing", "testcasesketch", "OwnerTests testShowOwner", { status: "automated" }, TEST_FILE, "OwnerTests.testShowOwner");
+    await add("testing", "testcasesketch", "show owner again", { status: "automated" }, TEST_FILE, "OwnerTests > testShowOwner");
+    const [testing] = await verify(["testing"], new Map(), { fileText: (f) => (f === TEST_FILE ? "class OwnerTests { void testShowOwner() {} }" : null) });
+    expect(testing.buckets.in_model_only).toEqual([]);
+    const reasons = (testing.not_checked ?? []).filter((g) => g.ids.includes("testing.testcasesketch.show-owner-again")).map((g) => g.reason);
+    expect(reasons[0]).toContain("another sketch (testing.testcasesketch.owner-tests-test-show-owner) already pairs this case");
+  });
+
   it("checks test cases and the tests relationships of the ones that match", async () => {
     await add("application", "applicationfunction", "OwnerController showOwner", {}, CONTROLLER_FILE, "OwnerController.showOwner");
     await add("application", "applicationfunction", "VetController list", {}, "src/vet/VetController.java", "VetController.list");
@@ -408,14 +417,18 @@ describe("tests links inferred from a test file's name (#1468, #1469)", () => {
   it("matches a file-name link the model already has instead of calling it model-only drift (#1468)", async () => {
     await setup();
     const before = (await run()).relationships!;
-    // Not wired yet: the file-name link is in the code only.
-    expect(before.in_graph_only).toEqual([expect.objectContaining({ source: sketch, predicate: "tests", target: owner, edge: "TEST_FILE_NAME" })]);
+    // Not wired yet: the file-name link is inferred, so it is listed for the agent to check, not as a difference (#2178).
+    expect(before.in_graph_only).toEqual([]);
+    expect(before.inferred_to_check).toEqual([expect.objectContaining({ source: sketch, predicate: "tests", target: owner, edge: "TEST_FILE_NAME" })]);
+    const status = (await run()).status;
+    expect(status).toBe("in_step");
 
     const rel = await relationshipAddHandler({ rootPath, relationships: [{ source: sketch, predicate: "tests", target: owner }] } as any);
     expect(rel.isError).toBeFalsy();
     const after = (await run()).relationships!;
     expect(after.matched).toEqual([expect.objectContaining({ source: sketch, predicate: "tests", target: owner, edge: "TEST_FILE_NAME" })]);
     expect(after.in_graph_only).toEqual([]);
+    expect(after.inferred_to_check).toBeUndefined();
     expect(after.tests_to_check).toEqual([]);
   });
 
@@ -679,6 +692,9 @@ describe("layer status: checked and in step, checked and drifted, or not checked
     // Before: no JS/TS case was read, so every one of these was "not checked" and the layer read empty.
     expect(testing.buckets.matched.map((e) => e.id)).toEqual(["testing.testcasesketch.list-renders-the-list"]);
     expect(testing.buckets.in_model_only.map((e) => e.id)).toEqual(["testing.testcasesketch.list-filters"]);
+    // The one sketch whose title is gone, beside the one test no element names: offered as its rename (#2057), never a verdict.
+    expect(testing.buckets.in_model_only[0].renamed_to).toEqual([{ file, symbol: "list > sorts by name", why: "only-unpaired" }]);
+    expect(testing.buckets.in_model_only[0].reason).toContain("may be it renamed");
     expect(testing.buckets.suggested_to_check!.map((e) => e.name)).toContain("list > sorts by name");
     expect(testing.summary.elements_not_checked).toBe(0);
     // The list-filters case is in the model only; the suggested case is evidence beside it.

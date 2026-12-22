@@ -967,6 +967,11 @@ paths:
                   loadedCheckouts:
                     type: integer
                     description: Checkout contexts loaded now. Only with the auth token
+                  handover:
+                    type: boolean
+                    description:
+                      True when the process can hand over to a new one on the same port
+                      (`dr serve --restart`, CLI 0.23.0 on)
                 required:
                   - status
                   - version

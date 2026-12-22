@@ -7,6 +7,7 @@
 
 import * as path from "path";
 import { access, readFile } from "fs/promises";
+import { readFileSync } from "fs";
 import { Model } from "../core/model.js";
 import { getErrorMessage } from "../utils/errors.js";
 import type {
@@ -26,7 +27,8 @@ import type {
 import { VERIFIABLE_LAYERS } from "./types.js";
 import { IgnoreFileLoader } from "./verify-ignore.js";
 import { SOURCE_CODE_EXT_RE } from "./cbm-analyzer.js";
-import { decisionKey, routeKey } from "./extraction-plan.js";
+import { decisionKey } from "./extraction-plan.js";
+import { CodeMatcher, elementLocations, routeKey, routeKeyOf, routeKeysWithPrefixes, routerPrefixReader } from "../core/code-matcher.js";
 import { groupNotChecked, layerStatus, REJECTED_REASON, type LayerNouns, type NotCheckedElement } from "./verify-status.js";
 
 /**
@@ -93,7 +95,7 @@ export const IN_CODE_ONLY_HINT =
 /** `GET /owners/{id}` and `GET /owners/{}` as one key; a path's parameters carry no name. */
 function methodPathKey(method: string | undefined, routePath: string | undefined): string | null {
   if (!method || !routePath) return null;
-  return routeKey(`${method.toUpperCase()} ${routePath}`);
+  return routeKeyOf(method, routePath);
 }
 
 /**
@@ -114,31 +116,6 @@ function namesSymbol(text: string, symbol: string): boolean {
 }
 
 /**
- * Model element reference extracted from the API layer
- * Contains the minimal set of fields needed for dual-index matching
- */
-interface ModelElementRef {
-  /** Element ID from the model */
-  id: string;
-  /** Source file path for primary index matching */
-  source_file?: string;
-  /** Source symbol for primary index matching */
-  source_symbol?: string;
-  /** HTTP method for secondary index matching */
-  http_method?: string;
-  /** HTTP path for secondary index matching */
-  http_path?: string;
-}
-
-/**
- * Primary or secondary index entry (holds model element data, not discovered route data)
- */
-interface IndexEntry {
-  modelEntry: ModelElementRef;
-  key: string;
-}
-
-/**
  * VerifyEngine - computes verification reports for API endpoints
  */
 export class VerifyEngine {
@@ -147,8 +124,8 @@ export class VerifyEngine {
    *
    * Implements the five-step algorithm:
    * 1. Resolve model view via Model.load() + getActiveChangesetId() + getLayer("api")
-   * 2. Build primary index on source_reference.locations[0].file + ":" + symbol
-   *    and optional secondary index on http_method + ":" + http_path
+   * 2. Index the operations with the one element-to-code matcher (core/code-matcher.ts): every
+   *    source location, by symbol and by route, and by http_method and http_path
    * 3. Load ignore rules
    * 4. Compute four buckets (matched, in_graph_only, in_model_only, ignored)
    * 5. Assemble VerifyReport
@@ -236,42 +213,14 @@ export class VerifyEngine {
       );
     }
 
-    // Step 2: Build dual-index
-    const primaryIndex = new Map<string, IndexEntry>();
-    const secondaryIndex = new Map<string, IndexEntry>();
-
-    for (const element of apiLayer.elements.values()) {
-      const firstLocation = element.source_reference?.locations?.[0];
-
-      // Primary index: file:symbol. Only operations are routes: a responses or request body element
-      // sourced to the same handler is not one, and must not take the operation's place (#1644).
-      if (String(element.type) === "operation" && firstLocation && firstLocation.file) {
-        const symbol = firstLocation.symbol || "";
-        const key = `${firstLocation.file}:${symbol}`;
-        primaryIndex.set(key, {
-          modelEntry: {
-            id: element.id,
-            source_file: firstLocation.file,
-            source_symbol: symbol,
-          },
-          key,
-        });
-      }
-
-      // Secondary index: http_method:http_path
-      const attrs = element.attributes as any;
-      if (attrs?.http_method && attrs?.http_path) {
-        const key = `${attrs.http_method}:${attrs.http_path}`;
-        secondaryIndex.set(key, {
-          modelEntry: {
-            id: element.id,
-            http_method: attrs.http_method,
-            http_path: attrs.http_path,
-          },
-          key,
-        });
-      }
-    }
+    // Step 2: index the operations with the one matcher (#2351): every location of each, not only
+    // the first (#2159), by symbol and by route, and by http_method and http_path. Only operations are
+    // routes: a responses or request body element sourced to the same handler is not one, and must not
+    // take the operation's place (#1644).
+    const operations = [...apiLayer.elements.values()].filter((e) => String(e.type) === "operation");
+    const matcher = new CodeMatcher(
+      operations.map((e) => ({ id: e.id, layer: "api", type: "operation", attributes: e.attributes as Record<string, unknown>, sourceReference: e.source_reference }))
+    );
 
     // Warn if any graph routes have no source_symbol — they will be skipped by primary-index matching
     const emptySymbolCount = routes.filter((r) => !r.source_symbol).length;
@@ -302,21 +251,6 @@ export class VerifyEngine {
       return element ? { path: dotted(element), name: element.name } : {};
     };
 
-    // Operations by `METHOD /path` with the parameters unnamed (`GET /owners/{}`), for a route the
-    // code spells with other parameter names than the model's; and, per source file, by the route
-    // their symbol names, for the routes an API description declares.
-    const byMethodPath = new Map<string, string>();
-    const bySourceRoute = new Map<string, string>();
-    for (const element of apiLayer.elements.values()) {
-      const attrs = element.attributes as any;
-      const attrKey = methodPathKey(attrs?.http_method, attrs?.http_path);
-      if (attrKey && !byMethodPath.has(attrKey)) byMethodPath.set(attrKey, element.id);
-      for (const location of element.source_reference?.locations ?? []) {
-        if (!location?.file) continue;
-        const key = (location.symbol && routeKey(location.symbol)) || attrKey;
-        if (key && !bySourceRoute.has(`${location.file}#${key}`)) bySourceRoute.set(`${location.file}#${key}`, element.id);
-      }
-    }
     // A route recorded as not an element (codebase_extract reject) is not in the code only.
     const rejected = (route: DiscoveredRoute): boolean => {
       if (!context.notElements?.size || !route.http_method || !route.http_path) return false;
@@ -326,35 +260,26 @@ export class VerifyEngine {
     const filesWithRoutes = new Set<string>();
     const servedKeys = new Set<string>();
 
+    // The router prefixes each route file declares (`APIRouter(prefix="/api")`): the graph reads a
+    // route's path from its decorator alone (#2159).
+    const prefixesOf = routerPrefixReader((file) => readFileSync(path.join(model.codebaseRoot, file), "utf-8"));
     for (const route of routes) {
-      let matchedElement: { id: string } | undefined;
       if (route.source_file) filesWithRoutes.add(route.source_file);
       const routeMethodPath = methodPathKey(route.http_method, route.http_path);
-      if (routeMethodPath) servedKeys.add(routeMethodPath);
-
-      // Try primary index match
-      if (route.source_file && route.source_symbol) {
-        const key = `${route.source_file}:${route.source_symbol}`;
-        const primaryMatch = primaryIndex.get(key);
-        if (primaryMatch) {
-          matchedElement = primaryMatch.modelEntry;
-        }
-      }
-
-      // Fallback to secondary index match
-      if (!matchedElement && route.http_method && route.http_path) {
-        const key = `${route.http_method}:${route.http_path}`;
-        const secondaryMatch = secondaryIndex.get(key);
-        if (secondaryMatch) {
-          matchedElement = secondaryMatch.modelEntry;
-        }
-      }
-
-      // The same method and path under other parameter names (`/owners/{id}` for `/owners/{ownerId}`).
-      if (!matchedElement && routeMethodPath) {
-        const id = byMethodPath.get(routeMethodPath);
-        if (id) matchedElement = { id };
-      }
+      const routePrefixes = prefixesOf(route.source_file ?? "");
+      for (const key of routeKeysWithPrefixes(routeMethodPath, routePrefixes)) servedKeys.add(key);
+      // The one matcher: the route's symbol in its file, its route in its file, an operation's
+      // method and path, each route tier with the file's router prefixes too. When several
+      // operations pair with one route, each operation is reported once: the first not paired
+      // yet is this route's, and the others stay for the routes that name them. Which one is
+      // bookkeeping, not a judgement: the entry carries the route and the element for the agent.
+      const hits = matcher.match({
+        file: route.source_file || null,
+        symbols: route.source_symbol ? [route.source_symbol] : [],
+        route: routeMethodPath,
+        prefixes: routePrefixes,
+      });
+      const matchedElement = (hits.find((h) => !matchedRouteIds.has(h.element.id)) ?? hits[0])?.element;
 
       // Check if ignored
       const ignoreReason = IgnoreFileLoader.matches(
@@ -411,14 +336,15 @@ export class VerifyEngine {
       if (!file || !key) continue;
       declaredFiles.add(file);
       const symbol = `${route.http_method} ${route.http_path}`;
-      const elementId = bySourceRoute.get(`${file}#${key}`);
+      // An operation that names this route in this file, by its symbol or by its method and path (the one matcher).
+      const elementId = (matcher.byRoute(file, key)[0] ?? matcher.byAttributes(key).find((h) => matcher.locationsOf(h.element).some((l) => l.file === file)))?.element.id;
       const ignoreReason = IgnoreFileLoader.matches({ handler: route.handler, path: route.http_path, element_id: route.id }, "route", ignoreRules);
       if (elementId) {
         if (matchedRouteIds.has(elementId)) continue;
         matchedRouteIds.add(elementId);
         if (ignoreReason) ignored.push({ id: route.id, entry_type: "route", reason: ignoreReason });
         else matched.push({ id: elementId, type: "operation", source_file: file, source_symbol: symbol, declared_in: file, ...described(elementId) });
-      } else if (servedKeys.has(key) || byMethodPath.has(key)) {
+      } else if (servedKeys.has(key) || matcher.byAttributes(key).length > 0) {
         // Served by code here (reported from that side), or modelled as an operation sourced to
         // code: its own check says whether the code still has it.
         continue;
@@ -457,8 +383,13 @@ export class VerifyEngine {
         continue; // Already matched
       }
 
-      const locations = (element.source_reference?.locations ?? []).filter((l) => l?.file);
+      // Every location, as the matcher reads them (#2159): the one to report is a code location that
+      // names a route, else one that names a symbol, else the first.
+      const locations = elementLocations({ id: element.id, layer: "api", type: String(element.type), sourceReference: element.source_reference });
+      const codeLocations = locations.filter((l) => SOURCE_CODE_EXT_RE.test(l.file));
       const firstLocation = locations[0];
+      const codeLocation =
+        codeLocations.find((l) => l.symbol && routeKey(l.symbol)) ?? codeLocations.find((l) => l.symbol) ?? codeLocations[0];
       const attrs = element.attributes as any;
       const entry = (file: string, symbol: string): Unmatched => ({
         id: element.id,
@@ -498,7 +429,7 @@ export class VerifyEngine {
 
       // CBM reads routes from source code and from the API descriptions it parses. A file of
       // another kind (a document, a config) gives it nothing to compare this operation with.
-      if (!SOURCE_CODE_EXT_RE.test(firstLocation.file)) {
+      if (!codeLocation) {
         elementsWithNonIndexableSource++;
         notChecked.push({
           id: dotted(element),
@@ -509,7 +440,7 @@ export class VerifyEngine {
         continue;
       }
 
-      inCode.push(entry(firstLocation.file, firstLocation.symbol || ""));
+      inCode.push(entry(codeLocation.file, codeLocation.symbol || ""));
     }
 
     if (elementsWithoutSourceRef > 0) {

@@ -1,0 +1,10 @@
+id: changeset-1797888871973-wdwtmj7eo
+name: one-table-of-what-extraction-can-see
+description: "#2353 #2068 #2228 #2363: one visibility table (spec type, predicate, field → extraction can see it, or why not), kept complete by a test; verify reads it; and validation errors that quote the spec's rule and ask how to model the pattern."
+created: 2026-12-21T21:34:32.035Z
+modified: 2026-12-21T22:08:12.295Z
+status: committed
+baseSnapshot: v2:sha256:7669ed456d6e633ae035e44089e8caf182ad785be1159a17128ab0ad3474b232
+origin:
+  kind: plan
+purpose: plan

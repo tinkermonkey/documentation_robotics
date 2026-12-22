@@ -45,4 +45,13 @@ describe("suggestAttributes for technology.systemsoftware", () => {
     expect(card.proposed?.suggestedAttributes?.[0]).toMatchObject({ attribute: "softwareType", value: "language-runtime" });
     expect(card.reason).toContain("a suggestion");
   });
+
+  it("cites the visibility table's reason for an open attribute extraction can't see (#2415)", () => {
+    const add = { layer: "technology", type: "systemsoftware", name: "node", id: "technology.systemsoftware.node", attributes: {}, symbol: symbol("Process", "node"), rule: "tier0_process" } as unknown as PlannedElement;
+    const coverage = { reasonFor: (key: string) => (key === "technology.systemsoftware#attributes.softwareType" ? "the cbm mapping fills no softwareType" : undefined) };
+    const card = needsAttributesCard(add, ["softwareType is required"], undefined, undefined, coverage);
+    expect(card.proposed?.cantSee).toEqual([{ field: "softwareType", reason: "the cbm mapping fills no softwareType" }]);
+    expect(card.reason).toContain("the cbm mapping fills no softwareType");
+    expect(card.reason).toContain("not missing");
+  });
 });

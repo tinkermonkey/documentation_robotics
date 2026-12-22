@@ -237,6 +237,25 @@ application.applicationservice.changeset-adopt-source-references-handler:
     created_at: 2026-11-20T15:05:23.845Z
     updated_at: 2026-11-20T15:05:23.845Z
     version: 1
+application.applicationservice.changeset-adopt-unplanned-handler:
+  id: a2e60327-4a05-4ce8-aa56-812b77a78e76
+  path: application.applicationservice.changeset-adopt-unplanned-handler
+  spec_node_id: application.applicationservice
+  type: applicationservice
+  layer_id: application
+  name: changesetAdoptUnplannedHandler
+  description: "changeset_adopt_unplanned: previews, then with confirm stages the as-built changeset's unplanned elements, links and (on request) deletes into the plan in one call. The agent chooses the subset; nothing is staged without confirm."
+  attributes:
+    serviceType: synchronous
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/changeset-adopt-unplanned.ts
+        symbol: changesetAdoptUnplannedHandler
+  metadata:
+    created_at: 2026-12-21T18:31:50.806Z
+    updated_at: 2026-12-21T18:31:50.806Z
+    version: 1
 application.applicationservice.changeset-apply-command:
   id: 7ee86eed-0727-4909-81e8-ed617aa36c6c
   path: application.applicationservice.changeset-apply-command
@@ -1475,7 +1494,7 @@ application.applicationservice.farm-sync-command:
   type: applicationservice
   layer_id: application
   name: farmSyncCommand
-  description: Sync farm projects with their models
+  description: "Sync farm projects: pull each, report what changed and the codebase_extract since=<last sync> to run per project. Stages and commits nothing; --auto-commit is retired (#2091)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1485,8 +1504,8 @@ application.applicationservice.farm-sync-command:
         symbol: farmSyncCommand
   metadata:
     created_at: 2026-11-20T15:05:23.844Z
-    updated_at: 2026-11-20T15:05:23.844Z
-    version: 1
+    updated_at: 2026-12-21T20:22:24.968Z
+    version: 2
 application.applicationservice.farm-validate-command:
   id: 899de0b5-b36e-4cf4-8063-f6de8ed11d56
   path: application.applicationservice.farm-validate-command

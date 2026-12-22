@@ -161,6 +161,21 @@ export interface ServerRecord {
    * leave it unseen by `dr serve --status` and `--stop` (#2234). Absent: it restarts itself when idle.
    */
   restartsWhenStale?: false;
+  /**
+   * How the process was started, when not by default (#2369): `dr serve --restart` starts the next
+   * process with the same options, and refuses one attached to a terminal. Absent on records written
+   * before CLI 0.23.0.
+   */
+  startedWith?: ServerStartedWith;
+}
+
+/** The start options a server record keeps, so a restart can repeat them. */
+export interface ServerStartedWith {
+  /** Attached to a terminal (`dr serve --foreground`). */
+  foreground?: true;
+  viewerPath?: string;
+  withDanger?: true;
+  readOnly?: true;
 }
 
 /**

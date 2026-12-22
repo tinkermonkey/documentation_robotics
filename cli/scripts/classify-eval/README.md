@@ -501,6 +501,7 @@ bun experiment.ts run https://github.com/someone/documentation_robotics.git --re
 bun experiment.ts run my-branch --changes "..." --seen          # also viewer and eshop (in-sample: "seen")
 bun experiment.ts run my-branch --resume                         # continue a stopped or capped run (same flags as the first run)
 bun experiment.ts run my-branch --changes "..." --force         # run the same commit and configuration again, as a new entry
+bun experiment.ts run main --changes "Baseline on CBM 0.13.0" --record-baseline   # mark it as its arm's baseline (see below)
 bun experiment.ts setup my-branch                                # only the checkout; prints it as JSON (the seam below)
 bun experiment.ts show <id>                                      # a registry entry
 ```
@@ -551,6 +552,8 @@ their own keys), and `endToEnd` and `comparison`, both `null` until the steps th
 baseline ("Comparing an experiment with its baseline" below) — so results are added, not reshaped. The entry is written as `running` before the checkout is set up, and
 marked `failed` with the reason if anything stops the run. The same commit and configuration (`source.commit` and `configKey`) is
 **refused** a second time unless `--force` (a new entry, id suffix `-r2`, `rerunOf` set) or, while unfinished, `--resume`.
+
+**Every entry records the codebase-memory version** it was indexed with (`cbmVersion`, from `codebase-memory-mcp --version`; absent on entries made before it was recorded, which compare with any version). The arm's baseline is picked on the experiment's own version: a baseline known to be on another version is never chosen, one marked `recordedBaseline` (`--record-baseline`) comes before an unmarked run (so a baseline re-recorded on a newer CBM serves the experiments of that version though they were run first), and `--baseline <id>` across versions is allowed and says so in the report and verdict.
 
 **Baselines are per configuration.** `configKey` covers the backend, flags, effort and agent model. `armKey` (in
 `lib/experiment-registry.ts`) leaves out the suggestions (`kindNarrow`, `tier0`) and the corpora, so the "with" and
@@ -623,6 +626,26 @@ the repository's `.env` (`ANTHROPIC_API_KEY` among them) are left out of its env
 reports another auth source, or a server not connected, is ended there, with the judge's own guard. The invoker is
 assess-eval's (`step-a-claude.ts`); the CLI's
 Claude Code client is a chat client and records no turns, tokens or cost.
+
+**Before any spend.** A real build first runs `claude auth status --json` in the environment the agent will get (the
+subscription's, without the paid-access variables) and refuses, recording nothing, when Claude Code isn't signed in,
+or can't run: a session that can't sign in ends at its first turn, after the Tier-1 fill is paid. Sign in with
+`claude auth login`, or for an unattended job make a token with `claude setup-token` and set `CLAUDE_CODE_OAUTH_TOKEN`.
+
+**Running a failed build again.** A build recorded `failed` is run again in place, as the same build (the same id and
+folder; its record is replaced, so its Clef is counted once), when its scratch copy is still there at the clone's
+commit: the copy is not made again, `dr init` is skipped, `build.log` is appended to, and the Tier-1 cache the earlier
+attempt filled is reused, so only the cards it hadn't asked are paid. Index and Tier 0 run again (they're free).
+`--clef-cap-usd` is then the build's **total** Clef across its attempts: the refusal checks what the scratch copy's
+ledger already holds plus the estimate for the cards still to ask, and the cap is also Tier 1's monthly cap there, which
+counts the earlier spend. The record's turns, tokens and times are the last attempt's; its Clef is every attempt's.
+What an earlier agent session left in the scratch copy (its model, staged changesets) stays for the rerun's agent.
+A scratch copy at another commit is refused with what to do; `--force` builds a new one
+instead, and so does removing the folder (the filled cache is lost with it). `--dry-run` says when a copy is reusable.
+
+**Interrupts.** The Tier-1 fill runs as a child process that `build-model.ts` passes `SIGINT` and `SIGTERM` to, so
+interrupting the build stops the spending; the build is recorded `failed` (interrupted), with the Clef spent so far, and
+can be run again as above.
 
 **Clef.** A Tier-1 build asks Clef about every card Tier 0 leaves undecided or narrowed, across the whole repository.
 On origin/main (2026-12-13) that is 1,602 of miniflux's 2,906 cards (about $1.99 at its measured price a card),

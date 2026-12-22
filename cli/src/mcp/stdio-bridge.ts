@@ -40,7 +40,15 @@ import type { EnsureCentralServer, EnsuredCentralServer } from "../server/centra
 import { MCP_ROOT_PATH_ENV } from "../server/central-mcp-contract.js";
 import { getErrorMessage } from "../utils/errors.js";
 import { cachedInstalledVersion } from "../utils/running-code.js";
-import { encodeSessionEnv, MCP_BRIDGE_HEADER, MCP_CWD_HEADER, MCP_ROOT_PATH_HEADER, MCP_SESSION_ENV_HEADER } from "./central-mcp.js";
+import {
+  encodeSessionEnv,
+  MCP_BRIDGE_CLI_HEADER,
+  MCP_BRIDGE_HEADER,
+  MCP_CWD_HEADER,
+  MCP_ROOT_PATH_HEADER,
+  MCP_SESSION_ENV_HEADER,
+} from "./central-mcp.js";
+import { getCliVersion } from "../utils/spec-version.js";
 
 export interface McpStdioBridgeOptions {
   /** Finds or starts the central process. Default: `ensureCentralServer`. */
@@ -58,9 +66,16 @@ export interface McpStdioBridgeOptions {
 }
 
 /** The headers a bridge session sends with every request to `/mcp`. */
-export function bridgeHeaders(token: string, env: NodeJS.ProcessEnv, cwd: string = process.cwd()): Record<string, string> {
+export function bridgeHeaders(
+  token: string,
+  env: NodeJS.ProcessEnv,
+  cwd: string = process.cwd(),
+  installed: string | null = null
+): Record<string, string> {
   // Marked as the bridge's: it replays the session after a restart, so the session doesn't hold the process.
   const headers: Record<string, string> = { Authorization: `Bearer ${token}`, [MCP_BRIDGE_HEADER]: "1" };
+  // Its own CLI and the one installed where it was loaded from: project_status says when either is behind (#2227).
+  headers[MCP_BRIDGE_CLI_HEADER] = JSON.stringify({ version: getCliVersion(), installed });
   // Where the agent session runs: the checkout a session serves when nothing pins it and its client names no roots.
   if (cwd) headers[MCP_CWD_HEADER] = encodeURIComponent(cwd);
   const pinned = env[MCP_ROOT_PATH_ENV]?.trim();
@@ -195,7 +210,7 @@ class Bridge {
   private async startUpstream(ensured: EnsuredCentralServer): Promise<StreamableHTTPClientTransport> {
     const url = new URL(`http://127.0.0.1:${ensured.record.port}/mcp`);
     const upstream = new StreamableHTTPClientTransport(url, {
-      requestInit: { headers: bridgeHeaders(ensured.token, this.env, this.cwd) },
+      requestInit: { headers: bridgeHeaders(ensured.token, this.env, this.cwd, await this.installedVersion().catch(() => null)) },
     });
     upstream.onmessage = (message) => this.fromUpstream(message);
     upstream.onerror = (error) => {

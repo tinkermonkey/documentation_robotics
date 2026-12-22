@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797868908865-iorla21dt",
+  "changesetName": "extract-cd13845..6ffec5f",
+  "gitHead": "6ffec5f1b116c8300c523e00ec70b4277cc516f5",
+  "since": "origin/main",
+  "base": "cd13845658da0e91e2f340eddb28ebd4ded640e2",
+  "layers": null,
+  "writtenAt": "2026-12-21T16:02:48.234Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.drift-baseline",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "driftBaseline",
+      "name": "driftBaseline",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.verified-plan-coverage",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "verifiedPlanCoverage",
+      "name": "verifiedPlanCoverage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.whole-file-none-rules",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "wholeFileNoneRules",
+      "name": "wholeFileNoneRules",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-6f3b8f58"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.collect-code-drift::depends-on::application.applicationfunction.verified-plan-coverage",
+    "application.applicationfunction.collect-code-drift::depends-on::application.applicationfunction.whole-file-none-rules",
+    "application.applicationfunction.verified-plan-coverage::depends-on::application.applicationfunction.list-with-problems",
+    "application.applicationfunction.whole-file-none-rules::depends-on::application.applicationfunction.files-matcher",
+    "application.applicationfunction.whole-file-none-rules::depends-on::application.applicationfunction.load-project-rules",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.clear-model-cache"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-6f3b8f58"
+  ]
+}

@@ -1921,6 +1921,25 @@ data-model.objectschema.brief-unwired:
     created_at: 2026-11-20T15:07:38.103Z
     updated_at: 2026-11-20T15:07:38.103Z
     version: 1
+data-model.objectschema.broken-rule:
+  id: 2acf3e6c-9846-4ff5-a588-404e1fa63402
+  path: data-model.objectschema.broken-rule
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: BrokenRule
+  description: "The rule a model breaks: a link, and the link that holds its slot when cardinality is the rule."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/spec-rule-text.ts
+        symbol: BrokenRule
+  metadata:
+    created_at: 2026-12-21T22:07:28.388Z
+    updated_at: 2026-12-21T22:07:28.388Z
+    version: 1
 data-model.objectschema.build-change:
   id: 845f6011-d836-423c-a577-bb22646ddfcf
   path: data-model.objectschema.build-change
@@ -3267,6 +3286,24 @@ data-model.objectschema.changeset-adopt-source-references-args:
   metadata:
     created_at: 2026-11-20T15:05:14.135Z
     updated_at: 2026-11-20T15:05:14.135Z
+    version: 1
+data-model.objectschema.changeset-adopt-unplanned-args:
+  id: 053ffce2-3327-476b-8840-40b60a1d5be3
+  path: data-model.objectschema.changeset-adopt-unplanned-args
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ChangesetAdoptUnplannedArgs
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/changeset-adopt-unplanned.ts
+        symbol: ChangesetAdoptUnplannedArgs
+  metadata:
+    created_at: 2026-12-21T18:31:50.806Z
+    updated_at: 2026-12-21T18:31:50.806Z
     version: 1
 data-model.objectschema.changeset-arg-options:
   id: 0843e3b3-6cdf-4534-99ed-caf38318fe4d
@@ -4877,6 +4914,44 @@ data-model.objectschema.code-evidence-report:
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
     updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+data-model.objectschema.code-location:
+  id: 112be1a9-c3f3-46bd-b40d-d14e9c543b13
+  path: data-model.objectschema.code-location
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodeLocation
+  description: "A source location as the matcher reads it: the file (cleaned), the symbol, and the file it was renamed from."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: CodeLocation
+  metadata:
+    created_at: 2026-12-21T15:05:00.592Z
+    updated_at: 2026-12-21T15:05:00.592Z
+    version: 1
+data-model.objectschema.code-match:
+  id: 4be837cf-75ae-42db-b5d5-ab3696494215
+  path: data-model.objectschema.code-match
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodeMatch
+  description: An element a code site pairs with, the location that paired it, and how (symbol, route, attributes, route-elsewhere), with renamed when the location's file was renamed.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: CodeMatch
+  metadata:
+    created_at: 2026-12-21T15:05:00.592Z
+    updated_at: 2026-12-21T15:05:00.592Z
     version: 1
 data-model.objectschema.code-probe:
   id: 706ecefb-9def-4f38-98d9-95a8a88a05e5
@@ -9464,6 +9539,25 @@ data-model.objectschema.extraction-summary:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+data-model.objectschema.extraction-visibility-row:
+  id: 597fe198-46ad-4370-855b-e81e51f0a443
+  path: data-model.objectschema.extraction-visibility-row
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ExtractionVisibilityRow
+  description: "One row of the table of what extraction can see: a spec type, a relationship predicate or an element field, whether extraction can see it, and the reason when it cannot."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/extraction-observability.ts
+        symbol: ExtractionVisibilityRow
+  metadata:
+    created_at: 2026-12-21T21:34:46.065Z
+    updated_at: 2026-12-21T21:34:46.065Z
+    version: 1
 data-model.objectschema.facts-index:
   id: 025ff53b-a39b-47f6-aa09-973221852e3c
   path: data-model.objectschema.facts-index
@@ -10319,6 +10413,25 @@ data-model.objectschema.group-options:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.handover-result:
+  id: 84701d42-37ed-43d4-ab79-2ff86df65697
+  path: data-model.objectschema.handover-result
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: HandoverResult
+  description: "What /server/handover answers: whether the process handed over, what was in flight when it was asked (requests, DrBot turns), what is connected and will reconnect (tabs, MCP sessions), how long it waited, and when it did not hand over, what kept it."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/central-server-contract.ts
+        symbol: HandoverResult
+  metadata:
+    created_at: 2026-12-21T21:39:05.397Z
+    updated_at: 2026-12-21T21:39:05.397Z
+    version: 1
 data-model.objectschema.health-response-schema:
   id: b2e0a3ad-6148-455a-9675-fff47628010f
   path: data-model.objectschema.health-response-schema
@@ -10822,25 +10935,6 @@ data-model.objectschema.index-count-tools:
   metadata:
     created_at: 2026-11-25T17:00:03.725Z
     updated_at: 2026-11-25T17:00:03.725Z
-    version: 1
-data-model.objectschema.index-entry:
-  id: c50d004b-ae9c-4f4a-b7b0-e5438a4509a6
-  path: data-model.objectschema.index-entry
-  spec_node_id: data-model.objectschema
-  type: objectschema
-  layer_id: data-model
-  name: IndexEntry
-  description: Primary or secondary index entry (holds model element data, not discovered route data)
-  attributes:
-    type: object
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/analyzers/verify-engine.ts
-        symbol: IndexEntry
-  metadata:
-    created_at: 2026-11-20T15:06:29.380Z
-    updated_at: 2026-11-20T15:06:29.380Z
     version: 1
 data-model.objectschema.index-job:
   id: 1f881410-554b-4e29-b193-5d19788b51d2
@@ -12921,6 +13015,25 @@ data-model.objectschema.markdown-generator-options:
     created_at: 2026-11-20T15:05:14.135Z
     updated_at: 2026-11-20T15:05:14.135Z
     version: 1
+data-model.objectschema.match-site:
+  id: 21685a88-8787-46ca-b74e-7232ff46058a
+  path: data-model.objectschema.match-site
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MatchSite
+  description: "A place in the code for the matcher to pair: its file, the spellings of its symbol, its route key and the router prefixes its file declares."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: MatchSite
+  metadata:
+    created_at: 2026-12-21T15:05:10.448Z
+    updated_at: 2026-12-21T15:05:10.448Z
+    version: 1
 data-model.objectschema.matched-entry:
   id: 5cdd1c4a-81e1-4bdd-9f6d-a028d4dabe7f
   path: data-model.objectschema.matched-entry
@@ -13492,25 +13605,6 @@ data-model.objectschema.model-element:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
-data-model.objectschema.model-element-ref:
-  id: 71b8dfa6-b9e4-4096-be92-3b57d01c5fbf
-  path: data-model.objectschema.model-element-ref
-  spec_node_id: data-model.objectschema
-  type: objectschema
-  layer_id: data-model
-  name: ModelElementRef
-  description: Model element reference extracted from the API layer Contains the minimal set of fields needed for dual-index matching
-  attributes:
-    type: object
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/analyzers/verify-engine.ts
-        symbol: ModelElementRef
-  metadata:
-    created_at: 2026-11-20T15:06:29.380Z
-    updated_at: 2026-11-20T15:06:29.380Z
     version: 1
 data-model.objectschema.model-export-args:
   id: 03599e3f-27e1-4f35-a4f0-45ed237133f4
@@ -16538,6 +16632,25 @@ data-model.objectschema.question-shape:
     created_at: 2026-11-20T15:05:16.825Z
     updated_at: 2026-11-20T15:05:16.825Z
     version: 1
+data-model.objectschema.range-coverage:
+  id: 13ee0209-e82c-48a5-9459-6647857174ee
+  path: data-model.objectschema.range-coverage
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RangeCoverage
+  description: "What a since run read no cards from: code files with no graph nodes (cbmignored, modelElements) and files that are not code."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/range-coverage.ts
+        symbol: RangeCoverage
+  metadata:
+    created_at: 2026-12-21T20:10:13.658Z
+    updated_at: 2026-12-21T20:10:13.658Z
+    version: 1
 data-model.objectschema.range-report:
   id: d042f261-25c0-4e58-a732-fb0170fc43f2
   path: data-model.objectschema.range-report
@@ -18554,6 +18667,25 @@ data-model.objectschema.running-viewer:
     created_at: 2026-11-20T16:31:57.509Z
     updated_at: 2026-11-20T16:31:57.509Z
     version: 1
+data-model.objectschema.same-file-element:
+  id: 7954ac4a-5047-488d-ab36-9290889e8c0f
+  path: data-model.objectschema.same-file-element
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SameFileElement
+  description: "An element of the same layer and type that names the same file under other symbols: id, type and the symbols it names. Evidence on a card or staged add."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: SameFileElement
+  metadata:
+    created_at: 2026-12-21T18:02:11.275Z
+    updated_at: 2026-12-21T18:02:11.275Z
+    version: 1
 data-model.objectschema.schema-completeness-issue:
   id: 0ef041be-8129-49c4-9d50-663160f8a2de
   path: data-model.objectschema.schema-completeness-issue
@@ -19131,6 +19263,25 @@ data-model.objectschema.shared-helpers:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+data-model.objectschema.shared-use:
+  id: ae11425a-d125-4cc5-8042-7dfba1f9adbb
+  path: data-model.objectschema.shared-use
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SharedUse
+  description: "A card's shared-use evidence: the files and symbols using it, the spec's alternative types with when each applies, and the question for the agent."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/shared-use.ts
+        symbol: SharedUse
+  metadata:
+    created_at: 2026-12-21T20:10:13.658Z
+    updated_at: 2026-12-21T20:10:13.658Z
     version: 1
 data-model.objectschema.shell-line:
   id: 81906008-2309-4407-a228-1c66823c7c4b
@@ -19840,6 +19991,25 @@ data-model.objectschema.spec-revision:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.spec-rule-text:
+  id: 6d44fdfe-aafe-4fdb-ab1f-92618d8b8318
+  path: data-model.objectschema.spec-rule-text
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SpecRuleText
+  description: What the bundled spec says in words, by predicate, relationship and node type.
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/spec-rule-text.ts
+        symbol: SpecRuleText
+  metadata:
+    created_at: 2026-12-21T22:07:28.388Z
+    updated_at: 2026-12-21T22:07:28.388Z
     version: 1
 data-model.objectschema.spec-section:
   id: 2c71014c-fbf6-4c77-b88f-82906c76825f
@@ -22634,6 +22804,25 @@ data-model.objectschema.unwired-entry:
   metadata:
     created_at: 2026-11-20T15:07:38.103Z
     updated_at: 2026-11-20T15:07:38.103Z
+    version: 1
+data-model.objectschema.update-coverage-input:
+  id: 9af611de-e001-4a3c-90f4-b2b51a92ec6b
+  path: data-model.objectschema.update-coverage-input
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: UpdateCoverageInput
+  description: "What the as-built side did to the plan's updated elements: the ids it stages updates for and the ones extraction suggests updates for."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/triage.ts
+        symbol: UpdateCoverageInput
+  metadata:
+    created_at: 2026-12-21T18:02:11.275Z
+    updated_at: 2026-12-21T18:02:11.275Z
     version: 1
 data-model.objectschema.update-options:
   id: 8bb6a529-ed12-43ae-86dc-e59c1acd68b0

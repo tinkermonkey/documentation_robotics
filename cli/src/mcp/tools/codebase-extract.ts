@@ -74,13 +74,14 @@ import { itemOrOther, strictItem } from "../strict-schema.js";
 import { suggestedLinkConflicts, type SuggestedLinkConflict } from "../../core/cardinality.js";
 import { acceptedDeletes, acceptedLinks, fileMatches, linkEdge, linkFiles, linkKey, tally, type AcceptDeleteItem, type AcceptLinkItem } from "../../analyzers/suggestions.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { cbmIgnored, rangeCoverage } from "../../analyzers/range-coverage.js";
 import { codeChangesSince, inDirs, scopeChanges, type BehindUpstream, type CodeChangesResult } from "../../analyzers/code-changes.js";
 import { INFRA_FILE, SOURCE_EXT, VENDOR_EXCLUDE } from "../../analyzers/cards/build.js";
 import { findContentFolders, groupContentChanges, scanWrittenDirectories, type CodeSite, type ContentChangeGroup, type ContentFolderCandidate, type StoreCandidate } from "../../analyzers/cards/store-candidates.js";
 import { readCodebaseFiles } from "../../analyzers/codebase-files.js";
 import { findRouteCandidates, type RouteCandidate } from "../../analyzers/cards/route-candidates.js";
 import { findApiClientCandidates, type ApiClientCandidate } from "../../analyzers/cards/api-client-candidates.js";
-import { routeKey } from "../../analyzers/extraction-plan.js";
+import { elementLocations, routeKey } from "../../core/code-matcher.js";
 import { rangeSize as gitRangeSize, type RangeSize } from "../../analyzers/range-size.js";
 import { ExtractionTimeoutError, type ExtractionGraph } from "../../analyzers/cards/extract.js";
 import type { DocEvidence } from "../../analyzers/cards/docs.js";
@@ -104,6 +105,7 @@ import {
   linkTouchesRange,
   planRelationships,
   sortUndecided,
+  sameFileNote,
   sourceSymbolOf,
   symbolChangedInRange,
   type ElementPlan,
@@ -147,6 +149,7 @@ import {
   type ExtractionPurposeDecision,
 } from "../../core/changeset-purpose.js";
 import { getAllLayerIds, isValidLayer } from "../../generated/layer-registry.js";
+import { loadExtractionCoverage, type ExtractionCoverage } from "../../core/extraction-observability.js";
 import { validatePlannedAdds } from "../../analyzers/validate-planned.js";
 import { suggestionOf } from "../../analyzers/suggestion.js";
 import { getValidRelationships } from "../../generated/relationship-index.js";
@@ -233,6 +236,7 @@ import {
   RULE_SAVED_NOTE,
 } from "./codebase-extract-decide.js";
 import { loadSpecCriteria } from "../../analyzers/classifier/criteria.js";
+import { alternativesFrom } from "../../analyzers/shared-use.js";
 import type { Tier1Session } from "../../analyzers/classifier/session.js";
 import type { Tier1Block } from "../../analyzers/classifier/types.js";
 import {
@@ -667,6 +671,10 @@ const inputSchema = {
 };
 
 type RawCodebaseExtractArgs = z.infer<z.ZodObject<typeof inputSchema>>;
+/** The one step that checks a plan that already landed: its as-built record's changes are in the base, so a comparison with the record reads nothing (#2418). */
+const LANDED_PLAN_CHECK = (plan: string): string =>
+  `To check '${plan}' now that it has landed: codebase_index, then changeset_verify with changeset: "${plan}" and against: {code: true}. The plan's as-built record holds nothing left to compare, so verifying against it checks nothing`;
+
 /** The call's arguments once acceptLinks is read as a list of items (see {@link normalizeAcceptLinks}). */
 export type CodebaseExtractArgs = Omit<RawCodebaseExtractArgs, "acceptLinks" | "acceptDeletes"> & { acceptLinks?: AcceptLinkItem[]; acceptDeletes?: AcceptDeleteItem[] };
 
@@ -1453,7 +1461,8 @@ async function validateAdds(
   adds: PlannedElement[],
   now: string,
   hunks?: CodeChangesResult["hunks"],
-  seeds?: Pick<CodeChangesResult, "seeds" | "lineRuleFiles">
+  seeds?: Pick<CodeChangesResult, "seeds" | "lineRuleFiles">,
+  coverage?: ExtractionCoverage | null
 ) {
   const valid: Array<{ add: PlannedElement; element: Element }> = [];
   const invalid: UndecidedCard[] = [];
@@ -1461,7 +1470,7 @@ async function validateAdds(
   const sentInvalid = new Map<string, string[]>();
   for (const { add, element, errors, sentInvalid: sent } of await validatePlannedAdds(adds, now)) {
     if (errors.length) {
-      invalid.push(needsAttributesCard(add, errors, hunks, seeds));
+      invalid.push(needsAttributesCard(add, errors, hunks, seeds, coverage));
       if (sent.length) sentInvalid.set(add.id, sent);
     } else valid.push({ add, element });
   }
@@ -2035,7 +2044,7 @@ function readFurther(undecidedPages: number, readOn?: string, grouped = false): 
  * the agent decides. Counts are over every card of the run, true totals. `keptRules` lists what the
  * agent's own kept rules decided this run, so it re-checks them.
  */
-function interpretBlock(cards: readonly UndecidedCard[], keptRules: readonly RuleReport[], total: number, suggestedUpdates = 0): Record<string, unknown> {
+function interpretBlock(cards: readonly UndecidedCard[], keptRules: readonly RuleReport[], total: number, suggestedUpdates = 0, notRead = false): Record<string, unknown> {
   let elements = 0;
   let notElements = 0;
   let narrowed = 0;
@@ -2092,6 +2101,12 @@ function interpretBlock(cards: readonly UndecidedCard[], keptRules: readonly Rul
       "A suggestion from label-default:<Label> (source label-default, confidence low) is only the node mapping's default type for every symbol of that label. A sweep never takes it, not by files, not by suggestedBy \".\", not by a type: take it on a card (card, as: \"suggestion\") or by asking for it (suggestedBy naming label-default, or confidence: low), after reading the code.",
       "Decide the rest yourself: decide with as: <layer.type> or none for a stated rule, model_add for one element, reject for one that is not.",
       "A navigation flow step is drawn in the c4-dynamic diagram only with its links: model the flow composes its step, the step navigates-to its route, and the step uses the application service it relies on or an api.operation serves the step. Not call chains behind it: runtime call chains belong to APM.",
+      ...(cards.some((c) => c.sharedUse)
+        ? [
+            `${cards.filter((c) => c.sharedUse).length} card(s) carry sharedUse: the symbol is used from several files. Before you model it as an element each of them composes, read how the spec models a part more than one whole uses (spec_type on sharedUse.alternatives, or the model-element-pressure-test skill): one whole may compose it and the others use it, or a library element may be composed once and each user places an instance. The tool decided nothing.`,
+          ]
+        : []),
+      ...(notRead ? ["scope.notRead names changed files no card came from (a .cbmignore line, non-code): read their diffs yourself; they are not counted missing."] : []),
       "What a tool cannot see or confirm is yours to check in the code; it is never counted as missing.",
     ],
   };
@@ -2371,7 +2386,7 @@ async function pruneCardFiles(projectRoot: string, manager: StagingAreaManager):
   } catch {
     return;
   }
-  const staged = new Set((await manager.list()).filter((c) => c.status === "staged").map((c) => c.id));
+  const staged = new Set((await manager.listMetadata()).filter((c) => c.status === "staged").map((c) => c.id));
   for (const entry of entries) {
     if (!entry.endsWith(".json") || KEEP_FILES.has(entry)) continue;
     const stored = await readJson<StoredCards>(path.join(dir, entry));
@@ -2574,7 +2589,7 @@ async function writeDecisions(projectRoot: string, decisions: DecisionsFile): Pr
 async function pruneOrphanedRelationshipDecisions(
   decisions: Decisions,
   model: Model,
-  changesets: Changeset[],
+  changesets: () => Promise<Changeset[]>,
   landedIds: Set<string | undefined>
 ): Promise<number> {
   const candidates = Object.entries(decisions.notRelationships).filter(
@@ -2587,7 +2602,7 @@ async function pruneOrphanedRelationshipDecisions(
     known.add(e.id);
     if (e.uuid) known.add(e.uuid);
   }
-  for (const c of changesets) {
+  for (const c of await changesets()) {
     if (c.status !== "staged") continue;
     for (const change of c.changes ?? []) {
       if (change.type !== "add" && change.type !== "update") continue;
@@ -3163,14 +3178,17 @@ function relationshipsToReject(
   for (const { relationship: given, reason, index } of refs) {
     const r = resolvedTriple(given, graph);
     const key = relationshipKey(r);
-    if (known.has(key) || graph.getRelationship(r.source, r.predicate, r.target) || decisions.notRelationships[key]) {
+    // A link between two elements the model has is a decision the agent can record as wrong even when no run
+    // staged or suggested it: codebase_verify lists tests links the code shows only by inference (#2178).
+    const bothEnds = !!graph.getElement(r.source) && !!graph.getElement(r.target);
+    if (known.has(key) || bothEnds || graph.getRelationship(r.source, r.predicate, r.target) || decisions.notRelationships[key]) {
       found.push({ source: r.source, predicate: r.predicate, target: r.target, key, reason, index });
     } else {
       problems.push({
         index,
         item: `relationship: ${key}`,
         status: "unknown",
-        message: `not a relationship '${changesetName}' stages or staged, nor one the model has`,
+        message: `not a relationship '${changesetName}' stages or staged, nor one between two elements the model has`,
       });
     }
   }
@@ -3374,6 +3392,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       const ranStages: string[] = [];
       const model = await loadModel(args.rootPath);
       const { projectRoot, codebaseRoot } = await canonicalRoots(model);
+      // What came before the changes are read, with the time it took: a budget error names the stage a run was in, so a slow load isn't read as slow reading.
+      ranStages.push(`loading the model (${Math.round((Date.now() - startedAt) / 1000)} s in)`);
 
       const argLayers = args.layers?.length ? [...new Set(args.layers)] : undefined;
       const unknownLayers = (argLayers ?? []).filter((l) => !isValidLayer(l));
@@ -3644,6 +3664,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         if (found.status !== "staged") {
           throw new CLIError(`codebase_extract: plan '${found.name}' is ${found.status}, not staged: there is nothing left to compare the build with`, ErrorCategory.USER, [
             "Name a staged plan, or leave plan out",
+            ...(found.status === "committed" ? [LANDED_PLAN_CHECK(found.name)] : []),
           ]);
         }
         if (changeset?.id === found.id || (!changeset && args.changeset === found.name)) {
@@ -3685,12 +3706,15 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const base = isRecord ? changeset.name : `${changeset.name}-as-built`;
         let again = isRecord ? `${base}-2` : base;
         for (let n = isRecord ? 3 : 2; await manager.load(again); n++) again = `${base}-${n}`;
-        const planArg = isRecord ? "" : `, plan: "${changeset.name}"`;
+        // A landed plan can't be named as plan (#2418): it's committed, so there is nothing left to compare a build with. Its check is against the code.
+        const planArg = isRecord || changeset.status === "committed" ? "" : `, plan: "${changeset.name}"`;
         throw new CLIError(`Changeset '${changeset.name}' is ${changeset.status} and can't take the extraction`, ErrorCategory.USER, [
           isRecord
             ? `To read the code as it is now, run codebase_extract again with changeset: "${again}"${since ? ` and since: "${since}"` : ""}: '${changeset.name}' stays as the record of what was read when it was made, so a run into it would stage nothing new`
-            : `A ${changeset.status} plan is not where an extraction is read into. To read the code as it is now, run codebase_extract again with changeset: "${again}"${planArg}${since ? `, since: "${since}"` : ""}: that is the as-built record the plan is checked against`,
+            : `A ${changeset.status} plan is not where an extraction is read into. To read the code as it is now, run codebase_extract again with changeset: "${again}"${planArg}${since ? `, since: "${since}"` : ""}: ${changeset.status === "committed" ? "a new as-built record of the code, read with no plan to compare (a landed plan is not a plan to name)" : "that is the as-built record the plan is checked against"}`,
           "Then changeset_verify against that new changeset, and changeset_adopt_source_references from it: its references are read from the code as it stands, not from the older record",
+          ...(!isRecord && changeset.status === "committed" ? [LANDED_PLAN_CHECK(changeset.name)] : []),
+          ...(isRecord && changeset.verifies ? [LANDED_PLAN_CHECK((await manager.load(changeset.verifies))?.name ?? changeset.verifies)] : []),
         ]);
       }
       // A plan is never the as-built side (#2050): staging into it would declare it a verification record and drop what it plans from what can land.
@@ -3751,7 +3775,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           }
         }
         const decisions = await readDecisions(projectRoot);
-        const allChangesets = await manager.list();
+        // Metadata only (#2194): a changeset's changes.yaml can run to megabytes, and only the one check that reads what staged changesets add needs them.
+        const allChangesets = await manager.listMetadata();
         const stagedIds = new Set(allChangesets.filter((c) => c.status === "staged").map((c) => c.id));
         const landedIds = new Set(allChangesets.filter((c) => c.status === "committed" || c.status === "recorded").map((c) => c.id));
         let pruned = false;
@@ -3772,7 +3797,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // An unstaged relationship whose landed end was deleted since (or renamed: a new id) names
         // nothing any run can stage again. Rejections stay until cleared. Not on a page (no run) or a
         // preview (it writes nothing).
-        if (!paging && !preview && (await pruneOrphanedRelationshipDecisions(decisions, await loadModel(args.rootPath), allChangesets, landedIds))) {
+        if (!paging && !preview && (await pruneOrphanedRelationshipDecisions(decisions, await loadModel(args.rootPath), () => manager.list(), landedIds))) {
           pruned = true;
         }
         const recordedNow: Array<{ symbol: string; file: string | null; how: NotElementDecision["how"] }> = [];
@@ -4456,6 +4481,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
 
         // What the model has: the base, plus the extraction changeset's own changes when it exists.
         const before = await ChangesetGraph.build(model, changeset ?? emptyChangeset());
+        ranStages.push(`building the model graph (${Math.round((Date.now() - startedAt) / 1000)} s in)`);
         const referenced = new Set<string>();
         /** Elements sourced to each file: what the triage groups say the model already has there. */
         const referencedCount = new Map<string, number>();
@@ -4675,6 +4701,20 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           }
         }
 
+        // The changed files this run read no cards from (#2199): not code, or code the graph has no nodes in (a .cbmignore line, mostly).
+        const rangeRead =
+          changes && rangeChanges
+            ? rangeCoverage({
+                rangeChanged: rangeChanges.changed,
+                read: changes.changed,
+                graphFiles: new Set([...Object.keys(extraction.fileSymbols), ...extraction.symbols.map((s) => s.card.file_path).filter((f): f is string => !!f)]),
+                asked: checkFiles,
+                isCode: inCodeScope ?? (() => false),
+                modelElements: referencedCount,
+                cbmignored: cbmIgnored(codebaseRoot, [...changes.changed].filter((f) => checkFiles.has(f) && !(f in extraction.fileSymbols))),
+              })
+            : null;
+
         const descriptionsFile = path.join(extractDir(projectRoot), DESCRIPTIONS_FILE);
         const extractedDescriptions = (await readJson<Record<string, string>>(descriptionsFile)) ?? {};
         // The call's decide items, as rules ahead of the project's file, and decisions on single cards.
@@ -4736,9 +4776,17 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           }
           return planWith(applied.extraction);
         };
+        // With a plan named or active before a since run: the code its elements name, so a card the plan names pairs with the element it updates (#2190).
+        const activeNow = await manager.getActiveId();
+        const planForCards = since ? (namedPlan?.id ?? (activeNow && activeNow !== changeset?.id ? activeNow : storedBefore?.previousActive?.id)) : undefined;
+        const plannedAt = planForCards ? plannedKeys(await manager.load(planForCards)) : new Map<string, string>();
+        // The spec's own "Use X instead when" guidance, for a card whose symbol several files use (#2362); a spec that can't be read leaves the card's usage without alternatives.
+        const alternativesOf = await (deps.tier1Spec ? Promise.resolve(deps.tier1Spec) : loadSpecCriteria()).then(alternativesFrom, () => undefined);
         const planWith = (graph: ExtractionGraph) =>
           planElements(graph, before, {
             layers,
+            plannedBy: plannedAt,
+            ...(alternativesOf ? { alternativesOf } : {}),
             changes,
             extractedDescriptions,
             notElements: notElementKeys,
@@ -4808,7 +4856,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         }
 
         const now = new Date().toISOString();
-        const { valid: validAll, invalid: invalidAll, sentInvalid } = await validateAdds(plan.adds, now, changes?.hunks, changes ?? undefined);
+        const { valid: validAll, invalid: invalidAll, sentInvalid } = await validateAdds(plan.adds, now, changes?.hunks, changes ?? undefined, await loadExtractionCoverage(analyzer));
         // A type or relationship type the spec the model declares lacks is not staged: a landing
         // would refuse it (#1411). Against the version assumed for a manifest with no spec_version
         // it is staged, as model_add stages it, with the warning. Leaving an element out also
@@ -4843,9 +4891,6 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         let undecided = hinted;
         // A since run with a plan active (verify mode): a card whose symbol an element of the plan
         // names is that planned element as built, and says so (#1394).
-        const activeNow = await manager.getActiveId();
-        const planForCards = since ? (namedPlan?.id ?? (activeNow && activeNow !== changeset?.id ? activeNow : storedBefore?.previousActive?.id)) : undefined;
-        const plannedAt = planForCards ? plannedKeys(await manager.load(planForCards)) : new Map<string, string>();
         if (plannedAt.size) {
           undecided = undecided.map((c) => {
             const planned = plannedAt.get(decisionKey(normFile(c.file), c.symbol));
@@ -5083,6 +5128,14 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           // A where item that covers cards the last answer did not list, or a typed one a none item of this call takes cards from, is held (#1941, #1977).
           const beyond = r.where ? cardsBeyondView(ruleCovered.get(r.name) ?? [], shownIds) : [];
           if (!shadowedBy && beyond.length) heldItems.set(d.index, { why: "beyond-view", symbols: beyond.map((id) => symbolOfCard.get(id) ?? id).sort() });
+          const stagedHere = new Set(plan.byRule.get(r.name)?.staged ?? []);
+          const besideOthers = plan.adds.filter((a) => stagedHere.has(a.id) && a.sameFile?.length);
+          const sameFileWarn = besideOthers.length
+            ? `${besideOthers.length} element(s) it staged sit beside an element of their type in the same file: ${besideOthers
+                .slice(0, 5)
+                .map((a) => `${a.id} (beside ${a.sameFile!.map((n) => n.id).join(", ")})`)
+                .join("; ")}. If one is another location of that element, model_update it with the symbol (sourceFile, sourceSymbol) and unstage the add; two elements in one file are legitimate.`
+            : null;
           const nameNote = d.named ? ruleNameNote(d.named, found ? (plan.byRule.get(r.name)?.staged ?? []) : []) : null;
           // An item that matched only symbols the range did not touch stages and records nothing: not "applied" (#2097, #2183).
           const matchedNow = (report?.notElements ?? 0) + (report?.staged ?? 0) + (report?.updated ?? 0);
@@ -5112,9 +5165,10 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(found?.overrodeTier0?.decided ? { tier0Overridden: found.overrodeTier0.decided } : {}),
             ...(retired ? { retired } : {}),
             sample: report?.sample ?? [],
-            ...(needs || shadowNote || overrodeKept || nameNote
+            ...(needs || shadowNote || overrodeKept || nameNote || sameFileWarn
               ? {
                   warnings: [
+                    ...(sameFileWarn ? [sameFileWarn] : []),
                     ...(needs ? [NEEDS(needs, r.as)] : []),
                     ...(shadowNote ? [shadowNote] : []),
                     ...(overrodeKept ? [overrodeKept] : []),
@@ -5132,13 +5186,23 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const needs = needsAttributesByRule.get(cardRuleName(d.index)) ?? 0;
           const sentBad = sentInvalidByRule.get(cardRuleName(d.index)) ?? [];
           const done = (got?.staged.length ?? 0) + (got?.none.length ?? 0);
+          // An add beside an element of its type in the same file: said on the result, with the update that would add it there (#2089).
+          const sameFileAdd = plan.adds.find((a) => a.id === got?.staged[0] && a.sameFile?.length && a.symbol.card.file_path);
           decideResults.push({
             index: d.index,
             status: done ? (preview ? "would-apply" : "applied") : sentBad.length ? "invalid-attributes" : needs ? "needs-attributes" : "no-match",
             as: d.decision.kind === "type" ? `${d.decision.layer}.${d.decision.type}` : d.decision.kind,
             ...(got?.staged.length ? { id: got.staged[0], staged: 1 } : {}),
+            ...(sameFileAdd ? { sameFile: sameFileAdd.sameFile } : {}),
             ...(got?.none.length ? { notElements: 1 } : {}),
-            ...(done && ruleOverrodeNone.get(cardRuleName(d.index)) ? { warnings: [overrodeNoneNote(ruleOverrodeNone.get(cardRuleName(d.index)))!] } : {}),
+            ...(done && (ruleOverrodeNone.get(cardRuleName(d.index)) || sameFileAdd)
+              ? {
+                  warnings: [
+                    ...(ruleOverrodeNone.get(cardRuleName(d.index)) ? [overrodeNoneNote(ruleOverrodeNone.get(cardRuleName(d.index)))!] : []),
+                    ...(sameFileAdd ? [sameFileNote(sourceSymbolOf(sameFileAdd.symbol), sameFileAdd.symbol.card.file_path!, sameFileAdd.sameFile!)] : []),
+                  ],
+                }
+              : {}),
             ...(done
               ? {}
               : {
@@ -5797,6 +5861,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               scope: {
                 since: since ?? null,
                 ...(changes ? { base: changes.base, changedFiles: changes.changed.size, deletedFiles: changes.deleted.size } : { files: "all" }),
+                ...(rangeRead ? { notRead: rangeRead } : {}),
                 ...(detection ? { changedSymbols: describeDetection(detection) } : {}),
                 layers: layers ?? "all",
               },
@@ -5897,7 +5962,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const planNamed = (id?: string) => (id ? { id, name: allKnownNames.get(id) ?? id } : undefined);
           const allKnownNames = new Map<string, string>();
           const stagedPlans: Array<{ id: string; name: string }> = [];
-          for (const other of await manager.list()) {
+          for (const other of await manager.listMetadata()) {
             allKnownNames.set(other.id!, other.name);
             if (other.status !== "staged" || other.id === changeset?.id) continue;
             if ((await purposeOf(projectRoot, other)).purpose === "plan") stagedPlans.push({ id: other.id!, name: other.name });
@@ -6030,13 +6095,20 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           // The plan's adds that code can show, paired with the as-built side by the matcher
           // changeset_verify uses (#1323): id, name, then source file and symbol.
           const fullPlan = planChangeset ? await planFromModel(model, planChangeset) : null;
-          const plannedAdds = (fullPlan?.elements ?? []).filter((e) => e.op === "add" && !INTENT_LAYERS.has(e.layer) && !(layers && !layers.includes(e.layer)));
-          const plannedRefs: PlannedElementRef[] = plannedAdds.map((e) => ({
+          const inScope = (e: { layer: string }) => !INTENT_LAYERS.has(e.layer) && !(layers && !layers.includes(e.layer));
+          const plannedAdds = (fullPlan?.elements ?? []).filter((e) => e.op === "add" && inScope(e));
+          // The plan's updates are covered too (#2177): an element the plan changes and the model has, named by what it names now and what the plan adds.
+          // Only an element that names code: an update of a description or an attribute of one that has none is no code's to show.
+          const plannedUpdates = (fullPlan?.elements ?? []).filter((e) => e.op === "update" && inScope(e) && (before.elements.get(e.id) ? elementLocations(before.elements.get(e.id)!).length > 0 : !!e.sourceReference?.locations?.length));
+          const plannedRefs: PlannedElementRef[] = [...plannedAdds, ...plannedUpdates].map((e) => ({
             id: e.id,
             layer: e.layer,
             type: e.type,
             name: e.name,
-            locations: (e.sourceReference?.locations ?? []).filter((l) => !!l.file).map((l) => ({ file: normFile(l.file)!, ...(l.symbol ? { symbol: l.symbol } : {}) })),
+            ...(e.op === "update" ? { op: "update" as const } : {}),
+            locations: [...(e.sourceReference?.locations ?? []), ...(e.op === "update" && before.elements.get(e.id) ? elementLocations(before.elements.get(e.id)!) : [])]
+              .filter((l) => !!l.file)
+              .map((l) => ({ file: normFile(l.file)!, ...(l.symbol ? { symbol: l.symbol } : {}) })),
           }));
           const built = builtFromGraph(before);
           const staging: BuiltElement[] = adds.map((a) => ({
@@ -6056,7 +6128,11 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           if (baseIndex?.index) matchPlan.baseElementIds = Object.keys(baseIndex.index.elements);
           const matching = matchPlannedElements(matchPlan, built);
           const rank = { candidates: 0, none: 1, staged: 2 } as const;
-          coverage = planCoverage(plannedRefs, matching.pairs, undecided).sort((a, b) => rank[a.status] - rank[b.status] || a.planned.localeCompare(b.planned));
+          coverage = planCoverage(plannedRefs, matching.pairs, undecided, {
+            // Updates this run stages, and ones an earlier call or model_update already staged (before holds them as updated).
+            staged: new Set([...plan.updates.map((u) => u.id), ...plannedUpdates.filter((u) => before.elements.get(u.id)?.status === "updated").map((u) => u.id)]),
+            suggested: new Set(plan.suggestedUpdates.map((u) => u.id)),
+          }).sort((a, b) => rank[a.status] - rank[b.status] || a.planned.localeCompare(b.planned));
         }
         const coverageCounts = {
           total: coverage.length,
@@ -6233,7 +6309,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           // Every rule the agent kept, including one that decided nothing this run: it may no longer match the code.
           ruleReports.filter((r) => fileRules.some((f) => f.rule.name === r.rule)),
           undecided.length,
-          plan.suggestedUpdates.length
+          plan.suggestedUpdates.length,
+          !!rangeRead
         );
         const suggestedElements = interpret.suggestions as { elements: number; notElements: number; narrowed: number; updates?: number };
         // A call that decides or accepts answers with counts and what needs attention (#1650): the agent asked for no cards.
@@ -6289,6 +6366,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             scope: {
               since: since ?? null,
               ...(changes ? { base: changes.base, changedFiles: changes.changed.size, deletedFiles: changes.deleted.size } : { files: "all" }),
+              ...(rangeRead ? { notRead: rangeRead } : {}),
               ...(detection ? { changedSymbols: describeDetection(detection) } : {}),
               layers: layers ?? "all",
               ...(narrowedRun
@@ -6624,6 +6702,17 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...rulesSection(fit.listLimit),
             ...decideSection,
             ...helpersSection(fit.listLimit),
+            ...(since && recordedPrevious && !coverage.length
+              ? {
+                  planCoverage: {
+                    plan: recordedPrevious.name,
+                    ...coverageCounts,
+                    note:
+                      "The plan adds and updates no element that code can show (intent layers hold elements with no declaration, and a layer-scoped run leaves the others out), so there is nothing to pair here. " +
+                      "changeset_verify compares the plan's other changes (relationships, deletions) with the as-built side.",
+                  },
+                }
+              : {}),
             ...(coverage.length
               ? {
                   planCoverage: {
@@ -6635,7 +6724,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                       "planCoverage"
                     ),
                     note:
-                      "The plan's added elements that code can show, against this as-built side. candidates: no as-built element yet, and these cards could be it " +
+                      "The plan's added and updated elements that code can show, against this as-built side (an update is staged when this run stages it; a suggested update is a candidate until you accept it). candidates: no as-built element yet, and these cards could be it " +
                       "(stage a card with decide: [{card, as: <the planned type>, reason}] when it is that element). none: nothing in the range is a candidate. " +
                       "items lists those two; the staged ones are counted. One file can back elements in several layers, so staging one does not cover another.",
                   },

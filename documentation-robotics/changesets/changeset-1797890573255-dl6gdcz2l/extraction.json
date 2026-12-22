@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797890573255-dl6gdcz2l",
+  "changesetName": "extract-908657a..260037c",
+  "gitHead": "260037ce3c6e96899bde64b64383521d4ebeff7e",
+  "since": "908657ac",
+  "base": "908657acc4da109ec1f79d5dee0725c8d1009bec",
+  "layers": null,
+  "writtenAt": "2026-12-21T22:02:55.411Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.branch-drift",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "branchDrift",
+      "name": "Branch Drift",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.collect-bridge",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "collectBridge",
+      "name": "Collect Bridge",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.hand-over-central-process",
+      "file": "cli/src/server/central-lifetime.ts",
+      "symbol": "handOverCentralProcess",
+      "name": "Hand Over Central Process",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.watch-state-dir",
+      "file": "cli/src/server/central-lifetime.ts",
+      "symbol": "watchStateDir",
+      "name": "Watch State Dir",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.restart-central-process",
+      "file": "cli/src/server/restart-central.ts",
+      "symbol": "restartCentralProcess",
+      "name": "Restart Central Process",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.handover-result",
+      "file": "cli/src/server/central-server-contract.ts",
+      "symbol": "HandoverResult",
+      "name": "Handover Result",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.ensure-central-server-keeps-an-older-process-that-is-in-use-and-says-so",
+    "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-6f3b8f58"
+  ],
+  "suggestedLinks": [
+    "application.applicationcomponent.bridge::accesses::data-model.objectschema.ensured-central-server",
+    "application.applicationcomponent.bridge::assigned-to::application.applicationfunction.hand-over-if-upgraded",
+    "application.applicationcomponent.mcp-session-root::accesses::data-model.objectschema.mcp-session-root-options",
+    "application.applicationcomponent.mcp-stdio-bridge::uses::application.applicationcomponent.bridge",
+    "application.applicationcomponent.mutation-handler::assigned-to::application.applicationfunction.mutation-handler-was-unstaged-add",
+    "application.applicationcomponent.visualization-server::accesses::data-model.objectschema.health-response-schema",
+    "application.applicationfunction.branch-drift::accesses::data-model.objectschema.changed-source-file",
+    "application.applicationfunction.bridge-headers::depends-on::application.applicationfunction.spec-version-get-cli-version",
+    "application.applicationfunction.collect-bridge::depends-on::application.applicationfunction.current-mcp-session",
+    "application.applicationfunction.collect-bridge::depends-on::application.applicationfunction.spec-version-get-cli-version",
+    "application.applicationfunction.collect-code-drift::depends-on::application.applicationfunction.branch-drift",
+    "application.applicationfunction.collect-server::depends-on::application.applicationfunction.collect-bridge",
+    "application.applicationfunction.collect-server::depends-on::application.applicationfunction.current-mcp-session",
+    "application.applicationfunction.hand-over-central-process::accesses::data-model.objectschema.handover-result",
+    "application.applicationfunction.restart-central-process::depends-on::application.applicationfunction.serve-log-path",
+    "application.applicationfunction.restart-central-process::depends-on::application.applicationfunction.spec-version-get-cli-version",
+    "application.applicationfunction.supersede-older-process::accesses::data-model.objectschema.server-record",
+    "application.applicationfunction.watch-state-dir::depends-on::application.applicationfunction.viewer-setting",
+    "testing.testcasesketch.mcp-on-the-central-process-never-advises-the-main-worktree-to-a-session-pinned-to-its-linked-e84b1605::tests::application.applicationfunction.bridge-headers",
+    "testing.testcasesketch.mcp-root-resolution::tests::application.applicationcomponent.mcp-session-root"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.ensure-central-server-keeps-an-older-process-that-is-in-use-and-says-so",
+    "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-6f3b8f58"
+  ]
+}

@@ -10,6 +10,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { realpathSync } from "node:fs";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
@@ -20,6 +21,8 @@ import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tool
 import { changesetVerifyHandler, changesetVerifyTool } from "../../../src/mcp/tools/changeset-verify.js";
 import { formatVerifyReport } from "../../../src/commands/changeset-verify.js";
 import { loadExtractionCoverage } from "../../../src/core/extraction-observability.js";
+import { changesetCommitHandler } from "../../../src/mcp/tools/changeset-commit.js";
+import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { asBuiltWarning } from "../../../src/core/changeset-verify.js";
 
 function parse(result: any): any {
@@ -42,7 +45,7 @@ let rootPath: string;
 
 beforeEach(async () => {
   clearModelCache();
-  rootPath = join(tmpdir(), `dr-mcp-verify-extract-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  rootPath = join(realpathSync(tmpdir()), `dr-mcp-verify-extract-${Date.now()}-${Math.random().toString(36).slice(2)}`);
   await mkdir(rootPath, { recursive: true });
   await Model.init(rootPath, { name: "Heimdall Like", version: "0.1.0" });
 });
@@ -208,13 +211,13 @@ describe("changeset_verify against an extracted as-built changeset (D1)", () => 
     expect(report.extraction.analyzer).toBe("cbm");
 
     expect(report.elements.matched.map((m: any) => m.planned).sort()).toEqual([COMPONENT, DATA, FUNCTION].sort());
-    expect(report.elements.missing).toEqual([]);
+    // A planned TypeScript test case is compared with extraction's test-case cards (#2245): the extraction staged none for it.
+    expect(report.elements.missing.map((m: any) => m.planned)).toEqual(["testing.testcasesketch.compute-node-degrees-counts-degrees"]);
     expect(report.elements.divergent).toEqual([]);
     const unverifiable = Object.fromEntries(report.elements.unverifiable.map((u: any) => [u.planned, u.reason]));
-    expect(Object.keys(unverifiable).sort()).toEqual([OPERATION, REQUIREMENT, TEST_CASE].sort());
+    expect(Object.keys(unverifiable).sort()).toEqual([OPERATION, REQUIREMENT].sort());
     expect(unverifiable[REQUIREMENT]).toContain("intent");
     expect(unverifiable[OPERATION]).toContain("HTTP routes");
-    expect(unverifiable[TEST_CASE]).toContain("TypeScript test cases");
 
     expect(report.relationships.matched.map((m: any) => m.planned.predicate)).toEqual(["accesses"]);
     expect(report.relationships.missing).toEqual([]);
@@ -224,7 +227,7 @@ describe("changeset_verify against an extracted as-built changeset (D1)", () => 
     const assigned = report.relationships.unverifiable.find((u: any) => u.planned.predicate === "assigned-to");
     expect(assigned.reason).toContain("DEFINES_METHOD");
 
-    expect(report.summary.elements).toMatchObject({ planned: 6, matched: 3, missing: 0, unverifiable: 3 });
+    expect(report.summary.elements).toMatchObject({ planned: 6, matched: 3, missing: 1, unverifiable: 2 });
     expect(report.summary.relationships).toMatchObject({ planned: 5, matched: 1, missing: 0, unverifiable: 4 });
 
     // Description differences (prose against the placeholder) are notes, not divergence.
@@ -268,9 +271,9 @@ describe("changeset_verify against an extracted as-built changeset (D1)", () => 
 
     const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "add-graph-degree-utils", against: { changeset: "partial-build" }, rootPath }));
     expect(report).not.toHaveProperty("verdict");
-    expect(report.elements.missing.map((m: any) => m.planned).sort()).toEqual([DATA, FUNCTION].sort());
+    expect(report.elements.missing.map((m: any) => m.planned).sort()).toEqual([DATA, FUNCTION, "testing.testcasesketch.compute-node-degrees-counts-degrees"].sort());
     expect(report.relationships.missing.map((m: any) => m.planned.predicate)).toEqual(["accesses"]);
-    expect(report.elements.unverifiable).toHaveLength(3);
+    expect(report.elements.unverifiable).toHaveLength(2);
   });
 
   it("flags plan elements copied by hand into an extracted as-built changeset", async () => {
@@ -341,9 +344,10 @@ describe("extraction coverage, from the cbm mapping", () => {
 
     // Test cases: cards exist for Java and Python tests, not for JS/TS ones.
     expect(coverage.element(at("testing", "testcasesketch", "src/test/java/OwnerControllerTests.java", "OwnerControllerTests.testShow")).observable).toBe(true);
-    expect(coverage.element(at("testing", "testcasesketch", "src/utils/graphDegree.test.ts")).observable).toBe(false);
+    // ... and for JS/TS ones: extraction's test-case cards pair with planned sketches (#2245).
+    expect(coverage.element(at("testing", "testcasesketch", "src/utils/graphDegree.test.ts")).observable).toBe(true);
     // With no file of its own, the build's files decide.
-    expect(coverage.element({ layer: "testing", type: "testcasesketch" }, ["src/a.test.ts", "src/a.ts"]).observable).toBe(false);
+    expect(coverage.element({ layer: "testing", type: "testcasesketch" }, ["src/a.test.ts", "src/a.ts"]).observable).toBe(true);
     expect(coverage.element({ layer: "testing", type: "testcasesketch" }, ["src/OwnerTests.java"]).observable).toBe(true);
 
     // Operations come from HTTP routes only.
@@ -469,6 +473,20 @@ describe("changeset_verify review fixes (PR 1057)", () => {
     expect(refused.isError).toBe(true);
   });
 
+  it("a name-only update of an existing element is unverifiable, not missing, since extraction never writes names (#2112)", async () => {
+    await extractedBase();
+    await ok(await changesetCreateHandler({ name: "rename-plan", rootPath }));
+    await ok(await modelUpdateHandler({ id: EXISTING, name: "Owner loader", rootPath } as any));
+    await ok(await changesetDeactivateHandler({ rootPath }));
+    await stageExtraction("rename-as-built");
+
+    const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "rename-plan", against: { changeset: "rename-as-built" }, rootPath }));
+    expect(report.elements.missing.map((m: any) => m.planned)).not.toContain(EXISTING);
+    const entry = report.elements.unverifiable.find((u: any) => u.planned === EXISTING);
+    expect(entry.reason).toContain("extraction doesn't write name");
+    expect(entry.fields.map((f: any) => f.field)).toEqual(["name"]);
+  });
+
   it("risk 5: a planned attribute extraction doesn't fill, absent from an extracted add, is unverifiable, not divergent", async () => {
     await ok(await changesetCreateHandler({ name: "plan-attrs", rootPath }));
     await add({
@@ -528,6 +546,11 @@ describe("extraction coverage review fixes (PR 1057)", () => {
     expect(coverage.field(op, "attributes.deprecated")).toBe(false);
     expect(coverage.field(op, "description")).toBe(false);
     expect(coverage.field(op, "name")).toBe(true);
+    // An update of an element the model has: extraction never writes its name or type (#2112).
+    expect(coverage.field({ ...op, op: "update" }, "name")).toBe(false);
+    expect(coverage.field({ ...op, op: "update" }, "type")).toBe(false);
+    expect(coverage.field({ ...op, op: "add" }, "name")).toBe(true);
+    expect(coverage.field({ ...op, op: "update" }, "attributes.http_path")).toBe(true);
   });
 });
 
@@ -642,6 +665,28 @@ describe("changeset_verify fix wave 3 (FINDINGS-ROUND2.md)", () => {
     expect(again.extraction.asBuilt.agentAdded.map((a: any) => a.id)).toEqual(["application.applicationfunction.made-up", "application.applicationfunction.no-symbol"]);
   });
 
+  it("#2393: an element named like the plan's, with a symbol the plan didn't name that the file holds, is read from the code", async () => {
+    await stageShapedPlan();
+    const id = await createAsBuilt("read-from-code");
+    // Extraction offered no card for the symbol: the agent read it from the code.
+    await writeExtractionRecord(id, { cards: [] });
+    await mkdir(join(rootPath, "src", "utils"), { recursive: true });
+    await writeFile(join(rootPath, GRAPH_DEGREE), "export function computeNodeDegrees() {}\n");
+    await add({
+      layer: "application",
+      type: "applicationfunction",
+      name: "graph-node-degree-computation",
+      sourceFile: GRAPH_DEGREE,
+      sourceSymbol: "computeNodeDegrees",
+      sourceProvenance: "extracted",
+    });
+    const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "graph-degree-plan", against: { changeset: "read-from-code" }, rootPath }));
+    const share = report.extraction.asBuilt;
+    expect(share.agentAdded).toBeUndefined();
+    expect(share.declaredExtracted).toEqual([PLAN_FUNCTION]);
+    expect(report.warning).toBeUndefined();
+  });
+
   it("bug 3: a staged id the plan also adds still has to be named after its symbol", async () => {
     await stageShapedPlan();
     const id = await createAsBuilt("staged-plan-named");
@@ -661,6 +706,114 @@ describe("changeset_verify fix wave 3 (FINDINGS-ROUND2.md)", () => {
       { id: PLAN_FUNCTION, declared: "extracted", reason: "named after the plan's element, not after the symbol extraction staged it from" },
     ]);
     expect(report.extraction.asBuilt.copiedFromPlan).toEqual([PLAN_FUNCTION]);
+  });
+
+  it("#2243: an element a decide staged from a card is extraction's, though the plan holds the same id", async () => {
+    await stageShapedPlan();
+    const id = await createAsBuilt("decided-plan-named");
+    await writeExtractionRecord(id, { staged: [{ id: PLAN_FUNCTION, file: GRAPH_DEGREE, symbol: "computeNodeDegrees", label: "Function", origin: { by: "agent" } }] });
+    await add({
+      layer: "application",
+      type: "applicationfunction",
+      name: "graph-node-degree-computation",
+      sourceFile: GRAPH_DEGREE,
+      sourceSymbol: "computeNodeDegrees",
+      sourceProvenance: "extracted",
+    });
+    const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "graph-degree-plan", against: { changeset: "decided-plan-named" }, rootPath }));
+    expect(report.extraction.asBuilt.agentAdded).toBeUndefined();
+    expect(report.extraction.asBuilt.copiedFromPlan).toBeUndefined();
+    expect(report.extraction.asBuilt.elements.fromExtraction).toBe(1);
+  });
+
+  it("#2174: with no plan named and the as-built changeset active, the plan it verifies is used", async () => {
+    await stageShapedPlan();
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+    const plan = (await manager.load("graph-degree-plan"))!;
+    const id = await createAsBuilt("verifying-as-built");
+    await writeExtractionRecord(id, { cards: CARDS });
+    await manager.declarePurpose("verifying-as-built", { purpose: "verification", verifies: plan.id });
+    // createAsBuilt left the as-built changeset active.
+    const report = await ok(await changesetVerifyHandler({ against: { changeset: "verifying-as-built" }, rootPath }));
+    expect(report.plannedChangeset.name).toBe("graph-degree-plan");
+    expect(report.notes[0]).toContain("the plan it verifies, 'graph-degree-plan'");
+    expect(report.notes.join(" ")).not.toContain("same changeset");
+  });
+
+  it("#2174: with no plan to default to, the as-built changeset is not compared with itself", async () => {
+    await stageShapedPlan();
+    const id = await createAsBuilt("no-plan-as-built");
+    await writeExtractionRecord(id, { cards: CARDS });
+    const result = await changesetVerifyHandler({ against: { changeset: "no-plan-as-built" }, rootPath });
+    expect(result.isError).toBe(true);
+    expect((result.content[0] as any).text).toContain("compared with itself");
+  });
+
+  it("#2176: against the base, a committed plan reads low confidence and counts what matched itself", async () => {
+    await stageShapedPlan();
+    await ok(await changesetCommitHandler({ changeset: "graph-degree-plan", rootPath }));
+    const report = await ok(await changesetVerifyHandler({ changeset: "graph-degree-plan", against: { base: true }, rootPath }));
+    expect(report.confidence.level).toBe("low");
+    expect(report.confidence.because.join(" ")).toContain("the plan itself");
+    expect(report.alreadyInBase).toMatchObject({ planCommitted: true, selfComparison: true });
+    expect(report.alreadyInBase.elements).toBeGreaterThan(0);
+  });
+
+  it("#2418: a landed plan against its recorded as-built says the record holds nothing to compare, and names the call that checks the plan now", async () => {
+    await stageShapedPlan();
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+    const plan = (await manager.load("graph-degree-plan"))!;
+    const id = await createAsBuilt("landing-as-built");
+    await writeExtractionRecord(id, { cards: CARDS });
+    await add({ layer: "application", type: "applicationfunction", name: "graph-node-degree-computation", sourceFile: GRAPH_DEGREE, sourceSymbol: "computeNodeDegrees", sourceProvenance: "extracted" });
+    await manager.declarePurpose("landing-as-built", { purpose: "verification", verifies: plan.id });
+    await ok(await changesetCommitHandler({ changeset: "graph-degree-plan", rootPath }));
+    const report = await ok(await changesetVerifyHandler({ changeset: "graph-degree-plan", against: { changeset: "landing-as-built" }, rootPath }));
+    const notes = report.notes.join(" ");
+    expect(notes).toContain("holds nothing to compare");
+    expect(notes).toContain("against: {code: true}");
+    expect(notes).toContain("codebase_index");
+    expect(report.confidence.level).toBe("low");
+  });
+
+  it("#2175: an element sourced to a file the range changed that neither record touches is listed to check", async () => {
+    await stageShapedPlan();
+    // A modelled element the plan never touches, sourced to a file the build changes.
+    await ok(await changesetCreateHandler({ name: "untouched-element", rootPath }));
+    await add({ layer: "application", type: "applicationfunction", name: "orthogonal-layout", description: "Old.", sourceFile: "src/utils/layout.ts", sourceSymbol: "layout", sourceProvenance: "manual" });
+    await ok(await changesetCommitHandler({ changeset: "untouched-element", rootPath }));
+    const git = (...args: string[]) => Bun.spawnSync(["git", ...args], { cwd: rootPath, stdout: "pipe", stderr: "pipe" });
+    git("init", "-q");
+    git("-c", "user.email=t@t", "-c", "user.name=t", "add", "-A");
+    git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "base");
+    await mkdir(join(rootPath, "src", "utils"), { recursive: true });
+    await writeFile(join(rootPath, "src/utils/layout.ts"), "export function layout() {}\n");
+    await writeFile(join(rootPath, "src/utils/orphan.ts"), "export const x = 1;\n");
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+    const plan = (await manager.load("graph-degree-plan"))!;
+    const id = await createAsBuilt("range-as-built");
+    await writeExtractionRecord(id, { cards: CARDS });
+    await manager.declarePurpose("range-as-built", { purpose: "verification", verifies: plan.id, scope: { since: "HEAD" } });
+    const report = await ok(await changesetVerifyHandler({ changeset: "graph-degree-plan", against: { changeset: "range-as-built" }, rootPath }));
+    expect(report.onChangedFiles.first).toEqual([{ id: "application.applicationfunction.orthogonal-layout", files: ["src/utils/layout.ts"] }]);
+    expect(report.notes.join(" ")).toContain("leads to check, not drift and not missing");
+    // #2389: a changed file no element references is a lead too.
+    expect(report.unreferencedChangedFiles.first).toEqual(["src/utils/orphan.ts"]);
+    expect(report.notes.join(" ")).toContain("named by no element's source reference");
+  });
+
+  it("#2170: a small as-built record against a big plan says the rest is unbuilt and names the scoped call", async () => {
+    await stageShapedPlan();
+    await ok(await changesetCreateHandler({ name: "big-plan", rootPath }));
+    for (let i = 0; i < 12; i++) await add({ layer: "application", type: "applicationfunction", name: `planned-part-${i}`, description: "A part." });
+    await ok(await changesetDeactivateHandler({ rootPath }));
+    const id = await createAsBuilt("one-part-built");
+    await writeExtractionRecord(id, { cards: CARDS });
+    await add({ layer: "application", type: "applicationfunction", name: "planned-part-0", description: "A part." });
+    const report = await ok(await changesetVerifyHandler({ changeset: "big-plan", against: { changeset: "one-part-built" }, rootPath }));
+    expect(report.notes.join(" ")).toContain("the rest is unbuilt, not missing");
+    const scoped = await ok(await changesetVerifyHandler({ changeset: "big-plan", against: { changeset: "one-part-built" }, ids: ["application.applicationfunction.planned-part-0"], rootPath }));
+    expect(scoped.summary.elements.missing).toBe(0);
   });
 
   it("bug 3: without codebase_extract's record, declared provenance confirms nothing", async () => {
@@ -992,7 +1145,7 @@ describe("changeset_verify PR 1066 review", () => {
     const id = await asBuiltChangeset("open-card");
     const TEST_FILE = "src/utils/graphDegree.test.ts";
     await writeExtractionRecord(id, { cards: [{ file: TEST_FILE, symbol: "degreeSuite", label: "Function", candidates: [] }] });
-    // testcasesketch is an observable type, but not in a TypeScript file.
+    // A testcasesketch in a TypeScript test file is observable (#2245), so its element of an open card is extraction's.
     await add({
       layer: "testing",
       type: "testcasesketch",
@@ -1003,9 +1156,7 @@ describe("changeset_verify PR 1066 review", () => {
       sourceProvenance: "extracted",
     });
     const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "add-graph-degree-utils", against: { changeset: "open-card" }, rootPath }));
-    expect(report.extraction.asBuilt.agentAdded).toEqual([
-      expect.objectContaining({ id: "testing.testcasesketch.degree-suite", reason: expect.stringContaining("extraction can't produce it from its card") }),
-    ]);
+    expect(report.extraction.asBuilt.agentAdded).toBeUndefined();
   });
 
   it("#1151: a test case extraction staged itself (Tier 0) counts as extraction's, in a TypeScript file too", async () => {
@@ -1024,13 +1175,13 @@ describe("changeset_verify PR 1066 review", () => {
     await add({ layer: "testing", type: "testcasesketch", name: "graph-degree-counts-degrees", attributes: testCase, sourceFile: TEST_FILE, sourceSymbol: "graphDegree > counts degrees", sourceProvenance: "extracted" });
     await add({ layer: "testing", type: "testcasesketch", name: "degree-suite", attributes: testCase, sourceFile: TEST_FILE, sourceSymbol: "degreeSuite", sourceProvenance: "extracted" });
     const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "add-graph-degree-utils", against: { changeset: "tier0-test-cases" }, rootPath }));
-    expect(report.extraction.asBuilt.elements).toMatchObject({ total: 2, fromExtraction: 1, agentAdded: 1 });
-    expect(report.extraction.asBuilt.agentAdded).toEqual([
-      expect.objectContaining({ id: "testing.testcasesketch.degree-suite", reason: expect.stringContaining("extraction can't produce it there") }),
-    ]);
-    expect(report.extraction.asBuilt.agentAdded[0].reason).not.toContain("never become");
+    expect(report.extraction.asBuilt.elements).toMatchObject({ total: 2, fromExtraction: 2, agentAdded: 0 });
+    expect(report.extraction.asBuilt.agentAdded).toBeUndefined();
   });
 
+  // Why it stays missing (#2390): the plan names no file or symbol, and the only thing the pair shares is that each is the one api.operation
+  // there is. Counting that as a match would hide the one signal that the planned operation may not have been built, on no evidence about
+  // the code. The reason already names the lone unplanned operation, so the agent sees the candidate and decides; no tier offers it as probable.
   it("5: an unsourced planned operation stays missing, with the hint, when the build has unplanned operations", async () => {
     await ok(await changesetCreateHandler({ name: "op-plan", rootPath }));
     await add({ layer: "api", type: "operation", name: "show-owner", attributes: { operationId: "showOwner", summary: "Show an owner", tags: "owners" } });
@@ -1057,11 +1208,42 @@ describe("changeset_verify PR 1066 review", () => {
     expect(report.elements.missing[0].reason).toContain(`unplanned api.operation element(s) (${opId})`);
     expect(report.elements.missing[0].reason).toContain("http_method");
   });
+
+  it("#2398: a planned link between hand-staged ends is listed to read, not missing, when extraction never staged either end", async () => {
+    await ok(await changesetCreateHandler({ name: "uses-plan", rootPath }));
+    await add({ layer: "application", type: "applicationfunction", name: "caller-fn", sourceFile: "src/a.ts", sourceSymbol: "callerFn", sourceProvenance: "manual" });
+    await add({ layer: "application", type: "dataobject", name: "returned-shape", sourceFile: "src/a.ts", sourceSymbol: "Shape", sourceProvenance: "manual" });
+    await link("application.applicationfunction.caller-fn", "accesses", "application.dataobject.returned-shape");
+    await ok(await changesetDeactivateHandler({ rootPath }));
+    const id = await asBuiltChangeset("uses-as-built");
+    // Staged by the agent, with no link between them: extraction's record stages neither.
+    await add({ layer: "application", type: "applicationfunction", name: "caller-fn", sourceFile: "src/a.ts", sourceSymbol: "callerFn", sourceProvenance: "manual" });
+    await add({ layer: "application", type: "dataobject", name: "returned-shape", sourceFile: "src/a.ts", sourceSymbol: "Shape", sourceProvenance: "manual" });
+    await writeExtractionRecord(id, { staged: [] });
+    const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "uses-plan", against: { changeset: "uses-as-built" }, rootPath }));
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable.map((u: any) => u.reason).join(" ")).toContain("both ends were staged by hand");
+  });
 });
 
 describe("asBuiltWarning says whether extraction's blind spots were applied, and why not", () => {
   const share = (record: "found" | "pending" | "not-found") =>
     ({ elements: { total: 2, byProvenance: {}, fromExtraction: 0, agentAdded: 2 }, record }) as any;
+
+  it("hand-staged updates: says why confidence is low and what raises it (#2075)", () => {
+    const updates = {
+      elements: { total: 2, byProvenance: { sourceUnchanged: 2 }, fromExtraction: 0, agentAdded: 2 },
+      agentAdded: [
+        { id: "a.b.c", declared: "sourceUnchanged", reason: "an update extraction did not stage" },
+        { id: "a.b.d", declared: "sourceUnchanged", reason: "an update extraction did not stage" },
+      ],
+      record: "found",
+    } as any;
+    const warning = asBuiltWarning(updates, true)!;
+    expect(warning).toContain("2 of them are updates extraction did not stage");
+    expect(warning).toContain("suggested.updates");
+    expect(asBuiltWarning(share("found"), true)).not.toContain("suggested.updates");
+  });
 
   it("applied", () => {
     expect(asBuiltWarning(share("found"), true)).toContain("Extraction's blind spots were still applied.");

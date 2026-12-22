@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797884461320-q24ervwls",
+  "changesetName": "extract-a47d79f..02283dc",
+  "gitHead": "02283dc2a063ab63e935ab16363093d4707fcc8d",
+  "since": "a47d79f8c6892784af1231ca3ecb332b5b20af86",
+  "base": "a47d79f8c6892784af1231ca3ecb332b5b20af86",
+  "layers": null,
+  "writtenAt": "2026-12-21T20:21:03.354Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-hosted-models-962-status-validate-and-sync-5c5ffae7",
+      "file": "cli/tests/integration/farm-commands-json.test.ts",
+      "symbol": "Farm Commands - JSON Output Format Support > adopting self-hosted models (#962) > status, validate and sync work on an adopted model outside the farm repository",
+      "name": "Farm Commands - JSON Output Format Support > adopting self-hosted models (#962) > status, validate and sync work on an adopted model outside the farm repository",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-sync-stages-no-changeset-and-82ce1b9f",
+      "file": "cli/tests/integration/farm-commands-json.test.ts",
+      "symbol": "Farm Commands - JSON Output Format Support > error reporting (#971, #972) > farm sync stages no changeset and names the codebase_extract to run (#2091)",
+      "name": "Farm Commands - JSON Output Format Support > error reporting (#971, #972) > farm sync stages no changeset and names the codebase_extract to run (#2091)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.farm-sync-end-to-end-flow-should-accept-the-retired-auto-commit-option-and-say-it-does-nothing",
+      "file": "cli/tests/integration/farm-sync-e2e.test.ts",
+      "symbol": "Farm Sync - End-to-End Flow > should accept the retired autoCommit option and say it does nothing",
+      "name": "Farm Sync - End-to-End Flow > should accept the retired autoCommit option and say it does nothing",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "application.applicationfunction.farm-sync-engine-generate-changeset",
+    "testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-hosted-models-962-status-validate-and-sync-8d29eea1",
+    "testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-sync-auto-commit-reports-a-8c2fcaef",
+    "testing.testcasesketch.farm-sync-end-to-end-flow-should-support-auto-commit-configuration-for-model-synchronization",
+    "testing.testcasesketch.farm-sync-engine-should-generate-changeset-from-file-diff-and-mappings"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.handle-warning::realizes::application.applicationservice.farm-sync-command",
+    "testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-hosted-models-962-status-validate-and-sync-5c5ffae7::tests::application.applicationservice.farm-sync-command",
+    "testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-sync-stages-no-changeset-and-82ce1b9f::tests::application.applicationservice.farm-sync-command",
+    "testing.testcasesketch.farm-sync-end-to-end-flow-should-accept-the-retired-auto-commit-option-and-say-it-does-nothing::tests::application.applicationservice.farm-sync-command"
+  ],
+  "suggestedDeletes": []
+}

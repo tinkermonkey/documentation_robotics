@@ -96,7 +96,7 @@ export const VERIFY_SCOPE =
   "configuration artifact; system software sourced to a dependency manifest against what the manifest lists), and test cases " +
   "and their tests relationships against the testing layer. status gives each layer's result first: in_step (compared, nothing " +
   "differs), drifted (the buckets say what) or not_checked (nothing could be compared; not_checked under the layer says why and " +
-  "what would make it checkable). A layer that was not checked is not in step. The model's tests links the code graph can't confirm are listed under the testing layer's relationships.tests_to_check, each with its reason: not drift, no gap_accept, and they don't count against status; check each in the code (tests_to_check_note says how). A layer's suggested_to_check lists symbols a Tier 0 rule or the node mapping suggests are elements the model has none for, each with its suggestion, source and confidence: a suggestion is not a decision, so it is never a gap or drift and doesn't count against status; read the code and decide. not_indexed is a parse gap, not drift. It says " +
+  "what would make it checkable). A layer that was not checked is not in step. The model's tests links the code graph can't confirm are listed under the testing layer's relationships.tests_to_check, each with its reason: not drift, no gap_accept, and they don't count against status; check each in the code (tests_to_check_note says how). The tests links it shows only by inference (the test file's name, or calls through a symbol a decision rejected) are listed under relationships.inferred_to_check: not drift and not counted against status (inferred_to_check_note says how). A layer's suggested_to_check_groups counts the symbols a Tier 0 rule or the node mapping suggests are elements the model has none for, grouped by rule and suggested type with a sample of each group (suggested_to_check_total is the whole count; codebase_extract has a card for each symbol): a suggestion is not a decision, so it is never a gap or drift and doesn't count against status; read the code and decide. not_indexed is a parse gap, not drift. It says " +
   "nothing about the other layers, or about elements of other types in these.";
 
 /** Said when the code serves no routes the analyzer can read: a library's operations are not drift. */
@@ -131,8 +131,30 @@ export function modelDeleteCallFor(entries: Array<{ id: string; path?: string }>
   };
 }
 
+/** How many entries of a suggestion group are shown as a sample (#2403). */
+export const SUGGESTION_SAMPLE = 3;
+
+/**
+ * Suggestions of one rule and kind grouped and counted, with a sample (#2403): a testing layer
+ * returned about 9,800 of them, which hid the real differences. Largest group first; the entries
+ * stay in the layer's own report (codebase_extract has them as cards).
+ */
+export function groupSuggestions(entries: LayerVerifyEntry[]) {
+  const groups = new Map<string, { suggested_by: string; as: string; count: number; sample: LayerVerifyEntry[] }>();
+  for (const e of entries) {
+    const rule = e.suggested_by ?? e.suggestion?.rule ?? "unknown rule";
+    const as = e.suggestion?.as ?? e.type;
+    const key = `${rule}\u0000${as}`;
+    const g = groups.get(key) ?? { suggested_by: rule, as, count: 0, sample: [] };
+    g.count++;
+    if (g.sample.length < SUGGESTION_SAMPLE) g.sample.push(e);
+    groups.set(key, g);
+  }
+  return [...groups.values()].sort((a, b) => b.count - a.count || a.suggested_by.localeCompare(b.suggested_by));
+}
+
 /** One layer's report with each list a page; `page.totals` holds every list's true length. */
-type PagedLayer = LayerVerifyReport & { page: MultiListPage; model_delete?: ReturnType<typeof modelDeleteCallFor> };
+type PagedLayer = Omit<LayerVerifyReport, "buckets"> & { buckets: Record<string, unknown> } & { page: MultiListPage; model_delete?: ReturnType<typeof modelDeleteCallFor> };
 
 /**
  * A layer's report with every list a page of it: its buckets, the ids of its not-checked groups
@@ -147,21 +169,31 @@ export function pageLayerReport(layer: LayerVerifyReport, args: PageArgs): { lay
   const lean = (entries: LayerVerifyEntry[]) =>
     entries.map((e) => (e.symbol !== undefined && e.symbol === e.name ? (({ symbol: _symbol, ...rest }) => rest)(e) : e));
   const inModelOnly = pager.list("in_model_only", layer.buckets.in_model_only);
-  const modelDelete = modelDeleteCallFor(inModelOnly);
+  // A sketch the matcher offers rename candidates for is left out of the ready delete: it is probably renamed, not gone (#2057).
+  const modelDelete = modelDeleteCallFor(inModelOnly.filter((e) => !(e as LayerVerifyEntry).renamed_to?.length));
   const buckets = {
     matched: lean(pager.list("matched", layer.buckets.matched)),
     in_graph_only: lean(pager.list("in_graph_only", layer.buckets.in_graph_only)),
     in_model_only: lean(inModelOnly),
     not_indexed: lean(pager.list("not_indexed", layer.buckets.not_indexed)),
     ...(layer.buckets.ignored ? { ignored: lean(pager.list("ignored", layer.buckets.ignored)) } : {}),
-    ...(layer.buckets.suggested_to_check ? { suggested_to_check: lean(pager.list("suggested_to_check", layer.buckets.suggested_to_check)) } : {}),
   };
+  // Suggestions are grouped by rule and kind, counted, with a sample: thousands of them hid the real differences (#2403).
+  const suggested = layer.buckets.suggested_to_check?.length
+    ? {
+        suggested_to_check_groups: pager.list("suggested_to_check_groups", groupSuggestions(layer.buckets.suggested_to_check).map((g) => ({ ...g, sample: lean(g.sample) }))),
+        suggested_to_check_total: layer.buckets.suggested_to_check.length,
+        suggested_to_check_note:
+          "Suggestions of one rule and kind are grouped and counted, with a sample. They are evidence for you to check in the code, not drift and not a gap; the relationship differences above are the ones to read first. codebase_extract has a card for each symbol.",
+      }
+    : undefined;
   const notChecked = layer.not_checked?.map((group, i) => ({ ...group, ids: pager.list(`not_checked[${i}].ids`, group.ids) }));
   const relationships = layer.relationships
     ? {
         matched: pager.list("relationships.matched", layer.relationships.matched),
         in_graph_only: pager.list("relationships.in_graph_only", layer.relationships.in_graph_only),
         tests_to_check: pager.list("relationships.tests_to_check", layer.relationships.tests_to_check),
+        ...(layer.relationships.inferred_to_check ? { inferred_to_check: pager.list("relationships.inferred_to_check", layer.relationships.inferred_to_check) } : {}),
       }
     : undefined;
   return {
@@ -169,9 +201,10 @@ export function pageLayerReport(layer: LayerVerifyReport, args: PageArgs): { lay
     layer: {
       ...layer,
       ...(notChecked ? { not_checked: notChecked } : {}),
-      buckets,
-      ...(modelDelete ? { model_delete: modelDelete } : {}),
       ...(relationships ? { relationships } : {}),
+      // The suggestions come last in the buckets, grouped.
+      buckets: { ...buckets, ...(suggested ?? {}) },
+      ...(modelDelete ? { model_delete: modelDelete } : {}),
       page: pager.page(),
     },
   };

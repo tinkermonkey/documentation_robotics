@@ -1,0 +1,14 @@
+id: changeset-1797885192531-ueaie23pd
+name: extract-e578abe..d42e124
+description: "As-built record of the verify test-sketch fixes (#2098, #2103, #2178, #2245), read from the code."
+created: 2026-12-21T20:33:12.607Z
+modified: 2026-12-21T20:35:14.528Z
+status: recorded
+baseSnapshot: v2:sha256:8c57f7804b9e1c79ba7091e11bd0520c87a0fa32510379815abf15e68e28bb61
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797883095425-4xykacv68
+scope:
+  since: origin/main
+  codeCommit: d42e124da27d17508be22e1e8e089897e4c66d73

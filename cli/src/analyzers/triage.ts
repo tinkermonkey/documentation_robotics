@@ -271,6 +271,10 @@ export interface PlanCoverageItem {
    * in the run's scope is a candidate.
    */
   status: "staged" | "candidates" | "none";
+  /** `update` for an element the plan changes (the base model has it): its coverage is whether the as-built side changes it too (#2177). */
+  op?: "update";
+  /** For an update `candidates` item: extraction suggests the update (suggestedUpdates) and the agent has not accepted it yet. */
+  suggestedUpdate?: true;
   /** For `staged`: the as-built element. */
   asBuilt?: string;
   /** For `staged`: a probable pairing (by name or by a shared file), with why: the agent confirms it. Absent for an exact one. */
@@ -287,6 +291,25 @@ export interface PlannedElementRef {
   name: string;
   /** Files (and symbols) its source reference names, when it has one. */
   locations: Array<{ file: string; symbol?: string }>;
+  /** `update`: the plan changes an element the model has, rather than adding one. */
+  op?: "add" | "update";
+}
+
+/** What the as-built side did to the plan's updated elements: staged updates and suggested ones. */
+export interface UpdateCoverageInput {
+  staged: ReadonlySet<string>;
+  suggested: ReadonlySet<string>;
+}
+
+/** The types a card may be: its candidates and the type its suggestion names. */
+function cardTypesOf(c: UndecidedCard): string[] {
+  const suggested = c.suggestion && c.suggestion.as !== "none" && c.suggestion.as !== "narrow" ? [c.suggestion.as] : [];
+  return [...c.candidates, ...suggested];
+}
+
+/** Whether a card of this label can be an element of this type: a test suite or case is only ever a test element (#2106). */
+function labelCanBe(c: UndecidedCard, type: string): boolean {
+  return type.startsWith("testing.") || (c.label !== "TestSuite" && c.label !== "TestCase");
 }
 
 function slug(s: string): string {
@@ -308,7 +331,8 @@ function slug(s: string): string {
 export function planCoverage(
   planned: readonly PlannedElementRef[],
   paired: ReadonlyMap<string, { built: string; match: "exact" | "probable"; reason?: string }>,
-  cards: readonly UndecidedCard[]
+  cards: readonly UndecidedCard[],
+  updates: UpdateCoverageInput = { staged: new Set(), suggested: new Set() }
 ): PlanCoverageItem[] {
   const cardsByFile = new Map<string, UndecidedCard[]>();
   const cardsBySlug = new Map<string, UndecidedCard[]>();
@@ -316,10 +340,23 @@ export function planCoverage(
     if (c.file) (cardsByFile.get(normFile(c.file)) ?? cardsByFile.set(normFile(c.file), []).get(normFile(c.file))!).push(c);
     const key = slug(c.symbol);
     (cardsBySlug.get(key) ?? cardsBySlug.set(key, []).get(key)!).push(c);
+    // A test case card is named for its suites too (`planPorts (#587) sides > nests two Us`): a sketch planned under the test's own title is that card as well (#2391).
+    const title = c.symbol.split(" > ").pop()!;
+    if (title !== c.symbol) {
+      const titleKey = slug(title);
+      if (titleKey !== key) (cardsBySlug.get(titleKey) ?? cardsBySlug.set(titleKey, []).get(titleKey)!).push(c);
+    }
   }
   const out: PlanCoverageItem[] = [];
   for (const p of planned) {
     const type = `${p.layer}.${p.type}`;
+    // An element the plan updates: the as-built side has it when it stages the update, and offers it when extraction suggests one (#2177).
+    if (p.op === "update") {
+      if (updates.staged.has(p.id)) out.push({ planned: p.id, type, op: "update", status: "staged", asBuilt: p.id });
+      else if (updates.suggested.has(p.id)) out.push({ planned: p.id, type, op: "update", status: "candidates", suggestedUpdate: true, candidates: [] });
+      else out.push({ planned: p.id, type, op: "update", status: "none" });
+      continue;
+    }
     const pair = paired.get(p.id);
     if (pair) {
       out.push({
@@ -333,18 +370,37 @@ export function planCoverage(
     }
     const nameSlug = p.id.split(".").slice(2).join(".");
     const found = new Map<string, UndecidedCard>();
+    let fileOnly: string | undefined;
     for (const l of p.locations) {
-      for (const c of cardsByFile.get(normFile(l.file)) ?? []) {
-        // With a symbol on the location only that symbol's card; a file-only location offers the file's cards.
-        if (!l.symbol || c.symbol === l.symbol || c.symbol.endsWith(`.${l.symbol}`)) found.set(c.cardId, c);
+      const inFile = cardsByFile.get(normFile(l.file)) ?? [];
+      const hits = inFile.filter((c) => !l.symbol || c.symbol === l.symbol || c.symbol.endsWith(`.${l.symbol}`));
+      // With a symbol on the location only that symbol's card; a file-only location offers the file's cards.
+      for (const c of hits) found.set(c.cardId, c);
+      // The plan names a symbol the code doesn't have under that name (a component built by a function, a props type): the
+      // file's cards that could be this type are offered, for the agent to read, never paired (#2393).
+      if (!hits.length && l.symbol) {
+        for (const c of inFile) {
+          const types = cardTypesOf(c);
+          if (!types.length || types.some((t) => t === type || t === `${p.layer}.*`)) {
+            found.set(c.cardId, c);
+            fileOnly = `no card in ${l.file} is named ${l.symbol}; these are its cards that could be ${type}`;
+          }
+        }
       }
     }
     for (const c of [...(cardsBySlug.get(nameSlug) ?? []), ...(cardsBySlug.get(slug(p.name)) ?? [])]) found.set(c.cardId, c);
+    // A planned element the plan gave no code to: the cards the range changed that may be its type, whatever they are named (#2106).
+    if (!p.locations.length && !found.size) {
+      for (const c of cards) if (c.changedInRange && cardTypesOf(c).some((t) => t === type || t === `${p.layer}.*`)) found.set(c.cardId, c);
+    }
+    // A card whose label can't realize the type (a test suite for a ux view) is never offered for it.
+    for (const [id, c] of found) if (!labelCanBe(c, type)) found.delete(id);
     if (found.size) {
       out.push({
         planned: p.id,
         type,
         status: "candidates",
+        ...(fileOnly ? { reason: fileOnly } : {}),
         candidates: [...found.values()].map((c) => ({
           cardId: c.cardId,
           symbol: c.symbol,

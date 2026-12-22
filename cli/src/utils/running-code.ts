@@ -19,7 +19,8 @@
  *   through never leaves a landing half written.
  * - A detached central process started with the default options also restarts itself when the
  *   CLI changed and nothing a restart would cut is using it (central-lifetime.ts, `centralStaleReason`).
- * - A refusal names the installed CLI's command that finishes the write (`cliFallbackFor`), and a
+ * - A refusal names the process and `dr serve --restart` (#2365, #2369), and the installed CLI's
+ *   command that finishes the write (`cliFallbackFor`); a
  *   `dr mcp` session is handed to a process on the installed CLI on its next call (stdio-bridge.ts,
  *   ensure-central-server.ts), so the process it leaves only serves what is still open on it (#2181).
  */
@@ -214,35 +215,44 @@ export async function watchRunningCode(
   return { baseline, driftAtStart, check: async () => installedChangedSince(baseline, await read(), running) };
 }
 
-/** What happened, in a sentence. */
-export function describeRunningCodeDrift(drift: RunningCodeDrift): string {
+/**
+ * Which process runs the old code, in words a person can act on: the farm's shared DR process (the
+ * one every session's dr MCP calls and browser tabs go to), or this session's own dr MCP server when
+ * it serves in the client's process (#2365).
+ */
+export function describeStaleProcess(env: NodeJS.ProcessEnv = process.env, pid: number = process.pid): string {
+  return isServingInProcess() || inProcessRequested(env)
+    ? `This session's dr MCP server (pid ${pid}, in the client's own process)`
+    : `The shared DR process (pid ${pid}, which every session's dr MCP calls and browser tabs use)`;
+}
+
+/** What happened, in a sentence, naming the process (`describeStaleProcess`). */
+export function describeRunningCodeDrift(drift: RunningCodeDrift, process: string = describeStaleProcess()): string {
   return drift.reason === "version"
-    ? `This DR process runs CLI ${drift.running}, and CLI ${drift.installed.version} is installed now: ` +
+    ? `${process} runs CLI ${drift.running}, and CLI ${drift.installed.version} is installed now: ` +
         "it started before the CLI changed and still runs the old code"
-    : `The dr CLI's files on disk changed at ${drift.changedAt}, after this DR process started (the version is ` +
-        `still ${drift.installed.version}): the process runs the code it started with`;
+    : `The dr CLI's files on disk changed at ${drift.changedAt}, after ${process.charAt(0).toLowerCase()}${process.slice(1)} ` +
+        `started (the version is still ${drift.installed.version}): the process runs the code it started with`;
 }
 
 /**
- * How to get a process on the installed CLI. A new session, or the client reconnecting its dr MCP
- * server, starts a `dr mcp` on the installed CLI, which hands the session to a process on it and
- * leaves this one serving what is open on it (#2181). `dr serve --stop` ends the process that every
- * session of the farm shares instead.
+ * How to get the shared process onto the installed CLI (#2369): `dr serve --restart` waits for what
+ * is in flight, then hands its port and token to a process on the installed CLI, and every session
+ * reconnects to it. Never `dr serve --stop`: that ends every session's tabs and DrBot turns.
  */
 export const RESTART_DR_PROCESS =
-  "Restart the DR process (a new session, or the dr MCP server reconnected from the client, is handed to a process " +
-  "on the installed CLI, and this one keeps serving its open browser tabs; `dr serve --stop` stops the process " +
-  "every session shares instead, with its browser tabs and DrBot turns)";
+  "Run `dr serve --restart` in a terminal: the shared DR process finishes what is in flight and hands its port and " +
+  "token to a process on the installed CLI, and every session's browser tabs and dr MCP calls reconnect to it";
 
-/** For the same version installed or built again, which no handover moves a session off: only stopping the process does. */
+/** The same version installed or built again: no version compare moves a session, so the restart does. */
 export const RESTART_REWRITTEN =
-  "Restart the DR process (`dr serve --stop` stops it, with its browser tabs and DrBot turns; the dr MCP " +
-  "server then reconnects on the next tool call and starts the installed CLI's process)";
+  "Run `dr serve --restart` in a terminal: the shared DR process hands its port and token to a process on the " +
+  "rebuilt CLI once nothing is in flight, and every session's browser tabs and dr MCP calls reconnect to it";
 
-/** The same for a dr MCP server that runs in the client's own process (DR_MCP_IN_PROCESS): no central process to stop. */
+/** The same for a dr MCP server that runs in the client's own process (DR_MCP_IN_PROCESS): no shared process to restart. */
 export const RESTART_IN_PROCESS =
   "Restart this dr MCP server (reconnect it in the client, or restart the session): it runs in the client's own " +
-  "process (DR_MCP_IN_PROCESS, or started from a binary other than the installed dr), so dr serve --stop does not reach it";
+  "process (DR_MCP_IN_PROCESS, or started from a binary other than the installed dr), so dr serve --restart does not reach it";
 
 /** How the process answering gets onto the installed CLI: the central process, or an in-process dr MCP server. */
 export function restartAdvice(env: NodeJS.ProcessEnv = process.env, drift?: Pick<RunningCodeDrift, "reason"> | null): string {

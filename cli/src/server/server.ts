@@ -52,7 +52,7 @@ import {
 } from "../core/checkout-types.js";
 import type { ProjectRegistry } from "../core/project-registry.js";
 import { CheckoutContext, checkoutKey, type CheckoutSubscriber } from "./checkout-context.js";
-import type { CentralActivity } from "./central-server-contract.js";
+import type { CentralActivity, HandoverRequest, HandoverResult, HandoverState } from "./central-server-contract.js";
 import { toolCallsInFlight } from "../mcp/tool-calls-in-flight.js";
 import { assertRunningCodeInstalled, RunningCodeChangedError, withRunningCodeChecked, withWritingTool } from "../utils/running-code.js";
 import { CheckoutContextPool } from "./checkout-context-pool.js";
@@ -203,6 +203,8 @@ export interface CentralModeOptions {
    * registry has no file watcher: it notices a removal when asked.
    */
   removalCheckMs?: number;
+  /** Answers `POST /server/handover` (`dr serve --restart`, #2369); absent, the route answers 501. */
+  onHandover?: (request: HandoverRequest) => Promise<HandoverResult>;
 }
 
 /** The first segments of every checkout-scoped route. */
@@ -456,6 +458,10 @@ export class VisualizationServer {
   private lastActivityAt = Date.now();
   /** Authenticated API requests being answered now: the central process never restarts under one. */
   private apiRequestsInFlight = 0;
+  /** MCP POSTs past the handover check that the endpoint has not taken yet (#2369). */
+  private mcpRequestsStarting = 0;
+  /** Where a handover to a new process stands (#2369): open, draining (no new DrBot turns) or closed to new work. */
+  private handoverState: HandoverState = "open";
   private launcherPid?: number;
   private authToken: string;
   private viewerPath?: string; // Optional custom viewer path
@@ -701,6 +707,10 @@ export class VisualizationServer {
     // retired unscoped route (410) do not: those would keep an unused process alive, and a stale
     // custom viewer polling a retired route gets nothing from it.
     this.app.use("/api/*", async (c, next) => {
+      // Handed over: the next process answers on this port in a moment (#2369).
+      if (this.handoverState === "closed") {
+        return c.json({ error: "This DR process is handing over to a new one on the same port: try again in a moment." }, 503);
+      }
       this.apiRequestsInFlight++;
       try {
         await next();
@@ -708,12 +718,15 @@ export class VisualizationServer {
         this.apiRequestsInFlight--;
       }
       if (c.res.status !== 410) this.lastActivityAt = Date.now();
+      return undefined;
     });
 
     // Each project-data request runs in the context of the checkout its path names.
     this.app.use("/api/*", (c, next) => this.scopeRequest(c, next));
     // MCP for every session of the farm (issue 1279, slice 3A), behind the one token.
     this.app.all("/mcp", (c) => this.handleMcp(c.req.raw));
+    // dr serve --restart asks the process to hand over to a new one (#2369), behind the one token.
+    this.app.post("/server/handover", (c) => this.handleHandover(c.req.raw));
 
     this.setupRoutes();
 
@@ -2952,6 +2965,15 @@ export class VisualizationServer {
             return;
           }
 
+          // Handing over to a new process (#2369): no new turn starts here; the next process takes it.
+          if (this.handoverState !== "open") {
+            sendError(
+              JSONRPC_ERRORS.RESTARTING,
+              "DR is restarting onto the installed CLI: send the message again in a moment, once the viewer has reconnected."
+            );
+            return;
+          }
+
           // Check if chat client is available
           if (!this.drBot.chatClient) {
             sendError(
@@ -4419,7 +4441,7 @@ export class VisualizationServer {
       mcpSessions: this.central.mcpEndpoint?.sessionCount ?? 0,
       drBotTurns,
       lastActivityAt: this.lastActivityAt,
-      requestsInFlight: this.apiRequestsInFlight + toolCallsInFlight(),
+      requestsInFlight: this.apiRequestsInFlight + this.mcpRequestsStarting + toolCallsInFlight(),
       directMcpSessions: this.central.mcpEndpoint?.directSessionCount ?? 0,
     };
   }
@@ -4429,7 +4451,6 @@ export class VisualizationServer {
    * client always sends headers), then the session's own MCP server (mcp/central-mcp.ts).
    */
   private async handleMcp(request: Request): Promise<Response> {
-    const central = this.central;
     const header = request.headers.get("authorization") ?? "";
     const token = header.startsWith("Bearer ") ? header.slice(7) : "";
     if (!token || !this.isAuthToken(token)) {
@@ -4438,7 +4459,27 @@ export class VisualizationServer {
         headers: { "content-type": "application/json" },
       });
     }
+    // Handed over (#2369): a 404 makes the dr mcp bridge reconnect, which finds the next process and replays the session.
+    if (this.handoverState === "closed") {
+      return new Response(
+        JSON.stringify({ jsonrpc: "2.0", error: { code: -32001, message: "This DR process handed over to a new one: reconnect" }, id: null }),
+        { status: 404, headers: { "content-type": "application/json" } }
+      );
+    }
     this.lastActivityAt = Date.now();
+    // Counted from the closed check until the endpoint has taken the request (a tool call is counted from
+    // there on by countToolCall): a handover's quiet moment never falls between the two (#2369).
+    const counted = request.method === "POST";
+    if (counted) this.mcpRequestsStarting++;
+    try {
+      return await this.dispatchMcp(request);
+    } finally {
+      if (counted) this.mcpRequestsStarting--;
+    }
+  }
+
+  private async dispatchMcp(request: Request): Promise<Response> {
+    const central = this.central;
     central.mcp ??= import("../mcp/central-mcp.js").then(({ CentralMcpEndpoint }) => {
       central.mcpEndpoint = new CentralMcpEndpoint({
         registry: central.options.registry,
@@ -4455,6 +4496,37 @@ export class VisualizationServer {
     return (await central.mcp).handle(request);
   }
 
+  /** Sets where a handover stands (`CentralServer.setHandoverState`, #2369). */
+  setHandoverState(state: HandoverState): void {
+    this.handoverState = state;
+  }
+
+  /**
+   * `POST /server/handover` (`dr serve --restart`, #2369): the bearer token, then the process's own
+   * handover (central-lifetime.ts), which answers when it has drained or given up waiting.
+   */
+  private async handleHandover(request: Request): Promise<Response> {
+    const json = (status: number, body: unknown) =>
+      new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+    const header = request.headers.get("authorization") ?? "";
+    const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+    if (!token || !this.isAuthToken(token)) return json(401, { error: "Unauthorized" });
+    const onHandover = this.central.options.onHandover;
+    if (!onHandover) return json(501, { error: "This DR process can't hand over: it was started without a handover" });
+    let waitMs = 0;
+    try {
+      const body = (await request.json()) as { waitMs?: unknown };
+      if (typeof body?.waitMs === "number" && Number.isFinite(body.waitMs) && body.waitMs >= 0) waitMs = body.waitMs;
+    } catch {
+      // No body: no wait beyond the first look.
+    }
+    try {
+      return json(200, await onHandover({ waitMs }));
+    } catch (error) {
+      return json(500, { error: getErrorMessage(error) });
+    }
+  }
+
   /** `/health` on the central process (`CentralHealth`): status and version, the rest only with the token. */
   private centralHealth(withToken: boolean): z.infer<typeof HealthResponseSchema> {
     const central = this.central;
@@ -4462,6 +4534,8 @@ export class VisualizationServer {
     // Chat detection failed at start-up: the server runs, without DrBot. Anyone may learn that it
     // is degraded; what failed (an error that can name local paths) is for the token's holder only.
     if (this.chatInitializationError) response.status = "degraded";
+    // A process that can hand over to a new one on its port says so (dr serve --restart reads it, #2369).
+    if (central.options.onHandover) response.handover = true;
     if (!withToken) return response;
     if (this.chatInitializationError) {
       response.warnings = [`Chat service unavailable: ${getErrorMessage(this.chatInitializationError)}`];

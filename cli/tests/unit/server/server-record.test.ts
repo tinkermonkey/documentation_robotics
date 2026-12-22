@@ -16,6 +16,7 @@ import {
   readServerRecord,
   readServerToken,
   removeServerRecord,
+  removeServerRecordSync,
   serverRecordDir,
   serverRecordPath,
   serverTokenPath,
@@ -218,6 +219,26 @@ describe("findRunningServer", () => {
       expect(await findRunningServer(farm, { env })).toEqual({ record: written, token: "tok" });
       expect(await findRunningServer(farm, { env, isAlive: () => false })).toBeNull();
       expect(await readdir(serverRecordDir(env))).toEqual([]);
+    });
+  });
+});
+
+describe("what a restart reads from the record (#2369)", () => {
+  it("keeps how the process was started, and drops what it doesn't know", () => {
+    const parsed = parseServerRecord(
+      JSON.stringify({ ...newRecord("/farm"), tokenPath: "/t", startedWith: { readOnly: true, viewerPath: "/v", foreground: "yes", extra: 1 } })
+    );
+    expect(parsed?.startedWith).toEqual({ readOnly: true, viewerPath: "/v" });
+  });
+
+  it("removes the record and its token synchronously, only for its own pid", async () => {
+    await withFixture(async ({ env, farm }) => {
+      await writeServerRecord(newRecord(farm, 4242), "a-token-of-sixteen-chars", env);
+      expect(removeServerRecordSync(farm, { env, pid: 1 })).toBe(false);
+      expect(await readServerRecord(farm, env)).not.toBeNull();
+      expect(removeServerRecordSync(farm, { env, pid: 4242 })).toBe(true);
+      expect(await readServerRecord(farm, env)).toBeNull();
+      await expect(stat(serverTokenPath(farm, env))).rejects.toThrow();
     });
   });
 });

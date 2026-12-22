@@ -164,7 +164,7 @@ dr farm add my-service --new-model        # Scaffold even if the codebase has it
 dr farm add my-service --model ../models/my-service   # Register an existing model explicitly
 dr farm status                            # Pending changes per project
 dr farm validate                          # Validate with farm-aware references
-dr farm sync [--auto-commit]              # Map codebase changes into staged changesets
+dr farm sync                            # Pull each project, report what changed and the codebase_extract to run
 dr farm remove my-service [--delete-model]
 ```
 
@@ -337,7 +337,7 @@ dr mcp --http
 
 **Which checkout**: each MCP session serves its own checkout, resolved through the farm's project registry: `DR_MCP_ROOT_PATH` when set, else the first of the client's MCP roots inside a registered project's checkout, else the first root (whose repository is then registered in the farm). Tool calls can still pass `rootPath`. The client's roots win over the working directory the `dr mcp` bridge started in: when they are in another checkout, the result's `note` says in one line which checkout the call used. Roots in two different checkouts get a `warning` asking for an explicit `rootPath`. Every tool result names the `project` and `checkout` it ran in. Nothing changes a process's working directory, so sessions in different checkouts never see each other's model.
 
-**New worktrees index themselves**: the code index is gitignored and per checkout, so a new `git worktree` has none, and extraction and verification can't run until it is built (about 11 s). The first MCP tool call in a checkout that has a model but no code index starts the background `codebase_index` job and goes on without waiting; one start per checkout, even when several calls or sessions arrive together (a run in flight is joined, never started twice). A checkout whose index run has failed is not retried on every call: the failure is in `project_status` (`indexing.status: failed`, with `error` and `logPath`) and on the server's stderr, and `codebase_index` runs it again once the cause is fixed (no analyzer installed, no git commit yet). It only builds a missing index; a stale one is refreshed by `codebase_index`, or by `codebase_extract`'s `autoIndex`. The `dr` command line does not start it. To opt out, set `DR_AUTO_INDEX=0` (also `false`, `off`, `no`) in the environment of the DR process (`dr serve`, or `dr mcp` with `DR_MCP_IN_PROCESS=1`); stop and restart the DR process (`dr serve --stop`) for it to take effect.
+**New worktrees index themselves**: the code index is gitignored and per checkout, so a new `git worktree` has none, and extraction and verification can't run until it is built (about 11 s). The first MCP tool call in a checkout that has a model but no code index starts the background `codebase_index` job and goes on without waiting; one start per checkout, even when several calls or sessions arrive together (a run in flight is joined, never started twice). A checkout whose index run has failed is not retried on every call: the failure is in `project_status` (`indexing.status: failed`, with `error` and `logPath`) and on the server's stderr, and `codebase_index` runs it again once the cause is fixed (no analyzer installed, no git commit yet). It only builds a missing index; a stale one is refreshed by `codebase_index`, or by `codebase_extract`'s `autoIndex`. The `dr` command line does not start it. To opt out, set `DR_AUTO_INDEX=0` (also `false`, `off`, `no`) in the environment of the DR process (`dr serve`, or `dr mcp` with `DR_MCP_IN_PROCESS=1`); restart the DR process (`dr serve --restart`) for it to take effect.
 
 **Configuring an MCP client**: in Claude Code, install the `dr` plugin (see [MCP_SERVER.md](../integrations/claude_code/docs/MCP_SERVER.md)). In a cloud environment, the setup script must install `@documentation-robotics/cli` and `codebase-memory-mcp` and the repo's `.claude/settings.json` must enable the plugin; the plugin's session-start hook tells the agent when either program is missing (see [In a cloud environment](../integrations/claude_code/docs/MCP_SERVER.md#in-a-cloud-environment)). Other clients point at the `dr` binary:
 
@@ -596,8 +596,17 @@ dr visualize --stop --all
   is handed over, the old process refuses to write the model, saying both versions and the
   installed CLI's command that finishes the write (`dr add`, `dr relationship add`,
   `dr changeset apply`); `changeset_commit_preview` is never refused, it writes nothing.
-  `dr serve --stop` stops the process every session shares: use it only when nothing else is
-  connected.
+- **`dr serve --restart`** moves the shared process onto the installed CLI without dropping other
+  sessions' work: run it after installing a new `dr` (an install playbook can). The process stops
+  taking DrBot turns, waits for a moment with no request or turn in flight (`--wait <seconds>`,
+  default 300), gives up its record and exits; a process on the installed CLI starts on the same
+  port with the same token, so open tabs and `dr mcp` sessions reconnect to it. If something is
+  still running when the wait ends, nothing is cut: the old process serves on and the command
+  exits 1, to be run again later. `--json` prints the outcome. A process from CLI 0.22.0 or
+  earlier can't hand over: when idle it is replaced on its port, and when in use a new process
+  starts beside it (as above). A process attached to a terminal (`--foreground`) is restarted
+  there. `dr serve --stop` stops the process every session shares, with its tabs and DrBot turns:
+  use it only when nothing else is connected.
 - **`--stop`** stops the process with the same confirmed stop as `dr serve --stop`.
   **`--stop --all`** also stops every per-project viewer whose pids are confirmed. A viewer found
   only in the process table (its record was lost, or a session with another `DR_STATE_DIR` started

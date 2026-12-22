@@ -13,9 +13,11 @@
  * Deletes are never planned, only listed: an element whose source file is gone, or whose symbol
  * the file no longer has, is a candidate delete, with the evidence.
  */
+import type { ExtractionCoverage } from "../core/extraction-observability.js";
 import path from "node:path";
 import type { ChangesetGraph, GraphElement } from "../core/changeset-graph.js";
 import { normalizeName } from "../core/changeset-matching.js";
+import { CodeMatcher, cleanFile, elementLocations, normPath, parseRouteName, renamedTitleCandidates, routeKey, routeKeysWithPrefixes, routerPrefixReader, type CodeMatch, type RenameMap } from "../core/code-matcher.js";
 import type { SourceReference } from "../types/source-reference.js";
 import { MAX_ID_SLUG, deriveElementId, elementUnderEarlierId, toKebabCase } from "../utils/id-generator.js";
 import { callEdgeVerdict } from "./call-evidence.js";
@@ -27,7 +29,6 @@ import { dedupeRelationships, relationshipFor, type EdgeRelationship } from "./e
 import {
   FILE_JOINED_EDGES,
   extractedSymbolOf,
-  parseRouteName,
   shortQualifiedName,
   symbolSpellings,
   type EdgeEnd,
@@ -41,6 +42,7 @@ import { TEST_PATH, describeRouteReach, type RouteReach } from "./cards/routes.j
 import type { ClusterEvidence } from "./cards/clusters.js";
 import type { Tier1Hint } from "./classifier/types.js";
 import type { Visibility } from "./cards/visibility.js";
+import { sharedUseOf, type SharedUse, type TypeAlternative } from "./shared-use.js";
 import { isProjectRule, projectRuleName } from "./project-rules.js";
 import { isAgentDecision, isCardDecision, suggestionFor, type Suggestion } from "./suggestion.js";
 
@@ -116,6 +118,16 @@ export interface PlannedElement {
   rule: string;
   /** Attributes whose value is a placeholder extraction made up, not read from the code (`operationId`, ...). */
   defaulted?: string[];
+  /** Elements of its type the model already has with a location in the same file under another symbol (#2089): evidence, never a block. */
+  sameFile?: SameFileElement[];
+}
+
+/** An element of the same layer and type that names the same file under other symbols (#2089, #2156). */
+export interface SameFileElement {
+  id: string;
+  type: string;
+  /** The symbols it names in that file (empty when it names the file alone). */
+  symbols: string[];
 }
 
 export interface PlannedUpdate {
@@ -235,6 +247,13 @@ export interface CandidateDelete {
   replacedByRoute?: string;
   /** The same when several routes look like it equally (their most direct ones): none is named as the replacement. */
   replacementCandidates?: string[];
+  /**
+   * A test sketch whose title is gone: the tests in its file (its new path, after a rename) that no element names and
+   * that are probably it renamed (`near`: the title reads as this one renamed; `only-unpaired`: the one such test,
+   * beside the one sketch of the file whose title is gone). Evidence for the agent, who updates the sketch's source
+   * symbol or deletes it; `acceptDeletes` with `all` leaves it out, and only its id names it (#2057, #2107).
+   */
+  renamedTo?: Array<{ file: string; symbol: string; why: "near" | "only-unpaired" }>;
 }
 
 /**
@@ -308,6 +327,14 @@ export interface UndecidedCard {
   owner?: string;
   /** Elements of the card's type that name its symbol in a file the code no longer has it in: the symbol may have moved (#2260). */
   movedFrom?: MovedFrom[];
+  /** Elements of the card's type the model already has with a location in this file under other symbols: this symbol may be one more location of one (#2089, #2156). */
+  sameFile?: SameFileElement[];
+  /** For a test suite card: elements (test case sketches) that already name the suite as the start of their symbol in this file. A suite is not a test case, so none is matched to it (#1589); this says the file's tests are modelled, for the agent to read (#2391). */
+  suiteModelledBy?: Array<{ id: string; symbols: string[] }>;
+  /** The symbol is used from several files: who uses it, the spec's alternatives to the type, and the question of how the spec models a shared one (#2362). Evidence and a question, never a decision. */
+  sharedUse?: SharedUse;
+  /** Test sketches whose title is gone, that this test (no element names its title) may be renamed from (#2057): candidate deletes whose `renamedTo` names it. */
+  renamedFrom?: Array<{ id: string; file: string; symbol: string; why: "near" | "only-unpaired" }>;
   /**
    * For a route from the code graph: the edges that reach it, counted by type (HANDLES: a handler serves it;
    * HTTP_CALLS, CALLS: code calls it or registers it without a linked handler; none: only the string), with
@@ -343,6 +370,8 @@ export interface UndecidedCard {
     attributes: Record<string, unknown>;
     /** Values Tier 0 suggests for the attributes it left open: a starting point for the agent to check, never set on the element. */
     suggestedAttributes?: AttributeSuggestion[];
+    /** The visibility table's reason (ExtractionCoverage.visibilityTable) for each attribute left open that extraction can't see: listed for the agent to read in the code, never counted as missing (#2415). */
+    cantSee?: Array<{ field: string; reason: string }>;
   };
   /** Doc sections that mention the symbol or name its file: evidence for its description. */
   docs?: DocEvidence[];
@@ -470,6 +499,14 @@ export interface PlanOptions {
    * decision is neither staged nor carded; one that has an element is matched as usual.
    */
   notElements?: ReadonlySet<string>;
+  /**
+   * With a plan named or active before a `since` run: the code the plan's elements name, by {@link decisionKey}, with the
+   * element's id (#2190). A symbol the plan names that the model's element of the decided type can be, is that element's
+   * as built: it pairs with it (an update), not with a second element under the name the card gives.
+   */
+  plannedBy?: ReadonlyMap<string, string>;
+  /** The spec's alternatives to a type (`layer.type`), for a card whose symbol is used from several files (#2362). Without it a shared card says so but names none. */
+  alternativesOf?: (type: string) => TypeAlternative[] | undefined;
 }
 
 /**
@@ -586,7 +623,17 @@ export function extractedElementId(layer: string, type: string, name: string): s
 /** The longest kebab-case name an extracted id keeps whole. */
 export { MAX_ID_SLUG };
 
-/** First paragraph of a docstring, without comment markers, at most 280 characters. */
+/** Whole sentences of a description kept up to this many characters (#2330). */
+const DESCRIPTION_SENTENCE_LIMIT = 280;
+/** A first sentence longer than the limit is still kept whole up to this many characters. */
+const DESCRIPTION_FIRST_SENTENCE_LIMIT = 600;
+
+/**
+ * First paragraph of a docstring, without comment markers. Ends at a sentence boundary: whole sentences
+ * up to 280 characters, the first sentence whole up to 600 even when it is longer than 280. Only a first
+ * sentence past that is cut, at a word, and marked with an ellipsis so the agent knows to write its own
+ * (a description that stopped mid-sentence was copied into plans by takeBuilt, #2330).
+ */
 export function describeDocstring(doc: string | null): string | undefined {
   if (!doc) return undefined;
   const text = doc
@@ -601,7 +648,19 @@ export function describeDocstring(doc: string | null): string | undefined {
     .replace(/\s+/g, " ")
     .trim();
   if (!text || text.startsWith("@")) return undefined;
-  return text.length > 280 ? `${text.slice(0, 277)}...` : text;
+  if (text.length <= DESCRIPTION_SENTENCE_LIMIT) return text;
+  const ends = [...text.matchAll(/[.!?](?=\s|$)/g)]
+    .map((m) => m.index! + 1)
+    // An abbreviation's full stop ends no sentence.
+    .filter((e) => !/\b(e\.g|i\.e|etc|vs|cf)\.$/i.test(text.slice(0, e)));
+  const fit = ends.filter((e) => e <= DESCRIPTION_SENTENCE_LIMIT).pop();
+  if (fit) return text.slice(0, fit);
+  const first = ends.find((e) => e <= DESCRIPTION_FIRST_SENTENCE_LIMIT);
+  if (first) return text.slice(0, first);
+  if (text.length <= DESCRIPTION_FIRST_SENTENCE_LIMIT) return text;
+  const cut = text.slice(0, DESCRIPTION_FIRST_SENTENCE_LIMIT - 3);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > 0 ? cut.slice(0, space) : cut).trimEnd()}...`;
 }
 
 /** A value Tier 0 suggests for a required attribute it can't read from the code. A suggestion, never applied (#1492). */
@@ -694,14 +753,17 @@ export function deriveAttributes(
       // gets a placeholder so the element is valid, and is recorded as one: verify never compares
       // a value made up from the path with what the plan says (#1349).
       const read = s.definition ?? {};
+      // CBM's `ANY` is the analyzer's name for a route it saw with no method: not a value the schema's http_method takes,
+      // so the element carries none from the code and the agent gives one (or none) with attributes (#2030).
+      const methodOpen = route.method === "ANY";
       const placeholders = {
-        operationId: toKebabCase(`${route.method} ${words || "root"}`),
-        summary: `${route.method} ${p}`,
+        operationId: toKebabCase(`${methodOpen ? "" : route.method} ${words || "root"}`),
+        summary: methodOpen ? p : `${route.method} ${p}`,
         tags: segment,
       };
       const missing = (Object.keys(placeholders) as Array<keyof typeof placeholders>).filter((k) => !read[k]);
       return {
-        facts: { http_method: route.method, http_path: p, ...read },
+        facts: { ...(methodOpen ? {} : { http_method: route.method }), http_path: p, ...read },
         defaults: Object.fromEntries(missing.map((k) => [k, placeholders[k]])),
         ...(missing.length ? { defaulted: missing } : {}),
       };
@@ -780,68 +842,40 @@ export function deriveAttributes(
 // Matching
 // ---------------------------------------------------------------------------
 
+/** An element's source locations, as the one matcher reads them (core/code-matcher.ts). */
 function codeLocations(e: GraphElement): Array<{ file: string; symbol?: string }> {
-  return (e.sourceReference?.locations ?? [])
-    .filter((l) => typeof l.file === "string" && l.file)
-    .map((l) => ({ file: l.file.replace(/\\/g, "/").replace(/^\.\//, ""), ...(l.symbol ? { symbol: l.symbol } : {}) }));
-}
-
-export function normPath(p: string): string {
-  return p.replace(/\{[^}]*\}|:[A-Za-z_]\w*/g, "{}").replace(/\/+$/, "") || "/";
+  return elementLocations(e).map(({ file, symbol }) => ({ file, ...(symbol ? { symbol } : {}) }));
 }
 
 export interface ExistingIndex {
-  /** `file#symbol` -> elements naming that symbol. */
-  bySymbol: Map<string, GraphElement[]>;
-  /** `file#METHOD /path` -> elements whose symbol is that route, parameters normalised. */
-  byRouteSymbol: Map<string, GraphElement[]>;
-  /** `METHOD /path` -> elements whose symbol is that route, in any file. */
-  byRouteSymbolAnyFile: Map<string, GraphElement[]>;
-  /** `METHOD /path` -> operations by their attributes, only those naming no code. */
-  byRoute: Map<string, GraphElement[]>;
+  /**
+   * The model's live elements by the code they name (core/code-matcher.ts): every location of each,
+   * renamed files at their new path, operations by method and path only when they name no code (so
+   * code elsewhere, another service's GET /health, can't claim one that does).
+   */
+  matcher: CodeMatcher<GraphElement>;
   byId: Map<string, GraphElement>;
   live: GraphElement[];
 }
 
-export function indexExisting(graph: ChangesetGraph): ExistingIndex {
-  const bySymbol = new Map<string, GraphElement[]>();
-  const byRouteSymbol = new Map<string, GraphElement[]>();
-  const byRouteSymbolAnyFile = new Map<string, GraphElement[]>();
-  const byRoute = new Map<string, GraphElement[]>();
+/** The elements of a lookup's hits. */
+export const elementsOf = (hits: CodeMatch<GraphElement>[]): GraphElement[] => hits.map((h) => h.element);
+
+export function indexExisting(graph: ChangesetGraph, options: { renames?: RenameMap } = {}): ExistingIndex {
   const byId = new Map<string, GraphElement>();
   const live: GraphElement[] = [];
-  const push = (m: Map<string, GraphElement[]>, k: string, e: GraphElement) => (m.get(k) ?? m.set(k, []).get(k)!).push(e);
   for (const e of graph.elements.values()) {
     byId.set(e.id, e);
-    if (e.status === "deleted") continue;
-    live.push(e);
-    const locations = codeLocations(e);
-    for (const loc of locations) {
-      if (!loc.symbol) continue;
-      push(bySymbol, `${loc.file}#${loc.symbol}`, e);
-      const route = routeKey(loc.symbol);
-      if (route) {
-        push(byRouteSymbol, `${loc.file}#${route}`, e);
-        push(byRouteSymbolAnyFile, route, e);
-      }
-    }
-    // By method and path only an operation that names no code, so code elsewhere (another
-    // service's GET /health) can't claim one that does.
-    if (e.layer === "api" && e.type === "operation" && !locations.length) {
-      const method = e.attributes.http_method;
-      const p = e.attributes.http_path;
-      if (typeof method === "string" && typeof p === "string") push(byRoute, `${method.toUpperCase()} ${normPath(p)}`, e);
-    }
+    if (e.status !== "deleted") live.push(e);
   }
-  return { bySymbol, byRouteSymbol, byRouteSymbolAnyFile, byRoute, byId, live };
+  return { matcher: new CodeMatcher(live, { renames: options.renames, attributeRoutes: "unsourced" }), byId, live };
 }
 
 export function findBySymbol(index: ExistingIndex, file: string | null, spellings: string[]): GraphElement | undefined {
+  if (!file) return undefined;
   for (const s of spellings) {
-    if (file) {
-      const hit = index.bySymbol.get(`${file}#${s}`);
-      if (hit?.length) return hit[0];
-    }
+    const hit = index.matcher.bySymbol(file, s);
+    if (hit.length) return hit[0].element;
   }
   return undefined;
 }
@@ -992,6 +1026,8 @@ function cardOf(
  * (CBM's ANY method, as for a URL it saw only as text, or only HTTP_CALLS reaching it).
  */
 function unhandledRouteCause(s: ExtractedSymbol): string {
+  if (s.declaredAs === "external") return "The graph marks this route external: another host's URL this code calls, not a route it serves";
+  if (s.declaredAs === "openapi") return "The graph has this route only from an OpenAPI file that declares it (source openapi): nothing in the code is shown serving it";
   const file = s.card.file_path;
   if (!file || TEST_PATH.test(file)) return "No HANDLES edge reaches this route and it has no file of its own in product code";
   const why = /^__route__ANY__/.test(s.card.qualified_name)
@@ -1000,11 +1036,25 @@ function unhandledRouteCause(s: ExtractedSymbol): string {
   return `No HANDLES edge reaches this route; it has a file of its own (${file}), but ${why}`;
 }
 
+/** The files a range renamed, old path to new (git's `-M` reading), for the matcher to follow. */
+export function renamesOf(changes: Pick<CodeChanges, "deleted"> | null | undefined): RenameMap | undefined {
+  if (!changes?.deleted?.size) return undefined;
+  const out = new Map<string, string>();
+  for (const [from, to] of changes.deleted) if (to) out.set(from, to);
+  return out.size ? out : undefined;
+}
+
 /** Plan the element changes. Relationships are planned after the adds are validated ({@link planRelationships}). */
 export function planElements(extraction: ExtractionGraph, existing: ChangesetGraph, options: PlanOptions): ElementPlan {
   const { project } = extraction;
   const layers = options.layers?.length ? new Set(options.layers) : null;
-  const index = indexExisting(existing);
+  // The one matcher (#2351): an element naming a file the range renamed pairs with the symbol at its new path (#2107).
+  const renames = renamesOf(options.changes);
+  const index = indexExisting(existing, { renames });
+  // A route's keys: as the graph reads it, and under each router prefix its file declares (#2159).
+  const readPrefixes = routerPrefixReader((file) => options.fileText?.(file) ?? null);
+  const prefixesOf = (file: string | null): string[] => (file && options.fileText ? readPrefixes(file) : []);
+  const routeKeysOf = (s: ExtractedSymbol): string[] => routeKeysWithPrefixes(routeKey(s.card.name), prefixesOf(s.card.file_path));
   // Taken: every existing id, and the id each existing element's name derives today. An element
   // made under an earlier id rule sits at another id than its name gives now (`tier1status` for
   // "Tier1Status"); without the second set a new symbol of that name would take the id the old
@@ -1076,9 +1126,10 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   const matchOf = new Map<ExtractedSymbol, GraphElement>();
   const ambiguousWith = new Map<ExtractedSymbol, string>();
   let currentKey: string | null = null;
-  const pick = (candidates: GraphElement[] | undefined, prefer?: (e: GraphElement) => boolean): GraphElement | "claimed" | undefined => {
+  // `shared`: the element names this very place, so another symbol it names doesn't make it taken (#2156).
+  const pick = (candidates: GraphElement[] | undefined, prefer?: (e: GraphElement) => boolean, shared = false): GraphElement | "claimed" | undefined => {
     if (!candidates?.length) return undefined;
-    const free = candidates.filter((e) => !claimed.has(e.id) || (currentKey !== null && claimed.get(e.id) === currentKey));
+    const free = shared ? candidates : candidates.filter((e) => !claimed.has(e.id) || (currentKey !== null && claimed.get(e.id) === currentKey));
     if (!free.length) return "claimed";
     return (prefer && free.find(prefer)) ?? free[0];
   };
@@ -1104,9 +1155,9 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     const file = s.card.file_path;
     const route = parseRouteName(s.card.name);
     const keys = route
-      ? [file ? index.byRouteSymbol.get(`${file}#${routeKey(s.card.name)}`) : index.byRouteSymbolAnyFile.get(routeKey(s.card.name)!), index.byRoute.get(`${route.method} ${normPath(route.path)}`)]
-      : [file ? index.bySymbol.get(`${file}#${s.card.name}`) : undefined];
-    return keys.find((k) => k?.length)?.[0]?.id;
+      ? routeKeysOf(s).flatMap((key) => [file ? index.matcher.byRoute(file, key) : index.matcher.byRouteAnyFile(key), index.matcher.byAttributes(key)])
+      : [file ? index.matcher.bySymbol(file, s.card.name) : []];
+    return keys.find((k) => k.length)?.[0]?.element.id;
   };
   const strongSpellings = (s: ExtractedSymbol) => {
     const symbol = sourceSymbolOf(s);
@@ -1114,14 +1165,21 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       (sp, i, all) => all.indexOf(sp) === i && (sp === symbol || sp !== s.card.name)
     );
   };
+  const sameNameIn = new Map<string, number>();
+  for (const s of symbols) if (s.card.file_path) sameNameIn.set(`${s.card.file_path}#${sourceSymbolOf(s)}`, (sameNameIn.get(`${s.card.file_path}#${sourceSymbolOf(s)}`) ?? 0) + 1);
   // A describe block is not a test case: an element naming its title is not that block's (#1589), so
   // a sketch named for a suite stays unmatched, and the candidate deletes say no test has the title.
   for (const s of symbols) {
     const file = s.card.file_path;
     if (!file || s.card.label === TEST_SUITE_LABEL) continue;
+    // An element claims every symbol its locations name, not one (#2156): the symbol itself, at a location of the
+    // element, is that element's whatever else it names. The looser spellings still go one element to one symbol.
+    // Two symbols of one name in one file (inner functions, local handlers) are not told apart by the element's location: they keep the one-to-one claim.
+    const own = sourceSymbolOf(s);
+    const sole = (sameNameIn.get(`${file}#${own}`) ?? 0) <= 1;
     tryLookups(
       s,
-      strongSpellings(s).map((sp) => () => pick(index.bySymbol.get(`${file}#${sp}`)))
+      strongSpellings(s).map((sp) => () => pick(elementsOf(index.matcher.bySymbol(file, sp)), undefined, sole && sp === own))
     );
   }
   // The element each merge key's symbols matched by their own location, for the same name declared
@@ -1142,12 +1200,21 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     const key = mergeKey(s);
     if (key && matchedByKey.has(key)) lookups.push(() => pick([matchedByKey.get(key)!]));
     if (route) {
-      const key = routeKey(card.name)!;
+      const keys = routeKeysOf(s);
       const exact = (e: GraphElement) => e.attributes.http_path === route.path;
-      lookups.push(() => pick(file ? index.byRouteSymbol.get(`${file}#${key}`) : index.byRouteSymbolAnyFile.get(key)));
-      lookups.push(() => pick(index.byRoute.get(`${route.method} ${normPath(route.path)}`), exact));
+      for (const key of keys) lookups.push(() => pick(elementsOf(file ? index.matcher.byRoute(file, key) : index.matcher.byRouteAnyFile(key))));
+      for (const key of keys) lookups.push(() => pick(elementsOf(index.matcher.byAttributes(key)), exact));
     } else if (file && sourceSymbolOf(s) !== card.name) {
-      lookups.push(() => pick(index.bySymbol.get(`${file}#${card.name}`)));
+      lookups.push(() => pick(elementsOf(index.matcher.bySymbol(file, card.name))));
+    }
+    // A symbol the plan names, decided as the type of the model's element the plan updates, is that element as built (#2190).
+    const plannedId = file ? options.plannedBy?.get(decisionKey(file, sourceSymbolOf(s))) : undefined;
+    if (plannedId && tier0?.kind === "decide") {
+      const decidedTier = tier0;
+      lookups.push(() => {
+        const e = index.byId.get(plannedId);
+        return e && e.status !== "deleted" && e.layer === decidedTier.layer && e.type === decidedTier.type ? pick([e], undefined, true) : undefined;
+      });
     }
     if (tier0?.kind === "decide") {
       // An element of this type and id that names no code yet (modelled by hand, or planned). An
@@ -1245,10 +1312,13 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         }
       };
       const updates = staged ? plan.updates : plan.suggestedUpdates;
+      // A symbol whose file the range renamed: its element's location moves to the new path (#2107),
+      // whether or not the range changed its lines (a pure rename has no hunks).
+      const movedHere = !!renames && codeLocations(match).some((l) => renames.get(l.file) === file);
       if (!decided) {
         // An infrastructure symbol no rule decided, matched through its merge key (the same kind
         // and name in another file, such as a kustomize overlay): one more location on its element.
-        const located = mergeKey(s) && inLayers(match.layer, layers) ? locationField(match, s, symbol, spellings) : undefined;
+        const located = (mergeKey(s) || movedHere) && inLayers(match.layer, layers) ? locationField(match, s, symbol, spellings, renames) : undefined;
         if (!located) {
           plan.modelled++;
           continue;
@@ -1277,11 +1347,11 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         leaveOut(s, [decided.layer], `its element is ${match.id} and ${decided.rule} gives ${decided.layer}.${decided.type}, in a layer this run does not cover`);
         continue;
       }
-      if (untouchedTest(s)) {
+      if (untouchedTest(s) && !movedHere) {
         plan.unchanged++;
         continue;
       }
-      const fields = changedFields(match, s, symbol, spellings, decided.layer, decided.type, options.extractedDescriptions ?? {}, siblingsOf(env, s));
+      const fields = changedFields(match, s, symbol, spellings, decided.layer, decided.type, options.extractedDescriptions ?? {}, siblingsOf(env, s), renames);
       if (staged && typeof fields.description === "string") plan.descriptions[match.id] = fields.description;
       const earlier = updates.find((u) => u.id === match.id);
       if (earlier && Object.keys(fields).length) mergeUpdate(earlier, fields);
@@ -1365,9 +1435,12 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         const dot = suggestion.as.indexOf(".");
         const defaults = dot > 0 ? deriveAttributes(suggestion.as.slice(0, dot), suggestion.as.slice(dot + 1), s, siblingsOf(env, s)).defaults : {};
         const shown: Suggestion = Object.keys(defaults).length ? { ...suggestion, attributes: defaults } : suggestion;
-        const attributesNote = shown.attributes
-          ? ` Accepting it records ${Object.entries(shown.attributes).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ")} (a default, not read from the code): decide with attributes to give your own.`
+        const methodNote = suggestion.as === "api.operation" && parseRouteName(card.name)?.method === "ANY"
+          ? " The analyzer gives this route the method ANY (no method seen), which http_method does not take: accepting it records no http_method. Read the code for the method and decide with attributes: {http_method: GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS|TRACE}, or leave it out if the route answers every method."
           : "";
+        const attributesNote = methodNote + (shown.attributes
+          ? ` Accepting it records ${Object.entries(shown.attributes).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ")} (a default, not read from the code): decide with attributes to give your own.`
+          : "");
         plan.undecided.push(
           cardFor(
             s,
@@ -1414,6 +1487,15 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
             moved
           )
         );
+        tally("open");
+        continue;
+      }
+    }
+    // A sketch whose title is gone that this test is probably a rename of: a card, not a second sketch (#2057).
+    if (card.label === TEST_CASE_LABEL && file && !isCardDecision(tier0)) {
+      const renamed = renamedFromOf(file, symbol, goneEarly());
+      if (renamed.length) {
+        plan.undecided.push(renamedCard(cardFor(s, "suggested", `Rule ${tier0.rule} decides ${tier0.layer}.${tier0.type}.`, { candidates: [`${tier0.layer}.${tier0.type}`], rule: tier0.rule }), renamed));
         tally("open");
         continue;
       }
@@ -1473,6 +1555,8 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       symbol: s,
       rule: tier0.rule,
     };
+    const near = sameFileElements(index.live, file, symbol, [`${tier0.layer}.${tier0.type}`], renames);
+    if (near.length) add.sameFile = near;
     plan.adds.push(add);
     if (isProjectRule(tier0.rule)) ruleDecided(tier0.rule).staged.push(id);
     tally(isAgentDecision(tier0) ? "ruleStaged" : "suggested");
@@ -1483,7 +1567,17 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   const outside = { count: 0 };
   plan.candidateDeletes = candidateDeletes(extraction, index, matched, plan.adds, options, layers, outside);
   plan.outsideRange = outside.count;
-  plan.undecided = movedFromEvidence(plan.undecided, plan.candidateDeletes);
+  const factsByCard = new Map(extraction.symbols.map((x) => [x.card.id, x.facts] as const));
+  plan.undecided = renamedFromEvidence(movedFromEvidence(plan.undecided, plan.candidateDeletes), plan.candidateDeletes).map((card) => {
+    if (card.kind === "group" || card.kind === "decision-record" || card.kind === "unhandled-route") return card;
+    const near = sameFileElements(index.live, card.file, card.symbol, cardTypes(card), renames);
+    const withSame = near.length ? { ...card, sameFile: near, reason: `${card.reason} ${sameFileNote(card.symbol, card.file!, near, true)}` } : card;
+    const named = card.label === TEST_SUITE_LABEL ? suiteNamedBy(index.live, card.file, card.symbol, renames) : [];
+    const withSuite = named.length ? { ...withSame, suiteModelledBy: named } : withSame;
+    const facts = factsByCard.get(card.cardId);
+    const shared = facts ? sharedUseOf(facts, cardTypes(card), options.alternativesOf ?? (() => undefined), project) : undefined;
+    return shared ? { ...withSuite, sharedUse: shared } : withSuite;
+  });
 
   // Decision records: cards for the agent's motivation elements, and the retired ones.
   if (extraction.decisions?.length) {
@@ -1507,6 +1601,66 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   if (candidates.length) plan.decisionCandidates = candidates;
   plan.undecided = sortCards(plan.undecided);
   return plan;
+}
+
+/**
+ * The elements of a type that name a file under other symbols (#2089, #2156): a symbol next to them may be one more
+ * location of one, or a second element of its own (two in a file are legitimate). Evidence for the agent, never a match.
+ */
+export function sameFileElements(live: readonly GraphElement[], file: string | null, symbol: string, types: readonly string[], renames?: RenameMap): SameFileElement[] {
+  if (!file || !types.length) return [];
+  // An element that names a file the range renamed is read at the file's new path (#2391), as the matcher reads it everywhere.
+  const locationsOf = (e: GraphElement) => elementLocations(e, renames ? { renames } : {});
+  let cached = fileIndexes.get(live);
+  if (!cached || cached.renames !== renames) {
+    const byFile = new Map<string, GraphElement[]>();
+    for (const e of live) {
+      for (const f of new Set(locationsOf(e).map((l) => l.file))) (byFile.get(f) ?? byFile.set(f, []).get(f)!).push(e);
+    }
+    cached = { renames, byFile };
+    fileIndexes.set(live, cached);
+  }
+  const out: SameFileElement[] = [];
+  for (const e of cached.byFile.get(file) ?? []) {
+    const type = `${e.layer}.${e.type}`;
+    if (!types.some((t) => t === type || t === `${e.layer}.*`)) continue;
+    const here = locationsOf(e).filter((l) => l.file === file);
+    if (here.some((l) => l.symbol === symbol)) continue;
+    out.push({ id: e.id, type, symbols: [...new Set(here.flatMap((l) => (l.symbol ? [l.symbol] : [])))] });
+  }
+  return out.sort((a, b) => a.id.localeCompare(b.id)).slice(0, 5);
+}
+
+/** The live elements by the files they name (at their new path when the range renamed them), built once per model read. */
+const fileIndexes = new WeakMap<readonly GraphElement[], { renames: RenameMap | undefined; byFile: Map<string, GraphElement[]> }>();
+
+/**
+ * The elements that name a test suite's title as the start of a symbol in the suite's file (`Suite > case`), or as the
+ * symbol itself: the file's tests are modelled even though a suite card is never paired with an element (#1589).
+ */
+function suiteNamedBy(live: readonly GraphElement[], file: string | null, title: string, renames?: RenameMap): Array<{ id: string; symbols: string[] }> {
+  if (!file) return [];
+  const out: Array<{ id: string; symbols: string[] }> = [];
+  for (const e of live) {
+    const symbols = elementLocations(e, renames ? { renames } : {})
+      .filter((l) => l.file === file && l.symbol && (l.symbol === title || l.symbol.startsWith(`${title} > `)))
+      .map((l) => l.symbol!);
+    if (symbols.length) out.push({ id: e.id, symbols: [...new Set(symbols)].slice(0, 3) });
+  }
+  return out.sort((a, b) => a.id.localeCompare(b.id)).slice(0, 5);
+}
+
+/** What to tell the agent about a symbol that sits beside elements of its type in one file. */
+export function sameFileNote(symbol: string, file: string, near: readonly SameFileElement[], short = false): string {
+  if (short) {
+    return `Beside ${near[0].id}${near.length > 1 ? ` and ${near.length - 1} more` : ""} in this file (sameFile): if it is one more location of ${near[0].id}, model_update it with sourceFile ${file} and sourceSymbol "${symbol}"; if not, two elements in one file are fine.`;
+  }
+  const names = near.map((n) => `${n.id}${n.symbols.length ? ` (names ${n.symbols.join(", ")})` : ""}`).join("; ");
+  return (
+    `${symbol} is in ${file}, where ${names} already name${near.length === 1 ? "s" : ""} other symbols: if it is one more location of ` +
+    `${near[0].id}, model_update it with sourceFile ${file} and sourceSymbol "${symbol}" instead of adding a second element; ` +
+    "if it is a separate element, two in one file are fine. Evidence, not a match."
+  );
 }
 
 /**
@@ -1570,6 +1724,42 @@ export function movedFromEvidence(cards: UndecidedCard[], deletes: CandidateDele
   });
 }
 
+/** The candidate deletes (test sketches whose title is gone) whose `renamedTo` names this test. */
+function renamedFromOf(file: string, title: string, gone: readonly CandidateDelete[]): Array<{ d: CandidateDelete; why: "near" | "only-unpaired" }> {
+  return gone.flatMap((d) => {
+    const to = d.renamedTo?.find((r) => r.file === file && r.symbol === title);
+    return to ? [{ d, why: to.why }] : [];
+  });
+}
+
+/** What a test card says when a sketch whose title is gone may be it under an older title. */
+function renamedCard(card: UndecidedCard, renamed: ReadonlyArray<{ d: CandidateDelete; why: "near" | "only-unpaired" }>): UndecidedCard {
+  const first = renamed[0].d;
+  return {
+    ...card,
+    kind: "ambiguous",
+    renamedFrom: renamed.map(({ d, why }) => ({ id: d.id, file: d.file, symbol: d.symbol!, why })),
+    reason:
+      `May be ${renamed.map(({ d, why }) => `${d.id} (titled "${d.symbol}" in ${d.file}${why === "only-unpaired" ? "; the only test no element names, beside the only sketch whose title is gone" : ""})`).join("; ")} renamed: ` +
+      `update it (model_update ${first.id} with sourceFile ${card.file} and sourceSymbol "${card.symbol}") rather than add a second sketch; ` +
+      `if this is a separate test, decide this card as its own element. Evidence, not a match: read the test, then decide. (Without it: ${card.reason})`,
+  };
+}
+
+/**
+ * A test card that a candidate delete's `renamedTo` names (a sketch whose title is gone, #2057) says so, as `ambiguous`,
+ * so a bulk acceptance of suggestions doesn't add a second sketch beside the renamed one. Evidence only.
+ */
+export function renamedFromEvidence(cards: UndecidedCard[], deletes: CandidateDelete[]): UndecidedCard[] {
+  const gone = deletes.filter((d) => d.renamedTo?.length);
+  if (!gone.length) return cards;
+  return cards.map((card) => {
+    if (card.renamedFrom || card.label !== TEST_CASE_LABEL || !card.file) return card;
+    const renamed = renamedFromOf(card.file, card.symbol, gone);
+    return renamed.length ? renamedCard(card, renamed) : card;
+  });
+}
+
 /**
  * A decided add whose attributes don't validate (a required one the code can't give), handed to
  * the agent with what Tier 0 decided instead of being staged invalid.
@@ -1578,8 +1768,15 @@ export function needsAttributesCard(
   add: PlannedElement,
   errors: string[],
   hunks?: Map<string, LineRanges>,
-  seeds?: Pick<CodeChanges, "seeds" | "lineRuleFiles">
+  seeds?: Pick<CodeChanges, "seeds" | "lineRuleFiles">,
+  coverage?: Pick<ExtractionCoverage, "reasonFor"> | null
 ): UndecidedCard {
+  const cantSee: Array<{ field: string; reason: string }> = [];
+  for (const e of errors) {
+    const attr = /^(?:Element '[^']*':\s*)?(?:attributes\.)?([A-Za-z_][\w]*)\b/.exec(e)?.[1];
+    const reason = attr && !(attr in add.attributes) ? coverage?.reasonFor(`${add.layer}.${add.type}#attributes.${attr}`) : undefined;
+    if (attr && reason && !cantSee.some((c) => c.field === attr)) cantSee.push({ field: attr, reason });
+  }
   const suggestedAttributes = suggestAttributes(add.layer, add.type, add.symbol).filter((a) => !(a.attribute in add.attributes));
   return cardOf(
     add.symbol,
@@ -1590,7 +1787,7 @@ export function needsAttributesCard(
       suggestedAttributes.length
         ? ` Tier 0 suggests ${suggestedAttributes.map((a) => `${a.attribute}=${a.value} (${a.evidence})`).join("; ")}: a suggestion, read the code and decide.`
         : ""
-    }`,
+    }${cantSee.length ? ` Extraction can't see ${cantSee.map((c) => `${c.field} (${c.reason})`).join("; ")}: read the code for it (listed for you to check, not missing).` : ""}`,
     {
       candidates: [`${add.layer}.${add.type}`],
       rule: add.rule,
@@ -1601,6 +1798,7 @@ export function needsAttributesCard(
         id: add.id,
         attributes: add.attributes,
         ...(suggestedAttributes.length ? { suggestedAttributes } : {}),
+        ...(cantSee.length ? { cantSee } : {}),
       },
     },
     hunks,
@@ -1764,7 +1962,7 @@ function uniqueName(base: string, s: ExtractedSymbol, layer: string, type: strin
  * The element's source reference with this symbol's file and symbol added, or undefined when it
  * names them already.
  */
-function locationField(match: GraphElement, s: ExtractedSymbol, symbol: string, spellings: string[]): SourceReference | undefined {
+function locationField(match: GraphElement, s: ExtractedSymbol, symbol: string, spellings: string[], renames?: RenameMap): SourceReference | undefined {
   const file = s.card.file_path;
   const locations = codeLocations(match);
   // A route location counts with its parameters named or not (`GET /owners/{ownerId}`).
@@ -1772,9 +1970,11 @@ function locationField(match: GraphElement, s: ExtractedSymbol, symbol: string, 
   const names = (l: { symbol?: string }) => !!l.symbol && (spellings.includes(l.symbol) || (!!route && routeKey(l.symbol) === route));
   if (!file || locations.some((l) => l.file === file && names(l))) return undefined;
   const ref = match.sourceReference;
+  // A location in a file the range renamed to this one is this symbol's old place: it moves, it isn't kept beside the new one (#2107).
+  const moved = (l: { file?: string; symbol?: string }) => !!l.file && renames?.get(cleanFile(l.file)) === file && names(l);
   return {
     provenance: ref?.provenance ?? "extracted",
-    locations: [...(ref?.locations ?? []), { file, symbol }],
+    locations: [...(ref?.locations ?? []).filter((l) => !moved(l)), { file, symbol }],
     ...(ref?.repository ? { repository: ref.repository } : {}),
   } satisfies SourceReference;
 }
@@ -1787,10 +1987,11 @@ function changedFields(
   layer: string,
   type: string,
   extractedDescriptions: Record<string, string>,
-  siblings?: ReadonlyMap<string, string>
+  siblings?: ReadonlyMap<string, string>,
+  renames?: RenameMap
 ): Record<string, unknown> {
   const fields: Record<string, unknown> = {};
-  const located = locationField(match, s, symbol, spellings);
+  const located = locationField(match, s, symbol, spellings, renames);
   if (located) fields.source_reference = located;
   const { facts } = deriveAttributes(layer, type, s, siblings);
   for (const [k, v] of Object.entries(facts)) {
@@ -1840,7 +2041,7 @@ function candidateDeletes(
   const replacements = (old: string, own: string): Partial<CandidateDelete> => {
     const found = scopedReplacements(old, [...routes]);
     const elementOf = (route: string) => {
-      const id = routeElement.get(route) ?? index.byRouteSymbolAnyFile.get(route)?.find((e) => e.id !== own)?.id;
+      const id = routeElement.get(route) ?? index.matcher.byRouteAnyFile(route).find((h) => h.element.id !== own)?.element.id;
       return id && id !== own ? id : undefined;
     };
     if (found.length === 1) {
@@ -1868,7 +2069,38 @@ function candidateDeletes(
     // With a range, code in files it didn't touch is not judged: counted, so the run says so.
     else if (options.changes && locations.every((l) => !options.changes!.changed.has(l.file) && !options.changes!.deleted.has(l.file))) outside.count++;
   }
+  renamedTestEvidence(out, extraction, index, options);
   return out.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/**
+ * A test sketch whose title its file no longer has, beside a test in that file (at its new path, after
+ * a rename) whose title no element names, is probably that test renamed (#2057, #2107): the titles
+ * the one matcher offers ({@link renamedTitleCandidates}) go on the candidate delete as `renamedTo`,
+ * so the agent updates the sketch's source symbol rather than deleting it and adding the test again.
+ * Evidence, never a match: `acceptDeletes` with `all` leaves such a delete out.
+ */
+function renamedTestEvidence(out: CandidateDelete[], extraction: ExtractionGraph, index: ExistingIndex, options: PlanOptions): void {
+  const titlesByFile = extraction.testCaseTitles ?? {};
+  const fileNow = (d: CandidateDelete) => (d.evidence === "file-renamed" ? (options.changes?.deleted.get(d.file) ?? null) : d.file);
+  const sketches = out.filter(
+    (d) => d.layer === "testing" && d.type === "testcasesketch" && !!d.symbol && (d.evidence === "symbol-missing" || d.evidence === "file-renamed") && !!fileNow(d)
+  );
+  const missingIn = new Map<string, number>();
+  for (const d of sketches) missingIn.set(fileNow(d)!, (missingIn.get(fileNow(d)!) ?? 0) + 1);
+  for (const d of sketches) {
+    const file = fileNow(d)!;
+    const titles = titlesByFile[file];
+    if (!titles?.length || titles.includes(d.symbol!)) continue;
+    const unpaired = titles.filter((t) => index.matcher.bySymbol(file, t).length === 0);
+    const found = renamedTitleCandidates(d.symbol!, unpaired, { onlyMissing: missingIn.get(file) === 1 });
+    if (!found.length) continue;
+    d.renamedTo = found.map((c) => ({ file, symbol: c.title, why: c.why }));
+    const first = found[0];
+    d.detail +=
+      ` ${file} has a test no element names that may be this one renamed (renamedTo: ${found.map((c) => `"${c.title}"`).join(", ")}${first.why === "only-unpaired" ? ", the only such test in the file" : ""}): ` +
+      `if it is, update the sketch (model_update ${d.id} with sourceFile ${file} and sourceSymbol "${first.title}") rather than delete it; acceptDeletes with all leaves it out, so name its id to delete it anyway.`;
+  }
 }
 
 /**
@@ -2009,14 +2241,6 @@ export function scopedReplacements(old: string, served: readonly string[]): stri
   }
   const least = Math.min(...found.map((f) => f.extra));
   return [...new Set(found.filter((f) => f.extra === least).map((f) => f.key))].sort();
-}
-
-/** `GET /owners/{}`, `__route__GET__/owners/{}` or `GET /owners/{id}` -> `GET /owners/{}`; null for a non-route. */
-export function routeKey(symbol: string): string | null {
-  const parsed = parseRouteName(symbol);
-  if (parsed) return `${parsed.method} ${normPath(parsed.path)}`;
-  const m = /^([A-Z]+) (\/\S*)$/.exec(symbol);
-  return m ? `${m[1]} ${normPath(m[2])}` : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -2316,7 +2540,7 @@ export function planRelationships(
     const route = parseRouteName(name) ?? parseRouteName(qualifiedName);
     if (route) {
       const key = `${route.method} ${normPath(route.path)}`;
-      return (index.byRouteSymbolAnyFile.get(key)?.[0] ?? index.byRoute.get(key)?.[0])?.id;
+      return (index.matcher.byRouteAnyFile(key)[0] ?? index.matcher.byAttributes(key)[0])?.element.id;
     }
     return findBySymbol(index, file, symbolSpellings(qualifiedName, name, project))?.id;
   };

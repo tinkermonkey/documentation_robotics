@@ -65,4 +65,11 @@ describe("checkConsumedApis", () => {
     expect(own[0].basedOn).toBe("api-description");
     expect(checkConsumedApis(own, [], [])).toBeUndefined();
   });
+
+  it("does not take a test sketch sourced to the client's file for the client (#2098)", () => {
+    const sketch: CheckedElement = { id: "testing.testcasesketch.schema-eval", layer: "testing", type: "testcasesketch", files: ["src/api/schema.ts"] };
+    const r = checkConsumedApis(candidates, [sketch, op("api.operation.a")], [])!;
+    expect(r.findings.map((f) => f.kind)).toEqual(expect.arrayContaining(["unmodelled-client"]));
+    expect(r.findings.some((f) => f.kind === "unlinked-client")).toBe(false);
+  });
 });

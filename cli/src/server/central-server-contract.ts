@@ -36,7 +36,44 @@ export interface CentralServerOptions {
   withChangesets?: boolean;
   /** DrBot may also land and delete. */
   withDanger?: boolean;
+  /**
+   * Answers `POST /server/handover` (`dr serve --restart`, #2369): the process drains and gives up its
+   * record. Absent: the route answers 501, and `/health` does not offer `handover`.
+   */
+  onHandover?: (request: HandoverRequest) => Promise<HandoverResult>;
 }
+
+/** What `dr serve --restart` asks of the process it restarts. */
+export interface HandoverRequest {
+  /** The longest it waits for a quiet moment (no request or DrBot turn in flight), in ms. */
+  waitMs: number;
+}
+
+/**
+ * What `POST /server/handover` answers (#2369). With `handedOver` the process removed its record,
+ * closed to new work and exits right after answering; the caller starts the next process on the
+ * same port with the same token. Without it the process serves on as before, and `busy` says what
+ * kept it.
+ */
+export interface HandoverResult {
+  handedOver: boolean;
+  pid: number;
+  port: number;
+  cliVersion: string;
+  /** What was in flight when it was asked: what the drain waited for. */
+  waitedFor: { requests: number; drBotTurns: number };
+  /** How long it waited for a quiet moment, ms. */
+  waitedMs: number;
+  /** What is connected and reconnects to the next process: browser tabs and MCP sessions. */
+  reconnecting: { tabs: number; mcpSessions: number };
+  /** Without `handedOver`: what was still in flight when the wait ran out. */
+  busy?: { requests: number; drBotTurns: number };
+  /** Without `handedOver`, when another handover is already under way, or the process is stopping. */
+  refused?: string;
+}
+
+/** Where the central process is in a handover: open, draining (no new DrBot turns), or closed to new work. */
+export type HandoverState = "open" | "draining" | "closed";
 
 /** What the process needs to decide whether it is idle (design section 7, "Idle exit"). */
 export interface CentralActivity {
@@ -71,12 +108,19 @@ export interface CentralHealth {
   drBotTurns?: number;
   /** Checkout contexts loaded now. */
   loadedCheckouts?: number;
+  /** True when the process can hand over to a new one (`POST /server/handover`, CLI 0.23.0 on). */
+  handover?: boolean;
 }
 
 export interface CentralServer {
   /** The port it listens on. */
   readonly port: number;
   activity(): CentralActivity;
+  /**
+   * Draining refuses new DrBot turns; closed also answers new MCP requests with 404 (the dr mcp bridge
+   * reconnects and replays its session) and API requests with 503; open undoes both (#2369).
+   */
+  setHandoverState(state: HandoverState): void;
   /**
    * Closes every checkout context (ending its DrBot turns and telling its subscribers), then the
    * listener. With `processExiting` the file watchers are left to the exit: closing one while its

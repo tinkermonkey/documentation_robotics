@@ -1781,6 +1781,24 @@ testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-st
     created_at: 2026-12-15T13:08:01.984Z
     updated_at: 2026-12-15T13:08:01.984Z
     version: 1
+testing.testcasesketch.a-route-read-without-its-routers-prefix-2159-pairs-with-the-operation-the-model-names-by-its-full-548be8fb:
+  id: 555abd04-c354-4833-8d19-61d027e0229f
+  path: testing.testcasesketch.a-route-read-without-its-routers-prefix-2159-pairs-with-the-operation-the-model-names-by-its-full-548be8fb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a route read without its router's prefix (#2159) > pairs with the operation the model names by its full path, an empty path being the prefix itself (#2074)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/matcher-extraction.test.ts
+        symbol: a route read without its router's prefix (#2159) > pairs with the operation the model names by its full path, an empty path being the prefix itself (#2074)
+  metadata:
+    created_at: 2026-12-21T15:59:37.501Z
+    updated_at: 2026-12-21T15:59:37.501Z
+    version: 1
 testing.testcasesketch.a-runs-predictions-on-a-corpus-are-none-for-a-corpus-a-spend-cap-stopped-the-run-before-and-its-8b3822ee:
   id: 699300f4-150b-487a-bfe0-51d60f46ea29
   path: testing.testcasesketch.a-runs-predictions-on-a-corpus-are-none-for-a-corpus-a-spend-cap-stopped-the-run-before-and-its-8b3822ee
@@ -2519,23 +2537,41 @@ testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-fi
     created_at: 2026-12-15T14:26:24.331Z
     updated_at: 2026-12-15T14:26:24.331Z
     version: 1
-testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-says-the-same-for-a-file-the-range-a9fbff17:
-  id: f2f2f95f-cf02-48b8-990e-97991b0c4cfa
-  path: testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-says-the-same-for-a-file-the-range-a9fbff17
+testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-pairs-the-element-at-the-new-path-17596b2b:
+  id: 2492843d-41d1-4eec-ba79-bc0512067ec1
+  path: testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-pairs-the-element-at-the-new-path-17596b2b
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a symbol the model has an element for, moved to another file (#2260) > says the same for a file the range deleted or renamed
+  name: "a symbol the model has an element for, moved to another file (#2260) > pairs the element at the new path when the range renamed its file: a suggested move of its location (#2107)"
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/analyzers/moved-symbol-card.test.ts
-        symbol: a symbol the model has an element for, moved to another file (#2260) > says the same for a file the range deleted or renamed
+        symbol: "a symbol the model has an element for, moved to another file (#2260) > pairs the element at the new path when the range renamed its file: a suggested move of its location (#2107)"
   metadata:
-    created_at: 2026-12-15T14:26:24.332Z
-    updated_at: 2026-12-15T14:26:24.332Z
+    created_at: 2026-12-21T16:00:15.250Z
+    updated_at: 2026-12-21T16:00:15.250Z
+    version: 1
+testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-says-the-same-for-a-file-the-range-b098240a:
+  id: dca40bae-ff1a-4ad5-b224-df45a4fbf08d
+  path: testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-says-the-same-for-a-file-the-range-b098240a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the model has an element for, moved to another file (#2260) > says the same for a file the range deleted
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-symbol-card.test.ts
+        symbol: a symbol the model has an element for, moved to another file (#2260) > says the same for a file the range deleted
+  metadata:
+    created_at: 2026-12-21T16:49:20.527Z
+    updated_at: 2026-12-21T16:49:20.527Z
     version: 1
 testing.testcasesketch.a-symbol-with-a-quote-in-its-name-1597-escapes-the-quote-with-a-backslash-the-only-form-cbms-cypher-23d4a738:
   id: ab0cea86-4ca9-41ce-bb00-c57c7409e092
@@ -2590,6 +2626,60 @@ testing.testcasesketch.a-symmetric-derived-rule-without-symmetric-a-path-reads-b
   metadata:
     created_at: 2026-12-05T12:42:39.817Z
     updated_at: 2026-12-05T12:42:39.817Z
+    version: 1
+testing.testcasesketch.a-test-file-renamed-in-the-range-2107-moves-the-location-of-a-test-the-rename-left-unchanged-a-pure-7d77025b:
+  id: d23cda4a-8477-46f8-b6c6-6ff8e1a334cd
+  path: testing.testcasesketch.a-test-file-renamed-in-the-range-2107-moves-the-location-of-a-test-the-rename-left-unchanged-a-pure-7d77025b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a test file renamed in the range (#2107) > moves the location of a test the rename left unchanged: a pure rename has no hunks"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/matcher-extraction.test.ts
+        symbol: "a test file renamed in the range (#2107) > moves the location of a test the rename left unchanged: a pure rename has no hunks"
+  metadata:
+    created_at: 2026-12-21T16:40:03.752Z
+    updated_at: 2026-12-21T16:40:03.752Z
+    version: 1
+testing.testcasesketch.a-test-file-renamed-in-the-range-2107-offers-the-renamed-title-when-the-file-and-the-title-both-419af5e2:
+  id: 38688ecc-18e2-46e3-876f-56a646234f6c
+  path: testing.testcasesketch.a-test-file-renamed-in-the-range-2107-offers-the-renamed-title-when-the-file-and-the-title-both-419af5e2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test file renamed in the range (#2107) > offers the renamed title when the file and the title both changed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/matcher-extraction.test.ts
+        symbol: a test file renamed in the range (#2107) > offers the renamed title when the file and the title both changed
+  metadata:
+    created_at: 2026-12-21T15:59:45.400Z
+    updated_at: 2026-12-21T15:59:45.400Z
+    version: 1
+testing.testcasesketch.a-test-file-renamed-in-the-range-2107-pairs-the-sketch-with-its-test-at-the-new-path-a-suggested-40d7ac28:
+  id: 0e5d1190-3ccb-4dde-9e05-c531edf90567
+  path: testing.testcasesketch.a-test-file-renamed-in-the-range-2107-pairs-the-sketch-with-its-test-at-the-new-path-a-suggested-40d7ac28
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a test file renamed in the range (#2107) > pairs the sketch with its test at the new path: a suggested move of the location, not a delete and an add"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/matcher-extraction.test.ts
+        symbol: "a test file renamed in the range (#2107) > pairs the sketch with its test at the new path: a suggested move of the location, not a delete and an add"
+  metadata:
+    created_at: 2026-12-21T15:59:49.164Z
+    updated_at: 2026-12-21T15:59:49.164Z
     version: 1
 testing.testcasesketch.a-test-sketchs-links-rest-on-its-own-cases-calls-1642-gives-the-sketch-no-link-from-another-cases-25646b56:
   id: 96a751b7-0edc-4d2a-9812-a0c19a9e7c5d
@@ -2680,6 +2770,78 @@ testing.testcasesketch.a-test-whose-calls-reach-only-a-rejected-symbol-1443-list
   metadata:
     created_at: 2026-11-26T14:32:40.594Z
     updated_at: 2026-11-26T14:32:40.594Z
+    version: 1
+testing.testcasesketch.a-test-whose-title-changed-2057-cards-the-new-test-as-that-sketch-renamed-not-a-second-sketch-and-0783341d:
+  id: 5384a604-c13c-458d-a5ef-155af6eaccd3
+  path: testing.testcasesketch.a-test-whose-title-changed-2057-cards-the-new-test-as-that-sketch-renamed-not-a-second-sketch-and-0783341d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test whose title changed (#2057) > cards the new test as that sketch renamed, not a second sketch, and stages nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/matcher-extraction.test.ts
+        symbol: a test whose title changed (#2057) > cards the new test as that sketch renamed, not a second sketch, and stages nothing
+  metadata:
+    created_at: 2026-12-21T15:59:52.883Z
+    updated_at: 2026-12-21T15:59:52.883Z
+    version: 1
+testing.testcasesketch.a-test-whose-title-changed-2057-is-left-out-of-a-bulk-acceptance-of-deletes-its-id-still-takes-it:
+  id: a86474ad-7e7d-460e-9387-894ee335f27c
+  path: testing.testcasesketch.a-test-whose-title-changed-2057-is-left-out-of-a-bulk-acceptance-of-deletes-its-id-still-takes-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test whose title changed (#2057) > is left out of a bulk acceptance of deletes; its id still takes it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/matcher-extraction.test.ts
+        symbol: a test whose title changed (#2057) > is left out of a bulk acceptance of deletes; its id still takes it
+  metadata:
+    created_at: 2026-12-21T15:59:59.047Z
+    updated_at: 2026-12-21T15:59:59.047Z
+    version: 1
+testing.testcasesketch.a-test-whose-title-changed-2057-lists-the-sketchs-candidate-delete-with-the-test-it-was-probably-67ca1d75:
+  id: 96b85613-b224-448a-a532-33e3c56f3321
+  path: testing.testcasesketch.a-test-whose-title-changed-2057-lists-the-sketchs-candidate-delete-with-the-test-it-was-probably-67ca1d75
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test whose title changed (#2057) > lists the sketch's candidate delete with the test it was probably renamed to
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/matcher-extraction.test.ts
+        symbol: a test whose title changed (#2057) > lists the sketch's candidate delete with the test it was probably renamed to
+  metadata:
+    created_at: 2026-12-21T16:00:05.393Z
+    updated_at: 2026-12-21T16:00:05.393Z
+    version: 1
+testing.testcasesketch.a-test-whose-title-changed-2057-offers-the-one-unpaired-test-beside-the-one-sketch-whose-title-is-f85e739b:
+  id: bf89d995-4a90-4f10-975c-efadf7af1642
+  path: testing.testcasesketch.a-test-whose-title-changed-2057-offers-the-one-unpaired-test-beside-the-one-sketch-whose-title-is-f85e739b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test whose title changed (#2057) > offers the one unpaired test beside the one sketch whose title is gone, however different the titles
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/matcher-extraction.test.ts
+        symbol: a test whose title changed (#2057) > offers the one unpaired test beside the one sketch whose title is gone, however different the titles
+  metadata:
+    created_at: 2026-12-21T16:00:09.811Z
+    updated_at: 2026-12-21T16:00:09.811Z
     version: 1
 testing.testcasesketch.a-tests-call-into-code-no-element-stands-for-still-counts-as-a-test-of-the-element-that-owns-the-d9b45d72:
   id: e282fe51-2754-41b1-86b9-dbef524fe538
@@ -4372,6 +4534,24 @@ testing.testcasesketch.as-built-warning-says-whether-extractions-blind-spots-wer
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.as-built-warning-says-whether-extractions-blind-spots-were-applied-and-why-not-hand-staged-updates-563932de:
+  id: 5d023347-52c5-4717-97d8-03cb723e9e55
+  path: testing.testcasesketch.as-built-warning-says-whether-extractions-blind-spots-were-applied-and-why-not-hand-staged-updates-563932de
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "asBuiltWarning says whether extraction's blind spots were applied, and why not > hand-staged updates: says why confidence is low and what raises it (#2075)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "asBuiltWarning says whether extraction's blind spots were applied, and why not > hand-staged updates: says why confidence is low and what raises it (#2075)"
+  metadata:
+    created_at: 2026-12-21T19:32:48.571Z
+    updated_at: 2026-12-21T19:32:48.571Z
     version: 1
 testing.testcasesketch.as-built-warning-says-whether-extractions-blind-spots-were-applied-and-why-not-not-applied-because-4382c4fc:
   id: a09c7069-fbd5-41f5-9b04-2a9b3bc6b265
@@ -8335,6 +8515,96 @@ testing.testcasesketch.changeset-adopt-source-references-without-against-1742-wi
     created_at: 2026-12-15T15:08:53.248Z
     updated_at: 2026-12-15T15:08:53.248Z
     version: 1
+testing.testcasesketch.changeset-adopt-unplanned-2064-files-narrows-the-elements-and-a-link-goes-only-with-the-elements-cbfde0bd:
+  id: f24171f6-788f-43be-9aed-630807a05fc5
+  path: testing.testcasesketch.changeset-adopt-unplanned-2064-files-narrows-the-elements-and-a-link-goes-only-with-the-elements-cbfde0bd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_unplanned (#2064) > files narrows the elements, and a link goes only with the elements taken
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: changeset_adopt_unplanned (#2064) > files narrows the elements, and a link goes only with the elements taken
+  metadata:
+    created_at: 2026-12-21T18:58:38.408Z
+    updated_at: 2026-12-21T18:58:38.408Z
+    version: 1
+testing.testcasesketch.changeset-adopt-unplanned-2064-needs-against:
+  id: 59a7e3c4-5366-4925-b9a9-15b6839e60f6
+  path: testing.testcasesketch.changeset-adopt-unplanned-2064-needs-against
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_unplanned (#2064) > needs against
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: changeset_adopt_unplanned (#2064) > needs against
+  metadata:
+    created_at: 2026-12-21T18:58:38.408Z
+    updated_at: 2026-12-21T18:58:38.408Z
+    version: 1
+testing.testcasesketch.changeset-adopt-unplanned-2064-previews-without-confirm-and-stages-nothing:
+  id: cf4a1f63-d674-458f-ac9c-b85bee6b03a9
+  path: testing.testcasesketch.changeset-adopt-unplanned-2064-previews-without-confirm-and-stages-nothing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_unplanned (#2064) > previews without confirm and stages nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: changeset_adopt_unplanned (#2064) > previews without confirm and stages nothing
+  metadata:
+    created_at: 2026-12-21T18:58:38.408Z
+    updated_at: 2026-12-21T18:58:38.408Z
+    version: 1
+testing.testcasesketch.changeset-adopt-unplanned-2064-says-so-when-the-filters-pick-nothing:
+  id: 0e7451ac-2eda-4a62-b3cc-28fa321ef9d0
+  path: testing.testcasesketch.changeset-adopt-unplanned-2064-says-so-when-the-filters-pick-nothing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_unplanned (#2064) > says so when the filters pick nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: changeset_adopt_unplanned (#2064) > says so when the filters pick nothing
+  metadata:
+    created_at: 2026-12-21T18:58:38.408Z
+    updated_at: 2026-12-21T18:58:38.408Z
+    version: 1
+testing.testcasesketch.changeset-adopt-unplanned-2064-with-confirm-stages-the-elements-and-links-into-the-plan-and-3f7a710a:
+  id: 05193cb7-7174-44cf-921e-e2f18a38393b
+  path: testing.testcasesketch.changeset-adopt-unplanned-2064-with-confirm-stages-the-elements-and-links-into-the-plan-and-3f7a710a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_unplanned (#2064) > with confirm stages the elements and links into the plan and activates it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: changeset_adopt_unplanned (#2064) > with confirm stages the elements and links into the plan and activates it
+  metadata:
+    created_at: 2026-12-21T18:58:38.408Z
+    updated_at: 2026-12-21T18:58:38.408Z
+    version: 1
 testing.testcasesketch.changeset-brief-after-the-base-changes-under-the-plan-dogfood-bug-6-counts-staged-adds-the-base-46c5a9e9:
   id: c2efaed5-615d-42b6-8bff-1727dbc9480c
   path: testing.testcasesketch.changeset-brief-after-the-base-changes-under-the-plan-dogfood-bug-6-counts-staged-adds-the-base-46c5a9e9
@@ -12099,6 +12369,24 @@ testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-17
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-reports-planned-links-as-unverifiable-12f56079:
+  id: 8eb98b3d-9feb-40c1-b459-b07f6b07cbb7
+  path: testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-reports-planned-links-as-unverifiable-12f56079
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify, a plan with no source references (#1647, #1759) > reports planned links as unverifiable, not missing, when the as-built has no relationships (#2276)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
+        symbol: "changeset_verify, a plan with no source references (#1647, #1759) > reports planned links as unverifiable, not missing, when the as-built has no relationships (#2276)"
+  metadata:
+    created_at: 2026-12-21T19:32:48.571Z
+    updated_at: 2026-12-21T19:32:48.571Z
+    version: 1
 testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-says-in-confidence-that-planned-links-9550a7f1:
   id: 0eee802e-6787-46ee-bfbe-d2d33b6a0dee
   path: testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-says-in-confidence-that-planned-links-9550a7f1
@@ -12116,6 +12404,24 @@ testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-17
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.changeset-verify-against-an-as-built-pairs-route-symbols-whatever-their-parameter-names-2274-pairs-a9a5f672:
+  id: 1fddc9e8-7f0d-411b-bb66-9bd362e983dc
+  path: testing.testcasesketch.changeset-verify-against-an-as-built-pairs-route-symbols-whatever-their-parameter-names-2274-pairs-a9a5f672
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify against an as-built pairs route symbols whatever their parameter names (#2274) > pairs {boardId} with {} as the same source symbol, exactly
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/matcher-verify.test.ts
+        symbol: changeset_verify against an as-built pairs route symbols whatever their parameter names (#2274) > pairs {boardId} with {} as the same source symbol, exactly
+  metadata:
+    created_at: 2026-12-21T16:03:16.154Z
+    updated_at: 2026-12-21T16:03:16.154Z
     version: 1
 testing.testcasesketch.changeset-verify-against-an-extracted-as-built-changeset-d1-checks-every-planned-change-when-the-as-c8e3c825:
   id: 873359e6-4105-4429-9e3d-cb2be3f07414
@@ -12224,6 +12530,60 @@ testing.testcasesketch.changeset-verify-against-an-extracted-as-built-changeset-
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.changeset-verify-against-the-code-reads-every-location-the-bases-too-2159-finds-a-links-call-f94de6d6:
+  id: 09eb6419-d68e-435a-862e-ca48f1d746aa
+  path: testing.testcasesketch.changeset-verify-against-the-code-reads-every-location-the-bases-too-2159-finds-a-links-call-f94de6d6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify against the code reads every location, the base's too (#2159) > finds a link's call through the target's second location, and an end the plan doesn't change
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/matcher-verify.test.ts
+        symbol: changeset_verify against the code reads every location, the base's too (#2159) > finds a link's call through the target's second location, and an end the plan doesn't change
+  metadata:
+    created_at: 2026-12-21T16:03:19.125Z
+    updated_at: 2026-12-21T16:03:19.125Z
+    version: 1
+testing.testcasesketch.changeset-verify-against-the-code-reads-every-location-the-bases-too-2159-finds-an-element-by-its-24e54e49:
+  id: 928987ae-edb2-4cd6-a0a0-99c098caeeab
+  path: testing.testcasesketch.changeset-verify-against-the-code-reads-every-location-the-bases-too-2159-finds-an-element-by-its-24e54e49
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify against the code reads every location, the base's too (#2159) > finds an element by its second location
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/matcher-verify.test.ts
+        symbol: changeset_verify against the code reads every location, the base's too (#2159) > finds an element by its second location
+  metadata:
+    created_at: 2026-12-21T16:03:23.649Z
+    updated_at: 2026-12-21T16:03:23.649Z
+    version: 1
+testing.testcasesketch.changeset-verify-against-the-code-reads-every-location-the-bases-too-2159-finds-an-update-whose-61e5a412:
+  id: dd36d466-6a4f-4ddc-849b-94e662be6d71
+  path: testing.testcasesketch.changeset-verify-against-the-code-reads-every-location-the-bases-too-2159-finds-an-update-whose-61e5a412
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify against the code reads every location, the base's too (#2159) > finds an update whose change names no source by its base's location
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/matcher-verify.test.ts
+        symbol: changeset_verify against the code reads every location, the base's too (#2159) > finds an update whose change names no source by its base's location
+  metadata:
+    created_at: 2026-12-21T16:03:27.234Z
+    updated_at: 2026-12-21T16:03:27.234Z
     version: 1
 testing.testcasesketch.changeset-verify-against-the-code-stands-alone-and-the-code-is-not-indexed-here-1465:
   id: 32cad7ad-7313-4a4a-ad07-3b2c5708d8ee
@@ -12585,23 +12945,23 @@ testing.testcasesketch.changeset-verify-and-the-source-references-extraction-fou
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-review-refuses-when-the-plan-and-c0d757fb:
-  id: 04ac472d-b7ff-410f-8d0f-cf253e60989b
-  path: testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-review-refuses-when-the-plan-and-c0d757fb
+testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-review-with-no-plan-named-the-as-9c8eb537:
+  id: 0b14bc16-fe63-4a03-8395-10908e303dfd
+  path: testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-review-with-no-plan-named-the-as-9c8eb537
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "changeset_verify and the source references extraction found (#1096) > review: refuses when the plan and against name the same changeset"
+  name: "changeset_verify and the source references extraction found (#1096) > review: with no plan named, the as-built changeset is not its own plan (#2174), and naming it twice is refused"
   attributes:
     status: automated
   source_reference:
-    provenance: extracted
+    provenance: manual
     locations:
       - file: cli/tests/integration/changeset-verify-source-references.test.ts
-        symbol: "changeset_verify and the source references extraction found (#1096) > review: refuses when the plan and against name the same changeset"
+        symbol: "changeset_verify and the source references extraction found (#1096) > review: with no plan named, the as-built changeset is not its own plan (#2174), and naming it twice is refused"
   metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
+    created_at: 2026-12-21T17:42:49.936Z
+    updated_at: 2026-12-21T17:42:49.936Z
     version: 1
 testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-says-a-plan-that-changes-only-74f943d3:
   id: d5815d41-8812-4d44-9ddb-06ba03c000b3
@@ -12909,6 +13269,132 @@ testing.testcasesketch.changeset-verify-finds-nothing-to-report-when-the-build-l
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2170-a-small-as-built-record-against-a-big-plan-says-fa5fa94d:
+  id: 2c882c2f-be67-44b3-bc34-9d6cce99623f
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2170-a-small-as-built-record-against-a-big-plan-says-fa5fa94d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2170: a small as-built record against a big plan says the rest is unbuilt and names the scoped call"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2170: a small as-built record against a big plan says the rest is unbuilt and names the scoped call"
+  metadata:
+    created_at: 2026-12-21T17:42:49.937Z
+    updated_at: 2026-12-21T17:42:49.937Z
+    version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2174-with-no-plan-named-and-the-as-built-changeset-057c0d13:
+  id: f9029d34-5aa4-4b82-9fd7-fca456814a44
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2174-with-no-plan-named-and-the-as-built-changeset-057c0d13
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2174: with no plan named and the as-built changeset active, the plan it verifies is used"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2174: with no plan named and the as-built changeset active, the plan it verifies is used"
+  metadata:
+    created_at: 2026-12-21T17:42:49.938Z
+    updated_at: 2026-12-21T17:42:49.938Z
+    version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2174-with-no-plan-to-default-to-the-as-built-6c75f313:
+  id: 8cf6566a-9111-4c22-90f1-7a00503a4467
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2174-with-no-plan-to-default-to-the-as-built-6c75f313
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2174: with no plan to default to, the as-built changeset is not compared with itself"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2174: with no plan to default to, the as-built changeset is not compared with itself"
+  metadata:
+    created_at: 2026-12-21T17:42:49.938Z
+    updated_at: 2026-12-21T17:42:49.938Z
+    version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2175-an-element-sourced-to-a-file-the-range-changed-aa19113e:
+  id: 50384332-0f1b-446b-ac20-0ffe1051cb33
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2175-an-element-sourced-to-a-file-the-range-changed-aa19113e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2175: an element sourced to a file the range changed that neither record touches is listed to check"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2175: an element sourced to a file the range changed that neither record touches is listed to check"
+  metadata:
+    created_at: 2026-12-21T17:42:49.938Z
+    updated_at: 2026-12-21T17:42:49.938Z
+    version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2176-against-the-base-a-committed-plan-reads-low-8ab19492:
+  id: a4705276-a3fa-46b2-bd6f-ac43f57a23fe
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2176-against-the-base-a-committed-plan-reads-low-8ab19492
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2176: against the base, a committed plan reads low confidence and counts what matched itself"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2176: against the base, a committed plan reads low confidence and counts what matched itself"
+  metadata:
+    created_at: 2026-12-21T17:42:49.938Z
+    updated_at: 2026-12-21T17:42:49.938Z
+    version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2243-an-element-a-decide-staged-from-a-card-is-b04d1bf1:
+  id: bff19fed-dcc8-439f-ada0-8af16e30b766
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2243-an-element-a-decide-staged-from-a-card-is-b04d1bf1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2243: an element a decide staged from a card is extraction's, though the plan holds the same id"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2243: an element a decide staged from a card is extraction's, though the plan holds the same id"
+  metadata:
+    created_at: 2026-12-21T17:42:49.940Z
+    updated_at: 2026-12-21T17:42:49.940Z
+    version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2418-a-landed-plan-against-its-recorded-as-built-113df766:
+  id: c7a350e4-ce49-42a0-9707-5555d7b12dda
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2418-a-landed-plan-against-its-recorded-as-built-113df766
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2418: a landed plan against its recorded as-built says the record holds nothing to compare, and names the call that checks the plan now"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2418: a landed plan against its recorded as-built says the record holds nothing to compare, and names the call that checks the plan now"
+  metadata:
+    created_at: 2026-12-21T23:29:28.697Z
+    updated_at: 2026-12-21T23:29:28.697Z
+    version: 1
 testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-an-add-declared-extracted-with-its-own-file-and-7395cbe6:
   id: afcf96b6-85c4-4f5f-be96-b67d38b3ccc3
   path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-an-add-declared-extracted-with-its-own-file-and-7395cbe6
@@ -13053,23 +13539,23 @@ testing.testcasesketch.changeset-verify-holds-a-base-gap-against-the-plan-when-t
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.changeset-verify-keeps-links-no-code-could-show-out-of-missing-2076-lists-the-realizes-links-as-f886ee7b:
-  id: 5729ed50-94dc-4b96-a538-1a84737b67b6
-  path: testing.testcasesketch.changeset-verify-keeps-links-no-code-could-show-out-of-missing-2076-lists-the-realizes-links-as-f886ee7b
+testing.testcasesketch.changeset-verify-keeps-links-no-code-could-show-out-of-missing-2076-lists-the-realizes-links-as-cad1bf59:
+  id: 471c3097-0387-4fb7-bbc0-d14a758a2776
+  path: testing.testcasesketch.changeset-verify-keeps-links-no-code-could-show-out-of-missing-2076-lists-the-realizes-links-as-cad1bf59
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: changeset_verify keeps links no code could show out of missing (#2076) > lists the realizes links as unverifiable with what to read, and the call link a build could show as missing
+  name: changeset_verify keeps links no code could show out of missing (#2076) > lists the realizes links as unverifiable with what to read, and the call link too when the build staged no relationships (#2276)
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/plan-links-and-staged-elements.test.ts
-        symbol: changeset_verify keeps links no code could show out of missing (#2076) > lists the realizes links as unverifiable with what to read, and the call link a build could show as missing
+        symbol: changeset_verify keeps links no code could show out of missing (#2076) > lists the realizes links as unverifiable with what to read, and the call link too when the build staged no relationships (#2276)
   metadata:
-    created_at: 2026-12-13T19:21:05.961Z
-    updated_at: 2026-12-13T19:21:05.961Z
+    created_at: 2026-12-21T19:32:48.571Z
+    updated_at: 2026-12-21T19:32:48.571Z
     version: 1
 testing.testcasesketch.changeset-verify-matches-through-a-rename-that-only-changes-case-and-separators:
   id: 13ec1ba7-eaa3-46c7-93e1-9b87e7bbeff3
@@ -13088,6 +13574,42 @@ testing.testcasesketch.changeset-verify-matches-through-a-rename-that-only-chang
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.changeset-verify-pairs-a-parameterized-route-however-the-plan-spells-it-2274-against-an-as-built-ec083535:
+  id: 5fc61491-1a19-4fb7-99ad-8e3e01f84d99
+  path: testing.testcasesketch.changeset-verify-pairs-a-parameterized-route-however-the-plan-spells-it-2274-against-an-as-built-ec083535
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify pairs a parameterized route however the plan spells it (#2274) > against an as-built changeset: {boardId} in the plan pairs exactly with {} in the build"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/matcher-pairing.test.ts
+        symbol: "changeset_verify pairs a parameterized route however the plan spells it (#2274) > against an as-built changeset: {boardId} in the plan pairs exactly with {} in the build"
+  metadata:
+    created_at: 2026-12-21T15:59:29.754Z
+    updated_at: 2026-12-21T15:59:29.754Z
+    version: 1
+testing.testcasesketch.changeset-verify-pairs-a-parameterized-route-however-the-plan-spells-it-2274-against-the-code-the-b2d95d8d:
+  id: 77f66809-9d96-475c-acde-22b84dd48910
+  path: testing.testcasesketch.changeset-verify-pairs-a-parameterized-route-however-the-plan-spells-it-2274-against-the-code-the-b2d95d8d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify pairs a parameterized route however the plan spells it (#2274) > against the code: the route the plan spells {boardId} is found where the code spells :boardId"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/matcher-pairing.test.ts
+        symbol: "changeset_verify pairs a parameterized route however the plan spells it (#2274) > against the code: the route the plan spells {boardId} is found where the code spells :boardId"
+  metadata:
+    created_at: 2026-12-21T15:59:33.607Z
+    updated_at: 2026-12-21T15:59:33.607Z
     version: 1
 testing.testcasesketch.changeset-verify-pr-1066-review-1-an-extracted-add-whose-name-or-attributes-changed-after-0f3e4271:
   id: bc554eac-958d-4e82-a6e2-4e3f9a50b39c
@@ -13376,6 +13898,24 @@ testing.testcasesketch.changeset-verify-reports-an-accepted-gap-in-the-plan-that
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.changeset-verify-review-fixes-pr-1057-a-name-only-update-of-an-existing-element-is-unverifiable-not-10165fc0:
+  id: 2cbdd0c0-c6ed-43f4-8e2b-609493407566
+  path: testing.testcasesketch.changeset-verify-review-fixes-pr-1057-a-name-only-update-of-an-existing-element-is-unverifiable-not-10165fc0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify review fixes (PR 1057) > a name-only update of an existing element is unverifiable, not missing, since extraction never writes names (#2112)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: changeset_verify review fixes (PR 1057) > a name-only update of an existing element is unverifiable, not missing, since extraction never writes names (#2112)
+  metadata:
+    created_at: 2026-12-21T19:32:48.571Z
+    updated_at: 2026-12-21T19:32:48.571Z
     version: 1
 testing.testcasesketch.changeset-verify-review-fixes-pr-1057-bug-a-hand-written-as-built-changeset-that-updates-an-2c857ffa:
   id: 9d9aac4d-832e-4bb5-a25c-a3e9325da6be
@@ -15498,6 +16038,168 @@ testing.testcasesketch.code-drift-is-reconciled-only-by-an-as-built-landing-1094
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.code-matcher-2351-indexes-by-method-and-path-only-the-operations-that-name-no-code-when-asked:
+  id: dcb9d417-61f5-466b-9c09-8415b35d6900
+  path: testing.testcasesketch.code-matcher-2351-indexes-by-method-and-path-only-the-operations-that-name-no-code-when-asked
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: CodeMatcher (#2351) > indexes by method and path only the operations that name no code, when asked
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: CodeMatcher (#2351) > indexes by method and path only the operations that name no code, when asked
+  metadata:
+    created_at: 2026-12-21T16:00:22.469Z
+    updated_at: 2026-12-21T16:00:22.469Z
+    version: 1
+testing.testcasesketch.code-matcher-2351-pairs-a-route-on-any-of-an-operations-locations-not-only-the-first-2159:
+  id: 72f107ff-9e05-4755-b999-6a9045d8a7cf
+  path: testing.testcasesketch.code-matcher-2351-pairs-a-route-on-any-of-an-operations-locations-not-only-the-first-2159
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: CodeMatcher (#2351) > pairs a route on any of an operation's locations, not only the first (#2159)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: CodeMatcher (#2351) > pairs a route on any of an operation's locations, not only the first (#2159)
+  metadata:
+    created_at: 2026-12-21T16:00:28.825Z
+    updated_at: 2026-12-21T16:00:28.825Z
+    version: 1
+testing.testcasesketch.code-matcher-2351-pairs-a-route-read-without-its-router-prefix-with-the-models-full-path-2159:
+  id: b8b40e14-54ca-4ffa-9904-cc98c2b50797
+  path: testing.testcasesketch.code-matcher-2351-pairs-a-route-read-without-its-router-prefix-with-the-models-full-path-2159
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: CodeMatcher (#2351) > pairs a route read without its router prefix with the model's full path (#2159)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: CodeMatcher (#2351) > pairs a route read without its router prefix with the model's full path (#2159)
+  metadata:
+    created_at: 2026-12-21T16:00:35.949Z
+    updated_at: 2026-12-21T16:00:35.949Z
+    version: 1
+testing.testcasesketch.code-matcher-2351-pairs-a-route-with-no-file-by-the-route-any-location-names:
+  id: 992613e6-f338-4687-bb41-b247d62b8318
+  path: testing.testcasesketch.code-matcher-2351-pairs-a-route-with-no-file-by-the-route-any-location-names
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: CodeMatcher (#2351) > pairs a route with no file by the route any location names
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: CodeMatcher (#2351) > pairs a route with no file by the route any location names
+  metadata:
+    created_at: 2026-12-21T16:00:41.655Z
+    updated_at: 2026-12-21T16:00:41.655Z
+    version: 1
+testing.testcasesketch.code-matcher-2351-pairs-a-symbol-in-a-renamed-file-at-its-new-path-2107:
+  id: bf8f3b29-9dfb-40c6-9166-ce17b3f1e428
+  path: testing.testcasesketch.code-matcher-2351-pairs-a-symbol-in-a-renamed-file-at-its-new-path-2107
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: CodeMatcher (#2351) > pairs a symbol in a renamed file at its new path (#2107)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: CodeMatcher (#2351) > pairs a symbol in a renamed file at its new path (#2107)
+  metadata:
+    created_at: 2026-12-21T16:00:45.432Z
+    updated_at: 2026-12-21T16:00:45.432Z
+    version: 1
+testing.testcasesketch.code-matcher-2351-pairs-an-operation-by-its-method-and-path:
+  id: c84be41b-96cf-4906-85cc-f3ae90dd0767
+  path: testing.testcasesketch.code-matcher-2351-pairs-an-operation-by-its-method-and-path
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: CodeMatcher (#2351) > pairs an operation by its method and path
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: CodeMatcher (#2351) > pairs an operation by its method and path
+  metadata:
+    created_at: 2026-12-21T16:00:49.250Z
+    updated_at: 2026-12-21T16:00:49.250Z
+    version: 1
+testing.testcasesketch.code-matcher-2351-pairs-an-update-with-what-it-updates-through-its-base:
+  id: ef9bf30c-8748-4738-9eed-a62eeb88af4b
+  path: testing.testcasesketch.code-matcher-2351-pairs-an-update-with-what-it-updates-through-its-base
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: CodeMatcher (#2351) > pairs an update with what it updates, through its base
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: CodeMatcher (#2351) > pairs an update with what it updates, through its base
+  metadata:
+    created_at: 2026-12-21T16:00:54.419Z
+    updated_at: 2026-12-21T16:00:54.419Z
+    version: 1
+testing.testcasesketch.code-matcher-2351-pairs-path-parameters-whatever-their-names-2274:
+  id: 285abdb2-40da-4478-9ae9-cbb41045be96
+  path: testing.testcasesketch.code-matcher-2351-pairs-path-parameters-whatever-their-names-2274
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: CodeMatcher (#2351) > pairs path parameters whatever their names (#2274)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: CodeMatcher (#2351) > pairs path parameters whatever their names (#2274)
+  metadata:
+    created_at: 2026-12-21T16:02:03.612Z
+    updated_at: 2026-12-21T16:02:03.612Z
+    version: 1
+testing.testcasesketch.code-matcher-2351-returns-every-element-of-the-tier-that-pairs-which-is-which-is-the-agents-to-read:
+  id: a71cf2bf-7a41-48fb-b142-8c3e547d3a89
+  path: testing.testcasesketch.code-matcher-2351-returns-every-element-of-the-tier-that-pairs-which-is-which-is-the-agents-to-read
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "CodeMatcher (#2351) > returns every element of the tier that pairs: which is which is the agent's to read"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: "CodeMatcher (#2351) > returns every element of the tier that pairs: which is which is the agent's to read"
+  metadata:
+    created_at: 2026-12-21T16:02:12.235Z
+    updated_at: 2026-12-21T16:02:12.235Z
+    version: 1
 testing.testcasesketch.codebase-extract-a-decide-item-whose-attribute-value-is-invalid-says-which-value-and-what-is-7d26d0ce:
   id: 42bea59c-824b-4076-a2ec-b51fa3160bb1
   path: testing.testcasesketch.codebase-extract-a-decide-item-whose-attribute-value-is-invalid-says-which-value-and-what-is-7d26d0ce
@@ -16811,6 +17513,24 @@ testing.testcasesketch.codebase-extract-folds-a-change-into-an-add-the-extractio
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.codebase-extract-follows-a-file-git-renamed-2107-pairs-the-element-with-its-symbol-at-the-new-path-9d2a32bf:
+  id: 13aef6ef-0dbd-4bc0-8da2-1251d51542d6
+  path: testing.testcasesketch.codebase-extract-follows-a-file-git-renamed-2107-pairs-the-element-with-its-symbol-at-the-new-path-9d2a32bf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract follows a file git renamed (#2107) > pairs the element with its symbol at the new path, never a candidate delete and a new card
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/matcher-pairing.test.ts
+        symbol: codebase_extract follows a file git renamed (#2107) > pairs the element with its symbol at the new path, never a candidate delete and a new card
+  metadata:
+    created_at: 2026-12-21T15:59:35.556Z
+    updated_at: 2026-12-21T15:59:35.556Z
     version: 1
 testing.testcasesketch.codebase-extract-hides-a-registration-only-behind-a-served-route-card-or-the-graphs-own-edge-from-8fa250a3:
   id: dcede9a7-81b3-4d51-bb31-3da5160d1533
@@ -21599,6 +22319,60 @@ testing.testcasesketch.codebase-tests-suggests-the-links-each-cases-imports-lead
   metadata:
     created_at: 2026-12-03T19:47:16.558Z
     updated_at: 2026-12-03T19:47:16.558Z
+    version: 1
+testing.testcasesketch.codebase-verify-api-through-the-one-matcher-2159-pairs-a-route-by-an-operations-second-location-and-d72179f3:
+  id: cffc016d-3d17-4142-85f8-7f484e443569
+  path: testing.testcasesketch.codebase-verify-api-through-the-one-matcher-2159-pairs-a-route-by-an-operations-second-location-and-d72179f3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify api through the one matcher (#2159) > pairs a route by an operation's second location, and reports it neither only in the code nor only in the model
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/analyzers/verify-engine-matcher.test.ts
+        symbol: codebase_verify api through the one matcher (#2159) > pairs a route by an operation's second location, and reports it neither only in the code nor only in the model
+  metadata:
+    created_at: 2026-12-21T15:59:14.802Z
+    updated_at: 2026-12-21T15:59:14.802Z
+    version: 1
+testing.testcasesketch.codebase-verify-api-through-the-one-matcher-2159-pairs-a-route-the-graph-reads-without-its-routers-442f8bf3:
+  id: e3817935-06d1-4de7-8158-fd71e77ca565
+  path: testing.testcasesketch.codebase-verify-api-through-the-one-matcher-2159-pairs-a-route-the-graph-reads-without-its-routers-442f8bf3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify api through the one matcher (#2159) > pairs a route the graph reads without its router's prefix, an empty path included (#2074)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/analyzers/verify-engine-matcher.test.ts
+        symbol: codebase_verify api through the one matcher (#2159) > pairs a route the graph reads without its router's prefix, an empty path included (#2074)
+  metadata:
+    created_at: 2026-12-21T15:59:19.447Z
+    updated_at: 2026-12-21T15:59:19.447Z
+    version: 1
+testing.testcasesketch.codebase-verify-api-through-the-one-matcher-2159-without-a-prefix-in-the-file-the-bare-route-stays-8637981b:
+  id: bccb298b-b4ac-49f0-907e-bcc6bfdf09c5
+  path: testing.testcasesketch.codebase-verify-api-through-the-one-matcher-2159-without-a-prefix-in-the-file-the-bare-route-stays-8637981b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify api through the one matcher (#2159) > without a prefix in the file, the bare route stays only in the code
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/analyzers/verify-engine-matcher.test.ts
+        symbol: codebase_verify api through the one matcher (#2159) > without a prefix in the file, the bare route stays only in the code
+  metadata:
+    created_at: 2026-12-21T15:59:23.818Z
+    updated_at: 2026-12-21T15:59:23.818Z
     version: 1
 testing.testcasesketch.codebase-verify-asks-to-wait-while-an-index-run-is-in-flight:
   id: 00c94d64-34c4-4af5-8f92-8efec7dced42
@@ -31346,6 +32120,78 @@ testing.testcasesketch.drs-yaml-layout-1246-round-trips-the-data:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.edge-and-facts-indexes-2425-a-jsx-call-between-tsx-files-counts-as-use-so-a-shared-component-846b35de:
+  id: 90b52396-7d21-48df-af3f-5968a8cadcb6
+  path: testing.testcasesketch.edge-and-facts-indexes-2425-a-jsx-call-between-tsx-files-counts-as-use-so-a-shared-component-846b35de
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "edge and facts indexes > #2425: a JSX call between .tsx files counts as use, so a shared component carries its users"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/cards.test.ts
+        symbol: "edge and facts indexes > #2425: a JSX call between .tsx files counts as use, so a shared component carries its users"
+  metadata:
+    created_at: 2026-12-21T23:35:33.332Z
+    updated_at: 2026-12-21T23:35:33.332Z
+    version: 1
+testing.testcasesketch.element-locations-2351-gives-a-location-in-a-renamed-file-at-the-new-path-with-where-it-came-from:
+  id: 141eec45-ee84-4393-b9e3-08a147a40207
+  path: testing.testcasesketch.element-locations-2351-gives-a-location-in-a-renamed-file-at-the-new-path-with-where-it-came-from
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: elementLocations (#2351) > gives a location in a renamed file at the new path, with where it came from
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: elementLocations (#2351) > gives a location in a renamed file at the new path, with where it came from
+  metadata:
+    created_at: 2026-12-21T16:02:23.339Z
+    updated_at: 2026-12-21T16:02:23.339Z
+    version: 1
+testing.testcasesketch.element-locations-2351-merges-the-base-elements-locations-after-the-elements-own:
+  id: 76f40381-a974-43df-b64a-bad1065e969b
+  path: testing.testcasesketch.element-locations-2351-merges-the-base-elements-locations-after-the-elements-own
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: elementLocations (#2351) > merges the base element's locations after the element's own
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: elementLocations (#2351) > merges the base element's locations after the element's own
+  metadata:
+    created_at: 2026-12-21T16:02:35.012Z
+    updated_at: 2026-12-21T16:02:35.012Z
+    version: 1
+testing.testcasesketch.element-locations-2351-reads-every-location-cleaned-never-only-the-first:
+  id: 2675a057-b7c0-4f8e-b499-094393e58bc9
+  path: testing.testcasesketch.element-locations-2351-reads-every-location-cleaned-never-only-the-first
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: elementLocations (#2351) > reads every location, cleaned, never only the first
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: elementLocations (#2351) > reads every location, cleaned, never only the first
+  metadata:
+    created_at: 2026-12-21T16:02:42.406Z
+    updated_at: 2026-12-21T16:02:42.406Z
+    version: 1
 testing.testcasesketch.element-type-renames-0-9-0-0-10-0-renames-elements-their-relationships-references-and-staged-changes:
   id: 2c221336-4b5f-44d8-9802-8e9736fdd182
   path: testing.testcasesketch.element-type-renames-0-9-0-0-10-0-renames-elements-their-relationships-references-and-staged-changes
@@ -34664,23 +35510,23 @@ testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-ho
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-hosted-models-962-status-validate-and-sync-8d29eea1:
-  id: e84eae83-a4ed-4157-baee-72e5007c0b0e
-  path: testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-hosted-models-962-status-validate-and-sync-8d29eea1
+testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-hosted-models-962-status-validate-and-sync-5c5ffae7:
+  id: ead33682-a9e7-4ae6-a3ea-0f3b1c151c87
+  path: testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-hosted-models-962-status-validate-and-sync-5c5ffae7
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: Farm Commands - JSON Output Format Support > adopting self-hosted models (#962) > status, validate and sync --auto-commit work on an adopted model outside the farm repository
+  name: Farm Commands - JSON Output Format Support > adopting self-hosted models (#962) > status, validate and sync work on an adopted model outside the farm repository
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/integration/farm-commands-json.test.ts
-        symbol: Farm Commands - JSON Output Format Support > adopting self-hosted models (#962) > status, validate and sync --auto-commit work on an adopted model outside the farm repository
+        symbol: Farm Commands - JSON Output Format Support > adopting self-hosted models (#962) > status, validate and sync work on an adopted model outside the farm repository
   metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
+    created_at: 2026-12-21T20:21:49.303Z
+    updated_at: 2026-12-21T20:21:49.303Z
     version: 1
 testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-add-does-not-warn-when-the-f1a541b1:
   id: f808b1de-a124-4b0d-b828-d4919e5647bd
@@ -34772,24 +35618,6 @@ testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-sync-auto-commit-reports-a-8c2fcaef:
-  id: 57ee2b8c-453e-484d-8666-6c9fdc48aab0
-  path: testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-sync-auto-commit-reports-a-8c2fcaef
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: "Farm Commands - JSON Output Format Support > error reporting (#971, #972) > farm sync --auto-commit reports a failed commit as a warning on stderr"
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/integration/farm-commands-json.test.ts
-        symbol: "Farm Commands - JSON Output Format Support > error reporting (#971, #972) > farm sync --auto-commit reports a failed commit as a warning on stderr"
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
 testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-sync-output-with-a-non-json-034e978f:
   id: 8388ead9-cf70-4e07-80a7-3c0617dc560f
   path: testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-sync-output-with-a-non-json-034e978f
@@ -34807,6 +35635,24 @@ testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-sync-stages-no-changeset-and-82ce1b9f:
+  id: abc144f8-9290-43cb-b627-4c94eeab22a8
+  path: testing.testcasesketch.farm-commands-json-output-format-support-error-reporting-971-972-farm-sync-stages-no-changeset-and-82ce1b9f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "Farm Commands - JSON Output Format Support > error reporting (#971, #972) > farm sync stages no changeset and names the codebase_extract to run (#2091)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/farm-commands-json.test.ts
+        symbol: "Farm Commands - JSON Output Format Support > error reporting (#971, #972) > farm sync stages no changeset and names the codebase_extract to run (#2091)"
+  metadata:
+    created_at: 2026-12-21T20:21:49.303Z
+    updated_at: 2026-12-21T20:21:49.303Z
     version: 1
 testing.testcasesketch.farm-commands-json-output-format-support-should-accept-a-sibling-codebase-path-outside-the-farm-1434c43f:
   id: 90608d6c-0dac-4fac-b84f-30311d8f769c
@@ -35456,6 +36302,24 @@ testing.testcasesketch.farm-platform-view-command-level-tests-should-report-miss
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.farm-sync-end-to-end-flow-should-accept-the-retired-auto-commit-option-and-say-it-does-nothing:
+  id: a3f06cd4-8b26-469c-abbc-bf71cfc8ca7e
+  path: testing.testcasesketch.farm-sync-end-to-end-flow-should-accept-the-retired-auto-commit-option-and-say-it-does-nothing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Farm Sync - End-to-End Flow > should accept the retired autoCommit option and say it does nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/farm-sync-e2e.test.ts
+        symbol: Farm Sync - End-to-End Flow > should accept the retired autoCommit option and say it does nothing
+  metadata:
+    created_at: 2026-12-21T20:21:49.303Z
+    updated_at: 2026-12-21T20:21:49.303Z
+    version: 1
 testing.testcasesketch.farm-sync-end-to-end-flow-should-detect-changes-after-second-sync:
   id: 854bc8fb-23b8-464e-9082-b81c5a543311
   path: testing.testcasesketch.farm-sync-end-to-end-flow-should-detect-changes-after-second-sync
@@ -35542,24 +36406,6 @@ testing.testcasesketch.farm-sync-end-to-end-flow-should-prevent-dry-runs-from-ad
     locations:
       - file: cli/tests/integration/farm-sync-e2e.test.ts
         symbol: Farm Sync - End-to-End Flow > should prevent dry runs from advancing lastSyncCommit
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
-testing.testcasesketch.farm-sync-end-to-end-flow-should-support-auto-commit-configuration-for-model-synchronization:
-  id: 9e2bece4-1170-4918-85ef-3cf15a301f69
-  path: testing.testcasesketch.farm-sync-end-to-end-flow-should-support-auto-commit-configuration-for-model-synchronization
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: Farm Sync - End-to-End Flow > should support autoCommit configuration for model synchronization
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/integration/farm-sync-e2e.test.ts
-        symbol: Farm Sync - End-to-End Flow > should support autoCommit configuration for model synchronization
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
@@ -35704,24 +36550,6 @@ testing.testcasesketch.farm-sync-engine-should-detect-no-changes-on-subsequent-s
     locations:
       - file: cli/tests/integration/farm-sync.test.ts
         symbol: FarmSyncEngine > should detect no changes on subsequent sync
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
-testing.testcasesketch.farm-sync-engine-should-generate-changeset-from-file-diff-and-mappings:
-  id: 0db02116-b97c-47d2-b73d-5496cf15fa05
-  path: testing.testcasesketch.farm-sync-engine-should-generate-changeset-from-file-diff-and-mappings
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: FarmSyncEngine > should generate changeset from file diff and mappings
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/integration/farm-sync.test.ts
-        symbol: FarmSyncEngine > should generate changeset from file diff and mappings
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
@@ -37017,6 +37845,96 @@ testing.testcasesketch.find-symbol-in-a-file-the-graph-holds-no-code-for-1965-sa
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.find-symbol-line-2138-reads-a-line-the-graph-returns-as-a-numeric-string:
+  id: fe401a2d-e3a0-4f4b-9f19-833b4340bb1d
+  path: testing.testcasesketch.find-symbol-line-2138-reads-a-line-the-graph-returns-as-a-numeric-string
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: findSymbol line (#2138) > reads a line the graph returns as a numeric string
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-path.test.ts
+        symbol: findSymbol line (#2138) > reads a line the graph returns as a numeric string
+  metadata:
+    created_at: 2026-12-21T19:32:48.571Z
+    updated_at: 2026-12-21T19:32:48.571Z
+    version: 1
+testing.testcasesketch.find-symbol-looks-a-route-up-by-its-route-key-2274-finds-a-parameterized-route-the-plan-spells-with:
+  id: d2e63784-6220-499f-8b1c-ab89f2af08e3
+  path: testing.testcasesketch.find-symbol-looks-a-route-up-by-its-route-key-2274-finds-a-parameterized-route-the-plan-spells-with
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: findSymbol looks a route up by its route key (#2274) > finds a parameterized route the plan spells with {}
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/matcher-verify.test.ts
+        symbol: findSymbol looks a route up by its route key (#2274) > finds a parameterized route the plan spells with {}
+  metadata:
+    created_at: 2026-12-21T16:03:33.944Z
+    updated_at: 2026-12-21T16:03:33.944Z
+    version: 1
+testing.testcasesketch.find-symbol-looks-a-route-up-by-its-route-key-2274-finds-a-route-read-without-its-routers-prefix-219963a3:
+  id: 85c692b1-5a94-4239-be98-d675ae7b9ed3
+  path: testing.testcasesketch.find-symbol-looks-a-route-up-by-its-route-key-2274-finds-a-route-read-without-its-routers-prefix-219963a3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: findSymbol looks a route up by its route key (#2274) > finds a route read without its router's prefix (#2159)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/matcher-verify.test.ts
+        symbol: findSymbol looks a route up by its route key (#2274) > finds a route read without its router's prefix (#2159)
+  metadata:
+    created_at: 2026-12-21T16:03:40.053Z
+    updated_at: 2026-12-21T16:03:40.053Z
+    version: 1
+testing.testcasesketch.find-symbol-looks-a-route-up-by-its-route-key-2274-finds-it-spelled-board-id-in-the-code-and-board-7ad5657c:
+  id: 338bac66-4576-4536-92c1-b09cf26ca61b
+  path: testing.testcasesketch.find-symbol-looks-a-route-up-by-its-route-key-2274-finds-it-spelled-board-id-in-the-code-and-board-7ad5657c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: findSymbol looks a route up by its route key (#2274) > finds it spelled :boardId in the code and {boardId} in the plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/matcher-verify.test.ts
+        symbol: findSymbol looks a route up by its route key (#2274) > finds it spelled :boardId in the code and {boardId} in the plan
+  metadata:
+    created_at: 2026-12-21T16:03:49.553Z
+    updated_at: 2026-12-21T16:03:49.553Z
+    version: 1
+testing.testcasesketch.find-symbol-looks-a-route-up-by-its-route-key-2274-says-elsewhere-when-only-another-file-serves-the-49706442:
+  id: 69f6a795-34bc-4d73-9834-93879a99797f
+  path: testing.testcasesketch.find-symbol-looks-a-route-up-by-its-route-key-2274-says-elsewhere-when-only-another-file-serves-the-49706442
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: findSymbol looks a route up by its route key (#2274) > says elsewhere when only another file serves the route
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/matcher-verify.test.ts
+        symbol: findSymbol looks a route up by its route key (#2274) > says elsewhere when only another file serves the route
+  metadata:
+    created_at: 2026-12-21T16:03:56.456Z
+    updated_at: 2026-12-21T16:03:56.456Z
     version: 1
 testing.testcasesketch.finding-every-dr-architect-claude-code-would-load-matches-the-frontmatter-name-in-subfolders-too-daa70587:
   id: c336cf6c-964d-439e-8d52-5ca4e1339317
@@ -41671,6 +42589,24 @@ testing.testcasesketch.layer-verify-1082-sorts-data-store-collections-into-match
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.leads-elements-sourced-to-a-changed-file-the-pr-leaves-alone-and-changed-files-no-element-35fe2002:
+  id: d5ed44a2-a931-4617-a074-e5b6387dae1e
+  path: testing.testcasesketch.leads-elements-sourced-to-a-changed-file-the-pr-leaves-alone-and-changed-files-no-element-35fe2002
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "leads: elements sourced to a changed file the PR leaves alone, and changed files no element references (#2389)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.test.mjs
+        symbol: "leads: elements sourced to a changed file the PR leaves alone, and changed files no element references (#2389)"
+  metadata:
+    created_at: 2026-12-21T22:52:24.119Z
+    updated_at: 2026-12-21T22:52:24.119Z
     version: 1
 testing.testcasesketch.legacy-viewer-reason-gives-the-start-up-sweeps-reason-for-keeping-a-viewer-or-unused-when-the-next-41de6977:
   id: 1934b526-f87e-499d-974b-cd82e0b6521a
@@ -55018,6 +55954,24 @@ testing.testcasesketch.reading-the-model-through-the-active-changeset-reloads-th
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.reason-for-2415-a-row-that-says-no-gives-its-reason-a-row-that-says-yes-or-none-gives-undefined:
+  id: 80c94c77-b31b-4c40-9148-b19383496b98
+  path: testing.testcasesketch.reason-for-2415-a-row-that-says-no-gives-its-reason-a-row-that-says-yes-or-none-gives-undefined
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reasonFor (#2415) a row that says no gives its reason; a row that says yes, or none, gives undefined
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/extraction-visibility-table.test.ts
+        symbol: "reasonFor (#2415): cards and verify cite the table's own reason > a row that says no gives its reason; a row that says yes, or none, gives undefined"
+  metadata:
+    created_at: 2026-12-21T22:52:24.119Z
+    updated_at: 2026-12-21T22:52:24.119Z
+    version: 1
 testing.testcasesketch.record-behind-does-not-count-a-commit-that-touches-only-drs-own-folders-landing-a-plan-commits-those:
   id: 0e580ef4-72b9-4b6c-b33a-a8afccd5a80e
   path: testing.testcasesketch.record-behind-does-not-count-a-commit-that-touches-only-drs-own-folders-landing-a-plan-commits-those
@@ -56836,6 +57790,42 @@ testing.testcasesketch.renamed-attribute-values-technology-node-node-type-spec-0
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.renamed-test-titles-2057-offers-the-near-titles-else-the-only-unpaired-one-beside-the-only-missing-fc2552a6:
+  id: 654094f7-d5a5-4a28-892f-970dafca829f
+  path: testing.testcasesketch.renamed-test-titles-2057-offers-the-near-titles-else-the-only-unpaired-one-beside-the-only-missing-fc2552a6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renamed test titles (#2057) > offers the near titles, else the only unpaired one beside the only missing sketch
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: renamed test titles (#2057) > offers the near titles, else the only unpaired one beside the only missing sketch
+  metadata:
+    created_at: 2026-12-21T16:02:46.584Z
+    updated_at: 2026-12-21T16:02:46.584Z
+    version: 1
+testing.testcasesketch.renamed-test-titles-2057-reads-a-reworded-tail-a-moved-suite-and-a-reworded-title-as-near:
+  id: 872e3ec7-79c3-4705-9eac-2090feaef955
+  path: testing.testcasesketch.renamed-test-titles-2057-reads-a-reworded-tail-a-moved-suite-and-a-reworded-title-as-near
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renamed test titles (#2057) > reads a reworded tail, a moved suite and a reworded title as near
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: renamed test titles (#2057) > reads a reworded tail, a moved suite and a reworded title as near
+  metadata:
+    created_at: 2026-12-21T16:02:54.879Z
+    updated_at: 2026-12-21T16:02:54.879Z
+    version: 1
 testing.testcasesketch.renumber-duplicate-sequences-gives-a-later-duplicate-the-next-unused-number-by-file-order:
   id: 81882a7f-79f9-48c1-9848-baa9743aed2b
   path: testing.testcasesketch.renumber-duplicate-sequences-gives-a-later-duplicate-the-next-unused-number-by-file-order
@@ -58167,6 +59157,96 @@ testing.testcasesketch.route-reach-says-when-every-edge-is-from-a-test-file-and-
   metadata:
     created_at: 2026-12-13T19:34:36.014Z
     updated_at: 2026-12-13T19:34:36.014Z
+    version: 1
+testing.testcasesketch.routes-2159-2274-answers-a-key-the-model-names-from-a-route-the-graph-has-the-other-direction-2274:
+  id: b5c35695-e7fc-4870-ae22-f2f184009041
+  path: testing.testcasesketch.routes-2159-2274-answers-a-key-the-model-names-from-a-route-the-graph-has-the-other-direction-2274
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "routes (#2159, #2274) > answers a key the model names from a route the graph has, the other direction (#2274)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: "routes (#2159, #2274) > answers a key the model names from a route the graph has, the other direction (#2274)"
+  metadata:
+    created_at: 2026-12-21T16:40:03.752Z
+    updated_at: 2026-12-21T16:40:03.752Z
+    version: 1
+testing.testcasesketch.routes-2159-2274-joins-a-prefix-to-a-route-path-an-empty-path-being-the-prefix-itself-2074:
+  id: 5387099e-5fde-4198-ab5e-93368f9f7456
+  path: testing.testcasesketch.routes-2159-2274-joins-a-prefix-to-a-route-path-an-empty-path-being-the-prefix-itself-2074
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "routes (#2159, #2274) > joins a prefix to a route path, an empty path being the prefix itself (#2074)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: "routes (#2159, #2274) > joins a prefix to a route path, an empty path being the prefix itself (#2074)"
+  metadata:
+    created_at: 2026-12-21T16:02:59.316Z
+    updated_at: 2026-12-21T16:02:59.316Z
+    version: 1
+testing.testcasesketch.routes-2159-2274-one-key-for-every-spelling-of-a-route:
+  id: b1b0e9cc-c5e0-41d4-a127-2c1b2275f0b9
+  path: testing.testcasesketch.routes-2159-2274-one-key-for-every-spelling-of-a-route
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "routes (#2159, #2274) > one key for every spelling of a route"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: "routes (#2159, #2274) > one key for every spelling of a route"
+  metadata:
+    created_at: 2026-12-21T16:03:04.817Z
+    updated_at: 2026-12-21T16:03:04.817Z
+    version: 1
+testing.testcasesketch.routes-2159-2274-reads-each-files-prefixes-once-and-an-unreadable-file-as-none:
+  id: ec0f23b5-f95e-4e05-952a-f57f1189166a
+  path: testing.testcasesketch.routes-2159-2274-reads-each-files-prefixes-once-and-an-unreadable-file-as-none
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "routes (#2159, #2274) > reads each file's prefixes once, and an unreadable file as none"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: "routes (#2159, #2274) > reads each file's prefixes once, and an unreadable file as none"
+  metadata:
+    created_at: 2026-12-21T16:40:03.752Z
+    updated_at: 2026-12-21T16:40:03.752Z
+    version: 1
+testing.testcasesketch.routes-2159-2274-reads-fast-api-and-flask-router-prefixes-from-a-file:
+  id: 8a24a2ea-1ed9-44df-8366-35f01e451cb7
+  path: testing.testcasesketch.routes-2159-2274-reads-fast-api-and-flask-router-prefixes-from-a-file
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "routes (#2159, #2274) > reads FastAPI and Flask router prefixes from a file"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: "routes (#2159, #2274) > reads FastAPI and Flask router prefixes from a file"
+  metadata:
+    created_at: 2026-12-21T16:03:09.705Z
+    updated_at: 2026-12-21T16:03:09.705Z
     version: 1
 testing.testcasesketch.routes-recorded-as-not-elements-and-hints-gives-a-hint-that-names-no-deprecated-command:
   id: 33a4951a-0229-4445-9546-484d951ef5c2
@@ -62366,6 +63446,24 @@ testing.testcasesketch.suggest-next-step-with-an-as-built-changeset-active-final
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.suggested-to-check-grouping-2403-groups-suggestions-by-rule-and-kind-counted-with-a-sample-instead-852d2a5d:
+  id: 99376467-8822-419c-952d-64a49aad613b
+  path: testing.testcasesketch.suggested-to-check-grouping-2403-groups-suggestions-by-rule-and-kind-counted-with-a-sample-instead-852d2a5d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: suggested_to_check grouping (#2403) groups suggestions by rule and kind, counted with a sample, instead of listing thousands
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-paging.test.ts
+        symbol: suggested_to_check grouping (#2403) > groups suggestions by rule and kind, counted with a sample, instead of listing thousands
+  metadata:
+    created_at: 2026-12-21T22:52:24.119Z
+    updated_at: 2026-12-21T22:52:24.119Z
+    version: 1
 testing.testcasesketch.suggested-updates-is-a-list-even-when-empty-1992-a-run-says-suggested-updates-total-0-and-list-fd7dd2e7:
   id: 1f16c182-863a-4eac-a1da-43020680dbd6
   path: testing.testcasesketch.suggested-updates-is-a-list-even-when-empty-1992-a-run-says-suggested-updates-total-0-and-list-fd7dd2e7
@@ -64201,6 +65299,114 @@ testing.testcasesketch.the-clis-decision-about-overlaps-the-report-gives-the-tru
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-compares-with-the-arms-baseline-on-the-same-06cc9474:
+  id: 4024ac5f-0bfa-4ecf-a4e2-9bfbc78e65f4
+  path: testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-compares-with-the-arms-baseline-on-the-same-06cc9474
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the codebase-memory version of an experiment (#2410) > compares with the arm's baseline on the same version; a named one on another version is allowed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the codebase-memory version of an experiment (#2410) > compares with the arm's baseline on the same version; a named one on another version is allowed
+  metadata:
+    created_at: 2026-12-21T23:03:18.982Z
+    updated_at: 2026-12-21T23:03:18.982Z
+    version: 1
+testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-is-compatible-when-the-versions-match-or-one-is-215fca46:
+  id: 89a6e133-c37a-4e27-a4e1-adbe6dacff16
+  path: testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-is-compatible-when-the-versions-match-or-one-is-215fca46
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the codebase-memory version of an experiment (#2410) > is compatible when the versions match or one is unknown
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the codebase-memory version of an experiment (#2410) > is compatible when the versions match or one is unknown
+  metadata:
+    created_at: 2026-12-21T23:03:18.981Z
+    updated_at: 2026-12-21T23:03:18.981Z
+    version: 1
+testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-lists-the-version-and-drops-a-ref-that-only-08b258f6:
+  id: 621511e3-2f04-423b-8b8c-6954d30e1bcb
+  path: testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-lists-the-version-and-drops-a-ref-that-only-08b258f6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the codebase-memory version of an experiment (#2410) > lists the version and drops a ref that only abbreviates the commit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the codebase-memory version of an experiment (#2410) > lists the version and drops a ref that only abbreviates the commit
+  metadata:
+    created_at: 2026-12-21T23:03:18.982Z
+    updated_at: 2026-12-21T23:03:18.982Z
+    version: 1
+testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-picks-a-baseline-recorded-later-on-the-f20eeb7e:
+  id: 95684d04-35fd-40c1-abaa-873f89e8bdb4
+  path: testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-picks-a-baseline-recorded-later-on-the-f20eeb7e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the codebase-memory version of an experiment (#2410) > picks a baseline recorded later on the experiment's version, before an unmarked run made earlier
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the codebase-memory version of an experiment (#2410) > picks a baseline recorded later on the experiment's version, before an unmarked run made earlier
+  metadata:
+    created_at: 2026-12-21T23:03:18.981Z
+    updated_at: 2026-12-21T23:03:18.981Z
+    version: 1
+testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-picks-the-earliest-complete-baseline-on-the-0990b20e:
+  id: 6eeafe46-ae61-4df0-928c-1e808c245da6
+  path: testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-picks-the-earliest-complete-baseline-on-the-0990b20e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the codebase-memory version of an experiment (#2410) > picks the earliest complete baseline on the experiment's version, never one on another version
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the codebase-memory version of an experiment (#2410) > picks the earliest complete baseline on the experiment's version, never one on another version
+  metadata:
+    created_at: 2026-12-21T23:03:18.981Z
+    updated_at: 2026-12-21T23:03:18.981Z
+    version: 1
+testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-reads-the-version-from-codebase-memory-mcp-version:
+  id: 167189fb-1291-4f16-adc6-95dd9faf9c22
+  path: testing.testcasesketch.the-codebase-memory-version-of-an-experiment-2410-reads-the-version-from-codebase-memory-mcp-version
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the codebase-memory version of an experiment (#2410) > reads the version from `codebase-memory-mcp --version`
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/classify-eval-comparison.test.ts
+        symbol: the codebase-memory version of an experiment (#2410) > reads the version from `codebase-memory-mcp --version`
+  metadata:
+    created_at: 2026-12-21T23:03:18.981Z
+    updated_at: 2026-12-21T23:03:18.981Z
     version: 1
 testing.testcasesketch.the-commands-list-json-gives-the-same-list-without-tokens:
   id: 8c385564-75fd-4849-8a5f-9319dfed41f2
@@ -67172,6 +68378,24 @@ testing.testcasesketch.two-branches-extending-one-staged-changeset-1705-reads-an
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.unreferenced-planned-adds-with-updates-2070-lists-an-update-with-no-source-file-not-one-that-has-it-5d4ad2bc:
+  id: ca177447-ade0-4e49-a75f-e01afe4da4bf
+  path: testing.testcasesketch.unreferenced-planned-adds-with-updates-2070-lists-an-update-with-no-source-file-not-one-that-has-it-5d4ad2bc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: unreferencedPlannedAdds with updates (#2070) > lists an update with no source file, not one that has it or an intent element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/unreferenced-updates.test.ts
+        symbol: unreferencedPlannedAdds with updates (#2070) > lists an update with no source file, not one that has it or an intent element
+  metadata:
+    created_at: 2026-12-21T18:58:38.406Z
+    updated_at: 2026-12-21T18:58:38.406Z
+    version: 1
 testing.testcasesketch.unverifiable-classification-does-not-take-a-chained-call-for-a-header-and-finds-a-header-with-24a87268:
   id: e94f0117-e49d-4632-b924-b237e9594160
   path: testing.testcasesketch.unverifiable-classification-does-not-take-a-chained-call-for-a-header-and-finds-a-header-with-24a87268
@@ -69079,6 +70303,78 @@ testing.testcasesketch.verify-against-code-for-a-change-the-code-graph-cant-read
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-keeps-a-hook-links-call-path-when-one-is-2f6d6a17:
+  id: 77df87d7-45cd-428e-a930-ab308bdafc4d
+  path: testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-keeps-a-hook-links-call-path-when-one-is-2f6d6a17
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: verifyAgainstCode for links the code graph can't see (#2102) > keeps a hook link's call path when one is found
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: verifyAgainstCode for links the code graph can't see (#2102) > keeps a hook link's call path when one is found
+  metadata:
+    created_at: 2026-12-21T18:42:39.419Z
+    updated_at: 2026-12-21T18:42:39.419Z
+    version: 1
+testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-lists-a-link-no-code-edge-maps-to-as-not-a481a152:
+  id: 0eef32a5-8214-4b53-b452-39efd7a9f82b
+  path: testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-lists-a-link-no-code-edge-maps-to-as-not-a481a152
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: verifyAgainstCode for links the code graph can't see (#2102) > lists a link no code edge maps to as not checked, not as reach none
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: verifyAgainstCode for links the code graph can't see (#2102) > lists a link no code edge maps to as not checked, not as reach none
+  metadata:
+    created_at: 2026-12-21T18:42:39.419Z
+    updated_at: 2026-12-21T18:42:39.419Z
+    version: 1
+testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-marks-a-link-to-a-hook-not-checked-when-599860c8:
+  id: 9db3c429-c2e2-4bca-b2b6-b7d2ee978b53
+  path: testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-marks-a-link-to-a-hook-not-checked-when-599860c8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: verifyAgainstCode for links the code graph can't see (#2102) > marks a link to a hook not checked when no call path is found, since the graph holds no calls to hooks
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: verifyAgainstCode for links the code graph can't see (#2102) > marks a link to a hook not checked when no call path is found, since the graph holds no calls to hooks
+  metadata:
+    created_at: 2026-12-21T18:42:39.419Z
+    updated_at: 2026-12-21T18:42:39.419Z
+    version: 1
+testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-still-probes-a-link-only-a-call-suggests-c2a7f8dd:
+  id: b0b79bee-4702-4f50-a08c-ad71b4ef68b6
+  path: testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-still-probes-a-link-only-a-call-suggests-c2a7f8dd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: verifyAgainstCode for links the code graph can't see (#2102) > still probes a link only a call suggests, and reads a found path as evidence
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: verifyAgainstCode for links the code graph can't see (#2102) > still probes a link only a call suggests, and reads a found path as evidence
+  metadata:
+    created_at: 2026-12-21T18:42:39.419Z
+    updated_at: 2026-12-21T18:42:39.419Z
     version: 1
 testing.testcasesketch.verify-against-code-with-test-sketches-1684-lists-every-sketch-as-not-checked-when-the-analyzer-4e3ad3e0:
   id: 3331ab91-d21e-4223-8dd4-4d3c8383d78e

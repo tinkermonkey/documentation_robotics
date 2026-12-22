@@ -57,6 +57,11 @@ function fakeGraph(overrides: Partial<{ handles: boolean }> = {}): CardGraph & {
     [`${P}.src.test.java.owner.OwnerTests`]: "class OwnerTests {",
   };
   const rows: Array<[RegExp, unknown[][]]> = [
+    [/CALLS\]->\(b\) WHERE a\.file_path ENDS WITH/, [
+      ["src/ui/ResultTile.tsx", `${P}.src.ui.ImageTile`, "src/ui/ImageTile.tsx", `${P}.src.ui.ResultTile`],
+      ["src/ui/BaseBand.tsx", `${P}.src.ui.ImageTile`, "src/ui/ImageTile.tsx", `${P}.src.ui.BaseBand`],
+      ["src/ui/BaseBand.ts", `${P}.src.ui.ImageTile`, "src/ui/ImageTile.tsx", `${P}.src.ui.helper`],
+    ]],
     [/CALLS\]->/, [[`${OWNER}.showOwner`, `${P}.src.main.java.owner.OwnerRepository.findById`]]],
     [/IMPORTS\]->\(b\) RETURN a\.file_path, b\.qualified_name/, [[FILE, `${P}.src.main.java.owner.Owner`, "src/main/java/owner/Owner.java"]]],
     [/IMPORTS\]->\(b\) RETURN a\.file_path, b\.file_path/, [["src/main/java/other/A.java", FILE], ["src/main/java/other/B.java", FILE], [FILE, FILE]]],
@@ -162,6 +167,13 @@ describe("edge and facts indexes", () => {
     });
     expect(factsFor(idx, OWNER, FILE).methods).toBe(2);
     expect(factsFor(idx, `${P}.src.main.java.owner.Owner`, null)).toMatchObject({ decorator_names: ["Entity", "Table"], file_importers: 0, usage_files: 1 });
+  });
+
+  it("#2425: a JSX call between .tsx files counts as use, so a shared component carries its users", async () => {
+    const idx = await buildFactsIndex(fakeGraph());
+    const facts = factsFor(idx, `${P}.src.ui.ImageTile`, "src/ui/ImageTile.tsx");
+    expect(facts.usage_files).toBe(2);
+    expect(facts.used_by?.map((u) => u.file).sort()).toEqual(["src/ui/BaseBand.tsx", "src/ui/ResultTile.tsx"]);
   });
 
   it("decoratorName strips the @, arguments and comments", () => {

@@ -13,6 +13,7 @@ import type { Model } from "../core/model.js";
 import { relationshipEndLayer, type Relationship } from "../core/relationships.js";
 import { relationshipNotInDeclaredSpec } from "../core/declared-spec.js";
 import { cardinalityLimits, effectiveCardinality } from "../core/cardinality.js";
+import { explainRuleText, loadSpecRuleText, type SpecRuleText } from "../core/spec-rule-text.js";
 import { fileURLToPath } from "url";
 import path from "path";
 import { readFile } from "../utils/file-io.js";
@@ -74,6 +75,8 @@ export interface RelationshipSchema {
 export class RelationshipValidator {
   private schemasDir: string;
   private relationshipSchemas: Map<string, RelationshipSchema> = new Map();
+  /** The spec's words for a broken rule (#2363), read once with the schemas. */
+  private ruleText: SpecRuleText | undefined;
 
   constructor() {
     const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -85,6 +88,7 @@ export class RelationshipValidator {
    */
   async initialize(): Promise<void> {
     await this.loadRelationshipSchemas();
+    this.ruleText = await loadSpecRuleText(this.schemasDir).catch(() => undefined);
   }
 
   /**
@@ -338,7 +342,8 @@ export class RelationshipValidator {
         elementId: relationship.source,
         message:
           `No schema found for relationship: ${relationship.source} --[${relationship.predicate}]--> ${relationship.target} ` +
-          `(${sourceLayer}.${sourceType} --[${relationship.predicate}]--> ${targetLayer}.${targetType})`,
+          `(${sourceLayer}.${sourceType} --[${relationship.predicate}]--> ${targetLayer}.${targetType}). ` +
+          explainRuleText(this.ruleText, { kind: "triple", sourceSpec: sourceSpecId, predicate: relationship.predicate, targetSpec: targetSpecId }),
       });
       return errors;
     }
@@ -420,6 +425,18 @@ export class RelationshipValidator {
       via ? ` (the catalog's ${via.sourceSpec} --[${via.predicate}]--> ${via.targetSpec} sets it)` : "";
     const viaTarget = entryOf(limits?.targetVia);
     const viaSource = entryOf(limits?.sourceVia);
+    // The spec's words for the rule and the question of how the pattern should be modelled (#2363).
+    const explain = (holder?: { source: string; target: string }) =>
+      " " +
+      explainRuleText(this.ruleText, {
+        kind: "cardinality",
+        sourceSpec: sourceSpecId,
+        predicate: relationship.predicate,
+        targetSpec: targetSpecId,
+        ...(holder ? { holder: { ...holder, predicate: relationship.predicate } } : {}),
+      });
+    const targetHolder = relationshipsByTarget.get(relationship.target)?.find((r) => r.predicate === relationship.predicate && r.source !== relationship.source);
+    const sourceHolder = relationshipsBySource.get(relationship.source)?.find((r) => r.predicate === relationship.predicate && r.target !== relationship.target);
 
     // Count OTHER relationships for this predicate from source and to target
     // (excluding the current relationship to get accurate violation detection)
@@ -449,7 +466,7 @@ export class RelationshipValidator {
           errors.push({
             layer: relationship.layer,
             elementId: relationship.source,
-            message: `Cardinality violation: '${relationship.predicate}' has cardinality 'one-to-one', but source '${relationship.source}' already has this relationship${viaSource}`,
+            message: `Cardinality violation: '${relationship.predicate}' has cardinality 'one-to-one', but source '${relationship.source}' already has this relationship${viaSource}.${explain(sourceHolder)}`,
           });
         }
         // Target can be involved in at most 1 such relationship
@@ -457,7 +474,7 @@ export class RelationshipValidator {
           errors.push({
             layer: relationship.layer,
             elementId: relationship.target,
-            message: `Cardinality violation: '${relationship.predicate}' has cardinality 'one-to-one', but target '${relationship.target}' is already involved in this relationship${viaTarget}`,
+            message: `Cardinality violation: '${relationship.predicate}' has cardinality 'one-to-one', but target '${relationship.target}' is already involved in this relationship${viaTarget}.${explain(targetHolder)}`,
           });
         }
         break;
@@ -471,7 +488,7 @@ export class RelationshipValidator {
           errors.push({
             layer: relationship.layer,
             elementId: relationship.target,
-            message: `Cardinality violation: '${relationship.predicate}' has cardinality 'one-to-many', but target '${relationship.target}' already has this relationship${viaTarget}`,
+            message: `Cardinality violation: '${relationship.predicate}' has cardinality 'one-to-many', but target '${relationship.target}' already has this relationship${viaTarget}.${explain(targetHolder)}`,
           });
         }
         break;
@@ -485,7 +502,7 @@ export class RelationshipValidator {
           errors.push({
             layer: relationship.layer,
             elementId: relationship.source,
-            message: `Cardinality violation: '${relationship.predicate}' has cardinality 'many-to-one', but source '${relationship.source}' already has this relationship${viaSource}`,
+            message: `Cardinality violation: '${relationship.predicate}' has cardinality 'many-to-one', but source '${relationship.source}' already has this relationship${viaSource}.${explain(sourceHolder)}`,
           });
         }
         break;

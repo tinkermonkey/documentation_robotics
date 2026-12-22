@@ -36,20 +36,15 @@
  */
 
 import { MappingLoader } from "../analyzers/mapping-loader.js";
-import { relationshipFor } from "../analyzers/edge-relationships.js";
+import { edgePreferences, relationshipFor } from "../analyzers/edge-relationships.js";
 import { tier0RulesFrom, type Tier0Rule } from "../analyzers/tier0-rules.js";
 import type { AnalyzerEdgeMapping, AnalyzerNodeMapping } from "../analyzers/types.js";
-import { getValidRelationships } from "../generated/relationship-index.js";
+import { getValidRelationships, RELATIONSHIPS } from "../generated/relationship-index.js";
+import { NODE_TYPES } from "../generated/node-types.js";
 import type { SourceReference } from "../types/source-reference.js";
 
 /** Layers that state intent; no code says why the system exists. */
 const NEVER_OBSERVABLE_LAYERS = new Set(["motivation", "business", "product"]);
-
-/**
- * Files whose planned test cases are not compared yet: JS/TS test cases. Extraction does stage
- * them (cards/test-cases.ts); only planned ones are left unverifiable, pending a decision.
- */
-const NO_TEST_CARDS = /\.[cm]?[jt]sx?$/;
 
 /** A Route's symbol: `GET /owners/{id}` or CBM's `__route__GET__/owners/{id}`. */
 const ROUTE_SYMBOL = /^(?:__route__[A-Z]+__\/|[A-Z]+ \/)/;
@@ -82,7 +77,20 @@ const EDGE_LABELS: Record<string, { oneEndOf: string[]; why: string }> = {
  * technology elements of a Kubernetes Service and the workloads it selects: neither can make a
  * link between two application elements, whatever the catalog holds between their types (#2076).
  */
-const EDGE_ENDPOINTS: Record<string, { from?: (element: ObservedElement) => boolean; to?: (element: ObservedElement) => boolean; why: string }> = {
+const EDGE_ENDPOINTS: Record<
+  string,
+  { from?: (element: ObservedElement) => boolean; to?: (element: ObservedElement) => boolean; pair?: (from: ObservedElement, to: ObservedElement) => boolean; why: string }
+> = {
+  // A frontend file reaches a route over HTTP (HTTP_CALLS), which maps `serves` and `tests`: it can't
+  // CALL the handler that serves it, so no call makes a ux element act on an api.operation (#2068).
+  CALLS: {
+    pair: (from, to) => !(from.layer === "ux" && to.layer === "api" && to.type === "operation"),
+    why: "links code that calls code, and a ux element reaches an api.operation over HTTP, never by a call",
+  },
+  CALL_REFERENCE: {
+    pair: (from, to) => !(from.layer === "ux" && to.layer === "api" && to.type === "operation"),
+    why: "links code that calls code, and a ux element reaches an api.operation over HTTP, never by a call",
+  },
   DEFINES_METHOD: {
     to: (element) => {
       const symbols = sourceLocations(element)
@@ -103,17 +111,31 @@ const EDGE_ENDPOINTS: Record<string, { from?: (element: ObservedElement) => bool
   },
 };
 
+/** The CBM edges that are calls: what a call only suggests is read from their mapping (#2076, #2068). */
+const CALL_EDGES = ["CALLS", "CALL_REFERENCE"];
+
 /**
- * Predicates extraction gives a CALLS edge only by reading it as what the callee is for (a call out
- * of a service is the callee `realizes` the service; the callee `serves` its caller): the call is
- * evidence, the link is a judgement.
+ * The predicates a call only suggests, read from the edge mapping: the call edge's inverted
+ * preferences. A call literally says the caller depends on, uses or triggers the callee, so a link
+ * of that kind with no call behind it is missing; it says nothing of what the callee is *for*. The
+ * mapping reads a call out of a service as the callee realizing the service, or serving its caller,
+ * by inverting the edge: a judgement, so a link of that kind no call backs is for the agent to check.
  */
-const CALL_INFERRED_PREDICATES = new Set(["realizes", "serves"]);
+function callInferredPredicates(edgeMappings: AnalyzerEdgeMapping[]): Set<string> {
+  const inferred = new Set<string>();
+  for (const m of edgeMappings) {
+    if (!CALL_EDGES.includes(m.cbm_edge)) continue;
+    for (const p of edgePreferences(m)) if (p.invert) inferred.add(p.predicate);
+  }
+  return inferred;
+}
 
 /** What an element looks like to the observability check. */
 export interface ObservedElement {
   layer: string;
   type: string;
+  /** A planned change's operation: an update's name and type are never written by extraction (#2112). */
+  op?: string;
   attributes?: Record<string, unknown>;
   sourceReference?: SourceReference;
 }
@@ -127,6 +149,30 @@ export interface ObservabilityVerdict {
    * planned with no source fields): the build may still have it under another name.
    */
   unlocated?: true;
+  /**
+   * A relationship only a call suggests (what the callee is for): no code edge is missing from the
+   * mapping, the build just has no such call. A call path in the code graph is still evidence for it.
+   */
+  inferredFromCall?: true;
+}
+
+/**
+ * One row of the table of what extraction can see (#2353). The table has a row for every spec element
+ * type, every relationship predicate and every field of every type; a test fails when one is missing.
+ * The verdicts `element`, `relationship` and `field` give are the same rows read for one element.
+ */
+export interface ExtractionVisibilityRow {
+  kind: "type" | "predicate" | "field";
+  /** `layer.type`, a predicate, or `layer.type#field` (`name`, `type`, `description`, `attributes.<name>`). */
+  key: string;
+  /** Whether extraction can produce it, at least for some element or link of the kind. */
+  observable: boolean;
+  /** What makes it visible: producers for a type, code edges for a predicate. */
+  via: string[];
+  /** Why not, when it is not. Always present when `observable` is false. */
+  reason?: string;
+  /** A predicate seen only as a guess from a call: listed for the agent to check, never missing. */
+  inferredFromCall?: true;
 }
 
 /** One way extraction produces an element type. */
@@ -171,6 +217,7 @@ export class ExtractionCoverage {
   private readonly filled = new Map<string, Set<string>>();
   private readonly edgeMappings: AnalyzerEdgeMapping[];
   private readonly hasTriple: (id: string) => boolean;
+  private readonly callInferred: Set<string>;
   private readonly tripleCache = new Map<string, Array<{ edge: string; inverted: boolean }>>();
 
   constructor(input: ExtractionCoverageInput) {
@@ -218,9 +265,104 @@ export class ExtractionCoverage {
       }
     }
     for (const [type, facts] of Object.entries(CODE_FACTS)) fill(type, facts);
+    this.callInferred = callInferredPredicates(input.edgeMappings);
     this.edgeMappings = input.edgeMappings.filter(
       (m) => m.usage === "verification_and_mapping" && (!EDGE_LABELS[m.cbm_edge] || EDGE_LABELS[m.cbm_edge].oneEndOf.some((l) => labels.has(l)))
     );
+  }
+
+  /**
+   * The table of what extraction can see: a row for every spec element type, every relationship
+   * predicate in the catalog and every field of every type. Built from the analyzer's mapping and the
+   * spec, so a new type, predicate or attribute gets a row (and a reason when it has no way in) without
+   * anyone listing it by hand.
+   */
+  visibilityTable(): ExtractionVisibilityRow[] {
+    const rows: ExtractionVisibilityRow[] = [];
+    for (const [id, info] of NODE_TYPES) {
+      const [layer, type] = [info.layer, info.type];
+      const verdict = this.element({ layer, type, attributes: { http_method: "GET" } });
+      const producers = [...(this.producers.get(id) ?? []), ...(this.wildcardLayers.get(layer) ?? [])];
+      rows.push({
+        kind: "type",
+        key: id,
+        observable: producers.length > 0 && !NEVER_OBSERVABLE_LAYERS.has(layer),
+        via: NEVER_OBSERVABLE_LAYERS.has(layer) ? [] : producers.map((p) => p.via),
+        ...(verdict.observable ? {} : { reason: verdict.reason ?? "extraction produces none" }),
+      });
+      for (const field of ["name", "type", "description", ...[...info.requiredAttributes, ...info.optionalAttributes].map((a) => `attributes.${a}`)]) {
+        const seen = this.field({ layer, type }, field);
+        rows.push({
+          kind: "field",
+          key: `${id}#${field}`,
+          observable: seen,
+          via: seen ? [`${this.analyzer} mapping`] : [],
+          ...(seen
+            ? {}
+            : {
+                reason:
+                  field === "description"
+                    ? "extraction never writes a description: it is the author's reading"
+                    : `the ${this.analyzer} mapping fills no ${field} for ${id}`,
+              }),
+        });
+      }
+    }
+    const byPredicate = new Map<string, Array<{ source: string; destination: string }>>();
+    for (const r of RELATIONSHIPS) {
+      const list = byPredicate.get(r.predicate) ?? [];
+      list.push({ source: r.sourceSpecNodeId, destination: r.destinationSpecNodeId });
+      byPredicate.set(r.predicate, list);
+    }
+    const parts = (id: string): ObservedElement => {
+      const [layer, type] = id.split(".");
+      return { layer, type };
+    };
+    for (const [predicate, triples] of [...byPredicate].sort(([a], [b]) => a.localeCompare(b))) {
+      const via = new Set<string>();
+      let inferred = 0;
+      let seen = 0;
+      for (const t of triples) {
+        const [source, target] = [parts(t.source), parts(t.destination)];
+        const verdict = this.relationship(source, predicate, target);
+        if (verdict.observable) seen++;
+        else if (verdict.inferredFromCall) inferred++;
+        const key = `${t.source}|${predicate}|${t.destination}`;
+        for (const { edge } of this.tripleCache.get(key) ?? []) via.add(edge);
+      }
+      rows.push({
+        kind: "predicate",
+        key: predicate,
+        observable: seen > 0,
+        via: [...via].sort(),
+        ...(seen > 0
+          ? {}
+          : inferred > 0
+            ? {
+                inferredFromCall: true as const,
+                reason: `a call only suggests ${predicate} (what the callee is for): listed for the agent to check in the code`,
+              }
+            : { reason: `the ${this.analyzer} edge mapping turns no code edge into ${predicate}` }),
+      });
+    }
+    return rows;
+  }
+
+  private tableCache?: Map<string, ExtractionVisibilityRow>;
+
+  /**
+   * The visibility-table row for a key (`layer.type`, `layer.type#field`, or a predicate), or undefined.
+   * Cards and verify notes cite its reason, so the words for what extraction can't see are the table's own (#2415).
+   */
+  row(key: string): ExtractionVisibilityRow | undefined {
+    this.tableCache ??= new Map(this.visibilityTable().map((r) => [r.key, r]));
+    return this.tableCache.get(key);
+  }
+
+  /** The table's reason a row says "no", or undefined when the row says yes or there is none. */
+  reasonFor(key: string): string | undefined {
+    const row = this.row(key);
+    return row && !row.observable ? row.reason : undefined;
   }
 
   /** Element types extraction can produce at all (`layer.type`), sorted. */
@@ -229,10 +371,10 @@ export class ExtractionCoverage {
   }
 
   /**
-   * Whether extraction could produce this element. `codeFiles` are the files the build was
-   * extracted from; they stand in for the element's own source file when it names none.
+   * Whether extraction could produce this element. The second argument (the build's files) is
+   * kept for callers and no longer read: a test case in any file is observable.
    */
-  element(element: ObservedElement, codeFiles: string[] = []): ObservabilityVerdict {
+  element(element: ObservedElement, _codeFiles: string[] = []): ObservabilityVerdict {
     const type = `${element.layer}.${element.type}`;
     if (NEVER_OBSERVABLE_LAYERS.has(element.layer)) {
       return { observable: false, reason: `extraction does not read intent (${element.layer}) from code` };
@@ -243,16 +385,6 @@ export class ExtractionCoverage {
     }
 
     const locations = sourceLocations(element);
-    const files = locations.length > 0 ? locations.map((l) => l.file) : codeFiles;
-    if (element.layer === "testing" && files.length > 0 && files.every((f) => NO_TEST_CARDS.test(f))) {
-      return {
-        observable: false,
-        reason:
-          "JavaScript and TypeScript test cases come only from extraction's own test-case cards (one per it() / test() " +
-          "call, which it stages itself), and planned ones are not compared with them yet",
-      };
-    }
-
     const unlocated = isUnlocatedOperation(element, locations);
     const possible = producers.filter((p) => {
       if (p.file && locations.length > 0 && !locations.some((l) => p.file!.test(l.file))) return false;
@@ -279,10 +411,12 @@ export class ExtractionCoverage {
   /**
    * Whether extraction writes this field of an element of this type: the name and type, the
    * attributes the node mapping fills, and the code facts it reads (an operation's method and
-   * path). Never the description, which comes from a docstring at most, or other attributes.
+   * path). Never the description, which comes from a docstring at most, or other attributes. For
+   * an update of an element the model already has, never the name or type either: extraction names
+   * what it adds and leaves an existing element's name alone (#2112).
    */
   field(element: ObservedElement, field: string): boolean {
-    if (field === "name" || field === "type") return true;
+    if (field === "name" || field === "type") return element.op !== "update";
     if (!field.startsWith("attributes.")) return false;
     return this.filled.get(`${element.layer}.${element.type}`)?.has(field.slice("attributes.".length)) ?? false;
   }
@@ -315,7 +449,8 @@ export class ExtractionCoverage {
     }
     const possible = edges.filter(({ edge, inverted }) => {
       const ends = EDGE_ENDPOINTS[edge];
-      return (!ends?.from || ends.from(inverted ? target : source)) && (!ends?.to || ends.to(inverted ? source : target));
+      const [cbmFrom, cbmTo] = inverted ? [target, source] : [source, target];
+      return (!ends?.from || ends.from(cbmFrom)) && (!ends?.to || ends.to(cbmTo)) && (!ends?.pair || ends.pair(cbmFrom, cbmTo));
     });
     if (possible.length === 0) {
       return {
@@ -326,9 +461,10 @@ export class ExtractionCoverage {
     // What a call only suggests (a call out of a service is read as the callee realizing it) is a
     // judgement about what the code is for: a link between two built elements that no such call
     // backs was never something extraction could have seen, so it is for the agent to check (#2076).
-    if (possible.every(({ edge }) => edge === "CALLS" && CALL_INFERRED_PREDICATES.has(predicate))) {
+    if (possible.every(({ edge }) => CALL_EDGES.includes(edge) && this.callInferred.has(predicate))) {
       return {
         observable: false,
+        inferredFromCall: true,
         reason:
           `extraction reads ${sourceType} ${predicate} ${targetType} only as a guess from a call (what the callee is for), and the build has ` +
           `no such call between the two: this link is a judgement of what the code is for, not something it could see. Read the code to confirm it, or unstage it`,

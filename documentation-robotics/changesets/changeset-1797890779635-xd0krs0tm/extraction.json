@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797890779635-xd0krs0tm",
+  "changesetName": "extract-f73f3fd..4780354",
+  "gitHead": "4780354105e2c4529449207ba2951bb876db6750",
+  "since": "origin/main",
+  "base": "f73f3fd8c8434c94f6628d302a276fbca0827d28",
+  "layers": null,
+  "writtenAt": "2026-12-21T22:06:55.445Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.extraction-coverage-visibility-table",
+      "file": "cli/src/core/extraction-observability.ts",
+      "symbol": "ExtractionCoverage.visibilityTable",
+      "name": "ExtractionCoverage.visibilityTable",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.explain-rule",
+      "file": "cli/src/core/spec-rule-text.ts",
+      "symbol": "explainRule",
+      "name": "explainRule",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.explain-rule-text",
+      "file": "cli/src/core/spec-rule-text.ts",
+      "symbol": "explainRuleText",
+      "name": "explainRuleText",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.load-spec-rule-text",
+      "file": "cli/src/core/spec-rule-text.ts",
+      "symbol": "loadSpecRuleText",
+      "name": "loadSpecRuleText",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.extraction-visibility-row",
+      "file": "cli/src/core/extraction-observability.ts",
+      "symbol": "ExtractionVisibilityRow",
+      "name": "ExtractionVisibilityRow",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.broken-rule",
+      "file": "cli/src/core/spec-rule-text.ts",
+      "symbol": "BrokenRule",
+      "name": "BrokenRule",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.spec-rule-text",
+      "file": "cli/src/core/spec-rule-text.ts",
+      "symbol": "SpecRuleText",
+      "name": "SpecRuleText",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.explain-rule::accesses::data-model.objectschema.broken-rule",
+    "application.applicationfunction.explain-rule::accesses::data-model.objectschema.spec-rule-text",
+    "application.applicationfunction.explain-rule-text::accesses::data-model.objectschema.broken-rule",
+    "application.applicationfunction.explain-rule-text::accesses::data-model.objectschema.spec-rule-text",
+    "application.applicationfunction.explain-rule-text::depends-on::application.applicationfunction.explain-rule",
+    "application.applicationfunction.extraction-coverage-visibility-table::accesses::data-model.objectschema.extraction-visibility-row",
+    "application.applicationfunction.load-spec-rule-text::accesses::data-model.objectschema.spec-rule-text",
+    "application.applicationfunction.plan-relationship-batch::depends-on::application.applicationfunction.explain-rule",
+    "application.applicationfunction.plan-relationship-batch::depends-on::application.applicationfunction.load-spec-rule-text",
+    "application.applicationfunction.relationship-validator-initialize::depends-on::application.applicationfunction.load-spec-rule-text",
+    "application.applicationfunction.verify-against-code::accesses::application.dataobject.extraction-coverage"
+  ],
+  "suggestedDeletes": []
+}

@@ -210,6 +210,21 @@ motivation.requirement.a-paged-code-graph-read-comes-from-one-index:
     created_at: 2026-12-13T20:38:20.889Z
     updated_at: 2026-12-13T20:38:20.889Z
     version: 1
+motivation.requirement.a-pr-is-gated-only-on-drift-it-can-clear:
+  id: 0a3ed57c-29a5-42d1-82f1-4514abdd6150
+  path: motivation.requirement.a-pr-is-gated-only-on-drift-it-can-clear
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A PR is gated only on drift it can clear
+  description: project_status gates a review on a branch on the drift the branch itself made (since its merge base with the default branch, less what its verified, landed plans cover); drift from before the base is said, with the one step that clears it (a reconcile on the base branch) and its size (#2379).
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-12-21T21:39:05.397Z
+    updated_at: 2026-12-21T21:39:05.397Z
+    version: 1
 motivation.requirement.a-refused-landing-says-why:
   id: 829c1e18-29ab-4838-b6e0-9eab0ebf0a22
   path: motivation.requirement.a-refused-landing-says-why
@@ -225,6 +240,21 @@ motivation.requirement.a-refused-landing-says-why:
   metadata:
     created_at: 2026-11-17T20:42:52.468Z
     updated_at: 2026-11-17T20:42:52.468Z
+    version: 1
+motivation.requirement.a-restart-of-the-shared-dr-process-drops-no-sessions-work:
+  id: ec7089de-ccc1-4556-82fa-74ad6ac0c659
+  path: motivation.requirement.a-restart-of-the-shared-dr-process-drops-no-sessions-work
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A restart of the shared DR process drops no session's work
+  description: Moving the shared DR process onto the installed CLI never cuts a DrBot turn, a tool call or a write in flight, and keeps its port and token, so open viewer tabs and dr mcp sessions reconnect by themselves. `dr serve --stop` is never the advice for it (#2369).
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-12-21T21:39:05.397Z
+    updated_at: 2026-12-21T21:39:05.397Z
     version: 1
 motivation.requirement.a-rule-never-silently-overrides-what-tier-0-decided:
   id: 4dd2d678-8c89-4784-9301-8bcd979dbf5b
@@ -443,6 +473,25 @@ motivation.requirement.every-api-call-names-its-project-and-checkout:
   metadata:
     created_at: 2026-11-21T17:14:10.880Z
     updated_at: 2026-11-21T17:14:10.880Z
+    version: 1
+motivation.requirement.extract-and-verify-pair-elements-with-code-the-same-way:
+  id: d6144aa2-4a0c-4358-9855-eb4d7e3f1266
+  path: motivation.requirement.extract-and-verify-pair-elements-with-code-the-same-way
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Extract and verify pair elements with code the same way
+  description: "codebase_extract, changeset_verify and codebase_verify pair a model element with code through one matcher: every source location, the base element's locations for an update, git renames, and routes normalised (parameters, trailing slash, method, router prefix). On the same evidence they give the same answer; what the matcher pairs is evidence for the agent, never a decision."
+  attributes:
+    requirementType: functional
+    priority: high
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/code-matcher.ts
+  metadata:
+    created_at: 2026-12-21T15:04:51.017Z
+    updated_at: 2026-12-21T15:04:51.017Z
     version: 1
 motivation.requirement.extraction-decisions-are-made-by-rule-and-kept-with-the-model:
   id: ff8e6b6c-a8b5-495c-83c8-46e0d4323633

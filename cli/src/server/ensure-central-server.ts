@@ -19,7 +19,7 @@
  * (`application.applicationfunction.ensure-central-server`, `data-store.collection.server-starting-marker`)
  */
 
-import { open, readFile, unlink } from "node:fs/promises";
+import { open, readFile, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ServerRecord } from "../core/checkout-types.js";
 import { resolveFarm, type FarmLocation } from "../core/project-registry.js";
@@ -188,7 +188,12 @@ async function ensureWith(options: EnsureCentralServerOptions, deps: EnsureCentr
             `older than this CLI (${cliVersion}), and is ${inUse ? `in use (${inUse})` : "idle"}. ` +
             "It was started attached (dr serve --foreground) or with its own options, so it never stops itself and no process " +
             "on this CLI was started beside it: that one would hide it from `dr serve --status` and `dr serve --stop`. " +
-            "Once it is not needed, stop it (dr serve --stop, or Ctrl-C in its terminal), and the next dr MCP session starts a process on this CLI.",
+            (running.record.startedWith?.foreground
+              ? "Once it is not needed, Ctrl-C it in its terminal, and the next dr MCP session starts a process on this CLI."
+              : health?.handover
+                ? "dr serve --restart moves it onto this CLI with the same options, without cutting what uses it."
+                : "It can't hand over (CLI 0.22.0 or earlier): once it is not needed, stop it (dr serve --stop, or Ctrl-C in its " +
+                  "terminal), and the next dr MCP session starts a process on this CLI."),
         };
       }
       if (inUse) {
@@ -232,7 +237,7 @@ async function ensureWith(options: EnsureCentralServerOptions, deps: EnsureCentr
               notice:
                 kept +
                 `It was kept, because a process on this CLI did not start beside it (${error instanceof Error ? error.message : String(error)}). ` +
-                `Once what uses it is done, "dr serve --stop" stops it, and the next dr MCP session starts the new one.`,
+                `"dr serve --restart" moves it onto this CLI once nothing is in flight, without cutting what uses it.`,
             };
           }
         } finally {
@@ -298,15 +303,26 @@ async function notAnsweringNotice(
   );
 }
 
-/** Takes the starting marker, or returns null while a live caller holds it. A dead or stale holder's marker is removed. */
-async function claimStartingMarker(
+/**
+ * Takes the starting marker, or returns null while a live caller holds it. A dead or stale holder's
+ * marker is removed. `dr serve --restart` holds it across a handover, so a bridge that reconnects
+ * meanwhile waits for the next process instead of starting one of its own (#2369).
+ */
+/** The starting marker, held: released when done, refreshed by a holder that holds it long (#2369). */
+export interface StartingMarker {
+  release: () => Promise<void>;
+  /** Stamps the marker again; false when it is no longer this holder's. */
+  refresh: () => Promise<boolean>;
+}
+
+export async function claimStartingMarker(
   farmRoot: string,
   env: NodeJS.ProcessEnv,
-  deps: EnsureCentralServerDeps
-): Promise<{ release: () => Promise<void> } | null> {
+  deps: Pick<EnsureCentralServerDeps, "now" | "isAlive" | "startTimeoutMs">
+): Promise<StartingMarker | null> {
   await ensureServerRecordDir(env);
   const path = serverStartingPath(farmRoot, env);
-  const mine: ServerStarting = { pid: process.pid, startedAt: deps.now() };
+  let mine: ServerStarting = { pid: process.pid, startedAt: deps.now() };
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const handle = await open(path, "wx", 0o600);
@@ -315,10 +331,19 @@ async function claimStartingMarker(
       } finally {
         await handle.close();
       }
+      const ours = (held: ServerStarting | null) => held !== null && held.pid === mine.pid && held.startedAt === mine.startedAt;
       return {
         release: async () => {
           const held = await readStarting(path);
-          if (!held || (held.pid === mine.pid && held.startedAt === mine.startedAt)) await unlink(path).catch(() => {});
+          if (!held || ours(held)) await unlink(path).catch(() => {});
+        },
+        refresh: async () => {
+          // Still ours: stamped again, so a holder that waits longer than the stale window keeps it.
+          if (!ours(await readStarting(path))) return false;
+          const next: ServerStarting = { pid: mine.pid, startedAt: deps.now() };
+          await writeFile(path, JSON.stringify(next) + "\n", { mode: 0o600 });
+          mine = next;
+          return true;
         },
       };
     } catch (error) {

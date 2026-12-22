@@ -1,0 +1,10 @@
+id: changeset-1797871758639-6lv28jhqu
+name: 2351-sketch-id
+description: "Review fix for #2351: the #2260 sketch renamed in plan 2351-shared-matcher kept its old id; replace it with the element its name gives, with its tests link (id rules, #2327 small plan after a landing)."
+created: 2026-12-21T16:49:18.699Z
+modified: 2026-12-21T16:49:47.891Z
+status: committed
+baseSnapshot: v2:sha256:29c5494236d2d819316a04ce4dd1d9dd5fd5c33882b0315a2110f3dab9374681
+origin:
+  kind: plan
+purpose: plan

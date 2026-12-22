@@ -61,7 +61,7 @@ import { loadDependencyChain } from "./changeset-dependencies.js";
 import { PagedLists, type MultiListPage } from "./list-page.js";
 import { classifyUnseenElements } from "./unverifiable-classification.js";
 import { checkPlanAcceptedGaps, type AcceptedGapsCheck } from "./accepted-gaps-verify.js";
-import { acceptedGapLine, LIST_LIMIT as BRIEF_LIST_LIMIT } from "./changeset-brief-compact.js";
+import { acceptedGapLine, LIST_LIMIT as BRIEF_LIST_LIMIT, NON_CODE_LAYERS } from "./changeset-brief-compact.js";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { readFileSync } from "node:fs";
@@ -199,6 +199,11 @@ export interface ElementMatch {
   match: MatchKind;
   /** Why a probable match was made. */
   reason?: string;
+  /**
+   * A test sketch paired with a case only because they share a test file: the sketch may span
+   * several cases, so no source reference is offered to copy from it and its name is not compared.
+   */
+  fileOnly?: true;
   /** Expected lifecycle progress (see LIFECYCLE_FIELDS): reported, not counted as divergence. */
   lifecycle?: FieldDifference[];
   /**
@@ -413,6 +418,30 @@ export interface VerifyConfidence {
   because: string[];
 }
 
+const UPDATE_NOT_STAGED_REASON = "an update extraction did not stage";
+
+/** Moves the missing links between two matched elements to unverifiable, for an as-built side that holds no relationship to compare them with. */
+function moveUncomparedLinks(report: VerifyReport, plan: Plan): void {
+  const matchedIds = new Set([...report.elements.matched, ...report.elements.divergent].map((m) => m.planned));
+  const uncompared = report.relationships.missing.filter(({ planned }) => matchedIds.has(planned.source) && matchedIds.has(planned.target));
+  if (uncompared.length === 0) return;
+  report.relationships.missing = report.relationships.missing.filter((m) => !uncompared.includes(m));
+  for (const { planned } of uncompared) report.relationships.unverifiable.push({ planned, op: "add", reason: NO_BUILT_RELATIONSHIPS_REASON });
+  report.noBuiltRelationships = uncompared.length;
+  report.summary.relationships = {
+    ...countCategories(plan.relationships.length, report.relationships),
+    ...(report.relationships.testsToCheck?.length ? { testsToCheck: report.relationships.testsToCheck.length } : {}),
+    ...(report.relationships.suggestedToCheck?.length ? { suggestedToCheck: report.relationships.suggestedToCheck.length } : {}),
+    ...(report.relationships.callPathsToCheck?.length ? { callPathsToCheck: report.relationships.callPathsToCheck.length } : {}),
+  };
+}
+
+/** A planned link between two as-built elements the agent staged: extraction never read these ends, so its not staging the link says nothing (#2398). */
+const HAND_STAGED_ENDS_REASON =
+  "both ends were staged by hand, not by extraction, so extraction not staging this link (an import, a returned type or a reference it may not derive) says nothing about the code: read the code for the link";
+/** Why a planned link is unverifiable when the as-built changeset holds no relationship to compare it with. */
+const NO_BUILT_RELATIONSHIPS_REASON = "the as-built changeset has no relationships, so there was nothing to compare this link with: read it in the code";
+
 export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | "extraction" | "alreadyInBase" | "noBuiltRelationships"> & { elements?: Pick<VerifyReport["elements"], "matched" | "divergent"> }): VerifyConfidence {
   const { elements: e, relationships: r } = report.summary;
   const because: string[] = [];
@@ -422,6 +451,14 @@ export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | 
     because.push(report.warning);
   }
   if (report.extraction && !report.extraction.applied) because.push(`extraction's blind spots were not applied: ${report.extraction.reason}`);
+  if (report.alreadyInBase?.selfComparison) {
+    low = true;
+    because.push("compared with the base model, which holds the plan itself: every match is the plan matching itself and says nothing about the build (verify against the as-built changeset, or against: {code: true})");
+  }
+  if (report.alreadyInBase?.emptyRecord) {
+    low = true;
+    because.push("the as-built record changes nothing over the base (its plan landed), so nothing of the plan was compared with the code: run changeset_verify with against: {code: true}");
+  }
   if (report.alreadyInBase) because.push("the plan was applied before it was built (alreadyInBase): its matches may be the plan matching itself");
   const onAgent = [...(report.elements?.matched ?? []), ...(report.elements?.divergent ?? [])].filter((m) => m.builtByAgent).length;
   if (onAgent > 0) because.push(`${onAgent} match(es) rest on as-built elements extraction didn't stage or that were edited after it (builtByAgent): confirm them in the code`);
@@ -431,7 +468,7 @@ export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | 
   if (probable > 0) because.push(`${probable} probable (not exact) match(es): confirm them in the code`);
   if (report.noBuiltRelationships) {
     because.push(
-      `the as-built side has no relationships at all, so ${report.noBuiltRelationships} planned link(s) between matched elements listed as missing were never compared with the code: read them in the code`
+      `the as-built side has no relationships at all, so ${report.noBuiltRelationships} planned link(s) between matched elements were never compared with the code (listed as unverifiable): read them in the code`
     );
   }
   const toCheck = (r.testsToCheck ?? 0) + (r.suggestedToCheck ?? 0) + (e.suggestedToCheck ?? 0) + (r.callPathsToCheck ?? 0);
@@ -786,7 +823,18 @@ export interface VerifyReport {
    * elements and source references don't name is unverifiable, with the reason. Present only when
    * there are some, or when the plan is already committed.
    */
-  alreadyInBase?: { elements: number; relationships: number; planCommitted: boolean };
+  alreadyInBase?: { elements: number; relationships: number; planCommitted: boolean; /** The built side is the base that holds the plan: every match is the plan with itself (#2176). */ selfComparison?: true; /** The as-built record changes nothing over the base (its plan landed): nothing was compared (#2418). */ emptyRecord?: true };
+  /**
+   * Model elements sourced to a file the build's range changed, that neither the plan nor the as-built
+   * record touches (#2175). Leads for the agent to check against the code: never drift, never counted missing.
+   */
+  onChangedFiles?: Array<{ id: string; files: string[] }>;
+  /**
+   * Files the build's range changed that no model element (the plan's, the as-built record's or the base's) names in a
+   * source reference (#2389): leads to check, since the model may have something to say about them or nothing to.
+   * Never drift and never counted missing.
+   */
+  unreferencedChangedFiles?: string[];
   /** For a plan that changes only descriptions: what could be checked (#1383). */
   descriptionOnly?: DescriptionOnlyCheck;
   /**
@@ -887,6 +935,11 @@ export interface VerifyOptions {
   suggested?: { links: ReadonlySet<string>; deletes: ReadonlySet<string> };
   /** Match elements of the same layer and type that share a source file (default true). */
   matchBySource?: boolean;
+  /**
+   * When the built side came from extraction: the as-built elements the agent staged (extraction's share `agentAdded`). A
+   * planned link between two of them the build lacks is unverifiable, not missing: extraction never read those ends (#2398).
+   */
+  handStaged?: ReadonlySet<string>;
   /**
    * When the built side came from extraction: what extraction can see. A planned change it can't
    * see that the build lacks is reported as unverifiable, not missing, and counted in no other category.
@@ -1018,6 +1071,10 @@ export interface VerifyHeader {
   interpret: VerifyInterpret;
   summary: VerifyReport["summary"];
   alreadyInBase?: VerifyReport["alreadyInBase"];
+  /** Elements sourced to files the range changed that the plan and the as-built record leave alone (#2175). */
+  onChangedFiles?: { total: number; first: Array<{ id: string; files: string[] }> };
+  /** Files the range changed that no element references (#2389): leads to check, not drift. */
+  unreferencedChangedFiles?: { total: number; first: string[] };
   /** Plan changes only descriptions: what was checked (the per-element detail is in detail: "full"). */
   descriptionOnly?: Omit<DescriptionOnlyCheck, "elements" | "withoutSourceReference"> & { withoutSourceReference: number };
   /** With ids or layers: the summary above is over this subset; wholePlan has the whole plan's. */
@@ -1230,6 +1287,8 @@ function headerOf(report: VerifyReport & { plannedChangeset?: { id: string; name
     interpret: changesetVerifyInterpret(report),
     summary: report.summary,
     ...(report.alreadyInBase ? { alreadyInBase: report.alreadyInBase } : {}),
+    ...(report.onChangedFiles?.length ? { onChangedFiles: { total: report.onChangedFiles.length, first: report.onChangedFiles.slice(0, 20) } } : {}),
+    ...(report.unreferencedChangedFiles?.length ? { unreferencedChangedFiles: { total: report.unreferencedChangedFiles.length, first: report.unreferencedChangedFiles.slice(0, 20) } } : {}),
     ...(report.descriptionOnly
       ? {
           descriptionOnly: {
@@ -1341,7 +1400,13 @@ export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: Ve
   const kept = {
     ...report,
     ...(report.alreadyInBase
-      ? { alreadyInBase: { ...keptBase, planCommitted: report.alreadyInBase.planCommitted } }
+      ? {
+          alreadyInBase: {
+            ...(report.alreadyInBase.selfComparison ? { elements: report.alreadyInBase.elements, relationships: report.alreadyInBase.relationships, selfComparison: true as const } : keptBase),
+            ...(report.alreadyInBase.emptyRecord ? { emptyRecord: true as const } : {}),
+            planCommitted: report.alreadyInBase.planCommitted,
+          },
+        }
       : {}),
     notes: [`For the ${scope} given (${planned.elements} planned elements, ${planned.relationships} planned relationships). The whole plan's counts are in wholePlan.`, ...sliceNotes, ...report.notes],
     summary,
@@ -2293,6 +2358,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
       op: planned.op,
       match: mapping.match,
       ...(mapping.reason ? { reason: mapping.reason } : {}),
+      ...(mapping.fileOnly ? { fileOnly: true as const } : {}),
     };
 
     // A value extraction made up (a placeholder) can't be compared with the plan's; nor can a field
@@ -2354,7 +2420,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     // Paired by where the code is, the planned concept's name against the built symbol's says nothing
     // about whether it is the same element: a note, never a divergence (#1348).
     const informational = fields.filter(
-      (f) => (f.field === "description" && !descriptionChecked) || (f.field === "name" && mapping.bySource && planned.op !== "update")
+      (f) => (f.field === "description" && !descriptionChecked) || (f.field === "name" && (mapping.bySource || mapping.fileOnly) && planned.op !== "update")
     );
     const differences = fields.filter((f) => !isLifecycleMove(f) && !informational.includes(f));
     if (lifecycle.length > 0) {
@@ -2607,6 +2673,15 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
 
     if (pushUnverifiable(planned)) continue;
 
+    // Both ends staged by hand: extraction never read them, so it not staging the link is no evidence (the founding rule: listed for the agent, not missing).
+    if (planned.op === "add" && options.handStaged) {
+      const ends = [mapId(planned.source), mapId(planned.target)];
+      if (ends.every((id) => options.handStaged!.has(id))) {
+        report.relationships.unverifiable.push({ planned: strip(planned), op: planned.op, reason: HAND_STAGED_ENDS_REASON });
+        continue;
+      }
+    }
+
     // Near matches that may predate the change: listed, not claimed.
     const candidates = built.changedRelationships ? [] : built.relationships.filter(isAlternative).map(strip);
     const absent = [planned.source, planned.target].filter(
@@ -2837,6 +2912,7 @@ export async function verifyChangesetInModel(
   let defaultedFields: Map<string, Map<string, unknown>> | undefined;
   // What the as-built side's extraction record says it only suggested (links, deletions): the agent decides those.
   let suggested: VerifyOptions["suggested"];
+  let handStaged: ReadonlySet<string> | undefined;
   let warning: string | undefined;
   // Said first in the report's notes, once they are all in (#2090).
   let recordBehindNote: string | undefined;
@@ -2874,6 +2950,7 @@ export async function verifyChangesetInModel(
       ({ extraction, observability } = rule);
       const share = asBuiltShare(built, plan, { record, symbolInFile: (file, symbol) => fileHoldsSymbol(model.codebaseRoot, file, symbol), ...(observability ? { observe: (e) => observability!.element(e) } : {}) });
       extraction.asBuilt = share;
+      handStaged = new Set((share.agentAdded ?? []).map((a) => a.id));
       // The record was read at another commit or base than the branch has now (#2090): the first note, so it is not read as the final build.
       // A record from a run that staged nothing says it its own way (readAt, below).
       const behind = record.source === "pending" ? null : recordBehind(record.read, model.codebaseRoot);
@@ -3030,6 +3107,7 @@ export async function verifyChangesetInModel(
     observability,
     defaultedFields,
     ...(suggested ? { suggested } : {}),
+    ...(handStaged ? { handStaged } : {}),
     ...(observability ? { declaredSymbol: (planned: VerifyElement) => declaredSymbol(planned, buildFiles, changedBuildFiles) } : {}),
     // The base can't hold a staged plan's adds: a symbol its source reference names, found in the code, is for the agent to confirm (#1719).
     ...(againstBase && !observability ? { againstBase: true, declaredSymbol: (planned: VerifyElement) => declaredSymbol(planned, buildFiles) } : {}),
@@ -3085,10 +3163,66 @@ export async function verifyChangesetInModel(
         `${trivial} of ${totalMatches} matches are against elements the as-built changeset didn't change (updates and deletes already in the base) and say nothing about the build.`
       );
     }
+    if (committed && "changeset" in options.against && (built.changedElements ?? []).length === 0 && (built.changedRelationships ?? []).length === 0) {
+      // #2418: the as-built record's staged changes landed with the plan, so read over the base it changes nothing: nothing was compared.
+      report.alreadyInBase = { ...report.alreadyInBase, emptyRecord: true };
+      bits.push(
+        `The as-built changeset '${options.against.changeset.name}' (${options.against.changeset.status}) holds nothing to compare: its plan landed, so everything it staged is in the base already, ` +
+          "and this report checked none of the plan against the code. To check the landed plan against the code as it is now, run codebase_index, then changeset_verify with " +
+          `changeset: '${planned.name}' and against: {code: true}.`
+      );
+    }
     if (committed && !("changeset" in options.against)) {
-      bits.push("Compared with the base, the plan is compared with itself: its matches say nothing about the build.");
+      report.alreadyInBase = {
+        ...report.alreadyInBase,
+        elements: Math.max(report.alreadyInBase.elements, report.elements.matched.length + report.elements.divergent.length),
+        relationships: Math.max(report.alreadyInBase.relationships, report.relationships.matched.length),
+        selfComparison: true,
+      };
+      bits.push("Compared with the base, the plan is compared with itself: its matches say nothing about the build. Verify against the as-built changeset the build was recorded in, or against: {code: true}.");
     }
     report.notes.push(...bits);
+  }
+  // A small build of a big plan (#2170): the rest of the plan is not built, which is not the same as missing. Said once, with the scoped call.
+  if ("changeset" in options.against) {
+    const built_ = (built.changedElements ?? []).length;
+    const unbuilt = report.elements.missing.length + report.elements.unverifiable.length;
+    if (!report.subset && plan.elements.length >= 10 && built_ * 4 <= plan.elements.length && unbuilt * 2 >= plan.elements.length) {
+      const matchedIds = [...report.elements.matched, ...report.elements.divergent].map((m) => m.planned).slice(0, 10);
+      report.notes.push(
+        `The as-built record holds ${built_} change(s) against a plan of ${plan.elements.length} elements, so most of the plan reads as missing or unverifiable. ` +
+          "If only part of the plan was built (a part landed with changeset_commit ids, say), the rest is unbuilt, not missing: call again with ids" +
+          `${matchedIds.length > 0 ? ` (${matchedIds.join(", ")}${matchedIds.length === 10 ? ", ..." : ""})` : ""}, or layers or milestone, to count only that part; the whole plan's counts stay in wholePlan.`
+      );
+    }
+  }
+  // Elements sourced to a file the build changed that neither the plan nor the as-built record touches (#2175): leads to check, not drift.
+  if ("changeset" in options.against && changedBuildFiles.size > 0) {
+    const touched = new Set([...plan.elements.map((e) => e.id), ...(built.changedElements ?? []).map((e) => e.id)]);
+    const leads = built.elements
+      .filter((e) => !touched.has(e.id))
+      .map((e) => ({ id: e.id, files: sourceFiles(e).filter((f) => changedBuildFiles.has(f)) }))
+      .filter((l) => l.files.length > 0)
+      .sort((a, b) => a.id.localeCompare(b.id));
+    if (leads.length > 0) {
+      report.onChangedFiles = leads;
+      report.notes.push(
+        `${leads.length} model element(s) are sourced to files the build changed (since ${options.against.changeset.scope?.since ?? "its base"}) that neither the plan nor the as-built record touches ` +
+          `(${firstIds(leads.map((l) => l.id))}): read the diff for each and decide whether its description, type or links still hold. They are leads to check, not drift and not missing (onChangedFiles).`
+      );
+    }
+  }
+  // Files the build changed that no element references at all (#2175's second case, #2389): leads, not drift.
+  if ("changeset" in options.against && changedBuildFiles.size > 0) {
+    const referenced = new Set([...plan.elements, ...built.elements].flatMap((e) => sourceFiles(e)));
+    const unreferenced = [...changedBuildFiles].filter((f) => !referenced.has(f) && !f.startsWith("documentation-robotics/")).sort();
+    if (unreferenced.length > 0) {
+      report.unreferencedChangedFiles = unreferenced;
+      report.notes.push(
+        `${unreferenced.length} file(s) the build changed (since ${options.against.changeset.scope?.since ?? "its base"}) are named by no element's source reference ` +
+          `(${firstIds(unreferenced)}): read each and decide whether the model should describe it. They are leads to check, not drift and not missing (unreferencedChangedFiles).`
+      );
+    }
   }
   if (unindexedFiles.length > 0) {
     extraction.unindexedFiles = unindexedFiles;
@@ -3134,12 +3268,14 @@ export async function verifyChangesetInModel(
     if (thin) warning = warning ? `${warning} ${thin}` : thin;
     const handStaged = extraction.asBuilt ? handStagedNote(report, built, extraction.asBuilt) : undefined;
     if (handStaged) report.notes.push(handStaged);
-    // An as-built side with no relationship at all says nothing about the plan's links between matched elements (#1759).
-    const builtLinks = built.changedRelationships ?? built.relationships;
-    if (builtLinks.length === 0) {
-      const matchedIds = new Set([...report.elements.matched, ...report.elements.divergent].map((m) => m.planned));
-      const unchecked = report.relationships.missing.filter(({ planned }) => matchedIds.has(planned.source) && matchedIds.has(planned.target)).length;
-      if (unchecked > 0) report.noBuiltRelationships = unchecked;
+    // An as-built side with no relationship at all has nothing to compare the plan's links between matched
+    // elements with: they are unverifiable (after any call path found for them), never missing (#2276, #1759).
+    if ((built.changedRelationships ?? built.relationships).length === 0) moveUncomparedLinks(report, plan);
+    if (report.noBuiltRelationships) {
+      report.notes.push(
+        `The as-built changeset has no relationships, so ${report.noBuiltRelationships} planned link(s) between matched elements were not compared with anything: ` +
+          "they are listed as unverifiable (not missing). Read them in the code, or run codebase_extract again with acceptLinks to stage the links it suggests, then verify again."
+      );
     }
   }
   const share = extraction.asBuilt;
@@ -3243,7 +3379,7 @@ export function sourceReferenceGaps(plan: Plan, built: BuiltSide, report: Verify
   const builtById = new Map(built.elements.map((e) => [e.id, e]));
   const gaps: SourceReferenceGap[] = [];
   for (const m of [...report.elements.matched, ...report.elements.divergent]) {
-    if (m.op === "delete") continue;
+    if (m.op === "delete" || m.fileOnly) continue;
     const planned = plannedById.get(m.planned);
     const asBuilt = builtById.get(m.built);
     if (!planned || !asBuilt?.sourceReference) continue;
@@ -3317,7 +3453,8 @@ export function unreferencedPlannedAdds(plan: Plan, report: VerifyReport, built?
     for (const [planned, builtId] of matchedTo) if (!hasFile(builtById.get(builtId))) result.set(planned, "matched");
   }
   return plan.elements
-    .filter((e) => e.op === "add" && result.has(e.id) && (result.get(e.id) === "matched" || !matchedTo.has(e.id)))
+    // An update counts too (#2070), unless it is intent with no code to point at: its merged reference has no file.
+    .filter((e) => (e.op === "add" || (e.op === "update" && !NON_CODE_LAYERS.has(e.layer))) && result.has(e.id) && (result.get(e.id) === "matched" || !matchedTo.has(e.id)))
     .filter((e) => !hasFile(e))
     .map((e) => ({ planned: e.id, result: result.get(e.id)! }))
     .sort((a, b) => a.planned.localeCompare(b.planned));
@@ -3434,6 +3571,8 @@ export function asBuiltShare(
   const planAdds = (plan?.elements ?? []).filter((e) => e.op === "add");
   const plannedAdds = new Set(planAdds.map((e) => e.id));
   const plannedNames = new Set(planAdds.flatMap((e) => [...nameKeys(e)]));
+  /** The file#symbol locations the plan's adds name: an as-built element naming one of them may be the plan copied. */
+  const plannedLocations = new Set(planAdds.flatMap((e) => (e.sourceReference?.locations ?? []).filter((l) => l?.symbol).map((l) => `${normalizeFile(l.file)}#${l.symbol}`)));
   const stagedById = new Map((record?.staged ?? []).map((e) => [e.id, e]));
   const updatedById = new Map((record?.updated ?? []).map((u) => [u.id, u]));
   const candidateDeletes = new Set(record?.candidateDeletes ?? []);
@@ -3449,7 +3588,7 @@ export function asBuiltShare(
   const notFromExtraction = (e: BuiltElement): string | undefined => {
     if (!record) return "no codebase_extract record of this changeset confirms it";
     if (e.change === "deleted") return candidateDeletes.has(e.id) ? undefined : "a delete that is not one of extraction's candidate deletes";
-    if (e.change === "updated") return updatedById.has(e.id) ? undefined : "an update extraction did not stage";
+    if (e.change === "updated") return updatedById.has(e.id) ? undefined : UPDATE_NOT_STAGED_REASON;
     const type = `${e.layer}.${e.type}`;
     // Where an element could be taken for the plan's, its name must come from the code.
     const looksPlanned = plannedAdds.has(e.id) || [...nameKeys(e)].some((k) => plannedNames.has(k));
@@ -3460,8 +3599,10 @@ export function asBuiltShare(
       // An add the agent staged with provenance "extracted" and a file and symbol of its own is not
       // called hand-added (#1324): extraction missed it, the agent read it from the code. It is
       // listed (declaredExtracted) as work to confirm: the agent's word, not extraction's.
-      // Not for one named after the plan's element: that is a copy of the plan.
-      if (e.change === "added" && e.sourceReference?.provenance === "extracted" && located.length > 0 && !looksPlanned && located.every((l) => context.symbolInFile?.(l.file, l.symbol!))) {
+      // Not for one named after the plan's element: that is a copy of the plan, unless the symbols it names are ones the plan's
+      // element did not (the plan had no code to name): then they can only have come from reading the code (#2393).
+      const copiedFromPlan = looksPlanned && (located.some((l) => plannedLocations.has(`${normalizeFile(l.file)}#${l.symbol}`)));
+      if (e.change === "added" && e.sourceReference?.provenance === "extracted" && located.length > 0 && !copiedFromPlan && located.every((l) => context.symbolInFile?.(l.file, l.symbol!))) {
         declaredExtracted.push(e.id);
         declaredSet.add(e.id);
         return undefined;
@@ -3498,6 +3639,9 @@ export function asBuiltShare(
     }
     if (!looksPlanned) return undefined;
     if ((staged && namedAfterCard(e, staged)) || fitting.some((c) => namedAfterCard(e, c))) return undefined;
+    // Staged by a codebase_extract decide (the record lists it with origin agent): DR named it from the card, so it is extraction's staging
+    // even when the plan's element carries the same name, as it does when the plan was written from the same cards (#2243).
+    if (staged?.origin?.by === "agent" && cards.length > 0) return undefined;
     return staged ? "named after the plan's element, not after the symbol extraction staged it from" : "named after the plan's element, not after its card";
   };
 
@@ -3701,6 +3845,13 @@ export function asBuiltWarning(share: AsBuiltShare, blindSpotsApplied = true): s
   const edited = share.editedAfterExtraction?.length ?? 0;
   if (total === 0 || (agentAdded + edited) * 2 <= total) return undefined;
   const copied = share.copiedFromPlan?.length ?? 0;
+  // Updates the agent staged by hand: extraction stages the updates it finds (codebase_extract, `since`) and an
+  // updates-only range may give it none, so say why this reads low and what raises it (#2075).
+  const handUpdates = (share.agentAdded ?? []).filter((a) => a.reason === UPDATE_NOT_STAGED_REASON).length;
+  const updatesOnly = handUpdates > 0 && handUpdates * 2 > total
+    ? ` ${handUpdates} of them are updates extraction did not stage (an updates-only range may give it none): confidence stays low until the code backs them. ` +
+      "Read each in the code and say so, or run codebase_extract with the PR's since so its record holds the updates it finds (suggested.updates), then verify again."
+    : "";
   return (
     `${agentAdded + edited} of the ${total} as-built elements were not staged by extraction` +
     (edited > 0 ? ` or were edited after it (${edited})` : "") +
@@ -3708,6 +3859,7 @@ export function asBuiltWarning(share: AsBuiltShare, blindSpotsApplied = true): s
     ": they are the agent's reading of the code (added by hand with model_add or decide, for code no card shows), not extraction's evidence, " +
     "so the code is what proves them: confirm each in the code (extraction.asBuilt.agentAdded says why each one doesn't count)." +
     (copied > 0 ? " An element that was only copied from the plan says nothing about the code: check it against the code, or remove it." : "") +
+    updatesOnly +
     (blindSpotsApplied
       ? " Extraction's blind spots were still applied."
       : share.record === "not-found"
@@ -3962,7 +4114,7 @@ function fromId(id: string, layerName: string): VerifyElement {
   };
 }
 
-function fromGraphElement(element: GraphElement): VerifyElement {
+export function fromGraphElement(element: GraphElement): VerifyElement {
   return {
     id: element.id,
     layer: element.layer,

@@ -130,6 +130,14 @@ describe("findApiClientCandidates", () => {
     }
   });
 
+  it("does not take a baseline report path constant (EVAL_BASELINE) for a base URL variable (#2404)", () => {
+    const { candidates } = findApiClientCandidates(
+      sources({ "src/eval.ts": "const p = process.env.EVAL_BASELINE;\nconst q = process.env.PAYMENTS_BASEURL;\nconst r = process.env.API_BASE;" }),
+      undefined
+    );
+    expect(candidates.map((c) => c.where).sort()).toEqual(["API_BASE", "PAYMENTS_BASEURL"]);
+  });
+
   it("matches a URL to a description that lists that host as a server", () => {
     const files = { "openapi.json": SPEC.replace("http://localhost:8080", "https://api.acme.dev"), "src/a.ts": 'fetch("https://api.acme.dev/api/projects")' };
     const { candidates } = findApiClientCandidates(sources(files), undefined);

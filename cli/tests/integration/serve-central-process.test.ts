@@ -1,8 +1,8 @@
 /**
  * `dr serve` end to end (issue 1279, slice 2B): the built CLI starts `serve-entry` detached with
  * a fake server (DR_SERVE_TEST_STARTER), which records itself and answers /health; a second start
- * is refused; --status shows it; --stop ends it and its record goes. A second test lets it idle
- * out. The real server (`startCentralServer`, slice 2A) is not used here.
+ * is refused; --status shows it; --stop ends it and its record goes; --restart hands its port and
+ * token to a new process, or keeps a busy one serving. Another test lets it idle out. The real server (`startCentralServer`, slice 2A) is not used here.
  *
  * REQUIRES SERIAL EXECUTION: starts real processes on live ports.
  */
@@ -107,6 +107,56 @@ describe.skipIf(!ready).serial("dr serve: the central process", () => {
     const after = dr(["--status"]);
     expect(after.stdout).toContain("No DR process is running");
   }, 60_000);
+
+  it("--restart hands the port and token to a new process (#2369)", async () => {
+    const start = dr(["--port", String(port)]);
+    expect(start.status, start.stderr + start.stdout).toBe(0);
+    const before = await readServerRecord(farmRoot, env);
+    expect(before).not.toBeNull();
+    startedPid = before!.pid;
+    const token = await readServerToken(before!);
+
+    const restart = dr(["--restart", "--json"]);
+    expect(restart.status, restart.stderr + restart.stdout).toBe(0);
+    const outcome = JSON.parse(restart.stdout) as { outcome: string; mode: string; from: { pid: number }; to: { pid: number; port: number } };
+    expect(outcome).toMatchObject({ outcome: "restarted", mode: "handover", from: { pid: before!.pid }, to: { port } });
+
+    const after = await readServerRecord(farmRoot, env);
+    expect(after).not.toBeNull();
+    startedPid = after!.pid;
+    expect(after!.pid).toBe(outcome.to.pid);
+    expect(after!.pid).not.toBe(before!.pid);
+    expect(after!.port).toBe(port);
+    expect(isProcessAlive(before!.pid)).toBe(false);
+    // Same token: open tabs' links and the bridges' sessions keep working.
+    expect(await readServerToken(after!)).toBe(token);
+    const health = await fetch(`http://127.0.0.1:${port}/health`, { headers: { Authorization: `Bearer ${token}` } });
+    expect(((await health.json()) as { pid: number }).pid).toBe(after!.pid);
+    // The handover's temporary token file is gone.
+    const { readdir } = await import("node:fs/promises");
+    expect((await readdir(join(scratch, "state", "servers"))).some((name) => name.endsWith(".handover-token"))).toBe(false);
+  }, 60_000);
+
+  it("--restart keeps a busy process serving and exits 1 (#2369)", async () => {
+    env.DR_FAKE_BUSY_REQUESTS = "1";
+    const start = dr(["--port", String(port)]);
+    expect(start.status, start.stderr + start.stdout).toBe(0);
+    const before = await readServerRecord(farmRoot, env);
+    startedPid = before!.pid;
+
+    const restart = dr(["--restart", "--wait", "1"]);
+    expect(restart.status, restart.stderr + restart.stdout).toBe(1);
+    expect(restart.stdout).toContain("Not restarted");
+    expect(restart.stdout).toContain("Nothing was cut");
+    expect(isProcessAlive(before!.pid)).toBe(true);
+    expect((await readServerRecord(farmRoot, env))?.pid).toBe(before!.pid);
+  }, 60_000);
+
+  it("--restart with nothing running says so", async () => {
+    const restart = dr(["--restart"]);
+    expect(restart.status, restart.stderr + restart.stdout).toBe(0);
+    expect(restart.stdout).toContain("No DR process is running");
+  }, 30_000);
 
   it("ends on its own when idle, and removes its record", async () => {
     env.DR_VIEWER_IDLE_HOURS = "0.0002"; // 0.72 seconds

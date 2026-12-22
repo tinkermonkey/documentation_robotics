@@ -20,6 +20,7 @@ import {
   serverStartingPath,
   type EnsureCentralServerDeps,
 } from "../../../src/server/ensure-central-server.js";
+import type { ServerRecord } from "../../../src/core/checkout-types.js";
 import { findRunningServer, removeServerRecord, writeServerRecord } from "../../../src/server/server-record.js";
 import type { SpawnEntryOptions } from "../../../src/commands/serve.js";
 
@@ -53,7 +54,7 @@ async function fixture(): Promise<Fixture> {
   const pids = { next: 900_000 };
 
   /** Records a live process for the farm at `cliVersion`. */
-  const running = async (cliVersion: string, pid = pids.next++, extra: { restartsWhenStale?: false } = {}): Promise<number> => {
+  const running = async (cliVersion: string, pid = pids.next++, extra: { restartsWhenStale?: false; startedWith?: ServerRecord["startedWith"] } = {}): Promise<number> => {
     alive.add(pid);
     await writeServerRecord(
       { farmRoot: farm.root, pid, port: 40_000 + (pid % 1000), cliVersion, startedAt: new Date().toISOString(), ...extra },
@@ -289,9 +290,19 @@ describe("ensureCentralServer", () => {
     expect(kept.started).toBe(false);
     expect(kept.notice).toContain("older than this CLI (1.0.0)");
     expect(kept.notice).toContain("started attached (dr serve --foreground) or with its own options");
-    expect(kept.notice).toContain("dr serve --stop");
+    expect(kept.notice).toContain("It can't hand over (CLI 0.22.0 or earlier)");
     expect(alive.has(attached)).toBe(true);
     expect(existsSync(serverStartingPath(farm.root, env))).toBe(false);
+  });
+
+  it("points an older process that can hand over at dr serve --restart (#2369)", async () => {
+    const { env, running, deps } = await fixture();
+    await running("0.9.0", undefined, { restartsWhenStale: false, startedWith: { readOnly: true } });
+    const busy: CentralHealth = { status: "ok", cliVersion: "0.9.0", clients: 1, mcpSessions: 0, drBotTurns: 0, handover: true };
+    const { ensure, spawned } = deps({ fetchHealth: async () => busy });
+    const kept = await ensure({ env });
+    expect(spawned).toHaveLength(0);
+    expect(kept.notice).toContain("dr serve --restart moves it onto this CLI with the same options");
   });
 
   it("does not stop an idle older process started attached or with its own options either (#2234)", async () => {

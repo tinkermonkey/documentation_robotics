@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797896203328-tncu1vak6",
+  "changesetName": "as-built-2425",
+  "gitHead": "b3052fe53e68683de58a7cb85f83453cdd7a69c7",
+  "since": "e4ff2349dbd6ae9fcb8df3122f1d971928773851",
+  "base": "e4ff2349dbd6ae9fcb8df3122f1d971928773851",
+  "layers": null,
+  "writtenAt": "2026-12-21T23:37:13.214Z",
+  "staged": [],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

@@ -470,6 +470,23 @@ application.applicationfunction.agent-directories:
     created_at: 2026-11-20T15:05:58.731Z
     updated_at: 2026-11-20T15:05:58.731Z
     version: 1
+application.applicationfunction.agent-sign-in-problem:
+  id: 7d6c980e-4620-41b3-9302-093178a5c649
+  path: application.applicationfunction.agent-sign-in-problem
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: agentSignInProblem
+  description: Why the builder agent can't start a session on the subscription, from `claude auth status --json` (not signed in, a third-party provider, an API-key login, or a status that doesn't parse), or null when it can. Checked before a build spends any Clef, so a lapsed login refuses the build instead of failing after the Tier-1 fill (#2395).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: agentSignInProblem
+  metadata:
+    created_at: 2026-12-21T19:15:57.651Z
+    updated_at: 2026-12-21T20:43:35.043Z
+    version: 2
 application.applicationfunction.aievaluator-evaluate-low-coverage-elements:
   id: 18f5e219-d3a0-4d8d-85b5-36eb3a9de74a
   path: application.applicationfunction.aievaluator-evaluate-low-coverage-elements
@@ -602,6 +619,23 @@ application.applicationfunction.alpha-notice:
   metadata:
     created_at: 2026-11-20T15:08:20.627Z
     updated_at: 2026-11-20T15:08:20.627Z
+    version: 1
+application.applicationfunction.alternatives-from:
+  id: 5cbf84a5-d57d-416c-8577-11bdc7433157
+  path: application.applicationfunction.alternatives-from
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: alternativesFrom
+  description: Reads each node type's 'Use X instead when' guidance from the spec (x-dr-distinguish), so a card names the alternatives without a hard-coded list.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/shared-use.ts
+        symbol: alternativesFrom
+  metadata:
+    created_at: 2026-12-21T20:10:02.068Z
+    updated_at: 2026-12-21T20:10:02.068Z
     version: 1
 application.applicationfunction.analyze-layer-coverage:
   id: 3b3b010c-871c-406f-a821-0b939e9371cf
@@ -1520,7 +1554,7 @@ application.applicationfunction.as-built-warning:
   type: applicationfunction
   layer_id: application
   name: asBuiltWarning
-  description: The warning for an as-built side mostly not from extraction
+  description: The warning for an as-built side mostly not from extraction; for hand-staged updates it says why the confidence is low and what raises it (codebase_extract's suggested updates, or confirming each in the code).
   source_reference:
     provenance: extracted
     locations:
@@ -1528,8 +1562,8 @@ application.applicationfunction.as-built-warning:
         symbol: asBuiltWarning
   metadata:
     created_at: 2026-11-20T15:07:43.623Z
-    updated_at: 2026-11-20T15:07:43.623Z
-    version: 1
+    updated_at: 2026-12-21T19:33:34.788Z
+    version: 2
 application.applicationfunction.ask-capacity:
   id: 6320b6fe-a320-48d9-b35b-1f4bf46288d1
   path: application.applicationfunction.ask-capacity
@@ -2685,6 +2719,23 @@ application.applicationfunction.block-of-run:
     created_at: 2026-11-20T15:08:20.627Z
     updated_at: 2026-11-20T15:08:20.627Z
     version: 1
+application.applicationfunction.branch-drift:
+  id: 3bb72cf7-67fd-4ae0-81c7-262eea038b18
+  path: application.applicationfunction.branch-drift
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: branchDrift
+  description: Splits code drift on a branch into the branch's own (changed since its merge base with the default branch) and the drift from before the base, which only a reconcile on the base branch clears.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: branchDrift
+  metadata:
+    created_at: 2026-12-21T21:38:55.488Z
+    updated_at: 2026-12-21T21:38:55.488Z
+    version: 1
 application.applicationfunction.bridge-headers:
   id: 1cb8e6a8-dc5c-4f16-ad07-79e9f1a42753
   path: application.applicationfunction.bridge-headers
@@ -2961,7 +3012,7 @@ application.applicationfunction.build-refusal:
   type: applicationfunction
   layer_id: application
   name: buildRefusal
-  description: "Why a build may not start: a build of the same corpus and agent model is already recorded in the entry (unless forced). A failed build can be run again."
+  description: "Why a build may not start: a build of the same corpus and agent model is already recorded in the entry and didn't fail (unless forced). A failed build may be run again, and the rerun continues it in place when its scratch copy is still there (reusableBuild)."
   source_reference:
     provenance: extracted
     locations:
@@ -2969,8 +3020,8 @@ application.applicationfunction.build-refusal:
         symbol: buildRefusal
   metadata:
     created_at: 2026-12-13T14:48:41.096Z
-    updated_at: 2026-12-13T14:48:41.096Z
-    version: 1
+    updated_at: 2026-12-21T20:38:53.449Z
+    version: 2
 application.applicationfunction.build-source-reference:
   id: 756c0a6b-88b3-476c-8e6c-e2c15595e9a8
   path: application.applicationfunction.build-source-reference
@@ -4138,6 +4189,57 @@ application.applicationfunction.cbm-card-graph:
     created_at: 2026-11-20T15:06:35.166Z
     updated_at: 2026-11-20T15:06:35.166Z
     version: 1
+application.applicationfunction.cbm-compatible:
+  id: 97e7c4ba-c9e8-49fc-b473-eec03bbefa4d
+  path: application.applicationfunction.cbm-compatible
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: cbmCompatible
+  description: "Whether two runs may be compared as one measurement as far as the codebase-memory version goes: the same version, or one of them unknown."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: cbmCompatible
+  metadata:
+    created_at: 2026-12-21T23:03:18.981Z
+    updated_at: 2026-12-21T23:03:18.981Z
+    version: 1
+application.applicationfunction.cbm-differs:
+  id: 74af3aa4-ce2f-4e2f-bf51-d31b836a9c5d
+  path: application.applicationfunction.cbm-differs
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: cbmDiffers
+  description: "Both codebase-memory versions known and different: a comparison of such a pair measures the analyzer upgrade too, and says so."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/experiment-registry.ts
+        symbol: cbmDiffers
+  metadata:
+    created_at: 2026-12-21T23:03:18.981Z
+    updated_at: 2026-12-21T23:03:18.981Z
+    version: 1
+application.applicationfunction.cbm-ignored:
+  id: 1ced51fd-b7c8-4e2f-8b51-70a7740956a9
+  path: application.applicationfunction.cbm-ignored
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: cbmIgnored
+  description: Which changed files the codebase's .cbmignore excludes, read with git's own ignore matching.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/range-coverage.ts
+        symbol: cbmIgnored
+  metadata:
+    created_at: 2026-12-21T20:10:02.068Z
+    updated_at: 2026-12-21T20:10:02.068Z
+    version: 1
 application.applicationfunction.cbm-not-installed-error:
   id: 4fbb8c00-80df-40a3-8d5f-41ae3b6b0299
   path: application.applicationfunction.cbm-not-installed-error
@@ -4595,6 +4697,23 @@ application.applicationfunction.changed-fields:
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
     updated_at: 2026-11-20T15:07:43.622Z
+    version: 1
+application.applicationfunction.changed-file-leads:
+  id: ab388c1f-a27f-431d-86a0-5c3fb0d779a4
+  path: application.applicationfunction.changed-file-leads
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: changedFileLeads
+  description: "Leads from the files a PR changed (#2389): model elements sourced to a changed file whose entry the PR leaves alone (onChangedFiles), and changed files no element references (unreferencedChangedFiles). Leads to read, never drift or a failure."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.mjs
+        symbol: changedFileLeads
+  metadata:
+    created_at: 2026-12-21T22:52:14.771Z
+    updated_at: 2026-12-21T22:52:14.771Z
     version: 1
 application.applicationfunction.changed-in-range:
   id: 2e71bcf8-c80b-4b90-87c6-d1f9213c5169
@@ -5281,7 +5400,7 @@ application.applicationfunction.changeset-verify-interpret:
   type: applicationfunction
   layer_id: application
   name: changesetVerifyInterpret
-  description: "The interpret block of a changeset_verify output: the agent judges whether the build matches the plan, what matched, probable, missing, divergent and unverifiable each are and how sure, and how to start. There is no one-word verdict (#1565, #1579)."
+  description: Builds changeset_verify's interpret block; a description-only plan is named first, and what is unverifiable points to the one table of what extraction can see.
   source_reference:
     provenance: extracted
     locations:
@@ -5289,8 +5408,8 @@ application.applicationfunction.changeset-verify-interpret:
         symbol: changesetVerifyInterpret
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-01T21:03:01.111Z
-    version: 1
+    updated_at: 2026-12-21T22:10:07.586Z
+    version: 2
 application.applicationfunction.chat-bash-refusal:
   id: b1b121f3-9943-4932-9068-a83abada38a5
   path: application.applicationfunction.chat-bash-refusal
@@ -7028,6 +7147,23 @@ application.applicationfunction.code-evidence-interpret:
     created_at: 2026-12-01T21:03:01.111Z
     updated_at: 2026-12-01T21:03:01.111Z
     version: 1
+application.applicationfunction.code-matcher-match:
+  id: d4e85452-01a8-4b50-8a39-7eb32d34ebc7
+  path: application.applicationfunction.code-matcher-match
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: CodeMatcher match
+  description: "The elements a code site (a file, the spellings of its symbol, its route) pairs with, each with the location that paired it and how: symbol, route in the file, route by the element's method and path, route in any file; a location in a renamed file pairs at its new path."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: CodeMatcher.match
+  metadata:
+    created_at: 2026-12-21T15:04:51.018Z
+    updated_at: 2026-12-21T15:04:51.018Z
+    version: 1
 application.applicationfunction.codebase-verify-interpret:
   id: 0ce1c7ee-20bd-4b49-921f-415af4c4b034
   path: application.applicationfunction.codebase-verify-interpret
@@ -7044,6 +7180,23 @@ application.applicationfunction.codebase-verify-interpret:
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
     updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+application.applicationfunction.collect-bridge:
+  id: 3126f123-1479-4e0c-8446-f2e457cd32d0
+  path: application.applicationfunction.collect-bridge
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: collectBridge
+  description: "project_status's server.bridge: this session's own dr mcp bridge (its CLI version and the one installed beside it, from the headers it sends), and whether it is behind; a bridge from before CLI 0.23.0 sends none and is reported as such."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: collectBridge
+  metadata:
+    created_at: 2026-12-21T21:38:55.488Z
+    updated_at: 2026-12-21T21:38:55.488Z
     version: 1
 application.applicationfunction.collect-changesets:
   id: b85072e4-9952-4fe6-9975-a16277b972e2
@@ -7894,7 +8047,7 @@ application.applicationfunction.confidence-of:
   type: applicationfunction
   layer_id: application
   name: confidenceOf
-  description: "How much weight a verify report's evidence can bear and why (high, medium, low with the reasons): extraction blind spots not applied, an already-applied plan, matches resting on hand-edited as-built elements, unverifiable and probable counts. Never a pass or fail."
+  description: "How much weight a verify report's evidence can bear and why (high, medium, low with the reasons): extraction blind spots not applied, an already-applied plan, hand-staged matches, planned links never compared because the as-built side has no relationships, and items left for the agent."
   source_reference:
     provenance: extracted
     locations:
@@ -7902,8 +8055,8 @@ application.applicationfunction.confidence-of:
         symbol: confidenceOf
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-01T21:03:01.111Z
-    version: 1
+    updated_at: 2026-12-21T19:33:34.788Z
+    version: 2
 application.applicationfunction.config-key:
   id: 7cb8752e-797f-4c30-93b6-a6862b156c48
   path: application.applicationfunction.config-key
@@ -8834,6 +8987,23 @@ application.applicationfunction.create-percentage:
   metadata:
     created_at: 2026-11-20T15:05:58.731Z
     updated_at: 2026-11-20T15:05:58.731Z
+    version: 1
+application.applicationfunction.create-process-shutdown:
+  id: 548fad33-773e-42ab-880f-135cc728e4d0
+  path: application.applicationfunction.create-process-shutdown
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: createProcessShutdown
+  description: "How the central process stops (#2350): once, by a hard deadline past which it exits anyway; a second signal exits at once; a write to a closed stdout or stderr (EPIPE) is ignored, and nothing is logged once it is stopping."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/serve-process-exit.ts
+        symbol: createProcessShutdown
+  metadata:
+    created_at: 2026-12-21T22:28:31.276Z
+    updated_at: 2026-12-21T22:28:31.276Z
     version: 1
 application.applicationfunction.create-server-token:
   id: f00969fe-06d7-424b-8195-f39399b4d097
@@ -10080,7 +10250,7 @@ application.applicationfunction.describe-docstring:
   type: applicationfunction
   layer_id: application
   name: describeDocstring
-  description: First paragraph of a docstring, without comment markers, at most 280 characters.
+  description: First paragraph of a docstring, without comment markers, ending at a sentence boundary (whole sentences up to 280 characters; a long first sentence is kept whole up to 600, else cut at a word and marked with an ellipsis).
   source_reference:
     provenance: extracted
     locations:
@@ -10088,8 +10258,8 @@ application.applicationfunction.describe-docstring:
         symbol: describeDocstring
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-11-20T15:04:45.123Z
-    version: 1
+    updated_at: 2026-12-21T18:59:12.810Z
+    version: 2
 application.applicationfunction.describe-drift:
   id: de68c2c7-4e1f-4e75-a652-0757d5b17291
   path: application.applicationfunction.describe-drift
@@ -10225,6 +10395,23 @@ application.applicationfunction.describe-route-reach:
   metadata:
     created_at: 2026-12-13T19:34:36.015Z
     updated_at: 2026-12-13T19:34:36.015Z
+    version: 1
+application.applicationfunction.describe-stale-process:
+  id: 81146758-0064-4819-aeb6-4f0e87e6fe86
+  path: application.applicationfunction.describe-stale-process
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: describeStaleProcess
+  description: "Names the process running old code in words a person can act on: the shared DR process with its pid, or this session's own in-process dr MCP server (#2365)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/running-code.ts
+        symbol: describeStaleProcess
+  metadata:
+    created_at: 2026-12-21T22:28:31.276Z
+    updated_at: 2026-12-21T22:28:31.276Z
     version: 1
 application.applicationfunction.describe-sweep:
   id: 4b3077d8-98e7-464d-abf7-73075d372ed3
@@ -10412,6 +10599,23 @@ application.applicationfunction.detect-cache-key:
   metadata:
     created_at: 2026-12-12T19:01:23.778Z
     updated_at: 2026-12-12T19:01:23.778Z
+application.applicationfunction.detect-cbm-version:
+  id: 5da2cda4-85c2-4eed-8a37-a6ed39a4c30f
+  path: application.applicationfunction.detect-cbm-version
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: detectCbmVersion
+  description: "The installed codebase-memory version (`codebase-memory-mcp --version`), or null when it can't be run: what an experiment and a build record as cbmVersion."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/cbm-version.ts
+        symbol: detectCbmVersion
+  metadata:
+    created_at: 2026-12-21T23:03:18.981Z
+    updated_at: 2026-12-21T23:03:18.981Z
+    version: 1
 application.applicationfunction.detect-changed-symbols:
   id: 1f0fb1aa-b390-43d0-85d3-745eca261693
   path: application.applicationfunction.detect-changed-symbols
@@ -11474,6 +11678,23 @@ application.applicationfunction.drift-as-information:
     created_at: 2026-11-25T16:08:10.393Z
     updated_at: 2026-11-25T16:08:10.393Z
     version: 1
+application.applicationfunction.drift-baseline:
+  id: a82e2b48-6c53-476b-bff3-756590227198
+  path: application.applicationfunction.drift-baseline
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: driftBaseline
+  description: "The one drift baseline rule shared by project_status and the CI check (#2352): count from the stamp's read_commit when the repository has it, else code_commit. With MAX_DRIFT_COMMITS, large means more than 25 commits."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: driftBaseline
+  metadata:
+    created_at: 2026-12-21T15:04:32.445Z
+    updated_at: 2026-12-21T15:04:32.445Z
+    version: 1
 application.applicationfunction.drift-detail:
   id: 6a7107a4-847b-488c-90e9-e7608bcce750
   path: application.applicationfunction.drift-detail
@@ -11812,6 +12033,40 @@ application.applicationfunction.element-identifiers:
   metadata:
     created_at: 2026-11-20T15:04:44.845Z
     updated_at: 2026-11-20T15:04:44.845Z
+    version: 1
+application.applicationfunction.element-locations:
+  id: 88e56722-b284-4a5b-a4a1-bd43f1a8ce2a
+  path: application.applicationfunction.element-locations
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: elementLocations
+  description: Every source location an element names, files cleaned, the base element's locations merged after its own, and a location in a file git renamed given at the new path with renamedFrom.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: elementLocations
+  metadata:
+    created_at: 2026-12-21T15:04:51.018Z
+    updated_at: 2026-12-21T15:04:51.018Z
+    version: 1
+application.applicationfunction.element-route-key:
+  id: 67062531-d050-4a5f-b2c7-2fb464ab40fe
+  path: application.applicationfunction.element-route-key
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: elementRouteKey
+  description: "The route an element stands for as a key: its http_method and http_path attributes, else a METHOD /path its name or a source symbol spells (#2166)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: elementRouteKey
+  metadata:
+    created_at: 2026-12-21T17:29:05.820Z
+    updated_at: 2026-12-21T17:29:05.820Z
     version: 1
 application.applicationfunction.element-under-earlier-id:
   id: 893f4c2b-7914-428b-8c88-32c267f24ae4
@@ -12527,6 +12782,40 @@ application.applicationfunction.explain-denied-tool-call:
     created_at: 2026-11-20T16:33:48.296Z
     updated_at: 2026-11-20T16:33:48.296Z
     version: 1
+application.applicationfunction.explain-rule:
+  id: f297793e-b624-48f0-a667-bad70558cb94
+  path: application.applicationfunction.explain-rule
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: explainRule
+  description: Builds the spec's explanation of a broken rule (predicate meaning, relationship description, named alternatives, other predicates) and asks how the pattern should be modelled; used by validation and relationship staging.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/spec-rule-text.ts
+        symbol: explainRule
+  metadata:
+    created_at: 2026-12-21T21:45:55.896Z
+    updated_at: 2026-12-21T21:45:55.896Z
+    version: 1
+application.applicationfunction.explain-rule-text:
+  id: 25011ba1-cb53-4dbf-8114-370973de9850
+  path: application.applicationfunction.explain-rule-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: explainRuleText
+  description: The explanation of a broken rule as one paragraph for a validation message.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/spec-rule-text.ts
+        symbol: explainRuleText
+  metadata:
+    created_at: 2026-12-21T22:07:28.389Z
+    updated_at: 2026-12-21T22:07:28.389Z
+    version: 1
 application.applicationfunction.explicit-name-call:
   id: 285c4c98-2aa2-49d3-90f5-e95eacb5b29b
   path: application.applicationfunction.explicit-name-call
@@ -12696,6 +12985,23 @@ application.applicationfunction.extraction-config-from:
   metadata:
     created_at: 2026-11-20T15:06:35.165Z
     updated_at: 2026-11-20T15:06:35.165Z
+    version: 1
+application.applicationfunction.extraction-coverage-reason-for:
+  id: 417bc533-01e6-4284-b48c-e58521c41d40
+  path: application.applicationfunction.extraction-coverage-reason-for
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ExtractionCoverage reasonFor
+  description: The visibility table's reason for a key (a type, or a type's field) whose row says extraction can't see it, so cards and verify's not-checked notes cite the table's own words (#2415).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/extraction-observability.ts
+        symbol: ExtractionCoverage.reasonFor
+  metadata:
+    created_at: 2026-12-21T22:52:14.771Z
+    updated_at: 2026-12-21T22:52:14.771Z
     version: 1
 application.applicationfunction.extraction-origin:
   id: 9789f654-9676-4aaa-a01e-e9d19c34273f
@@ -13003,23 +13309,6 @@ application.applicationfunction.farm-sync-engine-compute-diff:
     created_at: 2026-11-20T15:08:21.758Z
     updated_at: 2026-11-20T15:08:21.758Z
     version: 1
-application.applicationfunction.farm-sync-engine-generate-changeset:
-  id: e10c1600-8a31-4db7-8627-5bbaa8894394
-  path: application.applicationfunction.farm-sync-engine-generate-changeset
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: FarmSyncEngine generateChangeset
-  description: Generate a changeset from file-to-element mappings Creates add/update/delete changes based on the diff and mappings Stages changes into the changeset for review before commit
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/core/farm-sync-engine.ts
-        symbol: FarmSyncEngine.generateChangeset
-  metadata:
-    created_at: 2026-11-20T15:08:21.758Z
-    updated_at: 2026-11-20T15:08:21.758Z
-    version: 1
 application.applicationfunction.farm-sync-engine-get-current-commit:
   id: ee5ae27d-4384-4144-80c2-47c73617e7d8
   path: application.applicationfunction.farm-sync-engine-get-current-commit
@@ -13095,7 +13384,7 @@ application.applicationfunction.farm-sync-engine-sync-project:
   type: applicationfunction
   layer_id: application
   name: FarmSyncEngine syncProject
-  description: Execute a complete sync operation for a project, against its main checkout (the project's repository path); linked worktrees are not synced.
+  description: Pull a project's main checkout, record the commit, and report the files that changed since the last sync, the elements whose source references name them (leads, never staged) and the codebase_extract call (since=<previous sync commit>) that reads the change into an as-built record. Stages no changeset (#2091).
   source_reference:
     provenance: extracted
     locations:
@@ -13103,8 +13392,8 @@ application.applicationfunction.farm-sync-engine-sync-project:
         symbol: FarmSyncEngine.syncProject
   metadata:
     created_at: 2026-11-20T15:08:21.758Z
-    updated_at: 2026-11-20T15:08:21.758Z
-    version: 1
+    updated_at: 2026-12-21T20:22:24.968Z
+    version: 2
 application.applicationfunction.farm-sync-state-clear-ambiguities:
   id: a5603e5c-1312-423f-80d8-d4794d9969f8
   path: application.applicationfunction.farm-sync-state-clear-ambiguities
@@ -13802,7 +14091,7 @@ application.applicationfunction.find-call-path:
   type: applicationfunction
   layer_id: application
   name: findCallPath
-  description: Finds the shortest path of calls in the code graph between two code symbols, through symbols no model element names, by breadth-first reads of CALLS edges a few hops deep. A path is evidence for the agent to read, never a verdict.
+  description: Finds the shortest path of calls in the code graph between two code symbols, through symbols no model element names, by breadth-first reads of CALLS edges; line ranges read from the graph as numbers or numeric strings.
   source_reference:
     provenance: extracted
     locations:
@@ -13810,8 +14099,8 @@ application.applicationfunction.find-call-path:
         symbol: findCallPath
   metadata:
     created_at: 2026-12-03T19:38:34.799Z
-    updated_at: 2026-12-03T19:38:34.799Z
-    version: 1
+    updated_at: 2026-12-21T19:33:34.788Z
+    version: 2
 application.applicationfunction.find-content-folders:
   id: 7498e2fe-4010-4dcc-895d-2de685281366
   path: application.applicationfunction.find-content-folders
@@ -14090,7 +14379,7 @@ application.applicationfunction.find-symbol:
   type: applicationfunction
   layer_id: application
   name: findSymbol
-  description: "Looks a code symbol up in the code graph: in its own file, else by name elsewhere, since it may have moved. Escapes a quote in a symbol's name for CBM's Cypher parser (#1597). When the symbol is in neither and the file holds no code in the graph (a configuration file), it says so (fileHoldsNoCode) rather than reporting the symbol absent (#1965)."
+  description: "Looks a code symbol up in the code graph: in its own file, else by name elsewhere, since it may have moved. Reports its line as a number, whether the graph returns it as a number or a numeric string."
   source_reference:
     provenance: extracted
     locations:
@@ -14098,8 +14387,8 @@ application.applicationfunction.find-symbol:
         symbol: findSymbol
   metadata:
     created_at: 2026-12-03T19:38:34.799Z
-    updated_at: 2026-12-03T19:38:34.799Z
-    version: 1
+    updated_at: 2026-12-21T19:33:34.788Z
+    version: 2
 application.applicationfunction.find-symbol-declaration:
   id: e261b0b8-17d0-4ff0-8009-f872eccc598d
   path: application.applicationfunction.find-symbol-declaration
@@ -15852,6 +16141,23 @@ application.applicationfunction.group-planned-test-file-sketch:
     created_at: 2026-11-27T17:03:03.566Z
     updated_at: 2026-11-27T17:03:03.566Z
     version: 1
+application.applicationfunction.group-suggestions:
+  id: 88212267-3707-43e5-baaa-e12f50d83c4c
+  path: application.applicationfunction.group-suggestions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: groupSuggestions
+  description: Groups a layer's suggested_to_check entries by rule and suggested type, counted with a sample of three, largest group first, so thousands of suggestions don't bury the relationship differences (#2403). Suggestions stay evidence, never drift.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: groupSuggestions
+  metadata:
+    created_at: 2026-12-21T22:52:14.771Z
+    updated_at: 2026-12-21T22:52:14.771Z
+    version: 1
 application.applicationfunction.grouped-qualified-name:
   id: 587334f1-fa2a-475a-b13f-d8879a01d34b
   path: application.applicationfunction.grouped-qualified-name
@@ -15868,6 +16174,23 @@ application.applicationfunction.grouped-qualified-name:
   metadata:
     created_at: 2026-11-20T15:07:11.555Z
     updated_at: 2026-11-20T15:07:11.555Z
+    version: 1
+application.applicationfunction.hand-over-central-process:
+  id: 67ec486e-968b-460d-a6a4-961ef82dfe4f
+  path: application.applicationfunction.hand-over-central-process
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: handOverCentralProcess
+  description: "The central process's side of a restart: refuses new DrBot turns, waits for a quiet moment with no request or turn in flight (up to the wait asked), then closes to new work, removes its record and answers with what it waited for; the process exits after answering. With no quiet moment in the wait it resumes serving and says what kept it."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/central-lifetime.ts
+        symbol: handOverCentralProcess
+  metadata:
+    created_at: 2026-12-21T21:38:55.488Z
+    updated_at: 2026-12-21T21:38:55.488Z
     version: 1
 application.applicationfunction.hand-over-if-upgraded:
   id: 7ef6a985-12a9-49cc-82f0-61556ad716f2
@@ -16630,6 +16953,23 @@ application.applicationfunction.indexes-first:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.inferred-tests-links:
+  id: 729da1b6-41c1-4b8b-b8c2-2c7c4cff24c4
+  path: application.applicationfunction.inferred-tests-links
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: inferredTestsLinks
+  description: codebase_verify's testing layer lists tests links the code shows only through the test file's name or a rejected symbol apart from drift, for the agent to check; they don't count against the layer's status.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/layer-verify.ts
+        symbol: testsRelationships
+  metadata:
+    created_at: 2026-12-21T19:58:23.582Z
+    updated_at: 2026-12-21T19:58:23.582Z
     version: 1
 application.applicationfunction.init-project:
   id: ebd2d812-b3e7-49ea-8eb5-4dca39fae896
@@ -18626,6 +18966,40 @@ application.applicationfunction.layout-of:
     created_at: 2026-12-13T14:02:34.388Z
     updated_at: 2026-12-13T14:02:34.388Z
     version: 1
+application.applicationfunction.leads-text:
+  id: 46675931-85ee-4a26-a13b-add9de1e1896
+  path: application.applicationfunction.leads-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: leadsText
+  description: The leads from changedFileLeads as the text the DR model check prints.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.mjs
+        symbol: leadsText
+  metadata:
+    created_at: 2026-12-21T22:52:14.771Z
+    updated_at: 2026-12-21T22:52:14.771Z
+    version: 1
+application.applicationfunction.ledger-cards:
+  id: 626c48d4-a390-4795-8333-83c90110336d
+  path: application.applicationfunction.ledger-cards
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ledgerCards
+  description: The cards a Tier-1 spend ledger has already paid for (the sum of its lines' `cards`), so a rerun's estimate counts only the cards not yet cached.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: ledgerCards
+  metadata:
+    created_at: 2026-12-21T19:15:57.664Z
+    updated_at: 2026-12-21T19:15:57.664Z
+    version: 1
 application.applicationfunction.ledger-usd:
   id: 17c2f6d0-af8c-4087-83ff-350c64572313
   path: application.applicationfunction.ledger-usd
@@ -19349,6 +19723,23 @@ application.applicationfunction.load-spec-layers:
   metadata:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
+    version: 1
+application.applicationfunction.load-spec-rule-text:
+  id: 847d0d54-e935-4129-af99-e17a83eb1406
+  path: application.applicationfunction.load-spec-rule-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: loadSpecRuleText
+  description: Reads the spec's words (predicate meanings, relationship descriptions, alternatives) from the bundled spec, cached per directory.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/spec-rule-text.ts
+        symbol: loadSpecRuleText
+  metadata:
+    created_at: 2026-12-21T22:07:28.389Z
+    updated_at: 2026-12-21T22:07:28.389Z
     version: 1
 application.applicationfunction.load-suite:
   id: ae3bf642-94c4-4d84-8c52-aba14bcbf97d
@@ -21447,6 +21838,23 @@ application.applicationfunction.move-manifest-volatile-data:
     created_at: 2026-12-03T15:18:48.787Z
     updated_at: 2026-12-03T15:18:48.787Z
     version: 1
+application.applicationfunction.move-uncompared-links:
+  id: 281ff56e-2c59-4c02-b6d4-0c2b86d80b9e
+  path: application.applicationfunction.move-uncompared-links
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: moveUncomparedLinks
+  description: Moves the missing links between two matched elements to unverifiable, for an as-built side that holds no relationship to compare them with.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: moveUncomparedLinks
+  metadata:
+    created_at: 2026-12-21T19:32:48.571Z
+    updated_at: 2026-12-21T19:32:48.571Z
+    version: 1
 application.applicationfunction.moved-candidate-text:
   id: 0be17c27-ab76-4547-a4b8-634671c51017
   path: application.applicationfunction.moved-candidate-text
@@ -22455,12 +22863,12 @@ application.applicationfunction.norm-path:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/analyzers/extraction-plan.ts
+      - file: cli/src/core/code-matcher.ts
         symbol: normPath
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-11-20T15:04:45.123Z
-    version: 1
+    updated_at: 2026-12-21T16:41:00.807Z
+    version: 2
 application.applicationfunction.norm-route-path:
   id: ee3a38e9-af4b-4823-8e16-f963ce8111cd
   path: application.applicationfunction.norm-route-path
@@ -23486,6 +23894,25 @@ application.applicationfunction.pair-of:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.pair-test-sketches-by-title:
+  id: 9c27fa12-50cb-4cc3-8038-1e077dbc2c2f
+  path: application.applicationfunction.pair-test-sketches-by-title
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pairTestSketchesByTitle
+  description: Pairs planned test sketches with the as-built's test-case sketches in the same file by title (testTitleMatches); a sketch for a describe block pairs as a group; a pairing by file alone offers no rename or reference copy.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-matching.ts
+        symbol: matchPlannedElements
+      - file: cli/src/core/changeset-matching.ts
+        symbol: groupSuiteSketches
+  metadata:
+    created_at: 2026-12-21T19:58:23.582Z
+    updated_at: 2026-12-21T19:58:23.582Z
+    version: 1
 application.applicationfunction.pair-verdicts:
   id: 6e4fc2b6-b3dd-483c-b064-6285d4bed0c2
   path: application.applicationfunction.pair-verdicts
@@ -23536,6 +23963,23 @@ application.applicationfunction.parse-agent-frontmatter-tools:
   metadata:
     created_at: 2026-11-20T15:05:58.731Z
     updated_at: 2026-11-20T15:05:58.731Z
+    version: 1
+application.applicationfunction.parse-cbm-version:
+  id: 51185143-4333-44c2-8a79-9f197ff14a32
+  path: application.applicationfunction.parse-cbm-version
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: parseCbmVersion
+  description: The codebase-memory version a `codebase-memory-mcp --version` output names, or null.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/classify-eval/lib/cbm-version.ts
+        symbol: parseCbmVersion
+  metadata:
+    created_at: 2026-12-21T23:03:18.981Z
+    updated_at: 2026-12-21T23:03:18.981Z
     version: 1
 application.applicationfunction.parse-changeset-file:
   id: f124eeef-17b6-4625-930c-3020700a2a11
@@ -23837,12 +24281,12 @@ application.applicationfunction.parse-route-name:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/analyzers/cards/extract.ts
+      - file: cli/src/core/code-matcher.ts
         symbol: parseRouteName
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-11-20T15:06:35.166Z
-    version: 1
+    updated_at: 2026-12-21T16:41:00.807Z
+    version: 2
 application.applicationfunction.parse-server-record:
   id: 4e526888-4aaf-4c43-bd39-167ab3d24a42
   path: application.applicationfunction.parse-server-record
@@ -24173,7 +24617,7 @@ application.applicationfunction.plan-coverage:
   type: applicationfunction
   layer_id: application
   name: planCoverage
-  description: "In a verify run, lists each element the plan adds that code can show: paired with the as-built side by the matcher changeset_verify uses (id, name, source file and symbol), or with the cards that could be it."
+  description: "In a verify run, lists each element the plan adds or updates that code can show: paired with the as-built side by the matcher changeset_verify uses (id, name, source file and symbol), or with the cards that could be it (in its files, named for it, or changed in the range with the planned type among their candidates). An updates-only plan still gets its list; an empty one says why."
   source_reference:
     provenance: extracted
     locations:
@@ -24181,8 +24625,8 @@ application.applicationfunction.plan-coverage:
         symbol: planCoverage
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-11-20T16:56:25.765Z
-    version: 1
+    updated_at: 2026-12-21T18:09:49.971Z
+    version: 2
 application.applicationfunction.plan-cross-model-references:
   id: b044ab91-a8f9-4075-97d9-da51b9c16fd1
   path: application.applicationfunction.plan-cross-model-references
@@ -24443,7 +24887,7 @@ application.applicationfunction.plan-relationship-batch:
   type: applicationfunction
   layer_id: application
   name: planRelationshipBatch
-  description: "Checks a list of relationship adds against the projected graph and the catalog, without writing. An end that is not an exact id is read as the one element it names by name or by id without hyphens, among the call's own elements and the projection. An id the call's own element was shortened from (the untruncated id its long name derives) is read as that element, with a readAs note (#2081). An id the call refused for another description or source reference, or two names gave, is reported, never bound (#1297, #2048). An add that takes a slot the spec's cardinality limits (a second composes parent) is invalid, naming the holder (#1563)."
+  description: Plans a batch of relationship adds; a refusal for a catalog miss or a cardinality slot also carries the spec's own explanation of the rule (explainRule) and the question of how to model the pattern.
   source_reference:
     provenance: extracted
     locations:
@@ -24451,8 +24895,8 @@ application.applicationfunction.plan-relationship-batch:
         symbol: planRelationshipBatch
   metadata:
     created_at: 2026-11-20T15:04:44.845Z
-    updated_at: 2026-11-20T15:04:44.845Z
-    version: 1
+    updated_at: 2026-12-21T22:10:07.586Z
+    version: 2
 application.applicationfunction.plan-relationships:
   id: 5138e938-39ec-460e-9dd5-d2f3af882789
   path: application.applicationfunction.plan-relationships
@@ -25774,6 +26218,23 @@ application.applicationfunction.quotes-url:
     created_at: 2026-11-20T15:06:35.166Z
     updated_at: 2026-11-20T15:06:35.166Z
     version: 1
+application.applicationfunction.range-coverage:
+  id: 7bef6cc4-4287-4467-b761-557a52213b25
+  path: application.applicationfunction.range-coverage
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rangeCoverage
+  description: "For a since run: the changed files it read no cards from, as evidence for the agent. Code the graph has no nodes in (flagged when .cbmignore excludes it, and when model elements are sourced to it) and files that are not code. Nothing is staged, hidden or counted missing for them."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/range-coverage.ts
+        symbol: rangeCoverage
+  metadata:
+    created_at: 2026-12-21T20:10:02.068Z
+    updated_at: 2026-12-21T20:10:02.068Z
+    version: 1
 application.applicationfunction.range-size:
   id: 8e4bfb52-4091-43a1-baab-78690b6380f2
   path: application.applicationfunction.range-size
@@ -25959,6 +26420,23 @@ application.applicationfunction.read-body:
   metadata:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
+    version: 1
+application.applicationfunction.read-bridge-cli:
+  id: 63cfc030-d1ea-402a-8c0a-89b0f8e6c410
+  path: application.applicationfunction.read-bridge-cli
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readBridgeCli
+  description: Reads the dr mcp bridge's own CLI version and the installed one from the x-dr-mcp-bridge-cli header; a bridge that sends none predates CLI 0.23.0 (#2227).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/central-mcp.ts
+        symbol: readBridgeCli
+  metadata:
+    created_at: 2026-12-21T22:28:31.277Z
+    updated_at: 2026-12-21T22:28:31.277Z
     version: 1
 application.applicationfunction.read-build-files:
   id: 345bf8c4-25db-4587-8a0e-ad6cb014bb1c
@@ -28098,7 +28576,7 @@ application.applicationfunction.relationship-validator-initialize:
   type: applicationfunction
   layer_id: application
   name: RelationshipValidator initialize
-  description: Initialize and load relationship schemas
+  description: Loads the bundled relationship schemas and the spec's rule text (SpecRuleText) the validator quotes in its errors.
   source_reference:
     provenance: extracted
     locations:
@@ -28106,8 +28584,8 @@ application.applicationfunction.relationship-validator-initialize:
         symbol: RelationshipValidator.initialize
   metadata:
     created_at: 2026-11-20T15:04:09.766Z
-    updated_at: 2026-11-20T15:04:09.766Z
-    version: 1
+    updated_at: 2026-12-21T22:10:07.586Z
+    version: 2
 application.applicationfunction.relationship-validator-validate-model:
   id: 40e117d8-f925-47a2-89d6-895dd18afbd6
   path: application.applicationfunction.relationship-validator-validate-model
@@ -28115,7 +28593,7 @@ application.applicationfunction.relationship-validator-validate-model:
   type: applicationfunction
   layer_id: application
   name: RelationshipValidator validateModel
-  description: "Validate relationships in a model with cardinality enforcement: the same one-parent rule relationship_add applies at staging (cardinalityLimits), so a second parent is a violation whichever source type holds the first."
+  description: Validates the model's relationships against the catalog and cardinality; the 'No schema found' and cardinality errors append the spec's explanation of the rule (explainRuleText) and ask how the pattern should be modelled.
   source_reference:
     provenance: extracted
     locations:
@@ -28123,8 +28601,8 @@ application.applicationfunction.relationship-validator-validate-model:
         symbol: RelationshipValidator.validateModel
   metadata:
     created_at: 2026-11-20T15:04:09.766Z
-    updated_at: 2026-11-20T15:04:09.766Z
-    version: 1
+    updated_at: 2026-12-21T22:10:07.586Z
+    version: 2
 application.applicationfunction.relationships-file-needs-rewrite:
   id: c0209fbe-f1b3-4f47-8c59-273c1c9d6d67
   path: application.applicationfunction.relationships-file-needs-rewrite
@@ -28413,6 +28891,23 @@ application.applicationfunction.rename-element-id:
   metadata:
     created_at: 2026-12-03T15:26:14.126Z
     updated_at: 2026-12-03T15:26:14.126Z
+    version: 1
+application.applicationfunction.renamed-title-candidates:
+  id: ae26849f-178d-4a93-b62b-11bda056fa0b
+  path: application.applicationfunction.renamed-title-candidates
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: renamedTitleCandidates
+  description: "The test titles in a file that a test sketch whose title is gone was probably renamed to: a near title (same test part, or a long shared prefix or suffix), else the only unpaired title in the file. Candidates for the agent, never a match."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: renamedTitleCandidates
+  metadata:
+    created_at: 2026-12-21T15:04:51.018Z
+    updated_at: 2026-12-21T15:04:51.018Z
     version: 1
 application.applicationfunction.render-audit:
   id: 0a4cfb9a-e9a3-4466-9c85-f2a5aef0e0b3
@@ -28785,6 +29280,23 @@ application.applicationfunction.required-attributes-of:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.rerun-estimate:
+  id: 04ab33d2-9b21-4104-aa00-4e9d75d0875b
+  path: application.applicationfunction.rerun-estimate
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rerunEstimate
+  description: "A build's Clef estimate across its attempts: what its scratch copy's ledger already spent plus the cards Tier 0 leaves for Tier 1 that the ledger hasn't asked, at the corpus's price per card, rounded to the cent. A first attempt has spent nothing and asked nothing, so it is the plain estimate."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: rerunEstimate
+  metadata:
+    created_at: 2026-12-21T20:42:24.639Z
+    updated_at: 2026-12-21T20:42:24.639Z
     version: 1
 application.applicationfunction.reset-accepted-gap-validator-for-tests:
   id: 8c925259-71a2-405c-be4b-165b84e4a9ae
@@ -29477,6 +29989,23 @@ application.applicationfunction.response-parser-parse-layer-review:
     created_at: 2026-11-20T15:05:21.255Z
     updated_at: 2026-11-20T15:05:21.255Z
     version: 1
+application.applicationfunction.restart-central-process:
+  id: aacb0f50-b8f7-4d69-8ead-dea2c7f7dd42
+  path: application.applicationfunction.restart-central-process
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: restartCentralProcess
+  description: "dr serve --restart: asks the running central process to hand over (it drains and gives up its record), then starts a process on this CLI on the same port with the same token, holding the starting marker so bridges that reconnect meanwhile wait for it; a process too old to hand over is superseded beside it, and an idle one stopped. Reports what it waited for, or what kept the old process serving."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/restart-central.ts
+        symbol: restartCentralProcess
+  metadata:
+    created_at: 2026-12-21T21:38:55.488Z
+    updated_at: 2026-12-21T22:28:48.466Z
+    version: 2
 application.applicationfunction.restarts-itself-when-stale:
   id: 4395c7c4-c98e-4711-8044-d4bf7d7729d8
   path: application.applicationfunction.restarts-itself-when-stale
@@ -29560,6 +30089,23 @@ application.applicationfunction.retire-legacy-active-marker:
   metadata:
     created_at: 2026-11-25T17:12:51.188Z
     updated_at: 2026-11-25T17:12:51.188Z
+    version: 1
+application.applicationfunction.reusable-build:
+  id: 2b46dc02-2739-4baf-b79b-63b3dcd9b03b
+  path: application.applicationfunction.reusable-build
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: reusableBuild
+  description: "The failed build a rerun of the same corpus, agent model and Tier-1 use continues in place: the last of them, when it failed and its scratch copy is still there. The rerun keeps its id, scratch copy and Tier-1 cache, so Clef already paid for isn't paid again (#2395)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/classify-eval/lib/corpus-build.ts
+        symbol: reusableBuild
+  metadata:
+    created_at: 2026-12-21T19:15:57.664Z
+    updated_at: 2026-12-21T19:15:57.664Z
     version: 1
 application.applicationfunction.rev-parse-commit:
   id: e1613079-006f-4d9b-ad85-97381327bfb6
@@ -29764,6 +30310,23 @@ application.applicationfunction.root-uris-to-paths:
     created_at: 2026-11-20T15:05:54.215Z
     updated_at: 2026-11-20T15:05:54.215Z
     version: 1
+application.applicationfunction.route-answers:
+  id: 5e0dfacf-1549-4fe6-b3e6-51f729390e06
+  path: application.applicationfunction.route-answers
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Route Answers
+  description: "The matcher's second direction: whether a route the code graph has answers a route key the model names, bare or under a router prefix (#2274)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: routeAnswers
+  metadata:
+    created_at: 2026-12-21T16:40:03.752Z
+    updated_at: 2026-12-21T16:40:03.752Z
+    version: 1
 application.applicationfunction.route-edge-types-from-query:
   id: 63794da9-1902-41b7-9b34-aca7b8540ee5
   path: application.applicationfunction.route-edge-types-from-query
@@ -29825,11 +30388,28 @@ application.applicationfunction.route-key:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/analyzers/extraction-plan.ts
+      - file: cli/src/core/code-matcher.ts
         symbol: routeKey
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-11-20T15:04:45.123Z
+    updated_at: 2026-12-21T16:41:00.807Z
+    version: 2
+application.applicationfunction.route-not-served-here:
+  id: b498666b-75fc-4fe8-9534-5f12b4bf6a56
+  path: application.applicationfunction.route-not-served-here
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: routeNotServedHere
+  description: "Reads a Route node's own properties: external (another host's URL the code calls) or openapi (declared only in an OpenAPI file). Verify's isServedRoute and extraction's served test both use it, so the two read a route alike (#2116)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cbm-responses.ts
+        symbol: routeNotServedHere
+  metadata:
+    created_at: 2026-12-21T17:29:05.819Z
+    updated_at: 2026-12-21T17:29:05.819Z
     version: 1
 application.applicationfunction.route-reach:
   id: a84a0aee-cfb9-4fcf-8ad0-1fd497c7ccf0
@@ -29847,6 +30427,40 @@ application.applicationfunction.route-reach:
   metadata:
     created_at: 2026-12-13T19:08:40.632Z
     updated_at: 2026-12-13T19:08:40.632Z
+    version: 1
+application.applicationfunction.router-prefix-reader:
+  id: 12423528-cfa6-4023-ad92-5ef71010dd3e
+  path: application.applicationfunction.router-prefix-reader
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Router Prefix Reader
+  description: "Each file's router prefixes, read once through a text reader the caller gives: the one way codebase_extract, changeset_verify and codebase_verify read prefixes (#2351)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: routerPrefixReader
+  metadata:
+    created_at: 2026-12-21T16:40:03.752Z
+    updated_at: 2026-12-21T16:40:03.752Z
+    version: 1
+application.applicationfunction.router-prefixes:
+  id: a18883b5-51b4-4262-b8ee-02ba0fbf1550
+  path: application.applicationfunction.router-prefixes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: routerPrefixes
+  description: The route prefixes a file declares for its router (FastAPI APIRouter(prefix=...), Flask Blueprint(url_prefix=...)), so a route the code graph reads without its prefix pairs with the operation that names the full path (#2159). Read from the file's text; an empty list when it declares none.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: routerPrefixes
+  metadata:
+    created_at: 2026-12-21T15:04:51.018Z
+    updated_at: 2026-12-21T15:04:51.018Z
     version: 1
 application.applicationfunction.routes-called-in:
   id: 9529c6c6-64cc-480e-af22-23fe2bbec0e8
@@ -30329,7 +30943,7 @@ application.applicationfunction.run-verify:
   type: applicationfunction
   layer_id: application
   name: runVerify
-  description: "Compares the plan with what was built, reading the model fresh from disk. With nothing to verify against, the refusal offers an as-built changeset, the base model and against: {code: true} (#1965)."
+  description: Compares the plan with what was built, reading the model fresh from disk. Shared by changeset_verify and changeset_adopt_source_references. With no plan named and the as-built changeset active, the plan is the one the as-built record verifies, else the call is refused (#2174).
   source_reference:
     provenance: extracted
     locations:
@@ -30337,8 +30951,8 @@ application.applicationfunction.run-verify:
         symbol: runVerify
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-11-20T15:06:30.044Z
-    version: 1
+    updated_at: 2026-12-21T17:52:42.946Z
+    version: 2
 application.applicationfunction.run-with-session-env:
   id: 20e1f0f7-5c9e-4848-9174-3fc0f9b1334b
   path: application.applicationfunction.run-with-session-env
@@ -30492,6 +31106,40 @@ application.applicationfunction.same-fact:
     created_at: 2026-11-20T15:04:45.123Z
     updated_at: 2026-11-20T15:04:45.123Z
     version: 1
+application.applicationfunction.same-file-elements-evidence:
+  id: 27def00f-3e8e-499a-baeb-e84cdf8110fb
+  path: application.applicationfunction.same-file-elements-evidence
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: same-file-elements-evidence
+  description: "For a card or staged add of a type, the elements the model already has of that layer and type with a location in the card's file under another symbol: carried as evidence (sameFile, with the model_update that would add the location), never a block, since two elements in one file are legitimate."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: sameFileElements
+  metadata:
+    created_at: 2026-12-21T17:03:05.288Z
+    updated_at: 2026-12-21T17:03:05.288Z
+    version: 1
+application.applicationfunction.same-file-note:
+  id: 4c7e4ed5-234d-4151-9961-0c974c0358f5
+  path: application.applicationfunction.same-file-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sameFileNote
+  description: "The sentence a card or a staged add carries when it sits beside an element of its type in one file: the element, and the model_update that would add the symbol as another location."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: sameFileNote
+  metadata:
+    created_at: 2026-12-21T18:02:11.275Z
+    updated_at: 2026-12-21T18:02:11.275Z
+    version: 1
 application.applicationfunction.same-model:
   id: e4f64ffc-3728-49f8-839f-008455c8a746
   path: application.applicationfunction.same-model
@@ -30525,6 +31173,23 @@ application.applicationfunction.same-root-path:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.same-route:
+  id: 343b6b26-64e8-45d4-a35c-93f20764256e
+  path: application.applicationfunction.same-route
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sameRoute
+  description: Why a planned and a built element are one route (same method and normalised path, or a planned id that reads as the built route), as the reason of a probable match in changeset_verify's pairing (#2166).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-matching.ts
+        symbol: sameRoute
+  metadata:
+    created_at: 2026-12-21T17:29:05.820Z
+    updated_at: 2026-12-21T17:29:05.820Z
     version: 1
 application.applicationfunction.same-yaml-data:
   id: 09877381-a9df-4dc4-b607-aea04e360478
@@ -30880,6 +31545,23 @@ application.applicationfunction.select-chat-client:
   metadata:
     created_at: 2026-11-20T15:05:58.731Z
     updated_at: 2026-11-20T15:05:58.731Z
+    version: 1
+application.applicationfunction.select-unplanned:
+  id: e2b68d09-d0b8-4a48-811a-115a18a23a63
+  path: application.applicationfunction.select-unplanned
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: selectUnplanned
+  description: Chooses which of changeset_verify's unplanned elements and links to take into the plan under the agent's filters; a link goes with the elements taken.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/changeset-adopt-unplanned.ts
+        symbol: selectUnplanned
+  metadata:
+    created_at: 2026-12-21T18:31:46.186Z
+    updated_at: 2026-12-21T18:31:46.186Z
     version: 1
 application.applicationfunction.select-viewers-to-stop:
   id: 6a4ded7f-2b22-4f65-bc50-54dbd737cb89
@@ -31592,6 +32274,23 @@ application.applicationfunction.shared-symbol-owners:
     created_at: 2026-11-27T17:03:03.566Z
     updated_at: 2026-11-27T17:03:03.566Z
     version: 1
+application.applicationfunction.shared-use-of:
+  id: 56f386fc-d43e-47cf-befd-3e5067ec9f84
+  path: application.applicationfunction.shared-use-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sharedUseOf
+  description: "The shared-use evidence for a card: who uses a symbol several files use, the types the spec names as alternatives to the card's type, and the question of how the spec models a shared one. A question and evidence; it decides nothing."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/shared-use.ts
+        symbol: sharedUseOf
+  metadata:
+    created_at: 2026-12-21T20:10:02.068Z
+    updated_at: 2026-12-21T20:10:02.068Z
+    version: 1
 application.applicationfunction.shipped-entries:
   id: 3c120935-403d-444a-9507-b522e9b6bf5a
   path: application.applicationfunction.shipped-entries
@@ -31846,6 +32545,23 @@ application.applicationfunction.skipped-cross-repo-run:
     created_at: 2026-11-20T15:04:09.981Z
     updated_at: 2026-11-20T15:04:09.981Z
     version: 1
+application.applicationfunction.slug-reads-as-route:
+  id: 467a9172-7455-4ee5-bf40-b98d775774bd
+  path: application.applicationfunction.slug-reads-as-route
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: slugReadsAsRoute
+  description: "Whether an id-name such as get-api-boards-board-id reads as the route GET /api/boards/{}: the method and fixed segments in order, a path parameter one or two words. Evidence of a pairing, never proof (#2166)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: slugReadsAsRoute
+  metadata:
+    created_at: 2026-12-21T17:29:05.820Z
+    updated_at: 2026-12-21T17:35:36.379Z
+    version: 2
 application.applicationfunction.slugify:
   id: cd9f0ac9-82f5-4f4b-abfc-90921d9ec2b0
   path: application.applicationfunction.slugify
@@ -33313,6 +34029,23 @@ application.applicationfunction.staged-changeset-storage-list:
   metadata:
     created_at: 2026-11-20T15:04:44.846Z
     updated_at: 2026-11-20T15:04:44.846Z
+    version: 1
+application.applicationfunction.staged-changeset-storage-list-metadata:
+  id: 1c7aea1e-2529-4496-8774-5b9f143070cf
+  path: application.applicationfunction.staged-changeset-storage-list-metadata
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: StagedChangesetStorage listMetadata
+  description: "Every changeset's metadata with no changes read: who and what each is, without parsing changes.yaml (megabytes). By-name loads and the extraction run's listings use it."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: StagedChangesetStorage.listMetadata
+  metadata:
+    created_at: 2026-12-21T20:10:02.068Z
+    updated_at: 2026-12-21T20:10:02.068Z
     version: 1
 application.applicationfunction.staged-changeset-storage-list-staged-summaries:
   id: bc6cb961-0dde-4425-9cdd-0eedafd1232c
@@ -35552,6 +36285,23 @@ application.applicationfunction.test-sketch-still-there:
     created_at: 2026-12-04T19:08:23.394Z
     updated_at: 2026-12-04T19:08:23.394Z
     version: 1
+application.applicationfunction.test-title-matches:
+  id: e53f70c1-346a-4be0-accd-f77f3c7bd0f9
+  path: application.applicationfunction.test-title-matches
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: testTitleMatches
+  description: "Reads a planned test sketch's title against a test case's title: the same, the trailing title of a suite-prefixed name, a suite the case sits under, or a describe.each / it.each template (%s, %d, $name) as a wildcard. Evidence for pairing, never a rule."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: testTitleMatches
+  metadata:
+    created_at: 2026-12-21T19:58:23.582Z
+    updated_at: 2026-12-21T19:58:23.582Z
+    version: 1
 application.applicationfunction.tested-stem:
   id: 197a91ce-21b7-42f6-8dfb-ce1189d5a2c7
   path: application.applicationfunction.tested-stem
@@ -37245,6 +37995,23 @@ application.applicationfunction.verification-record-behind-warnings:
     created_at: 2026-12-14T23:37:28.043Z
     updated_at: 2026-12-14T23:37:28.043Z
     version: 1
+application.applicationfunction.verified-plan-coverage:
+  id: ac9dad37-2570-4502-b6d9-4ceaf438b225
+  path: application.applicationfunction.verified-plan-coverage
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: verifiedPlanCoverage
+  description: "The referenced files a verified, landed plan reconciles: named by a kept verification record, unchanged since the code it read. Counted apart from drift (#2025)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: verifiedPlanCoverage
+  metadata:
+    created_at: 2026-12-21T15:04:32.445Z
+    updated_at: 2026-12-21T15:04:32.445Z
+    version: 1
 application.applicationfunction.verify-against-code:
   id: 98389abf-ffc9-4e87-a784-e502185113f7
   path: application.applicationfunction.verify-against-code
@@ -37755,6 +38522,23 @@ application.applicationfunction.visibility-of:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.visibility-table:
+  id: 3b592ef6-aa22-49b0-a36f-d289553d49c6
+  path: application.applicationfunction.visibility-table
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: visibilityTable
+  description: Builds the one table of what extraction can see, from the analyzer mapping and the spec's node types and predicates; changeset_verify, codebase_verify and the extract cards read their verdicts from it.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/extraction-observability.ts
+        symbol: ExtractionCoverage.visibilityTable
+  metadata:
+    created_at: 2026-12-21T21:34:41.600Z
+    updated_at: 2026-12-21T21:34:41.600Z
+    version: 1
 application.applicationfunction.visualization-server-central-activity:
   id: bace57fc-c49b-418f-ba27-7d3c0f5ac6a2
   path: application.applicationfunction.visualization-server-central-activity
@@ -38026,6 +38810,23 @@ application.applicationfunction.watch-running-code:
     created_at: 2026-11-25T17:18:22.817Z
     updated_at: 2026-11-25T17:18:22.817Z
     version: 1
+application.applicationfunction.watch-state-dir:
+  id: d4b9f7c3-273c-4690-9688-fc18a54235fb
+  path: application.applicationfunction.watch-state-dir
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: watchStateDir
+  description: An isolated central process (DR_STATE_DIR) exits when its state directory is removed, so a test run that deleted it never leaves a server behind (#2350).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/server/central-lifetime.ts
+        symbol: watchStateDir
+  metadata:
+    created_at: 2026-12-21T21:38:55.488Z
+    updated_at: 2026-12-21T21:38:55.488Z
+    version: 1
 application.applicationfunction.watch-viewer-lifetime:
   id: 968c4d76-952b-464a-95a7-c41ede05ee63
   path: application.applicationfunction.watch-viewer-lifetime
@@ -38093,6 +38894,23 @@ application.applicationfunction.when-project-root-settled:
   metadata:
     created_at: 2026-11-20T15:05:54.214Z
     updated_at: 2026-11-20T15:05:54.214Z
+    version: 1
+application.applicationfunction.whole-file-none-rules:
+  id: fd3a83cb-fd9d-41a3-b0a9-5ff95ceedcdb
+  path: application.applicationfunction.whole-file-none-rules
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: wholeFileNoneRules
+  description: "The kept as: none rules that decide a whole file (a files-only where); files they cover are counted apart from unreferenced files, naming the rule (#2142)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: wholeFileNoneRules
+  metadata:
+    created_at: 2026-12-21T15:04:32.445Z
+    updated_at: 2026-12-21T15:04:32.445Z
     version: 1
 application.applicationfunction.whole-page:
   id: 02b0bcb4-8e48-400b-af64-f80f658b6d26

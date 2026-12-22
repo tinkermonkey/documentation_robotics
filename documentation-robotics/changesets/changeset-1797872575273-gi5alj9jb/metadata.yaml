@@ -1,0 +1,10 @@
+id: changeset-1797872575273-gi5alj9jb
+name: 2089-extract-pairing
+description: "Extraction pairs and offers the right cards (#2089, #2106, #2156, #2177, #2190). An element claims every symbol its locations name; a decided card whose symbol the plan names updates the planned element; a new symbol beside an element of its type in the same file carries that element as evidence; planCoverage covers updates, offers cards by candidate type, and says so when empty."
+created: 2026-12-21T17:02:55.316Z
+modified: 2026-12-21T18:09:59.902Z
+status: committed
+baseSnapshot: v2:sha256:199f8be29819a31a4ab42f1d452523da74b186c08d4c9c2d7eac699ad86476b7
+origin:
+  kind: plan
+purpose: plan

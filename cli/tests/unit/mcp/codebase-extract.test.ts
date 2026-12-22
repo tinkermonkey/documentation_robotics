@@ -2716,9 +2716,14 @@ describe("codebase_extract: rejecting relationships and files (#1095, #1097)", (
     const first = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
     expect(await relationshipIds(first.changeset.id)).toContain(WRONG_KEY);
 
-    // A relationship nothing staged and the model doesn't have records nothing.
-    const bad = fail(await handler({ reject: [{ relationship: { ...WRONG, predicate: "serves" }, reason: "x" }], rootPath }));
-    expect(bad.error).toContain(`${HANDLER}::serves::${SCHEMA}`);
+    // A relationship nothing staged, between ends the model doesn't have, records nothing.
+    const missingEnd = "application.applicationfunction.not-in-the-model";
+    const bad = fail(await handler({ reject: [{ relationship: { ...WRONG, predicate: "serves", target: missingEnd }, reason: "x" }], rootPath }));
+    expect(bad.error).toContain(`${HANDLER}::serves::${missingEnd}`);
+    expect(existsSync(decisionsFile())).toBe(false);
+    // Between two elements the model has, it can be recorded as wrong even though no run staged it (verify lists inferred tests links, #2178).
+    const between = ok(await handler({ reject: [{ relationship: { ...WRONG, predicate: "serves" }, reason: "x" }], preview: true, rootPath }));
+    expect(JSON.stringify(between)).toContain("would-record");
     expect(existsSync(decisionsFile())).toBe(false);
     // An item names exactly one of card, files and relationship.
     expect(fail(await handler({ reject: [{ card: "Helpers", relationship: WRONG, reason: "x" }], rootPath })).error).toContain("names card and relationship");
@@ -4227,6 +4232,21 @@ describe("helpers", () => {
     expect(describeDocstring("/**\n * Lists owners.\n * Paged.\n *\n * @param x\n */")).toBe("Lists owners. Paged.");
     expect(describeDocstring('"""Create a user.\n\nLong text."""')).toBe("Create a user.");
     expect(describeDocstring(null)).toBeUndefined();
+    // #2330: a long docstring ends at a sentence boundary, never mid-sentence.
+    const long = `${"Alpha beta gamma. ".repeat(10)}${"Delta epsilon zeta eta. ".repeat(10)}`;
+    const cut = describeDocstring(`/** ${long} */`)!;
+    expect(cut.length).toBeLessThanOrEqual(280);
+    expect(cut.endsWith(".")).toBe(true);
+    const oneSentence = `${"word ".repeat(80)}end.`;
+    expect(describeDocstring(oneSentence)).toBe(oneSentence);
+    // No sentence end below 600 characters: kept whole, not cut. An abbreviation ends no sentence.
+    const noStop = `${"word ".repeat(70)}last`;
+    expect(describeDocstring(noStop)).toBe(noStop);
+    expect(describeDocstring(`Reads the config, e.g. ${"word ".repeat(60)}ends here. ${"More text. ".repeat(10)}`)!.startsWith("Reads the config, e.g. word")).toBe(true);
+    const endless = "word ".repeat(300);
+    const marked = describeDocstring(endless)!;
+    expect(marked.endsWith("...")).toBe(true);
+    expect(marked.length).toBeLessThanOrEqual(600);
   });
 });
 

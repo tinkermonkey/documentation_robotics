@@ -77,6 +77,7 @@ export const JSONRPC_ERRORS = {
 
   // Custom application errors
   NO_CLIENT_AVAILABLE: -32001, // No chat client available
+  RESTARTING: -32002, // The DR process is handing over to a new one: send again in a moment
 } as const;
 
 /** Where a turn's replies go: the websocket of the viewer tab that sent the message. */

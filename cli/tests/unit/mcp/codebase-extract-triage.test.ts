@@ -772,21 +772,22 @@ describe("codebase_extract intent and plan coverage", () => {
     const handler = createCodebaseExtractHandler(h.deps);
     const run = ok(await handler({ since: "main", changeset: "plan-the-planner-as-built", rootPath }));
     // The goal is intent, not code: it is not in the coverage.
-    expect(run.planCoverage).toMatchObject({ plan: "plan-the-planner", total: 3, staged: 0, candidates: 2, none: 1 });
+    expect(run.planCoverage).toMatchObject({ plan: "plan-the-planner", total: 3, staged: 0, candidates: 3, none: 0 });
     const items = run.planCoverage.items.items;
     expect(items.map((i: any) => [i.planned, i.status])).toEqual([
       ["application.applicationcomponent.planner", "candidates"],
       ["application.applicationfunction.build-plan", "candidates"],
-      ["application.applicationfunction.undo-plan", "none"],
+      // No code and no card of its name: the cards the range changed that may be its type (#2106).
+      ["application.applicationfunction.undo-plan", "candidates"],
     ]);
     expect(items[0].candidates.map((c: any) => c.symbol).sort()).toEqual(["PlanOptions", "applyPlan", "buildPlan", "pluralize", "tally"]);
     expect(items[1].candidates.map((c: any) => c.symbol)).toEqual(["buildPlan"]);
-    expect(run.next.find((s: string) => s.includes("planCoverage"))).toContain("2 have candidate cards and 1 have none");
+    expect(run.next.find((s: string) => s.includes("planCoverage"))).toContain("3 have candidate cards and 0 have none");
 
     // Staging the card that is the planned function covers it.
     const card = items[1].candidates[0].cardId;
     const staged = ok(await handler({ changeset: "plan-the-planner-as-built", confirm: true, decide: [{ card, as: "application.applicationfunction", reason: "the planned function" }], rootPath }));
-    expect(staged.planCoverage).toMatchObject({ total: 3, staged: 1, candidates: 1, none: 1 });
+    expect(staged.planCoverage).toMatchObject({ total: 3, staged: 1, candidates: 2, none: 0 });
   }, SLOW);
 
   it("plan: compares with the named plan and leaves the active changeset alone (#1352)", async () => {
