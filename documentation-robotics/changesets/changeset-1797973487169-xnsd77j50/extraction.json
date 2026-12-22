@@ -1,0 +1,2679 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797973487169-xnsd77j50",
+  "changesetName": "extract-9d8042a..54fc320",
+  "gitHead": "54fc32037ddde1fac58302bcd2cfe3994e838623",
+  "since": "9d8042a05124dcccc7624fd4123696608dc36ddf",
+  "base": "9d8042a05124dcccc7624fd4123696608dc36ddf",
+  "layers": null,
+  "writtenAt": "2026-12-22T21:12:34.162Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.find-route",
+      "file": "cli/src/analyzers/call-path.ts",
+      "symbol": "findRoute",
+      "name": "findRoute",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.operations-for-route",
+      "file": "cli/src/analyzers/cross-model.ts",
+      "symbol": "operationsForRoute",
+      "name": "operationsForRoute",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.renamed-from-evidence",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "renamedFromEvidence",
+      "name": "renamedFromEvidence",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.renamed-test-evidence",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "renamedTestEvidence",
+      "name": "renamedTestEvidence",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.renames-of",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "renamesOf",
+      "name": "renamesOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.suite-named-by",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "suiteNamedBy",
+      "name": "suiteNamedBy",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.renamed-sketches",
+      "file": "cli/src/analyzers/layer-verify.ts",
+      "symbol": "renamedSketches",
+      "name": "renamedSketches",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.entry-run-options-from-env",
+      "file": "cli/src/commands/serve.ts",
+      "symbol": "entryRunOptionsFromEnv",
+      "name": "entryRunOptionsFromEnv",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.keep-prettier-off-dr-files",
+      "file": "cli/src/commands/upgrade.ts",
+      "symbol": "keepPrettierOffDrFiles",
+      "name": "keepPrettierOffDrFiles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.shared-source-symbols",
+      "file": "cli/src/core/changeset-matching.ts",
+      "symbol": "sharedSourceSymbols",
+      "name": "sharedSourceSymbols",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.find-test-call",
+      "file": "cli/src/core/code-evidence.ts",
+      "symbol": "findTestCall",
+      "name": "findTestCall",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.join-route-prefix",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "joinRoutePrefix",
+      "name": "joinRoutePrefix",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.near-title",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "nearTitle",
+      "name": "nearTitle",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.route-keys-with-prefixes",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "routeKeysWithPrefixes",
+      "name": "routeKeysWithPrefixes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.drift-baseline-candidates",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "driftBaselineCandidates",
+      "name": "driftBaselineCandidates",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-large-commit-drift",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "isLargeCommitDrift",
+      "name": "isLargeCommitDrift",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.conflict-message",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "conflictMessage",
+      "name": "conflictMessage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.conflicts-of-overlaps",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "conflictsOfOverlaps",
+      "name": "conflictsOfOverlaps",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.fields-of",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "fieldsOf",
+      "name": "fieldsOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.merge-summary",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "mergeSummary",
+      "name": "mergeSummary",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.read-landing-merges",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "readLandingMerges",
+      "name": "readLandingMerges",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.bridge-retire",
+      "file": "cli/src/mcp/stdio-bridge.ts",
+      "symbol": "Bridge.retire",
+      "name": "Bridge.retire",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.prepare-element",
+      "file": "cli/src/mcp/tools/model-add.ts",
+      "symbol": "prepareElement",
+      "name": "prepareElement",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.bridge-installed-newer",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "bridgeInstalledNewer",
+      "name": "bridgeInstalledNewer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.restart-server",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "restartServer",
+      "name": "restartServer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.branch-sentence",
+      "file": "cli/src/mcp/tools/project-status.ts",
+      "symbol": "branchSentence",
+      "name": "branchSentence",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.with-bridge-note",
+      "file": "cli/src/mcp/tools/project-status.ts",
+      "symbol": "withBridgeNote",
+      "name": "withBridgeNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.keep-model-mergeable",
+      "file": "cli/src/mcp/tools/project-tools.ts",
+      "symbol": "keepModelMergeable",
+      "name": "keepModelMergeable",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.outside-model-report",
+      "file": "cli/src/mcp/tools/project-tools.ts",
+      "symbol": "outsideModelReport",
+      "name": "outsideModelReport",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.stale-kept-notice",
+      "file": "cli/src/server/central-lifetime.ts",
+      "symbol": "staleKeptNotice",
+      "name": "staleKeptNotice",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.start-central-server-with",
+      "file": "cli/src/server/central-server.ts",
+      "symbol": "startCentralServerWith",
+      "name": "startCentralServerWith",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.claim-starting-marker",
+      "file": "cli/src/server/ensure-central-server.ts",
+      "symbol": "claimStartingMarker",
+      "name": "claimStartingMarker",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.describe-restart",
+      "file": "cli/src/server/restart-central.ts",
+      "symbol": "describeRestart",
+      "name": "describeRestart",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.post-handover",
+      "file": "cli/src/server/restart-central.ts",
+      "symbol": "postHandover",
+      "name": "postHandover",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-broken-pipe",
+      "file": "cli/src/server/serve-process-exit.ts",
+      "symbol": "isBrokenPipe",
+      "name": "isBrokenPipe",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.remove-server-record-sync",
+      "file": "cli/src/server/server-record.ts",
+      "symbol": "removeServerRecordSync",
+      "name": "removeServerRecordSync",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.visualization-server-handle-handover",
+      "file": "cli/src/server/server.ts",
+      "symbol": "VisualizationServer.handleHandover",
+      "name": "VisualizationServer.handleHandover",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.describe-running-code-drift",
+      "file": "cli/src/utils/running-code.ts",
+      "symbol": "describeRunningCodeDrift",
+      "name": "describeRunningCodeDrift",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.baseline-candidates",
+      "file": "scripts/dr-model-check.mjs",
+      "symbol": "baselineCandidates",
+      "name": "baselineCandidates",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.pick-baseline",
+      "file": "scripts/dr-model-check.mjs",
+      "symbol": "pickBaseline",
+      "name": "pickBaseline",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.stamp-commits",
+      "file": "scripts/dr-model-check.mjs",
+      "symbol": "stampCommits",
+      "name": "stampCommits",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.find-symbol-options",
+      "file": "cli/src/analyzers/call-path.ts",
+      "symbol": "FindSymbolOptions",
+      "name": "FindSymbolOptions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.range-coverage-input",
+      "file": "cli/src/analyzers/range-coverage.ts",
+      "symbol": "RangeCoverageInput",
+      "name": "RangeCoverageInput",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.unread-file",
+      "file": "cli/src/analyzers/range-coverage.ts",
+      "symbol": "UnreadFile",
+      "name": "UnreadFile",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.type-alternative",
+      "file": "cli/src/analyzers/shared-use.ts",
+      "symbol": "TypeAlternative",
+      "name": "TypeAlternative",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.entry-run-options",
+      "file": "cli/src/commands/serve.ts",
+      "symbol": "EntryRunOptions",
+      "name": "EntryRunOptions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.element-pairing",
+      "file": "cli/src/core/changeset-matching.ts",
+      "symbol": "ElementPairing",
+      "name": "ElementPairing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.server-started-with",
+      "file": "cli/src/core/checkout-types.ts",
+      "symbol": "ServerStartedWith",
+      "name": "ServerStartedWith",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.code-evidence-options",
+      "file": "cli/src/core/code-evidence.ts",
+      "symbol": "CodeEvidenceOptions",
+      "name": "CodeEvidenceOptions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.code-link-evidence",
+      "file": "cli/src/core/code-evidence.ts",
+      "symbol": "CodeLinkEvidence",
+      "name": "CodeLinkEvidence",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.location-options",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "LocationOptions",
+      "name": "LocationOptions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.matchable-element",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "MatchableElement",
+      "name": "MatchableElement",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.match-options",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "MatchOptions",
+      "name": "MatchOptions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.match-tier",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "MatchTier",
+      "name": "MatchTier",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.renamed-title",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "RenamedTitle",
+      "name": "RenamedTitle",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.rename-map",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "RenameMap",
+      "name": "RenameMap",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.model-merge-result",
+      "file": "cli/src/core/git-attributes.ts",
+      "symbol": "ModelMergeResult",
+      "name": "ModelMergeResult",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.model-merge-status",
+      "file": "cli/src/core/git-attributes.ts",
+      "symbol": "ModelMergeStatus",
+      "name": "ModelMergeStatus",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.field-merge",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "FieldMerge",
+      "name": "FieldMerge",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.fields",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "Fields",
+      "name": "Fields",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.landing-merge",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "LandingMerge",
+      "name": "LandingMerge",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.staged-update-merge",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "StagedUpdateMerge",
+      "name": "StagedUpdateMerge",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.bridge-cli",
+      "file": "cli/src/mcp/project-root.ts",
+      "symbol": "BridgeCli",
+      "name": "BridgeCli",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.unplanned-selection",
+      "file": "cli/src/mcp/tools/changeset-adopt-unplanned.ts",
+      "symbol": "UnplannedSelection",
+      "name": "UnplannedSelection",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.branch-drift",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "BranchDrift",
+      "name": "BranchDrift",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.bridge-section",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "BridgeSection",
+      "name": "BridgeSection",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.hand-over-options",
+      "file": "cli/src/server/central-lifetime.ts",
+      "symbol": "HandOverOptions",
+      "name": "HandOverOptions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.state-dir-watch",
+      "file": "cli/src/server/central-lifetime.ts",
+      "symbol": "StateDirWatch",
+      "name": "StateDirWatch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.state-dir-watch-options",
+      "file": "cli/src/server/central-lifetime.ts",
+      "symbol": "StateDirWatchOptions",
+      "name": "StateDirWatchOptions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.handover-request",
+      "file": "cli/src/server/central-server-contract.ts",
+      "symbol": "HandoverRequest",
+      "name": "HandoverRequest",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.handover-state",
+      "file": "cli/src/server/central-server-contract.ts",
+      "symbol": "HandoverState",
+      "name": "HandoverState",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.starting-marker",
+      "file": "cli/src/server/ensure-central-server.ts",
+      "symbol": "StartingMarker",
+      "name": "StartingMarker",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.restart-central-options",
+      "file": "cli/src/server/restart-central.ts",
+      "symbol": "RestartCentralOptions",
+      "name": "RestartCentralOptions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.restart-outcome",
+      "file": "cli/src/server/restart-central.ts",
+      "symbol": "RestartOutcome",
+      "name": "RestartOutcome",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.process-shutdown",
+      "file": "cli/src/server/serve-process-exit.ts",
+      "symbol": "ProcessShutdown",
+      "name": "ProcessShutdown",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.shutdown-options",
+      "file": "cli/src/server/serve-process-exit.ts",
+      "symbol": "ShutdownOptions",
+      "name": "ShutdownOptions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.mcp-on-the-central-process-reports-a-bridged-sessions-dr-mcp-in-project-status-and-none-for-a-a3bd3bc3",
+      "file": "cli/tests/integration/central-mcp.test.ts",
+      "symbol": "MCP on the central process > reports a bridged session's dr mcp in project_status, and none for a direct client (#2227)",
+      "name": "MCP on the central process > reports a bridged session's dr mcp in project_status, and none for a direct client (#2227)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-relayout-lays-out-an-earlier-drs-files-on-their-own-1439-counts-them-without-the-flag-3009e6af",
+      "file": "cli/tests/integration/declared-spec-and-relayout.test.ts",
+      "symbol": "dr upgrade --relayout lays out an earlier dr's files on their own (#1439) > counts them without the flag, and with it lists them in the plan and lays them out, data unchanged",
+      "name": "dr upgrade --relayout lays out an earlier dr's files on their own (#1439) > counts them without the flag, and with it lists them in the plan and lays them out, data unchanged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-mcp-from-a-binary-other-than-the-installed-dr-serves-in-process-says-so-and-registers-nothing-in-325238b7",
+      "file": "cli/tests/integration/mcp-serves-itself.test.ts",
+      "symbol": "dr mcp from a binary other than the installed dr > serves in process, says so, and registers nothing in the user farm",
+      "name": "dr mcp from a binary other than the installed dr > serves in process, says so, and registers nothing in the user farm",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-mcp-the-stdio-bridge-to-the-central-process-starts-a-process-on-this-cli-beside-an-older-one-1db1604d",
+      "file": "cli/tests/integration/mcp-stdio-bridge.test.ts",
+      "symbol": "dr mcp: the stdio bridge to the central process > starts a process on this CLI beside an older one that is in use, and new sessions use it (#2181)",
+      "name": "dr mcp: the stdio bridge to the central process > starts a process on this CLI beside an older one that is in use, and new sessions use it (#2181)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-fresh-clone-has-the-committed-attribute-but-no-driver-until-dr-registers-it",
+      "file": "cli/tests/integration/merge-model-driver-registration.test.ts",
+      "symbol": "a fresh clone > has the committed attribute but no driver until dr registers it",
+      "name": "a fresh clone > has the committed attribute but no driver until dr registers it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-fresh-clone-is-flagged-by-the-upgrade-scan-and-clears-once-registered",
+      "file": "cli/tests/integration/merge-model-driver-registration.test.ts",
+      "symbol": "a fresh clone > is flagged by the upgrade scan, and clears once registered",
+      "name": "a fresh clone > is flagged by the upgrade scan, and clears once registered",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.ensure-model-merge-driver-does-nothing-for-a-project-with-no-model-folder",
+      "file": "cli/tests/integration/merge-model-driver-registration.test.ts",
+      "symbol": "ensureModelMergeDriver > does nothing for a project with no model folder",
+      "name": "ensureModelMergeDriver > does nothing for a project with no model folder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.ensure-model-merge-driver-keep-model-merge-driver-never-throws-and-registers-on-the-first-write",
+      "file": "cli/tests/integration/merge-model-driver-registration.test.ts",
+      "symbol": "ensureModelMergeDriver > keepModelMergeDriver never throws and registers on the first write",
+      "name": "ensureModelMergeDriver > keepModelMergeDriver never throws and registers on the first write",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.ensure-model-merge-driver-keeps-other-lines-in-the-attributes-file-and-replaces-a-stale-driver",
+      "file": "cli/tests/integration/merge-model-driver-registration.test.ts",
+      "symbol": "ensureModelMergeDriver > keeps other lines in the attributes file and replaces a stale driver",
+      "name": "ensureModelMergeDriver > keeps other lines in the attributes file and replaces a stale driver",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.ensure-model-merge-driver-writes-the-attribute-and-registers-the-driver-and-a-second-call-writes-871087a6",
+      "file": "cli/tests/integration/merge-model-driver-registration.test.ts",
+      "symbol": "ensureModelMergeDriver > writes the attribute and registers the driver, and a second call writes nothing",
+      "name": "ensureModelMergeDriver > writes the attribute and registers the driver, and a second call writes nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.ensure-model-merge-driver-writes-the-attribute-outside-a-git-repository-and-reports-no-repo",
+      "file": "cli/tests/integration/merge-model-driver-registration.test.ts",
+      "symbol": "ensureModelMergeDriver > writes the attribute outside a git repository and reports no-repo",
+      "name": "ensureModelMergeDriver > writes the attribute outside a git repository and reports no-repo",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.git-merge-through-the-registered-driver-falls-back-to-gits-line-merge-when-dr-is-not-installed",
+      "file": "cli/tests/integration/merge-model-driver-registration.test.ts",
+      "symbol": "git merge through the registered driver > falls back to git's line merge when dr is not installed",
+      "name": "git merge through the registered driver > falls back to git's line merge when dr is not installed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.git-merge-through-the-registered-driver-falls-back-to-gits-line-merge-when-the-dr-on-the-path-has-ec512cc7",
+      "file": "cli/tests/integration/merge-model-driver-registration.test.ts",
+      "symbol": "git merge through the registered driver > falls back to git's line merge when the dr on the PATH has no merge-model command",
+      "name": "git merge through the registered driver > falls back to git's line merge when the dr on the PATH has no merge-model command",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.git-merge-through-the-registered-driver-merges-two-branches-that-add-different-elements-cleanly-5751a181",
+      "file": "cli/tests/integration/merge-model-driver-registration.test.ts",
+      "symbol": "git merge through the registered driver > merges two branches that add different elements cleanly when dr is on the PATH",
+      "name": "git merge through the registered driver > merges two branches that add different elements cleanly when dr is on the PATH",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-serve-the-central-process-restart-hands-the-port-and-token-to-a-new-process-2369",
+      "file": "cli/tests/integration/serve-central-process.test.ts",
+      "symbol": "dr serve: the central process > --restart hands the port and token to a new process (#2369)",
+      "name": "dr serve: the central process > --restart hands the port and token to a new process (#2369)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-serve-the-central-process-restart-keeps-a-busy-process-serving-and-exits-1-2369",
+      "file": "cli/tests/integration/serve-central-process.test.ts",
+      "symbol": "dr serve: the central process > --restart keeps a busy process serving and exits 1 (#2369)",
+      "name": "dr serve: the central process > --restart keeps a busy process serving and exits 1 (#2369)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-serve-the-central-process-restart-with-nothing-running-says-so",
+      "file": "cli/tests/integration/serve-central-process.test.ts",
+      "symbol": "dr serve: the central process > --restart with nothing running says so",
+      "name": "dr serve: the central process > --restart with nothing running says so",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-api-client-candidates-does-not-take-a-baseline-report-path-constant-eval-baseline-for-a-base-4e0567c0",
+      "file": "cli/tests/unit/analyzers/api-client-candidates.test.ts",
+      "symbol": "findApiClientCandidates > does not take a baseline report path constant (EVAL_BASELINE) for a base URL variable (#2404)",
+      "name": "findApiClientCandidates > does not take a baseline report path constant (EVAL_BASELINE) for a base URL variable (#2404)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.doc-sections-cbm-section-mentions-references-file-attach-to-the-cards-of-the-code-they-mention-061ca92c",
+      "file": "cli/tests/unit/analyzers/cbm-docs.test.ts",
+      "symbol": "doc sections (CBM Section, MENTIONS, REFERENCES_FILE) > attach to the cards of the code they mention, bounded, never from a decision record",
+      "name": "doc sections (CBM Section, MENTIONS, REFERENCES_FILE) > attach to the cards of the code they mention, bounded, never from a decision record",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.check-consumed-apis-does-not-take-a-test-sketch-sourced-to-the-clients-file-for-the-client-2098",
+      "file": "cli/tests/unit/analyzers/consumed-api-check.test.ts",
+      "symbol": "checkConsumedApis > does not take a test sketch sourced to the client's file for the client (#2098)",
+      "name": "checkConsumedApis > does not take a test sketch sourced to the client's file for the client (#2098)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.handler-routes-reads-the-route-from-the-graphs-qualified-name",
+      "file": "cli/tests/unit/analyzers/cross-model-matcher.test.ts",
+      "symbol": "handlerRoutes > reads the route from the graph's qualified name",
+      "name": "handlerRoutes > reads the route from the graph's qualified name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.operations-for-route-finds-a-route-under-a-router-prefix-the-handlers-file-declares",
+      "file": "cli/tests/unit/analyzers/cross-model-matcher.test.ts",
+      "symbol": "operationsForRoute > finds a route under a router prefix the handler's file declares",
+      "name": "operationsForRoute > finds a route under a router prefix the handler's file declares",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.operations-for-route-only-offers-api-operations-not-other-elements-that-spell-a-route",
+      "file": "cli/tests/unit/analyzers/cross-model-matcher.test.ts",
+      "symbol": "operationsForRoute > only offers API operations, not other elements that spell a route",
+      "name": "operationsForRoute > only offers API operations, not other elements that spell a route",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.operations-for-route-pairs-by-attributes-by-any-locations-route-symbol-and-any-method-when-the-8002e6ec",
+      "file": "cli/tests/unit/analyzers/cross-model-matcher.test.ts",
+      "symbol": "operationsForRoute > pairs by attributes, by any location's route symbol, and any method when the call's is unknown",
+      "name": "operationsForRoute > pairs by attributes, by any location's route symbol, and any method when the call's is unknown",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.plan-cross-model-references-with-router-prefixes-pairs-the-call-with-the-operation-whose-path-37f55bc9",
+      "file": "cli/tests/unit/analyzers/cross-model-matcher.test.ts",
+      "symbol": "planCrossModelReferences with router prefixes > pairs the call with the operation whose path carries the prefix the handler's file declares",
+      "name": "planCrossModelReferences with router prefixes > pairs the call with the operation whose path carries the prefix the handler's file declares",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-renamed-file-in-same-file-evidence-2391-reads-an-element-that-names-the-files-old-path-at-its-new-c189c581",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "a renamed file in same-file evidence (#2391) > reads an element that names the file's old path at its new path",
+      "name": "a renamed file in same-file evidence (#2391) > reads an element that names the file's old path at its new path",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.plan-coverage-when-the-plans-symbol-is-not-the-codes-2393-offers-the-files-cards-that-could-be-the-fe7b7bf4",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "planCoverage when the plan's symbol is not the code's (#2393) > offers the file's cards that could be the planned type, and says why",
+      "name": "planCoverage when the plan's symbol is not the code's (#2393) > offers the file's cards that could be the planned type, and says why",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.shared-use-on-a-card-2362-names-who-uses-a-symbol-several-files-use-the-specs-alternatives-to-its-628aba9d",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "shared use on a card (#2362) > names who uses a symbol several files use, the spec's alternatives to its type, and asks how the spec models it",
+      "name": "shared use on a card (#2362) > names who uses a symbol several files use, the spec's alternatives to its type, and asks how the spec models it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.shared-use-on-a-card-2362-reaches-the-card-and-decides-hides-and-stages-nothing",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "shared use on a card (#2362) > reaches the card, and decides, hides and stages nothing",
+      "name": "shared use on a card (#2362) > reaches the card, and decides, hides and stages nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.shared-use-on-a-card-2362-says-nothing-of-a-symbol-one-file-uses",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "shared use on a card (#2362) > says nothing of a symbol one file uses",
+      "name": "shared use on a card (#2362) > says nothing of a symbol one file uses",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-suites-2391-a-suite-card-says-the-sketches-that-name-it-and-is-still-never-paired",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "test suites (#2391) > a suite card says the sketches that name it, and is still never paired",
+      "name": "test suites (#2391) > a suite card says the sketches that name it, and is still never paired",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-suites-2391-plan-coverage-offers-a-test-card-named-for-its-suites-to-a-sketch-planned-under-de19d7dd",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "test suites (#2391) > planCoverage offers a test card named for its suites to a sketch planned under the test's own title",
+      "name": "test suites (#2391) > planCoverage offers a test card named for its suites to a sketch planned under the test's own title",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-does-not-report-a-file-the-graph-was-never-702da36b",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "the changed files a since run read no cards from (#2199) > does not report a file the graph was never asked about, nor a code file a narrowed run left out as not code",
+      "name": "the changed files a since run read no cards from (#2199) > does not report a file the graph was never asked about, nor a code file a narrowed run left out as not code",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-is-absent-when-every-changed-file-gave-cards",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "the changed files a since run read no cards from (#2199) > is absent when every changed file gave cards",
+      "name": "the changed files a since run read no cards from (#2199) > is absent when every changed file gave cards",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-lists-code-the-graph-has-no-nodes-in-flags-46196b11",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "the changed files a since run read no cards from (#2199) > lists code the graph has no nodes in, flags what .cbmignore excludes, and puts files the model names first",
+      "name": "the changed files a since run read no cards from (#2199) > lists code the graph has no nodes in, flags what .cbmignore excludes, and puts files the model names first",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-reads-cbmignore-with-gits-matching",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "the changed files a since run read no cards from (#2199) > reads .cbmignore with git's matching",
+      "name": "the changed files a since run read no cards from (#2199) > reads .cbmignore with git's matching",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-card-the-plan-names-pairs-with-the-element-the-plan-updates-2190-does-not-retype-a-decided-type-f4700e36",
+      "file": "cli/tests/unit/analyzers/extraction-pairing.test.ts",
+      "symbol": "a card the plan names pairs with the element the plan updates (#2190) > does not retype: a decided type that differs from the element's is reported, not paired",
+      "name": "a card the plan names pairs with the element the plan updates (#2190) > does not retype: a decided type that differs from the element's is reported, not paired",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-card-the-plan-names-pairs-with-the-element-the-plan-updates-2190-updates-the-planned-element-1cfbed09",
+      "file": "cli/tests/unit/analyzers/extraction-pairing.test.ts",
+      "symbol": "a card the plan names pairs with the element the plan updates (#2190) > updates the planned element rather than adding a second one under the card's name",
+      "name": "a card the plan names pairs with the element the plan updates (#2190) > updates the planned element rather than adding a second one under the card's name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-card-the-plan-names-pairs-with-the-element-the-plan-updates-2190-without-the-plan-it-is-an-add",
+      "file": "cli/tests/unit/analyzers/extraction-pairing.test.ts",
+      "symbol": "a card the plan names pairs with the element the plan updates (#2190) > without the plan it is an add",
+      "name": "a card the plan names pairs with the element the plan updates (#2190) > without the plan it is an add",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-beside-an-element-of-its-type-in-one-file-2089-2156-is-a-card-that-names-the-element-and-2b8919a1",
+      "file": "cli/tests/unit/analyzers/extraction-pairing.test.ts",
+      "symbol": "a symbol beside an element of its type in one file (#2089, #2156) > is a card that names the element and the update that would add the location",
+      "name": "a symbol beside an element of its type in one file (#2089, #2156) > is a card that names the element and the update that would add the location",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-beside-an-element-of-its-type-in-one-file-2089-2156-says-nothing-for-an-element-of-another-9fb26543",
+      "file": "cli/tests/unit/analyzers/extraction-pairing.test.ts",
+      "symbol": "a symbol beside an element of its type in one file (#2089, #2156) > says nothing for an element of another type",
+      "name": "a symbol beside an element of its type in one file (#2089, #2156) > says nothing for an element of another type",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-beside-an-element-of-its-type-in-one-file-2089-2156-stages-the-add-the-agent-decided-with-4c14ff4b",
+      "file": "cli/tests/unit/analyzers/extraction-pairing.test.ts",
+      "symbol": "a symbol beside an element of its type in one file (#2089, #2156) > stages the add the agent decided, with the same evidence on it",
+      "name": "a symbol beside an element of its type in one file (#2089, #2156) > stages the add the agent decided, with the same evidence on it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-element-claims-every-symbol-its-locations-name-2156-leaves-no-card-ambiguous-for-the-second-9600fbf2",
+      "file": "cli/tests/unit/analyzers/extraction-pairing.test.ts",
+      "symbol": "an element claims every symbol its locations name (#2156) > leaves no card ambiguous for the second symbol an element names",
+      "name": "an element claims every symbol its locations name (#2156) > leaves no card ambiguous for the second symbol an element names",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.plan-coverage-2106-2177-covers-an-element-the-plan-updates-staged-suggested-or-none",
+      "file": "cli/tests/unit/analyzers/extraction-pairing.test.ts",
+      "symbol": "planCoverage (#2106, #2177) > covers an element the plan updates: staged, suggested, or none",
+      "name": "planCoverage (#2106, #2177) > covers an element the plan updates: staged, suggested, or none",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.plan-coverage-2106-2177-offers-a-changed-card-whose-candidates-include-the-planned-type-when-the-7e59c73c",
+      "file": "cli/tests/unit/analyzers/extraction-pairing.test.ts",
+      "symbol": "planCoverage (#2106, #2177) > offers a changed card whose candidates include the planned type, when the plan gave the element no code",
+      "name": "planCoverage (#2106, #2177) > offers a changed card whose candidates include the planned type, when the plan gave the element no code",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.two-symbols-of-one-name-in-one-file-2156-keep-the-one-to-one-claim-the-second-is-an-ambiguous-card-5ec263a5",
+      "file": "cli/tests/unit/analyzers/extraction-pairing.test.ts",
+      "symbol": "two symbols of one name in one file (#2156) > keep the one-to-one claim: the second is an ambiguous card for the agent",
+      "name": "two symbols of one name in one file (#2156) > keep the one-to-one claim: the second is an ambiguous card for the agent",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-verify-1082-says-another-sketch-already-pairs-the-case-when-a-second-sketch-names-it-2098",
+      "file": "cli/tests/unit/analyzers/layer-verify.test.ts",
+      "symbol": "layer-verify (#1082) > says another sketch already pairs the case when a second sketch names it (#2098)",
+      "name": "layer-verify (#1082) > says another sketch already pairs the case when a second sketch names it (#2098)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-routes-card-says-what-the-graph-shows-and-suggests-only-what-the-schema-takes-2030-2116-a-route-74545253",
+      "file": "cli/tests/unit/analyzers/route-recognition.test.ts",
+      "symbol": "a route's card says what the graph shows, and suggests only what the schema takes (#2030, #2116) > a route only an OpenAPI file declares, or another host's, is an unhandled card with no suggestion, and says why",
+      "name": "a route's card says what the graph shows, and suggests only what the schema takes (#2030, #2116) > a route only an OpenAPI file declares, or another host's, is an unhandled card with no suggestion, and says why",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-routes-card-says-what-the-graph-shows-and-suggests-only-what-the-schema-takes-2030-2116-an-any-f6a98f52",
+      "file": "cli/tests/unit/analyzers/route-recognition.test.ts",
+      "symbol": "a route's card says what the graph shows, and suggests only what the schema takes (#2030, #2116) > an ANY-method route a handler serves carries no http_method from the code (the schema has no ANY)",
+      "name": "a route's card says what the graph shows, and suggests only what the schema takes (#2030, #2116) > an ANY-method route a handler serves carries no http_method from the code (the schema has no ANY)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-routes-card-says-what-the-graph-shows-and-suggests-only-what-the-schema-takes-2030-2116-even-a-448db382",
+      "file": "cli/tests/unit/analyzers/route-recognition.test.ts",
+      "symbol": "a route's card says what the graph shows, and suggests only what the schema takes (#2030, #2116) > even a route with a HANDLES edge is not served when the graph marks it external or openapi-only (as verify reads it)",
+      "name": "a route's card says what the graph shows, and suggests only what the schema takes (#2030, #2116) > even a route with a HANDLES edge is not served when the graph marks it external or openapi-only (as verify reads it)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.suggest-attributes-for-technology-systemsoftware-cites-the-visibility-tables-reason-for-an-open-5de442cb",
+      "file": "cli/tests/unit/analyzers/suggest-attributes.test.ts",
+      "symbol": "suggestAttributes for technology.systemsoftware > cites the visibility table's reason for an open attribute extraction can't see (#2415)",
+      "name": "suggestAttributes for technology.systemsoftware > cites the visibility table's reason for an open attribute extraction can't see (#2415)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-mcp-over-stdio-does-not-serve-in-process-when-dr-mcp-in-process0-or-this-is-the-installed-dr-the-9f86b6a7",
+      "file": "cli/tests/unit/commands/mcp-serving.test.ts",
+      "symbol": "dr mcp over stdio > does not serve in process when DR_MCP_IN_PROCESS=0 or this is the installed dr (the decision says so)",
+      "name": "dr mcp over stdio > does not serve in process when DR_MCP_IN_PROCESS=0 or this is the installed dr (the decision says so)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-mcp-over-stdio-serves-in-process-in-one-stderr-line-naming-the-serving-version-when-this-binary-8c1581cb",
+      "file": "cli/tests/unit/commands/mcp-serving.test.ts",
+      "symbol": "dr mcp over stdio > serves in process, in one stderr line naming the serving version, when this binary is not the installed dr",
+      "name": "dr mcp over stdio > serves in process, in one stderr line naming the serving version, when this binary is not the installed dr",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-update-then-a-7510b98a",
+      "file": "cli/tests/unit/core/changeset-drift-overlap.test.ts",
+      "symbol": "a base change that overlaps a staged change warns, and the changeset still lands > an update then a delete of an element the base edited is not a merge: the delete takes the base's edit with it",
+      "name": "a base change that overlaps a staged change warns, and the changeset still lands > an update then a delete of an element the base edited is not a merge: the delete takes the base's edit with it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-force-is-accepted-3002f880",
+      "file": "cli/tests/unit/core/changeset-drift-overlap.test.ts",
+      "symbol": "a base change that overlaps a staged change warns, and the changeset still lands > force is accepted and changes nothing: it does not land a field both sides changed",
+      "name": "a base change that overlaps a staged change warns, and the changeset still lands > force is accepted and changes nothing: it does not land a field both sides changed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.match-planned-elements-an-operations-route-2166-does-not-pair-a-different-method-or-a-route-with-an-1c5a301a",
+      "file": "cli/tests/unit/core/changeset-matching.test.ts",
+      "symbol": "matchPlannedElements, an operation's route (#2166) > does not pair a different method, or a route with an extra segment",
+      "name": "matchPlannedElements, an operation's route (#2166) > does not pair a different method, or a route with an extra segment",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.match-planned-elements-an-operations-route-2166-does-not-pair-a-planned-longer-route-with-the-1896193c",
+      "file": "cli/tests/unit/core/changeset-matching.test.ts",
+      "symbol": "matchPlannedElements, an operation's route (#2166) > does not pair a planned longer route with the shorter route that was built",
+      "name": "matchPlannedElements, an operation's route (#2166) > does not pair a planned longer route with the shorter route that was built",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.match-planned-elements-an-operations-route-2166-pairs-a-plans-id-name-with-the-route-card-whose-a1ff2a64",
+      "file": "cli/tests/unit/core/changeset-matching.test.ts",
+      "symbol": "matchPlannedElements, an operation's route (#2166) > pairs a plan's id-name with the route card whose parameters are named differently",
+      "name": "matchPlannedElements, an operation's route (#2166) > pairs a plan's id-name with the route card whose parameters are named differently",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.match-planned-elements-an-operations-route-2166-pairs-two-parameters-and-by-the-plans-method-and-6dc22bf0",
+      "file": "cli/tests/unit/core/changeset-matching.test.ts",
+      "symbol": "matchPlannedElements, an operation's route (#2166) > pairs two parameters, and by the plan's method and path attributes",
+      "name": "matchPlannedElements, an operation's route (#2166) > pairs two parameters, and by the plan's method and path attributes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.match-planned-elements-planned-js-ts-test-sketches-2245-marks-a-sketch-paired-with-a-case-by-the-b07440dd",
+      "file": "cli/tests/unit/core/changeset-matching.test.ts",
+      "symbol": "matchPlannedElements, planned JS/TS test sketches (#2245) > marks a sketch paired with a case by the shared file alone, so no rename or reference is offered",
+      "name": "matchPlannedElements, planned JS/TS test sketches (#2245) > marks a sketch paired with a case by the shared file alone, so no rename or reference is offered",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.match-planned-elements-planned-js-ts-test-sketches-2245-pairs-a-sketch-named-as-a-describe-each-81973e83",
+      "file": "cli/tests/unit/core/changeset-matching.test.ts",
+      "symbol": "matchPlannedElements, planned JS/TS test sketches (#2245) > pairs a sketch named as a describe.each template with the case the code names",
+      "name": "matchPlannedElements, planned JS/TS test sketches (#2245) > pairs a sketch named as a describe.each template with the case the code names",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.match-planned-elements-planned-js-ts-test-sketches-2245-pairs-a-sketch-that-names-a-describe-block-2d148a11",
+      "file": "cli/tests/unit/core/changeset-matching.test.ts",
+      "symbol": "matchPlannedElements, planned JS/TS test sketches (#2245) > pairs a sketch that names a describe block with the cases under it, as a group",
+      "name": "matchPlannedElements, planned JS/TS test sketches (#2245) > pairs a sketch that names a describe block with the cases under it, as a group",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.match-planned-elements-planned-js-ts-test-sketches-2245-pairs-a-sketch-that-names-the-cases-own-d4461f28",
+      "file": "cli/tests/unit/core/changeset-matching.test.ts",
+      "symbol": "matchPlannedElements, planned JS/TS test sketches (#2245) > pairs a sketch that names the case's own title with the extracted case under its suites, by source",
+      "name": "matchPlannedElements, planned JS/TS test sketches (#2245) > pairs a sketch that names the case's own title with the extracted case under its suites, by source",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-against-code-with-test-sketches-1684-checks-a-tests-link-against-the-calls-the-case-makes-f3dc02db",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "verifyAgainstCode with test sketches (#1684) > checks a tests link against the calls the case makes, with the line (#2398)",
+      "name": "verifyAgainstCode with test sketches (#1684) > checks a tests link against the calls the case makes, with the line (#2398)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-against-code-with-test-sketches-1684-offers-the-titles-no-sketch-names-as-a-renamed-tests-a19b2cf9",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "verifyAgainstCode with test sketches (#1684) > offers the titles no sketch names as a renamed test's candidates (#2375)",
+      "name": "verifyAgainstCode with test sketches (#1684) > offers the titles no sketch names as a renamed test's candidates (#2375)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-operations-route-from-its-id-2166-an-id-name-reads-as-a-route-when-the-method-and-fixed-segments-53bb8a1d",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "an operation's route from its id (#2166) > an id-name reads as a route when the method and fixed segments are there and a parameter is any words",
+      "name": "an operation's route from its id (#2166) > an id-name reads as a route when the method and fixed segments are there and a parameter is any words",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-operations-route-from-its-id-2166-reads-a-route-key-from-attributes-a-name-or-a-symbol",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "an operation's route from its id (#2166) > reads a route key from attributes, a name or a symbol",
+      "name": "an operation's route from its id (#2166) > reads a route key from attributes, a name or a symbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-title-matches-reads-a-planned-test-title-against-a-cases-name-2245-ignores-the-2-suffix-0dcfd938",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "testTitleMatches reads a planned test title against a case's name (#2245) > ignores the #2 suffix extraction gives a case repeated in a file",
+      "name": "testTitleMatches reads a planned test title against a case's name (#2245) > ignores the #2 suffix extraction gives a case repeated in a file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-title-matches-reads-a-planned-test-title-against-a-cases-name-2245-reads-s-d-and-name-in-a-787b1aca",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "testTitleMatches reads a planned test title against a case's name (#2245) > reads %s, %d and $name in a describe.each / it.each title as anything, either way round",
+      "name": "testTitleMatches reads a planned test title against a case's name (#2245) > reads %s, %d and $name in a describe.each / it.each title as anything, either way round",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-title-matches-reads-a-planned-test-title-against-a-cases-name-2245-reads-the-same-title-a-case-deff9240",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "testTitleMatches reads a planned test title against a case's name (#2245) > reads the same title, a case under suites the sketch leaves out, and a describe block",
+      "name": "testTitleMatches reads a planned test title against a case's name (#2245) > reads the same title, a case under suites the sketch leaves out, and a describe block",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-picks-the-same-baseline-and-gives-the-same-d624bc65",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > picks the same baseline and gives the same large verdict on one repository",
+      "name": "one drift rule for project_status and the CI check (#2352) > picks the same baseline and gives the same large verdict on one repository",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-reads-a-stamps-commits-and-orders-the-c2ec977d",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > reads a stamp's commits and orders the baseline candidates alike",
+      "name": "one drift rule for project_status and the CI check (#2352) > reads a stamp's commits and orders the baseline candidates alike",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-uses-the-same-commit-limit-and-project-c70b0a0c",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > uses the same commit limit, and project_status's large bound is the CI check's",
+      "name": "one drift rule for project_status and the CI check (#2352) > uses the same commit limit, and project_status's large bound is the CI check's",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-description-only-plan-is-not-a-build-to-compare-2228-the-interpret-block-says-so-first",
+      "file": "cli/tests/unit/core/extraction-visibility-table.test.ts",
+      "symbol": "a description-only plan is not a build to compare (#2228) > the interpret block says so first",
+      "name": "a description-only plan is not a build to compare (#2228) > the interpret block says so first",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.links-a-call-only-suggests-are-listed-to-check-never-missing-2068-a-call-between-two-functions-is-9352e9e5",
+      "file": "cli/tests/unit/core/extraction-visibility-table.test.ts",
+      "symbol": "links a call only suggests are listed to check, never missing (#2068) > a call between two functions is still depends-on, visible",
+      "name": "links a call only suggests are listed to check, never missing (#2068) > a call between two functions is still depends-on, visible",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.links-a-call-only-suggests-are-listed-to-check-never-missing-2068-a-jsx-call-stays-visible-as-3a52d3f3",
+      "file": "cli/tests/unit/core/extraction-visibility-table.test.ts",
+      "symbol": "links a call only suggests are listed to check, never missing (#2068) > a JSX call stays visible as composes",
+      "name": "links a call only suggests are listed to check, never missing (#2068) > a JSX call stays visible as composes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.links-a-call-only-suggests-are-listed-to-check-never-missing-2068-the-predicates-a-call-only-fdd7cfb4",
+      "file": "cli/tests/unit/core/extraction-visibility-table.test.ts",
+      "symbol": "links a call only suggests are listed to check, never missing (#2068) > the predicates a call only suggests are the call edge's inverted preferences",
+      "name": "links a call only suggests are listed to check, never missing (#2068) > the predicates a call only suggests are the call edge's inverted preferences",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.links-a-call-only-suggests-are-listed-to-check-never-missing-2068-the-table-marks-a-predicate-seen-364f5cf0",
+      "file": "cli/tests/unit/core/extraction-visibility-table.test.ts",
+      "symbol": "links a call only suggests are listed to check, never missing (#2068) > the table marks a predicate seen only as a guess from a call",
+      "name": "links a call only suggests are listed to check, never missing (#2068) > the table marks a predicate seen only as a guess from a call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.links-a-call-only-suggests-are-listed-to-check-never-missing-2068-ux-actioncomponent-triggers-api-ddb6acc2",
+      "file": "cli/tests/unit/core/extraction-visibility-table.test.ts",
+      "symbol": "links a call only suggests are listed to check, never missing (#2068) > ux actioncomponent triggers api operation is unverifiable with its reason",
+      "name": "links a call only suggests are listed to check, never missing (#2068) > ux actioncomponent triggers api operation is unverifiable with its reason",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.visibility-table-is-complete-a-type-row-agrees-with-the-verdict-for-an-element-of-the-type",
+      "file": "cli/tests/unit/core/extraction-visibility-table.test.ts",
+      "symbol": "visibility table is complete > a type row agrees with the verdict for an element of the type",
+      "name": "visibility table is complete > a type row agrees with the verdict for an element of the type",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.visibility-table-is-complete-every-spec-type-predicate-and-field-has-a-row-and-every-row-that-says-dae70d29",
+      "file": "cli/tests/unit/core/extraction-visibility-table.test.ts",
+      "symbol": "visibility table is complete > every spec type, predicate and field has a row, and every row that says no says why",
+      "name": "visibility table is complete > every spec type, predicate and field has a row, and every row that says no says why",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.visibility-table-is-complete-intent-layers-and-descriptions-are-never-visible-with-their-reason",
+      "file": "cli/tests/unit/core/extraction-visibility-table.test.ts",
+      "symbol": "visibility table is complete > intent layers and descriptions are never visible, with their reason",
+      "name": "visibility table is complete > intent layers and descriptions are never visible, with their reason",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-merges-reads-an-update-after-an-add-the-base-already-has-against-the-bases-element-and-d2288611",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "landingMerges > reads an update after an add the base already has against the base's element, and after a new add against nothing",
+      "name": "landingMerges > reads an update after an add the base already has against the base's element, and after a new add against nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-an-as-built-a-sketch-paired-by-its-test-file-alone-2245-offers-no-rename-644db354",
+      "file": "cli/tests/unit/core/matcher-verify.test.ts",
+      "symbol": "changeset_verify against an as-built: a sketch paired by its test file alone (#2245) > offers no rename and no source reference to copy, and reports the match as probable",
+      "name": "changeset_verify against an as-built: a sketch paired by its test file alone (#2245) > offers no rename and no source reference to copy, and reports the match as probable",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-reads-test-sketches-the-way-codebase-verify-does-2103-2245-finds-02d6a034",
+      "file": "cli/tests/unit/core/matcher-verify.test.ts",
+      "symbol": "changeset_verify against the code reads test sketches the way codebase_verify does (#2103, #2245) > finds a JS sketch by a title under suites, a describe block, and an each-template",
+      "name": "changeset_verify against the code reads test sketches the way codebase_verify does (#2103, #2245) > finds a JS sketch by a title under suites, a describe block, and an each-template",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-reads-test-sketches-the-way-codebase-verify-does-2103-2245-looks-f1567f53",
+      "file": "cli/tests/unit/core/matcher-verify.test.ts",
+      "symbol": "changeset_verify against the code reads test sketches the way codebase_verify does (#2103, #2245) > looks a Python test sketch up as a symbol, as for any element",
+      "name": "changeset_verify against the code reads test sketches the way codebase_verify does (#2103, #2245) > looks a Python test sketch up as a symbol, as for any element",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-specs-words-for-a-broken-rule-2363-an-invalid-triple-is-explained-from-the-same-text-whatever-ded79ca0",
+      "file": "cli/tests/unit/core/spec-rule-text.test.ts",
+      "symbol": "the spec's words for a broken rule (#2363) > an invalid triple is explained from the same text, whatever the types",
+      "name": "the spec's words for a broken rule (#2363) > an invalid triple is explained from the same text, whatever the types",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-specs-words-for-a-broken-rule-2363-reads-predicate-meanings-relationship-descriptions-and-8951e965",
+      "file": "cli/tests/unit/core/spec-rule-text.test.ts",
+      "symbol": "the spec's words for a broken rule (#2363) > reads predicate meanings, relationship descriptions and alternatives from the spec",
+      "name": "the spec's words for a broken rule (#2363) > reads predicate meanings, relationship descriptions and alternatives from the spec",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-specs-words-for-a-broken-rule-2363-with-no-spec-text-it-still-asks-the-question",
+      "file": "cli/tests/unit/core/spec-rule-text.test.ts",
+      "symbol": "the spec's words for a broken rule (#2363) > with no spec text it still asks the question",
+      "name": "the spec's words for a broken rule (#2363) > with no spec text it still asks the question",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-bridges-cli-header-2227-reads-a-bridge-from-before-cli-0-23-0-as-one-that-doesnt-say",
+      "file": "cli/tests/unit/mcp/bridge-cli-header.test.ts",
+      "symbol": "the bridge's CLI header (#2227) > reads a bridge from before CLI 0.23.0 as one that doesn't say",
+      "name": "the bridge's CLI header (#2227) > reads a bridge from before CLI 0.23.0 as one that doesn't say",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-bridges-cli-header-2227-reads-no-bridge-for-a-direct-client-and-nothing-usable-from-a-malformed-f0ee4a62",
+      "file": "cli/tests/unit/mcp/bridge-cli-header.test.ts",
+      "symbol": "the bridge's CLI header (#2227) > reads no bridge for a direct client, and nothing usable from a malformed header",
+      "name": "the bridge's CLI header (#2227) > reads no bridge for a direct client, and nothing usable from a malformed header",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-bridges-cli-header-2227-round-trips-the-bridges-version-and-the-installed-one",
+      "file": "cli/tests/unit/mcp/bridge-cli-header.test.ts",
+      "symbol": "the bridge's CLI header (#2227) > round-trips the bridge's version and the installed one",
+      "name": "the bridge's CLI header (#2227) > round-trips the bridge's version and the installed one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-adopt-unplanned-2064-takes-a-link-to-a-base-element-the-build-also-updated-and-counts-the-e4838607",
+      "file": "cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts",
+      "symbol": "changeset_adopt_unplanned (#2064) > takes a link to a base element the build also updated, and counts the updated one as left out",
+      "name": "changeset_adopt_unplanned (#2064) > takes a link to a base element the build also updated, and counts the updated one as left out",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-part-of-a-plan-1388-the-part-preview-names-the-same-kinds-of-files-as-the-landing-the-931d95d2",
+      "file": "cli/tests/unit/mcp/changeset-commit-part.test.ts",
+      "symbol": "landing part of a plan (#1388) > the part preview names the same kinds of files as the landing: the landing record by pattern, the manifest, the plan's folder (#2188)",
+      "name": "landing part of a plan (#1388) > the part preview names the same kinds of files as the landing: the landing record by pattern, the manifest, the plan's folder (#2188)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-refused-on-a-process-whose-installed-cli-changed-names-the-cli-command-for-it-2181-model-215cedd2",
+      "file": "cli/tests/unit/mcp/changeset-commit-stale-process.test.ts",
+      "symbol": "a write refused on a process whose installed CLI changed names the CLI command for it (#2181) > model_add names dr add, relationship_add dr relationship add, changeset_create dr changeset create",
+      "name": "a write refused on a process whose installed CLI changed names the CLI command for it (#2181) > model_add names dr add, relationship_add dr relationship add, changeset_create dr changeset create",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-refused-on-a-process-whose-installed-cli-changed-names-the-cli-command-for-it-2181-model-844acb78",
+      "file": "cli/tests/unit/mcp/changeset-commit-stale-process.test.ts",
+      "symbol": "a write refused on a process whose installed CLI changed names the CLI command for it (#2181) > model_update on the base model names the process and the restart, not the model directory (#2365)",
+      "name": "a write refused on a process whose installed CLI changed names the CLI command for it (#2181) > model_update on the base model names the process and the restart, not the model directory (#2365)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-refused-on-a-process-whose-installed-cli-changed-names-the-cli-command-for-it-2181-reads-4e56aeea",
+      "file": "cli/tests/unit/mcp/changeset-commit-stale-process.test.ts",
+      "symbol": "a write refused on a process whose installed CLI changed names the CLI command for it (#2181) > reads still answer",
+      "name": "a write refused on a process whose installed CLI changed names the CLI command for it (#2181) > reads still answer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-preview-on-a-process-whose-installed-cli-changed-2181-answers-for-a-part-of-the-bfc13698",
+      "file": "cli/tests/unit/mcp/changeset-commit-stale-process.test.ts",
+      "symbol": "changeset_commit_preview on a process whose installed CLI changed (#2181) > answers for a part of the plan too, which it makes as a changeset and discards",
+      "name": "changeset_commit_preview on a process whose installed CLI changed (#2181) > answers for a part of the plan too, which it makes as a changeset and discards",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-preview-on-a-process-whose-installed-cli-changed-2181-answers-it-writes-nothing-so-3d50eb1a",
+      "file": "cli/tests/unit/mcp/changeset-commit-stale-process.test.ts",
+      "symbol": "changeset_commit_preview on a process whose installed CLI changed (#2181) > answers: it writes nothing, so it is never refused",
+      "name": "changeset_commit_preview on a process whose installed CLI changed (#2181) > answers: it writes nothing, so it is never refused",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-preview-on-a-process-whose-installed-cli-changed-2181-refuses-a-parts-landing-too-38758f7e",
+      "file": "cli/tests/unit/mcp/changeset-commit-stale-process.test.ts",
+      "symbol": "changeset_commit_preview on a process whose installed CLI changed (#2181) > refuses a part's landing too, and leaves no part changeset behind",
+      "name": "changeset_commit_preview on a process whose installed CLI changed (#2181) > refuses a part's landing too, and leaves no part changeset behind",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-preview-on-a-process-whose-installed-cli-changed-2181-still-refuses-the-landing-6671ece2",
+      "file": "cli/tests/unit/mcp/changeset-commit-stale-process.test.ts",
+      "symbol": "changeset_commit_preview on a process whose installed CLI changed (#2181) > still refuses the landing, naming the command that lands it, and writes nothing",
+      "name": "changeset_commit_preview on a process whose installed CLI changed (#2181) > still refuses the landing, naming the command that lands it, and writes nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2393-an-element-named-like-the-plans-with-a-symbol-13fb9f1f",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2393: an element named like the plan's, with a symbol the plan didn't name that the file holds, is read from the code",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2393: an element named like the plan's, with a symbol the plan didn't name that the file holds, is read from the code",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-pr-1066-review-2398-a-planned-link-between-hand-staged-ends-is-listed-to-read-not-25704890",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify PR 1066 review > #2398: a planned link between hand-staged ends is listed to read, not missing, when extraction never staged either end",
+      "name": "changeset_verify PR 1066 review > #2398: a planned link between hand-staged ends is listed to read, not missing, when extraction never staged either end",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-accept-links-one-parent-per-target-2047-and-the-items-it-takes-2252-a-parent-this-eaf26adb",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract acceptLinks: one parent per target (#2047) and the items it takes (#2252) > a parent this call deletes still holds the slot: the card says to accept the link again once the delete is staged",
+      "name": "codebase_extract acceptLinks: one parent per target (#2047) and the items it takes (#2252) > a parent this call deletes still holds the slot: the card says to accept the link again once the delete is staged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-a-dr-server-older-than-the-installed-cli-compares-with-what-was-installed-when-the-cfb01f15",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > a dr server older than the installed CLI > compares with what was installed when the process started, as the write guard does",
+      "name": "project_status > a dr server older than the installed CLI > compares with what was installed when the process started, as the write guard does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-a-dr-server-older-than-the-installed-cli-says-it-is-serving-in-process-with-why-and-02359a4d",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > a dr server older than the installed CLI > says it is serving in process, with why, and names the in-process restart (#2042)",
+      "name": "project_status > a dr server older than the installed CLI > says it is serving in process, with why, and names the in-process restart (#2042)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-a-dr-server-older-than-the-installed-cli-says-what-answers-the-session-the-shared-dr-569dc88b",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > a dr server older than the installed CLI > says what answers the session: the shared DR process by default, this dr mcp in process when it serves so (#2042)",
+      "name": "project_status > a dr server older than the installed CLI > says what answers the session: the shared DR process by default, this dr mcp in process when it serves so (#2042)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-25bd74fd",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > does not count a covered file unchanged since the code the record read, and lists it apart; counts it again once it changes",
+      "name": "project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > does not count a covered file unchanged since the code the record read, and lists it apart; counts it again once it changes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-3f4ae446",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > keeps a changed file the record does not name as drift",
+      "name": "project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > keeps a changed file the record does not name as drift",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-counts-from-the-stamps-read-commit-3925c496",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > after an as-built landing > counts from the stamp's read_commit when the repository has it, else from its code_commit (#2352)",
+      "name": "project_status > in a git repository > after an as-built landing > counts from the stamp's read_commit when the repository has it, else from its code_commit (#2352)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-counts-the-files-a-kept-as-none-rule-04bdaca7",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > after an as-built landing > counts the files a kept `as: none` rule decides apart, naming the rule, not as unreferenced (#2142)",
+      "name": "project_status > in a git repository > after an as-built landing > counts the files a kept `as: none` rule decides apart, naming the rule, not as unreferenced (#2142)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-falls-back-to-the-stamps-code-commit-d9263720",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > after an as-built landing > falls back to the stamp's code_commit when its read_commit is not in the repository (#2352)",
+      "name": "project_status > in a git repository > after an as-built landing > falls back to the stamp's code_commit when its read_commit is not in the repository (#2352)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-22f5718b",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > does not gate a plan on the reconcile: the plan step goes on, with the drift in info (#2025)",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > does not gate a plan on the reconcile: the plan step goes on, with the drift in info (#2025)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-46756227",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > on a branch that left its base after the drift began (#2379) > gates a review on the branch's own large drift, checked from its base",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > on a branch that left its base after the drift began (#2379) > gates a review on the branch's own large drift, checked from its base",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-0537b39a",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > on a branch that left its base after the drift began (#2379) > names the one reconcile on the base that clears drift from before it, and its size",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > on a branch that left its base after the drift began (#2379) > names the one reconcile on the base that clears drift from before it, and its size",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-72457777",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > on a branch that left its base after the drift began (#2379) > reads a local base branch ahead of its remote as the base, not as a branch",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > on a branch that left its base after the drift began (#2379) > reads a local base branch ahead of its remote as the base, not as a branch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-da667225",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > on a branch that left its base after the drift began (#2379) > splits the drift at the base, and doesn't gate a review on the part from before it",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > on a branch that left its base after the drift began (#2379) > splits the drift at the base, and doesn't gate a review on the part from before it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-this-sessions-dr-mcp-bridge-2227-says-nothing-more-for-a-current-bridge-and-has-no-f60f2244",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > this session's dr mcp bridge (#2227) > says nothing more for a current bridge, and has no bridge part without one",
+      "name": "project_status > this session's dr mcp bridge (#2227) > says nothing more for a current bridge, and has no bridge part without one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-this-sessions-dr-mcp-bridge-2227-says-stale-when-the-bridge-was-loaded-from-a-newer-9846bd6f",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > this session's dr mcp bridge (#2227) > says stale when the bridge was loaded from a newer install than the process's own",
+      "name": "project_status > this session's dr mcp bridge (#2227) > says stale when the bridge was loaded from a newer install than the process's own",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-this-sessions-dr-mcp-bridge-2227-says-the-bridge-is-behind-when-it-predates-cli-0-23-fdb1924f",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > this session's dr mcp bridge (#2227) > says the bridge is behind when it predates CLI 0.23.0, and how to reconnect it",
+      "name": "project_status > this session's dr mcp bridge (#2227) > says the bridge is behind when it predates CLI 0.23.0, and how to reconnect it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-this-sessions-dr-mcp-bridge-2227-says-the-bridge-is-behind-when-it-runs-older-code-8d2a550c",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > this session's dr mcp bridge (#2227) > says the bridge is behind when it runs older code than the process",
+      "name": "project_status > this session's dr mcp bridge (#2227) > says the bridge is behind when it runs older code than the process",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-upgrade-review-fixes-on-a-current-model-flags-a-clone-that-has-the-attribute-and-no-driver-c5b1c5d2",
+      "file": "cli/tests/unit/mcp/project-tools.test.ts",
+      "symbol": "project_upgrade review fixes > on a current model, flags a clone that has the attribute and no driver, and registers it on apply (#2287)",
+      "name": "project_upgrade review fixes > on a current model, flags a clone that has the attribute and no driver, and registers it on apply (#2287)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-upgrade-review-fixes-registers-the-model-merge-driver-on-apply-and-says-so-2287",
+      "file": "cli/tests/unit/mcp/project-tools.test.ts",
+      "symbol": "project_upgrade review fixes > registers the model merge driver on apply and says so (#2287)",
+      "name": "project_upgrade review fixes > registers the model merge driver on apply and says so (#2287)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-upgrade-review-fixes-the-first-changeset-write-in-a-clone-registers-the-model-merge-driver-305cc63d",
+      "file": "cli/tests/unit/mcp/project-tools.test.ts",
+      "symbol": "project_upgrade review fixes > the first changeset write in a clone registers the model merge driver (#2287)",
+      "name": "project_upgrade review fixes > the first changeset write in a clone registers the model merge driver (#2287)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cardinality-limits-and-suggested-link-conflicts-2047-shows-the-conflict-of-a-suggestion-whatever-6b4ebd36",
+      "file": "cli/tests/unit/mcp/relationship-add-cardinality.test.ts",
+      "symbol": "cardinalityLimits and suggestedLinkConflicts (#2047) > shows the conflict of a suggestion whatever its place in the list, against what the call stages",
+      "name": "cardinalityLimits and suggestedLinkConflicts (#2047) > shows the conflict of a suggestion whatever its place in the list, against what the call stages",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-handover-that-fails-is-tried-again-after-a-minute-2234-does-not-start-another-process-on-every-dcade946",
+      "file": "cli/tests/unit/mcp/stdio-bridge-handover.test.ts",
+      "symbol": "a handover that fails is tried again after a minute (#2234) > does not start another process on every call when the one that came up is older than the installed CLI",
+      "name": "a handover that fails is tried again after a minute (#2234) > does not start another process on every call when the one that came up is older than the installed CLI",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-handover-that-fails-is-tried-again-after-a-minute-2234-does-not-try-again-on-every-call-and-does-c5f6afdf",
+      "file": "cli/tests/unit/mcp/stdio-bridge-handover.test.ts",
+      "symbol": "a handover that fails is tried again after a minute (#2234) > does not try again on every call, and does once the minute has passed",
+      "name": "a handover that fails is tried again after a minute (#2234) > does not try again on every call, and does once the minute has passed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-handover-that-fails-is-tried-again-after-a-minute-2234-tries-again-after-a-minute-when-ensure-ce7c63b2",
+      "file": "cli/tests/unit/mcp/stdio-bridge-handover.test.ts",
+      "symbol": "a handover that fails is tried again after a minute (#2234) > tries again after a minute when ensureCentralServer kept the same process, which is a failed handover",
+      "name": "a handover that fails is tried again after a minute (#2234) > tries again after a minute when ensureCentralServer kept the same process, which is a failed handover",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-session-that-cant-be-ended-on-the-process-it-left-2234-is-logged-and-the-handover-still-completes",
+      "file": "cli/tests/unit/mcp/stdio-bridge-handover.test.ts",
+      "symbol": "a session that can't be ended on the process it left (#2234) > is logged, and the handover still completes",
+      "name": "a session that can't be ended on the process it left (#2234) > is logged, and the handover still completes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-dr-mcp-bridge-after-an-upgrade-2181-does-nothing-when-the-installed-cli-cant-be-read",
+      "file": "cli/tests/unit/mcp/stdio-bridge-handover.test.ts",
+      "symbol": "the dr mcp bridge after an upgrade (#2181) > does nothing when the installed CLI can't be read",
+      "name": "the dr mcp bridge after an upgrade (#2181) > does nothing when the installed CLI can't be read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-dr-mcp-bridge-after-an-upgrade-2181-hands-the-session-to-a-process-on-the-installed-cli-before-d775c648",
+      "file": "cli/tests/unit/mcp/stdio-bridge-handover.test.ts",
+      "symbol": "the dr mcp bridge after an upgrade (#2181) > hands the session to a process on the installed CLI before the next tool call, and ends it on the old one",
+      "name": "the dr mcp bridge after an upgrade (#2181) > hands the session to a process on the installed CLI before the next tool call, and ends it on the old one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-dr-mcp-bridge-after-an-upgrade-2181-keeps-the-old-session-open-for-a-call-still-running-on-it-9e9d8f4e",
+      "file": "cli/tests/unit/mcp/stdio-bridge-handover.test.ts",
+      "symbol": "the dr mcp bridge after an upgrade (#2181) > keeps the old session open for a call still running on it, and answers that call",
+      "name": "the dr mcp bridge after an upgrade (#2181) > keeps the old session open for a call still running on it, and answers that call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-dr-mcp-bridge-after-an-upgrade-2181-says-at-startup-which-process-it-bridges-to-its-cli-version-d3e2e9c5",
+      "file": "cli/tests/unit/mcp/stdio-bridge-handover.test.ts",
+      "symbol": "the dr mcp bridge after an upgrade (#2181) > says at startup which process it bridges to, its CLI version and why",
+      "name": "the dr mcp bridge after an upgrade (#2181) > says at startup which process it bridges to, its CLI version and why",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-dr-mcp-bridge-after-an-upgrade-2181-stays-on-its-process-while-the-installed-cli-is-the-one-the-f17bcfe5",
+      "file": "cli/tests/unit/mcp/stdio-bridge-handover.test.ts",
+      "symbol": "the dr mcp bridge after an upgrade (#2181) > stays on its process while the installed CLI is the one the process runs",
+      "name": "the dr mcp bridge after an upgrade (#2181) > stays on its process while the installed CLI is the one the process runs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-dr-mcp-bridge-after-an-upgrade-2181-stays-on-the-old-process-once-when-no-process-on-the-aff54c5d",
+      "file": "cli/tests/unit/mcp/stdio-bridge-handover.test.ts",
+      "symbol": "the dr mcp bridge after an upgrade (#2181) > stays on the old process, once, when no process on the installed CLI can be started",
+      "name": "the dr mcp bridge after an upgrade (#2181) > stays on the old process, once, when no process on the installed CLI can be started",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-dr-mcp-bridge-after-an-upgrade-2181-stays-on-the-old-process-still-usable-when-the-new-one-wont-5417c57d",
+      "file": "cli/tests/unit/mcp/stdio-bridge-handover.test.ts",
+      "symbol": "the dr mcp bridge after an upgrade (#2181) > stays on the old process, still usable, when the new one won't initialize",
+      "name": "the dr mcp bridge after an upgrade (#2181) > stays on the old process, still usable, when the new one won't initialize",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-dr-mcp-bridge-after-an-upgrade-2181-stays-when-ensure-central-server-answers-with-the-same-bd91e64f",
+      "file": "cli/tests/unit/mcp/stdio-bridge-handover.test.ts",
+      "symbol": "the dr mcp bridge after an upgrade (#2181) > stays when ensureCentralServer answers with the same process, and does not ask again for that version",
+      "name": "the dr mcp bridge after an upgrade (#2181) > stays when ensureCentralServer answers with the same process, and does not ask again for that version",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.repeat-updates-to-one-base-element-are-one-staged-update-2053-keeps-a-cleared-source-reference-03e3693c",
+      "file": "cli/tests/unit/mcp/updates-record-what-changed.test.ts",
+      "symbol": "repeat updates to one base element are one staged update (#2053) > keeps a cleared source reference cleared when a later update folds into the one that cleared it",
+      "name": "repeat updates to one base element are one staged update (#2053) > keeps a cleared source reference cleared when a later update folds into the one that cleared it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.corpus-build-clef-estimate-estimates-a-rerun-as-what-was-spent-plus-the-cards-not-yet-asked",
+      "file": "cli/tests/unit/scripts/classify-eval-corpus-build.test.ts",
+      "symbol": "corpus build: Clef estimate > estimates a rerun as what was spent plus the cards not yet asked",
+      "name": "corpus build: Clef estimate > estimates a rerun as what was spent plus the cards not yet asked",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.corpus-build-clef-estimate-sums-the-cards-a-spend-ledger-holds-skipping-a-line-cut-short",
+      "file": "cli/tests/unit/scripts/classify-eval-corpus-build.test.ts",
+      "symbol": "corpus build: Clef estimate > sums the cards a spend ledger holds, skipping a line cut short",
+      "name": "corpus build: Clef estimate > sums the cards a spend ledger holds, skipping a line cut short",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.corpus-build-ids-and-repeats-reruns-a-failed-build-in-place-only-when-it-is-the-last-of-its-kind-41b036bb",
+      "file": "cli/tests/unit/scripts/classify-eval-corpus-build.test.ts",
+      "symbol": "corpus build: ids and repeats > reruns a failed build in place only when it is the last of its kind and kept a scratch copy",
+      "name": "corpus build: ids and repeats > reruns a failed build in place only when it is the last of its kind and kept a scratch copy",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.corpus-build-the-agent-reads-the-builders-sign-in-from-claude-auth-status-json-before-anything-c333bb4a",
+      "file": "cli/tests/unit/scripts/classify-eval-corpus-build.test.ts",
+      "symbol": "corpus build: the agent > reads the builder's sign-in from `claude auth status --json` before anything spends",
+      "name": "corpus build: the agent > reads the builder's sign-in from `claude auth status --json` before anything spends",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.corpus-build-the-agent-refuses-a-sign-in-the-builders-session-would-be-ended-for-another-provider-38305cf7",
+      "file": "cli/tests/unit/scripts/classify-eval-corpus-build.test.ts",
+      "symbol": "corpus build: the agent > refuses a sign-in the builder's session would be ended for: another provider or an API key",
+      "name": "corpus build: the agent > refuses a sign-in the builder's session would be ended for: another provider or an API key",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.restarting-on-the-installed-cli-1427-keeps-a-process-that-may-not-restart-itself-running-and-says-78ff3c8a",
+      "file": "cli/tests/unit/server/central-lifetime.test.ts",
+      "symbol": "restarting on the installed CLI (#1427) > keeps a process that may not restart itself running, and says so once (#1427 review)",
+      "name": "restarting on the installed CLI (#1427) > keeps a process that may not restart itself running, and says so once (#1427 review)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.run-central-process-records-that-a-process-started-attached-or-with-its-own-options-never-restarts-d333d944",
+      "file": "cli/tests/unit/server/central-lifetime.test.ts",
+      "symbol": "runCentralProcess > records that a process started attached or with its own options never restarts itself (#2234)",
+      "name": "runCentralProcess > records that a process started attached or with its own options never restarts itself (#2234)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.run-central-process-still-refuses-to-start-beside-a-live-process-it-does-not-supersede-2181",
+      "file": "cli/tests/unit/server/central-lifetime.test.ts",
+      "symbol": "runCentralProcess > still refuses to start beside a live process it does not supersede (#2181)",
+      "name": "runCentralProcess > still refuses to start beside a live process it does not supersede (#2181)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.run-central-process-takes-the-record-over-from-the-older-process-it-supersedes-which-is-left-93730f62",
+      "file": "cli/tests/unit/server/central-lifetime.test.ts",
+      "symbol": "runCentralProcess > takes the record over from the older process it supersedes, which is left running (#2181)",
+      "name": "runCentralProcess > takes the record over from the older process it supersedes, which is left running (#2181)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-central-process-and-the-installed-cli-refuses-the-viewers-apply-once-the-cli-changed-under-it-9cc90aa8",
+      "file": "cli/tests/unit/server/central-running-code.test.ts",
+      "symbol": "the central process and the installed CLI > refuses the viewer's Apply once the CLI changed under it, writing nothing",
+      "name": "the central process and the installed CLI > refuses the viewer's Apply once the CLI changed under it, writing nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.ensure-central-server-asks-a-busy-older-process-for-its-health-more-than-once-before-it-concludes-94e0a483",
+      "file": "cli/tests/unit/server/ensure-central-server.test.ts",
+      "symbol": "ensureCentralServer > asks a busy older process for its health more than once before it concludes it is idle (#2181)",
+      "name": "ensureCentralServer > asks a busy older process for its health more than once before it concludes it is idle (#2181)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.ensure-central-server-does-not-stop-an-idle-older-process-started-attached-or-with-its-own-options-547aaef1",
+      "file": "cli/tests/unit/server/ensure-central-server.test.ts",
+      "symbol": "ensureCentralServer > does not stop an idle older process started attached or with its own options either (#2234)",
+      "name": "ensureCentralServer > does not stop an idle older process started attached or with its own options either (#2234)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.ensure-central-server-holds-the-running-process-to-the-cli-the-caller-says-is-installed-not-its-own-39ce4c08",
+      "file": "cli/tests/unit/server/ensure-central-server.test.ts",
+      "symbol": "ensureCentralServer > holds the running process to the CLI the caller says is installed, not its own (#2181)",
+      "name": "ensureCentralServer > holds the running process to the CLI the caller says is installed, not its own (#2181)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.ensure-central-server-keeps-the-older-process-in-use-and-says-why-when-a-process-on-this-cli-cant-4303d71d",
+      "file": "cli/tests/unit/server/ensure-central-server.test.ts",
+      "symbol": "ensureCentralServer > keeps the older process in use, and says why, when a process on this CLI can't start beside it (#2181)",
+      "name": "ensureCentralServer > keeps the older process in use, and says why, when a process on this CLI can't start beside it (#2181)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.ensure-central-server-leaves-an-older-process-started-attached-or-with-its-own-options-alone-and-2a9bd86f",
+      "file": "cli/tests/unit/server/ensure-central-server.test.ts",
+      "symbol": "ensureCentralServer > leaves an older process started attached or with its own options alone, and says so (#2234)",
+      "name": "ensureCentralServer > leaves an older process started attached or with its own options alone, and says so (#2234)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.ensure-central-server-names-why-a-process-never-spawned-not-only-that-it-exited-with-code-1-2234",
+      "file": "cli/tests/unit/server/ensure-central-server.test.ts",
+      "symbol": "ensureCentralServer > names why a process never spawned, not only that it exited with code 1 (#2234)",
+      "name": "ensureCentralServer > names why a process never spawned, not only that it exited with code 1 (#2234)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.ensure-central-server-points-an-older-process-that-can-hand-over-at-dr-serve-restart-2369",
+      "file": "cli/tests/unit/server/ensure-central-server.test.ts",
+      "symbol": "ensureCentralServer > points an older process that can hand over at dr serve --restart (#2369)",
+      "name": "ensureCentralServer > points an older process that can hand over at dr serve --restart (#2369)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.ensure-central-server-starts-a-process-beside-an-older-one-that-is-in-use-which-takes-the-record-6fef2ca4",
+      "file": "cli/tests/unit/server/ensure-central-server.test.ts",
+      "symbol": "ensureCentralServer > starts a process beside an older one that is in use, which takes the record and leaves the older running (#2181)",
+      "name": "ensureCentralServer > starts a process beside an older one that is in use, which takes the record and leaves the older running (#2181)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.ensure-central-server-starts-one-process-for-concurrent-callers-handing-over-from-the-same-older-84e782ad",
+      "file": "cli/tests/unit/server/ensure-central-server.test.ts",
+      "symbol": "ensureCentralServer > starts one process for concurrent callers handing over from the same older process (#2181)",
+      "name": "ensureCentralServer > starts one process for concurrent callers handing over from the same older process (#2181)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.ensure-central-server-still-starts-a-process-beside-an-older-one-that-restarts-itself-when-idle-2234",
+      "file": "cli/tests/unit/server/ensure-central-server.test.ts",
+      "symbol": "ensureCentralServer > still starts a process beside an older one that restarts itself when idle (#2234)",
+      "name": "ensureCentralServer > still starts a process beside an older one that restarts itself when idle (#2234)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-serve-restart-a-process-that-hands-over-keeps-a-process-that-never-restarts-itself-that-way-641bda5a",
+      "file": "cli/tests/unit/server/restart-central.test.ts",
+      "symbol": "dr serve --restart: a process that hands over > keeps a process that never restarts itself that way across the handover",
+      "name": "dr serve --restart: a process that hands over > keeps a process that never restarts itself that way across the handover",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-serve-restart-a-process-that-hands-over-keeps-a-process-that-stays-busy-serving-and-starts-a91d28b0",
+      "file": "cli/tests/unit/server/restart-central.test.ts",
+      "symbol": "dr serve --restart: a process that hands over > keeps a process that stays busy serving, and starts nothing",
+      "name": "dr serve --restart: a process that hands over > keeps a process that stays busy serving, and starts nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-serve-restart-a-process-that-hands-over-keeps-the-starting-marker-its-own-through-a-handover-da2305df",
+      "file": "cli/tests/unit/server/restart-central.test.ts",
+      "symbol": "dr serve --restart: a process that hands over > keeps the starting marker its own through a handover that waits past the stale window",
+      "name": "dr serve --restart: a process that hands over > keeps the starting marker its own through a handover that waits past the stale window",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-serve-restart-a-process-that-hands-over-refuses-a-process-attached-to-a-terminal",
+      "file": "cli/tests/unit/server/restart-central.test.ts",
+      "symbol": "dr serve --restart: a process that hands over > refuses a process attached to a terminal",
+      "name": "dr serve --restart: a process that hands over > refuses a process attached to a terminal",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-serve-restart-a-process-that-hands-over-says-so-when-the-next-process-does-not-start-after-the-3444a711",
+      "file": "cli/tests/unit/server/restart-central.test.ts",
+      "symbol": "dr serve --restart: a process that hands over > says so when the next process does not start after the old one handed over",
+      "name": "dr serve --restart: a process that hands over > says so when the next process does not start after the old one handed over",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-serve-restart-a-process-that-hands-over-starts-the-next-one-on-the-same-port-with-the-old-token-d4bc49c1",
+      "file": "cli/tests/unit/server/restart-central.test.ts",
+      "symbol": "dr serve --restart: a process that hands over > starts the next one on the same port with the old token, once the old one has handed over",
+      "name": "dr serve --restart: a process that hands over > starts the next one on the same port with the old token, once the old one has handed over",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-serve-restart-an-older-process-no-handover-refuses-one-started-with-options-its-record-does-not-13226a38",
+      "file": "cli/tests/unit/server/restart-central.test.ts",
+      "symbol": "dr serve --restart: an older process (no handover) > refuses one started with options its record does not keep",
+      "name": "dr serve --restart: an older process (no handover) > refuses one started with options its record does not keep",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-serve-restart-an-older-process-no-handover-starts-a-process-beside-one-in-use-leaving-it-serving",
+      "file": "cli/tests/unit/server/restart-central.test.ts",
+      "symbol": "dr serve --restart: an older process (no handover) > starts a process beside one in use, leaving it serving",
+      "name": "dr serve --restart: an older process (no handover) > starts a process beside one in use, leaving it serving",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-serve-restart-an-older-process-no-handover-stops-an-idle-one-and-starts-the-next-on-its-port",
+      "file": "cli/tests/unit/server/restart-central.test.ts",
+      "symbol": "dr serve --restart: an older process (no handover) > stops an idle one and starts the next on its port",
+      "name": "dr serve --restart: an older process (no handover) > stops an idle one and starts the next on its port",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-serve-restart-an-older-process-no-handover-stops-nothing-when-the-port-answers-for-another-pid-6e4a30c5",
+      "file": "cli/tests/unit/server/restart-central.test.ts",
+      "symbol": "dr serve --restart: an older process (no handover) > stops nothing when the port answers for another pid than the record names",
+      "name": "dr serve --restart: an older process (no handover) > stops nothing when the port answers for another pid than the record names",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-serve-restart-arguments-wait-goes-with-restart",
+      "file": "cli/tests/unit/server/restart-central.test.ts",
+      "symbol": "dr serve --restart: arguments > --wait goes with --restart",
+      "name": "dr serve --restart: arguments > --wait goes with --restart",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-serve-restart-arguments-refuses-a-wait-that-isnt-seconds",
+      "file": "cli/tests/unit/server/restart-central.test.ts",
+      "symbol": "dr serve --restart: arguments > refuses a --wait that isn't seconds",
+      "name": "dr serve --restart: arguments > refuses a --wait that isn't seconds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-serve-restart-arguments-refuses-start-only-options",
+      "file": "cli/tests/unit/server/restart-central.test.ts",
+      "symbol": "dr serve --restart: arguments > refuses start-only options",
+      "name": "dr serve --restart: arguments > refuses start-only options",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-isolated-process-for-a-test-suite-1376-1369-hands-the-pid-of-the-process-it-takes-the-record-da9243ab",
+      "file": "cli/tests/unit/server/serve-command.test.ts",
+      "symbol": "an isolated process for a test suite (#1376, #1369) > hands the pid of the process it takes the record over from to serve-entry, and never an inherited one (#2181)",
+      "name": "an isolated process for a test suite (#1376, #1369) > hands the pid of the process it takes the record over from to serve-entry, and never an inherited one (#2181)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-isolated-process-for-a-test-suite-1376-1369-restarts-itself-on-a-new-cli-only-when-detached-with-7db8d133",
+      "file": "cli/tests/unit/server/serve-command.test.ts",
+      "symbol": "an isolated process for a test suite (#1376, #1369) > restarts itself on a new CLI only when detached with the default options",
+      "name": "an isolated process for a test suite (#1376, #1369) > restarts itself on a new CLI only when detached with the default options",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.hand-over-central-process-2369-drains-then-closes-and-gives-up-the-record-together",
+      "file": "cli/tests/unit/server/serve-process-exit.test.ts",
+      "symbol": "handOverCentralProcess (#2369) > drains, then closes and gives up the record together",
+      "name": "handOverCentralProcess (#2369) > drains, then closes and gives up the record together",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.hand-over-central-process-2369-reopens-and-keeps-the-record-when-the-wait-runs-out",
+      "file": "cli/tests/unit/server/serve-process-exit.test.ts",
+      "symbol": "handOverCentralProcess (#2369) > reopens and keeps the record when the wait runs out",
+      "name": "handOverCentralProcess (#2369) > reopens and keeps the record when the wait runs out",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.hand-over-central-process-2369-serves-on-when-another-process-took-the-record-meanwhile",
+      "file": "cli/tests/unit/server/serve-process-exit.test.ts",
+      "symbol": "handOverCentralProcess (#2369) > serves on when another process took the record meanwhile",
+      "name": "handOverCentralProcess (#2369) > serves on when another process took the record meanwhile",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-central-processs-stop-2350-exits-once-the-stop-finishes-and-a-second-request-while-stopping-57e898a7",
+      "file": "cli/tests/unit/server/serve-process-exit.test.ts",
+      "symbol": "the central process's stop (#2350) > exits once the stop finishes, and a second request while stopping exits at once",
+      "name": "the central process's stop (#2350) > exits once the stop finishes, and a second request while stopping exits at once",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-central-processs-stop-2350-exits-with-the-code-after-a-stop-that-throws",
+      "file": "cli/tests/unit/server/serve-process-exit.test.ts",
+      "symbol": "the central process's stop (#2350) > exits with the code after a stop that throws",
+      "name": "the central process's stop (#2350) > exits with the code after a stop that throws",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-central-processs-stop-2350-ignores-a-broken-pipe-no-log-no-stop",
+      "file": "cli/tests/unit/server/serve-process-exit.test.ts",
+      "symbol": "the central process's stop (#2350) > ignores a broken pipe: no log, no stop",
+      "name": "the central process's stop (#2350) > ignores a broken pipe: no log, no stop",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-central-processs-stop-2350-knows-a-broken-pipe",
+      "file": "cli/tests/unit/server/serve-process-exit.test.ts",
+      "symbol": "the central process's stop (#2350) > knows a broken pipe",
+      "name": "the central process's stop (#2350) > knows a broken pipe",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-central-processs-stop-2350-logs-an-uncaught-error-once-and-stops-later-ones-are-not-logged",
+      "file": "cli/tests/unit/server/serve-process-exit.test.ts",
+      "symbol": "the central process's stop (#2350) > logs an uncaught error once and stops; later ones are not logged",
+      "name": "the central process's stop (#2350) > logs an uncaught error once and stops; later ones are not logged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-central-processs-stop-2350-survives-a-log-that-throws-stderr-gone",
+      "file": "cli/tests/unit/server/serve-process-exit.test.ts",
+      "symbol": "the central process's stop (#2350) > survives a log that throws (stderr gone)",
+      "name": "the central process's stop (#2350) > survives a log that throws (stderr gone)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.watch-state-dir-2350-calls-on-gone-from-its-timer",
+      "file": "cli/tests/unit/server/serve-process-exit.test.ts",
+      "symbol": "watchStateDir (#2350) > calls onGone from its timer",
+      "name": "watchStateDir (#2350) > calls onGone from its timer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.watch-state-dir-2350-is-quiet-while-both-are-there-and-watches-nothing-without-them",
+      "file": "cli/tests/unit/server/serve-process-exit.test.ts",
+      "symbol": "watchStateDir (#2350) > is quiet while both are there, and watches nothing without them",
+      "name": "watchStateDir (#2350) > is quiet while both are there, and watches nothing without them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.watch-state-dir-2350-names-a-gone-launcher",
+      "file": "cli/tests/unit/server/serve-process-exit.test.ts",
+      "symbol": "watchStateDir (#2350) > names a gone launcher",
+      "name": "watchStateDir (#2350) > names a gone launcher",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.watch-state-dir-2350-names-a-removed-state-directory",
+      "file": "cli/tests/unit/server/serve-process-exit.test.ts",
+      "symbol": "watchStateDir (#2350) > names a removed state directory",
+      "name": "watchStateDir (#2350) > names a removed state directory",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.post-server-handover-needs-the-token-passes-the-wait-on-and-health-says-the-process-can-hand-over",
+      "file": "cli/tests/unit/server/server-handover.test.ts",
+      "symbol": "POST /server/handover > needs the token, passes the wait on, and /health says the process can hand over",
+      "name": "POST /server/handover > needs the token, passes the wait on, and /health says the process can hand over",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.post-server-handover-once-closed-refuses-api-calls-with-503-and-mcp-calls-with-404",
+      "file": "cli/tests/unit/server/server-handover.test.ts",
+      "symbol": "POST /server/handover > once closed, refuses API calls with 503 and MCP calls with 404",
+      "name": "POST /server/handover > once closed, refuses API calls with 503 and MCP calls with 404",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.post-server-handover-says-501-when-the-process-has-no-handover",
+      "file": "cli/tests/unit/server/server-handover.test.ts",
+      "symbol": "POST /server/handover > says 501 when the process has no handover",
+      "name": "POST /server/handover > says 501 when the process has no handover",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-a-restart-reads-from-the-record-2369-keeps-how-the-process-was-started-and-drops-what-it-5116342b",
+      "file": "cli/tests/unit/server/server-record.test.ts",
+      "symbol": "what a restart reads from the record (#2369) > keeps how the process was started, and drops what it doesn't know",
+      "name": "what a restart reads from the record (#2369) > keeps how the process was started, and drops what it doesn't know",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-a-restart-reads-from-the-record-2369-removes-the-record-and-its-token-synchronously-only-for-bdec55d5",
+      "file": "cli/tests/unit/server/server-record.test.ts",
+      "symbol": "what a restart reads from the record (#2369) > removes the record and its token synchronously, only for its own pid",
+      "name": "what a restart reads from the record (#2369) > removes the record and its token synchronously, only for its own pid",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.spawn-serve-entry-when-the-process-cant-be-spawned-keeps-the-error-for-the-caller-and-writes-it-to-9868bb58",
+      "file": "cli/tests/unit/server/spawn-serve-entry-error.test.ts",
+      "symbol": "spawnServeEntry when the process can't be spawned > keeps the error for the caller and writes it to the log",
+      "name": "spawnServeEntry when the process can't be spawned > keeps the error for the caller and writes it to the log",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.spawn-serve-entry-when-the-process-cant-be-spawned-reports-an-ordinary-exit-with-its-code",
+      "file": "cli/tests/unit/server/spawn-serve-entry-error.test.ts",
+      "symbol": "spawnServeEntry when the process can't be spawned > reports an ordinary exit with its code",
+      "name": "spawnServeEntry when the process can't be spawned > reports an ordinary exit with its code",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cached-installed-version-2234-answers-null-when-the-read-throws",
+      "file": "cli/tests/unit/utils/running-code.test.ts",
+      "symbol": "cachedInstalledVersion (#2234) > answers null when the read throws",
+      "name": "cachedInstalledVersion (#2234) > answers null when the read throws",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cached-installed-version-2234-reads-the-installed-cli-once-for-a-few-seconds-then-again",
+      "file": "cli/tests/unit/utils/running-code.test.ts",
+      "symbol": "cachedInstalledVersion (#2234) > reads the installed CLI once for a few seconds, then again",
+      "name": "cachedInstalledVersion (#2234) > reads the installed CLI once for a few seconds, then again",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cached-installed-version-2234-says-once-when-the-package-cant-be-read-and-again-only-after-a-read-af159395",
+      "file": "cli/tests/unit/utils/running-code.test.ts",
+      "symbol": "cachedInstalledVersion (#2234) > says once when the package can't be read, and again only after a read worked",
+      "name": "cachedInstalledVersion (#2234) > says once when the package can't be read, and again only after a read worked",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.installed-changed-since-and-watch-running-code-only-a-change-since-the-start-counts-is-clean-at-5909e3f0",
+      "file": "cli/tests/unit/utils/running-code.test.ts",
+      "symbol": "installedChangedSince and watchRunningCode: only a change since the start counts > is clean at start for the installed code, and finds a rebuild after it",
+      "name": "installedChangedSince and watchRunningCode: only a change since the start counts > is clean at start for the installed code, and finds a rebuild after it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.restart-advice-names-dr-serve-restart-for-the-central-process-and-a-reconnect-for-an-in-process-dr-bd40a26d",
+      "file": "cli/tests/unit/utils/running-code.test.ts",
+      "symbol": "restartAdvice > names dr serve --restart for the central process, and a reconnect for an in-process dr MCP server",
+      "name": "restartAdvice > names dr serve --restart for the central process, and a reconnect for an in-process dr MCP server",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.restart-advice-names-the-in-process-restart-when-this-dr-mcp-serves-in-process-because-it-is-not-ed2214fd",
+      "file": "cli/tests/unit/utils/running-code.test.ts",
+      "symbol": "restartAdvice > names the in-process restart when this dr mcp serves in process because it is not the installed dr (#2042)",
+      "name": "restartAdvice > names the in-process restart when this dr mcp serves in process because it is not the installed dr (#2042)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-write-guard-has-a-command-for-each-tool-that-stages-updates-deletes-or-lands-and-none-for-one-d2b6e4aa",
+      "file": "cli/tests/unit/utils/running-code.test.ts",
+      "symbol": "the write guard > has a command for each tool that stages, updates, deletes or lands, and none for one that has no CLI twin",
+      "name": "the write guard > has a command for each tool that stages, updates, deletes or lands, and none for one that has no CLI twin",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-write-guard-lets-work-through-that-writes-nothing-that-lasts-and-only-that-work-2181",
+      "file": "cli/tests/unit/utils/running-code.test.ts",
+      "symbol": "the write guard > lets work through that writes nothing that lasts, and only that work (#2181)",
+      "name": "the write guard > lets work through that writes nothing that lasts, and only that work (#2181)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-write-guard-names-dr-serve-restart-for-the-same-version-installed-or-built-again-which-no-a27e930c",
+      "file": "cli/tests/unit/utils/running-code.test.ts",
+      "symbol": "the write guard > names dr serve --restart for the same version installed or built again, which no version compare moves a session off",
+      "name": "the write guard > names dr serve --restart for the same version installed or built again, which no version compare moves a session off",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-write-guard-names-the-installed-clis-command-for-the-write-the-tool-was-making-2181",
+      "file": "cli/tests/unit/utils/running-code.test.ts",
+      "symbol": "the write guard > names the installed CLI's command for the write the tool was making (#2181)",
+      "name": "the write guard > names the installed CLI's command for the write the tool was making (#2181)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-write-guard-refuses-with-both-versions-and-the-restart-once-drift-is-found-and-keeps-refusing",
+      "file": "cli/tests/unit/utils/running-code.test.ts",
+      "symbol": "the write guard > refuses with both versions and the restart once drift is found, and keeps refusing",
+      "name": "the write guard > refuses with both versions and the restart once drift is found, and keeps refusing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.decide-mcp-serving-bridges-when-this-binary-is-the-installed-dr",
+      "file": "cli/tests/unit/utils/serving-mode.test.ts",
+      "symbol": "decideMcpServing > bridges when this binary is the installed dr",
+      "name": "decideMcpServing > bridges when this binary is the installed dr",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.decide-mcp-serving-lets-dr-mcp-in-process-decide-either-way-without-looking-for-the-installed-dr",
+      "file": "cli/tests/unit/utils/serving-mode.test.ts",
+      "symbol": "decideMcpServing > lets DR_MCP_IN_PROCESS decide either way, without looking for the installed dr",
+      "name": "decideMcpServing > lets DR_MCP_IN_PROCESS decide either way, without looking for the installed dr",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.decide-mcp-serving-recognises-the-installed-dr-through-a-symlinked-package-folder-npm-link",
+      "file": "cli/tests/unit/utils/serving-mode.test.ts",
+      "symbol": "decideMcpServing > recognises the installed dr through a symlinked package folder (npm link)",
+      "name": "decideMcpServing > recognises the installed dr through a symlinked package folder (npm link)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.decide-mcp-serving-says-a-bridging-installed-dr-bridges-with-its-cli-version",
+      "file": "cli/tests/unit/utils/serving-mode.test.ts",
+      "symbol": "decideMcpServing > says a bridging installed dr bridges, with its CLI version",
+      "name": "decideMcpServing > says a bridging installed dr bridges, with its CLI version",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.decide-mcp-serving-serves-in-process-when-no-installed-dr-is-found-at-all",
+      "file": "cli/tests/unit/utils/serving-mode.test.ts",
+      "symbol": "decideMcpServing > serves in process when no installed dr is found at all",
+      "name": "decideMcpServing > serves in process when no installed dr is found at all",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.decide-mcp-serving-serves-in-process-when-the-lookup-fails",
+      "file": "cli/tests/unit/utils/serving-mode.test.ts",
+      "symbol": "decideMcpServing > serves in process when the lookup fails",
+      "name": "decideMcpServing > serves in process when the lookup fails",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-installed-cli-roots-ignores-a-dr-that-is-not-this-package-and-finds-nothing-when-there-is-none",
+      "file": "cli/tests/unit/utils/serving-mode.test.ts",
+      "symbol": "findInstalledCliRoots > ignores a `dr` that is not this package, and finds nothing when there is none",
+      "name": "findInstalledCliRoots > ignores a `dr` that is not this package, and finds nothing when there is none",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-installed-cli-roots-names-the-global-node-modules-beside-the-running-node-when-no-dr-is-on-the-6a22250a",
+      "file": "cli/tests/unit/utils/serving-mode.test.ts",
+      "symbol": "findInstalledCliRoots > names the global node_modules beside the running node when no dr is on the PATH",
+      "name": "findInstalledCliRoots > names the global node_modules beside the running node when no dr is on the PATH",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-installed-cli-roots-names-the-package-beside-a-path-folder-whose-dr-is-a-script-not-a-symlink-3772d2ff",
+      "file": "cli/tests/unit/utils/serving-mode.test.ts",
+      "symbol": "findInstalledCliRoots > names the package beside a PATH folder whose `dr` is a script, not a symlink (npm's Windows prefix)",
+      "name": "findInstalledCliRoots > names the package beside a PATH folder whose `dr` is a script, not a symlink (npm's Windows prefix)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-installed-cli-roots-names-the-package-the-dr-on-the-path-resolves-to-through-its-symlink",
+      "file": "cli/tests/unit/utils/serving-mode.test.ts",
+      "symbol": "findInstalledCliRoots > names the package the `dr` on the PATH resolves to, through its symlink",
+      "name": "findInstalledCliRoots > names the package the `dr` on the PATH resolves to, through its symlink",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-installed-cli-roots-names-the-package-under-lib-node-modules-of-a-path-folders-prefix-a-unix-1e6aa384",
+      "file": "cli/tests/unit/utils/serving-mode.test.ts",
+      "symbol": "findInstalledCliRoots > names the package under lib/node_modules of a PATH folder's prefix (a Unix prefix whose node lives elsewhere)",
+      "name": "findInstalledCliRoots > names the package under lib/node_modules of a PATH folder's prefix (a Unix prefix whose node lives elsewhere)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-this-process-serves-as-is-the-central-process-until-it-records-serving-in-process",
+      "file": "cli/tests/unit/utils/serving-mode.test.ts",
+      "symbol": "what this process serves as > is the central process until it records serving in process",
+      "name": "what this process serves as > is the central process until it records serving in process",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.relationship-validator-cardinality-validation-one-parent-per-target-whatever-type-holds-it-2047-0457a357",
+      "file": "cli/tests/unit/validators/relationship-schema-validator.test.ts",
+      "symbol": "RelationshipValidator > cardinality validation > one parent per target, whatever type holds it (#2047) > quotes the spec's rule, names the library alternative and asks how to model it (#2363)",
+      "name": "RelationshipValidator > cardinality validation > one parent per target, whatever type holds it (#2047) > quotes the spec's rule, names the library alternative and asks how to model it (#2363)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-baseline-is-the-stamps-read-commit-when-the-clone-has-it-else-code-commit-2352",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "the baseline is the stamp's read_commit when the clone has it, else code_commit (#2352)",
+      "name": "the baseline is the stamp's read_commit when the clone has it, else code_commit (#2352)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-a84c50b0",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > no index > with large drift, says the reconcile that follows the index and is gating for a review, not a plan (#2025)",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > no index > with large drift, says the reconcile that follows the index and is gating for a review, not a plan (#2025)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.changeset-commit-confirmation-ends-a-failed-commits-progress-with-failed-true-in-the-phase-it-2121255c",
+    "testing.testcasesketch.changeset-commit-confirmation-publishes-the-commits-progress-for-the-checkout-ending-with-applied-a4b7402b",
+    "testing.testcasesketch.changeset-commit-confirmation-says-a-plan-landing-doesnt-reset-drift-once-the-model-records-an-as-5db763bf",
+    "testing.testcasesketch.decisions-shared-by-the-checkouts-of-a-repository-is-one-file-for-the-main-checkout-and-its-e72add58",
+    "testing.testcasesketch.decisions-shared-by-the-checkouts-of-a-repository-keeps-the-checkouts-own-file-outside-git",
+    "testing.testcasesketch.ensure-central-server-keeps-an-older-process-that-is-in-use-and-says-so",
+    "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-6f3b8f58"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

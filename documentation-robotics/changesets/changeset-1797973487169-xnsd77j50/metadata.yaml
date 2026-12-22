@@ -1,0 +1,10 @@
+id: changeset-1797973487169-xnsd77j50
+name: extract-9d8042a..54fc320
+description: "Reconcile DR's own model with main since 9d8042a (#2264): the code 0.22.0 and 0.23.0 built, read card by card"
+created: 2026-12-22T21:04:47.218Z
+modified: 2026-12-22T21:15:21.918Z
+status: committed
+baseSnapshot: v2:sha256:00437b33139cde77473992033b9952ee9c282aa23a43cfa745eb40f8409f173c
+origin:
+  kind: extract
+purpose: reconcile

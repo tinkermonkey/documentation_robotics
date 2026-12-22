@@ -2566,6 +2566,23 @@ application.applicationfunction.base-snapshot-manager-detect-drift:
     created_at: 2026-11-20T15:07:07.581Z
     updated_at: 2026-11-20T15:07:07.581Z
     version: 1
+application.applicationfunction.baseline-candidates:
+  id: 89dcd57d-19f1-48f2-98c3-b64b3fa803b5
+  path: application.applicationfunction.baseline-candidates
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: baselineCandidates
+  description: "The commits a stamp can be counted from, best first: read_commit, then code_commit."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.mjs
+        symbol: baselineCandidates
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.baseline-of:
   id: 5cb3acab-621a-41be-a593-dc89713e1858
   path: application.applicationfunction.baseline-of
@@ -2736,6 +2753,23 @@ application.applicationfunction.branch-drift:
     created_at: 2026-12-21T21:38:55.488Z
     updated_at: 2026-12-21T21:38:55.488Z
     version: 1
+application.applicationfunction.branch-sentence:
+  id: 85c46b2f-29ba-4a1c-a99e-f1b33209f639
+  path: application.applicationfunction.branch-sentence
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: branchSentence
+  description: "On a branch (#2379): which part of the drift is the branch's own, which its PR's verify covers, and which came before its base, which only one reconcile on the base branch clears, with its size."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status.ts
+        symbol: branchSentence
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.bridge-headers:
   id: 1cb8e6a8-dc5c-4f16-ad07-79e9f1a42753
   path: application.applicationfunction.bridge-headers
@@ -2752,6 +2786,40 @@ application.applicationfunction.bridge-headers:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.bridge-installed-newer:
+  id: 1fdbb90d-e836-467e-a7c3-0950332341f1
+  path: application.applicationfunction.bridge-installed-newer
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: bridgeInstalledNewer
+  description: "A process that reads itself as current, while this session's bridge found a newer dr installed where it was loaded from (#2227): two installs (another node version's global folder, a plugin's own copy), and the one the session's bridge runs is newer than the process."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: bridgeInstalledNewer
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+application.applicationfunction.bridge-retire:
+  id: 2e216119-77d6-4776-a143-908e12c41de2
+  path: application.applicationfunction.bridge-retire
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Bridge.retire
+  description: Ends `old` once the calls sent through it are answered, so moving the session never cuts off a long call that is still running there (a handover is the first call after an upgrade, and the client may have others in flight). Gives up after `RETIRE_MAX_MS`.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/stdio-bridge.ts
+        symbol: Bridge.retire
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 application.applicationfunction.brief-delta:
   id: 99e4c6bd-6285-4a45-803c-475e7007c8d6
@@ -6473,6 +6541,22 @@ application.applicationfunction.claim-categories:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.claim-starting-marker:
+  id: 784f92de-e46c-4528-b423-bbdb54ed7be0
+  path: application.applicationfunction.claim-starting-marker
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: claimStartingMarker
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/ensure-central-server.ts
+        symbol: claimStartingMarker
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.claims-file-text:
   id: 149b319a-5cfb-402b-979d-b66b59992f99
   path: application.applicationfunction.claims-file-text
@@ -8123,6 +8207,40 @@ application.applicationfunction.confirm-recorded-viewer:
   metadata:
     created_at: 2026-11-20T18:16:33.742Z
     updated_at: 2026-11-20T18:16:33.742Z
+    version: 1
+application.applicationfunction.conflict-message:
+  id: f126dc6f-9714-4638-a811-4c502733db38
+  path: application.applicationfunction.conflict-message
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: conflictMessage
+  description: "What a refused landing says: each element and the fields both sides changed, and how to settle it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: conflictMessage
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+application.applicationfunction.conflicts-of-overlaps:
+  id: cc660705-074a-44c6-8ee0-21b1997a91b1
+  path: application.applicationfunction.conflicts-of-overlaps
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: conflictsOfOverlaps
+  description: The overlapping elements of a drift description that conflict, as the merges a refusal names.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: conflictsOfOverlaps
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 application.applicationfunction.connections-all-accepted:
   id: 3dc719d2-cfb7-4d55-a94d-ea21dbff0d68
@@ -10379,6 +10497,23 @@ application.applicationfunction.describe-outcome:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.describe-restart:
+  id: dfce3dc2-af73-491d-b53a-6b756cc2a646
+  path: application.applicationfunction.describe-restart
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: describeRestart
+  description: The outcome in lines, for a terminal.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/restart-central.ts
+        symbol: describeRestart
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.describe-route-reach:
   id: 561258dd-cce8-471f-84c8-96598bb72b12
   path: application.applicationfunction.describe-route-reach
@@ -10395,6 +10530,23 @@ application.applicationfunction.describe-route-reach:
   metadata:
     created_at: 2026-12-13T19:34:36.015Z
     updated_at: 2026-12-13T19:34:36.015Z
+    version: 1
+application.applicationfunction.describe-running-code-drift:
+  id: 71d29134-b865-4186-8a0b-f09c9dfee2ed
+  path: application.applicationfunction.describe-running-code-drift
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: describeRunningCodeDrift
+  description: What happened, in a sentence, naming the process (`describeStaleProcess`).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/running-code.ts
+        symbol: describeRunningCodeDrift
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 application.applicationfunction.describe-stale-process:
   id: 81146758-0064-4819-aeb6-4f0e87e6fe86
@@ -11695,6 +11847,23 @@ application.applicationfunction.drift-baseline:
     created_at: 2026-12-21T15:04:32.445Z
     updated_at: 2026-12-21T15:04:32.445Z
     version: 1
+application.applicationfunction.drift-baseline-candidates:
+  id: f24d0ec0-0950-4272-ac17-6cbfa6d0b63a
+  path: application.applicationfunction.drift-baseline-candidates
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: driftBaselineCandidates
+  description: "The commits a stamp can be counted from, best first: `read_commit`, then `code_commit`."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: driftBaselineCandidates
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.drift-detail:
   id: 6a7107a4-847b-488c-90e9-e7608bcce750
   path: application.applicationfunction.drift-detail
@@ -12456,6 +12625,23 @@ application.applicationfunction.entry-path:
   metadata:
     created_at: 2026-12-13T14:02:34.388Z
     updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.entry-run-options-from-env:
+  id: 3ac42a17-7eec-4398-8c01-ad766e8e3703
+  path: application.applicationfunction.entry-run-options-from-env
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: entryRunOptionsFromEnv
+  description: The run options serve-entry reads from its environment (what spawnServeEntry set).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/commands/serve.ts
+        symbol: entryRunOptionsFromEnv
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 application.applicationfunction.error-result:
   id: a0039590-ae92-4976-87e6-0d3cb45bff02
@@ -13612,6 +13798,23 @@ application.applicationfunction.fetch-otlpexporter-shutdown:
     created_at: 2026-11-20T15:07:06.101Z
     updated_at: 2026-11-20T15:07:06.101Z
     version: 1
+application.applicationfunction.fields-of:
+  id: 29bfab16-a3ba-4b34-b69d-5666370267fd
+  path: application.applicationfunction.fields-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fieldsOf
+  description: The fields of an element record (an element's `toJSON`, or a staged change's `before` or `after`).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: fieldsOf
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.file-exists:
   id: 657d523c-5b8e-402f-9ac3-dc5e1ceaefe9
   path: application.applicationfunction.file-exists
@@ -14304,6 +14507,23 @@ application.applicationfunction.find-relationships-by-endpoints:
     created_at: 2026-11-20T15:06:32.643Z
     updated_at: 2026-11-20T15:06:32.643Z
     version: 1
+application.applicationfunction.find-route:
+  id: 9925891a-ed65-4c40-bbf3-0856c1341e48
+  path: application.applicationfunction.find-route
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: findRoute
+  description: "A route symbol (`POST /api/boards/{boardId}/generate`) looked up among the graph's Route nodes by the one matcher's route key (#2274): parameters unnamed, and the router prefix the route's file, or its handler's, declares."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/call-path.ts
+        symbol: findRoute
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.find-route-candidates:
   id: 7ee4b096-3bec-4e7b-9516-944435befbd4
   path: application.applicationfunction.find-route-candidates
@@ -14405,6 +14625,23 @@ application.applicationfunction.find-symbol-declaration:
   metadata:
     created_at: 2026-12-14T23:07:22.269Z
     updated_at: 2026-12-14T23:07:22.269Z
+    version: 1
+application.applicationfunction.find-test-call:
+  id: 98c53a19-2e3c-48da-9d13-2e74caab04e4
+  path: application.applicationfunction.find-test-call
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: findTestCall
+  description: The call a test case makes to the tested end's symbol (#2398), by the case's title and the callee's name and file.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-evidence.ts
+        symbol: findTestCall
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 application.applicationfunction.find-viewer-processes:
   id: 4097d959-16a7-4358-b9e2-c3f1d35d2a55
@@ -17309,6 +17546,23 @@ application.applicationfunction.is-agent-decision:
     created_at: 2026-11-28T14:29:57.076Z
     updated_at: 2026-11-28T14:29:57.076Z
     version: 1
+application.applicationfunction.is-broken-pipe:
+  id: 35900ca4-5710-49eb-95bd-29e5317fc958
+  path: application.applicationfunction.is-broken-pipe
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isBrokenPipe
+  description: Whether an error is a write to a pipe or socket whose reader has gone (EPIPE, or a destroyed stream).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/serve-process-exit.ts
+        symbol: isBrokenPipe
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.is-candidate:
   id: 4d79a164-d254-4c6e-9803-4d6300666b42
   path: application.applicationfunction.is-candidate
@@ -17680,6 +17934,23 @@ application.applicationfunction.is-json:
   metadata:
     created_at: 2026-11-20T15:08:14.665Z
     updated_at: 2026-11-20T15:08:14.665Z
+    version: 1
+application.applicationfunction.is-large-commit-drift:
+  id: 638f067e-5179-4f85-abd6-550f0e8c5afd
+  path: application.applicationfunction.is-large-commit-drift
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isLargeCommitDrift
+  description: Whether `commits` commits since the baseline is large drift.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: isLargeCommitDrift
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 application.applicationfunction.is-large-drift:
   id: a40bdd8e-100a-494e-ac6b-a2035fca8ede
@@ -18203,6 +18474,23 @@ application.applicationfunction.items-within-budget:
     created_at: 2026-12-04T22:14:30.021Z
     updated_at: 2026-12-04T22:14:30.021Z
     version: 1
+application.applicationfunction.join-route-prefix:
+  id: a63617dd-7fc2-4294-808e-00b4da12cbfc
+  path: application.applicationfunction.join-route-prefix
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: joinRoutePrefix
+  description: "The path under a router's prefix: `/api` and `/review-value` → `/api/review-value`; `/api` and `/` → `/api`."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: joinRoutePrefix
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.json-result:
   id: 291ad950-194e-426e-a87e-e2dad9711baa
   path: application.applicationfunction.json-result
@@ -18370,6 +18658,40 @@ application.applicationfunction.keep-model-merge-driver:
   metadata:
     created_at: 2026-12-16T11:44:18.392Z
     updated_at: 2026-12-16T11:44:18.392Z
+    version: 1
+application.applicationfunction.keep-model-mergeable:
+  id: fb4b588f-627b-417b-8a76-b5d055572520
+  path: application.applicationfunction.keep-model-mergeable
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: keepModelMergeable
+  description: "The merge rules: the union rule for the changesets folder (#1705) and the model merge driver (#2287). Best effort, a failure is a warning."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-tools.ts
+        symbol: keepModelMergeable
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+application.applicationfunction.keep-prettier-off-dr-files:
+  id: 26eaf97e-4bf6-4482-9e2f-c786b60f5ed9
+  path: application.applicationfunction.keep-prettier-off-dr-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: keepPrettierOffDrFiles
+  description: "dr writes the files in documentation-robotics/ in its own layout: when the project uses prettier, list the folder in .prettierignore so prettier doesn't reformat them (#1155, #1246)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/commands/upgrade.ts
+        symbol: keepPrettierOffDrFiles
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 application.applicationfunction.keep-requested-layers:
   id: 58667d6e-a4ed-43d7-b17c-b0a058cc0908
@@ -20605,6 +20927,23 @@ application.applicationfunction.merge-staged-update:
     created_at: 2026-12-14T22:24:39.711Z
     updated_at: 2026-12-14T22:24:39.711Z
     version: 1
+application.applicationfunction.merge-summary:
+  id: bdd0f0b6-a9a3-4bac-8914-94d50c175dd2
+  path: application.applicationfunction.merge-summary
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: mergeSummary
+  description: "What a landing keeps from the base when it merges: one line per element, for the summaries."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: mergeSummary
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.mermaid-markdown-exporter-export:
   id: 959647e6-4d4b-4cc3-91f6-e317f57efb0f
   path: application.applicationfunction.mermaid-markdown-exporter-export
@@ -22297,6 +22636,23 @@ application.applicationfunction.near-test-sketch:
     created_at: 2026-11-27T17:03:03.565Z
     updated_at: 2026-11-27T17:03:03.565Z
     version: 1
+application.applicationfunction.near-title:
+  id: 3988544a-b09a-499d-b4ed-900dcd1b52ff
+  path: application.applicationfunction.near-title
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: nearTitle
+  description: "Whether two test titles are probably one test renamed: the same test part under another suite (`commit confirmation > lands` and `commit > lands`), a long shared start or end (a reworded tail), or mostly the same words. Evidence, never a match: the agent reads both tests."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: nearTitle
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.nearest-checkouts:
   id: fb7cd840-947c-44b6-bff9-dc78206edef8
   path: application.applicationfunction.nearest-checkouts
@@ -23390,6 +23746,23 @@ application.applicationfunction.open-tier1:
     created_at: 2026-11-20T15:08:20.627Z
     updated_at: 2026-11-20T15:08:20.627Z
     version: 1
+application.applicationfunction.operations-for-route:
+  id: 1f380eb1-6a69-41f6-af7a-206d97096e39
+  path: application.applicationfunction.operations-for-route
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: operationsForRoute
+  description: "The other model's API operations for a route the caller names: by method and path (any method when the call's is unknown), bare or under a router prefix its handler's file declares. Evidence: the caller's card says which, and the agent reads it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cross-model.ts
+        symbol: operationsForRoute
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.option-example:
   id: ed9fe9b8-8427-4651-851c-46b9f95e2e56
   path: application.applicationfunction.option-example
@@ -23590,6 +23963,22 @@ application.applicationfunction.outside-model-lines:
   metadata:
     created_at: 2026-11-20T18:10:42.351Z
     updated_at: 2026-11-20T18:10:42.351Z
+    version: 1
+application.applicationfunction.outside-model-report:
+  id: deaaebf2-4ee8-4d5b-ad75-3d9c93ec6aa7
+  path: application.applicationfunction.outside-model-report
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: outsideModelReport
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-tools.ts
+        symbol: outsideModelReport
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 application.applicationfunction.overlap-consequence:
   id: 28079826-c154-4c54-b280-fc7dba1c60f0
@@ -24525,6 +24914,23 @@ application.applicationfunction.perform-discover:
     created_at: 2026-11-20T15:06:32.643Z
     updated_at: 2026-11-20T15:06:32.643Z
     version: 1
+application.applicationfunction.pick-baseline:
+  id: 5715b1fc-dc97-4da1-9655-6214bcbb3f83
+  path: application.applicationfunction.pick-baseline
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pickBaseline
+  description: "The commit to count from: the stamp's read_commit when this clone has it, else its code_commit. Null when it has neither."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.mjs
+        symbol: pickBaseline
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.pick-project-root:
   id: c61f4e2e-72e6-46ca-956d-7571c689defe
   path: application.applicationfunction.pick-project-root
@@ -24963,6 +25369,23 @@ application.applicationfunction.pointer-path:
     created_at: 2026-12-13T14:20:38.632Z
     updated_at: 2026-12-13T14:20:38.632Z
     version: 1
+application.applicationfunction.post-handover:
+  id: 726b3bee-65e1-4be1-82dd-b9747329dd6f
+  path: application.applicationfunction.post-handover
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: postHandover
+  description: "`POST /server/handover` on the process, waiting as long as the handover may."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/restart-central.ts
+        symbol: postHandover
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.pre-send-notice:
   id: 7cc4d95f-2b7b-42ab-ac96-0d9ab411edcd
   path: application.applicationfunction.pre-send-notice
@@ -25098,6 +25521,23 @@ application.applicationfunction.prepare-dr-mcp-launch:
   metadata:
     created_at: 2026-11-20T15:05:58.731Z
     updated_at: 2026-11-20T15:05:58.731Z
+    version: 1
+application.applicationfunction.prepare-element:
+  id: a8381f17-a196-4a6e-8516-ddba8ce4e57c
+  path: application.applicationfunction.prepare-element
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: prepareElement
+  description: Validates one element and builds it; throws a CLIError saying what is wrong. `specVersion`, the spec the model declares (its manifest), refuses a type only a later spec has, or warns about it when the manifest has no spec_version (#1411).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/model-add.ts
+        symbol: prepareElement
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 application.applicationfunction.prepare-landing:
   id: 982b66ed-a1bb-4e74-bba1-26a139f43098
@@ -26878,6 +27318,23 @@ application.applicationfunction.read-landed-records:
   metadata:
     created_at: 2026-12-15T17:41:08.427Z
     updated_at: 2026-12-15T17:41:08.427Z
+    version: 1
+application.applicationfunction.read-landing-merges:
+  id: 0510b4d3-7829-49a0-aca0-3f6fb8ccb857
+  path: application.applicationfunction.read-landing-merges
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readLandingMerges
+  description: Reads what landing the changeset's updates does to the elements the base edited (`landingMerges`), from the base model as it is now. Writes nothing.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: readLandingMerges
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 application.applicationfunction.read-landings:
   id: 6071bcd2-49ec-4739-ac3c-74bddcf4f431
@@ -28841,6 +29298,23 @@ application.applicationfunction.remove-server-record:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.remove-server-record-sync:
+  id: 068d2522-4793-46c8-b178-263e299b3c62
+  path: application.applicationfunction.remove-server-record-sync
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: removeServerRecordSync
+  description: "removeServerRecord, done at once (no await): a handover gives up its record in the same turn as it closes to new work, so no caller can find the record of a process that already refuses it (#2369)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/server-record.ts
+        symbol: removeServerRecordSync
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.remove-stale-temp-files:
   id: 218acc7f-6714-4210-a6d0-e8a62cab45ec
   path: application.applicationfunction.remove-stale-temp-files
@@ -28892,6 +29366,57 @@ application.applicationfunction.rename-element-id:
     created_at: 2026-12-03T15:26:14.126Z
     updated_at: 2026-12-03T15:26:14.126Z
     version: 1
+application.applicationfunction.renamed-from-evidence:
+  id: 5098371c-c0b7-4dae-b6ab-7d8929c1e709
+  path: application.applicationfunction.renamed-from-evidence
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: renamedFromEvidence
+  description: "A test card that a candidate delete's `renamedTo` names (a sketch whose title is gone, #2057) says so, as `ambiguous`, so a bulk acceptance of suggestions doesn't add a second sketch beside the renamed one. Evidence only."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: renamedFromEvidence
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+application.applicationfunction.renamed-sketches:
+  id: 27e16d44-2351-4f29-87d1-c770fdd4fae4
+  path: application.applicationfunction.renamed-sketches
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: renamedSketches
+  description: "A test sketch in the model only whose title its file no longer has, beside a test in that file no element names: the one matcher's rename candidates (renamedTitleCandidates), as codebase_extract's candidate delete gives them in renamedTo (#2057)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/layer-verify.ts
+        symbol: renamedSketches
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+application.applicationfunction.renamed-test-evidence:
+  id: 4052ae50-f081-4dce-ab4c-cdbbe47ec3e8
+  path: application.applicationfunction.renamed-test-evidence
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: renamedTestEvidence
+  description: "A test sketch whose title its file no longer has, beside a test in that file (at its new path, after a rename) whose title no element names, is probably that test renamed (#2057, #2107): the titles the one matcher offers ({@link renamedTitleCandidates}) go on the candidate delete as `renamedTo`, so the agent updates the sketch's source symbol rather than deleting it and adding the test again."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: renamedTestEvidence
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.renamed-title-candidates:
   id: ae26849f-178d-4a93-b62b-11bda056fa0b
   path: application.applicationfunction.renamed-title-candidates
@@ -28908,6 +29433,23 @@ application.applicationfunction.renamed-title-candidates:
   metadata:
     created_at: 2026-12-21T15:04:51.018Z
     updated_at: 2026-12-21T15:04:51.018Z
+    version: 1
+application.applicationfunction.renames-of:
+  id: 082bd659-afe3-4620-8b55-6dda27131f06
+  path: application.applicationfunction.renames-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: renamesOf
+  description: The files a range renamed, old path to new (git's `-M` reading), for the matcher to follow.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: renamesOf
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 application.applicationfunction.render-audit:
   id: 0a4cfb9a-e9a3-4466-9c85-f2a5aef0e0b3
@@ -30006,6 +30548,23 @@ application.applicationfunction.restart-central-process:
     created_at: 2026-12-21T21:38:55.488Z
     updated_at: 2026-12-21T22:28:48.466Z
     version: 2
+application.applicationfunction.restart-server:
+  id: 3245d380-82b1-4ef8-abfe-2740fb91f809
+  path: application.applicationfunction.restart-server
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: restartServer
+  description: "How a session gets the installed CLI's server (no tool does it), for the process answering: read at call time."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: restartServer
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.restarts-itself-when-stale:
   id: 4395c7c4-c98e-4711-8044-d4bf7d7729d8
   path: application.applicationfunction.restarts-itself-when-stale
@@ -30394,6 +30953,23 @@ application.applicationfunction.route-key:
     created_at: 2026-11-20T15:04:45.123Z
     updated_at: 2026-12-21T16:41:00.807Z
     version: 2
+application.applicationfunction.route-keys-with-prefixes:
+  id: 8d2334d9-c79b-4d39-b0a1-318c79f3a40b
+  path: application.applicationfunction.route-keys-with-prefixes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: routeKeysWithPrefixes
+  description: A route key and the keys it has under each prefix (a path that already starts with the prefix keeps its own).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: routeKeysWithPrefixes
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.route-not-served-here:
   id: b498666b-75fc-4fe8-9534-5f12b4bf6a56
   path: application.applicationfunction.route-not-served-here
@@ -32256,6 +32832,23 @@ application.applicationfunction.shared-skill-names:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.shared-source-symbols:
+  id: 6f72c7f9-e2b6-47d0-8bf3-2c4ebec3ecc2
+  path: application.applicationfunction.shared-source-symbols
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sharedSourceSymbols
+  description: The `file#symbol` locations both elements name (both carry the symbol, and it is the same). A route symbol compares by the one matcher's route key, so `POST /boards/{boardId}` and `POST /boards/{}` are one (#2274); the planned spelling is returned.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-matching.ts
+        symbol: sharedSourceSymbols
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 application.applicationfunction.shared-symbol-owners:
   id: fc99db1a-28e8-4030-8a60-c265b39f724d
@@ -34981,6 +35574,23 @@ application.applicationfunction.stale-cross-repo-targets:
     created_at: 2026-11-20T15:04:09.981Z
     updated_at: 2026-11-20T15:04:09.981Z
     version: 1
+application.applicationfunction.stale-kept-notice:
+  id: 2936318b-aead-4595-9873-63f287bba373
+  path: application.applicationfunction.stale-kept-notice
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: staleKeptNotice
+  description: What a process that may not restart itself says, once, when the installed CLI changed under it.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/central-lifetime.ts
+        symbol: staleKeptNotice
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.stale-server:
   id: 979f550d-89e4-4187-a146-ce44f5ee3ee8
   path: application.applicationfunction.stale-server
@@ -35031,6 +35641,23 @@ application.applicationfunction.stamp-commit:
   metadata:
     created_at: 2026-12-14T15:36:17.942Z
     updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.stamp-commits:
+  id: 9279e570-a8c5-4e05-91da-704dbb007266
+  path: application.applicationfunction.stamp-commits
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: stampCommits
+  description: "The commits a file's `reconciled:` block names: { code_commit, read_commit } (either may be absent), or null when there is no block or it names neither."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.mjs
+        symbol: stampCommits
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 application.applicationfunction.stamp-readme-versions:
   id: fd4360cb-df6f-41fd-88d0-9d07ba9fb5f7
@@ -35116,6 +35743,23 @@ application.applicationfunction.start-active-span:
   metadata:
     created_at: 2026-11-20T15:07:40.543Z
     updated_at: 2026-11-20T15:07:40.543Z
+    version: 1
+application.applicationfunction.start-central-server-with:
+  id: d9d6ad46-9ca6-4e1b-b755-a190777da46f
+  path: application.applicationfunction.start-central-server-with
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: startCentralServerWith
+  description: startCentralServer, with the knobs tests need.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/central-server.ts
+        symbol: startCentralServerWith
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 application.applicationfunction.start-index-job:
   id: 95ed3ed4-e002-4b31-9006-f29f6f5c6cc7
@@ -35827,6 +36471,23 @@ application.applicationfunction.suite-fingerprint:
   metadata:
     created_at: 2026-12-13T13:48:45.651Z
     updated_at: 2026-12-13T13:48:45.651Z
+    version: 1
+application.applicationfunction.suite-named-by:
+  id: 8beb241b-0309-41fd-8640-9eb4b7dbf3a4
+  path: application.applicationfunction.suite-named-by
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: suiteNamedBy
+  description: "The elements that name a test suite's title as the start of a symbol in the suite's file (`Suite > case`), or as the symbol itself: the file's tests are modelled even though a suite card is never paired with an element (#1589)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: suiteNamedBy
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 application.applicationfunction.suite-path:
   id: 8fe366dd-7edb-4cb2-bb3b-e1bc0d259eca
@@ -38573,6 +39234,23 @@ application.applicationfunction.visualization-server-get-open-apidocument:
     created_at: 2026-11-20T15:07:06.101Z
     updated_at: 2026-11-20T15:07:06.101Z
     version: 1
+application.applicationfunction.visualization-server-handle-handover:
+  id: c0f24663-0f31-4336-aa43-7657336dd680
+  path: application.applicationfunction.visualization-server-handle-handover
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: VisualizationServer.handleHandover
+  description: "`POST /server/handover` (`dr serve --restart`, #2369): the bearer token, then the process's own handover (central-lifetime.ts), which answers when it has drained or given up waiting."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/server.ts
+        symbol: VisualizationServer.handleHandover
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 application.applicationfunction.visualization-server-listening-port:
   id: beb2022e-e615-4de0-abd6-2b84f136c132
   path: application.applicationfunction.visualization-server-listening-port
@@ -38995,6 +39673,23 @@ application.applicationfunction.with-billed:
   metadata:
     created_at: 2026-11-20T15:08:20.626Z
     updated_at: 2026-11-20T15:08:20.626Z
+    version: 1
+application.applicationfunction.with-bridge-note:
+  id: 9ec4de9b-05d6-4fa9-b9a8-a8ab3c401921
+  path: application.applicationfunction.with-bridge-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withBridgeNote
+  description: "This session's dr mcp bridge runs older code than the process or the installed dr: say so once (#2227)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status.ts
+        symbol: withBridgeNote
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 application.applicationfunction.with-card-decisions:
   id: 2a8e8d00-f211-4892-ae46-0d150851ef9c

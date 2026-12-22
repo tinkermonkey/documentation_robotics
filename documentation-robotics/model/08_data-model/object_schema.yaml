@@ -1756,6 +1756,63 @@ data-model.objectschema.billed-usage:
     created_at: 2026-11-20T15:05:16.825Z
     updated_at: 2026-11-20T15:05:16.825Z
     version: 1
+data-model.objectschema.branch-drift:
+  id: 94a96662-f26a-4acb-8ef5-1af82c334fd1
+  path: data-model.objectschema.branch-drift
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: BranchDrift
+  description: The drift on a branch, split at the commit where it left its base (#2379).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: BranchDrift
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+data-model.objectschema.bridge-cli:
+  id: 6c4b55d1-00e7-4ca3-9f4c-e2832c322efe
+  path: data-model.objectschema.bridge-cli
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: BridgeCli
+  description: The CLI of the `dr mcp` bridge a session came through (#2227).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: BridgeCli
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+data-model.objectschema.bridge-section:
+  id: 20fc80c5-5e21-4fe8-bfb8-e5135cbd7905
+  path: data-model.objectschema.bridge-section
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: BridgeSection
+  description: This session's `dr mcp` bridge, against the process it talks to and the dr installed where it was loaded from.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: BridgeSection
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 data-model.objectschema.brief-accepted-gap:
   id: a25ee2c0-b244-4c5d-864e-59e31f7eef8d
   path: data-model.objectschema.brief-accepted-gap
@@ -4896,6 +4953,24 @@ data-model.objectschema.code-evidence-interpret-input:
     created_at: 2026-12-01T21:03:01.111Z
     updated_at: 2026-12-01T21:03:01.111Z
     version: 1
+data-model.objectschema.code-evidence-options:
+  id: 8fcf145c-82d1-4b96-8ac0-6fb13972033f
+  path: data-model.objectschema.code-evidence-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodeEvidenceOptions
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-evidence.ts
+        symbol: CodeEvidenceOptions
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 data-model.objectschema.code-evidence-report:
   id: 2cc7f6a9-33e2-4979-b3a1-bc1cd0087e81
   path: data-model.objectschema.code-evidence-report
@@ -4914,6 +4989,24 @@ data-model.objectschema.code-evidence-report:
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
     updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+data-model.objectschema.code-link-evidence:
+  id: b879890a-d432-4ffb-a1bc-21406d4acf50
+  path: data-model.objectschema.code-link-evidence
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodeLinkEvidence
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-evidence.ts
+        symbol: CodeLinkEvidence
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 data-model.objectschema.code-location:
   id: 112be1a9-c3f3-46bd-b40d-d14e9c543b13
@@ -8443,6 +8536,25 @@ data-model.objectschema.element-overlap-reason:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.element-pairing:
+  id: 09a5ba5b-cbcd-41c4-85f5-f81f1f77ee70
+  path: data-model.objectschema.element-pairing
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ElementPairing
+  description: What a planned element was paired with.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-matching.ts
+        symbol: ElementPairing
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 data-model.objectschema.element-plan:
   id: 905b42ac-87c4-4ff9-ad8d-e0353f4003f5
   path: data-model.objectschema.element-plan
@@ -8810,6 +8922,25 @@ data-model.objectschema.entity-relationship:
   metadata:
     created_at: 2026-11-20T15:04:09.767Z
     updated_at: 2026-11-20T15:04:09.767Z
+    version: 1
+data-model.objectschema.entry-run-options:
+  id: 15235223-4bef-4be7-9759-f2d1bc94859c
+  path: data-model.objectschema.entry-run-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: EntryRunOptions
+  description: "How serve-entry runs beyond the start options it shares with dr visualize: read from its environment."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/commands/serve.ts
+        symbol: EntryRunOptions
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 data-model.objectschema.environment-grouping:
   id: 18b39433-7a2e-4ce2-ae56-c937468780a5
@@ -9780,6 +9911,44 @@ data-model.objectschema.field-difference:
     created_at: 2026-11-20T15:08:11.170Z
     updated_at: 2026-11-20T15:08:11.170Z
     version: 1
+data-model.objectschema.field-merge:
+  id: d618ae0e-3e99-413c-831d-efe5cc93919b
+  path: data-model.objectschema.field-merge
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: FieldMerge
+  description: What a three-way merge of one staged update onto the element as the base has it decided.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: FieldMerge
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+data-model.objectschema.fields:
+  id: 5978536c-1c06-46d7-804a-0f0a567f7a27
+  path: data-model.objectschema.fields
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Fields
+  description: "An element's fields by name: `attributes.<key>` for an attribute, the record's own key otherwise."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: Fields
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 data-model.objectschema.file-change:
   id: 19f7b3dc-3f9e-4cf0-8c83-7e31632c469f
   path: data-model.objectschema.file-change
@@ -9911,6 +10080,24 @@ data-model.objectschema.find-running-viewer-options:
   metadata:
     created_at: 2026-11-20T15:06:23.132Z
     updated_at: 2026-11-20T15:06:23.132Z
+    version: 1
+data-model.objectschema.find-symbol-options:
+  id: e45cc5aa-51b3-415d-9a4c-8c361011dbf6
+  path: data-model.objectschema.find-symbol-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: FindSymbolOptions
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/call-path.ts
+        symbol: FindSymbolOptions
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 data-model.objectschema.find-viewer-processes-options:
   id: ce5efa53-b4ae-4afb-a173-78cad7b3e295
@@ -10413,6 +10600,43 @@ data-model.objectschema.group-options:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.hand-over-options:
+  id: d8a4d19e-2e3f-4ab7-80d6-438318dc5a2f
+  path: data-model.objectschema.hand-over-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: HandOverOptions
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/central-lifetime.ts
+        symbol: HandOverOptions
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+data-model.objectschema.handover-request:
+  id: b4536686-5970-425f-b5e8-4359dd744708
+  path: data-model.objectschema.handover-request
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: HandoverRequest
+  description: What `dr serve --restart` asks of the process it restarts.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/central-server-contract.ts
+        symbol: HandoverRequest
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 data-model.objectschema.handover-result:
   id: 84701d42-37ed-43d4-ab79-2ff86df65697
   path: data-model.objectschema.handover-result
@@ -10431,6 +10655,25 @@ data-model.objectschema.handover-result:
   metadata:
     created_at: 2026-12-21T21:39:05.397Z
     updated_at: 2026-12-21T21:39:05.397Z
+    version: 1
+data-model.objectschema.handover-state:
+  id: e7d6847c-b0f7-4ccd-ad2d-4e1786fd7c16
+  path: data-model.objectschema.handover-state
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: HandoverState
+  description: "Where the central process is in a handover: open, draining (no new DrBot turns), or closed to new work."
+  attributes:
+    type: string
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/central-server-contract.ts
+        symbol: HandoverState
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 data-model.objectschema.health-response-schema:
   id: b2e0a3ad-6148-455a-9675-fff47628010f
@@ -11772,6 +12015,25 @@ data-model.objectschema.landed-part:
     created_at: 2026-12-15T17:41:08.427Z
     updated_at: 2026-12-15T17:41:08.427Z
     version: 1
+data-model.objectschema.landing-merge:
+  id: 013abbe9-3e97-4c55-b8f4-50901f09a146
+  path: data-model.objectschema.landing-merge
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LandingMerge
+  description: One staged update that lands on an element the base edited.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: LandingMerge
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 data-model.objectschema.landing-record:
   id: aa67e02d-ba88-4bbf-ad72-fe7697efd5d9
   path: data-model.objectschema.landing-record
@@ -12613,6 +12875,24 @@ data-model.objectschema.location:
     created_at: 2026-11-20T15:05:52.456Z
     updated_at: 2026-11-20T15:05:52.456Z
     version: 1
+data-model.objectschema.location-options:
+  id: 14d0d7ed-372b-47d4-885b-14fdf3588737
+  path: data-model.objectschema.location-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LocationOptions
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: LocationOptions
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 data-model.objectschema.lock-options:
   id: 03e11f1b-bede-4c26-86d3-30e0284798ba
   path: data-model.objectschema.lock-options
@@ -13015,6 +13295,24 @@ data-model.objectschema.markdown-generator-options:
     created_at: 2026-11-20T15:05:14.135Z
     updated_at: 2026-11-20T15:05:14.135Z
     version: 1
+data-model.objectschema.match-options:
+  id: ca53179e-e04d-4c4b-a18a-e2b897540cc3
+  path: data-model.objectschema.match-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MatchOptions
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: MatchOptions
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 data-model.objectschema.match-site:
   id: 21685a88-8787-46ca-b74e-7232ff46058a
   path: data-model.objectschema.match-site
@@ -13033,6 +13331,44 @@ data-model.objectschema.match-site:
   metadata:
     created_at: 2026-12-21T15:05:10.448Z
     updated_at: 2026-12-21T15:05:10.448Z
+    version: 1
+data-model.objectschema.match-tier:
+  id: a1ee1d54-f7e4-45db-90c1-4c7ab4e03083
+  path: data-model.objectschema.match-tier
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MatchTier
+  description: "How a site paired with an element, surest first: `symbol`: a location names the site's file and one of its symbol's spellings; `route`: a location names the site's file and its route (parameters, prefix normalised); `attributes`: an API operation whose `http_method` and `http_path` are the site's route; `route-elsewhere`: a location names the site's route in another file, for a site with no file."
+  attributes:
+    type: string
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: MatchTier
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+data-model.objectschema.matchable-element:
+  id: f264ecbd-9600-4e67-b77b-623a21d07e33
+  path: data-model.objectschema.matchable-element
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MatchableElement
+  description: "What the matcher needs of an element: the model's, a plan's, an as-built's or the graph's."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: MatchableElement
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 data-model.objectschema.matched-entry:
   id: 5cdd1c4a-81e1-4bdd-9f6d-a028d4dabe7f
@@ -13716,6 +14052,42 @@ data-model.objectschema.model-merge-conflicts:
   metadata:
     created_at: 2026-12-16T14:44:30.278Z
     updated_at: 2026-12-16T14:44:30.278Z
+    version: 1
+data-model.objectschema.model-merge-result:
+  id: a3459375-0381-4457-8753-09f6e711ae11
+  path: data-model.objectschema.model-merge-result
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ModelMergeResult
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/git-attributes.ts
+        symbol: ModelMergeResult
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+data-model.objectschema.model-merge-status:
+  id: 4e637cf8-1766-4d0d-acd1-d05942a9ddba
+  path: data-model.objectschema.model-merge-status
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ModelMergeStatus
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/git-attributes.ts
+        symbol: ModelMergeStatus
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 data-model.objectschema.model-node-audit-options:
   id: 2209fe52-9e2b-462a-89ad-d78fd1d15873
@@ -16002,6 +16374,24 @@ data-model.objectschema.process-info:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.process-shutdown:
+  id: c4a69fb8-b7b9-4494-8bec-9db0c774c919
+  path: data-model.objectschema.process-shutdown
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ProcessShutdown
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/serve-process-exit.ts
+        symbol: ProcessShutdown
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 data-model.objectschema.producer:
   id: f857c0e1-4e7c-4988-8fdd-339e343d9f83
   path: data-model.objectschema.producer
@@ -16650,6 +17040,24 @@ data-model.objectschema.range-coverage:
   metadata:
     created_at: 2026-12-21T20:10:13.658Z
     updated_at: 2026-12-21T20:10:13.658Z
+    version: 1
+data-model.objectschema.range-coverage-input:
+  id: a11ee163-25a3-4e9b-8be6-e0833b0bd97c
+  path: data-model.objectschema.range-coverage-input
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RangeCoverageInput
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/range-coverage.ts
+        symbol: RangeCoverageInput
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 data-model.objectschema.range-report:
   id: d042f261-25c0-4e58-a732-fb0170fc43f2
@@ -17852,6 +18260,25 @@ data-model.objectschema.remove-viewer-record-options:
     created_at: 2026-11-20T15:06:23.132Z
     updated_at: 2026-11-20T15:06:23.132Z
     version: 1
+data-model.objectschema.rename-map:
+  id: 1579d4d2-51d9-4ace-aa25-cfd5b66d359a
+  path: data-model.objectschema.rename-map
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RenameMap
+  description: "Renamed files: old path → new path, codebase-relative (git's `-M` reading of a range)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: RenameMap
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 data-model.objectschema.rename-outcome:
   id: 29472d40-8cf6-4acc-8034-cae2bc538447
   path: data-model.objectschema.rename-outcome
@@ -17870,6 +18297,24 @@ data-model.objectschema.rename-outcome:
   metadata:
     created_at: 2026-12-03T19:20:54.682Z
     updated_at: 2026-12-03T19:20:54.682Z
+    version: 1
+data-model.objectschema.renamed-title:
+  id: 539c4c9e-a067-4a3d-b40c-42e8a1fa8fed
+  path: data-model.objectschema.renamed-title
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RenamedTitle
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: RenamedTitle
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 data-model.objectschema.renamed-value-change:
   id: 63978219-95c8-4965-82b9-32bf5265ce83
@@ -18182,6 +18627,43 @@ data-model.objectschema.resolved-source-reference-options:
   metadata:
     created_at: 2026-11-20T15:07:04.582Z
     updated_at: 2026-11-20T15:07:04.582Z
+    version: 1
+data-model.objectschema.restart-central-options:
+  id: 43aaa3bd-d50a-4b58-b72b-135c9d580cff
+  path: data-model.objectschema.restart-central-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RestartCentralOptions
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/restart-central.ts
+        symbol: RestartCentralOptions
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+data-model.objectschema.restart-outcome:
+  id: c54b326d-f252-49b3-933f-31c80ff4a840
+  path: data-model.objectschema.restart-outcome
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RestartOutcome
+  description: What `dr serve --restart` did.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/restart-central.ts
+        symbol: RestartOutcome
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 data-model.objectschema.retired-attribute-change:
   id: f0a4c491-0494-43c2-bf91-68fec9bb2bc0
@@ -19021,6 +19503,25 @@ data-model.objectschema.server-record:
     created_at: 2026-11-21T17:14:10.890Z
     updated_at: 2026-11-21T17:14:10.890Z
     version: 1
+data-model.objectschema.server-started-with:
+  id: 302547cf-6823-44a2-95bc-b04a375167e4
+  path: data-model.objectschema.server-started-with
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ServerStartedWith
+  description: The start options a server record keeps, so a restart can repeat them.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/checkout-types.ts
+        symbol: ServerStartedWith
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 data-model.objectschema.server-starting:
   id: dc02377e-5430-4dc6-8fd7-a90233a6a2e1
   path: data-model.objectschema.server-starting
@@ -19377,6 +19878,24 @@ data-model.objectschema.shown-hints:
   metadata:
     created_at: 2026-11-20T15:05:47.923Z
     updated_at: 2026-11-20T15:05:47.923Z
+    version: 1
+data-model.objectschema.shutdown-options:
+  id: d411be3e-f052-4a3d-9e74-2872c6aa75a6
+  path: data-model.objectschema.shutdown-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ShutdownOptions
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/serve-process-exit.ts
+        symbol: ShutdownOptions
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 data-model.objectschema.sibling-plan:
   id: 58287e20-8a90-467a-b76f-ff435c5171e6
@@ -20364,6 +20883,25 @@ data-model.objectschema.staged-summary:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+data-model.objectschema.staged-update-merge:
+  id: 0778cad1-2c25-4412-9f0b-bfc4e648e396
+  path: data-model.objectschema.staged-update-merge
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: StagedUpdateMerge
+  description: What `mergeStagedUpdate` decided for one staged update, and how to land it.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: StagedUpdateMerge
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 data-model.objectschema.staging-area-drift-report:
   id: de70d53f-e668-4d5e-838c-a114d2e7ba91
   path: data-model.objectschema.staging-area-drift-report
@@ -20474,6 +21012,25 @@ data-model.objectschema.start-index-job-result:
     created_at: 2026-11-20T15:05:52.456Z
     updated_at: 2026-11-20T15:05:52.456Z
     version: 1
+data-model.objectschema.starting-marker:
+  id: 9925de08-51c3-4052-a53e-d879b495a5db
+  path: data-model.objectschema.starting-marker
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: StartingMarker
+  description: Takes the starting marker, or returns null while a live caller holds it. A dead or stale holder's marker is removed. `dr serve --restart` holds it across a handover, so a bridge that reconnects meanwhile waits for the next process instead of starting one of its own (#2369).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/ensure-central-server.ts
+        symbol: StartingMarker
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 data-model.objectschema.state-card:
   id: d6ba1f7b-23b9-4b92-9e40-cfb859511ae9
   path: data-model.objectschema.state-card
@@ -20492,6 +21049,42 @@ data-model.objectschema.state-card:
   metadata:
     created_at: 2026-11-20T15:05:16.825Z
     updated_at: 2026-11-20T15:05:16.825Z
+    version: 1
+data-model.objectschema.state-dir-watch:
+  id: 5a8c50f6-e46e-40c0-81b1-3f67ba40888a
+  path: data-model.objectschema.state-dir-watch
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: StateDirWatch
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/central-lifetime.ts
+        symbol: StateDirWatch
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+data-model.objectschema.state-dir-watch-options:
+  id: 7b338558-956e-429d-971b-6138b6f2a2d9
+  path: data-model.objectschema.state-dir-watch-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: StateDirWatchOptions
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/central-lifetime.ts
+        symbol: StateDirWatchOptions
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 data-model.objectschema.state-facts:
   id: 78bc73c0-2d42-4634-bab4-bf2b319011de
@@ -22280,6 +22873,25 @@ data-model.objectschema.triage-group:
     created_at: 2026-11-20T16:56:25.767Z
     updated_at: 2026-11-20T16:56:25.767Z
     version: 1
+data-model.objectschema.type-alternative:
+  id: 68080976-b613-4553-bb93-427d010fc073
+  path: data-model.objectschema.type-alternative
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TypeAlternative
+  description: A type the spec names as the one to use instead, and when.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/shared-use.ts
+        symbol: TypeAlternative
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
 data-model.objectschema.type-info:
   id: a93f4563-5047-470f-8b85-8a4e585f607e
   path: data-model.objectschema.type-info
@@ -22541,6 +23153,43 @@ data-model.objectschema.unplanned-relationship:
   metadata:
     created_at: 2026-11-20T15:08:11.171Z
     updated_at: 2026-11-20T15:08:11.171Z
+    version: 1
+data-model.objectschema.unplanned-selection:
+  id: 2edbc820-b2dc-4386-a225-757d23f0f4d5
+  path: data-model.objectschema.unplanned-selection
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: UnplannedSelection
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/changeset-adopt-unplanned.ts
+        symbol: UnplannedSelection
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+data-model.objectschema.unread-file:
+  id: dab40649-339b-45eb-96cc-af89fb8aa3d8
+  path: data-model.objectschema.unread-file
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: UnreadFile
+  description: A changed code file the graph has no nodes in.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/range-coverage.ts
+        symbol: UnreadFile
+  metadata:
+    created_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 data-model.objectschema.unreadable-entry:
   id: 03d07b47-a86d-4f7b-af27-a259d36333f9
