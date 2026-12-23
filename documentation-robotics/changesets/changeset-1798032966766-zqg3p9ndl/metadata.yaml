@@ -1,0 +1,10 @@
+id: changeset-1798032966766-zqg3p9ndl
+name: 2504-close-model-gaps-found-in-review
+description: "Close model gaps found reviewing PR #2504: the release-model-currency component serves a requirement (#2229)"
+created: 2026-12-23T13:36:06.824Z
+modified: 2026-12-23T13:38:14.184Z
+status: committed
+baseSnapshot: v2:sha256:56b06d24599549701882758b6c0e24fb9bad94807a1a1930f38235c335ccf8a5
+origin:
+  kind: plan
+purpose: plan

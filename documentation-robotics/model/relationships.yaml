@@ -5685,6 +5685,12 @@
   predicate: assigned-to
   layer: application
   category: structural
+- source: application.applicationcomponent.release-model-currency
+  target: motivation.requirement.a-released-model-is-on-the-releases-versions
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationcomponent.report-data-model
   target: application.dataobject.layer
   predicate: accesses
@@ -92720,6 +92726,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.reads-a-manifest-with-windows-line-endings
+  target: application.applicationfunction.manifest-versions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.reads-the-top-level-cli-version-and-spec-version-quoted-or-not-ignoring-nested-keys
   target: application.applicationfunction.manifest-versions
   predicate: tests
@@ -98860,6 +98872,12 @@
   category: structural
 - source: testing.testcasesketch.the-failure-says-how-to-clear-a-suggested-card-decide-it-run-again-record-the-run-that-reads-0-2285
   target: application.applicationfunction.fix
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-fix-never-sends-anyone-to-a-path-that-only-exists-in-this-repo-or-to-a-hand-edit
+  target: application.applicationfunction.model-currency-rows
   predicate: tests
   layer: testing
   targetLayer: application

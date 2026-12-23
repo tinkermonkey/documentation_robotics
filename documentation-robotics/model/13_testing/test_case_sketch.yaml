@@ -59788,6 +59788,24 @@ testing.testcasesketch.reading-the-model-through-the-active-changeset-reloads-th
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.reads-a-manifest-with-windows-line-endings:
+  id: eea2a265-f242-4c37-bc27-f67925c59920
+  path: testing.testcasesketch.reads-a-manifest-with-windows-line-endings
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reads a manifest with Windows line endings
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/release-model-currency.test.mjs
+        symbol: reads a manifest with Windows line endings
+  metadata:
+    created_at: 2026-12-23T13:37:53.614Z
+    updated_at: 2026-12-23T13:37:53.614Z
+    version: 1
 testing.testcasesketch.reads-the-top-level-cli-version-and-spec-version-quoted-or-not-ignoring-nested-keys:
   id: f3554784-bf13-40d0-af6c-23c5b470424b
   path: testing.testcasesketch.reads-the-top-level-cli-version-and-spec-version-quoted-or-not-ignoring-nested-keys
@@ -70861,6 +70879,24 @@ testing.testcasesketch.the-failure-says-how-to-clear-a-suggested-card-decide-it-
   metadata:
     created_at: 2026-12-23T13:29:55.941Z
     updated_at: 2026-12-23T13:29:55.941Z
+    version: 1
+testing.testcasesketch.the-fix-never-sends-anyone-to-a-path-that-only-exists-in-this-repo-or-to-a-hand-edit:
+  id: b1bd572f-26b9-442d-9cdd-576b8880417b
+  path: testing.testcasesketch.the-fix-never-sends-anyone-to-a-path-that-only-exists-in-this-repo-or-to-a-hand-edit
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the fix never sends anyone to a path that only exists in this repo, or to a hand edit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/release-model-currency.test.mjs
+        symbol: the fix never sends anyone to a path that only exists in this repo, or to a hand edit
+  metadata:
+    created_at: 2026-12-23T13:37:53.614Z
+    updated_at: 2026-12-23T13:37:53.614Z
     version: 1
 testing.testcasesketch.the-held-out-test-section-6-held-out-verdict-needs-both-bands-and-moves-with-the-targets-the-rule-472659c9:
   id: acbca3fd-af03-4211-9eb4-82f1748399ad
