@@ -1,0 +1,10 @@
+id: changeset-1798041271778-sgadwod1f
+name: generated-files-page-last
+description: "Review fix for #2448 on the project_status PR: the unreferencedFiles list still pages snapshots, changelog fragments and lockfiles, last, so counting them apart hides nothing. Updates the unreferenced-changes description to say so. Done when the model says what the code does."
+created: 2026-12-23T15:54:31.877Z
+modified: 2026-12-23T15:54:56.360Z
+status: committed
+baseSnapshot: v2:sha256:a0610bdff4ae514d3a02f67a126d9d27c24450f45cd46ed3d7a432bd50308a52
+origin:
+  kind: plan
+purpose: plan
