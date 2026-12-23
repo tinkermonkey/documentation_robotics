@@ -7742,6 +7742,23 @@ application.applicationfunction.collect-spec:
     created_at: 2026-11-20T15:06:30.044Z
     updated_at: 2026-11-20T15:06:30.044Z
     version: 1
+application.applicationfunction.collect-spec-versions:
+  id: 85879969-a044-4ca8-ad61-462fb97014d7
+  path: application.applicationfunction.collect-spec-versions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: collectSpecVersions
+  description: "The spec section's version comparison (model against the spec this dr bundles: current, behind with its migration path, ahead), split out of collectSpec so collectSpec can add the .dr/spec reference (#2105)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: collectSpecVersions
+  metadata:
+    created_at: 2026-12-23T17:16:06.108Z
+    updated_at: 2026-12-23T17:16:06.108Z
+    version: 1
 application.applicationfunction.collect-tier1:
   id: 0baa4a1d-1d89-4ae0-b65d-8ea91a4c0893
   path: application.applicationfunction.collect-tier1
@@ -24387,6 +24404,23 @@ application.applicationfunction.noul-of:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
     version: 1
+application.applicationfunction.older-analyzer-step:
+  id: 929f22ae-a762-4d8f-a04b-fb35dff43513
+  path: application.applicationfunction.older-analyzer-step
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: olderAnalyzerStep
+  description: "nextStep for a stale code index built by a newer analyzer than the one this dr runs (analyzerMismatch.installedIsOlder, #2517): names the installed analyzer that is older and the one that built the index, says to fix the server's PATH or remove the old copy and restart the client, and offers codebase_index only as the alternative for whoever means to use the older version. Never makes a downgrade the default step."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status.ts
+        symbol: olderAnalyzerStep
+  metadata:
+    created_at: 2026-12-23T16:58:20.625Z
+    updated_at: 2026-12-23T16:58:20.625Z
+    version: 1
 application.applicationfunction.on-model-write:
   id: e54f9769-ce29-4abd-8c0e-044151bcea29
   path: application.applicationfunction.on-model-write
@@ -36078,6 +36112,23 @@ application.applicationfunction.staged-extracted-cards:
   metadata:
     created_at: 2026-12-03T15:26:14.126Z
     updated_at: 2026-12-03T15:26:14.126Z
+application.applicationfunction.staged-referenced-source-files:
+  id: 78d097cb-a562-41d1-ac62-61fe9c594a8d
+  path: application.applicationfunction.staged-referenced-source-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: stagedReferencedSourceFiles
+  description: The source files the active changeset's staged elements reference, read from the model as the changeset leaves it (modelView), so project_status counts a changed file as referenced when staged elements point at it (#2524). The drift count itself stays on the committed model.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: stagedReferencedSourceFiles
+  metadata:
+    created_at: 2026-12-23T16:58:20.626Z
+    updated_at: 2026-12-23T16:58:20.626Z
+    version: 1
 application.applicationfunction.staged-relationship-changes-at-ends:
   id: 7f26644a-ad0c-4c0d-86fa-a16c1aebd29d
   path: application.applicationfunction.staged-relationship-changes-at-ends
