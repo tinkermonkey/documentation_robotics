@@ -3316,6 +3316,7 @@ data-model.objectschema.changed-source-file:
   type: objectschema
   layer_id: data-model
   name: ChangedSourceFile
+  description: "A referenced source file that changed since the baseline, with the elements whose source references name it; deleted marks one the change deleted (the elements still name it: a lead to check)."
   attributes:
     type: object
   source_reference:
@@ -3325,8 +3326,8 @@ data-model.objectschema.changed-source-file:
         symbol: ChangedSourceFile
   metadata:
     created_at: 2026-11-20T15:05:47.924Z
-    updated_at: 2026-11-20T15:05:47.924Z
-    version: 1
+    updated_at: 2026-12-23T15:48:08.025Z
+    version: 2
 data-model.objectschema.changed-symbol:
   id: e8b42777-6263-47fd-a117-ba396b96bb16
   path: data-model.objectschema.changed-symbol
@@ -12167,6 +12168,25 @@ data-model.objectschema.landed-note:
   metadata:
     created_at: 2026-11-25T16:10:59.333Z
     updated_at: 2026-11-25T16:10:59.333Z
+    version: 1
+data-model.objectschema.landed-on-branch:
+  id: 8c968b97-a2b6-45b0-a253-f5fc2528d8e5
+  path: data-model.objectschema.landed-on-branch
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LandedOnBranch
+  description: "The plans landed on this branch since its base and their as-built verification records: id and name of each, with the base and merge base they were read from."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: LandedOnBranch
+  metadata:
+    created_at: 2026-12-23T15:27:27.808Z
+    updated_at: 2026-12-23T15:27:27.808Z
     version: 1
 data-model.objectschema.landed-part:
   id: 8dde5878-a53b-4cab-b695-9c767bc39d97
@@ -23427,7 +23447,7 @@ data-model.objectschema.unreferenced-changes:
   type: objectschema
   layer_id: data-model
   name: UnreferencedChanges
-  description: "Changed files the code drift check cannot judge because no element references them: all of them, the source files and the new source files."
+  description: "Changed files the code drift check cannot judge because no element references them: all of them, the source files and the new source files; snapshots, changelog fragments and lockfiles are counted apart (generated), never listed with them."
   attributes:
     type: object
   source_reference:
@@ -23437,8 +23457,8 @@ data-model.objectschema.unreferenced-changes:
         symbol: UnreferencedChanges
   metadata:
     created_at: 2026-11-20T16:39:29.299Z
-    updated_at: 2026-11-20T16:39:29.299Z
-    version: 1
+    updated_at: 2026-12-23T15:48:08.025Z
+    version: 2
 data-model.objectschema.unreferenced-element:
   id: e25fd118-0abe-40c5-ad50-b3d01857fbc4
   path: data-model.objectschema.unreferenced-element

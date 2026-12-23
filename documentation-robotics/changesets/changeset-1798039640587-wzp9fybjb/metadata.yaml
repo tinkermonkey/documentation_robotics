@@ -1,0 +1,21 @@
+id: changeset-1798039640587-wzp9fybjb
+name: project-status-reads-it-as-it-is
+description: |-
+  Five `project_status` fixes (#2198, #2448, #2101, #2326, #2490), on the compact shape #2512 gave the answer.
+
+  - **#2198**: a referenced file deleted since the baseline is marked `deleted` in `changedSourceFiles`/`uncommittedSourceFiles`, with the elements whose source references still name it, and the drift sentence says so as a lead to check.
+  - **#2448**: unreferenced changed files that are snapshots, changelog fragments or lockfiles are counted apart (`unreferenced.generated`), not listed with the files an agent should read.
+  - **#2101**: `task: review` on a branch whose plan landed names the landed plan(s) and as-built record (`changesets.landedOnBranch`) and points at `changeset_verify`.
+  - **#2326**: a landed record's untracked `base-index.json` doesn't make its folder untracked.
+  - **#2490**: the installed-version unit test injects its baseline and start time (test only).
+
+  **In scope:** `changed-source-file`, `unreferenced-changes`, `collect-landed-on-branch` (new), `landed-on-branch` (new), `collect-untracked-landings`, `review-step`.
+
+  **Done when:** each behaviour has a unit test and `npm run test:unit` passes in a worktree.
+created: 2026-12-23T15:27:20.666Z
+modified: 2026-12-23T15:48:20.170Z
+status: committed
+baseSnapshot: v2:sha256:8cc54168ea6cfbe49fb2d36e1ce0aa1526d70b0754cc34b40b75b1373ed9b781
+origin:
+  kind: plan
+purpose: plan
