@@ -58,7 +58,7 @@ test("a model behind the release fails naming the manifest, the version it has a
   );
   assert.equal(cli.found, "0.23.0");
   assert.match(cli.fix, /has 0\.23\.0 and the release needs 0\.24\.0/);
-  assert.match(cli.fix, /land a model change with this release.s CLI build/);
+  assert.match(cli.fix, /land a real model change with this release.s CLI build/);
   assert.equal(spec.ok, true);
 });
 
@@ -93,4 +93,25 @@ test("a manifest that lacks a version, or can't be read, fails and says so", () 
   assert.equal(unread[0].ok, false);
   assert.equal(unread[0].found, "(could not read)");
   assert.equal(unread[0].fix, "gh auth login");
+});
+
+test("reads a manifest with Windows line endings", () => {
+  assert.deepEqual(manifestVersions(MANIFEST.replace(/\n/g, "\r\n")), {
+    cli_version: "0.23.0",
+    spec_version: "0.21.0"
+  });
+});
+
+test("the fix never sends anyone to a path that only exists in this repo, or to a hand edit", () => {
+  const rows = modelCurrencyRows({
+    model: "viewer model",
+    manifest: "m.yaml",
+    text: MANIFEST,
+    cli: "0.24.0",
+    spec: "0.22.0"
+  });
+  for (const row of rows) {
+    assert.match(row.fix, /<this repo>\/cli\/dist\/cli\.js/);
+    assert.match(row.fix, /don't edit/);
+  }
 });

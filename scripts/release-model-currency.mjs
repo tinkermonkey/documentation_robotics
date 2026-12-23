@@ -13,7 +13,7 @@
 export function manifestVersions(text) {
   const read = (key) =>
     new RegExp(
-      `^${key}:[ \\t]*["']?([^"'\\s#]+)["']?[ \\t]*(?:#.*)?$`,
+      `^${key}:[ \\t]*["']?([^"'\\s#]+)["']?[ \\t]*(?:#.*)?\\r?$`,
       "m"
     ).exec(text ?? "")?.[1];
   return {
@@ -29,9 +29,9 @@ export function manifestVersions(text) {
  */
 export const HINTS = {
   cli_version:
-    "land a model change with this release's CLI build (`npm run build` in cli/, then run the dr MCP server as `node cli/dist/cli.js mcp`: a landed changeset stamps the manifest; /dr-extract reconcile is the usual one) and commit the manifest, in that model's own repository; don't edit it by hand",
+    "land a real model change with this release's CLI build (build this repo's cli/ with `npm run build`, run the dr MCP server from that checkout as `node <this repo>/cli/dist/cli.js mcp` against that model, and land the change, a /dr-extract reconcile being the usual one; the landing stamps the manifest) and commit the manifest in that model's own repository. If the model has nothing to change, say so to the maintainer: don't invent a change to stamp it, and don't edit the manifest by hand",
   spec_version:
-    "run `node cli/dist/cli.js upgrade --model-only --yes` in that model's checkout with this release's CLI build and commit the manifest; don't edit it by hand"
+    "run `node <this repo>/cli/dist/cli.js upgrade --model-only --yes` from that model's checkout, with this repo's release build (`npm run build` in cli/), and commit the manifest; don't edit it by hand"
 };
 
 /**

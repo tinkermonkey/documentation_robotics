@@ -107,7 +107,7 @@ npx tsx scripts/release-versions.ts --set --cli <cli-version> [--spec <spec-vers
   `cli/tests/integration/upgrade-command.test.ts` (search for the previous spec version).
 - **Rebuild.** Run `npm run build:spec` at the root, then `npm run build` in `cli/`.
 
-### 5a. The DR models are on the release versions (#2229)
+### 5a. Every release: the DR models are on the release versions (#2229)
 
 Release prep never edits versions by hand, so a model left on the previous release is only noticed after the
 release (as with #1597). Check both models now, with the versions written (step 4) and the build current:
@@ -125,8 +125,10 @@ sibling clone is needed. Each row names the manifest, the version it has and the
 go no further until it passes:
 
 - **This repo's model** (`DR model` rows): bring it onto the release with the release's own build, since the dr
-  that writes the model stamps `cli_version` and `dr upgrade` moves `spec_version`; the row's fix line says how.
-  Commit the manifest with the rest of the release. Never edit it by hand.
+  that writes the model stamps `cli_version` (only a landing does: `dr upgrade` leaves it alone when only the CLI
+  differs) and `dr upgrade` moves `spec_version`; the row's fix line says how. Commit the manifest with the rest of
+  the release. Never edit it by hand, and never invent a model change to stamp it: when the model has nothing real
+  to land, tell the maintainer, who decides.
 - **The viewer's model** (`viewer model` rows): it lives in another repository, so this command doesn't change
   it. Tell the maintainer the viewer's model needs the same, as a PR in the viewer repo, and wait. If the row says
   `(could not read)`, run `gh auth status` and try again before reporting it as behind.
