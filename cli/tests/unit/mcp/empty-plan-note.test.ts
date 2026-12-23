@@ -123,6 +123,7 @@ describe("an empty plan names the extract check (#2516)", () => {
   it("repeats rootPath in the call only when the caller sent one", async () => {
     await withProject({ git: true }, async (rootPath) => {
       expect(emptyPlanNote(rootPath, { staged: true }).next).toEqual({ tool: "codebase_extract", arguments: { since: "main" } });
+      expect(emptyPlanNote(rootPath, { staged: true, rootPath }).next).toEqual({ tool: "codebase_extract", arguments: { since: "main", rootPath } });
     });
   });
 });
