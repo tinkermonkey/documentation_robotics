@@ -934,24 +934,42 @@ testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-keeps-an-id-verify
     created_at: 2026-12-23T14:54:53.295Z
     updated_at: 2026-12-23T14:54:53.295Z
     version: 1
-testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify-matched-with-nothing-to-copy-under-8564d0d8:
-  id: e98bf00c-2524-45d4-ba2b-a5a714b2ee69
-  path: testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify-matched-with-nothing-to-copy-under-8564d0d8
+testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-leaves-a-probable-match-with-nothing-to-copy-in-unknown-ids-95370e42:
+  id: aaddd528-d794-4a51-ae1a-6310228101c1
+  path: testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-leaves-a-probable-match-with-nothing-to-copy-in-unknown-ids-95370e42
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a confirmed id that needs no copy (#2489) > names an id verify matched, with nothing to copy, under alreadyPresent with the reason, not under unknownIds
+  name: "a confirmed id that needs no copy (#2489) > leaves a probable match with nothing to copy in unknownIds, with what to do: whether it is the element is the agent's to confirm"
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/changeset-verify-scope.test.ts
-        symbol: a confirmed id that needs no copy (#2489) > names an id verify matched, with nothing to copy, under alreadyPresent with the reason, not under unknownIds
+        symbol: "a confirmed id that needs no copy (#2489) > leaves a probable match with nothing to copy in unknownIds, with what to do: whether it is the element is the agent's to confirm"
+  metadata:
+    created_at: 2026-12-23T15:02:10.922Z
+    updated_at: 2026-12-23T15:02:10.922Z
+    version: 1
+testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify-matched-with-nothing-to-copy-under-8564d0d8:
+  id: e98bf00c-2524-45d4-ba2b-a5a714b2ee69
+  path: testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify-matched-with-nothing-to-copy-under-8564d0d8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a confirmed id that needs no copy (#2489) > names an id verify matched exactly, with nothing to copy, under alreadyPresent with the reason, not under unknownIds
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify-scope.test.ts
+        symbol: a confirmed id that needs no copy (#2489) > names an id verify matched exactly, with nothing to copy, under alreadyPresent with the reason, not under unknownIds
   metadata:
     created_at: 2026-12-23T14:54:53.295Z
-    updated_at: 2026-12-23T14:54:53.295Z
-    version: 1
+    updated_at: 2026-12-23T15:02:34.637Z
+    version: 2
 testing.testcasesketch.a-description-only-plan-is-not-a-build-to-compare-2228-the-interpret-block-says-so-first:
   id: 06aab9d2-43f9-4a5b-853d-166d72a9868e
   path: testing.testcasesketch.a-description-only-plan-is-not-a-build-to-compare-2228-the-interpret-block-says-so-first
@@ -2464,6 +2482,24 @@ testing.testcasesketch.a-session-that-cant-be-ended-on-the-process-it-left-2234-
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.a-staged-add-and-delete-of-one-element-2278-does-not-name-a-pair-a-changeset-it-depends-on-staged-07d1f51c:
+  id: ebf1b6a6-2289-49d1-b084-45253ae12996
+  path: testing.testcasesketch.a-staged-add-and-delete-of-one-element-2278-does-not-name-a-pair-a-changeset-it-depends-on-staged-07d1f51c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a staged add and delete of one element (#2278) > does not name a pair a changeset it depends on staged: that pair is the dependency's, not this plan's to unstage"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-stored-answers.test.ts
+        symbol: "a staged add and delete of one element (#2278) > does not name a pair a changeset it depends on staged: that pair is the dependency's, not this plan's to unstage"
+  metadata:
+    created_at: 2026-12-23T15:02:10.925Z
+    updated_at: 2026-12-23T15:02:10.925Z
     version: 1
 testing.testcasesketch.a-staged-add-and-delete-of-one-element-2278-names-it-in-the-full-brief-and-in-a-sections-answers-f6f5902a:
   id: 1b3c407d-cdb1-42ee-8bae-8df272444156
@@ -61162,18 +61198,18 @@ testing.testcasesketch.registered-input-schema-refuses-changeset-for-changeset-i
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: registeredInputSchema > refuses changeset for changesetId, and the other way round, even when the meant one is required
+  name: "registeredInputSchema > reads changeset as changesetId, and the other way round, for any tool (the argument vocabulary, #2171)"
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/unknown-arguments.test.ts
-        symbol: registeredInputSchema > refuses changeset for changesetId, and the other way round, even when the meant one is required
+        symbol: "registeredInputSchema > reads changeset as changesetId, and the other way round, for any tool (the argument vocabulary, #2171)"
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
-    updated_at: 2026-12-14T15:34:27.070Z
-    version: 1
+    updated_at: 2026-12-23T15:02:34.637Z
+    version: 2
 testing.testcasesketch.registration-is-allowed-in-changeset-only-mode-since-it-only-writes-a-changeset:
   id: 6b71fd35-e388-4d46-927e-cc5bd8454de0
   path: testing.testcasesketch.registration-is-allowed-in-changeset-only-mode-since-it-only-writes-a-changeset
