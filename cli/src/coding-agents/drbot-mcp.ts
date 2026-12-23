@@ -99,9 +99,11 @@ export const DR_MCP_CHANGESET_TOOLS: readonly string[] = Object.freeze([
 ]);
 
 /**
- * The code checks and the landing preview the dr-architect agent lists besides what DrBot uses
- * (#1990, #2029, #2162): a review's fresh subagent runs them, DrBot leaves them to the user's own
- * session (see above; the chat guard refuses the preview with the landing it serves). The bundled
+ * The code checks, the landing preview and changeset_discard the dr-architect agent lists besides
+ * what DrBot uses (#1990, #2029, #2162, #2318): a review's fresh subagent runs the checks and
+ * discards the as-built changeset it made, DrBot leaves them to the user's own session (see above;
+ * the chat guard refuses the preview with the landing it serves, and a discard is the person's
+ * step: Discard in the viewer). The bundled
  * agent lists them, so DrBot's launch takes them off the tool list of every copy it passes with --agents.
  * A copy Claude Code loads from its own file is not passed (no --restricted); the chat guard refuses the calls.
  */
@@ -111,6 +113,7 @@ export const DR_MCP_CODE_CHECK_TOOLS: readonly string[] = Object.freeze([
   "codebase_verify",
   "codebase_tests",
   "changeset_commit_preview",
+  "changeset_discard",
 ]);
 
 /**
@@ -119,7 +122,7 @@ export const DR_MCP_CODE_CHECK_TOOLS: readonly string[] = Object.freeze([
  */
 export const DRBOT_NO_CODE_CHECKS =
   "In this chat (DrBot) you do not have the code-check tools (codebase_index, codebase_extract, codebase_verify, " +
-  "codebase_tests) or changeset_commit_preview: they are refused here, so ignore \"Running the code checks\" above. " +
+  "codebase_tests), changeset_commit_preview or changeset_discard: they are refused here, so ignore \"Running the code checks\" above. " +
   "If a check needs them, say that it needs a session that has them, and don't call them.";
 
 export type DrBotMode = "read-safe" | "changesets" | "danger";
