@@ -281,7 +281,12 @@ export interface PlanCoverageItem {
   match?: "probable";
   reason?: string;
   /** For `candidates`: the cards, each with the type the plan gives the element. */
-  candidates?: Array<{ cardId: string; symbol: string; file: string | null; label: string; changedInRange?: true }>;
+  candidates?: Array<{ cardId: string; symbol: string; file: string | null; label: string; changedInRange?: true; sharedWords?: string[] }>;
+  /**
+   * For `candidates` of an element the plan gave no code to: how many more changed cards of its type share no word with its name or description.
+   * They are in the run's cards (view: {planned: true}), only left out of this element's list (#2484).
+   */
+  othersNotListed?: number;
 }
 
 export interface PlannedElementRef {
@@ -289,6 +294,8 @@ export interface PlannedElementRef {
   layer: string;
   type: string;
   name: string;
+  /** Its description, which its candidates are ranked by when it names no code (#2484). */
+  description?: string;
   /** Files (and symbols) its source reference names, when it has one. */
   locations: Array<{ file: string; symbol?: string }>;
   /** `update`: the plan changes an element the model has, rather than adding one. */
@@ -318,6 +325,31 @@ function slug(s: string): string {
     .replace(/[^A-Za-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .toLowerCase();
+}
+
+const STOP_WORDS = new Set(["the", "and", "for", "with", "that", "this", "from", "into", "when", "each", "its", "are", "not", "has", "have", "any", "all", "one", "per"]);
+
+/** The words of a name or a sentence, lower-cased, split at camelCase, digits and punctuation, without the short and the common. */
+function wordsOf(text: string): string[] {
+  return [...new Set(text.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 3 && !STOP_WORDS.has(w)))];
+}
+
+/** Whether two words are the same one: equal, or one the other's stem (`changeset` and `changesets`, `load` and `loader`). */
+function sameWord(a: string, b: string): boolean {
+  if (a === b) return true;
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  return short.length >= 4 && long.startsWith(short);
+}
+
+/**
+ * The words a planned element's name and description share with a card's symbol, for ranking the cards offered for an element the plan gave no
+ * code to (#2484). Evidence of likeness only: it picks which cards to list first, and decides nothing about what is modelled.
+ */
+function sharedWords(nameWords: readonly string[], descriptionWords: readonly string[], c: UndecidedCard): { words: string[]; score: number } {
+  const symbolWords = wordsOf(c.symbol);
+  const inName = nameWords.filter((w) => symbolWords.some((x) => sameWord(w, x)));
+  const inDescription = descriptionWords.filter((w) => !nameWords.includes(w) && symbolWords.some((x) => sameWord(w, x)));
+  return { words: [...inName, ...inDescription], score: inName.length * 2 + inDescription.length };
 }
 
 /**
@@ -390,23 +422,40 @@ export function planCoverage(
     }
     for (const c of [...(cardsBySlug.get(nameSlug) ?? []), ...(cardsBySlug.get(slug(p.name)) ?? [])]) found.set(c.cardId, c);
     // A planned element the plan gave no code to: the cards the range changed that may be its type, whatever they are named (#2106).
+    let byType = false;
     if (!p.locations.length && !found.size) {
       for (const c of cards) if (c.changedInRange && cardTypesOf(c).some((t) => t === type || t === `${p.layer}.*`)) found.set(c.cardId, c);
+      byType = true;
     }
     // A card whose label can't realize the type (a test suite for a ux view) is never offered for it.
     for (const [id, c] of found) if (!labelCanBe(c, type)) found.delete(id);
     if (found.size) {
+      // Every changed card of the type is a candidate for each element the plan gave no code to, the same list under each one: those whose
+      // symbols share words with the element's name or description come first, alone when there are any (#2484). The others stay in the run's cards.
+      const nameWords = wordsOf(p.name);
+      const descriptionWords = wordsOf(p.description ?? "");
+      const ranked = byType ? [...found.values()].map((c) => ({ c, ...sharedWords(nameWords, descriptionWords, c) })) : [];
+      const alike = ranked.filter((r) => r.score > 0).sort((a, b) => b.score - a.score || a.c.symbol.localeCompare(b.c.symbol));
+      const narrowed = alike.length > 0 && alike.length < found.size;
+      const listed = narrowed ? alike : [...found.values()].map((c) => ({ c, words: [] as string[], score: 0 }));
       out.push({
         planned: p.id,
         type,
         status: "candidates",
         ...(fileOnly ? { reason: fileOnly } : {}),
-        candidates: [...found.values()].map((c) => ({
+        ...(narrowed
+          ? {
+              reason: `the plan gave this element no code: of the ${found.size} changed card(s) that may be ${type}, these share words with its name or description (sharedWords); the other ${found.size - alike.length} are among the run's undecided cards (view: {changed: true} lists them).`,
+              othersNotListed: found.size - alike.length,
+            }
+          : {}),
+        candidates: listed.map(({ c, words }) => ({
           cardId: c.cardId,
           symbol: c.symbol,
           file: c.file,
           label: c.label,
           ...(c.changedInRange ? { changedInRange: true as const } : {}),
+          ...(narrowed && words.length ? { sharedWords: words } : {}),
         })),
       });
     } else out.push({ planned: p.id, type, status: "none" });

@@ -635,7 +635,8 @@ const inputSchema = {
     .optional()
     .describe(
       "What this extraction is for, once the user confirmed it: the description of the changeset the run creates. With it the run creates the " +
-        "changeset (under changeset, or the default name) even when it stages nothing, so model_add has a changeset of the right purpose to stage into."
+        "changeset (under changeset, or the default name) even when it stages nothing, so model_add has a changeset of the right purpose to stage into. " +
+        "A read of the last run (view, page or list) that names the changeset the run left waiting and gives intent makes it too, with the run's purpose and its cards."
     ),
   view: strictItem("view", {
     files: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("A file, a folder or a glob from the codebase root, or a list."),
@@ -987,6 +988,16 @@ export async function readShown(projectRoot: string, changesetName: string, gitH
   if (!changed) return new Set();
   const moved = new Set(changed.map(normFile));
   return new Set(record.cardIds.filter((id) => record.files![id] !== undefined && !moved.has(normFile(record.files![id]))));
+}
+
+/**
+ * The cards an answer lists, group members included (#2230): a "N helpers/tests of X changed" group card lists its members whole,
+ * each with its own cardId, so reading the group is reading them, and a decide item covering them needs no confirm.
+ */
+export function listedCards<T extends { cardId: string; file?: string | null; members?: ReadonlyArray<{ cardId: string; file?: string | null }> }>(
+  items: readonly T[]
+): Array<{ cardId: string; file?: string | null }> {
+  return items.flatMap((c) => [c, ...(c.members ?? [])]);
 }
 
 /**
@@ -4555,6 +4566,16 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ]);
             }
           }
+          // A paging read that names a changeset and gives an intent makes the changeset, as any run does (#2493): the run that left these
+          // cards waiting made none, and the call that names it with its purpose is the one the answer's next step points at.
+          let createdHere = false;
+          if (!previewRead && args.intent && args.changeset && !changeset && stored?.pending && stored.changesetName === args.changeset) {
+            changeset = await manager.create(args.changeset, args.intent, { kind: "extract" });
+            createdHere = true;
+            if (!args.plan) await manager.setActive(changeset.id!);
+            await reloadModel(args.rootPath);
+            name = changeset.name;
+          }
           if (!stored) {
             throw new CLIError(
               changeset
@@ -4618,7 +4639,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(previewRead
               ? { preview: true, note: "The last preview's cards and lists: nothing was staged or recorded." }
               : changeset
-                ? {}
+                ? createdHere
+                  ? { created: `Made the as-built changeset '${changeset.name}' from this call's intent, with the run's purpose, and made it active (it holds the cards below, none staged).` }
+                  : {}
                 : { pending: noChangesetYet(runName, stored) }),
             ...(stale ? { stale } : {}),
             ...(otherRecords ? { otherRecords } : {}),
@@ -4714,7 +4737,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const viewArg = viewCallArgs(args);
           // The cards this page lists are in the agent's view: a decide item covering only those needs no confirm (#1941).
           // Not for cards of a run the code has moved on from (stale): they are read, not offered to decide.
-          if (!previewRead && !stale) await writeShown(projectRoot, runName, head, p.items, true, codebaseRoot);
+          if (!previewRead && !stale) await writeShown(projectRoot, runName, head, listedCards(p.items), true, codebaseRoot);
           return jsonResult(
             asPreviewReads(previewRead, fitCards(p.items, p, (items, fit) => ({
               ...readHeader,
@@ -6395,6 +6418,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             layer: e.layer,
             type: e.type,
             name: e.name,
+            ...(e.description ? { description: e.description } : {}),
             ...(e.op === "update" ? { op: "update" as const } : {}),
             locations: [...(e.sourceReference?.locations ?? []), ...(e.op === "update" && before.elements.get(e.id) ? elementLocations(before.elements.get(e.id)!) : [])]
               .filter((l) => !!l.file)
@@ -7108,7 +7132,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         };
         // The cards this answer lists are the ones in the agent's view (#1941): a grouped or compact answer lists none, and leaves what an earlier answer listed.
         if (!preview && (!compactAnswer || viewAfterRun)) {
-          await writeShown(projectRoot, changeset?.name ?? name, head, grouped ? [] : cards.items, false, codebaseRoot);
+          await writeShown(projectRoot, changeset?.name ?? name, head, grouped ? [] : listedCards(cards.items), false, codebaseRoot);
         }
         return jsonResult(
           compactAnswer

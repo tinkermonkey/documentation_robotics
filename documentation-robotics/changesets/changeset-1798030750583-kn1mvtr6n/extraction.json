@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798030750583-kn1mvtr6n",
+  "changesetName": "2230-extract-contract-fixes-as-built",
+  "gitHead": "c6514d1e3b4d6bb63044101d18543e40916374eb",
+  "since": "origin/main",
+  "base": "ee489b7e7955561a77a2af604295c8fca95607d9",
+  "layers": null,
+  "writtenAt": "2026-12-23T12:59:12.919Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.calls-nested-from-outside",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "callsNestedFromOutside",
+      "name": "Calls nested from outside",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.nested-callees",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "nestedCallees",
+      "name": "Nested callees",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.same-word",
+      "file": "cli/src/analyzers/triage.ts",
+      "symbol": "sameWord",
+      "name": "Same word",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.shared-words",
+      "file": "cli/src/analyzers/triage.ts",
+      "symbol": "sharedWords",
+      "name": "Shared words",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.words-of",
+      "file": "cli/src/analyzers/triage.ts",
+      "symbol": "wordsOf",
+      "name": "Words of",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.listed-cards",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "listedCards",
+      "name": "Listed cards",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-is-a-name-only-match-not-a8e68869",
+      "file": "cli/tests/unit/analyzers/call-collisions.test.ts",
+      "symbol": "a call from another file onto a function declared inside a function (#2478) > is a name-only match, not an unmodelled call, when the callee is declared inside a function",
+      "name": "a call from another file onto a function declared inside a function (#2478) > is a name-only match, not an unmodelled call, when the callee is declared inside a function",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-is-listed-as-an-unmodelled-4333df37",
+      "file": "cli/tests/unit/analyzers/call-collisions.test.ts",
+      "symbol": "a call from another file onto a function declared inside a function (#2478) > is listed as an unmodelled call when the callee is a plain function (what the index says)",
+      "name": "a call from another file onto a function declared inside a function (#2478) > is listed as an unmodelled call when the callee is a plain function (what the index says)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-still-counts-a-call-from-c1928d97",
+      "file": "cli/tests/unit/analyzers/call-collisions.test.ts",
+      "symbol": "a call from another file onto a function declared inside a function (#2478) > still counts a call from the nested function's own file",
+      "name": "a call from another file onto a function declared inside a function (#2478) > still counts a call from the nested function's own file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.plan-coverage-candidates-for-an-element-the-plan-gave-no-code-to-2484-leaves-the-cards-of-an-bd35a498",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "planCoverage candidates for an element the plan gave no code to (#2484) > leaves the cards of an element that names code as they were",
+      "name": "planCoverage candidates for an element the plan gave no code to (#2484) > leaves the cards of an element that names code as they were",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.plan-coverage-candidates-for-an-element-the-plan-gave-no-code-to-2484-lists-the-cards-whose-symbols-cd183f38",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "planCoverage candidates for an element the plan gave no code to (#2484) > lists the cards whose symbols share words with the element's name or description, first the one sharing the most, and counts the rest",
+      "name": "planCoverage candidates for an element the plan gave no code to (#2484) > lists the cards whose symbols share words with the element's name or description, first the one sharing the most, and counts the rest",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.plan-coverage-candidates-for-an-element-the-plan-gave-no-code-to-2484-reads-the-description-too-and-22833d06",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "planCoverage candidates for an element the plan gave no code to (#2484) > reads the description too, and lists every changed card when nothing shares a word",
+      "name": "planCoverage candidates for an element the plan gave no code to (#2484) > reads the description too, and lists every changed card when nothing shares a word",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.shared-use-on-a-card-2362-is-not-claimed-for-a-function-declared-inside-another-the-other-files-295b8397",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "shared use on a card (#2362) > is not claimed for a function declared inside another: the other files' uses are the index matching a name (#2478)",
+      "name": "shared use on a card (#2362) > is not claimed for a function declared inside another: the other files' uses are the index matching a name (#2478)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-declares-confirm-in-the-tools-input-9b5be868",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract decide applies only what the agent meant (#2027) > declares confirm in the tool's input schema, as a boolean like preview (#2230)",
+      "name": "codebase_extract decide applies only what the agent meant (#2027) > declares confirm in the tool's input schema, as a boolean like preview (#2230)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-since-the-ranges-pile-counts-the-members-of-a-group-the-answer-listed-as-shown-a-cc0d5087",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract since: the range's pile > counts the members of a group the answer listed as shown: a where item over them needs no confirm (#2230)",
+      "name": "codebase_extract since: the range's pile > counts the members of a group the answer listed as shown: a where item over them needs no confirm (#2230)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-paging-read-that-names-the-changeset-and-gives-an-intent-15138aba",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract round-2 fixes (wave 3) > a paging read that names the changeset and gives an intent makes it, with the run's purpose and the cards kept (#2493)",
+      "name": "codebase_extract round-2 fixes (wave 3) > a paging read that names the changeset and gives an intent makes it, with the run's purpose and the cards kept (#2493)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.calls-nested-from-outside::accesses::data-model.objectschema.extracted-edge",
+    "application.applicationfunction.plan-coverage::depends-on::application.applicationfunction.shared-words",
+    "application.applicationfunction.plan-coverage::depends-on::application.applicationfunction.words-of",
+    "application.applicationfunction.plan-relationships::depends-on::application.applicationfunction.nested-callees",
+    "application.applicationfunction.shared-words::accesses::data-model.objectschema.undecided-card",
+    "application.applicationfunction.shared-words::depends-on::application.applicationfunction.same-word",
+    "application.applicationfunction.shared-words::depends-on::application.applicationfunction.words-of",
+    "application.applicationfunction.weak-call-keys::depends-on::application.applicationfunction.calls-nested-from-outside",
+    "application.applicationfunction.weak-call-keys::depends-on::application.applicationfunction.nested-callees",
+    "testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-is-a-name-only-match-not-a8e68869::tests::application.applicationfunction.plan-relationships",
+    "testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-is-a-name-only-match-not-a8e68869::tests::application.applicationfunction.weak-call-keys",
+    "testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-is-listed-as-an-unmodelled-4333df37::tests::application.applicationfunction.plan-relationships",
+    "testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-still-counts-a-call-from-c1928d97::tests::application.applicationfunction.weak-call-keys",
+    "testing.testcasesketch.plan-coverage-candidates-for-an-element-the-plan-gave-no-code-to-2484-leaves-the-cards-of-an-bd35a498::tests::application.applicationfunction.plan-coverage",
+    "testing.testcasesketch.plan-coverage-candidates-for-an-element-the-plan-gave-no-code-to-2484-lists-the-cards-whose-symbols-cd183f38::tests::application.applicationfunction.plan-coverage",
+    "testing.testcasesketch.plan-coverage-candidates-for-an-element-the-plan-gave-no-code-to-2484-reads-the-description-too-and-22833d06::tests::application.applicationfunction.plan-coverage",
+    "testing.testcasesketch.plan-coverage-when-the-plans-symbol-is-not-the-codes-2393-offers-the-files-cards-that-could-be-the-fe7b7bf4::tests::application.applicationfunction.plan-coverage",
+    "testing.testcasesketch.shared-use-on-a-card-2362-is-not-claimed-for-a-function-declared-inside-another-the-other-files-295b8397::tests::application.applicationfunction.plan-elements",
+    "testing.testcasesketch.shared-use-on-a-card-2362-reaches-the-card-and-decides-hides-and-stages-nothing::tests::application.applicationfunction.plan-elements",
+    "testing.testcasesketch.test-suites-2391-a-suite-card-says-the-sketches-that-name-it-and-is-still-never-paired::tests::application.applicationfunction.plan-elements",
+    "testing.testcasesketch.test-suites-2391-plan-coverage-offers-a-test-card-named-for-its-suites-to-a-sketch-planned-under-de19d7dd::tests::application.applicationfunction.plan-coverage"
+  ],
+  "suggestedDeletes": []
+}

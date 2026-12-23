@@ -1,0 +1,14 @@
+id: changeset-1798030750583-kn1mvtr6n
+name: 2230-extract-contract-fixes-as-built
+description: "As-built record of the codebase_extract fixes (#2230, #2478, #2484, #2493): verifies the plan 2230-extract-contract-fixes."
+created: 2026-12-23T12:59:10.667Z
+modified: 2026-12-23T13:05:48.158Z
+status: recorded
+baseSnapshot: v2:sha256:43dad150d76f565dbbb25ea673b48e81516d68b15d511bc7086534b67f0c228d
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798030190299-vrw5lqomz
+scope:
+  since: origin/main
+  codeCommit: c6514d1e3b4d6bb63044101d18543e40916374eb
