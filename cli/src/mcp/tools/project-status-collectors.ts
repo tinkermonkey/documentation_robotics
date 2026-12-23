@@ -63,7 +63,8 @@ import { baseRef, extractionOrigin, readReconciledStamp } from "../../core/recon
 import { STALE_NEXT_STEP, staleStagedChangeset, type GitReader, type StaleStaged } from "../../core/stale-changesets.js";
 import { driftBaselineCandidates } from "../../core/drift-rule.js";
 import { filesMatcher, loadProjectRules } from "../../analyzers/project-rules.js";
-import { allowedActions, purposeOf, type ChangesetAction, type ChangesetPurpose } from "../../core/changeset-purpose.js";
+import { allowedActions, purposeOf, isRecordPurpose, type ChangesetAction, type ChangesetPurpose } from "../../core/changeset-purpose.js";
+import { BASE_INDEX_FILE } from "../../core/changeset-base-index.js";
 import type { ReconciledStamp } from "../../types/index.js";
 import { tier1Brief, type Tier1Brief, type Tier1StatusOptions } from "../../analyzers/classifier/status.js";
 
@@ -800,7 +801,29 @@ export type ChangesetsSection =
       untracked?: UntrackedChangesets;
       /** The pre-#1218 marker, documentation-robotics/changesets/.active, when it is still on disk or in git. */
       legacyMarker?: LegacyMarkerState;
+      /**
+       * Plans this branch landed since it left its base, with their kept as-built records (#2101): what a
+       * review of the branch's PR reads. Absent when none did, or on a checkout with no base branch.
+       */
+      landedOnBranch?: LandedOnBranch;
     };
+
+/** A plan landed on this branch and the as-built verification record kept for it, when there is one. */
+export interface LandedPlan {
+  id: string;
+  name: string;
+  /** The kept as-built record of its verification (status recorded), the latest one. */
+  record?: { id: string; name: string };
+}
+
+/** The plans this branch landed since it left its base branch. */
+export interface LandedOnBranch {
+  /** The base branch (origin's default branch, else origin/main, origin/master, main, master). */
+  base: string;
+  /** Where the branch left the base: what `codebase_extract since` reads from for its PR. */
+  mergeBase: string;
+  plans: LandedPlan[];
+}
 
 /** Landed changesets whose folder is not in git (#1367). */
 export interface UntrackedChangesets {
@@ -813,6 +836,11 @@ export interface UntrackedChangesets {
 /** The changesets folder, relative to the project root. */
 const CHANGESETS_DIR = "documentation-robotics/changesets";
 
+/** A kept verification or upgrade record: it never lands, so its base index is never committed. */
+function isRecord(changeset: Changeset): boolean {
+  return changeset.status === "recorded" || (changeset.purpose !== undefined && isRecordPurpose(changeset.purpose));
+}
+
 /**
  * Landed (committed or recorded) changesets whose folder git shows as untracked: the landing wrote
  * the model but the folder that says what landed would be left out of the commit. Null when none, or
@@ -823,10 +851,11 @@ export async function collectUntrackedLandings(
   changesets: Changeset[]
 ): Promise<UntrackedChangesets | null> {
   if (!ctx.projectRoot) return null;
-  const landed = new Set(
-    changesets.filter((c) => c.status === "committed" || c.status === "recorded").map((c) => c.id)
-  );
+  const landedChangesets = changesets.filter((c) => c.status === "committed" || c.status === "recorded");
+  const landed = new Set(landedChangesets.map((c) => c.id));
   if (landed.size === 0) return null;
+  // A record's index stays out of git by design (#2298, #2303): its untracked base-index.json is not a file to add (#2326).
+  const keepsIndexOut = new Set(landedChangesets.filter(isRecord).map((c) => c.id));
   // ls-files prints paths relative to the project root, wherever the project sits in the repository
   // (git status prints them from the repository's root).
   const status = await ctx.git(["ls-files", "--others", "--exclude-standard", "--", CHANGESETS_DIR], ctx.projectRoot);
@@ -834,8 +863,10 @@ export async function collectUntrackedLandings(
   const folders = new Set<string>();
   for (const line of status.stdout.split("\n")) {
     const rest = line.trim().replace(/^"|"$/g, "");
-    const id = rest.startsWith(`${CHANGESETS_DIR}/`) ? rest.slice(CHANGESETS_DIR.length + 1).split("/")[0] : undefined;
-    if (id && landed.has(id)) folders.add(`${CHANGESETS_DIR}/${id}`);
+    const [id, ...inside] = rest.startsWith(`${CHANGESETS_DIR}/`) ? rest.slice(CHANGESETS_DIR.length + 1).split("/") : [];
+    if (!id || !landed.has(id)) continue;
+    if (keepsIndexOut.has(id) && inside.join("/") === BASE_INDEX_FILE) continue;
+    folders.add(`${CHANGESETS_DIR}/${id}`);
   }
   if (folders.size === 0) return null;
   const list = [...folders].sort();
@@ -845,6 +876,47 @@ export async function collectUntrackedLandings(
       `${list.length} landed changeset folder(s) are not tracked by git (${list.slice(0, 3).join(", ")}${list.length > 3 ? ` and ${list.length - 3} more` : ""}). ` +
       "Commit them with the model files so the PR shows what landed: git add documentation-robotics.",
   };
+}
+
+/**
+ * The plans this branch landed since it left its base, from git: a changeset folder added or changed
+ * since the merge base (committed, staged or still untracked) whose changeset is a landed plan, each
+ * with the latest as-built record that verifies it (#2101). Undefined when there is none, when there is
+ * no base branch, or when git can't say. Evidence for the agent: it names what to read, decides nothing.
+ */
+export async function collectLandedOnBranch(
+  ctx: Pick<StatusContext, "projectRoot" | "git">,
+  changesets: Changeset[]
+): Promise<LandedOnBranch | undefined> {
+  const projectRoot = ctx.projectRoot;
+  if (!projectRoot || !changesets.some((c) => c.status === "committed")) return undefined;
+  const base = baseRef(projectRoot);
+  if (!base) return undefined;
+  const merge = await ctx.git(["merge-base", "HEAD", base], projectRoot);
+  if (!merge.ok || !merge.stdout.trim()) return undefined;
+  const mergeBase = merge.stdout.trim();
+  const [changed, untracked] = await Promise.all([
+    ctx.git(["diff", "--name-only", "--relative", "-z", mergeBase, "--", CHANGESETS_DIR], projectRoot),
+    ctx.git(["ls-files", "--others", "--exclude-standard", "-z", "--", CHANGESETS_DIR], projectRoot),
+  ]);
+  if (!changed.ok || !untracked.ok) return undefined;
+  const touched = new Set<string>();
+  for (const file of [...splitZ(changed.stdout), ...splitZ(untracked.stdout)]) {
+    const [id] = file.startsWith(`${CHANGESETS_DIR}/`) ? file.slice(CHANGESETS_DIR.length + 1).split("/") : [];
+    if (id) touched.add(id);
+  }
+  const plans: LandedPlan[] = [];
+  for (const changeset of changesets) {
+    if (changeset.status !== "committed" || !touched.has(changeset.id)) continue;
+    // A bootstrap or reconcile landing is an as-built record of its own, and an upgrade is never a plan.
+    if ((await purposeOf(projectRoot, changeset)).purpose !== "plan") continue;
+    const records = changesets
+      .filter((other) => other.status === "recorded" && other.verifies === changeset.id)
+      .sort((a, b) => b.created.localeCompare(a.created));
+    const record = records[0];
+    plans.push({ id: changeset.id, name: changeset.name, ...(record ? { record: { id: record.id, name: record.name } } : {}) });
+  }
+  return plans.length > 0 ? { base, mergeBase, plans } : undefined;
 }
 
 /**
@@ -1008,6 +1080,7 @@ export async function collectChangesets(ctx: StatusContext): Promise<ChangesetsS
   const nameOf = (id: string) => changesets.find((changeset) => changeset.id === id)?.name;
   const legacyMarker = await collectLegacyMarker(ctx, nameOf);
   const untracked = await collectUntrackedLandings(ctx, changesets);
+  const landedOnBranch = await collectLandedOnBranch(ctx, changesets);
   return {
     status: "ok",
     active: active && active.status === "staged" ? stagedEntries.find((e) => e.id === active.id) ?? null : null,
@@ -1023,6 +1096,7 @@ export async function collectChangesets(ctx: StatusContext): Promise<ChangesetsS
     ...(unreadable.length > 0 ? { unreadable } : {}),
     ...(legacyMarker ? { legacyMarker } : {}),
     ...(untracked ? { untracked } : {}),
+    ...(landedOnBranch ? { landedOnBranch } : {}),
   };
 }
 
@@ -1287,6 +1361,11 @@ export interface ChangedSourceFile {
   /** Elements whose source reference names the file (the first few). */
   elements: string[];
   elementCount: number;
+  /**
+   * The change deleted the file, but the elements above still name it in their source references: a
+   * lead to check (the code moved, the element goes, or its reference is stale), never a decision (#2198).
+   */
+  deleted?: true;
 }
 
 /** How many folders a changed-files summary names; `folderCount` is the whole count. */
@@ -1361,6 +1440,14 @@ export interface UnreferencedChanges {
    */
   cbmignored?: { files: number; first: string[] };
   /**
+   * Changed files no element references that are snapshots, changelog fragments or lockfiles (#2448):
+   * written by a tool, not a place the model's elements live, so they are counted apart by kind, not
+   * counted in `files` or named in the default answer where they bury the source files to read. Never
+   * hidden: the count, the kinds and a few names stay, and `list: "unreferencedFiles"` pages all of
+   * them, last.
+   */
+  generated?: { files: number; byKind: Record<string, number>; first: string[] };
+  /**
    * Every unreferenced file: new source files first, then the other source files, then the rest.
    * Only on the collector's own answer and in the `unreferencedFiles` list; the default answer
    * keeps `first`.
@@ -1376,6 +1463,8 @@ export interface UnreferencedFile {
   added: boolean;
   /** A source file the codebase's `.cbmignore` leaves out of the index. */
   cbmignored?: true;
+  /** A snapshot, changelog fragment or lockfile (#2448): last in the list, counted apart in the answer's `generated`. */
+  generated?: string;
 }
 
 export type CodeDriftSection =
@@ -1460,6 +1549,11 @@ export type CodeDriftSection =
       filesChangedSince: number;
       /** How many of those the model's elements reference as source files; `changedSourceFiles` lists the first. */
       referencedFilesChanged: number;
+      /**
+       * Of the referenced files that changed (committed or uncommitted), how many the change deleted
+       * while elements still name them (#2198); each is marked `deleted` in its list. Absent when none.
+       */
+      referencedFilesDeleted?: number;
       /** Referenced source files that changed, with the elements that reference each. */
       changedSourceFiles: ChangedSourceFile[];
       /** The whole of `changedSourceFiles` counted per folder and per layer; absent when it is empty. */
@@ -1678,7 +1772,7 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
     ctx.git(["rev-list", "--count", `${from}..HEAD`, "--", ".", `:(exclude)${drDir}`], repo.top),
     // --no-renames: a rename lists both paths, so a reference to the old path still counts.
     ctx.git(["diff", "--name-status", "--no-renames", "-z", from, "HEAD"], repo.top),
-    ctx.git(["diff", "--name-only", "--no-renames", "-z", "HEAD"], repo.top),
+    ctx.git(["diff", "--name-status", "--no-renames", "-z", "HEAD"], repo.top),
     ctx.git(["status", "--porcelain", "--", modelPathspec], repo.top),
   ]);
   if (!countResult.ok) return { status: "unknown", reason: `git rev-list failed: ${countResult.error}` };
@@ -1688,10 +1782,9 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
   const referenced = referencedSourceFiles(model, prefix);
   const outsideDr = (file: string) => !file.startsWith(`${drDir}/`);
   const changedEntries = parseNameStatus(diffResult.stdout).filter((entry) => outsideDr(entry.file));
-  const changed = changedEntries.map((entry) => entry.file);
-  const uncommitted = splitZ(uncommittedResult.stdout).filter(outsideDr);
+  const uncommitted = parseNameStatus(uncommittedResult.stdout).filter((entry) => outsideDr(entry.file));
 
-  const matchedAll = matchReferenced(changed, referenced);
+  const matchedAll = matchReferenced(changedEntries, referenced);
   // A file a verified, landed plan covers, unchanged since the code its record read, is not drift (#2025).
   const verified = await verifiedPlanCoverage(ctx.git, repo.top, projectRoot, prefix, matchedAll.map((entry) => entry.file));
   const matched = matchedAll.filter((entry) => !verified.has(entry.file));
@@ -1737,6 +1830,7 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
     rule += ` This repository is a shallow clone whose history stops at ${short(sha)}, so changes before it are not counted.`;
   }
   const commitsSince = Number.parseInt(countResult.stdout.trim(), 10) || 0;
+  const deletedReferenced = [...matched, ...matchedUncommitted].filter((entry) => entry.deleted).length;
   const drifted = matched.length + matchedUncommitted.length > 0;
   const branch =
     drifted && !incomplete
@@ -1758,8 +1852,9 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
     ...(lastModelCommit.sha !== sha ? { lastModelCommit } : {}),
     ...(baselineNote ? { note: baselineNote } : {}),
     commitsSince,
-    filesChangedSince: changed.length,
+    filesChangedSince: changedEntries.length,
     referencedFilesChanged: matched.length,
+    ...(deletedReferenced > 0 ? { referencedFilesDeleted: deletedReferenced } : {}),
     changedSourceFiles: matched,
     ...(unreferenced ? { unreferenced } : {}),
     ...(verified.size > 0
@@ -1842,11 +1937,49 @@ export async function branchDrift(
 const COMMIT_ID = /^[0-9a-f]{7,64}$/i;
 
 /** `git diff --name-status -z` output (`M\0path\0A\0path\0`) as entries; `added` for a new file. */
-function parseNameStatus(stdout: string): Array<{ file: string; added: boolean }> {
+function parseNameStatus(stdout: string): NameStatusEntry[] {
   const parts = splitZ(stdout);
-  const entries: Array<{ file: string; added: boolean }> = [];
-  for (let i = 0; i + 1 < parts.length; i += 2) entries.push({ file: parts[i + 1], added: parts[i].startsWith("A") });
+  const entries: NameStatusEntry[] = [];
+  for (let i = 0; i + 1 < parts.length; i += 2) {
+    entries.push({ file: parts[i + 1], added: parts[i].startsWith("A"), deleted: parts[i].startsWith("D") });
+  }
   return entries;
+}
+
+/** One file of a `git diff --name-status`: added since the baseline, or deleted. */
+interface NameStatusEntry {
+  file: string;
+  added: boolean;
+  deleted: boolean;
+}
+
+/** How many names of generated files an answer shows; the counts are of every one. */
+const GENERATED_SHOWN = 3;
+
+/**
+ * What tools write rather than people: test snapshots, changelog fragments and lockfiles (#2448). A path
+ * is one by where it sits or what it is called, never by reading it; nothing here says what an element
+ * could or couldn't be: the files are counted apart, and the agent can still read them.
+ */
+const GENERATED_FILES: ReadonlyArray<{ kind: string; test: RegExp }> = [
+  {
+    kind: "lockfile",
+    test: /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|Cargo\.lock|Gemfile\.lock|Podfile\.lock|Pipfile\.lock|poetry\.lock|uv\.lock|composer\.lock|go\.sum|mix\.lock|pubspec\.lock|flake\.lock|gradle\.lockfile)$/,
+  },
+  { kind: "changelog-fragment", test: /(^|\/)(changelog\.d|changes\.d|newsfragments|\.changeset)\/[^/]+$/ },
+  { kind: "snapshot", test: /(^|\/)(__[a-z_]*snapshots__|[^/]+-snapshots)\/|\.snap$/ },
+];
+
+/** The kind of generated file a changed path is (snapshot, changelog-fragment, lockfile), or undefined. */
+export function generatedFileKind(file: string): string | undefined {
+  const posix = file.replace(/\\/g, "/");
+  return GENERATED_FILES.find((entry) => entry.test.test(posix))?.kind;
+}
+
+function generatedSummary(files: ReadonlyMap<string, string>): NonNullable<UnreferencedChanges["generated"]> {
+  const byKind: Record<string, number> = {};
+  for (const kind of files.values()) byKind[kind] = (byKind[kind] ?? 0) + 1;
+  return { files: files.size, byKind, first: [...files.keys()].slice(0, GENERATED_SHOWN) };
 }
 
 /**
@@ -1861,7 +1994,15 @@ function unreferencedChanges(
   excludedBy: (file: string) => { rule: string; reason: string } | undefined = () => undefined,
   notIndexed: (files: string[]) => ReadonlySet<string> = () => new Set()
 ): UnreferencedChanges | undefined {
-  const unmatched = changed.filter((entry) => !referenced.has(entry.file));
+  const referencedOrNot = changed.filter((entry) => !referenced.has(entry.file));
+  // Snapshots, changelog fragments and lockfiles are counted apart, whatever else is said of them (#2448).
+  const generatedFiles = new Map<string, string>();
+  for (const entry of referencedOrNot) {
+    const kind = generatedFileKind(entry.file);
+    if (kind) generatedFiles.set(entry.file, kind);
+  }
+  const generated = generatedFiles.size > 0 ? generatedSummary(generatedFiles) : undefined;
+  const unmatched = referencedOrNot.filter((entry) => !generatedFiles.has(entry.file));
   const byRule = new Map<string, { rule: string; reason: string; files: string[] }>();
   const rest: typeof unmatched = [];
   for (const entry of unmatched) {
@@ -1878,7 +2019,7 @@ function unreferencedChanges(
     byRule.size > 0
       ? { files: [...byRule.values()].reduce((n, g) => n + g.files.length, 0), rules: [...byRule.values()] }
       : undefined;
-  if (rest.length === 0 && !excludedByRule) return undefined;
+  if (rest.length === 0 && !excludedByRule && !generated) return undefined;
   // isIndexedSource reads a path from the codebase root; a file outside it is not the model's code.
   const anySource = rest.filter((entry) => {
     if (!prefix) return isIndexedSource(entry.file);
@@ -1894,11 +2035,14 @@ function unreferencedChanges(
     ...added,
     ...source.filter((entry) => !entry.added),
     ...rest.filter((entry) => !sourceFiles.has(entry.file)),
+    // Tool-written files close the list: counted apart in the answer, still there to page through (#2448).
+    ...referencedOrNot.filter((entry) => generatedFiles.has(entry.file)),
   ].map((entry) => ({
     file: entry.file,
     source: sourceFiles.has(entry.file),
     added: entry.added,
     ...(ignored.has(entry.file) ? { cbmignored: true as const } : {}),
+    ...(generatedFiles.has(entry.file) ? { generated: generatedFiles.get(entry.file) } : {}),
   }));
   return {
     files: rest.length,
@@ -1906,6 +2050,7 @@ function unreferencedChanges(
     newSourceFiles: added.length,
     all,
     ...(excludedByRule ? { excludedByRule } : {}),
+    ...(generated ? { generated } : {}),
     ...(ignoredFiles.length ? { cbmignored: { files: ignoredFiles.length, first: ignoredFiles.slice(0, IGNORED_SHOWN) } } : {}),
   };
 }
@@ -2229,11 +2374,11 @@ function referencedSourceFiles(model: Model, prefix: string): Map<string, string
   return files;
 }
 
-function matchReferenced(changed: string[], referenced: Map<string, string[]>): ChangedSourceFile[] {
+function matchReferenced(changed: ReadonlyArray<{ file: string; deleted?: boolean }>, referenced: Map<string, string[]>): ChangedSourceFile[] {
   const out: ChangedSourceFile[] = [];
-  for (const file of changed) {
+  for (const { file, deleted } of changed) {
     const ids = referenced.get(file);
-    if (ids) out.push({ file, elements: [...ids], elementCount: ids.length });
+    if (ids) out.push({ file, elements: [...ids], elementCount: ids.length, ...(deleted ? { deleted: true as const } : {}) });
   }
   return out.sort((a, b) => a.file.localeCompare(b.file));
 }
@@ -2435,7 +2580,9 @@ export function shortenSections<S extends Partial<ListSections>>(sections: S, ro
 
     let unreferenced = drift.unreferenced;
     if (unreferenced) {
-      const { all = [], ...counts } = unreferenced;
+      const { all: everyFile = [], ...counts } = unreferenced;
+      // The generated files close the list (#2448): the default answer counts them apart, the list pages them.
+      const all = everyFile.filter((entry) => !entry.generated);
       // The source files lead `all`, new ones first, so the names shown are its first entries.
       const named = all.filter((entry) => entry.source).slice(0, LIST_DEFAULTS.unreferencedFiles).length;
       const first = cut("unreferencedFiles", all, pages, more, unlisted, named).map((entry) => entry.file);
@@ -2448,6 +2595,7 @@ export function shortenSections<S extends Partial<ListSections>>(sections: S, ro
           rules: counts.excludedByRule.rules.map(({ files = [], ...r }) => (compact ? { ...r, fileCount: files.length } : { ...r, files: files.slice(0, 3) })),
         };
       }
+      if (counts.generated) unreferenced.generated = { ...counts.generated, first: counts.generated.first.slice(0, compact ? 0 : GENERATED_SHOWN) };
       if (counts.cbmignored) unreferenced.cbmignored = { ...counts.cbmignored, first: counts.cbmignored.first.slice(0, compact ? 0 : 3) };
     }
 

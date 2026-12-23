@@ -15410,6 +15410,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.collect-changesets
+  target: application.applicationfunction.collect-landed-on-branch
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-changesets
   target: application.applicationfunction.collect-legacy-marker
   predicate: depends-on
   layer: application
@@ -15966,6 +15971,28 @@
   category: structural
 - source: application.applicationfunction.collect-known-identifiers
   target: application.applicationservice.prune-relationships-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-landed-on-branch
+  target: data-model.objectschema.landed-on-branch
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.collect-landed-on-branch
+  target: data-model.objectschema.status-context
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.collect-landed-on-branch
+  target: application.applicationfunction.purpose-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-landed-on-branch
+  target: application.applicationservice.project-status-handler
   predicate: realizes
   layer: application
   category: structural
@@ -36864,6 +36891,12 @@
   target: application.applicationservice.changeset-show-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.review-step
+  target: data-model.objectschema.landed-on-branch
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.review-step
   target: data-model.objectschema.next-step
@@ -74119,6 +74152,12 @@
   category: structural
 - source: testing.testcasesketch.collect-js-test-cases-review-an-http-call-no-case-quotes-with-no-line-goes-to-the-case-only-in-a-f82219be
   target: application.applicationfunction.collect-js-test-cases
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.collect-untracked-landings-leaves-out-a-records-base-index-json-which-its-design-keeps-out-of-git-f8fef9d8
+  target: application.applicationfunction.collect-untracked-landings
   predicate: tests
   layer: testing
   targetLayer: application
