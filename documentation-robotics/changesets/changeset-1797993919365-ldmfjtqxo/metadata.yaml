@@ -1,0 +1,14 @@
+id: changeset-1797993919365-ldmfjtqxo
+name: extract-46cbb92..e2088d1
+description: "As-built check of PR #2160/#2226/#2476/#2483 against its plan changeset extract-counts-agree-2160"
+created: 2026-12-23T02:45:19.442Z
+modified: 2026-12-23T02:57:41.372Z
+status: recorded
+baseSnapshot: v2:sha256:3ce0d721fef750c25b77d2d3aa97b0dd0b71fdc5151482d3153ac0a2e8de8692
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797992632176-pmhbhxuxp
+scope:
+  since: 46cbb92a6c5565d3d434c675ce8578f4b760333c
+  codeCommit: e2088d1e5377c76c17b404ace89ecf600b297512

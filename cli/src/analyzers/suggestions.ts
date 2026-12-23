@@ -58,11 +58,25 @@ export function linkFiles(r: PlannedRelationship): string[] {
 }
 
 /**
+ * What an acceptLinks item (or a linkFilter) is matched against: the facts of one suggested link, whether it is held as a
+ * planned relationship (a run, accepting) or as the item a run's record lists (a read).
+ */
+interface LinkFacts {
+  key: string;
+  source: string;
+  predicate: string;
+  target: string;
+  edge: string;
+  files: string[];
+  confidence?: number;
+}
+
+/**
  * Every condition of an item must hold; an item with none matches nothing (`all: true` is the explicit "every one").
  * With `ignoreConfidence` the minConfidence condition holds for every link (an item with only that condition matches every link): it is how an item is asked whether the other conditions
  * hold for a link that has no recorded confidence (#1977).
  */
-function linkMatches(item: AcceptLinkItem, r: PlannedRelationship, ignoreConfidence = false): boolean {
+function factsMatch(item: AcceptLinkItem, facts: LinkFacts, ignoreConfidence = false): boolean {
   if (item.all) return true;
   let conditions = 0;
   const check = (given: boolean, holds: () => boolean): boolean => {
@@ -74,15 +88,53 @@ function linkMatches(item: AcceptLinkItem, r: PlannedRelationship, ignoreConfide
   const predicates = list(item.predicate);
   const files = list(item.files);
   return (
-    check(!!edges, () => edges!.includes(linkEdge(r))) &&
-    check(!!predicates, () => predicates!.includes(r.predicate)) &&
-    check(!!files, () => linkFiles(r).some((f) => fileMatches(f, files!))) &&
-    check(item.source !== undefined, () => r.source === item.source) &&
-    check(item.target !== undefined, () => r.target === item.target) &&
-    check(item.minConfidence !== undefined, () => ignoreConfidence || (r.evidence?.confidence !== undefined && r.evidence.confidence >= item.minConfidence!)) &&
-    check(!!item.keys, () => item.keys!.includes(linkKey(r))) &&
+    check(!!edges, () => edges!.includes(facts.edge)) &&
+    check(!!predicates, () => predicates!.includes(facts.predicate)) &&
+    check(!!files, () => facts.files.some((f) => fileMatches(f, files!))) &&
+    check(item.source !== undefined, () => facts.source === item.source) &&
+    check(item.target !== undefined, () => facts.target === item.target) &&
+    check(item.minConfidence !== undefined, () => ignoreConfidence || (facts.confidence !== undefined && facts.confidence >= item.minConfidence!)) &&
+    check(!!item.keys, () => item.keys!.includes(facts.key)) &&
     conditions > 0
   );
+}
+
+function linkMatches(item: AcceptLinkItem, r: PlannedRelationship, ignoreConfidence = false): boolean {
+  return factsMatch(item, { key: linkKey(r), source: r.source, predicate: r.predicate, target: r.target, edge: linkEdge(r), files: linkFiles(r), confidence: r.evidence?.confidence }, ignoreConfidence);
+}
+
+/** A suggested link as a run's record lists it (codebase_extract's suggestedLinkItem): enough to read it by the conditions acceptLinks takes. */
+export interface ListedSuggestedLink {
+  key: string;
+  source: string;
+  predicate: string;
+  target: string;
+  /** `edge:<the CBM edge>`. */
+  by: string;
+  evidence?: { sourceFiles?: string[]; confidence?: number };
+}
+
+/** The conditions of a link filter: those of an acceptLinks item that read (not `all`, not `reason`). */
+export type LinkFilter = Omit<AcceptLinkItem, "all" | "reason">;
+
+/** Whether a link filter has a condition to read by. */
+export function linkFilterGiven(filter: LinkFilter): boolean {
+  return !!(filter.edge || filter.predicate || filter.files || filter.source !== undefined || filter.target !== undefined || filter.minConfidence !== undefined || filter.keys);
+}
+
+function listedFacts(l: ListedSuggestedLink): LinkFacts {
+  return { key: l.key, source: l.source, predicate: l.predicate, target: l.target, edge: l.by.replace(/^edge:/, ""), files: l.evidence?.sourceFiles ?? [], confidence: l.evidence?.confidence };
+}
+
+/**
+ * The listed suggested links a filter covers: exactly the ones an acceptLinks item with the same conditions matches (the one rule
+ * {@link linkMatches} holds). acceptLinks stages fewer: it leaves out a link with a conflict or an end the model lacks. `noConfidence` counts the links that meet the filter's other conditions
+ * but record no resolution confidence, which is why a minConfidence matches none of them (#1977).
+ */
+export function suggestedLinkMatches(filter: LinkFilter, listed: readonly ListedSuggestedLink[]): { matched: ListedSuggestedLink[]; noConfidence: number } {
+  const matched = listed.filter((l) => factsMatch(filter, listedFacts(l)));
+  const noConfidence = filter.minConfidence !== undefined ? listed.filter((l) => listedFacts(l).confidence === undefined && factsMatch(filter, listedFacts(l), true)).length : 0;
+  return { matched, noConfidence };
 }
 
 /**

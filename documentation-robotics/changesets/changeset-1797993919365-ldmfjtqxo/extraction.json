@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797993919365-ldmfjtqxo",
+  "changesetName": "extract-46cbb92..e2088d1",
+  "gitHead": "e2088d1e5377c76c17b404ace89ecf600b297512",
+  "since": "46cbb92a6c5565d3d434c675ce8578f4b760333c",
+  "base": "46cbb92a6c5565d3d434c675ce8578f4b760333c",
+  "layers": null,
+  "writtenAt": "2026-12-23T02:46:37.390Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.suggested-link-matches",
+      "file": "cli/src/analyzers/suggestions.ts",
+      "symbol": "suggestedLinkMatches",
+      "name": "suggestedLinkMatches",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.other-records-note",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "otherRecordsNote",
+      "name": "otherRecordsNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other-records-2483-and-counts-say-one-number-5b5f2582",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226) > a compact answer leads with the open count, and every count of the open cards is that number (#2160, #2226)",
+      "name": "codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226) > a compact answer leads with the open count, and every count of the open cards is that number (#2160, #2226)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other-records-2483-and-counts-say-one-number-f2432f81",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226) > contentChanges counts the folders it lists, says how many files they hold, and the message says both (#2226)",
+      "name": "codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226) > contentChanges counts the folders it lists, says how many files they hold, and the message says both (#2226)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other-records-2483-and-counts-say-one-number-80caa97b",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226) > names a newer preview and an older run's waiting cards, each with the call that reads it",
+      "name": "codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226) > names a newer preview and an older run's waiting cards, each with the call that reads it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other-records-2483-and-counts-say-one-number-9a26bbc1",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226) > names the waiting cards of an older run beside the last run that left nothing",
+      "name": "codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226) > names the waiting cards of an older run beside the last run that left nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-lists-exactly-5b4938dd",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > lists exactly the links an acceptLinks item with the same conditions stages (one rule)",
+      "name": "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > lists exactly the links an acceptLinks item with the same conditions stages (one rule)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-lists-the-links-4f3100eb",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > lists the links a filter covers, with how many were suggested in all and the groups of the ones listed",
+      "name": "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > lists the links a filter covers, with how many were suggested in all and the groups of the ones listed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-pages-a-filtered-c6ca8a8d",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > pages a filtered list with the filter in the call that reads the rest, and refuses a filter that reads nothing",
+      "name": "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > pages a filtered list with the filter in the call that reads the rest, and refuses a filter that reads nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-says-so-when-5b3fb5f5",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > says so when nothing meets the filter, and when minConfidence misses links that record none",
+      "name": "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > says so when nothing meets the filter, and when minConfidence misses links that record none",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.other-records-note::accesses::data-model.objectschema.stored-cards"
+  ],
+  "suggestedDeletes": []
+}

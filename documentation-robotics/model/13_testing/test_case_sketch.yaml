@@ -17118,6 +17118,78 @@ testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other-records-2483-and-counts-say-one-number-5b5f2582:
+  id: 2139160a-8e38-4b04-9302-07875b7b98e5
+  path: testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other-records-2483-and-counts-say-one-number-5b5f2582
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226) > a compact answer leads with the open count, and every count of the open cards is that number (#2160, #2226)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226) > a compact answer leads with the open count, and every count of the open cards is that number (#2160, #2226)"
+  metadata:
+    created_at: 2026-12-23T02:47:29.559Z
+    updated_at: 2026-12-23T02:47:29.559Z
+    version: 1
+testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other-records-2483-and-counts-say-one-number-80caa97b:
+  id: 809ce46b-8616-4118-8e04-1d91b1325601
+  path: testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other-records-2483-and-counts-say-one-number-80caa97b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226) > names a newer preview and an older run's waiting cards, each with the call that reads it"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226) > names a newer preview and an older run's waiting cards, each with the call that reads it"
+  metadata:
+    created_at: 2026-12-23T02:47:29.559Z
+    updated_at: 2026-12-23T02:47:29.559Z
+    version: 1
+testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other-records-2483-and-counts-say-one-number-9a26bbc1:
+  id: 2da4ac87-cb7e-40ca-b9e5-e4a0f0e13b2e
+  path: testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other-records-2483-and-counts-say-one-number-9a26bbc1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226) > names the waiting cards of an older run beside the last run that left nothing"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226) > names the waiting cards of an older run beside the last run that left nothing"
+  metadata:
+    created_at: 2026-12-23T02:47:29.560Z
+    updated_at: 2026-12-23T02:47:29.560Z
+    version: 1
+testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other-records-2483-and-counts-say-one-number-f2432f81:
+  id: e29b353e-ca16-43a5-af8e-b773153f52d4
+  path: testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other-records-2483-and-counts-say-one-number-f2432f81
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226) > contentChanges counts the folders it lists, says how many files they hold, and the message says both (#2226)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226) > contentChanges counts the folders it lists, says how many files they hold, and the message says both (#2226)"
+  metadata:
+    created_at: 2026-12-23T02:47:29.559Z
+    updated_at: 2026-12-23T02:47:29.559Z
+    version: 1
 testing.testcasesketch.codebase-extract-accept-links-one-parent-per-target-2047-and-the-items-it-takes-2252-a-parent-this-eaf26adb:
   id: 04b950cf-9ec1-4032-8c11-99327193192b
   path: testing.testcasesketch.codebase-extract-accept-links-one-parent-per-target-2047-and-the-items-it-takes-2252-a-parent-this-eaf26adb
@@ -21311,6 +21383,78 @@ testing.testcasesketch.codebase-extract-stages-the-delete-of-an-element-whose-fi
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-lists-exactly-5b4938dd:
+  id: c8d90101-2754-48a4-9730-0e9d1051853b
+  path: testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-lists-exactly-5b4938dd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > lists exactly the links an acceptLinks item with the same conditions stages (one rule)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > lists exactly the links an acceptLinks item with the same conditions stages (one rule)"
+  metadata:
+    created_at: 2026-12-23T02:47:29.560Z
+    updated_at: 2026-12-23T02:47:29.560Z
+    version: 1
+testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-lists-the-links-4f3100eb:
+  id: beb271d2-6de8-409a-9222-02db947d326f
+  path: testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-lists-the-links-4f3100eb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > lists the links a filter covers, with how many were suggested in all and the groups of the ones listed"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > lists the links a filter covers, with how many were suggested in all and the groups of the ones listed"
+  metadata:
+    created_at: 2026-12-23T02:47:29.560Z
+    updated_at: 2026-12-23T02:47:29.560Z
+    version: 1
+testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-pages-a-filtered-c6ca8a8d:
+  id: 1735b542-ad40-4f38-99a7-a0bb742db5d2
+  path: testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-pages-a-filtered-c6ca8a8d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > pages a filtered list with the filter in the call that reads the rest, and refuses a filter that reads nothing"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > pages a filtered list with the filter in the call that reads the rest, and refuses a filter that reads nothing"
+  metadata:
+    created_at: 2026-12-23T02:47:29.560Z
+    updated_at: 2026-12-23T02:47:29.560Z
+    version: 1
+testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-says-so-when-5b3fb5f5:
+  id: ebfd38f2-4171-4248-b228-afc042434425
+  path: testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-says-so-when-5b3fb5f5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > says so when nothing meets the filter, and when minConfidence misses links that record none"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > says so when nothing meets the filter, and when minConfidence misses links that record none"
+  metadata:
+    created_at: 2026-12-23T02:47:29.560Z
+    updated_at: 2026-12-23T02:47:29.560Z
     version: 1
 testing.testcasesketch.codebase-extract-takes-the-shapes-it-documents-1973-accept-deletes-read-as-json-text-is-the-items-89589464:
   id: 97210fbf-59ce-41e5-bb68-2712103c6271
