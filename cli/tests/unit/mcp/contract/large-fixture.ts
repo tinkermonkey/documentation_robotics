@@ -340,24 +340,30 @@ async function stageSiblingPlans(worktrees: string[]): Promise<void> {
 export async function largeFixture(): Promise<LargeFixture> {
   clearModelCache();
   const farm = await centralFarm("Large Fixture Model");
-  const root = farm.project;
-  await writeBaseModel(root);
-  // .dr/ (the analyzer session, the index meta) is local state, as in a real checkout.
-  await writeFile(path.join(root, ".gitignore"), ".dr/\n");
-  git(root, "add", "-A");
-  git(root, "commit", "-q", "-m", "large fixture model");
-  await farm.register();
-  const worktrees: string[] = [];
-  for (let i = 1; i < FIXTURE_SIZE.checkouts; i++)
-    worktrees.push(await farm.addWorktree(`checkout-${i}`));
-  await stageSiblingPlans(worktrees);
-  clearModelCache();
-  await stagePlan(root);
-  await writeSession(
-    { active_analyzer: "cbm", selected_at: "2026-12-20T12:00:00.000Z" },
-    root
-  );
-  await writeIndexMeta(INDEX_META, root, "cbm");
-  clearModelCache();
-  return { farm, root, worktrees, cleanup: () => farm.cleanup() };
+  // A build that fails partway would leave the farm and its worktrees in the temp folder: clean them up.
+  try {
+    const root = farm.project;
+    await writeBaseModel(root);
+    // .dr/ (the analyzer session, the index meta) is local state, as in a real checkout.
+    await writeFile(path.join(root, ".gitignore"), ".dr/\n");
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "large fixture model");
+    await farm.register();
+    const worktrees: string[] = [];
+    for (let i = 1; i < FIXTURE_SIZE.checkouts; i++)
+      worktrees.push(await farm.addWorktree(`checkout-${i}`));
+    await stageSiblingPlans(worktrees);
+    clearModelCache();
+    await stagePlan(root);
+    await writeSession(
+      { active_analyzer: "cbm", selected_at: "2026-12-20T12:00:00.000Z" },
+      root
+    );
+    await writeIndexMeta(INDEX_META, root, "cbm");
+    clearModelCache();
+    return { farm, root, worktrees, cleanup: () => farm.cleanup() };
+  } catch (error) {
+    await farm.cleanup();
+    throw error;
+  }
 }

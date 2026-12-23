@@ -54,16 +54,24 @@ export const OVER_BUDGET: Record<string, { issue: number; why: string }> = {
   }
 };
 
-/** The size of a tool answer's text, in UTF-8 bytes (what the client receives). */
-export function answerBytes(result: {
-  content: Array<{ type: string; text?: string }>;
-}): number {
-  return result.content.reduce(
-    (sum, part) =>
-      sum +
-      (part.type === "text" ? Buffer.byteLength(part.text ?? "", "utf-8") : 0),
-    0
-  );
+/** What a path under the fixture's temp folder counts as when an answer is weighed. */
+export const SCRATCH_STAND_IN = "/tmp/dr-central-farm-XXXXXX";
+
+/**
+ * The size of a tool answer's text, in UTF-8 bytes (what the client receives). Answers name paths
+ * under the fixture's temp folder, whose length differs by machine; with `scratch` given, each
+ * occurrence counts as a fixed-length stand-in, so a size is the same wherever the test runs.
+ */
+export function answerBytes(
+  result: { content: Array<{ type: string; text?: string }> },
+  scratch?: string
+): number {
+  return result.content.reduce((sum, part) => {
+    if (part.type !== "text") return sum;
+    let text = part.text ?? "";
+    if (scratch) text = text.split(scratch).join(SCRATCH_STAND_IN);
+    return sum + Buffer.byteLength(text, "utf-8");
+  }, 0);
 }
 
 /** The top-level keys of a JSON answer that weigh most, largest first: what a failure prints. */

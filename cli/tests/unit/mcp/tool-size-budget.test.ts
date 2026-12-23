@@ -42,7 +42,7 @@ interface Measured {
 
 /**
  * The paths of pages in a JSON answer that have more to read (a numeric nextOffset) where neither the
- * page's holder nor anything above it carries a `more` or `next` string naming how to go on.
+ * page's holder nor anything above it carries a `more` or `next` string naming the call with its offset.
  */
 function silentPages(text: string): string[] {
   let answer: unknown;
@@ -52,8 +52,11 @@ function silentPages(text: string): string[] {
     return [];
   }
   const found: string[] = [];
+  // A line that says how to read on names the call with its offset; a generic `next` step doesn't count.
   const says = (o: Record<string, unknown>) =>
-    typeof o.more === "string" || typeof o.next === "string";
+    [o.more, o.next].some(
+      (line) => typeof line === "string" && line.includes("offset")
+    );
   const walk = (value: unknown, at: string, told: boolean) => {
     if (!value || typeof value !== "object") return;
     if (Array.isArray(value))
@@ -117,7 +120,7 @@ beforeAll(async () => {
         .join("");
       const entry: Measured = {
         name,
-        bytes: answerBytes(result as any),
+        bytes: answerBytes(result as any, fixture.farm.scratch),
         budget
       };
       if (result.isError) entry.error = text.slice(0, 400);

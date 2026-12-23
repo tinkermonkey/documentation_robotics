@@ -267,7 +267,11 @@ const parsed = (r: CallToolResult): unknown => {
 function moreLine(paged: PagedLists, args: CodebaseTestsArgs): { more?: string } {
   const next = paged.page().nextOffset;
   if (next === undefined) return {};
-  const cut = Object.entries(paged.pages).map(([name, page]) => `${name} ${page.returned} of ${page.total}`);
+  // Only the lists that go on: a list already read to its end is not "cut" on this page.
+  const cut = Object.entries(paged.pages)
+    .filter(([, page]) => page.nextOffset !== undefined)
+    .sort((a, b) => b[1].total - a[1].total)
+    .map(([name, page]) => `${name} ${page.returned} of ${page.total}`);
   return { more: `Lists are pages (${cut.join(", ")}): ${nextPageCall("codebase_tests", { ...args }, next)} lists the next.` };
 }
 

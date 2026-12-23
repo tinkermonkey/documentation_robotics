@@ -172,9 +172,15 @@ describe("codebase_tests", () => {
     const first = ok(await codebaseTestsHandler({ rootPath, limit: 1 }));
     expect(first.page.totals.clusters).toBe(5);
     expect(first.page.nextOffset).toBe(1);
+    expect(first.more).toContain(`codebase_tests`);
+    expect(first.more).toContain(`"offset":1`);
     expect(first.clusters).toHaveLength(1);
     const open = ok(await codebaseTestsHandler({ rootPath, cluster: "covers:application.applicationfunction.reach-relationships" }));
     expect(open.cluster.members.total).toBe(2);
+    expect(open.more).toBeUndefined();
+    const paged = ok(await codebaseTestsHandler({ rootPath, cluster: "covers:application.applicationfunction.reach-relationships", limit: 1 }));
+    expect(paged.more).toContain(`"cluster":"covers:application.applicationfunction.reach-relationships"`);
+    expect(paged.more).toContain(`"offset":1`);
     expect(open.cluster.members.listed.map((m: any) => m.case)).toEqual(["reach > lists relationships", "reach > lists them again"]);
     expect(open.accepts.relationships.join(" ")).toContain("covers application.applicationfunction.reach-relationships");
   });
