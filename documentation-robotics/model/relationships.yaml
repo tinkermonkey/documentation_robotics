@@ -30966,6 +30966,32 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.page-within-bytes
+  target: application.applicationfunction.page-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.page-within-bytes
+  target: application.applicationservice.changeset-overlaps-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.page-within-bytes
+  target: application.applicationservice.model-export-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.page-within-bytes
+  target: application.applicationservice.model-list-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.page-within-bytes
+  target: motivation.requirement.model-reads-fit-one-result-and-agree
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.paged-lists-list
   target: application.applicationfunction.is-whole
   predicate: depends-on
@@ -32389,6 +32415,17 @@
   target: application.applicationservice.exchange-reflection-plans-with-context-studio
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.plans-in-overlaps
+  target: application.applicationservice.changeset-overlaps-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.plans-in-overlaps
+  target: motivation.requirement.model-reads-fit-one-result-and-agree
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.plant-umlexporter-export
   target: application.dataobject.layer
@@ -47266,6 +47303,17 @@
   target: application.applicationservice.experiment-list-run
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.write-export-file
+  target: application.applicationservice.model-export-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-export-file
+  target: motivation.requirement.model-reads-fit-one-result-and-agree
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.write-extraction-summary
   target: data-model.objectschema.summary-source
