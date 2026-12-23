@@ -10,6 +10,7 @@
  */
 
 import { z } from "zod";
+import { elementIdArgument } from "../argument-vocabulary.js";
 import { BATCH_FILE_DESCRIPTION, readBatchFile } from "../batch-file.js";
 import { strictItem } from "../strict-schema.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -66,6 +67,10 @@ const provenanceSchema = z
   );
 
 const elementFields = {
+  id: elementIdArgument(
+    "Optional: ids come from names (layer.type.kebab-name), so send a name and the id follows. An id is accepted only when it is the id the " +
+      "name derives; any other is refused, naming the derived one. Change the name to change the id."
+  ),
   description: z.string().optional(),
   attributes: z
     .record(z.string(), z.unknown())
@@ -218,6 +223,14 @@ export async function prepareElement(spec: ElementSpec, specVersion?: DeclaredSp
   }
   const derived = deriveElementId(spec.layer, resolvedType, spec.name);
   const elementPath = derived.id;
+
+  // An id is derived from the name; one sent is read only when it is that id (#2333).
+  if (spec.id !== undefined && spec.id !== elementPath) {
+    throw new CLIError(`The id '${spec.id}' is not the id the name "${spec.name}" derives: ${elementPath}`, ErrorCategory.USER, [
+      `Ids come from names (layer.type.kebab-name): send the name alone and the id is ${elementPath}`,
+      `To have the id '${spec.id}', give the element the name that derives it`,
+    ]);
+  }
 
   if (!derived.slug) {
     throw new CLIError(`Cannot generate a valid element ID from name "${spec.name}"`, ErrorCategory.USER, [
