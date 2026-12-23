@@ -183,6 +183,8 @@ export class ChangesetGraph {
   private adjacency: Map<string, Neighbor[]> | null = null;
   /** The staged changes this projection applied, in sequence order. */
   private appliedChanges: StagedChange[] = [];
+  /** Elements the changeset adds and then deletes (see `netZeroElements`). */
+  private readonly addedThenDeleted = new Set<string>();
   private _revision = -1;
   /**
    * Elements a changeset this one depends on adds or updates (#1292): the base model does not have
@@ -339,6 +341,16 @@ export class ChangesetGraph {
   }
 
   /**
+   * Elements the changeset stages both an add and a delete of, with nothing left of them (#2278): the two
+   * cancel, so the projection holds no trace of the element and no count includes it. A delete of a staged
+   * add unstages it since 0.21.0 (#2046), so this is what a changeset staged before that, or by another path,
+   * still holds. An element added again after the delete is an add, not a pair.
+   */
+  netZeroElements(): string[] {
+    return [...this.addedThenDeleted].filter((id) => !this.elements.has(id));
+  }
+
+  /**
    * Staged adds the base model already has: elements and relationships the changeset adds whose id
    * (or source, predicate and target) now exists in the base. They are not counted as adds, since
    * commit skips them; a later staged update or delete of the same element still applies.
@@ -418,6 +430,7 @@ export class ChangesetGraph {
         if (!existing) return;
         if (existing.status === "added") {
           this.elements.delete(existing.id);
+          this.addedThenDeleted.add(existing.id);
         } else {
           existing.before = existing.before ?? change.before;
           existing.status = "deleted";

@@ -175,6 +175,11 @@ export function formatAdoptionReport(result: VerifiedAdoptionReport): string {
       );
     }
   }
+  const noCopy = (result.alreadyPresent ?? []).filter((a): a is { planned: string; reason: string } => "reason" in a);
+  if (noCopy.length > 0) {
+    lines.push("", ansis.bold("Needed no copy"));
+    for (const a of noCopy) lines.push(`  ${ansis.dim("-")} ${a.planned}: ${a.reason}`);
+  }
   if (result.unknownIds && result.unknownIds.length > 0) {
     lines.push("", ansis.yellow(`--ids that name no listed element (nothing to confirm): ${result.unknownIds.join(", ")}`));
     for (const r of result.unknownIdReasons ?? []) lines.push(`  ${r.id}: ${r.reason}`);

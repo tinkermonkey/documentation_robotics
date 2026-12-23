@@ -189,6 +189,47 @@ describe("a plan applied before its build (#1307)", () => {
   });
 });
 
+describe("a confirmed id that needs no copy (#2489)", () => {
+  const empty = { matched: [], divergent: [], missing: [], unverifiable: [], unplanned: [], deletionsNotDone: [] };
+  const EXACT = "data-model.objectschema.link-filter";
+  const PROBABLE = "application.applicationfunction.parse-link";
+  const UPDATE = "application.applicationservice.exporter";
+  const elements = {
+    ...empty,
+    matched: [
+      { planned: EXACT, built: EXACT, op: "add" as const, match: "exact" as const },
+      { planned: PROBABLE, built: "application.applicationfunction.parse-links", op: "add" as const, match: "probable" as const },
+    ],
+    unverifiable: [{ planned: UPDATE, layer: "application", type: "applicationservice", name: "exporter", op: "update" as const, reason: "x" }],
+  } as any;
+
+  const adopt = (ids: string[]) =>
+    adoptVerifiedSourceReferences({} as any, {} as any, {
+      planned: new Changeset({ id: "p", name: "plan", created: "", modified: "", status: "staged", baseSnapshot: "x", changes: [] }),
+      report: { sourceReferences: { missing: [], next: "" }, elements },
+      confirmed: ids,
+      sameChangesetHint: "",
+    });
+
+  it("names an id verify matched, with nothing to copy, under alreadyPresent with the reason, not under unknownIds", async () => {
+    const result = await adopt([EXACT, PROBABLE, UPDATE]);
+    expect(result.unknownIds).toBeUndefined();
+    expect(result.unknownIdReasons).toBeUndefined();
+    expect(result.alreadyPresent?.map((a) => a.planned)).toEqual([EXACT, PROBABLE, UPDATE]);
+    expect(result.alreadyPresent?.every((a) => "reason" in a && a.reason.includes("nothing to copy"))).toBe(true);
+    // The answer names the ids: it is not a bare "nothing to copy".
+    expect(result.next).toContain(`3 confirmed id(s) needed no copy`);
+    expect(result.next).toContain(EXACT);
+  });
+
+  it("keeps an id verify did not compare in unknownIds, beside the ones that need no copy", async () => {
+    const result = await adopt([EXACT, "application.applicationcomponent.nope"]);
+    expect(result.unknownIds).toEqual(["application.applicationcomponent.nope"]);
+    expect(result.unknownIdReasons?.map((r) => r.id)).toEqual(["application.applicationcomponent.nope"]);
+    expect(result.alreadyPresent?.map((a) => a.planned)).toEqual([EXACT]);
+  });
+});
+
 describe("a plan that changes only descriptions (#1383)", () => {
   const update = (id: string, ref?: { file: string; symbol?: string }): PlannedElementChange =>
     planned(id, {

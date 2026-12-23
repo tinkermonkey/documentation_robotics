@@ -59,12 +59,11 @@ describe("argument errors name the argument and its shapes (#1928)", () => {
     }
   });
 
-  it("a call that sends from, purpose or changes is read as against, intent or updates (#1973)", () => {
+  it("a call that sends from or changes is read as against or updates (#1973)", () => {
     // Not refused: the tool takes the name it knows and says so in the result (argument-synonyms.test.ts).
     for (const [tool, args] of [
       [changesetAdoptSourceReferencesTool, { from: "built" }],
       [changesetVerifyTool, { changeset: "plan", from: "built" }],
-      [changesetCreateTool, { name: "x", purpose: "y" }],
       [modelUpdateTool, { changes: [] }],
     ] as const) {
       expect(registeredInputSchema(tool.name, tool.inputSchema).safeParse(args).success).toBe(true);
@@ -73,7 +72,21 @@ describe("argument errors name the argument and its shapes (#1928)", () => {
 
   it("names the synonym's canonical argument when the call also sends the canonical one", () => {
     expect(refusal(changesetVerifyTool, { changeset: "plan", from: "built", against: "other" })).toContain("did you mean 'against' (a string or an object {changeset, changesetId, base, extracted, code}) for 'from'");
-    expect(refusal(changesetCreateTool, { name: "x", intent: "a", purpose: "b" })).toContain("did you mean 'intent' (a string) for 'purpose'");
+  });
+
+  it("changeset_create refuses purpose as an argument it doesn't take, naming intent and description, with or without either (#2510)", () => {
+    // purpose is not read as intent: a call that also sent description was refused as two intents it never sent.
+    for (const args of [
+      { name: "x", purpose: "plan" },
+      { name: "x", purpose: "plan", description: "Why" },
+      { name: "x", purpose: "plan", intent: "Why" },
+    ]) {
+      const message = refusal(changesetCreateTool, args);
+      expect(message).toContain("doesn't take 'purpose'");
+      expect(message).toContain("the change's intent goes in intent (or description)");
+      expect(message).toContain("It takes: name, intent, description");
+      expect(message).not.toContain("name the same thing");
+    }
   });
 });
 

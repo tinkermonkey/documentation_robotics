@@ -102,7 +102,8 @@ describe("changeset_brief compact (D2)", () => {
       op: "added",
       // A short description and its files: what the build needs without the full brief.
       description: expect.stringMatching(/^Writes the CSV\. Streams rows/),
-      sourceFiles: ["orders.ts"],
+      // The stored repo-relative path, as model_show gives it, not the file's name alone (#2231).
+      sourceFiles: ["src/export/orders.ts"],
       // Its incoming relationship from the operation is listed once, on the operation.
       connections: [`realizes → ${SERVICE}`],
     });

@@ -985,15 +985,16 @@ It holds:
   `staged here` or `contradicted by` a relationship the plan wires anyway);
 - intent: `counts` of the traced, untraced, unanchored and `noCatalogRoute` elements, the first 30
   ids of each list (`limit` changes the 30, and `intent.more` says which lists are not whole), and
-  `walk`: the trace's `maxHops` and `hubThreshold`, and how many elements the hub rule leaves untraced;
+  `walk`: the trace's `maxHops` and `hubThreshold`, and how many elements the hub rule stopped (listed apart as `notWalked`, not as untraced);
+- `netZero`, when the plan stages an add and a delete of one element: the two cancel, so the element is in no count, and `changeset_unstage` takes the pair out;
 - drift, with the overlap as lines and the base changes as counts plus the changed and removed ids;
 - unwired connections counted per layer: only the links an element of its type is expected to have (required, high-strength, or carried by an existing element of the type), plus `optional` (the other catalog triples) and `preexisting` (an updated element whose type and relationships the change leaves alone) counted apart; the listing is opt-in: pass `unwired`;
 - `codeTouched`, the files of the changed elements, and `neighborFiles`, the files that hold only
   existing elements next to the change (the build must not break them);
 - open annotations, one line each;
 - `changes`: each changed element's id and operation (its type is the id's second segment), its
-  description cut at 160 characters, its `sourceFiles` (a file's name alone when no other touched
-  file has it), and its connections as `predicate → id` lines (`predicate ← id` for one from an
+  description cut at 160 characters, its `sourceFiles` (the stored repo-relative paths, as
+  `model_show` gives them), and its connections as `predicate → id` lines (`predicate ← id` for one from an
   element the change does not touch; `(base)` and `(deleted)` mark relationships the base has or
   the change removes). Attributes are in the full brief.
 
@@ -1026,8 +1027,8 @@ change status, connections as the plan leaves them), paged with the answer's oth
 Each section comes in a compact form:
 
 - `intent`: the counts, the untraced ids, the unanchored as `element → added intent element`, the
-  `noCatalogRoute` ids, and `walk` (the trace's `maxHops` and `hubThreshold`, and how many elements
-  the hub rule leaves untraced). The traced are counted; `traced: true` lists them, each as
+  `noCatalogRoute` ids, `notWalked` (the elements the hub rule stopped the trace for: they would trace if hubs were walked through, so they are not counted as untraced) and `walk` (the trace's `maxHops` and `hubThreshold`, and how many elements
+  the hub rule stopped). The traced are counted; `traced: true` lists them, each as
   `element → intent element`.
 - `gaps`: one line per gap, as in the default brief, without the examples.
 - `layers`: each changed element with its type, name, description, attributes and changed fields.
@@ -1122,7 +1123,9 @@ The full brief:
   (elements with more than 15 relationships). Both numbers are arguments (`maxHops`,
   `hubThreshold`), and `intent.walk` names the values used and lists in `blockedByHub` the elements
   that do not trace but would, within the same hops, if hubs were walked through: the hub rule
-  changes the answer, so the answer says where. An intent element the changeset adds counts only when
+  changes the answer, so the answer says where. The compact brief lists the untraced ones among them
+  as `notWalked`, apart from `untraced`: the walk did not go far enough to know, so they are for you to
+  check, or to trace with a larger `hubThreshold`. An intent element the changeset adds counts only when
   it traces to an existing one (`anchoredBy`) or is a requirement, feature or capability that realizes,
   satisfies or supports a goal or outcome, added or not (a bootstrap writes its goals in the same
   changeset; an added goal or outcome ends the trace); otherwise the elements that reach it are
