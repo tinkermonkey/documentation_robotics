@@ -12,7 +12,8 @@ import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { changesetOverlapsHandler } from "../../../src/mcp/tools/changeset-analysis-tools.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
-import { projectStatus, projectStatusList } from "../../../src/mcp/tools/project-status.js";
+import { projectStatusList } from "../../../src/mcp/tools/project-status.js";
+import { projectStatus } from "./project-status-full.js";
 import {
   matchSiblingPlans,
   planIssues,

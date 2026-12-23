@@ -69,7 +69,8 @@ describe("dr project status", () => {
     // model.layout.note is prose, so the CLI prints it in CLI terms too
     expect(printed.model).toEqual(JSON.parse(answerInCliTerms(JSON.stringify(tool.model))));
     expect(printed.spec).toEqual(tool.spec);
-    expect(printed.changesets).toEqual(tool.changesets);
+    // its more line names the call too, so it is prose in CLI terms
+    expect(printed.changesets).toEqual(JSON.parse(answerInCliTerms(JSON.stringify(tool.changesets))));
   });
 
   it("reads the project from --model, wherever it runs", async () => {

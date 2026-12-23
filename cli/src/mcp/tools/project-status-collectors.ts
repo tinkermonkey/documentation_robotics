@@ -255,8 +255,6 @@ export type SpecSection = {
   model: string | null;
   /** The spec version the running CLI bundles. It is a spec version, not the CLI's own (that is server.version). */
   bundledSpec: string;
-  /** Deprecated alias of bundledSpec, kept for this release for callers that read it; it never held the CLI's version (#2143). */
-  cli: string;
   upgradeNeeded: boolean;
   /**
    * When behind: whether the CLI has a migration path to its spec, and its steps. kind is
@@ -272,7 +270,7 @@ export type SpecSection = {
 
 export async function collectSpec(ctx: StatusContext): Promise<SpecSection> {
   const bundledSpec = getCliBundledSpecVersion();
-  if (!ctx.modelDir) return { status: "no-model", model: null, bundledSpec, cli: bundledSpec, upgradeNeeded: false };
+  if (!ctx.modelDir) return { status: "no-model", model: null, bundledSpec, upgradeNeeded: false };
 
   const declared = await getModelSpecVersion(ctx.modelDir);
   // A manifest without spec_version is read as 0.6.0 by Model.load and dr upgrade; say the same.
@@ -282,7 +280,7 @@ export async function collectSpec(ctx: StatusContext): Promise<SpecSection> {
     : { assumed: true as const, note: `manifest.yaml has no spec_version; assumed ${ASSUMED_SPEC_VERSION}, as dr upgrade does` };
 
   const order = compareVersions(modelVersion, bundledSpec);
-  if (order === 0) return { status: "current", model: modelVersion, bundledSpec, cli: bundledSpec, upgradeNeeded: false, ...assumed };
+  if (order === 0) return { status: "current", model: modelVersion, bundledSpec, upgradeNeeded: false, ...assumed };
   if (order > 0) {
     // "Ahead" has two causes with different fixes: the CLI on disk is too old (update it), or it is
     // new enough and this server process predates its upgrade (restart the server).
@@ -292,7 +290,6 @@ export async function collectSpec(ctx: StatusContext): Promise<SpecSection> {
       status: "ahead",
       model: modelVersion,
       bundledSpec,
-      cli: bundledSpec,
       upgradeNeeded: false,
       reason: restart
         ? `the model is on spec ${modelVersion}, newer than the ${bundledSpec} this dr server is running, but the dr CLI installed ` +
@@ -310,7 +307,6 @@ export async function collectSpec(ctx: StatusContext): Promise<SpecSection> {
     status: "behind",
     model: modelVersion,
     bundledSpec,
-    cli: bundledSpec,
     upgradeNeeded: true,
     migration: {
       available: reaches,
@@ -1243,6 +1239,8 @@ export const LIST_DEFAULTS = {
   otherCheckouts: 10,
   /** Staged plans in the project's other checkouts (#1368). */
   siblingPlans: 10,
+  /** The notes on what could not be read in other checkouts: every one, in the full answer (each is one grouped sentence). */
+  siblingPlansNotRead: Infinity,
 } as const;
 
 /** The lists `project_status` pages with `list`, `limit` and `offset`. */
@@ -1256,6 +1254,7 @@ export const STATUS_LISTS = [
   "uncommittedEdits",
   "otherCheckouts",
   "siblingPlans",
+  "siblingPlansNotRead",
 ] as const;
 export type StatusList = (typeof STATUS_LISTS)[number];
 
@@ -1430,8 +1429,8 @@ export type CodeDriftSection =
        * recent model commit is a migration or the migrations couldn't be told apart (`note` says).
        */
       basis: "last-reconciling-commit" | "last-non-migration-commit" | "last-model-commit";
-      /** The rule in a sentence: where drift is counted from, why, and what moves that baseline. */
-      rule: string;
+      /** The rule in a sentence: where drift is counted from, why, and what moves that baseline. Left out of the compact answer (#2109). */
+      rule?: string;
       /**
        * Set when the count could not start where it should (see the unknown variant): what is
        * listed changed for certain, but code that changed before `countedFrom` is not counted, so
@@ -1472,7 +1471,7 @@ export type CodeDriftSection =
        * plan's as-built record (a kept verification record) names them and they are unchanged since the code
        * it read. Absent when there are none. Listed for the agent to check, never counted as missing.
        */
-      coveredByVerifiedPlans?: { files: number; first: Array<{ file: string; plan: string }> };
+      coveredByVerifiedPlans?: { files: number; first?: Array<{ file: string; plan: string }> };
       /**
        * On a branch that left its base after the count starts (#2379): how much of the drift is the
        * branch's own, which its PR can clear (codebase_extract since the base, verified, landed), and how
@@ -2250,6 +2249,14 @@ export interface ListSections {
   checkout: CheckoutSection | { status: "none" } | ErrorSection;
 }
 
+/**
+ * How much of each list the answer shows. compact (the default): none, only the true count under
+ * `pages` and one `more` line naming the call that lists them. full: each list cut to its
+ * LIST_DEFAULTS size. Either way every count and status was computed over the whole lists (#2109).
+ */
+export const STATUS_DETAILS = ["compact", "full"] as const;
+export type StatusDetail = (typeof STATUS_DETAILS)[number];
+
 /** `project_status with list: "x", offset: n` as an agent would write the call. */
 function listCall(list: StatusList, offset: number, rootPath?: string): string {
   return `project_status with list: "${list}"${offset > 0 ? `, offset: ${offset}` : ""}${rootPath ? `, rootPath: "${rootPath}"` : ""}`;
@@ -2258,6 +2265,12 @@ function listCall(list: StatusList, offset: number, rootPath?: string): string {
 /** The `more` line for a list that shows `shown` of `total`. */
 function moreLine(list: StatusList, shown: number, total: number, rootPath?: string): string {
   return `${list} shows ${shown} of ${total}: ${listCall(list, shown, rootPath)} returns the rest.`;
+}
+
+/** The one `more` line of a compact section: the lists it counts and does not list, each with the `list` argument that lists it. */
+function unlistedLine(lists: Array<{ list: StatusList; total: number }>, rootPath?: string): string {
+  const named = lists.map(({ list, total }) => `list: "${list}" (${total})`).join(", ");
+  return `Counted under pages, not listed: ${named}. Each is one call: project_status with that list${rootPath ? ` and rootPath: "${rootPath}"` : ""}.`;
 }
 
 /** The items of one of the lists, whole, from sections as the collectors return them. */
@@ -2270,6 +2283,9 @@ export function statusListItems(list: StatusList, s: Partial<ListSections>): { i
   }
   if (list === "otherCheckouts") {
     return s.checkout?.status === "ok" ? { items: s.checkout.otherCheckouts } : unavailable(s.checkout, "checkout");
+  }
+  if (list === "siblingPlansNotRead") {
+    return s.checkout?.status === "ok" ? { items: s.checkout.siblingPlansNotRead ?? [] } : unavailable(s.checkout, "checkout");
   }
   if (list === "siblingPlans") {
     if (s.checkout?.status !== "ok") return unavailable(s.checkout, "checkout");
@@ -2296,40 +2312,75 @@ export function statusListItems(list: StatusList, s: Partial<ListSections>): { i
  * the rest. Nothing but the lists changes: every count, status and note was computed over the
  * whole lists, and stays. `rootPath` is the call's own argument, repeated in the calls named.
  */
-export function shortenSections<S extends Partial<ListSections>>(sections: S, rootPath?: string): S {
+export function shortenSections<S extends Partial<ListSections>>(sections: S, rootPath?: string, detail: StatusDetail = "full"): S {
+  const compact = detail === "compact";
   const out: S = { ...sections };
-  /** The first `LIST_DEFAULTS` entries of a list, recording its page and `more` line when that is not all of it. */
-  const cut = <T>(list: StatusList, all: readonly T[], pages: ShortenedPages, more: string[], shown: number = LIST_DEFAULTS[list]): T[] => {
-    const { items, page } = pageOf(all, 0, shown);
+  /** What a section cut, by list: its page and, for the compact answer, its true count. */
+  type Unlisted = Array<{ list: StatusList; total: number }>;
+  /**
+   * The first entries of a list (its LIST_DEFAULTS size, none in the compact answer), recording its
+   * page and a `more` line when that is not all of it. `shown` overrides the default size.
+   */
+  const cut = <T>(
+    list: StatusList,
+    all: readonly T[],
+    pages: ShortenedPages,
+    more: string[],
+    unlisted: Unlisted,
+    shown: number = LIST_DEFAULTS[list]
+  ): T[] => {
+    const { items, page } = pageOf(all, 0, compact ? 0 : shown);
     if (page.nextOffset !== undefined) {
       pages[list] = page;
-      more.push(moreLine(list, page.returned, page.total, rootPath));
+      if (compact) unlisted.push({ list, total: page.total });
+      else more.push(moreLine(list, page.returned, page.total, rootPath));
     }
     return items;
   };
   // `more` is one string in every paged dr tool: here it names the call for each shortened list.
-  const said = (pages: ShortenedPages, more: string[]) =>
-    more.length > 0 ? { ...(Object.keys(pages).length > 0 ? { pages } : {}), more: more.join(" ") } : {};
+  const said = (pages: ShortenedPages, more: string[], unlisted: Unlisted) => {
+    const lines = compact && unlisted.length > 0 ? [...more, unlistedLine(unlisted, rootPath)] : more;
+    return lines.length > 0 ? { ...(Object.keys(pages).length > 0 ? { pages } : {}), more: lines.join(" ") } : {};
+  };
 
   if (out.changesets?.status === "ok") {
     const pages: ShortenedPages = {};
     const more: string[] = [];
+    const unlisted: Unlisted = [];
     const all = out.changesets.staged;
-    const staged = cut("stagedChangesets", all, pages, more);
-    if (more.length > 0) {
+    const staged = cut("stagedChangesets", all, pages, more, unlisted);
+    // The compact answer drops the guidance a stale count comes with: list: "stagedChangesets" lists each with its stale, and full has the text.
+    const { staleNext: _staleNext, ...rest } = out.changesets as Extract<ChangesetsSection, { status: "ok" }>;
+    const changesets: Extract<ChangesetsSection, { status: "ok" }> = compact ? { ...rest, status: "ok" } : (out.changesets as Extract<ChangesetsSection, { status: "ok" }>);
+    if (staged.length < all.length) {
       const hiddenDrifted = all.slice(staged.length).filter((entry) => entry.drift?.state === "drifted").length;
-      if (hiddenDrifted > 0) more[0] += ` ${hiddenDrifted} of those not shown ${hiddenDrifted === 1 ? "has" : "have"} a drifted base.`;
-      out.changesets = { ...out.changesets, staged, ...said(pages, more) };
+      if (hiddenDrifted > 0) {
+        const note = ` ${hiddenDrifted} of those not shown ${hiddenDrifted === 1 ? "has" : "have"} a drifted base.`;
+        if (compact) more.push(note.trim());
+        else more[0] += note;
+      }
     }
+    if (compact || more.length > 0) out.changesets = { ...changesets, staged, ...said(pages, more, unlisted) };
   }
 
   if (out.checkout?.status === "ok") {
     const pages: ShortenedPages = {};
     const more: string[] = [];
-    const otherCheckouts = cut("otherCheckouts", out.checkout.otherCheckouts, pages, more);
-    const siblingPlans = out.checkout.siblingPlans ? cut("siblingPlans", out.checkout.siblingPlans, pages, more) : undefined;
-    if (more.length > 0) {
-      out.checkout = { ...out.checkout, otherCheckouts, ...(siblingPlans ? { siblingPlans } : {}), ...said(pages, more) };
+    const unlisted: Unlisted = [];
+    const otherCheckouts = cut("otherCheckouts", out.checkout.otherCheckouts, pages, more, unlisted);
+    const siblingPlans = out.checkout.siblingPlans ? cut("siblingPlans", out.checkout.siblingPlans, pages, more, unlisted) : undefined;
+    // Each note is one grouped sentence naming what could not be read; the full answer keeps them whole, the compact one counts them.
+    const notRead = out.checkout.siblingPlansNotRead
+      ? cut("siblingPlansNotRead", out.checkout.siblingPlansNotRead, pages, more, unlisted)
+      : undefined;
+    if (compact || more.length > 0) {
+      out.checkout = {
+        ...out.checkout,
+        otherCheckouts,
+        ...(siblingPlans ? { siblingPlans } : {}),
+        ...(notRead ? { siblingPlansNotRead: notRead } : {}),
+        ...said(pages, more, unlisted),
+      };
     }
   }
 
@@ -2337,14 +2388,15 @@ export function shortenSections<S extends Partial<ListSections>>(sections: S, ro
   if (index && index.status !== "error" && index.status !== "absent") {
     const pages: ShortenedPages = {};
     const more: string[] = [];
-    const changedSinceIndex = index.changedSinceIndex && cut("changedSinceIndex", index.changedSinceIndex, pages, more);
-    const uncommittedEdits = index.uncommittedEdits && cut("uncommittedEdits", index.uncommittedEdits, pages, more);
-    if (more.length > 0) {
+    const unlisted: Unlisted = [];
+    const changedSinceIndex = index.changedSinceIndex && cut("changedSinceIndex", index.changedSinceIndex, pages, more, unlisted);
+    const uncommittedEdits = index.uncommittedEdits && cut("uncommittedEdits", index.uncommittedEdits, pages, more, unlisted);
+    if (more.length > 0 || unlisted.length > 0) {
       out.codeIndex = {
         ...index,
         ...(changedSinceIndex ? { changedSinceIndex } : {}),
         ...(uncommittedEdits ? { uncommittedEdits } : {}),
-        ...said(pages, more),
+        ...said(pages, more, unlisted),
       };
     }
   }
@@ -2353,26 +2405,25 @@ export function shortenSections<S extends Partial<ListSections>>(sections: S, ro
   if (drift && (drift.status === "drift" || drift.status === "in-step" || drift.status === "unlinked")) {
     const pages: ShortenedPages = {};
     const more: string[] = [];
+    const unlisted: Unlisted = [];
     let elementsCut = false;
     const cutFiles = (list: "changedSourceFiles" | "uncommittedSourceFiles"): ChangedSourceFile[] =>
-      cut(list, drift[list], pages, more).map((entry) => {
+      cut(list, drift[list], pages, more, unlisted).map((entry) => {
         if (entry.elements.length <= LIST_DEFAULTS.elementsPerFile) return entry;
         elementsCut = true;
         return { ...entry, elements: entry.elements.slice(0, LIST_DEFAULTS.elementsPerFile) };
       });
     // Counted over the whole lists before they are cut, so the folders and layers are all of them.
+    const summary = (list: "changedSourceFiles" | "uncommittedSourceFiles") => {
+      const made = sourceFileSummary(drift[list], listCall(list, 0, rootPath));
+      // The compact answer names the call once, in its `more`: not again in every summary.
+      if (!compact) return made;
+      const { more: _more, ...rest } = made;
+      return rest as typeof made;
+    };
     const summaries = {
-      ...(drift.changedSourceFiles.length > 0
-        ? { changedSourceSummary: sourceFileSummary(drift.changedSourceFiles, listCall("changedSourceFiles", 0, rootPath)) }
-        : {}),
-      ...(drift.uncommittedSourceFiles.length > 0
-        ? {
-            uncommittedSourceSummary: sourceFileSummary(
-              drift.uncommittedSourceFiles,
-              listCall("uncommittedSourceFiles", 0, rootPath)
-            ),
-          }
-        : {}),
+      ...(drift.changedSourceFiles.length > 0 ? { changedSourceSummary: summary("changedSourceFiles") } : {}),
+      ...(drift.uncommittedSourceFiles.length > 0 ? { uncommittedSourceSummary: summary("uncommittedSourceFiles") } : {}),
     };
     const changedSourceFiles = cutFiles("changedSourceFiles");
     const uncommittedSourceFiles = cutFiles("uncommittedSourceFiles");
@@ -2388,29 +2439,33 @@ export function shortenSections<S extends Partial<ListSections>>(sections: S, ro
       const { all = [], ...counts } = unreferenced;
       // The source files lead `all`, new ones first, so the names shown are its first entries.
       const named = all.filter((entry) => entry.source).slice(0, LIST_DEFAULTS.unreferencedFiles).length;
-      const first = cut("unreferencedFiles", all, pages, more, named).map((entry) => entry.file);
+      const first = cut("unreferencedFiles", all, pages, more, unlisted, named).map((entry) => entry.file);
       unreferenced = { ...counts, ...(first.length > 0 ? { first } : {}) };
-      // The rule-decided files keep their counts and the rule's reason; a few names each.
+      // The rule-decided files keep their counts and the rule's reason; a few names each (none in the compact answer).
       if (counts.excludedByRule) {
         unreferenced.excludedByRule = {
           files: counts.excludedByRule.files,
-          rules: counts.excludedByRule.rules.map((r) => ({ ...r, files: r.files.slice(0, 3) })),
+          rules: counts.excludedByRule.rules.map((r) => ({ ...r, files: r.files.slice(0, compact ? 0 : 3) })),
         };
       }
-      if (counts.cbmignored) unreferenced.cbmignored = { ...counts.cbmignored, first: counts.cbmignored.first.slice(0, 3) };
+      if (counts.cbmignored) unreferenced.cbmignored = { ...counts.cbmignored, first: counts.cbmignored.first.slice(0, compact ? 0 : 3) };
     }
 
     let landedSince = drift.landedSince;
-    if (landedSince) landedSince = { ...landedSince, changesets: cut("landedSince", landedSince.changesets, pages, more) };
+    if (landedSince) landedSince = { ...landedSince, changesets: cut("landedSince", landedSince.changesets, pages, more, unlisted) };
 
+    // The compact answer keeps the counts of what a verified plan covers and drops its first names and the rule's prose: full has them.
+    const { rule: _rule, coveredByVerifiedPlans: covered, ...kept } = drift;
+    const body = compact ? kept : drift;
     out.codeDrift = {
-      ...drift,
+      ...body,
+      ...(compact && covered ? { coveredByVerifiedPlans: { files: covered.files } } : {}),
       changedSourceFiles,
       ...summaries,
       uncommittedSourceFiles,
       ...(unreferenced ? { unreferenced } : {}),
       ...(landedSince ? { landedSince } : {}),
-      ...(more.length > 0 ? { truncated: true, ...said(pages, more) } : {}),
+      ...(more.length > 0 || unlisted.length > 0 ? { truncated: true, ...said(pages, more, unlisted) } : {}),
     };
   }
   return out;

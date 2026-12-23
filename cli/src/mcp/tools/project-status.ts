@@ -9,14 +9,14 @@
 
 import path from "node:path";
 import { z } from "zod";
-import { limitArgument } from "../argument-vocabulary.js";
+import { limitArgument, sectionsArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { Model } from "../../core/model.js";
 import { findProjectRoot } from "../../utils/project-paths.js";
 import { fileExists } from "../../utils/file-io.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { currentMcpSession, currentProjectRoot, nearestCheckouts, whenProjectRootSettled, type ProjectRootSource } from "../project-root.js";
-import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import {
   collectChangesets,
   collectCheckout,
@@ -35,6 +35,7 @@ import {
   runGit,
   shortenSections,
   staleServer,
+  type StatusDetail,
   STATUS_LISTS,
   statusListItems,
   LANDING_WHEN_DRIFT_BLOCKS,
@@ -66,6 +67,10 @@ export type PagedList = (typeof PAGED_LISTS)[number];
 export const STATUS_TASKS = ["plan", "review", "reconcile"] as const;
 export type StatusTask = (typeof STATUS_TASKS)[number];
 
+/** The status's sections, as `sections` names them: one per collector, in the order the answer lists them. */
+export const STATUS_SECTIONS = ["checkout", "model", "spec", "server", "changesets", "codeIndex", "codeDrift", "indexing", "viewer", "tier1"] as const;
+export type StatusSectionName = (typeof STATUS_SECTIONS)[number];
+
 const inputSchema = {
   rootPath: rootPathSchema,
   task: z
@@ -85,15 +90,25 @@ const inputSchema = {
       "Return one of the lists the status shortens, in full and paged, instead of the status: stagedChangesets, " +
         "changedSourceFiles and uncommittedSourceFiles (each file with every element that references it), " +
         "unreferencedFiles, landedSince (latest first), changedSinceIndex, uncommittedEdits, otherCheckouts (the project's " +
-        "other checkouts), siblingPlans (plans staged in them) or checkouts (the registered checkouts under a root with no model, nearest the session's working directory first). The status's more lines name the call."
+        "other checkouts), siblingPlans (plans staged in them), siblingPlansNotRead (what could not be read in them) or checkouts (the registered checkouts under a root with no model, nearest the session's working directory first). The status's more lines name the call."
     ),
+  detail: detailField().describe(
+    "compact (the default): every list is counted, not listed (each shortened section says how many under pages and names the list: call for them), " +
+      "and the prose a count makes redundant is left out; the sections' statuses, counts and nextStep are the same. full: each list shows its first entries " +
+      `(${LIST_DEFAULTS.stagedChangesets} staged changesets, ${LIST_DEFAULTS.changedSourceFiles} changed source files, and so on). With sections, the default is full.`
+  ),
+  sections: sectionsArgument(
+    STATUS_SECTIONS,
+    "Return only these sections of the status (with project and nextStep, which are always there), each in full unless detail says compact; the answer's sectionsLeftOut names the others. " +
+      "For one block, such as the code drift, without the rest."
+  ),
   limit: limitArgument(`With list: how many entries to return (default ${LIST_PAGE_DEFAULT}). No upper bound: pass the list's total for all of it.`),
   offset: z.number().int().min(0).optional().describe("With list: how many entries to skip (default 0). The result's page.nextOffset is the next one."),
 };
 
 export type ProjectStatusArgs = z.infer<z.ZodObject<typeof inputSchema>>;
 
-/** The sections, one collector each. A new section is one more entry here. */
+/** The sections, one collector each. A new section is one more entry here, and one more name in STATUS_SECTIONS (a test keeps them equal). */
 const COLLECTORS = {
   checkout: collectCheckout,
   model: collectModel,
@@ -139,6 +154,10 @@ export interface ProjectStatus extends Sections {
   /** Where the call resolved to; `name` and `checkout` when a farm project owns it (the checkout section has the rest). */
   project: { root: string; resolvedBy: RootResolution; projectRoot: string | null; name?: string; checkout?: string };
   nextStep: NextStep;
+  /** Set on the compact answer (the default): what it leaves out and the calls that return it. */
+  more?: string;
+  /** With `sections`: the sections the call did not name, which the answer therefore does not have. */
+  sectionsLeftOut?: StatusSectionName[];
 }
 
 const RESOLVED_BY: Record<ProjectRootSource, RootResolution> = {
@@ -227,11 +246,35 @@ export async function projectStatus(args: ProjectStatusArgs, options: StatusOpti
   const sections = Object.fromEntries(entries) as Sections;
 
   const at = sections.checkout?.status === "ok" ? { name: sections.checkout.project, checkout: sections.checkout.checkout } : {};
+  // Naming sections asks for them whole; the lists are still counted, not listed, with detail: "compact".
+  const detail: StatusDetail = args.detail ?? (args.sections ? "full" : "compact");
+  const shown = pickStatusSections(shortenSections(sections, args.rootPath, detail), args.sections);
   return {
     project: { root, resolvedBy, projectRoot, ...at },
-    ...shortenSections(sections, args.rootPath),
+    ...shown.sections,
     nextStep: suggestNextStep(sections, { root, rootPath: args.rootPath, task: args.task }),
-  };
+    ...(shown.leftOut.length > 0 ? { sectionsLeftOut: shown.leftOut } : {}),
+    ...(detail === "compact" ? { more: COMPACT_MORE } : {}),
+  } as ProjectStatus;
+}
+
+/** What the compact answer says it leaves out, and the calls that return it. */
+const COMPACT_MORE =
+  'Compact answer: lists are counted under pages, not listed (each section\'s more names the call). detail: "full" shows every list\'s first entries; ' +
+  'sections: ["codeDrift"] (or another section\'s name) returns only the sections named, in full.';
+
+/**
+ * The sections a call named, each as given, and the names of those it left out. With no `sections`
+ * every section is kept.
+ */
+export function pickStatusSections<S extends Record<string, unknown>>(
+  all: S,
+  named: readonly StatusSectionName[] | undefined
+): { sections: Partial<S>; leftOut: StatusSectionName[] } {
+  if (!named || named.length === 0) return { sections: all, leftOut: [] };
+  const wanted = new Set<string>(named);
+  const kept = Object.fromEntries(Object.entries(all).filter(([key]) => wanted.has(key))) as Partial<S>;
+  return { sections: kept, leftOut: STATUS_SECTIONS.filter((name) => !wanted.has(name) && name in all) };
 }
 
 /** One page of a list the status shortens, in the shape every paged dr tool answers with. */
@@ -257,6 +300,7 @@ const LIST_SECTION: Record<StatusList, "changesets" | "codeIndex" | "codeDrift" 
   uncommittedEdits: "codeIndex",
   otherCheckouts: "checkout",
   siblingPlans: "checkout",
+  siblingPlansNotRead: "checkout",
 };
 
 /**
@@ -1158,7 +1202,15 @@ function asBuiltStep(asBuilt: ChangesetEntry, staged: ChangesetEntry[]): NextSte
 export async function projectStatusHandler(args: ProjectStatusArgs): Promise<CallToolResult> {
   return runTool(async () => {
     const { list } = args;
-    if (list) return jsonResult(await projectStatusList({ ...args, list }), { compact: true });
+    if (list) {
+      if (args.detail !== undefined || args.sections !== undefined) {
+        throw new CLIError("detail and sections shape the status itself, so they don't go with list", ErrorCategory.USER, [
+          `list pages one list in full (limit, offset); drop ${args.detail !== undefined ? "detail" : "sections"} from it`,
+          'Or call project_status without list: detail: "full" for the lists\' first entries, sections: ["codeDrift"] for one section',
+        ]);
+      }
+      return jsonResult(await projectStatusList({ ...args, list }), { compact: true });
+    }
     if (args.limit !== undefined || args.offset !== undefined) {
       throw new CLIError("limit and offset page one of the status's lists, so they need list", ErrorCategory.USER, [
         `Pass list with them: one of ${PAGED_LISTS.join(", ")}`,
@@ -1172,12 +1224,12 @@ export async function projectStatusHandler(args: ProjectStatusArgs): Promise<Cal
 export const projectStatusTool: McpToolDefinition<typeof inputSchema> = {
   name: "project_status",
   description:
-    "Where this repo stands with DR, and what to do next: the project root and how it was found, whether a model exists (model.layout counts the layer files not in id order, which project_upgrade with relayout: true sorts), its spec version against the spec version this CLI bundles (spec.model against spec.bundledSpec: a spec version, never the CLI's own; spec.cli is its deprecated alias and goes in 0.24.0), which CLI version answered (server.version, the only CLI version in the answer) and what answers the session (server.serving: this dr mcp in process, when it was started from a binary other than the installed dr or with DR_MCP_IN_PROCESS=1, or the shared DR process the installed dr bridges to, with the CLI version and the spec it bundles) and whether this dr server is older than the CLI installed now, where it was loaded from or where this session's dr mcp was (then it needs dr serve --restart, not an update), this session's dr mcp bridge (server.bridge: its own CLI, behind when it predates 0.23.0 or is older than the process, then reconnect it in the client) or differs from this checkout's own cli/ code when the checkout is the dr repository (server.status behind-checkout, or a server.note naming both versions and how to run the checkout's build), the active changeset (in this checkout: the marker is per checkout, in .dr/; an old documentation-robotics/changesets/.active still on disk or in git is reported as legacyMarker, with what to commit) and the staged changesets (for one whose base moved: its drift state, what a landing does about it and the call that lists what moved; for the active one also what changed under it and what overlaps; one staged 14 days ago or more, committed where the base holds it or on no branch and never landed, is marked stale with who staged it and the moves: land, discard on the user's word, or leave), whether the code index exists and is fresh (and any indexing run in progress), code changed since the model was last reconciled with it (counted from the code the last as-built landing read, from git, by the rule the CI check shares; landed plans do not move the baseline, but the files a verified, landed plan's kept as-built record covers are listed apart in coveredByVerifiedPlans, and files a kept as: none rule decides whole in unreferenced.excludedByRule; changed files no element references are counted apart; the changed files are counted per folder and their elements per layer in changedSourceSummary), the farm project and checkout this folder is (checkout, labelled by its real branch) with the project's other checkouts (branch, head, state, active changeset, staged count), the central DR process serving the shared viewer with this checkout's link when it runs (it never starts it: review_open does), and Tier 1 (the opt-in decision model codebase_extract asks): its state (warming, with progress, while the codebase_index job fills its answer cache) and this month's spend against the cap (tier1_status has more). Ends with nextStep: a sentence and the tool to call. Pass task (plan, review or reconcile) to say what the session is for: while planning or reviewing, small code drift goes in nextStep.info, not the step; a missing or stale code index, and large drift (flagged gating), are the step for every task; on a branch only its own part of the drift (codeDrift.branch.sinceBase, since it left its base) can gate, and what came before the base is information with the one reconcile that clears it. The status is kept small, so its lists show their first entries by default: " +
-    `${LIST_DEFAULTS.stagedChangesets} staged changesets, ${LIST_DEFAULTS.changedSourceFiles} changed source files with ${LIST_DEFAULTS.elementsPerFile} elements each, ` +
+    "Where this repo stands with DR, and what to do next: the project root and how it was found, whether a model exists (model.layout counts the layer files not in id order, which project_upgrade with relayout: true sorts), its spec version against the spec version this CLI bundles (spec.model against spec.bundledSpec: a spec version, never the CLI's own), which CLI version answered (server.version, the only CLI version in the answer) and what answers the session (server.serving: this dr mcp in process, when it was started from a binary other than the installed dr or with DR_MCP_IN_PROCESS=1, or the shared DR process the installed dr bridges to, with the CLI version and the spec it bundles) and whether this dr server is older than the CLI installed now, where it was loaded from or where this session's dr mcp was (then it needs dr serve --restart, not an update), this session's dr mcp bridge (server.bridge: its own CLI, behind when it predates 0.23.0 or is older than the process, then reconnect it in the client) or differs from this checkout's own cli/ code when the checkout is the dr repository (server.status behind-checkout, or a server.note naming both versions and how to run the checkout's build), the active changeset (in this checkout: the marker is per checkout, in .dr/; an old documentation-robotics/changesets/.active still on disk or in git is reported as legacyMarker, with what to commit) and the staged changesets (for one whose base moved: its drift state, what a landing does about it and the call that lists what moved; for the active one also what changed under it and what overlaps; one staged 14 days ago or more, committed where the base holds it or on no branch and never landed, is marked stale with who staged it and the moves: land, discard on the user's word, or leave), whether the code index exists and is fresh (and any indexing run in progress), code changed since the model was last reconciled with it (counted from the code the last as-built landing read, from git, by the rule the CI check shares; landed plans do not move the baseline, but the files a verified, landed plan's kept as-built record covers are listed apart in coveredByVerifiedPlans, and files a kept as: none rule decides whole in unreferenced.excludedByRule; changed files no element references are counted apart; the changed files are counted per folder and their elements per layer in changedSourceSummary), the farm project and checkout this folder is (checkout, labelled by its real branch) with the project's other checkouts (branch, head, state, active changeset, staged count), the central DR process serving the shared viewer with this checkout's link when it runs (it never starts it: review_open does), and Tier 1 (the opt-in decision model codebase_extract asks): its state (warming, with progress, while the codebase_index job fills its answer cache) and this month's spend against the cap (tier1_status has more). Ends with nextStep: a sentence and the tool to call. Pass task (plan, review or reconcile) to say what the session is for: while planning or reviewing, small code drift goes in nextStep.info, not the step; a missing or stale code index, and large drift (flagged gating), are the step for every task; on a branch only its own part of the drift (codeDrift.branch.sinceBase, since it left its base) can gate, and what came before the base is information with the one reconcile that clears it. The answer is compact by default: every list is counted, not listed (its section says how many under pages, and a more line names the list call for it), so the call that opens a session stays small. " +
+    `detail: "full" shows each list's first entries instead (${LIST_DEFAULTS.stagedChangesets} staged changesets, ${LIST_DEFAULTS.changedSourceFiles} changed source files with ${LIST_DEFAULTS.elementsPerFile} elements each, ` +
     `${LIST_DEFAULTS.unreferencedFiles} unreferenced files, the ${LIST_DEFAULTS.landedSince} latest changesets landed since, ${LIST_DEFAULTS.changedSinceIndex} files changed since the index, ` +
-    `${LIST_DEFAULTS.otherCheckouts} other checkouts, ${LIST_DEFAULTS.siblingPlans} plans staged in them (siblingPlans: work already planned in another worktree, one entry per plan; siblingPlansUnavailable says when the farm could not list them, siblingPlansNotRead names checkouts that are gone or empty, once, with how to clear them), ` +
-    "and 3 overlapping changes per drifted changeset (changeset_brief with sections: [\"drift\"] lists those). Each shortened list has its true count beside it, its page (total, returned, offset, nextOffset) under pages, and a more line naming the call for the rest: " +
-    `list returns any of them in full, paged with limit (default ${LIST_PAGE_DEFAULT}, no upper bound) and offset, as items and page. Every status, count and nextStep is computed over the whole lists, never over what is shown. ` +
+    `${LIST_DEFAULTS.otherCheckouts} other checkouts, ${LIST_DEFAULTS.siblingPlans} plans staged in them (siblingPlans: work already planned in another worktree, one entry per plan; siblingPlansUnavailable says when the farm could not list them, siblingPlansNotRead says what could not be read in other checkouts, once, with how to clear it)), ` +
+    "and 3 overlapping changes per drifted changeset (changeset_brief with sections: [\"drift\"] lists those); sections returns only the sections you name (checkout, model, spec, server, changesets, codeIndex, codeDrift, indexing, viewer, tier1), in full unless detail says compact, and sectionsLeftOut names the rest. " +
+    `list returns any list in full, paged with limit (default ${LIST_PAGE_DEFAULT}, no upper bound) and offset, as items and page. Every status, count and nextStep is computed over the whole lists, never over what is shown, in every detail. ` +
     "Reads local files and git only. Call it first in a session.",
   inputSchema,
   handler: projectStatusHandler,

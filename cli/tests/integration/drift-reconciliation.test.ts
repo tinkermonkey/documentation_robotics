@@ -51,7 +51,7 @@ async function ok(result: any): Promise<any> {
 
 async function status(): Promise<any> {
   clearModelCache();
-  return ok(await projectStatusHandler({ rootPath }));
+  return ok(await projectStatusHandler({ rootPath, detail: "full" }));
 }
 
 async function writeCode(file: string, text: string): Promise<void> {

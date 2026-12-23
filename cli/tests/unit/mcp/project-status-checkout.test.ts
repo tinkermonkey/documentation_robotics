@@ -7,7 +7,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
-import { projectStatus, projectStatusList } from "../../../src/mcp/tools/project-status.js";
+import { projectStatusList } from "../../../src/mcp/tools/project-status.js";
+import { projectStatus } from "./project-status-full.js";
 import { LIST_DEFAULTS } from "../../../src/mcp/tools/project-status-collectors.js";
 import type { RunningServer } from "../../../src/server/server-record.js";
 import { centralFarm, fakeFind, git, serverRecord, type CentralFarm } from "./central-farm-fixture.js";

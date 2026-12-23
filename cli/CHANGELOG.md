@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`project_status` takes `detail` and `sections` (#2109):** `detail: "full"` shows each list's first entries as the answer did before; `sections: ["codeDrift"]` (or `checkout`, `model`, `spec`, `server`, `changesets`, `codeIndex`, `indexing`, `viewer`, `tier1`, several at once) returns only those sections, in full, with `project` and `nextStep`, and `sectionsLeftOut` names the rest. `list` takes neither. `dr project status` has `--detail` and `--sections`. `list: "siblingPlansNotRead"` pages what could not be read in the other checkouts, which was one unpaged list of grouped notes.
+
 - **`model_show` takes `sections` (#2320, #2332):** `sections: ["description"]` (or `attributes`, `sources`, `relationships`, `acceptedGaps`, several at once) returns only those parts of an element, each whole, with its id, name and changeset status: a whole description without the relationships, which was either truncated in the card or 50 KB with the element read whole. With `ids` it is ten elements a page. `maxConnections` now caps the relationships at every detail level (it was ignored with `detail: "full"`): the rest are counted, never dropped, and the answer says how many.
 - **`model_search` by `sourceFile` names the source location that matched (#2316):** a result whose primary location is not the file searched has `matchedSource` (`file#symbol`) for the secondary location that did, and the elements whose primary location matches come first. `sourceFile` stays the primary location.
 - **`changeset_brief` and `changeset_impact` count test sketches in their compact answers (#2494):** a changed element with more than three test sketches the plan leaves as they are lists three and says `testSketches: {total, listed}`; test sketches the plan adds or removes are always listed, and `sections: ["changes"]` (with `ids`) lists every connection. `changeset_impact` lists five reached test sketches (`testSketches` counts them, `reachedByLayer.testing` too) and takes `layers` (`dr changeset impact --layers`) to list the elements of some layers only: `layers: ["testing"]` lists every one. `detail: "full"` is as before. An updated element tested by about 80 sketches made both answers longer than the plan.
@@ -19,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - A `view` or `list` with no `changeset` names, in one `otherRecords` line, the other records a read left alone (an older run's waiting cards, the last run that left nothing, a newer preview), each with the call that reads it.
 
 ### Changed
+
+- **`project_status` answers compact by default (#2109), a behaviour change:** every list is counted, not listed: `checkout.otherCheckouts`, `checkout.siblingPlans`, `changesets.staged`, `codeDrift.changedSourceFiles`, `codeDrift.landedSince.changesets`, `codeDrift.unreferenced.first`, `codeIndex.changedSinceIndex` and `uncommittedEdits` come back empty with the true count under the section's `pages` and a `more` line naming the `list` call for each, and the prose a count makes redundant (`codeDrift.rule`, `changesets.staleNext`, the first names of `coveredByVerifiedPlans`) is left out. On this repository the answer fell from 18.9 KB to 7.9 KB; on a farm with many worktrees holding the same plans it no longer grows with them. Every status, count and `nextStep` is computed over the whole lists, so they do not change. Anything that read a list from the default answer passes `detail: "full"` (the first entries, as before) or `list`.
 
 - **`model_search` with `match: "any"` matches whole words (#2438), a behaviour change:** a query word counts only where it is a whole word of the id, name or text searched (`pin` finds `pin-popover` and `PinPopover`, not `mapping` or `spinner`; a camelCase name is its words). `match: "substring"` is the old behaviour: at least one word, found inside other words too. `phrase` and `all` are unchanged. An `any` search that finds nothing says `substring` would look inside words. A query that relied on `any` finding part of a word now needs `match: "substring"`.
 - **`model_show` with `id` read whole lists up to 25 relationships per predicate and direction (#2320, #2332):** the rest are counted per `predicate → layer` in `relationships.notListed` (with `total` and a message). `detail: "full"` lists every relationship, as it always did; `maxConnections` sets the number at any detail level. A hub with 70 test sketches no longer fills the answer.
@@ -70,6 +74,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - A read with no record says nothing was read or created under that name, names the run's record or a preview's that exists, and gives the call that reads it. The refusals for a taken changeset name say nothing was read, staged or created.
   - A preview's `suggested.updates` and `impacted` counts carry the call that lists them (`preview: true` with `list`), and a read without `preview` says a preview's lists are read with `preview: true`.
   - `contentChanges` is listed in a compact answer (it is for you to check, not a bulk suggestion), and a list an answer shows only as a count says the call that lists all of it, not "the rest from offset 0".
+
+### Removed
+
+- **`spec.cli` is gone from `project_status` (#2256), a breaking change for anything that reads it:** it was a deprecated alias of `spec.bundledSpec`, kept since 0.21.0 (#2143). It never held the CLI's version: read `spec.bundledSpec` for the spec version the running CLI bundles, and `server.version` for the CLI's own.
 
 ## [0.23.0] - 2026-12-21
 

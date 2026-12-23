@@ -13,7 +13,7 @@ import { Command, InvalidArgumentError } from "commander";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { compactJson } from "../mcp/tools/shared.js";
 import { STATUS_LISTS } from "../mcp/tools/project-status-collectors.js";
-import { projectStatusHandler, projectStatusTool, STATUS_TASKS } from "../mcp/tools/project-status.js";
+import { projectStatusHandler, projectStatusTool, STATUS_SECTIONS, STATUS_TASKS } from "../mcp/tools/project-status.js";
 import type { ProjectStatusArgs } from "../mcp/tools/project-status.js";
 import { isJson } from "../utils/globals.js";
 import { CLI_COMMAND_OF_TOOL, NO_CLI_COMMAND, parseInteger, rootPathOf, runChangesetAnalysis, runChecked, withoutUndefined } from "./mcp-command.js";
@@ -26,6 +26,8 @@ export interface ProjectStatusOptions {
   list?: ProjectStatusArgs["list"];
   limit?: number;
   offset?: number;
+  detail?: "compact" | "full";
+  sections?: ProjectStatusArgs["sections"];
 }
 
 /**
@@ -105,6 +107,14 @@ function refusal(error: string, suggestions: string[]): CallToolResult {
   return { isError: true, content: [{ type: "text", text: JSON.stringify({ error, suggestions }) }] };
 }
 
+/** `--sections a,b`: a comma-separated list of the status's section names. */
+function collectStatusSections(value: string, previous: ProjectStatusArgs["sections"]): NonNullable<ProjectStatusArgs["sections"]> {
+  const names = value.split(",").map((name) => name.trim()).filter((name) => name.length > 0);
+  const unknown = names.filter((name) => !(STATUS_SECTIONS as readonly string[]).includes(name));
+  if (unknown.length > 0) throw new InvalidArgumentError(`unknown section ${unknown.join(", ")}. Sections: ${STATUS_SECTIONS.join(", ")}`);
+  return [...(previous ?? []), ...(names as NonNullable<ProjectStatusArgs["sections"]>)];
+}
+
 /** `dr project status`. */
 export async function projectStatusCommand(options: ProjectStatusOptions = {}): Promise<void> {
   const json = options.json === true || isJson();
@@ -114,6 +124,8 @@ export async function projectStatusCommand(options: ProjectStatusOptions = {}): 
     list: options.list,
     limit: options.limit,
     offset: options.offset,
+    detail: options.detail,
+    sections: options.sections,
   };
   await runChangesetAnalysis(async () => {
     if (options.list === undefined && (options.limit !== undefined || options.offset !== undefined)) {
@@ -147,6 +159,11 @@ export function registerProjectCommands(program: Command): void {
       if (!(STATUS_LISTS as readonly string[]).includes(v)) throw new InvalidArgumentError(STATUS_LISTS.join(", "));
       return v;
     })
+    .option("--detail <detail>", "compact (default): lists are counted, not listed; full: each list shows its first entries", (v: string) => {
+      if (v !== "compact" && v !== "full") throw new InvalidArgumentError("compact or full");
+      return v;
+    })
+    .option("--sections <list>", `Only these sections, comma-separated (${STATUS_SECTIONS.join(", ")}), each in full`, collectStatusSections)
     .option("--limit <n>", "With --list: how many entries to return (default 50)", parseInteger(1))
     .option("--offset <n>", "With --list: how many entries to skip (the previous answer's page.nextOffset)", parseInteger(0))
     .option("--json", "Errors as JSON (the answer is JSON either way)")
@@ -162,6 +179,8 @@ Examples:
   $ dr project status                       # Where the project stands, and what to do next
   $ dr project status --task plan           # Planning a change: small drift is information, not the step
   $ dr project status --task review         # Reviewing a change
+  $ dr project status --detail full         # Each list shows its first entries instead of a count
+  $ dr project status --sections codeDrift  # Only the code drift, in full
   $ dr project status --list changedSourceFiles --limit 20`
     )
     .action(async (options: ProjectStatusOptions) => {
