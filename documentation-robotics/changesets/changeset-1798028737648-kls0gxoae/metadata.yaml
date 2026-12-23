@@ -1,0 +1,10 @@
+id: changeset-1798028737648-kls0gxoae
+name: index-state-review-fixes
+description: "Review fixes to the one index rule (PR #2492): codebase_extract's index-first refuses rather than rebuilding with an older analyzer; .cbmignore excuses reverted read files and deleted paths, and nothing once it was written after the index; a failed run counts as superseded only by an index taken after it finished (failureSuperseded), in project_status and codebase_index alike."
+created: 2026-12-23T12:25:37.711Z
+modified: 2026-12-23T12:28:07.191Z
+status: committed
+baseSnapshot: v2:sha256:233cd196e082f382d9bc1fa6b7fff4479d7832d9e94a63acd6b91476a0c55250
+origin:
+  kind: plan
+purpose: plan

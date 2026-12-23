@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798026501372-a4aovk085",
+  "changesetName": "extract-cdef9a7..023bf8d",
+  "gitHead": "023bf8dbc5dfb32a93c5629a9227f0a67aeb5771",
+  "since": "cdef9a76",
+  "base": "cdef9a7697b3144ffa040ddefa69a466bc31f0f9",
+  "layers": null,
+  "writtenAt": "2026-12-23T11:51:54.777Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.installed-analyzer-binary",
+      "file": "cli/src/analyzers/active-analyzer.ts",
+      "symbol": "installedAnalyzerBinary",
+      "name": "installedAnalyzerBinary",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.installed-analyzer",
+      "file": "cli/src/mcp/tools/codebase-shared.ts",
+      "symbol": "installedAnalyzer",
+      "name": "installedAnalyzer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.stale-suggestions",
+      "file": "cli/src/mcp/tools/codebase-shared.ts",
+      "symbol": "staleSuggestions",
+      "name": "staleSuggestions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.index-probe",
+      "file": "cli/src/mcp/tools/codebase-shared.ts",
+      "symbol": "IndexProbe",
+      "name": "IndexProbe",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-index-that-holds-no-code-1345-a-run-that-finishes-done-but-joined-another-processs-says-the-b718403b",
+      "file": "cli/tests/unit/mcp/codebase-tools.test.ts",
+      "symbol": "an index that holds no code (#1345) > a run that finishes done but joined another process's says the index is still stale, with the next call (#2232)",
+      "name": "an index that holds no code (#1345) > a run that finishes done but joined another process's says the index is still stale, with the next call (#2232)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-index-that-holds-no-code-1345-doesnt-count-changes-to-files-cbmignore-leaves-out-unless-bf33e627",
+      "file": "cli/tests/unit/mcp/codebase-tools.test.ts",
+      "symbol": "an index that holds no code (#1345) > doesn't count changes to files .cbmignore leaves out, unless .cbmignore itself changed (#2239)",
+      "name": "an index that holds no code (#1345) > doesn't count changes to files .cbmignore leaves out, unless .cbmignore itself changed (#2239)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-index-that-holds-no-code-1345-names-the-analyzer-binary-dr-runs-and-says-re-indexing-would-c38fc173",
+      "file": "cli/tests/unit/mcp/codebase-tools.test.ts",
+      "symbol": "an index that holds no code (#1345) > names the analyzer binary dr runs, and says re-indexing would downgrade when it is older (#2396)",
+      "name": "an index that holds no code (#1345) > names the analyzer binary dr runs, and says re-indexing would downgrade when it is older (#2396)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-counts-unreferenced-source-files-cbmignore-leaves-out-apart-from-15e6b60d",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > counts unreferenced source files .cbmignore leaves out apart from code to model (#2239)",
+      "name": "project_status > in a git repository > counts unreferenced source files .cbmignore leaves out apart from code to model (#2239)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-keeps-the-index-fresh-after-a-commit-of-edits-it-read-66042467",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > keeps the index fresh after a commit of edits it read uncommitted, and calls nothing uncommitted (#2196)",
+      "name": "project_status > in a git repository > keeps the index fresh after a commit of edits it read uncommitted, and calls nothing uncommitted (#2196)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-keeps-the-index-fresh-after-commits-to-files-cbmignore-leaves-5065a2ff",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > keeps the index fresh after commits to files .cbmignore leaves out, and names them (#2239)",
+      "name": "project_status > in a git repository > keeps the index fresh after commits to files .cbmignore leaves out, and names them (#2239)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-says-an-old-failed-index-run-is-past-when-a-later-index-replaced-9a0047ed",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > says an old failed index run is past when a later index replaced the one it left (#2060)",
+      "name": "project_status > in a git repository > says an old failed index run is past when a later index replaced the one it left (#2060)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

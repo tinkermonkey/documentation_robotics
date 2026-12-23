@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798028776132-v9r6w2nie",
+  "changesetName": "extract-7301a39..0c8f553",
+  "gitHead": "0c8f5537c6a43bbfa9a27589a9c9578d04e02bbc",
+  "since": "7301a393",
+  "base": "7301a3934f47101bc8810a1ec8a93d5627e63ea8",
+  "layers": null,
+  "writtenAt": "2026-12-23T12:27:23.767Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.failure-superseded",
+      "file": "cli/src/analyzers/index-job.ts",
+      "symbol": "failureSuperseded",
+      "name": "failureSuperseded",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.failure-superseded-2060-is-true-only-for-an-index-taken-after-the-failed-run-finished",
+      "file": "cli/tests/unit/analyzers/index-job.test.ts",
+      "symbol": "failureSuperseded (#2060) > is true only for an index taken after the failed run finished",
+      "name": "failureSuperseded (#2060) > is true only for an index taken after the failed run finished",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

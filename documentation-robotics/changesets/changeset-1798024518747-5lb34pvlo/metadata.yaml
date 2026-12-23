@@ -1,0 +1,19 @@
+id: changeset-1798024518747-5lb34pvlo
+name: index-state-read-as-it-is
+description: |-
+  The code index's state (job, freshness, head commit, ignore rules) is judged in one place, `judgeIndex` in `codebase-shared.ts`, and every tool reads it from there; where the tool can't tell whether the index is current it says so and names the call that settles it (#2060, #2196, #2232, #2239, #2396; workstream "Index and drift state read as it is" of 0.24.0).
+
+  **In scope:**
+  - `judgeIndex` / `indexProbe`: changes to files `.cbmignore` leaves out of the index don't make it stale (counted apart as `ignoredChanges`); a file the index read uncommitted and that was then committed unchanged isn't stale; a file that is clean now isn't called an uncommitted change.
+  - Analyzer version: the reason names the analyzer binary this dr resolves (path and version), and when the index is newer than it, says re-indexing would rebuild it with the older one (`installedAnalyzerBinary`).
+  - Joined run: `codebase_index` says the job is done but the index still stale, with the next call (no third retry).
+  - `project_status`: `indexing` says when a later index replaced the one a failed run left; `codeDrift.unreferenced` counts `.cbmignore`d files apart.
+
+  **Done when:** the five issues' scenarios have tests, and the answers name the real state.
+created: 2026-12-23T11:15:18.809Z
+modified: 2026-12-23T11:53:28.418Z
+status: committed
+baseSnapshot: v2:sha256:d1b5e84618416a23188c6c085f7ba996f5986d289d2ccd7ea0381a3300a366d9
+origin:
+  kind: plan
+purpose: plan

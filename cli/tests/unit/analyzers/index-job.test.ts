@@ -427,3 +427,17 @@ describe("review fixes", () => {
     expect(job?.error).toContain("exited without finishing");
   });
 });
+
+describe("failureSuperseded (#2060)", () => {
+  it("is true only for an index taken after the failed run finished", async () => {
+    const { failureSuperseded } = await import("../../../src/analyzers/index-job.js");
+    const job = { state: "failed" as const, finishedAt: "2026-12-01T10:00:05.000Z" };
+    expect(failureSuperseded(job, "2026-12-01T10:01:00.000Z")).toBe(true);
+    // Written by the failed run itself, before it failed.
+    expect(failureSuperseded(job, "2026-12-01T10:00:02.000Z")).toBe(false);
+    // A run whose end is unknown, a run that didn't fail, or no index: never.
+    expect(failureSuperseded({ state: "failed", finishedAt: null }, "2026-12-01T10:01:00.000Z")).toBe(false);
+    expect(failureSuperseded({ state: "done", finishedAt: job.finishedAt }, "2026-12-01T10:01:00.000Z")).toBe(false);
+    expect(failureSuperseded(job, undefined)).toBe(false);
+  });
+});

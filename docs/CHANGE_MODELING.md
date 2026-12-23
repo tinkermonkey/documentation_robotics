@@ -503,14 +503,22 @@ says how to ask for the other.
   when none is active, the first with an index, and it says so). Its `status` follows the one
   freshness rule the codebase tools share (`judgeIndex` in `cli/src/mcp/tools/codebase-shared.ts`):
   `stale` when commits since the indexed commit changed source files (`changedSinceIndex`); commits
-  that touch only `documentation-robotics/`, `.dr/` or non-source files don't count.
+  that touch only `documentation-robotics/`, `.dr/` or non-source files don't count, and neither do
+  files `.cbmignore` leaves out of the index (`ignoredChanges`, the first ten, with
+  `ignoredChangesCount`), unless `.cbmignore` itself changed. Files the index read uncommitted and
+  that were then committed as it read them don't count either. A file it read uncommitted that is
+  clean now but no longer holds what it read (reverted, or committed differently) makes it `stale`
+  (`changedSinceRead`). So does an index built by another analyzer version than the one this dr
+  runs (`analyzerMismatch`: both versions, the binary's path, and `installedIsOlder` when
+  re-indexing would rebuild it with an older analyzer).
   `fresh-with-uncommitted-edits` when the uncommitted source files differ from what the index
   read (`uncommittedEdits`): `codebase_index` records them, with content hashes, as each run starts
-  (`.dr/analyzers/<analyzer>/index-worktree.json`), so an edit, delete, rename or revert since then
+  (`.dr/analyzers/<analyzer>/index-worktree.json`), so an edit, delete or rename since then
   shows. For an index without that record, every uncommitted delete and renamed-away path counts,
   plus files written after the index time (the time the run started); an mtime in the future is
   ignored. Vendored and built code doesn't count. `fresh` otherwise, `unknown` without git or without the codebase root,
-  `absent` with no index.
+  `absent` with no index. When the last `codebase_index` run failed but a later index replaced the
+  one it left, `indexing` says so (`supersededBy`, with a `note`): the failure is past.
 - `codeDrift`: the commit drift is counted from (`countedFrom`), the commits since that changed
   code, and the files changed since that elements reference as source files, committed or not
   (`referencedFilesChanged`, the first of them in `changedSourceFiles`). `countedFrom` is the code
@@ -518,7 +526,8 @@ says how to ask for the other.
   repository has it, so code that merged between the extraction and the model's own commit
   (`modelCommit`) counts; `rule` says which rule applies in a sentence. Changed files that no
   element references can't show as drift: `unreferenced` counts them, the source files and the new
-  ones among them. `landedSince` names the changesets landed after the as-built landing, none of
+  ones among them; source files `.cbmignore` leaves out of the index are counted apart (`cbmignored`)
+  and are in neither source-file count. `landedSince` names the changesets landed after the as-built landing, none of
   which moved the baseline. When the code commit the landing read is not in the repository (a
   shallow clone, a branch never fetched, a commit squashed away), or a shallow clone's history
   stops at the commit the count would start from, the status is `drift` if changed files are seen
