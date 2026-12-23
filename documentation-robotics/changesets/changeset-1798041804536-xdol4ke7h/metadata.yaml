@@ -1,0 +1,15 @@
+id: changeset-1798041804536-xdol4ke7h
+name: 2189-reject-call-reads-back-every-method
+description: |-
+  The review fix to the #2189 reject call: `rejectRoutesCallFor` offers only routes `parseRouteReference` reads back, and the parser reads routes registered for every method (ANY, ALL).
+
+  **In scope:** a test sketch for the new case and the link from `application.applicationfunction.reject-routes-call-for` to `application.applicationfunction.parse-route-reference`.
+
+  **Done when:** `codebase_extract` since the base leaves no card undecided.
+created: 2026-12-23T16:03:24.619Z
+modified: 2026-12-23T16:03:52.991Z
+status: committed
+baseSnapshot: v2:sha256:9bb6a5a0c278aacf1265f0d7f728b2f4ba5a9bcfe5557ebc7511b604c85b61fc
+origin:
+  kind: plan
+purpose: plan

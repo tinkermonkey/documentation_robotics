@@ -34951,6 +34951,11 @@
   targetLayer: motivation
   category: structural
 - source: application.applicationfunction.reject-routes-call-for
+  target: application.applicationfunction.parse-route-reference
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.reject-routes-call-for
   target: application.applicationfunction.route-reference
   predicate: depends-on
   layer: application
@@ -101142,6 +101147,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-names-a-route-that-the-d5d06941
+  target: application.applicationfunction.reject-routes-call-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-offers-a-route-registered-88e59c8b
   target: application.applicationfunction.reject-routes-call-for
   predicate: tests
   layer: testing
