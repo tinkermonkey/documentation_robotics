@@ -1,0 +1,14 @@
+id: changeset-1798056499946-w2g467k08
+name: as-built-2537
+description: "As-built record of the #2537 build: download-viewer.sh extracts in a private mktemp folder, check-build-outputs.js ends every build script, and the two test files that cover them."
+created: 2026-12-23T20:08:20.017Z
+modified: 2026-12-23T20:12:02.053Z
+status: recorded
+baseSnapshot: v2:sha256:01e016af797db597d9d3b90b74c25eba12a1a74d8374f3c5aa0d8f4ed6e53503
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798056269211-2h1zbescw
+scope:
+  since: main
+  codeCommit: e21650fe5647c25bbd2bead96abef65c4dfeed43
