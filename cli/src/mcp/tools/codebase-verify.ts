@@ -15,14 +15,21 @@
  */
 
 import { z } from "zod";
-import { limitArgument } from "../argument-vocabulary.js";
+import { limitArgument, sectionsArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { splitVerifyLayers, VERIFIABLE_LAYERS } from "../../analyzers/active-analyzer.js";
 import { apiLayerReport } from "../../analyzers/verify-engine.js";
 import { suggestionDriftFor } from "../../analyzers/suggestion-drift.js";
 import { findApiClientCandidates } from "../../analyzers/cards/api-client-candidates.js";
 import { readCodebaseFiles } from "../../analyzers/codebase-files.js";
-import { checkConsumedApis, type CheckedElement } from "../../analyzers/consumed-api-check.js";
+import {
+  checkConsumedApis,
+  countConsumedApis,
+  groupConsumedApis,
+  CONSUMED_APIS_NOTE,
+  type CheckedElement,
+  type ConsumedApiCheck,
+} from "../../analyzers/consumed-api-check.js";
 import type { LayerVerifyEntry, LayerVerifyReport } from "../../analyzers/types.js";
 import { PagedLists, type MultiListPage, type PageArgs } from "../../core/list-page.js";
 import { compactJson, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
@@ -56,6 +63,36 @@ export const VERIFY_MIN_PAGE_SIZE = 10;
 /** The most entries per list a default page holds, however small they are. */
 export const VERIFY_MAX_PAGE_SIZE = 1_000;
 
+/**
+ * The lists of a result, by the name `page.totals` gives them under a layer (`testing.relationships.tests_to_check`
+ * is `relationships.tests_to_check` of the testing layer; `api.matched` is the top-level `matched`). `sections` takes
+ * these names: the same list of every layer asked for. `consumedApis` is the consumed-APIs block's findings, grouped.
+ */
+export const VERIFY_SECTIONS = [
+  "matched",
+  "in_graph_only",
+  "in_model_only",
+  "not_indexed",
+  "ignored",
+  "suggested_to_check_groups",
+  "not_checked",
+  "relationships.matched",
+  "relationships.in_graph_only",
+  "relationships.tests_to_check",
+  "relationships.inferred_to_check",
+  "consumedApis",
+] as const;
+
+/** The section a list belongs to: a not-checked group's ids (`not_checked[0].ids`) are the `not_checked` section. */
+export const sectionOfList = (name: string): string => name.replace(/^not_checked\[\d+\]\.ids$/, "not_checked");
+
+/** Which lists carry entries when `sections` is given; undefined when it is not (every list does). */
+export function sectionIncluder(sections: readonly string[] | undefined): ((name: string) => boolean) | undefined {
+  if (!sections || sections.length === 0) return undefined;
+  const wanted = new Set(sections);
+  return (name) => wanted.has(sectionOfList(name));
+}
+
 const inputSchema = {
   layers: z
     .array(z.string())
@@ -73,6 +110,12 @@ const inputSchema = {
       "Return only the summary: each layer's status, coverage and summary counts, page.totals (every list's true length), interpret and scope, with no entries. " +
         "Read it first on a large model, then call again with layers: [one layer] for that layer's entries."
     ),
+  sections: sectionsArgument(
+    VERIFY_SECTIONS,
+    "Only these lists carry entries (default: every list): the others are counted in page.totals and left empty, so `limit` applies to the lists you asked for and fits the size budget with room. " +
+      "A section is the same list of every layer asked for (testing's relationships.in_graph_only, and the api layer's, are both `relationships.in_graph_only`; narrow with layers). " +
+      "consumedApis lists the consumed-API findings grouped per element; without it the answer holds only their counts."
+  ),
   offset: z
     .number()
     .int()
@@ -158,8 +201,8 @@ type PagedLayer = Omit<LayerVerifyReport, "buckets"> & { buckets: Record<string,
  * are over the whole layer. One window applies to every list, so one call returns the next page of
  * each.
  */
-export function pageLayerReport(layer: LayerVerifyReport, args: PageArgs): { layer: PagedLayer; pager: PagedLists } {
-  const pager = new PagedLists(args, VERIFY_PAGE_SIZE);
+export function pageLayerReport(layer: LayerVerifyReport, args: PageArgs, include?: (name: string) => boolean): { layer: PagedLayer; pager: PagedLists } {
+  const pager = new PagedLists(args, VERIFY_PAGE_SIZE, include);
   // An entry whose symbol is its name (a test case's title) says it once: on a layer of thousands
   // that is a third of the page.
   const lean = (entries: LayerVerifyEntry[]) =>
@@ -223,7 +266,7 @@ export function layerForResult(paged: PagedLayer): Record<string, unknown> {
  * `summary`, for one layer at a time.
  */
 export function summaryOf(result: Record<string, any>): Record<string, unknown> {
-  const { buckets: _buckets, more: _more, limitReduced: _reduced, page, layers, hints: _hints, acceptedGaps, model_delete: _delete, ...rest } = result;
+  const { buckets: _buckets, more: _more, limitReduced: _reduced, page, layers, hints: _hints, acceptedGaps, consumedApis, model_delete: _delete, ...rest } = result;
   return {
     ...rest,
     page: { totals: page.totals },
@@ -235,6 +278,7 @@ export function summaryOf(result: Record<string, any>): Record<string, unknown> 
           }),
         }
       : {}),
+    ...(consumedApis ? { consumedApis: (({ items: _items, ...counts }) => counts)(consumedApis) } : {}),
     ...(acceptedGaps ? { acceptedGaps: { contradictedCount: acceptedGaps.contradicted.length, note: acceptedGaps.note } } : {}),
     more: "This is the summary: page.totals gives every list's true length. For entries call codebase_verify again without summary, with layers: [one layer] and limit.",
   };
@@ -255,6 +299,8 @@ async function consumedApisOf(model: Model, sources: ReturnType<typeof readCodeb
       const kind = (e.attributes as Record<string, unknown> | undefined)?.type;
       elements.push({
         id: e.id,
+        ...(e.path ? { path: e.path } : {}),
+        ...(e.name ? { name: e.name } : {}),
         layer: layerName,
         type: e.type,
         ...(typeof kind === "string" ? { kind } : {}),
@@ -263,6 +309,65 @@ async function consumedApisOf(model: Model, sources: ReturnType<typeof readCodeb
     }
   }
   return checkConsumedApis(candidates, elements, model.relationships.getAll());
+}
+
+/**
+ * What an answer says when `limit` was lowered to fit the size target (#2197): the limit asked for, the one
+ * used, the lists that hold the bytes (the longest, by their true length) and the calls that read one of
+ * them whole. `page.limit` is the one used; `page.limitAsked` is the one asked for.
+ */
+export function limitReduced(
+  asked: number,
+  used: number,
+  page: { totals: Record<string, number>; nextOffset?: number },
+  layers: readonly string[] | undefined,
+  include?: (name: string) => boolean
+): { limitReduced: string; limitAsked: number } {
+  // A list `sections` left out holds no entries on this page: it is not why the limit was lowered.
+  const longest = Object.entries(page.totals)
+    .filter(([key, n]) => n > used && (include?.(key.slice(key.indexOf(".") + 1)) ?? true))
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3);
+  const call = (key: string) => {
+    const dot = key.indexOf(".");
+    const layer = key.slice(0, dot);
+    return `codebase_verify ${JSON.stringify({ layers: layer === "api" && layers ? layers : [layer], sections: [sectionOfList(key.slice(dot + 1))], limit: asked })}`;
+  };
+  return {
+    limitAsked: asked,
+    limitReduced:
+      `limit ${asked} would have made this result larger than about ${Math.round(VERIFY_SIZE_TARGET / 1000)} KB, so each list holds ${used}, not ${asked}.` +
+      (longest.length > 0 ? ` The longest lists: ${longest.map(([name, n]) => `${name} (${n})`).join(", ")}. To read one at limit ${asked}: ${call(longest[0][0])}.` : "") +
+      ` Or call again with offset: ${page.nextOffset ?? 0} for the next page of every list, or with summary: true for counts per layer and status only.`,
+  };
+}
+
+/** The call that lists the consumed-APIs findings, grouped per element. */
+export function consumedApisCall(layers: readonly string[] | undefined): string {
+  return `codebase_verify ${JSON.stringify({ ...(layers && layers.length > 0 ? { layers } : {}), sections: ["consumedApis"] })}`;
+}
+
+/**
+ * The consumed-APIs block of an answer (#2056, #2422). Counts only, with the call that lists them (the
+ * compact-answer form: a model that has a client per environment variable listed 37 findings in every
+ * call, whatever layer was asked for); the grouped findings, paged with the other lists, when `sections`
+ * names consumedApis.
+ */
+export function consumedApisSection(
+  check: ConsumedApiCheck | undefined,
+  options: { listed: boolean; layers: readonly string[] | undefined; list: <T>(name: string, all: readonly T[]) => T[] }
+): Record<string, unknown> | undefined {
+  if (!check) return undefined;
+  const counts = countConsumedApis(check);
+  const head = { total: counts.findings, groups: counts.groups, elements: counts.elements, byKind: counts.byKind };
+  if (!options.listed) {
+    return {
+      ...head,
+      note: "Leads to check against the code, never drift.",
+      more: `None of the ${counts.findings} findings (${counts.groups} grouped per element) are listed here: ${consumedApisCall(options.layers)} lists them.`,
+    };
+  }
+  return { ...head, note: CONSUMED_APIS_NOTE, items: options.list("consumedApis", groupConsumedApis(check.findings)) };
 }
 
 export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
@@ -304,7 +409,11 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
       const routesInCode = report.summary.total_graph_entries - report.buckets.matched.filter((m) => m.declared_in).length - report.buckets.in_graph_only.filter((g) => g.declared_in).length;
       const acceptedGaps = await acceptedGapsInRoutes(model, report.buckets.matched);
       // What the cascade suggested then and now (two recorded snapshots), or why it can't say: leads, never gaps.
-      const consumedApis = await consumedApisOf(model, (deps.codebaseFiles ?? readCodebaseFiles)(codebaseRoot));
+      // Only the findings' counts (and the call that lists them) by default; the code is read when the api layer is asked for or the findings are (#2056).
+      const consumedListed = args.sections?.includes("consumedApis") ?? false;
+      const consumedRead = verifiable.includes("api") || consumedListed;
+      const consumedCheck = consumedRead ? await consumedApisOf(model, (deps.codebaseFiles ?? readCodebaseFiles)(codebaseRoot)) : undefined;
+      const include = sectionIncluder(args.sections);
       const suggestionDrift = await suggestionDriftFor(projectRoot, analyzer, args.limit ? { limit: args.limit } : {});
       const apiVerified = verifiable.includes("api") && !failed.has("api");
       // Each layer's result first: in step, drifted, or not checked. A layer whose check failed,
@@ -313,8 +422,8 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
       const layers = report.layers ?? (apiVerified ? [apiLayerReport(report)] : []);
       // Every list is a page (limit, offset); what is not whole is named, with the call for the rest.
       const pageAt = (pageArgs: PageArgs) => {
-        const paged = layers.map((l) => pageLayerReport(l, pageArgs));
-        const top = new PagedLists(pageArgs, VERIFY_PAGE_SIZE);
+        const paged = layers.map((l) => pageLayerReport(l, pageArgs, include));
+        const top = new PagedLists(pageArgs, VERIFY_PAGE_SIZE, include);
         // The top-level buckets are the API layer's lists, on the same page.
         const buckets = {
           ...report.buckets,
@@ -339,31 +448,47 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
       const compose = (limit: number) => {
         const page = pageAt({ limit, offset: args.offset });
         const { paged, top, buckets } = page;
+        // The consumed-APIs findings page with the other lists when asked for; otherwise their counts.
+        const consumedApis = consumedRead
+          ? consumedApisSection(consumedCheck, { listed: consumedListed, layers: args.layers, list: (name, all) => top.list(name, all) })
+          : { notChecked: `layers leaves out the api layer, so the code's API clients were not read: ${consumedApisCall(args.layers)} reads them.` };
+        const consumedShort = top.pages["consumedApis"];
         const apiDelete = modelDeleteCallFor(buckets.in_model_only);
         const shortened = paged.filter((p) => Object.keys(p.pager.pages).length > 0);
-        const nextOffset = shortened.some((p) => p.pager.nextOffset !== undefined) ? top.offset + top.limit : undefined;
+        const nextOffset = shortened.some((p) => p.pager.nextOffset !== undefined) || consumedShort?.nextOffset !== undefined ? top.offset + top.limit : undefined;
         // The multi-list page: one offset pages every list, and totals holds each list's true length
         // (the top-level buckets as `api.<list>`, each layer's as `<layer>.<list>`).
         const totals: Record<string, number> = {};
         for (const [name, n] of Object.entries(top.totals)) totals[`api.${name}`] = n;
         for (const p of paged) for (const [name, n] of Object.entries(p.pager.totals)) totals[`${p.layer.layer}.${name}`] = n;
-        const pageInfo = { limit: top.limit, offset: top.offset, totals, ...(nextOffset !== undefined ? { nextOffset } : {}) };
+        const pageInfo = {
+          limit: top.limit,
+          offset: top.offset,
+          totals,
+          ...(args.sections?.length ? { sections: args.sections } : {}),
+          ...(nextOffset !== undefined ? { nextOffset } : {}),
+        };
         const more =
-          shortened.length > 0
+          shortened.length > 0 || consumedShort
             ? (
                   `Lists are pages of ${top.limit} entries from ${top.offset}` +
                   (args.limit === undefined ? ` (sized to keep this result near ${Math.round(VERIFY_SIZE_TARGET / 1000)} KB)` : "") +
                   "; statuses, coverage and summary counts are over everything. " +
-                  `Not whole here: ${shortened.map((p) => `${p.layer.layer} (${p.pager.describe()})`).join("; ")}. ` +
+                  `Not whole here: ${[
+                    ...shortened.map((p) => `${p.layer.layer} (${p.pager.describe()})`),
+                    ...(consumedShort ? [`consumedApis (${consumedShort.returned} of ${consumedShort.total} groups)`] : []),
+                  ].join("; ")}. ` +
                   (nextOffset !== undefined
                     ? `For the next page call codebase_verify again with the same arguments and offset: ${nextOffset}` +
                       (args.limit === undefined
                         ? ` (later pages hold more, since the short lists are done; about ${Math.ceil(
-                            Math.max(...shortened.flatMap((p) => Object.values(p.pager.pages).map((g) => g.total - (g.offset + g.returned)))) /
-                              Math.max(top.limit, 1)
+                            Math.max(
+                              1,
+                              ...[...shortened.flatMap((p) => Object.values(p.pager.pages)), ...(consumedShort ? [consumedShort] : [])].map((g) => g.total - (g.offset + g.returned))
+                            ) / Math.max(top.limit, 1)
                           )} calls at this size at most)`
                         : "") +
-                      (shortened.length < paged.length
+                      (shortened.length > 0 && shortened.length < paged.length
                         ? ` (layers: ${JSON.stringify(shortened.filter((p) => p.pager.nextOffset !== undefined).map((p) => p.layer.layer))} is enough)`
                         : "") +
                       "; limit takes any size, for more at once."
@@ -426,15 +551,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
         args.limit === undefined ? fitting(VERIFY_MAX_PAGE_SIZE, VERIFY_MIN_PAGE_SIZE) : fitting(args.limit, 1);
       const result = compose(limit);
       // Short objects on one line: a long list is the bulk of the result.
-      return jsonResult(
-        args.limit !== undefined && limit < args.limit
-          ? {
-              ...result,
-              limitReduced: `limit ${args.limit} would have made this result larger than about ${Math.round(VERIFY_SIZE_TARGET / 1000)} KB, so each list holds ${limit}. Call again with offset: ${result.page.nextOffset ?? 0} for the next page, or with summary: true for counts per layer and status only.`,
-            }
-          : result,
-        { compact: true }
-      );
+      return jsonResult(args.limit !== undefined && limit < args.limit ? { ...result, ...limitReduced(args.limit, limit, result.page, args.layers, include) } : result, { compact: true });
     });
   };
 }
@@ -488,14 +605,14 @@ export const codebaseVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "elements (system software sourced to a dependency manifest against what it lists); test cases and their tests " +
     "relationships against the testing layer. layers (default all of api, data-store, technology, testing) picks which. " +
     "Every answer carries `interpret`: what each list is, where it came from (a symbol a Tier 0 rule suggests is an element is under suggested_to_check, with suggested_by naming the rule: never a gap or drift), that the judgement is yours, and how to start. " +
-    "consumedApis (when present) lists where the model leaves an API the code calls unlinked: a client the model lacks, a client element that reaches no operation or external component, an operation of an API description the code holds that nothing reaches, each with what to check: leads, never drift. suggestionDrift compares what the cascade suggested for each symbol at the last two full `dr analyzer classify` runs (state: compared, with the symbols whose suggestion moved, new and gone, and basis: what differs besides the code), or not_checked with why: a lead to read in the code, never drift or a gap, and not_checked never means no drift. "+
+    "consumedApis (when present) counts where the model leaves an API the code calls unlinked: a client the model lacks, a client element that reaches no operation or external component, an operation of an API description the code holds that nothing reaches: leads, never drift. It carries the counts and the call that lists them; sections: [\"consumedApis\"] lists the findings grouped per element (named by dotted id), each with what to check, paged with limit and offset. It is read only when layers includes api (or sections names it). sections: [...] gives entries for only the lists named (the others stay counted in page.totals): one list at the limit you ask for. suggestionDrift compares what the cascade suggested for each symbol at the last two full `dr analyzer classify` runs (state: compared, with the symbols whose suggestion moved, new and gone, and basis: what differs besides the code), or not_checked with why: a lead to read in the code, never drift or a gap, and not_checked never means no drift. "+
     "The comparison is evidence, not a verdict: you read the code behind what it lists, and what it can't see or confirm is yours to check, never counted as drift. " +
     "Read status first: each layer is in_step (compared, nothing differs), drifted, or not_checked (nothing could be " +
     "compared: never read that as in step), with its coverage (model elements, how many were checked). Each layer under " +
     "layers has buckets: matched, in_graph_only (in the code, not the model), suggested_to_check (when a rule suggests a symbol is an element the model lacks), in_model_only (in the model, not found in the " +
     "code: read the code to confirm it is drift, each with its reason) and not_indexed (a parse gap, not drift), a not_checked list by reason with what " +
     "would make each group checkable, and a summary; the top-level buckets are the API layer's. Every list is a page: " +
-    "limit entries (default: as many as fit about 40 KB; a limit is a ceiling, lowered when it would make the result larger, and limitReduced says so) from offset; summary: true returns only each layer's status, coverage, counts and page.totals, no entries (read it first on a large model, then ask for one layer). Statuses, coverage and counts are always over everything; " +
+    "limit entries (default: as many as fit about 40 KB; a limit is a ceiling, lowered when it would make the result larger, and limitReduced says so, with limitAsked, the longest lists and the call that reads one of them at the limit asked) from offset; summary: true returns only each layer's status, coverage, counts and page.totals, no entries (read it first on a large model, then ask for one layer). Statuses, coverage and counts are always over everything; " +
     "page.totals gives every list's true length (and each layer's page its own), page.nextOffset is the next offset (absent on the last page), and more " +
     "names the call for the next page. Symbols " +
     "codebase_extract recorded as not elements (reject) are left out of in_graph_only and listed under ignored; rejections " +

@@ -64,13 +64,22 @@ export class PagedLists {
   /** Every list's true length, by name, whole or not. */
   readonly totals: Record<string, number> = {};
 
+  /**
+   * @param include which lists carry entries: a list it refuses is counted in `totals` and comes back
+   *   empty, and it is not a page that stopped short (no `nextOffset` for it).
+   */
   constructor(
     private readonly args: PageArgs,
-    private readonly defaultLimit: number
+    private readonly defaultLimit: number,
+    private readonly include?: (name: string) => boolean
   ) {}
 
   /** The page of `all`, recorded under `name` when it is not the whole list. */
   list<T>(name: string, all: readonly T[]): T[] {
+    if (this.include && !this.include(name)) {
+      this.totals[name] = all.length;
+      return [];
+    }
     const { items, page } = pageOf(all, this.args, this.defaultLimit);
     this.totals[name] = all.length;
     if (!isWhole(page)) this.pages[name] = page;

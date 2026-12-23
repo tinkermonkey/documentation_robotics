@@ -71,8 +71,9 @@ For each layer it covers (api, data-store, technology, testing) it says:
 - `in_step` (compared, nothing differs), `drifted`, or `not_checked`. `not_checked` is **not** "fine":
   nothing could be compared.
 - `in_graph_only`: in the code, not in the model. A possible gap.
+  Every list is a page: `limitReduced` says when `limit` was lowered to fit the answer and gives the call that reads the longest list at the limit you asked; `sections: ["in_graph_only"]` (or any one list) gives entries for that list only.
 - `in_model_only`: in the model, not found in the code. Possible drift.
-- `consumedApis` (when present): where the model leaves an API the code calls unlinked. An
+- `consumedApis` (when present): where the model leaves an API the code calls unlinked. The answer holds its counts and the call that lists them (`sections: ["consumedApis"]`, grouped per element). An
   `unmodelled-client` is a client the code has and the model doesn't; an `unlinked-client` is an
   element sourced to one that reaches no `api.operation` and no external application component; an
   `unreached-operation` is an operation of an API description the code holds that no element is
