@@ -4,7 +4,7 @@
  * changeset_overlaps reads the plans changeset_create lists, other worktrees included (#2409).
  */
 
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it as bunIt } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -28,20 +28,22 @@ import {
   centralFarm,
   fakeFind,
   git,
-  type CentralFarm
-} from "./central-farm-fixture.js";
+  type CentralFarm, FARM_TEST_TIMEOUT_MS } from "./central-farm-fixture.js";
+
+/** Each test sets up a farm, worktrees or hundreds of checkouts: its timeout fits that setup, not bun's 5 s default (#2562). */
+const it = (name: string, run: () => unknown) => bunIt(name, run as () => Promise<unknown>, FARM_TEST_TIMEOUT_MS);
 
 let farm: CentralFarm;
 
 beforeEach(async () => {
   clearModelCache();
   farm = await centralFarm("Sibling Plans As They Are");
-});
+}, FARM_TEST_TIMEOUT_MS);
 
 afterEach(async () => {
   clearModelCache();
   await farm.cleanup();
-});
+}, FARM_TEST_TIMEOUT_MS);
 
 const parsed = (result: any) => JSON.parse(result.content[0].text);
 const plan = (name: string, extra: Record<string, unknown> = {}) => ({

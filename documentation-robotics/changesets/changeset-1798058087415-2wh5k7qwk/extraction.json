@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798058087415-2wh5k7qwk",
+  "changesetName": "extract-35fff05..ff6ae0e",
+  "gitHead": "ff6ae0e44b99b6330b25ae0948ece0aa69429fa9",
+  "since": "35fff05a",
+  "base": "35fff05a62a5ebdffdb2f70e403fad71bab5dc98",
+  "layers": null,
+  "writtenAt": "2026-12-23T20:34:49.894Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.entry-bytes",
+      "file": "cli/src/mcp/tools/project-status.ts",
+      "symbol": "entryBytes",
+      "name": "entryBytes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.fitted-file-entry",
+      "file": "cli/src/mcp/tools/project-status.ts",
+      "symbol": "fittedFileEntry",
+      "name": "fittedFileEntry",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-fits-a-changed-file-whose-elements-alone-pass-a-45296c54",
+      "file": "cli/tests/unit/mcp/project-status-answer-size.test.ts",
+      "symbol": "project_status for a root with no model (#1980, #1996) > fits a changed file whose elements alone pass a page: the first that fit, the true count, and the call for every one",
+      "name": "project_status for a root with no model (#1980, #1996) > fits a changed file whose elements alone pass a page: the first that fit, the true count, and the call for every one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-pages-by-bytes-a-page-fits-the-compact-budget-37b759ef",
+      "file": "cli/tests/unit/mcp/project-status-answer-size.test.ts",
+      "symbol": "project_status for a root with no model (#1980, #1996) > pages by bytes: a page fits the compact budget, ends in the exact next call with the caller's own arguments, and the pages are the whole list",
+      "name": "project_status for a root with no model (#1980, #1996) > pages by bytes: a page fits the compact budget, ends in the exact next call with the caller's own arguments, and the pages are the whole list",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-takes-a-limit-as-given-never-cut-by-the-byte-1c0b54f4",
+      "file": "cli/tests/unit/mcp/project-status-answer-size.test.ts",
+      "symbol": "project_status for a root with no model (#1980, #1996) > takes a limit as given, never cut by the byte budget",
+      "name": "project_status for a root with no model (#1980, #1996) > takes a limit as given, never cut by the byte budget",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.entry-bytes::depends-on::application.applicationfunction.compact-json",
+    "application.applicationfunction.fitted-file-entry::depends-on::application.applicationfunction.entry-bytes",
+    "testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-fits-a-changed-file-whose-elements-alone-pass-a-45296c54::tests::application.applicationfunction.fitted-file-entry",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.model-validate-handler"
+  ],
+  "suggestedDeletes": []
+}

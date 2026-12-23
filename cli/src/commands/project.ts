@@ -173,7 +173,7 @@ export function registerProjectCommands(program: Command): void {
       return v;
     })
     .option("--sections <list>", `Only these sections, comma-separated (${STATUS_SECTIONS.join(", ")}), each in full`, collectStatusSections)
-    .option("--limit <n>", "With --list: how many entries to return (default 50)", parseInteger(1))
+    .option("--limit <n>", "With --list: how many entries to return (default: as many as fit 15 KB)", parseInteger(1))
     .option("--offset <n>", "With --list: how many entries to skip (the previous answer's page.nextOffset)", parseInteger(0))
     .option("--json", "Errors as JSON (the answer is JSON either way)")
     .addHelpText(

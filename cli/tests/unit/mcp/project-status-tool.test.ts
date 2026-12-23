@@ -1285,7 +1285,7 @@ describe("project_status", () => {
         expect(next.page.total).toBe(17);
         seen.push(...next.items.map((f: any) => f.file));
         if (next.page.nextOffset !== undefined) {
-          expect(next.more).toContain(`list: "changedSourceFiles", offset: ${next.page.nextOffset}, limit: 7`);
+          expect(next.more).toContain(`next page: project_status {"rootPath":"${rootPath}","list":"changedSourceFiles","limit":7,"offset":${next.page.nextOffset}}`);
         }
         offset = next.page.nextOffset;
       }

@@ -33685,6 +33685,16 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.project-status-list
+  target: application.applicationfunction.entry-bytes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.project-status-list
+  target: application.applicationfunction.fitted-file-entry
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.project-status-list
   target: application.applicationfunction.get-error-message
   predicate: depends-on
   layer: application
@@ -92731,8 +92741,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-fits-a-changed-file-whose-elements-alone-pass-a-45296c54
+  target: application.applicationfunction.fitted-file-entry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-names-the-nearest-few-checkouts-once-counts-the-5aebc6fd
   target: application.applicationfunction.project-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-pages-by-bytes-a-page-fits-the-compact-budget-37b759ef
+  target: application.applicationfunction.project-status-list
   predicate: tests
   layer: testing
   targetLayer: application
@@ -92756,6 +92778,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-says-so-when-no-checkout-with-a-model-is-bc2249a2
+  target: application.applicationfunction.project-status-list
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-for-a-root-with-no-model-1980-1996-takes-a-limit-as-given-never-cut-by-the-byte-1c0b54f4
   target: application.applicationfunction.project-status-list
   predicate: tests
   layer: testing

@@ -75,6 +75,11 @@ export interface ContractCall {
   writes?: true;
   /** No compact call beside it: the arguments name a mode the detail level doesn't shape (a `list`). */
   noCompact?: true;
+  /**
+   * The call's answer is a page, sized to the compact budget whatever its detail (a `list` that
+   * pages by bytes): held to it, not to the default budget.
+   */
+  pagedToCompact?: true;
 }
 
 /** A call's name, as the allowlist and failures give it. */
@@ -95,10 +100,37 @@ export const CONTRACT_CALLS: ContractCall[] = [
   { tool: "project_status", args: ({ root }) => ({ rootPath: root }) },
   {
     tool: "project_status",
-    label: "siblingPlans",
-    noCompact: true,
-    args: ({ root }) => ({ rootPath: root, list: "siblingPlans" })
+    label: "plan",
+    args: ({ root }) => ({ rootPath: root, task: "plan" })
   },
+  {
+    tool: "project_status",
+    label: "plan full",
+    noCompact: true,
+    args: ({ root }) => ({ rootPath: root, task: "plan", detail: "full" })
+  },
+  // The status's lists, each a page sized to the compact budget.
+  ...(
+    [
+      "stagedChangesets",
+      "changedSourceFiles",
+      "uncommittedSourceFiles",
+      "unreferencedFiles",
+      "landedSince",
+      "changedSinceIndex",
+      "uncommittedEdits",
+      "otherCheckouts",
+      "siblingPlans"
+    ] as const
+  ).map(
+    (list): ContractCall => ({
+      tool: "project_status",
+      label: list,
+      noCompact: true,
+      pagedToCompact: true,
+      args: ({ root }) => ({ rootPath: root, list })
+    })
+  ),
   { tool: "project_list", args: ({ root }) => ({ rootPath: root }) },
   { tool: "model_info", args: ({ root }) => ({ rootPath: root }) },
   { tool: "model_stats", args: ({ root }) => ({ rootPath: root }) },

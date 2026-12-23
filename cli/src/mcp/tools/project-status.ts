@@ -16,7 +16,7 @@ import { findProjectRoot } from "../../utils/project-paths.js";
 import { fileExists } from "../../utils/file-io.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { currentMcpSession, currentProjectRoot, nearestCheckouts, whenProjectRootSettled, type ProjectRootSource } from "../project-root.js";
-import { detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { COMPACT_LINE, compactJson, detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import {
   collectChangesets,
   collectCheckout,
@@ -30,7 +30,6 @@ import {
   collectViewer,
   compareVersions,
   LIST_DEFAULTS,
-  pageOf,
   restartServer,
   runGit,
   shortenSections,
@@ -53,9 +52,26 @@ import {
 import { DEFAULT_CENTRAL_DEPS, type CentralDeps } from "./central-viewer.js";
 import { staleSuggestions } from "./codebase-shared.js";
 import { isLargeCommitDrift, MAX_DRIFT_COMMITS } from "../../core/drift-rule.js";
+import { COMPACT_ANSWER_BYTES, nextPageHint, pageWithinBytes } from "../../core/paging.js";
 
-/** How many entries a `list` call returns when `limit` is not given. */
-export const LIST_PAGE_DEFAULT = 50;
+/**
+ * What the answer around a list page's entries weighs at most: the list name, the page, the more
+ * line (the next call, with the caller's own arguments) and a note.
+ */
+const LIST_ENVELOPE_BYTES = 1536;
+
+/** Two levels in: the entry sits in `items`, inside the answer. */
+const ENTRY_INDENT = "    ";
+
+/** An entry's weight on a page, as the answer prints it (compactJson, indented under `items`) and its comma. */
+const entryBytes = (entry: unknown): number =>
+  Buffer.byteLength(
+    compactJson(entry, COMPACT_LINE - ENTRY_INDENT.length)
+      .split("\n")
+      .map((line) => ENTRY_INDENT + line)
+      .join("\n"),
+    "utf-8"
+  ) + 2;
 
 /**
  * The lists `list` takes: the status's shortened lists, and `checkouts`, the registered checkouts
@@ -103,7 +119,10 @@ const inputSchema = {
     "Return only these sections of the status (with project and nextStep, which are always there), each in full unless detail says compact; the answer's sectionsLeftOut names the others. " +
       "For one block, such as the code drift, without the rest."
   ),
-  limit: limitArgument(`With list: how many entries to return (default ${LIST_PAGE_DEFAULT}). No upper bound: pass the list's total for all of it.`),
+  limit: limitArgument(
+    "With list: how many entries to return. Without it a page holds as many entries as fit 15 KB, and more names the exact next call. " +
+      "A page size, not a cut-off, with no upper bound: pass the list's total for all of it."
+  ),
   offset: z.number().int().min(0).optional().describe("With list: how many entries to skip (default 0). The result's page.nextOffset is the next one."),
 };
 
@@ -337,21 +356,42 @@ export async function projectStatusList(
   return pagedList(args, read.items);
 }
 
-/** One page of `all` for `list`, in the shape every list answers with. */
+/** What a page's entries may weigh: the compact budget, less the answer around them. */
+const PAGE_ENTRIES_BYTES = COMPACT_ANSWER_BYTES - LIST_ENVELOPE_BYTES;
+
+/**
+ * A changed file's entry whose elements alone pass a page (a test file with hundreds of sketches):
+ * its first elements that fit, with `elementCount` still the whole count, `elementsNotListed` and
+ * the call that lists every element that references the file. An entry that fits, or any other
+ * kind of entry, is returned as it is.
+ */
+export function fittedFileEntry(entry: unknown, budget: number = PAGE_ENTRIES_BYTES, rootPath?: string): unknown {
+  const file = entry as { file?: unknown; elements?: unknown };
+  if (typeof file?.file !== "string" || !Array.isArray(file.elements) || entryBytes(entry) <= budget) return entry;
+  const elements = file.elements as unknown[];
+  const more = `Elements not listed: model_search ${JSON.stringify({ ...(rootPath ? { rootPath } : {}), sourceFile: file.file })} lists every element that references the file.`;
+  const bare = entryBytes({ ...file, elements: [], elementsNotListed: elements.length, more });
+  let weight = bare;
+  let kept = 0;
+  for (const element of elements) {
+    const next = Buffer.byteLength(JSON.stringify(element), "utf-8") + ENTRY_INDENT.length + 6;
+    if (kept > 0 && weight + next > budget) break;
+    weight += next;
+    kept++;
+  }
+  return { ...file, elements: elements.slice(0, kept), elementsNotListed: elements.length - kept, more };
+}
+
+/**
+ * One page of `all` for `list`, in the shape every list answers with: as many entries as fit the
+ * compact budget (COMPACT_ANSWER_BYTES) unless the caller gave a `limit`, and a `more` line naming
+ * the exact call for the next page, with the caller's own arguments.
+ */
 function pagedList(args: ProjectStatusArgs & { list: PagedList }, all: readonly unknown[]): StatusListPage {
-  const { items, page } = pageOf(all, args.offset ?? 0, args.limit ?? LIST_PAGE_DEFAULT);
-  return {
-    list: args.list,
-    items,
-    page,
-    ...(page.nextOffset !== undefined
-      ? {
-          more:
-            `${page.total - page.nextOffset} more: project_status with list: "${args.list}", offset: ${page.nextOffset}` +
-            `${args.limit ? `, limit: ${args.limit}` : ""}${args.rootPath ? `, rootPath: "${args.rootPath}"` : ""} returns the next page.`,
-        }
-      : {}),
-  };
+  const fitted = all.map((entry) => fittedFileEntry(entry, PAGE_ENTRIES_BYTES, args.rootPath));
+  const { items, page } = pageWithinBytes(fitted, { limit: args.limit, offset: args.offset }, PAGE_ENTRIES_BYTES, entryBytes);
+  const more = nextPageHint("project_status", args.list, page, args);
+  return { list: args.list, items, page, ...(more ? { more } : {}) };
 }
 
 /**
@@ -1320,7 +1360,7 @@ export const projectStatusTool: McpToolDefinition<typeof inputSchema> = {
     `${LIST_DEFAULTS.unreferencedFiles} unreferenced files, the ${LIST_DEFAULTS.landedSince} latest changesets landed since, ${LIST_DEFAULTS.changedSinceIndex} files changed since the index, ` +
     `${LIST_DEFAULTS.otherCheckouts} other checkouts, ${LIST_DEFAULTS.siblingPlans} plans staged in them (siblingPlans: work already planned in another worktree, one entry per plan; siblingPlansUnavailable says when the farm could not list them, siblingPlansNotRead says what could not be read in other checkouts, once, with how to clear it)), ` +
     "and 3 overlapping changes per drifted changeset (changeset_brief with sections: [\"drift\"] lists those); sections returns only the sections you name (checkout, model, spec, server, changesets, codeIndex, codeDrift, indexing, viewer, tier1), in full unless detail says compact, and sectionsLeftOut names the rest. " +
-    `list returns any list in full, paged with limit (default ${LIST_PAGE_DEFAULT}, no upper bound) and offset, as items and page. Every status, count and nextStep is computed over the whole lists, never over what is shown, in every detail. ` +
+    `list returns any list in full, paged with limit (without one, as many entries as fit 15 KB, no upper bound) and offset, as items and page; more names the exact call for the next page. Every status, count and nextStep is computed over the whole lists, never over what is shown, in every detail. ` +
     "Reads local files and git only. Call it first in a session.",
   inputSchema,
   handler: projectStatusHandler,

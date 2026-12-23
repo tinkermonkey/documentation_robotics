@@ -5,27 +5,30 @@
  * started no central DR process.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it as bunIt } from "bun:test";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { resetServing, servingInfo, setServingCli } from "../../../src/utils/serving-mode.js";
 import { projectStatus } from "./project-status-full.js";
-import { centralFarm, git, type CentralFarm } from "./central-farm-fixture.js";
+import { centralFarm, git, type CentralFarm, FARM_TEST_TIMEOUT_MS } from "./central-farm-fixture.js";
+
+/** Each test sets up a farm, worktrees or hundreds of checkouts: its timeout fits that setup, not bun's 5 s default (#2562). */
+const it = (name: string, run: () => unknown) => bunIt(name, run as () => Promise<unknown>, FARM_TEST_TIMEOUT_MS);
 
 let farm: CentralFarm;
 
 beforeEach(async () => {
   clearModelCache();
   farm = await centralFarm("Status Farm State Model");
-});
+}, FARM_TEST_TIMEOUT_MS);
 
 afterEach(async () => {
   clearModelCache();
   resetServing();
   await farm.cleanup();
-});
+}, FARM_TEST_TIMEOUT_MS);
 
 /** Status options over the test farm, with no central process running. */
 function over() {

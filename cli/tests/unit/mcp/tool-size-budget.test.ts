@@ -101,7 +101,11 @@ beforeAll(async () => {
     const args = call.args(fixture, state);
     const compact = takesCompact(tool);
     const runs: Array<[string, Record<string, unknown>, number]> = [
-      [callName(call), args, DEFAULT_BUDGET_BYTES]
+      [
+        callName(call),
+        args,
+        call.pagedToCompact ? COMPACT_BUDGET_BYTES : DEFAULT_BUDGET_BYTES
+      ]
     ];
     if (compact && !call.writes && !call.noCompact)
       runs.push([
