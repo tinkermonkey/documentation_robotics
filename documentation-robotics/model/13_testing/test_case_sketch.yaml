@@ -69452,6 +69452,60 @@ testing.testcasesketch.server-record-paths-lives-at-servers-farm-hash-json-and-t
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-a-card-1f093927:
+  id: 276f62b3-a499-4001-af2a-a0b8f79605ec
+  path: testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-a-card-1f093927
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: sharedCardFields moves a value to the page only when every card that names it has it (#2542) > a card in the file with no sameFile keeps the file's list off the page
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: sharedCardFields moves a value to the page only when every card that names it has it (#2542) > a card in the file with no sameFile keeps the file's list off the page
+  metadata:
+    created_at: 2026-12-23T18:50:55.226Z
+    updated_at: 2026-12-23T18:50:55.226Z
+    version: 1
+testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-a-hint-b82c6baa:
+  id: b0ffede6-14d3-4027-ba5d-a65af68c0382
+  path: testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-a-hint-b82c6baa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: sharedCardFields moves a value to the page only when every card that names it has it (#2542) > a hintFrom with a card that has no hint is not lifted
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: sharedCardFields moves a value to the page only when every card that names it has it (#2542) > a hintFrom with a card that has no hint is not lifted
+  metadata:
+    created_at: 2026-12-23T18:50:55.226Z
+    updated_at: 2026-12-23T18:50:55.226Z
+    version: 1
+testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-cards-fd69c5d0:
+  id: 9df16c5f-9377-449a-8ee2-50f26f8e5c98
+  path: testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-cards-fd69c5d0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: sharedCardFields moves a value to the page only when every card that names it has it (#2542) > cards of one rule with different evidence, or one with none, keep their own
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: sharedCardFields moves a value to the page only when every card that names it has it (#2542) > cards of one rule with different evidence, or one with none, keep their own
+  metadata:
+    created_at: 2026-12-23T18:50:55.226Z
+    updated_at: 2026-12-23T18:50:55.226Z
+    version: 1
 testing.testcasesketch.shared-use-on-a-card-2362-is-not-claimed-for-a-function-declared-inside-another-the-other-files-295b8397:
   id: dc6ca055-954a-4cd6-bb42-cec904939878
   path: testing.testcasesketch.shared-use-on-a-card-2362-is-not-claimed-for-a-function-declared-inside-another-the-other-files-295b8397

@@ -1,0 +1,14 @@
+id: changeset-1798051883654-dn0w794jp
+name: shared-card-fields-review-tests-as-built
+description: "As-built record of the #2555 review fixes, verifying plan shared-card-fields-review-tests."
+created: 2026-12-23T18:51:23.721Z
+modified: 2026-12-23T18:52:04.161Z
+status: recorded
+baseSnapshot: v2:sha256:d1eff6c1fb36959da54f4db8fabce8d32c8f1808e3ff282f8e1bf06357110acc
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798051852947-y6jdjxzs3
+scope:
+  since: 89ba735c
+  codeCommit: 98289abe41146c49dd10518f40b15e40d94bc096
