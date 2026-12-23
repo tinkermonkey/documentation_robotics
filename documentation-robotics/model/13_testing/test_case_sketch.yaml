@@ -1961,6 +1961,60 @@ testing.testcasesketch.a-pr-touching-no-model-relevant-path-is-not-applicable:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-names-the-tool-bbaf9a00:
+  id: 7ec42148-1df0-4a6e-af03-9b1f5c9f8104
+  path: testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-names-the-tool-bbaf9a00
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a process that does not answer the replayed initialize says whether it is busy (#2397) > names the tool call the process is still running
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/stdio-bridge-handover.test.ts
+        symbol: a process that does not answer the replayed initialize says whether it is busy (#2397) > names the tool call the process is still running
+  metadata:
+    created_at: 2026-12-23T14:57:16.580Z
+    updated_at: 2026-12-23T14:57:16.580Z
+    version: 1
+testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-says-it-is-busy-5253acf9:
+  id: e527ddb2-41a9-4d2e-8e66-ae4f1320e334
+  path: testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-says-it-is-busy-5253acf9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a process that does not answer the replayed initialize says whether it is busy (#2397) > says it is busy or hung when it does not answer /health either
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/stdio-bridge-handover.test.ts
+        symbol: a process that does not answer the replayed initialize says whether it is busy (#2397) > says it is busy or hung when it does not answer /health either
+  metadata:
+    created_at: 2026-12-23T14:57:16.580Z
+    updated_at: 2026-12-23T14:57:16.580Z
+    version: 1
+testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-says-it-is-not-f5485525:
+  id: 1238a161-838d-48b9-836b-048418acfe7c
+  path: testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-says-it-is-not-f5485525
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a process that does not answer the replayed initialize says whether it is busy (#2397) > says it is not busy when it answers /health with no call running
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/stdio-bridge-handover.test.ts
+        symbol: a process that does not answer the replayed initialize says whether it is busy (#2397) > says it is not busy when it answers /health with no call running
+  metadata:
+    created_at: 2026-12-23T14:57:16.580Z
+    updated_at: 2026-12-23T14:57:16.580Z
+    version: 1
 testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-the-base-does-not-count:
   id: 15918c74-d46e-40c0-8c63-c7738f8bfb7d
   path: testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-the-base-does-not-count
@@ -21204,6 +21258,24 @@ testing.testcasesketch.codebase-extract-shared-helpers-and-relationship-rules-re
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.codebase-extract-since-a-decide-that-accepts-a-none-suggestion-covers-the-cards-in-view-2502-takes-0df342fa:
+  id: 46579296-c32e-4cbf-accc-c690cfec86b3
+  path: testing.testcasesketch.codebase-extract-since-a-decide-that-accepts-a-none-suggestion-covers-the-cards-in-view-2502-takes-0df342fa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract since: a decide that accepts a none suggestion covers the cards in view (#2502) > takes the changed test card, counts the untouched ones apart, and is not held as beyond the view"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
+        symbol: "codebase_extract since: a decide that accepts a none suggestion covers the cards in view (#2502) > takes the changed test card, counts the untouched ones apart, and is not held as beyond the view"
+  metadata:
+    created_at: 2026-12-23T14:57:16.580Z
+    updated_at: 2026-12-23T14:57:16.580Z
+    version: 1
 testing.testcasesketch.codebase-extract-since-detect-changes-1084-a-run-that-staged-nothing-keeps-the-lists-it-held-so-2ba4c81e:
   id: aaafd010-86f4-49ab-a752-419749c16e37
   path: testing.testcasesketch.codebase-extract-since-detect-changes-1084-a-run-that-staged-nothing-keeps-the-lists-it-held-so-2ba4c81e
@@ -21473,6 +21545,24 @@ testing.testcasesketch.codebase-extract-since-detect-changes-1084-reports-how-ch
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.codebase-extract-since-detect-changes-1084-resumable-a-long-detect-changes-runs-in-the-background-026d900d:
+  id: b2493936-360f-47b6-a94a-d8d16319fb21
+  path: testing.testcasesketch.codebase-extract-since-detect-changes-1084-resumable-a-long-detect-changes-runs-in-the-background-026d900d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract since: detect_changes (#1084) > resumable: a long detect_changes runs in the background and is cached (#1976) > a run that outlasts its budget after detect_changes says the result is kept, and the same call reads it from the cache (#2397)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract since: detect_changes (#1084) > resumable: a long detect_changes runs in the background and is cached (#1976) > a run that outlasts its budget after detect_changes says the result is kept, and the same call reads it from the cache (#2397)"
+  metadata:
+    created_at: 2026-12-23T14:57:16.580Z
+    updated_at: 2026-12-23T14:57:16.580Z
     version: 1
 testing.testcasesketch.codebase-extract-since-detect-changes-1084-resumable-a-long-detect-changes-runs-in-the-background-21d7e96f:
   id: 9206ebb5-171d-4dc0-a71d-b87070302742
@@ -24443,6 +24533,24 @@ testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2
   metadata:
     created_at: 2026-12-23T11:47:11.240Z
     updated_at: 2026-12-23T11:47:11.240Z
+    version: 1
+testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-over-a-busy-range-answers-7a2304cc:
+  id: de4f931e-a85d-48da-bd30-1bd058c39ad4
+  path: testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-over-a-busy-range-answers-7a2304cc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "compact answers stay within their size budget (#2235, #2370, #2406) > a decide over a busy range answers with what it decided and counts, not the store, call and route candidate lists again (#2497)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: "compact answers stay within their size budget (#2235, #2370, #2406) > a decide over a busy range answers with what it decided and counts, not the store, call and route candidate lists again (#2497)"
+  metadata:
+    created_at: 2026-12-23T14:57:16.580Z
+    updated_at: 2026-12-23T14:57:16.580Z
     version: 1
 testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-since-run-with-cards-open-counts-and-e3fc1315:
   id: 24240850-9e34-4384-b32d-f89a357c03f6
