@@ -1,0 +1,19 @@
+id: changeset-1798039645768-jtr4i8cpg
+name: trace-compact-clone-review-baseline-agents
+description: |-
+  Three 0.24.0 fixes in one change (#2518, #2161, #2498).
+
+  - `model_trace` answers compact by default: ten ids per list, the count of each side's direct relationships per predicate, and the call that reads the rest (`detail: "full"` keeps the 100-a-page lists).
+  - `review_open` and `viewer_link` open a review from a second clone of a registered project: the clone is registered under a derived name instead of refused with the CLI's `dr farm add`.
+  - Every baseline agent copy (cli-validation/test-project/baseline/.claude/agents) is checked against its source agent, and the stale baseline `dr-advisor` is brought up to date.
+
+  **In scope:** `predicateCounts` (model-trace.ts), `deriveCloneProjectName` (project-registry.ts), `checkBaselineAgents` (scripts/plugin-agents.ts), and their tests.
+
+  **Done when:** a hub's default trace is a few KB, a second clone's review opens, and a test fails when a baseline agent differs from its source.
+created: 2026-12-23T15:27:25.836Z
+modified: 2026-12-23T16:08:00.329Z
+status: committed
+baseSnapshot: v2:sha256:8cc54168ea6cfbe49fb2d36e1ce0aa1526d70b0754cc34b40b75b1373ed9b781
+origin:
+  kind: plan
+purpose: plan

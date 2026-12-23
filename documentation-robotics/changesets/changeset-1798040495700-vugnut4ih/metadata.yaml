@@ -1,0 +1,14 @@
+id: changeset-1798040495700-vugnut4ih
+name: extract-e648ad4..8153f8a
+description: "As-built record of the build for the plan trace-compact-clone-review-baseline-agents (#2518, #2161, #2498): what the code now has since e648ad4a."
+created: 2026-12-23T15:41:35.815Z
+modified: 2026-12-23T16:08:00.393Z
+status: recorded
+baseSnapshot: v2:sha256:8cc54168ea6cfbe49fb2d36e1ce0aa1526d70b0754cc34b40b75b1373ed9b781
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798039645768-jtr4i8cpg
+scope:
+  since: e648ad4a
+  codeCommit: 8153f8a8d3250305d10ec6b4b48a0c0b03b6d8c4

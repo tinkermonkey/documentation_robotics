@@ -5288,6 +5288,11 @@
   predicate: assigned-to
   layer: application
   category: structural
+- source: application.applicationcomponent.plugin-agent-copies
+  target: application.applicationfunction.check-baseline-agents
+  predicate: assigned-to
+  layer: application
+  category: structural
 - source: application.applicationcomponent.project-registry
   target: data-model.objectschema.checkout
   predicate: accesses
@@ -18482,6 +18487,11 @@
 - source: application.applicationfunction.derive-attributes
   target: application.applicationfunction.to-kebab-case
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.derive-clone-project-name
+  target: application.applicationservice.create-review-open-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.derive-element-id
@@ -31839,6 +31849,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.predicate-counts
+  target: application.applicationservice.model-trace-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.predicates-between
   target: application.applicationservice.model-add-handler
   predicate: realizes
@@ -34241,6 +34256,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-store
+  category: structural
+- source: application.applicationfunction.register-project
+  target: application.applicationfunction.derive-clone-project-name
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.register-project
   target: application.applicationfunction.derive-project-name
