@@ -15,10 +15,8 @@ import {
   driftCommits,
   driftLogArgs,
   isLargeCommitDrift,
-  landingLineArgs,
+  firstLanded,
   landingLogArgs,
-  landingPoint,
-  lastTouched,
   MAX_DRIFT_COMMITS,
   parseDriftLog,
   planCovers,
@@ -40,8 +38,7 @@ const ci = (await import(pathToFileURL(path.resolve(import.meta.dir, "../../../.
   driftLogArgs(from: string, head: string, paths: string[]): string[];
   landingLogArgs(from: string, head: string, paths: string[]): string[];
   parseDriftLog(stdout: string): DriftCommit[];
-  lastTouched(commits: DriftCommit[]): Map<string, string>;
-  landingPoint(cwd: string, landing: string, head: string): string | undefined;
+  firstLanded(commits: DriftCommit[]): Map<string, string>;
   driftCommits(commits: DriftCommit[], counts: (file: string) => boolean): DriftCommit[];
   planCovers(file: string, reach: object): { changedAfterRead: boolean; rangeOnly: boolean } | undefined;
   planCoveredFiles(cwd: string, ref: string, head: string, from: string, files: string[]): { covered: Map<string, unknown>; reached: Map<string, string[]> };
@@ -115,7 +112,9 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
     expect(ci.landingLogArgs("a", "HEAD", ["x/*/metadata.yaml"])).toEqual(landingLogArgs("a", "HEAD", ["x/*/metadata.yaml"]));
     const log = "\x1eccc\n\ncli/src/a.ts\ncli/src/b.ts\n\x1ebbb\n\x1eaaa\n\ncli/src/a.ts\n";
     expect(ci.parseDriftLog(log)).toEqual(parseDriftLog(log));
-    expect([...ci.lastTouched(parseDriftLog(log))]).toEqual([...lastTouched(parseDriftLog(log))]);
+    expect([...ci.firstLanded(parseDriftLog(log))]).toEqual([...firstLanded(parseDriftLog(log))]);
+    // the oldest commit that touched a file is where it landed: a.ts was last listed (oldest) under aaa
+    expect(firstLanded(parseDriftLog(log)).get("cli/src/a.ts")).toBe("aaa");
     const counts = (f: string, sha: string) => f.endsWith("a.ts") && sha !== "aaa";
     expect(ci.driftCommits(parseDriftLog(log), counts)).toEqual(driftCommits(parseDriftLog(log), counts));
     const points = new Map([["cli/src/a.ts", ["p"]]]);
@@ -127,7 +126,7 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
     for (const file of ["n", "r", "x"]) expect(ci.planCovers(file, reach)).toEqual(planCovers(file, reach));
   });
 
-  it("finds the same landing point and covers the same files when a plan lands on a side branch (#2447)", async () => {
+  it("finds the same landing and covers the same files when a plan lands on a side branch (#2447)", async () => {
     const cwd = mkdtempSync(path.join(tmpdir(), "drift-cover-"));
     git(cwd, "init", "-q", "-b", "main");
     commit(cwd, "cli/src/a.ts", "0");
@@ -168,12 +167,11 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
     git(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "-q", "--no-ff", "-m", "Merge pull request", "feat");
     const merged = git(cwd, "rev-parse", "HEAD");
 
-    // The landing is the record's own commit, not the merge that carried it in from main, and it joined main at the PR's merge.
+    // The landing is where the record first reached main's first-parent line: the PR's merge, not the record's own commit
+    // on the branch, and not the merge of main into the branch that carried it in.
     const landings = parseDriftLog(git(cwd, ...landingLogArgs(base, "HEAD", [`${records}/*/metadata.yaml`])));
-    expect(lastTouched(landings).get(`${records}/changeset-record/metadata.yaml`)).toBe(landing);
-    const line = spawnSync("git", landingLineArgs(landing, "HEAD"), { cwd, encoding: "utf-8" }).stdout;
-    expect(landingPoint(landing, line)).toBe(merged);
-    expect(ci.landingPoint(cwd, landing, "HEAD")).toBe(merged);
+    expect(firstLanded(landings).get(`${records}/changeset-record/metadata.yaml`)).toBe(merged);
+    expect(landing).not.toBe(merged);
 
     const files = ["cli/src/a.ts", "cli/src/b.ts", "cli/src/c.ts"];
     const project = await verifiedPlanCoverage(runGit, cwd, cwd, "", base, files);
@@ -195,5 +193,68 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
     expect([...ci.planCoveredFiles(cwd, "HEAD", "HEAD", base, files).reached]).toEqual([...after.reached]);
     expect(after.reached.get("cli/src/a.ts")).toEqual([merged]);
     expect(ci.measureDrift(cwd, "HEAD")).toMatchObject({ files: 2, commits: 3 });
+  });
+
+  it("keeps a plan's landing where its record first reached the line when a later branch carries a copy of it (#2566)", async () => {
+    const cwd = mkdtempSync(path.join(tmpdir(), "drift-copy-"));
+    git(cwd, "init", "-q", "-b", "main");
+    commit(cwd, "cli/src/a.ts", "0");
+    commit(cwd, "cli/src/b.ts", "0");
+    const base = commit(cwd, `${ci.CONFIG.LANDINGS_DIR}/20260101T000000000Z-committed-x.yaml`, "reconciled:\n  changeset: x\n");
+    commit(cwd, `${ci.CONFIG.LANDINGS_DIR}/20260101T000000000Z-committed-x.yaml`, `reconciled:\n  changeset: x\n  code_commit: ${base}\n`);
+    const merge = (branch: string, message: string) =>
+      git(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "-q", "--no-ff", "-m", message, branch);
+
+    // A later branch starts before the first plan lands.
+    git(cwd, "checkout", "-qb", "later");
+    commit(cwd, "cli/src/d.ts", "0");
+
+    // The first plan: a build changing a.ts and b.ts, and its kept record naming a.ts. It merges into main.
+    git(cwd, "checkout", "-q", "main");
+    git(cwd, "checkout", "-qb", "feat");
+    writeFileSync(path.join(cwd, "cli/src/b.ts"), "1");
+    const built = commit(cwd, "cli/src/a.ts", "1");
+    const records = "documentation-robotics/changesets";
+    mkdirSync(path.join(cwd, `${records}/changeset-record`), { recursive: true });
+    writeFileSync(
+      path.join(cwd, `${records}/changeset-record/changes.yaml`),
+      "- type: add\n  elementId: application.applicationservice.a\n  layerName: application\n  after:\n    id: x\n    path: application.applicationservice.a\n" +
+        "    name: a\n    source_reference:\n      provenance: extracted\n      locations:\n        - file: cli/src/a.ts\n  timestamp: 2026-12-01T00:00:00.000Z\n  sequenceNumber: 0\n"
+    );
+    commit(
+      cwd,
+      `${records}/changeset-record/metadata.yaml`,
+      "id: changeset-record\nname: as-built\ndescription: as built\ncreated: 2026-12-01T00:00:00.000Z\nmodified: 2026-12-01T00:00:00.000Z\n" +
+        "status: recorded\nbaseSnapshot: v2:sha256:00\norigin:\n  kind: extract\npurpose: verification\nverifies: changeset-plan\n" +
+        `scope:\n  since: origin/main\n  codeCommit: ${built}\nstats:\n  additions: 1\n  modifications: 0\n  deletions: 0\nlastSequence: 1\n`
+    );
+    git(cwd, "checkout", "-q", "main");
+    merge("feat", "Merge pull request: the first plan");
+    const firstMerge = git(cwd, "rev-parse", "HEAD");
+
+    // The later branch carries the first plan's record, and its files, in one flattened single-parent commit, then merges.
+    git(cwd, "checkout", "-q", "later");
+    git(cwd, "checkout", firstMerge, "--", "cli/src/a.ts", "cli/src/b.ts", `${records}/changeset-record`);
+    git(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "flattened copy of main's changes");
+    git(cwd, "checkout", "-q", "main");
+    merge("later", "Merge pull request: the later PR");
+
+    // Its landing is the first plan's merge, not the later branch's commit or merge.
+    const landings = parseDriftLog(git(cwd, ...landingLogArgs(base, "HEAD", [`${records}/*/metadata.yaml`])));
+    expect(firstLanded(landings).get(`${records}/changeset-record/metadata.yaml`)).toBe(firstMerge);
+    expect(ci.firstLanded(landings).get(`${records}/changeset-record/metadata.yaml`)).toBe(firstMerge);
+
+    const files = ["cli/src/a.ts", "cli/src/b.ts"];
+    const project = await verifiedPlanCoverage(runGit, cwd, cwd, "", base, files);
+    const script = ci.planCoveredFiles(cwd, "HEAD", "HEAD", base, files);
+    expect([...script.covered]).toEqual([...project.covered]);
+    expect(script.reached.size).toBe(0);
+    expect(project.reached.size).toBe(0);
+    expect(Object.fromEntries(project.covered)).toEqual({
+      "cli/src/a.ts": { plan: "changeset-plan", changedAfterRead: false, rangeOnly: false },
+      "cli/src/b.ts": { plan: "changeset-plan", changedAfterRead: false, rangeOnly: true },
+    });
+    // d.ts, the later branch's own change, is the only drift
+    expect(ci.measureDrift(cwd, "HEAD")).toMatchObject({ files: 1, covered: { files: 2 } });
   });
 });

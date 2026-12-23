@@ -1,0 +1,10 @@
+id: changeset-1798056308546-prhycodhy
+name: 2559-server-instructions-headroom
+description: "#2559: SERVER_INSTRUCTIONS gets real headroom under its 4096-character cap by moving detail the tool descriptions, skills and project_status's nextStep already carry out of it, and its length test reports the headroom and, over the cap, names the longest sections. Adds SERVER_INSTRUCTIONS_CAP."
+created: 2026-12-23T20:05:08.640Z
+modified: 2026-12-23T20:15:17.253Z
+status: committed
+baseSnapshot: v2:sha256:01e016af797db597d9d3b90b74c25eba12a1a74d8374f3c5aa0d8f4ed6e53503
+origin:
+  kind: plan
+purpose: plan

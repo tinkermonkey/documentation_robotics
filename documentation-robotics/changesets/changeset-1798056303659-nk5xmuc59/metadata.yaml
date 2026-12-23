@@ -1,0 +1,15 @@
+id: changeset-1798056303659-nk5xmuc59
+name: record-landing-is-first-reach-on-the-line
+description: |-
+  Fixes #2566. A plan's landing is where its kept as-built record first reached the measured line's first-parent history, not the newest commit on any branch that touched the record, so a later branch carrying a flattened copy of the record does not move it.
+
+  **In scope:** `application.applicationfunction.first-landed` (replaces lastTouched and landingPoint in drift-rule.ts and scripts/dr-model-check.mjs), satisfying `motivation.requirement.drift-counts-only-what-is-unreconciled`.
+
+  **Done when:** drift on main reads 0 for #2535's two files, and the drift-rule unit tests and the script tests pass.
+created: 2026-12-23T20:05:03.718Z
+modified: 2026-12-23T20:16:09.968Z
+status: committed
+baseSnapshot: v2:sha256:01e016af797db597d9d3b90b74c25eba12a1a74d8374f3c5aa0d8f4ed6e53503
+origin:
+  kind: plan
+purpose: plan

@@ -17071,6 +17071,96 @@ testing.testcasesketch.check-baseline-agents-2498-reports-a-copy-that-differs-a-
     created_at: 2026-12-23T15:45:05.094Z
     updated_at: 2026-12-23T15:45:05.094Z
     version: 1
+testing.testcasesketch.check-build-outputs-2537-exits-1-naming-what-is-missing-as-the-build-runs-it-and-0-once-it-is-all-cf08c8b8:
+  id: 6e7487a2-6ee5-406d-aa52-6773198dc36c
+  path: testing.testcasesketch.check-build-outputs-2537-exits-1-naming-what-is-missing-as-the-build-runs-it-and-0-once-it-is-all-cf08c8b8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: check-build-outputs (#2537) > exits 1 naming what is missing, as the build runs it, and 0 once it is all there
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/check-build-outputs.test.ts
+        symbol: check-build-outputs (#2537) > exits 1 naming what is missing, as the build runs it, and 0 once it is all there
+  metadata:
+    created_at: 2026-12-23T20:10:08.882Z
+    updated_at: 2026-12-23T20:10:08.882Z
+    version: 1
+testing.testcasesketch.check-build-outputs-2537-lists-the-files-the-generators-write:
+  id: ef5973a4-fc3f-4408-9d8f-fecc3dcb9723
+  path: testing.testcasesketch.check-build-outputs-2537-lists-the-files-the-generators-write
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: check-build-outputs (#2537) > lists the files the generators write
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/check-build-outputs.test.ts
+        symbol: check-build-outputs (#2537) > lists the files the generators write
+  metadata:
+    created_at: 2026-12-23T20:10:08.883Z
+    updated_at: 2026-12-23T20:10:08.883Z
+    version: 1
+testing.testcasesketch.check-build-outputs-2537-names-every-file-when-src-generated-was-not-written-at-all:
+  id: dd1e550f-1536-4dfb-b159-7abeadf6a2d3
+  path: testing.testcasesketch.check-build-outputs-2537-names-every-file-when-src-generated-was-not-written-at-all
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: check-build-outputs (#2537) > names every file when src/generated was not written at all
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/check-build-outputs.test.ts
+        symbol: check-build-outputs (#2537) > names every file when src/generated was not written at all
+  metadata:
+    created_at: 2026-12-23T20:10:08.883Z
+    updated_at: 2026-12-23T20:10:08.883Z
+    version: 1
+testing.testcasesketch.check-build-outputs-2537-names-only-what-is-missing:
+  id: 86b5d559-8612-4a49-8b80-bb5a8921d615
+  path: testing.testcasesketch.check-build-outputs-2537-names-only-what-is-missing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: check-build-outputs (#2537) > names only what is missing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/check-build-outputs.test.ts
+        symbol: check-build-outputs (#2537) > names only what is missing
+  metadata:
+    created_at: 2026-12-23T20:10:08.883Z
+    updated_at: 2026-12-23T20:10:08.883Z
+    version: 1
+testing.testcasesketch.check-build-outputs-2537-reports-nothing-when-every-generated-file-is-there:
+  id: d9c97869-4427-44ce-bcdf-f6071f20d258
+  path: testing.testcasesketch.check-build-outputs-2537-reports-nothing-when-every-generated-file-is-there
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: check-build-outputs (#2537) > reports nothing when every generated file is there
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/check-build-outputs.test.ts
+        symbol: check-build-outputs (#2537) > reports nothing when every generated file is there
+  metadata:
+    created_at: 2026-12-23T20:10:08.883Z
+    updated_at: 2026-12-23T20:10:08.883Z
+    version: 1
 testing.testcasesketch.check-consumed-apis-does-not-take-a-test-sketch-sourced-to-the-clients-file-for-the-client-2098:
   id: 141f8b1a-ec3a-409f-b584-9c71871404c0
   path: testing.testcasesketch.check-consumed-apis-does-not-take-a-test-sketch-sourced-to-the-clients-file-for-the-client-2098
@@ -31751,6 +31841,132 @@ testing.testcasesketch.dogfood-regressions-treats-lifecycle-progress-as-a-note-n
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.download-viewer-sh-2537-fails-and-cleans-up-when-the-download-is-not-a-zip:
+  id: 6240b40c-4d81-4dc4-a5c5-baf938d0cc80
+  path: testing.testcasesketch.download-viewer-sh-2537-fails-and-cleans-up-when-the-download-is-not-a-zip
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: download-viewer.sh (#2537) > fails and cleans up when the download is not a zip
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/download-viewer.test.ts
+        symbol: download-viewer.sh (#2537) > fails and cleans up when the download is not a zip
+  metadata:
+    created_at: 2026-12-23T20:10:08.883Z
+    updated_at: 2026-12-23T20:10:08.883Z
+    version: 1
+testing.testcasesketch.download-viewer-sh-2537-fails-and-points-at-builddist-when-the-download-fails:
+  id: f3c7fc8a-6bd3-4a8b-aeef-27f97a725629
+  path: testing.testcasesketch.download-viewer-sh-2537-fails-and-points-at-builddist-when-the-download-fails
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: download-viewer.sh (#2537) > fails and points at build:dist when the download fails
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/download-viewer.test.ts
+        symbol: download-viewer.sh (#2537) > fails and points at build:dist when the download fails
+  metadata:
+    created_at: 2026-12-23T20:10:08.883Z
+    updated_at: 2026-12-23T20:10:08.883Z
+    version: 1
+testing.testcasesketch.download-viewer-sh-2537-fails-names-the-reason-and-cleans-up-when-the-zip-is-not-the-viewer-bundle:
+  id: b2dbaaa6-b347-4d81-98af-5ce4429c09f7
+  path: testing.testcasesketch.download-viewer-sh-2537-fails-names-the-reason-and-cleans-up-when-the-zip-is-not-the-viewer-bundle
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: download-viewer.sh (#2537) > fails, names the reason and cleans up when the zip is not the viewer bundle
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/download-viewer.test.ts
+        symbol: download-viewer.sh (#2537) > fails, names the reason and cleans up when the zip is not the viewer bundle
+  metadata:
+    created_at: 2026-12-23T20:10:08.883Z
+    updated_at: 2026-12-23T20:10:08.883Z
+    version: 1
+testing.testcasesketch.download-viewer-sh-2537-installs-the-bundle-writes-the-version-marker-and-leaves-nothing-in-tmpdir:
+  id: e903b2b3-6535-47f2-a0e6-9e7d30f9c040
+  path: testing.testcasesketch.download-viewer-sh-2537-installs-the-bundle-writes-the-version-marker-and-leaves-nothing-in-tmpdir
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: download-viewer.sh (#2537) > installs the bundle, writes the version marker and leaves nothing in TMPDIR
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/download-viewer.test.ts
+        symbol: download-viewer.sh (#2537) > installs the bundle, writes the version marker and leaves nothing in TMPDIR
+  metadata:
+    created_at: 2026-12-23T20:10:08.883Z
+    updated_at: 2026-12-23T20:10:08.883Z
+    version: 1
+testing.testcasesketch.download-viewer-sh-2537-is-not-stopped-by-the-old-shared-extract-folder-and-zip-path-which-another-f1ca359a:
+  id: 31abd7c0-f26a-4d4a-8d7c-1f775572a2f9
+  path: testing.testcasesketch.download-viewer-sh-2537-is-not-stopped-by-the-old-shared-extract-folder-and-zip-path-which-another-f1ca359a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: download-viewer.sh (#2537) > is not stopped by the old shared extract folder and zip path, which another build may be using
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/download-viewer.test.ts
+        symbol: download-viewer.sh (#2537) > is not stopped by the old shared extract folder and zip path, which another build may be using
+  metadata:
+    created_at: 2026-12-23T20:10:08.883Z
+    updated_at: 2026-12-23T20:10:08.883Z
+    version: 1
+testing.testcasesketch.download-viewer-sh-2537-lets-builds-run-at-the-same-time-with-one-tmpdir:
+  id: 300b2c49-46ec-4b73-b937-649d1331e73a
+  path: testing.testcasesketch.download-viewer-sh-2537-lets-builds-run-at-the-same-time-with-one-tmpdir
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: download-viewer.sh (#2537) > lets builds run at the same time with one TMPDIR
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/download-viewer.test.ts
+        symbol: download-viewer.sh (#2537) > lets builds run at the same time with one TMPDIR
+  metadata:
+    created_at: 2026-12-23T20:10:08.883Z
+    updated_at: 2026-12-23T20:10:08.883Z
+    version: 1
+testing.testcasesketch.download-viewer-sh-2537-skips-the-download-when-the-right-version-is-already-installed:
+  id: 3a099511-423c-479f-86cd-bcefcb026f46
+  path: testing.testcasesketch.download-viewer-sh-2537-skips-the-download-when-the-right-version-is-already-installed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: download-viewer.sh (#2537) > skips the download when the right version is already installed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/download-viewer.test.ts
+        symbol: download-viewer.sh (#2537) > skips the download when the right version is already installed
+  metadata:
+    created_at: 2026-12-23T20:10:08.883Z
+    updated_at: 2026-12-23T20:10:08.883Z
     version: 1
 testing.testcasesketch.dr-bot-disallowed-tools-what-dr-bot-must-never-do-denied-outright-also-denies-every-staging-command-57949f5f:
   id: d15f8132-2a1f-4685-ac70-6ce6af92f42d
@@ -46606,6 +46822,25 @@ testing.testcasesketch.judge-the-sealed-session-loads-no-settings-adds-the-model
   metadata:
     created_at: 2026-12-13T15:18:30.483Z
     updated_at: 2026-12-13T15:18:30.483Z
+    version: 1
+testing.testcasesketch.keeps-a-plans-landing-where-its-record-first-reached-the-line-when-a-later-branch-carries-a-copy-of-80084bf0:
+  id: 770b6394-8462-46bb-846d-cde8921774a4
+  path: testing.testcasesketch.keeps-a-plans-landing-where-its-record-first-reached-the-line-when-a-later-branch-carries-a-copy-of-80084bf0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: keeps a plan's landing where its record first reached the line when a later branch carries a copy of it
+  description: "A later branch carries a first plan's kept record and files in one flattened single-parent commit and merges after it: the landing stays the first plan's merge, and the plan still covers its files in project_status and the CI script alike (#2566)."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > keeps a plan's landing where its record first reached the line when a later branch carries a copy of it (#2566)
+  metadata:
+    created_at: 2026-12-23T20:15:11.604Z
+    updated_at: 2026-12-23T20:15:11.604Z
     version: 1
 testing.testcasesketch.label-default-suggestion-has-the-labels-rule-name-the-low-band-and-its-own-source:
   id: 29cce53c-ce2e-47d1-9b11-718eb539776b
@@ -69494,6 +69729,24 @@ testing.testcasesketch.server-instructions-lands-a-change-with-the-code-that-bui
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.server-instructions-leaves-an-extracts-intent-accept-links-and-accept-deletes-to-the-extract-skill-3bffed52:
+  id: e922fe1b-5dff-4fa0-965d-903292c22111
+  path: testing.testcasesketch.server-instructions-leaves-an-extracts-intent-accept-links-and-accept-deletes-to-the-extract-skill-3bffed52
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "SERVER_INSTRUCTIONS > leaves an extract's intent, acceptLinks and acceptDeletes to the extract skill and tool, which say them (track B, #1154, #2559)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/server-instructions.test.ts
+        symbol: "SERVER_INSTRUCTIONS > leaves an extract's intent, acceptLinks and acceptDeletes to the extract skill and tool, which say them (track B, #1154, #2559)"
+  metadata:
+    created_at: 2026-12-23T20:12:44.687Z
+    updated_at: 2026-12-23T20:12:44.687Z
+    version: 1
 testing.testcasesketch.server-instructions-names-no-dr-command-not-even-as-the-fallback-for-a-refused-commit-round-3:
   id: 0f331209-3d5e-4ca9-8752-fbffc5c12310
   path: testing.testcasesketch.server-instructions-names-no-dr-command-not-even-as-the-fallback-for-a-refused-commit-round-3
@@ -69511,6 +69764,24 @@ testing.testcasesketch.server-instructions-names-no-dr-command-not-even-as-the-f
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.server-instructions-names-only-arguments-its-tools-take-so-every-call-it-spells-out-works-2559:
+  id: 675690f6-31b1-4c45-b7f8-064d9a6419b2
+  path: testing.testcasesketch.server-instructions-names-only-arguments-its-tools-take-so-every-call-it-spells-out-works-2559
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: SERVER_INSTRUCTIONS > names only arguments its tools take, so every call it spells out works (#2559)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/server-instructions.test.ts
+        symbol: SERVER_INSTRUCTIONS > names only arguments its tools take, so every call it spells out works (#2559)
+  metadata:
+    created_at: 2026-12-23T20:12:44.687Z
+    updated_at: 2026-12-23T20:12:44.687Z
     version: 1
 testing.testcasesketch.server-instructions-names-only-registered-tools:
   id: 038163c9-ebe8-4fcb-a896-76cf6a7425d5
@@ -69548,6 +69819,24 @@ testing.testcasesketch.server-instructions-reads-the-compact-brief-asking-for-de
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.server-instructions-reports-its-headroom-and-names-the-longest-sections-when-over-the-cap-2559:
+  id: cc816966-3d09-4836-9b49-ed74071d97b7
+  path: testing.testcasesketch.server-instructions-reports-its-headroom-and-names-the-longest-sections-when-over-the-cap-2559
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: SERVER_INSTRUCTIONS > reports its headroom, and names the longest sections when over the cap (#2559)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/server-instructions.test.ts
+        symbol: SERVER_INSTRUCTIONS > reports its headroom, and names the longest sections when over the cap (#2559)
+  metadata:
+    created_at: 2026-12-23T20:05:20.292Z
+    updated_at: 2026-12-23T20:05:20.292Z
+    version: 1
 testing.testcasesketch.server-instructions-review-opens-description-never-sends-the-human-to-the-cli:
   id: 4bfd7eff-0560-45b9-8c31-1515f9148acc
   path: testing.testcasesketch.server-instructions-review-opens-description-never-sends-the-human-to-the-cli
@@ -69580,24 +69869,6 @@ testing.testcasesketch.server-instructions-says-extraction-only-suggests-and-the
     locations:
       - file: cli/tests/unit/mcp/server-instructions.test.ts
         symbol: "SERVER_INSTRUCTIONS > says extraction only suggests and the agent interprets, for model the code and for verify (#1463, #1492)"
-  metadata:
-    created_at: 2026-12-01T20:59:48.513Z
-    updated_at: 2026-12-01T20:59:48.513Z
-    version: 1
-testing.testcasesketch.server-instructions-says-how-to-get-a-changeset-for-an-extract-that-stages-nothing-track-b-1154:
-  id: bfa379c0-2298-489c-ad87-536c2be5f808
-  path: testing.testcasesketch.server-instructions-says-how-to-get-a-changeset-for-an-extract-that-stages-nothing-track-b-1154
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: "SERVER_INSTRUCTIONS > says how to get a changeset for an extract that stages nothing (track B, #1154)"
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/server-instructions.test.ts
-        symbol: "SERVER_INSTRUCTIONS > says how to get a changeset for an extract that stages nothing (track B, #1154)"
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z

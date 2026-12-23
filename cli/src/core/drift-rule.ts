@@ -35,9 +35,10 @@ export function driftBaseline(stamp: { code_commit?: string; read_commit?: strin
  * What counts (#2447, the decision "what counts as reconciled", 2026-12-14): a verified, landed plan reconciles the
  * files its as-built record covers, and the elements on files its range changed that it didn't touch are leads.
  *
- * - The plan's landing: the commit that last touched its kept verification record's metadata.yaml (status `recorded`,
- *   purpose `verification`) since the count's start, and the point where that commit joined the line being measured
- *   (landingPoint): the merge that brought it in, or the commit itself when it is on that line (a squash merge).
+ * - The plan's landing (#2566): where its kept verification record (status `recorded`, purpose `verification`) first
+ *   reached the line being measured, on that line's first-parent history since the count's start (firstLanded): the
+ *   merge that brought it in, or the commit itself when it is on that line (a squash merge, or the branch being
+ *   measured). A later branch that carries a copy of the record, in a flattened commit or a merge, never moves it.
  * - Covered file: a changed file the record names in a source reference, or that the landing point brought in (its
  *   range: the diff against its first parent), and that has not changed since the landing point or since the code the
  *   record read (`scope.codeCommit`). Review-fix and merge commits on the plan's branch come before its landing, so they
@@ -67,11 +68,12 @@ export function driftLogArgs(from: string, head: string, paths: string[]): strin
 }
 
 /**
- * The git log arguments that list the commits since `from` that wrote a record's metadata, for lastTouched: merges are
- * left out, so a merge that carried a record in from another branch is never taken for the commit that landed it.
+ * The git log arguments that list the commits on `head`'s first-parent history since `from` that wrote a record's
+ * metadata, for firstLanded: a merge is listed by its diff against its first parent (what it brought into the line), and
+ * the side branch's own commits, and a copy of the record a later branch carries, are not on that line.
  */
 export function landingLogArgs(from: string, head: string, paths: string[]): string[] {
-  return ["-c", "core.quotePath=false", "log", "--format=%x1e%H", "--name-only", "--no-renames", "--no-merges", `${from}..${head}`, "--", ...paths];
+  return ["-c", "core.quotePath=false", "log", "--format=%x1e%H", "--name-only", "--no-renames", "--first-parent", "--diff-merges=first-parent", `${from}..${head}`, "--", ...paths];
 }
 
 /** driftLogArgs' output as commits, each with its files. */
@@ -85,33 +87,14 @@ export function parseDriftLog(stdout: string): DriftCommit[] {
   return out;
 }
 
-/** The newest commit (of driftLogArgs' commits, newest first) that touched each file: a record's landing commit. */
-export function lastTouched(commits: DriftCommit[]): Map<string, string> {
-  const out = new Map<string, string>();
-  for (const commit of commits) for (const file of commit.files) if (!out.has(file)) out.set(file, commit.sha);
-  return out;
-}
-
-/** The git arguments that list the first-parent line of `head` back to `landing`, newest first (landingPoint reads them). */
-export function landingLineArgs(landing: string, head: string): string[] {
-  // Not --first-parent: with it git keeps only commits whose first parent descends from `landing`, which drops the
-  // merge that brought in a plan landed on a side branch. landingPoint walks the first-parent line itself.
-  return ["rev-list", "--ancestry-path", "--parents", `${landing}..${head}`];
-}
-
 /**
- * Where `landing` joined `head`'s first-parent line, from landingLineArgs' output (the commits that descend from
- * `landing`, `head` first, each with its parents): follow first parents from `head` while they descend from `landing`.
- * The last one reached is the merge that brought the plan in, unless its first parent is `landing` itself, which is then
- * on the line (a squash merge, or the branch being measured) and is the point.
+ * The oldest commit (of landingLogArgs' commits, newest first) that touched each file: where a record first reached the
+ * line, which is its landing (#2566).
  */
-export function landingPoint(landing: string, stdout: string): string {
-  const rows = stdout.split("\n").map((l) => l.trim().split(/\s+/)).filter((parts) => parts[0]);
-  const firstParent = new Map(rows.map((parts) => [parts[0], parts[1]]));
-  let point = rows[0]?.[0];
-  if (!point) return landing;
-  for (let next = firstParent.get(point); next && firstParent.has(next); next = firstParent.get(point)) point = next;
-  return firstParent.get(point) === landing ? landing : point;
+export function firstLanded(commits: DriftCommit[]): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const commit of commits) for (const file of commit.files) out.set(file, commit.sha);
+  return out;
 }
 
 /** The commits that changed at least one file drift still counts, for that commit (#2447). */

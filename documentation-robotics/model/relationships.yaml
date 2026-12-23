@@ -22370,6 +22370,12 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.first-landed
+  target: motivation.requirement.drift-counts-only-what-is-unreconciled
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.first-lines
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
@@ -31590,6 +31596,11 @@
 - source: application.applicationfunction.plan-coverage
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-covered-files
+  target: application.applicationfunction.first-landed
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.plan-covered-files
@@ -45625,6 +45636,11 @@
   category: structural
 - source: application.applicationfunction.verification-record-behind-warnings
   target: application.applicationfunction.staging-area-manager-list
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verified-plan-coverage
+  target: application.applicationfunction.first-landed
   predicate: depends-on
   layer: application
   category: structural
@@ -66415,6 +66431,36 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.check-build-outputs-2537-exits-1-naming-what-is-missing-as-the-build-runs-it-and-0-once-it-is-all-cf08c8b8
+  target: application.applicationfunction.missing-build-outputs
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.check-build-outputs-2537-lists-the-files-the-generators-write
+  target: application.applicationfunction.missing-build-outputs
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.check-build-outputs-2537-names-every-file-when-src-generated-was-not-written-at-all
+  target: application.applicationfunction.missing-build-outputs
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.check-build-outputs-2537-names-only-what-is-missing
+  target: application.applicationfunction.missing-build-outputs
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.check-build-outputs-2537-reports-nothing-when-every-generated-file-is-there
+  target: application.applicationfunction.missing-build-outputs
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.check-consumed-apis-does-not-take-a-test-sketch-sourced-to-the-clients-file-for-the-client-2098
   target: application.applicationfunction.check-consumed-apis
   predicate: tests
@@ -85141,6 +85187,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.keeps-a-plans-landing-where-its-record-first-reached-the-line-when-a-later-branch-carries-a-copy-of-80084bf0
+  target: application.applicationfunction.first-landed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.label-default-suggestion-has-the-labels-rule-name-the-low-band-and-its-own-source
   target: application.applicationfunction.label-default-suggestion
   predicate: tests
@@ -98263,7 +98315,19 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.server-instructions-leaves-an-extracts-intent-accept-links-and-accept-deletes-to-the-extract-skill-3bffed52
+  target: application.applicationfunction.create-dr-mcp-server
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.server-instructions-names-no-dr-command-not-even-as-the-fallback-for-a-refused-commit-round-3
+  target: application.applicationfunction.create-dr-mcp-server
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.server-instructions-names-only-arguments-its-tools-take-so-every-call-it-spells-out-works-2559
   target: application.applicationfunction.create-dr-mcp-server
   predicate: tests
   layer: testing
@@ -98281,6 +98345,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.server-instructions-reports-its-headroom-and-names-the-longest-sections-when-over-the-cap-2559
+  target: application.applicationfunction.create-dr-mcp-server
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.server-instructions-review-opens-description-never-sends-the-human-to-the-cli
   target: application.applicationservice.create-review-open-handler
   predicate: tests
@@ -98288,12 +98358,6 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.server-instructions-says-extraction-only-suggests-and-the-agent-interprets-for-model-the-code-and-aa1b9292
-  target: application.applicationfunction.create-dr-mcp-server
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.server-instructions-says-how-to-get-a-changeset-for-an-extract-that-stages-nothing-track-b-1154
   target: application.applicationfunction.create-dr-mcp-server
   predicate: tests
   layer: testing
