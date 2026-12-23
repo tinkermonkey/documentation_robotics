@@ -1,0 +1,14 @@
+id: changeset-1798036837358-k6tpkk45a
+name: extract-a4490c9..8617f1c
+description: "As-built record of the 2505/2499 PR: drop the cli_version release check; a dropped reload waits for the newest one."
+created: 2026-12-23T14:40:37.427Z
+modified: 2026-12-23T14:45:05.412Z
+status: recorded
+baseSnapshot: v2:sha256:43f4bf4ea3161348a89a7aca8f3daa82a08bed5bda5f974dbb9a4c20f6e8b41c
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798036672244-26b4jnopb
+scope:
+  since: origin/main
+  codeCommit: 8617f1c4a1bf9171359692877b7edcbb60d7d322

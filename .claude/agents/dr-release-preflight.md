@@ -68,7 +68,7 @@ npx tsx scripts/release-versions.ts --cli <cli> [--spec <spec>] --remote
 
 Every row must be `ok`, the two model rows included (#2229): `DR model` is this repo's
 `documentation-robotics/model/manifest.yaml` and `viewer model` is the viewer repo's, read with `gh api`, each
-checked for `cli_version` (the CLI being released) and `spec_version` (the spec being released). A model row that
+checked for `spec_version` (the spec being released; the manifest's `cli_version` is not checked, #2505). A model row that
 fails is a failure of this phase: name the manifest, the version it has and the one it needs, as the row says.
 A `viewer model` row that says `(could not read)` is a failure too (say `gh api` could not read it); don't report it as
 behind. Never edit a manifest to make the row pass.

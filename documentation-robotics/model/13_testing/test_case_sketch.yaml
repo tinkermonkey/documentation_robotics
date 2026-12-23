@@ -1547,23 +1547,23 @@ testing.testcasesketch.a-layer-file-named-in-another-letter-case-is-never-delete
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.a-manifest-that-lacks-a-version-or-cant-be-read-fails-and-says-so:
-  id: 30411fe2-8d12-4206-8074-22651e1decf9
-  path: testing.testcasesketch.a-manifest-that-lacks-a-version-or-cant-be-read-fails-and-says-so
+testing.testcasesketch.a-manifest-that-lacks-a-spec-version-or-cant-be-read-fails-and-says-so:
+  id: 323bca37-44e6-4370-89a8-90153bf1a4ec
+  path: testing.testcasesketch.a-manifest-that-lacks-a-spec-version-or-cant-be-read-fails-and-says-so
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a manifest that lacks a version, or can't be read, fails and says so
+  name: a manifest that lacks a spec_version, or can't be read, fails and says so
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: scripts/release-model-currency.test.mjs
-        symbol: a manifest that lacks a version, or can't be read, fails and says so
+        symbol: a manifest that lacks a spec_version, or can't be read, fails and says so
   metadata:
-    created_at: 2026-12-23T13:29:55.941Z
-    updated_at: 2026-12-23T13:29:55.941Z
+    created_at: 2026-12-23T14:44:32.074Z
+    updated_at: 2026-12-23T14:44:32.074Z
     version: 1
 testing.testcasesketch.a-mapping-the-other-way-round-a-taxonomy-onto-the-spec-checks-the-targets-kinds-and-relations-8cb10c1c:
   id: ee9010f6-681c-48f5-b072-779abe77c453
@@ -1727,41 +1727,41 @@ testing.testcasesketch.a-missing-changeset-is-refused-before-the-model-is-read-1
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
-testing.testcasesketch.a-model-behind-the-release-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229:
-  id: 41755419-a20b-451c-b869-557bd60cb729
-  path: testing.testcasesketch.a-model-behind-the-release-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229
+testing.testcasesketch.a-model-behind-the-spec-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229:
+  id: e92d8f85-6b35-4b11-9128-bf246c8c49ed
+  path: testing.testcasesketch.a-model-behind-the-spec-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a model behind the release fails naming the manifest, the version it has and the one it needs (#2229)
+  name: a model behind the spec fails naming the manifest, the version it has and the one it needs (#2229)
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: scripts/release-model-currency.test.mjs
-        symbol: a model behind the release fails naming the manifest, the version it has and the one it needs (#2229)
+        symbol: a model behind the spec fails naming the manifest, the version it has and the one it needs (#2229)
   metadata:
-    created_at: 2026-12-23T13:29:55.941Z
-    updated_at: 2026-12-23T13:29:55.941Z
+    created_at: 2026-12-23T14:44:32.074Z
+    updated_at: 2026-12-23T14:44:32.074Z
     version: 1
-testing.testcasesketch.a-model-on-the-releases-versions-passes-both-rows-2229:
-  id: ebd73ae6-3f18-4f7a-8cdb-1def603d9b31
-  path: testing.testcasesketch.a-model-on-the-releases-versions-passes-both-rows-2229
+testing.testcasesketch.a-model-on-the-releases-spec-passes-whatever-cli-last-wrote-it-2229-2505:
+  id: 1218f98d-c15a-4021-a2eb-e61462525fab
+  path: testing.testcasesketch.a-model-on-the-releases-spec-passes-whatever-cli-last-wrote-it-2229-2505
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a model on the release's versions passes both rows (#2229)
+  name: "a model on the release's spec passes, whatever CLI last wrote it (#2229, #2505)"
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: scripts/release-model-currency.test.mjs
-        symbol: a model on the release's versions passes both rows (#2229)
+        symbol: "a model on the release's spec passes, whatever CLI last wrote it (#2229, #2505)"
   metadata:
-    created_at: 2026-12-23T13:29:55.941Z
-    updated_at: 2026-12-23T13:29:55.941Z
+    created_at: 2026-12-23T14:44:32.074Z
+    updated_at: 2026-12-23T14:44:32.074Z
     version: 1
 testing.testcasesketch.a-paired-tests-call-never-decides-on-fewer-than-six-discordant-items-and-decides-at-p-0-05:
   id: 4e9cae3d-8920-4bc3-a5b5-3781cc4f5b8a
@@ -50743,6 +50743,24 @@ testing.testcasesketch.model-load-relationships-behavior-with-lazy-load-true-pro
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.model-reloads-a-reload-that-a-newer-one-overtook-returns-only-once-the-newer-one-has-broadcast-2499:
+  id: 8633d335-6ef7-483f-85cc-3966716ff7e9
+  path: testing.testcasesketch.model-reloads-a-reload-that-a-newer-one-overtook-returns-only-once-the-newer-one-has-broadcast-2499
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model reloads > a reload that a newer one overtook returns only once the newer one has broadcast (#2499)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/changeset-drift-rest.test.ts
+        symbol: model reloads > a reload that a newer one overtook returns only once the newer one has broadcast (#2499)
+  metadata:
+    created_at: 2026-12-23T14:44:32.074Z
+    updated_at: 2026-12-23T14:44:32.074Z
+    version: 1
 testing.testcasesketch.model-reloads-a-reload-that-finishes-after-a-newer-one-started-does-not-put-its-older-model-back:
   id: 54a0c3cc-6f72-4262-a4c7-b3c0f982a51e
   path: testing.testcasesketch.model-reloads-a-reload-that-finishes-after-a-newer-one-started-does-not-put-its-older-model-back
@@ -60544,23 +60562,23 @@ testing.testcasesketch.reads-a-manifest-with-windows-line-endings:
     created_at: 2026-12-23T13:37:53.614Z
     updated_at: 2026-12-23T13:37:53.614Z
     version: 1
-testing.testcasesketch.reads-the-top-level-cli-version-and-spec-version-quoted-or-not-ignoring-nested-keys:
-  id: f3554784-bf13-40d0-af6c-23c5b470424b
-  path: testing.testcasesketch.reads-the-top-level-cli-version-and-spec-version-quoted-or-not-ignoring-nested-keys
+testing.testcasesketch.reads-the-top-level-spec-version-quoted-or-not-ignoring-nested-keys:
+  id: 6a6f3536-3589-402f-9a4c-12a0803820fb
+  path: testing.testcasesketch.reads-the-top-level-spec-version-quoted-or-not-ignoring-nested-keys
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: reads the top-level cli_version and spec_version, quoted or not, ignoring nested keys
+  name: reads the top-level spec_version, quoted or not, ignoring nested keys
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: scripts/release-model-currency.test.mjs
-        symbol: reads the top-level cli_version and spec_version, quoted or not, ignoring nested keys
+        symbol: reads the top-level spec_version, quoted or not, ignoring nested keys
   metadata:
-    created_at: 2026-12-23T13:29:55.941Z
-    updated_at: 2026-12-23T13:29:55.941Z
+    created_at: 2026-12-23T14:44:32.074Z
+    updated_at: 2026-12-23T14:44:32.074Z
     version: 1
 testing.testcasesketch.reason-for-2415-a-row-that-says-no-gives-its-reason-a-row-that-says-yes-or-none-gives-undefined:
   id: 80c94c77-b31b-4c40-9148-b19383496b98

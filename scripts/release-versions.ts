@@ -8,7 +8,7 @@
  *   npx tsx scripts/release-versions.ts --set --cli 0.4.0 [--spec 0.12.0]
  *                                                                write the hand-edited locations
  *   add --remote to also check tags on origin, the npm registry and the latest viewer release,
- *   and that the viewer's DR model manifest is on the release versions (read with `gh api`)
+ *   and that the viewer's DR model manifest is on the release's spec version (read with `gh api`)
  *
  * Without --cli/--spec the targets are cli/package.json's version and spec/VERSION.
  *
@@ -19,9 +19,10 @@
  * BUNDLED_SPEC_VERSION) come from `npm run build:spec` and `npm run build` in cli/. Changelog
  * sections and migration-registry entries are written by hand. The check reports all of them.
  *
- * It also checks that this repo's DR model (documentation-robotics/model/manifest.yaml) is on the release's CLI and
- * spec versions, and with --remote that the viewer's is too (#2229). Neither is written here: a model behind the
- * release is brought up by the dr that writes it (the failing row says how), never edited by hand.
+ * It also checks that this repo's DR model (documentation-robotics/model/manifest.yaml) is on the release's spec
+ * version, and with --remote that the viewer's is too (#2229). Neither is written here: a model behind the spec is
+ * brought up by `dr upgrade` (the failing row says how), never edited by hand. The manifest's cli_version is not
+ * checked: it only records which CLI last wrote the model (#2505).
  *
  * Exit code 1 when any check fails.
  */
@@ -267,10 +268,10 @@ function checkSiteViewer(): void {
   expect(`${PATHS.site} (viewer release link)`, allMatches(PATHS.site, SITE_RELEASE.viewer), pinned, fix);
 }
 
-/** This repo's DR model: its manifest must say the release's CLI and spec versions (#2229). */
-function checkModel(cli: string, spec: string): void {
+/** This repo's DR model: its manifest must say the release's spec version (#2229). */
+function checkModel(spec: string): void {
   const text = existsSync(join(root, PATHS.modelManifest)) ? read(PATHS.modelManifest) : undefined;
-  rows.push(...modelCurrencyRows({ model: "DR model", manifest: PATHS.modelManifest, text, cli, spec }));
+  rows.push(...modelCurrencyRows({ model: "DR model", manifest: PATHS.modelManifest, text, spec }));
 }
 
 function checkUnreleased(): void {
@@ -312,9 +313,8 @@ function checkRemote(cli: string, spec: string): void {
       model: "viewer model",
       manifest: `${VIEWER_REPO}/${PATHS.modelManifest}`,
       text: viewerManifest,
-      cli,
       spec,
-      readFix: `\`gh api repos/${VIEWER_REPO}/contents/${PATHS.modelManifest}\` failed: run \`gh auth status\`, then read the manifest and compare its cli_version and spec_version with ${cli} and ${spec}`,
+      readFix: `\`gh api repos/${VIEWER_REPO}/contents/${PATHS.modelManifest}\` failed: run \`gh auth status\`, then read the manifest and compare its spec_version with ${spec}`,
     })
   );
 
@@ -382,7 +382,7 @@ if (!existsSync(join(root, PATHS.pluginManifest))) fail(`${PATHS.pluginManifest}
 checkCli(cliTarget, specTarget);
 checkSpec(specTarget);
 checkSiteViewer();
-checkModel(cliTarget, specTarget);
+checkModel(specTarget);
 checkUnreleased();
 if (args.remote) checkRemote(cliTarget, specTarget);
 else notes.push("The viewer's DR model manifest was not checked (it needs --remote).");

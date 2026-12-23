@@ -31,8 +31,8 @@ the hand-edited ones.
 | `cli/src/schemas/bundled/**`, `BUNDLED_SPEC_VERSION` in `cli/src/utils/spec-version.ts` | generated: `npm run build` in `cli/` (`scripts/sync-spec-schemas.sh`)                 |
 | `cli/src/core/migration-registry.ts` latest `toVersion`                                 | by hand, on a spec bump                                                               |
 | `cli/CHANGELOG.md`, `spec/CHANGELOG.md` sections                                        | by hand                                                                               |
-| `documentation-robotics/model/manifest.yaml` `cli_version`, `spec_version`              | checked, never edited: the dr that writes the model stamps them (step 5a)             |
-| the viewer repo's `documentation-robotics/model/manifest.yaml` (same two keys)          | checked with `--remote`, read with `gh api`; its own repo's PR brings it up (step 5a) |
+| `documentation-robotics/model/manifest.yaml` `spec_version`                             | checked, never edited: `dr upgrade` moves it (step 5a)                                |
+| the viewer repo's `documentation-robotics/model/manifest.yaml` `spec_version`           | checked with `--remote`, read with `gh api`; its own repo's PR brings it up (step 5a) |
 
 ## Steps
 
@@ -107,9 +107,9 @@ npx tsx scripts/release-versions.ts --set --cli <cli-version> [--spec <spec-vers
   `cli/tests/integration/upgrade-command.test.ts` (search for the previous spec version).
 - **Rebuild.** Run `npm run build:spec` at the root, then `npm run build` in `cli/`.
 
-### 5a. Every release: the DR models are on the release versions (#2229)
+### 5a. Every release: the DR models are on the release's spec (#2229)
 
-Release prep never edits versions by hand, so a model left on the previous release is only noticed after the
+Release prep never edits versions by hand, so a model left on the previous spec is only noticed after the
 release (as with #1597). Check both models now, with the versions written (step 4) and the build current:
 
 ```bash
@@ -119,17 +119,16 @@ npx tsx scripts/release-versions.ts --cli <cli-version> [--spec <spec-version>] 
 
 Read the `DR model` and `viewer model` rows. `DR model` is this repo's
 `documentation-robotics/model/manifest.yaml`; `viewer model` is the viewer repo's, read with `gh api`, so no
-sibling clone is needed. Each row names the manifest, the version it has and the one the release needs.
+sibling clone is needed. Each row names the manifest, its `spec_version` and the one the release needs. A manifest's
+`cli_version` is not checked: it only records which CLI last wrote the model, so it is behind any release that
+changed no model (#2505).
 
 **A model row that fails stops release prep.** Report it to the maintainer in those words (manifest, has, needs) and
 go no further until it passes:
 
-- **This repo's model** (`DR model` rows): bring it onto the release with the release's own build, since the dr
-  that writes the model stamps `cli_version` (only a landing does: `dr upgrade` leaves it alone when only the CLI
-  differs) and `dr upgrade` moves `spec_version`; the row's fix line says how. Commit the manifest with the rest of
-  the release. Never edit it by hand, and never invent a model change to stamp it: when the model has nothing real
-  to land, tell the maintainer, who decides.
-- **The viewer's model** (`viewer model` rows): it lives in another repository, so this command doesn't change
+- **This repo's model** (`DR model` row): bring it onto the spec with the release's own build; the row's fix line
+  says how (`dr upgrade --model-only`). Commit the manifest with the rest of the release. Never edit it by hand.
+- **The viewer's model** (`viewer model` row): it lives in another repository, so this command doesn't change
   it. Tell the maintainer the viewer's model needs the same, as a PR in the viewer repo, and wait. If the row says
   `(could not read)`, run `gh auth status` and try again before reporting it as behind.
 
