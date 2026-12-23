@@ -34,11 +34,6 @@ export const OVER_BUDGET: Record<string, { issue: number; why: string }> = {
     issue: 2540,
     why: "lists every sibling plan whole by default"
   },
-  // 29 KB: the undecided cards of a 20-file range, listed whole.
-  "codebase_extract view (compact)": {
-    issue: 2542,
-    why: "lists the undecided cards whole"
-  },
   // 22 KB: 150 entries a page, by count.
   "model_list (compact)": {
     issue: 2543,

@@ -19354,23 +19354,23 @@ testing.testcasesketch.codebase-extract-call-edge-evidence-and-otel-exporters-10
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.codebase-extract-calls-that-dont-extract-never-index-first-review-a-page-or-list-on-a-stale-index-c735d2bd:
-  id: 817a5673-f8b0-40ca-ae4d-d564b60f65da
-  path: testing.testcasesketch.codebase-extract-calls-that-dont-extract-never-index-first-review-a-page-or-list-on-a-stale-index-c735d2bd
+testing.testcasesketch.codebase-extract-calls-that-dont-extract-never-index-first-review-a-page-or-list-on-a-stale-index-26cbcf84:
+  id: c789ab78-dd5d-4bc7-9063-8bbf1775680f
+  path: testing.testcasesketch.codebase-extract-calls-that-dont-extract-never-index-first-review-a-page-or-list-on-a-stale-index-26cbcf84
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "codebase_extract calls that don't extract never index first (review) > a page or list on a stale index stays read-only: refused, saying a first-page view indexes first"
+  name: codebase_extract calls that don't extract never index first (review) > a page or list on a stale index with no run record says what to run (#2538)
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/codebase-extract-index-first.test.ts
-        symbol: "codebase_extract calls that don't extract never index first (review) > a page or list on a stale index stays read-only: refused, saying a first-page view indexes first"
+        symbol: codebase_extract calls that don't extract never index first (review) > a page or list on a stale index with no run record says what to run (#2538)
   metadata:
-    created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
+    created_at: 2026-12-23T18:38:50.748Z
+    updated_at: 2026-12-23T18:38:50.748Z
     version: 1
 testing.testcasesketch.codebase-extract-calls-that-dont-extract-never-index-first-review-a-preview-page-list-or-reject-71c96d30:
   id: eccf6530-75ca-4a1c-9eb3-dfa70e49acd6
@@ -22053,6 +22053,24 @@ testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-paging-read-that-
   metadata:
     created_at: 2026-12-23T15:31:10.363Z
     updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-read-json-stringifyread-that-names-the-waiting-runs-8dd4d1e5:
+  id: 933a21fc-2d9e-46ec-ae16-ff518ea29748
+  path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-read-json-stringifyread-that-names-the-waiting-runs-8dd4d1e5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract round-2 fixes (wave 3) > a read (${JSON.stringify(read)}) that names the waiting run's changeset and gives an intent makes it (#2509)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: codebase_extract round-2 fixes (wave 3) > a read (${JSON.stringify(read)}) that names the waiting run's changeset and gives an intent makes it (#2509)
+  metadata:
+    created_at: 2026-12-23T18:38:50.748Z
+    updated_at: 2026-12-23T18:38:50.748Z
     version: 1
 testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-read-that-finds-cards-and-no-changeset-says-the-next-step-64d4bb06:
   id: d696f4d2-d6ec-4c45-98f8-8d2c417d6499
@@ -26987,6 +27005,24 @@ testing.testcasesketch.compact-verify-report-shows-the-first-candidate-files-of-
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.compact-view-of-a-large-since-range-fits-15-kb-with-shared-card-fields:
+  id: 7e2f9fa3-0850-4fb9-ab6f-7e283c760fcd
+  path: testing.testcasesketch.compact-view-of-a-large-since-range-fits-15-kb-with-shared-card-fields
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: compact view of a large since range fits 15 KB with shared card fields
+  attributes:
+    status: draft
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: "compact answers stay within their size budget (#2235, #2370, #2406) > a compact view of a large pile fits 15 KB, says what its cards share once and names the exact next page (#2542)"
+  metadata:
+    created_at: 2026-12-23T18:10:41.631Z
+    updated_at: 2026-12-23T18:10:41.631Z
     version: 1
 testing.testcasesketch.compare-cli-versions-is-older-viewer-compares-versions-by-number-not-as-text:
   id: d0a9abab-31b6-45ea-a900-89203c395069
@@ -43092,6 +43128,24 @@ testing.testcasesketch.finding-every-dr-architect-claude-code-would-load-walks-u
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.first-run-with-no-changeset-names-the-exact-call-that-makes-it:
+  id: 06e0beda-fd98-4318-a095-653bacbaa91b
+  path: testing.testcasesketch.first-run-with-no-changeset-names-the-exact-call-that-makes-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: first run with no changeset names the exact call that makes it
+  attributes:
+    status: draft
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: "compact answers stay within their size budget (#2235, #2370, #2406) > a first run with no changeset says the exact call that makes it, with since and intent (#2538)"
+  metadata:
+    created_at: 2026-12-23T18:10:41.632Z
+    updated_at: 2026-12-23T18:10:41.632Z
+    version: 1
 testing.testcasesketch.flagged-gaps-changeset-brief-shows-an-open-flag-and-clears-it-when-the-link-appears:
   id: 57e415fc-5720-4ab5-8cc0-7bf4a2ecbce4
   path: testing.testcasesketch.flagged-gaps-changeset-brief-shows-an-open-flag-and-clears-it-when-the-link-appears
@@ -48051,6 +48105,24 @@ testing.testcasesketch.links-a-call-only-suggests-are-listed-to-check-never-miss
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.list-call-after-a-new-commit-reads-the-record-and-names-the-run-call:
+  id: 7fbcd85f-e838-46d9-a82a-5dba25364bb2
+  path: testing.testcasesketch.list-call-after-a-new-commit-reads-the-record-and-names-the-run-call
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: list call after a new commit reads the record and names the run call
+  attributes:
+    status: draft
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-index-first.test.ts
+        symbol: codebase_extract calls that don't extract never index first (review) > a page or list after a new commit reads the record without indexing, and names the run call that reads the code now (#2538)
+  metadata:
+    created_at: 2026-12-23T18:10:41.631Z
+    updated_at: 2026-12-23T18:10:41.631Z
     version: 1
 testing.testcasesketch.lists-pager-has-no-next-offset-when-every-list-fits-the-page:
   id: fdf73986-8c7a-4c10-a689-88827ad18c70
@@ -69421,6 +69493,60 @@ testing.testcasesketch.server-record-paths-lives-at-servers-farm-hash-json-and-t
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-a-card-1f093927:
+  id: 276f62b3-a499-4001-af2a-a0b8f79605ec
+  path: testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-a-card-1f093927
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: sharedCardFields moves a value to the page only when every card that names it has it (#2542) > a card in the file with no sameFile keeps the file's list off the page
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: sharedCardFields moves a value to the page only when every card that names it has it (#2542) > a card in the file with no sameFile keeps the file's list off the page
+  metadata:
+    created_at: 2026-12-23T18:50:55.226Z
+    updated_at: 2026-12-23T18:50:55.226Z
+    version: 1
+testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-a-hint-b82c6baa:
+  id: b0ffede6-14d3-4027-ba5d-a65af68c0382
+  path: testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-a-hint-b82c6baa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: sharedCardFields moves a value to the page only when every card that names it has it (#2542) > a hintFrom with a card that has no hint is not lifted
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: sharedCardFields moves a value to the page only when every card that names it has it (#2542) > a hintFrom with a card that has no hint is not lifted
+  metadata:
+    created_at: 2026-12-23T18:50:55.226Z
+    updated_at: 2026-12-23T18:50:55.226Z
+    version: 1
+testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-cards-fd69c5d0:
+  id: 9df16c5f-9377-449a-8ee2-50f26f8e5c98
+  path: testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-cards-fd69c5d0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: sharedCardFields moves a value to the page only when every card that names it has it (#2542) > cards of one rule with different evidence, or one with none, keep their own
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: sharedCardFields moves a value to the page only when every card that names it has it (#2542) > cards of one rule with different evidence, or one with none, keep their own
+  metadata:
+    created_at: 2026-12-23T18:50:55.226Z
+    updated_at: 2026-12-23T18:50:55.226Z
     version: 1
 testing.testcasesketch.shared-use-on-a-card-2362-is-not-claimed-for-a-function-declared-inside-another-the-other-files-295b8397:
   id: dc6ca055-954a-4cd6-bb42-cec904939878

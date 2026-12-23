@@ -1,0 +1,15 @@
+id: changeset-1798051852947-y6jdjxzs3
+name: shared-card-fields-review-tests
+description: |-
+  Review fixes on PR #2555 (#2542): `sharedCardFields` lifts a value to the page only when every card that names its key has it, so a card never reads a value it lacked.
+
+  **In scope:** three unit tests of `application.applicationfunction.shared-card-fields` (mixed sameFile, differing suggestion evidence, a hintFrom with no hint).
+
+  **Done when:** the tests are modelled as test sketches that test `shared-card-fields`, landed last on the PR.
+created: 2026-12-23T18:50:53.005Z
+modified: 2026-12-23T18:52:03.792Z
+status: committed
+baseSnapshot: v2:sha256:d1eff6c1fb36959da54f4db8fabce8d32c8f1808e3ff282f8e1bf06357110acc
+origin:
+  kind: plan
+purpose: plan
