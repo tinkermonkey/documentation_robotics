@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798051126471-xj7fpclxz",
+  "changesetName": "extract-72d5fee..a8942f1",
+  "gitHead": "a8942f1d8a88746775223745d619a44fcb07a883",
+  "since": "origin/main",
+  "base": "72d5fee9589ed1b00bd0a8493e6a49ded4a5e7a5",
+  "layers": null,
+  "writtenAt": "2026-12-23T18:38:49.771Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.base-behind-upstream",
+      "file": "cli/src/analyzers/code-changes.ts",
+      "symbol": "baseBehindUpstream",
+      "name": "Base Behind Upstream",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.base-ref-warning",
+      "file": "cli/src/analyzers/code-changes.ts",
+      "symbol": "baseRefWarning",
+      "name": "Base Ref Warning",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.held-within",
+      "file": "cli/src/core/project-registry.ts",
+      "symbol": "ProjectRegistry.heldWithin",
+      "name": "Held Within",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.preview-registration",
+      "file": "cli/src/core/project-registry.ts",
+      "symbol": "ProjectRegistry.previewRegistration",
+      "name": "Preview Registration",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.nested-note",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "nestedNote",
+      "name": "Nested Note",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.set-serving-cli",
+      "file": "cli/src/utils/serving-mode.ts",
+      "symbol": "setServingCli",
+      "name": "Set Serving Cli",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.registration-preview",
+      "file": "cli/src/core/project-registry.ts",
+      "symbol": "RegistrationPreview",
+      "name": "Registration Preview",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.registration-advice",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "RegistrationAdvice",
+      "name": "Registration Advice",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-flags-nothing-for-a-project-whose-worktrees-sit-70e92194",
+      "file": "cli/tests/unit/mcp/project-status-farm-state.test.ts",
+      "symbol": "a farm entry inside another project's checkout (#2093) > flags nothing for a project whose worktrees sit inside its own folder, or for plain neighbours",
+      "name": "a farm entry inside another project's checkout (#2093) > flags nothing for a project whose worktrees sit inside its own folder, or for plain neighbours",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-is-flagged-on-the-projects-checkout-section-and-a2b416cd",
+      "file": "cli/tests/unit/mcp/project-status-farm-state.test.ts",
+      "symbol": "a farm entry inside another project's checkout (#2093) > is flagged on the project's checkout section and in the farm listing, with the call that drops the entry",
+      "name": "a farm entry inside another project's checkout (#2093) > is flagged on the project's checkout section and in the farm listing, with the call that drops the entry",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-unregistered-repository-2093-flags-a-repository-that-sits-inside-another-projects-checkout",
+      "file": "cli/tests/unit/mcp/project-status-farm-state.test.ts",
+      "symbol": "an unregistered repository (#2093) > flags a repository that sits inside another project's checkout",
+      "name": "an unregistered repository (#2093) > flags a repository that sits inside another project's checkout",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-unregistered-repository-2093-gives-no-call-for-a-folder-that-is-no-git-repository",
+      "file": "cli/tests/unit/mcp/project-status-farm-state.test.ts",
+      "symbol": "an unregistered repository (#2093) > gives no call for a folder that is no git repository",
+      "name": "an unregistered repository (#2093) > gives no call for a folder that is no git repository",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-unregistered-repository-2093-names-a-second-clone-the-way-review-open-does-and-says-which-e145b81b",
+      "file": "cli/tests/unit/mcp/project-status-farm-state.test.ts",
+      "symbol": "an unregistered repository (#2093) > names a second clone the way review_open does, and says which project holds the folder's name (#2161)",
+      "name": "an unregistered repository (#2093) > names a second clone the way review_open does, and says which project holds the folder's name (#2161)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-unregistered-repository-2093-says-it-is-not-registered-and-gives-the-call-that-registers-it-and-8d682b78",
+      "file": "cli/tests/unit/mcp/project-status-farm-state.test.ts",
+      "symbol": "an unregistered repository (#2093) > says it is not registered and gives the call that registers it, and registers nothing",
+      "name": "an unregistered repository (#2093) > says it is not registered and gives the call that registers it, and registers nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-project-status-answers-for-itself-2329-is-the-shared-processs-wording-only-for-a-session-that-is-68626e1e",
+      "file": "cli/tests/unit/mcp/project-status-farm-state.test.ts",
+      "symbol": "dr project status answers for itself (#2329) > is the shared process's wording only for a session that is not a CLI run",
+      "name": "dr project status answers for itself (#2329) > is the shared process's wording only for a session that is not a CLI run",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-project-status-answers-for-itself-2329-never-starts-a-central-process-nothing-a-status-runs-eddc3cea",
+      "file": "cli/tests/unit/mcp/project-status-farm-state.test.ts",
+      "symbol": "dr project status answers for itself (#2329) > never starts a central process: nothing a status runs reaches the code that starts one",
+      "name": "dr project status answers for itself (#2329) > never starts a central process: nothing a status runs reaches the code that starts one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-project-status-answers-for-itself-2329-says-the-commands-own-process-answered-that-it-started-no-52654306",
+      "file": "cli/tests/unit/mcp/project-status-farm-state.test.ts",
+      "symbol": "dr project status answers for itself (#2329) > says the command's own process answered, that it started no central process, and how to stop one",
+      "name": "dr project status answers for itself (#2329) > says the command's own process answered, that it started no central process, and how to stop one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-7d7fb5f0",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > on a branch that left its base after the drift began (#2379) > says when the base is a local branch behind its upstream, in the one sentence codebase_extract gives (#2546)",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > on a branch that left its base after the drift began (#2379) > says when the base is a local branch behind its upstream, in the one sentence codebase_extract gives (#2546)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-9b2e2dfd",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > says a landed plan's base is a local branch behind its upstream, in codebase_extract's words (#2546)",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > says a landed plan's base is a local branch behind its upstream, in codebase_extract's words (#2546)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.project-registry::accesses::data-model.objectschema.register-project-options",
+    "application.applicationcomponent.project-registry::accesses::data-model.objectschema.register-project-result",
+    "application.applicationcomponent.project-registry::assigned-to::application.applicationfunction.held-within",
+    "application.applicationcomponent.project-registry::assigned-to::application.applicationfunction.preview-registration",
+    "application.applicationfunction.base-behind-upstream::accesses::data-model.objectschema.behind-upstream",
+    "application.applicationfunction.base-behind-upstream::depends-on::application.applicationfunction.behind-its-upstream",
+    "application.applicationfunction.base-ref-warning::depends-on::application.applicationfunction.base-behind-upstream",
+    "application.applicationfunction.base-ref-warning::depends-on::application.applicationfunction.since-warning",
+    "application.applicationfunction.branch-drift::depends-on::application.applicationfunction.base-ref-warning",
+    "application.applicationfunction.collect-checkout::depends-on::application.applicationfunction.nested-note",
+    "application.applicationfunction.collect-landed-on-branch::depends-on::application.applicationfunction.base-ref-warning",
+    "application.applicationfunction.held-within::accesses::data-model.objectschema.checkout",
+    "application.applicationfunction.held-within::depends-on::application.applicationfunction.project-registry-checkouts",
+    "application.applicationfunction.preview-registration::accesses::data-model.objectschema.register-project-result",
+    "application.applicationfunction.preview-registration::accesses::data-model.objectschema.registration-preview",
+    "application.applicationfunction.preview-registration::depends-on::application.applicationfunction.explicit-name-call",
+    "application.applicationfunction.preview-registration::depends-on::application.applicationfunction.farm-manifest-is-legacy",
+    "application.applicationfunction.preview-registration::depends-on::application.applicationfunction.held-within",
+    "application.applicationfunction.preview-registration::depends-on::application.applicationfunction.project-registry-project-for-repository",
+    "application.applicationfunction.preview-registration::depends-on::application.applicationfunction.resolve-repository",
+    "application.applicationfunction.set-serving-cli::realizes::application.applicationservice.project-status-command",
+    "testing.testcasesketch.dr-project-status-answers-for-itself-2329-is-the-shared-processs-wording-only-for-a-session-that-is-68626e1e::tests::application.applicationfunction.serving-mode",
+    "testing.testcasesketch.dr-project-status-answers-for-itself-2329-is-the-shared-processs-wording-only-for-a-session-that-is-68626e1e::tests::application.applicationfunction.set-serving-cli",
+    "testing.testcasesketch.dr-project-status-answers-for-itself-2329-says-the-commands-own-process-answered-that-it-started-no-52654306::tests::application.applicationfunction.set-serving-cli",
+    "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-7d7fb5f0::tests::application.applicationfunction.base-behind-upstream",
+    "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-9b2e2dfd::tests::application.applicationfunction.base-behind-upstream",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.base-behind-upstream",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.model-validate-handler"
+  ],
+  "suggestedDeletes": []
+}

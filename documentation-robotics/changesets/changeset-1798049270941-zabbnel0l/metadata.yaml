@@ -11,7 +11,8 @@ description: |-
 
   **Done when:** each answer says so, with unit tests; the compact answer stays inside 15 KB.
 created: 2026-12-23T18:07:51.021Z
-status: staged
+modified: 2026-12-23T18:40:43.953Z
+status: committed
 baseSnapshot: v2:sha256:d9a4166fff1ae03abf2240de14538fd7ee694e7a92c2351ca3a68d26e8d7b63a
 origin:
   kind: plan
