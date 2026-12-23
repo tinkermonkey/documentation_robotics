@@ -13,6 +13,7 @@ const changesets = [
   { id: "cs-record", name: "record", status: "recorded", changes: [] },
   { id: "cs-staged", name: "staged", status: "staged", changes: [] },
   { id: "cs-tracked", name: "tracked", status: "committed", changes: [] },
+  { id: "cs-verify", name: "verify", status: "recorded", purpose: "verification", changes: [] },
 ] as unknown as Changeset[];
 
 const ctx = (stdout: string, ok = true) => ({
@@ -39,6 +40,37 @@ describe("collectUntrackedLandings", () => {
     ]);
     expect(out?.note).toContain("2 landed changeset folder(s) are not tracked by git");
     expect(out?.note).toContain("git add documentation-robotics");
+  });
+
+  it("leaves out a record's base-index.json, which its design keeps out of git, but not a landed plan's (#2326)", async () => {
+    const onlyIndexes = await collectUntrackedLandings(
+      ctx("documentation-robotics/changesets/cs-verify/base-index.json"),
+      changesets
+    );
+    expect(onlyIndexes).toBeNull();
+
+    const out = await collectUntrackedLandings(
+      ctx(
+        [
+          "documentation-robotics/changesets/cs-verify/base-index.json",
+          "documentation-robotics/changesets/cs-landed/base-index.json",
+        ].join("\n")
+      ),
+      changesets
+    );
+    // A plan's index lands with it (the landing reads it); only a record's stays out.
+    expect(out?.folders).toEqual(["documentation-robotics/changesets/cs-landed"]);
+
+    const withFiles = await collectUntrackedLandings(
+      ctx(
+        [
+          "documentation-robotics/changesets/cs-verify/base-index.json",
+          "documentation-robotics/changesets/cs-verify/extraction.json",
+        ].join("\n")
+      ),
+      changesets
+    );
+    expect(withFiles?.folders).toEqual(["documentation-robotics/changesets/cs-verify"]);
   });
 
   it("says nothing when every landed folder is tracked, or git can't say", async () => {

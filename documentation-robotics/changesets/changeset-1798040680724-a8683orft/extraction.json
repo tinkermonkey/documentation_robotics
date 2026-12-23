@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798040680724-a8683orft",
+  "changesetName": "extract-e648ad4..ebeceaf",
+  "gitHead": "ebeceaf57271f7edd4567f321d2d98107d03bbb1",
+  "since": "e648ad4a",
+  "base": "e648ad4a5a05641c1de6ebd50cdd2f479f5566d0",
+  "layers": null,
+  "writtenAt": "2026-12-23T15:46:41.368Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.collect-landed-on-branch",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "collectLandedOnBranch",
+      "name": "collectLandedOnBranch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.landed-on-branch",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "LandedOnBranch",
+      "name": "LandedOnBranch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-counts-snapshots-changelog-fragments-and-lockfiles-apart-from-8ed18c4e",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > counts snapshots, changelog fragments and lockfiles apart from the unreferenced files (#2448)",
+      "name": "project_status > in a git repository > counts snapshots, changelog fragments and lockfiles apart from the unreferenced files (#2448)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-marks-a-referenced-file-deleted-in-the-working-tree-too-and-f3a91cbc",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > marks a referenced file deleted in the working tree too, and leaves a changed one unmarked (#2198)",
+      "name": "project_status > in a git repository > marks a referenced file deleted in the working tree too, and leaves a changed one unmarked (#2198)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-marks-a-referenced-file-the-change-deleted-with-the-elements-fa868525",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > marks a referenced file the change deleted, with the elements that still name it (#2198)",
+      "name": "project_status > in a git repository > marks a referenced file the change deleted, with the elements that still name it (#2198)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-8c0a6392",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > review finds a plan that landed on this branch, with its as-built record, instead of saying there is none (#2101)",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > review finds a plan that landed on this branch, with its as-built record, instead of saying there is none (#2101)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-18a4ff62",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > review says staged plans are not what the branch landed, and reads a landed plan with no record against the code (#2101)",
+      "name": "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > review says staged plans are not what the branch landed, and reads a landed plan with no record against the code (#2101)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-untracked-landings-leaves-out-a-records-base-index-json-which-its-design-keeps-out-of-git-f8fef9d8",
+      "file": "cli/tests/unit/mcp/untracked-landings.test.ts",
+      "symbol": "collectUntrackedLandings > leaves out a record's base-index.json, which its design keeps out of git, but not a landed plan's (#2326)",
+      "name": "collectUntrackedLandings > leaves out a record's base-index.json, which its design keeps out of git, but not a landed plan's (#2326)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

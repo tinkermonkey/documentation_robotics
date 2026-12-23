@@ -1475,10 +1475,32 @@ application.applicationfunction.argument-vocabulary:
     locations:
       - file: cli/src/mcp/argument-vocabulary.ts
         symbol: sharedArgument
+      - file: cli/src/mcp/argument-vocabulary.ts
+        symbol: changesetArgument
+      - file: cli/src/mcp/argument-vocabulary.ts
+        symbol: elementIdArgument
+      - file: cli/src/mcp/argument-vocabulary.ts
+        symbol: baseArgument
+      - file: cli/src/mcp/argument-vocabulary.ts
+        symbol: sectionsArgument
+      - file: cli/src/mcp/argument-vocabulary.ts
+        symbol: limitArgument
+      - file: cli/src/mcp/argument-vocabulary.ts
+        symbol: countLimitArgument
+      - file: cli/src/mcp/argument-vocabulary.ts
+        symbol: vocabularyArgumentOf
+      - file: cli/src/mcp/argument-vocabulary.ts
+        symbol: conceptOf
+      - file: cli/src/mcp/argument-vocabulary.ts
+        symbol: conceptTarget
+      - file: cli/src/mcp/argument-vocabulary.ts
+        symbol: describeShape
+      - file: cli/src/mcp/argument-vocabulary.ts
+        symbol: ARGUMENT_CONCEPTS
   metadata:
     created_at: 2026-12-22T21:25:50.917Z
-    updated_at: 2026-12-22T21:25:50.917Z
-    version: 1
+    updated_at: 2026-12-23T15:43:17.325Z
+    version: 2
 application.applicationfunction.arm-key:
   id: da1ca8bc-bf5e-4f9c-ae76-7735b0b2a33f
   path: application.applicationfunction.arm-key
@@ -4053,6 +4075,23 @@ application.applicationfunction.categorize-error:
   metadata:
     created_at: 2026-11-20T15:07:40.543Z
     updated_at: 2026-11-20T15:07:40.543Z
+    version: 1
+application.applicationfunction.cbm-analyzer-call-paths:
+  id: 70e27177-a260-4a28-8cf0-7a1a7bcb4f3f
+  path: application.applicationfunction.cbm-analyzer-call-paths
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: CbmAnalyzer.callPaths
+  description: For each pair of code symbols, the call path between them in the code graph, or null (#1464). Read-only; a pair the graph can't place (no node of that file and name) has none.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cbm-analyzer.ts
+        symbol: CbmAnalyzer.callPaths
+  metadata:
+    created_at: 2026-12-23T15:29:28.838Z
+    updated_at: 2026-12-23T15:29:28.838Z
     version: 1
 application.applicationfunction.cbm-analyzer-callees:
   id: 1604272f-ee2b-4267-a9ee-d7bea595706b
@@ -7586,6 +7625,23 @@ application.applicationfunction.collect-known-identifiers:
     created_at: 2026-11-20T15:04:10.839Z
     updated_at: 2026-11-20T15:04:10.839Z
     version: 1
+application.applicationfunction.collect-landed-on-branch:
+  id: e023eaa5-8bf2-4b06-bcba-7cc52bc6673d
+  path: application.applicationfunction.collect-landed-on-branch
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: collectLandedOnBranch
+  description: "project_status changesets.landedOnBranch: the plans whose landing this branch carries since it left its base (their folders added or changed since the merge base, committed or not), and each plan's kept as-built record, so task: review has a landed plan to read. Evidence for the agent; nothing is decided."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: collectLandedOnBranch
+  metadata:
+    created_at: 2026-12-23T15:27:27.808Z
+    updated_at: 2026-12-23T15:27:27.808Z
+    version: 1
 application.applicationfunction.collect-legacy-marker:
   id: 68b0fc1e-f991-42e2-b333-dc79320ceba5
   path: application.applicationfunction.collect-legacy-marker
@@ -7693,7 +7749,7 @@ application.applicationfunction.collect-untracked-landings:
   type: applicationfunction
   layer_id: application
   name: collect-untracked-landings
-  description: "project_status: committed or recorded changesets whose folder git doesn't track (#1367)."
+  description: "project_status: committed or recorded changesets whose folder git doesn't track (#1367); a verification or upgrade record's untracked base-index.json is not counted, its design keeps it out of git (#2326)."
   source_reference:
     provenance: manual
     locations:
@@ -7701,8 +7757,8 @@ application.applicationfunction.collect-untracked-landings:
         symbol: collectUntrackedLandings
   metadata:
     created_at: 2026-11-27T17:11:09.892Z
-    updated_at: 2026-11-27T17:11:09.892Z
-    version: 1
+    updated_at: 2026-12-23T15:48:08.025Z
+    version: 2
 application.applicationfunction.collect-viewer:
   id: 9b8a71c6-52cb-4772-87bd-b8a99793053b
   path: application.applicationfunction.collect-viewer
@@ -10108,6 +10164,23 @@ application.applicationfunction.dedupe-tombstones:
   metadata:
     created_at: 2026-12-12T13:27:16.636Z
     updated_at: 2026-12-12T13:27:16.636Z
+    version: 1
+application.applicationfunction.default-against:
+  id: 67a653dc-5ff9-404f-81a1-38032563c7a1
+  path: application.applicationfunction.default-against
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: defaultAgainst
+  description: "What a call with no `against` compares with (#2297): the plan's only staged as-built record, with a note saying so. With the as-built record active and no plan named, the record itself (runVerify then reads the plan it verifies)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/changeset-verify.ts
+        symbol: defaultAgainst
+  metadata:
+    created_at: 2026-12-23T15:29:28.838Z
+    updated_at: 2026-12-23T15:29:28.838Z
     version: 1
 application.applicationfunction.default-checkout-for:
   id: 285d368e-a57d-4c93-b83d-2e883e9f8bc0
@@ -17991,6 +18064,23 @@ application.applicationfunction.is-agent-decision:
     created_at: 2026-11-28T14:29:57.076Z
     updated_at: 2026-11-28T14:29:57.076Z
     version: 1
+application.applicationfunction.is-ancestor:
+  id: a433499e-f9d7-4eb2-be0a-5386d50eb040
+  path: application.applicationfunction.is-ancestor
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isAncestor
+  description: Whether `ancestor` is an ancestor of (or is) `descendant` in the repository at `codeRoot`.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/reconciliation.ts
+        symbol: isAncestor
+  metadata:
+    created_at: 2026-12-23T15:29:28.838Z
+    updated_at: 2026-12-23T15:29:28.838Z
+    version: 1
 application.applicationfunction.is-broken-pipe:
   id: 35900ca4-5710-49eb-95bd-29e5317fc958
   path: application.applicationfunction.is-broken-pipe
@@ -19918,6 +20008,23 @@ application.applicationfunction.link-data:
   metadata:
     created_at: 2026-12-13T14:02:34.388Z
     updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.link-filter-given:
+  id: 48116f0c-a9af-4ae5-9044-8f32f6f124c7
+  path: application.applicationfunction.link-filter-given
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: linkFilterGiven
+  description: Whether a link filter has a condition to read by.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestions.ts
+        symbol: linkFilterGiven
+  metadata:
+    created_at: 2026-12-23T15:29:28.838Z
+    updated_at: 2026-12-23T15:29:28.838Z
     version: 1
 application.applicationfunction.link-touches-range:
   id: cf29fcd4-6d7e-476f-8d4f-ac42b654558e
@@ -25936,6 +26043,23 @@ application.applicationfunction.plan-holds-suggestions:
     created_at: 2026-12-13T19:15:36.020Z
     updated_at: 2026-12-13T19:15:36.020Z
     version: 1
+application.applicationfunction.plan-issues:
+  id: b0ff3e84-4f96-4d11-93ac-da765d249277
+  path: application.applicationfunction.plan-issues
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: planIssues
+  description: 'The issues a plan closes or is for (#2366), each with the text that says so: its name, its branch, its title (a leading heading of the intent) and a closing line of the intent ("Closes #2024").'
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/sibling-plans.ts
+        symbol: planIssues
+  metadata:
+    created_at: 2026-12-23T15:29:28.838Z
+    updated_at: 2026-12-23T15:29:28.838Z
+    version: 1
 application.applicationfunction.plan-landed-signal:
   id: 8dae0f1e-3e02-459f-a518-afde64fdf1c0
   path: application.applicationfunction.plan-landed-signal
@@ -31486,7 +31610,7 @@ application.applicationfunction.review-step:
   type: applicationfunction
   layer_id: application
   name: reviewStep
-  description: "The next step for a session reviewing a change (task: review): the active changeset's brief, else the one staged plan to read with changeset_brief and show with review_open, else the staged plans to pick from; code drift and the index are information, never the step."
+  description: "The next step for a session reviewing a change (task: review): the active changeset's brief, else the plan landed on this branch with its as-built record (changeset_verify), else the one staged plan to read with changeset_brief and show with review_open, else the staged plans to pick from; code drift and the index are information, never the step."
   source_reference:
     provenance: extracted
     locations:
@@ -31494,8 +31618,8 @@ application.applicationfunction.review-step:
         symbol: reviewStep
   metadata:
     created_at: 2026-11-25T16:08:10.393Z
-    updated_at: 2026-11-25T16:08:10.393Z
-    version: 1
+    updated_at: 2026-12-23T15:48:08.025Z
+    version: 2
 application.applicationfunction.revision-check:
   id: 2c4515cc-2531-41bd-bcfa-51ba5eaa19e9
   path: application.applicationfunction.revision-check
@@ -32373,10 +32497,14 @@ application.applicationfunction.running-tool-calls:
     locations:
       - file: cli/src/mcp/tool-calls-in-flight.ts
         symbol: runningToolCalls
+      - file: cli/src/mcp/tool-calls-in-flight.ts
+        symbol: countToolCall
+      - file: cli/src/mcp/tool-calls-in-flight.ts
+        symbol: toolCallsInFlight
   metadata:
     created_at: 2026-12-23T14:43:37.159Z
-    updated_at: 2026-12-23T14:43:37.159Z
-    version: 1
+    updated_at: 2026-12-23T15:43:17.528Z
+    version: 2
 application.applicationfunction.safe-truncate:
   id: 9c14d558-7cf4-4a6f-9af9-588437148717
   path: application.applicationfunction.safe-truncate
@@ -40218,10 +40346,12 @@ application.applicationfunction.visualization-server-central-activity:
     locations:
       - file: cli/src/server/server.ts
         symbol: VisualizationServer.centralActivity
+      - file: cli/src/server/server.ts
+        symbol: VisualizationServer.centralHealth
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-23T15:43:17.528Z
+    version: 2
 application.applicationfunction.visualization-server-get-open-apidocument:
   id: 8246e160-45b3-4cd4-a30d-07e3d8751d7a
   path: application.applicationfunction.visualization-server-get-open-apidocument
