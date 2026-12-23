@@ -1,0 +1,15 @@
+id: changeset-1798045040198-dlr1vxcao
+name: empty-plan-names-extract-check
+description: |-
+  An empty plan says it stages no model change and points at `codebase_extract since=<base>` (#2516); two testcasesketch ids made from older titles take the ids their current names derive (#2526).
+
+  **In scope:** `changeset_brief`, `changeset_impact` and `changeset_create` answers for a plan with no staged change (one shared note, a `next` call that works, pinned by a test against the registered tool schema); the two renamed `testing.testcasesketch` ids and the links that follow them.
+
+  **Done when:** `npm run test:unit` is green (id-rules-existing-model), an empty plan's brief/impact/create answers carry the note and a `codebase_extract` call whose tool and arguments are registered, and the extract at PR time reads 0 cards beyond the planned tests.
+created: 2026-12-23T16:57:20.274Z
+modified: 2026-12-23T17:22:33.056Z
+status: committed
+baseSnapshot: v2:sha256:e15baeb60316b058a56ac5217c503c4a3d6e10d16c4414cc38a0ac2d31550e21
+origin:
+  kind: plan
+purpose: plan

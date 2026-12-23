@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798046286197-l8e0jlxlp",
+  "changesetName": "extract-empty-plan-as-built",
+  "gitHead": "568f3d76e79d2a897099991cb97bd98efebf4fba",
+  "since": "origin/main",
+  "base": "336b759583205265db27c4f3bce60e89784cf65e",
+  "layers": null,
+  "writtenAt": "2026-12-23T17:19:45.142Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.empty-plan-call",
+      "file": "cli/src/core/empty-plan.ts",
+      "symbol": "EmptyPlanCall",
+      "name": "EmptyPlanCall",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.empty-plan-note",
+      "file": "cli/src/core/empty-plan.ts",
+      "symbol": "EmptyPlanNote",
+      "name": "EmptyPlanNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.empty-plan-fields",
+      "file": "cli/src/core/empty-plan.ts",
+      "symbol": "emptyPlanFields",
+      "name": "emptyPlanFields",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.empty-plan-note",
+      "file": "cli/src/core/empty-plan.ts",
+      "symbol": "emptyPlanNote",
+      "name": "emptyPlanNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-brief-says-the-plan-stages-no-model-change-in-f450d791",
+      "file": "cli/tests/unit/mcp/empty-plan-note.test.ts",
+      "symbol": "an empty plan names the extract check (#2516) > changeset_brief says the plan stages no model change, in the compact, sections and full forms",
+      "name": "an empty plan names the extract check (#2516) > changeset_brief says the plan stages no model change, in the compact, sections and full forms",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-create-says-a-plan-that-stays-empty-is-checked-d86c3e21",
+      "file": "cli/tests/unit/mcp/empty-plan-note.test.ts",
+      "symbol": "an empty plan names the extract check (#2516) > changeset_create says a plan that stays empty is checked by the extract, with the call",
+      "name": "an empty plan names the extract check (#2516) > changeset_create says a plan that stays empty is checked by the extract, with the call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-impact-says-it-too-and-a-walk-from-chosen-0fb49262",
+      "file": "cli/tests/unit/mcp/empty-plan-note.test.ts",
+      "symbol": "an empty plan names the extract check (#2516) > changeset_impact says it too, and a walk from chosen elements is about those elements",
+      "name": "an empty plan names the extract check (#2516) > changeset_impact says it too, and a walk from chosen elements is about those elements",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-is-never-said-of-a-changeset-that-is-not-a-plan-an-as-a958eaba",
+      "file": "cli/tests/unit/mcp/empty-plan-note.test.ts",
+      "symbol": "an empty plan names the extract check (#2516) > is never said of a changeset that is not a plan (an as-built record, a reconcile)",
+      "name": "an empty plan names the extract check (#2516) > is never said of a changeset that is not a plan (an as-built record, a reconcile)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-repeats-root-path-in-the-call-only-when-the-caller-sent-8a67a880",
+      "file": "cli/tests/unit/mcp/empty-plan-note.test.ts",
+      "symbol": "an empty plan names the extract check (#2516) > repeats rootPath in the call only when the caller sent one",
+      "name": "an empty plan names the extract check (#2516) > repeats rootPath in the call only when the caller sent one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-says-nothing-of-the-kind-once-the-plan-stages-a-change",
+      "file": "cli/tests/unit/mcp/empty-plan-note.test.ts",
+      "symbol": "an empty plan names the extract check (#2516) > says nothing of the kind once the plan stages a change",
+      "name": "an empty plan names the extract check (#2516) > says nothing of the kind once the plan stages a change",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-without-a-base-branch-names-the-check-and-what-to-pass-ef05269a",
+      "file": "cli/tests/unit/mcp/empty-plan-note.test.ts",
+      "symbol": "an empty plan names the extract check (#2516) > without a base branch names the check and what to pass, with no call it can't make",
+      "name": "an empty plan names the extract check (#2516) > without a base branch names the check and what to pass, with no call it can't make",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-brief-says-the-plan-stages-no-model-change-in-f450d791::tests::application.applicationservice.changeset-create-handler",
+    "testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-impact-says-it-too-and-a-walk-from-chosen-0fb49262::tests::application.applicationservice.changeset-create-handler",
+    "testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-says-nothing-of-the-kind-once-the-plan-stages-a-change::tests::application.applicationservice.changeset-create-handler",
+    "testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-without-a-base-branch-names-the-check-and-what-to-pass-ef05269a::tests::application.applicationservice.changeset-create-handler",
+    "testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-show-lists-the-ids-of-the-adds-from-a-9f38bb84::tests::application.applicationservice.changeset-create-handler",
+    "testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-unstages-list-form-lists-unstage-lines-23e09c86::tests::application.applicationservice.changeset-create-handler"
+  ],
+  "suggestedDeletes": []
+}

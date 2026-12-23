@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798047955983-8n6esn61l",
+  "changesetName": "extract-empty-plan-review-as-built",
+  "gitHead": "18c600665a3fe990334f1b982d0ba2bc23988955",
+  "since": "origin/main",
+  "base": "695384043f1d96438b9576552667cc84c989e685",
+  "layers": null,
+  "writtenAt": "2026-12-23T17:46:55.004Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-create-does-not-call-a-changeset-dr-bot-made-a-89760c84",
+      "file": "cli/tests/unit/mcp/empty-plan-note.test.ts",
+      "symbol": "an empty plan names the extract check (#2516) > changeset_create does not call a changeset DrBot made a plan that stays empty",
+      "name": "an empty plan names the extract check (#2516) > changeset_create does not call a changeset DrBot made a plan that stays empty",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-impact-from-chosen-elements-is-about-those-362964a2",
+      "file": "cli/tests/unit/mcp/empty-plan-note.test.ts",
+      "symbol": "an empty plan names the extract check (#2516) > changeset_impact from chosen elements is about those elements, not the empty plan",
+      "name": "an empty plan names the extract check (#2516) > changeset_impact from chosen elements is about those elements, not the empty plan",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

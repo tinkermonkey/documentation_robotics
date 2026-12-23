@@ -1042,9 +1042,9 @@ testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-leaves-a-probable-
     created_at: 2026-12-23T15:02:10.922Z
     updated_at: 2026-12-23T15:02:10.922Z
     version: 1
-testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify-matched-with-nothing-to-copy-under-8564d0d8:
-  id: e98bf00c-2524-45d4-ba2b-a5a714b2ee69
-  path: testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify-matched-with-nothing-to-copy-under-8564d0d8
+testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify-matched-exactly-with-nothing-to-copy-d345e0f0:
+  id: aa9bc9c3-aa25-4081-824f-c4682a0aca08
+  path: testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify-matched-exactly-with-nothing-to-copy-d345e0f0
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
@@ -1058,7 +1058,7 @@ testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify
         symbol: a confirmed id that needs no copy (#2489) > names an id verify matched exactly, with nothing to copy, under alreadyPresent with the reason, not under unknownIds
   metadata:
     created_at: 2026-12-23T14:54:53.295Z
-    updated_at: 2026-12-23T15:02:34.637Z
+    updated_at: 2026-12-23T16:57:27.182Z
     version: 2
 testing.testcasesketch.a-description-only-plan-is-not-a-build-to-compare-2228-the-interpret-block-says-so-first:
   id: 06aab9d2-43f9-4a5b-853d-166d72a9868e
@@ -4156,6 +4156,168 @@ testing.testcasesketch.an-element-claims-every-symbol-its-locations-name-2156-le
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-brief-says-the-plan-stages-no-model-change-in-f450d791:
+  id: b9b2bd76-eee6-49b2-9aa9-eab288eb28ab
+  path: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-brief-says-the-plan-stages-no-model-change-in-f450d791
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an empty plan names the extract check (#2516) > changeset_brief says the plan stages no model change, in the compact, sections and full forms
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/empty-plan-note.test.ts
+        symbol: an empty plan names the extract check (#2516) > changeset_brief says the plan stages no model change, in the compact, sections and full forms
+  metadata:
+    created_at: 2026-12-23T17:20:12.169Z
+    updated_at: 2026-12-23T17:20:12.169Z
+    version: 1
+testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-create-does-not-call-a-changeset-dr-bot-made-a-89760c84:
+  id: 170b4c25-8c7d-4c75-9a62-e64bf4d040e6
+  path: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-create-does-not-call-a-changeset-dr-bot-made-a-89760c84
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an empty plan names the extract check (#2516) > changeset_create does not call a changeset DrBot made a plan that stays empty
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/empty-plan-note.test.ts
+        symbol: an empty plan names the extract check (#2516) > changeset_create does not call a changeset DrBot made a plan that stays empty
+  metadata:
+    created_at: 2026-12-23T17:47:08.188Z
+    updated_at: 2026-12-23T17:47:08.188Z
+    version: 1
+testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-create-says-a-plan-that-stays-empty-is-checked-d86c3e21:
+  id: c62bf51f-a15d-4874-9f45-101f52a5337e
+  path: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-create-says-a-plan-that-stays-empty-is-checked-d86c3e21
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an empty plan names the extract check (#2516) > changeset_create says a plan that stays empty is checked by the extract, with the call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/empty-plan-note.test.ts
+        symbol: an empty plan names the extract check (#2516) > changeset_create says a plan that stays empty is checked by the extract, with the call
+  metadata:
+    created_at: 2026-12-23T17:20:12.169Z
+    updated_at: 2026-12-23T17:20:12.169Z
+    version: 1
+testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-impact-from-chosen-elements-is-about-those-362964a2:
+  id: 9af5c9cf-6ecc-461e-ab03-b5d545ed1402
+  path: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-impact-from-chosen-elements-is-about-those-362964a2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an empty plan names the extract check (#2516) > changeset_impact from chosen elements is about those elements, not the empty plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/empty-plan-note.test.ts
+        symbol: an empty plan names the extract check (#2516) > changeset_impact from chosen elements is about those elements, not the empty plan
+  metadata:
+    created_at: 2026-12-23T17:47:08.188Z
+    updated_at: 2026-12-23T17:47:08.188Z
+    version: 1
+testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-impact-says-it-too-and-a-walk-from-chosen-0fb49262:
+  id: bb7c7a6a-be44-4816-96cd-cf5d77e0ccca
+  path: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-impact-says-it-too-and-a-walk-from-chosen-0fb49262
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an empty plan names the extract check (#2516) > changeset_impact says it too, and a walk from chosen elements is about those elements
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/empty-plan-note.test.ts
+        symbol: an empty plan names the extract check (#2516) > changeset_impact says it too, and a walk from chosen elements is about those elements
+  metadata:
+    created_at: 2026-12-23T17:20:12.169Z
+    updated_at: 2026-12-23T17:20:12.169Z
+    version: 1
+testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-is-never-said-of-a-changeset-that-is-not-a-plan-an-as-a958eaba:
+  id: b93b0915-dc07-409e-97b2-1837718aec13
+  path: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-is-never-said-of-a-changeset-that-is-not-a-plan-an-as-a958eaba
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an empty plan names the extract check (#2516) > is never said of a changeset that is not a plan (an as-built record, a reconcile)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/empty-plan-note.test.ts
+        symbol: an empty plan names the extract check (#2516) > is never said of a changeset that is not a plan (an as-built record, a reconcile)
+  metadata:
+    created_at: 2026-12-23T17:20:12.169Z
+    updated_at: 2026-12-23T17:20:12.169Z
+    version: 1
+testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-repeats-root-path-in-the-call-only-when-the-caller-sent-8a67a880:
+  id: 5117255c-e10b-4561-8b1d-ca2ffef14bfe
+  path: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-repeats-root-path-in-the-call-only-when-the-caller-sent-8a67a880
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an empty plan names the extract check (#2516) > repeats rootPath in the call only when the caller sent one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/empty-plan-note.test.ts
+        symbol: an empty plan names the extract check (#2516) > repeats rootPath in the call only when the caller sent one
+  metadata:
+    created_at: 2026-12-23T17:20:12.169Z
+    updated_at: 2026-12-23T17:20:12.169Z
+    version: 1
+testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-says-nothing-of-the-kind-once-the-plan-stages-a-change:
+  id: 4ff1bda0-f92c-4c16-9261-25d381d339cc
+  path: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-says-nothing-of-the-kind-once-the-plan-stages-a-change
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an empty plan names the extract check (#2516) > says nothing of the kind once the plan stages a change
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/empty-plan-note.test.ts
+        symbol: an empty plan names the extract check (#2516) > says nothing of the kind once the plan stages a change
+  metadata:
+    created_at: 2026-12-23T17:20:12.169Z
+    updated_at: 2026-12-23T17:20:12.169Z
+    version: 1
+testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-without-a-base-branch-names-the-check-and-what-to-pass-ef05269a:
+  id: 8aa11532-38bb-4d9f-8cd7-5deb9319eb62
+  path: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-without-a-base-branch-names-the-check-and-what-to-pass-ef05269a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an empty plan names the extract check (#2516) > without a base branch names the check and what to pass, with no call it can't make
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/empty-plan-note.test.ts
+        symbol: an empty plan names the extract check (#2516) > without a base branch names the check and what to pass, with no call it can't make
+  metadata:
+    created_at: 2026-12-23T17:20:12.169Z
+    updated_at: 2026-12-23T17:20:12.169Z
     version: 1
 testing.testcasesketch.an-env-read-in-a-comment-or-a-string-is-not-a-use-of-the-variable-2477-does-not-take-a-url-call-0e786844:
   id: b6cba823-e223-4785-9541-21d5218db87b
@@ -64144,6 +64306,24 @@ testing.testcasesketch.registered-by-name-1226-takes-only-a-string-used-as-a-reg
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.registered-input-schema-reads-changeset-as-changeset-id-and-the-other-way-round-for-any-tool-the-fb646136:
+  id: 6e975ef3-77d8-49c1-b679-812f05f94223
+  path: testing.testcasesketch.registered-input-schema-reads-changeset-as-changeset-id-and-the-other-way-round-for-any-tool-the-fb646136
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "registeredInputSchema > reads changeset as changesetId, and the other way round, for any tool (the argument vocabulary, #2171)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/unknown-arguments.test.ts
+        symbol: "registeredInputSchema > reads changeset as changesetId, and the other way round, for any tool (the argument vocabulary, #2171)"
+  metadata:
+    created_at: 2026-12-14T15:34:27.070Z
+    updated_at: 2026-12-23T16:57:27.225Z
+    version: 2
 testing.testcasesketch.registered-input-schema-reads-synonyms-and-nulls-accepts-the-names-agents-used-in-1973-and-the-a893180b:
   id: 30bc3198-1749-4ef4-a256-11872cf10040
   path: testing.testcasesketch.registered-input-schema-reads-synonyms-and-nulls-accepts-the-names-agents-used-in-1973-and-the-a893180b
@@ -64216,24 +64396,6 @@ testing.testcasesketch.registered-input-schema-reads-synonyms-and-nulls-treats-a
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
-testing.testcasesketch.registered-input-schema-refuses-changeset-for-changeset-id-and-the-other-way-round-even-when-the-49b356e7:
-  id: e07420ec-0a1e-4a9c-8cf0-4e4dddb5b8be
-  path: testing.testcasesketch.registered-input-schema-refuses-changeset-for-changeset-id-and-the-other-way-round-even-when-the-49b356e7
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: "registeredInputSchema > reads changeset as changesetId, and the other way round, for any tool (the argument vocabulary, #2171)"
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/unknown-arguments.test.ts
-        symbol: "registeredInputSchema > reads changeset as changesetId, and the other way round, for any tool (the argument vocabulary, #2171)"
-  metadata:
-    created_at: 2026-12-14T15:34:27.070Z
-    updated_at: 2026-12-23T15:02:34.637Z
-    version: 2
 testing.testcasesketch.registration-is-allowed-in-changeset-only-mode-since-it-only-writes-a-changeset:
   id: 6b71fd35-e388-4d46-927e-cc5bd8454de0
   path: testing.testcasesketch.registration-is-allowed-in-changeset-only-mode-since-it-only-writes-a-changeset

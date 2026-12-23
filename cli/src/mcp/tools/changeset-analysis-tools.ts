@@ -36,6 +36,7 @@ import { collectSiblingChangesets, findSiblingPlan, type SiblingChangesets } fro
 import type { Changeset } from "../../core/changeset.js";
 import { reviewForAgent } from "../../core/changeset-review.js";
 import { nextPageCall } from "../../core/paging.js";
+import { emptyPlanFields } from "../../core/empty-plan.js";
 import { detailField, compactJson, jsonResult, loadModel, rootPathSchema, runTool, writeLockRoot, type McpToolDefinition } from "./shared.js";
 import { elementCard, graphConnections } from "./element-card.js";
 import { assertChangesetsExist, changesetArg, changesetArgFields, changesetNotFound, loadChangesetGraph, milestoneArgs, milestoneField, missingChangesets } from "./changeset-shared.js";
@@ -139,7 +140,9 @@ export async function changesetImpactHandler(args: ChangesetImpactArgs): Promise
           `Next page: ${nextPageCall("changeset_impact", { ...args }, page.nextOffset)}.`
       );
     }
-    const head = { changeset: { id: changeset.id, name: changeset.name } };
+    // A plan that stages nothing has nothing to walk from: say what the check is instead (#2516). A walk from chosen elements is about those.
+    const empty = args.from?.length ? {} : await emptyPlanFields(model.rootPath, changeset, { rootPath: args.rootPath });
+    const head = { changeset: { id: changeset.id, name: changeset.name }, ...empty };
     if (detail === "full") {
       return jsonResult({ ...head, ...report, ...(notes.length > 0 ? { more: notes.join(" ") } : {}) });
     }
@@ -172,7 +175,8 @@ export const changesetImpactTool: McpToolDefinition<typeof impactInputSchema> = 
     "(per layer and type), perHop and hubs count everything, byLayer lists a page (limit: default " +
     `${IMPACT_LIMITS.compact} ids, ${IMPACT_LIMITS.full} in full), page says where that list sits (total, returned, offset, nextOffset when ` +
     "more are left), and more names the call for the next page. Hubs (elements with more than hubThreshold relationships) are listed with their degree and " +
-    "not walked through unless expandHubs is set.",
+    "not walked through unless expandHubs is set. A plan that stages no change has nothing to walk: the answer says so " +
+    "(emptyPlan) and names the check, codebase_extract with since=<the PR's base>.",
   inputSchema: impactInputSchema,
   handler: changesetImpactHandler,
 };
@@ -389,7 +393,9 @@ export async function changesetBriefHandler(args: ChangesetBriefArgs): Promise<C
     ];
     // The reviewer's verdicts from the viewer (keep / drop / ask, with notes), when there are any.
     const review = reviewForAgent(changeset, changeset.review);
-    const withReview = <T extends object>(result: T): T => (review ? { ...result, review } : result);
+    // A plan that stages nothing says what the check is, whichever form the brief takes (#2516).
+    const empty = await emptyPlanFields(model.rootPath, changeset, { rootPath: args.rootPath });
+    const withReview = <T extends object>(result: T): T => ({ ...result, ...empty, ...(review ? { review } : {}) });
 
     const sections = args.sections ?? [];
     // With the drift section in the compact form, its base-change lists come whole and page with the
@@ -543,6 +549,8 @@ export const changesetBriefTool: McpToolDefinition<typeof briefInputSchema> = {
     "element), or with sections those sections in full. It returns a revision and a revisionToken: pass the token back as since on the " +
     "next pass to get what changed. Use it to pressure-test a plan and, at the start of a build, as its spec. When the " +
     "reviewer has given verdicts in the viewer, review lists them (keep / drop / ask per change sequence, with notes). " +
+    "A plan that stages no change has nothing to show: the answer says so (emptyPlan) and names the check, codebase_extract with since=<the PR's base>, " +
+    "where 0 cards means the change adds nothing to the model. " +
     "milestone (one or several) narrows the sections to the changed elements scheduled for it and what the plan has that realizes, serves or composes them.",
   inputSchema: briefInputSchema,
   handler: changesetBriefHandler,

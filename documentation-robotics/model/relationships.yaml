@@ -20288,6 +20288,49 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.empty-plan-fields
+  target: data-model.objectschema.empty-plan-note
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.empty-plan-fields
+  target: data-model.objectschema.purpose-subject
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.empty-plan-fields
+  target: application.applicationfunction.empty-plan-note
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.empty-plan-fields
+  target: application.applicationfunction.purpose-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.empty-plan-fields
+  target: application.applicationservice.changeset-brief-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.empty-plan-fields
+  target: application.applicationservice.changeset-impact-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.empty-plan-note
+  target: data-model.objectschema.empty-plan-note
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.empty-plan-note
+  target: application.applicationservice.changeset-create-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.empty-sweep
   target: data-model.objectschema.sweep-result
   predicate: accesses
@@ -50351,6 +50394,11 @@
   predicate: references
   layer: data-model
   category: structural
+- source: data-model.objectschema.empty-plan-note
+  target: data-model.objectschema.empty-plan-call
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.end-to-end-comparison
   target: data-model.objectschema.paired-corpus
   predicate: references
@@ -54676,7 +54724,7 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify-matched-with-nothing-to-copy-under-8564d0d8
+- source: testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify-matched-exactly-with-nothing-to-copy-d345e0f0
   target: application.applicationfunction.adopt-verified-source-references
   predicate: tests
   layer: testing
@@ -56184,6 +56232,96 @@
   category: structural
 - source: testing.testcasesketch.against-the-code-graph-carries-interpret-found-or-not
   target: application.applicationfunction.verify-against-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-brief-says-the-plan-stages-no-model-change-in-f450d791
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-brief-says-the-plan-stages-no-model-change-in-f450d791
+  target: application.applicationservice.changeset-create-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-create-does-not-call-a-changeset-dr-bot-made-a-89760c84
+  target: application.applicationservice.changeset-create-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-create-says-a-plan-that-stays-empty-is-checked-d86c3e21
+  target: application.applicationservice.changeset-create-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-impact-from-chosen-elements-is-about-those-362964a2
+  target: application.applicationservice.changeset-create-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-impact-from-chosen-elements-is-about-those-362964a2
+  target: application.applicationservice.changeset-impact-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-impact-says-it-too-and-a-walk-from-chosen-0fb49262
+  target: application.applicationservice.changeset-create-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-impact-says-it-too-and-a-walk-from-chosen-0fb49262
+  target: application.applicationservice.changeset-impact-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-is-never-said-of-a-changeset-that-is-not-a-plan-an-as-a958eaba
+  target: application.applicationfunction.empty-plan-fields
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-repeats-root-path-in-the-call-only-when-the-caller-sent-8a67a880
+  target: application.applicationfunction.empty-plan-note
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-says-nothing-of-the-kind-once-the-plan-stages-a-change
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-says-nothing-of-the-kind-once-the-plan-stages-a-change
+  target: application.applicationservice.changeset-create-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-says-nothing-of-the-kind-once-the-plan-stages-a-change
+  target: application.applicationservice.changeset-impact-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-without-a-base-branch-names-the-check-and-what-to-pass-ef05269a
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-without-a-base-branch-names-the-check-and-what-to-pass-ef05269a
+  target: application.applicationservice.changeset-create-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -94798,6 +94936,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.registered-input-schema-reads-changeset-as-changeset-id-and-the-other-way-round-for-any-tool-the-fb646136
+  target: application.applicationfunction.registered-input-schema
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.registered-input-schema-reads-synonyms-and-nulls-accepts-the-names-agents-used-in-1973-and-the-a893180b
   target: application.applicationfunction.registered-input-schema
   predicate: tests
@@ -94817,12 +94961,6 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.registered-input-schema-reads-synonyms-and-nulls-treats-attribute-patch-null-as-absent-for-the-call-32923e08
-  target: application.applicationfunction.registered-input-schema
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.registered-input-schema-refuses-changeset-for-changeset-id-and-the-other-way-round-even-when-the-49b356e7
   target: application.applicationfunction.registered-input-schema
   predicate: tests
   layer: testing

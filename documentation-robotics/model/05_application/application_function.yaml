@@ -12753,6 +12753,40 @@ application.applicationfunction.empty-landing-hold:
     created_at: 2026-11-27T01:28:15.866Z
     updated_at: 2026-11-27T01:28:15.866Z
     version: 1
+application.applicationfunction.empty-plan-fields:
+  id: 7141596d-7d38-4318-8452-580c35d2a94d
+  path: application.applicationfunction.empty-plan-fields
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: emptyPlanFields
+  description: "`{ emptyPlan }` for a staged plan that stages no change, else `{}`: spread into the answers of changeset_brief and changeset_impact (#2516). A changeset that is not a plan (an as-built record, a reconcile, DrBot's chat) is never called an empty plan; isPlanPurpose says which purposes are."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/empty-plan.ts
+        symbol: emptyPlanFields
+  metadata:
+    created_at: 2026-12-23T17:20:12.169Z
+    updated_at: 2026-12-23T17:20:12.169Z
+    version: 1
+application.applicationfunction.empty-plan-note:
+  id: 28c8b315-baed-49de-b108-17fd85471d4f
+  path: application.applicationfunction.empty-plan-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: emptyPlanNote
+  description: "The note an empty plan carries: it stages no model change, the check is codebase_extract with since=<the PR's base> (0 cards means the change adds nothing to the model), and the call itself when the base branch is found. changeset_create words it for a plan that stays empty (#2516)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/empty-plan.ts
+        symbol: emptyPlanNote
+  metadata:
+    created_at: 2026-12-23T17:20:12.169Z
+    updated_at: 2026-12-23T17:20:12.169Z
+    version: 1
 application.applicationfunction.empty-sweep:
   id: a1081bb0-ead5-4f46-9b8b-6473520f5c75
   path: application.applicationfunction.empty-sweep
