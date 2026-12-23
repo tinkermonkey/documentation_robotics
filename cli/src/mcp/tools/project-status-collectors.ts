@@ -68,10 +68,8 @@ import {
   driftBaselineCandidates,
   driftCommits,
   driftLogArgs,
-  landingLineArgs,
   landingLogArgs,
-  landingPoint,
-  lastTouched,
+  firstLanded,
   reconciledThrough,
   parseDriftLog,
   planCovers,
@@ -2259,9 +2257,9 @@ export async function verifiedPlanCoverage(
   const records = changesets.filter((c) => c.status === "recorded" && c.purpose === "verification" && c.scope?.codeCommit && COMMIT_ID.test(c.scope.codeCommit));
   if (records.length === 0) return result;
   const changesetsDir = path.relative(top, path.join(projectRoot, "documentation-robotics", "changesets")).split(path.sep).join("/");
-  // Each record's landing commit since the count's start: the newest commit that touched its metadata.
+  // Each record's landing since the count's start: where its metadata first reached HEAD's first-parent line (#2566).
   const landings = await git(landingLogArgs(from, "HEAD", [`${changesetsDir}/*/metadata.yaml`]), top);
-  const landingOf = landings.ok ? lastTouched(parseDriftLog(landings.stdout)) : new Map<string, string>();
+  const landingOf = landings.ok ? firstLanded(parseDriftLog(landings.stdout)) : new Map<string, string>();
   const filesOf = async (args: string[]): Promise<Set<string> | undefined> => {
     const result = await git(args, top);
     return result.ok ? new Set(splitZ(result.stdout)) : undefined; // a commit that is not here: nothing is known
@@ -2278,14 +2276,8 @@ export async function verifiedPlanCoverage(
         }
       }
     }
-    const landing = landingOf.get(`${changesetsDir}/${record.id}/metadata.yaml`);
-    let point: string | undefined;
-    let range: Set<string> | undefined;
-    if (landing) {
-      const line = await git(landingLineArgs(landing, "HEAD"), top);
-      point = line.ok ? landingPoint(landing, line.stdout) : undefined;
-      if (point) range = await filesOf(["diff", "--name-only", "--no-renames", "-z", `${point}^`, point]);
-    }
+    const point = landingOf.get(`${changesetsDir}/${record.id}/metadata.yaml`);
+    const range = point ? await filesOf(["diff", "--name-only", "--no-renames", "-z", `${point}^`, point]) : undefined;
     const candidates = [...wanted].filter((file) => !covered.has(file) && (named.has(file) || range?.has(file)));
     if (candidates.length === 0) continue;
     const since = (commit: string | undefined) =>

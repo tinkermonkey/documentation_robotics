@@ -15315,6 +15315,25 @@ application.applicationfunction.finish-model-merge-steps:
     created_at: 2026-12-16T14:22:22.303Z
     updated_at: 2026-12-16T14:22:22.303Z
     version: 1
+application.applicationfunction.first-landed:
+  id: 2b836a38-9572-4f8b-9d06-e974da6e8ce7
+  path: application.applicationfunction.first-landed
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: firstLanded
+  description: "A verified plan's landing (#2566): of the commits on the measured line's first-parent history since the baseline (a merge by its first-parent diff), the oldest that touched the plan's kept record metadata, so a later branch that carries a flattened copy of the record does not move the landing, and the point a plan covers its files through is where the record first reached the line. Replaces lastTouched and landingPoint."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: firstLanded
+      - file: scripts/dr-model-check.mjs
+        symbol: firstLanded
+  metadata:
+    created_at: 2026-12-23T20:05:09.355Z
+    updated_at: 2026-12-23T20:05:09.355Z
+    version: 1
 application.applicationfunction.first-lines:
   id: 9b11d5e3-ec95-4573-a282-7fac2bc08e4f
   path: application.applicationfunction.first-lines
