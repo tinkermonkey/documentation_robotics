@@ -1,0 +1,14 @@
+id: changeset-1798047955983-8n6esn61l
+name: extract-empty-plan-review-as-built
+description: "As-built record for the review fixes of #2544: reads the two new tests and the create-handler gate."
+created: 2026-12-23T17:45:56.054Z
+modified: 2026-12-23T17:48:23.590Z
+status: recorded
+baseSnapshot: v2:sha256:8b5900514cb7cf5306ee49727a79e0cba988983023492c75640b1b3b2b768891
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798047877582-4z0dc91tx
+scope:
+  since: origin/main
+  codeCommit: 18c600665a3fe990334f1b982d0ba2bc23988955

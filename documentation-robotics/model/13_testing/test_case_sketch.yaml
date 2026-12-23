@@ -4175,6 +4175,24 @@ testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-brie
     created_at: 2026-12-23T17:20:12.169Z
     updated_at: 2026-12-23T17:20:12.169Z
     version: 1
+testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-create-does-not-call-a-changeset-dr-bot-made-a-89760c84:
+  id: 170b4c25-8c7d-4c75-9a62-e64bf4d040e6
+  path: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-create-does-not-call-a-changeset-dr-bot-made-a-89760c84
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an empty plan names the extract check (#2516) > changeset_create does not call a changeset DrBot made a plan that stays empty
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/empty-plan-note.test.ts
+        symbol: an empty plan names the extract check (#2516) > changeset_create does not call a changeset DrBot made a plan that stays empty
+  metadata:
+    created_at: 2026-12-23T17:47:08.188Z
+    updated_at: 2026-12-23T17:47:08.188Z
+    version: 1
 testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-create-says-a-plan-that-stays-empty-is-checked-d86c3e21:
   id: c62bf51f-a15d-4874-9f45-101f52a5337e
   path: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-create-says-a-plan-that-stays-empty-is-checked-d86c3e21
@@ -4192,6 +4210,24 @@ testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-crea
   metadata:
     created_at: 2026-12-23T17:20:12.169Z
     updated_at: 2026-12-23T17:20:12.169Z
+    version: 1
+testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-impact-from-chosen-elements-is-about-those-362964a2:
+  id: 9af5c9cf-6ecc-461e-ab03-b5d545ed1402
+  path: testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-impact-from-chosen-elements-is-about-those-362964a2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an empty plan names the extract check (#2516) > changeset_impact from chosen elements is about those elements, not the empty plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/empty-plan-note.test.ts
+        symbol: an empty plan names the extract check (#2516) > changeset_impact from chosen elements is about those elements, not the empty plan
+  metadata:
+    created_at: 2026-12-23T17:47:08.188Z
+    updated_at: 2026-12-23T17:47:08.188Z
     version: 1
 testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-impact-says-it-too-and-a-walk-from-chosen-0fb49262:
   id: bb7c7a6a-be44-4816-96cd-cf5d77e0ccca
