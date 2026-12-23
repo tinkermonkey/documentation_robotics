@@ -1132,6 +1132,42 @@ testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-set
     created_at: 2026-12-15T13:08:01.982Z
     updated_at: 2026-12-15T13:08:01.982Z
     version: 1
+testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-flags-nothing-for-a-project-whose-worktrees-sit-70e92194:
+  id: 0fe761bf-6de4-40a4-83e4-d41704fb3ad3
+  path: testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-flags-nothing-for-a-project-whose-worktrees-sit-70e92194
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a farm entry inside another project's checkout (#2093) > flags nothing for a project whose worktrees sit inside its own folder, or for plain neighbours
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-farm-state.test.ts
+        symbol: a farm entry inside another project's checkout (#2093) > flags nothing for a project whose worktrees sit inside its own folder, or for plain neighbours
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:39:38.961Z
+    version: 1
+testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-is-flagged-on-the-projects-checkout-section-and-a2b416cd:
+  id: 5f721aab-8110-494a-b2be-368512dc1628
+  path: testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-is-flagged-on-the-projects-checkout-section-and-a2b416cd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a farm entry inside another project's checkout (#2093) > is flagged on the project's checkout section and in the farm listing, with the call that drops the entry
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-farm-state.test.ts
+        symbol: a farm entry inside another project's checkout (#2093) > is flagged on the project's checkout section and in the farm listing, with the call that drops the entry
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:39:38.961Z
+    version: 1
 testing.testcasesketch.a-form-of-against-sent-at-the-top-level-names-against-1965-changeset-adopt-source-references-says-ea95ebcd:
   id: 20b58027-c36b-4659-b6cf-eeacfe8ebcc1
   path: testing.testcasesketch.a-form-of-against-sent-at-the-top-level-names-against-1965-changeset-adopt-source-references-says-ea95ebcd
@@ -4912,6 +4948,78 @@ testing.testcasesketch.an-unreaped-zombie-linux-is-swept-from-the-viewer-registr
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.an-unregistered-repository-2093-flags-a-repository-that-sits-inside-another-projects-checkout:
+  id: 8edf8b3f-102d-413c-9b78-1cdabb60a2b9
+  path: testing.testcasesketch.an-unregistered-repository-2093-flags-a-repository-that-sits-inside-another-projects-checkout
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an unregistered repository (#2093) > flags a repository that sits inside another project's checkout
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-farm-state.test.ts
+        symbol: an unregistered repository (#2093) > flags a repository that sits inside another project's checkout
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:39:38.961Z
+    version: 1
+testing.testcasesketch.an-unregistered-repository-2093-gives-no-call-for-a-folder-that-is-no-git-repository:
+  id: 7c6145a6-4aaf-4f13-9079-489d0445c385
+  path: testing.testcasesketch.an-unregistered-repository-2093-gives-no-call-for-a-folder-that-is-no-git-repository
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an unregistered repository (#2093) > gives no call for a folder that is no git repository
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-farm-state.test.ts
+        symbol: an unregistered repository (#2093) > gives no call for a folder that is no git repository
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:39:38.961Z
+    version: 1
+testing.testcasesketch.an-unregistered-repository-2093-names-a-second-clone-the-way-review-open-does-and-says-which-e145b81b:
+  id: c7ae2955-77f7-410a-9bcf-429a1fcfc70e
+  path: testing.testcasesketch.an-unregistered-repository-2093-names-a-second-clone-the-way-review-open-does-and-says-which-e145b81b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an unregistered repository (#2093) > names a second clone the way review_open does, and says which project holds the folder's name (#2161)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-farm-state.test.ts
+        symbol: an unregistered repository (#2093) > names a second clone the way review_open does, and says which project holds the folder's name (#2161)
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:39:38.961Z
+    version: 1
+testing.testcasesketch.an-unregistered-repository-2093-says-it-is-not-registered-and-gives-the-call-that-registers-it-and-8d682b78:
+  id: 71f650f4-0aca-4828-a8a9-3eeca9fa7c60
+  path: testing.testcasesketch.an-unregistered-repository-2093-says-it-is-not-registered-and-gives-the-call-that-registers-it-and-8d682b78
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an unregistered repository (#2093) > says it is not registered and gives the call that registers it, and registers nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-farm-state.test.ts
+        symbol: an unregistered repository (#2093) > says it is not registered and gives the call that registers it, and registers nothing
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:39:38.961Z
     version: 1
 testing.testcasesketch.an-upgrade-that-drops-relationships-writes-one-staged-record-naming-each-one-what-retired-it-and-64448c0f:
   id: 5959806e-6a86-4fb0-8a00-38776a884d8c
@@ -19354,23 +19462,23 @@ testing.testcasesketch.codebase-extract-call-edge-evidence-and-otel-exporters-10
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.codebase-extract-calls-that-dont-extract-never-index-first-review-a-page-or-list-on-a-stale-index-c735d2bd:
-  id: 817a5673-f8b0-40ca-ae4d-d564b60f65da
-  path: testing.testcasesketch.codebase-extract-calls-that-dont-extract-never-index-first-review-a-page-or-list-on-a-stale-index-c735d2bd
+testing.testcasesketch.codebase-extract-calls-that-dont-extract-never-index-first-review-a-page-or-list-on-a-stale-index-26cbcf84:
+  id: c789ab78-dd5d-4bc7-9063-8bbf1775680f
+  path: testing.testcasesketch.codebase-extract-calls-that-dont-extract-never-index-first-review-a-page-or-list-on-a-stale-index-26cbcf84
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "codebase_extract calls that don't extract never index first (review) > a page or list on a stale index stays read-only: refused, saying a first-page view indexes first"
+  name: codebase_extract calls that don't extract never index first (review) > a page or list on a stale index with no run record says what to run (#2538)
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/codebase-extract-index-first.test.ts
-        symbol: "codebase_extract calls that don't extract never index first (review) > a page or list on a stale index stays read-only: refused, saying a first-page view indexes first"
+        symbol: codebase_extract calls that don't extract never index first (review) > a page or list on a stale index with no run record says what to run (#2538)
   metadata:
-    created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
+    created_at: 2026-12-23T18:38:50.748Z
+    updated_at: 2026-12-23T18:38:50.748Z
     version: 1
 testing.testcasesketch.codebase-extract-calls-that-dont-extract-never-index-first-review-a-preview-page-list-or-reject-71c96d30:
   id: eccf6530-75ca-4a1c-9eb3-dfa70e49acd6
@@ -22053,6 +22161,24 @@ testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-paging-read-that-
   metadata:
     created_at: 2026-12-23T15:31:10.363Z
     updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-read-json-stringifyread-that-names-the-waiting-runs-8dd4d1e5:
+  id: 933a21fc-2d9e-46ec-ae16-ff518ea29748
+  path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-read-json-stringifyread-that-names-the-waiting-runs-8dd4d1e5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract round-2 fixes (wave 3) > a read (${JSON.stringify(read)}) that names the waiting run's changeset and gives an intent makes it (#2509)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: codebase_extract round-2 fixes (wave 3) > a read (${JSON.stringify(read)}) that names the waiting run's changeset and gives an intent makes it (#2509)
+  metadata:
+    created_at: 2026-12-23T18:38:50.748Z
+    updated_at: 2026-12-23T18:38:50.748Z
     version: 1
 testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-read-that-finds-cards-and-no-changeset-says-the-next-step-64d4bb06:
   id: d696f4d2-d6ec-4c45-98f8-8d2c417d6499
@@ -26985,6 +27111,24 @@ testing.testcasesketch.compact-verify-report-shows-the-first-candidate-files-of-
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.compact-view-of-a-large-since-range-fits-15-kb-with-shared-card-fields:
+  id: 7e2f9fa3-0850-4fb9-ab6f-7e283c760fcd
+  path: testing.testcasesketch.compact-view-of-a-large-since-range-fits-15-kb-with-shared-card-fields
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: compact view of a large since range fits 15 KB with shared card fields
+  attributes:
+    status: draft
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: "compact answers stay within their size budget (#2235, #2370, #2406) > a compact view of a large pile fits 15 KB, says what its cards share once and names the exact next page (#2542)"
+  metadata:
+    created_at: 2026-12-23T18:10:41.631Z
+    updated_at: 2026-12-23T18:10:41.631Z
     version: 1
 testing.testcasesketch.compare-cli-versions-is-older-viewer-compares-versions-by-number-not-as-text:
   id: d0a9abab-31b6-45ea-a900-89203c395069
@@ -34499,6 +34643,60 @@ testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-takes-an-element
   metadata:
     created_at: 2026-12-15T20:20:02.598Z
     updated_at: 2026-12-15T20:20:02.598Z
+    version: 1
+testing.testcasesketch.dr-project-status-answers-for-itself-2329-is-the-shared-processs-wording-only-for-a-session-that-is-68626e1e:
+  id: 14024b49-84bf-4ad4-a5a9-e8b477570d8f
+  path: testing.testcasesketch.dr-project-status-answers-for-itself-2329-is-the-shared-processs-wording-only-for-a-session-that-is-68626e1e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr project status answers for itself (#2329) > is the shared process's wording only for a session that is not a CLI run
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-farm-state.test.ts
+        symbol: dr project status answers for itself (#2329) > is the shared process's wording only for a session that is not a CLI run
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:39:38.961Z
+    version: 1
+testing.testcasesketch.dr-project-status-answers-for-itself-2329-never-starts-a-central-process-nothing-a-status-runs-eddc3cea:
+  id: 701f0822-2b60-4c20-9c4d-a9b91d1e087b
+  path: testing.testcasesketch.dr-project-status-answers-for-itself-2329-never-starts-a-central-process-nothing-a-status-runs-eddc3cea
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr project status answers for itself (#2329) > never starts a central process: nothing a status runs reaches the code that starts one"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-farm-state.test.ts
+        symbol: "dr project status answers for itself (#2329) > never starts a central process: nothing a status runs reaches the code that starts one"
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:39:38.961Z
+    version: 1
+testing.testcasesketch.dr-project-status-answers-for-itself-2329-says-the-commands-own-process-answered-that-it-started-no-52654306:
+  id: 5e8719c9-cc8d-40b2-85cf-8ade1133f7c2
+  path: testing.testcasesketch.dr-project-status-answers-for-itself-2329-says-the-commands-own-process-answered-that-it-started-no-52654306
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr project status answers for itself (#2329) > says the command's own process answered, that it started no central process, and how to stop one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-farm-state.test.ts
+        symbol: dr project status answers for itself (#2329) > says the command's own process answered, that it started no central process, and how to stop one
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:39:38.961Z
     version: 1
 testing.testcasesketch.dr-project-status-detail-or-sections-with-list-is-refused-in-the-clis-own-words-and-the-compact-466063c6:
   id: e00f7bd5-fef7-4968-b682-45b198416a48
@@ -43090,6 +43288,24 @@ testing.testcasesketch.finding-every-dr-architect-claude-code-would-load-walks-u
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.first-run-with-no-changeset-names-the-exact-call-that-makes-it:
+  id: 06e0beda-fd98-4318-a095-653bacbaa91b
+  path: testing.testcasesketch.first-run-with-no-changeset-names-the-exact-call-that-makes-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: first run with no changeset names the exact call that makes it
+  attributes:
+    status: draft
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: "compact answers stay within their size budget (#2235, #2370, #2406) > a first run with no changeset says the exact call that makes it, with since and intent (#2538)"
+  metadata:
+    created_at: 2026-12-23T18:10:41.632Z
+    updated_at: 2026-12-23T18:10:41.632Z
+    version: 1
 testing.testcasesketch.flagged-gaps-changeset-brief-shows-an-open-flag-and-clears-it-when-the-link-appears:
   id: 57e415fc-5720-4ab5-8cc0-7bf4a2ecbce4
   path: testing.testcasesketch.flagged-gaps-changeset-brief-shows-an-open-flag-and-clears-it-when-the-link-appears
@@ -48049,6 +48265,24 @@ testing.testcasesketch.links-a-call-only-suggests-are-listed-to-check-never-miss
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.list-call-after-a-new-commit-reads-the-record-and-names-the-run-call:
+  id: 7fbcd85f-e838-46d9-a82a-5dba25364bb2
+  path: testing.testcasesketch.list-call-after-a-new-commit-reads-the-record-and-names-the-run-call
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: list call after a new commit reads the record and names the run call
+  attributes:
+    status: draft
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-index-first.test.ts
+        symbol: codebase_extract calls that don't extract never index first (review) > a page or list after a new commit reads the record without indexing, and names the run call that reads the code now (#2538)
+  metadata:
+    created_at: 2026-12-23T18:10:41.631Z
+    updated_at: 2026-12-23T18:10:41.631Z
     version: 1
 testing.testcasesketch.lists-pager-has-no-next-offset-when-every-list-fits-the-page:
   id: fdf73986-8c7a-4c10-a689-88827ad18c70
@@ -60820,6 +61054,24 @@ testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-t
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-7d7fb5f0:
+  id: 16df0b40-f399-4018-a9d5-0b452a3bb29e
+  path: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-7d7fb5f0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > on a branch that left its base after the drift began (#2379) > says when the base is a local branch behind its upstream, in the one sentence codebase_extract gives (#2546)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > on a branch that left its base after the drift began (#2379) > says when the base is a local branch behind its upstream, in the one sentence codebase_extract gives (#2546)"
+  metadata:
+    created_at: 2026-12-23T18:39:38.962Z
+    updated_at: 2026-12-23T18:39:38.962Z
+    version: 1
 testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-8901b927:
   id: 591581dc-6e46-4748-8c21-c99d5fe20b4a
   path: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-8901b927
@@ -60855,6 +61107,24 @@ testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-t
   metadata:
     created_at: 2026-12-23T15:47:20.926Z
     updated_at: 2026-12-23T15:47:20.926Z
+    version: 1
+testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-9b2e2dfd:
+  id: caf6bf00-532b-4427-8ac4-d369fb4ee4fc
+  path: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-9b2e2dfd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > says a landed plan's base is a local branch behind its upstream, in codebase_extract's words (#2546)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > says a landed plan's base is a local branch behind its upstream, in codebase_extract's words (#2546)"
+  metadata:
+    created_at: 2026-12-23T18:39:38.962Z
+    updated_at: 2026-12-23T18:39:38.962Z
     version: 1
 testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-a84c50b0:
   id: 65c39b43-7ad2-4c4b-aded-8bed880a858f
@@ -69419,6 +69689,60 @@ testing.testcasesketch.server-record-paths-lives-at-servers-farm-hash-json-and-t
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-a-card-1f093927:
+  id: 276f62b3-a499-4001-af2a-a0b8f79605ec
+  path: testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-a-card-1f093927
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: sharedCardFields moves a value to the page only when every card that names it has it (#2542) > a card in the file with no sameFile keeps the file's list off the page
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: sharedCardFields moves a value to the page only when every card that names it has it (#2542) > a card in the file with no sameFile keeps the file's list off the page
+  metadata:
+    created_at: 2026-12-23T18:50:55.226Z
+    updated_at: 2026-12-23T18:50:55.226Z
+    version: 1
+testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-a-hint-b82c6baa:
+  id: b0ffede6-14d3-4027-ba5d-a65af68c0382
+  path: testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-a-hint-b82c6baa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: sharedCardFields moves a value to the page only when every card that names it has it (#2542) > a hintFrom with a card that has no hint is not lifted
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: sharedCardFields moves a value to the page only when every card that names it has it (#2542) > a hintFrom with a card that has no hint is not lifted
+  metadata:
+    created_at: 2026-12-23T18:50:55.226Z
+    updated_at: 2026-12-23T18:50:55.226Z
+    version: 1
+testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-cards-fd69c5d0:
+  id: 9df16c5f-9377-449a-8ee2-50f26f8e5c98
+  path: testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-cards-fd69c5d0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: sharedCardFields moves a value to the page only when every card that names it has it (#2542) > cards of one rule with different evidence, or one with none, keep their own
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: sharedCardFields moves a value to the page only when every card that names it has it (#2542) > cards of one rule with different evidence, or one with none, keep their own
+  metadata:
+    created_at: 2026-12-23T18:50:55.226Z
+    updated_at: 2026-12-23T18:50:55.226Z
     version: 1
 testing.testcasesketch.shared-use-on-a-card-2362-is-not-claimed-for-a-function-declared-inside-another-the-other-files-295b8397:
   id: dc6ca055-954a-4cd6-bb42-cec904939878

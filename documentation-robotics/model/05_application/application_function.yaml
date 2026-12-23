@@ -2384,6 +2384,23 @@ application.applicationfunction.bare-callee:
     created_at: 2026-11-20T15:06:35.165Z
     updated_at: 2026-11-20T15:06:35.165Z
     version: 1
+application.applicationfunction.base-behind-upstream:
+  id: cb6e3b7b-ca0a-49bd-bd7c-359f10bc28dd
+  path: application.applicationfunction.base-behind-upstream
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: baseBehindUpstream
+  description: "The stale-base check without reading the range: `since` (a branch, tag or commit) against HEAD, through the same `behindItsUpstream` that `codeChangesSince` uses, for a tool that reads a base ref but not its diff (project_status, #2546)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/code-changes.ts
+        symbol: baseBehindUpstream
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:47:51.623Z
+    version: 2
 application.applicationfunction.base-chat-client-clear-session:
   id: f8003139-cc08-4b63-951e-7b912383d8b5
   path: application.applicationfunction.base-chat-client-clear-session
@@ -2537,6 +2554,23 @@ application.applicationfunction.base-read:
     created_at: 2026-12-23T14:01:24.509Z
     updated_at: 2026-12-23T14:01:24.509Z
     version: 1
+application.applicationfunction.base-ref-warning:
+  id: 35d9a9aa-c811-4cae-bc6b-346bbf695ec4
+  path: application.applicationfunction.base-ref-warning
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: baseRefWarning
+  description: "`sinceWarning` for a base ref read without its diff: the one sentence, or undefined when the base is not behind its upstream."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/code-changes.ts
+        symbol: baseRefWarning
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:47:51.623Z
+    version: 2
 application.applicationfunction.base-snapshot-manager-capture-full-snapshot:
   id: 01fc0e91-9a99-46d0-8ec4-64eb175772f0
   path: application.applicationfunction.base-snapshot-manager-capture-full-snapshot
@@ -17387,6 +17421,23 @@ application.applicationfunction.held-out-verdict:
     created_at: 2026-11-20T15:07:11.556Z
     updated_at: 2026-11-20T15:07:11.556Z
     version: 1
+application.applicationfunction.held-within:
+  id: e37b3707-bb68-48e5-9654-8cd189609956
+  path: application.applicationfunction.held-within
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ProjectRegistry.heldWithin
+  description: "The checkout of another project whose folder holds `repository` (a farm entry nested in another repository's worktree, #2093), the innermost one; null when none does. Reads the farm and the cached worktree lists only."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/project-registry.ts
+        symbol: ProjectRegistry.heldWithin
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:47:51.623Z
+    version: 2
 application.applicationfunction.hint-of:
   id: 1f60478f-c95b-48cf-8fd7-e3096de15f80
   path: application.applicationfunction.hint-of
@@ -23649,6 +23700,23 @@ application.applicationfunction.nested-cards:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.nested-note:
+  id: 1d392954-dd76-4d0b-91c6-8b0c07e00392
+  path: application.applicationfunction.nested-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: nestedNote
+  description: "The sentence for a farm entry that sits inside another project's checkout: what it means may be, and what is the agent's to decide."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: nestedNote
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:47:51.623Z
+    version: 2
 application.applicationfunction.new-run-id:
   id: 9b91c94a-a8a4-4b0c-900e-715f137af17e
   path: application.applicationfunction.new-run-id
@@ -26887,6 +26955,23 @@ application.applicationfunction.preview-part:
     created_at: 2026-11-28T13:32:18.000Z
     updated_at: 2026-11-28T13:32:18.000Z
     version: 1
+application.applicationfunction.preview-registration:
+  id: f61eb76d-7ced-4d10-aff3-36faec6d5104
+  path: application.applicationfunction.preview-registration
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ProjectRegistry.previewRegistration
+  description: "What registering `target` would do, without doing it (project_status reads, never writes): the repository it belongs to, the name the farm would give it (a second clone gets a derived name, as review_open's does), the call that registers it and the checkout of another project it sits inside, if any."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/project-registry.ts
+        symbol: ProjectRegistry.previewRegistration
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:47:51.623Z
+    version: 2
 application.applicationfunction.price-per-asked-card:
   id: 832f21c8-0730-4665-95b7-65b4b4a12578
   path: application.applicationfunction.price-per-asked-card
@@ -28919,6 +29004,23 @@ application.applicationfunction.read-worktree-snapshot:
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
     updated_at: 2026-11-20T15:06:30.044Z
+    version: 1
+application.applicationfunction.reads-record-only:
+  id: db8259bc-62cb-4e32-995b-7a7eea348f69
+  path: application.applicationfunction.reads-record-only
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readsRecordOnly
+  description: Whether a codebase_extract call only reads the last run's record (a list, or a later page) and so answers on a stale index, with a stale block naming the exact run call that reads the code as it is now, instead of refusing (#2538).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: readsRecordOnly
+  metadata:
+    created_at: 2026-12-23T18:10:41.631Z
+    updated_at: 2026-12-23T18:10:41.631Z
     version: 1
 application.applicationfunction.reason-parts:
   id: 6c8971ff-9d5b-4a21-876d-fffe11cc3d64
@@ -33634,7 +33736,7 @@ application.applicationfunction.serving-mode:
   type: applicationfunction
   layer_id: application
   name: servingMode
-  description: "What this process serves as (in process for one `dr mcp` client, or the shared central process), set once at start: project_status reports it as server.serving and the restart advice names the right way to restart; the viewer tools read it to leave the shared process alone when this checkout build is newer (#2270)."
+  description: "What this process serves as (in process for one `dr mcp` client, the shared central process, or, for `dr project status`, the command's own process: mode cli, #2329), set once at start: project_status reports it as server.serving and the restart advice names the right way to restart; the viewer tools read it to leave the shared process alone when this checkout build is newer (#2270)."
   source_reference:
     provenance: extracted
     locations:
@@ -33642,8 +33744,8 @@ application.applicationfunction.serving-mode:
         symbol: servingInfo
   metadata:
     created_at: 2026-12-15T12:40:26.427Z
-    updated_at: 2026-12-15T12:40:26.427Z
-    version: 1
+    updated_at: 2026-12-23T18:47:51.623Z
+    version: 2
 application.applicationfunction.serving-of-config:
   id: b9a990f8-abc9-4d4c-b653-698c78573da6
   path: application.applicationfunction.serving-of-config
@@ -33780,6 +33882,23 @@ application.applicationfunction.set-json-mode:
     created_at: 2026-11-20T15:08:14.665Z
     updated_at: 2026-11-20T15:08:14.665Z
     version: 1
+application.applicationfunction.set-serving-cli:
+  id: 8589f940-260a-4779-ab9e-26059f473203
+  path: application.applicationfunction.set-serving-cli
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: setServingCli
+  description: "Records that this process is a `dr` command answering for itself (`dr project status`), not a session of the shared DR process (#2329): its pid and start time in the answer are the command's own, and it started no central process."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/serving-mode.ts
+        symbol: setServingCli
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:47:51.623Z
+    version: 2
 application.applicationfunction.set-span-attribute:
   id: 699f7e8e-1e18-4be5-8277-96b01ccf85a5
   path: application.applicationfunction.set-span-attribute
@@ -34065,6 +34184,23 @@ application.applicationfunction.shared-candidate-lists:
   metadata:
     created_at: 2026-11-25T16:10:29.154Z
     updated_at: 2026-11-25T16:10:29.154Z
+    version: 1
+application.applicationfunction.shared-card-fields:
+  id: c8149f79-d8c4-4652-801a-434d5f9ac0f7
+  path: application.applicationfunction.shared-card-fields
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sharedCardFields
+  description: "A compact page of codebase_extract cards with what repeats from card to card said once (#2542): each file's sameFile elements (sameFileElements, by file), a rule's suggestion source and evidence (suggestionRules, by rule) and a label default hint (hints, by hintFrom). Lossless: each card keeps the key that names the shared value."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: sharedCardFields
+  metadata:
+    created_at: 2026-12-23T18:10:41.631Z
+    updated_at: 2026-12-23T18:10:41.631Z
     version: 1
 application.applicationfunction.shared-helper-groups:
   id: e04edb55-242e-4a06-8c12-6f339eb6e2f5
@@ -34467,7 +34603,7 @@ application.applicationfunction.since-warning:
   type: applicationfunction
   layer_id: application
   name: Since Warning
-  description: The stale-base warning of a range, when its `since` is a local branch behind its upstream; undefined otherwise. The one place codebase_extract and codebase_verify take it from.
+  description: The stale-base warning of a range, when its `since` is a local branch behind its upstream; undefined otherwise. The one place codebase_extract, codebase_verify and project_status (the branch's base in codeDrift.branch and changesets.landedOnBranch) take it from.
   source_reference:
     provenance: extracted
     locations:
@@ -34475,8 +34611,8 @@ application.applicationfunction.since-warning:
         symbol: sinceWarning
   metadata:
     created_at: 2026-12-23T17:35:29.050Z
-    updated_at: 2026-12-23T17:35:29.050Z
-    version: 1
+    updated_at: 2026-12-23T18:40:36.778Z
+    version: 2
 application.applicationfunction.skill-body:
   id: 4fceee87-5d1b-4a20-93ef-8056bc9236ac
   path: application.applicationfunction.skill-body
@@ -39322,7 +39458,7 @@ application.applicationfunction.undecided-section:
   type: applicationfunction
   layer_id: application
   name: undecidedSection
-  description: "The undecided section of a codebase_extract answer: the page of cards, how it was fitted to the size limit, and how to read on."
+  description: "The undecided section of a codebase_extract answer: the page of cards, how it was fitted to the size limit (28 KB, or 15 KB for a compact view), and how to read on. At compact detail what repeats from card to card is said once per page (sharedCardFields)."
   source_reference:
     provenance: extracted
     locations:
@@ -39330,8 +39466,8 @@ application.applicationfunction.undecided-section:
         symbol: undecidedSection
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-01T21:03:01.112Z
-    version: 1
+    updated_at: 2026-12-23T18:39:28.300Z
+    version: 2
 application.applicationfunction.undeclared-targets-warning:
   id: 48f76a93-9e04-44dc-9d93-0a2c12c977f8
   path: application.applicationfunction.undeclared-targets-warning
@@ -41193,7 +41329,7 @@ application.applicationfunction.why-not-indexed-first:
   type: applicationfunction
   layer_id: application
   name: whyNotIndexedFirst
-  description: "What a refused call is told about indexing (#1867, #1879): autoIndex is on by default, but a run and a first-page view index first, so a later page, list, preview or reject-only call that finds the index stale says why it didn't, and that a run or a view (page 1) does."
+  description: "What a refused call is told about indexing (#1867, #1879, #2538): a preview or reject-only call (and autoIndex: false) does not index first, so a stale index refuses it; the hint names the exact call that indexes and re-runs, with the call's own changeset, since and layers. A list or later page is not refused: it reads the record (readsRecordOnly)."
   source_reference:
     provenance: extracted
     locations:
@@ -41201,8 +41337,8 @@ application.applicationfunction.why-not-indexed-first:
         symbol: whyNotIndexedFirst
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
+    updated_at: 2026-12-23T18:39:28.300Z
+    version: 2
 application.applicationfunction.wilson:
   id: 23fe47d2-b86a-4f5b-8964-bc1232de2328
   path: application.applicationfunction.wilson

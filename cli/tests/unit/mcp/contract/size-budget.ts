@@ -21,13 +21,7 @@ export const COMPACT_BUDGET_BYTES = 15 * 1024;
  * `<tool> <label>`, and ` (compact)` after either for the detail: "compact" call. An entry whose
  * call comes in under budget fails the test, so the list only shrinks.
  */
-export const OVER_BUDGET: Record<string, { issue: number; why: string }> = {
-  // 29 KB: the undecided cards of a 20-file range, listed whole.
-  "codebase_extract view (compact)": {
-    issue: 2542,
-    why: "lists the undecided cards whole"
-  }
-};
+export const OVER_BUDGET: Record<string, { issue: number; why: string }> = {};
 
 /** What a path under the fixture's temp folder counts as when an answer is weighed. */
 export const SCRATCH_STAND_IN = "/tmp/dr-central-farm-XXXXXX";

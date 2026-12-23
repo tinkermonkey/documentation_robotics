@@ -389,6 +389,10 @@ export const ProjectListEntrySchema = z.object({
     .optional()
     .describe("Set when the repository folder is gone: the project stays in the farm until it is removed"),
   remove: z.string().optional().describe("With missing: the call that drops the project from the farm"),
+  nested: z
+    .object({ project: z.string(), checkout: z.string(), path: z.string(), remove: z.string() })
+    .optional()
+    .describe("Set when the repository sits inside a checkout of another project: that project, checkout and folder, and the call that drops this entry"),
   checkouts: z.array(ProjectListCheckoutSchema),
 });
 
