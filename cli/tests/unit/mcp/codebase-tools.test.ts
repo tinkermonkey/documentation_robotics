@@ -1292,6 +1292,11 @@ describe("an index that holds no code (#1345)", () => {
     const status = ok(await createCodebaseIndexHandler(h.deps)({ status: true, rootPath }));
     expect(status.index.analyzerMismatch).toMatchObject({ installedIsOlder: true });
     expect(status.next).toContain("make one only if that is the version you mean to use");
+    // codebase_extract's index-first doesn't rebuild it with the older analyzer either: it refuses, and starts nothing.
+    const { indexFirst } = await import("../../../src/mcp/tools/codebase-index.js");
+    const refused = indexFirst({ projectRoot: rootPath, codebaseRoot: rootPath }, h.deps, { tool: "codebase_extract", deadline: Date.now() + 2000 });
+    await expect(refused).rejects.toThrow("doesn't index first here");
+    expect(h.spawns).toHaveLength(0);
   });
 
   it("doesn't count changes to files .cbmignore leaves out, unless .cbmignore itself changed (#2239)", async () => {
@@ -1309,6 +1314,25 @@ describe("an index that holds no code (#1345)", () => {
     });
     expect(changedIgnore.state).toBe("stale");
     expect(changedIgnore.committedSince).toEqual(["scripts/bench.py"]);
+
+    // .cbmignore written after the index (uncommitted, or hidden from git): its lines excuse nothing either.
+    const editedIgnore = await judgeIndex({ indexedCommit: HEAD, indexedAt: META.timestamp }, NEW_HEAD, {
+      ...probe,
+      ignoreFileWrittenSince: async () => true,
+    });
+    expect(editedIgnore.state).toBe("stale");
+    expect(editedIgnore.committedSince).toEqual(["scripts/bench.py"]);
+
+    // A file the index read uncommitted and that was reverted since is still left out when .cbmignore leaves it out.
+    const reverted = await judgeIndex({ indexedCommit: HEAD, indexedAt: META.timestamp }, HEAD, {
+      changedBetween: async () => [],
+      editedSince: async () => [],
+      readThenCommitted: async () => ({ same: [], changed: ["scripts/bench.py"] }),
+      ignored,
+    });
+    expect(reverted.state).toBe("fresh");
+    expect(reverted.changedSinceRead).toBeUndefined();
+    expect(reverted.ignoredChanges).toEqual(["scripts/bench.py"]);
   });
 
   it("never reads fresh: codebase_index re-indexes it at the same HEAD, and the tools refuse it", async () => {

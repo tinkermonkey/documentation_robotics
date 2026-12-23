@@ -154,6 +154,9 @@ describe("the changed files a since run read no cards from (#2199)", () => {
     writeFileSync(path.join(root, "a.ts"), "export const a = 1;\n");
     expect([...cbmIgnored(root, ["scripts/bench.py", "a.ts"])]).toEqual(["scripts/bench.py"]);
     expect(cbmIgnored(root, []).size).toBe(0);
+    // A deleted or renamed-away path is matched by its name (#2239), and a negation is honoured.
+    writeFileSync(path.join(root, ".cbmignore"), "scripts/\n*.gen.ts\n!keep.gen.ts\n");
+    expect([...cbmIgnored(root, ["scripts/gone.py", "old.gen.ts", "keep.gen.ts", "src/gone.ts"])].sort()).toEqual(["old.gen.ts", "scripts/gone.py"]);
   });
 });
 

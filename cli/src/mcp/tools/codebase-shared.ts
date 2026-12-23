@@ -427,6 +427,11 @@ export interface IndexProbe {
   readThenCommitted?(): Promise<{ same: string[]; changed: string[] }>;
   /** Which of `files` the codebase's `.cbmignore` leaves out of the index; absent: none. */
   ignored?(files: readonly string[]): Promise<ReadonlySet<string>>;
+  /**
+   * Whether `.cbmignore` was written after `sinceMs` (an uncommitted edit, or one git hides: DR
+   * excludes its own `.cbmignore` through `.git/info/exclude`); absent: never.
+   */
+  ignoreFileWrittenSince?(sinceMs: number): Promise<boolean>;
 }
 
 /**
@@ -450,6 +455,14 @@ export function indexProbe(
     async ignored(files) {
       if (files.length === 0) return new Set();
       return (options.indexIgnored ?? cbmIgnored)(codebaseRoot, files);
+    },
+    async ignoreFileWrittenSince(sinceMs) {
+      try {
+        const mtime = (await stat(path.join(codebaseRoot, CBM_IGNORE))).mtimeMs;
+        return mtime > sinceMs && mtime <= Date.now() + CLOCK_SKEW_MS;
+      } catch {
+        return false; // no .cbmignore: nothing it could leave out
+      }
     },
     ...(snapshot
       ? {
@@ -593,7 +606,12 @@ export async function judgeIndex(
     // A file the index read uncommitted and that was committed as read: the index has that content.
     committedSince = changed.filter((file) => isIndexedSource(file) && !readAsCommitted.has(file)).sort();
   }
-  // What .cbmignore leaves out can't change the index, unless commits since changed .cbmignore itself.
+  // What .cbmignore leaves out can't change the index, unless .cbmignore itself changed since: in
+  // commits, or written after the index was taken (an uncommitted edit git may not even show).
+  const takenAt = Date.parse(index.indexedAt);
+  if (!ignoreFileChanged && probe.ignoreFileWrittenSince && !Number.isNaN(takenAt)) {
+    ignoreFileChanged = await probe.ignoreFileWrittenSince(takenAt);
+  }
   const ignore = async (files: string[]): Promise<ReadonlySet<string>> =>
     ignoreFileChanged || !probe.ignored || files.length === 0 ? new Set() : probe.ignored(files);
   const ignoredCommitted = await ignore(committedSince);
@@ -612,7 +630,9 @@ export async function judgeIndex(
       ...ignoredNote(),
     };
   }
-  const changedSinceRead = readThen.changed;
+  const ignoredRead = await ignore(readThen.changed);
+  for (const file of ignoredRead) ignoredChanges.add(file);
+  const changedSinceRead = readThen.changed.filter((file) => !ignoredRead.has(file));
   if (changedSinceRead.length > 0) {
     const n = changedSinceRead.length;
     return {
@@ -669,8 +689,9 @@ export async function assessIndex(
   if (!freshness.indexed) return { freshness, judgement: null };
   // Only an index that recorded its analyzer version can be judged by it; don't run the binary otherwise.
   const installed = freshness.meta.analyzer_version ? await installedAnalyzer(analyzer, deps) : null;
-  const snapshot =
-    options.uncommittedEdits === false ? null : await readWorktreeSnapshot(projectRoot, analyzer, freshness.meta.timestamp, deps.isAlive);
+  // Always read: a file committed as the index read it is part of the rule (#2196); only the
+  // uncommitted-edits check below is optional.
+  const snapshot = await readWorktreeSnapshot(projectRoot, analyzer, freshness.meta.timestamp, deps.isAlive);
   const probe = indexProbe(codebaseRoot, { ...deps, snapshot });
   const judgement = await judgeIndex(
     {

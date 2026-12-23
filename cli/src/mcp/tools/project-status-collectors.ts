@@ -40,7 +40,7 @@ import {
 } from "../project-root.js";
 import { onePerPlan, type ListedPlan } from "./sibling-plans.js";
 import { DEFAULT_CENTRAL_DEPS, runningCentralLink, type CentralDeps, type SessionCheckout } from "./central-viewer.js";
-import { readIndexJob } from "../../analyzers/index-job.js";
+import { failureSuperseded, readIndexJob } from "../../analyzers/index-job.js";
 import { getErrorMessage } from "../../utils/errors.js";
 import {
   describeRunningCodeDrift,
@@ -2582,7 +2582,7 @@ export async function collectIndexing(ctx: StatusContext): Promise<IndexingSecti
   const job = await readIndexJob(ctx.projectRoot, ctx.tier1?.isAlive ? { isAlive: ctx.tier1.isAlive } : {});
   if (!job) return { status: "none" };
   const meta = job.state === "failed" ? await readIndexMeta(ctx.projectRoot, job.analyzer).catch(() => null) : null;
-  const superseded = meta && Date.parse(meta.timestamp) > Date.parse(job.startedAt);
+  const superseded = meta && failureSuperseded(job, meta.timestamp);
   return {
     status: job.state,
     jobId: job.jobId,

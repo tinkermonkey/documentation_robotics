@@ -671,3 +671,15 @@ async function settleExitedJob(
   const how = signal ? `was killed (${signal})` : `exited with code ${code}`;
   await finishIndexJob(projectRoot, jobId, { error: `The index process ${how}. See ${logPath}.` });
 }
+
+/**
+ * Whether an index taken at `indexedAt` replaced the one a failed run left (#2060): it began after
+ * the failed run finished. A run that wrote its index and then failed (a timeout after the write, a
+ * non-zero exit) took that index itself, so it never counts; nor does one whose end is unknown.
+ */
+export function failureSuperseded(job: Pick<IndexJob, "state" | "finishedAt">, indexedAt: string | undefined): boolean {
+  if (job.state !== "failed" || !job.finishedAt || !indexedAt) return false;
+  const at = Date.parse(indexedAt);
+  const ended = Date.parse(job.finishedAt);
+  return !Number.isNaN(at) && !Number.isNaN(ended) && at > ended;
+}

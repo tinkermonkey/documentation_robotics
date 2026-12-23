@@ -27,7 +27,7 @@ import {
   type CrossRepoTarget,
 } from "../../analyzers/cross-model.js";
 import type { Model } from "../../core/model.js";
-import { cancelIndexJobFill, fillRunning, readIndexJob, startIndexJob, type IndexJob } from "../../analyzers/index-job.js";
+import { cancelIndexJobFill, failureSuperseded, fillRunning, readIndexJob, startIndexJob, type IndexJob } from "../../analyzers/index-job.js";
 import { fillProgress } from "../../analyzers/classifier/status.js";
 import { readSession, writeSession } from "../../analyzers/session-state.js";
 import { currentGitHead, type IndexFreshness } from "../../analyzers/active-analyzer.js";
@@ -43,6 +43,7 @@ import {
   describeIndex,
   installSuggestions,
   notInstalledError,
+  staleSuggestions,
   takeWorktreeSnapshot,
   WAIT_FOR_INDEX,
   writeWorktreeSnapshot,
@@ -136,7 +137,9 @@ function nextStep(job: IndexJob | null, freshness: IndexFreshness, judgement: In
 
 function indexStep(job: IndexJob | null, freshness: IndexFreshness, judgement: IndexJudgement | null): string {
   const state = judgement?.state ?? "stale";
-  if (job?.state === "failed" && state !== "fresh") {
+  // A failure a later index replaced is past (#2060): the index's own state says what to do.
+  const failurePast = job !== null && freshness.indexed && failureSuperseded(job, freshness.meta.timestamp);
+  if (job?.state === "failed" && state !== "fresh" && !failurePast) {
     return "The last run failed: see job.error and the log at job.logPath. Fix the cause, then call codebase_index again.";
   }
   if (!freshness.indexed) return "The code is not indexed. Call codebase_index with wait: 30 to index it.";
@@ -454,6 +457,14 @@ export async function indexFirst(
     const { freshness, judgement } = before;
     if (before.analyzer && freshness.indexed && judgement && judgement.state !== "stale") return { assessment: before, indexedFirst: null };
     why = !before.analyzer || !freshness.indexed || !judgement ? "the code was not indexed" : `the index was stale: ${judgement.reason ?? "by the freshness rule"}`;
+    // Re-indexing would rebuild it with the older analyzer this dr runs (#2396): that is the agent's call.
+    if (judgement?.analyzerMismatch?.installedIsOlder) {
+      throw new CLIError(
+        `The index is stale: ${judgement.reason}. ${options.tool} doesn't index first here: that would rebuild the index with the older analyzer`,
+        ErrorCategory.USER,
+        staleSuggestions(judgement, `Call codebase_index with wait: 30 (then with status: true and wait: 30 until job.state is done), then call ${options.tool} again`)
+      );
+    }
     // A run that can't succeed is never started: say why the index can't be built, and what to do.
     if ((deps.gitHead ?? currentGitHead)(codebaseRoot) === null) throw noGitHeadError(why, codebaseRoot, options.tool);
     const { analyzer } = await selectAnalyzer(projectRoot, before.analyzer ?? undefined, deps).catch((error: unknown) => {

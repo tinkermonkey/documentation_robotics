@@ -43,8 +43,24 @@ export function cbmIgnored(codebaseRoot: string, files: readonly string[]): Set<
     timeout: 15_000,
     maxBuffer: 16 * 1024 * 1024,
   });
-  if (r.error || r.status !== 0) return out;
-  for (const f of r.stdout.split("\0")) if (f) out.add(f);
+  if (!r.error && r.status === 0) for (const f of r.stdout.split("\0")) if (f) out.add(f);
+  // ls-files lists only files that exist: a deleted or renamed-away path is matched by its name
+  // (#2239). check-ignore reads the patterns as git's lowest-precedence excludes file; a match it
+  // credits to a .gitignore or a negation is not counted.
+  const gone = files.filter((file) => !out.has(file) && !existsSync(path.join(codebaseRoot, file)));
+  if (gone.length === 0) return out;
+  const c = spawnSync(
+    "git",
+    ["-c", "core.quotepath=false", "-c", `core.excludesFile=${ignoreFile}`, "check-ignore", "--no-index", "-v", "-z", "--stdin"],
+    { cwd: codebaseRoot, encoding: "utf-8", stdio: "pipe", input: `${gone.join("\0")}\0`, timeout: 15_000, maxBuffer: 16 * 1024 * 1024 }
+  );
+  // Exit 1: nothing matched. Each match is four fields: source, line, pattern, path.
+  if (c.error || (c.status !== 0 && c.status !== 1)) return out;
+  const fields = c.stdout.split("\0");
+  for (let i = 0; i + 3 < fields.length; i += 4) {
+    const [source, , pattern, file] = fields.slice(i, i + 4);
+    if (path.resolve(codebaseRoot, source) === path.resolve(ignoreFile) && !pattern.startsWith("!") && file) out.add(file);
+  }
   return out;
 }
 

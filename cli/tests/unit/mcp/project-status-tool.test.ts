@@ -2402,8 +2402,11 @@ describe("project_status", () => {
     });
 
     it("keeps the index fresh after commits to files .cbmignore leaves out, and names them (#2239)", async () => {
-      await writeIndex(rootPath, modelSha);
+      // .cbmignore was there when the index was taken: written after it, it would excuse nothing.
       await writeFile(join(rootPath, ".cbmignore"), "scripts/\n");
+      const before = new Date("2026-11-08T00:00:00Z"); // writeIndex takes the index at 2026-11-09
+      await utimes(join(rootPath, ".cbmignore"), before, before);
+      await writeIndex(rootPath, modelSha);
       await mkdir(join(rootPath, "scripts"), { recursive: true });
       await writeFile(join(rootPath, "scripts", "bench.ts"), "export const bench = 1;\n");
       git(rootPath, "add", "scripts/bench.ts");
@@ -2440,6 +2443,11 @@ describe("project_status", () => {
       await writeIndex(rootPath, modelSha, new Date(failedAt.getTime() - 60_000).toISOString());
       const before = await status(rootPath);
       expect(before.indexing.supersededBy).toBeUndefined();
+
+      // The failed run wrote this index itself (it failed after the write): no later index replaced it.
+      await writeIndex(rootPath, modelSha, new Date(failedAt.getTime() + 2000).toISOString());
+      const ownIndex = await status(rootPath);
+      expect(ownIndex.indexing.supersededBy).toBeUndefined();
     });
   });
 });
