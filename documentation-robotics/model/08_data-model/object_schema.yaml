@@ -1763,7 +1763,7 @@ data-model.objectschema.branch-drift:
   type: objectschema
   layer_id: data-model
   name: BranchDrift
-  description: The drift on a branch, split at the commit where it left its base (#2379).
+  description: The drift on a branch, split at the commit where it left its base (#2379). sinceWarning (#2546) says when the base is a local branch behind its upstream, in the sentence codebase_extract gives.
   attributes:
     type: object
   source_reference:
@@ -1773,8 +1773,8 @@ data-model.objectschema.branch-drift:
         symbol: BranchDrift
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-22T21:07:45.183Z
-    version: 1
+    updated_at: 2026-12-23T18:47:51.623Z
+    version: 2
 data-model.objectschema.branch-facts:
   id: c77d9c42-e36b-431c-b754-92f2d5ed46f2
   path: data-model.objectschema.branch-facts
@@ -4537,7 +4537,7 @@ data-model.objectschema.checkout-section:
   type: objectschema
   layer_id: data-model
   name: CheckoutSection
-  description: 'The project and checkout this call resolves to in the farm, and the project''s other checkouts: each with its branch, head, state, active changeset and staged changeset count. `label` names the checkout by what it is and its real branch ("the main worktree of x, branch y"), because the key `main` is a project''s primary folder, not a branch (#1998). The list is whole here; the default answer shortens it (`otherCheckouts`, paged with `list`).'
+  description: 'The project and checkout this call resolves to in the farm, and the project''s other checkouts: each with its branch, head, state, active changeset and staged changeset count. `label` names the checkout by what it is and its real branch ("the main worktree of x, branch y"), because the key `main` is a project''s primary folder, not a branch (#1998). The list is whole here; the default answer shortens it (`otherCheckouts`, paged with `list`). `nested` flags a project whose repository sits inside another project''s checkout (#2093); an `unregistered` section carries `register` (RegistrationAdvice: the dr farm add call, the derived name, a nested note) and registers nothing.'
   attributes:
     type: object
   source_reference:
@@ -4547,8 +4547,8 @@ data-model.objectschema.checkout-section:
         symbol: CheckoutSection
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-23T18:47:51.623Z
+    version: 2
 data-model.objectschema.checkout-state:
   id: 69bbc882-3d6d-493c-a81a-63201f322378
   path: data-model.objectschema.checkout-state
@@ -16872,7 +16872,7 @@ data-model.objectschema.project-list-entry:
   type: objectschema
   layer_id: data-model
   name: ProjectListEntry
-  description: "One farm project as project_list, GET /api/projects and GET /api/projects/{project} list it: name, repository (the main checkout's path), model folder, remote, and its checkouts with their state, active changeset and staged count. missing: true, with remove (the dr farm remove call), when the repository folder is gone (#1438)."
+  description: "One farm project as project_list, GET /api/projects and GET /api/projects/{project} list it: name, repository (the main checkout's path), model folder, remote, and its checkouts with their state, active changeset and staged count. missing: true, with remove (the dr farm remove call), when the repository folder is gone (#1438). nested: { project, checkout, path, remove } when the repository sits inside a checkout of another project (a worktree or clone registered on its own, #2093): said for the agent to check, nothing is removed."
   attributes:
     type: object
   source_reference:
@@ -16882,8 +16882,8 @@ data-model.objectschema.project-list-entry:
         symbol: ProjectListEntry
   metadata:
     created_at: 2026-11-21T17:14:10.890Z
-    updated_at: 2026-11-21T17:14:10.890Z
-    version: 1
+    updated_at: 2026-12-23T18:47:51.623Z
+    version: 2
 data-model.objectschema.project-list-result:
   id: fde3ac27-2ae3-40ce-8570-b3621ffacb86
   path: data-model.objectschema.project-list-result
@@ -20006,7 +20006,7 @@ data-model.objectschema.serving-info:
   type: objectschema
   layer_id: data-model
   name: ServingInfo
-  description: "project_status's server.serving: mode (in-process or central), the serving CLI version and spec it bundles, why, and a one-sentence summary."
+  description: "project_status's server.serving: mode (in-process, central, or cli: the `dr project status` command's own process, which started no central process, #2329), the serving CLI version and spec it bundles, why, and a one-sentence summary."
   attributes:
     type: object
   source_reference:
@@ -20016,8 +20016,8 @@ data-model.objectschema.serving-info:
         symbol: ServingInfo
   metadata:
     created_at: 2026-12-15T12:40:33.952Z
-    updated_at: 2026-12-15T12:40:33.952Z
-    version: 1
+    updated_at: 2026-12-23T18:47:51.623Z
+    version: 2
 data-model.objectschema.session-checkout:
   id: cb3d622a-ea80-4cf6-a78a-ff9b304c9bd9
   path: data-model.objectschema.session-checkout

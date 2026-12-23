@@ -2390,7 +2390,7 @@ application.applicationfunction.base-behind-upstream:
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: Base Behind Upstream
+  name: baseBehindUpstream
   description: "The stale-base check without reading the range: `since` (a branch, tag or commit) against HEAD, through the same `behindItsUpstream` that `codeChangesSince` uses, for a tool that reads a base ref but not its diff (project_status, #2546)."
   source_reference:
     provenance: extracted
@@ -2399,8 +2399,8 @@ application.applicationfunction.base-behind-upstream:
         symbol: baseBehindUpstream
   metadata:
     created_at: 2026-12-23T18:39:38.961Z
-    updated_at: 2026-12-23T18:39:38.961Z
-    version: 1
+    updated_at: 2026-12-23T18:47:51.623Z
+    version: 2
 application.applicationfunction.base-chat-client-clear-session:
   id: f8003139-cc08-4b63-951e-7b912383d8b5
   path: application.applicationfunction.base-chat-client-clear-session
@@ -2560,7 +2560,7 @@ application.applicationfunction.base-ref-warning:
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: Base Ref Warning
+  name: baseRefWarning
   description: "`sinceWarning` for a base ref read without its diff: the one sentence, or undefined when the base is not behind its upstream."
   source_reference:
     provenance: extracted
@@ -2569,8 +2569,8 @@ application.applicationfunction.base-ref-warning:
         symbol: baseRefWarning
   metadata:
     created_at: 2026-12-23T18:39:38.961Z
-    updated_at: 2026-12-23T18:39:38.961Z
-    version: 1
+    updated_at: 2026-12-23T18:47:51.623Z
+    version: 2
 application.applicationfunction.base-snapshot-manager-capture-full-snapshot:
   id: 01fc0e91-9a99-46d0-8ec4-64eb175772f0
   path: application.applicationfunction.base-snapshot-manager-capture-full-snapshot
@@ -17427,7 +17427,7 @@ application.applicationfunction.held-within:
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: Held Within
+  name: ProjectRegistry.heldWithin
   description: "The checkout of another project whose folder holds `repository` (a farm entry nested in another repository's worktree, #2093), the innermost one; null when none does. Reads the farm and the cached worktree lists only."
   source_reference:
     provenance: extracted
@@ -17436,8 +17436,8 @@ application.applicationfunction.held-within:
         symbol: ProjectRegistry.heldWithin
   metadata:
     created_at: 2026-12-23T18:39:38.961Z
-    updated_at: 2026-12-23T18:39:38.961Z
-    version: 1
+    updated_at: 2026-12-23T18:47:51.623Z
+    version: 2
 application.applicationfunction.hint-of:
   id: 1f60478f-c95b-48cf-8fd7-e3096de15f80
   path: application.applicationfunction.hint-of
@@ -23706,7 +23706,7 @@ application.applicationfunction.nested-note:
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: Nested Note
+  name: nestedNote
   description: "The sentence for a farm entry that sits inside another project's checkout: what it means may be, and what is the agent's to decide."
   source_reference:
     provenance: extracted
@@ -23715,8 +23715,8 @@ application.applicationfunction.nested-note:
         symbol: nestedNote
   metadata:
     created_at: 2026-12-23T18:39:38.961Z
-    updated_at: 2026-12-23T18:39:38.961Z
-    version: 1
+    updated_at: 2026-12-23T18:47:51.623Z
+    version: 2
 application.applicationfunction.new-run-id:
   id: 9b91c94a-a8a4-4b0c-900e-715f137af17e
   path: application.applicationfunction.new-run-id
@@ -26927,7 +26927,7 @@ application.applicationfunction.preview-registration:
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: Preview Registration
+  name: ProjectRegistry.previewRegistration
   description: "What registering `target` would do, without doing it (project_status reads, never writes): the repository it belongs to, the name the farm would give it (a second clone gets a derived name, as review_open's does), the call that registers it and the checkout of another project it sits inside, if any."
   source_reference:
     provenance: extracted
@@ -26936,8 +26936,8 @@ application.applicationfunction.preview-registration:
         symbol: ProjectRegistry.previewRegistration
   metadata:
     created_at: 2026-12-23T18:39:38.961Z
-    updated_at: 2026-12-23T18:39:38.961Z
-    version: 1
+    updated_at: 2026-12-23T18:47:51.623Z
+    version: 2
 application.applicationfunction.price-per-asked-card:
   id: 832f21c8-0730-4665-95b7-65b4b4a12578
   path: application.applicationfunction.price-per-asked-card
@@ -33685,7 +33685,7 @@ application.applicationfunction.serving-mode:
   type: applicationfunction
   layer_id: application
   name: servingMode
-  description: "What this process serves as (in process for one `dr mcp` client, or the shared central process), set once at start: project_status reports it as server.serving and the restart advice names the right way to restart; the viewer tools read it to leave the shared process alone when this checkout build is newer (#2270)."
+  description: "What this process serves as (in process for one `dr mcp` client, the shared central process, or, for `dr project status`, the command's own process: mode cli, #2329), set once at start: project_status reports it as server.serving and the restart advice names the right way to restart; the viewer tools read it to leave the shared process alone when this checkout build is newer (#2270)."
   source_reference:
     provenance: extracted
     locations:
@@ -33693,8 +33693,8 @@ application.applicationfunction.serving-mode:
         symbol: servingInfo
   metadata:
     created_at: 2026-12-15T12:40:26.427Z
-    updated_at: 2026-12-15T12:40:26.427Z
-    version: 1
+    updated_at: 2026-12-23T18:47:51.623Z
+    version: 2
 application.applicationfunction.serving-of-config:
   id: b9a990f8-abc9-4d4c-b653-698c78573da6
   path: application.applicationfunction.serving-of-config
@@ -33837,7 +33837,7 @@ application.applicationfunction.set-serving-cli:
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: Set Serving Cli
+  name: setServingCli
   description: "Records that this process is a `dr` command answering for itself (`dr project status`), not a session of the shared DR process (#2329): its pid and start time in the answer are the command's own, and it started no central process."
   source_reference:
     provenance: extracted
@@ -33846,8 +33846,8 @@ application.applicationfunction.set-serving-cli:
         symbol: setServingCli
   metadata:
     created_at: 2026-12-23T18:39:38.961Z
-    updated_at: 2026-12-23T18:39:38.961Z
-    version: 1
+    updated_at: 2026-12-23T18:47:51.623Z
+    version: 2
 application.applicationfunction.set-span-attribute:
   id: 699f7e8e-1e18-4be5-8277-96b01ccf85a5
   path: application.applicationfunction.set-span-attribute

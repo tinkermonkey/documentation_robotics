@@ -5412,12 +5412,22 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.project-registry
+  target: application.applicationfunction.held-within
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.project-registry
   target: application.applicationfunction.list-projects
   predicate: assigned-to
   layer: application
   category: structural
 - source: application.applicationcomponent.project-registry
   target: application.applicationfunction.plan-landed-signal
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.project-registry
+  target: application.applicationfunction.preview-registration
   predicate: assigned-to
   layer: application
   category: structural
@@ -10248,6 +10258,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.base-behind-upstream
+  target: application.applicationfunction.behind-its-upstream
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.base-behind-upstream
   target: application.applicationservice.project-status-handler
   predicate: realizes
   layer: application
@@ -10369,6 +10384,16 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.base-ref-warning
+  target: application.applicationfunction.base-behind-upstream
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.base-ref-warning
+  target: application.applicationfunction.since-warning
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.base-ref-warning
   target: application.applicationservice.project-status-handler
@@ -10587,6 +10612,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.branch-drift
+  target: application.applicationfunction.base-ref-warning
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.branch-drift
   target: motivation.requirement.a-pr-is-gated-only-on-drift-it-can-clear
@@ -15514,6 +15544,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collect-checkout
+  target: application.applicationfunction.nested-note
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-checkout
   target: application.applicationfunction.one-per-plan
   predicate: depends-on
   layer: application
@@ -16026,6 +16061,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.collect-landed-on-branch
+  target: application.applicationfunction.base-ref-warning
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.collect-landed-on-branch
   target: application.applicationfunction.purpose-of
@@ -24052,6 +24092,11 @@
 - source: application.applicationfunction.held-out-verdict
   target: application.applicationfunction.meets-target
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.held-within
+  target: application.applicationservice.project-list-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.held-within
@@ -32957,6 +33002,16 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.preview-registration
+  target: application.applicationfunction.explicit-name-call
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.preview-registration
+  target: application.applicationfunction.held-within
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.preview-registration
   target: application.applicationservice.project-status-handler
   predicate: realizes
   layer: application
@@ -39201,6 +39256,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.set-serving-cli
+  target: application.applicationservice.project-status-command
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.set-serving-cli
   target: application.applicationservice.project-status-handler
@@ -78362,6 +78422,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.dr-project-status-answers-for-itself-2329-is-the-shared-processs-wording-only-for-a-session-that-is-68626e1e
+  target: application.applicationfunction.serving-mode
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-project-status-answers-for-itself-2329-is-the-shared-processs-wording-only-for-a-session-that-is-68626e1e
   target: application.applicationfunction.set-serving-cli
   predicate: tests
   layer: testing
@@ -92888,6 +92954,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-7d7fb5f0
+  target: application.applicationfunction.base-behind-upstream
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-7d7fb5f0
   target: application.applicationfunction.base-ref-warning
   predicate: tests
   layer: testing
@@ -92895,6 +92967,12 @@
   category: structural
 - source: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-8901b927
   target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-9b2e2dfd
+  target: application.applicationfunction.base-behind-upstream
   predicate: tests
   layer: testing
   targetLayer: application
