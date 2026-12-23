@@ -603,6 +603,43 @@ describe("model reloads", () => {
     expect(context.model).toBe(newer);
     expect(sent.filter((m) => m.type === "model.updated")).toHaveLength(1);
   });
+
+  it.serial("a reload that a newer one overtook returns only once the newer one has broadcast (#2499)", async () => {
+    await api();
+    const t = server!;
+    const watched = await t.context();
+    await watched.watcher?.close();
+    watched.watcher = undefined;
+    const older = (await fresh()).model;
+    const newer = (await fresh()).model;
+    // The older reload (the commit route's) finishes first and is dropped; the newer one (the watcher's, of the
+    // same write) is still loading. The older caller has to wait for it, or the route answers before model.updated.
+    let finishOlder!: (model: Model) => void;
+    let finishNewer!: (model: Model) => void;
+    const loads = [
+      new Promise<Model>((resolve) => (finishOlder = resolve)),
+      new Promise<Model>((resolve) => (finishNewer = resolve)),
+    ];
+    (t.server as any).loadModelFromDisk = () => loads.shift();
+    const sent: any[] = [];
+    const context = await t.context();
+    context.subscribers.add({ send: (data: string) => sent.push(JSON.parse(data)), close: () => {} } as any);
+
+    const reload = () => (t.server as any).inContext(context, () => (t.server as any).reloadAndBroadcast());
+    let firstReturned = false;
+    const first = reload().then(() => (firstReturned = true));
+    const second = reload();
+    finishOlder(older);
+    // Let the dropped reload settle: nothing has been sent and its caller is still waiting.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(sent.filter((m) => m.type === "model.updated")).toHaveLength(0);
+    expect(firstReturned).toBe(false);
+
+    finishNewer(newer);
+    await Promise.all([first, second]);
+    expect(sent.filter((m) => m.type === "model.updated")).toHaveLength(1);
+    expect(context.model).toBe(newer);
+  });
 });
 
 // The maintainer's rule for the viewer API (review of PR 1272): every API call is authenticated, and
