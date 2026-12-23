@@ -9104,11 +9104,11 @@ testing.testcasesketch.changeset-adopt-unplanned-2064-needs-against:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
-        symbol: changeset_adopt_unplanned (#2064) > needs against
+        symbol: changeset_adopt_unplanned (#2064) > needs against when the plan has no as-built record, and names codebase_extract
   metadata:
     created_at: 2026-12-21T18:58:38.408Z
-    updated_at: 2026-12-21T18:58:38.408Z
-    version: 1
+    updated_at: 2026-12-23T12:06:44.819Z
+    version: 2
 testing.testcasesketch.changeset-adopt-unplanned-2064-previews-without-confirm-and-stages-nothing:
   id: cf4a1f63-d674-458f-ac9c-b85bee6b03a9
   path: testing.testcasesketch.changeset-adopt-unplanned-2064-previews-without-confirm-and-stages-nothing
@@ -24173,6 +24173,96 @@ testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-codebase-v
   metadata:
     created_at: 2026-12-03T17:02:42.520Z
     updated_at: 2026-12-03T17:02:42.520Z
+    version: 1
+testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-of-hundreds-of-items-answers-d162a085:
+  id: a4bdfefc-2fa3-43ca-8ef6-d49cf91bcddc
+  path: testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-of-hundreds-of-items-answers-d162a085
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "compact answers stay within their size budget (#2235, #2370, #2406) > a decide of hundreds of items answers with what it decided, not the run report (#2406)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: "compact answers stay within their size budget (#2235, #2370, #2406) > a decide of hundreds of items answers with what it decided, not the run report (#2406)"
+  metadata:
+    created_at: 2026-12-23T11:47:11.240Z
+    updated_at: 2026-12-23T11:47:11.240Z
+    version: 1
+testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-of-hundreds-of-items-some-6efa2273:
+  id: d0bc155f-b736-40df-a538-8ba5c1ba167f
+  path: testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-of-hundreds-of-items-some-6efa2273
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "compact answers stay within their size budget (#2235, #2370, #2406) > a decide of hundreds of items, some that name nothing, lists the ones to check and groups the rest (#2406)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: "compact answers stay within their size budget (#2235, #2370, #2406) > a decide of hundreds of items, some that name nothing, lists the ones to check and groups the rest (#2406)"
+  metadata:
+    created_at: 2026-12-23T11:47:11.240Z
+    updated_at: 2026-12-23T11:47:11.240Z
+    version: 1
+testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-since-run-with-cards-open-counts-and-e3fc1315:
+  id: 24240850-9e34-4384-b32d-f89a357c03f6
+  path: testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-since-run-with-cards-open-counts-and-e3fc1315
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "compact answers stay within their size budget (#2235, #2370, #2406) > a since run with cards open: counts and what changed, the evidence lists as totals with the call that reads them"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: "compact answers stay within their size budget (#2235, #2370, #2406) > a since run with cards open: counts and what changed, the evidence lists as totals with the call that reads them"
+  metadata:
+    created_at: 2026-12-23T11:47:11.241Z
+    updated_at: 2026-12-23T11:47:11.241Z
+    version: 1
+testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-accepting-links-answers-with-counts-4b3ca105:
+  id: 1c290955-315c-4883-864e-143e5ae2107f
+  path: testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-accepting-links-answers-with-counts-4b3ca105
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "compact answers stay within their size budget (#2235, #2370, #2406) > accepting links answers with counts, the unmodelled calls and weak pairs as totals (#2235)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: "compact answers stay within their size budget (#2235, #2370, #2406) > accepting links answers with counts, the unmodelled calls and weak pairs as totals (#2235)"
+  metadata:
+    created_at: 2026-12-23T11:47:11.241Z
+    updated_at: 2026-12-23T11:47:11.241Z
+    version: 1
+testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-once-nothing-is-undecided-a-compact-9fcee121:
+  id: abe56388-c4e3-4c54-b5fc-e417bf09472a
+  path: testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-once-nothing-is-undecided-a-compact-9fcee121
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "compact answers stay within their size budget (#2235, #2370, #2406) > once nothing is undecided, a compact answer is a few KB (#2370)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: "compact answers stay within their size budget (#2235, #2370, #2406) > once nothing is undecided, a compact answer is a few KB (#2370)"
+  metadata:
+    created_at: 2026-12-23T11:47:11.241Z
+    updated_at: 2026-12-23T11:47:11.241Z
     version: 1
 testing.testcasesketch.compact-verify-report-caps-source-references-unreferenced-with-its-length-in-counts:
   id: 301ce47a-3298-4db5-8782-f7e6f79bf378
@@ -74965,6 +75055,24 @@ testing.testcasesketch.verify-changeset-against-an-as-built-changeset-1714-an-un
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.verify-changeset-against-an-as-built-changeset-a-compact-answer-over-hundreds-of-unplanned-items-cb8dfd22:
+  id: 3afcf1c3-13f6-4a43-b621-96cb55d3b225
+  path: testing.testcasesketch.verify-changeset-against-an-as-built-changeset-a-compact-answer-over-hundreds-of-unplanned-items-cb8dfd22
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: verifyChangeset against an as-built changeset > a compact answer over hundreds of unplanned items stays a few KB, and a link is offered once (#2370)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: verifyChangeset against an as-built changeset > a compact answer over hundreds of unplanned items stays a few KB, and a link is offered once (#2370)
+  metadata:
+    created_at: 2026-12-23T11:47:11.240Z
+    updated_at: 2026-12-23T11:47:11.240Z
     version: 1
 testing.testcasesketch.verify-changeset-against-an-as-built-changeset-an-exact-id-match-is-never-taken-by-another-planned-c258f243:
   id: b8d067e1-edf3-4267-93dd-2861672c2016

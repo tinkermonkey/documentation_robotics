@@ -16203,6 +16203,17 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.compact-coverage
+  target: data-model.objectschema.plan-coverage-item
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compact-coverage
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.compact-delta
   target: application.dataobject.element
   predicate: accesses
@@ -16267,6 +16278,11 @@
 - source: application.applicationfunction.compact-intent
   target: application.applicationservice.changeset-brief-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.compact-run
+  target: application.applicationfunction.drop-notes
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.compact-run
@@ -19568,6 +19584,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.drop-notes
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.drop-unstaged-changes
   target: data-model.objectschema.change
   predicate: accesses
@@ -21720,6 +21741,11 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.first-lines
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.fit-code-evidence
   target: data-model.objectschema.compact-code-evidence
@@ -38519,6 +38545,17 @@
   layer: application
   category: structural
 - source: application.applicationfunction.short-next
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.shorten-batch
+  target: data-model.objectschema.batch-attention-group
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.shorten-batch
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
@@ -72703,6 +72740,36 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-of-hundreds-of-items-answers-d162a085
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-of-hundreds-of-items-some-6efa2273
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-since-run-with-cards-open-counts-and-e3fc1315
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-accepting-links-answers-with-counts-4b3ca105
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-once-nothing-is-undecided-a-compact-9fcee121
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.compact-verify-report-caps-source-references-unreferenced-with-its-length-in-counts
   target: application.applicationfunction.compact-verify-report
   predicate: tests
@@ -101228,6 +101295,18 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.verify-changeset-against-an-as-built-changeset-1714-an-unplanned-element-carries-a-ready-model-add-582ea7db
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.verify-changeset-against-an-as-built-changeset-a-compact-answer-over-hundreds-of-unplanned-items-cb8dfd22
+  target: application.applicationfunction.compact-verify-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.verify-changeset-against-an-as-built-changeset-a-compact-answer-over-hundreds-of-unplanned-items-cb8dfd22
   target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing

@@ -227,6 +227,11 @@ export function selectUnplanned(
     !filters.layers?.length &&
     !filters.ids?.length;
   for (const rel of unplannedRelationships) {
+    // A link an unplanned element's takeBuilt carries is taken with that element (#2370); left when the element is.
+    if (rel.takeBuiltWith !== undefined && !rel.takeBuilt?.length) {
+      if (!takenIds.has(rel.takeBuiltWith)) left.relationships++;
+      continue;
+    }
     if (rel.change === "deleted" || !rel.takeBuilt?.length) continue;
     const a = rel.takeBuilt[0].arguments as {
       source: string;

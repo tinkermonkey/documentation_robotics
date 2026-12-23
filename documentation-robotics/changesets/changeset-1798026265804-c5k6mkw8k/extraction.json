@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798026265804-c5k6mkw8k",
+  "changesetName": "as-built-compact-answers",
+  "gitHead": "5ca585f1885ab4fcb0de096dcd757c23f9f398de",
+  "since": "cdef9a76",
+  "base": "cdef9a7697b3144ffa040ddefa69a466bc31f0f9",
+  "layers": null,
+  "writtenAt": "2026-12-23T11:46:44.716Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.compact-coverage",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "compactCoverage",
+      "name": "compactCoverage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.drop-notes",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "dropNotes",
+      "name": "dropNotes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.first-lines",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "firstLines",
+      "name": "firstLines",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.shorten-batch",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "shortenBatch",
+      "name": "shortenBatch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-changeset-against-an-as-built-changeset-a-compact-answer-over-hundreds-of-unplanned-items-cb8dfd22",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "verifyChangeset against an as-built changeset > a compact answer over hundreds of unplanned items stays a few KB, and a link is offered once (#2370)",
+      "name": "verifyChangeset against an as-built changeset > a compact answer over hundreds of unplanned items stays a few KB, and a link is offered once (#2370)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-of-hundreds-of-items-answers-d162a085",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "compact answers stay within their size budget (#2235, #2370, #2406) > a decide of hundreds of items answers with what it decided, not the run report (#2406)",
+      "name": "compact answers stay within their size budget (#2235, #2370, #2406) > a decide of hundreds of items answers with what it decided, not the run report (#2406)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-of-hundreds-of-items-some-6efa2273",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "compact answers stay within their size budget (#2235, #2370, #2406) > a decide of hundreds of items, some that name nothing, lists the ones to check and groups the rest (#2406)",
+      "name": "compact answers stay within their size budget (#2235, #2370, #2406) > a decide of hundreds of items, some that name nothing, lists the ones to check and groups the rest (#2406)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-since-run-with-cards-open-counts-and-e3fc1315",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "compact answers stay within their size budget (#2235, #2370, #2406) > a since run with cards open: counts and what changed, the evidence lists as totals with the call that reads them",
+      "name": "compact answers stay within their size budget (#2235, #2370, #2406) > a since run with cards open: counts and what changed, the evidence lists as totals with the call that reads them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-accepting-links-answers-with-counts-4b3ca105",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "compact answers stay within their size budget (#2235, #2370, #2406) > accepting links answers with counts, the unmodelled calls and weak pairs as totals (#2235)",
+      "name": "compact answers stay within their size budget (#2235, #2370, #2406) > accepting links answers with counts, the unmodelled calls and weak pairs as totals (#2235)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-once-nothing-is-undecided-a-compact-9fcee121",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "compact answers stay within their size budget (#2235, #2370, #2406) > once nothing is undecided, a compact answer is a few KB (#2370)",
+      "name": "compact answers stay within their size budget (#2235, #2370, #2406) > once nothing is undecided, a compact answer is a few KB (#2370)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.changeset-adopt-unplanned-2064-needs-against"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": [
+    "testing.testcasesketch.changeset-adopt-unplanned-2064-needs-against"
+  ]
+}

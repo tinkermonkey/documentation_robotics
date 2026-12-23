@@ -154,6 +154,8 @@ describe("changeset_adopt_unplanned (#2064)", () => {
     );
     expect(said.counts).toMatchObject({ elements: 1, relationships: 1 });
     expect(said.counts.leftOut.elements).toBe(1);
+    // The link the left-out element carries (its takeBuilt, sent once: #2370) is left with it.
+    expect(said.counts.leftOut.relationships).toBeGreaterThanOrEqual(1);
     expect(
       text(await call("changeset_show", { changeset: "plan" }))
     ).not.toContain("application.applicationfunction.other");

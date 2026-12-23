@@ -299,11 +299,33 @@ describe("verifyChangeset against an as-built changeset", () => {
     expect(link.takeBuilt).toEqual([
       { field: "relationship", tool: "relationship_add", arguments: { source: SKETCH, target: SHARED, predicate: "tests" } },
     ]);
+    // A link the element's takeBuilt already carries is sent once, there: the link says where (#2370).
+    const carried = report.relationships.unplanned.find((u) => u.target === FN)!;
+    expect(carried.takeBuilt).toBeUndefined();
+    expect(carried.takeBuiltWith).toBe(SKETCH);
     // An element the build did not add (here: deleted) is offered nothing.
     const none = verifyChangeset(plan, await asBuilt([addEl(FN), delEl(SVC)]));
     expect(none.elements.unplanned.every((u) => u.takeBuilt === undefined)).toBe(true);
     // The compact report says unplanned items carry takeBuilt.
     expect(JSON.stringify(compactVerifyReport(report))).toContain("unplanned item in sections");
+  });
+
+  it("a compact answer over hundreds of unplanned items stays a few KB, and a link is offered once (#2370)", async () => {
+    const plan = planFromChangeset(changeset("plan", [addEl(FN)]));
+    const COUNT = 300;
+    const ids = Array.from({ length: COUNT }, (_, i) => `testing.testcasesketch.case-${i}`);
+    const built = await asBuilt([addEl(FN), ...ids.map((id) => addEl(id)), ...ids.map((id) => addRel(id, "tests", FN))]);
+    const report = verifyChangeset(plan, built);
+    const compact = JSON.stringify(compactVerifyReport(report));
+    expect(Buffer.byteLength(compact, "utf-8")).toBeLessThan(4 * 1024);
+    // Counted, never hidden.
+    expect(report.elements.unplanned).toHaveLength(COUNT);
+    expect(report.relationships.unplanned).toHaveLength(COUNT);
+    expect(compact).toContain(String(COUNT));
+    // Each link's relationship_add rides on its element once; the link names the element that carries it.
+    const calls = [...report.elements.unplanned, ...report.relationships.unplanned].flatMap((u) => u.takeBuilt ?? []).filter((c) => c.tool === "relationship_add");
+    expect(calls).toHaveLength(COUNT);
+    expect(report.relationships.unplanned.every((u) => u.takeBuilt === undefined && ids.includes(u.takeBuiltWith!))).toBe(true);
   });
 
   it("reports a planned deletion the build did not do, and accepts one it did", async () => {

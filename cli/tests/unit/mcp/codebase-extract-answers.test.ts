@@ -110,6 +110,7 @@ describe("decided rules say whether they were saved (#1940)", () => {
         rootPath,
         confirm: true,
         verbose: true,
+        detail: "full",
         decide: [
           { name: "not-tests", where: { files: "src/test/" }, as: "none", reason: "test helpers", keep: true },
           { name: "not-config", where: { files: "src/main/resources/" }, as: "none", reason: "resources" },

@@ -147,7 +147,7 @@ const inputSchema = {
         '["probable"] the probable matches with their reasons; ["sourceReferences"] each gap with the reference to adopt. ' +
         '["divergent"] carries takeBuilt on each item: ready model_update, relationship_delete and relationship_add calls ' +
         'that take the built value; ["unplanned"] carries takeBuilt on each item the build added: a ready model_add (and a ' +
-        "relationship_add per link to the plan or the model), a ready relationship_add, or a ready model_delete for an element the build deleted that the plan keeps. They are offered, never applied: " +
+        "relationship_add per link to the plan or the model), a ready relationship_add for a link no element the build added carries (one an added element carries has takeBuiltWith naming it, and no takeBuilt of its own), or a ready model_delete for an element the build deleted that the plan keeps. They are offered, never applied: " +
         "judge each first, activate the plan, then make the call.", VERIFY_SECTIONS_NOT_TAKEN),
   layers: z
     .array(z.string())

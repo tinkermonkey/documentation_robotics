@@ -370,6 +370,7 @@ describe("codebase_extract decide: bulk decisions by a stated rule", () => {
         changeset: "later",
         confirm: true, decide: [{ where: { label: "Function" }, as: "application.applicationfunction", reason: "every function", name: "all-functions" }],
         verbose: true,
+        detail: "full",
         rootPath,
       })
     );
@@ -728,7 +729,7 @@ describe("codebase_extract shared helpers and relationship rules", () => {
   it("reports the functions many services share, and stages their links unless a rule says not to", async () => {
     const handler = createCodebaseExtractHandler(harness(servicesProject()).deps);
     // Elements a rule decides get their relationships in the same run.
-    const first = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], confirm: true, decide: [SERVICES, FUNCTIONS], rootPath }));
+    const first = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], confirm: true, decide: [SERVICES, FUNCTIONS], detail: "full", rootPath }));
     expect(first.staged.adds).toBe(9);
     expect(first.staged.relationships).toBe(8);
     expect(first.sharedHelpers).toMatchObject({ sharedBy: 5, links: 7, staging: 7 });
