@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A contract test holds every dr MCP tool to the tool contract (#2460):** `tests/unit/mcp/tool-contract.test.ts` walks the registry. It checks that each argument named for a shared concept is built from that concept's fragment and reads the concept's other names. It checks that every `list` and `sections` value a schema offers answers on an empty model, empty with `total: 0`. It checks that every call an answer names (`nextStep`, ready calls such as `takeBuilt`, calls in prose and in refusals) parses against the named tool's registered schema. The hint check also reads every answer of the size-budget run on the large fixture. Tools that can't pass yet are listed in `contract/contract-gaps.ts` with their issues (#2575, #2576).
+
 - **`project_status` says what the farm and git hold, read-only (#2546, #2093, #2329):**
   - A branch whose base is a local branch behind its upstream says so in `codeDrift.branch.sinceWarning` (and `changesets.landedOnBranch.sinceWarning`), in the sentence `codebase_extract` and `codebase_verify` give (`baseRefWarning` in `analyzers/code-changes.ts`, the same check as `sinceWarning`); the branch sentence in `nextStep.info` carries it.
   - A folder no farm project owns is "not registered": `checkout.register` names the call that registers it (`dr farm add <name> --codebase <repository>`, with the name a second clone gets when its folder's name is held, as `review_open` derives it) and says `review_open` registers it too and starts the central process. `project_status` still registers nothing.
@@ -77,6 +79,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`changeset_verify` with no `against` uses the plan's only staged as-built record (#2297):** the notes say which record was used; an active as-built record is compared with the plan it verifies; with several records the call is refused naming them, and with none it names `codebase_extract` with `since`. `changeset_adopt_unplanned` takes the same default. `changeset_update` sent element fields says it edits the changeset, and names `changeset_activate` then `model_update` for a staged element. `changeset_commit` says when the plan's as-built records moved to recorded, that their folders are in `filesToCommit`, and how to drop one.
 
 ### Fixed
+
+- **`codebase_extract` `list: "ruleDecided"` answers a rule that decided nothing (#2460):** with total 0, instead of refusing it. Without `rule`, the refusal names the rules that decided something in the last run, with the call for one, instead of a few of the other lists.
 
 - **A verification record re-run at a newer head names that head (#2551):** a `codebase_extract` re-run into an as-built record read the cards at the new head but left the record's `scope.codeCommit` at the first run's. It now moves to the head the re-run read.
 - **An active reconcile or bootstrap is no longer taken for the plan a since run verifies (#2525):** `codebase_extract` with `since` while one is active decided the run was its verification record and compared the build with it (`planCoverage`). Only a changeset whose purpose is `plan` is verified; otherwise the run decides its purpose as with no plan active.

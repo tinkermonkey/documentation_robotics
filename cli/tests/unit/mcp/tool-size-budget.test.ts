@@ -4,6 +4,10 @@
  * with detail "compact" where it takes one, and its answer is held to DEFAULT_BUDGET_BYTES or
  * COMPACT_BUDGET_BYTES (contract/size-budget.ts). A call over budget fails unless OVER_BUDGET names
  * it with the issue that fixes it.
+ *
+ * The same answers are read for hints (#2460, contract/hints.ts): every call an answer names is one
+ * its tool accepts, or CONTRACT_GAPS names the answering tool as `hints <tool> (large fixture)`.
+ * tool-contract.test.ts checks the rest of the contract on the empty fixture.
  */
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { registeredTools } from "../../../src/mcp/tool-registry.js";
@@ -26,6 +30,8 @@ import {
   answerBytes,
   weigh
 } from "./contract/size-budget.js";
+import { hintFailures, type HintFailure } from "./contract/hints.js";
+import { staleGaps, unallowed } from "./contract/contract-gaps.js";
 
 const SLOW = 300_000;
 const tools = new Map(registeredTools().map((tool) => [tool.name, tool]));
@@ -81,6 +87,8 @@ function silentPages(text: string): string[] {
 let fixture: LargeFixture;
 let init: Awaited<ReturnType<typeof initFolder>>;
 const measured: Measured[] = [];
+/** Hints the answers carry that their tool would refuse (#2460: every hint is a call that works). */
+const badHints: HintFailure[] = [];
 
 beforeAll(async () => {
   fixture = await largeFixture();
@@ -118,6 +126,7 @@ beforeAll(async () => {
       const text = result.content
         .map((part) => (part.type === "text" ? part.text : ""))
         .join("");
+      badHints.push(...hintFailures(name, text, " (large fixture)"));
       const entry: Measured = {
         name,
         bytes: answerBytes(result as any, fixture.farm.scratch),
@@ -185,6 +194,11 @@ describe("every tool's answer stays within its size budget on a large fixture mo
         .filter((m) => m.silentPages)
         .map((m) => `${m.name}: ${m.silentPages!.join(", ")}`)
     ).toEqual([]);
+  });
+
+  it("gives only hints their tool accepts, on the large fixture (#2460)", () => {
+    expect(unallowed(badHints)).toEqual([]);
+    expect(staleGaps(badHints, /^hints .* \(large fixture\)$/)).toEqual([]);
   });
 
   it("lists only calls that are still over budget in OVER_BUDGET", () => {

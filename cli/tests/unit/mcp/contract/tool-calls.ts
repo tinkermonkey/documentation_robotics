@@ -484,8 +484,23 @@ function fixtureRoutes(): DiscoveredRoute[] {
   }));
 }
 
-export function codebaseDeps(): CodebaseToolDeps {
-  const graph = fixtureCodeGraph();
+/**
+ * What the fake code tools read: by default the large fixture's code graph, its 400 routes and its
+ * 20-file since range; a fixture with no code (#2460's empty model) passes an empty graph, no routes
+ * and no changed files.
+ */
+export interface CodeFixture {
+  graph?: FakeProject;
+  routes?: DiscoveredRoute[];
+  changed?: string[];
+  /** The commit the code is at (default HEAD, the large fixture's index): the empty fixture's real one. */
+  head?: string;
+}
+
+export function codebaseDeps(code: CodeFixture = {}): CodebaseToolDeps {
+  const graph = code.graph ?? fixtureCodeGraph();
+  const routes = code.routes ?? fixtureRoutes();
+  const changed = code.changed ?? sinceFiles();
   const backend = {
     name: "cbm",
     displayName: "codebase-memory-mcp",
@@ -495,7 +510,7 @@ export function codebaseDeps(): CodebaseToolDeps {
     verify: async (projectRoot: string, options: any) =>
       new VerifyEngine().computeReport(
         projectRoot,
-        fixtureRoutes(),
+        routes,
         options,
         "cbm",
         INDEX_META
@@ -515,10 +530,10 @@ export function codebaseDeps(): CodebaseToolDeps {
     spawn,
     drCommand: { command: "/usr/bin/node", args: ["/opt/dr/dist/cli.js"] },
     isAlive: () => false,
-    gitHead: () => HEAD,
+    gitHead: () => code.head ?? HEAD,
     codeChanges: async () => ({
       base: "abc123",
-      changed: new Set(sinceFiles()),
+      changed: new Set(changed),
       deleted: new Map()
     }),
     codebaseFiles: () => ({ files: [], read: () => undefined })
@@ -528,8 +543,11 @@ export function codebaseDeps(): CodebaseToolDeps {
 type Handler = (args: any) => Promise<CallToolResult>;
 
 /** The handler each tool is called through: the registered one, or the same over fakes. */
-export function contractHandlers(fixture: LargeFixture): Map<string, Handler> {
-  const deps = codebaseDeps();
+export function contractHandlers(
+  fixture: Pick<LargeFixture, "farm">,
+  code: CodeFixture = {}
+): Map<string, Handler> {
+  const deps = codebaseDeps(code);
   const central = () => ({
     openRegistry: fixture.farm.openRegistry,
     findRunningServer: fakeFind(null),
