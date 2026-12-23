@@ -29,7 +29,7 @@ import {
   legacyActiveMarkerPath,
   readActiveMarker,
 } from "../../core/active-changeset-marker.js";
-import type { ProjectListCheckout, SiblingPlan } from "../../core/checkout-types.js";
+import type { ProjectListCheckout } from "../../core/checkout-types.js";
 import {
   currentMcpSession,
   describeCheckout,
@@ -38,7 +38,7 @@ import {
   type BridgeCli,
   type ProjectRootSource,
 } from "../project-root.js";
-import { shortPlan } from "./sibling-plans.js";
+import { onePerPlan, type ListedPlan } from "./sibling-plans.js";
 import { DEFAULT_CENTRAL_DEPS, runningCentralLink, type CentralDeps, type SessionCheckout } from "./central-viewer.js";
 import { readIndexJob } from "../../analyzers/index-job.js";
 import { installedAnalyzerVersion } from "../../analyzers/active-analyzer.js";
@@ -59,7 +59,8 @@ import { servingInfo, type ServingInfo } from "../../utils/serving-mode.js";
 import { indexProbe, isIndexedSource, judgeIndex, readWorktreeSnapshot, type GitRunner } from "./codebase-shared.js";
 import { isExtractionChangeset } from "./codebase-extract.js";
 import { parse as parseYaml } from "yaml";
-import { extractionOrigin, readReconciledStamp } from "../../core/reconciliation.js";
+import { baseRef, extractionOrigin, readReconciledStamp } from "../../core/reconciliation.js";
+import { STALE_NEXT_STEP, staleStagedChangeset, type GitReader, type StaleStaged } from "../../core/stale-changesets.js";
 import { driftBaselineCandidates } from "../../core/drift-rule.js";
 import { filesMatcher, loadProjectRules } from "../../analyzers/project-rules.js";
 import { allowedActions, purposeOf, type ChangesetAction, type ChangesetPurpose } from "../../core/changeset-purpose.js";
@@ -760,6 +761,12 @@ export interface ChangesetEntry {
   asBuilt?: true;
   /** For an as-built changeset, the changeset that was active when extraction started it. */
   previousActive?: { id: string; name: string };
+  /**
+   * Set when it looks left behind (#2452): staged long ago, committed where the base holds it (or on no
+   * branch) and never landed, with who staged it and what was read. Evidence for the agent: nothing
+   * was decided; `staleNext` on the section says what the moves are.
+   */
+  stale?: StaleStaged;
 }
 
 export type ChangesetsSection =
@@ -771,6 +778,10 @@ export type ChangesetsSection =
       stagedTotal: number;
       /** The changesets still staged, the active one included. */
       staged: ChangesetEntry[];
+      /** How many of them are stale (#2452), counted over the whole list; each says so in its `stale`. */
+      staleTotal?: number;
+      /** What to do about stale ones, said once. */
+      staleNext?: string;
       /** Set when `staged` shows only its first entries: where the part shown sits in the whole list. */
       pages?: ShortenedPages;
       /** With `pages`: what is shown, of how many, and the call for the rest. */
@@ -943,6 +954,12 @@ export async function collectChangesets(ctx: StatusContext): Promise<ChangesetsS
   }
 
   const projectRoot = ctx.projectRoot;
+  // What stale means is read from git against the base branch; asked of each staged changeset old enough to be one (#2452).
+  const baseBranch = staged.length > 0 ? baseRef(projectRoot) : null;
+  const readGit: GitReader = async (args) => {
+    const result = await ctx.git(args, projectRoot);
+    return result.ok ? result.stdout.trim() || null : null;
+  };
   const entry = async (changeset: Changeset): Promise<ChangesetEntry> => {
     const { purpose, verifies } = await purposeOf(projectRoot, changeset);
     const asBuilt =
@@ -970,6 +987,10 @@ export async function collectChangesets(ctx: StatusContext): Promise<ChangesetsS
       baseDrifted = detail.state === "unknown" ? null : detail.state === "drifted";
       drift = driftEntry(changeset, detail);
     }
+    const stale =
+      changeset.id === activeId
+        ? undefined
+        : await staleStagedChangeset(projectRoot, readGit, path.join(projectRoot, CHANGESETS_DIR, changeset.id, "metadata.yaml"), changeset.created, baseBranch);
     return {
       id: changeset.id,
       name: changeset.name,
@@ -981,10 +1002,12 @@ export async function collectChangesets(ctx: StatusContext): Promise<ChangesetsS
       actions: allowedActions(purpose, changeset.status),
       ...(asBuilt ? { asBuilt: true as const } : {}),
       ...(previousActive ? { previousActive } : {}),
+      ...(stale ? { stale } : {}),
     };
   };
 
   const stagedEntries = await Promise.all(staged.map(entry));
+  const staleTotal = stagedEntries.filter((e) => e.stale).length;
   const active = activeId ? changesets.find((changeset) => changeset.id === activeId) : undefined;
   const nameOf = (id: string) => changesets.find((changeset) => changeset.id === id)?.name;
   const legacyMarker = await collectLegacyMarker(ctx, nameOf);
@@ -994,6 +1017,9 @@ export async function collectChangesets(ctx: StatusContext): Promise<ChangesetsS
     active: active && active.status === "staged" ? stagedEntries.find((e) => e.id === active.id) ?? null : null,
     stagedTotal: stagedEntries.length,
     staged: stagedEntries,
+    ...(staleTotal > 0
+      ? { staleTotal, staleNext: `${staleTotal} of the staged changesets ${staleTotal === 1 ? "is" : "are"} stale (project_status with list: "stagedChangesets" lists each with its stale). ${STALE_NEXT_STEP}` }
+      : {}),
     committed: changesets.filter((changeset) => changeset.status === "committed").length,
     discarded: changesets.filter((changeset) => changeset.status === "discarded").length,
     recorded: changesets.filter((changeset) => changeset.status === "recorded").length,
@@ -2253,7 +2279,7 @@ export function shortenSections<S extends Partial<ListSections>>(sections: S, ro
     const pages: ShortenedPages = {};
     const more: string[] = [];
     const otherCheckouts = cut("otherCheckouts", out.checkout.otherCheckouts, pages, more);
-    const siblingPlans = out.checkout.siblingPlans ? cut("siblingPlans", out.checkout.siblingPlans, pages, more).map(shortPlan) : undefined;
+    const siblingPlans = out.checkout.siblingPlans ? cut("siblingPlans", out.checkout.siblingPlans, pages, more) : undefined;
     if (more.length > 0) {
       out.checkout = { ...out.checkout, otherCheckouts, ...(siblingPlans ? { siblingPlans } : {}), ...said(pages, more) };
     }
@@ -2363,11 +2389,11 @@ export type CheckoutSection =
       farm: { root: string; source: string };
       otherCheckouts: ProjectListCheckout[];
       /**
-       * Plans staged in those other checkouts (#1368), so work already planned in a worktree is seen
-       * before it is planned again. Absent, with siblingPlansUnavailable saying why, when the farm
+       * Plans staged in those other checkouts (#1368), one entry per plan with the checkouts that hold it
+       * (#2435), so work already planned in a worktree is seen before it is planned again. Absent, with siblingPlansUnavailable saying why, when the farm
        * could not list them: an empty list means there are none.
        */
-      siblingPlans?: SiblingPlan[];
+      siblingPlans?: ListedPlan[];
       siblingPlansUnavailable?: string;
       /** What could not be read in the other checkouts: an empty siblingPlans is not "none" when this is set. */
       siblingPlansNotRead?: string[];
@@ -2390,12 +2416,12 @@ export async function collectCheckout(ctx: StatusContext): Promise<CheckoutSecti
   }
   const { ref, checkout } = session.resolved;
   const entry = await session.registry.listProject(ref.project);
-  let siblingPlans: SiblingPlan[] | undefined;
+  let siblingPlans: ListedPlan[] | undefined;
   let siblingPlansUnavailable: string | undefined;
   let siblingPlansNotRead: string[] = [];
   try {
     const found = await session.registry.siblingPlans(ref.project, ref.checkout);
-    siblingPlans = found.plans;
+    siblingPlans = onePerPlan(found.plans);
     siblingPlansNotRead = found.notes;
   } catch (error) {
     siblingPlansUnavailable = `The farm could not list the other checkouts' plans: ${getErrorMessage(error)}`;

@@ -54,8 +54,9 @@ describe("changeset_create and sibling plans", () => {
     );
     expect(result.name).toBe("checkout-scoped-viewer-623");
     expect(result.active).toBe(true);
-    expect(result.siblingPlans).toHaveLength(1);
-    expect(result.siblingPlans[0]).toMatchObject({
+    expect(result.siblingPlans).toMatchObject({ status: "ok", total: 1, landed: 0, records: 0, others: 0 });
+    expect(result.siblingPlans.matching).toHaveLength(1);
+    expect(result.siblingPlans.matching[0]).toMatchObject({
       checkout: "other",
       branch: "branch-other",
       name: "scoped-checkout-routes-623"
@@ -67,13 +68,15 @@ describe("changeset_create and sibling plans", () => {
     expect(result.siblingWarning).toContain("nothing was refused");
   });
 
-  it("lists a sibling's plan without a warning when nothing matches", async () => {
+  it("counts a sibling's plan without listing it or warning when nothing matches (#2435)", async () => {
     await farm.register();
     const other = await farm.addWorktree("other");
     const mine = await farm.addWorktree("mine");
     await changesetCreateHandler({ name: "audit-export", intent: "Export the audit log.", rootPath: other });
     const result = created(await changesetCreateHandler({ name: "viewer-dark-mode", intent: "Dark theme.", rootPath: mine }));
-    expect(result.siblingPlans.map((p: any) => p.name)).toEqual(["audit-export"]);
+    expect(result.siblingPlans).toMatchObject({ status: "ok", total: 1, matching: [], others: 1 });
+    expect(result.siblingPlans.more).toContain('list: "siblingPlans"');
+    expect(JSON.stringify(result.siblingPlans)).not.toContain("audit-export");
     expect(result).not.toHaveProperty("siblingWarning");
   });
 
@@ -198,8 +201,8 @@ describe("matchSiblingPlans", () => {
   });
 });
 
-describe("siblingPlanFields: a short, deduplicated list (#1617)", () => {
-  const plan = (checkout: string, id: string, purpose = "plan") => ({
+describe("siblingPlanFields: a count and the plans that match (#1617, #2435)", () => {
+  const plan = (checkout: string, id: string, purpose = "plan", extra: Record<string, unknown> = {}) => ({
     checkout,
     branch: null,
     path: `/farm/${checkout}`,
@@ -207,29 +210,49 @@ describe("siblingPlanFields: a short, deduplicated list (#1617)", () => {
     name: `name-${id}`,
     purpose,
     active: false,
+    ...extra,
   });
 
-  it("names a plan once with every checkout that holds it, leaves records out and pages the rest", () => {
+  it("counts each plan once however many checkouts hold it, counts landed ones and records apart, and lists only the matches", () => {
+    const held = Array.from({ length: 20 }, (_, i) => plan(`wt-${i}`, "changeset-advocates"));
     const plans = [
-      ...Array.from({ length: 20 }, (_, i) => plan(`wt-${i}`, "changeset-advocates")),
+      ...held,
       plan("wt-1", "changeset-extract-1", "verification"),
-      ...Array.from({ length: 14 }, (_, i) => plan("wt-0", `changeset-other-${i}`)),
+      plan("wt-1", "changeset-done", "plan", { landed: "its name is in the landings of main" }),
+      ...Array.from({ length: 12 }, (_, i) => plan("wt-0", `changeset-other-${i}`)),
     ];
-    const fields: any = siblingPlanFields({ status: "ok", plans, notes: [] }, []);
-    expect(fields.siblingPlans).toHaveLength(10);
-    const advocates = fields.siblingPlans.find((p: any) => p.id === "changeset-advocates");
-    expect(advocates.checkouts).toHaveLength(20);
-    expect(fields.siblingPlansPage).toMatchObject({ total: 15, returned: 10, recordsLeftOut: 1 });
-    expect(fields.siblingPlansPage.more).toContain('list: "siblingPlans"');
+    const fields: any = siblingPlanFields({ status: "ok", plans, notes: [] }, held.map((copy) => ({ plan: copy, reasons: ["the same name"] })));
+    expect(fields.siblingPlans).toMatchObject({ status: "ok", total: 15, landed: 1, records: 1, others: 12 });
+    expect(fields.siblingPlans.matching).toHaveLength(1);
+    const advocates = fields.siblingPlans.matching[0];
+    expect(advocates.id).toBe("changeset-advocates");
+    // The checkouts are the first few and how many hold it, not 20 names.
+    expect(advocates.checkouts).toHaveLength(5);
+    expect(advocates.checkoutCount).toBe(20);
+    expect(fields.siblingPlans.more).toContain('list: "siblingPlans"');
+    expect(fields.siblingPlansPage).toBeUndefined();
+    expect(JSON.stringify(fields)).not.toContain("changeset-other-3");
+    // The warning names the plan once, with its checkouts, not once per copy.
+    expect(fields.siblingWarning.match(/name-changeset-advocates/g)).toHaveLength(1);
+    expect(fields.siblingWarning).toContain("and 15 more");
   });
 
-  it("keeps a record that matched this plan, and adds no page note when everything fits", () => {
+  it("keeps a record that matched this plan in the list, and says nothing is listed when nothing matches", () => {
     const record = plan("wt-1", "changeset-r", "verification");
     const fields: any = siblingPlanFields({ status: "ok", plans: [record, plan("wt-2", "changeset-p")], notes: [] }, [
       { plan: record, reasons: ["same name"] } as any,
     ]);
-    expect(fields.siblingPlans.map((p: any) => p.id).sort()).toEqual(["changeset-p", "changeset-r"]);
-    expect(fields.siblingPlansPage).toBeUndefined();
+    expect(fields.siblingPlans.matching.map((p: any) => p.id)).toEqual(["changeset-r"]);
+    expect(fields.siblingPlans).toMatchObject({ total: 2, records: 0, others: 1 });
+    const none: any = siblingPlanFields({ status: "ok", plans: [plan("wt-2", "changeset-p")], notes: [] }, []);
+    expect(none.siblingPlans.matching).toEqual([]);
+    expect(none.siblingPlans.more).toContain("none of them matches this plan");
+    expect(none).not.toHaveProperty("siblingWarning");
+  });
+
+  it("adds nothing when there are no plans and all was read, and keeps what could not be read", () => {
+    expect(siblingPlanFields({ status: "ok", plans: [], notes: [] }, [])).toEqual({});
+    expect(siblingPlanFields({ status: "ok", plans: [], notes: ["a note"] }, [])).toEqual({ siblingPlansNotRead: ["a note"] });
   });
 });
 

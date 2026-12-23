@@ -232,3 +232,59 @@ export function landedByBranch(plan: SiblingPlan, repository: string, base: stri
   if (gitOut(repository, ["ls-tree", "--name-only", base, "--", planFolder])) return undefined;
   return `its branch "${plan.branch}" is merged into ${base} (tip ${facts.tip.slice(0, 7)}), with commits made after the plan was staged`;
 }
+
+/** A checkout the farm lists whose folder is gone. */
+export interface GoneCheckout {
+  key: string;
+  path: string;
+  /** `prunable`: git itself says the worktree can be pruned; `missing`: it does not (a locked one, say). */
+  state: "missing" | "prunable";
+}
+
+/** A checkout whose folder is there but whose changeset folders hold no metadata.yaml: nothing to read. */
+export interface EmptyCheckout {
+  key: string;
+  path: string;
+  /** How many changeset folders it has, all without metadata.yaml. */
+  folders: number;
+}
+
+const CHECKOUTS_NAMED = 5;
+
+function namedCheckouts(keys: string[]): string {
+  const shown = keys.slice(0, CHECKOUTS_NAMED).join(", ");
+  return keys.length > CHECKOUTS_NAMED ? `${shown} and ${keys.length - CHECKOUTS_NAMED} more` : shown;
+}
+
+/**
+ * The notes for checkouts the farm lists but no plans could be read from (#2026), one note for the
+ * ones whose folder is gone and one for the ones that are scratch shells (changeset folders with no
+ * metadata.yaml), each naming the checkouts and how to clear them from the farm: never a line per
+ * checkout or per folder. Clearing is the user's call: the notes say what was looked at and what
+ * clears it, they remove nothing.
+ *
+ * @param repository the project's main checkout, where git's worktree calls run
+ */
+export function staleCheckoutNotes(repository: string, gone: GoneCheckout[], empty: EmptyCheckout[]): string[] {
+  const notes: string[] = [];
+  if (gone.length > 0) {
+    const locked = gone.filter((c) => c.state === "missing");
+    notes.push(
+      `${gone.length} checkout${gone.length === 1 ? " is" : "s are"} gone (the folder no longer exists), so ${gone.length === 1 ? "its" : "their"} plans were not read: ${namedCheckouts(gone.map((c) => c.key))}. ` +
+        `To clear ${gone.length === 1 ? "it" : "them"} from the farm: git -C ${repository} worktree prune.` +
+        (locked.length > 0
+          ? ` Git does not call ${namedCheckouts(locked.map((c) => c.key))} prunable (probably locked): git -C ${repository} worktree unlock <path> first.`
+          : "")
+    );
+  }
+  if (empty.length > 0) {
+    notes.push(
+      `${empty.length} checkout${empty.length === 1 ? " holds" : "s hold"} no plans to read: ${empty.length === 1 ? "its changeset folders have" : "their changeset folders have"} no metadata.yaml (${empty
+        .slice(0, CHECKOUTS_NAMED)
+        .map((c) => `${c.key}: ${c.folders} folder${c.folders === 1 ? "" : "s"}`)
+        .join("; ")}${empty.length > CHECKOUTS_NAMED ? `; and ${empty.length - CHECKOUTS_NAMED} more` : ""}), so ${empty.length === 1 ? "it looks" : "they look"} like scratch checkouts that were cleaned up. ` +
+        `To clear ${empty.length === 1 ? "it" : "them"} from the farm, remove the worktree (this deletes its folder, so look first): git -C ${repository} worktree remove --force <path>.`
+    );
+  }
+  return notes;
+}

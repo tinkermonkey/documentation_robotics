@@ -617,18 +617,21 @@ export class StagedChangesetStorage {
   /**
    * Every staged changeset's id, name, description and purpose, from metadata.yaml alone (never
    * changes.yaml, which runs to megabytes). A folder whose metadata can't be read is not dropped
-   * silently: it is counted in `unreadable`, with why, so a caller can say it could not look.
+   * silently: it is counted in `unreadable`, with why, so a caller can say it could not look. A folder
+   * with no metadata.yaml is `absent`: not a plan, and not a read that failed.
    */
-  async listStagedSummaries(): Promise<{ summaries: StagedSummary[]; unreadable: string[] }> {
+  async listStagedSummaries(): Promise<{ summaries: StagedSummary[]; unreadable: string[]; absent: string[] }> {
     const summaries: StagedSummary[] = [];
     const unreadable: string[] = [];
+    // Folders with no metadata.yaml at all (#2026): not a plan whose file failed to read, a folder that is not one.
+    const absent: string[] = [];
     let folders: string[];
     try {
       folders = (await readdir(this.changesetsDir, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name);
     } catch (error) {
       // No changesets folder is no plans; anything else is a folder that couldn't be read.
-      if ((error as NodeJS.ErrnoException)?.code === "ENOENT") return { summaries, unreadable };
-      return { summaries, unreadable: [`${this.changesetsDir}: ${getErrorMessage(error)}`] };
+      if ((error as NodeJS.ErrnoException)?.code === "ENOENT") return { summaries, unreadable, absent };
+      return { summaries, unreadable: [`${this.changesetsDir}: ${getErrorMessage(error)}`], absent };
     }
     for (const id of folders) {
       try {
@@ -650,10 +653,11 @@ export class StagedChangesetStorage {
             : {}),
         });
       } catch (error) {
-        unreadable.push(`${id}: ${getErrorMessage(error)}`);
+        if ((error as NodeJS.ErrnoException)?.code === "ENOENT") absent.push(id);
+        else unreadable.push(`${id}: ${getErrorMessage(error)}`);
       }
     }
-    return { summaries, unreadable };
+    return { summaries, unreadable, absent };
   }
 
   /**
