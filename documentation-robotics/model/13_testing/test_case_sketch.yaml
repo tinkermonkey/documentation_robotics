@@ -38960,6 +38960,26 @@ testing.testcasesketch.every-model-read-takes-the-shared-base-2164-builds-base-f
     created_at: 2026-12-23T14:01:24.510Z
     updated_at: 2026-12-23T14:01:24.510Z
     version: 1
+testing.testcasesketch.every-tool-answer-stays-within-its-size-budget-on-a-large-fixture-model:
+  id: 3919d35b-dc96-4b34-b38d-14602d1eb8fa
+  path: testing.testcasesketch.every-tool-answer-stays-within-its-size-budget-on-a-large-fixture-model
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: every tool answer stays within its size budget on a large fixture model
+  description: Runs every registered dr MCP tool against one deterministic synthetic model of about 2,500 elements (hubs, 1,400 test sketches, sibling plans, a staged plan of 100+ changes) at its default detail and, where it has one, compact, and holds each answer to 40 KB (default) or 15 KB (compact). Tools not run say why; tools over budget are allowlisted with the issue that fixes them.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/tool-size-budget.test.ts
+        symbol: every tool's answer stays within its size budget on a large fixture model (#2461) > keeps every answer within its budget, but the ones OVER_BUDGET names
+  metadata:
+    created_at: 2026-12-23T16:57:14.751Z
+    updated_at: 2026-12-23T16:57:14.751Z
+    version: 1
 testing.testcasesketch.existing-ids-are-never-renamed-adds-a-name-an-earlier-rule-merged-with-an-existing-elements-when-4f30af79:
   id: 6106d430-e1bc-4682-88b8-7eb91b33d196
   path: testing.testcasesketch.existing-ids-are-never-renamed-adds-a-name-an-earlier-rule-merged-with-an-existing-elements-when-4f30af79

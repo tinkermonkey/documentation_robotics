@@ -26,6 +26,7 @@ import { suggestTests, type TestClusterSuggestion, type TestLinkSuggestion, type
 import { Changeset } from "../../core/changeset.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { PagedLists } from "../../core/list-page.js";
+import { nextPageCall } from "../../core/paging.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { getValidRelationships } from "../../generated/relationship-index.js";
 import { strictItem } from "../strict-schema.js";
@@ -36,7 +37,7 @@ import { relationshipAddHandler, previewChangeset } from "./relationship-tools.j
 import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 
 /** Entries per list by default. A page size, never a cut-off: `page.totals` has the true lengths. */
-export const TESTS_PAGE_SIZE = 50;
+export const TESTS_PAGE_SIZE = 25;
 /** Members listed on a cluster in the overview; `cluster` opens one whole. */
 const MEMBER_SAMPLE = 5;
 
@@ -262,6 +263,18 @@ const parsed = (r: CallToolResult): unknown => {
   }
 };
 
+/** The call for the next page when a list is cut (#2461): `more`, beside the page it continues. */
+function moreLine(paged: PagedLists, args: CodebaseTestsArgs): { more?: string } {
+  const next = paged.page().nextOffset;
+  if (next === undefined) return {};
+  // Only the lists that go on: a list already read to its end is not "cut" on this page.
+  const cut = Object.entries(paged.pages)
+    .filter(([, page]) => page.nextOffset !== undefined)
+    .sort((a, b) => b[1].total - a[1].total)
+    .map(([name, page]) => `${name} ${page.returned} of ${page.total}`);
+  return { more: `Lists are pages (${cut.join(", ")}): ${nextPageCall("codebase_tests", { ...args }, next)} lists the next.` };
+}
+
 function clusterView(c: Plan["clusters"][number], members: "sample" | "all" | Array<unknown>) {
   const { members: all, ...rest } = c;
   return {
@@ -352,6 +365,7 @@ export async function codebaseTestsHandler(args: CodebaseTestsArgs): Promise<Cal
             ],
           },
           page: paged.page(),
+          ...moreLine(paged, args),
           evidence: EVIDENCE,
         },
         { compact: true }
@@ -375,6 +389,7 @@ export async function codebaseTestsHandler(args: CodebaseTestsArgs): Promise<Cal
         clusters,
         links,
         page: paged.page(),
+        ...moreLine(paged, args),
         stats: p.stats,
         notRead: p.notRead,
         interpret:

@@ -1,0 +1,17 @@
+id: changeset-1798045019390-zypuvpmb8
+name: 2461-size-budget-contract-test
+description: |-
+  One contract test holds every dr MCP tool's answer to its size budget on a large synthetic fixture model (#2461): 40 KB for a default answer, 15 KB for a compact one, set in one place. A tool that can't pass yet is listed in one commented allowlist naming the issue that fixes it.
+
+  **In scope:**
+  - `testing.testcasesketch` for the contract test, testing `application.applicationcomponent.mcp-tool-registry` and satisfying `motivation.requirement.model-reads-fit-one-result-and-agree`.
+  - Small size fixes to tools no other running session owns, if the fixture shows any.
+
+  **Done when:** the test runs in `npm run test:unit`, every registered tool is either called or listed with the reason it isn't, and the allowlist names an issue for each entry.
+created: 2026-12-23T16:56:59.642Z
+modified: 2026-12-23T17:48:41.925Z
+status: committed
+baseSnapshot: v2:sha256:e15baeb60316b058a56ac5217c503c4a3d6e10d16c4414cc38a0ac2d31550e21
+origin:
+  kind: plan
+purpose: plan
