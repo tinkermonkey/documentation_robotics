@@ -7625,6 +7625,23 @@ application.applicationfunction.collect-known-identifiers:
     created_at: 2026-11-20T15:04:10.839Z
     updated_at: 2026-11-20T15:04:10.839Z
     version: 1
+application.applicationfunction.collect-landed-on-branch:
+  id: e023eaa5-8bf2-4b06-bcba-7cc52bc6673d
+  path: application.applicationfunction.collect-landed-on-branch
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: collectLandedOnBranch
+  description: "project_status changesets.landedOnBranch: the plans whose landing this branch carries since it left its base (their folders added or changed since the merge base, committed or not), and each plan's kept as-built record, so task: review has a landed plan to read. Evidence for the agent; nothing is decided."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: collectLandedOnBranch
+  metadata:
+    created_at: 2026-12-23T15:27:27.808Z
+    updated_at: 2026-12-23T15:27:27.808Z
+    version: 1
 application.applicationfunction.collect-legacy-marker:
   id: 68b0fc1e-f991-42e2-b333-dc79320ceba5
   path: application.applicationfunction.collect-legacy-marker
@@ -7732,7 +7749,7 @@ application.applicationfunction.collect-untracked-landings:
   type: applicationfunction
   layer_id: application
   name: collect-untracked-landings
-  description: "project_status: committed or recorded changesets whose folder git doesn't track (#1367)."
+  description: "project_status: committed or recorded changesets whose folder git doesn't track (#1367); a verification or upgrade record's untracked base-index.json is not counted, its design keeps it out of git (#2326)."
   source_reference:
     provenance: manual
     locations:
@@ -7740,8 +7757,8 @@ application.applicationfunction.collect-untracked-landings:
         symbol: collectUntrackedLandings
   metadata:
     created_at: 2026-11-27T17:11:09.892Z
-    updated_at: 2026-11-27T17:11:09.892Z
-    version: 1
+    updated_at: 2026-12-23T15:48:08.025Z
+    version: 2
 application.applicationfunction.collect-viewer:
   id: 9b8a71c6-52cb-4772-87bd-b8a99793053b
   path: application.applicationfunction.collect-viewer
@@ -31644,7 +31661,7 @@ application.applicationfunction.review-step:
   type: applicationfunction
   layer_id: application
   name: reviewStep
-  description: "The next step for a session reviewing a change (task: review): the active changeset's brief, else the one staged plan to read with changeset_brief and show with review_open, else the staged plans to pick from; code drift and the index are information, never the step."
+  description: "The next step for a session reviewing a change (task: review): the active changeset's brief, else the plan landed on this branch with its as-built record (changeset_verify), else the one staged plan to read with changeset_brief and show with review_open, else the staged plans to pick from; code drift and the index are information, never the step."
   source_reference:
     provenance: extracted
     locations:
@@ -31652,8 +31669,8 @@ application.applicationfunction.review-step:
         symbol: reviewStep
   metadata:
     created_at: 2026-11-25T16:08:10.393Z
-    updated_at: 2026-11-25T16:08:10.393Z
-    version: 1
+    updated_at: 2026-12-23T15:48:08.025Z
+    version: 2
 application.applicationfunction.revision-check:
   id: 2c4515cc-2531-41bd-bcfa-51ba5eaa19e9
   path: application.applicationfunction.revision-check

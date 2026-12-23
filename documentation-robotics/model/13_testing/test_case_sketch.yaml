@@ -25902,6 +25902,24 @@ testing.testcasesketch.collect-js-test-cases-review-an-http-call-no-case-quotes-
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.collect-untracked-landings-leaves-out-a-records-base-index-json-which-its-design-keeps-out-of-git-f8fef9d8:
+  id: 2947e45a-0eff-4456-b13e-f0baf7391291
+  path: testing.testcasesketch.collect-untracked-landings-leaves-out-a-records-base-index-json-which-its-design-keeps-out-of-git-f8fef9d8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: collectUntrackedLandings > leaves out a record's base-index.json, which its design keeps out of git, but not a landed plan's (#2326)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/untracked-landings.test.ts
+        symbol: collectUntrackedLandings > leaves out a record's base-index.json, which its design keeps out of git, but not a landed plan's (#2326)
+  metadata:
+    created_at: 2026-12-23T15:47:20.927Z
+    updated_at: 2026-12-23T15:47:20.927Z
+    version: 1
 testing.testcasesketch.command-lines-does-not-take-list-stop-or-other-commands-for-a-viewer:
   id: 6e11d684-f999-4c89-b58a-3f89ef59e7fe
   path: testing.testcasesketch.command-lines-does-not-take-list-stop-or-other-commands-for-a-viewer
@@ -59338,6 +59356,24 @@ testing.testcasesketch.project-status-in-a-git-repository-counts-every-reference
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.project-status-in-a-git-repository-counts-snapshots-changelog-fragments-and-lockfiles-apart-from-8ed18c4e:
+  id: 3af29e6e-6daf-4f9f-80f9-ddf20e957e7f
+  path: testing.testcasesketch.project-status-in-a-git-repository-counts-snapshots-changelog-fragments-and-lockfiles-apart-from-8ed18c4e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > in a git repository > counts snapshots, changelog fragments and lockfiles apart from the unreferenced files (#2448)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > in a git repository > counts snapshots, changelog fragments and lockfiles apart from the unreferenced files (#2448)
+  metadata:
+    created_at: 2026-12-23T15:47:20.926Z
+    updated_at: 2026-12-23T15:47:20.926Z
+    version: 1
 testing.testcasesketch.project-status-in-a-git-repository-counts-the-old-path-of-an-uncommitted-rename-git-mv-keeps-the-406d79ec:
   id: 0bb909d3-df00-4d3b-976d-475c7d4ad948
   path: testing.testcasesketch.project-status-in-a-git-repository-counts-the-old-path-of-an-uncommitted-rename-git-mv-keeps-the-406d79ec
@@ -59517,6 +59553,42 @@ testing.testcasesketch.project-status-in-a-git-repository-keeps-the-index-fresh-
   metadata:
     created_at: 2026-12-23T11:52:54.780Z
     updated_at: 2026-12-23T11:52:54.780Z
+    version: 1
+testing.testcasesketch.project-status-in-a-git-repository-marks-a-referenced-file-deleted-in-the-working-tree-too-and-f3a91cbc:
+  id: c22f21e2-2796-47a6-ba67-1321c28b4b71
+  path: testing.testcasesketch.project-status-in-a-git-repository-marks-a-referenced-file-deleted-in-the-working-tree-too-and-f3a91cbc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > in a git repository > marks a referenced file deleted in the working tree too, and leaves a changed one unmarked (#2198)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > in a git repository > marks a referenced file deleted in the working tree too, and leaves a changed one unmarked (#2198)
+  metadata:
+    created_at: 2026-12-23T15:47:20.926Z
+    updated_at: 2026-12-23T15:47:20.926Z
+    version: 1
+testing.testcasesketch.project-status-in-a-git-repository-marks-a-referenced-file-the-change-deleted-with-the-elements-fa868525:
+  id: 5f4254ed-0d1f-4c75-aa49-48bd74ee2e51
+  path: testing.testcasesketch.project-status-in-a-git-repository-marks-a-referenced-file-the-change-deleted-with-the-elements-fa868525
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > in a git repository > marks a referenced file the change deleted, with the elements that still name it (#2198)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > in a git repository > marks a referenced file the change deleted, with the elements that still name it (#2198)
+  metadata:
+    created_at: 2026-12-23T15:47:20.926Z
+    updated_at: 2026-12-23T15:47:20.926Z
     version: 1
 testing.testcasesketch.project-status-in-a-git-repository-names-five-unreferenced-files-counts-them-all-and-returns-every-62e717c3:
   id: 99fb527b-a527-4df2-8b77-c2b6797f388c
@@ -59770,6 +59842,24 @@ testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-t
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-18a4ff62:
+  id: 20e693da-8ca1-4b40-8d9d-a7b71d919133
+  path: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-18a4ff62
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > review says staged plans are not what the branch landed, and reads a landed plan with no record against the code (#2101)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > review says staged plans are not what the branch landed, and reads a landed plan with no record against the code (#2101)"
+  metadata:
+    created_at: 2026-12-23T15:47:20.926Z
+    updated_at: 2026-12-23T15:47:20.926Z
+    version: 1
 testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-1fc7df5a:
   id: 49fdddda-b87f-4802-a6c6-d9132ba93207
   path: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-1fc7df5a
@@ -59913,6 +60003,24 @@ testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-t
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-8c0a6392:
+  id: 75106e46-6254-4976-b3f8-f8fb03858d85
+  path: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-8c0a6392
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > review finds a plan that landed on this branch, with its as-built record, instead of saying there is none (#2101)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > review finds a plan that landed on this branch, with its as-built record, instead of saying there is none (#2101)"
+  metadata:
+    created_at: 2026-12-23T15:47:20.926Z
+    updated_at: 2026-12-23T15:47:20.926Z
     version: 1
 testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-a84c50b0:
   id: 65c39b43-7ad2-4c4b-aded-8bed880a858f
