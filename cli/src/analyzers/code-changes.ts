@@ -214,6 +214,26 @@ export async function codeChangesSince(codebaseRoot: string, since: string): Pro
   return { base, changed, deleted, hunks, ...(hunksError ? { hunksError } : {}), ...(behindUpstream ? { behindUpstream } : {}), fileAtBase };
 }
 
+/**
+ * The warning every tool that takes a `since` gives when it names a local branch behind its upstream (#2191, #2268): the range it
+ * read, the range the upstream's merge base gives, and the `since` to pass to get that one. The range asked for is the one used:
+ * the ref the agent named is its decision. `then` is what a tool adds about its own next call (codebase_extract: a new run).
+ * One sentence in one place, so codebase_extract, codebase_verify and any tool that reads a base ref say the same thing.
+ */
+export function behindUpstreamWarning(b: BehindUpstream, changes: Pick<CodeChangesResult, "base">, then?: string): string {
+  const reads = (n: number | null): string => (n === null ? "" : ` and reads ${n} file(s)`);
+  return (
+    `since: ${b.branch} is a local branch ${b.behind} commit(s) behind ${b.upstream}, so this range starts at ${changes.base.slice(0, 7)}${reads(b.files)}, earlier work included; ` +
+    `from ${b.upstream} (merge base ${b.upstreamBase.slice(0, 7)}) it ${b.upstreamFiles === null ? "starts later" : `reads ${b.upstreamFiles}`}. If the work started from ${b.upstream}, call again with since: "${b.upstream}"` +
+    (then ? ` (${then}).` : ".")
+  );
+}
+
+/** The stale-base warning of a range, when its `since` is a local branch behind its upstream; undefined otherwise. */
+export function sinceWarning(changes: Pick<CodeChangesResult, "base" | "behindUpstream">, then?: string): string | undefined {
+  return changes.behindUpstream ? behindUpstreamWarning(changes.behindUpstream, changes, then) : undefined;
+}
+
 /** The files `git diff base HEAD` names that a range reads (`local`: inside the codebase root, outside DR's own folders), or null when git can't say. */
 function filesBetween(codebaseRoot: string, base: string, local: (file: string) => string | null): number | null {
   const r = git(["diff", "--name-only", "-z", "-M", base, "HEAD"], codebaseRoot);

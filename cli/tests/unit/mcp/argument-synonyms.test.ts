@@ -27,7 +27,9 @@ import {
   describeShape,
   elementIdArgument,
   limitArgument,
+  filesArgument,
   sectionsArgument,
+  sinceArgument,
   vocabularyArgumentOf,
 } from "../../../src/mcp/argument-vocabulary.js";
 
@@ -262,6 +264,16 @@ describe("the shared argument vocabulary (#2171)", () => {
     }
   });
 
+  it("builds since (a git ref) and files from the shared fragments on the tools that take them (#2508, #2531)", () => {
+    expect(vocabularyArgumentOf(sinceArgument("x"))).toBe("since");
+    expect(vocabularyArgumentOf(filesArgument("x"))).toBe("files");
+    for (const name of ["codebase_extract", "codebase_verify"]) expect(vocabularyArgumentOf(tool(name).inputSchema.since as z.ZodType)).toBe("since");
+    expect(vocabularyArgumentOf(tool("codebase_verify").inputSchema.files as z.ZodType)).toBe("files");
+    // changeset_brief's since is a brief's revision, and codebase_extract's files narrows a re-run: each its own.
+    expect(vocabularyArgumentOf(tool("changeset_brief").inputSchema.since as z.ZodType)).toBeUndefined();
+    expect(vocabularyArgumentOf(tool("codebase_extract").inputSchema.files as z.ZodType)).toBeUndefined();
+  });
+
   it("reads id as changeset on changeset_activate (the call #2171 reports), and changesetId as changeset on any tool", () => {
     expect(parse("changeset_activate", { id: "plan" })).toMatchObject({ success: true, data: { changeset: "plan" } });
     expect(parse("annotation_list", { changesetId: "plan" })).toMatchObject({ success: true, data: { changeset: "plan" } });
@@ -310,7 +322,7 @@ describe("the shared argument vocabulary (#2171)", () => {
     expect(vocabularyArgumentOf(tool("changeset_merge").inputSchema.base as z.ZodType)).toBeUndefined();
     expect(parse("model_trace", { id: "a.b.c", base: true })).toMatchObject({ success: true });
     // A string where the switch is expected is refused, naming since and changeset_merge.
-    expect(refusal("model_trace", { id: "a.b.c", base: "origin/main" })).toContain("A git ref goes in since (codebase_extract)");
+    expect(refusal("model_trace", { id: "a.b.c", base: "origin/main" })).toContain("A git ref goes in since (codebase_extract, codebase_verify)");
     // codebase_extract doesn't read base as since: it refuses it, naming since.
     expect(notes("codebase_extract", { base: "origin/main" })).toEqual([]);
     expect(refusal("codebase_extract", { base: "origin/main" })).toContain("is since");

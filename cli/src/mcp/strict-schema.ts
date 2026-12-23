@@ -153,10 +153,10 @@ const ARGUMENT_HINTS: Record<string, Record<string, string>> = {
   },
   // A git ref is not model_trace's: its base is true or false (trace the base model, not the changeset's view).
   model_trace: {
-    since: "model_trace's base is true or false (trace the committed model rather than the active changeset's view); a git ref goes in since on codebase_extract, or in changeset_merge's base for a merge base",
+    since: "model_trace's base is true or false (trace the committed model rather than the active changeset's view); a git ref goes in since on codebase_extract or codebase_verify, or in changeset_merge's base for a merge base",
   },
   codebase_extract: {
-    base: "the git ref codebase_extract reads changes from is since (a branch, tag or commit); base is the true-or-false switch other tools take for reading the committed model",
+    base: "the git ref codebase_extract and codebase_verify read changes from is since (a branch, tag or commit); base is the true-or-false switch other tools take for reading the committed model",
   },
 };
 

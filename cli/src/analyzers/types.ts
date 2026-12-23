@@ -551,6 +551,8 @@ export interface LayerVerifyEntry {
    * in renamedTo, #2057). Evidence: update the sketch's source symbol if it is one, rather than delete it.
    */
   renamed_to?: Array<{ file: string; symbol: string; why: "near" | "only-unpaired" }>;
+  /** With codebase_verify's `since`: a file the entry is in changed (or was deleted) in the range. Evidence of what the range touched. */
+  in_range?: true;
 }
 
 export interface LayerVerifyRelationship {
