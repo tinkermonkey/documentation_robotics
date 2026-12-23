@@ -1575,7 +1575,8 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     const named = card.label === TEST_SUITE_LABEL ? suiteNamedBy(index.live, card.file, card.symbol, renames) : [];
     const withSuite = named.length ? { ...withSame, suiteModelledBy: named } : withSame;
     const facts = factsByCard.get(card.cardId);
-    const shared = facts ? sharedUseOf(facts, cardTypes(card), options.alternativesOf ?? (() => undefined), project) : undefined;
+    // A function declared inside another can't be named from another file: the USAGE edges onto it are the index matching a name (#2478).
+    const shared = facts && !card.nested ? sharedUseOf(facts, cardTypes(card), options.alternativesOf ?? (() => undefined), project) : undefined;
     return shared ? { ...withSuite, sharedUse: shared } : withSuite;
   });
 
@@ -2402,14 +2403,30 @@ const callKey = (from: string, to: string): string => `${from}\n${to}`;
  * The calls the index resolved by name alone, with nothing to corroborate them (the call gate's
  * verdict, as the links' `name-matched`): from-symbol and to-symbol of each, for {@link impactedElements}.
  */
-export function weakCallKeys(extraction: Pick<ExtractionGraph, "edges" | "config">): Set<string> {
+export function weakCallKeys(extraction: Pick<ExtractionGraph, "edges" | "config"> & { symbols?: ExtractionGraph["symbols"] }): Set<string> {
   const gate = extraction.config.callGate ?? null;
+  const nested = nestedCallees(extraction.symbols ?? []);
   const out = new Set<string>();
-  if (!gate) return out;
   for (const e of extraction.edges) {
-    if (e.evidence && gate.edges.includes(e.type) && !callEdgeVerdict(e.evidence, gate).keep) out.add(callKey(e.from.qualifiedName, e.to.qualifiedName));
+    if (callsNestedFromOutside(e, nested) || (gate && e.evidence && gate.edges.includes(e.type) && !callEdgeVerdict(e.evidence, gate).keep)) {
+      out.add(callKey(e.from.qualifiedName, e.to.qualifiedName));
+    }
   }
   return out;
+}
+
+/** The qualified names of the symbols declared inside another function: no other file can name them (#2478). */
+function nestedCallees(symbols: ReadonlyArray<{ qualifiedName: string; triage?: { nested?: boolean } }>): ReadonlySet<string> {
+  return new Set(symbols.filter((s) => s.triage?.nested).map((s) => s.qualifiedName));
+}
+
+/**
+ * A call or read from another file onto a function declared inside a function (a callback passed as an option, a closure). Code outside
+ * its file can't name it, so the index matched the call by the name alone (`console.error()` onto a nested `error` callback): the same as a
+ * call the gate drops, listed with the weak calls and read as evidence of nothing else (#2478).
+ */
+function callsNestedFromOutside(e: ExtractedEdge, nested: ReadonlySet<string>): boolean {
+  return CALL_LIKE_EDGES.has(e.type) && nested.has(e.to.qualifiedName) && !!e.from.file && !!e.to.file && e.from.file !== e.to.file;
 }
 
 /** The language family a source file is in (`ts`, `tsx` and `js` are one), or undefined for a file of no known one. */
@@ -2517,7 +2534,9 @@ export function planRelationships(
   // Resolved by name only: evidence with no type, import or scope strategy, or an edge the index
   // records no evidence for at all (WRITES, USAGE). A call with none (an older index) is kept as before.
   const nameResolved = (e: ExtractedEdge) => (e.evidence ? !SCOPE_RESOLVED.test(e.evidence.strategy ?? "") : !gate?.edges.includes(e.type));
-  const weak = (e: ExtractedEdge) => !!gate && !!e.evidence && gate.edges.includes(e.type) && !callEdgeVerdict(e.evidence, gate).keep;
+  const nestedHere = nestedCallees(extraction.symbols);
+  const weak = (e: ExtractedEdge) =>
+    callsNestedFromOutside(e, nestedHere) || (!!gate && !!e.evidence && gate.edges.includes(e.type) && !callEdgeVerdict(e.evidence, gate).keep);
   const referencedIn = new Map<string, Set<string>>();
   // The files each file imports (IMPORTS joins two files: in TypeScript its end is the module, not
   // the class), so a file that imports the class's file is in scope of the class.

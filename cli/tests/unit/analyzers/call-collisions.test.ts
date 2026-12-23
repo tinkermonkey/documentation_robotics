@@ -8,7 +8,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "bun:test";
 import { DEFAULT_CALL_GATE } from "../../../src/analyzers/call-evidence.js";
 import { extractionConfigFrom, type ExtractedEdge, type ExtractionGraph } from "../../../src/analyzers/cards/extract.js";
-import { planRelationships } from "../../../src/analyzers/extraction-plan.js";
+import { planRelationships, weakCallKeys } from "../../../src/analyzers/extraction-plan.js";
 import { tier0RulesFrom } from "../../../src/analyzers/tier0-rules.js";
 import type { AnalyzerHeuristic } from "../../../src/analyzers/types.js";
 import { getValidRelationships } from "../../../src/generated/relationship-index.js";
@@ -259,5 +259,38 @@ describe("a test sketch's links rest on its own case's calls (#1642)", () => {
   it("gives the sketch no link from another case's call, and keeps one from its own", () => {
     expect(triples(run([call("test_a_new_default_configuration_does_not_move_the_default_benchmark")])).filter((t) => t.includes(SKETCH))).toEqual([]);
     expect(triples(run([call("test_the_offline_ontology_embeds_without_the_model")]))).toContain(`${SKETCH} tests ${REGISTRY}`);
+  });
+});
+
+describe("a call from another file onto a function declared inside a function (#2478)", () => {
+  // argument-vocabulary.ts has a z.enum `error` callback inside sectionsArgument; every console.error() / logger.error() in the repo
+  // was read as a call to it. Code outside its file can't name it: the match is by name alone.
+  const RUN = "application.applicationfunction.run-scripts";
+  const elementOf = new Map([["p.scripts.run.main", RUN]]);
+  const elements = new Map([[RUN, { layer: "application", type: "applicationfunction" }]]);
+  const NESTED = "p.src.vocab.sectionsArgument.error";
+  const call = (callerFile = "scripts/run.ts"): ExtractedEdge => ({
+    type: "CALLS",
+    from: end("p.scripts.run.main", callerFile),
+    to: end(NESTED, "src/vocab.ts"),
+    evidence: { strategy: "unique_name", confidence: 0.38, candidates: 1, callee: "console.error", calleeImportance: 2 },
+  });
+  const symbols = (nested: boolean) => [{ qualifiedName: NESTED, card: { file_path: "src/vocab.ts", name: "error", label: "Function" }, ...(nested ? { triage: { nested: true } } : {}) }];
+  const run = (edges: ExtractedEdge[], nested: boolean) =>
+    planRelationships({ analyzer: "cbm", project: "p", config: CONFIG, symbols: symbols(nested), edges, fileSymbols: {}, routes: [], summary: {} } as unknown as ExtractionGraph, model, elementOf, elements, hasTriple);
+
+  it("is listed as an unmodelled call when the callee is a plain function (what the index says)", () => {
+    expect(run([call()], false).unmodelledCalls).toEqual([expect.objectContaining({ callee: "src.vocab.sectionsArgument.error", calls: 1 })]);
+  });
+
+  it("is a name-only match, not an unmodelled call, when the callee is declared inside a function", () => {
+    expect(run([call()], true).unmodelledCalls).toEqual([]);
+    expect(weakCallKeys({ edges: [call()], config: CONFIG, symbols: symbols(true) as never }).has(`p.scripts.run.main\n${NESTED}`)).toBe(true);
+    expect(weakCallKeys({ edges: [call()], config: CONFIG, symbols: symbols(false) as never }).size).toBe(0);
+  });
+
+  it("still counts a call from the nested function's own file", () => {
+    const own: ExtractedEdge = { ...call("src/vocab.ts"), from: end("p.scripts.run.main", "src/vocab.ts") };
+    expect(weakCallKeys({ edges: [own], config: CONFIG, symbols: symbols(true) as never }).size).toBe(0);
   });
 });

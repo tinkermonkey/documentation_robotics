@@ -14,7 +14,8 @@ import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
-import { createCodebaseExtractHandler as createRealCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import { codebaseExtractTool, createCodebaseExtractHandler as createRealCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import { z } from "zod";
 import { acceptingAgent } from "../../helpers/accept-suggestions.js";
 
 /** The handler with an agent that accepts every suggestion: Tier 0 only suggests (#1492). Use createRealCodebaseExtractHandler for the handler as it is. */
@@ -527,6 +528,21 @@ describe("codebase_extract since: the range's pile", () => {
     const compact = ok(await handler({ since: "main", detail: "compact", rootPath }));
     expect(compact.undecided.total).toBe(2);
     expect(compact.undecided.cards).toContain("2 card(s) are left undecided");
+  }, SLOW);
+
+  it("counts the members of a group the answer listed as shown: a where item over them needs no confirm (#2230)", async () => {
+    await addToBase({ layer: "application", type: "applicationcomponent", name: "Planner", attributes: { type: "internal" }, sourceFile: "src/app/plan.ts" });
+    const h = harness();
+    h.changes.value = { base: "abc123", changed: new Set(["src/app/plan.ts"]), deleted: new Map(), hunks: new Map([["src/app/plan.ts", [[21, 22], [31, 32]]]]) };
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    const run = ok(await handler({ since: "main", rootPath }));
+    // The page lists one group card, and its two members with their own cardIds.
+    expect(run.undecided.items).toHaveLength(1);
+    expect(run.undecided.items[0].members.map((m: any) => m.symbol).sort()).toEqual(["pluralize", "tally"]);
+    // A decide over exactly those two helpers: they were read as the group's members, so nothing is held.
+    const applied = ok(await handler({ since: "main", decide: [{ where: { files: "src/app/plan.ts", visibility: "local" }, as: "none", reason: "helpers" }], verbose: true, rootPath }));
+    expect(applied.held).toBeUndefined();
+    expect(applied.decide.results[0]).toMatchObject({ status: "applied", notElements: 2 });
   }, SLOW);
 
   it("a preview of a files reject works against the cards the last preview showed, and records nothing (#2322)", async () => {
@@ -1594,6 +1610,12 @@ describe("codebase_extract decide applies only what the agent meant (#2027)", ()
     expect(applied.decide.results[1]).toMatchObject({ status: "no-match" });
     expect(applied.decide.results[1].reason).toContain("taken by the none item");
   }, SLOW);
+
+  it("declares confirm in the tool's input schema, as a boolean like preview (#2230)", () => {
+    const schema = z.toJSONSchema(z.object(codebaseExtractTool.inputSchema)) as { properties: Record<string, { type?: string; const?: unknown }> };
+    expect(schema.properties.confirm).toMatchObject({ type: "boolean", const: true });
+    expect(schema.properties.preview).toMatchObject({ type: "boolean", const: true });
+  });
 
   it("accepts Variable and Channel as rule labels (#1977)", () => {
     for (const label of ["Variable", "Channel"]) {

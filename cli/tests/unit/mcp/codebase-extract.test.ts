@@ -2646,6 +2646,30 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(ok(staged).changeset.id).toBe(made.id);
   });
 
+  it("a paging read that names the changeset and gives an intent makes it, with the run's purpose and the cards kept (#2493)", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ rootPath }));
+    expect(first.changeset).toBeNull();
+    // No intent: a read, and it says no changeset was made and what makes one.
+    const plain = ok(await handler({ changeset: "extract-1111111", view: {}, rootPath }));
+    expect(plain.changeset).toBeNull();
+    expect(plain.pending).toContain("No changeset yet");
+    // With the name and the intent the same read makes it.
+    const read = ok(await handler({ changeset: "extract-1111111", intent: "extract the code", view: {}, rootPath }));
+    expect(read.changeset).toMatchObject({ name: "extract-1111111" });
+    expect(read.created).toContain("Made the as-built changeset 'extract-1111111'");
+    expect(read.pending).toBeUndefined();
+    expect(read.undecided.total).toBe(first.undecided.total);
+    const made = await changesetOf(read.changeset.id);
+    expect(made).toMatchObject({ name: "extract-1111111", description: "extract the code", purpose: "bootstrap" });
+    // The next call finds it: it is made once, and a repeat of the read says nothing more of it.
+    const again = ok(await handler({ changeset: "extract-1111111", intent: "extract the code", view: {}, rootPath }));
+    expect(again.changeset.id).toBe(read.changeset.id);
+    expect(again.created).toBeUndefined();
+  });
+
   it("track D: isExtractionChangeset tells an extraction changeset from a plan, waiting cards included", async () => {
     await indexed();
     const plan = ok(await changesetCreateHandler({ name: "owner-page", rootPath }));
