@@ -1,0 +1,14 @@
+id: changeset-1798037600196-w81a6ui2x
+name: extract-cb39fb2..6eee528
+description: "As-built record of the changeset-tool fixes (#2278, #2231, #2437, #2489, #2510): verifies the plan 2352-changeset-tools-match-what-is-stored against the code"
+created: 2026-12-23T14:53:20.266Z
+modified: 2026-12-23T14:55:41.244Z
+status: recorded
+baseSnapshot: v2:sha256:5a6ce5efdb96b456350431e4340eb44287d62716dcbc1254b4d54893a8753dc2
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798036657556-rfn4867uu
+scope:
+  since: cb39fb22
+  codeCommit: 6eee5289628af43419ceae553184b2d2702ea31a

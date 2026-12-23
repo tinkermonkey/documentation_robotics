@@ -3481,6 +3481,7 @@ data-model.objectschema.changeset-brief:
   type: objectschema
   layer_id: data-model
   name: ChangesetBrief
+  description: "The changeset brief: summary counts, changes by layer, reach, gaps, intent trace, code touched. netZero names elements the plan stages both an add and a delete of: the two cancel, so the element is in no count, and changeset_unstage takes the pair out (#2278)."
   attributes:
     type: object
   source_reference:
@@ -3490,8 +3491,8 @@ data-model.objectschema.changeset-brief:
         symbol: ChangesetBrief
   metadata:
     created_at: 2026-11-20T15:07:38.103Z
-    updated_at: 2026-11-20T15:07:38.103Z
-    version: 1
+    updated_at: 2026-12-23T14:55:34.414Z
+    version: 2
 data-model.objectschema.changeset-brief-args:
   id: 482cbdc5-c570-41d5-bd9e-be3aac416a75
   path: data-model.objectschema.changeset-brief-args
@@ -5573,7 +5574,7 @@ data-model.objectschema.compact-change:
   type: objectschema
   layer_id: data-model
   name: CompactChange
-  description: "A changed element in the compact brief: changedFields as names, and for an update that changes the source reference, sourceLocations (a BriefFieldChange without its name: location counts before and after, the locations added and removed) (#2192)."
+  description: "A changed element in the compact brief: changedFields as names, and for an update that changes the source reference, sourceLocations (a BriefFieldChange without its name: location counts before and after, the locations added and removed) (#2192). sourceFiles are the stored repo-relative paths of its source reference, as model_show gives them, never a shortened name (#2231)."
   attributes:
     type: object
   source_reference:
@@ -5583,8 +5584,8 @@ data-model.objectschema.compact-change:
         symbol: CompactChange
   metadata:
     created_at: 2026-11-20T15:07:38.103Z
-    updated_at: 2026-11-20T15:07:38.103Z
-    version: 1
+    updated_at: 2026-12-23T14:55:34.414Z
+    version: 2
 data-model.objectschema.compact-code-evidence:
   id: 447054c4-f310-48e3-b44a-562987c8182c
   path: data-model.objectschema.compact-code-evidence
@@ -14813,6 +14814,25 @@ data-model.objectschema.neighbor:
     created_at: 2026-11-20T15:08:11.169Z
     updated_at: 2026-11-20T15:08:11.169Z
     version: 1
+data-model.objectschema.net-zero-elements:
+  id: 063af68b-4eaf-4f7d-8ef2-073d2b387da9
+  path: data-model.objectschema.net-zero-elements
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Net Zero Elements
+  description: "The elements a plan stages both an add and a delete of: the two cancel (#2278)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-brief-compact.ts
+        symbol: NetZeroElements
+  metadata:
+    created_at: 2026-12-23T14:54:53.296Z
+    updated_at: 2026-12-23T14:54:53.296Z
+    version: 1
 data-model.objectschema.neutral-graph:
   id: 427e4c10-4dab-4033-a9da-578856f490a2
   path: data-model.objectschema.neutral-graph
@@ -24002,7 +24022,7 @@ data-model.objectschema.verified-adoption-report:
   type: objectschema
   layer_id: data-model
   name: VerifiedAdoptionReport
-  description: What adopting the references a verify report lists did
+  description: "What adopting the references a verify report lists did. alreadyPresent names what needed no write: locations from references the element already named, and confirmed ids whose matched element has nothing to copy (with the reason). unknownIds holds only ids verify did not compare."
   attributes:
     type: object
   source_reference:
@@ -24012,8 +24032,8 @@ data-model.objectschema.verified-adoption-report:
         symbol: VerifiedAdoptionReport
   metadata:
     created_at: 2026-11-20T15:04:41.103Z
-    updated_at: 2026-11-20T15:04:41.103Z
-    version: 1
+    updated_at: 2026-12-23T14:55:34.414Z
+    version: 2
 data-model.objectschema.verify-buckets:
   id: 98d1bd2b-cb9b-4da6-8d1f-79470f4c6377
   path: data-model.objectschema.verify-buckets
