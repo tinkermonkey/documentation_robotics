@@ -12,7 +12,8 @@
  *
  * Drift is git-based and deterministic: the baseline is the code commit the model's last as-built landing
  * read (`reconciled.code_commit`, stamped in documentation-robotics/model/landings/*.yaml, or the manifest),
- * and drift is the commits and files that touched model-relevant paths since then. project_status's `codeDrift`
+ * and drift is the model-relevant files changed since then that no verified, landed plan covers, and the commits that
+ * changed one (#2447, the decision "what counts as reconciled": the rule is below). project_status's `codeDrift`
  * counts by the same rule: from the stamp's read_commit when the clone has it, else code_commit, and "large" is
  * more than MAX_DRIFT_COMMITS commits (cli/src/core/drift-rule.ts; a test holds the two together). Nothing here runs the CLI, so the check takes seconds.
  *
@@ -122,16 +123,167 @@ export function reconcileBaseline(cwd, ref, config = CONFIG) {
   return null;
 }
 
-/** Drift on `head` since the model's last reconcile, measured at `ref` (where the stamp is read). */
+/*
+ * What counts (#2447): the rule in cli/src/core/drift-rule.ts (planCovers, landingPoint, driftLogArgs, parseDriftLog,
+ * driftCommits), repeated here. A changed file a verified, landed plan's kept as-built record names, or that the plan's
+ * landing point brought in, is covered while it is unchanged since that point or since the code the record read; a commit
+ * counts when it changed a file that changed since the baseline and is not covered (a merge by its first-parent diff).
+ */
+
+/** The git log arguments that list the commits since `from` with the files each changed (drift-rule.ts driftLogArgs). */
+export function driftLogArgs(from, head, paths) {
+  return ["-c", "core.quotePath=false", "log", "--format=%x1e%H", "--name-only", "--no-renames", "--diff-merges=first-parent", `${from}..${head}`, "--", ...paths];
+}
+
+/** The git log arguments that list the non-merge commits since `from` that wrote a record (drift-rule.ts landingLogArgs). */
+export function landingLogArgs(from, head, paths) {
+  return ["-c", "core.quotePath=false", "log", "--format=%x1e%H", "--name-only", "--no-renames", "--no-merges", `${from}..${head}`, "--", ...paths];
+}
+
+/** driftLogArgs' output as [{ sha, files }] (drift-rule.ts parseDriftLog). */
+export function parseDriftLog(stdout) {
+  const out = [];
+  for (const chunk of stdout.split("\x1e")) {
+    const ls = chunk.split("\n").map((l) => l.trim()).filter(Boolean);
+    if (ls.length > 0) out.push({ sha: ls[0], files: ls.slice(1) });
+  }
+  return out;
+}
+
+/** The newest commit that touched each file (drift-rule.ts lastTouched). */
+export function lastTouched(commits) {
+  const out = new Map();
+  for (const c of commits) for (const f of c.files) if (!out.has(f)) out.set(f, c.sha);
+  return out;
+}
+
+/** Where `landing` joined `head`'s first-parent line (drift-rule.ts landingLineArgs and landingPoint). */
+export function landingPoint(cwd, landing, head) {
+  const r = spawnSync("git", ["rev-list", "--ancestry-path", "--parents", `${landing}..${head}`], { cwd, encoding: "utf-8" });
+  if (r.status !== 0) return undefined;
+  const rows = r.stdout.split("\n").map((l) => l.trim().split(/\s+/)).filter((p) => p[0]);
+  const firstParent = new Map(rows.map((p) => [p[0], p[1]]));
+  let point = rows[0]?.[0];
+  if (!point) return landing;
+  for (let next = firstParent.get(point); next && firstParent.has(next); next = firstParent.get(point)) point = next;
+  return firstParent.get(point) === landing ? landing : point;
+}
+
+/** The commits that changed at least one file drift still counts, for that commit (drift-rule.ts driftCommits). */
+export function driftCommits(commits, counts) {
+  return commits.filter((c) => c.files.some((f) => counts(f, c.sha)));
+}
+
+/** Whether a commit is reconciled for a file by a plan that reached it (drift-rule.ts reconciledThrough). */
+export function reconciledThrough(points, through) {
+  return (file, sha) => (points.get(file) ?? []).some((point) => through.get(point)?.has(sha));
+}
+
+/** Whether a plan covers a changed file (drift-rule.ts planCovers): { changedAfterRead, rangeOnly } or undefined. */
+export function planCovers(file, { named, range, sinceRead, sinceLanding }) {
+  const isNamed = named.has(file);
+  if (!isNamed && !range?.has(file)) return undefined;
+  const unchangedSinceRead = !!sinceRead && !sinceRead.has(file);
+  const unchangedSinceLanding = !!sinceLanding && !sinceLanding.has(file);
+  if (!unchangedSinceRead && !unchangedSinceLanding) return undefined;
+  return { changedAfterRead: !!sinceRead?.has(file), rangeOnly: !isNamed };
+}
+
+/**
+ * The files of `files` verified, landed plans cover (#2447, the twin of project_status's verifiedPlanCoverage), read at
+ * `ref` (the kept verification records under documentation-robotics/changesets, landed since `from`) and measured at `head`.
+ * `covered`: file to { plan, changedAfterRead, rangeOnly }; `reached`: a file a plan reached but no longer covers, to
+ * the landing points that reconciled it through. Empty when none can be read.
+ */
+export function planCoveredFiles(cwd, ref, head, from, files, config = CONFIG) {
+  const covered = new Map();
+  const reached = new Map();
+  if (files.length === 0) return { covered, reached };
+  const dir = `${config.MODEL_DIR}/changesets`;
+  const landingOf = lastTouched(parseDriftLog(git(cwd, landingLogArgs(from, ref, [`${dir}/*/metadata.yaml`]))));
+  const wanted = new Set(files);
+  const filesOf = (args) => {
+    const r = spawnSync("git", args, { cwd, encoding: "utf-8", maxBuffer: 64 * 1024 * 1024 });
+    return r.status === 0 ? new Set(lines(r.stdout)) : undefined; // a commit that is not here: nothing is known
+  };
+  // A changeset's name, as project_status names the plan a record verifies.
+  const nameAt = (metadataPath) => {
+    const r = spawnSync("git", ["show", `${ref}:${metadataPath}`], { cwd, encoding: "utf-8" });
+    return r.status === 0 ? /^name:[ \t]*["']?([^"'\n]+?)["']?[ \t]*$/m.exec(r.stdout)?.[1] : undefined;
+  };
+  for (const [metadataPath, landing] of landingOf) {
+    let meta;
+    let changes = "";
+    try {
+      meta = git(cwd, ["show", `${ref}:${metadataPath}`]);
+    } catch {
+      continue; // removed since
+    }
+    if (!/^status:[ \t]*recorded[ \t]*$/m.test(meta) || !/^purpose:[ \t]*verification[ \t]*$/m.test(meta)) continue;
+    const codeCommit = /^[ \t]+codeCommit:[ \t]*["']?([0-9a-f]{7,40})["']?/m.exec(meta)?.[1];
+    if (!codeCommit) continue;
+    try {
+      changes = git(cwd, ["show", `${ref}:${metadataPath.replace(/metadata\.yaml$/, "changes.yaml")}`]);
+    } catch {
+      // a record with no changes file names nothing
+    }
+    // changes.yaml holds a change as block YAML (`file: x`) or as one JSON object a line (`"file":"x"`).
+    const named = new Set(
+      [...changes.matchAll(/^\s*-?\s*file:\s*["']?([^"'\n]+?)["']?\s*$/gm), ...changes.matchAll(/"file"\s*:\s*"((?:[^"\\]|\\.)+)"/g)].map((m) =>
+        m[1].replace(/\\\\/g, "/").replace(/^\.\//, "")
+      )
+    );
+    const point = landingPoint(cwd, landing, ref);
+    const range = point ? filesOf(["-c", "core.quotePath=false", "diff", "--name-only", "--no-renames", `${point}^`, point]) : undefined;
+    const candidates = [...wanted].filter((f) => !covered.has(f) && (named.has(f) || range?.has(f)));
+    if (candidates.length === 0) continue;
+    const since = (commit) => (commit ? filesOf(["-c", "core.quotePath=false", "diff", "--name-only", "--no-renames", commit, head, "--", ...candidates]) : undefined);
+    const reach = { named, range, sinceRead: since(codeCommit), sinceLanding: since(point) };
+    const verifies = /^verifies:[ \t]*["']?([^"'\n]+?)["']?[ \t]*$/m.exec(meta)?.[1];
+    const plan = (verifies && nameAt(`${dir}/${verifies}/metadata.yaml`)) ?? verifies ?? nameAt(metadataPath);
+    for (const f of candidates) {
+      const covers = planCovers(f, reach);
+      if (covers) covered.set(f, { plan, ...covers });
+      else if (point) reached.set(f, [...(reached.get(f) ?? []), point]);
+    }
+  }
+  for (const f of covered.keys()) reached.delete(f);
+  return { covered, reached };
+}
+
+/**
+ * Drift on `head` since the model's last reconcile, measured at `ref` (where the stamp and the plans' records are read): the
+ * model-relevant files no verified, landed plan covers, and the commits that changed one (#2447). `covered` counts the rest.
+ */
 export function measureDrift(cwd, ref, head = ref, config = CONFIG) {
   const baseline = reconcileBaseline(cwd, ref, config);
   if (!baseline) throw new Error(`no reconciled stamp (a code_commit) in ${config.LANDINGS_DIR} or ${config.MANIFEST} at ${ref}`);
   if (!gitOk(cwd, ["cat-file", "-e", `${baseline.commit}^{commit}`])) {
     throw new Error(`the reconciled commit ${baseline.commit.slice(0, 7)} is not in this clone (shallow? fetch full history)`);
   }
-  const commits = Number(git(cwd, ["rev-list", "--count", `${baseline.commit}..${head}`, "--", ...config.SOURCE_PATHS]).trim());
-  const files = lines(git(cwd, ["diff", "--name-only", baseline.commit, head, "--", ...config.SOURCE_PATHS]));
-  return { baseline: baseline.commit, stampedBy: baseline.source, commits, files: files.length, overThreshold: commits > config.MAX_DRIFT_COMMITS };
+  const changed = lines(git(cwd, ["-c", "core.quotePath=false", "diff", "--name-only", "--no-renames", baseline.commit, head, "--", ...config.SOURCE_PATHS]));
+  let coveredFiles = new Map();
+  let reconciled = () => false;
+  try {
+    const { covered, reached } = planCoveredFiles(cwd, ref, head, baseline.commit, changed, config);
+    const through = new Map([...new Set([...reached.values()].flat())].map((point) => [point, new Set(lines(git(cwd, ["rev-list", `${baseline.commit}..${point}`])))]));
+    coveredFiles = covered;
+    reconciled = reconciledThrough(reached, through);
+  } catch {
+    // coverage is a credit: a problem reading it counts everything, as before
+  }
+  const all = parseDriftLog(git(cwd, driftLogArgs(baseline.commit, head, config.SOURCE_PATHS)));
+  const drifted = new Set(changed.filter((f) => !coveredFiles.has(f)));
+  const commits = driftCommits(all, (f, sha) => drifted.has(f) && !reconciled(f, sha)).length;
+  const files = drifted.size;
+  return {
+    baseline: baseline.commit,
+    stampedBy: baseline.source,
+    commits,
+    files,
+    covered: { files: coveredFiles.size, commits: all.length - commits },
+    overThreshold: commits > config.MAX_DRIFT_COMMITS,
+  };
 }
 
 /**
@@ -298,8 +450,8 @@ export function runCheck({ cwd = process.cwd(), base, head, body = "", baseName 
     function runVerdict() {
     const modelChanged = lines(git(cwd, ["diff", "--name-only", mergeBase, head, "--", config.MODEL_DIR]));
     if (modelChanged.length > 0) {
-      // A model change passes the gate, but a landed plan does not reconcile the model: when the code has drifted
-      // past the threshold, say so (a warning, never a failure) so the drift is seen on the PR and not only by the weekly issue.
+      // A model change passes the gate, but a plan reconciles only what its verified record covers: when the code has
+      // drifted past the threshold, say so (a warning, never a failure) so the drift is seen on the PR and not only by the weekly issue.
       let drift = null;
       try {
         // read the stamp at head: a PR that lands a reconcile moves the baseline, and is not drifted for it
@@ -308,7 +460,7 @@ export function runCheck({ cwd = process.cwd(), base, head, body = "", baseName 
         // the drift note is extra: a problem measuring it never changes the verdict
       }
       const note = drift?.overThreshold
-        ? ` Note: ${drift.commits} commits touched model-relevant paths since the model's last reconcile (${drift.baseline.slice(0, 7)}; limit ${config.MAX_DRIFT_COMMITS}). Landing a plan does not reset that count: reconcile with /dr-extract (codebase_extract since=${drift.baseline.slice(0, 7)}).`
+        ? ` Note: ${drift.commits} commits since the model's last reconcile (${drift.baseline.slice(0, 7)}; limit ${config.MAX_DRIFT_COMMITS}) changed model-relevant files no verified, landed plan covers. Only a reconcile takes those in: /dr-extract (codebase_extract since=${drift.baseline.slice(0, 7)}).`
         : "";
       return { status: "pass", summary: `The PR changes the model (${modelChanged.length} file(s) under ${config.MODEL_DIR}/).${note}`, ...(drift ? { drift, driftNote: drift.overThreshold } : {}) };
     }
@@ -384,7 +536,7 @@ function main(argv) {
       return 1;
     }
     if (result.status === "warn") console.log(`::warning title=DR model check::${result.summary}`);
-    else if (result.driftNote) console.log(`::warning title=DR model check::The model has drifted ${result.drift.commits} commits since its last reconcile (limit ${CONFIG.MAX_DRIFT_COMMITS}); a landed plan does not reset it.`);
+    else if (result.driftNote) console.log(`::warning title=DR model check::The model has drifted ${result.drift.commits} commits since its last reconcile (limit ${CONFIG.MAX_DRIFT_COMMITS}) that no verified, landed plan covers; only a reconcile takes them in.`);
     return 0;
   }
   if (mode === "drift") {
@@ -396,7 +548,13 @@ function main(argv) {
       result = { ok: false, error: error.message };
     }
     if (args.json) console.log(JSON.stringify({ ...result, maxCommits: CONFIG.MAX_DRIFT_COMMITS }));
-    else console.log(result.ok ? `${result.commits} commit(s), ${result.files} file(s) since ${result.baseline.slice(0, 7)} (limit ${CONFIG.MAX_DRIFT_COMMITS} commits)` : `could not measure: ${result.error}`);
+    else
+      console.log(
+        result.ok
+          ? `${result.commits} commit(s), ${result.files} file(s) since ${result.baseline.slice(0, 7)} (limit ${CONFIG.MAX_DRIFT_COMMITS} commits)` +
+              (result.covered.files || result.covered.commits ? `; verified, landed plans cover ${result.covered.files} more file(s) and ${result.covered.commits} more commit(s)` : "")
+          : `could not measure: ${result.error}`
+      );
     return 0;
   }
   console.error("usage: dr-model-check.mjs check --base <ref> --head <ref> [--body-file f] [--base-name main] | drift [--ref r] [--json]");

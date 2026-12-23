@@ -9968,7 +9968,7 @@ application.applicationfunction.decide-extraction-purpose:
   type: applicationfunction
   layer_id: application
   name: decideExtractionPurpose
-  description: "The purpose codebase_extract declares for the changeset it makes: an explicit purpose argument wins; with a plan active a since run is its verification record; with no plan active a since equal to the manifest's reconciled code commit is a reconcile and any other since a verification record naming the one staged plan it verifies, or none."
+  description: "The purpose codebase_extract declares for the changeset it makes: an explicit purpose argument wins; with a plan active a since run is its verification record (an active reconcile or bootstrap is not a plan, #2525); with no plan active a since equal to the manifest's reconciled code commit is a reconcile and any other since a verification record naming the one staged plan it verifies, or none."
   source_reference:
     provenance: extracted
     locations:
@@ -9976,8 +9976,8 @@ application.applicationfunction.decide-extraction-purpose:
         symbol: decideExtractionPurpose
   metadata:
     created_at: 2026-11-26T14:25:59.286Z
-    updated_at: 2026-11-26T14:25:59.286Z
-    version: 1
+    updated_at: 2026-12-23T17:45:17.156Z
+    version: 2
 application.applicationfunction.decide-mcp-serving:
   id: a1f10664-725d-490c-aa3f-fe5349a1efe5
   path: application.applicationfunction.decide-mcp-serving
@@ -12278,6 +12278,25 @@ application.applicationfunction.drift-baseline-candidates:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+application.applicationfunction.drift-commits:
+  id: 81c54335-bd39-48b2-962d-912238dc2442
+  path: application.applicationfunction.drift-commits
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: driftCommits
+  description: "The one commit-count rule shared by project_status and the CI check (#2447): of the commits since the baseline, each with the files it changed (a merge with its first-parent diff), the ones that changed at least one file drift still counts, for that commit: a file no plan covers, and not one a plan reached and reconciled through its landing point at or after the commit (reconciledThrough)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: driftCommits
+      - file: scripts/dr-model-check.mjs
+        symbol: driftCommits
+  metadata:
+    created_at: 2026-12-23T16:59:35.946Z
+    updated_at: 2026-12-23T17:52:32.276Z
+    version: 2
 application.applicationfunction.drift-detail:
   id: 6a7107a4-847b-488c-90e9-e7608bcce750
   path: application.applicationfunction.drift-detail
@@ -13585,6 +13604,23 @@ application.applicationfunction.exported-elsewhere:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.extends-reconcile-run:
+  id: 8b53a43a-fe8c-469b-ad98-7abf1642a84b
+  path: application.applicationfunction.extends-reconcile-run
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: extendsReconcileRun
+  description: "Whether a since run into a staged reconcile extends that run (#2525): its since resolves to a commit inside the run's own range (an ancestor of the head the run read, at or after where it started). The run then keeps its own since, and re-reads it up to the new head."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: extendsReconcileRun
+  metadata:
+    created_at: 2026-12-23T16:59:35.949Z
+    updated_at: 2026-12-23T16:59:35.949Z
     version: 1
 application.applicationfunction.extract-relationships-header:
   id: 32fe3fcd-2994-4806-ae8d-38f48891ddb4
@@ -21537,7 +21573,7 @@ application.applicationfunction.measure-drift:
   type: applicationfunction
   layer_id: application
   name: measureDrift
-  description: Drift on `head` since the model's last reconcile, measured at `ref` (where the stamp is read).
+  description: "Drift on `head` since the model's last reconcile, measured at `ref` (where the stamp is read): the commits that changed a model-relevant file no verified, landed plan covers, and those files (#2447). The commits and files the plans cover are counted apart."
   source_reference:
     provenance: extracted
     locations:
@@ -21545,8 +21581,8 @@ application.applicationfunction.measure-drift:
         symbol: measureDrift
   metadata:
     created_at: 2026-12-14T15:36:17.942Z
-    updated_at: 2026-12-14T15:36:17.942Z
-    version: 1
+    updated_at: 2026-12-23T17:45:17.156Z
+    version: 2
 application.applicationfunction.meets-target:
   id: 412d7222-4c35-4075-9b88-3ee985271c79
   path: application.applicationfunction.meets-target
@@ -26027,6 +26063,23 @@ application.applicationfunction.plan-coverage:
     created_at: 2026-11-20T16:56:25.765Z
     updated_at: 2026-12-21T18:09:49.971Z
     version: 2
+application.applicationfunction.plan-covered-files:
+  id: cbd8af61-5a4e-42d4-a7cc-a279e15addf2
+  path: application.applicationfunction.plan-covered-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: planCoveredFiles
+  description: "The CI check's twin of verifiedPlanCoverage (#2447): the model-relevant files a verified, landed plan covers, read from the kept records under documentation-robotics/changesets at the ref (either changes.yaml form): named by the record or brought in by its landing merge, unchanged since that point or the code the record read; and the files a plan reached but no longer covers, with its landing points."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: scripts/dr-model-check.mjs
+        symbol: planCoveredFiles
+  metadata:
+    created_at: 2026-12-23T16:59:35.947Z
+    updated_at: 2026-12-23T16:59:35.947Z
+    version: 1
 application.applicationfunction.plan-cross-model-references:
   id: b044ab91-a8f9-4075-97d9-da51b9c16fd1
   path: application.applicationfunction.plan-cross-model-references
@@ -40102,7 +40155,7 @@ application.applicationfunction.verified-plan-coverage:
   type: applicationfunction
   layer_id: application
   name: verifiedPlanCoverage
-  description: "The referenced files a verified, landed plan reconciles: named by a kept verification record, unchanged since the code it read. Counted apart from drift (#2025)."
+  description: "The changed files a verified, landed plan reconciles (#2025, #2447): those its kept verification record names and those the merge it landed in brought in (its range), unchanged since that landing point or since the code the record read. Files changed after the read are marked changedAfterRead, files only the range reached rangeOnly, for the agent to check. Also returns the files a plan reached but no longer covers, with the landing points that reconciled them through. Counted apart from drift, never hidden."
   source_reference:
     provenance: manual
     locations:
@@ -40110,8 +40163,8 @@ application.applicationfunction.verified-plan-coverage:
         symbol: verifiedPlanCoverage
   metadata:
     created_at: 2026-12-21T15:04:32.445Z
-    updated_at: 2026-12-21T15:04:32.445Z
-    version: 1
+    updated_at: 2026-12-23T17:45:17.156Z
+    version: 2
 application.applicationfunction.verify-against-code:
   id: 98389abf-ffc9-4e87-a784-e502185113f7
   path: application.applicationfunction.verify-against-code

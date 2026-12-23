@@ -9,14 +9,43 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { driftBaseline, driftBaselineCandidates, isLargeCommitDrift, MAX_DRIFT_COMMITS } from "../../../src/core/drift-rule.js";
+import {
+  driftBaseline,
+  driftBaselineCandidates,
+  driftCommits,
+  driftLogArgs,
+  isLargeCommitDrift,
+  landingLineArgs,
+  landingLogArgs,
+  landingPoint,
+  lastTouched,
+  MAX_DRIFT_COMMITS,
+  parseDriftLog,
+  planCovers,
+  reconciledThrough,
+  type DriftCommit,
+} from "../../../src/core/drift-rule.js";
 import { LARGE_DRIFT } from "../../../src/mcp/tools/project-status.js";
+import { verifiedPlanCoverage } from "../../../src/mcp/tools/project-status-collectors.js";
+import { runGit } from "../../../src/mcp/tools/codebase-shared.js";
 
 const ci = (await import(pathToFileURL(path.resolve(import.meta.dir, "../../../../scripts/dr-model-check.mjs")).href)) as {
   CONFIG: { MAX_DRIFT_COMMITS: number; LANDINGS_DIR: string; SOURCE_PATHS: string[] };
   baselineCandidates(stamp: { code_commit?: string; read_commit?: string }): string[];
   stampCommits(yaml: string): { code_commit?: string; read_commit?: string } | null;
-  measureDrift(cwd: string, ref: string): { baseline: string; commits: number; overThreshold: boolean };
+  measureDrift(
+    cwd: string,
+    ref: string
+  ): { baseline: string; commits: number; files: number; covered: { files: number; commits: number }; overThreshold: boolean };
+  driftLogArgs(from: string, head: string, paths: string[]): string[];
+  landingLogArgs(from: string, head: string, paths: string[]): string[];
+  parseDriftLog(stdout: string): DriftCommit[];
+  lastTouched(commits: DriftCommit[]): Map<string, string>;
+  landingPoint(cwd: string, landing: string, head: string): string | undefined;
+  driftCommits(commits: DriftCommit[], counts: (file: string) => boolean): DriftCommit[];
+  planCovers(file: string, reach: object): { changedAfterRead: boolean; rangeOnly: boolean } | undefined;
+  planCoveredFiles(cwd: string, ref: string, head: string, from: string, files: string[]): { covered: Map<string, unknown>; reached: Map<string, string[]> };
+  reconciledThrough(points: Map<string, string[]>, through: Map<string, Set<string>>): (file: string, sha: string) => boolean;
 };
 
 const git = (cwd: string, ...args: string[]) => {
@@ -79,5 +108,92 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
     }
     expect(last.commits).toBeLessThanOrEqual(MAX_DRIFT_COMMITS);
     expect(ci.measureDrift(cwd, "HEAD").overThreshold).toBe(true);
+  });
+
+  it("builds the same git commands and reads their output alike (#2447)", () => {
+    expect(ci.driftLogArgs("a", "HEAD", ["cli/src"])).toEqual(driftLogArgs("a", "HEAD", ["cli/src"]));
+    expect(ci.landingLogArgs("a", "HEAD", ["x/*/metadata.yaml"])).toEqual(landingLogArgs("a", "HEAD", ["x/*/metadata.yaml"]));
+    const log = "\x1eccc\n\ncli/src/a.ts\ncli/src/b.ts\n\x1ebbb\n\x1eaaa\n\ncli/src/a.ts\n";
+    expect(ci.parseDriftLog(log)).toEqual(parseDriftLog(log));
+    expect([...ci.lastTouched(parseDriftLog(log))]).toEqual([...lastTouched(parseDriftLog(log))]);
+    const counts = (f: string, sha: string) => f.endsWith("a.ts") && sha !== "aaa";
+    expect(ci.driftCommits(parseDriftLog(log), counts)).toEqual(driftCommits(parseDriftLog(log), counts));
+    const points = new Map([["cli/src/a.ts", ["p"]]]);
+    const through = new Map([["p", new Set(["aaa"])]]);
+    for (const [file, sha] of [["cli/src/a.ts", "aaa"], ["cli/src/a.ts", "ccc"], ["cli/src/b.ts", "aaa"]]) {
+      expect(ci.reconciledThrough(points, through)(file, sha)).toBe(reconciledThrough(points, through)(file, sha));
+    }
+    const reach = { named: new Set(["n"]), range: new Set(["n", "r"]), sinceRead: new Set(["n"]), sinceLanding: new Set<string>() };
+    for (const file of ["n", "r", "x"]) expect(ci.planCovers(file, reach)).toEqual(planCovers(file, reach));
+  });
+
+  it("finds the same landing point and covers the same files when a plan lands on a side branch (#2447)", async () => {
+    const cwd = mkdtempSync(path.join(tmpdir(), "drift-cover-"));
+    git(cwd, "init", "-q", "-b", "main");
+    commit(cwd, "cli/src/a.ts", "0");
+    commit(cwd, "cli/src/b.ts", "0");
+    const base = commit(cwd, `${ci.CONFIG.LANDINGS_DIR}/20260101T000000000Z-committed-x.yaml`, "reconciled:\n  changeset: x\n");
+    commit(cwd, `${ci.CONFIG.LANDINGS_DIR}/20260101T000000000Z-committed-x.yaml`, `reconciled:\n  changeset: x\n  code_commit: ${base}\n`);
+
+    // The plan's branch: the build, its kept as-built record (naming a.ts only), a review fix, then main merged in.
+    git(cwd, "checkout", "-qb", "feat");
+    commit(cwd, "cli/src/a.ts", "1");
+    writeFileSync(path.join(cwd, "cli/src/b.ts"), "1");
+    const built = commit(cwd, "cli/src/a.ts", "2");
+    const records = "documentation-robotics/changesets";
+    commit(cwd, `${records}/changeset-plan/metadata.yaml`, "id: changeset-plan\nname: the-plan\nstatus: committed\npurpose: plan\n");
+    writeFileSync(
+      path.join(cwd, `${records}/changeset-plan/changes.yaml`),
+      "- type: add\n  elementId: application.applicationservice.a\n  layerName: application\n  timestamp: 2026-12-01T00:00:00.000Z\n  sequenceNumber: 0\n"
+    );
+    mkdirSync(path.join(cwd, `${records}/changeset-record`), { recursive: true });
+    writeFileSync(
+      path.join(cwd, `${records}/changeset-record/changes.yaml`),
+      "- type: add\n  elementId: application.applicationservice.a\n  layerName: application\n  after:\n    id: x\n    path: application.applicationservice.a\n" +
+        "    name: a\n    source_reference:\n      provenance: extracted\n      locations:\n        - file: cli/src/a.ts\n  timestamp: 2026-12-01T00:00:00.000Z\n  sequenceNumber: 0\n"
+    );
+    const landing = commit(
+      cwd,
+      `${records}/changeset-record/metadata.yaml`,
+      "id: changeset-record\nname: as-built\ndescription: as built\ncreated: 2026-12-01T00:00:00.000Z\nmodified: 2026-12-01T00:00:00.000Z\n" +
+        "status: recorded\nbaseSnapshot: v2:sha256:00\norigin:\n  kind: extract\npurpose: verification\nverifies: changeset-plan\n" +
+        `scope:\n  since: origin/main\n  codeCommit: ${built}\nstats:\n  additions: 1\n  modifications: 0\n  deletions: 0\nlastSequence: 1\n`
+    );
+    commit(cwd, "cli/src/a.ts", "3"); // the review fix, after the record read the code
+    git(cwd, "checkout", "-q", "main");
+    commit(cwd, "cli/src/c.ts", "0"); // lands on main meanwhile: no plan covers it
+    git(cwd, "checkout", "-q", "feat");
+    git(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "-q", "--no-ff", "-m", "merge main into feat", "main");
+    git(cwd, "checkout", "-q", "main");
+    git(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "-q", "--no-ff", "-m", "Merge pull request", "feat");
+    const merged = git(cwd, "rev-parse", "HEAD");
+
+    // The landing is the record's own commit, not the merge that carried it in from main, and it joined main at the PR's merge.
+    const landings = parseDriftLog(git(cwd, ...landingLogArgs(base, "HEAD", [`${records}/*/metadata.yaml`])));
+    expect(lastTouched(landings).get(`${records}/changeset-record/metadata.yaml`)).toBe(landing);
+    const line = spawnSync("git", landingLineArgs(landing, "HEAD"), { cwd, encoding: "utf-8" }).stdout;
+    expect(landingPoint(landing, line)).toBe(merged);
+    expect(ci.landingPoint(cwd, landing, "HEAD")).toBe(merged);
+
+    const files = ["cli/src/a.ts", "cli/src/b.ts", "cli/src/c.ts"];
+    const project = await verifiedPlanCoverage(runGit, cwd, cwd, "", base, files);
+    const script = ci.planCoveredFiles(cwd, "HEAD", "HEAD", base, files);
+    expect([...script.covered]).toEqual([...project.covered]);
+    expect([...script.reached]).toEqual([...project.reached]);
+    expect(Object.fromEntries(project.covered)).toEqual({
+      "cli/src/a.ts": { plan: "the-plan", changedAfterRead: true, rangeOnly: false },
+      "cli/src/b.ts": { plan: "the-plan", changedAfterRead: false, rangeOnly: true },
+    });
+
+    // c.ts is drift: the commit that changed it on main, and the merge that brought it into the branch.
+    const measured = ci.measureDrift(cwd, "HEAD");
+    expect(measured).toMatchObject({ files: 1, commits: 2, covered: { files: 2 } });
+
+    // A change after the landing puts a.ts back, and both see the plan reached it through the merge.
+    commit(cwd, "cli/src/a.ts", "4");
+    const after = await verifiedPlanCoverage(runGit, cwd, cwd, "", base, files);
+    expect([...ci.planCoveredFiles(cwd, "HEAD", "HEAD", base, files).reached]).toEqual([...after.reached]);
+    expect(after.reached.get("cli/src/a.ts")).toEqual([merged]);
+    expect(ci.measureDrift(cwd, "HEAD")).toMatchObject({ files: 2, commits: 3 });
   });
 });

@@ -545,7 +545,12 @@ says how to ask for the other.
   `codebase_extract` (see [Which landings reconcile](#which-landings-reconcile-the-model-with-the-code)).
   `modelCommit` is the commit that brought in the manifest's current `reconciled` stamp
   (`basis: "last-reconciling-commit"`, with the landing in `reconciledBy`). Landing a plan, a hand
-  edit or a spec migration doesn't reset drift; `lastModelCommit` names a newer model commit. An
+  edit or a spec migration doesn't reset drift; `lastModelCommit` names a newer model commit. A
+  verified, landed plan does take out what it covers: the files its kept as-built record names and
+  the files its landing merge brought in, while unchanged since that merge or since the code the
+  record read, and the commits up to that merge for those files. They are listed in
+  `coveredByVerifiedPlans`, `changedAfterRead` and `rangeOnly` marking the ones for the agent to
+  check (the decision "what counts as reconciled", #2447; the CI check counts the same way). An
   as-built landing that isn't committed yet shows as `uncommittedReconciliation`, and
   drift counts from it once `documentation-robotics/` is committed. A model with no stamp (from
   before this rule, or grown plan by plan) keeps the earlier rule: the last commit to
