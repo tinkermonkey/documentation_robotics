@@ -211,15 +211,22 @@ describe("a confirmed id that needs no copy (#2489)", () => {
       sameChangesetHint: "",
     });
 
-  it("names an id verify matched, with nothing to copy, under alreadyPresent with the reason, not under unknownIds", async () => {
-    const result = await adopt([EXACT, PROBABLE, UPDATE]);
+  it("names an id verify matched exactly, with nothing to copy, under alreadyPresent with the reason, not under unknownIds", async () => {
+    const result = await adopt([EXACT, UPDATE]);
     expect(result.unknownIds).toBeUndefined();
     expect(result.unknownIdReasons).toBeUndefined();
-    expect(result.alreadyPresent?.map((a) => a.planned)).toEqual([EXACT, PROBABLE, UPDATE]);
+    expect(result.alreadyPresent?.map((a) => a.planned)).toEqual([EXACT, UPDATE]);
     expect(result.alreadyPresent?.every((a) => "reason" in a && a.reason.includes("nothing to copy"))).toBe(true);
     // The answer names the ids: it is not a bare "nothing to copy".
-    expect(result.next).toContain(`3 confirmed id(s) needed no copy`);
+    expect(result.next).toContain(`2 confirmed id(s) needed no copy`);
     expect(result.next).toContain(EXACT);
+  });
+
+  it("leaves a probable match with nothing to copy in unknownIds, with what to do: whether it is the element is the agent's to confirm", async () => {
+    const result = await adopt([PROBABLE]);
+    expect(result.alreadyPresent ?? []).toEqual([]);
+    expect(result.unknownIds).toEqual([PROBABLE]);
+    expect(result.unknownIdReasons?.[0].reason).toContain("model_update");
   });
 
   it("keeps an id verify did not compare in unknownIds, beside the ones that need no copy", async () => {

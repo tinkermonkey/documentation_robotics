@@ -56,7 +56,7 @@ describe("a staged add and delete of one element (#2278)", () => {
     await add({ layer: "application", type: "applicationfunction", name: "export-orders" });
     await add({ layer: "data-model", type: "objectschema", name: "order-export-row", attributes: { type: "object" } });
     clearModelCache();
-    const file = readdirSync(join(rootPath, "documentation-robotics", "changesets"))[0];
+    const file = readdirSync(join(rootPath, "documentation-robotics", "changesets"), { withFileTypes: true }).find((e) => e.isDirectory())!.name;
     const path = join(rootPath, "documentation-robotics", "changesets", file, "changes.yaml");
     const changes = yaml.parse(await readFile(path, "utf-8"));
     const added = changes.find((c: any) => c.elementId === SCHEMA && c.type === "add");
@@ -82,6 +82,16 @@ describe("a staged add and delete of one element (#2278)", () => {
     expect((await brief({ detail: "full" })).netZero).toEqual([SCHEMA]);
     const sections = await brief({ sections: ["summary"] });
     expect(sections.netZero.ids).toEqual([SCHEMA]);
+  });
+
+  it("does not name a pair a changeset it depends on staged: that pair is the dependency's, not this plan's to unstage", async () => {
+    await stageAddAndDelete();
+    parse(await changesetCreateHandler({ name: "child", dependsOn: ["plan"], rootPath }));
+    clearModelCache();
+    await add({ layer: "application", type: "applicationfunction", name: "second-export" });
+    const result = await brief();
+    expect(result.netZero).toBeUndefined();
+    expect((await brief({ detail: "full" })).netZero).toBeUndefined();
   });
 
   it("says nothing when no element is both added and deleted", async () => {

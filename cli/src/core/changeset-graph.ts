@@ -291,6 +291,8 @@ export class ChangesetGraph {
       if (rel.status === "deleted") this.relationshipsByKey.delete(key);
       else rel.status = "unchanged";
     }
+    // A pair a dependency staged is the dependency's, not this changeset's to unstage (#2278).
+    this.addedThenDeleted.clear();
   }
 
   /** Maps a UUID to its dotted path; returns any other identifier unchanged. */

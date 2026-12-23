@@ -336,12 +336,14 @@ export async function adoptConfirmedReferences(
 }
 
 /**
- * Whether verify matched a confirmed id's planned element and the as-built side has nothing the plan lacks
- * (`explainUnknownId` says which): the id is known and fine, so it is not an unknown id (#2489).
+ * Whether verify matched a confirmed id's planned element exactly (or compared only fields extraction doesn't
+ * write) and the as-built side has nothing the plan lacks: the id is known and fine, so it is not an unknown id
+ * (#2489). A probable match stays out: whether it is the element is for the agent to confirm, and the plan may
+ * have no source reference at all (`explainUnknownId` says what to do).
  */
 export function needsNoCopy(id: string, elements: VerifyReport["elements"] | undefined): boolean {
   if (!elements) return false;
-  if ([...elements.matched, ...elements.divergent].some((m) => m.planned === id)) return true;
+  if ([...elements.matched, ...elements.divergent].some((m) => m.planned === id && m.match === "exact")) return true;
   return elements.unverifiable.some((u) => u.planned === id && u.op === "update");
 }
 

@@ -528,7 +528,7 @@ export const changesetBriefTool: McpToolDefinition<typeof briefInputSchema> = {
     "no relationship to those layers is counted apart (noCatalogRoute), not as untraced. The trace walks maxHops " +
     `hops (default ${INTENT_TRACE_DEPTH}) and not through an element with more than hubThreshold relationships (default ${DEFAULT_HUB_THRESHOLD}): ` +
     "intent.walk names both, and the elements that rule stopped (they would trace if hubs were walked through) are listed apart as notWalked, " +
-    "not as untraced: they are for you to check, or to trace with a larger hubThreshold; netZero, when the plan stages an add and a delete of one " +
+    "not as untraced, in the compact and sections answers (detail full keeps them in its one untraced list, and walk.blockedByHub says which): they are for you to check, or to trace with a larger hubThreshold; netZero, when the plan stages an add and a delete of one " +
     "element (the two cancel, so it is in no count; changeset_unstage takes the pair out); drift since " +
     "the changeset was created; unwired connections (catalog connections an added or updated element has no " +
     "relationship for) counted per layer, only the links an element of its type is expected to have (required, high-strength, or carried by existing elements of the type), with the optional catalog triples and the pre-existing ones of updated elements counted apart; the files of the changed elements; open review annotations; and each " +
