@@ -12631,6 +12631,25 @@ data-model.objectschema.link-evidence:
     created_at: 2026-12-13T19:46:04.789Z
     updated_at: 2026-12-13T19:46:04.789Z
     version: 1
+data-model.objectschema.link-filter:
+  id: c7daf0bd-cf0e-448e-ad6f-77ca027d246b
+  path: data-model.objectschema.link-filter
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LinkFilter
+  description: 'codebase_extract''s linkFilter argument: which suggested links list: "suggestedLinks" reads, by the conditions an acceptLinks item takes (edge, predicate, files, source, target, minConfidence, keys). Reads only: all and reason are not part of it.'
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: linkFilterSchema
+  metadata:
+    created_at: 2026-12-23T02:24:06.401Z
+    updated_at: 2026-12-23T02:24:06.401Z
+    version: 1
 data-model.objectschema.link-open-args:
   id: 1d8bf22d-b358-47e6-a5ab-31275236996b
   path: data-model.objectschema.link-open-args

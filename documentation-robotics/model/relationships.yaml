@@ -29682,6 +29682,17 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.other-records-note
+  target: data-model.objectschema.stored-cards
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.other-records-note
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.other-ways-to-land
   target: application.applicationservice.changeset-commit-handler
   predicate: realizes
@@ -41823,6 +41834,17 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.suggested-link-matches
+  target: data-model.objectschema.link-filter
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.suggested-link-matches
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.suggestion-drift-for
   target: data-model.objectschema.suggestion-drift-result
   predicate: accesses
@@ -48948,6 +48970,11 @@
   predicate: satisfies
   layer: data-model
   targetLayer: motivation
+  category: structural
+- source: data-model.objectschema.codebase-extract-args
+  target: data-model.objectschema.link-filter
+  predicate: references
+  layer: data-model
   category: structural
 - source: data-model.objectschema.compact-change
   target: data-model.objectschema.brief-field-change

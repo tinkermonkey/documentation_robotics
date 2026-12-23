@@ -1,0 +1,10 @@
+id: changeset-1797992632176-pmhbhxuxp
+name: extract-counts-agree-2160
+description: "codebase_extract's counts agree with what it lists (#2160, #2226, #2483, #2476): the open count leads, the cards block, interpret.cards, undecided.total and budget.open say one number, contentChanges counts and says one unit, notRelationships is a list, suggestedLinks takes acceptLinks's filters, and a read with no changeset names the other records with the call that reads each."
+created: 2026-12-23T02:23:52.231Z
+modified: 2026-12-23T02:57:41.327Z
+status: committed
+baseSnapshot: v2:sha256:3ce0d721fef750c25b77d2d3aa97b0dd0b71fdc5151482d3153ac0a2e8de8692
+origin:
+  kind: plan
+purpose: plan

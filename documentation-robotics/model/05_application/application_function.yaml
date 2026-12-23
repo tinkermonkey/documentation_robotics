@@ -23914,6 +23914,23 @@ application.applicationfunction.orphan-ids:
     created_at: 2026-11-20T16:31:17.296Z
     updated_at: 2026-11-20T16:31:17.296Z
     version: 1
+application.applicationfunction.other-records-note:
+  id: c4098c89-511a-4fdb-ade2-2da8cfa4ddc9
+  path: application.applicationfunction.other-records-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: otherRecordsNote
+  description: "The one line a codebase_extract view or list that read a record names the other run records for (#2483): an older run's waiting cards, a newer preview, an earlier run's last-run record, each with the call that reads it. Reads the records, changes none."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: otherRecordsNote
+  metadata:
+    created_at: 2026-12-23T02:23:59.354Z
+    updated_at: 2026-12-23T02:23:59.354Z
+    version: 1
 application.applicationfunction.other-ways-to-land:
   id: 61419b46-0efb-4914-a004-23a6ee70c23e
   path: application.applicationfunction.other-ways-to-land
@@ -36522,6 +36539,23 @@ application.applicationfunction.suggested-link-item:
   metadata:
     created_at: 2026-11-28T14:48:43.018Z
     updated_at: 2026-11-28T14:48:43.018Z
+    version: 1
+application.applicationfunction.suggested-link-matches:
+  id: f10f3906-e1ea-4e7a-aa1e-0be39d227a4e
+  path: application.applicationfunction.suggested-link-matches
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: suggestedLinkMatches
+  description: 'Whether a suggested link, as a run lists it (key, source, predicate, target, edge, call-site files, best resolution confidence), meets an acceptLinks item''s conditions (edge, predicate, files, source, target, minConfidence, keys). The one rule acceptLinks stages by and list: "suggestedLinks" with linkFilter reads by, so what is read is what would be accepted. Stages nothing.'
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestions.ts
+        symbol: suggestedLinkMatches
+  metadata:
+    created_at: 2026-12-23T02:23:59.354Z
+    updated_at: 2026-12-23T02:23:59.354Z
     version: 1
 application.applicationfunction.suggestion-drift-for:
   id: 6fd5278d-4b43-4c0d-b863-79b2163ec0be
