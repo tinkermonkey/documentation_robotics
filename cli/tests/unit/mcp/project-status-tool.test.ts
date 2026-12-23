@@ -470,11 +470,18 @@ describe("project_status", () => {
 
     it("sees the same version installed or built again after the server started, by its files' time", async () => {
       await initModel(rootPath);
+      // Everything the check reads is given, so it never reads this machine's build or running servers (#2490):
+      // the files' time when the process started (the baseline), the time it started, and no bridge.
+      const startedAt = Date.parse("2026-12-01T12:00:00Z");
+      const filesAt = (modifiedAt: number) => async () => ({ version: getCliVersion(), spec: getCliBundledSpecVersion(), modifiedAt });
       const sameVersion = (modifiedAt: number) => ({
-        installedCli: async () => ({ version: getCliVersion(), spec: getCliBundledSpecVersion(), modifiedAt }),
+        installedCli: filesAt(modifiedAt),
+        runningCodeBaseline: filesAt(startedAt - 60_000),
+        startedAt,
+        bridge: null,
       });
 
-      const rebuilt = await projectStatus({ rootPath }, sameVersion(Date.now() + 60_000));
+      const rebuilt = await projectStatus({ rootPath }, sameVersion(startedAt + 60_000));
       expect(rebuilt.server).toMatchObject({ status: "stale", version: getCliVersion(), installed: { version: getCliVersion() } });
       expect((rebuilt.server as any).changedAt).toBeTruthy();
       expect((rebuilt.server as any).note).toContain(`which every session's dr MCP calls and browser tabs use) started (the version is still ${getCliVersion()})`);
@@ -483,7 +490,7 @@ describe("project_status", () => {
       expect(rebuilt.nextStep.summary).toContain("a process on the rebuilt CLI");
 
       // Files older than the process are the ones it was started from.
-      const asStarted = await projectStatus({ rootPath }, sameVersion(Date.now() - 24 * 60 * 60 * 1000));
+      const asStarted = await projectStatus({ rootPath }, sameVersion(startedAt - 60_000));
       expect(asStarted.server).toMatchObject({ status: "current", version: getCliVersion() });
     });
 
@@ -1023,6 +1030,75 @@ describe("project_status", () => {
         newSourceFiles: 1,
         first: ["src/lighting.ts"],
         cbmignored: { files: 1, first: ["bench/carry.ts"] },
+      });
+    });
+
+    it("marks a referenced file the change deleted, with the elements that still name it (#2198)", async () => {
+      git(rootPath, "rm", "-q", "src/checkout.ts");
+      git(rootPath, "commit", "-q", "-m", "delete the checkout");
+
+      const data = await status(rootPath);
+
+      expect(data.codeDrift.status).toBe("drift");
+      expect(data.codeDrift.referencedFilesDeleted).toBe(1);
+      expect(data.codeDrift.changedSourceFiles).toEqual([
+        { file: "src/checkout.ts", elements: [SERVICE], elementCount: 1, deleted: true },
+      ]);
+      expect(data.nextStep.summary).toContain("1 of the referenced files was deleted (marked deleted in the lists) while elements still name it");
+      // The compact answer, which lists no files, still says it.
+      const compact = await ok(await projectStatusHandler({ rootPath } as any));
+      expect(compact.codeDrift.referencedFilesDeleted).toBe(1);
+    });
+
+    it("marks a referenced file deleted in the working tree too, and leaves a changed one unmarked (#2198)", async () => {
+      await rm(join(rootPath, "src", "checkout.ts"));
+
+      const data = await status(rootPath);
+
+      expect(data.codeDrift.uncommittedSourceFiles).toEqual([
+        { file: "src/checkout.ts", elements: [SERVICE], elementCount: 1, deleted: true },
+      ]);
+      expect(data.codeDrift.referencedFilesDeleted).toBe(1);
+
+      await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 2;\n");
+      const rewritten = await status(rootPath);
+      expect(rewritten.codeDrift.uncommittedSourceFiles).toEqual([{ file: "src/checkout.ts", elements: [SERVICE], elementCount: 1 }]);
+      expect(rewritten.codeDrift.referencedFilesDeleted).toBeUndefined();
+    });
+
+    it("counts snapshots, changelog fragments and lockfiles apart from the unreferenced files (#2448)", async () => {
+      await mkdir(join(rootPath, "tests", "ui.spec.ts-snapshots"), { recursive: true });
+      await mkdir(join(rootPath, "changelog.d"), { recursive: true });
+      await writeFile(join(rootPath, "tests", "ui.spec.ts-snapshots", "home.png"), "png");
+      await writeFile(join(rootPath, "tests", "ui.spec.ts-snapshots", "about.png"), "png");
+      await writeFile(join(rootPath, "changelog.d", "2448.md"), "- fixed\n");
+      await writeFile(join(rootPath, "package-lock.json"), "{}\n");
+      await writeFile(join(rootPath, "src", "lighting.ts"), "export const lighting = 1;\n");
+      await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 2;\n");
+      git(rootPath, "add", "-A");
+      git(rootPath, "commit", "-q", "-m", "a feature and what tools wrote");
+
+      const data = await status(rootPath);
+
+      // One source file to read; the four tool-written files are counted apart, by kind, and named.
+      expect(data.codeDrift.unreferenced).toEqual({
+        files: 1,
+        sourceFiles: 1,
+        newSourceFiles: 1,
+        first: ["src/lighting.ts"],
+        generated: {
+          files: 4,
+          byKind: { snapshot: 2, "changelog-fragment": 1, lockfile: 1 },
+          first: ["changelog.d/2448.md", "package-lock.json", "tests/ui.spec.ts-snapshots/about.png"],
+        },
+      });
+      expect((await page(rootPath, "unreferencedFiles")).items.map((f: any) => f.file)).toEqual(["src/lighting.ts"]);
+      expect(data.nextStep.summary).toContain("4 more changed files written by tools (snapshots, changelog fragments, lockfiles) are counted apart");
+      const compact = await ok(await projectStatusHandler({ rootPath } as any));
+      expect(compact.codeDrift.unreferenced.generated).toEqual({
+        files: 4,
+        byKind: { snapshot: 2, "changelog-fragment": 1, lockfile: 1 },
+        first: [],
       });
     });
 
@@ -1876,6 +1952,62 @@ describe("project_status", () => {
             expect(two.nextStep.summary).toContain(
               "Ask the user which one is under review"
             );
+          });
+
+          it("review finds a plan that landed on this branch, with its as-built record, instead of saying there is none (#2101)", async () => {
+            git(rootPath, "branch", "-M", "main");
+            const leftMainAt = git(rootPath, "rev-parse", "HEAD");
+            git(rootPath, "checkout", "-q", "-b", "feature");
+            const planId = await stagePlan(rootPath, "add-refunds", "refunds");
+            // The as-built record of its verification, kept beside the plan once the plan lands.
+            const model = await Model.load(rootPath, { lazyLoad: false });
+            const record = await new StagingAreaManager(model.rootPath, model).create(
+              "extract-abc1234..def5678",
+              "As-built record of the PR",
+              { kind: "extract" },
+              { purpose: "verification", verifies: planId }
+            );
+            await land(rootPath, planId);
+            git(rootPath, "add", "-A");
+            git(rootPath, "commit", "-q", "-m", "land the plan");
+            await freshIndex();
+
+            const data = await statusFor("review");
+
+            expect(data.changesets.landedOnBranch).toEqual({
+              base: "main",
+              mergeBase: leftMainAt,
+              plans: [{ id: planId, name: "add-refunds", record: { id: record.id, name: record.name } }],
+            });
+            expect(data.nextStep.tool).toBe("changeset_verify");
+            expect(data.nextStep.args).toEqual({ changeset: planId, against: record.id, rootPath });
+            expect(data.nextStep.then).toEqual({ tool: "changeset_show", args: { changeset: planId, rootPath } });
+            expect(data.nextStep.summary).toContain('Plan "add-refunds" landed on this branch since it left main');
+            expect(data.nextStep.summary).toContain(`as-built verification record "${record.name}" is kept beside it`);
+            expect(data.nextStep.summary).not.toContain("No changeset is staged");
+
+            // On the base branch itself nothing landed on a branch: the plan is part of what was there.
+            git(rootPath, "checkout", "-q", "-f", "main");
+            const onMain = await statusFor("review");
+            expect(onMain.changesets.landedOnBranch).toBeUndefined();
+          });
+
+          it("review says staged plans are not what the branch landed, and reads a landed plan with no record against the code (#2101)", async () => {
+            git(rootPath, "branch", "-M", "main");
+            git(rootPath, "checkout", "-q", "-b", "feature");
+            const planId = await stagePlan(rootPath, "add-refunds", "refunds");
+            await land(rootPath, planId);
+            git(rootPath, "add", "-A");
+            git(rootPath, "commit", "-q", "-m", "land the plan");
+            await stagePlan(rootPath, "add-invoices", "invoices");
+            await freshIndex();
+
+            const data = await statusFor("review");
+
+            expect(data.nextStep.tool).toBe("changeset_verify");
+            expect(data.nextStep.args).toEqual({ changeset: planId, against: { code: true }, rootPath });
+            expect(data.nextStep.summary).toContain("no as-built record is kept for it");
+            expect(data.nextStep.summary).toContain('1 other plan is staged here too ("add-invoices")');
           });
 
           it("review counts plans only: an as-built record or an upgrade record is not what a review reads", async () => {

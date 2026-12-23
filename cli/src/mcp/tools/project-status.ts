@@ -872,14 +872,23 @@ function codeDriftSentence(codeDrift: CodeDrift): string {
       ? `${files(committed)} changed ${since}, ${codeDrift.commitsSince} code commit${codeDrift.commitsSince === 1 ? "" : "s"} ago` +
         `${edited > 0 ? `, and ${edited} more ${have(edited)} uncommitted edits` : ""}`
       : `${files(edited)} ${have(edited)} uncommitted edits; none changed in a commit ${since}`;
+  const gone = codeDrift.referencedFilesDeleted ?? 0;
+  const deleted =
+    gone > 0
+      ? ` ${gone} of the referenced files ${gone === 1 ? "was" : "were"} deleted (marked deleted in the lists) while elements still name ${gone === 1 ? "it" : "them"} in their source references: ` +
+        "leads to check, whether each element's code moved, is gone or its reference is stale."
+      : "";
   const rest = codeDrift.unreferenced;
   const unseen =
     rest && rest.files > 0
       ? ` ${rest.files} more changed file${rest.files === 1 ? " is" : "s are"} referenced by no element` +
         `${rest.sourceFiles > 0 ? ` (${rest.sourceFiles} source, ${rest.newSourceFiles} new)` : ""}, so ${rest.files === 1 ? "it" : "they"} can't show here.`
       : "";
+  const generated = rest?.generated
+    ? ` ${rest.generated.files} more changed file${rest.generated.files === 1 ? "" : "s"} written by tools (snapshots, changelog fragments, lockfiles) ${rest.generated.files === 1 ? "is" : "are"} counted apart (unreferenced.generated), not listed.`
+    : "";
   const split = branchSentence(codeDrift);
-  if (!reconciled) return `${changed}; no as-built landing is recorded yet.${unseen}${split}`;
+  if (!reconciled) return `${changed}; no as-built landing is recorded yet.${deleted}${unseen}${generated}${split}`;
 
   // Said only when something landed since; `rule` says it for every reader.
   const landed = codeDrift.landedSince;
@@ -887,7 +896,7 @@ function codeDriftSentence(codeDrift: CodeDrift): string {
     ? ` Landed plans don't reconcile it, verified or not: ${landed.count} landed since ` +
       `(${nameSome(landed.changesets)}${landed.count > landed.changesets.length && landed.changesets.length <= NAMES_IN_A_SENTENCE ? ` and ${landed.count - landed.changesets.length} more` : ""}) and the baseline did not move.`
     : "";
-  return `${changed}.${unseen}${landedNote}${split}`;
+  return `${changed}.${deleted}${unseen}${generated}${landedNote}${split}`;
 }
 
 /**
@@ -1075,6 +1084,38 @@ function reviewStep(changesets: Sections["changesets"]): NextStep {
   const plans = changesets.staged.filter((entry) => !entry.asBuilt && entry.purpose !== "upgrade-record");
   const perCheckout =
     "The active changeset is per checkout (.dr/active-changeset), so a plan from a branch is staged here, not active.";
+  // A plan this branch already landed is what its PR's review checks (#2101): it is no longer staged, so
+  // it is read from the model and its as-built record, not from the staged list.
+  const landed = changesets.landedOnBranch;
+  if (landed) {
+    const alsoStaged =
+      plans.length > 0
+        ? ` ${plans.length} other plan${plans.length === 1 ? " is" : "s are"} staged here too (${nameSome(plans.map((entry) => entry.name))}): changeset_list shows them; they are not part of what this branch landed.`
+        : "";
+    const left = `since it left ${landed.base} at ${landed.mergeBase.slice(0, 7)}`;
+    if (landed.plans.length === 1) {
+      const [plan] = landed.plans;
+      const compare = plan.record
+        ? `its as-built verification record "${plan.record.name}" is kept beside it, so changeset_verify (changeset: "${plan.name}", against: "${plan.record.name}") compares what was built with the plan`
+        : `no as-built record is kept for it, so changeset_verify (changeset: "${plan.name}", against: { code: true }) reads it against the code as it is now`;
+      return {
+        summary:
+          `Plan "${plan.name}" landed on this branch ${left}, so it is part of the model, not staged: ${compare}. ` +
+          `changeset_show reads the plan itself. A review checks the build against it.${alsoStaged}`,
+        tool: "changeset_verify",
+        args: { changeset: plan.id, against: plan.record ? plan.record.id : { code: true } },
+        then: { tool: "changeset_show", args: { changeset: plan.id } },
+      };
+    }
+    return {
+      summary:
+        `${landed.plans.length} plans landed on this branch ${left}: ` +
+        `${landed.plans.map((plan) => `"${plan.name}"${plan.record ? ` (as-built record "${plan.record.name}")` : ""}`).join(", ")}. ` +
+        "Ask the user which one is under review (a PR's diff names its folder under documentation-robotics/changesets/), then " +
+        `changeset_verify (changeset: <its name>, against: <its record's name>, or { code: true } where none is kept) compares the build with it.${alsoStaged}`,
+      tool: "changeset_list",
+    };
+  }
   if (plans.length === 1) {
     const [plan] = plans;
     const changes = `${plan.changes.total} staged change${plan.changes.total === 1 ? "" : "s"}`;
@@ -1229,7 +1270,7 @@ export async function projectStatusHandler(args: ProjectStatusArgs): Promise<Cal
 export const projectStatusTool: McpToolDefinition<typeof inputSchema> = {
   name: "project_status",
   description:
-    "Where this repo stands with DR, and what to do next: the project root and how it was found, whether a model exists (model.layout counts the layer files not in id order, which project_upgrade with relayout: true sorts), its spec version against the spec version this CLI bundles (spec.model against spec.bundledSpec: a spec version, never the CLI's own), which CLI version answered (server.version, the only CLI version in the answer) and what answers the session (server.serving: this dr mcp in process, when it was started from a binary other than the installed dr or with DR_MCP_IN_PROCESS=1, or the shared DR process the installed dr bridges to, with the CLI version and the spec it bundles) and whether this dr server is older than the CLI installed now, where it was loaded from or where this session's dr mcp was (then it needs dr serve --restart, not an update), this session's dr mcp bridge (server.bridge: its own CLI, behind when it predates 0.23.0 or is older than the process, then reconnect it in the client) or differs from this checkout's own cli/ code when the checkout is the dr repository (server.status behind-checkout, or a server.note naming both versions and how to run the checkout's build), the active changeset (in this checkout: the marker is per checkout, in .dr/; an old documentation-robotics/changesets/.active still on disk or in git is reported as legacyMarker, with what to commit) and the staged changesets (for one whose base moved: its drift state, what a landing does about it and the call that lists what moved; for the active one also what changed under it and what overlaps; one staged 14 days ago or more, committed where the base holds it or on no branch and never landed, is marked stale with who staged it and the moves: land, discard on the user's word, or leave), whether the code index exists and is fresh (and any indexing run in progress), code changed since the model was last reconciled with it (counted from the code the last as-built landing read, from git, by the rule the CI check shares; landed plans do not move the baseline, but the files a verified, landed plan's kept as-built record covers are listed apart in coveredByVerifiedPlans, and files a kept as: none rule decides whole in unreferenced.excludedByRule; changed files no element references are counted apart; the changed files are counted per folder and their elements per layer in changedSourceSummary), the farm project and checkout this folder is (checkout, labelled by its real branch) with the project's other checkouts (branch, head, state, active changeset, staged count), the central DR process serving the shared viewer with this checkout's link when it runs (it never starts it: review_open does), and Tier 1 (the opt-in decision model codebase_extract asks): its state (warming, with progress, while the codebase_index job fills its answer cache) and this month's spend against the cap (tier1_status has more). Ends with nextStep: a sentence and the tool to call. Pass task (plan, review or reconcile) to say what the session is for: while planning or reviewing, small code drift goes in nextStep.info, not the step; a missing or stale code index, and large drift (flagged gating), are the step for every task; on a branch only its own part of the drift (codeDrift.branch.sinceBase, since it left its base) can gate, and what came before the base is information with the one reconcile that clears it. The answer is compact by default: every list is counted, not listed (its section says how many under pages, and a more line names the list call for it), so the call that opens a session stays small. " +
+    "Where this repo stands with DR, and what to do next: the project root and how it was found, whether a model exists (model.layout counts the layer files not in id order, which project_upgrade with relayout: true sorts), its spec version against the spec version this CLI bundles (spec.model against spec.bundledSpec: a spec version, never the CLI's own), which CLI version answered (server.version, the only CLI version in the answer) and what answers the session (server.serving: this dr mcp in process, when it was started from a binary other than the installed dr or with DR_MCP_IN_PROCESS=1, or the shared DR process the installed dr bridges to, with the CLI version and the spec it bundles) and whether this dr server is older than the CLI installed now, where it was loaded from or where this session's dr mcp was (then it needs dr serve --restart, not an update), this session's dr mcp bridge (server.bridge: its own CLI, behind when it predates 0.23.0 or is older than the process, then reconnect it in the client) or differs from this checkout's own cli/ code when the checkout is the dr repository (server.status behind-checkout, or a server.note naming both versions and how to run the checkout's build), the active changeset (in this checkout: the marker is per checkout, in .dr/; an old documentation-robotics/changesets/.active still on disk or in git is reported as legacyMarker, with what to commit) the plans this branch landed since its base, with their as-built records (changesets.landedOnBranch: what task: review reads), and the staged changesets (for one whose base moved: its drift state, what a landing does about it and the call that lists what moved; for the active one also what changed under it and what overlaps; one staged 14 days ago or more, committed where the base holds it or on no branch and never landed, is marked stale with who staged it and the moves: land, discard on the user's word, or leave), whether the code index exists and is fresh (and any indexing run in progress), code changed since the model was last reconciled with it (counted from the code the last as-built landing read, from git, by the rule the CI check shares; landed plans do not move the baseline, but the files a verified, landed plan's kept as-built record covers are listed apart in coveredByVerifiedPlans, and files a kept as: none rule decides whole in unreferenced.excludedByRule; changed files no element references are counted apart, snapshots, changelog fragments and lockfiles among them in unreferenced.generated, and a referenced file the change deleted is marked deleted; the changed files are counted per folder and their elements per layer in changedSourceSummary), the farm project and checkout this folder is (checkout, labelled by its real branch) with the project's other checkouts (branch, head, state, active changeset, staged count), the central DR process serving the shared viewer with this checkout's link when it runs (it never starts it: review_open does), and Tier 1 (the opt-in decision model codebase_extract asks): its state (warming, with progress, while the codebase_index job fills its answer cache) and this month's spend against the cap (tier1_status has more). Ends with nextStep: a sentence and the tool to call. Pass task (plan, review or reconcile) to say what the session is for: while planning or reviewing, small code drift goes in nextStep.info, not the step; a missing or stale code index, and large drift (flagged gating), are the step for every task; on a branch only its own part of the drift (codeDrift.branch.sinceBase, since it left its base) can gate, and what came before the base is information with the one reconcile that clears it. The answer is compact by default: every list is counted, not listed (its section says how many under pages, and a more line names the list call for it), so the call that opens a session stays small. " +
     `detail: "full" shows each list's first entries instead (${LIST_DEFAULTS.stagedChangesets} staged changesets, ${LIST_DEFAULTS.changedSourceFiles} changed source files with ${LIST_DEFAULTS.elementsPerFile} elements each, ` +
     `${LIST_DEFAULTS.unreferencedFiles} unreferenced files, the ${LIST_DEFAULTS.landedSince} latest changesets landed since, ${LIST_DEFAULTS.changedSinceIndex} files changed since the index, ` +
     `${LIST_DEFAULTS.otherCheckouts} other checkouts, ${LIST_DEFAULTS.siblingPlans} plans staged in them (siblingPlans: work already planned in another worktree, one entry per plan; siblingPlansUnavailable says when the farm could not list them, siblingPlansNotRead says what could not be read in other checkouts, once, with how to clear it)), ` +

@@ -46,6 +46,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`project_status` reads the code and the changesets as they are (#2198, #2448, #2101, #2326, #2490):**
+  - A referenced file the change deleted is marked `deleted` in `codeDrift.changedSourceFiles` and `uncommittedSourceFiles`, still with the elements whose source references name it, and `referencedFilesDeleted` and the drift sentence say how many: leads to check, nothing is decided. It listed the file like any changed one.
+  - Changed files no element references that are snapshots (`__snapshots__/`, `*-snapshots/`, `*.snap`), changelog fragments (`changelog.d/`, `.changeset/`) or lockfiles are counted apart in `unreferenced.generated` (`files`, `byKind` and a few names), not in `unreferenced.files` or the `unreferencedFiles` list, where about 150 of them buried the 11 new source files.
+  - `task: "review"` on a branch whose plan landed names the landed plan and its kept as-built record (`changesets.landedOnBranch`) and makes `changeset_verify` the step, with `changeset_show` after it. It said there is no plan to review, or listed unrelated staged plans.
+  - A landed verification record's untracked `base-index.json` no longer makes `changesets.untracked` call its folder untracked: the design keeps a record's index out of git, and the note told reviewers to `git add` it. A landed plan's own index is still reported.
+  - The installed-version unit test (`a dr server older than the installed CLI`) gives its own baseline, start time and bridge instead of reading `cli/dist`'s mtime and the machine's running shared DR server, so it passes in a worktree and right after `npm run test:unit` rebuilds.
+
 - **The changeset tools' answers match what is stored, and their arguments read as one vocabulary (#2278, #2231, #2437, #2489, #2510):**
   - `changeset_brief` names an element the plan stages both an add and a delete of (`netZero`: count, ids, and the `changeset_unstage` call that takes the pair out). The two cancel, so the element is in no count, and a changeset staged before a delete unstaged its add (#2046) showed no sign of it.
   - The compact `changeset_brief` `sourceFiles` are the stored repo-relative paths (`scripts/lib/routed-edge-metrics.mjs`), as `model_show` gives them, not a file's name alone.
