@@ -1369,7 +1369,7 @@ function firstLines(lines: string[], what: string): string[] {
 
 /**
  * The changed files a since run read no cards from, for a compact answer (#2520): every count whole, the first few files of each list
- * (the ones with model elements sourced to them come first), the rest counted; detail: "full" lists the first forty of each.
+ * (in noGraphNodes the files with model elements sourced to them come first), the rest counted; detail: "full" lists the first forty of each.
  */
 function compactRangeRead(read: RangeCoverage): Record<string, unknown> {
   // The lists the coverage holds are already capped (its own LIST_CAP): the total is the whole count.
