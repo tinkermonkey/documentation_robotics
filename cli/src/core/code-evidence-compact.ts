@@ -18,6 +18,7 @@
 import { filterKeeper, shownFilter, VERIFY_LIST_LIMIT, VERIFY_SECTION_PAGE_SIZE, type VerifyFilter } from "./changeset-verify.js";
 import type { CodeEvidenceReport, CodeElementEvidence, CodeLinkEvidence, ElementNotCheckedKind, LinkNotCheckedKind } from "./code-evidence.js";
 import { PagedLists, type MultiListPage } from "./list-page.js";
+import { codeEvidenceInterpret } from "./verify-interpret.js";
 
 /** The sections `against: {code: true}` takes: the lists of the report, each a page of objects. */
 export const CODE_EVIDENCE_SECTIONS = ["elements", "elementsNotChecked", "relationships", "relationshipsNotChecked", "toRead"] as const;
@@ -95,15 +96,18 @@ export function narrowCodeEvidence(report: CodeEvidenceReport, filter: VerifyFil
     relationships: relationships.length + relationshipsNotChecked.length,
   };
   const { toRead: _toRead, noSourceFile: _noSourceFile, ...rest } = report;
+  const narrowedSummary = summaryOf({ elements, elementsNotChecked, relationships, relationshipsNotChecked });
   return {
     ...rest,
+    // The interpret block counts what the answer holds: the slice's, not the whole plan's.
+    interpret: codeEvidenceInterpret({ summary: narrowedSummary, toRead, noSourceFile }),
     elements,
     elementsNotChecked,
     relationships,
     relationshipsNotChecked,
     ...(toRead?.length ? { toRead } : {}),
     ...(noSourceFile?.length ? { noSourceFile } : {}),
-    summary: summaryOf({ elements, elementsNotChecked, relationships, relationshipsNotChecked }),
+    summary: narrowedSummary,
     subset: {
       filter: shownFilter(filter),
       planned,

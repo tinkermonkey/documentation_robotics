@@ -2849,6 +2849,11 @@ function codeSymbolOf(element: VerifyElement | undefined): { file: string; symbo
   return location ? { file: location.file, symbol: location.symbol! } : null;
 }
 
+/** The file an element is sourced to as a whole (a location with no symbol): what a module element names. */
+function codeFileOf(element: VerifyElement | undefined): string | null {
+  return element?.sourceReference?.locations?.find((l) => l.file && !l.symbol)?.file ?? null;
+}
+
 /** Finds, for each pair of code symbols, a path of calls between them, or null (the analyzer's `callPaths`). */
 export type CallPathFinder = (
   pairs: Array<{ from: { file: string; symbol: string }; to: { file: string; symbol: string }; /** End at any symbol of `to`'s file (#2479). */ toAnyInFile?: boolean }>
@@ -2867,28 +2872,42 @@ export async function applyCallPaths(report: VerifyReport, plan: Plan, built: Bu
   const plannedById = new Map(plan.elements.map((e) => [e.id, e]));
   const matchedTo = new Map([...report.elements.matched, ...report.elements.divergent].map((m) => [m.planned, m.built]));
   const symbolOf = (id: string) => codeSymbolOf(builtById.get(matchedTo.get(id) ?? "") ?? builtById.get(id)) ?? codeSymbolOf(plannedById.get(id));
-  const candidates: Array<{ entry: MissingRelationship; from: { file: string; symbol: string }; to: { file: string; symbol: string } }> = [];
+  // The file a module element is sourced to as a whole, with no symbol: its target is any symbol of the file (#2479).
+  const fileOf = (id: string) => codeFileOf(builtById.get(matchedTo.get(id) ?? "") ?? builtById.get(id)) ?? codeFileOf(plannedById.get(id));
+  const candidates: Array<{ entry: MissingRelationship; from: { file: string; symbol: string }; to: { file: string; symbol: string } | null; toModule: string | null }> = [];
   for (const entry of missing) {
     const from = symbolOf(entry.planned.source);
     const to = symbolOf(entry.planned.target);
-    if (from && to) candidates.push({ entry, from, to });
+    const toModule = to ? null : entry.planned.predicate === "depends-on" ? fileOf(entry.planned.target) : null;
+    if (from && (to || toModule)) candidates.push({ entry, from, to, toModule });
   }
   if (candidates.length === 0) return 0;
-  const paths = await find(candidates.map(({ from, to }) => ({ from, to })));
   const found = new Map<MissingRelationship, { path: string[]; toFile?: string }>();
-  candidates.forEach(({ entry }, i) => {
-    const path = paths[i];
-    if (path && path.length > 1) found.set(entry, { path });
-  });
-  // An element sourced to one symbol of a module may stand for the module (#2479): a caller that reaches another
-  // symbol of the target's file reaches it, though not the symbol it names. Listed to check, with the file, never missing.
-  const unreached = candidates.filter(({ entry, from, to }) => !found.has(entry) && from.file !== to.file);
-  if (unreached.length > 0) {
-    const filePaths = await find(unreached.map(({ from, to }) => ({ from, to, toAnyInFile: true })));
-    unreached.forEach(({ entry, to }, i) => {
-      const path = filePaths[i];
-      if (path && path.length > 1) found.set(entry, { path, toFile: to.file });
+  const exact = candidates.filter((c): c is typeof c & { to: { file: string; symbol: string } } => !!c.to);
+  if (exact.length > 0) {
+    const paths = await find(exact.map(({ from, to }) => ({ from, to })));
+    exact.forEach(({ entry }, i) => {
+      const path = paths[i];
+      if (path && path.length > 1) found.set(entry, { path });
     });
+  }
+  // A depends-on to an element that stands for a module may hold when the caller reaches another symbol of the
+  // target's file, though not the one the element names (#2479): listed to check, with the file, never missing and
+  // never built. Other predicates keep to the symbol the plan names.
+  const unreached = candidates
+    .filter(({ entry, from, to, toModule }) => !found.has(entry) && (toModule ? from.file !== toModule : entry.planned.predicate === "depends-on" && !!to && from.file !== to.file))
+    .map((c) => ({ ...c, target: c.to ?? { file: c.toModule!, symbol: "" } }));
+  if (unreached.length > 0) {
+    try {
+      const filePaths = await find(unreached.map(({ from, target }) => ({ from, to: target, toAnyInFile: true })));
+      unreached.forEach(({ entry, target }, i) => {
+        const path = filePaths[i];
+        if (path && path.length > 1) found.set(entry, { path, toFile: target.file });
+      });
+    } catch (error) {
+      // The paths the first search found stand; only the search for the rest of the file was lost.
+      report.notes.push(`Calls into the rest of a target's file were not looked for: ${error instanceof Error ? error.message : String(error)}.`);
+    }
   }
   if (found.size === 0) return 0;
   // Who else names a symbol: a path ending at one that another element names may be that element's link instead.
@@ -2896,7 +2915,8 @@ export async function applyCallPaths(report: VerifyReport, plan: Plan, built: Bu
   for (const element of [...plan.elements, ...built.elements]) {
     for (const location of element.sourceReference?.locations ?? []) {
       if (!location.file || !location.symbol) continue;
-      const key = `${location.file}#${location.symbol}`;
+      // The path labels a symbol by its simple name (`Store.save` is `save`).
+      const key = `${location.file}#${location.symbol.split(/[.#:/]/).filter(Boolean).pop() ?? location.symbol}`;
       namedBy.set(key, [...new Set([...(namedBy.get(key) ?? []), element.id])]);
     }
   }

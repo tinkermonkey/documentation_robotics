@@ -138,6 +138,12 @@ describe("changeset_verify against the code, when most elements can't be checked
     expect(byIds.subset?.planned.elements).toBe(2);
     expect(byIds.notChecked.elements.map((g) => g.count)).toEqual([1]);
 
+    // The interpret block counts what the answer holds, not the whole plan: one file to read, not 34.
+    const startText = byIds.interpret.start.join("\n");
+    expect(startText).toContain("Read each file in toRead (1");
+    expect(startText).toContain("sections: [\"toRead\"]");
+    expect(report.interpret.start.join("\n")).toContain("Read each file in toRead (34");
+
     const app = compactCodeEvidence(report, { layers: ["application"], sections: ["elements"] }) as CodeEvidenceSectionsReport;
     expect(app.elements).toHaveLength(3);
     expect(app.summary.elements.notChecked).toBe(0);
