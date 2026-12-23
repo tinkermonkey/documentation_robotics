@@ -1,0 +1,14 @@
+id: changeset-1798047560878-id9ldy4g4
+name: extract-6953840..832dd78
+description: "As built for #2447 and #2525: drift leaves out what verified, landed plans cover; a reconcile extends to a newer head"
+created: 2026-12-23T17:39:20.958Z
+modified: 2026-12-23T17:45:23.460Z
+status: recorded
+baseSnapshot: v2:sha256:263d697040426cf616e840259ebd15c9bed5ea74ae8d67c160e46b595f777e65
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798045160760-bp9d4j1ru
+scope:
+  since: origin/main
+  codeCommit: 832dd78a6f36645a98e8b3b9b81db5d1fd402a97
