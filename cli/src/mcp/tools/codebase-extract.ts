@@ -4959,6 +4959,13 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 ...readHeader,
                 list: args.list,
                 ...(args.rule ? { rule: args.rule } : {}),
+                ...(args.list === "ruleDecided" && !storedLists[listName]
+                  ? (() => {
+                      // Empty is an answer, but a misspelled rule reads the same: name the rules that did decide something (#2460).
+                      const decided = Object.keys(storedLists).filter((key) => key.startsWith("ruleDecided:")).map((key) => key.slice("ruleDecided:".length)).sort();
+                      return { ruleNote: `Rule '${args.rule}' decided nothing in the last run of '${runName}'. Rules that decided something: ${decided.join(", ") || "none"}.` };
+                    })()
+                  : {}),
                 ...filtered,
                 ...(args.list === "groups" ? { cards: cards.length, ...(untouched ? { untouched } : {}) } : {}),
                 ...(linksInRecord
