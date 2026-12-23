@@ -13,7 +13,7 @@ import { Command, InvalidArgumentError } from "commander";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { compactJson } from "../mcp/tools/shared.js";
 import { STATUS_LISTS } from "../mcp/tools/project-status-collectors.js";
-import { projectStatusHandler, projectStatusTool, STATUS_SECTIONS, STATUS_TASKS } from "../mcp/tools/project-status.js";
+import { COMPACT_MORE, COMPACT_MORE_CLI, projectStatusHandler, projectStatusTool, STATUS_SECTIONS, STATUS_TASKS } from "../mcp/tools/project-status.js";
 import type { ProjectStatusArgs } from "../mcp/tools/project-status.js";
 import { isJson } from "../utils/globals.js";
 import { CLI_COMMAND_OF_TOOL, NO_CLI_COMMAND, parseInteger, rootPathOf, runChangesetAnalysis, runChecked, withoutUndefined } from "./mcp-command.js";
@@ -134,9 +134,15 @@ export async function projectStatusCommand(options: ProjectStatusOptions = {}): 
         "Or run dr project status without them for the status itself",
       ]);
     }
+    if (options.list !== undefined && (options.detail !== undefined || options.sections !== undefined)) {
+      return refusal("--detail and --sections shape the status itself, so they don't go with --list", [
+        `--list pages one list in full (--limit, --offset); drop ${options.detail !== undefined ? "--detail" : "--sections"} from it`,
+        "Or run dr project status without --list: --detail full for the lists' first entries, --sections codeDrift for one section",
+      ]);
+    }
     const result: CallToolResult = await runChecked(projectStatusTool.inputSchema, withoutUndefined(args), projectStatusHandler);
     if (result.isError) return result;
-    return { ...result, content: result.content.map((part) => (part.type === "text" ? { ...part, text: withCliCommands(part.text) } : part)) };
+    return { ...result, content: result.content.map((part) => (part.type === "text" ? { ...part, text: withCliCommands(part.text).split(JSON.stringify(COMPACT_MORE)).join(JSON.stringify(COMPACT_MORE_CLI)) } : part)) };
   }, json);
 }
 

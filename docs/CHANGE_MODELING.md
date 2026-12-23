@@ -527,10 +527,10 @@ says how to ask for the other.
   one it left, `indexing` says so (`supersededBy`, with a `note`): the failure is past.
 - `codeDrift`: the commit drift is counted from (`countedFrom`), the commits since that changed
   code, and the files changed since that elements reference as source files, committed or not
-  (`referencedFilesChanged`, the first of them in `changedSourceFiles`). `countedFrom` is the code
+  (`referencedFilesChanged`, the first of them in `changedSourceFiles` with `detail: "full"`). `countedFrom` is the code
   commit the last as-built landing's extraction read (`reconciledBy.codeCommit`) when the
   repository has it, so code that merged between the extraction and the model's own commit
-  (`modelCommit`) counts; `rule` says which rule applies in a sentence. Changed files that no
+  (`modelCommit`) counts; `rule` (with `detail: "full"`) says which rule applies in a sentence. Changed files that no
   element references can't show as drift: `unreferenced` counts them, the source files and the new
   ones among them; source files `.cbmignore` leaves out of the index are counted apart (`cbmignored`)
   and are in neither source-file count. `landedSince` names the changesets landed after the as-built landing, none of
@@ -540,7 +540,7 @@ says how to ask for the other.
   from the later baseline and `unknown` otherwise: never `in-step`. Both carry `incompleteHistory`
   (which case), and `nextStep` then sends the catch-up to `codebase_extract` with no `since`,
   because a `since` run from a baseline that is too late would leave the earlier code unchecked. Files committed between the extraction's commit and the model's count as changed,
-  including any the extraction read before they were committed; `rule` says so. Only an as-built landing
+  including any the extraction read before they were committed; `rule` says so (with `detail: "full"`). Only an as-built landing
   reconciles the model with the code: a bootstrap, or a keep-as-built changeset staged by
   `codebase_extract` (see [Which landings reconcile](#which-landings-reconcile-the-model-with-the-code)).
   `modelCommit` is the commit that brought in the manifest's current `reconciled` stamp

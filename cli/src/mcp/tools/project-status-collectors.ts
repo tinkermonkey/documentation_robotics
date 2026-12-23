@@ -1353,7 +1353,7 @@ export interface UnreferencedChanges {
    * alone): the project decided they hold no elements, so they are not in the counts above. Counted
    * apart, naming each rule; never hidden or accepted for the agent (#2142).
    */
-  excludedByRule?: { files: number; rules: Array<{ rule: string; reason: string; files: string[] }> };
+  excludedByRule?: { files: number; rules: Array<{ rule: string; reason: string; files?: string[]; fileCount?: number }> };
   /**
    * Of the changed source files no element references, those the codebase's `.cbmignore` leaves out
    * of the index (#2239): no extraction reads them, so they are not in `sourceFiles` or
@@ -2349,9 +2349,8 @@ export function shortenSections<S extends Partial<ListSections>>(sections: S, ro
     const unlisted: Unlisted = [];
     const all = out.changesets.staged;
     const staged = cut("stagedChangesets", all, pages, more, unlisted);
-    // The compact answer drops the guidance a stale count comes with: list: "stagedChangesets" lists each with its stale, and full has the text.
-    const { staleNext: _staleNext, ...rest } = out.changesets as Extract<ChangesetsSection, { status: "ok" }>;
-    const changesets: Extract<ChangesetsSection, { status: "ok" }> = compact ? { ...rest, status: "ok" } : (out.changesets as Extract<ChangesetsSection, { status: "ok" }>);
+    // staleNext is one sentence and the only place the moves for a stale changeset are named (land, discard on the user's word, or leave), so the compact answer keeps it.
+    const changesets = out.changesets as Extract<ChangesetsSection, { status: "ok" }>;
     if (staged.length < all.length) {
       const hiddenDrifted = all.slice(staged.length).filter((entry) => entry.drift?.state === "drifted").length;
       if (hiddenDrifted > 0) {
@@ -2445,7 +2444,8 @@ export function shortenSections<S extends Partial<ListSections>>(sections: S, ro
       if (counts.excludedByRule) {
         unreferenced.excludedByRule = {
           files: counts.excludedByRule.files,
-          rules: counts.excludedByRule.rules.map((r) => ({ ...r, files: r.files.slice(0, compact ? 0 : 3) })),
+          // Compact: each rule's file count in place of its names, so a rule never reads as having decided no files.
+          rules: counts.excludedByRule.rules.map(({ files = [], ...r }) => (compact ? { ...r, fileCount: files.length } : { ...r, files: files.slice(0, 3) })),
         };
       }
       if (counts.cbmignored) unreferenced.cbmignored = { ...counts.cbmignored, first: counts.cbmignored.first.slice(0, compact ? 0 : 3) };

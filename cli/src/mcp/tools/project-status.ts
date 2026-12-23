@@ -259,9 +259,14 @@ export async function projectStatus(args: ProjectStatusArgs, options: StatusOpti
 }
 
 /** What the compact answer says it leaves out, and the calls that return it. */
-const COMPACT_MORE =
+export const COMPACT_MORE =
   'Compact answer: lists are counted under pages, not listed (each section\'s more names the call). detail: "full" shows every list\'s first entries; ' +
   'sections: ["codeDrift"] (or another section\'s name) returns only the sections named, in full.';
+
+/** COMPACT_MORE as the CLI says it: the two arguments are options of `dr project status`. */
+export const COMPACT_MORE_CLI =
+  'Compact answer: lists are counted under pages, not listed (each section\'s more names the call). --detail full shows every list\'s first entries; ' +
+  '--sections codeDrift (or another section\'s name, several with commas) returns only the sections named, in full.';
 
 /**
  * The sections a call named, each as given, and the names of those it left out. With no `sections`

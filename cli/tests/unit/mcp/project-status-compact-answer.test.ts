@@ -379,8 +379,14 @@ describe("the compact form of long lists (#2109)", () => {
     });
     // The prose a count makes redundant is left out.
     expect(compact.codeDrift.rule).toBeUndefined();
-    expect(compact.changesets.staleNext).toBeUndefined();
     expect(compact.codeDrift.coveredByVerifiedPlans.first).toBeUndefined();
+    // The one sentence naming the moves for a stale changeset is not prose a count replaces: it stays.
+    expect(compact.changesets.staleNext).toContain("stale");
+    // A rule's files are counted, never left as an empty list that reads as none decided.
+    expect(compact.codeDrift.unreferenced.excludedByRule).toEqual({
+      files: 3,
+      rules: [{ rule: "r", reason: "x", fileCount: 4 }]
+    });
     // Drifted changesets the list leaves out are still said.
     expect(compact.changesets.more).toContain(
       "10 of those not shown have a drifted base"
