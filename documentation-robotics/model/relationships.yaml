@@ -5460,6 +5460,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.project-registry
+  target: application.applicationfunction.stale-checkout-notes
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.project-registry
   target: application.applicationservice.farm-add-command
   predicate: realizes
   layer: application
@@ -15214,6 +15219,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.collect-changesets
+  target: application.applicationfunction.stale-staged-changeset
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.collect-checkout
   target: data-model.objectschema.checkout-section
   predicate: accesses
@@ -15239,6 +15249,11 @@
   category: structural
 - source: application.applicationfunction.collect-checkout
   target: application.applicationfunction.get-error-message
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-checkout
+  target: application.applicationfunction.one-per-plan
   predicate: depends-on
   layer: application
   category: structural
@@ -25622,12 +25637,6 @@
   predicate: depends-on
   layer: application
   category: structural
-- source: application.applicationfunction.listable-plans
-  target: data-model.objectschema.sibling-plan
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
 - source: application.applicationfunction.lists-pager
   target: data-model.objectschema.lists-page
   predicate: accesses
@@ -29347,6 +29356,12 @@
   category: structural
 - source: application.applicationfunction.noul-of
   target: data-model.objectschema.jev-answer
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.one-per-plan
+  target: data-model.objectschema.sibling-plan
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -38402,7 +38417,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.sibling-plan-fields
-  target: application.applicationfunction.listable-plans
+  target: application.applicationfunction.one-per-plan
   predicate: depends-on
   layer: application
   category: structural
@@ -41184,6 +41199,16 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.stale-checkout-notes
+  target: application.applicationservice.changeset-create-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.stale-checkout-notes
+  target: application.applicationservice.project-status-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.stale-cross-repo-targets
   target: data-model.objectschema.cross-repo-run
   predicate: accesses
@@ -41206,6 +41231,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.stale-staged-changeset
+  target: application.applicationservice.project-status-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.staleness
   target: data-model.objectschema.experiment-entry

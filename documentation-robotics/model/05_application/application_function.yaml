@@ -1537,7 +1537,7 @@ application.applicationfunction.as-built-first-warning:
   type: applicationfunction
   layer_id: application
   name: asBuiltFirstWarning
-  description: The warning shown when an extraction (as-built) changeset is about to land while a plan is staged.
+  description: The warning shown when an extraction (as-built) changeset is about to land while a plan is staged. Not raised for a reconcile or bootstrap (no plan to land first), and it names only staged plans, never verification or upgrade records (#2452).
   source_reference:
     provenance: extracted
     locations:
@@ -1545,8 +1545,8 @@ application.applicationfunction.as-built-first-warning:
         symbol: asBuiltFirstWarning
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-11-20T15:06:30.044Z
-    version: 1
+    updated_at: 2026-12-23T03:03:01.771Z
+    version: 2
 application.applicationfunction.as-built-share:
   id: 3b0e1daf-ee30-4bac-b6e2-b7ff75047fd4
   path: application.applicationfunction.as-built-share
@@ -19661,23 +19661,6 @@ application.applicationfunction.list-with-problems:
     created_at: 2026-12-12T13:27:16.636Z
     updated_at: 2026-12-12T13:27:16.636Z
     version: 1
-application.applicationfunction.listable-plans:
-  id: 54cf5d28-cabe-46a0-a8d7-c0b2c32e1f6d
-  path: application.applicationfunction.listable-plans
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: listablePlans
-  description: One entry per changeset id naming every checkout that holds it, leaving out verification and upgrade records unless they matched.
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/mcp/tools/sibling-plans.ts
-        symbol: listablePlans
-  metadata:
-    created_at: 2026-12-04T19:49:31.370Z
-    updated_at: 2026-12-04T19:49:31.370Z
-    version: 1
 application.applicationfunction.listening-port:
   id: c35ff96e-0fe8-4850-970e-2744181942a5
   path: application.applicationfunction.listening-port
@@ -23631,6 +23614,23 @@ application.applicationfunction.on-model-write:
     created_at: 2026-11-20T15:08:21.758Z
     updated_at: 2026-11-20T15:08:21.758Z
     version: 1
+application.applicationfunction.one-per-plan:
+  id: ab162522-1f93-4bfa-919b-5f12570b4fbd
+  path: application.applicationfunction.one-per-plan
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: onePerPlan
+  description: One entry per changeset id naming the checkouts that hold it (the first few and a count), the way changeset_create's matches and project_status's siblingPlans list them, with verification and upgrade records counted apart unless they matched.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/sibling-plans.ts
+        symbol: onePerPlan
+  metadata:
+    created_at: 2026-12-04T19:49:31.370Z
+    updated_at: 2026-12-23T03:07:21.786Z
+    version: 2
 application.applicationfunction.open-apiexporter-export:
   id: cfb1a19f-c430-49a2-bfaa-0ea7d9ddb381
   path: application.applicationfunction.open-apiexporter-export
@@ -33195,7 +33195,7 @@ application.applicationfunction.sibling-plan-fields:
   type: applicationfunction
   layer_id: application
   name: siblingPlanFields
-  description: "The fields changeset_create adds for plans staged in other checkouts: a page of plans, each once, with a total and the call that reads the rest."
+  description: "The fields changeset_create adds for plans staged in other checkouts (#2435): a count (plans, landed, records) and only the plans that match this one, each once, with the call that lists every plan. Landed plans and records are counted, not listed."
   source_reference:
     provenance: manual
     locations:
@@ -33203,8 +33203,8 @@ application.applicationfunction.sibling-plan-fields:
         symbol: siblingPlanFields
   metadata:
     created_at: 2026-12-04T19:49:31.369Z
-    updated_at: 2026-12-04T19:49:31.369Z
-    version: 1
+    updated_at: 2026-12-23T03:03:01.771Z
+    version: 2
 application.applicationfunction.sibling-plans-warning:
   id: 65ed905f-c3fa-4ad9-8753-c4e2922236e7
   path: application.applicationfunction.sibling-plans-warning
@@ -34799,7 +34799,7 @@ application.applicationfunction.staged-changeset-storage-list-staged-summaries:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage.listStagedSummaries
-  description: "Every staged changeset's id, name, description and purpose, from metadata.yaml alone (never changes.yaml, which runs to megabytes). A folder whose metadata can't be read is not dropped silently: it is counted in `unreadable`, with why, so a caller can say it could not look."
+  description: "Every staged changeset's id, name, description and purpose, from metadata.yaml alone (never changes.yaml, which runs to megabytes). Nothing is dropped silently: a folder whose metadata can't be read is counted in `unreadable`, with why; a folder with no metadata.yaml at all is counted in `absent` (it is not a plan); and the changesets whose metadata reads but say they are no longer staged are counted in `notStaged`, so a caller can tell a checkout in use from one holding only empty folders."
   source_reference:
     provenance: extracted
     locations:
@@ -34807,8 +34807,8 @@ application.applicationfunction.staged-changeset-storage-list-staged-summaries:
         symbol: StagedChangesetStorage.listStagedSummaries
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
+    updated_at: 2026-12-23T03:07:21.786Z
+    version: 2
 application.applicationfunction.staged-changeset-storage-list-statuses:
   id: fa1a5a84-5f5e-4ea4-a6b1-ab134be7f833
   path: application.applicationfunction.staged-changeset-storage-list-statuses
@@ -35709,6 +35709,23 @@ application.applicationfunction.staging-area-manager-verifications-of:
     created_at: 2026-12-15T20:24:29.427Z
     updated_at: 2026-12-15T20:24:29.427Z
     version: 1
+application.applicationfunction.stale-checkout-notes:
+  id: 0f16ecf5-cd35-4374-a78e-efb1c9ca2046
+  path: application.applicationfunction.stale-checkout-notes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: staleCheckoutNotes
+  description: "The notes siblingPlans gives for checkouts it could not read plans from (#2026): checkouts whose folder is gone, and checkouts whose changeset folders hold no metadata.yaml, each reported once as a group with how to clear it from the farm, never one line per folder. Says what was looked at; clearing is for the user."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/sibling-plans.ts
+        symbol: staleCheckoutNotes
+  metadata:
+    created_at: 2026-12-23T02:24:17.015Z
+    updated_at: 2026-12-23T02:24:17.015Z
+    version: 1
 application.applicationfunction.stale-cross-repo-targets:
   id: 3bd6cb73-4629-474d-8312-34c7d7b5cf3f
   path: application.applicationfunction.stale-cross-repo-targets
@@ -35759,6 +35776,23 @@ application.applicationfunction.stale-server:
   metadata:
     created_at: 2026-11-20T16:39:29.296Z
     updated_at: 2026-11-20T16:39:29.296Z
+    version: 1
+application.applicationfunction.stale-staged-changeset:
+  id: e07a43cf-c55a-4159-83b7-e6fa50c86736
+  path: application.applicationfunction.stale-staged-changeset
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: staleStagedChangeset
+  description: "Whether a staged changeset in this checkout is stale (#2452): old (staged 14 days ago or more) and committed in a commit the base branch holds, or in a commit no branch holds. From git alone: the commit that added its metadata.yaml, who made it and when. Evidence and next steps for the agent to read: nothing is discarded, hidden or landed by it; project_status marks the entry stale with who staged it, the age and the moves (land, discard on the user's word, or leave)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/stale-changesets.ts
+        symbol: staleStagedChangeset
+  metadata:
+    created_at: 2026-12-23T02:24:17.015Z
+    updated_at: 2026-12-23T02:24:17.015Z
     version: 1
 application.applicationfunction.staleness:
   id: 3ec37a28-74f8-4a29-a882-d5aa76961339

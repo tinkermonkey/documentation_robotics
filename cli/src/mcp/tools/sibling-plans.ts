@@ -118,12 +118,18 @@ function planAge(plan: SiblingPlan, now: number): string {
   return `, staged ${days} day${days === 1 ? "" : "s"} ago`;
 }
 
-/** A section's sentence, or what to do about it, for the agent planning here. */
+/** A section's sentence, or what to do about it, for the agent planning here. One line per plan, naming the checkouts that hold it. */
 export function siblingPlansWarning(matches: SiblingPlanMatch[], now: number = Date.now()): string {
-  const lines = matches.map(
-    ({ plan, reasons }) =>
-      `"${plan.name}" in checkout ${plan.checkout}${plan.branch ? ` (branch ${plan.branch})` : ""}${planAge(plan, now)}: ${reasons.join(", ")}`
-  );
+  const byId = new Map<string, { match: SiblingPlanMatch; checkouts: string[] }>();
+  for (const match of matches) {
+    const held = byId.get(match.plan.id);
+    if (held) held.checkouts.push(match.plan.checkout);
+    else byId.set(match.plan.id, { match, checkouts: [match.plan.checkout] });
+  }
+  const lines = [...byId.values()].map(({ match: { plan, reasons }, checkouts }) => {
+    const where = checkouts.length === 1 ? `checkout ${checkouts[0]}` : `checkouts ${checkoutNames(checkouts)}`;
+    return `"${plan.name}" in ${where}${plan.branch ? ` (branch ${plan.branch})` : ""}${planAge(plan, now)}: ${reasons.join(", ")}`;
+  });
   return (
     `A plan that looks like this one is already staged in another checkout: ${lines.join("; ")}. ` +
     "Each match says what matched; judge it by reading the plan (in that checkout's changesets folder, under its path) before planning the same work twice. " +
@@ -137,7 +143,40 @@ export function siblingPlansWarning(matches: SiblingPlanMatch[], now: number = D
 export { matchSiblingPlans };
 export type { PlanCandidate };
 
-/** The fields changeset_create adds for the plans staged in other checkouts: nothing when there are none and all was read. */
+/** How many checkouts a listed plan names before it says how many more hold it. */
+const CHECKOUTS_SHOWN = 5;
+
+function checkoutNames(checkouts: string[]): string {
+  return checkouts.length > CHECKOUTS_SHOWN
+    ? `${checkouts.slice(0, CHECKOUTS_SHOWN).join(", ")} and ${checkouts.length - CHECKOUTS_SHOWN} more`
+    : checkouts.join(", ");
+}
+
+/** A sibling plan as a result lists it: once, with the checkouts that hold it (the first few, and how many in all). */
+export type ListedPlan = ReturnType<typeof shortPlan> & { checkouts: string[]; checkoutCount?: number };
+
+/**
+ * One entry per plan id (#1617, #2435): a plan staged in a project's many worktrees is one plan, held
+ * by many checkouts. The entry is the copy that is a checkout's active changeset, else the first.
+ */
+export function onePerPlan(plans: SiblingPlan[]): ListedPlan[] {
+  const byId = new Map<string, SiblingPlan[]>();
+  for (const plan of plans) byId.set(plan.id, [...(byId.get(plan.id) ?? []), plan]);
+  return [...byId.values()].map((copies) => {
+    const checkouts = copies.map((c) => c.checkout);
+    return {
+      ...shortPlan(copies.find((c) => c.active) ?? copies[0]),
+      checkouts: checkouts.slice(0, CHECKOUTS_SHOWN),
+      ...(checkouts.length > CHECKOUTS_SHOWN ? { checkoutCount: checkouts.length } : {}),
+    };
+  });
+}
+
+/**
+ * The fields changeset_create adds for the plans staged in other checkouts (#2435): a count and the
+ * plans that match this one, not the list. Landed plans and verification or upgrade records are
+ * counted, never listed; the call that lists every plan is named. Nothing when there are none and all was read.
+ */
 export function siblingPlanFields(
   section: SiblingPlansSection,
   matches: SiblingPlanMatch[]
@@ -147,51 +186,27 @@ export function siblingPlanFields(
   }
   const notes = section.notes.length > 0 ? { siblingPlansNotRead: section.notes } : {};
   if (section.plans.length === 0) return notes;
-  const listed = listablePlans(section.plans, matches);
-  const shown = listed.plans.slice(0, SIBLING_PLANS_SHOWN);
+  const all = onePerPlan(section.plans);
+  const matched = new Set(matches.map((m) => m.plan.id));
+  const isRecord = (plan: ListedPlan) => !!plan.purpose && RECORD_PURPOSES.has(plan.purpose);
+  const listed = all.filter((plan) => matched.has(plan.id));
+  const records = all.filter((plan) => !matched.has(plan.id) && isRecord(plan)).length;
+  const landed = all.filter((plan) => !matched.has(plan.id) && !isRecord(plan) && plan.landed).length;
   return {
     ...notes,
-    siblingPlans: shown,
-    ...(listed.plans.length > shown.length || listed.records > 0
-      ? {
-          siblingPlansPage: {
-            total: listed.plans.length,
-            returned: shown.length,
-            ...(listed.records > 0 ? { recordsLeftOut: listed.records } : {}),
-            more: 'project_status with list: "siblingPlans" pages the rest; records (verification and upgrade records) are never plans to repeat.',
-          },
-        }
-      : {}),
+    siblingPlans: {
+      status: "ok",
+      total: all.length,
+      matching: listed,
+      landed,
+      records,
+      others: all.length - listed.length - landed - records,
+      more:
+        `${all.length} plan${all.length === 1 ? " is" : "s are"} staged in other checkouts; ` +
+        (listed.length === 0 ? "none of them matches this plan, so none is listed. " : `${listed.length} that match${listed.length === 1 ? "es" : ""} this plan ${listed.length === 1 ? "is" : "are"} listed. `) +
+        'project_status with list: "siblingPlans" lists every one (landed ones and records included), once each; changeset_overlaps compares what they stage with this plan once it stages something.',
+    },
     ...(matches.length > 0 ? { siblingWarning: siblingPlansWarning(matches) } : {}),
-  };
-}
-
-/** How many sibling plans changeset_create names; project_status pages the rest. */
-const SIBLING_PLANS_SHOWN = 10;
-
-/**
- * The plans to name (#1617): one entry per changeset id, naming every checkout that holds it, and
- * no verification or upgrade record (they are never planned again) unless it matched this plan.
- */
-function listablePlans(
-  plans: SiblingPlan[],
-  matches: SiblingPlanMatch[]
-): { plans: Array<ReturnType<typeof shortPlan> & { checkouts: string[] }>; records: number } {
-  const matched = new Set(matches.map((m) => m.plan.id));
-  const byId = new Map<string, { plan: SiblingPlan; checkouts: string[] }>();
-  const records = new Set<string>();
-  for (const plan of plans) {
-    if (plan.purpose && RECORD_PURPOSES.has(plan.purpose) && !matched.has(plan.id)) {
-      records.add(plan.id);
-      continue;
-    }
-    const entry = byId.get(plan.id);
-    if (entry) entry.checkouts.push(plan.checkout);
-    else byId.set(plan.id, { plan, checkouts: [plan.checkout] });
-  }
-  return {
-    plans: [...byId.values()].map(({ plan, checkouts }) => ({ ...shortPlan(plan), checkouts })),
-    records: records.size,
   };
 }
 

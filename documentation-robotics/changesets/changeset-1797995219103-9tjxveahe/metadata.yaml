@@ -1,0 +1,10 @@
+id: changeset-1797995219103-9tjxveahe
+name: close-model-gaps-pr-2487
+description: "Close model gaps found reviewing PR #2487: one-per-plan still lists the old listablePlans symbol, collect-checkout lacks its link to one-per-plan, and listStagedSummaries' description lacks the absent and notStaged counts."
+created: 2026-12-23T03:06:59.174Z
+modified: 2026-12-23T03:07:23.846Z
+status: committed
+baseSnapshot: v2:sha256:39b815059722a7eafbaba9c38447e9ad44f57b3a79b75cc6427c7720cad51a80
+origin:
+  kind: plan
+purpose: plan
