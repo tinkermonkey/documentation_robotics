@@ -408,7 +408,10 @@ export function indexUntrusted(meta: Pick<IndexMeta, "node_count" | "joined">): 
     return `it holds no code: the run that wrote it recorded ${meta.node_count} nodes, so the index is empty or the run could not read what it indexed (see the job log)`;
   }
   if (meta.joined) {
-    return "it was recorded from another process's index run, which read the code at a commit DR can't know";
+    return (
+      "it was recorded from another process's index run, which read the code at a commit DR can't know; " +
+      "once that process is done, codebase_index indexes it at a commit DR records"
+    );
   }
   return null;
 }

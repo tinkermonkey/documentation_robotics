@@ -1,0 +1,14 @@
+id: changeset-1798026501372-a4aovk085
+name: extract-cdef9a7..023bf8d
+description: "As-built record of the build for #2060, #2196, #2232, #2239 and #2396 (index state read as it is), to verify the plan `index-state-read-as-it-is`. A record, never landed."
+created: 2026-12-23T11:48:21.457Z
+modified: 2026-12-23T11:53:28.481Z
+status: recorded
+baseSnapshot: v2:sha256:d1b5e84618416a23188c6c085f7ba996f5986d289d2ccd7ea0381a3300a366d9
+origin:
+  kind: plan
+purpose: verification
+verifies: changeset-1798024518747-5lb34pvlo
+scope:
+  since: cdef9a76
+  codeCommit: 023bf8dbc5dfb32a93c5629a9227f0a67aeb5771
