@@ -270,6 +270,8 @@ const DEFAULT_PAGE_SIZE = 25;
  * (Claude Code does above about 25-30 KB), which the agent then has to search.
  */
 const RESPONSE_BUDGET_BYTES = 28 * 1024;
+/** The size a compact answer (detail: "compact") stays under: the 15 KB every dr tool's compact answer keeps to (0.24.0, #2542). */
+export const COMPACT_BUDGET_BYTES = 15 * 1024;
 const MAX_LISTED = 100;
 /** Groups of cards a response lists by default. */
 const DEFAULT_GROUPS = 50;
@@ -487,7 +489,7 @@ const inputSchema = {
     .optional()
     .describe(
       `Undecided cards per page (default ${DEFAULT_PAGE_SIZE}). A page that would make the response larger than about ` +
-        `${RESPONSE_BUDGET_BYTES / 1024} KB has its cards shortened, then is cut to its first cards, and says so with the call that reads on.`
+        `${RESPONSE_BUDGET_BYTES / 1024} KB (${COMPACT_BUDGET_BYTES / 1024} KB with detail: "compact") has its cards shortened, then is cut to its first cards, and says so with the call that reads on.`
     ),
   status: z
     .boolean()
@@ -637,7 +639,8 @@ const inputSchema = {
     .describe(
       "What this extraction is for, once the user confirmed it: the description of the changeset the run creates. With it the run creates the " +
         "changeset (under changeset, or the default name) even when it stages nothing, so model_add has a changeset of the right purpose to stage into. " +
-        "A read of the last run (view, page or list) that names the changeset the run left waiting and gives intent makes it too, with the run's purpose and its cards."
+        "A read of the last run (view, page or list) that names the changeset the run left waiting and gives intent makes it too, with the run's purpose and its cards. " +
+        "A first run without changeset and intent stages nothing and makes no changeset: give both on the first run to stage in one call."
     ),
   view: strictItem("view", {
     files: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("A file, a folder or a glob from the codebase root, or a list."),
@@ -663,6 +666,7 @@ const inputSchema = {
     .describe(
       "Read one list of the last run in full, a page at a time (limit, offset): nothing is extracted or staged. Each list a run shortens says " +
         "which name to pass here. ruleDecided needs rule (the rule's name). notElements and notRelationships read this checkout's recorded decisions, run or no run. " +
+        "A list (and page 2 on) reads the record on a stale index too: its stale block says so and names the run call that reads the code as it is now. " +
         "suggestedLinks takes linkFilter."
     ),
   linkFilter: linkFilterSchema
@@ -1277,9 +1281,12 @@ function fitCards(
   p: CardPage,
   render: (items: Array<Partial<UndecidedCard>>, fit: PageFit) => Record<string, unknown>,
   /** What the paging call needs before `page` to read the same cards (`view: {...}, `). */
-  prefix = ""
+  prefix = "",
+  /** A compact view (detail: "compact", #2542): its cards start at compact detail and the answer is held to COMPACT_BUDGET_BYTES. */
+  options: { compact?: boolean } = {}
 ): Record<string, unknown> {
-  const fits = (result: Record<string, unknown>) => Buffer.byteLength(compactJson(result), "utf-8") <= RESPONSE_BUDGET_BYTES;
+  const budget = options.compact ? COMPACT_BUDGET_BYTES : RESPONSE_BUDGET_BYTES;
+  const fits = (result: Record<string, unknown>) => Buffer.byteLength(compactJson(result), "utf-8") <= budget;
   let lists: PageFit = {};
   let listsFit = false;
   for (const limit of LIST_LIMITS) {
@@ -1298,9 +1305,12 @@ function fitCards(
       overBudget: true,
     });
   if (!listsFit) return smallest();
-  let result = render(cards, lists);
-  if (fits(result)) return result;
-  for (const detail of ["shortened", "compact"] as const) {
+  let result: Record<string, unknown>;
+  if (!options.compact) {
+    result = render(cards, lists);
+    if (fits(result)) return result;
+  }
+  for (const detail of options.compact ? (["compact"] as const) : (["shortened", "compact"] as const)) {
     result = render(
       cards.map((c) => cardAt(c, detail)),
       { ...lists, detail, note: PAGE_NOTES[detail] }
@@ -1496,11 +1506,13 @@ function pageLayout(args: Pick<CodebaseExtractArgs, "groupBy" | "groupDepth">): 
   return args.groupBy ? { groupBy: args.groupBy, ...(args.groupDepth ? { depth: args.groupDepth } : {}) } : {};
 }
 
-/** What a paging call names before `page` to read the same cards: the view and the layout (`view: {...}, groupBy: "file", `). */
-function viewCallArgs(args: Pick<CodebaseExtractArgs, "view" | "groupBy" | "groupDepth">): string {
+/** What a paging call names before `page` to read the same cards: the view, the layout and a compact detail (`view: {...}, groupBy: "file", `). */
+function viewCallArgs(args: Pick<CodebaseExtractArgs, "view" | "groupBy" | "groupDepth" | "detail">): string {
   return (
     `${args.view ? `view: ${JSON.stringify(args.view)}, ` : ""}${args.groupBy ? `groupBy: "${args.groupBy}", ` : ""}` +
-    `${args.groupBy && args.groupDepth ? `groupDepth: ${args.groupDepth}, ` : ""}`
+    `${args.groupBy && args.groupDepth ? `groupDepth: ${args.groupDepth}, ` : ""}` +
+    // A compact page's next page is compact too (#2542).
+    `${args.detail === "compact" ? 'detail: "compact", ' : ""}`
   );
 }
 
@@ -1574,6 +1586,87 @@ export function sharedCandidateLists(items: Array<Partial<UndecidedCard>>): {
   };
 }
 
+/** The page-level lists sharedCardFields states once, each keyed by what the cards keep to name it. */
+export interface SharedCardFields {
+  /** By file: the model's elements of the cards' types in that file (each card of the file had them as sameFile). */
+  sameFileElements?: Record<string, unknown>;
+  /** By rule: a suggestion's source and evidence (each card whose suggestion has that rule keeps as, rule and confidence). */
+  suggestionRules?: Record<string, Record<string, unknown>>;
+  /** By hintFrom: the hint (each card keeps hintFrom). */
+  hints?: Record<string, string>;
+}
+
+/**
+ * A compact page of cards with what repeats from card to card stated once (#2542, #2530: a compact card weighed about 650 B, most of it
+ * these): each file's sameFile list, a rule's suggestion source and evidence, and a label default hint. Lossless: a value is moved to the
+ * page only when two or more cards share it exactly, and each card keeps the key that names it (its file, its suggestion's rule, its
+ * hintFrom). Group cards' members are left as they are.
+ */
+export function sharedCardFields(items: Array<Partial<UndecidedCard>>): { items: Array<Partial<UndecidedCard>>; shared: SharedCardFields } {
+  /**
+   * The one value every card with `key` has, when two or more cards share it and none differs. A card with the key and no value
+   * (valueOf gives null) differs from the rest, so nothing is moved for that key: a card never reads a value it did not have.
+   */
+  const sharedBy = <V>(keyOf: (c: Partial<UndecidedCard>) => string | undefined, valueOf: (c: Partial<UndecidedCard>) => V | null) => {
+    const seen = new Map<string, { json: string; value: V | null; n: number } | null>();
+    for (const c of items) {
+      const key = keyOf(c);
+      if (key === undefined) continue;
+      const value = valueOf(c);
+      const json = JSON.stringify(value);
+      const was = seen.get(key);
+      if (was === undefined) seen.set(key, { json, value, n: 1 });
+      else if (was && was.json === json) was.n++;
+      else seen.set(key, null);
+    }
+    return new Map([...seen].filter(([, v]) => v && v.n > 1 && v.value !== null).map(([k, v]) => [k, v!.value as V] as const));
+  };
+  const sameFile = sharedBy(
+    (c) => c.file || undefined,
+    (c) => (c.sameFile?.length ? c.sameFile : null)
+  );
+  const rules = sharedBy(
+    (c) => (c.suggestion?.rule ? c.suggestion.rule : undefined),
+    (c) => {
+      const { as: _as, rule: _rule, confidence: _confidence, ...rest } = c.suggestion as unknown as Record<string, unknown>;
+      return Object.keys(rest).length ? rest : null;
+    }
+  );
+  const hints = sharedBy(
+    (c) => c.hintFrom || undefined,
+    (c) => c.hint ?? null
+  );
+  if (!sameFile.size && !rules.size && !hints.size) return { items, shared: {} };
+  return {
+    items: items.map((c) => {
+      let out: Partial<UndecidedCard> = c;
+      if (c.file && sameFile.has(c.file) && c.sameFile) {
+        const { sameFile: _s, ...rest } = out;
+        out = rest;
+      }
+      if (c.suggestion?.rule && rules.has(c.suggestion.rule)) {
+        const s = c.suggestion as unknown as Record<string, unknown>;
+        out = { ...out, suggestion: { as: s.as, rule: s.rule, ...(s.confidence !== undefined ? { confidence: s.confidence } : {}) } as unknown as UndecidedCard["suggestion"] };
+      }
+      if (c.hintFrom && c.hint && hints.has(c.hintFrom)) {
+        const { hint: _h, ...rest } = out;
+        out = rest;
+      }
+      return out;
+    }),
+    shared: {
+      ...(sameFile.size ? { sameFileElements: Object.fromEntries(sameFile) } : {}),
+      ...(rules.size ? { suggestionRules: Object.fromEntries(rules) as Record<string, Record<string, unknown>> } : {}),
+      ...(hints.size ? { hints: Object.fromEntries(hints) } : {}),
+    },
+  };
+}
+
+/** What a compact page says about the values its cards share (sharedCardFields). */
+const SHARED_FIELDS_NOTE =
+  "Values two or more cards on this page share are stated once: sameFileElements[file] is the sameFile of each card in that file, " +
+  "suggestionRules[rule] the rest of each suggestion with that rule, hints[hintFrom] the hint of each card with that hintFrom.";
+
 /** The undecided section of a response: the page, how it was fitted, and how to read on. */
 function undecidedSection(
   p: CardPage,
@@ -1593,7 +1686,9 @@ function undecidedSection(
       ...(c.tier1?.layer && c.tier1.type ? [`${c.tier1.layer}.${c.tier1.type}`] : []),
     ])
   );
-  const shared = sharedCandidateLists(items);
+  // A compact page states what its cards share once (#2542): the cards keep the key that names it.
+  const once = fit.detail === "compact" ? sharedCardFields(items) : { items, shared: {} as SharedCardFields };
+  const shared = sharedCandidateLists(once.items);
   // Grouped by file (or folder): the file is said once per group, not on every card.
   let groups: Array<{ path: string; items: Array<Partial<UndecidedCard>> }> | undefined;
   if (layout.groupBy) {
@@ -1610,6 +1705,8 @@ function undecidedSection(
     items: groups ? undefined : shared.items,
     ...(groups ? { [layout.groupBy === "file" ? "byFile" : "byFolder"]: groups } : {}),
     ...(shared.candidateLists ? { candidateLists: shared.candidateLists } : {}),
+    ...once.shared,
+    ...(Object.keys(once.shared).length ? { sharedFieldsNote: SHARED_FIELDS_NOTE } : {}),
     ...(Object.keys(requiredAttributes).length > 0 ? { requiredAttributes } : {}),
     ...extra,
     ...(requestedPageSize > p.pageSize ? { pageSizeCapped: `pageSize ${requestedPageSize} was capped at ${p.pageSize}; use page: 2 and on for more.` } : {}),
@@ -2452,10 +2549,11 @@ function pendingSteps(
       ? `Nothing was staged, so no as-built changeset was created. Before you stage a card or delete a candidate, call codebase_extract again with changeset: "${name}", since: "${since}", plan: "${active!.name}" and intent ` +
         `(what the user confirmed it is for): it creates the as-built changeset for the plan, and the active changeset stays as it is.`
       : verify
-      ? `Nothing was staged, so no as-built changeset was created and '${active!.name}' is still active. Before you stage a card or delete a candidate, call changeset_create with name: "${name}" ` +
-        `(it becomes active, so model_add and model_delete stage into it and not into the plan).`
+      ? `Nothing was staged, so no as-built changeset was created and '${active!.name}' is still active. Before you stage a card or delete a candidate, call codebase_extract with ` +
+        `${runCallArgs({ changeset: name, since })} and intent: "<what this extraction is for>": it makes the as-built changeset from this run's record and makes it active, ` +
+        `so model_add and model_delete stage into it and not into the plan (changeset_create with name: "${name}" does the same with no intent).`
       : `Nothing was staged, so no changeset was created or activated. Before you model a card or delete a candidate, call codebase_extract again with ` +
-        `changeset: "${name}" and intent (what the user confirmed it is for): it creates that changeset with the extraction's purpose and makes it active, ` +
+        `${runCallArgs({ changeset: name, since })} and intent: "<what this extraction is for>": it creates that changeset with the extraction's purpose and makes it active, ` +
         `so model_add and model_delete stage into it. changeset_create with name: "${name}" does the same with no intent; without either they would ${active ? `stage into '${active.name}'` : "write the base model"}.`,
   ];
   if (changedCards > 0) {
@@ -2719,9 +2817,9 @@ const EXTRACTION_PURPOSES = new Set<ChangesetPurpose>(["bootstrap", "reconcile",
  * How a run that staged nothing gets a changeset to stage into (#2050): the as-built changeset is made by this tool, or by changeset_create
  * with the run's name (the waiting cards give it the run's purpose). A plan the agent already has is never that changeset: it is `plan`.
  */
-function nextStepToStage(name: string): string {
+function nextStepToStage(name: string, since?: string | null): string {
   return (
-    `call codebase_extract again with changeset: "${name}" and intent (what the user confirmed this extraction is for): it makes the as-built changeset with the run's purpose, keeps these cards for it and makes it active; ` +
+    `call codebase_extract again with ${runCallArgs({ changeset: name, since })} and intent: "<what this extraction is for>": it makes the as-built changeset with the run's purpose, keeps these cards for it and makes it active; ` +
     `or changeset_create with name: "${name}" does the same with no intent. A plan you already have goes in plan, with since, never in changeset: it is the other side of the comparison and its purpose is never changed.`
   );
 }
@@ -2733,11 +2831,11 @@ const NEW_RUN_NOTE = "a new run, so its default changeset name is made from that
  * The `pending` line of a read that finds a run's record but no changeset (the run staged nothing). A run that left no cards, links
  * or updates says so in one line: nothing was staged, no changeset was made, and its lists are empty (#2054).
  */
-function noChangesetYet(name: string, record?: Pick<StoredCards, "cards" | "lists">): string {
+function noChangesetYet(name: string, record?: Pick<StoredCards, "cards" | "lists" | "since">): string {
   if (record && !record.cards.length && !Object.keys(record.lists ?? {}).length) {
-    return `The run '${name}' staged nothing and left nothing to decide, so no changeset was made and every list of it is empty (total 0). Next: ${nextStepToStage(name)}`;
+    return `The run '${name}' staged nothing and left nothing to decide, so no changeset was made and every list of it is empty (total 0). Next: ${nextStepToStage(name, record.since)}`;
   }
-  return `No changeset yet: the run that read these cards staged nothing. Next: ${nextStepToStage(name)}`;
+  return `No changeset yet: the run that read these cards staged nothing. Next: ${nextStepToStage(name, record?.since)}`;
 }
 
 /**
@@ -3674,7 +3772,7 @@ function rangeStep(r: RangeReport, since: string): string {
  * starts nothing and reads the record), unless autoIndex is false. A preview never does, since it
  * changes nothing and an index run writes .dr/ (and may write .cbmignore); a later page or a list
  * reads the last run's record read-only; a call that only rejects or clears decisions records them.
- * Those are refused on a stale index, as before. A batch file may hold decide items, so a call with
+ * A preview or reject-only call is refused on a stale index; a list or later page reads the record (readsRecordOnly, #2538). A batch file may hold decide items, so a call with
  * one counts as a run. decide with view is a run that answers with the view's page of the cards
  * left (#1350), so it indexes first like any run.
  * (If indexing gets more expensive, reconsider whether a view should index; the maintainer chose
@@ -3689,17 +3787,38 @@ export function indexesFirst(args: CodebaseExtractArgs): boolean {
 }
 
 /**
- * What a refused call is told about indexing (#1867, #1879): autoIndex is on by default, but a run
- * and a first-page view index first, so a later page, list, preview or reject-only call that finds
- * the index stale says why it didn't, and that a run or a view (page 1) does.
+ * Whether a call only reads the record a run wrote (#2538): a list, or a later page, that decides, accepts, rejects and previews nothing.
+ * It reads no code graph, so a stale index doesn't refuse it: it reads the record, says the code moved (its `stale` block), and names the
+ * run call that reads the code as it is now.
+ */
+export function readsRecordOnly(args: CodebaseExtractArgs): boolean {
+  if (args.preview === true || args.decide?.length || args.file || args.reject?.length || args.clearRejected !== undefined) return false;
+  if (args.acceptLinks?.length || args.acceptDeletes?.length || args.acceptTier1) return false;
+  return args.list !== undefined || (args.page ?? 1) > 1;
+}
+
+/** The arguments of the run call that reads the code as it is now (#2538): the run's changeset, since and layers, written as a call takes them. */
+export function runCallArgs(run: { changeset?: string; since?: string | null; layers?: string[] | null }): string {
+  return [
+    ...(run.changeset ? [`changeset: "${run.changeset}"`] : []),
+    ...(run.since ? [`since: "${run.since}"`] : []),
+    ...(run.layers?.length ? [`layers: ${JSON.stringify(run.layers)}`] : []),
+  ].join(", ");
+}
+
+/**
+ * What a refused call is told about indexing (#1867, #1879, #2538): autoIndex is on by default, but a run and a first-page view index
+ * first, so a preview or reject-only call that finds the index stale says why it didn't, and names the call that does, with this call's
+ * own changeset, since and layers. (A list or later page is not refused: readsRecordOnly.)
  */
 export function whyNotIndexedFirst(args: CodebaseExtractArgs): string {
   if (args.autoIndex === false) return "autoIndex: false was passed, so this call doesn't index first; drop it and a run indexes first.";
   const reads = args.preview === true ? "preview" : args.list !== undefined ? "list" : (args.page ?? 1) > 1 ? "page" : "reject or clearRejected";
+  const own = runCallArgs({ changeset: args.changeset, since: args.since, layers: args.layers });
   return (
-    `A ${reads} call pages or reads the last run's record read-only and never indexes first (autoIndex applies to runs and to a view on page 1). ` +
-    "To index and read the cards in one go: call codebase_extract with view (page 1) or as a run, with the run's own arguments (changeset, since, layers; add decide to apply decisions), which indexes first and re-runs; " +
-    "then page on with page."
+    `A ${reads} call never indexes first (autoIndex applies to runs and to a view on page 1). ` +
+    `To index and read the cards in one go: call codebase_extract with ${own ? `${own}, ` : ""}view: {}, which indexes first and re-runs` +
+    `${own ? "" : " (name the run's changeset, since and layers when it had them)"}; then repeat this call.`
   );
 }
 
@@ -3780,6 +3899,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       const { analyzer, freshness, index: indexJudgement } = await requireFreshIndex(projectRoot, codebaseRoot, deps, "codebase_extract", {
         uncommittedEdits: true,
         ...(indexing ? { assessment: indexing.assessment, indexedFirst: indexing.indexedFirst } : { whenRefused: whyNotIndexedFirst(args) }),
+        ...(!indexing && readsRecordOnly(args) ? { readsRecord: true } : {}),
       });
       const head = freshness.currentGitHead;
 
@@ -4721,6 +4841,10 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const runName = changeset?.name ?? stored.changesetName;
           // The code moved since the run: its record is still read (#2054), with what the commits since changed among the cards' files, for the agent to weigh.
           let stale: Record<string, unknown> | undefined;
+          // The run call that reads the code as it is now: the run's own changeset, since and layers (#2538). After a new commit it is a run
+          // with no view, which re-runs on a fresh index too; on a stale index view: {} indexes first and re-runs, then answers with its cards.
+          const runCall = runCallArgs({ changeset: runName, since: stored.since, layers: stored.layers });
+          const refresh = `${runCall}, view: {}`;
           if (stored.gitHead !== head) {
             // A later commit that touches none of the files the cards are in leaves them as read (#1697).
             const changed = filesChangedBetween(codebaseRoot, stored.gitHead, head);
@@ -4739,9 +4863,16 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                     : changed
                       ? ""
                       : " (the files they changed could not be read)") +
-                  `. The record is read as it was: check it against the code, and call codebase_extract again without page, view or list to read the code as it is now.`,
+                  `. The record is read as it was: check it against the code, and call codebase_extract with ${runCall} to read the code as it is now (it indexes first when the index is stale).`,
               };
             }
+          }
+          // The index is stale and this read did not index (#2538): the record is read all the same, and says the run call that reads the code now.
+          if (!stale && indexJudgement.state === "stale") {
+            stale = {
+              index: "stale",
+              note: `The index is stale (${indexJudgement.reason}); this read takes '${runName}' as it was recorded. Call codebase_extract with ${refresh} to index and read the code as it is now.`,
+            };
           }
           const otherRecords = args.changeset ? undefined : await otherRecordsNote(projectRoot, stored, previewRead);
           const graph = await ChangesetGraph.build(model, changeset ?? emptyChangeset());
@@ -4899,7 +5030,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 : pageNumber < p.pages
                   ? { next: `Call codebase_extract with ${viewArg}page: ${pageNumber + 1} for the next cards.` }
                   : {}),
-            }), viewArg)),
+            }), viewArg, { compact: args.detail === "compact" })),
             { compact: true }
           );
         }
@@ -6784,7 +6915,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           : !changeset
             ? `Nothing was staged, so no changeset was made. ${shown.length} card(s)` +
               `${changedCards ? ` (${changedCards} changed in the range)` : ""} and ${plan.candidateDeletes.length} candidate delete(s) are left for you to decide; ` +
-              `to stage any, call codebase_extract again with changeset: "${name}" and intent. A plan you already have goes in plan, with since, never in changeset (next says how).`
+              `to stage any, call codebase_extract with ${runCallArgs({ changeset: name, since })} and intent: "<what this extraction is for>": it makes the changeset and keeps these cards for it. A plan you already have goes in plan, with since, never in changeset (next says how).`
             : undefined;
         const contentFiles = contentChanges.reduce((n, g) => n + g.changed + g.deleted, 0);
         const contentNote = contentChanges.length

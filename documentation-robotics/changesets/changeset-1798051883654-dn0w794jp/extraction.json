@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798051883654-dn0w794jp",
+  "changesetName": "shared-card-fields-review-tests-as-built",
+  "gitHead": "98289abe41146c49dd10518f40b15e40d94bc096",
+  "since": "89ba735c",
+  "base": "89ba735c5b103610465cee53dc59d7873cc190e6",
+  "layers": null,
+  "writtenAt": "2026-12-23T18:51:25.628Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-a-card-1f093927",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "sharedCardFields moves a value to the page only when every card that names it has it (#2542) > a card in the file with no sameFile keeps the file's list off the page",
+      "name": "sharedCardFields moves a value to the page only when every card that names it has it (#2542) > a card in the file with no sameFile keeps the file's list off the page",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-a-hint-b82c6baa",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "sharedCardFields moves a value to the page only when every card that names it has it (#2542) > a hintFrom with a card that has no hint is not lifted",
+      "name": "sharedCardFields moves a value to the page only when every card that names it has it (#2542) > a hintFrom with a card that has no hint is not lifted",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-cards-fd69c5d0",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "sharedCardFields moves a value to the page only when every card that names it has it (#2542) > cards of one rule with different evidence, or one with none, keep their own",
+      "name": "sharedCardFields moves a value to the page only when every card that names it has it (#2542) > cards of one rule with different evidence, or one with none, keep their own",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

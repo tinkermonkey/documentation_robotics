@@ -1,0 +1,19 @@
+id: changeset-1798049432172-qh95yhr5u
+name: extract-compact-within-budget
+description: |-
+  codebase_extract's compact answers fit the 15 KB compact budget, and its stale-index and first-run paths name a call that works (#2536, #2542, #2538; 0.24.0 — One tool contract).
+
+  **In scope:**
+  - A compact view (`detail: "compact"`) is fitted to 15 KB, not 28 KB: cards at compact detail, and what repeats from card to card on a page (each file's `sameFile` elements, a rule's suggestion source and evidence, a hint and where it comes from) is said once per page (`sharedCardFields`). Nothing is hidden or decided: a page cut to fit counts what it left out and names the exact next-page call.
+  - A list or later page reads the last run's record on a stale index instead of refusing (`readsRecordOnly`); its `stale` block names the exact run call (changeset, since, layers) that reads the code as it is now. Calls still refused name that exact call too (`whyNotIndexedFirst`).
+  - A first run with no changeset says the exact call that makes the as-built changeset (changeset, since, intent) in `message` and the first `next` step.
+  - `OVER_BUDGET` loses its `codebase_extract view (compact)` entry.
+
+  **Done when:** the size-budget contract test passes without the entry, with the per-tool extract size tests, and the new behaviour has unit tests.
+created: 2026-12-23T18:10:32.239Z
+modified: 2026-12-23T18:39:34.242Z
+status: committed
+baseSnapshot: v2:sha256:d9a4166fff1ae03abf2240de14538fd7ee694e7a92c2351ca3a68d26e8d7b63a
+origin:
+  kind: plan
+purpose: plan
