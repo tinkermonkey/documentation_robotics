@@ -9,7 +9,7 @@
  */
 
 import { describe, it, expect, spyOn } from "bun:test";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
@@ -306,20 +306,64 @@ describe("MCP model tools", () => {
         expect(narrowed.layers[0].elements.length).toBe(50);
 
         // Asking for the compact or full form lists the elements whatever the count, a page at a
-        // time: the counts are of everything, and the next page is one call away.
-        const compact = parse(await modelListHandler({ detail: "compact", rootPath }));
+        // time: the counts are of everything, and the next page is one call away. A compact page is
+        // as long as keeps the answer within the 15 KB compact budget (#2543), not a fixed count.
+        const compactResult = await modelListHandler({ detail: "compact", rootPath });
+        const compact = parse(compactResult);
         expect(compact.detail).toBe("compact");
         expect(compact.totalElements).toBe(total);
         expect(compact.layers[0].count).toBe(total);
-        expect(compact.layers[0].elements.length).toBe(LIST_COMPACT_LIMIT);
-        expect(compact.page).toEqual({ total, returned: LIST_COMPACT_LIMIT, offset: 0, nextOffset: LIST_COMPACT_LIMIT });
-        expect(compact.more).toContain(`offset: ${LIST_COMPACT_LIMIT}`);
+        const returned = compact.layers[0].elements.length;
+        expect(returned).toBeGreaterThan(0);
+        expect(returned).toBeLessThan(total);
+        expect((compactResult.content[0] as { text: string }).text.length).toBeLessThan(15 * 1024);
+        expect(compact.page).toEqual({ total, returned, offset: 0, nextOffset: returned });
+        // The next page is an exact call: the arguments as sent, with the offset.
+        expect(compact.more).toContain(`model_list ${JSON.stringify({ detail: "compact", rootPath, offset: returned })}`);
         const rest = parse(await modelListHandler({ detail: "compact", offset: compact.page.nextOffset, rootPath }));
-        expect(rest.layers[0].elements.length).toBe(2);
-        expect(rest.page).toEqual({ total, returned: 2, offset: LIST_COMPACT_LIMIT });
+        expect(rest.layers[0].elements.length).toBe(total - returned);
+        expect(rest.page).toEqual({ total, returned: total - returned, offset: returned });
+        // An explicit limit is taken as given, whatever the bytes: all of them on one page.
+        const everything = parse(await modelListHandler({ detail: "compact", limit: total, rootPath }));
+        expect(everything.layers[0].elements.length).toBe(total);
+        expect(everything.page).toEqual({ total, returned: total, offset: 0 });
         expect(parse(await modelListHandler({ detail: "full", rootPath })).totalElements).toBe(total);
       });
     });
+
+    it("sizes a compact page by bytes: long descriptions make a shorter page, short ones a longer one, and the pages are every element once (#2543)", async () => {
+      await withProject(async (rootPath) => {
+        const long = "The first sentence of this description runs to the limit and well past it, so that it is cut at a word and marked, which is what a real model's longest descriptions do to the listing";
+        const added = await modelAddHandler({
+          elements: [
+            ...Array.from({ length: 90 }, (_, i) => ({ layer: "business", type: "businessprocess", name: `Long ${i}`, description: `${long} ${i}.` })),
+            ...Array.from({ length: 60 }, (_, i) => ({ layer: "business", type: "businessprocess", name: `S${i}` })),
+          ],
+          rootPath,
+        });
+        expect(added.isError).toBeFalsy();
+        const seen: string[] = [];
+        const sizes: number[] = [];
+        let offset: number | undefined = 0;
+        while (offset !== undefined) {
+          const result = await modelListHandler({ layer: "business", detail: "compact", offset, rootPath });
+          const page = parse(result);
+          sizes.push(page.elements.length);
+          expect((result.content[0] as { text: string }).text.length).toBeLessThan(15 * 1024);
+          seen.push(...page.elements.map((e: any) => e.id));
+          offset = page.page.nextOffset;
+          if (offset !== undefined) expect(page.page.returned).toBeGreaterThan(0);
+        }
+        expect(new Set(seen).size).toBe(152);
+        expect(seen).toHaveLength(152);
+        // The entries with descriptions fill a page with fewer of them than the bare ones do.
+        expect(sizes.length).toBeGreaterThan(1);
+        expect(Math.max(...sizes)).toBeGreaterThan(sizes[0]);
+        // Whatever an entry weighs, a page holds one at least.
+        const one = parse(await modelListHandler({ layer: "business", detail: "compact", limit: 1, rootPath }));
+        expect(one.elements).toHaveLength(1);
+      });
+    }, 30_000);
 
     it('gives counts for a small model with detail: "summary"', async () => {
       await withProject(async (rootPath) => {
@@ -706,12 +750,92 @@ describe("MCP model tools", () => {
   });
 
   describe("model_export", () => {
-    it("exports markdown content via the shared export handlers", async () => {
+    it("writes the export to a file under .dr/exports and answers with its path, size and outline (#2539)", async () => {
       await withProject(async (rootPath) => {
         const result = await modelExportHandler({ format: "markdown", rootPath });
         const data = parse(result);
-        expect(typeof data.content).toBe("string");
-        expect(data.content.length).toBeGreaterThan(0);
+        expect(data.format).toBe("markdown");
+        expect(data.content).toBeUndefined();
+        expect(data.file.path).toBe(join(rootPath, ".dr", "exports", "markdown.md"));
+        const written = await readFile(data.file.path, "utf-8");
+        expect(written.length).toBeGreaterThan(0);
+        expect(data.file.bytes).toBe(Buffer.byteLength(written, "utf-8"));
+        expect(data.file.lines).toBe(written.split("\n").length);
+        expect(data.file.begins.length).toBeGreaterThan(0);
+        // The outline gives each heading's offset: that line of the export is the heading.
+        expect(data.file.outline.length).toBeGreaterThan(0);
+        for (const { offset, heading } of data.file.outline) expect(written.split("\n")[offset]).toBe(heading);
+        expect(data.more).toContain(data.file.path);
+        expect(data.more).toContain("model_export");
+      });
+    });
+
+    it("writes to the file out names, and one file per format and layer selection", async () => {
+      await withProject(async (rootPath) => {
+        const named = parse(await modelExportHandler({ format: "markdown", out: "exports/model.md", rootPath }));
+        expect(named.file.path).toBe(join(rootPath, "exports", "model.md"));
+        expect((await readFile(named.file.path, "utf-8")).length).toBe(named.file.bytes);
+        const scoped = parse(await modelExportHandler({ format: "markdown", layers: ["business"], rootPath }));
+        expect(scoped.file.path).toBe(join(rootPath, ".dr", "exports", "markdown-business.md"));
+        const json = parse(await modelExportHandler({ format: "graphml", rootPath }));
+        expect(json.file.path).toBe(join(rootPath, ".dr", "exports", "graphml.xml"));
+        expect(json.file.outline).toBeUndefined();
+      });
+    });
+
+    it("refuses an out outside the project, or in the model or .git, and writes nothing there", async () => {
+      await withProject(async (rootPath) => {
+        for (const out of ["../escaped.md", join(tmpdir(), "dr-escaped.md"), "documentation-robotics/model/manifest.yaml", ".git/config", "docs/../../up.md"]) {
+          const result = await modelExportHandler({ format: "markdown", out, rootPath });
+          expect(result.isError).toBe(true);
+          expect(JSON.stringify(result)).toContain("inside the project");
+        }
+        const inside = parse(await modelExportHandler({ format: "markdown", out: "docs/../exports/ok.md", rootPath }));
+        expect(inside.file.path).toBe(join(rootPath, "exports", "ok.md"));
+      });
+    });
+
+    it("reads the export a page at a time through the call, each page naming the next, and the pages are the file", async () => {
+      await withProject(async (rootPath) => {
+        await modelAddHandler({
+          elements: Array.from({ length: 150 }, (_, i) => ({
+            layer: "business",
+            type: "businessservice",
+            name: `Service number ${i}`,
+            description: `Service ${i} does something that takes a sentence to say, so that the export is long enough to need pages.`,
+          })),
+          rootPath,
+        });
+        const file = parse(await modelExportHandler({ format: "markdown", rootPath })).file;
+        const written = await readFile(file.path, "utf-8");
+        expect(file.bytes).toBeGreaterThan(40 * 1024);
+
+        const lines: string[] = [];
+        let offset = 0;
+        let pages = 0;
+        for (;;) {
+          const result = await modelExportHandler({ format: "markdown", offset, rootPath });
+          expect(result.content[0].text.length).toBeLessThan(15 * 1024);
+          const page = parse(result);
+          expect(page.page.total).toBe(file.lines);
+          expect(page.page.offset).toBe(offset);
+          lines.push(...page.content.split("\n"));
+          pages++;
+          if (page.page.nextOffset === undefined) break;
+          // The answer's own next call is the call: same arguments, the next offset.
+          expect(page.more).toContain(`model_export ${JSON.stringify({ format: "markdown", rootPath, offset: page.page.nextOffset })}`);
+          offset = page.page.nextOffset;
+        }
+        expect(pages).toBeGreaterThan(2);
+        expect(lines.join("\n")).toBe(written);
+
+        // limit is taken as given; a section is read from the outline's offset.
+        const some = parse(await modelExportHandler({ format: "markdown", offset: 0, limit: 5, rootPath }));
+        expect(some.content.split("\n")).toEqual(written.split("\n").slice(0, 5));
+        expect(some.page).toMatchObject({ returned: 5, nextOffset: 5 });
+        const past = parse(await modelExportHandler({ format: "markdown", offset: file.lines + 10, rootPath }));
+        expect(past.page.returned).toBe(0);
+        expect(past.more).toContain("past its end");
       });
     });
 

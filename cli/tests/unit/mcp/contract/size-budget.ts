@@ -23,23 +23,7 @@ export const COMPACT_BUDGET_BYTES = 15 * 1024;
  * `<tool> <label>`, and ` (compact)` after either for the detail: "compact" call. An entry whose
  * call comes in under budget fails the test, so the list only shrinks.
  */
-export const OVER_BUDGET: Record<string, { issue: number; why: string }> = {
-  // 1.8 MB: the whole markdown export is in the answer.
-  model_export: {
-    issue: 2539,
-    why: "returns the export inline, not as a file or pages"
-  },
-  // 54 KB: inOtherCheckouts and changesets list all 120 sibling plans, though two pairs overlap.
-  changeset_overlaps: {
-    issue: 2540,
-    why: "lists every sibling plan whole by default"
-  },
-  // 22 KB: 150 entries a page, by count.
-  "model_list (compact)": {
-    issue: 2543,
-    why: "the compact page is a count, not a size"
-  }
-};
+export const OVER_BUDGET: Record<string, { issue: number; why: string }> = {};
 
 /** What a path under the fixture's temp folder counts as when an answer is weighed. */
 export const SCRATCH_STAND_IN = "/tmp/dr-central-farm-XXXXXX";

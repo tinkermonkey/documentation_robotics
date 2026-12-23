@@ -651,11 +651,19 @@ describe("dr mcp model tools and resources", () => {
     expect(data.summary.errorCount).toBe(0);
   });
 
-  it("model_export produces markdown content via the shared export handlers", async () => {
+  it("model_export writes the export, from the shared export handlers, to a file and says where (#2539)", async () => {
     const result = await callTool("model_export", { format: "markdown" });
     const data = parseToolJSON(result);
-    expect(typeof data.content).toBe("string");
-    expect(data.content.length).toBeGreaterThan(0);
+    expect(data.content).toBeUndefined();
+    expect(data.file.path.endsWith(path.join(".dr", "exports", "markdown.md"))).toBe(true);
+    expect(existsSync(data.file.path)).toBe(true);
+    expect(data.file.bytes).toBeGreaterThan(0);
+    expect(data.file.lines).toBeGreaterThan(0);
+
+    // The same export, a page at a time through the call.
+    const paged = parseToolJSON(await callTool("model_export", { format: "markdown", offset: 0 }));
+    expect(typeof paged.content).toBe("string");
+    expect(paged.content.length).toBeGreaterThan(0);
   });
 
   it("model_reload reports a fresh summary of the current on-disk state", async () => {

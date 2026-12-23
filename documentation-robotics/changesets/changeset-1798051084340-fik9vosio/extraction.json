@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798051084340-fik9vosio",
+  "changesetName": "extract-72d5fee..25d8db6",
+  "gitHead": "25d8db68d2b87aea325568e01cbf5b7cb5616622",
+  "since": "72d5fee9",
+  "base": "72d5fee9589ed1b00bd0a8493e6a49ded4a5e7a5",
+  "layers": [
+    "application"
+  ],
+  "writtenAt": "2026-12-23T18:40:04.896Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.plans-in-overlaps",
+      "file": "cli/src/core/changeset-overlaps.ts",
+      "symbol": "plansInOverlaps",
+      "name": "plansInOverlaps",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.page-within-bytes",
+      "file": "cli/src/core/paging.ts",
+      "symbol": "pageWithinBytes",
+      "name": "pageWithinBytes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.write-export-file",
+      "file": "cli/src/mcp/tools/model-export.ts",
+      "symbol": "writeExportFile",
+      "name": "writeExportFile",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.compact-json::realizes::application.applicationservice.changeset-overlaps-handler",
+    "application.applicationfunction.get-error-message::realizes::application.applicationservice.changeset-overlaps-handler",
+    "application.applicationfunction.next-page-call::realizes::application.applicationservice.changeset-overlaps-handler",
+    "application.applicationfunction.next-page-call::realizes::application.applicationservice.model-export-handler",
+    "application.applicationfunction.page-of::realizes::application.applicationservice.changeset-overlaps-handler",
+    "application.applicationfunction.page-within-bytes::accesses::data-model.objectschema.page-args",
+    "application.applicationfunction.page-within-bytes::depends-on::application.applicationfunction.checked-page-args",
+    "application.applicationfunction.write-export-file::depends-on::application.applicationfunction.write-file",
+    "application.applicationfunction.write-lock-root::realizes::application.applicationservice.changeset-overlaps-handler"
+  ],
+  "suggestedDeletes": []
+}

@@ -113,6 +113,48 @@ export function pageOf<T>(all: readonly T[], args: PageArgs, defaultLimit: numbe
   };
 }
 
+/** What a default answer may weigh: it fits one tool result (0.24.0, the size-budget contract). */
+export const DEFAULT_ANSWER_BYTES = 40 * 1024;
+
+/** A page sized by bytes: the page, and whether the byte budget cut it shorter than `limit` or the list allowed. */
+export interface BytePage<T> {
+  items: T[];
+  page: Page;
+  /** The page holds fewer items than the list had left because the next one would pass the budget. */
+  byteLimited: boolean;
+}
+
+/**
+ * The page of `all` the arguments ask for, sized by bytes: from `offset`, as many items as weigh at
+ * most `budget` bytes together (`size` says what one weighs), and at least one, so reading on always
+ * moves on. A `limit` the caller gave is taken as given, never cut by the budget (the way a page
+ * size is read everywhere else: any size is accepted); without one, the page ends at the budget.
+ * `page` is as {@link pageOf}'s, so `nextOffset` names where the next page starts.
+ */
+export function pageWithinBytes<T>(
+  all: readonly T[],
+  args: PageArgs,
+  budget: number,
+  size: (item: T) => number
+): BytePage<T> {
+  const { offset: asked } = checkedPageArgs(args, 1);
+  const offset = Math.min(asked, all.length);
+  if (args.limit !== undefined) return { ...pageOf(all, args, args.limit), byteLimited: false };
+  let bytes = 0;
+  let end = offset;
+  while (end < all.length) {
+    const weight = size(all[end]);
+    if (end > offset && bytes + weight > budget) break;
+    bytes += weight;
+    end++;
+  }
+  return {
+    items: all.slice(offset, end),
+    page: { total: all.length, returned: end - offset, offset, ...(end < all.length ? { nextOffset: end } : {}) },
+    byteLimited: end < all.length,
+  };
+}
+
 /** The whole list as one page: for a caller that asked for everything. */
 export function wholePage<T>(all: readonly T[]): { items: T[]; page: Page } {
   return { items: [...all], page: { total: all.length, returned: all.length, offset: 0 } };

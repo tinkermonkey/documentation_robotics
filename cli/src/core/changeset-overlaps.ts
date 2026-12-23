@@ -480,6 +480,26 @@ function describeLink(
   };
 }
 
+/**
+ * The plans an overlaps answer is about: those in an overlap with another, and those that depend on
+ * another or are depended on (an ordering a landing has to keep). The rest are compared and found to
+ * touch nothing in common, so a compact answer counts them (#2540) instead of listing each.
+ */
+export function plansInOverlaps(report: OverlapReport): Set<string> {
+  const involved = new Set<string>();
+  for (const pair of report.pairs) for (const name of pair.changesets) involved.add(name);
+  const nameById = new Map(report.changesets.map((c) => [c.id, c.name]));
+  for (const c of report.changesets) {
+    if (!c.dependsOn?.length) continue;
+    involved.add(c.name);
+    for (const id of c.dependsOn) {
+      const name = nameById.get(id);
+      if (name) involved.add(name);
+    }
+  }
+  return involved;
+}
+
 export interface OverlapOptions {
   /** The most overlaps listed (default: all). A page size: counts are always whole. */
   limit?: number;

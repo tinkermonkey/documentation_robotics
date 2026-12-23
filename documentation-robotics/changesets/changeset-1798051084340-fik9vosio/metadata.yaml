@@ -1,0 +1,14 @@
+id: changeset-1798051084340-fik9vosio
+name: extract-72d5fee..25d8db6
+description: "As-built verification record of the PR that brings model_export, changeset_overlaps and model_list within their size budget (#2539, #2540, #2543)"
+created: 2026-12-23T18:38:04.408Z
+modified: 2026-12-23T18:40:52.416Z
+status: recorded
+baseSnapshot: v2:sha256:59de741089f121c4bc48f1d2b9a4aadf756af34702df2fcd9908402ec1ee1ccf
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798049327249-jgji25905
+scope:
+  since: 72d5fee9
+  codeCommit: 25d8db68d2b87aea325568e01cbf5b7cb5616622

@@ -1,0 +1,19 @@
+id: changeset-1798049327249-jgji25905
+name: 2539-2540-2543-answers-within-size-budget
+description: |-
+  Bring three over-budget answers inside their size budget (0.24.0, "Answers stay within their size budget", #2539, #2540, #2543); the size-budget contract test then needs no `OVER_BUDGET` entry for them.
+
+  **In scope:**
+  - `model_export` (#2539) writes the export to a file under `.dr/exports/` (or `out`) and answers with its path, size, line count and an outline; `offset`/`limit` read it through the tool a byte-sized page at a time, each page with an exact next call.
+  - `changeset_overlaps` (#2540) answers the overlaps and the plans they involve by default, counts the plans with no overlap and names the calls that list them; `detail: "full"` lists every plan.
+  - `model_list` (#2543) sizes a compact page by bytes (15 KB for `detail: "compact"`, 40 KB for the default's one-by-one listing), with an exact next-page call; an explicit `limit` and `full` work as before.
+  - `pageWithinBytes` in `core/paging.ts`: the one byte-sized page the three share.
+
+  **Done when:** the three calls are under budget on the large fixture, their `OVER_BUDGET` entries are gone, and the tests that expected 100-element compact pages or inline export content describe the new contract.
+created: 2026-12-23T18:08:47.338Z
+modified: 2026-12-23T18:40:52.382Z
+status: committed
+baseSnapshot: v2:sha256:d9a4166fff1ae03abf2240de14538fd7ee694e7a92c2351ca3a68d26e8d7b63a
+origin:
+  kind: plan
+purpose: plan

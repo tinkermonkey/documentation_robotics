@@ -623,7 +623,8 @@ describe("review of #2482: a live plan is never read as landed or lost", () => {
       ),
       { force: true }
     );
-    const result = parsed(await changesetOverlapsHandler({ rootPath: mine }));
+    // Plans that overlap nothing are counted in the default answer; detail full lists them (#2540).
+    const result = parsed(await changesetOverlapsHandler({ rootPath: mine, detail: "full" }));
     expect(result.siblingPlansNotRead.join("\n")).toContain("broken-plan-5");
     expect(result.inOtherCheckouts.map((p: any) => p.name)).toContain(
       "other-plan-6"

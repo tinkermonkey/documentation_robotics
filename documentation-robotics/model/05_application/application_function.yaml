@@ -25196,6 +25196,23 @@ application.applicationfunction.page-within-budget:
   metadata:
     created_at: 2026-12-03T17:55:39.962Z
     updated_at: 2026-12-03T17:55:39.962Z
+application.applicationfunction.page-within-bytes:
+  id: 978a5ed5-6564-472c-8702-7705a9832604
+  path: application.applicationfunction.page-within-bytes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pageWithinBytes
+  description: "The page of a list the arguments ask for, shortened when its items would weigh more than a byte budget: as many as fit (at least one), with the true total, the offset of the next page and whether the page was cut by size. An explicit limit is taken as given."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/paging.ts
+        symbol: pageWithinBytes
+  metadata:
+    created_at: 2026-12-23T18:08:56.910Z
+    updated_at: 2026-12-23T18:08:56.910Z
+    version: 1
 application.applicationfunction.paged-lists-describe:
   id: 382d24b0-cbb0-4b65-adb2-76848b5d2307
   path: application.applicationfunction.paged-lists-describe
@@ -26496,6 +26513,23 @@ application.applicationfunction.plan-to-proposal-document:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.plans-in-overlaps:
+  id: a3f399fe-9e8c-47d7-861c-8fd6d9623266
+  path: application.applicationfunction.plans-in-overlaps
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: plansInOverlaps
+  description: "Which plans changeset_overlaps lists by default: those in an overlap or a dependsOn, with the others counted and the calls that list them; detail full lists every plan."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-overlaps.ts
+        symbol: plansInOverlaps
+  metadata:
+    created_at: 2026-12-23T18:08:56.910Z
+    updated_at: 2026-12-23T18:37:32.244Z
     version: 1
 application.applicationfunction.plant-umlexporter-export:
   id: 5cb1693a-3cac-4593-a144-897e1b91a3e3
@@ -41964,6 +41998,23 @@ application.applicationfunction.write-experiment-list:
   metadata:
     created_at: 2026-12-13T16:17:38.026Z
     updated_at: 2026-12-13T16:17:38.026Z
+    version: 1
+application.applicationfunction.write-export-file:
+  id: c61b2c5f-42a0-48df-8911-7167f43b3e42
+  path: application.applicationfunction.write-export-file
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: writeExportFile
+  description: "Writes a model export to its file (.dr/exports/<format>.<ext> or the caller's out) and describes it: path, bytes, lines and an outline of the headings."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/model-export.ts
+        symbol: writeExportFile
+  metadata:
+    created_at: 2026-12-23T18:08:56.910Z
+    updated_at: 2026-12-23T18:08:56.910Z
     version: 1
 application.applicationfunction.write-extraction-summary:
   id: d25f1682-1cb1-4e4b-82ac-ee8a9b7ae055

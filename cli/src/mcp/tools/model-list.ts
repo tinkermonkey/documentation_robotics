@@ -5,7 +5,10 @@
  * Sized to fit one tool result by default (#1187): a compact entry per element (its id, name and
  * the start of its description) when the listing has `LIST_COMPACT_LIMIT` elements or fewer, and
  * counts by layer and type when it has more, so the default never grows with the model.
- * `detail: "full"` returns every element whole, as `Element.toJSON()` writes it.
+ * A compact page is sized by bytes (#2543): as many entries as keep the answer within 15 KB for
+ * `detail: "compact"` (40 KB for the default's listing), at least one, with the exact call for the
+ * next page; an explicit `limit` is taken as given. `detail: "full"` returns every element whole,
+ * as `Element.toJSON()` writes it, 30 a page.
  *
  * `orphans: true` keeps only the elements with no relationship and no cross-layer reference, in
  * the same forms, so the orphans of a layer or type can be read without the rest.
@@ -19,7 +22,7 @@ import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { baseArgument } from "../argument-vocabulary.js";
 import { detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { baseRead, modelView, orphanIds } from "./model-view.js";
-import { nextPageHint, pageOf, pagingFields } from "../../core/paging.js";
+import { COMPACT_ANSWER_BYTES, DEFAULT_ANSWER_BYTES, nextPageHint, pageOf, pageWithinBytes, pagingFields } from "../../core/paging.js";
 
 const inputSchema = {
   layer: z
@@ -35,13 +38,14 @@ const inputSchema = {
         "Combines with layer, type and detail."
     ),
   detail: detailField({ extra: ["summary"] }).describe(
-    "Omit for the default: compact when 150 elements or fewer match, summary when more do. " +
+    "Omit for the default: compact (a page of at most 40 KB) when 150 elements or fewer match, summary when more do. " +
       "summary: element counts by layer and type, no elements. compact: one entry per element with its id " +
-      "(layer.type.name), name and the first sentence of its description (160 characters at most), 150 a page. " +
+      "(layer.type.name), name and the first sentence of its description (160 characters at most), as many a page as keep the " +
+      "answer within 15 KB (limit takes any number). " +
       "full: every element whole (description, attributes, source reference, metadata), about 1 KB each, 30 a " +
       "page. A listing longer than a page says so and gives nextOffset."
   ),
-  ...pagingFields("elements of a compact or full listing", "150 compact, 30 full"),
+  ...pagingFields("elements of a compact or full listing", "as many as fit 15 KB compact (40 KB in the default listing), 30 full"),
   base: baseArgument(
     "List the committed model only, ignoring the active changeset: an element it adds is not listed and one it deletes still is " +
       "(a view line says so)."
@@ -52,10 +56,27 @@ const inputSchema = {
 export type ModelListArgs = z.infer<z.ZodObject<typeof inputSchema>>;
 
 /**
- * The most elements the default lists one by one (about 30 KB of compact entries). A listing of
- * more is summarized as counts unless the caller asks for `compact` or `full`.
+ * The most elements the default lists one by one. A listing of more is summarized as counts unless
+ * the caller asks for `compact` or `full`. A threshold, not a page: a compact page holds as many
+ * entries as fit its byte budget (compactPageBudget).
  */
 export const LIST_COMPACT_LIMIT = 150;
+
+/**
+ * What a compact page may weigh, entries and the answer around them: the 15 KB compact budget for
+ * `detail: "compact"`, the default answer's 40 KB for the default's one-by-one listing.
+ */
+function compactPageBudget(requested: ModelListArgs["detail"]): number {
+  return requested === "compact" ? COMPACT_ANSWER_BYTES : DEFAULT_ANSWER_BYTES;
+}
+
+/** What the answer around a page's entries weighs at most: the page, the more line, each layer's header. */
+const LISTING_ENVELOPE_BYTES = 1536;
+
+/** An entry's weight on the page: its line, its indentation and its comma. */
+function listedBytes(entry: CompactElement): number {
+  return Buffer.byteLength(JSON.stringify(entry), "utf-8") + 12;
+}
 
 /** The default page of a full listing: about 35 KB of whole elements. */
 export const LIST_FULL_LIMIT = 30;
@@ -131,8 +152,8 @@ function summaryMore(total: number, byDefault: boolean, orphans: boolean): strin
     ? `${total} ${noun} match, more than the ${LIST_COMPACT_LIMIT} the default lists one by one, so these are counts by layer and type. `
     : `Summary: ${orphans ? "orphaned element" : "element"} counts by layer and type. `;
   return (
-    `${why}Pass layer or type to list fewer elements, or detail: "compact" to list them ${LIST_COMPACT_LIMIT} a page ` +
-    "(about 200 characters an element; limit and offset page through them all)."
+    `${why}Pass layer or type to list fewer elements, or detail: "compact" to list them, a page of 15 KB at a time ` +
+    "(about 200 characters an element; each page names the call for the next)."
   );
 }
 
@@ -185,8 +206,17 @@ export async function modelListHandler(args: ModelListArgs): Promise<CallToolRes
     // A listing is one list across the layers, paged in layer order. Each layer's count is its
     // total, whatever part of it is on this page; a layer with nothing on the page is left out.
     const all = groups.flatMap((g) => g.elements.map((element) => ({ layer: g.layer, element })));
-    const { items, page } = pageOf(all, { limit: args.limit, offset: args.offset }, detail === "full" ? LIST_FULL_LIMIT : LIST_COMPACT_LIMIT);
-    const next = nextPageHint("model_list", orphaned ? "orphaned elements" : "elements", page);
+    // The compact form's page is sized by bytes, the full form's by count (whole elements are about 1 KB each).
+    const { items, page } =
+      detail === "full"
+        ? pageOf(all, { limit: args.limit, offset: args.offset }, LIST_FULL_LIMIT)
+        : pageWithinBytes(
+            all,
+            { limit: args.limit, offset: args.offset },
+            compactPageBudget(args.detail) - LISTING_ENVELOPE_BYTES - groups.length * 64,
+            (item) => listedBytes(compactElement(item.element))
+          );
+    const next = nextPageHint("model_list", orphaned ? "orphaned elements" : "elements", page, { ...args });
     const onPage = (layer: string): Element[] => items.filter((item) => item.layer === layer).map((item) => item.element);
     const listed = groups
       .map((g) => ({ layer: g.layer, count: g.elements.length, elements: onPage(g.layer) }))
@@ -200,7 +230,8 @@ export async function modelListHandler(args: ModelListArgs): Promise<CallToolRes
     }
 
     const layers = listed.map((g) => ({ ...g, elements: g.elements.map(compactElement) }));
-    const more = next ? `${next} Each layer's count is its total. ${COMPACT_MORE}` : COMPACT_MORE;
+    const sized = next ? `${next} A page holds as many entries as keep the answer within ${compactPageBudget(args.detail) / 1024} KB (limit takes any number).` : "";
+    const more = next ? `${sized} Each layer's count is its total. ${COMPACT_MORE}` : COMPACT_MORE;
     return jsonResult(
       args.layer ? { detail, ...only, ...viewed, ...layers[0], page, more } : { detail, ...only, ...viewed, totalElements: total, layers, page, more },
       { compact: true, lineWidth: LISTING_LINE_WIDTH }
@@ -214,7 +245,7 @@ export const modelListTool: McpToolDefinition<typeof inputSchema> = {
     "List the elements in the architecture model, grouped by layer, optionally scoped to a layer and/or element " +
     "type. The default fits one result: a compact listing (one line per element with its id, name and the first " +
     "sentence of its description) when 150 elements or fewer match, and counts by layer and type when more do; " +
-    'narrow with layer or type, or pass detail: "compact" to list them 150 a page. orphans: true lists only the ' +
+    'narrow with layer or type, or pass detail: "compact" to list them, as many a page as fit 15 KB. orphans: true lists only the ' +
     'elements with no relationship at all, in the same forms. detail: "full" returns elements whole (description, ' +
     "attributes, source reference, metadata; about 1 KB each), 30 a page. A listing is paged, never cut off: " +
     "limit and offset, with page.total the true count and page.nextOffset the next page; counts are always of " +

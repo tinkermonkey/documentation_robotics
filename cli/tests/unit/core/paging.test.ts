@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from "bun:test";
-import { checkedPageArgs, listsPager, nextPageCall, nextPageHint, pageOf, pagingFields, wholePage } from "../../../src/core/paging.js";
+import { checkedPageArgs, listsPager, nextPageCall, nextPageHint, pageOf, pageWithinBytes, pagingFields, wholePage } from "../../../src/core/paging.js";
 
 const numbers = (n: number) => Array.from({ length: n }, (_, i) => i);
 
@@ -174,6 +174,55 @@ describe("nextPageHint with the caller's arguments", () => {
       '10 of 25 results returned (from 0); 15 more: next page: model_search {"query":"x","limit":10,"offset":10}.'
     );
     expect(nextPageHint("model_search", "results", pageOf(numbers(5), {}, 10).page, { query: "x" })).toBeUndefined();
+  });
+});
+
+describe("pageWithinBytes", () => {
+  const weigh = (n: number) => n * 10;
+
+  it("holds as many items as fit the budget, with where the next page starts", () => {
+    const { items, page, byteLimited } = pageWithinBytes(numbers(10), {}, 35, weigh);
+    // 0 + 10 + 20 = 30 bytes; 3 more would pass 35.
+    expect(items).toEqual([0, 1, 2]);
+    expect(page).toEqual({ total: 10, returned: 3, offset: 0, nextOffset: 3 });
+    expect(byteLimited).toBe(true);
+  });
+
+  it("holds at least one item, however heavy, so reading on always moves on", () => {
+    const { items, page } = pageWithinBytes([500, 600], {}, 10, (n) => n);
+    expect(items).toEqual([500]);
+    expect(page).toEqual({ total: 2, returned: 1, offset: 0, nextOffset: 1 });
+    expect(pageWithinBytes([500, 600], { offset: 1 }, 10, (n) => n).page).toEqual({ total: 2, returned: 1, offset: 1 });
+  });
+
+  it("is the whole list, not byte-limited, when it fits the budget", () => {
+    const { items, page, byteLimited } = pageWithinBytes(numbers(4), {}, 1000, weigh);
+    expect(items).toEqual(numbers(4));
+    expect(page).toEqual({ total: 4, returned: 4, offset: 0 });
+    expect(byteLimited).toBe(false);
+  });
+
+  it("takes a limit the caller gave as given, whatever it weighs", () => {
+    const { items, page, byteLimited } = pageWithinBytes(numbers(10), { limit: 8 }, 35, weigh);
+    expect(items).toEqual(numbers(8));
+    expect(page).toEqual({ total: 10, returned: 8, offset: 0, nextOffset: 8 });
+    expect(byteLimited).toBe(false);
+  });
+
+  it("pages every item once, and an offset past the end is an empty last page", () => {
+    const seen: number[] = [];
+    let offset: number | undefined = 0;
+    while (offset !== undefined) {
+      const { items, page } = pageWithinBytes(numbers(40), { offset }, 100, (n) => 7 + (n % 5) * 9);
+      seen.push(...items);
+      offset = page.nextOffset;
+    }
+    expect(seen).toEqual(numbers(40));
+    expect(pageWithinBytes(numbers(3), { offset: 9 }, 100, weigh).page).toEqual({ total: 3, returned: 0, offset: 3 });
+  });
+
+  it("refuses an offset that is not a whole number of at least 0", () => {
+    expect(() => pageWithinBytes(numbers(3), { offset: -1 }, 100, weigh)).toThrow(RangeError);
   });
 });
 
