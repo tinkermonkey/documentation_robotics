@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from "bun:test";
-import { findApiClientCandidates, readApiDescription } from "../../../src/analyzers/cards/api-client-candidates.js";
+import { CODE, COMMENT, STRING, findApiClientCandidates, maskCommentsAndStrings, readApiDescription } from "../../../src/analyzers/cards/api-client-candidates.js";
 import type { StoreSources } from "../../../src/analyzers/cards/store-candidates.js";
 
 function sources(files: Record<string, string>): StoreSources {
@@ -157,5 +157,73 @@ describe("findApiClientCandidates", () => {
   it("lists source files it could not read", () => {
     const { notRead } = findApiClientCandidates({ files: ["a.ts", "b.ts"], read: (f) => (f === "a.ts" ? "x" : undefined) }, undefined);
     expect(notRead).toEqual(["b.ts"]);
+  });
+});
+
+describe("an env read in a comment or a string is not a use of the variable (#2477)", () => {
+  const vars = (files: Record<string, string>) =>
+    findApiClientCandidates(sources(files), undefined)
+      .candidates.filter((c) => c.basedOn === "base-url-variable")
+      .map((c) => c.where)
+      .sort();
+
+  it("skips the doc comment above the pattern, as the analyzer's own source has it", () => {
+    const own = [
+      "/** A base URL read from the environment: `process.env.API_URL`, `import.meta.env.VITE_API_URL`, `os.environ[\"X_URL\"]`. */",
+      "const BASE_URL_ENV = /\\bprocess\\.env\\.(X)/g;",
+    ].join("\n");
+    expect(vars({ "src/analyzer.ts": own })).toEqual([]);
+  });
+
+  it("skips block comments over several lines, trailing line comments, and Python comments and docstrings", () => {
+    expect(vars({ "src/a.ts": "/*\n * Set process.env.API_URL to the server.\n */\nconst x = 1; // was process.env.OLD_URL\n" })).toEqual([]);
+    expect(vars({ "svc/a.py": 'x = 1  # os.environ["OLD_URL"]\n"""Reads os.environ["DOC_URL"]."""\n' })).toEqual([]);
+  });
+
+  it("skips a string that mentions a read, and an error message that tells the reader what to set", () => {
+    expect(vars({ "src/a.ts": 'throw new Error("set process.env.API_URL first");\nconst h = \'see import.meta.env.VITE_API_URL\';\n' })).toEqual([]);
+  });
+
+  it("still reads a real read, in code, in a template literal's ${...}, and in a Python subscript", () => {
+    const real = vars({
+      "src/a.ts": "/** docs mention process.env.DOC_URL */\nconst a = process.env.API_URL;\nconst b = `${process.env.TPL_URL}/x`;\nconst c = import.meta.env.VITE_API_URL; // and a comment\n",
+      "svc/a.py": 'import os\nu = os.environ["PY_URL"]\n',
+    });
+    expect(vars({ "src/a.ts": "const a = process.env.API_URL;" })).toEqual(["API_URL"]);
+    expect(real).toEqual(["API_URL", "PY_URL", "TPL_URL", "VITE_API_URL"]);
+  });
+
+  it("does not take a URL call written in a comment for a call", () => {
+    const calls = (text: string) => findApiClientCandidates(sources({ "src/a.ts": text }), undefined).candidates.map((c) => c.where);
+    expect(calls('/* fetch("https://api.example.org/x") */\nconst y = 1;')).toEqual([]);
+    expect(calls('fetch("https://api.stripe.com/v1/x"); // not fetch("https://other.stripe.org/y")')).toEqual(["api.stripe.com"]);
+  });
+});
+
+describe("maskCommentsAndStrings", () => {
+  const kinds = (text: string, file = "a.ts") => {
+    const mask = maskCommentsAndStrings(text, file);
+    return (needle: string) => mask[text.indexOf(needle)];
+  };
+
+  it("marks each character as code, comment or string literal", () => {
+    const at = kinds('const a = "str"; // note\n/* block */ code');
+    expect([at("const"), at("str"), at("note"), at("block"), at("code")]).toEqual([CODE, STRING, COMMENT, COMMENT, CODE]);
+  });
+
+  it("reads a template literal's interpolation as code, and an escaped quote as part of the string", () => {
+    const at = kinds('`a ${b("x")} c` + "q\\"r" + z');
+    expect([at("a "), at("b("), at('"x'), at(" c"), at("q"), at("r"), at("z")]).toEqual([STRING, CODE, STRING, STRING, STRING, STRING, CODE]);
+  });
+
+  it("ends a string at its line's end, so a stray quote in a regex marks only that line", () => {
+    const at = kinds("const re = /['`]/; // x\nconst after = 1;");
+    expect(at("after")).toBe(CODE);
+  });
+
+  it("reads # as a comment in Python, Ruby and shell and not in TypeScript, and a Rust lifetime is not a string", () => {
+    expect(kinds("x = 1 # c", "a.py")("c")).toBe(COMMENT);
+    expect(kinds("class A { #priv = 1 }")("priv")).toBe(CODE);
+    expect(kinds("fn f<'a>(x: &'a str) -> env::var(\"A_URL\")", "a.rs")("env::var")).toBe(CODE);
   });
 });
