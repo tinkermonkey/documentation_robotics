@@ -67,7 +67,7 @@ describe("recorded changesets", () => {
 
   it("project_status doesn't count a recorded record as staged work, and counts it apart", async () => {
     const { record, older } = await landedPlan();
-    const status = ok(await projectStatusHandler({ rootPath }));
+    const status = ok(await projectStatusHandler({ rootPath, detail: "full" }));
     expect(status.changesets).toMatchObject({ stagedTotal: 1, committed: 1, recorded: 1 });
     expect(status.changesets.staged.map((c: any) => c.id)).toEqual([older.id]);
     expect(JSON.stringify(status.nextStep)).not.toContain(record.id!);

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798037022804-k5e7gigzd",
+  "changesetName": "extract-2109-review-fixes-as-built",
+  "gitHead": "a680b7a0ad07227f3bf168c803fa8a2db76b69df",
+  "since": "origin/main",
+  "base": "a4490c96dc231539b81c46773266d5853ae9e58c",
+  "layers": null,
+  "writtenAt": "2026-12-23T14:43:45.807Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.dr-project-status-detail-or-sections-with-list-is-refused-in-the-clis-own-words-and-the-compact-466063c6",
+      "file": "cli/tests/integration/project-status-cli.test.ts",
+      "symbol": "dr project status > --detail or --sections with --list is refused in the CLI's own words, and the compact answer names the CLI options (#2109)",
+      "name": "dr project status > --detail or --sections with --list is refused in the CLI's own words, and the compact answer names the CLI options (#2109)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.sibling-plan-fields-a-short-deduplicated-list-1617-keeps-a-record-that-matched-this-plan-and-adds-aaa49801",
+    "testing.testcasesketch.sibling-plan-fields-a-short-deduplicated-list-1617-names-a-plan-once-with-every-checkout-that-holds-684de208"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.shorten-sections::accesses::data-model.schemadefinition.status-list",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::data-model.objectschema.project-status-args"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.sibling-plan-fields-a-short-deduplicated-list-1617-keeps-a-record-that-matched-this-plan-and-adds-aaa49801",
+    "testing.testcasesketch.sibling-plan-fields-a-short-deduplicated-list-1617-names-a-plan-once-with-every-checkout-that-holds-684de208"
+  ]
+}

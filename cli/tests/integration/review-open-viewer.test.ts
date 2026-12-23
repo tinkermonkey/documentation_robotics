@@ -105,7 +105,7 @@ describe.skipIf(!ready).serial("review_open and project_status on a real central
   });
 
   it("project_status says no central process runs and starts none", async () => {
-    const s: any = await projectStatus({ rootPath: project });
+    const s: any = await projectStatus({ rootPath: project, detail: "full" });
     expect(s.checkout.status).toBe("unregistered");
     expect(s.viewer.status).toBe("none");
     expect(await readServerRecord(farmRoot, env)).toBeNull();
@@ -149,7 +149,7 @@ describe.skipIf(!ready).serial("review_open and project_status on a real central
       expect(body).not.toContain(other);
     }
 
-    const s: any = await projectStatus({ rootPath: worktree });
+    const s: any = await projectStatus({ rootPath: worktree, detail: "full" });
     expect(s.project).toMatchObject({ name: "project", checkout: "feature-x" });
     expect(s.checkout.otherCheckouts.map((c: any) => c.key)).toEqual(["main"]);
     expect(s.checkout.otherCheckouts[0]).toMatchObject({ activeChangeset: onMain.id, stagedChangesets: 1 });

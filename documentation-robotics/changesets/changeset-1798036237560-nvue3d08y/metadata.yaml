@@ -1,0 +1,14 @@
+id: changeset-1798036237560-nvue3d08y
+name: extract-2109-2256-as-built
+description: "As-built record of PR for #2109 and #2256 (project_status compact by default, spec.cli removed), verifying the plan."
+created: 2026-12-23T14:30:37.614Z
+modified: 2026-12-23T14:32:59.673Z
+status: recorded
+baseSnapshot: v2:sha256:e4d5622c58d7fbb7e3a2d85dc162f484169f6fc7441a2c314a4008a0b6926723
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798033832899-icbzzxhkj
+scope:
+  since: 6a8a878b
+  codeCommit: 57cbd33cb2dbcbc1ad02d27eaaf5894f56345ce8

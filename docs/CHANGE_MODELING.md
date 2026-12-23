@@ -428,25 +428,31 @@ It reads local files and git only. It makes no network call and never starts the
 Each section comes from its own collector (`cli/src/mcp/tools/project-status-collectors.ts`); one
 that fails reports `status: "error"` and the others still answer.
 
-The status opens every session, so its lists show their first entries by default: 10 staged
-changesets, 5 changed source files with 3 elements each (`changedSourceSummary` and
-`uncommittedSourceSummary` count every changed file per folder, the first five folders by file
-count with `folderCount`, and the elements that reference them per layer), 5 unreferenced files, the 5 latest
-changesets landed since the last as-built landing, 15 files changed since the index, and 3
-overlapping changes per drifted changeset. These are defaults, not cut-offs. Each shortened list
-has its true count beside it (`stagedTotal`, `referencedFilesChanged`,
-`referencedFilesUncommitted`, `unreferenced.files`, `landedSince.count`,
+The status opens every session, so it answers compact by default (#2109): every list is counted,
+not listed. Each section that holds lists says how many under `pages` (`total`, `returned: 0`,
+`offset`, `nextOffset`; `pages.<list>.total` is the one name for a list's true count in every
+section) and a `more` string naming the call for each. The other counts stay (`stagedTotal`,
+`referencedFilesChanged`, `referencedFilesUncommitted`, `unreferenced.files`, `landedSince.count`,
 `changedSinceIndexCount`, `uncommittedEditsCount`, `elementCount`, `overlapping.elements` and
-`.relationships`) and, when it is shortened, its page under the section's `pages` (`total`, `returned`, `offset`,
-`nextOffset`; `pages.<list>.total` is the one name for a list's true count in every section) and
-a `more` string naming the call that returns the rest of each. `project_status` with
-`list` returns any of them in full: `stagedChangesets`, `changedSourceFiles`,
-`uncommittedSourceFiles`, `unreferencedFiles`, `landedSince`, `changedSinceIndex` or
-`uncommittedEdits`, paged with `limit` (default 50, no upper bound) and `offset`. The answer is
-`items` and `page: {total, returned, offset, nextOffset}`, the shape every paged dr tool uses,
-with `nextOffset` absent on the last page. A changeset's overlapping changes are
-listed by `changeset_brief` with `sections: ["drift"]`. Every status, count and `nextStep` is
-computed over the whole lists before anything is shortened.
+`.relationships`), and so do the per-folder and per-layer counts of `changedSourceSummary` and
+`uncommittedSourceSummary`; the prose a count makes redundant (`codeDrift.rule`,
+`changesets.staleNext`, the names of `coveredByVerifiedPlans`) is left out. A list with no entries
+is `[]`; a counted one is `[]` with its count beside it, never "none". `detail: "full"` shows each
+list's first entries instead: 10 staged changesets, 5 changed source files with 3 elements each,
+5 unreferenced files, the 5 latest changesets landed since the last as-built landing, 15 files
+changed since the index, 10 other checkouts, 10 plans staged in them, and 3 overlapping changes per
+drifted changeset. `sections` (`checkout`, `model`, `spec`, `server`, `changesets`, `codeIndex`,
+`codeDrift`, `indexing`, `viewer`, `tier1`) returns only the sections named, in full unless `detail`
+says compact, with `project` and `nextStep`; `sectionsLeftOut` names the rest. These are defaults,
+not cut-offs. `project_status` with `list` returns any list in full: `stagedChangesets`,
+`changedSourceFiles`, `uncommittedSourceFiles`, `unreferencedFiles`, `landedSince`,
+`changedSinceIndex`, `uncommittedEdits`, `otherCheckouts`, `siblingPlans` or `siblingPlansNotRead`,
+paged with `limit` (default 50, no upper bound) and `offset`. The answer is `items` and
+`page: {total, returned, offset, nextOffset}`, the shape every paged dr tool uses, with
+`nextOffset` absent on the last page. `list` takes neither `detail` nor `sections`. A changeset's
+overlapping changes are listed by `changeset_brief` with `sections: ["drift"]`. Every status, count
+and `nextStep` is computed over the whole lists before anything is shortened, so they are the same
+in every detail.
 
 `task` says what the session is for, so `nextStep` fits it (#1301): `plan` (planning or building
 a change), `review` (reviewing a plan, such as a PR's) or `reconcile` (catching the model up with
@@ -521,10 +527,10 @@ says how to ask for the other.
   one it left, `indexing` says so (`supersededBy`, with a `note`): the failure is past.
 - `codeDrift`: the commit drift is counted from (`countedFrom`), the commits since that changed
   code, and the files changed since that elements reference as source files, committed or not
-  (`referencedFilesChanged`, the first of them in `changedSourceFiles`). `countedFrom` is the code
+  (`referencedFilesChanged`, the first of them in `changedSourceFiles` with `detail: "full"`). `countedFrom` is the code
   commit the last as-built landing's extraction read (`reconciledBy.codeCommit`) when the
   repository has it, so code that merged between the extraction and the model's own commit
-  (`modelCommit`) counts; `rule` says which rule applies in a sentence. Changed files that no
+  (`modelCommit`) counts; `rule` (with `detail: "full"`) says which rule applies in a sentence. Changed files that no
   element references can't show as drift: `unreferenced` counts them, the source files and the new
   ones among them; source files `.cbmignore` leaves out of the index are counted apart (`cbmignored`)
   and are in neither source-file count. `landedSince` names the changesets landed after the as-built landing, none of
@@ -534,7 +540,7 @@ says how to ask for the other.
   from the later baseline and `unknown` otherwise: never `in-step`. Both carry `incompleteHistory`
   (which case), and `nextStep` then sends the catch-up to `codebase_extract` with no `since`,
   because a `since` run from a baseline that is too late would leave the earlier code unchecked. Files committed between the extraction's commit and the model's count as changed,
-  including any the extraction read before they were committed; `rule` says so. Only an as-built landing
+  including any the extraction read before they were committed; `rule` says so (with `detail: "full"`). Only an as-built landing
   reconciles the model with the code: a bootstrap, or a keep-as-built changeset staged by
   `codebase_extract` (see [Which landings reconcile](#which-landings-reconcile-the-model-with-the-code)).
   `modelCommit` is the commit that brought in the manifest's current `reconciled` stamp

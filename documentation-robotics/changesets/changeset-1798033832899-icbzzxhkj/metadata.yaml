@@ -1,0 +1,10 @@
+id: changeset-1798033832899-icbzzxhkj
+name: project-status-compact-and-spec-cli-removed
+description: "project_status answers compact by default on a repo with a model (counts plus the list call; detail full and sections for more) and the deprecated spec.cli alias is removed (#2109, #2256)."
+created: 2026-12-23T13:50:32.962Z
+modified: 2026-12-23T14:32:59.635Z
+status: committed
+baseSnapshot: v2:sha256:e4d5622c58d7fbb7e3a2d85dc162f484169f6fc7441a2c314a4008a0b6926723
+origin:
+  kind: plan
+purpose: plan
