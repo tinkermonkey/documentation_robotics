@@ -1,0 +1,14 @@
+id: changeset-1798050949679-z9vekmoql
+name: extract-compact-within-budget-as-built
+description: "As-built record of the codebase_extract compact-budget and stale-index build (#2536, #2542, #2538), verifying the plan extract-compact-within-budget."
+created: 2026-12-23T18:35:49.740Z
+modified: 2026-12-23T18:39:34.532Z
+status: recorded
+baseSnapshot: v2:sha256:59de741089f121c4bc48f1d2b9a4aadf756af34702df2fcd9908402ec1ee1ccf
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798049432172-qh95yhr5u
+scope:
+  since: origin/main
+  codeCommit: 44e6b949508906783b65babd0416828fe4564199

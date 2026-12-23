@@ -28971,6 +28971,23 @@ application.applicationfunction.read-worktree-snapshot:
     created_at: 2026-11-20T15:06:30.044Z
     updated_at: 2026-11-20T15:06:30.044Z
     version: 1
+application.applicationfunction.reads-record-only:
+  id: db8259bc-62cb-4e32-995b-7a7eea348f69
+  path: application.applicationfunction.reads-record-only
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readsRecordOnly
+  description: Whether a codebase_extract call only reads the last run's record (a list, or a later page) and so answers on a stale index, with a stale block naming the exact run call that reads the code as it is now, instead of refusing (#2538).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: readsRecordOnly
+  metadata:
+    created_at: 2026-12-23T18:10:41.631Z
+    updated_at: 2026-12-23T18:10:41.631Z
+    version: 1
 application.applicationfunction.reason-parts:
   id: 6c8971ff-9d5b-4a21-876d-fffe11cc3d64
   path: application.applicationfunction.reason-parts
@@ -34133,6 +34150,23 @@ application.applicationfunction.shared-candidate-lists:
   metadata:
     created_at: 2026-11-25T16:10:29.154Z
     updated_at: 2026-11-25T16:10:29.154Z
+    version: 1
+application.applicationfunction.shared-card-fields:
+  id: c8149f79-d8c4-4652-801a-434d5f9ac0f7
+  path: application.applicationfunction.shared-card-fields
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sharedCardFields
+  description: "A compact page of codebase_extract cards with what repeats from card to card said once (#2542): each file's sameFile elements (sameFileElements, by file), a rule's suggestion source and evidence (suggestionRules, by rule) and a label default hint (hints, by hintFrom). Lossless: each card keeps the key that names the shared value."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: sharedCardFields
+  metadata:
+    created_at: 2026-12-23T18:10:41.631Z
+    updated_at: 2026-12-23T18:10:41.631Z
     version: 1
 application.applicationfunction.shared-helper-groups:
   id: e04edb55-242e-4a06-8c12-6f339eb6e2f5
@@ -39390,7 +39424,7 @@ application.applicationfunction.undecided-section:
   type: applicationfunction
   layer_id: application
   name: undecidedSection
-  description: "The undecided section of a codebase_extract answer: the page of cards, how it was fitted to the size limit, and how to read on."
+  description: "The undecided section of a codebase_extract answer: the page of cards, how it was fitted to the size limit (28 KB, or 15 KB for a compact view), and how to read on. At compact detail what repeats from card to card is said once per page (sharedCardFields)."
   source_reference:
     provenance: extracted
     locations:
@@ -39398,8 +39432,8 @@ application.applicationfunction.undecided-section:
         symbol: undecidedSection
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-01T21:03:01.112Z
-    version: 1
+    updated_at: 2026-12-23T18:39:28.300Z
+    version: 2
 application.applicationfunction.undeclared-targets-warning:
   id: 48f76a93-9e04-44dc-9d93-0a2c12c977f8
   path: application.applicationfunction.undeclared-targets-warning
@@ -41261,7 +41295,7 @@ application.applicationfunction.why-not-indexed-first:
   type: applicationfunction
   layer_id: application
   name: whyNotIndexedFirst
-  description: "What a refused call is told about indexing (#1867, #1879): autoIndex is on by default, but a run and a first-page view index first, so a later page, list, preview or reject-only call that finds the index stale says why it didn't, and that a run or a view (page 1) does."
+  description: "What a refused call is told about indexing (#1867, #1879, #2538): a preview or reject-only call (and autoIndex: false) does not index first, so a stale index refuses it; the hint names the exact call that indexes and re-runs, with the call's own changeset, since and layers. A list or later page is not refused: it reads the record (readsRecordOnly)."
   source_reference:
     provenance: extracted
     locations:
@@ -41269,8 +41303,8 @@ application.applicationfunction.why-not-indexed-first:
         symbol: whyNotIndexedFirst
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
+    updated_at: 2026-12-23T18:39:28.300Z
+    version: 2
 application.applicationfunction.wilson:
   id: 23fe47d2-b86a-4f5b-8964-bc1232de2328
   path: application.applicationfunction.wilson

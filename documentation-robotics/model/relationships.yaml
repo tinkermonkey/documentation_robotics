@@ -34570,6 +34570,17 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.reads-record-only
+  target: data-model.objectschema.codebase-extract-args
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.reads-record-only
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.reason-pattern
   target: application.applicationfunction.reason-parts
   predicate: depends-on
@@ -39555,6 +39566,17 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.shared-candidate-lists
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.shared-card-fields
+  target: data-model.objectschema.undecided-card
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.shared-card-fields
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
@@ -44678,6 +44700,11 @@
   category: structural
 - source: application.applicationfunction.undecided-section
   target: application.applicationfunction.shared-candidate-lists
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.undecided-section
+  target: application.applicationfunction.shared-card-fields
   predicate: depends-on
   layer: application
   category: structural
@@ -67903,6 +67930,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-calls-that-dont-extract-never-index-first-review-a-page-or-list-on-a-stale-index-26cbcf84
+  target: application.applicationfunction.require-fresh-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-calls-that-dont-extract-never-index-first-review-decide-with-view-is-a-run-it-bdf18da1
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
@@ -70850,6 +70883,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-layers-filter-that-hides-every-symbol-says-the-answer-cf49bc77
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-read-json-stringifyread-that-names-the-waiting-runs-8dd4d1e5
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
@@ -74973,6 +75012,18 @@
   category: structural
 - source: testing.testcasesketch.compact-verify-report-shows-the-first-candidate-files-of-an-unreferenced-planned-add-on-its-line-a5155be7
   target: application.applicationfunction.compact-verify-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.compact-view-of-a-large-since-range-fits-15-kb-with-shared-card-fields
+  target: application.applicationfunction.shared-card-fields
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.compact-view-of-a-large-since-range-fits-15-kb-with-shared-card-fields
+  target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -83029,6 +83080,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.first-run-with-no-changeset-names-the-exact-call-that-makes-it
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.flagged-gaps-changeset-brief-shows-an-open-flag-and-clears-it-when-the-link-appears
   target: application.applicationservice.gap-accept-handler
   predicate: tests
@@ -86319,6 +86376,18 @@
   category: structural
 - source: testing.testcasesketch.legacy-viewer-reason-gives-the-start-up-sweeps-reason-for-keeping-a-viewer-or-unused-when-the-next-41de6977
   target: application.applicationfunction.legacy-viewer-reason
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.list-call-after-a-new-commit-reads-the-record-and-names-the-run-call
+  target: application.applicationfunction.reads-record-only
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.list-call-after-a-new-commit-reads-the-record-and-names-the-run-call
+  target: application.applicationfunction.why-not-indexed-first
   predicate: tests
   layer: testing
   targetLayer: application
@@ -98217,6 +98286,24 @@
   category: structural
 - source: testing.testcasesketch.server-record-paths-lives-at-servers-farm-hash-json-and-token-under-the-state-dir
   target: application.applicationfunction.server-token-path
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-a-card-1f093927
+  target: application.applicationfunction.shared-card-fields
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-a-hint-b82c6baa
+  target: application.applicationfunction.shared-card-fields
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-cards-fd69c5d0
+  target: application.applicationfunction.shared-card-fields
   predicate: tests
   layer: testing
   targetLayer: application
