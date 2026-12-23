@@ -2486,6 +2486,8 @@ function budgetError(o: {
   runLayers?: string[];
   /** What the failed call already narrowed by: not offered again. */
   used?: { forAdded?: boolean; files?: boolean };
+  /** The range's detect_changes read finished before the budget ran out: its result is cached, so the same call doesn't ask the analyzer again (#2397). */
+  detectKept?: { symbols: number };
 }): CLIError {
   const call = (extra: string) => `codebase_extract with ${[o.changeset ? `changeset: "${o.changeset}"` : "", extra].filter(Boolean).join(", ")}`;
   const options: string[] = [];
@@ -2505,10 +2507,18 @@ function budgetError(o: {
     options.push(`${call(`since: "<a nearer ref>"`)} for a shorter range`);
   }
   return new CLIError(
-    `codebase_extract ran past its ${o.seconds} s budget ${o.gotThrough}; no card or change was staged (a reject or decide item you sent may already be recorded). It was reading ${o.scope}.`,
+    `codebase_extract ran past its ${o.seconds} s budget ${o.gotThrough}; no card or change was staged (a reject or decide item you sent may already be recorded). It was reading ${o.scope}.` +
+      (o.detectKept
+        ? ` Its detect_changes read (${o.detectKept.symbols} changed symbol(s)) finished and is kept for this range, HEAD and index: the same call reads it from the cache and spends the whole budget on the rest.`
+        : ""),
     ErrorCategory.USER,
     [`${NARROW}. Exact calls: ${options.join("; or ")}`]
   );
+}
+
+/** What budgetError says of a detect_changes read that finished: its result is cached (#2397). */
+function detectKeptOf(detection: ChangeDetection | null): { detectKept?: { symbols: number } } {
+  return detection?.method === "detect_changes" ? { detectKept: { symbols: detection.seeds?.size ?? 0 } } : {};
 }
 
 function sameLayers(a: string[] | null, b: string[] | null): boolean {
@@ -4959,7 +4969,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           ...crossLastRun.warnings,
         ];
         if (Date.now() > deadline) {
-          throw budgetError({ seconds: Math.round((deadline - startedAt) / 1000), gotThrough: `before reading the symbols (${ranStages.join("; ")})`, scope: scopeText(), changeset: changeset?.name ?? args.changeset, rerun: holdsRun, since, layers, runLayers: recordLayers, used: { forAdded: args.forAdded === true, files: !!args.files?.length } });
+          throw budgetError({ seconds: Math.round((deadline - startedAt) / 1000), gotThrough: `before reading the symbols (${ranStages.join("; ")})`, scope: scopeText(), changeset: changeset?.name ?? args.changeset, rerun: holdsRun, since, layers, runLayers: recordLayers, used: { forAdded: args.forAdded === true, files: !!args.files?.length }, ...detectKeptOf(detection) });
         }
         let extraction: ExtractionGraph;
         try {
@@ -4984,6 +4994,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               layers,
               runLayers: recordLayers,
               used: { forAdded: args.forAdded === true, files: !!args.files?.length },
+              ...detectKeptOf(detection),
             });
           }
           throw error;

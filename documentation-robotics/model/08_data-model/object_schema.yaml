@@ -3038,7 +3038,7 @@ data-model.objectschema.central-health:
   type: objectschema
   layer_id: data-model
   name: CentralHealth
-  description: "`GET /health` on the central process. Unauthenticated: status and version only, unless the token is sent."
+  description: "`GET /health` on the central process. Unauthenticated: status and version only, unless the token is sent; with the token it also lists the MCP tool calls running now (`toolCalls`, longest first), which the dr mcp bridge reads to say whether a process that did not answer initialize is busy (#2397)."
   attributes:
     type: object
   source_reference:
@@ -3048,8 +3048,8 @@ data-model.objectschema.central-health:
         symbol: CentralHealth
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-23T15:15:29.236Z
+    version: 2
 data-model.objectschema.central-idle-options:
   id: 141155b1-3852-418f-93f1-69f31efb6ef2
   path: data-model.objectschema.central-idle-options

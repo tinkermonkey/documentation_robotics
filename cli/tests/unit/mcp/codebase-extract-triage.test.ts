@@ -1737,3 +1737,34 @@ describe("codebase_extract decide applies only what the agent meant (#2027)", ()
     expect(quiet.decide.results[0].warnings).toBeUndefined();
   }, SLOW);
 });
+
+describe("codebase_extract since: a decide that accepts a none suggestion covers the cards in view (#2502)", () => {
+  const TEST_SUGGESTION = { where: { suggestedBy: "^tier0_test_file$" }, as: "suggestion", reason: "read the test code: these are not elements" };
+
+  /** Three test functions, the range changed the first: the other two are untouched symbols outside the view. */
+  function testRange(): Harness {
+    const proj = project();
+    proj.nodes.push(fn("tests/app/plan.test.ts", "checkOne", 1), fn("tests/app/plan.test.ts", "checkTwo", 10), fn("tests/app/plan.test.ts", "checkThree", 20));
+    const h = harness(proj);
+    h.changes.value = {
+      base: "abc123",
+      changed: new Set(["src/app/plan.ts", "tests/app/plan.test.ts"]),
+      deleted: new Map(),
+      hunks: new Map([["src/app/plan.ts", [[11, 12]]], ["tests/app/plan.test.ts", [[1, 3]]]]),
+    };
+    return h;
+  }
+
+  it("takes the changed test card, counts the untouched ones apart, and is not held as beyond the view", async () => {
+    const handler = createRealCodebaseExtractHandler(testRange().deps);
+    const first = ok(await handler({ since: "main", rootPath }));
+    expect(first.undecided.items.map((c: any) => c.symbol).sort()).toEqual(["applyPlan", "checkOne"]);
+    const run = ok(await handler({ since: "main", decide: [TEST_SUGGESTION], preview: true, verbose: true, rootPath }));
+    // One card in view; the two the range did not touch are counted, never swept into the decision.
+    expect(run.decide.results[0]).toMatchObject({ status: "would-apply", matched: 1, notElements: 1, untouched: 2, sample: ["tests/app/plan.test.ts#checkOne"] });
+    expect(run.decide.results[0].beyondView).toBeUndefined();
+    const applied = ok(await handler({ since: "main", decide: [TEST_SUGGESTION], rootPath }));
+    expect(applied.held).toBeUndefined();
+    expect(Object.keys(JSON.parse(await readFile(decisionsFile(), "utf-8")).notElements)).toEqual(["tests/app/plan.test.ts#checkOne"]);
+  }, SLOW);
+});

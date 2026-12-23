@@ -2804,6 +2804,23 @@ application.applicationfunction.branch-sentence:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+application.applicationfunction.bridge-describe-busy:
+  id: e4f34595-9ca1-42cd-a5d5-ed8d111dec04
+  path: application.applicationfunction.bridge-describe-busy
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: bridgeDescribeBusy
+  description: "Says whether a DR process that did not answer the replayed initialize is busy (#2397): it asks /health, and answers with the tool calls still running (the longest named, with its seconds), or that the process answers and runs none, or that it does not answer /health either, each with what to do next."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/stdio-bridge.ts
+        symbol: Bridge.describeBusy
+  metadata:
+    created_at: 2026-12-23T14:43:37.158Z
+    updated_at: 2026-12-23T14:43:37.158Z
+    version: 1
 application.applicationfunction.bridge-headers:
   id: 1cb8e6a8-dc5c-4f16-ad07-79e9f1a42753
   path: application.applicationfunction.bridge-headers
@@ -11073,6 +11090,23 @@ application.applicationfunction.detect-job-status:
   metadata:
     created_at: 2026-12-14T15:35:40.405Z
     updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.detect-kept-of:
+  id: b1db6f6c-3e01-454c-a0d2-a16519b2da95
+  path: application.applicationfunction.detect-kept-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: detectKeptOf
+  description: "What codebase_extract's budget error says of a detect_changes read that finished before the budget ran out: the changed-symbol count, kept in the cache for the range, HEAD and index, so the same call spends its budget on the rest (#2397)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: detectKeptOf
+  metadata:
+    created_at: 2026-12-23T14:43:37.159Z
+    updated_at: 2026-12-23T14:43:37.159Z
     version: 1
 application.applicationfunction.detect-model-duplicates:
   id: 960036c9-25bf-4526-a36b-9573c2e72ff4
@@ -32342,6 +32376,23 @@ application.applicationfunction.running-fill:
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
     updated_at: 2026-11-20T15:04:45.123Z
+    version: 1
+application.applicationfunction.running-tool-calls:
+  id: 73e31a7c-64ab-4a46-8977-95554e242a7f
+  path: application.applicationfunction.running-tool-calls
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: runningToolCalls
+  description: "The MCP tool calls running in this process, longest first, each with its tool and seconds run: what /health lists as toolCalls, so a client that gets no answer can say what the process is busy with (#2397)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tool-calls-in-flight.ts
+        symbol: runningToolCalls
+  metadata:
+    created_at: 2026-12-23T14:43:37.159Z
+    updated_at: 2026-12-23T14:43:37.159Z
     version: 1
 application.applicationfunction.safe-truncate:
   id: 9c14d558-7cf4-4a6f-9af9-588437148717

@@ -502,4 +502,58 @@ describe("compact answers stay within their size budget (#2235, #2370, #2406)", 
     },
     SLOW
   );
+
+  it(
+    "a decide over a busy range answers with what it decided and counts, not the store, call and route candidate lists again (#2497)",
+    async () => {
+      const { h } = await busy();
+      const handler = createCodebaseExtractHandler(h.deps);
+      // The run's own answer: the paged report with the evidence lists.
+      const first = await handler({
+        since: "main",
+        rootPath,
+        pageSize: 5,
+        changeset: "extract-busy",
+        intent: "busy range"
+      });
+      const firstBytes = bytes(first);
+      expect(firstBytes).toBeGreaterThan(COMPACT_BYTES);
+      expect(ok(first).storeCandidates.items.length).toBeGreaterThan(0);
+      // Decide: every item applied; the answer is the compact one.
+      const decided = await handler({
+        since: "main",
+        confirm: true,
+        changeset: "extract-busy",
+        decide: [
+          {
+            where: { files: "src/scripts/", label: "Function" },
+            as: "application.applicationfunction",
+            reason: "each script step is an application function"
+          }
+        ],
+        rootPath
+      });
+      const run = within(decided, COMPACT_BYTES);
+      expect(bytes(decided)).toBeLessThan(firstBytes / 2);
+      expect(run.decide).toMatchObject({ total: 1, counts: { applied: 1 } });
+      // Every evidence list is its total and the call that lists it: no candidate is repeated.
+      expect(run.storeCandidates.total).toBeGreaterThan(0);
+      expect(run.storeCandidates.items).toEqual([]);
+      expect(run.storeCandidates.more).toContain('list: "storeCandidates"');
+      expect(run.storeCandidates.unplacedWrites.items).toEqual([]);
+      for (const list of [
+        "unmodelledCalls",
+        "weakCallPairs",
+        "routeCandidates"
+      ]) {
+        const answered = run[list] ?? run.unchanged?.[list];
+        if (answered) expect(answered.items ?? []).toEqual([]);
+      }
+      // What it staged and what is still open are said; the lists are one call away.
+      expect(run.staged.adds).toBeGreaterThan(0);
+      expect(run.open.cards).toBeDefined();
+      expect(run.detailNote).toContain('detail: "full"');
+    },
+    SLOW
+  );
 });
