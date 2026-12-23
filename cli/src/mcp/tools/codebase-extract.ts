@@ -73,7 +73,20 @@ import { changesetArgument, countLimitArgument } from "../argument-vocabulary.js
 import { requiredAttributesFor } from "../../utils/required-attributes.js";
 import { itemOrOther, strictItem } from "../strict-schema.js";
 import { suggestedLinkConflicts, type SuggestedLinkConflict } from "../../core/cardinality.js";
-import { acceptedDeletes, acceptedLinks, fileMatches, linkEdge, linkFiles, linkKey, tally, type AcceptDeleteItem, type AcceptLinkItem } from "../../analyzers/suggestions.js";
+import {
+  acceptedDeletes,
+  acceptedLinks,
+  fileMatches,
+  linkEdge,
+  linkFiles,
+  linkFilterGiven,
+  linkKey,
+  suggestedLinkMatches,
+  tally,
+  type AcceptDeleteItem,
+  type AcceptLinkItem,
+  type ListedSuggestedLink,
+} from "../../analyzers/suggestions.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { cbmIgnored, rangeCoverage } from "../../analyzers/range-coverage.js";
 import { codeChangesSince, inDirs, scopeChanges, type BehindUpstream, type CodeChangesResult } from "../../analyzers/code-changes.js";
@@ -340,6 +353,7 @@ const RUN_LISTS = [
   "unmodelledCalls",
   "suggestedLinks",
   "notElements",
+  "notRelationships",
   "declaredSpecNotStaged",
   "contradictedGaps",
   "retiredDecisions",
@@ -379,6 +393,20 @@ const acceptLinkItemSchema = strictItem("An acceptLinks[] item", {
     .min(1)
     .optional()
     .describe("Why you accept these links, in a few words, as a decide item's reason. Kept on each staged link's origin (changeset_show), so the record says the decision was yours and why."),
+});
+
+/**
+ * Which suggested links `list: "suggestedLinks"` reads: the conditions an acceptLinks item takes (the same rule matches them,
+ * so what is read is what the same item would accept), without `all` and `reason`, which decide and so aren't part of a read.
+ */
+const linkFilterSchema = strictItem("linkFilter", {
+  edge: acceptLinkItemSchema.shape.edge,
+  predicate: acceptLinkItemSchema.shape.predicate,
+  files: acceptLinkItemSchema.shape.files,
+  source: acceptLinkItemSchema.shape.source,
+  target: acceptLinkItemSchema.shape.target,
+  minConfidence: acceptLinkItemSchema.shape.minConfidence,
+  keys: acceptLinkItemSchema.shape.keys,
 });
 
 /** Which suggested deletes the agent accepts, as its own decision. */
@@ -629,7 +657,14 @@ const inputSchema = {
     .optional()
     .describe(
       "Read one list of the last run in full, a page at a time (limit, offset): nothing is extracted or staged. Each list a run shortens says " +
-        "which name to pass here. ruleDecided needs rule (the rule's name). notElements reads this checkout's recorded decisions, run or no run."
+        "which name to pass here. ruleDecided needs rule (the rule's name). notElements and notRelationships read this checkout's recorded decisions, run or no run. " +
+        "suggestedLinks takes linkFilter."
+    ),
+  linkFilter: linkFilterSchema
+    .optional()
+    .describe(
+      'With list: "suggestedLinks": read only the suggested links these conditions cover (edge, predicate, files, source, target, minConfidence, keys: the ones acceptLinks takes, matched by the same rule), ' +
+        "so a large set is read by group. The answer's total is of the links that match, with how many were suggested in all and the same tallies by edge and predicate. Nothing is accepted or staged."
     ),
   rule: z.string().min(1).optional().describe("With list: \"ruleDecided\": the project rule whose decisions to list."),
   limit: countLimitArgument(
@@ -2524,6 +2559,30 @@ async function noRecordHints(projectRoot: string, name: string, changesetExists:
 }
 
 /**
+ * The other run records a read that succeeded did not read, in one line, each with the call that reads it (#2483): a view or list with no
+ * changeset reads the newest of the waiting cards and the last run's record, and says nothing of an older run's waiting cards (a newer run
+ * that staged nothing took their place under another name) or of a newer preview, which only preview: true reads. Reads and changes nothing.
+ * Undefined when there is no other record, or the call named its changeset (it asked for that record).
+ */
+async function otherRecordsNote(projectRoot: string, read: Pick<StoredCards, "changesetName" | "createdAt">, previewRead: boolean): Promise<string | undefined> {
+  if (previewRead) return undefined;
+  const dir = extractDir(projectRoot);
+  const parts: string[] = [];
+  const age = (r: Pick<StoredCards, "createdAt">) => (r.createdAt > read.createdAt ? "newer" : "older");
+  const waiting = await readJson<StoredCards>(path.join(dir, PENDING_FILE));
+  const last = await readJson<StoredCards>(path.join(dir, LAST_RUN_FILE));
+  for (const [what, record] of [["the waiting cards of", waiting], ["the last run that left nothing waiting,", last]] as const) {
+    if (!record?.changesetName || record.changesetName === read.changesetName) continue;
+    parts.push(`${what} '${record.changesetName}' (an ${age(record)} run, read at ${record.gitHead.slice(0, 7)}): call codebase_extract with changeset: "${record.changesetName}" and the same view or list`);
+  }
+  const preview = await readJson<StoredCards>(path.join(dir, PREVIEW_FILE));
+  if (preview && preview.createdAt > read.createdAt) {
+    parts.push(`a newer preview of '${preview.changesetName}' (nothing staged): call codebase_extract with preview: true and the same view or list`);
+  }
+  return parts.length ? `This read is the record of '${read.changesetName}'. Others here: ${parts.join("; ")}.` : undefined;
+}
+
+/**
  * What to do when a call asks for another purpose than the changeset it names has (#1685): the purpose
  * is decided once, when the changeset is made, and no call changes it afterwards.
  */
@@ -3252,6 +3311,11 @@ function relationshipsInFiles(graph: ChangesetGraph, files: string, predicate: s
   return out;
 }
 
+/** The recorded not-a-relationship decisions as `list: "notRelationships"` lists them. */
+function notRelationshipItems(decisions: Pick<Decisions, "notRelationships">) {
+  return Object.entries(decisions.notRelationships).map(([key, d]) => ({ key, source: d.source, predicate: d.predicate, target: d.target, how: d.how, reason: d.reason, changeset: d.changeset, at: d.at }));
+}
+
 function notRelationshipsResult(
   decisions: Decisions,
   skipped: number,
@@ -3268,7 +3332,7 @@ function notRelationshipsResult(
       skipped,
       ...(recorded.length ? { recorded: recordedSummary(recorded, verbose) } : {}),
       ...(cleared ? { cleared } : {}),
-      note: "Relationships decided not to be in the code (rejected, or unstaged after this tool staged them). Runs don't stage them; clearRejected with source::predicate::target forgets one.",
+      note: 'Relationships decided not to be in the code (rejected, or unstaged after this tool staged them). Runs don\'t stage them; clearRejected with source::predicate::target forgets one. list: "notRelationships" lists them with their reasons.',
     },
   };
 }
@@ -3445,17 +3509,34 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
 
       // The recorded decisions are the worktree's, not a run's: listed with or without a run, whatever
       // the index or the commit (#1332). Only decisions.json is read.
-      if (args.list === "notElements" && !args.reject?.length && !args.decide?.length && args.clearRejected === undefined && !args.file) {
+      if (args.linkFilter && args.list !== "suggestedLinks") {
+        throw new CLIError(`linkFilter reads list: "suggestedLinks"${args.list ? `, and this call has list: "${args.list}"` : ", and this call has no list"}`, ErrorCategory.USER, [
+          'Call codebase_extract with list: "suggestedLinks" and linkFilter: {edge, predicate, files, source, target, minConfidence or keys}',
+          "To stage links by those conditions, acceptLinks takes them with the run's own arguments",
+        ]);
+      }
+      if (args.linkFilter && !linkFilterGiven(args.linkFilter)) {
+        throw new CLIError("linkFilter names no condition", ErrorCategory.USER, [
+          'Give edge, predicate, files, source, target, minConfidence or keys, or leave linkFilter out to list every suggested link (list: "suggestedLinks")',
+        ]);
+      }
+      if ((args.list === "notElements" || args.list === "notRelationships") && !args.reject?.length && !args.decide?.length && args.clearRejected === undefined && !args.file) {
         const decisions = await readDecisions(projectRoot);
         const limit = args.limit ?? MAX_LISTED;
-        const items = Object.entries(decisions.notElements).map(([key, d]) => ({ key, symbol: d.symbol, file: d.file, how: d.how, reason: d.reason }));
+        const items: unknown[] =
+          args.list === "notElements"
+            ? Object.entries(decisions.notElements).map(([key, d]) => ({ key, symbol: d.symbol, file: d.file, how: d.how, reason: d.reason }))
+            : notRelationshipItems(decisions);
         return jsonResult(
           {
-            list: "notElements",
+            list: args.list,
             note:
-              "This worktree's recorded not-an-element decisions (its own file in its git directory, started from a copy of the main checkout's file; git does not track it, and another worktree's rejections do not reach it). " +
-              "decide with keep: true turns them into rules every checkout applies, and retires the records its rule covers.",
-            ...pageOf(items, limit, args.offset ?? 0, (next) => `Call codebase_extract with list: "notElements", limit: ${limit} and offset: ${next} for the next ones.`),
+              args.list === "notElements"
+                ? "This worktree's recorded not-an-element decisions (its own file in its git directory, started from a copy of the main checkout's file; git does not track it, and another worktree's rejections do not reach it). " +
+                  "decide with keep: true turns them into rules every checkout applies, and retires the records its rule covers."
+                : "This worktree's recorded not-a-relationship decisions, each with the reason it was recorded (a relationship the agent rejected, or one this tool staged that was unstaged): runs don't stage or suggest them again. " +
+                  "Its own file in its git directory, as the not-an-element decisions are; git does not track it. clearRejected with source::predicate::target forgets one.",
+            ...pageOf(items, limit, args.offset ?? 0, (next) => `Call codebase_extract with list: "${args.list}", limit: ${limit} and offset: ${next} for the next ones.`),
           },
           { compact: true }
         );
@@ -4412,6 +4493,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               };
             }
           }
+          const otherRecords = args.changeset ? undefined : await otherRecordsNote(projectRoot, stored, previewRead);
           const graph = await ChangesetGraph.build(model, changeset ?? emptyChangeset());
           const modelledAt = new Map<string, string>();
           const referencedCount = new Map<string, number>();
@@ -4443,6 +4525,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 ? {}
                 : { pending: noChangesetYet(runName, stored) }),
             ...(stale ? { stale } : {}),
+            ...(otherRecords ? { otherRecords } : {}),
             scope: { since: stored.since, layers: stored.layers ?? "all" },
             ...(stored.baseModified !== baseModified
               ? { warning: "The base model changed since these cards were read; call codebase_extract without page, view or list to refresh them." }
@@ -4456,10 +4539,15 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ...(stored.lists ?? {}),
               groups: groupCards(cards, referencedCount, { depth: args.groupDepth ?? DEFAULT_GROUP_DEPTH, since: !!stored.since, byFile: args.groupBy === "file" }),
               notElements: Object.entries(decisions.notElements).map(([key, d]) => ({ key, symbol: d.symbol, file: d.file, how: d.how, reason: d.reason })),
+              notRelationships: notRelationshipItems(decisions),
             };
             const listName = args.list === "ruleDecided" ? (args.rule ? `ruleDecided:${args.rule}` : "") : args.list;
             // A list the run answers when it has items is empty, not missing, when it has none (#1992): total 0 is an answer.
-            const items = storedLists[listName] ?? ((RUN_LISTS as readonly string[]).includes(args.list) && args.list !== "ruleDecided" ? [] : undefined);
+            const recordedItems = storedLists[listName] ?? ((RUN_LISTS as readonly string[]).includes(args.list) && args.list !== "ruleDecided" ? [] : undefined);
+            // suggestedLinks read by the conditions acceptLinks takes (#2476): the same rule matches them, so what is read is what the same item would accept.
+            const linksInRecord = args.list === "suggestedLinks" ? (recordedItems as ListedSuggestedLink[] | undefined) : undefined;
+            const linkRead = linksInRecord && args.linkFilter ? suggestedLinkMatches(args.linkFilter, linksInRecord) : undefined;
+            const items = linkRead ? linkRead.matched : recordedItems;
             if (!items) {
               const available = Object.keys(storedLists).sort();
               throw new CLIError(
@@ -4477,7 +4565,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 ? `${args.groupBy ? `, groupBy: "${args.groupBy}"` : ""}${args.groupDepth ? `, groupDepth: ${args.groupDepth}` : ""}${args.view ? `, view: ${JSON.stringify(args.view)}` : ""}`
                 : args.rule
                   ? `, rule: "${args.rule}"`
-                  : "";
+                  : linkRead
+                    ? `, linkFilter: ${JSON.stringify(args.linkFilter)}`
+                    : "";
             return jsonResult(
               asPreviewReads(previewRead, {
                 ...readHeader,
@@ -4485,6 +4575,25 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 ...(args.rule ? { rule: args.rule } : {}),
                 ...filtered,
                 ...(args.list === "groups" ? { cards: cards.length, ...(untouched ? { untouched } : {}) } : {}),
+                ...(linksInRecord
+                  ? {
+                      // The true totals of what this read lists, by group, so a large set can be read by the group that matters (#2476).
+                      ...(linkRead
+                        ? {
+                            linkFilter: args.linkFilter,
+                            suggestedInAll: linksInRecord.length,
+                            ...(linkRead.noConfidence
+                              ? { noRecordedConfidence: `${linkRead.noConfidence} suggested link(s) meet the filter's other conditions but record no resolution confidence (a tests link inferred from a test file's name has none), so minConfidence matches none of them: leave it out to read them.` }
+                              : {}),
+                            ...(!linkRead.matched.length
+                              ? { matchedNothing: `No suggested link meets linkFilter: ${linksInRecord.length} are suggested in all (list: "suggestedLinks" without linkFilter lists them; byEdge and byPredicate below count them).` }
+                              : {}),
+                          }
+                        : {}),
+                      byEdge: tally(linkRead && linkRead.matched.length ? linkRead.matched : linksInRecord, (l) => l.by.replace(/^edge:/, "")),
+                      byPredicate: tally(linkRead && linkRead.matched.length ? linkRead.matched : linksInRecord, (l) => l.predicate),
+                    }
+                  : {}),
                 ...(() => {
                   // A page holds at most the limit and stays under the response budget (#1671): a list of heavy items (links with their call sites) comes in pages that fit one result.
                   const held = itemsWithinBudget(items, offset, limit);
@@ -6404,16 +6513,18 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               `${changedCards ? ` (${changedCards} changed in the range)` : ""} and ${plan.candidateDeletes.length} candidate delete(s) are left for you to decide; ` +
               `to stage any, call codebase_extract again with changeset: "${name}" and intent. A plan you already have goes in plan, with since, never in changeset (next says how).`
             : undefined;
+        const contentFiles = contentChanges.reduce((n, g) => n + g.changed + g.deleted, 0);
         const contentNote = contentChanges.length
-          ? ` The range also changed ${contentChanges.reduce((n, g) => n + g.changed + g.deleted, 0)} file(s) extraction reads no card from, in ${contentChanges.length} folder(s) (contentChanges): ` +
+          ? ` The range also changed ${contentFiles} file(s) extraction reads no card from, in ${contentChanges.length} folder(s): contentChanges counts those ${contentChanges.length} folder(s) (its files counts the ${contentFiles} file(s)), ` +
             "not drift, listed for you to check (list: \"contentChanges\" lists them); a plan for them starts from storeCandidates or the model's elements for those folders."
           : "";
         const message = baseMessage ? `${baseMessage}${!hasWork ? outsideNote : ""}${contentNote}` : baseMessage;
+        // The cards left to decide: a since run's untouched symbols are not cards of this run (budget.untouched counts them), so every count of the open cards is this one (#2160, #2226).
         const interpret = interpretBlock(
-          undecided,
+          shown,
           // Every rule the agent kept, including one that decided nothing this run: it may no longer match the code.
           ruleReports.filter((r) => fileRules.some((f) => f.rule.name === r.rule)),
-          undecided.length,
+          shown.length,
           plan.suggestedUpdates.length,
           !!rangeRead
         );
@@ -6426,6 +6537,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const bulk = fit.compact ? 0 : fit.listLimit;
         return {
             ...(fallbackNotice ? { detectChangesFallback: fallbackNotice } : {}),
+            // The one number of cards left to decide, first after a warning, with the call that lists them (#2160).
+            open: { cards: shown.length, ...(shown.length ? { list: "view: {}" } : {}), ...(untouchedCards ? { untouched: untouchedCards } : {}) },
             changeset: changesetRef ? { ...changesetRef, created, active, ...(changeset?.purpose ? { purpose: changeset.purpose } : {}) } : null,
             ...(usedActive
               ? {
@@ -6492,6 +6605,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                   contentChanges: {
                     // Listed for the agent to check, not a bulk suggestion: a compact answer keeps them (#2433), and one held to the budget says the call that lists them.
                     ...capped(contentChanges, fit.compact ? COMPACT_CONTENT_CHANGES : fit.listLimit, "contentChanges"),
+                    // total counts the folders the list holds; files counts what changed in them, the unit the message gave before (#2226).
+                    files: contentFiles,
                     note: CONTENT_CHANGES_NOTE,
                   },
                 }
@@ -6543,9 +6658,11 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 }
               : {}),
             cards: {
-              ...extraction.summary,
+              // The cards left for you to decide: undecided.total, budget.open and interpret.cards say the same number (#2160, #2226).
+              open: shown.length,
               needsAttributes: invalid.length,
-              note: "What the analyzer and Tier 0 alone made of the symbols, before the project's rules and recorded decisions: budget says where every symbol went.",
+              tier0: extraction.summary,
+              note: "open: what is left for you to decide (undecided.total, budget.open, interpret.cards). tier0: the analyzer's tally before rules and decisions, its decided and rejected only suggestions. budget says where every symbol went.",
             },
             staged: {
               adds: adds.length,
@@ -6923,7 +7040,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "Read cards with view (a filter; {} for all) and page; read any shortened list in full with list, limit and offset. Every list gives its true total " +
     "and, when shortened, the call for the rest. " +
     "Stages only what you decided and what differs from the model (matched by source file and symbol): new symbols are cards with a suggestion, and what the code says about an element the model has is a suggested update (suggestedUpdates), neither staged until you decide. " +
-    "Relationships (from calls and other CBM edges, and tests links inferred from a test file's name) and deletions are suggestions: suggested.links lists each relationship with its evidence (the edge, call sites, resolution confidence) and candidateDeletes each element whose code is gone (file-deleted, symbol-missing, ...), and nothing is staged for either until you accept it, in bulk, with acceptLinks (by edge, predicate, files, source, target, minConfidence, keys or all) or acceptDeletes (by evidence, files, ids or all), as your own decision (origin agent). since (a git ref) limits it to " +
+    "Relationships (from calls and other CBM edges, and tests links inferred from a test file's name) and deletions are suggestions: suggested.links lists each relationship with its evidence (the edge, call sites, resolution confidence) and candidateDeletes each element whose code is gone (file-deleted, symbol-missing, ...), and nothing is staged for either until you accept it, in bulk, with acceptLinks (by edge, predicate, files, source, target, minConfidence, keys or all) or acceptDeletes (by evidence, files, ids or all), as your own decision (origin agent); list: \"suggestedLinks\" with linkFilter reads them by the same conditions. since (a git ref) limits it to " +
     "files changed since then, for verifying a branch (read the diff and the code too: a change no card shows is yours to find and stage): its cards are the symbols the range changed, and the symbols it did not touch are counted " +
     "(undecided.untouched; view: {changed: false} lists them). With a plan active before a since run, or named with plan (a staged changeset's id or name; the active changeset is then left alone, the as-built changeset is not made active and verifies that plan), planCoverage pairs the plan's elements with the as-built side as changeset_verify does (id, name, source file and symbol; a probable pairing says why) and lists those with " +
     "no as-built element yet, with the cards that could be them. " +

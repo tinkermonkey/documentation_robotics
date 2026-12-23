@@ -336,7 +336,13 @@ describe("codebase_extract", () => {
 
     expect(result.changeset.name).toBe(`extract-${HEAD.slice(0, 7)}`);
     expect(result.changeset.created).toBe(true);
-    expect(result.cards).toMatchObject({ cards: 8, decided: 5, rejected: 0, narrowed: 1, undecided: 2, needsAttributes: 0 });
+    // The cards block gives the cards left to decide, and the analyzer's own pre-decision tally apart: one number is the open one (#2226).
+    expect(result.cards).toMatchObject({ open: 3, needsAttributes: 0, tier0: { cards: 8, decided: 5, rejected: 0, narrowed: 1, undecided: 2 } });
+    expect(result.cards.cards).toBeUndefined();
+    expect(result.open.cards).toBe(result.cards.open);
+    expect(result.undecided.total).toBe(result.cards.open);
+    expect(result.budget.open).toBe(result.cards.open);
+    expect(result.interpret.cards).toBe(result.cards.open);
     expect(result.staged.adds).toBe(5);
     expect(result.staged.byLayer).toEqual({
       api: { adds: 1, updates: 0, relationships: 1 },
@@ -459,7 +465,7 @@ describe("codebase_extract", () => {
     const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     expect(h.sinceCalls).toEqual(["main"]);
     expect(result.scope).toMatchObject({ since: "main", base: "abc123", changedFiles: 1 });
-    expect(result.cards.cards).toBe(1);
+    expect(result.cards.tier0.cards).toBe(1);
     expect(result.staged.adds).toBe(1);
     const changeset = await changesetOf(result.changeset.id);
     expect(changeset.changes.map((c) => c.elementId)).toEqual([SCHEMA]);
@@ -2739,6 +2745,13 @@ describe("codebase_extract: rejecting relationships and files (#1095, #1097)", (
     expect(await relationshipIds(first.changeset.id)).not.toContain(WRONG_KEY);
     const stored = JSON.parse(await readFile(decisionsFile(), "utf-8"));
     expect(stored.notRelationships[WRONG_KEY]).toMatchObject({ ...WRONG, how: "rejected", reason: "the code never calls it" });
+    // The recorded rejections are a list, with their reasons, run or no run (#2160), and the count names the call that lists them.
+    expect(rejected.notRelationships.note).toContain('list: "notRelationships"');
+    expect(ok(await handler({ list: "notRelationships", rootPath }))).toMatchObject({
+      list: "notRelationships",
+      total: 1,
+      items: [{ key: WRONG_KEY, ...WRONG, how: "rejected", reason: "the code never calls it" }],
+    });
 
     clearModelCache();
     const again = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
@@ -4438,7 +4451,7 @@ describe("codebase_extract call-edge evidence and OTEL exporters (#1086)", () =>
     expect((adds[0].after as any).source_reference.locations[0]).toMatchObject({ file: "compose.yml", symbol: "OTEL_EXPORTER_OTLP_ENDPOINT" });
     // The protocol key and the database password are rejected, not handed to the agent.
     expect(result.undecided.items.some((c: any) => c.label === "EnvVar")).toBe(false);
-    expect(result.cards.rejected).toBeGreaterThanOrEqual(2);
+    expect(result.cards.tier0.rejected).toBeGreaterThanOrEqual(2);
   });
 
   it("review: a signal's own protocol and compression keys win over the exporter's", async () => {
@@ -5312,4 +5325,167 @@ describe("codebase_extract lists answer: after a run that staged nothing, after 
     expect(links.more).toContain('list: "suggestedLinks"');
     expect(links.more).toContain(`None of the ${links.total}`);
   });
+});
+
+describe("codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476)", () => {
+  const SLOW = 120_000;
+
+  it("lists the links a filter covers, with how many were suggested in all and the groups of the ones listed", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    const first = ok(await handler({ rootPath }));
+    expect(first.suggested.links.total).toBe(3);
+    const all = ok(await handler({ list: "suggestedLinks", rootPath }));
+    expect(all.total).toBe(3);
+    expect(all.linkFilter).toBeUndefined();
+    expect(all.byEdge.reduce((n: number, e: any) => n + e.count, 0)).toBe(3);
+
+    const byEdge = ok(await handler({ list: "suggestedLinks", linkFilter: { edge: "TEST_FILE_NAME" }, rootPath }));
+    expect(byEdge).toMatchObject({ list: "suggestedLinks", total: 1, suggestedInAll: 3, linkFilter: { edge: "TEST_FILE_NAME" } });
+    expect(byEdge.items.map((l: any) => l.key)).toEqual([INFERRED_TEST]);
+    expect(byEdge.byEdge).toEqual([{ value: "TEST_FILE_NAME", count: 1 }]);
+    expect(byEdge.byPredicate).toEqual([{ value: "tests", count: 1 }]);
+
+    const byPredicate = ok(await handler({ list: "suggestedLinks", linkFilter: { predicate: "accesses" }, rootPath }));
+    expect(byPredicate.items.length).toBeGreaterThan(0);
+    expect(byPredicate.items.every((l: any) => l.predicate === "accesses")).toBe(true);
+    expect(byPredicate.total).toBe(byPredicate.items.length);
+
+    const bySource = ok(await handler({ list: "suggestedLinks", linkFilter: { source: HANDLER, target: SCHEMA }, rootPath }));
+    expect(bySource.items.map((l: any) => l.key)).toEqual([`${HANDLER}::accesses::${SCHEMA}`]);
+    expect(ok(await handler({ list: "suggestedLinks", linkFilter: { keys: [INFERRED_TEST] }, rootPath })).total).toBe(1);
+    // An item of the call sites' files: the test's file for a tests link.
+    expect(ok(await handler({ list: "suggestedLinks", linkFilter: { files: TEST_FILE }, rootPath })).items.map((l: any) => l.key)).toContain(INFERRED_TEST);
+  }, SLOW);
+
+  it("lists exactly the links an acceptLinks item with the same conditions stages (one rule)", async () => {
+    await indexed();
+    const filters: Array<Record<string, unknown>> = [{ edge: "TEST_FILE_NAME" }, { predicate: "accesses" }, { files: TEST_FILE }, { minConfidence: 0.5 }, { predicate: ["tests", "accesses"], edge: ["CALLS", "TEST_FILE_NAME"] }];
+    for (const [i, filter] of filters.entries()) {
+      const handler = createCodebaseExtractHandler(harness().deps);
+      const changeset = `links-${i}`;
+      ok(await handler({ changeset, rootPath }));
+      clearModelCache();
+      const read = ok(await handler({ list: "suggestedLinks", linkFilter: filter, changeset, rootPath }));
+      clearModelCache();
+      const accepted = ok(await handler({ changeset, acceptLinks: [filter], rootPath }));
+      expect(accepted.suggested.accepted.links.items[0].matched, JSON.stringify(filter)).toBe(read.total);
+    }
+  }, SLOW);
+
+  it("says so when nothing meets the filter, and when minConfidence misses links that record none", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    ok(await handler({ rootPath }));
+    const none = ok(await handler({ list: "suggestedLinks", linkFilter: { predicate: "no-such-predicate" }, rootPath }));
+    expect(none).toMatchObject({ total: 0, items: [], suggestedInAll: 3 });
+    expect(none.matchedNothing).toContain("3 are suggested in all");
+    // The inferred tests link has no resolution confidence: a minConfidence cannot match it, and the answer says why.
+    const confidence = ok(await handler({ list: "suggestedLinks", linkFilter: { edge: "TEST_FILE_NAME", minConfidence: 0.1 }, rootPath }));
+    expect(confidence.total).toBe(0);
+    expect(confidence.noRecordedConfidence).toContain("record no resolution confidence");
+  }, SLOW);
+
+  it("pages a filtered list with the filter in the call that reads the rest, and refuses a filter that reads nothing", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    ok(await handler({ rootPath }));
+    const page = ok(await handler({ list: "suggestedLinks", linkFilter: { minConfidence: 0 }, limit: 1, rootPath }));
+    if (page.total > 1) expect(page.more).toContain('linkFilter: {"minConfidence":0}');
+    const wide = ok(await handler({ list: "suggestedLinks", linkFilter: { predicate: ["tests", "accesses", "realizes"] }, limit: 1, rootPath }));
+    expect(wide.total).toBe(3);
+    expect(wide.more).toContain('linkFilter: {"predicate":["tests","accesses","realizes"]}');
+    expect(wide.more).toContain("offset: 1");
+
+    expect(fail(await handler({ list: "suggestedLinks", linkFilter: {}, rootPath })).error).toContain("names no condition");
+    expect(fail(await handler({ linkFilter: { edge: "CALLS" }, rootPath })).error).toContain('reads list: "suggestedLinks"');
+    expect(fail(await handler({ list: "impacted", linkFilter: { edge: "CALLS" }, rootPath })).error).toContain('this call has list: "impacted"');
+    // all and reason decide, so they are no condition of a read.
+    expect(fail(await handler({ list: "suggestedLinks", linkFilter: { all: true } as any, rootPath })).error).toContain("names no condition");
+  }, SLOW);
+});
+
+describe("codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226)", () => {
+  const SLOW = 120_000;
+
+  it("names a newer preview and an older run's waiting cards, each with the call that reads it", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    const run = ok(await handler({ rootPath }));
+    expect(run.changeset).toBeNull();
+    // Nothing else is there to name.
+    const alone = ok(await handler({ view: {}, rootPath }));
+    expect(alone.otherRecords).toBeUndefined();
+
+    // A preview made after the run: read only with preview: true.
+    ok(await handler({ preview: true, rootPath }));
+    const read = ok(await handler({ view: {}, rootPath }));
+    expect(read.otherRecords).toContain("a newer preview");
+    expect(read.otherRecords).toContain("call codebase_extract with preview: true and the same view or list");
+    expect(ok(await handler({ list: "suggestedLinks", rootPath })).otherRecords).toContain("a newer preview");
+    // Naming the changeset asks for that record: no line about the others. And a read of the preview itself names none.
+    expect(ok(await handler({ view: {}, changeset: run.changeset?.name ?? `extract-${HEAD.slice(0, 7)}`, rootPath })).otherRecords).toBeUndefined();
+    expect(ok(await handler({ view: {}, preview: true, rootPath })).otherRecords).toBeUndefined();
+  }, SLOW);
+
+  it("names the waiting cards of an older run beside the last run that left nothing", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    // An older run leaves its cards waiting under its own name.
+    const older = ok(await handler({ rootPath }));
+    expect(older.changeset).toBeNull();
+    const waiting = JSON.parse(await readFile(join(rootPath, ".dr", "analyzers", "extract", "pending.json"), "utf-8"));
+    // A newer run of another range leaves no card and no changeset: its record is the last run's.
+    h.changes.value = { base: HEAD, changed: new Set(), deleted: new Map() };
+    const newer = ok(await handler({ since: "HEAD", rootPath }));
+    expect(newer.changeset).toBeNull();
+    const lastRun = join(rootPath, ".dr", "analyzers", "extract", "last-run.json");
+    expect(existsSync(lastRun)).toBe(true);
+    expect(existsSync(join(rootPath, ".dr", "analyzers", "extract", "pending.json"))).toBe(true);
+    // The read takes the newer record (the last run's) and names the older run's waiting cards, with the call that reads them.
+    const read = ok(await handler({ view: {}, rootPath }));
+    expect(read.scope.since).toBe("HEAD");
+    expect(read.otherRecords).toContain(`the waiting cards of '${waiting.changesetName}'`);
+    expect(read.otherRecords).toContain("an older run");
+    expect(read.otherRecords).toContain(`changeset: "${waiting.changesetName}"`);
+    // That call reads them.
+    const them = ok(await handler({ view: {}, changeset: waiting.changesetName, rootPath }));
+    expect(them.scope.since).toBeNull();
+    expect(them.undecided.total).toBeGreaterThan(0);
+  }, SLOW);
+
+  it("a compact answer leads with the open count, and every count of the open cards is that number (#2160, #2226)", async () => {
+    await indexed();
+    const h = harness();
+    const first = ok(await createCodebaseExtractHandler(h.deps)({ detail: "compact", rootPath }));
+    expect(Object.keys(first)[0]).toBe("open");
+    expect(first.open).toMatchObject({ cards: first.undecided.total, list: "view: {}" });
+    expect(first.cards.open).toBe(first.open.cards);
+    expect(first.budget.open).toBe(first.open.cards);
+    expect(first.interpret.cards).toBe(first.open.cards);
+    // The analyzer's own tally is named for what it is, apart, and its decided and rejected are not decisions.
+    expect(first.cards.tier0.cards).toBeGreaterThanOrEqual(first.open.cards);
+    expect(first.cards.note).toContain("tier0");
+  }, SLOW);
+
+  it("contentChanges counts the folders it lists, says how many files they hold, and the message says both (#2226)", async () => {
+    await indexed();
+    const h = harness();
+    const files: Record<string, string> = {
+      "integration/three-act/act1.layer.json": "{}",
+      "integration/three-act/act2.layer.json": "{}",
+      "integration/other/act3.layer.json": "{}",
+    };
+    h.deps.codebaseFiles = () => ({ files: Object.keys(files), read: (f) => files[f] });
+    h.changes.value = { base: "abc123", changed: new Set(Object.keys(files)), deleted: new Map() };
+    const run = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", detail: "compact", rootPath }));
+    expect(run.contentChanges.total).toBe(run.contentChanges.items.length);
+    expect(run.contentChanges.files).toBe(3);
+    expect(run.contentChanges.total).toBe(2);
+    expect(run.message).toContain("3 file(s)");
+    expect(run.message).toContain("2 folder(s)");
+    expect(run.message).toContain("contentChanges counts those 2 folder(s) (its files counts the 3 file(s))");
+  }, SLOW);
 });
