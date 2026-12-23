@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798041126013-m8g9f5b2g",
+  "changesetName": "extract-e648ad4..2438594",
+  "gitHead": "2438594572eca3e9d17e6132f35d8a9312265e1a",
+  "since": "e648ad4a5a05641c1de6ebd50cdd2f479f5566d0",
+  "base": "e648ad4a5a05641c1de6ebd50cdd2f479f5566d0",
+  "layers": null,
+  "writtenAt": "2026-12-23T15:53:40.899Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.parse-route-reference",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "parseRouteReference",
+      "name": "Parse Route Reference",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.route-reference",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "routeReference",
+      "name": "Route Reference",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.layer-totals",
+      "file": "cli/src/mcp/tools/codebase-verify.ts",
+      "symbol": "layerTotals",
+      "name": "Layer Totals",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.reject-routes-call-for",
+      "file": "cli/src/mcp/tools/codebase-verify.ts",
+      "symbol": "rejectRoutesCallFor",
+      "name": "Reject Routes Call For",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.test-file-table",
+      "file": "cli/src/mcp/tools/codebase-verify.ts",
+      "symbol": "testFileTable",
+      "name": "Test File Table",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-route-as-reject-names-it-is-written-filemethod-path-and-read-back-from-either-spelling",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "a route as reject names it > is written file#METHOD /path and read back from either spelling",
+      "name": "a route as reject names it > is written file#METHOD /path and read back from either spelling",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.summary-totals-add-up-to-the-layers-counts-2262-is-the-testing-layers-own-counts-on-a-call-for-the-fd2be692",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "summary totals add up to the layers' counts (#2262) > is the testing layer's own counts on a call for the testing layer, not the API layer's zeros",
+      "name": "summary totals add up to the layers' counts (#2262) > is the testing layer's own counts on a call for the testing layer, not the API layer's zeros",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.summary-totals-add-up-to-the-layers-counts-2262-layer-totals-leaves-out-the-optional-counts-no-37296787",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "summary totals add up to the layers' counts (#2262) > layerTotals leaves out the optional counts no layer has",
+      "name": "summary totals add up to the layers' counts (#2262) > layerTotals leaves out the optional counts no layer has",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.summary-totals-add-up-to-the-layers-counts-2262-sums-the-layers-when-several-are-verified-and-keeps-64184865",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "summary totals add up to the layers' counts (#2262) > sums the layers when several are verified, and keeps the API layer's own totals",
+      "name": "summary totals add up to the layers' counts (#2262) > sums the layers when several are verified, and keeps the API layer's own totals",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-is-a-call-codebase-extracts-74f5fcd7",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "the reject hint for a route in the code only is a call that works (#2189) > is a call codebase_extract's own schema accepts",
+      "name": "the reject hint for a route in the code only is a call that works (#2189) > is a call codebase_extract's own schema accepts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-is-absent-with-no-route-in-9e55b264",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "the reject hint for a route in the code only is a call that works (#2189) > is absent with no route in the code only, in the summary answer, and when sections leaves the routes out",
+      "name": "the reject hint for a route in the code only is a call that works (#2189) > is absent with no route in the code only, in the summary answer, and when sections leaves the routes out",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-leaves-out-a-route-with-no-999ef17a",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "the reject hint for a route in the code only is a call that works (#2189) > leaves out a route with no file to name",
+      "name": "the reject hint for a route in the code only is a call that works (#2189) > leaves out a route with no file to name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-names-a-route-that-the-d5d06941",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "the reject hint for a route in the code only is a call that works (#2189) > names a route that the verify check then leaves out of the code-only list",
+      "name": "the reject hint for a route in the code only is a call that works (#2189) > names a route that the verify check then leaves out of the code-only list",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-offers-one-reject-item-per-80b861d4",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "the reject hint for a route in the code only is a call that works (#2189) > offers one reject item per route on the page, keyed file#METHOD /path, with the reason left to write",
+      "name": "the reject hint for a route in the code only is a call that works (#2189) > offers one reject item per route on the page, keyed file#METHOD /path, with the reason left to write",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-counts-each-files-tied-sketches-and-what-is-left-to-f5b40635",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "the testing layer's findings per test file (#2449) > counts each file's tied sketches and what is left to read there, most to read first",
+      "name": "the testing layer's findings per test file (#2449) > counts each file's tied sketches and what is left to read there, most to read first",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-is-only-for-the-testing-layer-and-groups-what-no-a8b5956f",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "the testing layer's findings per test file (#2449) > is only for the testing layer, and groups what no file says under one row",
+      "name": "the testing layer's findings per test file (#2449) > is only for the testing layer, and groups what no file says under one row",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-keeps-the-counts-not-the-rows-in-the-summary-answer",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "the testing layer's findings per test file (#2449) > keeps the counts, not the rows, in the summary answer",
+      "name": "the testing layer's findings per test file (#2449) > keeps the counts, not the rows, in the summary answer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-lists-the-rows-with-sections-test-files-paged-with-e93faacd",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "the testing layer's findings per test file (#2449) > lists the rows with sections: [test_files], paged, with zero counts left out; the lists stay whole",
+      "name": "the testing layer's findings per test file (#2449) > lists the rows with sections: [test_files], paged, with zero counts left out; the lists stay whole",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-names-test-files-as-a-section",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "the testing layer's findings per test file (#2449) > names test_files as a section",
+      "name": "the testing layer's findings per test file (#2449) > names test_files as a section",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.test-file-summary",
+      "file": "cli/src/mcp/tools/codebase-verify.ts",
+      "symbol": "testFileSummary",
+      "name": "Test File Summary",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2189-reject-takes-a-route-in-the-code-only-as-fe3c7689",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract validation fixes (2026-11-10) > #2189: reject takes a route in the code only as file#METHOD /path, with or without a run, and records it as verify keys it",
+      "name": "codebase_extract validation fixes (2026-11-10) > #2189: reject takes a route in the code only as file#METHOD /path, with or without a run, and records it as verify keys it",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

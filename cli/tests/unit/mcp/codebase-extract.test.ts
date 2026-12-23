@@ -1281,6 +1281,29 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
     expect(Object.values(decisions.notElements as Record<string, any>).map((d) => d.symbol)).toEqual(["Helpers"]);
   });
 
+  it("#2189: reject takes a route in the code only as file#METHOD /path, with or without a run, and records it as verify keys it", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const decisionsFile = join(rootPath, ".dr", "analyzers", "extract", "decisions.json");
+    // No run: the route has no card, and the reference has a space in it.
+    const first = ok(await handler({ reject: [{ card: "apps/web/dev/stub-api.mjs#POST /api/client-errors", reason: "a dev stub" }], rootPath }));
+    expect(first.notElements.recorded.total).toBe(1);
+    // After a run (whose cards don't include the route), and the `file:METHOD /path` spelling.
+    ok(await handler({ rootPath }));
+    const second = ok(await handler({ reject: [{ card: "tests/fixtures/app.py:GET /todos/{todo_id}", reason: "a test fixture" }], rootPath }));
+    expect(second.notElements.recorded.total).toBe(1);
+    const decisions = JSON.parse(await readFile(decisionsFile, "utf-8"));
+    expect(Object.keys(decisions.notElements as Record<string, unknown>).sort()).toEqual(["apps/web/dev/stub-api.mjs#POST /api/client-errors", "tests/fixtures/app.py#GET /todos/{}"]);
+    // keep: true writes the rule verify reads (a route is matched by its file and `METHOD /path`).
+    ok(await handler({ reject: [{ card: "tests/fixtures/app.py:POST /todos", reason: "a test fixture", keep: true }], rootPath }));
+    const rules = readFileSync(join(rootPath, "documentation-robotics", "extraction-rules.yaml"), "utf-8");
+    expect(rules).toContain("file: tests/fixtures/app.py");
+    expect(rules).toContain("symbol: ^POST /todos$");
+    // A name that is not a route reference is still refused.
+    expect(fail(await handler({ reject: [{ card: "NoSuchSymbol", reason: "x" }], rootPath })).error).toBeDefined();
+  });
+
   it("bug 5: a route nothing handles is never decided as an operation; it is a last, unhandled-route card", async () => {
     await indexed();
     const h = harness();
