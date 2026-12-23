@@ -511,7 +511,8 @@ export const modelValidateTool: McpToolDefinition<typeof inputSchema> = {
     "with page.total the true count and page.nextOffset the next page; valid and every count are of the whole " +
     "model. Motivation, business and product elements are not asked for a source reference: they have no " +
     "implementation to point at. specReference is there only when the checkout's .dr/spec is behind the model's spec " +
-    "(a checkout with none says nothing): validation is unaffected. project_upgrade installs it: preview first, then, once the " +
+    "(a checkout with none says nothing): a per-checkout copy for tools that read it, not a problem with the model, and validation is " +
+    "unaffected. project_status reports the same copy as spec.reference. project_upgrade refreshes it: preview first, then, once the " +
     "user approves, apply: true with modelOnly: true, which writes nothing else outside the model (a model behind " +
     "the spec is migrated too). reports: true also regenerates the README and layer reports from the model on disk, leaving one that differs only in its Generated: line as it is.",
   inputSchema,

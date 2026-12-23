@@ -1,0 +1,14 @@
+id: changeset-1798046132440-jbn206gz6
+name: extract-336b759..6afb8df
+description: "As-built record of the project_status fixes #2105, #2517 and #2524, read from the code the PR built."
+created: 2026-12-23T17:15:32.506Z
+modified: 2026-12-23T17:16:45.166Z
+status: recorded
+baseSnapshot: v2:sha256:e15baeb60316b058a56ac5217c503c4a3d6e10d16c4414cc38a0ac2d31550e21
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798045056631-7ctu1hsrj
+scope:
+  since: 336b759583205265db27c4f3bce60e89784cf65e
+  codeCommit: 6afb8df1357e4f338fadca4a949c61d13a124639

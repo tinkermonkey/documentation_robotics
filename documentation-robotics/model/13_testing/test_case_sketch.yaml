@@ -53065,6 +53065,24 @@ testing.testcasesketch.model-trace-compact-by-default-2518-names-the-call-that-r
     created_at: 2026-12-23T15:45:05.094Z
     updated_at: 2026-12-23T15:45:05.094Z
     version: 1
+testing.testcasesketch.model-trace-honours-limit-on-every-list-1299-pages-the-changed-edges-with-their-true-total:
+  id: 7e96866d-3721-4378-a211-06e862f1c39f
+  path: testing.testcasesketch.model-trace-honours-limit-on-every-list-1299-pages-the-changed-edges-with-their-true-total
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_trace honours limit on every list (#1299) > pages the changed edges with their true total
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/compact-reads.test.ts
+        symbol: model_trace honours limit on every list (#1299) > pages the changed edges with their true total
+  metadata:
+    created_at: 2026-12-23T17:16:06.108Z
+    updated_at: 2026-12-23T17:16:06.108Z
+    version: 1
 testing.testcasesketch.model-trace-layers-and-exclude-layers-2241-filters-a-changeset-traces-changed-elements-and-edges-too:
   id: 2f3138fb-c388-45f7-9e0a-62112a70c7fc
   path: testing.testcasesketch.model-trace-layers-and-exclude-layers-2241-filters-a-changeset-traces-changed-elements-and-edges-too
@@ -59464,6 +59482,24 @@ testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-land
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.project-status-in-a-git-repository-counts-a-changed-file-as-referenced-when-the-active-changeset-c4e8ff8d:
+  id: 2c389142-eafa-4bca-bc27-0e7abb363c0a
+  path: testing.testcasesketch.project-status-in-a-git-repository-counts-a-changed-file-as-referenced-when-the-active-changeset-c4e8ff8d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > in a git repository > counts a changed file as referenced when the active changeset stages elements for it (#2524)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > in a git repository > counts a changed file as referenced when the active changeset stages elements for it (#2524)
+  metadata:
+    created_at: 2026-12-23T17:16:06.108Z
+    updated_at: 2026-12-23T17:16:06.108Z
+    version: 1
 testing.testcasesketch.project-status-in-a-git-repository-counts-a-renamed-source-file-as-changed-under-its-old-path:
   id: e91c2068-56cb-4710-8d69-a4f2e673790b
   path: testing.testcasesketch.project-status-in-a-git-repository-counts-a-renamed-source-file-as-changed-under-its-old-path
@@ -59805,6 +59841,24 @@ testing.testcasesketch.project-status-in-a-git-repository-names-five-unreference
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.project-status-in-a-git-repository-names-the-installed-analyzer-that-is-older-and-does-not-make-a-b0fb17fc:
+  id: 55d9b408-21ec-40ff-b855-9d13bdbe5a4c
+  path: testing.testcasesketch.project-status-in-a-git-repository-names-the-installed-analyzer-that-is-older-and-does-not-make-a-b0fb17fc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > in a git repository > names the installed analyzer that is older, and does not make a downgrade the step (#2517)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > in a git repository > names the installed analyzer that is older, and does not make a downgrade the step (#2517)
+  metadata:
+    created_at: 2026-12-23T17:16:06.108Z
+    updated_at: 2026-12-23T17:16:06.108Z
     version: 1
 testing.testcasesketch.project-status-in-a-git-repository-reads-the-code-indexs-freshness-from-dr-analyzers-and-git-head:
   id: 42607291-21ef-4e56-8586-7b41e6396f52
@@ -60723,6 +60777,24 @@ testing.testcasesketch.project-status-reports-the-viewer:
   metadata:
     created_at: 2026-11-21T17:21:34.233Z
     updated_at: 2026-11-21T17:21:34.233Z
+    version: 1
+testing.testcasesketch.project-status-reports-whether-dr-spec-is-installed-and-gives-the-line-model-validate-gives-when-it-9f3df370:
+  id: 2dbe81a8-5348-48ba-bde1-857d43a0ff4b
+  path: testing.testcasesketch.project-status-reports-whether-dr-spec-is-installed-and-gives-the-line-model-validate-gives-when-it-9f3df370
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > reports whether .dr/spec is installed, and gives the line model_validate gives when it is behind the model (#2105)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > reports whether .dr/spec is installed, and gives the line model_validate gives when it is behind the model (#2105)
+  metadata:
+    created_at: 2026-12-23T17:16:06.108Z
+    updated_at: 2026-12-23T17:16:06.108Z
     version: 1
 testing.testcasesketch.project-status-says-a-drifted-changeset-with-no-base-index-cant-name-what-changed-1227:
   id: 93976ca1-7302-4448-9ace-282136f9baa2

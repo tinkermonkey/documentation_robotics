@@ -33,6 +33,8 @@ import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { markEnvProjectRoot, resetProjectRoot } from "../../../src/mcp/project-root.js";
 import { resetServing, setServingInProcess } from "../../../src/utils/serving-mode.js";
 import { getCliBundledSpecVersion, getCliVersion } from "../../../src/utils/spec-version.js";
+import { installSpecReference } from "../../../src/utils/spec-installer.js";
+import { modelValidateHandler } from "../../../src/mcp/tools/model-validate.js";
 
 const SERVICE = "application.applicationservice.checkout";
 
@@ -203,6 +205,34 @@ describe("project_status", () => {
     const data = await status();
     expect(data.project.resolvedBy).toBe("DR_MCP_ROOT_PATH");
     expect(data.project.root).toBe(rootPath);
+  });
+
+  it("reports whether .dr/spec is installed, and gives the line model_validate gives when it is behind the model (#2105)", async () => {
+    await initModel(rootPath);
+    const validateNote = async () => JSON.parse((await modelValidateHandler({ rootPath }) as any).content[0].text).specReference;
+
+    // A fresh clone or worktree has none: said plainly, and nothing for model_validate to push
+    const missing = await status(rootPath);
+    expect(missing.spec.status).toBe("current");
+    expect(missing.spec.reference).toEqual({ state: "missing" });
+    expect(await validateNote()).toBeUndefined();
+
+    await installSpecReference(rootPath, false);
+    const installed = await status(rootPath);
+    expect(installed.spec.reference).toEqual({ state: "installed", version: getCliBundledSpecVersion() });
+    expect(await validateNote()).toBeUndefined();
+
+    // Behind the model's spec: the same line in both, and it says the copy is no problem with the model
+    await writeFile(join(rootPath, ".dr", "manifest.json"), JSON.stringify({ specVersion: "0.1.0" }));
+    const stale = await status(rootPath);
+    expect(stale.spec.status).toBe("current");
+    expect(stale.spec.upgradeNeeded).toBe(false);
+    expect(stale.spec.reference.state).toBe("stale");
+    expect(stale.spec.reference.version).toBe("0.1.0");
+    expect(stale.spec.reference.note).toContain("not a problem with the model");
+    expect(stale.spec.reference.note).toBe(await validateNote());
+    // The model needs no upgrade, so nextStep is not about the reference
+    expect(stale.nextStep.summary).not.toContain(".dr/spec");
   });
 
   it("reports an outdated model with its migration path, and points at project_upgrade", async () => {
@@ -1064,6 +1094,73 @@ describe("project_status", () => {
       const rewritten = await status(rootPath);
       expect(rewritten.codeDrift.uncommittedSourceFiles).toEqual([{ file: "src/checkout.ts", elements: [SERVICE], elementCount: 1 }]);
       expect(rewritten.codeDrift.referencedFilesDeleted).toBeUndefined();
+    });
+
+    it("counts a changed file as referenced when the active changeset stages elements for it (#2524)", async () => {
+      await writeFile(join(rootPath, "src", "sketched.ts"), "export const sketched = 1;\n");
+      await writeFile(join(rootPath, "src", "plain.ts"), "export const plain = 1;\n");
+      git(rootPath, "add", "-A");
+      git(rootPath, "commit", "-q", "-m", "two new files");
+
+      const before = await status(rootPath);
+      expect(before.codeDrift.unreferenced.files).toBe(2);
+      expect(before.codeDrift.unreferenced.referencedByActiveChangeset).toBeUndefined();
+
+      clearModelCache();
+      await ok(await changesetCreateHandler({ name: "sketch-it", rootPath }));
+      await ok(
+        await modelAddHandler({
+          layer: "application",
+          type: "applicationservice",
+          name: "sketched",
+          attributes: { serviceType: "synchronous" },
+          sourceFile: "src/sketched.ts",
+          sourceProvenance: "manual",
+          rootPath,
+        })
+      );
+      clearModelCache();
+
+      const during = await status(rootPath);
+      expect(during.codeDrift.unreferenced.files).toBe(1);
+      expect(during.codeDrift.unreferenced.referencedByActiveChangeset).toEqual({ changeset: "sketch-it", files: 1 });
+      expect((await page(rootPath, "unreferencedFiles")).items.map((f: any) => f.file)).toEqual(["src/plain.ts"]);
+      // The drift count reads the committed model: a staged element moves no baseline and counts no drift
+      expect(during.codeDrift.changedSourceFiles).toEqual([]);
+
+      // Deactivated, the file is unreferenced again
+      await ok(await changesetDeactivateHandler({ rootPath }));
+      clearModelCache();
+      const after = await status(rootPath);
+      expect(after.codeDrift.unreferenced.files).toBe(2);
+      expect(after.codeDrift.unreferenced.referencedByActiveChangeset).toBeUndefined();
+    });
+
+    it("names the installed analyzer that is older, and does not make a downgrade the step (#2517)", async () => {
+      await writeIndex(rootPath, modelSha);
+      await writeFile(
+        join(rootPath, ".dr", "analyzers", "cbm", "index-meta.json"),
+        JSON.stringify({ git_head: modelSha, timestamp: "2026-11-09T00:00:00Z", node_count: 10, edge_count: 4, analyzer_version: "0.13.0" })
+      );
+      const options = { analyzerVersion: async () => "0.12.0" };
+      for (const task of [undefined, "plan", "review", "reconcile"] as const) {
+        const data = await projectStatus({ rootPath, ...(task ? { task } : {}) }, options);
+        expect(data.codeIndex.status).toBe("stale");
+        expect(data.codeIndex.analyzerMismatch).toMatchObject({ indexedWith: "0.13.0", installed: "0.12.0", installedIsOlder: true });
+        expect(data.nextStep.tool).toBeNull();
+        expect(data.nextStep.summary).toContain("0.12.0");
+        expect(data.nextStep.summary).toContain("0.13.0");
+        expect(data.nextStep.summary).toContain("an older one");
+        expect(data.nextStep.summary).toContain("PATH");
+        // Re-indexing is there for whoever means to use the older analyzer, not as the step
+        expect(data.nextStep.also.tool).toBe("codebase_index");
+        expect(data.nextStep.also.summary).toContain("0.12.0");
+      }
+
+      // Newer than the index: re-indexing is the step, as for any stale index
+      const newer = await projectStatus({ rootPath }, { analyzerVersion: async () => "0.14.0" });
+      expect(newer.codeIndex.analyzerMismatch.installedIsOlder).toBe(false);
+      expect(newer.nextStep.tool).toBe("codebase_index");
     });
 
     it("counts snapshots, changelog fragments and lockfiles apart from the unreferenced files (#2448)", async () => {
@@ -2572,7 +2669,8 @@ describe("project_status", () => {
       const data = await status(rootPath);
       expect(data.indexing.status).toBe("failed");
       expect(data.indexing.supersededBy).toEqual({ indexedAt: new Date(failedAt.getTime() + 60_000).toISOString(), indexedCommit: modelSha });
-      expect(data.indexing.note).toContain("the failure is past");
+      // supersededBy says it: a note repeating it was left out (#2517)
+      expect(data.indexing.note).toBeUndefined();
       expect(data.codeIndex.status).toBe("fresh");
 
       // An index older than the failed run is not a later one: the failure stands.
