@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798034810218-32w5o6bes",
+  "changesetName": "2069-as-built-2",
+  "gitHead": "3e1d2229d12065d8bcba4d341988c6b3817bc1d6",
+  "since": "6a8a878b",
+  "base": "6a8a878babe2a83d4021fa2a8588ef09fd41fab5",
+  "layers": null,
+  "writtenAt": "2026-12-23T14:07:30.998Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.model-as-base-2164-carries-its-own-data-fields-so-a-spread-of-the-view-keeps-the-manifest-and-root-c2aea43b",
+      "file": "cli/tests/unit/mcp/model-base-reads.test.ts",
+      "symbol": "Model.asBase (#2164) > carries its own data fields, so a spread of the view keeps the manifest and rootPath",
+      "name": "Model.asBase (#2164) > carries its own data fields, so a spread of the view keeps the manifest and rootPath",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-as-base-2164-model-validate-base-true-with-layers-answers-for-the-committed-model-while-a-ed521707",
+      "file": "cli/tests/unit/mcp/model-base-reads.test.ts",
+      "symbol": "Model.asBase (#2164) > model_validate base: true with layers answers for the committed model while a plan is active",
+      "name": "Model.asBase (#2164) > model_validate base: true with layers answers for the committed model while a plan is active",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.model::assigned-to::application.applicationfunction.model-as-base",
+    "application.applicationfunction.base-read::realizes::application.applicationservice.model-list-handler",
+    "application.applicationfunction.base-read::realizes::application.applicationservice.model-search-handler",
+    "application.applicationfunction.base-read::realizes::application.applicationservice.model-show-handler",
+    "application.applicationfunction.element-filter::realizes::application.applicationservice.model-trace-handler",
+    "application.applicationfunction.filter-trace::accesses::data-model.objectschema.model-trace-trace-result",
+    "application.applicationfunction.filter-trace::realizes::application.applicationservice.model-trace-handler",
+    "application.applicationfunction.model-as-base::accesses::application.dataobject.relationships",
+    "application.applicationfunction.model-view::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.model-view::depends-on::application.applicationfunction.base-read",
+    "testing.testcasesketch.model-as-base-2164-model-validate-base-true-with-layers-answers-for-the-committed-model-while-a-ed521707::tests::application.applicationservice.model-validate-handler",
+    "testing.testcasesketch.model-list-base-true-2164-lists-the-committed-model-the-element-the-plan-deletes-not-the-one-it-adds::tests::application.applicationservice.model-list-handler",
+    "testing.testcasesketch.model-search-base-true-2164-searches-the-committed-model-finds-the-deleted-element-not-the-added-fce3f6a0::tests::application.applicationservice.model-search-handler",
+    "testing.testcasesketch.model-show-base-true-2164-shows-an-element-the-plan-deletes-whole-with-its-relationships-and-no-18087c4e::tests::application.applicationservice.model-show-handler",
+    "testing.testcasesketch.model-trace-base-true-2069-does-not-find-an-element-the-plan-adds::tests::application.applicationservice.model-trace-handler",
+    "testing.testcasesketch.model-trace-base-true-2069-traces-an-element-the-active-plan-deletes-in-the-committed-model::tests::application.applicationservice.model-trace-handler",
+    "testing.testcasesketch.model-trace-layers-and-exclude-layers-2241-filters-a-changeset-traces-changed-elements-and-edges-too::tests::application.applicationservice.model-trace-handler",
+    "testing.testcasesketch.model-trace-layers-and-exclude-layers-2241-narrows-the-lists-to-the-layers-asked-for-counts-what-it-00506079::tests::application.applicationservice.model-trace-handler",
+    "testing.testcasesketch.model-trace-layers-and-exclude-layers-2241-refuses-a-layer-that-is-not-one-rather-than-answering-26342f2f::tests::application.applicationservice.model-trace-handler",
+    "testing.testcasesketch.model-validate-base-true-2164-validates-the-committed-model-says-so-and-refuses-base-with-changeset::tests::application.applicationservice.model-validate-handler"
+  ],
+  "suggestedDeletes": []
+}

@@ -1,0 +1,14 @@
+id: changeset-1798034243576-jgyeblh8o
+name: 2069-as-built
+description: "As-built record of the base-reads build (#2069, #2164, #2241): verify the plan against the code."
+created: 2026-12-23T13:57:23.640Z
+modified: 2026-12-23T14:01:44.499Z
+status: recorded
+baseSnapshot: v2:sha256:e4d5622c58d7fbb7e3a2d85dc162f484169f6fc7441a2c314a4008a0b6926723
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798033788465-lxbenpfuq
+scope:
+  since: 6a8a878b
+  codeCommit: 8d66c28b81c9b6c55dcd67d663c3b7c541cba673

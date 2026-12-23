@@ -2498,6 +2498,23 @@ application.applicationfunction.base-qset-of:
     created_at: 2026-11-20T15:08:20.626Z
     updated_at: 2026-11-20T15:08:20.626Z
     version: 1
+application.applicationfunction.base-read:
+  id: 939fed56-0488-4a80-bf1b-5f017b9938ae
+  path: application.applicationfunction.base-read
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: baseRead
+  description: "The model a read answers from. With `base: true`, the committed model, whatever changeset is active (#2069, #2164), and `view` says so, naming the active changeset it leaves out; without it, the model as loaded and no `view`."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/model-view.ts
+        symbol: baseRead
+  metadata:
+    created_at: 2026-12-23T14:01:24.509Z
+    updated_at: 2026-12-23T14:01:24.509Z
+    version: 1
 application.applicationfunction.base-snapshot-manager-capture-full-snapshot:
   id: 01fc0e91-9a99-46d0-8ec4-64eb175772f0
   path: application.applicationfunction.base-snapshot-manager-capture-full-snapshot
@@ -14391,6 +14408,23 @@ application.applicationfunction.filter-keeper:
     created_at: 2026-12-23T03:08:26.483Z
     updated_at: 2026-12-23T03:08:26.483Z
     version: 1
+application.applicationfunction.filter-trace:
+  id: 88fdcdea-1c23-4363-ba4f-8f8dc7d827a1
+  path: application.applicationfunction.filter-trace
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: filterTrace
+  description: The trace with its lists narrowed to the layers asked for (the walk was whole, so what it reached is not changed), and `filter` saying how many ids each list left out. An edge is kept when both its ends are.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/model-trace.ts
+        symbol: filterTrace
+  metadata:
+    created_at: 2026-12-23T14:01:24.509Z
+    updated_at: 2026-12-23T14:01:24.509Z
+    version: 1
 application.applicationfunction.find-accepted-gap:
   id: 18c2d225-7e52-49c9-af0e-3b8f7583e0e4
   path: application.applicationfunction.find-accepted-gap
@@ -21639,6 +21673,23 @@ application.applicationfunction.model-add-name:
     created_at: 2026-11-20T15:04:09.982Z
     updated_at: 2026-11-20T15:04:09.982Z
     version: 1
+application.applicationfunction.model-as-base:
+  id: 6b3f1b59-5a12-4680-bce8-463c28d354c9
+  path: application.applicationfunction.model-as-base
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: model-as-base
+  description: "Model.asBase(): the committed model as a read view: the base layers and relationships with no active changeset projected onto them, over the same loaded layers. The one place a model read goes to answer for the base while a changeset is active (model_trace, model_list, model_validate, model_show, model_search with base: true)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/model.ts
+        symbol: Model.asBase
+  metadata:
+    created_at: 2026-12-23T13:49:56.130Z
+    updated_at: 2026-12-23T13:49:56.130Z
+    version: 1
 application.applicationfunction.model-audit-orchestrator-initialize:
   id: ccff0513-13e2-4a97-973c-17bcb254ba83
   path: application.applicationfunction.model-audit-orchestrator-initialize
@@ -22390,7 +22441,7 @@ application.applicationfunction.model-view:
   type: applicationfunction
   layer_id: application
   name: modelView
-  description: "The view of the model a read tool validates and measures: the base model, or the base with the active changeset projected onto it, with the view's name."
+  description: "The view of the model a read tool validates and measures: the base model, or the base with the active changeset projected onto it, with the view's name; with base: true, the committed model whatever changeset is active, through baseRead."
   source_reference:
     provenance: extracted
     locations:
@@ -22398,8 +22449,8 @@ application.applicationfunction.model-view:
         symbol: modelView
   metadata:
     created_at: 2026-11-20T16:31:17.295Z
-    updated_at: 2026-11-20T16:31:17.295Z
-    version: 1
+    updated_at: 2026-12-23T14:07:53.043Z
+    version: 2
 application.applicationfunction.model-write-generation:
   id: d8a3b12c-0765-46c9-84a7-d5b5fe04efd3
   path: application.applicationfunction.model-write-generation

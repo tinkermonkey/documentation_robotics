@@ -19,7 +19,7 @@
  */
 
 import { z } from "zod";
-import { changesetArgument } from "../argument-vocabulary.js";
+import { baseArgument, changesetArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { Model } from "../../core/model.js";
 import { getAllLayerIds, isValidLayer } from "../../generated/layer-registry.js";
@@ -98,6 +98,10 @@ const inputSchema = {
   changeset: changesetArgument("Only the errors, warnings and orphans about the elements this changeset adds or updates (ID or name), checked " +
         "in the model as that changeset leaves it, active or not. valid, the counts and every list are then of those " +
         "elements. With ids, the elements of both."),
+  base: baseArgument(
+    "Validate the committed model only, ignoring the active changeset (the result's view says which model was checked). " +
+      "Not with changeset, which asks for the model as that changeset leaves it."
+  ),
   reports: z
     .literal(true)
     .optional()
@@ -134,7 +138,7 @@ export async function modelValidateHandler(args: ModelValidateArgs): Promise<Cal
     // The reports are written from the model on disk (not a changeset's view), as `dr reports regenerate` does (#1658).
     const regenerated = args.reports ? await regenerateLayerReports(model.rootPath, () => undefined) : undefined;
     const reports = regenerated ? { reports: { written: regenerated.written, removed: regenerated.removed } } : {};
-    const { model: whole, view } = await modelView(model, args.changeset);
+    const { model: whole, view } = await modelView(model, args.changeset, { base: args.base });
     let modelToValidate = whole;
     // The elements the call is about, when `ids` or `changeset` narrow it: refused before any checking if one is not in the view.
     const narrowing = await elementScope(model, whole, args);

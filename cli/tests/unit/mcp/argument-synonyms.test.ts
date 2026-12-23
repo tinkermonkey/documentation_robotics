@@ -288,6 +288,16 @@ describe("the shared argument vocabulary (#2171)", () => {
     expect(parse("codebase_extract", { max: 20 })).toMatchObject({ success: true, data: { pageSize: 20 } });
   });
 
+  it("reads baseOnly and committed as base on every model read (#2164)", () => {
+    for (const name of ["model_trace", "model_list", "model_validate", "model_show", "model_search"]) {
+      const args = name === "model_trace" || name === "model_show" ? { id: "a.b.c" } : name === "model_search" ? { query: "x" } : {};
+      expect(parse(name, { ...args, committed: true })).toMatchObject({ success: true, data: { base: true } });
+      expect(notes(name, { ...args, baseOnly: true })).toEqual([`'baseOnly' was read as 'base': ${name} takes 'base'`]);
+    }
+    // A tool with no base doesn't read them.
+    expect(notes("changeset_brief", { committed: true })).toEqual([]);
+  });
+
   it("does not read a name that means something else on a tool", () => {
     // viewer_link's target may be a changeset or an annotation: `id` is not read as its element.
     expect(refusal("viewer_link", { target: "changeset", id: "my-plan" })).toContain("name what to open by its target");
