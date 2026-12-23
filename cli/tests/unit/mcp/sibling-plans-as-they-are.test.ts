@@ -12,7 +12,7 @@ import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { changesetOverlapsHandler } from "../../../src/mcp/tools/changeset-analysis-tools.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
-import { projectStatus } from "../../../src/mcp/tools/project-status.js";
+import { projectStatus, projectStatusList } from "../../../src/mcp/tools/project-status.js";
 import {
   matchSiblingPlans,
   planIssues,
@@ -52,6 +52,12 @@ const plan = (name: string, extra: Record<string, unknown> = {}) => ({
   active: false,
   ...extra
 });
+/** The plans project_status lists as staged in the other checkouts (#2435: changeset_create only counts them), one per plan. */
+async function siblingList(rootPath: string): Promise<any[]> {
+  const central = { openRegistry: farm.openRegistry, findRunningServer: fakeFind(null), cliVersion: "999.0.0" };
+  const page: any = await projectStatusList({ rootPath, list: "siblingPlans", limit: 200 }, { central });
+  return page.items;
+}
 const at = (offsetMs: number) => new Date(Date.now() + offsetMs).toISOString();
 
 /** A landing file for `name` in the model of the checkout at `root`, as changeset_commit writes one. */
@@ -91,8 +97,9 @@ describe("#2024: a plan that landed is listed as landed, not warned about", () =
         rootPath: mine
       })
     );
-    expect(result.siblingPlans).toHaveLength(1);
-    expect(result.siblingPlans[0].landed).toContain(
+    // Counted as landed, not listed (#2435); project_status's list says why.
+    expect(result.siblingPlans).toMatchObject({ total: 1, landed: 1, matching: [] });
+    expect((await siblingList(mine))[0].landed).toContain(
       "its name is in the landings of main"
     );
     expect(result).not.toHaveProperty("siblingWarning");
@@ -111,7 +118,8 @@ describe("#2024: a plan that landed is listed as landed, not warned about", () =
         rootPath: mine
       })
     );
-    const held = result.siblingPlans.find(
+    expect(result.siblingPlans).toMatchObject({ total: 1, landed: 1 });
+    const held = (await siblingList(mine)).find(
       (p: any) => p.name === "held-plan-701"
     );
     expect(held.landed).toContain("landings of checkout other");
@@ -127,8 +135,9 @@ describe("#2024: a plan that landed is listed as landed, not warned about", () =
         rootPath: mine
       })
     );
+    expect(second.siblingPlans.landed).toBeGreaterThanOrEqual(1);
     expect(
-      second.siblingPlans.find((p: any) => p.checkout === "other2").landed
+      (await siblingList(mine)).find((p: any) => p.checkout === "other2").landed
     ).toContain("landings of checkout mine");
   });
 
@@ -155,8 +164,9 @@ describe("#2024: a plan that landed is listed as landed, not warned about", () =
     const result = parsed(
       await changesetCreateHandler({ name: "unrelated-thing", rootPath: mine })
     );
-    const byName = (n: string) =>
-      result.siblingPlans.find((p: any) => p.name === n);
+    expect(result.siblingPlans).toMatchObject({ total: 2, landed: 1, others: 1 });
+    const listed = await siblingList(mine);
+    const byName = (n: string) => listed.find((p: any) => p.name === n);
     expect(byName("merged-work-811").landed).toContain(
       'its branch "branch-merged" is merged into main'
     );
@@ -181,8 +191,9 @@ describe("#2024: a plan that landed is listed as landed, not warned about", () =
       await changesetCreateHandler({ name: "unrelated-thing", rootPath: mine })
     );
     // The worktree inherited main's plan; its merge says nothing about that plan.
+    expect(result.siblingPlans.landed).toBe(0);
     expect(
-      result.siblingPlans.find((p: any) => p.name === "kept-in-main-901").landed
+      (await siblingList(mine)).find((p: any) => p.name === "kept-in-main-901").landed
     ).toBeUndefined();
   });
 
@@ -424,9 +435,7 @@ describe("#2409: changeset_overlaps reads the plans changeset_create lists", () 
     });
     await goal(other);
     await changesetCreateHandler({ name: "shell-layout-713", rootPath: mine });
-    const listed = parsed(
-      await changesetCreateHandler({ name: "probe-plan-1", rootPath: mine })
-    ).siblingPlans.map((p: any) => p.name);
+    const listed = (await siblingList(mine)).map((p: any) => p.name);
     expect(listed).toContain("confirm-dialog-718");
 
     const result = parsed(
@@ -545,7 +554,8 @@ describe("review of #2482: a live plan is never read as landed or lost", () => {
     const result = parsed(
       await changesetCreateHandler({ name: "unrelated-thing", rootPath: mine })
     );
-    const found = result.siblingPlans.find(
+    expect(result.siblingPlans.landed).toBe(0);
+    const found = (await siblingList(mine)).find(
       (p: any) => p.name === "reset-work-911"
     );
     expect(found).toBeDefined();

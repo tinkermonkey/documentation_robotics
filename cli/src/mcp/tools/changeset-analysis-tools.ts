@@ -739,7 +739,7 @@ export const changesetOverlapsTool: McpToolDefinition<typeof overlapsInputSchema
     "update carrying both would need. Each overlap has a severity (conflict: cannot both land as they are; ordered; " +
     "agrees; info). It suggests a landing order (dependsOn, an element's adder before what links to it, a delete last). " +
     "It never merges anything: the agent decides. The counts are whole; limit and offset page the list, conflicts first. " +
-    "Default: every staged plan here and in the project's other checkouts (the plans changeset_create lists as siblingPlans, landed ones left out and listed); changesets names some, by id or name, from any checkout (inOtherCheckouts says where each lives).",
+    "Default: every staged plan here and in the project's other checkouts (the plans changeset_create counts as siblingPlans and project_status lists with list: \"siblingPlans\", landed ones left out and listed); changesets names some, by id or name, from any checkout (inOtherCheckouts says where each lives).",
   inputSchema: overlapsInputSchema,
   handler: changesetOverlapsHandler,
 };

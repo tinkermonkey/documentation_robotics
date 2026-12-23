@@ -247,10 +247,14 @@ export async function asBuiltFirstWarning(
   changeset: Changeset
 ): Promise<string | undefined> {
   if (!(await madeByExtraction(rootPath, changeset))) return undefined;
+  // A reconcile or a bootstrap has no plan to land first (#2452): the model catches up with the code, whatever else is staged.
+  if (RECONCILING_PURPOSES.includes((await purposeOf(rootPath, changeset)).purpose)) return undefined;
   const plans: Changeset[] = [];
   for (const other of await manager.list()) {
     if (other.id === changeset.id || other.status !== "staged" || other.changes.length === 0) continue;
-    if (!(await madeByExtraction(rootPath, other))) plans.push(other);
+    if (await madeByExtraction(rootPath, other)) continue;
+    // Only a plan: a record (a verification or an upgrade record) is never landed, so it is not a plan to land first.
+    if ((await purposeOf(rootPath, other)).purpose === "plan") plans.push(other);
   }
   if (plans.length === 0) return undefined;
   const names = plans.map((plan) => `"${plan.name}"`).join(", ");

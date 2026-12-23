@@ -32,7 +32,7 @@ import {
 } from "./checkout-types.js";
 import { landedFromFileNames, landingsDir, readLandedNames } from "./landings.js";
 import { baseRef, gitOut } from "./reconciliation.js";
-import { landedByBranch, landedByRecord, RECORD_PURPOSES, type BranchFactsCache, type LandedSource } from "./sibling-plans.js";
+import { landedByBranch, landedByRecord, RECORD_PURPOSES, staleCheckoutNotes, type BranchFactsCache, type EmptyCheckout, type GoneCheckout, type LandedSource } from "./sibling-plans.js";
 import { getErrorMessage } from "../utils/errors.js";
 import { findFarmRoot, resolveModelDirectory } from "../utils/project-paths.js";
 
@@ -781,7 +781,7 @@ export class ProjectRegistry {
   /**
    * The staged plans in the project's other checkouts (#1368), from each changeset's metadata.yaml.
    * `except` is the checkout asking (its own plans are not siblings'). `notes` says what could not
-   * be looked at (a checkout that is missing, a plan whose metadata is unreadable), so an empty
+   * be looked at (checkouts that are gone, a plan whose metadata is unreadable), so an empty
    * list is never mistaken for "none". Throws on an unknown project.
    */
   async siblingPlans(projectName: string, except: string): Promise<{ plans: SiblingPlan[]; notes: string[] }> {
@@ -827,10 +827,13 @@ export class ProjectRegistry {
     const plans: SiblingPlan[] = [];
     const notes: string[] = [];
     const branchCache: BranchFactsCache = new Map();
+    // Checkouts with nothing to read are reported once, as a group, with how to clear them (#2026).
+    const gone: GoneCheckout[] = [];
+    const empty: EmptyCheckout[] = [];
     for (const checkout of checkouts) {
       if (checkout.key === except) continue;
       if (checkout.state !== "present") {
-        notes.push(`Checkout ${checkout.key} is ${checkout.state}, so its plans were not read.`);
+        gone.push({ key: checkout.key, path: checkout.path, state: checkout.state });
         continue;
       }
       const root = rootOf(checkout);
@@ -841,11 +844,19 @@ export class ProjectRegistry {
       } catch (error) {
         notes.push(`Checkout ${checkout.key}: its active changeset could not be read (${getErrorMessage(error)}).`);
       }
-      const { summaries, unreadable } = await new StagedChangesetStorage(root).listStagedSummaries();
+      const { summaries, unreadable, absent, notStaged } = await new StagedChangesetStorage(root).listStagedSummaries();
+      // Only a checkout whose every changeset folder lacks metadata is "empty": one that also holds a landed or recorded changeset is in use.
+      if (summaries.length === 0 && unreadable.length === 0 && notStaged === 0 && absent.length > 0) {
+        empty.push({ key: checkout.key, path: checkout.path, folders: absent.length });
+        continue;
+      }
       if (unreadable.length > 0) {
         notes.push(
           `Checkout ${checkout.key}: ${unreadable.length} changeset folder(s) could not be read, so a plan there may be missing (${unreadable.slice(0, 3).join("; ")}).`
         );
+      }
+      if (absent.length > 0) {
+        notes.push(`Checkout ${checkout.key}: ${absent.length} changeset folder(s) have no metadata.yaml, so they are not plans (${absent.slice(0, 3).join(", ")}).`);
       }
       const landedHere = await readLandedNames(root);
       for (const summary of summaries) {
@@ -879,6 +890,7 @@ export class ProjectRegistry {
         plans.push(landed ? { ...plan, landed } : plan);
       }
     }
+    notes.push(...staleCheckoutNotes(repository, gone, empty));
     return { plans, notes };
   }
 

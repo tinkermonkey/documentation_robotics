@@ -945,6 +945,37 @@ describe("changeset_commit of an as-built changeset while a plan is staged", () 
     expect(parse(result).warnings).toBeUndefined();
     expect(summaries[0].message).not.toContain("as-built changeset");
   });
+
+  async function stageReconcile(): Promise<void> {
+    const model = await Model.load(rootPath, { lazyLoad: false });
+    const manager = new StagingAreaManager(model.rootPath, model);
+    const record = await manager.create(
+      "extract-aaa1111..bbb2222",
+      "As-built extraction of the code at bbb2222, files changed since aaa1111. Staged by codebase_extract.",
+      { kind: "extract" },
+      extractionPurpose({ since: "aaa1111", gitHead: "bbb2222" })
+    );
+    await manager.setActive(record.id);
+    clearModelCache();
+    await modelAddHandler({
+      layer: "application",
+      type: "applicationfunction",
+      name: "export-orders-csv",
+      sourceFile: "src/export.ts",
+      sourceSymbol: "exportOrdersCsv",
+      sourceProvenance: "extracted",
+      rootPath,
+    } as any);
+  }
+
+  it("does not warn when the as-built changeset is a reconcile: it has no plan to land first (#2452)", async () => {
+    await stageReconcile();
+    const c = await connect();
+    const result = await commit(c, { changeset: "extract-aaa1111..bbb2222" });
+    expect(parse(result).status).toBe("committed");
+    expect(parse(result).warnings).toBeUndefined();
+    expect(summaries[0].message).not.toContain("as-built changeset");
+  });
 });
 
 // #1172: a plan's verification record (codebase_extract with since while the plan was active) is

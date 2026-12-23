@@ -1,0 +1,4 @@
+- {"sequence":4,"removedAt":10,"change":{"type":"relationship-add","elementId":"application.applicationfunction.suggested-link-matches::accesses::data-model.objectschema.planned-relationship","layerName":"application","after":{"source":"application.applicationfunction.suggested-link-matches","target":"data-model.objectschema.planned-relationship","predicate":"accesses","layer":"application","targetLayer":"data-model","category":"structural"},"timestamp":"2026-12-23T02:24:06.407Z"}}
+#
+- {"sequence":5,"removedAt":10,"change":{"type":"relationship-add","elementId":"application.applicationfunction.accepted-links::depends-on::application.applicationfunction.suggested-link-matches","layerName":"application","after":{"source":"application.applicationfunction.accepted-links","target":"application.applicationfunction.suggested-link-matches","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-23T02:24:06.407Z"}}
+#

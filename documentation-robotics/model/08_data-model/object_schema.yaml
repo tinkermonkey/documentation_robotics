@@ -5186,7 +5186,7 @@ data-model.objectschema.codebase-extract-args:
   type: objectschema
   layer_id: data-model
   name: CodebaseExtractArgs
-  description: 'codebase_extract''s arguments. A re-run into an extraction changeset may narrow inside the run''s range: layers (fewer than the run had), files, or forAdded (the files of elements the agent added since the run). The changeset keeps its run''s since and layers. acceptDeletes takes an item, "all", an evidence kind or a list of those (normalizeAcceptDeletes), as acceptLinks does (#2028).'
+  description: 'codebase_extract''s arguments. A re-run into an extraction changeset may narrow inside the run''s range: layers (fewer than the run had), files, or forAdded (the files of elements the agent added since the run). The changeset keeps its run''s since and layers. acceptDeletes takes an item, "all", an evidence kind or a list of those (normalizeAcceptDeletes), as acceptLinks does (#2028). list takes notRelationships (the recorded relationship rejections) beside notElements, and with list: "suggestedLinks" linkFilter reads only the links its conditions match (#2160, #2476); linkFilter without that list, or naming no condition, is refused.'
   attributes:
     type: object
   source_reference:
@@ -5196,8 +5196,8 @@ data-model.objectschema.codebase-extract-args:
         symbol: CodebaseExtractArgs
   metadata:
     created_at: 2026-11-20T15:05:47.923Z
-    updated_at: 2026-11-20T15:05:47.923Z
-    version: 1
+    updated_at: 2026-12-23T03:05:34.260Z
+    version: 2
 data-model.objectschema.codebase-extract-relationship-ref:
   id: 164e27af-6df2-48de-bde4-ff9241a9701b
   path: data-model.objectschema.codebase-extract-relationship-ref
@@ -12763,6 +12763,25 @@ data-model.objectschema.link-evidence:
   metadata:
     created_at: 2026-12-13T19:46:04.789Z
     updated_at: 2026-12-13T19:46:04.789Z
+    version: 1
+data-model.objectschema.link-filter:
+  id: c7daf0bd-cf0e-448e-ad6f-77ca027d246b
+  path: data-model.objectschema.link-filter
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LinkFilter
+  description: 'codebase_extract''s linkFilter argument: which suggested links list: "suggestedLinks" reads, by the conditions an acceptLinks item takes (edge, predicate, files, source, target, minConfidence, keys). Reads only: all and reason are not part of it.'
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: linkFilterSchema
+  metadata:
+    created_at: 2026-12-23T02:24:06.401Z
+    updated_at: 2026-12-23T02:24:06.401Z
     version: 1
 data-model.objectschema.link-open-args:
   id: 1d8bf22d-b358-47e6-a5ab-31275236996b

@@ -5466,6 +5466,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.project-registry
+  target: application.applicationfunction.stale-checkout-notes
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.project-registry
   target: application.applicationservice.farm-add-command
   predicate: realizes
   layer: application
@@ -15253,6 +15258,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.collect-changesets
+  target: application.applicationfunction.stale-staged-changeset
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.collect-checkout
   target: data-model.objectschema.checkout-section
   predicate: accesses
@@ -15278,6 +15288,11 @@
   category: structural
 - source: application.applicationfunction.collect-checkout
   target: application.applicationfunction.get-error-message
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-checkout
+  target: application.applicationfunction.one-per-plan
   predicate: depends-on
   layer: application
   category: structural
@@ -25751,12 +25766,6 @@
   predicate: depends-on
   layer: application
   category: structural
-- source: application.applicationfunction.listable-plans
-  target: data-model.objectschema.sibling-plan
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
 - source: application.applicationfunction.lists-pager
   target: data-model.objectschema.lists-page
   predicate: accesses
@@ -29485,8 +29494,25 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.not-relationship-items
+  target: data-model.objectschema.decisions-file
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.not-relationship-items
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.noul-of
   target: data-model.objectschema.jev-answer
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.one-per-plan
+  target: data-model.objectschema.sibling-plan
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -29830,6 +29856,17 @@
   category: structural
 - source: application.applicationfunction.orphan-ids
   target: application.applicationservice.model-validate-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.other-records-note
+  target: data-model.objectschema.stored-cards
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.other-records-note
+  target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
   category: structural
@@ -38531,7 +38568,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.sibling-plan-fields
-  target: application.applicationfunction.listable-plans
+  target: application.applicationfunction.one-per-plan
   predicate: depends-on
   layer: application
   category: structural
@@ -41313,6 +41350,16 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.stale-checkout-notes
+  target: application.applicationservice.changeset-create-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.stale-checkout-notes
+  target: application.applicationservice.project-status-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.stale-cross-repo-targets
   target: data-model.objectschema.cross-repo-run
   predicate: accesses
@@ -41335,6 +41382,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.stale-staged-changeset
+  target: application.applicationservice.project-status-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.staleness
   target: data-model.objectschema.experiment-entry
@@ -41973,6 +42025,17 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.suggested-link-matches
+  target: data-model.objectschema.link-filter
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.suggested-link-matches
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.suggestion-drift-for
   target: data-model.objectschema.suggestion-drift-result
@@ -49111,6 +49174,11 @@
   predicate: satisfies
   layer: data-model
   targetLayer: motivation
+  category: structural
+- source: data-model.objectschema.codebase-extract-args
+  target: data-model.objectschema.link-filter
+  predicate: references
+  layer: data-model
   category: structural
 - source: data-model.objectschema.compact-change
   target: data-model.objectschema.brief-field-change
@@ -65370,6 +65438,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other-records-2483-and-counts-say-one-number-5b5f2582
+  target: application.applicationfunction.interpret-block
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other-records-2483-and-counts-say-one-number-80caa97b
+  target: application.applicationfunction.other-records-note
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other-records-2483-and-counts-say-one-number-9a26bbc1
+  target: application.applicationfunction.other-records-note
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other-records-2483-and-counts-say-one-number-f2432f81
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-accepts-every-list-a-shortened-lists-hint-names-and-reads-a-runs-contradicted-gaps-f4bf4195
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
@@ -70388,6 +70480,30 @@
   category: structural
 - source: testing.testcasesketch.codebase-extract-stages-the-delete-of-an-element-whose-file-was-deleted-in-the-range-marked-with-da9c0199
   target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-lists-exactly-5b4938dd
+  target: application.applicationfunction.suggested-link-matches
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-lists-the-links-4f3100eb
+  target: application.applicationfunction.suggested-link-matches
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-pages-a-filtered-c6ca8a8d
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-says-so-when-5b3fb5f5
+  target: application.applicationfunction.suggested-link-matches
   predicate: tests
   layer: testing
   targetLayer: application
