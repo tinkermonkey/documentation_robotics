@@ -15315,6 +15315,25 @@ application.applicationfunction.finish-model-merge-steps:
     created_at: 2026-12-16T14:22:22.303Z
     updated_at: 2026-12-16T14:22:22.303Z
     version: 1
+application.applicationfunction.first-landed:
+  id: 2b836a38-9572-4f8b-9d06-e974da6e8ce7
+  path: application.applicationfunction.first-landed
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: firstLanded
+  description: "A verified plan's landing (#2566): of the commits on the measured line's first-parent history since the baseline (a merge by its first-parent diff), the oldest that touched the plan's kept record metadata, so a later branch that carries a flattened copy of the record does not move the landing, and the point a plan covers its files through is where the record first reached the line. Replaces lastTouched and landingPoint."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: firstLanded
+      - file: scripts/dr-model-check.mjs
+        symbol: firstLanded
+  metadata:
+    created_at: 2026-12-23T20:05:09.355Z
+    updated_at: 2026-12-23T20:05:09.355Z
+    version: 1
 application.applicationfunction.first-lines:
   id: 9b11d5e3-ec95-4573-a282-7fac2bc08e4f
   path: application.applicationfunction.first-lines
@@ -22106,6 +22125,23 @@ application.applicationfunction.milestone-scope:
   metadata:
     created_at: 2026-11-28T13:32:18.000Z
     updated_at: 2026-11-28T13:32:18.000Z
+    version: 1
+application.applicationfunction.missing-build-outputs:
+  id: b94efad6-6760-49f1-a717-53108f2d83d9
+  path: application.applicationfunction.missing-build-outputs
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: missingBuildOutputs
+  description: "The build's closing check: which files of src/generated (the registry, layer and node types, relationship index, compiled validators, index and spec fingerprint) the build did not write, as relative paths. The build scripts end with it so a step that stopped early (an unzip prompt, a failed generator that still exited 0) fails the build with a message naming what is missing, instead of leaving a tree whose tests refuse to run as a STALE BUILD."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/check-build-outputs.js
+        symbol: missingBuildOutputs
+  metadata:
+    created_at: 2026-12-23T20:04:50.370Z
+    updated_at: 2026-12-23T20:04:50.370Z
     version: 1
 application.applicationfunction.missing-index-step:
   id: 5adb4eed-7790-4176-9fac-8971ca775b76

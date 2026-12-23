@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798056499946-w2g467k08",
+  "changesetName": "as-built-2537",
+  "gitHead": "e21650fe5647c25bbd2bead96abef65c4dfeed43",
+  "since": "main",
+  "base": "35fff05a62a5ebdffdb2f70e403fad71bab5dc98",
+  "layers": null,
+  "writtenAt": "2026-12-23T20:09:32.336Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.check-build-outputs-2537-exits-1-naming-what-is-missing-as-the-build-runs-it-and-0-once-it-is-all-cf08c8b8",
+      "file": "cli/tests/unit/scripts/check-build-outputs.test.ts",
+      "symbol": "check-build-outputs (#2537) > exits 1 naming what is missing, as the build runs it, and 0 once it is all there",
+      "name": "check-build-outputs (#2537) > exits 1 naming what is missing, as the build runs it, and 0 once it is all there",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.check-build-outputs-2537-lists-the-files-the-generators-write",
+      "file": "cli/tests/unit/scripts/check-build-outputs.test.ts",
+      "symbol": "check-build-outputs (#2537) > lists the files the generators write",
+      "name": "check-build-outputs (#2537) > lists the files the generators write",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.check-build-outputs-2537-names-every-file-when-src-generated-was-not-written-at-all",
+      "file": "cli/tests/unit/scripts/check-build-outputs.test.ts",
+      "symbol": "check-build-outputs (#2537) > names every file when src/generated was not written at all",
+      "name": "check-build-outputs (#2537) > names every file when src/generated was not written at all",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.check-build-outputs-2537-names-only-what-is-missing",
+      "file": "cli/tests/unit/scripts/check-build-outputs.test.ts",
+      "symbol": "check-build-outputs (#2537) > names only what is missing",
+      "name": "check-build-outputs (#2537) > names only what is missing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.check-build-outputs-2537-reports-nothing-when-every-generated-file-is-there",
+      "file": "cli/tests/unit/scripts/check-build-outputs.test.ts",
+      "symbol": "check-build-outputs (#2537) > reports nothing when every generated file is there",
+      "name": "check-build-outputs (#2537) > reports nothing when every generated file is there",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.download-viewer-sh-2537-fails-and-cleans-up-when-the-download-is-not-a-zip",
+      "file": "cli/tests/unit/scripts/download-viewer.test.ts",
+      "symbol": "download-viewer.sh (#2537) > fails and cleans up when the download is not a zip",
+      "name": "download-viewer.sh (#2537) > fails and cleans up when the download is not a zip",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.download-viewer-sh-2537-fails-and-points-at-builddist-when-the-download-fails",
+      "file": "cli/tests/unit/scripts/download-viewer.test.ts",
+      "symbol": "download-viewer.sh (#2537) > fails and points at build:dist when the download fails",
+      "name": "download-viewer.sh (#2537) > fails and points at build:dist when the download fails",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.download-viewer-sh-2537-fails-names-the-reason-and-cleans-up-when-the-zip-is-not-the-viewer-bundle",
+      "file": "cli/tests/unit/scripts/download-viewer.test.ts",
+      "symbol": "download-viewer.sh (#2537) > fails, names the reason and cleans up when the zip is not the viewer bundle",
+      "name": "download-viewer.sh (#2537) > fails, names the reason and cleans up when the zip is not the viewer bundle",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.download-viewer-sh-2537-installs-the-bundle-writes-the-version-marker-and-leaves-nothing-in-tmpdir",
+      "file": "cli/tests/unit/scripts/download-viewer.test.ts",
+      "symbol": "download-viewer.sh (#2537) > installs the bundle, writes the version marker and leaves nothing in TMPDIR",
+      "name": "download-viewer.sh (#2537) > installs the bundle, writes the version marker and leaves nothing in TMPDIR",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.download-viewer-sh-2537-is-not-stopped-by-the-old-shared-extract-folder-and-zip-path-which-another-f1ca359a",
+      "file": "cli/tests/unit/scripts/download-viewer.test.ts",
+      "symbol": "download-viewer.sh (#2537) > is not stopped by the old shared extract folder and zip path, which another build may be using",
+      "name": "download-viewer.sh (#2537) > is not stopped by the old shared extract folder and zip path, which another build may be using",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.download-viewer-sh-2537-lets-builds-run-at-the-same-time-with-one-tmpdir",
+      "file": "cli/tests/unit/scripts/download-viewer.test.ts",
+      "symbol": "download-viewer.sh (#2537) > lets builds run at the same time with one TMPDIR",
+      "name": "download-viewer.sh (#2537) > lets builds run at the same time with one TMPDIR",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.download-viewer-sh-2537-skips-the-download-when-the-right-version-is-already-installed",
+      "file": "cli/tests/unit/scripts/download-viewer.test.ts",
+      "symbol": "download-viewer.sh (#2537) > skips the download when the right version is already installed",
+      "name": "download-viewer.sh (#2537) > skips the download when the right version is already installed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.missing-build-outputs",
+      "file": "cli/scripts/check-build-outputs.js",
+      "symbol": "missingBuildOutputs",
+      "name": "missingBuildOutputs",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "testing.testcasesketch.check-build-outputs-2537-names-every-file-when-src-generated-was-not-written-at-all::tests::application.applicationfunction.missing-build-outputs",
+    "testing.testcasesketch.check-build-outputs-2537-names-only-what-is-missing::tests::application.applicationfunction.missing-build-outputs",
+    "testing.testcasesketch.check-build-outputs-2537-reports-nothing-when-every-generated-file-is-there::tests::application.applicationfunction.missing-build-outputs"
+  ],
+  "suggestedDeletes": []
+}

@@ -1,0 +1,10 @@
+id: changeset-1798056269211-2h1zbescw
+name: 2537-build-extracts-privately-and-checks-outputs
+description: "Issue #2537: the CLI build extracts the viewer bundle into a private mktemp folder (no shared /tmp/dr-viewer-extract-<version>) and a build that does not write src/generated fails with a message naming what is missing."
+created: 2026-12-23T20:04:29.362Z
+modified: 2026-12-23T20:12:01.432Z
+status: committed
+baseSnapshot: v2:sha256:01e016af797db597d9d3b90b74c25eba12a1a74d8374f3c5aa0d8f4ed6e53503
+origin:
+  kind: plan
+purpose: plan
