@@ -1,0 +1,15 @@
+id: changeset-1798024468313-nv7jr1aag
+name: compact-answers-stay-in-budget
+description: |-
+  0.24.0 "Answers stay within their size budget" (#2235, #2370, #2406). A compact `codebase_extract` answer is counts and what changed: the run-wide evidence lists (`storeCandidates` with its `unplacedWrites`, `unmodelledCalls`, `weakCallPairs`, `routeCandidates`, `apiClientCandidates`, `impacted`, `rules.decided`, shared helpers, notes) show their total and the `list:` call that reads them, never as items, so a `decide` or `acceptLinks` answer says what the call decided, the cards still open and what the tool could not check, in a few KB; once nothing is open it says so in a few lines. `changeset_verify` says a link the build added once (on the element that carries it), not again on the relationship.
+
+  **In scope:** `compactRun` and the compact path of `codebase_extract`'s run answer (`cli/src/mcp/tools/codebase-extract.ts`); `changeset_verify`'s unplanned `takeBuilt` (`cli/src/core/changeset-verify.ts`); byte-size tests for each compact answer.
+
+  **Done when:** a compact answer over a range with many unmodelled calls, store candidates and weak calls stays under a stated byte budget, and carries the open count, counts and a call per omitted list; an answer with nothing open is a few lines; a decide of hundreds of items answers within the budget; `changeset_verify` `unplanned` lists a link's `relationship_add` once.
+created: 2026-12-23T11:14:28.371Z
+modified: 2026-12-23T12:06:51.604Z
+status: committed
+baseSnapshot: v2:sha256:d1b5e84618416a23188c6c085f7ba996f5986d289d2ccd7ea0381a3300a366d9
+origin:
+  kind: plan
+purpose: plan
