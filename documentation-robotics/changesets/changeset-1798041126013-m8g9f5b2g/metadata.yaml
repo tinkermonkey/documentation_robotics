@@ -1,0 +1,14 @@
+id: changeset-1798041126013-m8g9f5b2g
+name: extract-e648ad4..2438594
+description: "As-built record of the build for #2262, #2449 and #2189 (codebase_verify totals, test_files, route reject_call), verifying the plan 2262-2449-2189-verify-totals-test-files-reject-route"
+created: 2026-12-23T15:52:06.109Z
+modified: 2026-12-23T15:54:28.238Z
+status: recorded
+baseSnapshot: v2:sha256:8cc54168ea6cfbe49fb2d36e1ce0aa1526d70b0754cc34b40b75b1373ed9b781
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798039694192-f33trmbi7
+scope:
+  since: e648ad4a5a05641c1de6ebd50cdd2f479f5566d0
+  codeCommit: 2438594572eca3e9d17e6132f35d8a9312265e1a

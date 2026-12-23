@@ -7997,6 +7997,23 @@ application.applicationfunction.compact-net-zero:
     created_at: 2026-12-23T14:54:53.296Z
     updated_at: 2026-12-23T14:54:53.296Z
     version: 1
+application.applicationfunction.compact-range-read:
+  id: 9c9bfbcf-c172-48a3-b750-a1f701df4b5e
+  path: application.applicationfunction.compact-range-read
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: compactRangeRead
+  description: 'The changed files a since run read no cards from, for a compact answer (#2520): every count whole, the first few files of each list (in noGraphNodes the files with model elements sourced to them come first), the rest counted; detail: "full" lists the first forty of each.'
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: compactRangeRead
+  metadata:
+    created_at: 2026-12-23T16:02:14.739Z
+    updated_at: 2026-12-23T16:02:14.739Z
+    version: 1
 application.applicationfunction.compact-run:
   id: 144ba5fb-6f81-417c-8904-4390b6ec2623
   path: application.applicationfunction.compact-run
@@ -14980,7 +14997,7 @@ application.applicationfunction.find-route-candidates:
   type: applicationfunction
   layer_id: application
   name: findRouteCandidates
-  description: 'Route registrations static analysis did not turn into a served Route card, listed for the agent to check (#1722, #2062): `<x>.<verb>("/path", ...)`, a method-pattern string (`"POST /v1/users"`, Go 1.22 ServeMux) and `Handle`/`HandleFunc("/path", ...)`. Compared only with the Route cards the code serves, so a route the code calls does not hide one it registers; grouped by file. Nothing is staged and nothing counted as missing.'
+  description: 'Route registrations static analysis did not turn into a served Route card, listed for the agent to check (#1722, #2062): `<x>.<verb>("/path", ...)`, a method-pattern string (`"POST /v1/users"`, Go 1.22 ServeMux) and `Handle`/`HandleFunc("/path", ...)`. Compared only with the Route cards the code serves, so a route the code calls does not hide one it registers; grouped by file. With a range''s changed hunks it lists only the lines the range changed and counts the registrations the changed files hold elsewhere (outsideChangedLines); hunks it could not read are said (changedLinesUnread), never guessed (#2521). Nothing is staged and nothing counted as missing.'
   source_reference:
     provenance: extracted
     locations:
@@ -14988,8 +15005,8 @@ application.applicationfunction.find-route-candidates:
         symbol: findRouteCandidates
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
+    updated_at: 2026-12-23T16:04:29.348Z
+    version: 2
 application.applicationfunction.find-running-server:
   id: 573ef8ad-8d4b-435f-9329-56b953f26396
   path: application.applicationfunction.find-running-server
@@ -19840,6 +19857,23 @@ application.applicationfunction.layer-status:
     created_at: 2026-11-20T18:09:28.170Z
     updated_at: 2026-11-20T18:09:28.170Z
     version: 1
+application.applicationfunction.layer-totals:
+  id: 2befe5d0-27ed-49b8-af9e-c43e88bd27f4
+  path: application.applicationfunction.layer-totals
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: layerTotals
+  description: Sums the verified layers' own summaries (matched, in the code only, in the model only, not indexed, ignored, not compared, suggested, tests links) into the top-level summary of a codebase_verify answer, so the totals add up to the layers' counts (#2262).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: layerTotals
+  metadata:
+    created_at: 2026-12-23T15:28:24.499Z
+    updated_at: 2026-12-23T15:28:24.499Z
+    version: 1
 application.applicationfunction.layout-of:
   id: 8bba5fd8-0834-4c33-b00b-c5a46201b489
   path: application.applicationfunction.layout-of
@@ -23738,7 +23772,7 @@ application.applicationfunction.no-record-hints:
   type: applicationfunction
   layer_id: application
   name: noRecordHints
-  description: "What a codebase_extract view or list that finds no run record says to do (#2054, #2073): which record exists (a preview's, a waiting run's, the last run's, under which name), the call that reads it, and that nothing was read or created under the name asked for."
+  description: "What a codebase_extract view or list that finds no run record says to do (#2054, #2073, #2509): which record exists (a preview's, a waiting run's, the last run's, under which name), the call that reads it, and that nothing was read or created under the name asked for. A call that already gave an intent is told the call that makes its changeset (the run, with that name and intent and no view or list), never a call it just made."
   source_reference:
     provenance: extracted
     locations:
@@ -23746,8 +23780,8 @@ application.applicationfunction.no-record-hints:
         symbol: noRecordHints
   metadata:
     created_at: 2026-12-22T21:34:23.512Z
-    updated_at: 2026-12-22T21:34:23.512Z
-    version: 1
+    updated_at: 2026-12-23T16:04:29.348Z
+    version: 2
 application.applicationfunction.no-usable-analyzers-report:
   id: d2e6a085-0c9e-41fa-bd26-4912c0c5e9df
   path: application.applicationfunction.no-usable-analyzers-report
@@ -25517,6 +25551,23 @@ application.applicationfunction.parse-route-name:
     created_at: 2026-11-20T15:06:35.166Z
     updated_at: 2026-12-21T16:41:00.807Z
     version: 2
+application.applicationfunction.parse-route-reference:
+  id: 99d290f7-ddab-41fa-ac0c-009b93144e85
+  path: application.applicationfunction.parse-route-reference
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Parse Route Reference
+  description: The file and `METHOD /path` symbol a route reference names, or null when the text is not one ({@link routeReference}).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: parseRouteReference
+  metadata:
+    created_at: 2026-12-23T15:53:50.580Z
+    updated_at: 2026-12-23T15:53:50.580Z
+    version: 1
 application.applicationfunction.parse-server-record:
   id: 4e526888-4aaf-4c43-bd39-167ab3d24a42
   path: application.applicationfunction.parse-server-record
@@ -27586,7 +27637,7 @@ application.applicationfunction.range-coverage:
   type: applicationfunction
   layer_id: application
   name: rangeCoverage
-  description: "For a since run: the changed files it read no cards from, as evidence for the agent. Code the graph has no nodes in (flagged when .cbmignore excludes it, and when model elements are sourced to it) and files that are not code. Nothing is staged, hidden or counted missing for them."
+  description: "For a since run: the changed files it read no cards from, as evidence for the agent. Code the graph has no nodes in (flagged when .cbmignore excludes it, and when model elements are sourced to it) and files that are not code. Counts are whole; a compact answer lists the first few files of each (#2520). Nothing is staged, hidden or counted missing for them."
   source_reference:
     provenance: manual
     locations:
@@ -27594,8 +27645,8 @@ application.applicationfunction.range-coverage:
         symbol: rangeCoverage
   metadata:
     created_at: 2026-12-21T20:10:02.068Z
-    updated_at: 2026-12-21T20:10:02.068Z
-    version: 1
+    updated_at: 2026-12-23T16:04:29.348Z
+    version: 2
 application.applicationfunction.range-size:
   id: 8e4bfb52-4091-43a1-baab-78690b6380f2
   path: application.applicationfunction.range-size
@@ -29412,6 +29463,23 @@ application.applicationfunction.rehearse-model-upgrade:
   metadata:
     created_at: 2026-11-20T18:10:42.351Z
     updated_at: 2026-11-20T18:10:42.351Z
+    version: 1
+application.applicationfunction.reject-routes-call-for:
+  id: 1dea9d3d-1f12-468d-9655-39a39cf0237d
+  path: application.applicationfunction.reject-routes-call-for
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rejectRoutesCallFor
+  description: "The ready codebase_extract reject call codebase_verify offers with each page of routes in the code only: one item per route, keyed file#METHOD /path, reason left for the agent to write. Offered, never sent (#2189)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: rejectRoutesCallFor
+  metadata:
+    created_at: 2026-12-23T15:28:24.499Z
+    updated_at: 2026-12-23T15:28:24.499Z
     version: 1
 application.applicationfunction.rejections-applied:
   id: 50e99874-3424-4e27-9eaf-38944fc302d3
@@ -31924,6 +31992,23 @@ application.applicationfunction.route-reach:
   metadata:
     created_at: 2026-12-13T19:08:40.632Z
     updated_at: 2026-12-13T19:08:40.632Z
+    version: 1
+application.applicationfunction.route-reference:
+  id: a09eb10c-e9cc-4ce0-b041-0ebfb05a4ce8
+  path: application.applicationfunction.route-reference
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: routeReference
+  description: "Writes and reads a route as a reject names it: file#METHOD /path (or file:METHOD /path), the decision key a verify route is recorded under, so reject takes a route that has no card (#2189)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: routeReference
+  metadata:
+    created_at: 2026-12-23T15:28:24.499Z
+    updated_at: 2026-12-23T15:28:24.499Z
     version: 1
 application.applicationfunction.router-prefix-reader:
   id: 12423528-cfa6-4023-ad92-5ef71010dd3e
@@ -38095,6 +38180,40 @@ application.applicationfunction.telemetry-middleware:
   metadata:
     created_at: 2026-11-20T15:07:06.101Z
     updated_at: 2026-11-20T15:07:06.101Z
+    version: 1
+application.applicationfunction.test-file-summary:
+  id: c9aa1228-10b0-4c46-98b0-f6eaf5dd1e24
+  path: application.applicationfunction.test-file-summary
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Test File Summary
+  description: "What the test-file table counts over every file: the summary answer keeps this, not the rows."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: testFileSummary
+  metadata:
+    created_at: 2026-12-23T15:53:50.583Z
+    updated_at: 2026-12-23T15:53:50.583Z
+    version: 1
+application.applicationfunction.test-file-table:
+  id: a5369b39-67b9-4e78-83aa-bc60eacfa831
+  path: application.applicationfunction.test-file-table
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: testFileTable
+  description: "Counts the testing layer's findings per test file: sketches tied to a test, in the model only, suggested, and tests links to check, one row per file, so hundreds of one-by-one entries can be read by file (#2449). A table of evidence; it decides nothing."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: testFileTable
+  metadata:
+    created_at: 2026-12-23T15:28:24.499Z
+    updated_at: 2026-12-23T15:28:24.499Z
     version: 1
 application.applicationfunction.test-sketch-still-there:
   id: 01c536d3-4822-4941-b3a3-bb5e73dff748

@@ -20,6 +20,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { splitVerifyLayers, VERIFIABLE_LAYERS } from "../../analyzers/active-analyzer.js";
 import { apiLayerReport } from "../../analyzers/verify-engine.js";
 import { suggestionDriftFor } from "../../analyzers/suggestion-drift.js";
+import { parseRouteReference, routeReference } from "../../analyzers/extraction-plan.js";
 import { findApiClientCandidates } from "../../analyzers/cards/api-client-candidates.js";
 import { readCodebaseFiles } from "../../analyzers/codebase-files.js";
 import {
@@ -30,7 +31,7 @@ import {
   type CheckedElement,
   type ConsumedApiCheck,
 } from "../../analyzers/consumed-api-check.js";
-import type { LayerVerifyEntry, LayerVerifyReport } from "../../analyzers/types.js";
+import type { LayerVerifyEntry, LayerVerifyReport, VerifySummary } from "../../analyzers/types.js";
 import { PagedLists, type MultiListPage, type PageArgs } from "../../core/list-page.js";
 import { compactJson, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import type { Model } from "../../core/model.js";
@@ -75,6 +76,7 @@ export const VERIFY_SECTIONS = [
   "not_indexed",
   "ignored",
   "suggested_to_check_groups",
+  "test_files",
   "not_checked",
   "relationships.matched",
   "relationships.in_graph_only",
@@ -148,8 +150,10 @@ export const NO_ROUTES_NOTE =
 export const IN_CODE_ONLY_HINT =
   "Routes in the code that the model has no operation for: codebase_extract stages an operation for each, with its source " +
   "reference (an operation added with model_add is matched only when it has sourceFile and sourceSymbol, or http_method and " +
-  "http_path). For a route that is not product code (a test fixture, an example), codebase_extract with reject records it, and " +
-  "this check then leaves it out.";
+  "http_path). Read the code behind each: a route you decide is not product code (a test fixture, an example) is recorded with " +
+  "codebase_extract reject: [{card: \"<source_file>#<METHOD> <path>\", reason}] (reject_call holds that call for the routes this answer lists, with a placeholder reason: " +
+  "write each reason), and this check then lists it under ignored. A route needs no card for that. Routes in test files stay listed here for you to read: " +
+  "nothing leaves this list until you record it.";
 
 /**
  * The model_delete call that deletes the elements of a page of `in_model_only`, with their full ids
@@ -167,6 +171,28 @@ export function modelDeleteCallFor(entries: Array<{ id: string; path?: string }>
       "Ready to send once you have read the code and confirmed each of these is gone (in_model_only is evidence: the code has no symbol the element names, or its file is gone, " +
       "which a renamed file or symbol also reads as). Drop the ids of any you find still in the code, or record them with the right source reference instead. Nothing is deleted for you; " +
       "with a changeset active the deletes stage into it, else activate one first.",
+  };
+}
+
+/**
+ * The codebase_extract reject call that records a page of `in_graph_only` routes as not elements, each
+ * named `file#METHOD /path` (#2189): a route in the code only has no card, so the card, files and
+ * relationship forms don't reach it. Offered, never sent: a route in the code only is evidence to read
+ * (a test fixture, an example, or product code the model lacks), so the agent reads the code behind each,
+ * drops the ones it models instead, and writes each reason. Undefined when no route on the page has a file.
+ */
+export function rejectRoutesCallFor(entries: Array<{ http_method?: string; http_path?: string; source_file: string }>) {
+  // Only a route whose reference reject reads back (a path starting with "/", no space in it): the call never offers an item it refuses.
+  const routes = entries.filter((e) => e.source_file && e.http_method && e.http_path && parseRouteReference(routeReference(e.source_file, e.http_method, e.http_path)));
+  if (routes.length === 0) return undefined;
+  return {
+    tool: "codebase_extract",
+    arguments: {
+      reject: routes.map((e) => ({ card: routeReference(e.source_file, e.http_method!, e.http_path!), reason: "<why this route is not product code>" })),
+    },
+    note:
+      "Ready to fill in once you have read the code behind each route: replace every reason, and drop the routes you will model (codebase_extract stages an operation for them) or are unsure of. " +
+      "Nothing is recorded for you; a recorded route is then listed under ignored, and keep: true on an item writes it to the project's rules instead of this checkout's record.",
   };
 }
 
@@ -192,8 +218,105 @@ export function groupSuggestions(entries: LayerVerifyEntry[]) {
   return [...groups.values()].sort((a, b) => b.count - a.count || a.suggested_by.localeCompare(b.suggested_by));
 }
 
+/** One test file's row of the testing layer's findings (#2449). */
+export interface TestFileRow {
+  file: string;
+  /** Test cases the model has a sketch for, tied to a test here. */
+  matched: number;
+  /** Sketches sourced to this file that the file no longer has. */
+  in_model_only: number;
+  /** Tests here that extraction finds and the model has no sketch for. */
+  in_graph_only: number;
+  /** Tests here a rule suggests are test cases the model lacks (never a gap). */
+  suggested_to_check: number;
+  /** The model's tests links from sketches here that the code graph can't confirm. */
+  tests_to_check: number;
+  /** Tests links from sketches here the code shows only by inference. */
+  inferred_to_check: number;
+  /** Tests links from sketches here that the code shows and the model lacks. */
+  links_in_graph_only: number;
+}
+
+const NO_FILE = "(no file)";
+
+/**
+ * The testing layer's findings counted per test file, largest to read first (#2449): hundreds of
+ * suggested tests and links to check came one by one, a page at a time, with nothing to say how many
+ * of a file's tests the model already ties to a sketch. A table of counts over the layer's own lists
+ * (which stay whole, and `sections` still lists): it decides nothing. Undefined for another layer.
+ */
+export function testFileTable(layer: LayerVerifyReport): TestFileRow[] | undefined {
+  if (layer.layer !== "testing") return undefined;
+  const rows = new Map<string, TestFileRow>();
+  const row = (file: string | undefined): TestFileRow => {
+    const key = file || NO_FILE;
+    let r = rows.get(key);
+    if (!r) rows.set(key, (r = { file: key, matched: 0, in_model_only: 0, in_graph_only: 0, suggested_to_check: 0, tests_to_check: 0, inferred_to_check: 0, links_in_graph_only: 0 }));
+    return r;
+  };
+  const fileOfSketch = new Map(layer.buckets.matched.map((e) => [e.id, e.files[0]]));
+  for (const e of layer.buckets.matched) row(e.files[0]).matched++;
+  for (const e of layer.buckets.in_model_only) row(e.files[0]).in_model_only++;
+  for (const e of layer.buckets.in_graph_only) row(e.files[0]).in_graph_only++;
+  for (const e of layer.buckets.suggested_to_check ?? []) row(e.files[0]).suggested_to_check++;
+  for (const l of layer.relationships?.tests_to_check ?? []) row(fileOfSketch.get(l.source)).tests_to_check++;
+  for (const l of layer.relationships?.inferred_to_check ?? []) row(fileOfSketch.get(l.source)).inferred_to_check++;
+  for (const l of layer.relationships?.in_graph_only ?? []) row(fileOfSketch.get(l.source)).links_in_graph_only++;
+  const toRead = (r: TestFileRow) => r.in_model_only + r.in_graph_only + r.suggested_to_check + r.tests_to_check + r.inferred_to_check + r.links_in_graph_only;
+  return [...rows.values()].sort((a, b) => toRead(b) - toRead(a) || b.matched - a.matched || a.file.localeCompare(b.file));
+}
+
+/** A row as the answer lists it: a count that is zero is left out, absent means none. */
+const compactRow = (r: TestFileRow): Partial<TestFileRow> => Object.fromEntries(Object.entries(r).filter(([k, v]) => k === "file" || v !== 0));
+
+/** What the test-file table counts over every file: the summary answer keeps this, not the rows. */
+export function testFileSummary(rows: readonly TestFileRow[]) {
+  const open = (r: TestFileRow) => r.in_model_only + r.in_graph_only + r.suggested_to_check + r.tests_to_check + r.inferred_to_check + r.links_in_graph_only > 0;
+  return {
+    files: rows.length,
+    with_sketches: rows.filter((r) => r.matched > 0).length,
+    with_open_items: rows.filter(open).length,
+    sketches_tied: rows.reduce((n, r) => n + r.matched, 0),
+    suggested_to_check: rows.reduce((n, r) => n + r.suggested_to_check, 0),
+    tests_to_check: rows.reduce((n, r) => n + r.tests_to_check, 0),
+    suggested_in_files_with_sketches: rows.filter((r) => r.matched > 0).reduce((n, r) => n + r.suggested_to_check, 0),
+  };
+}
+
+/** The sum of the verified layers' own summaries (#2262): what the answer's top-level `summary` holds. */
+export function layerTotals(layers: readonly LayerVerifyReport[], api?: VerifySummary) {
+  const sum = (pick: (l: LayerVerifyReport) => number | undefined) => layers.reduce((n, l) => n + (pick(l) ?? 0), 0);
+  const withRels = layers.filter((l) => l.summary.relationships);
+  const relSum = (pick: (r: NonNullable<LayerVerifyReport["summary"]["relationships"]>) => number | undefined) =>
+    withRels.reduce((n, l) => n + (pick(l.summary.relationships!) ?? 0), 0);
+  return {
+    matched_count: sum((l) => l.summary.matched_count),
+    gap_count: sum((l) => l.summary.gap_count),
+    drift_count: sum((l) => l.summary.drift_count),
+    not_indexed_count: sum((l) => l.summary.not_indexed_count),
+    elements_without_source_ref: sum((l) => l.summary.elements_without_source_ref),
+    elements_not_checked: sum((l) => l.summary.elements_not_checked),
+    // Counted only when a layer has any, as each layer's own summary does.
+    ...(sum((l) => l.summary.ignored_count) ? { ignored_count: sum((l) => l.summary.ignored_count) } : {}),
+    ...(sum((l) => l.summary.suggested_to_check_count) ? { suggested_to_check_count: sum((l) => l.summary.suggested_to_check_count) } : {}),
+    ...(withRels.length > 0
+      ? {
+          relationships: {
+            matched_count: relSum((r) => r.matched_count),
+            gap_count: relSum((r) => r.gap_count),
+            drift_count: relSum((r) => r.drift_count),
+            tests_to_check_count: relSum((r) => r.tests_to_check_count),
+            ...(relSum((r) => r.inferred_to_check_count) ? { inferred_to_check_count: relSum((r) => r.inferred_to_check_count) } : {}),
+          },
+        }
+      : {}),
+    // The API layer's own totals, when it was checked: the other layers have no counterpart.
+    ...(api ? { total_graph_entries: api.total_graph_entries, total_model_entries: api.total_model_entries } : {}),
+  };
+}
+
 /** One layer's report with each list a page; `page.totals` holds every list's true length. */
-type PagedLayer = Omit<LayerVerifyReport, "buckets"> & { buckets: Record<string, unknown> } & { page: MultiListPage; model_delete?: ReturnType<typeof modelDeleteCallFor> };
+type PagedLayer = Omit<LayerVerifyReport, "buckets"> & { buckets: Record<string, unknown> } & { page: MultiListPage; model_delete?: ReturnType<typeof modelDeleteCallFor>; test_files?: ReturnType<typeof testFileSummary> & { groups: Array<Partial<TestFileRow>>; note: string } };
 
 /**
  * A layer's report with every list a page of it: its buckets, the ids of its not-checked groups
@@ -235,11 +358,20 @@ export function pageLayerReport(layer: LayerVerifyReport, args: PageArgs, includ
         ...(layer.relationships.inferred_to_check ? { inferred_to_check: pager.list("relationships.inferred_to_check", layer.relationships.inferred_to_check) } : {}),
       }
     : undefined;
+  const fileRows = testFileTable(layer);
+  const testFiles = fileRows
+    ? {
+        ...testFileSummary(fileRows),
+        groups: pager.list("test_files", fileRows).map(compactRow),
+        note: "Per test file, most left to read first, a zero count left out; counts over the lists above, which stay whole. Evidence, not a decision.",
+      }
+    : undefined;
   return {
     pager,
     layer: {
       ...layer,
       ...(notChecked ? { not_checked: notChecked } : {}),
+      ...(testFiles ? { test_files: testFiles } : {}),
       ...(relationships ? { relationships } : {}),
       // The suggestions come last in the buckets, grouped.
       buckets: { ...buckets, ...(suggested ?? {}) },
@@ -266,15 +398,16 @@ export function layerForResult(paged: PagedLayer): Record<string, unknown> {
  * `summary`, for one layer at a time.
  */
 export function summaryOf(result: Record<string, any>): Record<string, unknown> {
-  const { buckets: _buckets, more: _more, limitReduced: _reduced, page, layers, hints: _hints, acceptedGaps, consumedApis, model_delete: _delete, ...rest } = result;
+  const { buckets: _buckets, more: _more, limitReduced: _reduced, page, layers, hints: _hints, acceptedGaps, consumedApis, model_delete: _delete, reject_call: _reject, ...rest } = result;
   return {
     ...rest,
     page: { totals: page.totals },
     ...(layers
       ? {
           layers: layers.map((l: Record<string, any>) => {
-            const { buckets: _b, not_checked: _n, relationships: _r, page: _p, lists: _l, model_delete: _d, ...keep } = l;
-            return keep;
+            const { buckets: _b, not_checked: _n, relationships: _r, page: _p, lists: _l, model_delete: _d, test_files, ...keep } = l;
+            // The test-file table's counts over every file stay; its rows come with sections: ["test_files"].
+            return test_files ? { ...keep, test_files: (({ groups: _groups, ...counts }) => counts)(test_files) } : keep;
           }),
         }
       : {}),
@@ -454,6 +587,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
           : { notChecked: `layers leaves out the api layer, so the code's API clients were not read: ${consumedApisCall(args.layers)} reads them.` };
         const consumedShort = top.pages["consumedApis"];
         const apiDelete = modelDeleteCallFor(buckets.in_model_only);
+        const apiReject = rejectRoutesCallFor(buckets.in_graph_only as Array<{ http_method?: string; http_path?: string; source_file: string }>);
         const shortened = paged.filter((p) => Object.keys(p.pager.pages).length > 0);
         const nextOffset = shortened.some((p) => p.pager.nextOffset !== undefined) || consumedShort?.nextOffset !== undefined ? top.offset + top.limit : undefined;
         // The multi-list page: one offset pages every list, and totals holds each list's true length
@@ -510,8 +644,11 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
           ...(more ? { more } : {}),
           ...rest,
           buckets,
+          // The sum of the layers' own summaries: the API layer's alone read all zero on a call for the testing layer (#2262).
+          summary: layerTotals(layers, apiVerified ? report.summary : undefined),
           ...(report.layers ? { layers: paged.map((p) => layerForResult(p.layer)) } : {}),
           ...(apiDelete ? { model_delete: apiDelete } : {}),
+          ...(apiReject ? { reject_call: apiReject } : {}),
           ...(hints.length > 0 ? { hints } : {}),
           // The layers compared with the code: not one whose check failed, and not one whose check
           // ran and could compare nothing (status not_checked).
@@ -607,6 +744,8 @@ export const codebaseVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "Every answer carries `interpret`: what each list is, where it came from (a symbol a Tier 0 rule suggests is an element is under suggested_to_check, with suggested_by naming the rule: never a gap or drift), that the judgement is yours, and how to start. " +
     "consumedApis (when present) counts where the model leaves an API the code calls unlinked: a client the model lacks, a client element that reaches no operation or external component, an operation of an API description the code holds that nothing reaches: leads, never drift. It carries the counts and the call that lists them; sections: [\"consumedApis\"] lists the findings grouped per element (named by dotted id), each with what to check, paged with limit and offset. It is read only when layers includes api (or sections names it). sections: [...] gives entries for only the lists named (the others stay counted in page.totals): one list at the limit you ask for. suggestionDrift compares what the cascade suggested for each symbol at the last two full `dr analyzer classify` runs (state: compared, with the symbols whose suggestion moved, new and gone, and basis: what differs besides the code), or not_checked with why: a lead to read in the code, never drift or a gap, and not_checked never means no drift. "+
     "The comparison is evidence, not a verdict: you read the code behind what it lists, and what it can't see or confirm is yours to check, never counted as drift. " +
+    "The top-level summary is the sum of the verified layers' own summaries (each layer's is under layers). The testing layer carries test_files: one row per test file with how many of its tests the model ties to a sketch and what is left to read there (sections: [\"test_files\"] lists the rows; the summary answer keeps their counts). " +
+    "reject_call (with routes in the code only) is the codebase_extract reject call for the routes on the page, each named file#METHOD /path: write each reason, drop the routes you model, send it. A route in a test file is listed like any other: nothing leaves the list until you record it. " +
     "Read status first: each layer is in_step (compared, nothing differs), drifted, or not_checked (nothing could be " +
     "compared: never read that as in step), with its coverage (model elements, how many were checked). Each layer under " +
     "layers has buckets: matched, in_graph_only (in the code, not the model), suggested_to_check (when a rule suggests a symbol is an element the model lacks), in_model_only (in the model, not found in the " +

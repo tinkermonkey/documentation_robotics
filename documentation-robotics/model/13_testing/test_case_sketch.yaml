@@ -2303,6 +2303,24 @@ testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-st
     created_at: 2026-12-15T13:08:01.984Z
     updated_at: 2026-12-15T13:08:01.984Z
     version: 1
+testing.testcasesketch.a-route-as-reject-names-it-is-written-filemethod-path-and-read-back-from-either-spelling:
+  id: 0e1f31a6-62f3-49d9-8018-e25cbee31031
+  path: testing.testcasesketch.a-route-as-reject-names-it-is-written-filemethod-path-and-read-back-from-either-spelling
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a route as reject names it > is written file#METHOD /path and read back from either spelling
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: a route as reject names it > is written file#METHOD /path and read back from either spelling
+  metadata:
+    created_at: 2026-12-23T15:53:50.580Z
+    updated_at: 2026-12-23T15:53:50.580Z
+    version: 1
 testing.testcasesketch.a-route-read-without-its-routers-prefix-2159-pairs-with-the-operation-the-model-names-by-its-full-548be8fb:
   id: 555abd04-c354-4833-8d19-61d027e0229f
   path: testing.testcasesketch.a-route-read-without-its-routers-prefix-2159-pairs-with-the-operation-the-model-names-by-its-full-548be8fb
@@ -23867,6 +23885,24 @@ testing.testcasesketch.codebase-extract-triage-groups-before-cards-1154-1177-rep
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2189-reject-takes-a-route-in-the-code-only-as-fe3c7689:
+  id: 32fdd258-97be-4d91-8fbe-8b32fb1ad161
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2189-reject-takes-a-route-in-the-code-only-as-fe3c7689
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2189: reject takes a route in the code only as file#METHOD /path, with or without a run, and records it as verify keys it"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2189: reject takes a route in the code only as file#METHOD /path, with or without a run, and records it as verify keys it"
+  metadata:
+    created_at: 2026-12-23T15:53:50.584Z
+    updated_at: 2026-12-23T15:53:50.584Z
     version: 1
 testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-bug-10-a-page-call-without-since-pages-the-runs-cards-8448ae82:
   id: b6a7ecfd-76e3-47fd-822b-171f5bf30df3
@@ -71384,6 +71420,60 @@ testing.testcasesketch.summary-of-1895-keeps-statuses-coverage-summaries-and-eve
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.summary-totals-add-up-to-the-layers-counts-2262-is-the-testing-layers-own-counts-on-a-call-for-the-fd2be692:
+  id: 7d50371a-26fe-44f3-8f75-cee8391ec4a4
+  path: testing.testcasesketch.summary-totals-add-up-to-the-layers-counts-2262-is-the-testing-layers-own-counts-on-a-call-for-the-fd2be692
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: summary totals add up to the layers' counts (#2262) > is the testing layer's own counts on a call for the testing layer, not the API layer's zeros
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: summary totals add up to the layers' counts (#2262) > is the testing layer's own counts on a call for the testing layer, not the API layer's zeros
+  metadata:
+    created_at: 2026-12-23T15:53:50.581Z
+    updated_at: 2026-12-23T15:53:50.581Z
+    version: 1
+testing.testcasesketch.summary-totals-add-up-to-the-layers-counts-2262-layer-totals-leaves-out-the-optional-counts-no-37296787:
+  id: 77aa2331-07c8-47eb-a36a-732048110164
+  path: testing.testcasesketch.summary-totals-add-up-to-the-layers-counts-2262-layer-totals-leaves-out-the-optional-counts-no-37296787
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: summary totals add up to the layers' counts (#2262) > layerTotals leaves out the optional counts no layer has
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: summary totals add up to the layers' counts (#2262) > layerTotals leaves out the optional counts no layer has
+  metadata:
+    created_at: 2026-12-23T15:53:50.581Z
+    updated_at: 2026-12-23T15:53:50.581Z
+    version: 1
+testing.testcasesketch.summary-totals-add-up-to-the-layers-counts-2262-sums-the-layers-when-several-are-verified-and-keeps-64184865:
+  id: e140bed0-09a3-4ecc-afcf-23d78ed421b3
+  path: testing.testcasesketch.summary-totals-add-up-to-the-layers-counts-2262-sums-the-layers-when-several-are-verified-and-keeps-64184865
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: summary totals add up to the layers' counts (#2262) > sums the layers when several are verified, and keeps the API layer's own totals
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: summary totals add up to the layers' counts (#2262) > sums the layers when several are verified, and keeps the API layer's own totals
+  metadata:
+    created_at: 2026-12-23T15:53:50.581Z
+    updated_at: 2026-12-23T15:53:50.581Z
+    version: 1
 testing.testcasesketch.survey-viewers-a-record-whose-pid-now-runs-another-projects-viewer-is-dropped-that-viewer-is-listed-046df00d:
   id: 470dd025-f7d5-4e87-b958-8fa8ce682a6f
   path: testing.testcasesketch.survey-viewers-a-record-whose-pid-now-runs-another-projects-viewer-is-dropped-that-viewer-is-listed-046df00d
@@ -75416,6 +75506,114 @@ testing.testcasesketch.the-real-process-table-lists-this-process-and-reads-a-pro
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-is-a-call-codebase-extracts-74f5fcd7:
+  id: 8eca29c0-5cec-4073-b1e5-0ebe0407e29f
+  path: testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-is-a-call-codebase-extracts-74f5fcd7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the reject hint for a route in the code only is a call that works (#2189) > is a call codebase_extract's own schema accepts
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: the reject hint for a route in the code only is a call that works (#2189) > is a call codebase_extract's own schema accepts
+  metadata:
+    created_at: 2026-12-23T15:53:50.582Z
+    updated_at: 2026-12-23T15:53:50.582Z
+    version: 1
+testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-is-absent-with-no-route-in-9e55b264:
+  id: 82dda956-f5c6-468f-8a7c-9616049ea0ab
+  path: testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-is-absent-with-no-route-in-9e55b264
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the reject hint for a route in the code only is a call that works (#2189) > is absent with no route in the code only, in the summary answer, and when sections leaves the routes out
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: the reject hint for a route in the code only is a call that works (#2189) > is absent with no route in the code only, in the summary answer, and when sections leaves the routes out
+  metadata:
+    created_at: 2026-12-23T15:53:50.582Z
+    updated_at: 2026-12-23T15:53:50.582Z
+    version: 1
+testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-leaves-out-a-route-with-no-999ef17a:
+  id: a6f65e25-9286-4ae6-afeb-ec50479ae12c
+  path: testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-leaves-out-a-route-with-no-999ef17a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the reject hint for a route in the code only is a call that works (#2189) > leaves out a route with no file to name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: the reject hint for a route in the code only is a call that works (#2189) > leaves out a route with no file to name
+  metadata:
+    created_at: 2026-12-23T15:53:50.582Z
+    updated_at: 2026-12-23T15:53:50.582Z
+    version: 1
+testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-names-a-route-that-the-d5d06941:
+  id: 5131f798-741d-4430-9c69-c5f1d6501214
+  path: testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-names-a-route-that-the-d5d06941
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the reject hint for a route in the code only is a call that works (#2189) > names a route that the verify check then leaves out of the code-only list
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: the reject hint for a route in the code only is a call that works (#2189) > names a route that the verify check then leaves out of the code-only list
+  metadata:
+    created_at: 2026-12-23T15:53:50.582Z
+    updated_at: 2026-12-23T15:53:50.582Z
+    version: 1
+testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-offers-a-route-registered-88e59c8b:
+  id: 2afdd43d-1134-4520-8ff8-0c71e4feaed5
+  path: testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-offers-a-route-registered-88e59c8b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the reject hint for a route in the code only is a call that works (#2189) > offers a route registered for every method, and leaves out one reject could not read back
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: the reject hint for a route in the code only is a call that works (#2189) > offers a route registered for every method, and leaves out one reject could not read back
+  metadata:
+    created_at: 2026-12-23T16:03:29.813Z
+    updated_at: 2026-12-23T16:03:29.813Z
+    version: 1
+testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-offers-one-reject-item-per-80b861d4:
+  id: 4e3650e3-6bdd-4492-a0ae-742bbb7cc91f
+  path: testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-offers-one-reject-item-per-80b861d4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the reject hint for a route in the code only is a call that works (#2189) > offers one reject item per route on the page, keyed file#METHOD /path, with the reason left to write
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: the reject hint for a route in the code only is a call that works (#2189) > offers one reject item per route on the page, keyed file#METHOD /path, with the reason left to write
+  metadata:
+    created_at: 2026-12-23T15:53:50.582Z
+    updated_at: 2026-12-23T15:53:50.582Z
+    version: 1
 testing.testcasesketch.the-relationships-upgrade-action-rewrites-the-file-once-sorted-and-without-the-timestamp-keeping-a6344707:
   id: d9f2f51a-490a-4814-8219-4110ed2d426b
   path: testing.testcasesketch.the-relationships-upgrade-action-rewrites-the-file-once-sorted-and-without-the-timestamp-keeping-a6344707
@@ -75973,6 +76171,96 @@ testing.testcasesketch.the-specs-words-for-a-broken-rule-2363-with-no-spec-text-
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-counts-each-files-tied-sketches-and-what-is-left-to-f5b40635:
+  id: bac129f2-0233-4f18-90e2-fc9e5a76635e
+  path: testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-counts-each-files-tied-sketches-and-what-is-left-to-f5b40635
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the testing layer's findings per test file (#2449) > counts each file's tied sketches and what is left to read there, most to read first
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: the testing layer's findings per test file (#2449) > counts each file's tied sketches and what is left to read there, most to read first
+  metadata:
+    created_at: 2026-12-23T15:53:50.583Z
+    updated_at: 2026-12-23T15:53:50.583Z
+    version: 1
+testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-is-only-for-the-testing-layer-and-groups-what-no-a8b5956f:
+  id: 4dc26a12-4e56-44c2-87d0-6a5392cefa79
+  path: testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-is-only-for-the-testing-layer-and-groups-what-no-a8b5956f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the testing layer's findings per test file (#2449) > is only for the testing layer, and groups what no file says under one row
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: the testing layer's findings per test file (#2449) > is only for the testing layer, and groups what no file says under one row
+  metadata:
+    created_at: 2026-12-23T15:53:50.583Z
+    updated_at: 2026-12-23T15:53:50.583Z
+    version: 1
+testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-keeps-the-counts-not-the-rows-in-the-summary-answer:
+  id: 13728b6a-e1fa-44a4-9144-a95e78c4ef4d
+  path: testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-keeps-the-counts-not-the-rows-in-the-summary-answer
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the testing layer's findings per test file (#2449) > keeps the counts, not the rows, in the summary answer
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: the testing layer's findings per test file (#2449) > keeps the counts, not the rows, in the summary answer
+  metadata:
+    created_at: 2026-12-23T15:53:50.583Z
+    updated_at: 2026-12-23T15:53:50.583Z
+    version: 1
+testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-lists-the-rows-with-sections-test-files-paged-with-e93faacd:
+  id: f1d7ed9e-f4aa-49ea-a31c-fce9bd984f7d
+  path: testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-lists-the-rows-with-sections-test-files-paged-with-e93faacd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the testing layer's findings per test file (#2449) > lists the rows with sections: [test_files], paged, with zero counts left out; the lists stay whole"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: "the testing layer's findings per test file (#2449) > lists the rows with sections: [test_files], paged, with zero counts left out; the lists stay whole"
+  metadata:
+    created_at: 2026-12-23T15:53:50.583Z
+    updated_at: 2026-12-23T15:53:50.583Z
+    version: 1
+testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-names-test-files-as-a-section:
+  id: bab1f653-7cbe-48d2-8a97-f16002546271
+  path: testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-names-test-files-as-a-section
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the testing layer's findings per test file (#2449) > names test_files as a section
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: the testing layer's findings per test file (#2449) > names test_files as a section
+  metadata:
+    created_at: 2026-12-23T15:53:50.583Z
+    updated_at: 2026-12-23T15:53:50.583Z
     version: 1
 testing.testcasesketch.the-upgrade-record-on-the-changeset-endpoints-is-listed-as-a-record-that-can-only-be-discarded-45ee82db:
   id: 3f5db8fa-2d41-4f90-abe6-283e5e30e2da

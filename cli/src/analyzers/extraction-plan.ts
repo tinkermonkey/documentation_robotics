@@ -518,6 +518,26 @@ export function decisionKey(file: string | null, symbol: string): string {
   return `${file ?? ""}#${routeKey(symbol) ?? symbol}`;
 }
 
+// ANY and ALL are what the index reports for a route registered for every method (app.all, HandleFunc).
+const HTTP_METHODS = "GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE|ANY|ALL";
+
+/**
+ * A route as `reject` names it, with no card: `file#METHOD /path` (what codebase_verify's in-code-only
+ * routes offer, #2189). The same key the route is recorded under ({@link decisionKey}); `file:METHOD /path`
+ * is read as it too.
+ */
+export function routeReference(file: string, method: string, routePath: string): string {
+  return `${file}#${method.toUpperCase()} ${routePath}`;
+}
+
+/** The file and `METHOD /path` symbol a route reference names, or null when the text is not one ({@link routeReference}). */
+export function parseRouteReference(reference: string): { file: string; symbol: string } | null {
+  const m = new RegExp(`^(.+?)[#:]((?:${HTTP_METHODS}) \\/\\S*)$`, "i").exec(reference.trim());
+  if (!m) return null;
+  const at = m[2].indexOf(" ");
+  return { file: m[1], symbol: `${m[2].slice(0, at).toUpperCase()}${m[2].slice(at)}` };
+}
+
 // ---------------------------------------------------------------------------
 // Naming and attributes
 // ---------------------------------------------------------------------------

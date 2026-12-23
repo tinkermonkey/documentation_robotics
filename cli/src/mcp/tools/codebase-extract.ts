@@ -88,7 +88,7 @@ import {
   type ListedSuggestedLink,
 } from "../../analyzers/suggestions.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { cbmIgnored, rangeCoverage } from "../../analyzers/range-coverage.js";
+import { cbmIgnored, rangeCoverage, type RangeCoverage } from "../../analyzers/range-coverage.js";
 import { codeChangesSince, inDirs, scopeChanges, type BehindUpstream, type CodeChangesResult } from "../../analyzers/code-changes.js";
 import { INFRA_FILE, SOURCE_EXT, VENDOR_EXCLUDE } from "../../analyzers/cards/build.js";
 import { findContentFolders, groupContentChanges, scanWrittenDirectories, type CodeSite, type ContentChangeGroup, type ContentFolderCandidate, type StoreCandidate } from "../../analyzers/cards/store-candidates.js";
@@ -106,6 +106,7 @@ import type { ClusterReport } from "../../analyzers/cards/clusters.js";
 import {
   attributeChangedLines,
   decisionKey,
+  parseRouteReference,
   ownerTypeResolver,
   impactedElements,
   weakCallKeys,
@@ -291,7 +292,9 @@ const rejectItemSchema = strictItem("A reject[] item", {
           .string()
           .min(1)
           .optional()
-          .describe("The card's cardId, its symbol (or file#symbol), or the id of an element this extraction staged."),
+          .describe(
+            "The card's cardId, its symbol (or file#symbol), the id of an element this extraction staged, or a route in the code only that codebase_verify lists, as file#METHOD /path (file:METHOD /path is read as it): a route needs no card."
+          ),
         files: z
           .string()
           .min(1)
@@ -523,7 +526,7 @@ const inputSchema = {
         "later runs leave them out; what is still staged for them in the changeset is unstaged (an element with its relationships). " +
         "An item that names nothing (a pattern no card is in, an unknown card) is listed in reject.attention and the others are still recorded; " +
         "the call is refused only when no item applies. A call with only reject or clearRejected records and runs nothing. " +
-        "Recorded decisions are this worktree's: each worktree starts from a copy of the main checkout's file, and later ones don't reach the others (not in git); keep: true writes a rule instead. A card you can name as file#symbol is rejected without a run having shown it; any other name needs the run that shows its cards (codebase_extract with since in this worktree). With preview: true nothing is recorded or unstaged and each item says would-record."
+        "Recorded decisions are this worktree's: each worktree starts from a copy of the main checkout's file, and later ones don't reach the others (not in git); keep: true writes a rule instead. A card you can name as file#symbol, and a route as file#METHOD /path (codebase_verify's in_graph_only routes, which have no card), is rejected without a run having shown it; any other name needs the run that shows its cards (codebase_extract with since in this worktree). With preview: true nothing is recorded or unstaged and each item says would-record."
     ),
   clearRejected: z
     .union([z.literal(true), z.array(z.string().min(1))])
@@ -1119,7 +1122,7 @@ const CONTENT_CHANGES_NOTE =
 
 /** What a run says about route registrations static analysis has no card for (#1722, #1492). */
 const ROUTE_CANDIDATES_NOTE =
-  "Lines the range changed that call <object>.<http verb>(\"/path\", ...), pass a method pattern (\"POST /v1/users\", as Go 1.22's ServeMux takes) as a call's first argument, or call <object>.Handle or HandleFunc(\"/path\", ...), " +
+  "Lines the range changed (outsideChangedLines counts the registrations in the changed files that it did not) that call <object>.<http verb>(\"/path\", ...), pass a method pattern (\"POST /v1/users\", as Go 1.22's ServeMux takes) as a call's first argument, or call <object>.Handle or HandleFunc(\"/path\", ...), " +
   "and have no served Route card (one a handler serves) for that verb and path: static analysis does not see every framework's routes, so these are listed for you to check, byFile counting them per file, " +
   "never counted as missing or as drift, and nothing is staged for them. For each, read the code behind it (how the receiver is created and mounted: a prefix may change the path; the handler it registers), " +
   "then model_add the api.operation (sourceFile, sourceSymbol, sourceProvenance: \"extracted\") and link it to what serves it, or leave it out if it is not an API operation.";
@@ -1365,6 +1368,27 @@ const COMPACT_ATTENTION = 10;
 /** The first lines of a long list of warnings, with how many more there are (a compact answer; detail: "full" lists them). */
 function firstLines(lines: string[], what: string): string[] {
   return lines.length <= COMPACT_ATTENTION ? lines : [...lines.slice(0, COMPACT_ATTENTION), `${lines.length - COMPACT_ATTENTION} more ${what}: detail: "full" lists them.`];
+}
+
+/**
+ * The changed files a since run read no cards from, for a compact answer (#2520): every count whole, the first few files of each list
+ * (in noGraphNodes the files with model elements sourced to them come first), the rest counted; detail: "full" lists the first forty of each.
+ */
+export function compactRangeRead(read: RangeCoverage): Record<string, unknown> {
+  // The lists the coverage holds are already capped (its own LIST_CAP): the total is the whole count.
+  const some = <T>(list: { total: number; files: T[]; note?: string }, what: string) => ({
+    total: list.total,
+    files: list.files.slice(0, COMPACT_ATTENTION),
+    // The note says what the flags on a file mean (cbmignored, modelElements): it stays with the list a compact answer keeps.
+    ...(list.note ? { note: list.note } : {}),
+    ...(list.total > COMPACT_ATTENTION
+      ? { filesNotListed: list.total - COMPACT_ATTENTION, more: `${list.total - COMPACT_ATTENTION} more ${what}: detail: "full" lists the first ${list.files.length}.` }
+      : {}),
+  });
+  return {
+    ...(read.noGraphNodes ? { noGraphNodes: some(read.noGraphNodes, "files with no graph nodes") } : {}),
+    ...(read.notCode ? { notCode: some(read.notCode, "files that are not code") } : {}),
+  };
 }
 
 /** How many candidate cards a compact answer names under each planned element: the same cards repeat under many of them. */
@@ -2649,7 +2673,7 @@ function noChangesetYet(name: string, record?: Pick<StoredCards, "cards" | "list
  * What a read that found no record says to do (#2054, #2073): what record there is (a preview's, a waiting run's, the last run's, under which
  * name), and the call that reads it, or the one that makes a run to read.
  */
-async function noRecordHints(projectRoot: string, name: string, changesetExists: boolean): Promise<string[]> {
+async function noRecordHints(projectRoot: string, name: string, changesetExists: boolean, gaveIntent = false): Promise<string[]> {
   const dir = extractDir(projectRoot);
   const hints: string[] = [];
   const preview = await readJson<StoredCards>(path.join(dir, PREVIEW_FILE));
@@ -2661,14 +2685,19 @@ async function noRecordHints(projectRoot: string, name: string, changesetExists:
     const record = await readJson<StoredCards>(path.join(dir, file));
     if (record?.changesetName && record.changesetName !== name) {
       hints.push(
-        `The last run that staged nothing was '${record.changesetName}' (read at ${record.gitHead.slice(0, 7)}): call codebase_extract with changeset: "${record.changesetName}" and the same view or list to read it, or with no changeset`
+        gaveIntent
+          ? // The call named a changeset that no run left cards for and gave its intent (#2509): a read makes a changeset only under the name of the run that left the cards.
+            `The last run that staged nothing was '${record.changesetName}' (read at ${record.gitHead.slice(0, 7)}): a view or list makes the changeset only under that run's name, so call codebase_extract with changeset: "${record.changesetName}", the intent and the same view or list`
+          : `The last run that staged nothing was '${record.changesetName}' (read at ${record.gitHead.slice(0, 7)}): call codebase_extract with changeset: "${record.changesetName}" and the same view or list to read it, or with no changeset`
       );
     }
   }
   hints.push(
     changesetExists
       ? `Changeset '${name}' holds no extraction run: call codebase_extract with a new changeset name (and intent), or with plan: "${name}" and since when '${name}' is a plan, to run one`
-      : `Nothing has been read or created under '${name}': call codebase_extract without page, view or list to run it (it makes a changeset only when it stages something, or when you pass intent)`
+      : gaveIntent
+        ? `Nothing has been read or created under '${name}', and a view or list reads a run's cards without making one under a new name: to make '${name}' with this intent, call codebase_extract with changeset: "${name}", the intent and the run's arguments (since, layers), without page, view or list`
+        : `Nothing has been read or created under '${name}': call codebase_extract without page, view or list to run it (it makes a changeset only when it stages something, or when you pass intent)`
   );
   return hints;
 }
@@ -3078,6 +3107,11 @@ function cardsToReject(
         status: "ambiguous",
         message: `names more than one card: ${distinct.map((d) => d.cardId ?? `${d.file ?? ""}#${d.symbol}`).join(", ")}`,
       });
+    } else if (parseRouteReference(ref.card)) {
+      // A route has no card unless a run shows one: codebase_verify lists the routes in the code only, each as file#METHOD /path, and this
+      // records that route as named (#2189). The agent's own decision, as a card named as file#symbol is.
+      const route = parseRouteReference(ref.card)!;
+      found.push({ file: normFile(route.file), symbol: route.symbol, label: "Route", reason: ref.reason, index: ref.index });
     } else if (noRun) {
       // No run in this worktree has shown cards: a card named as file#symbol is the agent's own decision, so it is recorded as named.
       const hash = ref.card.indexOf("#");
@@ -4594,7 +4628,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 ? `No cards recorded for '${changeset.name}'`
                 : `No extraction changeset or run record named '${name}' yet: nothing has been read or created under that name`,
               ErrorCategory.USER,
-              await noRecordHints(projectRoot, name, !!changeset)
+              await noRecordHints(projectRoot, name, !!changeset, !!args.intent)
             );
           }
           const runName = changeset?.name ?? stored.changesetName;
@@ -6034,6 +6068,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         let routeCandidates: RouteCandidate[] = [];
         let routeCandidatesByFile: Array<{ file: string; candidates: number }> = [];
         let routesNotRead = 0;
+        let routesOutsideChangedLines = 0;
+        let routesChangedLinesUnread = false;
         let apiClientCandidates: ApiClientCandidate[] = [];
         let apiClientsNotRead = 0;
         let unplacedWrites: CodeSite[] = [];
@@ -6066,10 +6102,13 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                   return key ? r.files.map((f) => `${key}@${f}`) : [];
                 }),
             );
-            const found = findRouteCandidates(sources, rangeChanges?.changed, routeCards, reachedFrom);
+            // Only the lines the range changed (#2521); without them (git couldn't give the hunks) each changed file is listed whole, and says so.
+            const found = findRouteCandidates(sources, rangeChanges?.changed, routeCards, reachedFrom, rangeChanges && !rangeChanges.hunksError ? rangeChanges.hunks : undefined);
             routeCandidates = found.candidates;
             routeCandidatesByFile = found.byFile;
             routesNotRead = found.notRead.length;
+            routesOutsideChangedLines = found.outsideChangedLines ?? 0;
+            routesChangedLinesUnread = !!found.changedLinesUnread;
           }
           if (!layers || layers.includes("api") || layers.includes("application")) {
             const found = findApiClientCandidates(sources, rangeChanges?.changed);
@@ -6171,7 +6210,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               scope: {
                 since: since ?? null,
                 ...(changes ? { base: changes.base, changedFiles: changes.changed.size, deletedFiles: changes.deleted.size } : { files: "all" }),
-                ...(rangeRead ? { notRead: rangeRead } : {}),
+                ...(rangeRead ? { notRead: args.detail === "compact" ? compactRangeRead(rangeRead) : rangeRead } : {}),
                 ...(detection ? { changedSymbols: describeDetection(detection) } : {}),
                 layers: layers ?? "all",
               },
@@ -6722,7 +6761,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             scope: {
               since: since ?? null,
               ...(changes ? { base: changes.base, changedFiles: changes.changed.size, deletedFiles: changes.deleted.size } : { files: "all" }),
-              ...(rangeRead ? { notRead: rangeRead } : {}),
+              ...(rangeRead ? { notRead: compactAnswer ? compactRangeRead(rangeRead) : rangeRead } : {}),
               ...(detection ? { changedSymbols: describeDetection(detection) } : {}),
               layers: layers ?? "all",
               ...(narrowedRun
@@ -6749,10 +6788,15 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                   },
                 }
               : {}),
-            ...(routeCandidates.length || extraction.handRoutesPartial?.length || extraction.handRoutesError
+            ...(routeCandidates.length || routesOutsideChangedLines || extraction.handRoutesPartial?.length || extraction.handRoutesError
               ? {
                   routeCandidates: {
                     ...capped(routeCandidates, bulk, "routeCandidates"),
+                    // Registrations in a changed file on lines the range did not change: counted, not listed (#2521).
+                    ...(routesOutsideChangedLines ? { outsideChangedLines: routesOutsideChangedLines } : {}),
+                    ...(routesChangedLinesUnread && routeCandidates.length
+                      ? { changedLinesUnread: "The range's changed lines could not be read, so each changed file's registrations are listed whole, changed or not." }
+                      : {}),
                     // Every file, one short line each: the candidates themselves are the paged list (no silent limits).
                     ...(routeCandidatesByFile.length ? { byFile: routeCandidatesByFile } : {}),
                     ...(routesNotRead ? { sourceFilesNotRead: routesNotRead } : {}),

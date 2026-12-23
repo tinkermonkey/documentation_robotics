@@ -16563,6 +16563,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.compact-range-read
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.compact-run
   target: application.applicationfunction.drop-notes
   predicate: depends-on
@@ -26115,6 +26120,29 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.layer-totals
+  target: data-model.objectschema.layer-verify-report
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.layer-totals
+  target: data-model.objectschema.verify-summary
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.layer-totals
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.layer-totals
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.legacy-marker-report
   target: data-model.objectschema.outside-model
   predicate: accesses
@@ -30740,6 +30768,16 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.page-layer-report
+  target: application.applicationfunction.test-file-summary
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.page-layer-report
+  target: application.applicationfunction.test-file-table
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.page-of
   target: data-model.objectschema.page
   predicate: accesses
@@ -34960,6 +34998,27 @@
   category: structural
 - source: application.applicationfunction.rehearse-model-upgrade
   target: motivation.requirement.an-upgrade-changes-only-what-it-says
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.reject-routes-call-for
+  target: application.applicationfunction.parse-route-reference
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.reject-routes-call-for
+  target: application.applicationfunction.route-reference
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.reject-routes-call-for
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.reject-routes-call-for
+  target: motivation.requirement.agent-facing-text-states-the-rule
   predicate: satisfies
   layer: application
   targetLayer: motivation
@@ -43509,6 +43568,23 @@
   target: application.applicationfunction.start-active-span
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.test-file-table
+  target: data-model.objectschema.layer-verify-report
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.test-file-table
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.test-file-table
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.test-sketch-still-there
   target: data-model.objectschema.layer-verify-entry
@@ -55026,6 +55102,18 @@
   category: structural
 - source: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-bc20df31
   target: application.applicationfunction.staged-changeset-storage-add-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-route-as-reject-names-it-is-written-filemethod-path-and-read-back-from-either-spelling
+  target: application.applicationfunction.parse-route-reference
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-route-as-reject-names-it-is-written-filemethod-path-and-read-back-from-either-spelling
+  target: application.applicationfunction.route-reference
   predicate: tests
   layer: testing
   targetLayer: application
@@ -98848,6 +98936,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.summary-totals-add-up-to-the-layers-counts-2262-is-the-testing-layers-own-counts-on-a-call-for-the-fd2be692
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.summary-totals-add-up-to-the-layers-counts-2262-layer-totals-leaves-out-the-optional-counts-no-37296787
+  target: application.applicationfunction.layer-totals
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.summary-totals-add-up-to-the-layers-counts-2262-sums-the-layers-when-several-are-verified-and-keeps-64184865
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.survey-viewers-a-record-whose-pid-now-runs-another-projects-viewer-is-dropped-that-viewer-is-listed-046df00d
   target: application.applicationfunction.read-viewer-record
   predicate: tests
@@ -101080,6 +101186,48 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-is-a-call-codebase-extracts-74f5fcd7
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-is-absent-with-no-route-in-9e55b264
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-leaves-out-a-route-with-no-999ef17a
+  target: application.applicationfunction.reject-routes-call-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-names-a-route-that-the-d5d06941
+  target: application.applicationfunction.parse-route-reference
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-names-a-route-that-the-d5d06941
+  target: application.applicationfunction.reject-routes-call-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-offers-a-route-registered-88e59c8b
+  target: application.applicationfunction.reject-routes-call-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-offers-one-reject-item-per-80b861d4
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-relationships-upgrade-action-rewrites-the-file-once-sorted-and-without-the-timestamp-keeping-a6344707
   target: application.applicationfunction.rewrite-relationships-file
   predicate: tests
@@ -101292,6 +101440,36 @@
   category: structural
 - source: testing.testcasesketch.the-specs-words-for-a-broken-rule-2363-with-no-spec-text-it-still-asks-the-question
   target: application.applicationfunction.explain-rule
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-counts-each-files-tied-sketches-and-what-is-left-to-f5b40635
+  target: application.applicationfunction.test-file-summary
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-counts-each-files-tied-sketches-and-what-is-left-to-f5b40635
+  target: application.applicationfunction.test-file-table
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-is-only-for-the-testing-layer-and-groups-what-no-a8b5956f
+  target: application.applicationfunction.test-file-table
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-keeps-the-counts-not-the-rows-in-the-summary-answer
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-lists-the-rows-with-sections-test-files-paged-with-e93faacd
+  target: application.applicationservice.create-codebase-verify-handler
   predicate: tests
   layer: testing
   targetLayer: application

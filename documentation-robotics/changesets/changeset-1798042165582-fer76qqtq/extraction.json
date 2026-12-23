@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798042165582-fer76qqtq",
+  "changesetName": "2509-as-built-2",
+  "gitHead": "ffedf2064b87aeb4ac5c539ab320d36d4ded029c",
+  "since": "c5dd3392",
+  "base": "c5dd3392438053f37c3ddefc9e8d12188174005d",
+  "layers": null,
+  "writtenAt": "2026-12-23T16:09:28.501Z",
+  "staged": [],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.compact-range-read::accesses::data-model.objectschema.range-coverage",
+    "application.applicationfunction.find-route-candidates::depends-on::application.applicationfunction.changed-in-range"
+  ],
+  "suggestedDeletes": []
+}

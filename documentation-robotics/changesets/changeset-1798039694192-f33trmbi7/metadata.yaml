@@ -1,0 +1,18 @@
+id: changeset-1798039694192-f33trmbi7
+name: 2262-2449-2189-verify-totals-test-files-reject-route
+description: |-
+  codebase_verify gets three fixes (#2262, #2449, #2189), milestone 0.24.0.
+
+  **In scope:**
+  - `layerTotals`: the answer's top-level `summary` is the sum of the verified layers' own summaries (it was the API layer's alone, all zero on a testing-only call).
+  - `testFileTable`: the testing layer's findings counted per test file (sketches tied, in model only, suggested, tests links to check), a paged `test_files` list and a counts block in the summary answer. The bulk decision is #2471 (0.25.0).
+  - `rejectRoutesCallFor` and `routeReference`: the in-code-only hint carries a ready `codebase_extract` reject call per route, and `reject` takes a route as `file#METHOD /path` (or `file:METHOD /path`) with no card. Routes under test paths are still listed, never excluded by a path rule.
+
+  **Done when:** the three issues' expected behaviour is covered by unit tests and the byte-size test passes.
+created: 2026-12-23T15:28:14.259Z
+modified: 2026-12-23T15:54:28.059Z
+status: committed
+baseSnapshot: v2:sha256:8cc54168ea6cfbe49fb2d36e1ce0aa1526d70b0754cc34b40b75b1373ed9b781
+origin:
+  kind: plan
+purpose: plan

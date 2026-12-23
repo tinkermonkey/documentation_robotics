@@ -1,0 +1,18 @@
+id: changeset-1798040617590-9mvvogfp0
+name: 2509-extract-reads-route-lines-and-sizes
+description: |-
+  Three `codebase_extract` / `changeset_create` contract fixes for 0.24.0 (#2509, #2521, #2520).
+
+  **In scope:**
+  - #2521: `routeCandidates` of a `since` run lists only registration lines inside the range's changed hunks (`findRouteCandidates` takes the hunks); lines in a changed file the range did not touch are counted (`outsideChangedLines`), and an unreadable diff is said, never guessed.
+  - #2509: a view/list read that gives `changeset` + `intent` under a name other than the waiting run's no longer answers with a call it just made: `noRecordHints` names the call that works (the run, or the waiting run's name, with `intent`).
+  - #2520: byte-size tests for compact `codebase_extract` and `changeset_create`; the compact `scope.notRead` lists are counts with the first few files.
+
+  **Done when:** the unit tests pin each behaviour and the answers' byte budgets; `codebase_extract since=<base>` reads 0 unplanned cards beyond test sketches.
+created: 2026-12-23T15:43:37.839Z
+modified: 2026-12-23T16:04:31.543Z
+status: committed
+baseSnapshot: v2:sha256:faf273255969120ad4c14c7456ac1bf01063faa214fb2b85aa936bad08b046a8
+origin:
+  kind: plan
+purpose: plan
