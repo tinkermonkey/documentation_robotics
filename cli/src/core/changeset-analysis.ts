@@ -564,6 +564,11 @@ export interface ChangesetBrief {
     /** Staged relationship adds the base already has. */
     relationshipsAlreadyInBase: number;
   };
+  /**
+   * Elements the plan stages both an add and a delete of: the two cancel, so the element is in no count above and the
+   * plan changes nothing for it (#2278). Absent when there are none; `changeset_unstage` takes the pair out.
+   */
+  netZero?: string[];
   /** Staged adds the base already has; commit skips them. Counted apart from the adds above. */
   alreadyInBase: {
     elements: string[];
@@ -642,6 +647,7 @@ export function buildBrief({
   const changedIds = new Set(changed.map((e) => e.id));
   const changedRels = graph.changedRelationships();
   const inBase = graph.alreadyInBase();
+  const netZero = graph.netZeroElements();
 
   // Changes by layer
   const layers: ChangesetBrief["layers"] = [];
@@ -893,6 +899,7 @@ export function buildBrief({
       elementsAlreadyInBase: inBase.elements.length,
       relationshipsAlreadyInBase: inBase.relationships.length,
     },
+    ...(netZero.length > 0 ? { netZero } : {}),
     alreadyInBase: {
       elements: inBase.elements.map((e) => e.id),
       relationships: inBase.relationships.map((r) => ({ source: r.source, predicate: r.predicate, target: r.target })),

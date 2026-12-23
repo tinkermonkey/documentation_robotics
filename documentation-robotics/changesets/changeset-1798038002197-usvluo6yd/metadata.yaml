@@ -1,0 +1,10 @@
+id: changeset-1798038002197-usvluo6yd
+name: 2352-review-fixes-needs-no-copy-exact-only
+description: "Review fixes for PR #2515 (#2489, #2278): needsNoCopy takes only an exact match (a probable one stays in unknownIds for the agent to confirm), and the net-zero description says a dependency's own pair is not counted; also re-sources a stale test sketch found reviewing the PR."
+created: 2026-12-23T15:00:02.279Z
+modified: 2026-12-23T15:02:40.440Z
+status: committed
+baseSnapshot: v2:sha256:a2f3611262540c75830198c85ee4fa9f229865844b5812f8fe580a17dde5e06e
+origin:
+  kind: plan
+purpose: plan

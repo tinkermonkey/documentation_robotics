@@ -1,0 +1,10 @@
+id: changeset-1798036657556-rfn4867uu
+name: 2352-changeset-tools-match-what-is-stored
+description: "Five changeset-tool fixes for 0.24.0 (One tool contract; #2278, #2231, #2437, #2489, #2510). changeset_brief names a staged add plus delete of one element as a net-zero pair (#2278); compact sourceFiles shows the stored repo-relative path (#2231); test sketches the hub rule cut are listed as not walked, not untraced (#2437); changeset_adopt_source_references keeps an id that needs no copy out of unknownIds and names it under alreadyPresent (#2489); changeset_create no longer reads purpose as intent and refuses it as an unknown argument that names intent and description (#2510). Done: each answer matches what is stored, tests cover each, the model describes the changed behaviour."
+created: 2026-12-23T14:37:37.628Z
+modified: 2026-12-23T14:55:41.202Z
+status: committed
+baseSnapshot: v2:sha256:43f4bf4ea3161348a89a7aca8f3daa82a08bed5bda5f974dbb9a4c20f6e8b41c
+origin:
+  kind: plan
+purpose: plan
