@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { EventEmitter } from "node:events";
 import { mkdir, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
@@ -25,7 +25,12 @@ import { modelDeleteHandler } from "../../../src/mcp/tools/model-delete.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { changesetCommitHandler } from "../../../src/mcp/tools/changeset-commit.js";
 import { changesetVerifyHandler } from "../../../src/mcp/tools/changeset-verify.js";
-import { codebaseExtractTool, createCodebaseExtractHandler as createRealCodebaseExtractHandler, isExtractionChangeset } from "../../../src/mcp/tools/codebase-extract.js";
+import {
+  codebaseExtractTool,
+  createCodebaseExtractHandler as createRealCodebaseExtractHandler,
+  extendsReconcileRun,
+  isExtractionChangeset,
+} from "../../../src/mcp/tools/codebase-extract.js";
 import { acceptingAgent } from "../../helpers/accept-suggestions.js";
 
 /** The handler with an agent that accepts every suggestion: Tier 0 only suggests (#1492). Use createRealCodebaseExtractHandler for the handler as it is. */
@@ -4783,6 +4788,68 @@ describe("codebase_extract: the purpose of a since run by rule (#1370)", () => {
     expect(reconcile.changeset.purpose).toBe("reconcile");
   }, SLOW);
 
+  it("extends a reconcile to the current head when a since run starts inside its range, and lists the decided cards the new commits changed (#2525)", async () => {
+    await indexed();
+    const h = harness();
+    await reconciledAt(h, RECONCILED, { "release-base": RECONCILED });
+    const first = ok(await sinceRun(h));
+    expect(first.changeset.purpose).toBe("reconcile");
+    const card = first.undecided.items[0];
+    ok(await createCodebaseExtractHandler(h.deps)({ reject: [{ card: card.cardId, reason: "not an element" }], changeset: first.changeset.name, rootPath }));
+
+    // Commits land while it is decided: a since inside the run's range (its old head) extends it.
+    h.head.value = NEW_HEAD;
+    await writeIndexMeta({ ...META, git_head: NEW_HEAD }, rootPath, "cbm");
+    const asked: string[] = [];
+    h.deps.extendsRun = (_root, run, since) => {
+      asked.push(`${run.purpose}:${since}`);
+      return since === HEAD ? HEAD : undefined;
+    };
+    h.deps.filesChanged = (_root, from, to) => (from === HEAD && to === NEW_HEAD ? [card.file] : undefined);
+    // The old head starts later than the run did (git's merge base of it and the new head is the old head itself).
+    const read = h.deps.codeChanges!;
+    const starts: Record<string, string> = { [HEAD]: "5".repeat(40), elsewhere: "6".repeat(40) };
+    h.deps.codeChanges = async (root, since) => (starts[since] ? { ...(await read(root, since)), base: starts[since] } : read(root, since));
+    const extended = ok(await sinceRun(h, { since: HEAD, changeset: first.changeset.name }));
+    expect(asked).toEqual([`reconcile:${HEAD}`]);
+    expect(extended.extended).toMatchObject({ since: HEAD, from: HEAD.slice(0, 7), to: NEW_HEAD.slice(0, 7) });
+    // The decided card the new commits changed is listed with its decision, still decided: the agent reads it again.
+    expect(extended.extended.changedDecided).toMatchObject({ total: 1, cards: [{ cardId: card.cardId, decision: "not-an-element", reason: "not an element" }] });
+    expect(extended.scope.since).toBe("release-base");
+    // The run's record moved to the newest head it read, which its landing stamps.
+    expect(await storedRecord(first.changeset.id)).toMatchObject({ since: "release-base", gitHead: NEW_HEAD });
+    expect(await changesetOf(first.changeset.id)).toMatchObject({ purpose: "reconcile" });
+
+    // A re-run with the run's own since at a newer head extends it the same way.
+    h.head.value = "7".repeat(40);
+    await writeIndexMeta({ ...META, git_head: "7".repeat(40) }, rootPath, "cbm");
+    h.deps.filesChanged = () => [];
+    const again = ok(await sinceRun(h, { changeset: first.changeset.name }));
+    expect(again.extended).toMatchObject({ since: "release-base", from: NEW_HEAD.slice(0, 7), to: "7777777" });
+    expect(again.extended.changedDecided).toBeUndefined();
+    expect(again.extended.note).toContain("changed no decided card's file");
+
+    // A since outside the range is another run, refused as before, and the refusal says how to extend.
+    const outside = fail(await sinceRun(h, { since: "elsewhere", changeset: first.changeset.name }));
+    expect(outside.error).toContain("holds another run's extraction");
+    expect(JSON.stringify(outside)).toContain("extends it to the current head");
+  }, SLOW);
+
+  it("does not take an active reconcile for the plan a since run verifies (#2525)", async () => {
+    await indexed();
+    const h = harness();
+    await reconciledAt(h, RECONCILED, { "release-base": RECONCILED });
+    const reconcile = ok(await sinceRun(h));
+    expect(reconcile.changeset.purpose).toBe("reconcile");
+    // Another since run under a new name while the reconcile is active: not a verification record of it.
+    await reconciledAt(h, RECONCILED, { "release-base": RECONCILED, "other-base": "3".repeat(40) });
+    const other = ok(await sinceRun(h, { since: "other-base", changeset: "other-run" }));
+    expect(other.changeset.purpose).toBe("verification");
+    expect(other.purposeNote).not.toContain(reconcile.changeset.name);
+    expect((await changesetOf(other.changeset.id)).verifies).toBeUndefined();
+    expect(other.planCoverage).toBeUndefined();
+  }, SLOW);
+
   it("refuses a later purpose for an existing changeset and says what to do instead (#1685)", async () => {
     await indexed();
     const h = harness();
@@ -5637,3 +5704,32 @@ describe("codebase_extract: a read with no changeset names the other records (#2
     expect(run.message).toContain("contentChanges counts those 2 folder(s) (its files counts the 3 file(s))");
   }, SLOW);
 });
+
+describe("extendsReconcileRun: a since inside a reconcile's range extends it (#2525)", () => {
+  it("takes a commit from where the run started up to the head it read, and nothing else", () => {
+    const dir = join(tmpdir(), `dr-extends-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+    mkdirSync(dir, { recursive: true });
+    const git = (...args: string[]) => spawnSync("git", args, { cwd: dir, encoding: "utf-8" }).stdout.trim();
+    const commit = (n: string) => {
+      writeFileSync(join(dir, "f.txt"), n);
+      git("add", "-A");
+      git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", n);
+      return git("rev-parse", "HEAD");
+    };
+    git("init", "-q", "-b", "main");
+    const before = commit("before");
+    const base = commit("base");
+    const middle = commit("middle");
+    const read = commit("read");
+    const later = commit("later");
+    const run = { purpose: "reconcile", base, gitHead: read };
+    expect(extendsReconcileRun(dir, run, base)).toBe(base);
+    expect(extendsReconcileRun(dir, run, middle)).toBe(middle);
+    expect(extendsReconcileRun(dir, run, read)).toBe(read);
+    expect(extendsReconcileRun(dir, run, before)).toBeUndefined();
+    expect(extendsReconcileRun(dir, run, later)).toBeUndefined();
+    expect(extendsReconcileRun(dir, run, "no-such-ref")).toBeUndefined();
+    expect(extendsReconcileRun(dir, { ...run, purpose: "verification" }, middle)).toBeUndefined();
+  });
+});
+

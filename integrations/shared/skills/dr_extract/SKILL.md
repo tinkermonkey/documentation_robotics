@@ -137,6 +137,12 @@ for the upper layers and from what evidence, what you could not settle, and what
 confirm. Land the changeset only when the user asks, with `changeset_commit`, with the code that
 builds it; git and the PR are the gate.
 
+Commits that land on the base branch while a reconcile is being decided can still come in: call
+`codebase_extract` again with `changeset` set to the reconcile's name and its own `since`, or `since`
+set to the head it read (any commit inside its range). The run is extended to the current head, keeps its decisions, and its
+landing stamps the newest head it read. Its `extended.changedDecided` lists the decided cards the new
+commits changed: read their code again and confirm or change each decision.
+
 ## Related
 
 - `dr_change_planning`: plan a change as a changeset, then verify the build against it.

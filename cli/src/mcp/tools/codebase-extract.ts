@@ -438,7 +438,9 @@ const inputSchema = {
     .describe(
       "A git ref (branch, tag or commit). Extract only the files changed since its merge base with HEAD, plus " +
         "uncommitted ones. To verify a branch's build, pass the branch it started from. A local branch that is behind its upstream (a main not pulled) widens the range " +
-        "to earlier work: the answer's sinceWarning says so and names the upstream (origin/main) to pass instead; the range asked for is still the one read."
+        "to earlier work: the answer's sinceWarning says so and names the upstream (origin/main) to pass instead; the range asked for is still the one read. " +
+        "Into a staged reconcile, a since inside its range (from where it started up to the head it read) extends it: the run re-reads its own since up to the current head, " +
+        "keeps its decisions, and lists in extended.changedDecided the decided cards the new commits changed, for you to read again (#2525)."
     ),
   purpose: z
     .enum(EXTRACTION_PURPOSE_ARGS)
@@ -2194,6 +2196,80 @@ export function filesChangedBetween(dir: string, from: string, to: string): stri
   }
 }
 
+/** A decided card of an extended reconcile that the new commits changed, with its earlier decision (#2525). */
+interface ChangedDecidedCard {
+  cardId: string;
+  file: string | null;
+  symbol: string;
+  decision: "staged" | "not-an-element" | "decided";
+  element?: string;
+  reason?: string;
+}
+
+/** The decided cards of `run` (out of the pile, staged, or not an element) whose files are in `changed` (the extension's new commits). */
+export function decidedCardsChanged(
+  changed: string[] | undefined,
+  run: Pick<StoredCards, "earlierCards" | "staged" | "cards"> | null | undefined,
+  notElements: Record<string, { reason: string }>
+): ChangedDecidedCard[] | undefined {
+  if (!changed) return undefined;
+  const files = new Set(changed.map(normFile));
+  const earlier = new Set((run?.earlierCards ?? []).map((c) => c.cardId));
+  const out: ChangedDecidedCard[] = [];
+  const seen = new Set<string>();
+  // A card is decided once it left the pile (earlierCards), or while a decision stands for it: staged, or not an element.
+  for (const card of [...(run?.earlierCards ?? []), ...(run?.cards ?? [])]) {
+    if (seen.has(card.cardId) || !card.file || !files.has(normFile(card.file))) continue;
+    seen.add(card.cardId);
+    const key = decisionKey(card.file, card.symbol);
+    const staged = run?.staged?.find((st) => decisionKey(st.file, st.symbol) === key);
+    const rejected = notElements[key];
+    if (!staged && !rejected && !earlier.has(card.cardId)) continue;
+    out.push({
+      cardId: card.cardId,
+      file: card.file,
+      symbol: card.symbol,
+      ...(staged ? { decision: "staged" as const, element: staged.id } : rejected ? { decision: "not-an-element" as const, reason: rejected.reason } : { decision: "decided" as const }),
+    });
+  }
+  return out;
+}
+
+/** The `extended` answer of a reconcile run extended to a newer head (#2525). */
+function extendedAnswer(extension: { since: string; from: string; to: string }, changedDecided: ChangedDecidedCard[] | undefined): Record<string, unknown> {
+  const listed = changedDecided?.slice(0, 20);
+  return {
+    since: extension.since,
+    from: extension.from.slice(0, 7),
+    to: extension.to.slice(0, 7),
+    note:
+      `This reconcile was read at ${extension.from.slice(0, 7)} and the code is now at ${extension.to.slice(0, 7)}, so the run was extended (since: ${extension.since} is inside its range): ` +
+      "it re-read its own since up to the current head, its new cards are undecided as usual, and its landing stamps the newest head it read. " +
+      (changedDecided === undefined
+        ? "The files the new commits changed could not be read, so check the decided cards against them."
+        : changedDecided.length
+          ? `The new commits changed the files of ${changedDecided.length} card(s) decided before: each is listed with its decision, still decided. Read their code again; confirm the decisions in bulk if they hold, or change them.`
+          : "The new commits changed no decided card's file."),
+    ...(changedDecided?.length ? { changedDecided: { total: changedDecided.length, cards: listed } } : {}),
+  };
+}
+
+/**
+ * Whether a since run into a staged reconcile extends that run (#2525): the reconcile read `base..gitHead`, and the
+ * `since` asked resolves to a commit inside that range (an ancestor of the head it read, at or after where it started).
+ * The run then keeps its own since and re-reads it up to the new head, so commits that landed while it was decided
+ * come in and its landing stamps the newest head it read. A since outside the range is another run.
+ */
+export function extendsReconcileRun(dir: string, run: { purpose?: string; base?: string; gitHead: string }, since: string): string | undefined {
+  if (run.purpose !== "reconcile" || !run.base) return undefined;
+  const git = (args: string[]) => spawnSync("git", args, { cwd: dir, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
+  const resolved = git(["rev-parse", "--verify", "--quiet", `${since}^{commit}`]);
+  const commit = resolved.status === 0 ? resolved.stdout.trim() : "";
+  if (!commit) return undefined;
+  const inRange = git(["merge-base", "--is-ancestor", run.base, commit]).status === 0 && git(["merge-base", "--is-ancestor", commit, run.gitHead]).status === 0;
+  return inRange ? commit : undefined;
+}
+
 /** Where a card's type's required attributes are: on this page, or on the card pages a grouped run points to. */
 function requiredWhere(grouped: boolean): string {
   return grouped
@@ -3878,6 +3954,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
       // since and layers; a call that names others is refused.
       let since = args.since;
       let layers = argLayers;
+      // A since run into a staged reconcile, starting inside its range, extends it to the new head (#2525).
+      let extension: { since: string; from: string; to: string } | undefined;
       if (stored && (changeset ? changeset.status === "staged" : !!stored.pending) && !decisionsOnly) {
         const conflicts: string[] = [];
         if (args.since !== undefined && args.since !== (stored.since ?? undefined)) {
@@ -3889,7 +3967,14 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 return null;
               })
             : null;
-          if (!(asked && asked.base === stored.base)) {
+          const extendsRun = !(asked && asked.base === stored.base) && changeset?.status === "staged"
+            ? (deps.extendsRun ?? extendsReconcileRun)(codebaseRoot, { purpose: stored.purpose ?? changeset.purpose, base: stored.base, gitHead: stored.gitHead }, args.since)
+            : undefined;
+          if (extendsRun && stored.gitHead !== head && !paging) {
+            extension = { since: args.since, from: stored.gitHead, to: head };
+          } else if (extendsRun) {
+            // Inside the run's range with nothing new since it read: the same run.
+          } else if (!(asked && asked.base === stored.base)) {
             conflicts.push(
               `since: ${args.since} (its run had since: ${stored.since ?? "none"}${stored.base ? `, which starts at ${stored.base.slice(0, 7)}` : ""}${asked ? `; ${args.since} starts at ${asked.base.slice(0, 7)}` : askedError ? `; ${askedError}` : ""})`
             );
@@ -3908,11 +3993,18 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           throw new CLIError(`'${stored.changesetName}' holds another run's extraction: this call names ${conflicts.join(" and ")}. Nothing was read, staged or created`, ErrorCategory.USER, [
             ...(purposeFixed ? [purposeFixedHint(stored.changesetName, stored.purpose!, args.purpose!)] : []),
             "Leave since and layers out to use that run's",
+            ...((stored.purpose ?? changeset?.purpose) === "reconcile"
+              ? ["A since inside this reconcile's range (at or after where it started, up to the head it read) extends it to the current head"]
+              : []),
             "Or pass another changeset name for a run with these arguments",
           ]);
         }
         since = stored.since ?? undefined;
         layers = argLayers && !sameLayers(stored.layers, argLayers) ? argLayers : (stored.layers ?? undefined);
+        // A re-run of a staged reconcile at a newer head (its own since, or none named) takes in the new commits the same way.
+        if (!extension && !paging && since && stored.gitHead !== head && changeset?.status === "staged" && (stored.purpose ?? changeset.purpose) === "reconcile") {
+          extension = { since: args.since ?? since, from: stored.gitHead, to: head };
+        }
       }
       // The layers the record keeps: the run's own, even when this call narrowed them.
       const holdsRun = !!stored && (changeset ? changeset.status === "staged" : !!stored.pending) && !decisionsOnly;
@@ -6315,6 +6407,12 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const first = await manager.load(storedBefore.previousActive.id);
           if (first?.status === "staged") recordedPrevious = { id: first.id!, name: first.name };
         }
+        // Only a plan is verified: an active reconcile, bootstrap or record replaced by this run is not the plan its
+        // as-built side is compared with (#2525), so a since run then decides its purpose as with no plan active.
+        if (!namedPlan && recordedPrevious) {
+          const replaced = await manager.load(recordedPrevious.id);
+          if (replaced && (await purposeOf(projectRoot, replaced)).purpose !== "plan") recordedPrevious = null;
+        }
 
         // The purpose of the changeset this run makes (#1370): decided once and kept in the run's
         // record, so a changeset created later for waiting cards declares the same. A run into a
@@ -6406,6 +6504,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const decidedKeys = new Set([...liveKeys, ...notElementKeys, ...Object.keys(decisions.notElements), ...adds.map((a) => decisionKey(a.symbol.card.file_path, sourceSymbolOf(a.symbol)))]);
         const carriedCards = narrowedRun ? (storedBefore?.cards ?? []).filter((c) => !nowCards.has(c.cardId) && !decidedKeys.has(decisionKey(c.file, c.symbol)) && !(wantedFiles && c.file && fileMatches(c.file, wantedFiles))) : [];
         const carried = new Set(carriedCards.map((c) => c.cardId));
+        // An extended reconcile (#2525): the decided cards whose files the new commits changed are listed with their decision,
+        // for the agent to read again; they stay decided, never silently. Cards the commits left alone stay decided as they were.
+        const changedDecided = extension ? decidedCardsChanged((deps.filesChanged ?? filesChangedBetween)(codebaseRoot, extension.from, extension.to), storedBefore, decisions.notElements) : undefined;
         const earlierCards = new Map<string, EarlierCard>();
         for (const c of [...(storedBefore?.earlierCards ?? []), ...(storedBefore?.cards ?? [])]) {
           // The whole card (candidates, name, proposed), so verify can check type and name against it.
@@ -6725,6 +6826,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               : {}),
             previousActive,
             ...(namedPlan ? { stillActive } : {}),
+            ...(extension ? { extended: extendedAnswer(extension, changedDecided) } : {}),
             ...(message ? { message } : {}),
             // No changeset yet (nothing staged): say how the purpose gets onto one, since changeset_create takes no purpose argument (#1731).
             ...(purposeDecision
