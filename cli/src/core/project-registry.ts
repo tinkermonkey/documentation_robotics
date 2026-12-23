@@ -385,6 +385,14 @@ export function deriveProjectName(
   return name;
 }
 
+/** The farm can't take this folder (not a git working tree, an old farm file): the caller can name another folder, unlike a failed write. */
+export class ProjectRegistrationRefused extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ProjectRegistrationRefused";
+  }
+}
+
 /**
  * The name a second clone of a project gets when its folder name is held by another repository
  * (#2161): the name with the clone's parent folder (`/work/a/heimdall` is `heimdall-a`), then
@@ -979,11 +987,11 @@ export class ProjectRegistry {
    */
   async registerProject(target: string, options: RegisterProjectOptions = {}): Promise<RegisterProjectResult> {
     if (this.manifest.isLegacy()) {
-      throw new Error(this.manifest.legacyNotice() ?? "Farm is dr-farm-v1; run 'dr farm migrate'");
+      throw new ProjectRegistrationRefused(this.manifest.legacyNotice() ?? "Farm is dr-farm-v1; run 'dr farm migrate'");
     }
     const repository = await resolveRepository(target);
     if (!repository) {
-      throw new Error(`${path.resolve(target)} is not in a git working tree; a project is a git repository.`);
+      throw new ProjectRegistrationRefused(`${path.resolve(target)} is not in a git working tree; a project is a git repository.`);
     }
     const existing = await this.projectForRepository(repository);
     if (existing) {

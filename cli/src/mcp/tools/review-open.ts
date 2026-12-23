@@ -35,6 +35,7 @@ import type { ViewerLinkTarget } from "../../server/viewer-link.js";
 import type { EnsureCentralServer } from "../../server/central-mcp-contract.js";
 import { serveCommand } from "../../commands/serve.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
+import { ProjectRegistrationRefused } from "../../core/project-registry.js";
 import { installedCliVersions, isServingInProcess } from "../../utils/serving-mode.js";
 import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { resolveChangeset } from "./changeset-shared.js";
@@ -162,6 +163,8 @@ export function createViewerLinkOpener(overrides: Partial<ReviewOpenDeps> = {}) 
         session = await resolveSessionCheckout(model.rootPath, { register: true, deps });
       } catch (error) {
         // The registry says why it can't take the folder (not in a git working tree, an old farm file); say what to call.
+        // Any other failure (an unwritable farm file, say) keeps its own category and message.
+        if (!(error instanceof ProjectRegistrationRefused)) throw error;
         throw new CLIError(error instanceof Error ? error.message : String(error), ErrorCategory.USER, [
           `project_list shows which checkouts the farm holds; call this tool again with rootPath set to the folder of a git checkout of the project (now ${model.rootPath})`,
         ]);

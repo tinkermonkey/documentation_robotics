@@ -179,7 +179,8 @@ describe("checkBaselineAgents (#2498)", () => {
     const baseline = join(root, "cli-validation/test-project/baseline/.claude/agents");
     writeFileSync(join(baseline, "dr-advisor.md"), "an old advisor\n");
     writePluginAgents(root);
-    expect(readFileSync(join(baseline, "dr-advisor.md"), "utf8")).toBe(readFileSync(join(PLUGIN_DIR, "agents", "dr-advisor.md"), "utf8"));
+    const lf = (text: string) => text.replace(/\r\n/g, "\n");
+    expect(lf(readFileSync(join(baseline, "dr-advisor.md"), "utf8"))).toBe(lf(readFileSync(join(PLUGIN_DIR, "agents", "dr-advisor.md"), "utf8")));
     expect(checkBaselineAgents(root)).toEqual([]);
   });
 
