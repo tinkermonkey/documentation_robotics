@@ -11,6 +11,8 @@ Executed during `npm run build` to generate code and synchronize schemas:
 - **`generate-registry.ts`** - Generates layer registry from spec layer instances
 - **`generate-validators.ts`** - Generates validators from spec schemas
 - **`sync-spec-schemas.sh`** - Synchronizes schemas from `spec/` to `cli/src/schemas/bundled/`
+- **`download-viewer.sh`** - Downloads the viewer bundle into `cli/src/viewer` (each run extracts in its own `mktemp` folder, so parallel worktrees never share one)
+- **`check-build-outputs.js`** - Ends the generating steps of every build: exits 1 naming each `src/generated` file the build did not write
 
 ### Standalone Scripts
 
