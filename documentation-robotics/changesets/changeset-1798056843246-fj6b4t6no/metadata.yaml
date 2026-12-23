@@ -1,0 +1,15 @@
+id: changeset-1798056843246-fj6b4t6no
+name: 2558-2562-project-status-list-pages-in-bytes
+description: |-
+  #2558: `project_status`'s `list` pages are sized by bytes to the 15 KB compact budget (`COMPACT_ANSWER_BYTES`), and each page ends in the exact next-page call with the caller's own arguments. The compact status (default and `task: "plan"`) already fits the budget since #2109; 0.23.0 predates that. The contract fixture gains what a real repo has (code drift, staged plans, uncommitted edits), with a plan-task entry and one per list. #2562: the worktree-heavy `project_status` unit tests get a timeout that fits their setup.
+
+  **In scope:** `application.applicationfunction.project-status-list` (pages by bytes), `product.feature.project-status`.
+
+  **Done when:** every `project_status` call in the size-budget contract test is within its budget with no `OVER_BUDGET` entry, and the status tests pass under load.
+created: 2026-12-23T20:14:03.391Z
+modified: 2026-12-23T20:42:17.832Z
+status: committed
+baseSnapshot: v2:sha256:01e016af797db597d9d3b90b74c25eba12a1a74d8374f3c5aa0d8f4ed6e53503
+origin:
+  kind: plan
+purpose: plan
