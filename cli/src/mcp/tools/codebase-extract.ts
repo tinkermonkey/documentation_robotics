@@ -2689,7 +2689,16 @@ async function declareExtractionPurpose(
   changeset: Changeset,
   record: Pick<StoredCards, "since" | "gitHead" | "previousActive" | "purpose" | "verifies">
 ): Promise<void> {
-  if (changeset.purpose && EXTRACTION_PURPOSES.has(changeset.purpose)) return;
+  if (changeset.purpose && EXTRACTION_PURPOSES.has(changeset.purpose)) {
+    // A re-run read the code at a newer head: the record says so, as an extended reconcile's does (#2551).
+    const scope = changeset.scope;
+    if (scope?.since && record.gitHead && scope.since === record.since && scope.codeCommit !== record.gitHead) {
+      const declaration = { purpose: changeset.purpose, ...(changeset.verifies ? { verifies: changeset.verifies } : {}), scope: { ...scope, codeCommit: record.gitHead } };
+      await manager.declarePurpose(changeset.id!, declaration);
+      Object.assign(changeset, { scope: declaration.scope });
+    }
+    return;
+  }
   const declared = record.purpose && EXTRACTION_PURPOSES.has(record.purpose) ? readPurpose({ purpose: record.purpose, verifies: record.verifies, scope: record.since ? { since: record.since, codeCommit: record.gitHead } : undefined }) : undefined;
   const declaration = extractionPurpose({ ...record, declared });
   await manager.declarePurpose(changeset.id!, declaration);

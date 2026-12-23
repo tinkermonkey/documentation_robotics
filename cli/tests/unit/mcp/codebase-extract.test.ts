@@ -4788,6 +4788,20 @@ describe("codebase_extract: the purpose of a since run by rule (#1370)", () => {
     expect(reconcile.changeset.purpose).toBe("reconcile");
   }, SLOW);
 
+  it("moves a verification record's codeCommit to the head a re-run read (#2551)", async () => {
+    await indexed();
+    const h = harness();
+    await reconciledAt(h, RECONCILED, { "release-base": RECONCILED });
+    const first = ok(await sinceRun(h, { purpose: "verification", changeset: "as-verification" }));
+    expect((await changesetOf(first.changeset.id)).scope).toMatchObject({ codeCommit: HEAD });
+
+    h.head.value = NEW_HEAD;
+    await writeIndexMeta({ ...META, git_head: NEW_HEAD }, rootPath, "cbm");
+    ok(await sinceRun(h, { changeset: first.changeset.name }));
+    expect(await storedRecord(first.changeset.id)).toMatchObject({ gitHead: NEW_HEAD });
+    expect(await changesetOf(first.changeset.id)).toMatchObject({ purpose: "verification", scope: { codeCommit: NEW_HEAD } });
+  }, SLOW);
+
   it("extends a reconcile to the current head when a since run starts inside its range, and lists the decided cards the new commits changed (#2525)", async () => {
     await indexed();
     const h = harness();
