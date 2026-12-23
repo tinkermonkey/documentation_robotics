@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798052913030-2vgmju2mm",
+  "changesetName": "2553-as-built",
+  "gitHead": "c38edd28b22d33eb140ec47e38353528be9761da",
+  "since": "origin/main",
+  "base": "f9f63d4c0fd9529961d41fdc6a1f6a7b2dd5527e",
+  "layers": null,
+  "writtenAt": "2026-12-23T19:09:35.805Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-lists-the-five-files-3e2f958a",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify's compact since answer stays small on a layer of thousands (#2508) > lists the five files' entries and counts the thousands, within the compact budget, paging on to all five",
+      "name": "codebase_verify's compact since answer stays small on a layer of thousands (#2508) > lists the five files' entries and counts the thousands, within the compact budget, paging on to all five",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-lists-the-five-files-fc034317"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

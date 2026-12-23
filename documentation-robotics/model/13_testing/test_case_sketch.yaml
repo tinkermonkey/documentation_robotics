@@ -26248,13 +26248,13 @@ testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-la
     created_at: 2026-12-23T17:45:05.226Z
     updated_at: 2026-12-23T17:45:05.226Z
     version: 1
-testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-lists-the-five-files-fc034317:
-  id: b7a49b94-b538-41c3-99fb-2f87f0f0d288
-  path: testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-lists-the-five-files-fc034317
+testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-lists-the-five-files-3e2f958a:
+  id: 353f8e2b-0c6c-490a-98ac-ed3a087786d7
+  path: testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-lists-the-five-files-3e2f958a
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: codebase_verify's compact since answer stays small on a layer of thousands (#2508) > lists the five files' entries and counts the thousands, within the compact budget
+  name: codebase_verify's compact since answer stays small on a layer of thousands (#2508) > lists the five files' entries and counts the thousands, within the compact budget, paging on to all five
   attributes:
     status: automated
   source_reference:
@@ -26262,9 +26262,11 @@ testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-la
     locations:
       - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
         symbol: codebase_verify's compact since answer stays small on a layer of thousands (#2508) > lists the five files' entries and counts the thousands, within the compact budget
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify's compact since answer stays small on a layer of thousands (#2508) > lists the five files' entries and counts the thousands, within the compact budget, paging on to all five
   metadata:
     created_at: 2026-12-23T17:45:05.226Z
-    updated_at: 2026-12-23T17:45:05.226Z
+    updated_at: 2026-12-23T19:08:59.299Z
     version: 1
 testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-the-full-form-of-the-27404f68:
   id: f1f7ca8d-c936-426b-941a-efde7a09fbd6

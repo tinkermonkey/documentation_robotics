@@ -1,0 +1,15 @@
+id: changeset-1798051982865-9bvm4jyw6
+name: 2553-codebase-verify-compact-pages
+description: |-
+  `codebase_verify` pages its answer to the 15 KB compact budget every other tool keeps (#2553, #2461), naming the exact call for the next page, like `changeset_brief` and `changeset_verify` (#2541).
+
+  **In scope:** `application.applicationservice.create-codebase-verify-handler` (default page target 15 KB, `VERIFY_SIZE_TARGET`; the next-page sentence is the exact call with the caller's arguments), `application.applicationfunction.limit-reduced` (says the compact target).
+
+  **Done when:** the size-budget contract test passes with no `OVER_BUDGET` entry for `codebase_verify`, and the earlier codebase_verify size tests pass.
+created: 2026-12-23T18:53:02.951Z
+modified: 2026-12-23T19:10:05.465Z
+status: committed
+baseSnapshot: v2:sha256:a2950bc1c1eac3a7194e5af50bd793a18d6ae46ae8ae3dedf525b0cc7fcd7476
+origin:
+  kind: plan
+purpose: plan

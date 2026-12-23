@@ -20137,7 +20137,7 @@ application.applicationfunction.limit-reduced:
   type: applicationfunction
   layer_id: application
   name: limitReduced
-  description: "What an answer says when `limit` was lowered to fit the size target (#2197): the limit asked for, the one used, the lists that hold the bytes (the longest, by their true length) and the calls that read one of them whole."
+  description: "What an answer says when `limit` was lowered to fit the 15 KB compact target (#2197, #2553): the limit asked for, the one used, the lists that hold the bytes (the longest, by their true length) and the calls that read one of them at the limit asked."
   source_reference:
     provenance: extracted
     locations:
@@ -20145,8 +20145,8 @@ application.applicationfunction.limit-reduced:
         symbol: limitReduced
   metadata:
     created_at: 2026-12-23T14:06:05.687Z
-    updated_at: 2026-12-23T14:06:05.687Z
-    version: 1
+    updated_at: 2026-12-23T19:09:59.463Z
+    version: 2
 application.applicationfunction.link-cross-repo-targets:
   id: 510da8c9-3030-4b07-85ea-ca38017383d3
   path: application.applicationfunction.link-cross-repo-targets
