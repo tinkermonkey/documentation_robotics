@@ -32,7 +32,8 @@ import { milestoneScope, scopeViewOfGraph, scopeViewOfModel } from "../../core/m
 import { getAllLayerIds, isValidLayer } from "../../generated/layer-registry.js";
 import { NODE_TYPES } from "../../generated/node-types.js";
 import { CLIError, ErrorCategory, findSimilar, formatValidOptions } from "../../utils/errors.js";
-import { countByLayerAndType } from "./model-view.js";
+import { baseArgument } from "../argument-vocabulary.js";
+import { baseRead, countByLayerAndType } from "./model-view.js";
 import { shortDescription } from "./model-list.js";
 import { detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 
@@ -80,6 +81,10 @@ const inputSchema = {
     .optional()
     .describe('Leave out elements of these types, as "testcasesketch" or "testing.testcasesketch".'),
   milestone: milestoneField,
+  base: baseArgument(
+    "Search the committed model only, ignoring the active changeset: staged elements are not found, a staged update or " +
+      "deletion is not applied, and no result carries a changeStatus (a view line says so)."
+  ),
   sourceFile: z
     .string()
     .optional()
@@ -262,7 +267,7 @@ export async function modelSearchHandler(args: ModelSearchArgs): Promise<CallToo
     if (args.type) checkType(args.type, args.layer);
     for (const type of args.excludeTypes ?? []) checkType(type);
 
-    const model = await loadModel(args.rootPath);
+    const { model, view } = baseRead(await loadModel(args.rootPath), args.base);
     const isSourceFileSearch = !!args.sourceFile;
     const fields: SearchField[] = args.fields?.length ? [...new Set(args.fields)] : ["id", "name"];
     const match = args.match ?? "phrase";
@@ -279,7 +284,7 @@ export async function modelSearchHandler(args: ModelSearchArgs): Promise<CallToo
     const elsewhere: Record<string, number> = {};
 
     // A milestone keeps the elements in its scope (read from the plan as it leaves the model, or the base).
-    const earlyActive = milestones.length > 0 ? await activeStagedChangeset(new StagingAreaManager(model.rootPath, model)) : undefined;
+    const earlyActive = milestones.length > 0 && !args.base ? await activeStagedChangeset(new StagingAreaManager(model.rootPath, model)) : undefined;
     const scope =
       milestones.length > 0
         ? milestoneScope(earlyActive ? scopeViewOfGraph(await ChangesetGraph.build(model, earlyActive)) : await scopeViewOfModel(model), milestones)
@@ -363,7 +368,7 @@ export async function modelSearchHandler(args: ModelSearchArgs): Promise<CallToo
     const { items, page } = pageOf(all, { limit: args.limit, offset: args.offset }, SEARCH_LIMITS[detail]);
 
     // Inside an active changeset, say which results the changeset adds or updates.
-    const active = await activeStagedChangeset(new StagingAreaManager(model.rootPath, model));
+    const active = args.base ? null : await activeStagedChangeset(new StagingAreaManager(model.rootPath, model));
     let results = items;
     if (active) {
       const graph = await ChangesetGraph.build(model, active);
@@ -399,6 +404,7 @@ export async function modelSearchHandler(args: ModelSearchArgs): Promise<CallToo
         query: args.query ?? "",
         ...(args.sourceFile ? { sourceFile: args.sourceFile } : {}),
         ...(active ? { changeset: { id: active.id, name: active.name } } : {}),
+        ...(view ? { view } : {}),
         ...(isSourceFileSearch || !args.query ? {} : { fields, match }),
         ...(filter.active ? { filter: filter.applied } : {}),
         ...(scope

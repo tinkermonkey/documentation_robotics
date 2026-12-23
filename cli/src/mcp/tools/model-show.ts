@@ -14,7 +14,7 @@
  */
 
 import { z } from "zod";
-import { elementIdArgument, limitArgument, sectionsArgument } from "../argument-vocabulary.js";
+import { baseArgument, elementIdArgument, limitArgument, sectionsArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { acceptedGapsWithEvidence } from "../../core/accepted-gaps.js";
 import type { Changeset } from "../../core/changeset.js";
@@ -25,6 +25,7 @@ import { normalizeNodeType } from "../../generated/node-types.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { findElementLayer } from "../../utils/element-utils.js";
 import { activeStagedChangeset } from "./changeset-shared.js";
+import { baseRead } from "./model-view.js";
 import { elementCard, graphConnections, CARD_CONNECTIONS, type CardConnection } from "./element-card.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
@@ -83,6 +84,10 @@ const inputSchema = {
     .min(0)
     .optional()
     .describe("With ids: skip this many: repeat the call with the previous result's page.nextOffset."),
+  base: baseArgument(
+    "Read the element as the committed model has it, ignoring the active changeset: no staged changes, no change status, " +
+      "and an element the changeset deletes is still there (a view line says so)."
+  ),
   rootPath: rootPathSchema,
 };
 
@@ -97,8 +102,9 @@ interface ShowView {
   graph?: ChangesetGraph;
 }
 
-async function showView(model: Model): Promise<ShowView> {
-  const active = await activeStagedChangeset(new StagingAreaManager(model.rootPath, model));
+async function showView(model: Model, base?: boolean): Promise<ShowView> {
+  // With base the model is the committed one and no changeset is read onto it.
+  const active = base ? null : await activeStagedChangeset(new StagingAreaManager(model.rootPath, model));
   return { model, active, ...(active ? { graph: await ChangesetGraph.build(model, active) } : {}) };
 }
 
@@ -307,8 +313,9 @@ export async function modelShowHandler(args: ModelShowArgs): Promise<CallToolRes
         "model_show with ids: [...] reads several, a compact card each",
       ]);
     }
-    const model = await loadModel(args.rootPath);
-    const view = await showView(model);
+    const { model, view: baseView } = baseRead(await loadModel(args.rootPath), args.base);
+    const view = await showView(model, args.base);
+    const viewed = baseView ? { view: baseView } : {};
 
     const sections = args.sections?.length ? [...new Set(args.sections)] : undefined;
 
@@ -316,18 +323,18 @@ export async function modelShowHandler(args: ModelShowArgs): Promise<CallToolRes
       if (sections) {
         const shown = await showSections(view, args.id, sections, args.maxConnections);
         if (!shown) throw new CLIError(`Element ${args.id} not found`, ErrorCategory.NOT_FOUND, NOT_FOUND_HINTS);
-        return jsonResult(shown);
+        return jsonResult({ ...viewed, ...shown });
       }
       // One element as the card the ids form gives (#1784); without detail: "compact" it is read whole.
       if (args.detail === "compact") {
         const card = await cardOf(view, args.id, args.maxConnections);
         if (!card) throw new CLIError(`Element ${args.id} not found`, ErrorCategory.NOT_FOUND, NOT_FOUND_HINTS);
-        return jsonResult(card, { compact: true, lineWidth: 400 });
+        return jsonResult({ ...viewed, ...card }, { compact: true, lineWidth: 400 });
       }
       // Whole: every relationship with detail "full" or a maxConnections, else up to ID_CONNECTIONS per predicate and direction.
       const shown = await showOne(view, args.id, args.maxConnections ?? (args.detail === "full" ? undefined : ID_CONNECTIONS));
       if (!shown) throw new CLIError(`Element ${args.id} not found`, ErrorCategory.NOT_FOUND, NOT_FOUND_HINTS);
-      return jsonResult(shown);
+      return jsonResult({ ...viewed, ...shown });
     }
 
     const detail = args.detail ?? "compact";
@@ -360,6 +367,7 @@ export async function modelShowHandler(args: ModelShowArgs): Promise<CallToolRes
     return jsonResult(
       {
         detail: sections ? "sections" : detail,
+        ...viewed,
         ...(view.active ? { changeset: { id: view.active.id, name: view.active.name } } : {}),
         elements,
         ...(notFound.length > 0 ? { notFound } : {}),

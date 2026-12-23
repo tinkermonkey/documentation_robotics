@@ -349,6 +349,23 @@ export class Model {
   }
 
   /**
+   * The committed model as a read view, whatever changeset is active (#2069, #2164): `getLayer`
+   * answers the base layer, `getLayerNames` the committed layers, `relationships` the committed
+   * relationships, and `getActiveChangesetId` null. The layers are the loaded ones, shared with
+   * this model, not copied; the view is read-only, as a projection is: nothing saves it.
+   * Without an active changeset the model is its own base and is returned as it is.
+   */
+  asBase(): Model {
+    if (!this._activeChangesetId) return this;
+    const view = Object.create(this) as Model;
+    view._activeChangesetId = null;
+    view._stagedLayerNames = new Set();
+    view.relationships = new Relationships(this.getBaseRelationships());
+    view._baseRelationships = null;
+    return view;
+  }
+
+  /**
    * Get an element by ID across all layers
    * Supports both UUID and semantic ID (layer.type.kebab-name) lookup
    */
