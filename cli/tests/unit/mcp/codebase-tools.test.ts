@@ -470,21 +470,22 @@ describe("codebase_verify", () => {
       source_file: "src/things.ts",
       source_symbol: `thing${i}`,
     }));
-    // A page of 50, asked for: counts and the status are over all 130, whatever the page holds.
-    const first = ok(await createCodebaseVerifyHandler(h.deps)({ rootPath, limit: 50 }));
+    // A page of 25, asked for: counts and the status are over all 130, whatever the page holds.
+    const first = ok(await createCodebaseVerifyHandler(h.deps)({ rootPath, limit: 25 }));
     expect(first.summary.gap_count).toBe(130);
     expect(first.status[0]).toMatchObject({ status: "drifted", coverage: { code_entries: 130 } });
-    expect(first.buckets.in_graph_only).toHaveLength(50);
+    expect(first.buckets.in_graph_only).toHaveLength(25);
     // The top-level page is the multi-list form: one offset, every list's true length.
-    expect(first.page).toMatchObject({ limit: 50, offset: 0, nextOffset: 50 });
+    expect(first.page).toMatchObject({ limit: 25, offset: 0, nextOffset: 25 });
     expect(first.page.totals).toMatchObject({ "api.in_graph_only": 130, "api.matched": 0 });
-    expect(first.more).toContain("in_graph_only 50 of 130");
-    expect(first.more).toContain("call codebase_verify again with the same arguments and offset: 50");
+    expect(first.more).toContain("in_graph_only 25 of 130");
+    // The next page is the exact call: the caller's own arguments with the offset (#2553).
+    expect(first.more).toContain(`call codebase_verify ${JSON.stringify({ rootPath, limit: 25, offset: 25 })}`);
 
     const seen: string[] = [];
     let offset: number | undefined = 0;
     while (offset !== undefined) {
-      const page = ok(await createCodebaseVerifyHandler(h.deps)({ rootPath, offset, limit: 50 }));
+      const page = ok(await createCodebaseVerifyHandler(h.deps)({ rootPath, offset, limit: 25 }));
       seen.push(...page.buckets.in_graph_only.map((g: any) => g.id));
       expect(page.summary.gap_count).toBe(130);
       expect(page.page.totals["api.in_graph_only"]).toBe(130);
@@ -492,11 +493,17 @@ describe("codebase_verify", () => {
     }
     expect(seen).toEqual(h.routes.map((r) => r.id));
 
-    // Without a limit the page holds as many as fit the size target: here all 130 at once.
+    // Without a limit the page holds as many as fit the 15 KB compact budget, and the named calls read on to every route.
     const fitted = ok(await createCodebaseVerifyHandler(h.deps)({ rootPath }));
-    expect(fitted.buckets.in_graph_only).toHaveLength(130);
-    expect(fitted.page.nextOffset).toBeUndefined();
-    expect(fitted.more).toBeUndefined();
+    expect(fitted.buckets.in_graph_only.length).toBeLessThan(130);
+    expect(fitted.page.nextOffset).toBe(fitted.buckets.in_graph_only.length);
+    const rest: string[] = fitted.buckets.in_graph_only.map((g: any) => g.id);
+    let next = fitted;
+    while (next.page.nextOffset !== undefined) {
+      next = ok(await createCodebaseVerifyHandler(h.deps)({ rootPath, offset: next.page.nextOffset }));
+      rest.push(...next.buckets.in_graph_only.map((g: any) => g.id));
+    }
+    expect(rest).toEqual(h.routes.map((r) => r.id));
   });
 
   it("sizes the default page to the size target at each offset, and the pages stay contiguous", async () => {
@@ -524,7 +531,9 @@ describe("codebase_verify", () => {
       expect(page.buckets.in_graph_only).toHaveLength(Math.min(page.page.limit, 400 - offset));
       expect(page.summary.gap_count).toBe(400);
       if (page.page.nextOffset !== undefined) {
-        expect(page.more).toContain("sized to keep this result near 40 KB");
+        expect(page.more).toContain("sized to keep this result near the 15 KB compact budget");
+        // The next page is the exact call: the caller's arguments with the offset (#2553).
+        expect(page.more).toContain(`call codebase_verify ${JSON.stringify({ rootPath, offset: page.page.nextOffset })}`);
         // The next page starts where this one ended, whatever size it was given.
         expect(page.page.nextOffset).toBe(offset + page.page.limit);
       }

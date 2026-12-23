@@ -342,14 +342,25 @@ describe("codebase_verify's compact since answer stays small on a layer of thous
   }
   const changes = range({ changed: new Set(["tests/many/f1.test.ts", "tests/many/f2.test.ts", "tests/many/f3.test.ts", "tests/many/f4.test.ts", "tests/many/f5.test.ts"]), deleted: new Map() });
 
-  it("lists the five files' entries and counts the thousands, within the compact budget", async () => {
-    const result = await verify({ since: "origin/main" }, deps(bigLayer(), changes));
-    const answer = ok(result);
-    expect(testing(answer).buckets.in_graph_only).toHaveLength(5);
+  it("lists the five files' entries and counts the thousands, within the compact budget, paging on to all five", async () => {
+    const first = await verify({ since: "origin/main" }, deps(bigLayer(), changes));
+    let answer = ok(first);
+    // Every page is within the 15 KB compact budget (#2553); the in-range entries come first, and the call for the next page reads on.
+    expect(bytes(first)).toBeLessThanOrEqual(VERIFY_SIZE_TARGET + 2_000);
     expect(answer.range.lists["testing.in_graph_only"]).toEqual({ in_range: 5, outside_range: 2995 });
     expect(answer.limitReduced).toBeUndefined();
-    // About 6 KB of it is what every answer carries (scope, interpret, status); the entries are the five files'.
-    expect(bytes(result)).toBeLessThanOrEqual(VERIFY_SIZE_TARGET / 2);
+    const seen: any[] = [...testing(answer).buckets.in_graph_only];
+    while (seen.length < 5) {
+      expect(answer.page.nextOffset).toBeDefined();
+      expect(answer.more).toContain(`codebase_verify ${JSON.stringify({ rootPath, layers: ["testing"], since: "origin/main", offset: answer.page.nextOffset })}`);
+      const next = await verify({ since: "origin/main", offset: answer.page.nextOffset }, deps(bigLayer(), changes));
+      expect(bytes(next)).toBeLessThanOrEqual(VERIFY_SIZE_TARGET + 2_000);
+      answer = ok(next);
+      seen.push(...testing(answer).buckets.in_graph_only);
+    }
+    // Compact lists only the five in-range entries: nothing outside the range is listed.
+    expect(seen.filter((e: any) => e.in_range === true)).toHaveLength(5);
+    expect(seen).toHaveLength(5);
   });
 
   it("the full form of the same call still fits the size target and pages the rest", async () => {

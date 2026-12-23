@@ -1,0 +1,14 @@
+id: changeset-1798053437507-l03vwpuz8
+name: 2553-as-built-review
+description: "As-built record of the #2553 review fix: limitReduced names an unlowered list call and the exact next-page call."
+created: 2026-12-23T19:17:17.573Z
+modified: 2026-12-23T19:17:48.042Z
+status: recorded
+baseSnapshot: v2:sha256:234474a90cccd0fe1924da56a184222dc3d5fbf4c280489b72ba171a00b5ac15
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798053369738-10f0sy1iu
+scope:
+  since: origin/main
+  codeCommit: 02541461043a62dc954813ac54c1818ce2fe41ec

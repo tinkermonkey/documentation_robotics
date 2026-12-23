@@ -38,6 +38,7 @@ import {
 } from "../../analyzers/consumed-api-check.js";
 import type { LayerVerifyEntry, LayerVerifyReport, VerifySummary } from "../../analyzers/types.js";
 import { PagedLists, type MultiListPage, type PageArgs } from "../../core/list-page.js";
+import { COMPACT_ANSWER_BYTES, nextPageCall } from "../../core/paging.js";
 import { compactJson, detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { codeChangesSince, sinceWarning } from "../../analyzers/code-changes.js";
 import { VerifyScope, verifyScopeBlocks } from "../../analyzers/verify-scope.js";
@@ -62,7 +63,8 @@ import {
 
 /**
  * Entries returned per list by default. A page size and a size target (four layers of findings in
- * about 40 KB), never a cut-off: every list gives its true total and the offset of its next page.
+ * the 15 KB compact budget, #2553), never a cut-off: every list gives its true total and the offset
+ * of its next page.
  */
 export const VERIFY_PAGE_SIZE = 50;
 /**
@@ -70,8 +72,8 @@ export const VERIFY_PAGE_SIZE = 50;
  * the most entries per list (VERIFY_MIN_PAGE_SIZE to VERIFY_MAX_PAGE_SIZE) that fit it: all of them
  * still reachable. An explicit limit is a ceiling on that (#1895).
  */
-export const VERIFY_SIZE_TARGET = 40_000;
-export const VERIFY_MIN_PAGE_SIZE = 10;
+export const VERIFY_SIZE_TARGET = COMPACT_ANSWER_BYTES;
+export const VERIFY_MIN_PAGE_SIZE = 1;
 /** The most entries per list a default page holds, however small they are. */
 export const VERIFY_MAX_PAGE_SIZE = 1_000;
 
@@ -112,7 +114,7 @@ const inputSchema = {
     .optional()
     .describe(`Layers to verify (default: all of ${VERIFIABLE_LAYERS.join(", ")}, the layers with a check); others are listed as not verified.`),
   limit: limitArgument(
-      `The most entries to return from each list (default: as many as fit about ${Math.round(VERIFY_SIZE_TARGET / 1000)} KB, ` +
+      `The most entries to return from each list (default: as many as fit the ${Math.round(VERIFY_SIZE_TARGET / 1024)} KB compact budget, ` +
         `${VERIFY_MIN_PAGE_SIZE} to ${VERIFY_MAX_PAGE_SIZE}; page.limit says what was used; any size is accepted). A page size, not a cut-off: ` +
         "statuses, coverage and summary counts are over everything, and each layer's page.totals gives every list's true length (under since or files, the lists as scoped: range and filter count the rest)."
     ),
@@ -514,7 +516,9 @@ export function limitReduced(
   used: number,
   page: { totals: Record<string, number>; nextOffset?: number },
   layers: readonly string[] | undefined,
-  include?: (name: string) => boolean
+  include?: (name: string) => boolean,
+  /** The caller's own arguments: the calls named carry them (since, files, detail, rootPath), so each is the caller's call, narrowed. */
+  own?: Record<string, unknown>
 ): { limitReduced: string; limitAsked: number } {
   // A list `sections` left out holds no entries on this page: it is not why the limit was lowered.
   const longest = Object.entries(page.totals)
@@ -524,14 +528,17 @@ export function limitReduced(
   const call = (key: string) => {
     const dot = key.indexOf(".");
     const layer = key.slice(0, dot);
-    return `codebase_verify ${JSON.stringify({ layers: layer === "api" && layers ? layers : [layer], sections: [sectionOfList(key.slice(dot + 1))], limit: asked })}`;
+    // No limit: the one list is paged to the same budget, as many entries as fit, with its own call for the next page.
+    const { limit: _limit, offset: _offset, layers: _layers, sections: _sections, summary: _summary, ...rest } = own ?? {};
+    return `codebase_verify ${JSON.stringify({ ...rest, layers: layer === "api" && layers ? layers : [layer], sections: [sectionOfList(key.slice(dot + 1))] })}`;
   };
+  const nextCall = own ? nextPageCall("codebase_verify", own, page.nextOffset ?? 0) : `codebase_verify again with offset: ${page.nextOffset ?? 0}`;
   return {
     limitAsked: asked,
     limitReduced:
-      `limit ${asked} would have made this result larger than about ${Math.round(VERIFY_SIZE_TARGET / 1000)} KB, so each list holds ${used}, not ${asked}.` +
-      (longest.length > 0 ? ` The longest lists: ${longest.map(([name, n]) => `${name} (${n})`).join(", ")}. To read one at limit ${asked}: ${call(longest[0][0])}.` : "") +
-      ` Or call again with offset: ${page.nextOffset ?? 0} for the next page of every list, or with summary: true for counts per layer and status only.`,
+      `limit ${asked} would have made this result larger than the ${Math.round(VERIFY_SIZE_TARGET / 1024)} KB compact budget, so each list holds ${used}, not ${asked}.` +
+      (longest.length > 0 ? ` The longest lists: ${longest.map(([name, n]) => `${name} (${n})`).join(", ")}. To read one list on its own, as many entries as the budget holds a page: ${call(longest[0][0])}.` : "") +
+      ` Or call ${nextCall} for the next page of every list, or with summary: true for counts per layer and status only.`,
   };
 }
 
@@ -687,14 +694,14 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
           shortened.length > 0 || consumedShort
             ? (
                   `Lists are pages of ${top.limit} entries from ${top.offset}` +
-                  (args.limit === undefined ? ` (sized to keep this result near ${Math.round(VERIFY_SIZE_TARGET / 1000)} KB)` : "") +
+                  (args.limit === undefined ? ` (sized to keep this result near the ${Math.round(VERIFY_SIZE_TARGET / 1024)} KB compact budget)` : "") +
                   "; statuses, coverage and summary counts are over everything. " +
                   `Not whole here: ${[
                     ...shortened.map((p) => `${p.layer.layer} (${p.pager.describe()})`),
                     ...(consumedShort ? [`consumedApis (${consumedShort.returned} of ${consumedShort.total} groups)`] : []),
                   ].join("; ")}. ` +
                   (nextOffset !== undefined
-                    ? `For the next page call codebase_verify again with the same arguments and offset: ${nextOffset}` +
+                    ? `For the next page call ${nextPageCall("codebase_verify", args, nextOffset)}` +
                       (args.limit === undefined
                         ? ` (later pages hold more, since the short lists are done; about ${Math.ceil(
                             Math.max(
@@ -706,7 +713,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
                       (shortened.length > 0 && shortened.length < paged.length
                         ? ` (layers: ${JSON.stringify(shortened.filter((p) => p.pager.nextOffset !== undefined).map((p) => p.layer.layer))} is enough)`
                         : "") +
-                      "; limit takes any size, for more at once."
+                      "; sections: [...] reads only the lists you name, so more of them fit a page."
                     : "This is the last page: call again with offset: 0 for the start.")
               )
             : undefined;
@@ -761,7 +768,12 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
             : {}),
         };
       };
-      const sizeOf = (limit: number) => compactJson(compose(limit)).length;
+      // The answer at a limit as it is sent: a limit lowered below the one asked carries limitReduced, which counts toward the size.
+      const answerAt = (limit: number) => {
+        const result = compose(limit);
+        return args.limit !== undefined && limit < args.limit ? { ...result, ...limitReduced(args.limit, limit, result.page, args.layers, include, args) } : result;
+      };
+      const sizeOf = (limit: number) => compactJson(answerAt(limit)).length;
       // The most entries per list that keep the result within the size target. A `limit` is a
       // ceiling on it, not a promise: a limit of 40 on four layers is 40 entries in each of dozens
       // of lists, which overran the client's tool-output limit (#1895).
@@ -779,9 +791,8 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
       if (args.summary) return jsonResult(summaryOf(compose(1)), { compact: true });
       const limit =
         args.limit === undefined ? fitting(VERIFY_MAX_PAGE_SIZE, VERIFY_MIN_PAGE_SIZE) : fitting(args.limit, 1);
-      const result = compose(limit);
       // Short objects on one line: a long list is the bulk of the result.
-      return jsonResult(args.limit !== undefined && limit < args.limit ? { ...result, ...limitReduced(args.limit, limit, result.page, args.layers, include) } : result, { compact: true });
+      return jsonResult(answerAt(limit), { compact: true });
     });
   };
 }
@@ -844,7 +855,7 @@ export const codebaseVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "layers has buckets: matched, in_graph_only (in the code, not the model), suggested_to_check (when a rule suggests a symbol is an element the model lacks), in_model_only (in the model, not found in the " +
     "code: read the code to confirm it is drift, each with its reason) and not_indexed (a parse gap, not drift), a not_checked list by reason with what " +
     "would make each group checkable, and a summary; the top-level buckets are the API layer's. Every list is a page: " +
-    "limit entries (default: as many as fit about 40 KB; a limit is a ceiling, lowered when it would make the result larger, and limitReduced says so, with limitAsked, the longest lists and the call that reads one of them at the limit asked) from offset; summary: true returns only each layer's status, coverage, counts and page.totals, no entries (read it first on a large model, then ask for one layer). Statuses, coverage and counts are always over everything; " +
+    "limit entries (default: as many as fit the 15 KB compact budget; a limit is a ceiling, lowered when it would make the result larger, and limitReduced says so, with limitAsked, the longest lists and the call that reads one of them at the limit asked) from offset; summary: true returns only each layer's status, coverage, counts and page.totals, no entries (read it first on a large model, then ask for one layer). Statuses, coverage and counts are always over everything; " +
     "page.totals gives every list's true length (and each layer's page its own), page.nextOffset is the next offset (absent on the last page), and more " +
     "names the call for the next page. Symbols " +
     "codebase_extract recorded as not elements (reject) are left out of in_graph_only and listed under ignored; rejections " +

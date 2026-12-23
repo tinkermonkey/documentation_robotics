@@ -1,0 +1,10 @@
+id: changeset-1798053369738-10f0sy1iu
+name: 2553-review-fix-limit-reduced
+description: "Review fix for #2553: `limitReduced` names a call that reads one list as many entries as the 15 KB budget holds a page (the caller's own arguments, no limit that would be lowered again) and the exact call for the next page; its text counts toward the size the page is fitted to."
+created: 2026-12-23T19:16:09.808Z
+modified: 2026-12-23T19:17:47.560Z
+status: committed
+baseSnapshot: v2:sha256:234474a90cccd0fe1924da56a184222dc3d5fbf4c280489b72ba171a00b5ac15
+origin:
+  kind: plan
+purpose: plan

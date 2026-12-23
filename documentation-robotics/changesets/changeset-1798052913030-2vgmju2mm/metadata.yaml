@@ -1,0 +1,14 @@
+id: changeset-1798052913030-2vgmju2mm
+name: 2553-as-built
+description: "As-built record of #2553: codebase_verify pages to the 15 KB compact budget with an exact next-page call."
+created: 2026-12-23T19:08:33.089Z
+modified: 2026-12-23T19:10:05.502Z
+status: recorded
+baseSnapshot: v2:sha256:a2950bc1c1eac3a7194e5af50bd793a18d6ae46ae8ae3dedf525b0cc7fcd7476
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798051982865-9bvm4jyw6
+scope:
+  since: origin/main
+  codeCommit: c38edd28b22d33eb140ec47e38353528be9761da
