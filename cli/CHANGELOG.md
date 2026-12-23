@@ -33,7 +33,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - A call or read from another file onto a function declared inside a function (a callback passed as an option) is read as a name-only match: it is listed with the weak calls, not as an `unmodelledCalls` entry, and the nested function's card carries no `sharedUse` (`error()` calls across the repo were read as calls to one `z.enum` callback).
   - `planCoverage` offers an element the plan gave no code to the changed cards whose symbols share words with its name or description (`sharedWords`), alone when any do, with `othersNotListed` counting the rest; the same 22 changed functions were listed under every such element.
   - A `view`, `page` or `list` read that names the changeset a run left waiting and gives `intent` makes the changeset, as the run does; the read says so in `created`.
-
 - **Three hints that named something that didn't work (#2193, #2318, #2451):**
   - `dr visualize` tells you to run `dr farm status` to see the farm; the hint named `dr farm list`, which is not a command.
   - The dr-architect agent lists `changeset_discard`, so a review's check can discard the as-built changeset it made instead of running `dr changeset revert` through Bash; its instructions say when (the task said to leave no record, or you said so) and never for a changeset it didn't make. The plugin's copy, the project copy `dr claude install` writes and the release gate's baseline copy all list it. DrBot's chat still refuses it: discarding is the person's step in the viewer.
