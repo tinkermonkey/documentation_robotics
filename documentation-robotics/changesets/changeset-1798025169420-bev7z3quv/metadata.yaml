@@ -1,0 +1,14 @@
+id: changeset-1798025169420-bev7z3quv
+name: extract-cdef9a7..5fbc38d
+description: "As-built record of the code that builds the plan tools-name-the-active-plan-and-derived-ids (#2071, #2333, #2488)."
+created: 2026-12-23T11:26:09.499Z
+modified: 2026-12-23T11:51:37.413Z
+status: recorded
+baseSnapshot: v2:sha256:d1b5e84618416a23188c6c085f7ba996f5986d289d2ccd7ea0381a3300a366d9
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798024493725-tb780m9ul
+scope:
+  since: origin/main
+  codeCommit: 5fbc38df31d89c4cd148a7079827b192d6825f1c

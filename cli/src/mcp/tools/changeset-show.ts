@@ -17,16 +17,15 @@ import { limitArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { changesetShowView, SHOW_LIMITS } from "../../core/changeset-show-view.js";
-import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
-import { assertChangesetsExist, changesetArg, changesetArgFields } from "./changeset-shared.js";
+import { assertChangesetsExist, changesetArg, changesetArgFields, resolveChangeset } from "./changeset-shared.js";
 
 export { SHOW_LIMITS };
 
 const OPERATIONS = ["add", "update", "delete", "relationship-add", "relationship-delete"] as const;
 
 const inputSchema = {
-  ...changesetArgFields("Changeset ID or name. Required."),
+  ...changesetArgFields("Changeset ID or name. Defaults to the active changeset."),
   detail: detailField({ extra: ["summary", "ids"] })
     .describe(
       '"compact" (default): one line per change, "#sequence operation id (changed fields)" for an element and ' +
@@ -78,17 +77,12 @@ export type ChangesetShowArgs = z.infer<z.ZodObject<typeof inputSchema>>;
 
 export async function changesetShowHandler(args: ChangesetShowArgs): Promise<CallToolResult> {
   return runTool(async () => {
-    const named = changesetArg(args, { required: true });
+    // Defaults to the active changeset (#2071); with none named and none active the refusal says what to call.
+    const named = changesetArg(args);
     await assertChangesetsExist(args.rootPath, [named]);
     const model = await loadModel(args.rootPath);
     const manager = new StagingAreaManager(model.rootPath, model);
-    const changeset = await manager.load(named);
-
-    if (!changeset) {
-      throw new CLIError(`Changeset ${named} not found`, ErrorCategory.NOT_FOUND, [
-        'Use "changeset_list" to see the staged changesets (status: "all" lists every one)',
-      ]);
-    }
+    const changeset = await resolveChangeset(manager, named, "changeset");
 
     const view = await changesetShowView(manager, changeset, args);
     return jsonResult(view, { compact: (args.detail ?? "compact") === "compact" || args.detail === "ids" });

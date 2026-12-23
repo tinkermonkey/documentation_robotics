@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798025169420-bev7z3quv",
+  "changesetName": "extract-cdef9a7..5fbc38d",
+  "gitHead": "5fbc38df31d89c4cd148a7079827b192d6825f1c",
+  "since": "origin/main",
+  "base": "cdef9a7697b3144ffa040ddefa69a466bc31f0f9",
+  "layers": null,
+  "writtenAt": "2026-12-23T11:27:14.427Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.named-or-active-changeset",
+      "file": "cli/src/mcp/tools/changeset-shared.ts",
+      "symbol": "namedOrActiveChangeset",
+      "name": "namedOrActiveChangeset",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-preview-and-changeset-show-default-to-the-active-changeset-2071-an-explicit-3877d48f",
+      "file": "cli/tests/unit/mcp/active-plan-and-derived-ids.test.ts",
+      "symbol": "changeset_commit_preview and changeset_show default to the active changeset (#2071) > an explicit changeset still wins over the active one",
+      "name": "changeset_commit_preview and changeset_show default to the active changeset (#2071) > an explicit changeset still wins over the active one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-preview-and-changeset-show-default-to-the-active-changeset-2071-changeset-commit-ac5295b3",
+      "file": "cli/tests/unit/mcp/active-plan-and-derived-ids.test.ts",
+      "symbol": "changeset_commit_preview and changeset_show default to the active changeset (#2071) > changeset_commit stays explicit: it lands only the changeset it names",
+      "name": "changeset_commit_preview and changeset_show default to the active changeset (#2071) > changeset_commit stays explicit: it lands only the changeset it names",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-preview-and-changeset-show-default-to-the-active-changeset-2071-changeset-show-3fa43021",
+      "file": "cli/tests/unit/mcp/active-plan-and-derived-ids.test.ts",
+      "symbol": "changeset_commit_preview and changeset_show default to the active changeset (#2071) > changeset_show with none named and none active says what to call",
+      "name": "changeset_commit_preview and changeset_show default to the active changeset (#2071) > changeset_show with none named and none active says what to call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-preview-and-changeset-show-default-to-the-active-changeset-2071-previews-the-e7bf97b8",
+      "file": "cli/tests/unit/mcp/active-plan-and-derived-ids.test.ts",
+      "symbol": "changeset_commit_preview and changeset_show default to the active changeset (#2071) > previews the active changeset when none is named",
+      "name": "changeset_commit_preview and changeset_show default to the active changeset (#2071) > previews the active changeset when none is named",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-preview-and-changeset-show-default-to-the-active-changeset-2071-shows-the-active-8abf558a",
+      "file": "cli/tests/unit/mcp/active-plan-and-derived-ids.test.ts",
+      "symbol": "changeset_commit_preview and changeset_show default to the active changeset (#2071) > shows the active changeset when none is named",
+      "name": "changeset_commit_preview and changeset_show default to the active changeset (#2071) > shows the active changeset when none is named",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-preview-and-changeset-show-default-to-the-active-changeset-2071-with-none-named-801299dd",
+      "file": "cli/tests/unit/mcp/active-plan-and-derived-ids.test.ts",
+      "symbol": "changeset_commit_preview and changeset_show default to the active changeset (#2071) > with none named and none active, refuses with the calls that fix it",
+      "name": "changeset_commit_preview and changeset_show default to the active changeset (#2071) > with none named and none active, refuses with the calls that fix it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-add-takes-an-id-only-when-its-name-derives-it-2333-accepts-an-id-that-is-the-one-the-name-a78cfca3",
+      "file": "cli/tests/unit/mcp/active-plan-and-derived-ids.test.ts",
+      "symbol": "model_add takes an id only when its name derives it (#2333) > accepts an id that is the one the name derives",
+      "name": "model_add takes an id only when its name derives it (#2333) > accepts an id that is the one the name derives",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-add-takes-an-id-only-when-its-name-derives-it-2333-applies-to-an-elements-item-too-the-item-7142f1c0",
+      "file": "cli/tests/unit/mcp/active-plan-and-derived-ids.test.ts",
+      "symbol": "model_add takes an id only when its name derives it (#2333) > applies to an elements[] item too: the item is refused, the others are staged",
+      "name": "model_add takes an id only when its name derives it (#2333) > applies to an elements[] item too: the item is refused, the others are staged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-add-takes-an-id-only-when-its-name-derives-it-2333-refuses-another-id-naming-the-derived-one",
+      "file": "cli/tests/unit/mcp/active-plan-and-derived-ids.test.ts",
+      "symbol": "model_add takes an id only when its name derives it (#2333) > refuses another id, naming the derived one",
+      "name": "model_add takes an id only when its name derives it (#2333) > refuses another id, naming the derived one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-add-takes-an-id-only-when-its-name-derives-it-2333-says-in-its-schema-that-ids-come-from-names",
+      "file": "cli/tests/unit/mcp/active-plan-and-derived-ids.test.ts",
+      "symbol": "model_add takes an id only when its name derives it (#2333) > says in its schema that ids come from names",
+      "name": "model_add takes an id only when its name derives it (#2333) > says in its schema that ids come from names",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.tools-take-changeset-changeset-show",
+      "file": "cli/tests/unit/mcp/changeset-arg.test.ts",
+      "symbol": "tools take changeset > changeset_show",
+      "name": "tools take changeset > changeset_show",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-a-record-named-as-the-plan-beside-a-plan-named-1dbc75b2",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: a record named as the plan beside a plan named as against is refused, never swapped",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: a record named as the plan beside a plan named as against is refused, never swapped",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-against-names-the-as-built-record-and-changeset-9ad6e941",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: against names the as-built record and changeset the plan, with the plan active or not",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: against names the as-built record and changeset the plan, with the plan active or not",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-an-active-as-built-record-whose-plan-cant-be-7e0f3816",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: an active as-built record whose plan can't be found is refused with the call that names the plan",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: an active as-built record whose plan can't be found is refused with the call that names the plan",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.named-or-active-changeset::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.named-or-active-changeset::depends-on::application.applicationfunction.write-lock-root",
+    "application.applicationfunction.resolve-changeset::realizes::application.applicationservice.changeset-show-handler",
+    "application.applicationfunction.run-verify::accesses::data-model.schemadefinition.call-path-finder",
+    "application.applicationfunction.run-verify::depends-on::application.applicationfunction.staging-area-manager-load",
+    "application.applicationfunction.run-verify::depends-on::application.applicationfunction.staging-area-manager-purpose-of",
+    "testing.testcasesketch.changeset-commit-preview-and-changeset-show-default-to-the-active-changeset-2071-an-explicit-3877d48f::tests::product.feature.commit-preview",
+    "testing.testcasesketch.changeset-commit-preview-and-changeset-show-default-to-the-active-changeset-2071-changeset-show-3fa43021::tests::application.applicationservice.changeset-show-handler",
+    "testing.testcasesketch.changeset-commit-preview-and-changeset-show-default-to-the-active-changeset-2071-previews-the-e7bf97b8::tests::product.feature.commit-preview",
+    "testing.testcasesketch.changeset-commit-preview-and-changeset-show-default-to-the-active-changeset-2071-shows-the-active-8abf558a::tests::application.applicationservice.changeset-show-handler",
+    "testing.testcasesketch.changeset-commit-preview-and-changeset-show-default-to-the-active-changeset-2071-with-none-named-801299dd::tests::product.feature.commit-preview",
+    "testing.testcasesketch.tools-take-changeset-changeset-show::tests::application.applicationservice.changeset-show-handler"
+  ],
+  "suggestedDeletes": []
+}

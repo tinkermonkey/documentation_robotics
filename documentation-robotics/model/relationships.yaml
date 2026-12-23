@@ -28710,6 +28710,17 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.named-or-active-changeset
+  target: application.applicationservice.changeset-commit-preview-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.named-or-active-changeset
+  target: motivation.requirement.the-dr-mcp-tools-share-one-argument-vocabulary
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.named-route-path
   target: application.applicationfunction.norm-route-path
   predicate: depends-on

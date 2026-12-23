@@ -169,6 +169,30 @@ export async function missingChangesets(rootPath: string | undefined, names: Rea
   return missing;
 }
 
+/**
+ * The changeset a call names, or the active one's name when it names none (#2071): for a tool whose
+ * work starts from a name before the model loads (changeset_commit_preview). With none named and none
+ * active it is refused with the calls that fix it. Reads the changeset folder alone, like
+ * assertChangesetsExist.
+ */
+export async function namedOrActiveChangeset(rootPath: string | undefined, named: string | undefined, tool: string): Promise<string> {
+  if (named !== undefined) return named;
+  const root = await writeLockRoot(rootPath);
+  if (!existsSync(path.join(root, "documentation-robotics"))) {
+    throw new CLIError(`${tool} found no documentation-robotics model at ${root}`, ErrorCategory.USER, [
+      'Pass "rootPath": the project root that holds documentation-robotics/, or use "project_init" to create the model',
+    ]);
+  }
+  const active = await new StagingAreaManager(root).getActiveId();
+  if (!active) {
+    throw new CLIError(`${tool} was given no changeset and none is active`, ErrorCategory.USER, [
+      'Pass "changeset": the changeset\'s ID or name',
+      'Use "changeset_list" to see the staged changesets, and "changeset_activate" to make one active',
+    ]);
+  }
+  return active;
+}
+
 /** Loads a changeset by id or name, or the active one when none is named. */
 export async function resolveChangeset(
   manager: StagingAreaManager,

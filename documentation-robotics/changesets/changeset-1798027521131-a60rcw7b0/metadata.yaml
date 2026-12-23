@@ -1,0 +1,14 @@
+id: changeset-1798027521131-a60rcw7b0
+name: extract-cdef9a7..a15adf5
+description: "Review fixes on PR 2491: record the tests added for the active-plan and verify-against fixes."
+created: 2026-12-23T12:05:21.221Z
+modified: 2026-12-23T12:27:12.539Z
+status: recorded
+baseSnapshot: v2:sha256:18a311e432b4a00b4d079ac479eef8c167b139eaf6ca36cd1353a0027139cec2
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798027430480-dbxxh1poi
+scope:
+  since: origin/main
+  codeCommit: a15adf54b49d56b8e5bb711057770d6842cf3ba8

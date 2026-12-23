@@ -240,19 +240,66 @@ export async function runVerify(
   // started. Verify is infrequent, so the reload is cheap insurance.
   const model = await reloadModel(args.rootPath);
   const manager = new StagingAreaManager(model.rootPath, model);
-  let planned = await resolveChangeset(manager, plannedName, "changeset");
   const asBuilt = asBuiltName ? await resolveChangeset(manager, asBuiltName) : undefined;
-  // After codebase_extract the as-built changeset is the active one, and no plan named defaults to it: that compares it with itself (#2174).
-  // The plan is the one the extraction record says it verifies, else the call is refused.
+  // `against` names the as-built record and `changeset` the plan, whether or not `changeset` is sent (#2488).
+  // With no plan named the plan is the active changeset; when none is active, or the active one is itself an
+  // as-built record (codebase_extract leaves its record active, #2174), it is the plan the record verifies. A
+  // record whose plan can't be found is refused, never compared with itself or read as the plan.
+  let planned: Changeset;
   let defaultedPlan: string | undefined;
-  if (asBuilt && !plannedName && planned.id === asBuilt.id) {
-    if (!asBuilt.verifies) {
-      throw new CLIError(`"${asBuilt.name}" is the active changeset and the as-built one: with no changeset named it would be compared with itself`, ErrorCategory.USER, [
-        'Pass "changeset": "<the plan>" to name the plan, or changeset_activate the plan first',
+  if (plannedName) {
+    planned = await resolveChangeset(manager, plannedName, "changeset");
+  } else {
+    const activeId = await manager.getActiveId();
+    const active = activeId ? await manager.load(activeId) : null;
+    const activeIsRecord = active ? (await manager.purposeOf(active)).purpose === "verification" : false;
+    if (active && !activeIsRecord) {
+      planned = active;
+      const asBuiltPlan = asBuilt ? (await manager.purposeOf(asBuilt)).verifies : undefined;
+      if (asBuilt && asBuiltPlan && asBuiltPlan !== active.id) {
+        defaultedPlan = `No changeset was named, so the active changeset '${active.name}' is the plan, though '${asBuilt.name}' records a build of '${asBuiltPlan}'. Pass changeset to name the plan.`;
+      }
+    } else {
+      const asBuiltPurpose = asBuilt ? await manager.purposeOf(asBuilt) : undefined;
+      const record = asBuiltPurpose?.purpose === "verification" ? asBuilt : active ?? undefined;
+      if (!record) {
+        planned = await resolveChangeset(manager, undefined, "changeset"); // none active: refused with the calls that fix it
+      } else {
+        const verifies = (await manager.purposeOf(record)).verifies;
+        const plan = verifies ? await manager.load(verifies).catch(() => null) : null;
+        if (!plan) {
+          throw new CLIError(
+            `No changeset was named, and '${record.name}' is an as-built record whose plan ${verifies ? `('${verifies}') is no longer staged` : "is not recorded"}`,
+            ErrorCategory.USER,
+            [
+              `Pass the plan: changeset_verify ${JSON.stringify({ changeset: "<the plan>", against: record.name })} (against is the as-built record, changeset the plan)`,
+              'Use "changeset_list" to find the plan',
+            ]
+          );
+        }
+        planned = plan;
+        defaultedPlan = active
+          ? `No changeset was named and the active one is the as-built record, so the plan it verifies, '${planned.name}', was used. Pass changeset to name another.`
+          : `No changeset was named and none is active, so the plan '${record.name}' verifies, '${planned.name}', was used. Pass changeset to name another.`;
+      }
+    }
+  }
+  if (asBuilt) {
+    if (planned.id === asBuilt.id) {
+      throw new CLIError(`"${asBuilt.name}" is both the changeset and against: the as-built record would be compared with itself`, ErrorCategory.USER, [
+        `Pass changeset: the plan (changeset_verify ${JSON.stringify({ changeset: "<the plan>", against: asBuilt.name })})`,
       ]);
     }
-    planned = await resolveChangeset(manager, asBuilt.verifies, "changeset");
-    defaultedPlan = `No changeset was named and the active one is the as-built record, so the plan it verifies, '${planned.name}', was used. Pass changeset to name another.`;
+    const plannedPurpose = await manager.purposeOf(planned);
+    if (plannedPurpose.purpose === "verification" && (await manager.purposeOf(asBuilt)).purpose !== "verification") {
+      throw new CLIError(
+        `"${planned.name}" is an as-built record and "${asBuilt.name}" is not: the plan and the record are the wrong way round`,
+        ErrorCategory.USER,
+        [
+          `against names the as-built record and changeset the plan: changeset_verify ${JSON.stringify({ changeset: plannedPurpose.verifies ?? asBuilt.name, against: planned.name })}`,
+        ]
+      );
+    }
   }
   const report = await verifyChangesetInModel(model, {
     planned,
@@ -537,7 +584,7 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "and the check is your reading of each file, element by element. Against the code the default answer is compact: the counts, the elements and links the graph looked up as lines, and what it couldn't look up " +
     "counted and grouped by why in notChecked (the files to read once per group, the first ids, never missing), with sections [\"elementsNotChecked\"], [\"relationshipsNotChecked\"] and [\"toRead\"] listing every one " +
     "(sections elements, relationships too; detail: \"full\" with sections whole, alone the whole report); ids, layers and milestone narrow it as they do an as-built comparison. Then set the source references you confirmed with changeset_adopt_source_references and references, with no against. " +
-    "With no changeset named and the as-built changeset active, the plan is the one that record verifies. Against the base, a committed plan is compared with itself: low confidence. A small as-built record against a big plan says so and names the ids call that counts only the part built. " +
+    "against always names the as-built record and changeset the plan: with no changeset named and the as-built changeset active, the plan is the one that record verifies (a record whose plan can't be found, or one named as its own plan or as the plan, is refused with the call that fixes it). Against the base, a committed plan is compared with itself: low confidence. A small as-built record against a big plan says so and names the ids call that counts only the part built. " +
     "onChangedFiles lists model elements sourced to files the as-built range changed that neither the plan nor the as-built record touches: leads to check in the code, never drift or missing. unreferencedChangedFiles lists files the range changed that no element references: leads too. " +
     "Reads the model fresh from disk, so a commit made outside MCP is seen. Read-only.",
   inputSchema,
