@@ -1,0 +1,14 @@
+id: changeset-1798046286197-l8e0jlxlp
+name: extract-empty-plan-as-built
+description: "As-built record of the empty-plan note (#2516) and the id renames (#2526): what the code read as, decided by the agent."
+created: 2026-12-23T17:18:06.251Z
+modified: 2026-12-23T17:22:33.651Z
+status: recorded
+baseSnapshot: v2:sha256:e15baeb60316b058a56ac5217c503c4a3d6e10d16c4414cc38a0ac2d31550e21
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798045040198-dlr1vxcao
+scope:
+  since: origin/main
+  codeCommit: 0fe8f74828a2730fc867ef427fa322d80a834960
