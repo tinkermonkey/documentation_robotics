@@ -282,8 +282,8 @@ export function staleCheckoutNotes(repository: string, gone: GoneCheckout[], emp
       `${empty.length} checkout${empty.length === 1 ? " holds" : "s hold"} no plans to read: ${empty.length === 1 ? "its changeset folders have" : "their changeset folders have"} no metadata.yaml (${empty
         .slice(0, CHECKOUTS_NAMED)
         .map((c) => `${c.key}: ${c.folders} folder${c.folders === 1 ? "" : "s"}`)
-        .join("; ")}${empty.length > CHECKOUTS_NAMED ? `; and ${empty.length - CHECKOUTS_NAMED} more` : ""}), so ${empty.length === 1 ? "it looks" : "they look"} like scratch checkouts that were cleaned up. ` +
-        `To clear ${empty.length === 1 ? "it" : "them"} from the farm, remove the worktree (this deletes its folder, so look first): git -C ${repository} worktree remove --force <path>.`
+        .join("; ")}${empty.length > CHECKOUTS_NAMED ? `; and ${empty.length - CHECKOUTS_NAMED} more` : ""}), so ${empty.length === 1 ? "it has" : "they have"} no plan for the farm to list. ` +
+        `Look in ${empty.length === 1 ? "it" : "them"} before clearing: if the checkout is finished with, git -C ${repository} worktree remove --force <path> removes it and deletes its folder.`
     );
   }
   return notes;

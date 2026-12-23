@@ -620,18 +620,20 @@ export class StagedChangesetStorage {
    * silently: it is counted in `unreadable`, with why, so a caller can say it could not look. A folder
    * with no metadata.yaml is `absent`: not a plan, and not a read that failed.
    */
-  async listStagedSummaries(): Promise<{ summaries: StagedSummary[]; unreadable: string[]; absent: string[] }> {
+  async listStagedSummaries(): Promise<{ summaries: StagedSummary[]; unreadable: string[]; absent: string[]; notStaged: number }> {
     const summaries: StagedSummary[] = [];
     const unreadable: string[] = [];
     // Folders with no metadata.yaml at all (#2026): not a plan whose file failed to read, a folder that is not one.
     const absent: string[] = [];
+    // Folders whose metadata read fine and say they are not staged (landed, discarded, recorded): not plans to list, but proof the folder is in use.
+    let notStaged = 0;
     let folders: string[];
     try {
       folders = (await readdir(this.changesetsDir, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name);
     } catch (error) {
       // No changesets folder is no plans; anything else is a folder that couldn't be read.
-      if ((error as NodeJS.ErrnoException)?.code === "ENOENT") return { summaries, unreadable, absent };
-      return { summaries, unreadable: [`${this.changesetsDir}: ${getErrorMessage(error)}`], absent };
+      if ((error as NodeJS.ErrnoException)?.code === "ENOENT") return { summaries, unreadable, absent, notStaged };
+      return { summaries, unreadable: [`${this.changesetsDir}: ${getErrorMessage(error)}`], absent, notStaged };
     }
     for (const id of folders) {
       try {
@@ -641,7 +643,10 @@ export class StagedChangesetStorage {
           continue;
         }
         const meta = parsed as Record<string, unknown>;
-        if ((typeof meta.status === "string" ? meta.status : "staged") !== "staged") continue;
+        if ((typeof meta.status === "string" ? meta.status : "staged") !== "staged") {
+          notStaged += 1;
+          continue;
+        }
         summaries.push({
           id: typeof meta.id === "string" ? meta.id : id,
           name: typeof meta.name === "string" ? meta.name : id,
@@ -657,7 +662,7 @@ export class StagedChangesetStorage {
         else unreadable.push(`${id}: ${getErrorMessage(error)}`);
       }
     }
-    return { summaries, unreadable, absent };
+    return { summaries, unreadable, absent, notStaged };
   }
 
   /**

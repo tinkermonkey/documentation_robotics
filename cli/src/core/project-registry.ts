@@ -844,8 +844,9 @@ export class ProjectRegistry {
       } catch (error) {
         notes.push(`Checkout ${checkout.key}: its active changeset could not be read (${getErrorMessage(error)}).`);
       }
-      const { summaries, unreadable, absent } = await new StagedChangesetStorage(root).listStagedSummaries();
-      if (summaries.length === 0 && unreadable.length === 0 && absent.length > 0) {
+      const { summaries, unreadable, absent, notStaged } = await new StagedChangesetStorage(root).listStagedSummaries();
+      // Only a checkout whose every changeset folder lacks metadata is "empty": one that also holds a landed or recorded changeset is in use.
+      if (summaries.length === 0 && unreadable.length === 0 && notStaged === 0 && absent.length > 0) {
         empty.push({ key: checkout.key, path: checkout.path, folders: absent.length });
         continue;
       }

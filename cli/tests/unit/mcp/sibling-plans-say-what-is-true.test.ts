@@ -92,8 +92,27 @@ describe("#2026: a checkout that is gone or empty is one note with how to clear 
     expect(result.siblingPlansNotRead).toHaveLength(1);
     expect(result.siblingPlansNotRead[0]).toContain("scratch: 62 folders");
     expect(result.siblingPlansNotRead[0]).toContain("worktree remove --force");
+    expect(result.siblingPlansNotRead[0]).toContain("Look in it before clearing");
     expect(JSON.stringify(result)).not.toContain("ENOENT");
     expect(result).not.toHaveProperty("siblingPlans");
+  });
+
+  it("does not call a checkout empty when it also holds a changeset that is no longer staged", async () => {
+    await farm.register();
+    const mine = await farm.addWorktree("mine");
+    const inUse = await farm.addWorktree("in-use");
+    const changesets = path.join(inUse, "documentation-robotics", "changesets");
+    await mkdir(path.join(changesets, "changeset-1790000000000-landed"), { recursive: true });
+    await writeFile(
+      path.join(changesets, "changeset-1790000000000-landed", "metadata.yaml"),
+      "id: changeset-1790000000000-landed\nname: landed-work\nstatus: committed\ncreated: 2026-01-01T00:00:00.000Z\n"
+    );
+    await mkdir(path.join(changesets, "changeset-1790000000001-stray"), { recursive: true });
+    const result = parsed(await changesetCreateHandler({ name: "viewer-dark-mode", rootPath: mine }));
+    const notes = (result.siblingPlansNotRead ?? []).join("\n");
+    expect(notes).not.toContain("hold no plans to read");
+    expect(notes).not.toContain("worktree remove");
+    expect(notes).toContain("have no metadata.yaml, so they are not plans");
   });
 
   it("keeps the plans of a checkout that also holds a folder with no metadata.yaml, and counts that folder apart from the unreadable ones", async () => {
