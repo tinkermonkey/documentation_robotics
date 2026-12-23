@@ -127,8 +127,8 @@ function listedFacts(l: ListedSuggestedLink): LinkFacts {
 }
 
 /**
- * The listed suggested links a filter covers: exactly the ones an acceptLinks item with the same conditions would stage (the one rule
- * {@link linkMatches} holds), so what is read is what would be accepted. `noConfidence` counts the links that meet the filter's other conditions
+ * The listed suggested links a filter covers: exactly the ones an acceptLinks item with the same conditions matches (the one rule
+ * {@link linkMatches} holds). acceptLinks stages fewer: it leaves out a link with a conflict or an end the model lacks. `noConfidence` counts the links that meet the filter's other conditions
  * but record no resolution confidence, which is why a minConfidence matches none of them (#1977).
  */
 export function suggestedLinkMatches(filter: LinkFilter, listed: readonly ListedSuggestedLink[]): { matched: ListedSuggestedLink[]; noConfidence: number } {

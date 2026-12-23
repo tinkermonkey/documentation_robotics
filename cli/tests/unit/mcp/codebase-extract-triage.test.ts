@@ -506,6 +506,28 @@ describe("codebase_extract since: the range's pile", () => {
     expect(ok(await handler({ view: {}, rootPath })).undecided.untouched.total).toBe(3);
   }, SLOW);
 
+  it("counts the cards, not the groups they fold into, when helpers of a modelled element changed (#2160)", async () => {
+    // Two local helpers of plan.ts changed, and the model holds one element sourced to that file: they fold into one group card.
+    await addToBase({ layer: "application", type: "applicationcomponent", name: "Planner", attributes: { type: "internal" }, sourceFile: "src/app/plan.ts" });
+    const h = harness();
+    h.changes.value = { base: "abc123", changed: new Set(["src/app/plan.ts"]), deleted: new Map(), hunks: new Map([["src/app/plan.ts", [[21, 22], [31, 32]]]]) };
+    const handler = createCodebaseExtractHandler(h.deps);
+    const run = ok(await handler({ since: "main", rootPath }));
+    expect(run.undecided.helperGroups).toMatchObject({ groups: 1, cards: 2 });
+    expect(run.undecided.items).toHaveLength(1);
+    // Two cards are left to decide, whatever the page shows of them.
+    expect(run.undecided.total).toBe(2);
+    expect(run.open.cards).toBe(2);
+    expect(run.budget.open).toBe(2);
+    expect(run.interpret.cards).toBe(2);
+    expect(run.cards.open).toBe(2);
+    // The same on a read of the run's cards and in a compact answer.
+    expect(ok(await handler({ view: {}, rootPath })).undecided.total).toBe(2);
+    const compact = ok(await handler({ since: "main", detail: "compact", rootPath }));
+    expect(compact.undecided.total).toBe(2);
+    expect(compact.undecided.cards).toContain("2 card(s) are left undecided");
+  }, SLOW);
+
   it("a preview of a files reject works against the cards the last preview showed, and records nothing (#2322)", async () => {
     const h = harness();
     changedPlanFile(h);

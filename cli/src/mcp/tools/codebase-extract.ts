@@ -397,7 +397,7 @@ const acceptLinkItemSchema = strictItem("An acceptLinks[] item", {
 
 /**
  * Which suggested links `list: "suggestedLinks"` reads: the conditions an acceptLinks item takes (the same rule matches them,
- * so what is read is what the same item would accept), without `all` and `reason`, which decide and so aren't part of a read.
+ * so a filter reads the links the same item matches: acceptLinks stages those without a conflict or a missing end), without `all` and `reason`, which decide and so aren't part of a read.
  */
 const linkFilterSchema = strictItem("linkFilter", {
   edge: acceptLinkItemSchema.shape.edge,
@@ -1329,15 +1329,16 @@ function compactRun(answer: Record<string, unknown>, total: number, pages: numbe
   const { items: _i, byFolder: _d, byFile: _f, candidateLists: _c, requiredAttributes: _r, groups: _g, ...counts } = undecided;
   // The reading guide of a first run is not repeated on a call that is already deciding.
   const { rule: _rule, start: _start, ...interpret } = (answer.interpret ?? {}) as Record<string, unknown>;
+  const left = typeof counts.total === "number" ? counts.total : total;
   return {
     ...answer,
     ...(answer.interpret ? { interpret } : {}),
     undecided: {
       ...counts,
-      total: typeof counts.total === "number" ? counts.total : total,
+      total: left,
       pages,
-      cards: total
-        ? `${total} card(s) are left undecided and are not listed in a compact answer: call codebase_extract with view: {} (and page) to read them, or detail: "full" for the whole report.`
+      cards: left
+        ? `${left} card(s) are left undecided and are not listed in a compact answer: call codebase_extract with view: {} (and page) to read them, or detail: "full" for the whole report.`
         : "No card is left undecided.",
     },
   };
@@ -4544,7 +4545,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             const listName = args.list === "ruleDecided" ? (args.rule ? `ruleDecided:${args.rule}` : "") : args.list;
             // A list the run answers when it has items is empty, not missing, when it has none (#1992): total 0 is an answer.
             const recordedItems = storedLists[listName] ?? ((RUN_LISTS as readonly string[]).includes(args.list) && args.list !== "ruleDecided" ? [] : undefined);
-            // suggestedLinks read by the conditions acceptLinks takes (#2476): the same rule matches them, so what is read is what the same item would accept.
+            // suggestedLinks read by the conditions acceptLinks takes (#2476): the same rule matches them (acceptLinks stages those without a conflict or a missing end).
             const linksInRecord = args.list === "suggestedLinks" ? (recordedItems as ListedSuggestedLink[] | undefined) : undefined;
             const linkRead = linksInRecord && args.linkFilter ? suggestedLinkMatches(args.linkFilter, linksInRecord) : undefined;
             const items = linkRead ? linkRead.matched : recordedItems;
@@ -4612,7 +4613,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           }
           const pageNumber = args.page ?? 1;
           const layout = pageLayout(args);
-          const readFolded = foldedForReading(inLayoutOrder(cards, layout), stored.since ?? undefined, graph.elements.values());
+          const inLayout = inLayoutOrder(cards, layout);
+          const readFolded = foldedForReading(inLayout, stored.since ?? undefined, graph.elements.values());
           const p = page(readFolded.cards, pageNumber, effectivePageSize);
           const viewArg = viewCallArgs(args);
           // The cards this page lists are in the agent's view: a decide item covering only those needs no confirm (#1941).
@@ -4630,6 +4632,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 pageSize,
                 {
                   ...readFolded.extra,
+                  // total counts cards, not the groups some of them fold into: the one number of the cards left (#2160).
+                  ...(readFolded.cards.length !== inLayout.length ? { total: inLayout.length } : {}),
                   ...(untouched
                     ? { untouched: { total: untouched, more: `Symbols in the changed files that the range did not touch: call codebase_extract with view: ${JSON.stringify({ ...(args.view ?? {}), changed: false })} to list them.` } }
                     : {}),
@@ -6887,6 +6891,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                   pageSize,
                   {
                     ...runFolded.extra,
+                    // total counts cards, not the groups some of them fold into: the one number of the cards left (#2160).
+                    ...(viewed.length !== viewedAll.length ? { total: viewedAll.length } : {}),
                     ...(changes && !rangeOnly ? { changedInRange: changedCards } : {}),
                     ...untouchedSection,
                     ...(plannedCards ? { planned: plannedCards } : {}),
