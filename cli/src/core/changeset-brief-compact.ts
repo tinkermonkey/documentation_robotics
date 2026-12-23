@@ -142,6 +142,18 @@ export interface ChangesByType {
   byOrigin?: Record<string, number>;
 }
 
+/**
+ * Unchanged test-sketch connections an element's compact entry lists before it counts the rest (#2494).
+ * The build view (`sections: ["changes"]`) lists every one.
+ */
+export const TEST_SKETCH_EXAMPLES = 3;
+
+/** An element's test sketches the compact entry counts instead of listing: how many it has, how many are listed. */
+export interface TestSketchCount {
+  total: number;
+  listed: number;
+}
+
 export interface CompactChange {
   id: string;
   // The type is the id's second segment (`layer.type.name`), so it is not repeated.
@@ -159,6 +171,12 @@ export interface CompactChange {
   sourceLocations?: Omit<BriefFieldChange, "field">;
   /** Who decided it, in one line (`tier1 clef p=0.82/0.71`): codebase_extract's changes only. */
   origin?: string;
+  /**
+   * Set when the element has more than TEST_SKETCH_EXAMPLES test sketches the changeset leaves as they
+   * are: `connections` lists a few and this counts them all. A test sketch the plan adds or removes is
+   * always listed. `sections: ["changes"]` with ids lists every one.
+   */
+  testSketches?: TestSketchCount;
   /**
    * `predicate → id` for a relationship from this element, `predicate ← id` for one into it from an
    * element the changeset does not change, or from a changed element the answer leaves out (a filter
@@ -623,6 +641,27 @@ export function compactDelta(delta: BriefDelta, options: { limit?: number; offse
   return out;
 }
 
+/** Whether an element id is a test sketch (the testing layer). */
+const isTestSketch = (id: string) => id.startsWith("testing.");
+
+/**
+ * An element's connection lines with the unchanged test-sketch ones past the first TEST_SKETCH_EXAMPLES
+ * left out, and how many there are (#2494): a compact answer grows with the plan, not with how many
+ * tests the model has for an element the plan updates. Undefined when there are no more than the
+ * examples. Test sketches the plan adds or deletes are not in `testLines`, so they stay listed.
+ */
+export function countTestSketchConnections(
+  connections: string[],
+  testLines: string[]
+): { connections: string[]; count: TestSketchCount } | undefined {
+  if (testLines.length <= TEST_SKETCH_EXAMPLES) return undefined;
+  const omit = new Set(testLines.slice(TEST_SKETCH_EXAMPLES));
+  return {
+    connections: connections.filter((line) => !omit.has(line)),
+    count: { total: testLines.length, listed: TEST_SKETCH_EXAMPLES },
+  };
+}
+
 /**
  * Each changed element in the compact form, and the touched files (changed ones counted, neighbour-only
  * ones apart). `shown` says which changed elements the answer shows: a relationship into an element
@@ -660,11 +699,15 @@ function compactChanges(
   const build: BuildChange[] = [];
   for (const c of brief.layers.flatMap((l) => l.changes)) {
     const connections: string[] = [];
+    const testLines: string[] = [];
     for (const n of c.connections) {
       if (n.direction === "in" && changedIds.has(n.other) && shown(n.other)) continue; // listed on its source
       const mark = n.status === "deleted" ? " (deleted)" : n.status === "unchanged" ? " (base)" : "";
-      connections.push(n.direction === "out" ? `${n.predicate} → ${n.other}${mark}` : `${n.predicate} ← ${n.other}${mark}`);
+      const line = n.direction === "out" ? `${n.predicate} → ${n.other}${mark}` : `${n.predicate} ← ${n.other}${mark}`;
+      connections.push(line);
+      if (n.status === "unchanged" && isTestSketch(n.other)) testLines.push(line);
     }
+    const counted = countTestSketchConnections(connections, testLines);
     const sourceFiles = filesOf.has(c.id) ? { sourceFiles: filesOf.get(c.id) } : {};
     changes.push({
       id: c.id,
@@ -674,7 +717,8 @@ function compactChanges(
       ...(c.changedFields?.length ? { changedFields: c.changedFields.map((f) => f.field) } : {}),
       ...sourceLocationsOf(c.changedFields),
       ...(c.origin ? { origin: c.origin } : {}),
-      connections,
+      ...(counted ? { testSketches: counted.count } : {}),
+      connections: counted ? counted.connections : connections,
     });
     build.push({
       id: c.id,
@@ -761,6 +805,9 @@ export function compactBrief(
           'of each; sections: ["changes"] lists every one with its connections, a page at a time (page has the totals and nextOffset). '
         : "Each changed element is listed with a short description, its files and its connections; attributes are in the full brief. ") +
     (brief.gaps.length > limit ? 'Gaps that say the same thing share a line, every gap counted (sections: ["gaps"] lists each, a page at a time). ' : "") +
+    (changes.some((c) => c.testSketches)
+      ? `${changes.filter((c) => c.testSketches).length} changed elements have more test sketches than are listed (testSketches counts them): sections: ["changes"] with ids lists every connection. `
+      : "") +
     (intent.more ? "intent.more says which intent lists are not whole. " : "") +
     (brief.changeset.drift && driftListsNote(brief.changeset.drift) ? `${driftListsNote(brief.changeset.drift)} ` : "") +
     `Pass ${sectionNames}, or detail: "full" for the whole brief.`;

@@ -4,6 +4,7 @@
  */
 
 import { z } from "zod";
+import { getAllLayerIds, isValidLayer } from "../../generated/layer-registry.js";
 import { limitArgument, sectionsArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { AnnotationStore } from "../../core/annotation-store.js";
@@ -48,6 +49,9 @@ const changesetFields = changesetArgFields("Changeset ID or name. Defaults to th
 /** Reached elements listed per page by default: ids alone (compact), or each with how it was reached (full). */
 export const IMPACT_LIMITS = { compact: 200, full: 50 } as const;
 
+/** Reached test sketches a compact changeset_impact lists; the rest are counted (#2494). */
+export const IMPACT_TEST_SKETCHES = 5;
+
 const impactInputSchema = {
   ...changesetFields,
   depth: z.number().int().min(1).max(6).optional().describe("Hops to walk out from the changed elements (default 2)."),
@@ -74,6 +78,14 @@ const impactInputSchema = {
     .min(0)
     .optional()
     .describe("Skip this many reached elements: pass a result's page.nextOffset to read the next page."),
+  layers: z
+    .array(z.string())
+    .optional()
+    .describe(
+      "List only the reached elements in these layers (canonical names): layers: [\"testing\"] lists every reached test " +
+        "sketch, which the compact answer otherwise counts and lists " +
+        `${IMPACT_TEST_SKETCHES} of. reached, reachedByLayer, perHop and hubs still count everything.`
+    ),
   from: z
     .array(z.string())
     .optional()
@@ -102,6 +114,11 @@ export async function changesetImpactHandler(args: ChangesetImpactArgs): Promise
     const model = await loadModel(args.rootPath);
     const { changeset, graph } = await loadChangesetGraph(model, changesetArg(args));
     const detail = args.detail ?? "compact";
+    for (const layer of args.layers ?? []) {
+      if (!isValidLayer(layer)) {
+        throw new CLIError(`Unknown layer "${layer}"`, ErrorCategory.USER, [`Use a valid layer name: ${getAllLayerIds().join(", ")}`]);
+      }
+    }
     const report = computeImpact(graph, {
       depth: args.depth,
       maxElements: args.limit ?? args.maxElements ?? IMPACT_LIMITS[detail],
@@ -109,13 +126,15 @@ export async function changesetImpactHandler(args: ChangesetImpactArgs): Promise
       from: args.from,
       hubThreshold: args.hubThreshold,
       expandHubs: args.expandHubs,
+      layers: args.layers,
+      ...(detail === "compact" ? { testSketchExamples: IMPACT_TEST_SKETCHES } : {}),
     });
     // When the page is not the whole list, say so and name the call that continues it.
     const { page } = report;
     const notes: string[] = [];
     if (page.nextOffset !== undefined) {
       notes.push(
-        `byLayer lists ${page.returned} of the ${page.total} elements reached` +
+        `byLayer lists ${page.returned} of the ${page.total} elements ${page.total === report.reached ? "reached" : "it can list"}` +
           `${page.offset ? ` (from ${page.offset})` : ""}; reached, reachedByLayer, perHop and hubs count them all. ` +
           `Next page: ${nextPageCall("changeset_impact", { ...args }, page.nextOffset)}.`
       );
@@ -128,6 +147,12 @@ export async function changesetImpactHandler(args: ChangesetImpactArgs): Promise
     const byLayer = Object.fromEntries(
       Object.entries(report.byLayer).map(([layer, list]) => [layer, list.map((e) => (e.status ? `${e.id} (${e.status})` : e.id))])
     );
+    if (report.testSketches) {
+      notes.push(
+        `${report.testSketches.total} test sketches are reached and ${report.testSketches.listed} are listed (reachedByLayer.testing counts them): ` +
+          'layers: ["testing"] lists every one.'
+      );
+    }
     notes.push(
       'byLayer lists ids, nearest first; detail: "full" gives each with its name, the relationship that reached it ' +
         "and its source files. from: [...] walks from chosen elements only."

@@ -55,6 +55,7 @@ export interface ChangesetImpactOptions {
   offset?: number;
   hubThreshold?: number;
   expandHubs?: boolean;
+  layers?: string[];
 }
 
 /** `--sections a,b`, `--layers a,b`: a comma-separated list, trimmed, empties dropped. */
@@ -130,6 +131,7 @@ export async function changesetImpactCommand(changeset: string | undefined, opti
     offset: options.offset,
     hubThreshold: options.hubThreshold,
     expandHubs: options.expandHubs,
+    layers: options.layers,
   };
   await runChangesetAnalysis(() => runChecked(changesetImpactTool.inputSchema, withoutUndefined(args), changesetImpactHandler), json);
 }
@@ -207,6 +209,7 @@ Examples:
     .option("--offset <n>", "Skip this many reached elements (the previous answer's page.nextOffset)", parseInteger(0))
     .option("--hub-threshold <n>", "An element with more relationships than this is a hub: listed, not walked through (default 15)", parseInteger(0))
     .option("--expand-hubs", "Walk through hubs too")
+    .option("--layers <list>", "List only the reached elements in these layers (comma-separated; testing lists every reached test sketch)", collectList)
     .option("--json", "Errors as JSON (the answer is JSON either way)")
     .addHelpText(
       "after",

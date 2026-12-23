@@ -1,0 +1,10 @@
+id: changeset-1798029953733-2eig4prhr
+name: model-reads-and-brief-stay-in-budget
+description: "0.24.0 (#2320, #2332, #2316, #2438, #2494): model_show and model_search get a compact/sections shape and keep to their size budget (maxConnections honoured at every detail level); model_search shows which source location matched and matches whole words with match: any (substring on request); compact changeset_brief and changeset_impact count test sketches instead of listing them."
+created: 2026-12-23T12:45:53.858Z
+modified: 2026-12-23T13:08:39.205Z
+status: committed
+baseSnapshot: v2:sha256:43dad150d76f565dbbb25ea673b48e81516d68b15d511bc7086534b67f0c228d
+origin:
+  kind: plan
+purpose: plan

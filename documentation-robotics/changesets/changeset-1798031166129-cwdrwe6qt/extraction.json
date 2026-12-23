@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798031166129-cwdrwe6qt",
+  "changesetName": "extract-ee489b7..83ab490",
+  "gitHead": "83ab490af6b70633bd4d877527ee46c3e23700f5",
+  "since": "ee489b7e7955561a77a2af604295c8fca95607d9",
+  "base": "ee489b7e7955561a77a2af604295c8fca95607d9",
+  "layers": null,
+  "writtenAt": "2026-12-23T13:06:55.646Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.count-test-sketch-connections",
+      "file": "cli/src/core/changeset-brief-compact.ts",
+      "symbol": "countTestSketchConnections",
+      "name": "countTestSketchConnections",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.has-whole-word",
+      "file": "cli/src/mcp/tools/model-search.ts",
+      "symbol": "hasWholeWord",
+      "name": "hasWholeWord",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.matched-source-location",
+      "file": "cli/src/mcp/tools/model-search.ts",
+      "symbol": "matchedSourceLocation",
+      "name": "matchedSourceLocation",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.cap-relationship-rows",
+      "file": "cli/src/mcp/tools/model-show.ts",
+      "symbol": "capRelationshipRows",
+      "name": "capRelationshipRows",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.show-sections",
+      "file": "cli/src/mcp/tools/model-show.ts",
+      "symbol": "showSections",
+      "name": "showSections",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.matched-source-location::accesses::application.dataobject.element",
+    "application.applicationfunction.matched-source-location::realizes::application.applicationservice.model-search-handler",
+    "application.applicationfunction.show-sections::realizes::application.applicationservice.model-show-handler"
+  ],
+  "suggestedDeletes": []
+}
