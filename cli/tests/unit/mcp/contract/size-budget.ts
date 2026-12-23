@@ -2,9 +2,11 @@
  * The size budgets every dr MCP answer is held to (#2461), in one place, and the tools that can't
  * keep to them yet.
  *
- * - A default answer fits one tool result: 40 KB, the target changeset_brief's sections
- *   (SECTIONS_TARGET_BYTES) and codebase_verify (VERIFY_SIZE_TARGET) page to.
- * - A compact answer (detail: "compact") is smaller: 15 KB (0.24.0 decision, "Compact by default").
+ * - A default answer fits one tool result: 40 KB (changeset_brief's full sections page to
+ *   SECTIONS_TARGET_BYTES).
+ * - A compact answer (detail: "compact") is smaller: 15 KB (0.24.0 decision, "Compact by default"),
+ *   COMPACT_ANSWER_BYTES, which codebase_verify (VERIFY_SIZE_TARGET), changeset_brief and
+ *   changeset_verify page their default answers to.
  *
  * The release needs OVER_BUDGET empty.
  */

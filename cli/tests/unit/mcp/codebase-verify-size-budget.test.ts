@@ -161,22 +161,22 @@ describe("codebase_verify says when it caps a list below limit (#2197)", () => {
 
   it("sections gives one list at the limit asked: the others are counted in page.totals and left empty, and nothing is lowered", async () => {
     // The same limit over every list is lowered; over the one list asked for it fits.
-    expect(ok(await verify({ layers: ["testing"], limit: 40 })).limitReduced).toContain("each list holds");
-    const answer = ok(await verify({ layers: ["testing"], sections: ["in_graph_only"], limit: 40 }));
+    expect(ok(await verify({ layers: ["testing"], limit: 10 })).limitReduced).toContain("each list holds");
+    const answer = ok(await verify({ layers: ["testing"], sections: ["in_graph_only"], limit: 10 }));
     expect(answer.limitReduced).toBeUndefined();
-    expect(answer.page.limit).toBe(40);
+    expect(answer.page.limit).toBe(10);
     expect(answer.page.sections).toEqual(["in_graph_only"]);
     const testing = answer.layers.find((l: any) => l.layer === "testing");
-    expect(testing.buckets.in_graph_only).toHaveLength(40);
+    expect(testing.buckets.in_graph_only).toHaveLength(10);
     expect(testing.buckets.ignored).toEqual([]);
     expect(testing.relationships.in_graph_only).toEqual([]);
     expect(answer.page.totals["testing.ignored"]).toBe(400);
     expect(answer.page.totals["testing.relationships.in_graph_only"]).toBe(300);
     // The next page of the one list is the same call with the offset.
-    expect(answer.page.nextOffset).toBe(40);
-    expect(answer.more).toContain("offset: 40");
-    const next = ok(await verify({ layers: ["testing"], sections: ["in_graph_only"], limit: 40, offset: 40 }));
-    expect(next.layers.find((l: any) => l.layer === "testing").buckets.in_graph_only[0].name).toBe(entry(40).name);
+    expect(answer.page.nextOffset).toBe(10);
+    expect(answer.more).toContain('"offset":10');
+    const next = ok(await verify({ layers: ["testing"], sections: ["in_graph_only"], limit: 10, offset: 10 }));
+    expect(next.layers.find((l: any) => l.layer === "testing").buckets.in_graph_only[0].name).toBe(entry(10).name);
   });
 
   it("a section a list of the api layer has is read for the top-level buckets too", async () => {
