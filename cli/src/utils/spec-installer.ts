@@ -207,7 +207,8 @@ export function specReferenceNotice(
       ? `Run "dr upgrade" to refresh the reference.`
       : `project_upgrade refreshes it: preview it, then, once the user approves, call it with apply: true, modelOnly: true (nothing else outside the model; a model behind v${bundled} is migrated too).`;
   return (
-    `The spec reference in .dr/ is ${standing.version ? `for spec v${standing.version}` : "incomplete (no readable .dr/manifest.json)"}; ` +
+    `The spec reference in .dr/ is ${standing.version ? `for spec v${standing.version}` : "incomplete (no readable .dr/manifest.json)"}: ` +
+    `a per-checkout copy for tools that read .dr/spec, not a problem with the model. ` +
     `${validator} validates against the v${bundled} it carries, so validation is unaffected. ${step}`
   );
 }

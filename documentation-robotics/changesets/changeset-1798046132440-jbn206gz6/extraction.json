@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798046132440-jbn206gz6",
+  "changesetName": "extract-336b759..6afb8df",
+  "gitHead": "6afb8df1357e4f338fadca4a949c61d13a124639",
+  "since": "336b759583205265db27c4f3bce60e89784cf65e",
+  "base": "336b759583205265db27c4f3bce60e89784cf65e",
+  "layers": null,
+  "writtenAt": "2026-12-23T17:15:34.977Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.collect-spec-versions",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "collectSpecVersions",
+      "name": "collectSpecVersions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staged-referenced-source-files",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "stagedReferencedSourceFiles",
+      "name": "stagedReferencedSourceFiles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.older-analyzer-step",
+      "file": "cli/src/mcp/tools/project-status.ts",
+      "symbol": "olderAnalyzerStep",
+      "name": "olderAnalyzerStep",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-trace-honours-limit-on-every-list-1299-pages-the-changed-edges-with-their-true-total",
+      "file": "cli/tests/unit/mcp/compact-reads.test.ts",
+      "symbol": "model_trace honours limit on every list (#1299) > pages the changed edges with their true total",
+      "name": "model_trace honours limit on every list (#1299) > pages the changed edges with their true total",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-counts-a-changed-file-as-referenced-when-the-active-changeset-c4e8ff8d",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > counts a changed file as referenced when the active changeset stages elements for it (#2524)",
+      "name": "project_status > in a git repository > counts a changed file as referenced when the active changeset stages elements for it (#2524)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-names-the-installed-analyzer-that-is-older-and-does-not-make-a-b0fb17fc",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > names the installed analyzer that is older, and does not make a downgrade the step (#2517)",
+      "name": "project_status > in a git repository > names the installed analyzer that is older, and does not make a downgrade the step (#2517)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-reports-whether-dr-spec-is-installed-and-gives-the-line-model-validate-gives-when-it-9f3df370",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > reports whether .dr/spec is installed, and gives the line model_validate gives when it is behind the model (#2105)",
+      "name": "project_status > reports whether .dr/spec is installed, and gives the line model_validate gives when it is behind the model (#2105)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.collect-code-drift::depends-on::application.applicationfunction.staged-referenced-source-files",
+    "application.applicationfunction.collect-spec::depends-on::application.applicationfunction.collect-spec-versions",
+    "application.applicationfunction.collect-spec::depends-on::application.applicationfunction.spec-reference-notice",
+    "application.applicationfunction.collect-spec::depends-on::application.applicationfunction.spec-reference-standing",
+    "application.applicationfunction.collect-spec-versions::accesses::data-model.objectschema.spec-section",
+    "application.applicationfunction.collect-spec-versions::accesses::data-model.objectschema.status-context",
+    "application.applicationfunction.collect-spec-versions::depends-on::application.applicationfunction.collect-server",
+    "application.applicationfunction.collect-spec-versions::depends-on::application.applicationfunction.compare-versions",
+    "application.applicationfunction.collect-spec-versions::depends-on::application.applicationfunction.get-cli-bundled-spec-version",
+    "application.applicationfunction.collect-spec-versions::depends-on::application.applicationfunction.get-model-spec-version",
+    "application.applicationfunction.collect-spec-versions::depends-on::application.applicationfunction.migration-registry-get-migration-path",
+    "application.applicationfunction.collect-spec-versions::depends-on::application.applicationfunction.migration-registry-migration-kind",
+    "application.applicationfunction.collect-spec-versions::depends-on::application.applicationfunction.restart-server",
+    "application.applicationfunction.collect-spec-versions::depends-on::application.applicationfunction.stale-server",
+    "application.applicationfunction.missing-index-step::depends-on::application.applicationfunction.older-analyzer-step",
+    "application.applicationfunction.older-analyzer-step::accesses::data-model.objectschema.next-step",
+    "application.applicationfunction.older-analyzer-step::accesses::data-model.objectschema.sections",
+    "application.applicationfunction.older-analyzer-step::depends-on::application.applicationfunction.stale-suggestions",
+    "application.applicationfunction.staged-referenced-source-files::depends-on::application.applicationfunction.model-view",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.model-validate-handler"
+  ],
+  "suggestedDeletes": []
+}

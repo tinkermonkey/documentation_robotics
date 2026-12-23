@@ -15541,6 +15541,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collect-code-drift
+  target: application.applicationfunction.staged-referenced-source-files
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-code-drift
   target: application.applicationfunction.verified-plan-coverage
   predicate: depends-on
   layer: application
@@ -16187,6 +16192,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collect-spec
+  target: application.applicationfunction.collect-spec-versions
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-spec
   target: application.applicationfunction.compare-versions
   predicate: depends-on
   layer: application
@@ -16213,6 +16223,16 @@
   category: structural
 - source: application.applicationfunction.collect-spec
   target: application.applicationfunction.restart-server
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-spec
+  target: application.applicationfunction.spec-reference-notice
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-spec
+  target: application.applicationfunction.spec-reference-standing
   predicate: depends-on
   layer: application
   category: structural
@@ -28098,6 +28118,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.missing-index-step
+  target: application.applicationfunction.older-analyzer-step
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.missing-index-step
   target: application.applicationfunction.project-status
   predicate: depends-on
   layer: application
@@ -30279,6 +30304,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.older-analyzer-step
+  target: application.applicationfunction.stale-suggestions
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.one-per-plan
   target: data-model.objectschema.sibling-plan
@@ -41181,6 +41211,11 @@
 - source: application.applicationfunction.staged-extracted-cards
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-referenced-source-files
+  target: application.applicationfunction.model-view
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.staged-relationship-changes-at-ends
@@ -92288,6 +92323,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-counts-a-changed-file-as-referenced-when-the-active-changeset-c4e8ff8d
+  target: application.applicationfunction.collect-code-drift
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.project-status-in-a-git-repository-counts-a-renamed-source-file-as-changed-under-its-old-path
   target: application.applicationservice.project-status-handler
   predicate: tests
@@ -92398,6 +92439,12 @@
   category: structural
 - source: testing.testcasesketch.project-status-in-a-git-repository-names-five-unreferenced-files-counts-them-all-and-returns-every-62e717c3
   target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-names-the-installed-analyzer-that-is-older-and-does-not-make-a-b0fb17fc
+  target: application.applicationfunction.missing-index-step
   predicate: tests
   layer: testing
   targetLayer: application
@@ -93010,6 +93057,12 @@
   category: structural
 - source: testing.testcasesketch.project-status-reports-the-viewer
   target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-reports-whether-dr-spec-is-installed-and-gives-the-line-model-validate-gives-when-it-9f3df370
+  target: application.applicationfunction.collect-spec
   predicate: tests
   layer: testing
   targetLayer: application
