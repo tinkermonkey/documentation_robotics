@@ -29,7 +29,7 @@ jobs:
           node-version: "22"
 
       - name: Self-test the check
-        run: node --test scripts/dr-model-check.test.mjs
+        run: node --test scripts/dr-model-check.test.mjs scripts/release-model-currency.test.mjs
 
       - name: Check the PR
         env:

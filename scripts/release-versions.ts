@@ -7,7 +7,8 @@
  *   npx tsx scripts/release-versions.ts --cli 0.4.0 --spec 0.12.0  check against the target versions
  *   npx tsx scripts/release-versions.ts --set --cli 0.4.0 [--spec 0.12.0]
  *                                                                write the hand-edited locations
- *   add --remote to also check tags on origin, the npm registry and the latest viewer release
+ *   add --remote to also check tags on origin, the npm registry and the latest viewer release,
+ *   and that the viewer's DR model manifest is on the release versions (read with `gh api`)
  *
  * Without --cli/--spec the targets are cli/package.json's version and spec/VERSION.
  *
@@ -18,12 +19,17 @@
  * BUNDLED_SPEC_VERSION) come from `npm run build:spec` and `npm run build` in cli/. Changelog
  * sections and migration-registry entries are written by hand. The check reports all of them.
  *
+ * It also checks that this repo's DR model (documentation-robotics/model/manifest.yaml) is on the release's CLI and
+ * spec versions, and with --remote that the viewer's is too (#2229). Neither is written here: a model behind the
+ * release is brought up by the dr that writes it (the failing row says how), never edited by hand.
+ *
  * Exit code 1 when any check fails.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { modelCurrencyRows } from "./release-model-currency.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SEMVER = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
@@ -44,7 +50,11 @@ const PATHS = {
   specChangelog: "spec/CHANGELOG.md",
   viewerScript: "cli/scripts/download-viewer.sh",
   site: "site/index.html",
+  modelManifest: "documentation-robotics/model/manifest.yaml",
 } as const;
+
+/** The viewer's repository: its DR model's manifest is read from here with `gh api`, so no sibling clone is needed. */
+const VIEWER_REPO = "tinkermonkey/documentation_robotics_viewer";
 
 interface Args {
   cli?: string;
@@ -257,6 +267,12 @@ function checkSiteViewer(): void {
   expect(`${PATHS.site} (viewer release link)`, allMatches(PATHS.site, SITE_RELEASE.viewer), pinned, fix);
 }
 
+/** This repo's DR model: its manifest must say the release's CLI and spec versions (#2229). */
+function checkModel(cli: string, spec: string): void {
+  const text = existsSync(join(root, PATHS.modelManifest)) ? read(PATHS.modelManifest) : undefined;
+  rows.push(...modelCurrencyRows({ model: "DR model", manifest: PATHS.modelManifest, text, cli, spec }));
+}
+
 function checkUnreleased(): void {
   for (const path of [PATHS.cliChangelog, PATHS.specChangelog]) {
     const section = changelogSection(path, "Unreleased");
@@ -288,6 +304,19 @@ function checkRemote(cli: string, spec: string): void {
   const published = run("npm", ["view", "@documentation-robotics/cli", "version"]);
   if (published === undefined) check("npm @documentation-robotics/cli", false, "(could not reach npm)");
   else check("npm @documentation-robotics/cli", compareVersions(cli, published) > 0, `published ${published}`, `${cli} must be newer than what is published`);
+
+  // The viewer's DR model, read where it lives (its default branch) (#2229).
+  const viewerManifest = run("gh", ["api", `repos/${VIEWER_REPO}/contents/${PATHS.modelManifest}`, "-H", "Accept: application/vnd.github.raw+json"]);
+  rows.push(
+    ...modelCurrencyRows({
+      model: "viewer model",
+      manifest: `${VIEWER_REPO}/${PATHS.modelManifest}`,
+      text: viewerManifest,
+      cli,
+      spec,
+      readFix: `\`gh api repos/${VIEWER_REPO}/contents/${PATHS.modelManifest}\` failed: run \`gh auth status\`, then read the manifest and compare its cli_version and spec_version with ${cli} and ${spec}`,
+    })
+  );
 
   const viewer = match(PATHS.viewerScript, /VIEWER_VERSION="([^"]+)"/);
   const latestViewer = run("gh", ["release", "view", "--repo", "tinkermonkey/documentation_robotics_viewer", "--json", "tagName", "-q", ".tagName"]);
@@ -353,8 +382,10 @@ if (!existsSync(join(root, PATHS.pluginManifest))) fail(`${PATHS.pluginManifest}
 checkCli(cliTarget, specTarget);
 checkSpec(specTarget);
 checkSiteViewer();
+checkModel(cliTarget, specTarget);
 checkUnreleased();
 if (args.remote) checkRemote(cliTarget, specTarget);
+else notes.push("The viewer's DR model manifest was not checked (it needs --remote).");
 
 console.log(`Release versions: CLI ${cliTarget}, spec ${specTarget}\n`);
 const width = Math.max(...rows.map((r) => r.location.length));
