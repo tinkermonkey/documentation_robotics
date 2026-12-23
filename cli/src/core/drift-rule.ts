@@ -119,11 +119,6 @@ export function driftCommits(commits: DriftCommit[], counts: (file: string, sha:
   return commits.filter((commit) => commit.files.some((file) => counts(file, commit.sha)));
 }
 
-/** How many of `commits` count as drift (driftCommits). */
-export function countDriftCommits(commits: DriftCommit[], counts: (file: string, sha: string) => boolean): number {
-  return driftCommits(commits, counts).length;
-}
-
 /**
  * Whether a commit counts for a drifted file: not when a plan that reached the file landed at or after it (#2447).
  * `points` maps a file to the landing points of the plans that reached it but no longer cover it; `through` maps a point
