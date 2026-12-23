@@ -1,0 +1,14 @@
+id: changeset-1798028776132-v9r6w2nie
+name: extract-7301a39..0c8f553
+description: "As-built record of the review fixes on PR #2492, verifying the plan index-state-review-fixes."
+created: 2026-12-23T12:26:16.201Z
+modified: 2026-12-23T12:28:07.224Z
+status: recorded
+baseSnapshot: v2:sha256:233cd196e082f382d9bc1fa6b7fff4479d7832d9e94a63acd6b91476a0c55250
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798028737648-kls0gxoae
+scope:
+  since: 7301a393
+  codeCommit: 0c8f5537c6a43bbfa9a27589a9c9578d04e02bbc

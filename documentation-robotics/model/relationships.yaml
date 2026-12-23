@@ -15681,6 +15681,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.collect-indexing
+  target: application.applicationfunction.failure-superseded
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-indexing
   target: application.applicationfunction.read-index-job
   predicate: depends-on
   layer: application
@@ -20665,6 +20670,18 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.failure-superseded
+  target: data-model.objectschema.index-job
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.failure-superseded
+  target: motivation.requirement.index-state-is-read-as-it-is
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.farm-hash
   target: application.applicationfunction.canonical-farm-root
   predicate: depends-on
@@ -23679,6 +23696,11 @@
   category: structural
 - source: application.applicationfunction.index-first
   target: application.applicationfunction.read-index-job
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.index-first
+  target: application.applicationfunction.stale-suggestions
   predicate: depends-on
   layer: application
   category: structural
@@ -55055,6 +55077,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.an-index-that-holds-no-code-1345-names-the-analyzer-binary-dr-runs-and-says-re-indexing-would-c38fc173
+  target: application.applicationfunction.index-first
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-index-that-holds-no-code-1345-names-the-analyzer-binary-dr-runs-and-says-re-indexing-would-c38fc173
   target: application.applicationfunction.judge-index
   predicate: tests
   layer: testing
@@ -79230,6 +79258,12 @@
   category: structural
 - source: testing.testcasesketch.extraction-helpers-2026-11-10-reads-the-changed-lines-of-a-diff-and-whether-a-symbols-lines-touch-ee7a7ff7
   target: application.applicationfunction.parse-hunks
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.failure-superseded-2060-is-true-only-for-an-index-taken-after-the-failed-run-finished
+  target: application.applicationfunction.failure-superseded
   predicate: tests
   layer: testing
   targetLayer: application

@@ -4315,7 +4315,7 @@ application.applicationfunction.cbm-ignored:
   type: applicationfunction
   layer_id: application
   name: cbmIgnored
-  description: Which changed files the codebase's .cbmignore excludes, read with git's own ignore matching.
+  description: "Which files the codebase's .cbmignore excludes, read with git's own ignore matching: existing files through ls-files, and deleted or renamed-away paths by name through check-ignore (a match a .gitignore or a negation takes is not counted)."
   source_reference:
     provenance: manual
     locations:
@@ -4323,8 +4323,8 @@ application.applicationfunction.cbm-ignored:
         symbol: cbmIgnored
   metadata:
     created_at: 2026-12-21T20:10:02.068Z
-    updated_at: 2026-12-21T20:10:02.068Z
-    version: 1
+    updated_at: 2026-12-23T12:28:01.555Z
+    version: 2
 application.applicationfunction.cbm-not-installed-error:
   id: 4fbb8c00-80df-40a3-8d5f-41ae3b6b0299
   path: application.applicationfunction.cbm-not-installed-error
@@ -13308,6 +13308,23 @@ application.applicationfunction.facts-for:
     created_at: 2026-11-20T15:06:35.166Z
     updated_at: 2026-11-20T15:06:35.166Z
     version: 1
+application.applicationfunction.failure-superseded:
+  id: f269b07f-79ae-4f5f-9238-b84526a10da5
+  path: application.applicationfunction.failure-superseded
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: failureSuperseded
+  description: "Whether an index taken at a given time replaced the one a failed codebase_index run left (#2060): only an index taken after the failed run finished counts, never one the run wrote itself before failing, nor one whose run's end is unknown."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/index-job.ts
+        symbol: failureSuperseded
+  metadata:
+    created_at: 2026-12-23T12:25:49.534Z
+    updated_at: 2026-12-23T12:25:49.534Z
+    version: 1
 application.applicationfunction.farm-commands:
   id: 588a715c-3af8-41fa-b5fc-fee37a5b6270
   path: application.applicationfunction.farm-commands
@@ -17109,7 +17126,7 @@ application.applicationfunction.index-first:
   type: applicationfunction
   layer_id: application
   name: indexFirst
-  description: "Before codebase_extract judges the index (#1347), for a run and for a first-page view (#1867, #1879: a view on a stale index indexes first and re-runs, so its cards are never read at an older commit): never a preview (it changes nothing, and an index run writes .dr/ and may write .cbmignore), a later page, list or reject-only call, nor with autoIndex: false (codebase_extract's indexesFirst decides it in one place). It waits for an index run in flight, or starts one (selecting an analyzer when none is) when the code is not indexed or the index is stale or holds no code, and blocks until the caller's deadline (indexFirstDeadline: half the call's time, at most 48 s). Returns the index as judged at the end (IndexAssessment, so requireFreshIndex doesn't judge it again) and what it did (IndexedFirst); throws a CLIError with the job's error when the run fails, and one that says how to wait when the run outlasts the wait."
+  description: "Before codebase_extract judges the index (#1347), for a run and for a first-page view (#1867, #1879): when the code is not indexed, the index is stale by the rule, or a run is in flight, it starts or joins a run and waits until the deadline. It never rebuilds an index with an older analyzer than the one that built it (#2396): it refuses with the rule's reason and staleSuggestions instead."
   attributes:
     documentation: cli/src/mcp/tools/codebase-index.ts. Reuses the handler's own start path (analyzer selection, the .cbmignore check, the worktree snapshot, startIndexJob) so a run it starts is the same run codebase_index would start.
   source_reference:
@@ -17119,8 +17136,8 @@ application.applicationfunction.index-first:
         symbol: indexFirst
   metadata:
     created_at: 2026-11-25T16:08:53.896Z
-    updated_at: 2026-11-25T16:08:53.896Z
-    version: 1
+    updated_at: 2026-12-23T12:28:01.555Z
+    version: 2
 application.applicationfunction.index-first-deadline:
   id: 5525227d-e779-42f8-a934-b36c8880fbdb
   path: application.applicationfunction.index-first-deadline
