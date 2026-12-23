@@ -149,8 +149,15 @@ describe("codebase_verify says when it caps a list below limit (#2197)", () => {
     expect(answer.limitReduced).toContain(`each list holds ${answer.page.limit}, not 100`);
     expect(answer.limitReduced).toContain("testing.in_graph_only (3000)");
     expect(answer.limitReduced).toContain('"sections":["in_graph_only"]');
-    expect(answer.limitReduced).toContain('"limit":100');
-    expect(bytes(result)).toBeLessThanOrEqual(VERIFY_SIZE_TARGET + 2_000);
+    // The call named reads the one list at the budget's page size, so it carries no limit that would be lowered again.
+    expect(answer.limitReduced.split("Or call")[0]).not.toContain('"limit"');
+    expect(answer.limitReduced).toContain(`"offset":${answer.page.nextOffset}`);
+    // The answer with limitReduced is itself within the budget it was fitted to.
+    expect(bytes(result)).toBeLessThanOrEqual(VERIFY_SIZE_TARGET);
+    // And the call it names returns more of that list than the reduced page, not lowered again.
+    const named = ok(await verify({ layers: ["testing"], sections: ["in_graph_only"] }));
+    expect(named.limitReduced).toBeUndefined();
+    expect(named.layers.find((l: any) => l.layer === "testing").buckets.in_graph_only.length).toBeGreaterThan(answer.page.limit);
   });
 
   it("limitReduced names no list that is shorter than the limit used", () => {

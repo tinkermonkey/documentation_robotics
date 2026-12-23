@@ -516,7 +516,9 @@ export function limitReduced(
   used: number,
   page: { totals: Record<string, number>; nextOffset?: number },
   layers: readonly string[] | undefined,
-  include?: (name: string) => boolean
+  include?: (name: string) => boolean,
+  /** The caller's own arguments: the calls named carry them (since, files, detail, rootPath), so each is the caller's call, narrowed. */
+  own?: Record<string, unknown>
 ): { limitReduced: string; limitAsked: number } {
   // A list `sections` left out holds no entries on this page: it is not why the limit was lowered.
   const longest = Object.entries(page.totals)
@@ -526,14 +528,17 @@ export function limitReduced(
   const call = (key: string) => {
     const dot = key.indexOf(".");
     const layer = key.slice(0, dot);
-    return `codebase_verify ${JSON.stringify({ layers: layer === "api" && layers ? layers : [layer], sections: [sectionOfList(key.slice(dot + 1))], limit: asked })}`;
+    // No limit: the one list is paged to the same budget, as many entries as fit, with its own call for the next page.
+    const { limit: _limit, offset: _offset, layers: _layers, sections: _sections, summary: _summary, ...rest } = own ?? {};
+    return `codebase_verify ${JSON.stringify({ ...rest, layers: layer === "api" && layers ? layers : [layer], sections: [sectionOfList(key.slice(dot + 1))] })}`;
   };
+  const nextCall = own ? nextPageCall("codebase_verify", own, page.nextOffset ?? 0) : `codebase_verify again with offset: ${page.nextOffset ?? 0}`;
   return {
     limitAsked: asked,
     limitReduced:
       `limit ${asked} would have made this result larger than the ${Math.round(VERIFY_SIZE_TARGET / 1024)} KB compact budget, so each list holds ${used}, not ${asked}.` +
-      (longest.length > 0 ? ` The longest lists: ${longest.map(([name, n]) => `${name} (${n})`).join(", ")}. To read one at limit ${asked}: ${call(longest[0][0])}.` : "") +
-      ` Or call again with offset: ${page.nextOffset ?? 0} for the next page of every list, or with summary: true for counts per layer and status only.`,
+      (longest.length > 0 ? ` The longest lists: ${longest.map(([name, n]) => `${name} (${n})`).join(", ")}. To read one list on its own, as many entries as the budget holds a page: ${call(longest[0][0])}.` : "") +
+      ` Or call ${nextCall} for the next page of every list, or with summary: true for counts per layer and status only.`,
   };
 }
 
@@ -763,7 +768,12 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
             : {}),
         };
       };
-      const sizeOf = (limit: number) => compactJson(compose(limit)).length;
+      // The answer at a limit as it is sent: a limit lowered below the one asked carries limitReduced, which counts toward the size.
+      const answerAt = (limit: number) => {
+        const result = compose(limit);
+        return args.limit !== undefined && limit < args.limit ? { ...result, ...limitReduced(args.limit, limit, result.page, args.layers, include, args) } : result;
+      };
+      const sizeOf = (limit: number) => compactJson(answerAt(limit)).length;
       // The most entries per list that keep the result within the size target. A `limit` is a
       // ceiling on it, not a promise: a limit of 40 on four layers is 40 entries in each of dozens
       // of lists, which overran the client's tool-output limit (#1895).
@@ -781,9 +791,8 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
       if (args.summary) return jsonResult(summaryOf(compose(1)), { compact: true });
       const limit =
         args.limit === undefined ? fitting(VERIFY_MAX_PAGE_SIZE, VERIFY_MIN_PAGE_SIZE) : fitting(args.limit, 1);
-      const result = compose(limit);
       // Short objects on one line: a long list is the bulk of the result.
-      return jsonResult(args.limit !== undefined && limit < args.limit ? { ...result, ...limitReduced(args.limit, limit, result.page, args.layers, include) } : result, { compact: true });
+      return jsonResult(answerAt(limit), { compact: true });
     });
   };
 }
