@@ -23,6 +23,7 @@ import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 import { modelDeleteHandler } from "../../../src/mcp/tools/model-delete.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
+import { changesetCommitHandler } from "../../../src/mcp/tools/changeset-commit.js";
 import { changesetVerifyHandler } from "../../../src/mcp/tools/changeset-verify.js";
 import { codebaseExtractTool, createCodebaseExtractHandler as createRealCodebaseExtractHandler, isExtractionChangeset } from "../../../src/mcp/tools/codebase-extract.js";
 import { acceptingAgent } from "../../helpers/accept-suggestions.js";
@@ -2625,6 +2626,21 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     ok(await changesetCreateHandler({ name: "as-built-owner", description: "as-built record", rootPath }));
     const asBuilt = ok(await handler({ changeset: "as-built-owner", rootPath }));
     expect(asBuilt.changeset).toMatchObject({ name: "as-built-owner", purpose: "bootstrap" });
+  });
+
+  it("plan: a landed plan is refused with the changeset_verify call that checks it, in the message itself (#2241)", async () => {
+    await indexed();
+    ok(await changesetCreateHandler({ name: "landed-plan", rootPath }));
+    ok(await modelAddHandler({ layer: "application", type: "applicationcomponent", name: "Landed Service", attributes: { type: "internal" }, rootPath }));
+    ok(await changesetCommitHandler({ changeset: "landed-plan", rootPath }));
+    clearModelCache();
+    const h = harness();
+    h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE]), deleted: new Map() };
+    const refused = fail(await createCodebaseExtractHandler(h.deps)({ plan: "landed-plan", since: "main", rootPath }));
+    expect(refused.error).toContain("plan 'landed-plan' is committed, not staged");
+    expect(refused.error).toContain('changeset_verify with changeset: "landed-plan" and against: {code: true}');
+    expect(refused.error).toContain("or leave plan out");
+    expect(refused.suggestions.join(" ")).toContain("codebase_index, then changeset_verify");
   });
 
   it("a read that finds cards and no changeset says the next step: codebase_extract again with the name and intent, a plan goes in plan (#2050)", async () => {

@@ -16,8 +16,9 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { Element } from "../../core/element.js";
 import { CANONICAL_LAYER_NAMES } from "../../core/layers.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
+import { baseArgument } from "../argument-vocabulary.js";
 import { detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
-import { modelView, orphanIds } from "./model-view.js";
+import { baseRead, modelView, orphanIds } from "./model-view.js";
 import { nextPageHint, pageOf, pagingFields } from "../../core/paging.js";
 
 const inputSchema = {
@@ -41,6 +42,10 @@ const inputSchema = {
       "page. A listing longer than a page says so and gives nextOffset."
   ),
   ...pagingFields("elements of a compact or full listing", "150 compact, 30 full"),
+  base: baseArgument(
+    "List the committed model only, ignoring the active changeset: an element it adds is not listed and one it deletes still is " +
+      "(a view line says so)."
+  ),
   rootPath: rootPathSchema,
 };
 
@@ -140,9 +145,10 @@ function countByType(elements: Element[]): Record<string, number> {
 
 export async function modelListHandler(args: ModelListArgs): Promise<CallToolResult> {
   return runTool(async () => {
-    const model = await loadModel(args.rootPath);
-    // Orphans are read from the same view as the listing: the model as the active changeset leaves it.
+    const { model, view } = baseRead(await loadModel(args.rootPath), args.base);
+    // Orphans are read from the same view as the listing: the model as the active changeset leaves it, or with base the committed one.
     const orphaned = args.orphans ? new Set(orphanIds((await modelView(model)).model)) : null;
+    const viewed = view ? { view } : {};
     const matching = (elements: Element[]): Element[] =>
       elements.filter((e) => (!args.type || e.type === args.type) && (!orphaned || orphaned.has(e.path || e.id)));
 
@@ -170,7 +176,7 @@ export async function modelListHandler(args: ModelListArgs): Promise<CallToolRes
     if (detail === "summary") {
       const layers = groups.map((g) => ({ layer: g.layer, count: g.elements.length, types: countByType(g.elements) }));
       const more = summaryMore(total, args.detail === undefined, orphaned !== null);
-      return jsonResult(args.layer ? { detail, ...only, ...layers[0], more } : { detail, ...only, totalElements: total, layers, more }, {
+      return jsonResult(args.layer ? { detail, ...only, ...viewed, ...layers[0], more } : { detail, ...only, ...viewed, totalElements: total, layers, more }, {
         compact: true,
         lineWidth: LISTING_LINE_WIDTH,
       });
@@ -190,13 +196,13 @@ export async function modelListHandler(args: ModelListArgs): Promise<CallToolRes
     if (detail === "full") {
       const layers = listed.map((g) => ({ ...g, elements: g.elements.map((e) => e.toJSON()) }));
       const more = next ? { more: `${next} Each layer's count is its total.` } : {};
-      return jsonResult(args.layer ? { ...layers[0], page, ...more } : { layers, totalElements: total, page, ...more });
+      return jsonResult(args.layer ? { ...viewed, ...layers[0], page, ...more } : { ...viewed, layers, totalElements: total, page, ...more });
     }
 
     const layers = listed.map((g) => ({ ...g, elements: g.elements.map(compactElement) }));
     const more = next ? `${next} Each layer's count is its total. ${COMPACT_MORE}` : COMPACT_MORE;
     return jsonResult(
-      args.layer ? { detail, ...only, ...layers[0], page, more } : { detail, ...only, totalElements: total, layers, page, more },
+      args.layer ? { detail, ...only, ...viewed, ...layers[0], page, more } : { detail, ...only, ...viewed, totalElements: total, layers, page, more },
       { compact: true, lineWidth: LISTING_LINE_WIDTH }
     );
   });

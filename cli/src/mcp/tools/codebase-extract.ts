@@ -3898,7 +3898,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           throw new CLIError(`codebase_extract: plan '${args.plan}' is not a changeset`, ErrorCategory.NOT_FOUND, ["changeset_list shows the staged changesets, by id and name"]);
         }
         if (found.status !== "staged") {
-          throw new CLIError(`codebase_extract: plan '${found.name}' is ${found.status}, not staged: there is nothing left to compare the build with`, ErrorCategory.USER, [
+          // A landed plan names the call that checks it in the message itself, not only in the suggestions (#2241).
+          const landed = found.status === "committed" ? `. To check it now that it has landed: changeset_verify with changeset: "${found.name}" and against: {code: true}, or leave plan out` : "";
+          throw new CLIError(`codebase_extract: plan '${found.name}' is ${found.status}, not staged: there is nothing left to compare the build with${landed}`, ErrorCategory.USER, [
             "Name a staged plan, or leave plan out",
             ...(found.status === "committed" ? [LANDED_PLAN_CHECK(found.name)] : []),
           ]);

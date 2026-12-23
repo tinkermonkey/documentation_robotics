@@ -17,6 +17,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import type { Changeset } from "../../core/changeset.js";
 import { dependencyEnds } from "../../core/dependency-direction.js";
+import { elementFilter, unknownFilterNote, type ElementFilter, type ElementFilterSpec } from "../../core/element-filter.js";
 import type { Layer } from "../../core/layer.js";
 import type { Model } from "../../core/model.js";
 import { ReferenceRegistry } from "../../core/reference-registry.js";
@@ -57,7 +58,23 @@ const inputSchema = {
   ...changesetArgFields(
     "Trace through this changeset's projected graph (ID or name). Defaults to the active changeset, if any."
   ),
-  base: baseArgument("Trace the committed base model only, ignoring any active changeset."),
+  base: baseArgument(
+    "Trace the committed base model only, ignoring any active changeset. An element the changeset deletes is still there."
+  ),
+  layers: z
+    .array(z.string())
+    .optional()
+    .describe(
+      "List only the dependents, dependencies, changed elements and changed edges in these layers. The walk is still whole " +
+        "(it passes through the other layers); the answer's filter says how many each list left out."
+    ),
+  excludeLayers: z
+    .array(z.string())
+    .optional()
+    .describe(
+      'Leave out the elements of these layers from the lists (e.g. ["testing"] for no test sketches on a hub), as model_search does. ' +
+        "The walk is still whole; the answer's filter says how many each list left out."
+    ),
   rootPath: rootPathSchema,
 };
 
@@ -70,6 +87,8 @@ interface TraceResult {
   dependents?: { direct: string[]; transitive: string[] };
   dependencies?: { direct: string[]; transitive: string[] };
   changeset?: { id: string; name: string; elementStatus: string };
+  /** With layers or excludeLayers: what the lists were narrowed to and how many ids each left out. */
+  filter?: ElementFilterSpec & { leftOut: Record<string, number> };
   changedElements?: Record<string, string>;
   changedEdges?: Array<{ source: string; predicate: string; target: string; status: string }>;
   warnings?: string[];
@@ -90,9 +109,57 @@ export async function modelTraceHandler(args: ModelTraceArgs): Promise<CallToolR
         ? await resolveChangeset(manager, named)
         : await activeStagedChangeset(manager);
 
+    const filter = elementFilter({ layers: args.layers, excludeLayers: args.excludeLayers });
+    const unknown = unknownFilterNote(filter);
+    if (unknown) throw new CLIError(unknown, ErrorCategory.USER);
+
     const trace = changeset ? await traceChangeset(model, changeset, args) : await traceBase(model, args);
-    return jsonResult(pagedTrace(trace, args));
+    return jsonResult(pagedTrace(filter.active ? filterTrace(trace, filter) : trace, args));
   });
+}
+
+/** The layer of an element id (`layer.type.name`, or `@model/layer.type.name` for another model's), as the filter reads it. */
+function keepsId(filter: ElementFilter, id: string): boolean {
+  return filter.keeps(id.replace(/^@[^/]*\//, ""));
+}
+
+/**
+ * The trace with its lists narrowed to the layers asked for (the walk was whole, so what it
+ * reached is not changed), and `filter` saying how many ids each list left out. An edge is kept when
+ * both its ends are.
+ */
+function filterTrace(trace: TraceResult, filter: ElementFilter): TraceResult {
+  const leftOut: Record<string, number> = {};
+  const narrow = (name: "dependents" | "dependencies") => {
+    const side = trace[name];
+    if (!side) return undefined;
+    const direct = side.direct.filter((id) => keepsId(filter, id));
+    const transitive = side.transitive.filter((id) => keepsId(filter, id));
+    leftOut[name] = side.direct.length + side.transitive.length - direct.length - transitive.length;
+    return { direct, transitive };
+  };
+  const dependents = narrow("dependents");
+  const dependencies = narrow("dependencies");
+  let changedElements = trace.changedElements;
+  if (changedElements) {
+    const kept = Object.entries(changedElements).filter(([id]) => keepsId(filter, id));
+    leftOut.changedElements = Object.keys(changedElements).length - kept.length;
+    changedElements = Object.fromEntries(kept);
+  }
+  let changedEdges = trace.changedEdges;
+  if (changedEdges) {
+    const kept = changedEdges.filter((edge) => keepsId(filter, edge.source) && keepsId(filter, edge.target));
+    leftOut.changedEdges = changedEdges.length - kept.length;
+    changedEdges = kept;
+  }
+  return {
+    ...trace,
+    ...(dependents ? { dependents } : {}),
+    ...(dependencies ? { dependencies } : {}),
+    ...(changedElements ? { changedElements } : {}),
+    ...(changedEdges ? { changedEdges } : {}),
+    filter: { ...filter.applied, leftOut },
+  };
 }
 
 /**
@@ -132,6 +199,12 @@ function pagedTrace(trace: TraceResult, args: ModelTraceArgs): Record<string, un
   }
   const whole = (name: "dependents" | "dependencies") =>
     trace[name] ? { [name]: countByLayerAndType([...trace[name]!.direct, ...trace[name]!.transitive]) } : {};
+  const summary = { ...whole("dependents"), ...whole("dependencies") };
+  const hasTestSketches = Object.values(summary).some((layers) => layers.some((l) => l.layer === "testing"));
+  const sketchHint =
+    hasTestSketches && !args.excludeLayers?.length && !args.layers?.length
+      ? ' excludeLayers: ["testing"] leaves the test sketches out (layers keeps only the layers named).'
+      : "";
   const more =
     page.nextOffset !== undefined
       ? `A list of this trace is longer than one page (${limit} ids): page.totals has each list's true length and ` +
@@ -142,14 +215,16 @@ function pagedTrace(trace: TraceResult, args: ModelTraceArgs): Record<string, un
   return {
     ...paged,
     page,
-    summary: { ...whole("dependents"), ...whole("dependencies") },
-    more,
+    summary,
+    more: more + sketchHint,
     ...(warnings ? { warnings } : {}),
   };
 }
 
 /** The committed model: cross-layer references plus relationships.yaml. */
-async function traceBase(model: Model, args: ModelTraceArgs): Promise<TraceResult> {
+async function traceBase(loaded: Model, args: ModelTraceArgs): Promise<TraceResult> {
+  // The committed model, with no changeset projected onto it: an element the active plan deletes is still found (#2069).
+  const model = loaded.asBase();
   const layerName = await findElementLayer(model, args.id);
   if (!layerName) {
     throw new CLIError(`Element ${args.id} not found`, ErrorCategory.NOT_FOUND, [
@@ -387,7 +462,8 @@ export const modelTraceTool: McpToolDefinition<typeof inputSchema> = {
     "implements it, and direction up from a function reaches the service, feature, requirement and goal it stands " +
     "under. With an active changeset (or changeset) it traces the changeset's projected graph: staged " +
     "relationships are followed, staged removals are not, and changedEdges / changedElements mark what the " +
-    "changeset adds or deletes among the edges walked and the elements reached. The walk is always whole; each " +
+    "changeset adds or deletes among the edges walked and the elements reached. base: true traces the committed model " +
+    "only; layers and excludeLayers narrow the lists to some layers (a hub's test sketches: excludeLayers: [\"testing\"]). The walk is always whole; each " +
     `list is returned ${TRACE_LIST_LIMIT} ids a page (limit, offset), with page.totals the true length of every list and ` +
     "page.nextOffset when one has more.",
   inputSchema,

@@ -59,7 +59,7 @@ export const ARGUMENT_CONCEPTS: Record<VocabularyArgument, { names: readonly str
   changeset: { names: ["changeset", "changesetId", "changesetName"] },
   id: { names: ["id", "elementId", "element", "elementID"] },
   // A git ref is not base: its name is since (codebase_extract); changeset_merge's string base is its own (#2171).
-  base: { names: ["base"] },
+  base: { names: ["base", "baseOnly", "committed", "committedOnly"] },
   detail: { names: ["detail", "detailLevel", "verbosity"] },
   sections: { names: ["sections", "section"], read: (value) => (typeof value === "string" ? [value] : value) },
   limit: { names: ["limit", "pageSize", "maxResults", "max"] },

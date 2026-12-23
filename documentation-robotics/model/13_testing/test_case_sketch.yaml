@@ -20736,6 +20736,24 @@ testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-never-changes-a-pla
     created_at: 2026-12-15T13:00:12.808Z
     updated_at: 2026-12-15T13:00:12.808Z
     version: 1
+testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-plan-a-landed-plan-is-refused-with-the-changeset-verify-call-2472d1a3:
+  id: 1c5e46a5-ecea-432d-98f8-767084b86bd3
+  path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-plan-a-landed-plan-is-refused-with-the-changeset-verify-call-2472d1a3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract round-2 fixes (wave 3) > plan: a landed plan is refused with the changeset_verify call that checks it, in the message itself (#2241)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract round-2 fixes (wave 3) > plan: a landed plan is refused with the changeset_verify call that checks it, in the message itself (#2241)"
+  metadata:
+    created_at: 2026-12-23T14:01:24.510Z
+    updated_at: 2026-12-23T14:01:24.510Z
+    version: 1
 testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-rejecting-a-staged-element-by-its-id-unstages-it-alone-when-b88ca272:
   id: 1716abcb-7634-4c06-945c-c15d84bd8cdc
   path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-rejecting-a-staged-element-by-its-id-unstages-it-alone-when-b88ca272
@@ -36566,6 +36584,24 @@ testing.testcasesketch.error-handling-in-json-mode-validation-error-in-json-mode
     created_at: 2026-12-14T15:39:42.152Z
     updated_at: 2026-12-14T15:39:42.152Z
     version: 1
+testing.testcasesketch.every-model-read-takes-the-shared-base-2164-builds-base-from-the-one-fragment-on-each-of-the-five-0dae3058:
+  id: 52b99f8a-28e4-4b25-b19c-ac57f442666f
+  path: testing.testcasesketch.every-model-read-takes-the-shared-base-2164-builds-base-from-the-one-fragment-on-each-of-the-five-0dae3058
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: every model read takes the shared base (#2164) > builds base from the one fragment on each of the five model reads
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-base-reads.test.ts
+        symbol: every model read takes the shared base (#2164) > builds base from the one fragment on each of the five model reads
+  metadata:
+    created_at: 2026-12-23T14:01:24.510Z
+    updated_at: 2026-12-23T14:01:24.510Z
+    version: 1
 testing.testcasesketch.existing-ids-are-never-renamed-adds-a-name-an-earlier-rule-merged-with-an-existing-elements-when-4f30af79:
   id: 6106d430-e1bc-4682-88b8-7eb91b33d196
   path: testing.testcasesketch.existing-ids-are-never-renamed-adds-a-name-an-earlier-rule-merged-with-an-existing-elements-when-4f30af79
@@ -49771,6 +49807,42 @@ testing.testcasesketch.model-add-with-a-list-d3-writes-the-model-when-no-changes
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.model-as-base-2164-carries-its-own-data-fields-so-a-spread-of-the-view-keeps-the-manifest-and-root-c2aea43b:
+  id: 2e26a6cb-beb5-4b19-b635-b3fcbc97db9c
+  path: testing.testcasesketch.model-as-base-2164-carries-its-own-data-fields-so-a-spread-of-the-view-keeps-the-manifest-and-root-c2aea43b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Model.asBase (#2164) > carries its own data fields, so a spread of the view keeps the manifest and rootPath
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-base-reads.test.ts
+        symbol: Model.asBase (#2164) > carries its own data fields, so a spread of the view keeps the manifest and rootPath
+  metadata:
+    created_at: 2026-12-23T14:07:35.134Z
+    updated_at: 2026-12-23T14:07:35.134Z
+    version: 1
+testing.testcasesketch.model-as-base-2164-model-validate-base-true-with-layers-answers-for-the-committed-model-while-a-ed521707:
+  id: 8182d612-f405-4839-a41d-c91ef51b4025
+  path: testing.testcasesketch.model-as-base-2164-model-validate-base-true-with-layers-answers-for-the-committed-model-while-a-ed521707
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "Model.asBase (#2164) > model_validate base: true with layers answers for the committed model while a plan is active"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-base-reads.test.ts
+        symbol: "Model.asBase (#2164) > model_validate base: true with layers answers for the committed model while a plan is active"
+  metadata:
+    created_at: 2026-12-23T14:07:35.134Z
+    updated_at: 2026-12-23T14:07:35.134Z
+    version: 1
 testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-does-the-same-in-a-list-and-a-list-sent-again-is-3fdfcb42:
   id: 2b283411-7c04-4024-a8c6-7f381309a3cf
   path: testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-does-the-same-in-a-list-and-a-list-sent-again-is-3fdfcb42
@@ -50041,6 +50113,24 @@ testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-says-
     created_at: 2026-12-16T14:44:30.279Z
     updated_at: 2026-12-16T14:44:30.279Z
     version: 1
+testing.testcasesketch.model-list-base-true-2164-lists-the-committed-model-the-element-the-plan-deletes-not-the-one-it-adds:
+  id: daea06cc-4128-4c7e-8ff9-186f43ebf7a1
+  path: testing.testcasesketch.model-list-base-true-2164-lists-the-committed-model-the-element-the-plan-deletes-not-the-one-it-adds
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_list base: true (#2164) > lists the committed model: the element the plan deletes, not the one it adds"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-base-reads.test.ts
+        symbol: "model_list base: true (#2164) > lists the committed model: the element the plan deletes, not the one it adds"
+  metadata:
+    created_at: 2026-12-23T14:01:24.510Z
+    updated_at: 2026-12-23T14:01:24.510Z
+    version: 1
 testing.testcasesketch.model-list-orphans-only-lists-the-elements-with-no-relationship-by-layer-and-type-and-nothing-else:
   id: 8026ae4e-e585-4fbb-8d4b-8fafa3cd9a7b
   path: testing.testcasesketch.model-list-orphans-only-lists-the-elements-with-no-relationship-by-layer-and-type-and-nothing-else
@@ -50203,6 +50293,24 @@ testing.testcasesketch.model-save-layer-writes-in-id-order-2286-writes-elements-
     created_at: 2026-12-15T17:55:02.937Z
     updated_at: 2026-12-15T17:55:02.937Z
     version: 1
+testing.testcasesketch.model-search-base-true-2164-searches-the-committed-model-finds-the-deleted-element-not-the-added-fce3f6a0:
+  id: e3f2e237-4af9-4e7c-9d54-8d46042412ae
+  path: testing.testcasesketch.model-search-base-true-2164-searches-the-committed-model-finds-the-deleted-element-not-the-added-fce3f6a0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_search base: true (#2164) > searches the committed model: finds the deleted element, not the added one, and marks no change status"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-base-reads.test.ts
+        symbol: "model_search base: true (#2164) > searches the committed model: finds the deleted element, not the added one, and marks no change status"
+  metadata:
+    created_at: 2026-12-23T14:01:24.510Z
+    updated_at: 2026-12-23T14:01:24.510Z
+    version: 1
 testing.testcasesketch.model-search-separators-fold-and-what-the-query-starts-is-first-1988-finds-project-status-elements-96080995:
   id: 0d64c764-f00d-4372-a932-962fdd8ec760
   path: testing.testcasesketch.model-search-separators-fold-and-what-the-query-starts-is-first-1988-finds-project-status-elements-96080995
@@ -50292,6 +50400,24 @@ testing.testcasesketch.model-search-source-file-is-a-file-a-folder-or-a-glob-201
   metadata:
     created_at: 2026-12-13T17:33:44.120Z
     updated_at: 2026-12-13T17:33:44.120Z
+    version: 1
+testing.testcasesketch.model-show-base-true-2164-shows-an-element-the-plan-deletes-whole-with-its-relationships-and-no-18087c4e:
+  id: ef617589-3b49-4615-a236-1d14f172d020
+  path: testing.testcasesketch.model-show-base-true-2164-shows-an-element-the-plan-deletes-whole-with-its-relationships-and-no-18087c4e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_show base: true (#2164) > shows an element the plan deletes whole, with its relationships and no change status"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-base-reads.test.ts
+        symbol: "model_show base: true (#2164) > shows an element the plan deletes whole, with its relationships and no change status"
+  metadata:
+    created_at: 2026-12-23T14:01:24.510Z
+    updated_at: 2026-12-23T14:01:24.510Z
     version: 1
 testing.testcasesketch.model-show-ids-several-elements-in-one-call-1395-id-with-detail-compact-gives-the-same-card-as-ids-89aed861:
   id: c162d95b-e844-4d74-bca7-f0cb2ce92aed
@@ -50401,6 +50527,42 @@ testing.testcasesketch.model-stats-and-model-validate-over-the-same-view-1214-st
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.model-trace-base-true-2069-does-not-find-an-element-the-plan-adds:
+  id: 14dc0363-51a7-4648-b5ee-e1542ec49ee0
+  path: testing.testcasesketch.model-trace-base-true-2069-does-not-find-an-element-the-plan-adds
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_trace base: true (#2069) > does not find an element the plan adds"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-base-reads.test.ts
+        symbol: "model_trace base: true (#2069) > does not find an element the plan adds"
+  metadata:
+    created_at: 2026-12-23T14:01:24.510Z
+    updated_at: 2026-12-23T14:01:24.510Z
+    version: 1
+testing.testcasesketch.model-trace-base-true-2069-traces-an-element-the-active-plan-deletes-in-the-committed-model:
+  id: f7a7e2e4-98d2-4f54-99d8-b0e81c518f7d
+  path: testing.testcasesketch.model-trace-base-true-2069-traces-an-element-the-active-plan-deletes-in-the-committed-model
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_trace base: true (#2069) > traces an element the active plan deletes, in the committed model"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-base-reads.test.ts
+        symbol: "model_trace base: true (#2069) > traces an element the active plan deletes, in the committed model"
+  metadata:
+    created_at: 2026-12-23T14:01:24.510Z
+    updated_at: 2026-12-23T14:01:24.510Z
+    version: 1
 testing.testcasesketch.model-trace-changed-edges-over-a-changeset-1203-lists-a-removed-edge-where-the-trace-would-have-d0830cdd:
   id: 904c5078-1a41-4e0a-bef9-1bff6434adcf
   path: testing.testcasesketch.model-trace-changed-edges-over-a-changeset-1203-lists-a-removed-edge-where-the-trace-would-have-d0830cdd
@@ -50436,6 +50598,60 @@ testing.testcasesketch.model-trace-changed-edges-over-a-changeset-1203-lists-the
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.model-trace-layers-and-exclude-layers-2241-filters-a-changeset-traces-changed-elements-and-edges-too:
+  id: 2f3138fb-c388-45f7-9e0a-62112a70c7fc
+  path: testing.testcasesketch.model-trace-layers-and-exclude-layers-2241-filters-a-changeset-traces-changed-elements-and-edges-too
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_trace layers and excludeLayers (#2241) > filters a changeset trace's changed elements and edges too
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-base-reads.test.ts
+        symbol: model_trace layers and excludeLayers (#2241) > filters a changeset trace's changed elements and edges too
+  metadata:
+    created_at: 2026-12-23T14:01:24.510Z
+    updated_at: 2026-12-23T14:01:24.510Z
+    version: 1
+testing.testcasesketch.model-trace-layers-and-exclude-layers-2241-narrows-the-lists-to-the-layers-asked-for-counts-what-it-00506079:
+  id: 9f4fbdee-09bd-4c8d-9b98-f6363bcf0e05
+  path: testing.testcasesketch.model-trace-layers-and-exclude-layers-2241-narrows-the-lists-to-the-layers-asked-for-counts-what-it-00506079
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_trace layers and excludeLayers (#2241) > narrows the lists to the layers asked for, counts what it left out, and walks the whole graph
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-base-reads.test.ts
+        symbol: model_trace layers and excludeLayers (#2241) > narrows the lists to the layers asked for, counts what it left out, and walks the whole graph
+  metadata:
+    created_at: 2026-12-23T14:01:24.510Z
+    updated_at: 2026-12-23T14:01:24.510Z
+    version: 1
+testing.testcasesketch.model-trace-layers-and-exclude-layers-2241-refuses-a-layer-that-is-not-one-rather-than-answering-26342f2f:
+  id: 2e3ddb12-f30e-4db7-a24a-cd079927fdc3
+  path: testing.testcasesketch.model-trace-layers-and-exclude-layers-2241-refuses-a-layer-that-is-not-one-rather-than-answering-26342f2f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_trace layers and excludeLayers (#2241) > refuses a layer that is not one rather than answering empty
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-base-reads.test.ts
+        symbol: model_trace layers and excludeLayers (#2241) > refuses a layer that is not one rather than answering empty
+  metadata:
+    created_at: 2026-12-23T14:01:24.510Z
+    updated_at: 2026-12-23T14:01:24.510Z
     version: 1
 testing.testcasesketch.model-trace-over-a-changeset-does-not-follow-a-relationship-the-changeset-deletes-and-lists-it-as-5706ddb7:
   id: cb14af61-c9de-48d7-bbe9-0dda736c80d0
@@ -51138,6 +51354,24 @@ testing.testcasesketch.model-update-with-a-list-writes-the-model-when-no-changes
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.model-validate-base-true-2164-validates-the-committed-model-says-so-and-refuses-base-with-changeset:
+  id: 822488dd-1be7-4f34-a96a-32c159a6eddd
+  path: testing.testcasesketch.model-validate-base-true-2164-validates-the-committed-model-says-so-and-refuses-base-with-changeset
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_validate base: true (#2164) > validates the committed model, says so, and refuses base with changeset"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-base-reads.test.ts
+        symbol: "model_validate base: true (#2164) > validates the committed model, says so, and refuses base with changeset"
+  metadata:
+    created_at: 2026-12-23T14:01:24.510Z
+    updated_at: 2026-12-23T14:01:24.510Z
     version: 1
 testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-changeset-keeps-the-elements-ef1a7a3b:
   id: 18873c28-3021-4acf-bd51-1009db5fd57b
@@ -72103,6 +72337,24 @@ testing.testcasesketch.the-same-shape-in-type-script-leaves-out-a-usage-of-camer
   metadata:
     created_at: 2026-11-26T18:49:51.720Z
     updated_at: 2026-11-26T18:49:51.720Z
+    version: 1
+testing.testcasesketch.the-shared-argument-vocabulary-2171-reads-base-only-and-committed-as-base-on-every-model-read-2164:
+  id: 803ee19b-aeea-4312-b7b9-a9b3c5b782ab
+  path: testing.testcasesketch.the-shared-argument-vocabulary-2171-reads-base-only-and-committed-as-base-on-every-model-read-2164
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the shared argument vocabulary (#2171) > reads baseOnly and committed as base on every model read (#2164)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: the shared argument vocabulary (#2171) > reads baseOnly and committed as base on every model read (#2164)
+  metadata:
+    created_at: 2026-12-23T14:01:24.510Z
+    updated_at: 2026-12-23T14:01:24.510Z
     version: 1
 testing.testcasesketch.the-shared-option-helpers-root-path-of-parse-integer-and-without-undefined-behave-as-they-did-in-bd1c5f00:
   id: 53f3c4a6-2572-48e7-9eb4-0e7292b343ba

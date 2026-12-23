@@ -1,0 +1,15 @@
+id: changeset-1798033788465-lxbenpfuq
+name: 2069-base-reads-while-changeset-active
+description: |-
+  Model reads answer for the base model while a changeset is active (#2069, #2164) and two hints become calls that work (#2241). `model_trace` with `base: true` finds an element the plan deletes. `model_list`, `model_validate`, `model_show` and `model_search` take the shared `base: true` (the committed model only). `model_trace` takes `layers` and `excludeLayers` (up on a hub no longer returns hundreds of test sketches). `codebase_extract plan:` on a landed plan names the `changeset_verify` call.
+
+  **In scope:** `Model.asBase()`, the `base` argument on the four model reads, `layers`/`excludeLayers` on model_trace, the refusal text of codebase_extract.
+
+  **Done when:** each model read takes `base`, a contract test walks tools/list for it, and the refusal for a landed plan is a call that works.
+created: 2026-12-23T13:49:48.517Z
+modified: 2026-12-23T14:01:44.452Z
+status: committed
+baseSnapshot: v2:sha256:e4d5622c58d7fbb7e3a2d85dc162f484169f6fc7441a2c314a4008a0b6926723
+origin:
+  kind: plan
+purpose: plan

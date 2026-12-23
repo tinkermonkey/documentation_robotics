@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798034243576-jgyeblh8o",
+  "changesetName": "2069-as-built",
+  "gitHead": "8d66c28b81c9b6c55dcd67d663c3b7c541cba673",
+  "since": "6a8a878b",
+  "base": "6a8a878babe2a83d4021fa2a8588ef09fd41fab5",
+  "layers": null,
+  "writtenAt": "2026-12-23T13:59:41.790Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.model-as-base",
+      "file": "cli/src/core/model.ts",
+      "symbol": "Model.asBase",
+      "name": "Model.asBase",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.filter-trace",
+      "file": "cli/src/mcp/tools/model-trace.ts",
+      "symbol": "filterTrace",
+      "name": "filterTrace",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.base-read",
+      "file": "cli/src/mcp/tools/model-view.ts",
+      "symbol": "baseRead",
+      "name": "baseRead",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-shared-argument-vocabulary-2171-reads-base-only-and-committed-as-base-on-every-model-read-2164",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "the shared argument vocabulary (#2171) > reads baseOnly and committed as base on every model read (#2164)",
+      "name": "the shared argument vocabulary (#2171) > reads baseOnly and committed as base on every model read (#2164)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-plan-a-landed-plan-is-refused-with-the-changeset-verify-call-2472d1a3",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract round-2 fixes (wave 3) > plan: a landed plan is refused with the changeset_verify call that checks it, in the message itself (#2241)",
+      "name": "codebase_extract round-2 fixes (wave 3) > plan: a landed plan is refused with the changeset_verify call that checks it, in the message itself (#2241)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.every-model-read-takes-the-shared-base-2164-builds-base-from-the-one-fragment-on-each-of-the-five-0dae3058",
+      "file": "cli/tests/unit/mcp/model-base-reads.test.ts",
+      "symbol": "every model read takes the shared base (#2164) > builds base from the one fragment on each of the five model reads",
+      "name": "every model read takes the shared base (#2164) > builds base from the one fragment on each of the five model reads",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-list-base-true-2164-lists-the-committed-model-the-element-the-plan-deletes-not-the-one-it-adds",
+      "file": "cli/tests/unit/mcp/model-base-reads.test.ts",
+      "symbol": "model_list base: true (#2164) > lists the committed model: the element the plan deletes, not the one it adds",
+      "name": "model_list base: true (#2164) > lists the committed model: the element the plan deletes, not the one it adds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-search-base-true-2164-searches-the-committed-model-finds-the-deleted-element-not-the-added-fce3f6a0",
+      "file": "cli/tests/unit/mcp/model-base-reads.test.ts",
+      "symbol": "model_search base: true (#2164) > searches the committed model: finds the deleted element, not the added one, and marks no change status",
+      "name": "model_search base: true (#2164) > searches the committed model: finds the deleted element, not the added one, and marks no change status",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-base-true-2164-shows-an-element-the-plan-deletes-whole-with-its-relationships-and-no-18087c4e",
+      "file": "cli/tests/unit/mcp/model-base-reads.test.ts",
+      "symbol": "model_show base: true (#2164) > shows an element the plan deletes whole, with its relationships and no change status",
+      "name": "model_show base: true (#2164) > shows an element the plan deletes whole, with its relationships and no change status",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-trace-base-true-2069-does-not-find-an-element-the-plan-adds",
+      "file": "cli/tests/unit/mcp/model-base-reads.test.ts",
+      "symbol": "model_trace base: true (#2069) > does not find an element the plan adds",
+      "name": "model_trace base: true (#2069) > does not find an element the plan adds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-trace-base-true-2069-traces-an-element-the-active-plan-deletes-in-the-committed-model",
+      "file": "cli/tests/unit/mcp/model-base-reads.test.ts",
+      "symbol": "model_trace base: true (#2069) > traces an element the active plan deletes, in the committed model",
+      "name": "model_trace base: true (#2069) > traces an element the active plan deletes, in the committed model",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-trace-layers-and-exclude-layers-2241-filters-a-changeset-traces-changed-elements-and-edges-too",
+      "file": "cli/tests/unit/mcp/model-base-reads.test.ts",
+      "symbol": "model_trace layers and excludeLayers (#2241) > filters a changeset trace's changed elements and edges too",
+      "name": "model_trace layers and excludeLayers (#2241) > filters a changeset trace's changed elements and edges too",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-trace-layers-and-exclude-layers-2241-narrows-the-lists-to-the-layers-asked-for-counts-what-it-00506079",
+      "file": "cli/tests/unit/mcp/model-base-reads.test.ts",
+      "symbol": "model_trace layers and excludeLayers (#2241) > narrows the lists to the layers asked for, counts what it left out, and walks the whole graph",
+      "name": "model_trace layers and excludeLayers (#2241) > narrows the lists to the layers asked for, counts what it left out, and walks the whole graph",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-trace-layers-and-exclude-layers-2241-refuses-a-layer-that-is-not-one-rather-than-answering-26342f2f",
+      "file": "cli/tests/unit/mcp/model-base-reads.test.ts",
+      "symbol": "model_trace layers and excludeLayers (#2241) > refuses a layer that is not one rather than answering empty",
+      "name": "model_trace layers and excludeLayers (#2241) > refuses a layer that is not one rather than answering empty",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-validate-base-true-2164-validates-the-committed-model-says-so-and-refuses-base-with-changeset",
+      "file": "cli/tests/unit/mcp/model-base-reads.test.ts",
+      "symbol": "model_validate base: true (#2164) > validates the committed model, says so, and refuses base with changeset",
+      "name": "model_validate base: true (#2164) > validates the committed model, says so, and refuses base with changeset",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.model::assigned-to::application.applicationfunction.model-as-base",
+    "application.applicationfunction.base-read::realizes::application.applicationservice.model-list-handler",
+    "application.applicationfunction.base-read::realizes::application.applicationservice.model-search-handler",
+    "application.applicationfunction.base-read::realizes::application.applicationservice.model-show-handler",
+    "application.applicationfunction.element-filter::realizes::application.applicationservice.model-trace-handler",
+    "application.applicationfunction.filter-trace::accesses::data-model.objectschema.model-trace-trace-result",
+    "application.applicationfunction.filter-trace::realizes::application.applicationservice.model-trace-handler",
+    "application.applicationfunction.model-as-base::accesses::application.dataobject.relationships",
+    "application.applicationfunction.model-view::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.model-view::depends-on::application.applicationfunction.base-read",
+    "testing.testcasesketch.model-list-base-true-2164-lists-the-committed-model-the-element-the-plan-deletes-not-the-one-it-adds::tests::application.applicationservice.model-list-handler",
+    "testing.testcasesketch.model-search-base-true-2164-searches-the-committed-model-finds-the-deleted-element-not-the-added-fce3f6a0::tests::application.applicationservice.model-search-handler",
+    "testing.testcasesketch.model-show-base-true-2164-shows-an-element-the-plan-deletes-whole-with-its-relationships-and-no-18087c4e::tests::application.applicationservice.model-show-handler",
+    "testing.testcasesketch.model-trace-base-true-2069-does-not-find-an-element-the-plan-adds::tests::application.applicationservice.model-trace-handler",
+    "testing.testcasesketch.model-trace-base-true-2069-traces-an-element-the-active-plan-deletes-in-the-committed-model::tests::application.applicationservice.model-trace-handler",
+    "testing.testcasesketch.model-trace-layers-and-exclude-layers-2241-filters-a-changeset-traces-changed-elements-and-edges-too::tests::application.applicationservice.model-trace-handler",
+    "testing.testcasesketch.model-trace-layers-and-exclude-layers-2241-narrows-the-lists-to-the-layers-asked-for-counts-what-it-00506079::tests::application.applicationservice.model-trace-handler",
+    "testing.testcasesketch.model-trace-layers-and-exclude-layers-2241-refuses-a-layer-that-is-not-one-rather-than-answering-26342f2f::tests::application.applicationservice.model-trace-handler",
+    "testing.testcasesketch.model-validate-base-true-2164-validates-the-committed-model-says-so-and-refuses-base-with-changeset::tests::application.applicationservice.model-validate-handler"
+  ],
+  "suggestedDeletes": []
+}

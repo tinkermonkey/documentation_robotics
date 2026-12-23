@@ -11,6 +11,7 @@
  */
 
 import type { Model } from "../../core/model.js";
+import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { addModelWarnings } from "../../validators/model-warnings.js";
 import type { ValidationResult } from "../../validators/types.js";
@@ -19,7 +20,7 @@ import { Validator } from "../../validators/validator.js";
 
 /** Which model a result describes. */
 export type ModelViewName =
-  | { model: "base" }
+  | { model: "base"; note?: string }
   | { model: "changeset"; changeset: { id: string; name: string }; note: string };
 
 export interface ModelView {
@@ -37,7 +38,12 @@ export interface ModelView {
  * (manifest, layers and relationships only). The pipeline reads `rootPath` for telemetry alone, so
  * it is carried over explicitly, as `dr validate` does (commands/validate.ts).
  */
-export async function modelView(model: Model, changesetId?: string): Promise<ModelView> {
+export async function modelView(model: Model, changesetId?: string, options: { base?: boolean } = {}): Promise<ModelView> {
+  if (options.base) {
+    if (changesetId) throw new CLIError('Pass either "base" or "changeset", not both', ErrorCategory.USER);
+    const read = baseRead(model, true);
+    return { model: read.model, view: read.view! };
+  }
   const staging = new StagingAreaManager(model.rootPath, model);
   const named = changesetId ? await staging.load(changesetId) : undefined;
   if (changesetId && !named) throw new Error(`Changeset ${changesetId} not found`);
@@ -52,6 +58,23 @@ export async function modelView(model: Model, changesetId?: string): Promise<Mod
       model: "changeset",
       changeset: { id, name: changeset?.name ?? id },
       note: `The base model with ${target && id !== model.getActiveChangesetId() ? "the named" : "the active"} changeset's staged changes applied.`,
+    },
+  };
+}
+
+/**
+ * The model a read answers from. With `base: true`, the committed model, whatever changeset is active
+ * (#2069, #2164), and `view` says so, naming the active changeset it leaves out; without it, the model
+ * as loaded and no `view` (the read describes its own, as it always did).
+ */
+export function baseRead(model: Model, base: boolean | undefined): { model: Model; view?: Extract<ModelViewName, { model: "base" }> } {
+  if (!base) return { model };
+  const active = model.getActiveChangesetId();
+  return {
+    model: model.asBase(),
+    view: {
+      model: "base",
+      ...(active ? { note: `The committed model only: the active changeset (${active}) is not applied. Leave out base to read the model as it leaves it.` } : {}),
     },
   };
 }

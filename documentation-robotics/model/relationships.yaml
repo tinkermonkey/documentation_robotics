@@ -10283,6 +10283,22 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.base-read
+  target: application.applicationfunction.model-as-base
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.base-read
+  target: application.applicationservice.model-list-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.base-read
+  target: motivation.requirement.the-dr-mcp-tools-share-one-argument-vocabulary
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.base-snapshot-manager-capture-snapshot-like
   target: application.applicationfunction.base-snapshot-manager-capture-full-snapshot
   predicate: depends-on
@@ -21335,6 +21351,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.filter-trace
+  target: application.applicationservice.model-trace-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.find-accepted-gap
   target: data-model.objectschema.accepted-gap
   predicate: accesses
@@ -27631,6 +27652,12 @@
   target: application.applicationservice.model-add-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.model-as-base
+  target: motivation.requirement.the-dr-mcp-tools-share-one-argument-vocabulary
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.model-audit-orchestrator-initialize
   target: application.applicationfunction.relationship-catalog-load

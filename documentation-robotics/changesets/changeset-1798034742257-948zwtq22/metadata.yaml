@@ -1,0 +1,15 @@
+id: changeset-1798034742257-948zwtq22
+name: 2069-model-reads-descriptions
+description: |-
+  Bring the model's descriptions in step with PR 2507 (#2069, #2164, #2241), which the first plan landed without: the search-and-read feature and the validation feature name `base: true` and the trace layer filter, `modelView` names its base option, and the three functions the PR added are linked to the feature they serve.
+
+  **In scope:** `product.feature.model-search-and-read`, `product.feature.model-validation`, `application.applicationfunction.model-view`, links from `model-as-base`, `base-read` and `filter-trace`.
+
+  **Done when:** the descriptions say what the code does and the three functions are no longer orphans.
+created: 2026-12-23T14:05:42.310Z
+modified: 2026-12-23T14:07:59.022Z
+status: committed
+baseSnapshot: v2:sha256:a793fe74da2242b09a3c641d03e023f9fc27ece7e8469ba2fb52cb9bcd34ce2f
+origin:
+  kind: plan
+purpose: plan
