@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798036237560-nvue3d08y",
+  "changesetName": "extract-2109-2256-as-built",
+  "gitHead": "57cbd33cb2dbcbc1ad02d27eaaf5894f56345ce8",
+  "since": "6a8a878b",
+  "base": "6a8a878babe2a83d4021fa2a8588ef09fd41fab5",
+  "layers": null,
+  "writtenAt": "2026-12-23T14:31:55.698Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.pick-status-sections",
+      "file": "cli/src/mcp/tools/project-status.ts",
+      "symbol": "pickStatusSections",
+      "name": "Pick Status Sections",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-is-compact-by-default-2109-counts-the-other-checkouts-and-their-plans-lists-none-and-2720c572",
+      "file": "cli/tests/unit/mcp/project-status-compact-answer.test.ts",
+      "symbol": "project_status is compact by default (#2109) > counts the other checkouts and their plans, lists none, and says the call for each",
+      "name": "project_status is compact by default (#2109) > counts the other checkouts and their plans, lists none, and says the call for each",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-is-compact-by-default-2109-doesnt-read-an-empty-list-as-none-a-list-with-entries-is-bdd08bcc",
+      "file": "cli/tests/unit/mcp/project-status-compact-answer.test.ts",
+      "symbol": "project_status is compact by default (#2109) > doesn't read an empty list as none: a list with entries is counted, one with none stays empty",
+      "name": "project_status is compact by default (#2109) > doesn't read an empty list as none: a list with entries is counted, one with none stays empty",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-is-compact-by-default-2109-has-no-spec-cli-spec-bundled-spec-is-the-one-name-for-the-f3cf2cf7",
+      "file": "cli/tests/unit/mcp/project-status-compact-answer.test.ts",
+      "symbol": "project_status is compact by default (#2109) > has no spec.cli: spec.bundledSpec is the one name for the bundled spec version (#2256)",
+      "name": "project_status is compact by default (#2109) > has no spec.cli: spec.bundledSpec is the one name for the bundled spec version (#2256)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-is-compact-by-default-2109-keeps-the-verdicts-the-counts-and-next-step-the-same-in-46b3da85",
+      "file": "cli/tests/unit/mcp/project-status-compact-answer.test.ts",
+      "symbol": "project_status is compact by default (#2109) > keeps the verdicts, the counts and nextStep the same in every detail",
+      "name": "project_status is compact by default (#2109) > keeps the verdicts, the counts and nextStep the same in every detail",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-sections-names-the-sections-it-has-one-per-collector",
+      "file": "cli/tests/unit/mcp/project-status-compact-answer.test.ts",
+      "symbol": "project_status sections > names the sections it has, one per collector",
+      "name": "project_status sections > names the sections it has, one per collector",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-sections-refuses-an-unknown-section-naming-the-ones-there-are-and-detail-or-sections-2e90c20a",
+      "file": "cli/tests/unit/mcp/project-status-compact-answer.test.ts",
+      "symbol": "project_status sections > refuses an unknown section naming the ones there are, and detail or sections with list",
+      "name": "project_status sections > refuses an unknown section naming the ones there are, and detail or sections with list",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-sections-returns-only-the-sections-named-in-full-and-says-which-it-left-out",
+      "file": "cli/tests/unit/mcp/project-status-compact-answer.test.ts",
+      "symbol": "project_status sections > returns only the sections named, in full, and says which it left out",
+      "name": "project_status sections > returns only the sections named, in full, and says which it left out",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-compact-form-of-long-lists-2109-keeps-each-long-section-to-counts-and-a-call-whatever-the-list-cb1061ef",
+      "file": "cli/tests/unit/mcp/project-status-compact-answer.test.ts",
+      "symbol": "the compact form of long lists (#2109) > keeps each long section to counts and a call, whatever the list lengths",
+      "name": "the compact form of long lists (#2109) > keeps each long section to counts and a call, whatever the list lengths",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-compact-form-of-long-lists-2109-keeps-the-full-answer-as-it-was-the-first-entries-of-each-list-d2cd2857",
+      "file": "cli/tests/unit/mcp/project-status-compact-answer.test.ts",
+      "symbol": "the compact form of long lists (#2109) > keeps the full answer as it was: the first entries of each list, the prose, a more line per list",
+      "name": "the compact form of long lists (#2109) > keeps the full answer as it was: the first entries of each list, the prose, a more line per list",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-compact-form-of-long-lists-2109-names-a-list-call-for-every-list-it-counts-each-is-one-project-73e5e5d9",
+      "file": "cli/tests/unit/mcp/project-status-compact-answer.test.ts",
+      "symbol": "the compact form of long lists (#2109) > names a list call for every list it counts: each is one project_status accepts",
+      "name": "the compact form of long lists (#2109) > names a list call for every list it counts: each is one project_status accepts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.recorded-changesets-project-status-doesnt-count-a-recorded-record-as-staged-work-and-counts-it-apart",
+      "file": "cli/tests/unit/mcp/recorded-changesets.test.ts",
+      "symbol": "recorded changesets > project_status doesn't count a recorded record as staged work, and counts it apart",
+      "name": "recorded changesets > project_status doesn't count a recorded record as staged work, and counts it apart",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.sibling-plan-fields-a-short-deduplicated-list-1617-keeps-a-record-that-matched-this-plan-and-adds-aaa49801",
+    "testing.testcasesketch.sibling-plan-fields-a-short-deduplicated-list-1617-names-a-plan-once-with-every-checkout-that-holds-684de208"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.shorten-sections::accesses::data-model.schemadefinition.status-list",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::data-model.objectschema.project-status-args"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.sibling-plan-fields-a-short-deduplicated-list-1617-keeps-a-record-that-matched-this-plan-and-adds-aaa49801",
+    "testing.testcasesketch.sibling-plan-fields-a-short-deduplicated-list-1617-names-a-plan-once-with-every-checkout-that-holds-684de208"
+  ]
+}

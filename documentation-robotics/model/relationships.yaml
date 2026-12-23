@@ -32711,6 +32711,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.project-status
+  target: application.applicationfunction.pick-status-sections
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.project-status
   target: application.applicationfunction.project-status-collectors-page-of
   predicate: depends-on
   layer: application
@@ -90817,6 +90822,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.project-status-is-compact-by-default-2109-counts-the-other-checkouts-and-their-plans-lists-none-and-2720c572
+  target: application.applicationfunction.project-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-is-compact-by-default-2109-doesnt-read-an-empty-list-as-none-a-list-with-entries-is-bdd08bcc
+  target: application.applicationfunction.project-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-is-compact-by-default-2109-has-no-spec-cli-spec-bundled-spec-is-the-one-name-for-the-f3cf2cf7
+  target: application.applicationfunction.project-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-is-compact-by-default-2109-keeps-the-verdicts-the-counts-and-next-step-the-same-in-46b3da85
+  target: application.applicationfunction.project-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.project-status-lists-staged-changesets-that-arent-active-and-flags-one-whose-base-moved-under-what-bd17e239
   target: application.applicationfunction.clear-model-cache
   predicate: tests
@@ -91287,6 +91316,18 @@
   category: structural
 - source: testing.testcasesketch.project-status-says-when-an-outdated-model-has-no-migration-path
   target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-sections-names-the-sections-it-has-one-per-collector
+  target: application.applicationfunction.project-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-sections-returns-only-the-sections-named-in-full-and-says-which-it-left-out
+  target: application.applicationfunction.project-status
   predicate: tests
   layer: testing
   targetLayer: application
@@ -98745,6 +98786,24 @@
   category: structural
 - source: testing.testcasesketch.the-committed-suites-of-the-held-out-corpora-every-held-out-corpus-has-a-suite-and-no-other-corpus-246c7819
   target: application.applicationservice.completeness-suite-check
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-compact-form-of-long-lists-2109-keeps-each-long-section-to-counts-and-a-call-whatever-the-list-cb1061ef
+  target: application.applicationfunction.shorten-sections
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-compact-form-of-long-lists-2109-keeps-the-full-answer-as-it-was-the-first-entries-of-each-list-d2cd2857
+  target: application.applicationfunction.shorten-sections
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-compact-form-of-long-lists-2109-names-a-list-call-for-every-list-it-counts-each-is-one-project-73e5e5d9
+  target: application.applicationfunction.shorten-sections
   predicate: tests
   layer: testing
   targetLayer: application
