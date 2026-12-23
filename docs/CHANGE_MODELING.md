@@ -1065,10 +1065,11 @@ paged together:
 
 Repeating the same call with `offset` set to `nextOffset` continues every list, and the pages
 together are every item, once; `more` names that call with its arguments. With no `limit`, the page
-is as long as keeps the answer near `targetBytes` (default 40 KB, `SECTIONS_TARGET_BYTES`, which
-fits one tool result), every list whole when they fit, and never shorter than one item. A `limit` is
-the most a page holds: the page still stays near `targetBytes`, and `more` says when it holds fewer
-than the limit; pass a larger `targetBytes` for a larger page. Counts are always over the whole list: the
+is as long as keeps the answer near `targetBytes` (default 15 KB, `SECTIONS_COMPACT_TARGET_BYTES`,
+the compact budget every tool keeps; about 40 KB fits one tool result), every list whole when they
+fit, and never shorter than one item. A `limit` is the most a page holds: the page still stays near
+`targetBytes`, and `more` says when it holds fewer than the limit; pass a larger `targetBytes` for a
+larger page. Counts are always over the whole list: the
 intent section's `counts` and `untracedByType`, a section's entry in `summaries`, the header's
 `summary`.
 
@@ -1090,8 +1091,11 @@ is 38 KB), 58 KB for the 144-element petclinic bootstrap (`layers` is 165 KB). `
 `feedback`) to the changed elements in those layers or with those ids: the bootstrap's `api` layer
 is 8 KB, its `testing` layer 32 KB. Without `sections` they narrow nothing, and the result's `note`
 says so. On the 2,364-element bootstrap of this repository's own model, the `application` layer's
-build view is 692 KB: the answer holds the first 89 of its 1,454 elements (40 KB), counts all of
-them by type, and `more` names the call for the next page.
+build view is 692 KB: the answer holds the first 33 of its 1,454 elements (15 KB), counts all of
+them by type, and `more` names the call for the next page. A build reads a big plan page by page
+this way, or one layer at a time: when the answer holds only part of the build view and no `layers`
+was given, `more` also names the layers with their counts and the call for the first
+(`layers: ["<layer>"]`), and each layer's pages follow their own next-page calls.
 
 The full brief:
 
@@ -1223,7 +1227,9 @@ writes itself proves little: a copy of the plan matches by definition.
   reason; unplanned changes counted per `layer.type` (relationships per type pair); the warning;
   extraction's as-built share in counts; and `sourceReferences`. Every list is a page: `limit` lines
   (default 30) from `offset`, with every list's true length in `page.totals`, the next offset in
-  `page.nextOffset` (absent on the last page), and `more` naming the call for the next page. The summary
+  `page.nextOffset` (absent on the last page), and `more` naming the exact call for the next page (the call's own
+  arguments with the next offset). Without a `limit`, a page holds fewer lines than that when 30 would take
+  the answer past 15 KB, the compact budget (`sized` says so; `detail: "full"` is not paged). The summary
   counts are always over everything, unless `layers` or `ids` narrow them. `sections: [...]` returns only the named
   sections, each item in full, paged the same way (default 50 items per list); `detail: "full"` returns the whole report. `dr changeset verify --json` prints
   the whole report.
