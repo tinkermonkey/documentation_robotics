@@ -74,6 +74,10 @@ export interface CodebaseToolDeps {
   codebaseFiles?: (codebaseRoot: string) => StoreSources & { error?: string };
   /** The commit a ref names, to tell whether `since` is the model's reconciled commit (defaults to git). */
   resolveCommit?: (codebaseRoot: string, ref: string) => string | undefined;
+  /** extendsReconcileRun's test seam (#2525): the commit a since resolves to when it is inside a reconcile run's range. */
+  extendsRun?: (codebaseRoot: string, run: { purpose?: string; base?: string; gitHead: string }, since: string) => string | undefined;
+  /** filesChangedBetween's test seam: the files changed between two commits, from the codebase root. */
+  filesChanged?: (codebaseRoot: string, from: string, to: string) => string[] | undefined;
   /**
    * How many commits a `since` range covers, and shorter ranges inside it (defaults to git), for
    * codebase_extract's long-range notice and `preview`. Null when git can't say. The shorter
