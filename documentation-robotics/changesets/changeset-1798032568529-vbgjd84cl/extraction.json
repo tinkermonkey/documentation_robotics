@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798032568529-vbgjd84cl",
+  "changesetName": "extract-88de220..9f698a0",
+  "gitHead": "9f698a0c97ce79a2bddc57ea6c9622e0f1324f42",
+  "since": "origin/main",
+  "base": "88de2202afd849d79441e296c042f3860cf40ab2",
+  "layers": null,
+  "writtenAt": "2026-12-23T13:29:30.613Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.version-only-change",
+      "file": "scripts/dr-model-check.mjs",
+      "symbol": "versionOnlyChange",
+      "name": "versionOnlyChange",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.manifest-versions",
+      "file": "scripts/release-model-currency.mjs",
+      "symbol": "manifestVersions",
+      "name": "manifestVersions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.model-currency-rows",
+      "file": "scripts/release-model-currency.mjs",
+      "symbol": "modelCurrencyRows",
+      "name": "modelCurrencyRows",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-plugin-json-change-beyond-its-version-a-new-file-or-a-file-that-isnt-json-counts-as-a-change-2285",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "a plugin.json change beyond its version, a new file or a file that isn't JSON counts as a change (#2285)",
+      "name": "a plugin.json change beyond its version, a new file or a file that isn't JSON counts as a change (#2285)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-pr-that-only-moves-the-plugins-version-is-not-applicable-even-on-a-drifted-base-2285",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "a PR that only moves the plugin's version is not applicable, even on a drifted base (#2285)",
+      "name": "a PR that only moves the plugin's version is not applicable, even on a drifted base (#2285)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-release-pr-with-the-plugin-bump-and-another-source-edit-still-wants-the-check-for-the-edit-2285",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "a release PR with the plugin bump and another source edit still wants the check for the edit (#2285)",
+      "name": "a release PR with the plugin bump and another source edit still wants the check for the edit (#2285)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-failure-says-how-to-clear-a-suggested-card-decide-it-run-again-record-the-run-that-reads-0-2285",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "the failure says how to clear a suggested card: decide it, run again, record the run that reads 0 (#2285)",
+      "name": "the failure says how to clear a suggested card: decide it, run again, record the run that reads 0 (#2285)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-manifest-that-lacks-a-version-or-cant-be-read-fails-and-says-so",
+      "file": "scripts/release-model-currency.test.mjs",
+      "symbol": "a manifest that lacks a version, or can't be read, fails and says so",
+      "name": "a manifest that lacks a version, or can't be read, fails and says so",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-model-behind-the-release-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229",
+      "file": "scripts/release-model-currency.test.mjs",
+      "symbol": "a model behind the release fails naming the manifest, the version it has and the one it needs (#2229)",
+      "name": "a model behind the release fails naming the manifest, the version it has and the one it needs (#2229)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-model-on-the-releases-versions-passes-both-rows-2229",
+      "file": "scripts/release-model-currency.test.mjs",
+      "symbol": "a model on the release's versions passes both rows (#2229)",
+      "name": "a model on the release's versions passes both rows (#2229)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.reads-the-top-level-cli-version-and-spec-version-quoted-or-not-ignoring-nested-keys",
+      "file": "scripts/release-model-currency.test.mjs",
+      "symbol": "reads the top-level cli_version and spec_version, quoted or not, ignoring nested keys",
+      "name": "reads the top-level cli_version and spec_version, quoted or not, ignoring nested keys",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.model-currency-rows::depends-on::application.applicationfunction.manifest-versions",
+    "testing.testcasesketch.a-manifest-that-lacks-a-version-or-cant-be-read-fails-and-says-so::tests::application.applicationfunction.model-currency-rows",
+    "testing.testcasesketch.a-model-behind-the-release-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229::tests::application.applicationfunction.model-currency-rows",
+    "testing.testcasesketch.a-model-on-the-releases-versions-passes-both-rows-2229::tests::application.applicationfunction.model-currency-rows",
+    "testing.testcasesketch.a-plugin-json-change-beyond-its-version-a-new-file-or-a-file-that-isnt-json-counts-as-a-change-2285::tests::application.applicationcomponent.dr-model-check",
+    "testing.testcasesketch.a-plugin-json-change-beyond-its-version-a-new-file-or-a-file-that-isnt-json-counts-as-a-change-2285::tests::application.applicationfunction.version-only-change",
+    "testing.testcasesketch.a-pr-that-only-moves-the-plugins-version-is-not-applicable-even-on-a-drifted-base-2285::tests::application.applicationcomponent.dr-model-check",
+    "testing.testcasesketch.a-pr-that-only-moves-the-plugins-version-is-not-applicable-even-on-a-drifted-base-2285::tests::application.applicationfunction.version-only-change",
+    "testing.testcasesketch.a-release-pr-with-the-plugin-bump-and-another-source-edit-still-wants-the-check-for-the-edit-2285::tests::application.applicationcomponent.dr-model-check",
+    "testing.testcasesketch.reads-the-top-level-cli-version-and-spec-version-quoted-or-not-ignoring-nested-keys::tests::application.applicationfunction.manifest-versions",
+    "testing.testcasesketch.the-failure-says-how-to-clear-a-suggested-card-decide-it-run-again-record-the-run-that-reads-0-2285::tests::application.applicationcomponent.dr-model-check",
+    "testing.testcasesketch.the-failure-says-how-to-clear-a-suggested-card-decide-it-run-again-record-the-run-that-reads-0-2285::tests::application.applicationfunction.fix"
+  ],
+  "suggestedDeletes": []
+}

@@ -1,0 +1,14 @@
+id: changeset-1798032568529-vbgjd84cl
+name: extract-88de220..9f698a0
+description: "As-built record of the #2285 and #2229 build: the DR model check's version-only exemption and failure text, and the release model-currency check."
+created: 2026-12-23T13:29:28.584Z
+modified: 2026-12-23T13:30:34.810Z
+status: recorded
+baseSnapshot: v2:sha256:16495c92c690e0addded4e05ead27faa807ce924979498619de3bed3c4a30db9
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798032209571-g6ek5b00l
+scope:
+  since: origin/main
+  codeCommit: 9f698a0c97ce79a2bddc57ea6c9622e0f1324f42

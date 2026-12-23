@@ -1547,6 +1547,24 @@ testing.testcasesketch.a-layer-file-named-in-another-letter-case-is-never-delete
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.a-manifest-that-lacks-a-version-or-cant-be-read-fails-and-says-so:
+  id: 30411fe2-8d12-4206-8074-22651e1decf9
+  path: testing.testcasesketch.a-manifest-that-lacks-a-version-or-cant-be-read-fails-and-says-so
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a manifest that lacks a version, or can't be read, fails and says so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/release-model-currency.test.mjs
+        symbol: a manifest that lacks a version, or can't be read, fails and says so
+  metadata:
+    created_at: 2026-12-23T13:29:55.941Z
+    updated_at: 2026-12-23T13:29:55.941Z
+    version: 1
 testing.testcasesketch.a-mapping-the-other-way-round-a-taxonomy-onto-the-spec-checks-the-targets-kinds-and-relations-8cb10c1c:
   id: ee9010f6-681c-48f5-b072-779abe77c453
   path: testing.testcasesketch.a-mapping-the-other-way-round-a-taxonomy-onto-the-spec-checks-the-targets-kinds-and-relations-8cb10c1c
@@ -1709,6 +1727,42 @@ testing.testcasesketch.a-missing-changeset-is-refused-before-the-model-is-read-1
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.a-model-behind-the-release-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229:
+  id: 41755419-a20b-451c-b869-557bd60cb729
+  path: testing.testcasesketch.a-model-behind-the-release-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a model behind the release fails naming the manifest, the version it has and the one it needs (#2229)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/release-model-currency.test.mjs
+        symbol: a model behind the release fails naming the manifest, the version it has and the one it needs (#2229)
+  metadata:
+    created_at: 2026-12-23T13:29:55.941Z
+    updated_at: 2026-12-23T13:29:55.941Z
+    version: 1
+testing.testcasesketch.a-model-on-the-releases-versions-passes-both-rows-2229:
+  id: ebd73ae6-3f18-4f7a-8cdb-1def603d9b31
+  path: testing.testcasesketch.a-model-on-the-releases-versions-passes-both-rows-2229
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a model on the release's versions passes both rows (#2229)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/release-model-currency.test.mjs
+        symbol: a model on the release's versions passes both rows (#2229)
+  metadata:
+    created_at: 2026-12-23T13:29:55.941Z
+    updated_at: 2026-12-23T13:29:55.941Z
+    version: 1
 testing.testcasesketch.a-paired-tests-call-never-decides-on-fewer-than-six-discordant-items-and-decides-at-p-0-05:
   id: 4e9cae3d-8920-4bc3-a5b5-3781cc4f5b8a
   path: testing.testcasesketch.a-paired-tests-call-never-decides-on-fewer-than-six-discordant-items-and-decides-at-p-0-05
@@ -1853,6 +1907,42 @@ testing.testcasesketch.a-plan-that-changes-only-descriptions-1383-is-recognised-
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.a-plugin-json-change-beyond-its-version-a-new-file-or-a-file-that-isnt-json-counts-as-a-change-2285:
+  id: 732756ce-5c7c-4ad7-96e8-b6dbeeb2af39
+  path: testing.testcasesketch.a-plugin-json-change-beyond-its-version-a-new-file-or-a-file-that-isnt-json-counts-as-a-change-2285
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a plugin.json change beyond its version, a new file or a file that isn't JSON counts as a change (#2285)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.test.mjs
+        symbol: a plugin.json change beyond its version, a new file or a file that isn't JSON counts as a change (#2285)
+  metadata:
+    created_at: 2026-12-23T13:29:55.941Z
+    updated_at: 2026-12-23T13:29:55.941Z
+    version: 1
+testing.testcasesketch.a-pr-that-only-moves-the-plugins-version-is-not-applicable-even-on-a-drifted-base-2285:
+  id: 66cc2312-fa9b-4422-bdf6-bd4447d2a360
+  path: testing.testcasesketch.a-pr-that-only-moves-the-plugins-version-is-not-applicable-even-on-a-drifted-base-2285
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a PR that only moves the plugin's version is not applicable, even on a drifted base (#2285)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.test.mjs
+        symbol: a PR that only moves the plugin's version is not applicable, even on a drifted base (#2285)
+  metadata:
+    created_at: 2026-12-23T13:29:55.941Z
+    updated_at: 2026-12-23T13:29:55.941Z
+    version: 1
 testing.testcasesketch.a-pr-touching-no-model-relevant-path-is-not-applicable:
   id: 567e7290-3417-474e-bd0b-eb438a311520
   path: testing.testcasesketch.a-pr-touching-no-model-relevant-path-is-not-applicable
@@ -1888,6 +1978,24 @@ testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.a-release-pr-with-the-plugin-bump-and-another-source-edit-still-wants-the-check-for-the-edit-2285:
+  id: 876079a2-53b2-4a37-8d3e-8c4b7c649e3e
+  path: testing.testcasesketch.a-release-pr-with-the-plugin-bump-and-another-source-edit-still-wants-the-check-for-the-edit-2285
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a release PR with the plugin bump and another source edit still wants the check for the edit (#2285)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.test.mjs
+        symbol: a release PR with the plugin bump and another source edit still wants the check for the edit (#2285)
+  metadata:
+    created_at: 2026-12-23T13:29:55.941Z
+    updated_at: 2026-12-23T13:29:55.941Z
     version: 1
 testing.testcasesketch.a-renamed-file-in-same-file-evidence-2391-reads-an-element-that-names-the-files-old-path-at-its-new-c189c581:
   id: 4cf1a12f-6f71-4ec3-9406-059b7e4cf7a4
@@ -59536,6 +59644,24 @@ testing.testcasesketch.reading-the-model-through-the-active-changeset-reloads-th
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.reads-the-top-level-cli-version-and-spec-version-quoted-or-not-ignoring-nested-keys:
+  id: f3554784-bf13-40d0-af6c-23c5b470424b
+  path: testing.testcasesketch.reads-the-top-level-cli-version-and-spec-version-quoted-or-not-ignoring-nested-keys
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reads the top-level cli_version and spec_version, quoted or not, ignoring nested keys
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/release-model-currency.test.mjs
+        symbol: reads the top-level cli_version and spec_version, quoted or not, ignoring nested keys
+  metadata:
+    created_at: 2026-12-23T13:29:55.941Z
+    updated_at: 2026-12-23T13:29:55.941Z
+    version: 1
 testing.testcasesketch.reason-for-2415-a-row-that-says-no-gives-its-reason-a-row-that-says-yes-or-none-gives-undefined:
   id: 80c94c77-b31b-4c40-9148-b19383496b98
   path: testing.testcasesketch.reason-for-2415-a-row-that-says-no-gives-its-reason-a-row-that-says-yes-or-none-gives-undefined
@@ -70573,6 +70699,24 @@ testing.testcasesketch.the-extraction-summary-committed-with-a-changeset-writes-
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.the-failure-says-how-to-clear-a-suggested-card-decide-it-run-again-record-the-run-that-reads-0-2285:
+  id: 2fb5272a-5a03-4c9c-8cf7-dca513349c0a
+  path: testing.testcasesketch.the-failure-says-how-to-clear-a-suggested-card-decide-it-run-again-record-the-run-that-reads-0-2285
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the failure says how to clear a suggested card: decide it, run again, record the run that reads 0 (#2285)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.test.mjs
+        symbol: "the failure says how to clear a suggested card: decide it, run again, record the run that reads 0 (#2285)"
+  metadata:
+    created_at: 2026-12-23T13:29:55.941Z
+    updated_at: 2026-12-23T13:29:55.941Z
     version: 1
 testing.testcasesketch.the-held-out-test-section-6-held-out-verdict-needs-both-bands-and-moves-with-the-targets-the-rule-472659c9:
   id: acbca3fd-af03-4211-9eb4-82f1748399ad
