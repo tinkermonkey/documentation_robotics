@@ -3445,6 +3445,23 @@ application.applicationfunction.call-of:
     created_at: 2026-12-13T16:17:38.025Z
     updated_at: 2026-12-13T16:17:38.025Z
     version: 1
+application.applicationfunction.calls-nested-from-outside:
+  id: 16de2897-c2db-4759-b653-a9c820f1d676
+  path: application.applicationfunction.calls-nested-from-outside
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Calls nested from outside
+  description: The edge test that makes a call from another file onto a nested function weak (#2478).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: callsNestedFromOutside
+  metadata:
+    created_at: 2026-12-23T13:02:03.974Z
+    updated_at: 2026-12-23T13:02:03.974Z
+    version: 1
 application.applicationfunction.camel-case-of:
   id: 8f4408f5-d102-4574-8670-7a3d6c814b65
   path: application.applicationfunction.camel-case-of
@@ -19780,6 +19797,23 @@ application.applicationfunction.list-with-problems:
     created_at: 2026-12-12T13:27:16.636Z
     updated_at: 2026-12-12T13:27:16.636Z
     version: 1
+application.applicationfunction.listed-cards:
+  id: 0e3b3a66-3f0a-46fa-a51c-590843c9e0d8
+  path: application.applicationfunction.listed-cards
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Listed cards
+  description: The cards an answer lists, members of a group card included, so a decide over a member counts as shown (#2230).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: listedCards
+  metadata:
+    created_at: 2026-12-23T13:02:03.974Z
+    updated_at: 2026-12-23T13:02:03.974Z
+    version: 1
 application.applicationfunction.listening-port:
   id: c35ff96e-0fe8-4850-970e-2744181942a5
   path: application.applicationfunction.listening-port
@@ -22890,6 +22924,23 @@ application.applicationfunction.needs-spec-reference-install:
   metadata:
     created_at: 2026-11-20T15:08:14.665Z
     updated_at: 2026-11-20T15:08:14.665Z
+    version: 1
+application.applicationfunction.nested-callees:
+  id: 3639e91d-7c24-48f8-a462-15bcad181aaf
+  path: application.applicationfunction.nested-callees
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Nested callees
+  description: The symbols declared inside a function; a call to one from another file is a name-only match (#2478).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: nestedCallees
+  metadata:
+    created_at: 2026-12-23T13:02:03.974Z
+    updated_at: 2026-12-23T13:02:03.974Z
     version: 1
 application.applicationfunction.nested-cards:
   id: af488dc9-8fda-40c0-91db-cf20d3e5e081
@@ -32034,6 +32085,23 @@ application.applicationfunction.same-route:
     created_at: 2026-12-21T17:29:05.820Z
     updated_at: 2026-12-21T17:29:05.820Z
     version: 1
+application.applicationfunction.same-word:
+  id: 7bef861e-55f7-4176-92ec-c22b20efcf6c
+  path: application.applicationfunction.same-word
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Same word
+  description: Word equality or a shared stem, for ranking plan coverage candidates (#2484).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/triage.ts
+        symbol: sameWord
+  metadata:
+    created_at: 2026-12-23T13:02:03.975Z
+    updated_at: 2026-12-23T13:02:03.975Z
+    version: 1
 application.applicationfunction.same-yaml-data:
   id: 09877381-a9df-4dc4-b607-aea04e360478
   path: application.applicationfunction.same-yaml-data
@@ -33150,6 +33218,23 @@ application.applicationfunction.shared-use-of:
   metadata:
     created_at: 2026-12-21T20:10:02.068Z
     updated_at: 2026-12-21T20:10:02.068Z
+    version: 1
+application.applicationfunction.shared-words:
+  id: 3a8b4d90-0f7f-492f-adec-710024223a30
+  path: application.applicationfunction.shared-words
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Shared words
+  description: The words a planned element's name and description share with a card's symbol (#2484).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/triage.ts
+        symbol: sharedWords
+  metadata:
+    created_at: 2026-12-23T13:02:03.975Z
+    updated_at: 2026-12-23T13:02:03.975Z
     version: 1
 application.applicationfunction.shipped-entries:
   id: 3c120935-403d-444a-9507-b522e9b6bf5a
@@ -40454,6 +40539,23 @@ application.applicationfunction.without-staged:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.words-of:
+  id: 5c006656-699b-4ae8-8111-43a15f5ed23b
+  path: application.applicationfunction.words-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Words of
+  description: The words of a name or sentence, for ranking plan coverage candidates (#2484).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/triage.ts
+        symbol: wordsOf
+  metadata:
+    created_at: 2026-12-23T13:02:03.975Z
+    updated_at: 2026-12-23T13:02:03.975Z
     version: 1
 application.applicationfunction.workers-ai-model-of:
   id: 9fdbe3e2-1c53-4c4e-9d08-68c1365644a0
