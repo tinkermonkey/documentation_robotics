@@ -4,7 +4,7 @@
 
 import { describe, it, expect } from "bun:test";
 import { findApiClientCandidates } from "../../../src/analyzers/cards/api-client-candidates.js";
-import { checkConsumedApis, type CheckedElement } from "../../../src/analyzers/consumed-api-check.js";
+import { checkConsumedApis, countConsumedApis, groupConsumedApis, type CheckedElement } from "../../../src/analyzers/consumed-api-check.js";
 
 const SPEC = JSON.stringify({ openapi: "3.0.0", info: { title: "Server API" }, paths: { "/a": { get: {} }, "/b": { get: {} } } });
 const files: Record<string, string> = {
@@ -71,5 +71,60 @@ describe("checkConsumedApis", () => {
     const r = checkConsumedApis(candidates, [sketch, op("api.operation.a")], [])!;
     expect(r.findings.map((f) => f.kind)).toEqual(expect.arrayContaining(["unmodelled-client"]));
     expect(r.findings.some((f) => f.kind === "unlinked-client")).toBe(false);
+  });
+});
+
+describe("checkConsumedApis names elements by dotted id and reads either id of a relationship (#2422)", () => {
+  const withUuid = (e: CheckedElement, id: string): CheckedElement => ({ ...e, id, path: e.id, name: e.id.split(".").pop() });
+  const uuidClient = withUuid(client, "681a13cb-0000-4000-8000-000000000001");
+  const uuidServer = withUuid(server, "9f1e2d3c-0000-4000-8000-000000000002");
+
+  it("names an unlinked client by its dotted id and name, never its uuid", () => {
+    const r = checkConsumedApis(candidates, [uuidClient, op("api.operation.a")], [])!;
+    const f = r.findings.find((x) => x.kind === "unlinked-client")!;
+    expect(f.element).toBe("application.applicationcomponent.api-client");
+    expect(f.name).toBe("api-client");
+    expect(f.evidence).toContain("application.applicationcomponent.api-client is sourced to");
+    expect(JSON.stringify(r.findings)).not.toContain("681a13cb");
+  });
+
+  it("counts a client as linked when the relationship names the external component by its dotted id and the client by its uuid", () => {
+    const rels = [{ source: uuidClient.id, predicate: "uses", target: uuidServer.path! }];
+    expect(checkConsumedApis(candidates, [uuidClient, uuidServer], rels)?.findings.some((f) => f.kind === "unlinked-client")).toBeFalsy();
+    const other = [{ source: uuidClient.path!, predicate: "uses", target: uuidServer.id }];
+    expect(checkConsumedApis(candidates, [uuidClient, uuidServer], other)?.findings.some((f) => f.kind === "unlinked-client")).toBeFalsy();
+  });
+
+  it("an operation the relationship names by its dotted id is reached", () => {
+    const uuidOp = withUuid(op("api.operation.a"), "aaaaaaaa-0000-4000-8000-000000000003");
+    const rels = [{ source: uuidClient.path!, predicate: "uses", target: uuidOp.path! }];
+    const r = checkConsumedApis(candidates, [uuidClient, uuidOp, op("api.operation.b")], rels)!;
+    expect(r.findings.filter((f) => f.kind === "unreached-operation").map((f) => f.element)).toEqual(["api.operation.b"]);
+  });
+});
+
+describe("groupConsumedApis and countConsumedApis (#2056)", () => {
+  const vars = ["API_URL", "VITE_API_URL", "X_URL"];
+  const url = findApiClientCandidates(
+    { files: ["src/a.ts"], read: () => vars.map((v) => `const u = process.env.${v};`).join("\n") },
+    undefined
+  ).candidates;
+  const el: CheckedElement = { id: "uuid-1", path: "application.applicationcomponent.a", name: "a", layer: "application", type: "applicationcomponent", files: ["src/a.ts"] };
+
+  it("folds a client element repeated once per variable into one group with every place", () => {
+    const check = checkConsumedApis(url, [el], [])!;
+    expect(check.findings).toHaveLength(3);
+    const groups = groupConsumedApis(check.findings);
+    expect(groups).toHaveLength(1);
+    expect(groups[0]).toMatchObject({ kind: "unlinked-client", element: "application.applicationcomponent.a", findings: 3 });
+    expect([...groups[0].where].sort()).toEqual([...vars].sort());
+  });
+
+  it("counts findings, groups, elements and kinds over everything", () => {
+    const check = checkConsumedApis(url, [el], [])!;
+    expect(countConsumedApis(check)).toEqual({ findings: 3, groups: 1, elements: 1, byKind: { "unlinked-client": 3 } });
+    // A client the model lacks is one group per place, with no element.
+    const lacking = checkConsumedApis(url, [], [])!;
+    expect(countConsumedApis(lacking)).toMatchObject({ findings: 3, groups: 3, elements: 0 });
   });
 });

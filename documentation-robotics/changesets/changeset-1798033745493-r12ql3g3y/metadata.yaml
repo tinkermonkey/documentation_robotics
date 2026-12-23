@@ -1,0 +1,15 @@
+id: changeset-1798033745493-r12ql3g3y
+name: verify-says-its-cap-and-keeps-consumed-apis-in-budget
+description: |-
+  codebase_verify says when it caps a list below `limit`, takes `sections` to ask for one list, and keeps its consumed-APIs block within the output budget and accurate (#2197, #2056, #2422, #2477).
+
+  **In scope:** `application.applicationfunction.page-layer-report`, `application.applicationfunction.check-consumed-apis`, `application.applicationfunction.find-api-client-candidates` (codebase-verify.ts, consumed-api-check.ts, api-client-candidates.ts); new: a grouped consumed-APIs section and a comment/string-literal mask for the env-var reader.
+
+  **Done when:** the answer names the cap in `page`, `sections: [...]` lists one list at the asked `limit`, the consumedApis block is counts plus the call that reads it, elements are named by dotted id and a client linked to an external component by dotted id is not flagged, doc-comment env reads are not candidates, and a byte-size test holds the answer.
+created: 2026-12-23T13:49:05.550Z
+modified: 2026-12-23T14:22:47.085Z
+status: committed
+baseSnapshot: v2:sha256:e4d5622c58d7fbb7e3a2d85dc162f484169f6fc7441a2c314a4008a0b6926723
+origin:
+  kind: plan
+purpose: plan
