@@ -7475,6 +7475,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.visualization-server
+  target: application.applicationfunction.visualization-server-reload-and-broadcast
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.visualization-server
   target: application.applicationfunction.visualization-server-serve-custom-viewer
   predicate: assigned-to
   layer: application
@@ -86928,6 +86933,12 @@
   category: structural
 - source: testing.testcasesketch.model-load-relationships-behavior-with-lazy-load-true-provides-relationships-to-visualization-aa217c5b
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-reloads-a-reload-that-a-newer-one-overtook-returns-only-once-the-newer-one-has-broadcast-2499
+  target: application.applicationfunction.visualization-server-reload-and-broadcast
   predicate: tests
   layer: testing
   targetLayer: application

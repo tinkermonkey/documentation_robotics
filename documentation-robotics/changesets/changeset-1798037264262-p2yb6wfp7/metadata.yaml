@@ -1,0 +1,10 @@
+id: changeset-1798037264262-p2yb6wfp7
+name: 2499-model-reload-and-broadcast
+description: "Close a model gap found reviewing PR #2514: the viewer server's reloadAndBroadcast (#2499) has no element, so its new test sketch tests nothing."
+created: 2026-12-23T14:47:44.333Z
+modified: 2026-12-23T14:48:09.453Z
+status: committed
+baseSnapshot: v2:sha256:296fd7866f06a8f1a4cf9088dfda48782de8d56e66cd6aa37cf541f5298e110a
+origin:
+  kind: plan
+purpose: plan

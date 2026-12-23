@@ -39999,6 +39999,23 @@ application.applicationfunction.visualization-server-listening-port:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.visualization-server-reload-and-broadcast:
+  id: 04847c01-5c28-45af-aad4-c2d441b92474
+  path: application.applicationfunction.visualization-server-reload-and-broadcast
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: VisualizationServer.reloadAndBroadcast
+  description: "Reloads the model and changesets from disk and sends `model.updated` to every subscriber. A write of several files starts one reload per file event: a reload that a newer one overtook drops its result, and its caller waits for the newest reload to broadcast, so a returned call means the newest model went out and the commit route answers only after `model.updated` was sent (#2499)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/server.ts
+        symbol: VisualizationServer.reloadAndBroadcast
+  metadata:
+    created_at: 2026-12-23T14:47:49.568Z
+    updated_at: 2026-12-23T14:47:49.568Z
+    version: 1
 application.applicationfunction.visualization-server-serve-custom-viewer:
   id: 309be28e-4b18-44af-b0ef-07e145e85906
   path: application.applicationfunction.visualization-server-serve-custom-viewer
