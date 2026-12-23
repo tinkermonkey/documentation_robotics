@@ -635,7 +635,8 @@ const inputSchema = {
     .optional()
     .describe(
       "What this extraction is for, once the user confirmed it: the description of the changeset the run creates. With it the run creates the " +
-        "changeset (under changeset, or the default name) even when it stages nothing, so model_add has a changeset of the right purpose to stage into."
+        "changeset (under changeset, or the default name) even when it stages nothing, so model_add has a changeset of the right purpose to stage into. " +
+        "A read of the last run (view, page or list) that names the changeset the run left waiting and gives intent makes it too, with the run's purpose and its cards."
     ),
   view: strictItem("view", {
     files: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("A file, a folder or a glob from the codebase root, or a list."),
