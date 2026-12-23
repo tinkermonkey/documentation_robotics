@@ -1092,7 +1092,14 @@ describe("project_status", () => {
           first: ["changelog.d/2448.md", "package-lock.json", "tests/ui.spec.ts-snapshots/about.png"],
         },
       });
-      expect((await page(rootPath, "unreferencedFiles")).items.map((f: any) => f.file)).toEqual(["src/lighting.ts"]);
+      // The full list still pages them, after the files to read, each marked with its kind.
+      expect((await page(rootPath, "unreferencedFiles")).items.map((f: any) => [f.file, f.generated])).toEqual([
+        ["src/lighting.ts", undefined],
+        ["changelog.d/2448.md", "changelog-fragment"],
+        ["package-lock.json", "lockfile"],
+        ["tests/ui.spec.ts-snapshots/about.png", "snapshot"],
+        ["tests/ui.spec.ts-snapshots/home.png", "snapshot"],
+      ]);
       expect(data.nextStep.summary).toContain("4 more changed files written by tools (snapshots, changelog fragments, lockfiles) are counted apart");
       const compact = await ok(await projectStatusHandler({ rootPath } as any));
       expect(compact.codeDrift.unreferenced.generated).toEqual({

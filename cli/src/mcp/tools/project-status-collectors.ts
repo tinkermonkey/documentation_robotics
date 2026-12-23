@@ -1442,8 +1442,9 @@ export interface UnreferencedChanges {
   /**
    * Changed files no element references that are snapshots, changelog fragments or lockfiles (#2448):
    * written by a tool, not a place the model's elements live, so they are counted apart by kind, not
-   * listed with `files` or `all` where they bury the source files to read. Never hidden: the count,
-   * the kinds and a few names stay.
+   * counted in `files` or named in the default answer where they bury the source files to read. Never
+   * hidden: the count, the kinds and a few names stay, and `list: "unreferencedFiles"` pages all of
+   * them, last.
    */
   generated?: { files: number; byKind: Record<string, number>; first: string[] };
   /**
@@ -1462,6 +1463,8 @@ export interface UnreferencedFile {
   added: boolean;
   /** A source file the codebase's `.cbmignore` leaves out of the index. */
   cbmignored?: true;
+  /** A snapshot, changelog fragment or lockfile (#2448): last in the list, counted apart in the answer's `generated`. */
+  generated?: string;
 }
 
 export type CodeDriftSection =
@@ -2032,11 +2035,14 @@ function unreferencedChanges(
     ...added,
     ...source.filter((entry) => !entry.added),
     ...rest.filter((entry) => !sourceFiles.has(entry.file)),
+    // Tool-written files close the list: counted apart in the answer, still there to page through (#2448).
+    ...referencedOrNot.filter((entry) => generatedFiles.has(entry.file)),
   ].map((entry) => ({
     file: entry.file,
     source: sourceFiles.has(entry.file),
     added: entry.added,
     ...(ignored.has(entry.file) ? { cbmignored: true as const } : {}),
+    ...(generatedFiles.has(entry.file) ? { generated: generatedFiles.get(entry.file) } : {}),
   }));
   return {
     files: rest.length,
@@ -2574,7 +2580,9 @@ export function shortenSections<S extends Partial<ListSections>>(sections: S, ro
 
     let unreferenced = drift.unreferenced;
     if (unreferenced) {
-      const { all = [], ...counts } = unreferenced;
+      const { all: everyFile = [], ...counts } = unreferenced;
+      // The generated files close the list (#2448): the default answer counts them apart, the list pages them.
+      const all = everyFile.filter((entry) => !entry.generated);
       // The source files lead `all`, new ones first, so the names shown are its first entries.
       const named = all.filter((entry) => entry.source).slice(0, LIST_DEFAULTS.unreferencedFiles).length;
       const first = cut("unreferencedFiles", all, pages, more, unlisted, named).map((entry) => entry.file);
