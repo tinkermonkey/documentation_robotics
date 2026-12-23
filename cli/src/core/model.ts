@@ -357,7 +357,9 @@ export class Model {
    */
   asBase(): Model {
     if (!this._activeChangesetId) return this;
-    const view = Object.create(this) as Model;
+    // A shallow copy that keeps the prototype: the data fields are the view's own, so a spread of it (a layer-narrowed
+    // validation) still has the manifest and rootPath.
+    const view = Object.assign(Object.create(Object.getPrototypeOf(this)), this) as Model;
     view._activeChangesetId = null;
     view._stagedLayerNames = new Set();
     view.relationships = new Relationships(this.getBaseRelationships());

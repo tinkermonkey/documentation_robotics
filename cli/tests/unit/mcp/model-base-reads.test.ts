@@ -186,6 +186,27 @@ describe("model_validate base: true (#2164)", () => {
   });
 });
 
+describe("Model.asBase (#2164)", () => {
+  it("carries its own data fields, so a spread of the view keeps the manifest and rootPath", async () => {
+    await withPlan(async (rootPath) => {
+      const loaded = await Model.load(rootPath, { lazyLoad: false });
+      expect(loaded.getActiveChangesetId()).toBeTruthy();
+      const view = loaded.asBase();
+      expect(view.getActiveChangesetId()).toBeNull();
+      const spread = { ...view } as any;
+      expect(spread.manifest).toBe(loaded.manifest);
+      expect(spread.rootPath).toBe(loaded.rootPath);
+    });
+  });
+
+  it("model_validate base: true with layers answers for the committed model while a plan is active", async () => {
+    await withPlan(async (rootPath) => {
+      const base = parse(await modelValidateHandler({ detail: "full", base: true, layers: ["application"], rootPath }));
+      expect(base.view.model).toBe("base");
+    });
+  });
+});
+
 describe("every model read takes the shared base (#2164)", () => {
   it("builds base from the one fragment on each of the five model reads", () => {
     for (const name of ["model_trace", "model_list", "model_validate", "model_show", "model_search"]) {

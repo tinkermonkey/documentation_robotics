@@ -23,7 +23,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **`codebase_extract plan:` on a landed plan names the call that checks it in the message (#2241):** `changeset_verify` with `changeset: "<plan>"` and `against: {code: true}`, or leave `plan` out.
-
 - **`model_search` with `match: "any"` matches whole words (#2438), a behaviour change:** a query word counts only where it is a whole word of the id, name or text searched (`pin` finds `pin-popover` and `PinPopover`, not `mapping` or `spinner`; a camelCase name is its words). `match: "substring"` is the old behaviour: at least one word, found inside other words too. `phrase` and `all` are unchanged. An `any` search that finds nothing says `substring` would look inside words. A query that relied on `any` finding part of a word now needs `match: "substring"`.
 - **`model_show` with `id` read whole lists up to 25 relationships per predicate and direction (#2320, #2332):** the rest are counted per `predicate → layer` in `relationships.notListed` (with `total` and a message). `detail: "full"` lists every relationship, as it always did; `maxConnections` sets the number at any detail level. A hub with 70 test sketches no longer fills the answer.
 
