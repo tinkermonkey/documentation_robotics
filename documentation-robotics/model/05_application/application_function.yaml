@@ -20734,7 +20734,7 @@ application.applicationfunction.manifest-versions:
   type: applicationfunction
   layer_id: application
   name: manifestVersions
-  description: The top-level `cli_version` and `spec_version` of a model manifest's YAML text (each undefined when absent).
+  description: The top-level `spec_version` of a model manifest's YAML text (undefined when absent).
   source_reference:
     provenance: extracted
     locations:
@@ -20742,8 +20742,8 @@ application.applicationfunction.manifest-versions:
         symbol: manifestVersions
   metadata:
     created_at: 2026-12-23T13:29:55.941Z
-    updated_at: 2026-12-23T13:29:55.941Z
-    version: 1
+    updated_at: 2026-12-23T14:44:59.416Z
+    version: 2
 application.applicationfunction.manifest-volatile-data:
   id: bac54496-c228-42f3-8312-3d38c1843167
   path: application.applicationfunction.manifest-volatile-data
@@ -21885,7 +21885,7 @@ application.applicationfunction.model-currency-rows:
   type: applicationfunction
   layer_id: application
   name: modelCurrencyRows
-  description: "The rows for one model: its manifest's cli_version against the CLI being released and its spec_version against the spec."
+  description: "The row for one model: its manifest's spec_version against the spec being released. A manifest's cli_version only records which CLI last wrote it, so it is not compared with the release (#2505)."
   source_reference:
     provenance: extracted
     locations:
@@ -21893,8 +21893,8 @@ application.applicationfunction.model-currency-rows:
         symbol: modelCurrencyRows
   metadata:
     created_at: 2026-12-23T13:29:55.941Z
-    updated_at: 2026-12-23T13:29:55.941Z
-    version: 1
+    updated_at: 2026-12-23T14:44:59.416Z
+    version: 2
 application.applicationfunction.model-delete-call-for:
   id: d88b4aa2-c9d5-43c0-b646-c71900b42bcd
   path: application.applicationfunction.model-delete-call-for
@@ -40204,6 +40204,23 @@ application.applicationfunction.visualization-server-listening-port:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.visualization-server-reload-and-broadcast:
+  id: 04847c01-5c28-45af-aad4-c2d441b92474
+  path: application.applicationfunction.visualization-server-reload-and-broadcast
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: VisualizationServer.reloadAndBroadcast
+  description: "Reloads the model and changesets from disk and sends `model.updated` to every subscriber. A write of several files starts one reload per file event: a reload that a newer one overtook drops its result, and its caller waits for the newest reload to broadcast, so a returned call means the newest model went out and the commit route answers only after `model.updated` was sent (#2499)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/server.ts
+        symbol: VisualizationServer.reloadAndBroadcast
+  metadata:
+    created_at: 2026-12-23T14:47:49.568Z
+    updated_at: 2026-12-23T14:47:49.568Z
     version: 1
 application.applicationfunction.visualization-server-serve-custom-viewer:
   id: 309be28e-4b18-44af-b0ef-07e145e85906

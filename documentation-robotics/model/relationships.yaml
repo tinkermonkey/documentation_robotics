@@ -7475,6 +7475,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.visualization-server
+  target: application.applicationfunction.visualization-server-reload-and-broadcast
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.visualization-server
   target: application.applicationfunction.visualization-server-serve-custom-viewer
   predicate: assigned-to
   layer: application
@@ -54099,8 +54104,8 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-manifest-that-lacks-a-version-or-cant-be-read-fails-and-says-so
-  target: application.applicationfunction.model-currency-rows
+- source: testing.testcasesketch.a-manifest-that-lacks-a-spec-version-or-cant-be-read-fails-and-says-so
+  target: application.applicationcomponent.release-model-currency
   predicate: tests
   layer: testing
   targetLayer: application
@@ -54147,14 +54152,14 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-model-behind-the-release-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229
-  target: application.applicationfunction.model-currency-rows
+- source: testing.testcasesketch.a-model-behind-the-spec-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229
+  target: application.applicationcomponent.release-model-currency
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-model-on-the-releases-versions-passes-both-rows-2229
-  target: application.applicationfunction.model-currency-rows
+- source: testing.testcasesketch.a-model-on-the-releases-spec-passes-whatever-cli-last-wrote-it-2229-2505
+  target: application.applicationcomponent.release-model-currency
   predicate: tests
   layer: testing
   targetLayer: application
@@ -87159,6 +87164,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.model-reloads-a-reload-that-a-newer-one-overtook-returns-only-once-the-newer-one-has-broadcast-2499
+  target: application.applicationfunction.visualization-server-reload-and-broadcast
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.model-reloads-a-reload-that-finishes-after-a-newer-one-started-does-not-put-its-older-model-back
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
@@ -93021,7 +93032,7 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.reads-the-top-level-cli-version-and-spec-version-quoted-or-not-ignoring-nested-keys
+- source: testing.testcasesketch.reads-the-top-level-spec-version-quoted-or-not-ignoring-nested-keys
   target: application.applicationfunction.manifest-versions
   predicate: tests
   layer: testing

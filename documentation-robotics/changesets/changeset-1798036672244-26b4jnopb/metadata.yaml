@@ -1,0 +1,10 @@
+id: changeset-1798036672244-26b4jnopb
+name: 2505-drop-cli-version-currency-check
+description: Release prep's model-currency check drops cli_version and keeps spec_version (#2505); a reload the watcher overtakes waits for the newest reload to broadcast (#2499).
+created: 2026-12-23T14:37:52.341Z
+modified: 2026-12-23T14:45:05.360Z
+status: committed
+baseSnapshot: v2:sha256:43f4bf4ea3161348a89a7aca8f3daa82a08bed5bda5f974dbb9a4c20f6e8b41c
+origin:
+  kind: plan
+purpose: plan

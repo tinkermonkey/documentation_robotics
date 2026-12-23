@@ -248,14 +248,14 @@ motivation.requirement.a-released-model-is-on-the-releases-versions:
   type: requirement
   layer_id: motivation
   name: A released model is on the release's versions
-  description: The DR models released alongside the CLI (this repo's and the viewer's) carry the release's cli_version and spec_version in their manifests, checked in release prep and never edited by hand, so a model left on the previous release is caught before the release and not after it (#2229).
+  description: "The DR models released alongside the CLI (this repo's and the viewer's) carry the release's spec_version in their manifests, checked in release prep and never edited by hand, so a model left on the previous spec is caught before the release and not after it (#2229). Their cli_version is not compared: it only records which CLI last wrote the model, so it is always behind a release that did not change the model (#2505)."
   attributes:
     priority: medium
     requirementType: quality
   metadata:
     created_at: 2026-12-23T13:36:11.293Z
-    updated_at: 2026-12-23T13:36:11.293Z
-    version: 1
+    updated_at: 2026-12-23T14:44:59.416Z
+    version: 2
 motivation.requirement.a-restart-of-the-shared-dr-process-drops-no-sessions-work:
   id: ec7089de-ccc1-4556-82fa-74ad6ac0c659
   path: motivation.requirement.a-restart-of-the-shared-dr-process-drops-no-sessions-work
