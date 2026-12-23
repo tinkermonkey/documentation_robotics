@@ -22575,7 +22575,7 @@ application.applicationfunction.named-or-active-changeset:
   type: applicationfunction
   layer_id: application
   name: namedOrActiveChangeset
-  description: "The changeset a call names, or the active one's name when it names none (#2071): for changeset_commit_preview, whose work starts from a name before the model loads. With none named and none active it is refused with changeset_list and changeset_activate. Reads the changeset folder alone."
+  description: The changeset a call names, or the active one's name when it names none (#2071), for a tool whose work starts from a name before the model loads (changeset_commit_preview). With none named and none active it is refused with the calls that fix it; with no documentation-robotics model at the root it says so and names project_init.
   source_reference:
     provenance: manual
     locations:
@@ -22583,8 +22583,8 @@ application.applicationfunction.named-or-active-changeset:
         symbol: namedOrActiveChangeset
   metadata:
     created_at: 2026-12-23T11:14:59.019Z
-    updated_at: 2026-12-23T11:14:59.019Z
-    version: 1
+    updated_at: 2026-12-23T12:27:07.169Z
+    version: 2
 application.applicationfunction.named-route-path:
   id: f02d7aaf-fe2d-484e-954a-06cf4e7cb0b7
   path: application.applicationfunction.named-route-path
@@ -31735,7 +31735,7 @@ application.applicationfunction.run-verify:
   type: applicationfunction
   layer_id: application
   name: runVerify
-  description: "Compares the plan with what was built, reading the model fresh from disk. against always names the as-built record and changeset (default the active plan) the plan, whether or not changeset is sent (#2488): with the as-built record active and no plan named, the plan it verifies is used; a record whose plan can't be found, a record named as its own plan, or a record named as the plan beside a plan named as against, is refused with the call that fixes it."
+  description: Compares the plan with what was built, reading the model fresh from disk. against always names the as-built record and changeset the plan, whether or not changeset is sent (#2488). With no plan named the active changeset is the plan; when none is active, or the active one is itself an as-built record (also against the base), the plan the record verifies is used, and the notes say so (and when the active plan is not the one the record verifies). A record whose plan can't be found, a record named as its own plan, or a record named as the plan beside a plan named as against, is refused with the call that fixes it.
   source_reference:
     provenance: extracted
     locations:
@@ -31743,8 +31743,8 @@ application.applicationfunction.run-verify:
         symbol: runVerify
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-12-23T11:51:31.383Z
-    version: 3
+    updated_at: 2026-12-23T12:27:07.168Z
+    version: 4
 application.applicationfunction.run-with-session-env:
   id: 20e1f0f7-5c9e-4848-9174-3fc0f9b1334b
   path: application.applicationfunction.run-with-session-env

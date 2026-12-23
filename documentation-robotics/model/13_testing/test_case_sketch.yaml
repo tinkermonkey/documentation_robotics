@@ -14223,6 +14223,24 @@ testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2418-a-lan
     created_at: 2026-12-21T23:29:28.697Z
     updated_at: 2026-12-21T23:29:28.697Z
     version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-a-record-named-as-both-the-changeset-and-d33c89b9:
+  id: 2b753854-5605-4262-b677-a60759049a4d
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-a-record-named-as-both-the-changeset-and-d33c89b9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: a record named as both the changeset and against is refused"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: a record named as both the changeset and against is refused"
+  metadata:
+    created_at: 2026-12-23T12:05:34.643Z
+    updated_at: 2026-12-23T12:05:34.643Z
+    version: 1
 testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-a-record-named-as-the-plan-beside-a-plan-named-1dbc75b2:
   id: 50399fa5-9acc-451e-803a-5d3210fef938
   path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-a-record-named-as-the-plan-beside-a-plan-named-1dbc75b2
@@ -14259,6 +14277,24 @@ testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-again
     created_at: 2026-12-23T11:28:25.481Z
     updated_at: 2026-12-23T11:28:25.481Z
     version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-against-the-base-with-the-as-built-record-7999a897:
+  id: a64b942f-160c-466e-80ce-ad8a7c8cdfff
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-against-the-base-with-the-as-built-record-7999a897
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: against the base with the as-built record active reads the plan it verifies, not the record"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: against the base with the as-built record active reads the plan it verifies, not the record"
+  metadata:
+    created_at: 2026-12-23T12:05:34.643Z
+    updated_at: 2026-12-23T12:05:34.643Z
+    version: 1
 testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-an-active-as-built-record-whose-plan-cant-be-7e0f3816:
   id: f73330e7-826c-4421-8ef0-50f838d36afc
   path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-an-active-as-built-record-whose-plan-cant-be-7e0f3816
@@ -14276,6 +14312,60 @@ testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-an-ac
   metadata:
     created_at: 2026-12-23T11:28:25.481Z
     updated_at: 2026-12-23T11:28:25.481Z
+    version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-an-active-plan-other-than-the-one-the-record-32faf585:
+  id: 6d39c27d-473d-4125-8b85-4ce13002a718
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-an-active-plan-other-than-the-one-the-record-32faf585
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: an active plan other than the one the record verifies is the plan, and the notes say so"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: an active plan other than the one the record verifies is the plan, and the notes say so"
+  metadata:
+    created_at: 2026-12-23T12:05:34.643Z
+    updated_at: 2026-12-23T12:05:34.643Z
+    version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-the-adopt-tools-read-against-the-same-way-a-3e043b71:
+  id: 2585adf5-43d9-450b-9a81-c252bbd86d2b
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-the-adopt-tools-read-against-the-same-way-a-3e043b71
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: the adopt tools read against the same way: a record named as the plan is refused, the active record's plan is used"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: the adopt tools read against the same way: a record named as the plan is refused, the active record's plan is used"
+  metadata:
+    created_at: 2026-12-23T12:05:34.644Z
+    updated_at: 2026-12-23T12:05:34.644Z
+    version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-with-nothing-active-against-alone-reads-the-130fc6c3:
+  id: 9835a816-ef81-43e0-a48d-7a1a92074c30
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-with-nothing-active-against-alone-reads-the-130fc6c3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: with nothing active, against alone reads the plan the record verifies"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: with nothing active, against alone reads the plan the record verifies"
+  metadata:
+    created_at: 2026-12-23T12:05:34.644Z
+    updated_at: 2026-12-23T12:05:34.644Z
     version: 1
 testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-an-add-declared-extracted-with-its-own-file-and-7395cbe6:
   id: afcf96b6-85c4-4f5f-be96-b67d38b3ccc3
