@@ -2,7 +2,8 @@ id: changeset-1798047072766-lyqkk278l
 name: 2461-as-built
 description: "As-built record of #2461: the size-budget contract test, its fixture and the small size fixes."
 created: 2026-12-23T17:31:12.832Z
-status: staged
+modified: 2026-12-23T17:48:41.980Z
+status: recorded
 baseSnapshot: v2:sha256:e15baeb60316b058a56ac5217c503c4a3d6e10d16c4414cc38a0ac2d31550e21
 origin:
   kind: extract

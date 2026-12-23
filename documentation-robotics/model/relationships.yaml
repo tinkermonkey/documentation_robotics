@@ -29629,6 +29629,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.next-page-call
+  target: application.applicationservice.codebase-tests-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.next-page-hint
   target: data-model.objectschema.page
   predicate: accesses
@@ -79923,6 +79928,24 @@
   category: structural
 - source: testing.testcasesketch.every-model-read-takes-the-shared-base-2164-builds-base-from-the-one-fragment-on-each-of-the-five-0dae3058
   target: application.applicationfunction.argument-vocabulary
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.every-tool-answer-stays-within-its-size-budget-on-a-large-fixture-model
+  target: motivation.requirement.model-reads-fit-one-result-and-agree
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.every-tool-answer-stays-within-its-size-budget-on-a-large-fixture-model
+  target: application.applicationcomponent.mcp-tool-registry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.every-tool-answer-stays-within-its-size-budget-on-a-large-fixture-model
+  target: application.applicationfunction.registered-tools
   predicate: tests
   layer: testing
   targetLayer: application

@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798047072766-lyqkk278l",
   "changesetName": "2461-as-built",
-  "gitHead": "c79f7b829eec64bbc4d75848f599bd5fe324f315",
+  "gitHead": "d326acf5f106a46ff233d0fe371dd2b3400699cb",
   "since": "origin/main",
-  "base": "336b759583205265db27c4f3bce60e89784cf65e",
+  "base": "695384043f1d96438b9576552667cc84c989e685",
   "layers": null,
-  "writtenAt": "2026-12-23T17:35:18.649Z",
+  "writtenAt": "2026-12-23T17:48:00.876Z",
   "staged": [
     {
       "id": "testing.testcasesketch.every-tools-answer-stays-within-its-size-budget-on-a-large-fixture-model-2461",
@@ -16,10 +16,21 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.every-tools-answer-stays-within-its-size-budget-on-a-large-fixture-model-2461",
+      "file": "cli/tests/unit/mcp/tool-size-budget.test.ts",
+      "symbol": "every tool's answer stays within its size budget on a large fixture model (#2461) > keeps every answer within its budget, but the ones OVER_BUDGET names",
+      "name": "every tool's answer stays within its size budget on a large fixture model (#2461)",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
-  "candidateDeletes": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.every-tools-answer-stays-within-its-size-budget-on-a-large-fixture-model-2461"
+  ],
   "suggestedLinks": [],
   "suggestedDeletes": []
 }
