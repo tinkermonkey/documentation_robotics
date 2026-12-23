@@ -1,0 +1,10 @@
+id: changeset-1798030190299-vrw5lqomz
+name: 2230-extract-contract-fixes
+description: "codebase_extract fixes for 0.24.0 (#2230, #2478, #2484, #2493). #2230: cards a group lists as members count as shown, so a decide item over them needs no confirm (confirm is already typed in the schema). #2478: a call from another file onto a function nested in a function is a name-only match: weak, not an unmodelledCall, and the nested card carries no sharedUse. #2484: planCoverage candidates for an element the plan gave no code to are ranked by the words its name and description share with the symbol, and listed alone when any share. #2493: a paging read with changeset and intent makes the changeset. Changes to existing functions in codebase-extract.ts, extraction-plan.ts and triage.ts; no new model elements."
+created: 2026-12-23T12:49:50.400Z
+modified: 2026-12-23T13:05:48.032Z
+status: committed
+baseSnapshot: v2:sha256:43dad150d76f565dbbb25ea673b48e81516d68b15d511bc7086534b67f0c228d
+origin:
+  kind: plan
+purpose: plan

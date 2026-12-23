@@ -99,6 +99,15 @@ describe("shared use on a card (#2362)", () => {
     const plain = planElements(extraction([symbolCard("DeleteButton", "src/DeleteButton.tsx", "Function", { usage_files: 1 })]), model(), options);
     expect(plain.undecided[0]?.sharedUse).toBeUndefined();
   });
+
+  it("is not claimed for a function declared inside another: the other files' uses are the index matching a name (#2478)", async () => {
+    const alt = alternativesFrom(await loadSpecCriteria());
+    const s = { ...symbolCard("error", "src/vocab.ts", "Function", { usage_files: 240, used_by: usedBy }), triage: { nested: true } };
+    const plan = planElements(extraction([s]), model(), { ...options, alternativesOf: alt });
+    expect(plan.undecided).toHaveLength(1);
+    expect(plan.undecided[0].nested).toBe(true);
+    expect(plan.undecided[0].sharedUse).toBeUndefined();
+  });
 });
 
 describe("the changed files a since run read no cards from (#2199)", () => {
@@ -197,5 +206,50 @@ describe("planCoverage when the plan's symbol is not the code's (#2393)", () => 
     expect(item.status).toBe("candidates");
     expect(item.candidates!.map((c) => c.symbol)).toEqual(["buildMenu"]);
     expect(item.reason).toContain("no card in ux/Toolbar.tsx is named SaveMenu");
+  });
+});
+
+describe("planCoverage candidates for an element the plan gave no code to (#2484)", () => {
+  const changed = (symbol: string, file: string): UndecidedCard => card(symbol, file, { candidates: ["application.applicationfunction"], changedInRange: true });
+  const cards = [
+    changed("landedByRecord", "src/core/landing.ts"),
+    changed("collectSiblingChangesets", "src/core/sibling-plans.ts"),
+    changed("formatWarning", "src/core/sibling-plans.ts"),
+    changed("renderTable", "src/core/table.ts"),
+  ];
+  const planned = (name: string, description?: string) => ({
+    id: `application.applicationfunction.${name.toLowerCase().replace(/\s+/g, "-")}`,
+    layer: "application",
+    type: "applicationfunction",
+    name,
+    ...(description ? { description } : {}),
+    locations: [],
+  });
+
+  it("lists the cards whose symbols share words with the element's name or description, first the one sharing the most, and counts the rest", () => {
+    const [landed, sibling] = planCoverage([planned("Plan landed signal"), planned("Sibling changeset loader")], new Map(), cards);
+    expect(landed.candidates!.map((c) => c.symbol)).toEqual(["landedByRecord"]);
+    expect(landed.candidates![0].sharedWords).toEqual(["landed"]);
+    expect(landed.othersNotListed).toBe(3);
+    expect(landed.reason).toContain("share words with its name or description");
+    // `changeset` is the stem of `changesets`, and `sibling` is in both names of the same file's cards.
+    expect(sibling.candidates!.map((c) => c.symbol)).toEqual(["collectSiblingChangesets"]);
+    expect(sibling.candidates![0].sharedWords).toEqual(["sibling", "changeset"]);
+  });
+
+  it("reads the description too, and lists every changed card when nothing shares a word", () => {
+    const [byDescription] = planCoverage([planned("Gate", "Shows the table of results")], new Map(), cards);
+    expect(byDescription.candidates!.map((c) => c.symbol)).toEqual(["renderTable"]);
+    const [nothing] = planCoverage([planned("Zebra crossing")], new Map(), cards);
+    expect(nothing.candidates).toHaveLength(4);
+    expect(nothing.othersNotListed).toBeUndefined();
+    expect(nothing.reason).toBeUndefined();
+  });
+
+  it("leaves the cards of an element that names code as they were", () => {
+    const withCode = { ...planned("Plan landed signal"), locations: [{ file: "src/core/sibling-plans.ts" }] };
+    const [item] = planCoverage([withCode], new Map(), cards);
+    expect(item.candidates!.map((c) => c.symbol)).toEqual(["collectSiblingChangesets", "formatWarning"]);
+    expect(item.othersNotListed).toBeUndefined();
   });
 });
