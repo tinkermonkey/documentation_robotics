@@ -17091,6 +17091,44 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.consumed-apis-section
+  target: data-model.objectschema.consumed-api-check
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.consumed-apis-section
+  target: data-model.objectschema.grouped-consumed-api
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.consumed-apis-section
+  target: application.applicationfunction.consumed-apis-call
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.consumed-apis-section
+  target: application.applicationfunction.count-consumed-apis
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.consumed-apis-section
+  target: application.applicationfunction.group-consumed-apis
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.consumed-apis-section
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.consumed-apis-section
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.content-free-drift
   target: application.dataobject.layer
   predicate: accesses
@@ -17381,6 +17419,17 @@
 - source: application.applicationfunction.count-by-layer-and-type
   target: application.applicationservice.model-validate-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.count-consumed-apis
+  target: data-model.objectschema.consumed-api-check
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.count-consumed-apis
+  target: application.applicationfunction.group-consumed-apis
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.count-dropped-relationships
@@ -21402,6 +21451,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.find-api-client-candidates
+  target: application.applicationfunction.mask-comments-and-strings
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.find-api-client-candidates
   target: application.applicationfunction.read-api-description
   predicate: depends-on
   layer: application
@@ -23024,6 +23078,18 @@
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.group-consumed-apis
+  target: data-model.objectschema.consumed-api-finding
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.group-consumed-apis
+  target: data-model.objectschema.grouped-consumed-api
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.group-content-changes
   target: data-model.objectschema.content-change-group
@@ -38112,6 +38178,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.section-includer
+  target: application.applicationfunction.section-of-list
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.select-unplanned
   target: data-model.objectschema.changeset-adopt-unplanned-args
@@ -55195,6 +55266,36 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.an-env-read-in-a-comment-or-a-string-is-not-a-use-of-the-variable-2477-does-not-take-a-url-call-0e786844
+  target: application.applicationfunction.find-api-client-candidates
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-env-read-in-a-comment-or-a-string-is-not-a-use-of-the-variable-2477-skips-a-string-that-mentions-916384ad
+  target: application.applicationfunction.find-api-client-candidates
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-env-read-in-a-comment-or-a-string-is-not-a-use-of-the-variable-2477-skips-block-comments-over-30deaa4f
+  target: application.applicationfunction.find-api-client-candidates
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-env-read-in-a-comment-or-a-string-is-not-a-use-of-the-variable-2477-skips-the-doc-comment-above-63aba8c2
+  target: application.applicationfunction.find-api-client-candidates
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-env-read-in-a-comment-or-a-string-is-not-a-use-of-the-variable-2477-still-reads-a-real-read-in-1c6f1869
+  target: application.applicationfunction.find-api-client-candidates
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.an-index-that-holds-no-code-1345-a-run-that-finishes-done-but-joined-another-processs-says-the-b718403b
   target: application.applicationfunction.require-fresh-index
   predicate: tests
@@ -64717,6 +64818,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.check-consumed-apis-names-elements-by-dotted-id-and-reads-either-id-of-a-relationship-2422-an-6a47117e
+  target: application.applicationfunction.check-consumed-apis
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.check-consumed-apis-names-elements-by-dotted-id-and-reads-either-id-of-a-relationship-2422-counts-a-9ab5e252
+  target: application.applicationfunction.check-consumed-apis
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.check-consumed-apis-names-elements-by-dotted-id-and-reads-either-id-of-a-relationship-2422-names-an-65cec96f
+  target: application.applicationfunction.check-consumed-apis
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.check-consumed-apis-says-nothing-when-every-link-is-there-or-there-is-no-candidate
   target: application.applicationfunction.check-consumed-apis
   predicate: tests
@@ -72853,6 +72972,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-a-section-a-list-of-the-api-layer-has-is-f6cd6d45
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-limit-reduced-names-no-list-that-is-cc9b4e94
+  target: application.applicationfunction.limit-reduced
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-names-the-limit-asked-for-the-one-used-3180c00a
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-sections-gives-one-list-at-the-limit-81ba0ba4
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-verify-sizes-the-default-page-to-the-size-target-at-each-offset-and-the-pages-stay-c5f5d47c
   target: application.applicationfunction.write-index-meta
   predicate: tests
@@ -72938,6 +73081,42 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.codebase-verify-wording-d6-says-which-layers-it-checks-that-not-indexed-is-not-drift-and-that-no-87dac96f
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-a-layer-scoped-answer-with-a-small-limit-stays-1b1c3ef2
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-does-not-flag-a-client-the-model-already-links-to-an-304da410
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-is-counts-and-the-call-that-lists-them-within-a-2f0dd10b
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-is-not-read-when-layers-leaves-out-the-api-layer-and-3e8bece5
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-lists-the-findings-grouped-per-element-named-by-ab9d2d15
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-pages-the-grouped-findings-with-limit-and-offset-and-617f120e
   target: application.applicationservice.create-codebase-verify-handler
   predicate: tests
   layer: testing
@@ -82033,6 +82212,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.group-consumed-apis-and-count-consumed-apis-2056-counts-findings-groups-elements-and-kinds-over-0cc7f931
+  target: application.applicationfunction.count-consumed-apis
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.group-consumed-apis-and-count-consumed-apis-2056-folds-a-client-element-repeated-once-per-variable-ab57c340
+  target: application.applicationfunction.group-consumed-apis
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.group-content-changes-groups-changed-content-under-the-candidate-folder-else-its-own-folder-with-c922c81c
   target: application.applicationfunction.find-content-folders
   predicate: tests
@@ -84531,6 +84722,30 @@
   category: structural
 - source: testing.testcasesketch.mapping-loader-get-edge-mapping-should-return-mapping-for-known-edge-types
   target: application.applicationfunction.mapping-loader-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mask-comments-and-strings-ends-a-string-at-its-lines-end-so-a-stray-quote-in-a-regex-marks-only-62f9d475
+  target: application.applicationfunction.mask-comments-and-strings
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mask-comments-and-strings-marks-each-character-as-code-comment-or-string-literal
+  target: application.applicationfunction.mask-comments-and-strings
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mask-comments-and-strings-reads-a-template-literals-interpolation-as-code-and-an-escaped-quote-as-b42dea4f
+  target: application.applicationfunction.mask-comments-and-strings
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mask-comments-and-strings-reads-as-a-comment-in-python-ruby-and-shell-and-not-in-type-script-and-a-8937edde
+  target: application.applicationfunction.mask-comments-and-strings
   predicate: tests
   layer: testing
   targetLayer: application
