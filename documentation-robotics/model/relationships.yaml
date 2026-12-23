@@ -16558,6 +16558,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.compact-range-read
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.compact-run
   target: application.applicationfunction.drop-notes
   predicate: depends-on

@@ -1,0 +1,14 @@
+id: changeset-1798041536035-8nwl5dz0a
+name: 2509-as-built
+description: As-built record of the 2509/2521/2520 build, for changeset_verify against the plan.
+created: 2026-12-23T15:58:56.136Z
+modified: 2026-12-23T16:04:31.585Z
+status: recorded
+baseSnapshot: v2:sha256:faf273255969120ad4c14c7456ac1bf01063faa214fb2b85aa936bad08b046a8
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798040617590-9mvvogfp0
+scope:
+  since: 692f4d29
+  codeCommit: 30696b4d6a62c8f9ed13a9e0884f89a8cdbf0ee4

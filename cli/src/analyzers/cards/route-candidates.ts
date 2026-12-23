@@ -13,6 +13,8 @@
  * Pure: it reads the file list and source text it is given. `codebase_extract` supplies them.
  */
 import { routeKey } from "../../core/code-matcher.js";
+import { changedInRange } from "../code-changes.js";
+import type { LineRanges } from "../extraction-plan.js";
 import { INFRA_FILE, SOURCE_EXT, VENDOR_EXCLUDE } from "./build.js";
 import { TEST_PATH } from "./routes.js";
 import type { StoreSources } from "./store-candidates.js";
@@ -45,6 +47,13 @@ export interface RouteCandidateResult {
   byFile: Array<{ file: string; candidates: number }>;
   /** Changed source files that were too large or unreadable to scan. */
   notRead: string[];
+  /**
+   * Registrations in a changed file that sit on lines the range did not change (#2521): counted, not listed, and set only when the range's
+   * changed lines were read. They are in the code the range touched, but not in what it changed.
+   */
+  outsideChangedLines?: number;
+  /** The range's changed lines could not be read, so every registration in a changed file is listed whole, changed or not. */
+  changedLinesUnread?: true;
 }
 
 /**
@@ -53,16 +62,21 @@ export interface RouteCandidateResult {
  *   not the routes code only calls, which would hide a registration of the same verb and path
  * @param reachedFrom `<routeKey>@<file>` for each Route card the graph reaches from that file (a call
  *   or a registration it did not link to a handler): that line is already on the card, with its reach
+ * @param hunks the new-side lines the range changed in each file (#2521): with `changed`, only a registration on one of them is a
+ *   candidate, and the others are counted in `outsideChangedLines`. Without it, a range lists each changed file whole and says so
+ *   (`changedLinesUnread`)
  */
 export function findRouteCandidates(
   sources: StoreSources,
   changed: Iterable<string> | undefined,
   routeCards: ReadonlySet<string>,
-  reachedFrom: ReadonlySet<string> = new Set()
+  reachedFrom: ReadonlySet<string> = new Set(),
+  hunks?: ReadonlyMap<string, LineRanges>
 ): RouteCandidateResult {
   const wanted = changed ? new Set(changed) : undefined;
   const candidates: RouteCandidate[] = [];
   const notRead: string[] = [];
+  let outsideChangedLines = 0;
   for (const file of sources.files) {
     if (wanted && !wanted.has(file)) continue;
     if (!SOURCE_EXT.test(file) || VENDOR_EXCLUDE.test(file) || INFRA_FILE.test(file) || TEST_PATH.test(file)) continue;
@@ -72,6 +86,7 @@ export function findRouteCandidates(
       continue;
     }
     const lines = text.split("\n");
+    const changedLines = wanted && hunks ? hunks.get(file) : undefined;
     lines.forEach((raw, i) => {
       const trimmed = raw.trim();
       if (trimmed.startsWith("//") || trimmed.startsWith("/*") || trimmed.startsWith("#") || trimmed.startsWith("*")) return;
@@ -86,6 +101,10 @@ export function findRouteCandidates(
         if (onLine.has(`${method} ${path}`)) continue;
         onLine.add(`${method} ${path}`);
         if (key && (routeCards.has(key) || reachedFrom.has(`${key}@${file}`))) continue;
+        if (wanted && hunks && !changedInRange(changedLines, i + 1, i + 1)) {
+          outsideChangedLines++;
+          continue;
+        }
         candidates.push({
           file,
           line: i + 1,
@@ -101,5 +120,11 @@ export function findRouteCandidates(
   const perFile = new Map<string, number>();
   for (const c of candidates) perFile.set(c.file, (perFile.get(c.file) ?? 0) + 1);
   const byFile = [...perFile].map(([file, n]) => ({ file, candidates: n })).sort((a, b) => b.candidates - a.candidates || a.file.localeCompare(b.file));
-  return { candidates, byFile, notRead };
+  return {
+    candidates,
+    byFile,
+    notRead,
+    ...(wanted && hunks ? { outsideChangedLines } : {}),
+    ...(wanted && !hunks ? { changedLinesUnread: true as const } : {}),
+  };
 }

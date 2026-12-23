@@ -13,6 +13,7 @@ import { loadSpecCriteria } from "../../../src/analyzers/classifier/criteria.js"
 import { extractionConfigFrom, type ExtractionGraph } from "../../../src/analyzers/cards/extract.js";
 import { planElements, sameFileElements, type UndecidedCard } from "../../../src/analyzers/extraction-plan.js";
 import { cbmIgnored, rangeCoverage } from "../../../src/analyzers/range-coverage.js";
+import { compactRangeRead } from "../../../src/mcp/tools/codebase-extract.js";
 import { alternativesFrom, sharedUseOf } from "../../../src/analyzers/shared-use.js";
 import { tier0RulesFrom } from "../../../src/analyzers/tier0-rules.js";
 import { planCoverage } from "../../../src/analyzers/triage.js";
@@ -132,6 +133,34 @@ describe("the changed files a since run read no cards from (#2199)", () => {
     ]);
     expect(coverage.notCode).toEqual({ total: 1, files: ["README.md"] });
     expect(coverage.noGraphNodes!.note).toContain("Read their diffs yourself");
+  });
+
+  it("a compact answer keeps both totals whole, lists the first ten files with the files the model names first, and keeps the note on the flags (#2520)", () => {
+    const code = Array.from({ length: 60 }, (_, i) => `src/gen/f${String(i).padStart(2, "0")}.ts`);
+    const docs = Array.from({ length: 25 }, (_, i) => `docs/d${String(i).padStart(2, "0")}.md`);
+    const coverage = rangeCoverage({
+      rangeChanged: new Set([...code, ...docs]),
+      read: new Set(code),
+      graphFiles: new Set(),
+      asked: new Set(code),
+      isCode: (f) => f.endsWith(".ts"),
+      modelElements: new Map([["src/gen/f59.ts", 2]]),
+      cbmignored: new Set(),
+    })!;
+    const compact = compactRangeRead(coverage) as { noGraphNodes: Record<string, any>; notCode: Record<string, any> };
+    expect(compact.noGraphNodes.total).toBe(60);
+    expect(compact.noGraphNodes.files).toHaveLength(10);
+    expect(compact.noGraphNodes.files[0]).toEqual({ file: "src/gen/f59.ts", modelElements: 2 });
+    expect(compact.noGraphNodes.filesNotListed).toBe(50);
+    expect(compact.noGraphNodes.more).toContain('detail: "full"');
+    expect(compact.noGraphNodes.note).toContain("Read their diffs yourself");
+    expect(compact.notCode.total).toBe(25);
+    expect(compact.notCode.files).toHaveLength(10);
+    expect(compact.notCode.filesNotListed).toBe(15);
+    expect(compact.notCode.note).toBeUndefined();
+    // A short list is shown whole and says nothing is left out.
+    const small = compactRangeRead({ notCode: { total: 2, files: ["a.md", "b.md"] } }) as { notCode: Record<string, any> };
+    expect(small.notCode).toEqual({ total: 2, files: ["a.md", "b.md"] });
   });
 
   it("is absent when every changed file gave cards", () => {
