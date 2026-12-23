@@ -76659,6 +76659,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.dr-project-status-detail-or-sections-with-list-is-refused-in-the-clis-own-words-and-the-compact-466063c6
+  target: application.applicationservice.project-status-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.dr-project-status-is-listed-under-dr-help-and-has-its-own-help
   target: application.applicationservice.project-status-command
   predicate: tests
