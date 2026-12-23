@@ -91,6 +91,29 @@ describe("an empty plan names the extract check (#2516)", () => {
     });
   });
 
+  it("changeset_impact from chosen elements is about those elements, not the empty plan", async () => {
+    await withProject({ git: true }, async (rootPath) => {
+      await changesetCreateHandler({ name: "fix-only", rootPath });
+      const impact = parse(await changesetImpactHandler({ from: ["motivation.goal.anything"], rootPath }));
+      expect(impact.emptyPlan).toBeUndefined();
+    });
+  });
+
+  it("changeset_create does not call a changeset DrBot made a plan that stays empty", async () => {
+    await withProject({ git: true }, async (rootPath) => {
+      const before = process.env.DR_CHANGESET_ORIGIN;
+      process.env.DR_CHANGESET_ORIGIN = "chat";
+      try {
+        const created = parse(await changesetCreateHandler({ name: "chat-made", rootPath }));
+        expect(created.purpose).toBe("chat");
+        expect(created.emptyPlan).toBeUndefined();
+      } finally {
+        if (before === undefined) delete process.env.DR_CHANGESET_ORIGIN;
+        else process.env.DR_CHANGESET_ORIGIN = before;
+      }
+    });
+  });
+
   it("says nothing of the kind once the plan stages a change", async () => {
     await withProject({ git: true }, async (rootPath) => {
       await changesetCreateHandler({ name: "real-change", rootPath });

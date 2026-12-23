@@ -14,7 +14,7 @@ import { z } from "zod";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { resolveOrigin } from "../../core/changeset-review.js";
-import { emptyPlanNote } from "../../core/empty-plan.js";
+import { emptyPlanNote, isPlanPurpose } from "../../core/empty-plan.js";
 import { LANDED_PLAN_NEXT_STEP } from "../../core/changeset-write-refusal.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
@@ -86,8 +86,8 @@ export async function changesetCreateHandler(args: ChangesetCreateArgs): Promise
       ...(changeset.dependsOn?.length ? { dependsOn: changeset.dependsOn } : {}),
       active: activate,
       ...(previouslyActive && previouslyActive !== changeset.id ? { deactivated: previouslyActive } : {}),
-      // A plan with no model effect stays empty: the check for it is the extract at PR time (#2516).
-      ...(changeset.status === "staged" ? { emptyPlan: emptyPlanNote(model.rootPath, { staged: false, rootPath: args.rootPath }) } : {}),
+      // A plan with no model effect stays empty: the check for it is the extract at PR time (#2516). Not said of a changeset DrBot or an extraction made.
+      ...(changeset.status === "staged" && isPlanPurpose(changeset.purpose) ? { emptyPlan: emptyPlanNote(model.rootPath, { staged: false, rootPath: args.rootPath }) } : {}),
       ...siblingPlanFields(siblings, siblingMatches),
     });
   });
