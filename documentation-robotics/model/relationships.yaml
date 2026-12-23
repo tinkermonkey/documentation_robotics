@@ -27483,6 +27483,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.measure-drift
+  target: application.applicationfunction.drift-commits
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.measure-drift
   target: application.applicationfunction.plan-covered-files
   predicate: depends-on
   layer: application
