@@ -9,13 +9,18 @@
  * the analyzer's verify(), except for the default layers: this tool checks every layer with a
  * check, while `dr analyzer verify` without --layer checks only the API layer. Read-only.
  *
+ * `since` (a git ref), `files` (paths and globs) and `detail` read one PR's drift in one call (#2508, #2531): `since` marks
+ * the entries, links and rows the range's changed files touch (`in_range`), lists them first and counts the rest; `files`
+ * narrows the lists and counts what it left out (analyzers/verify-scope.ts). Both leave the statuses and summary whole, and say
+ * when `since` names a local branch behind its upstream (`sinceWarning`, analyzers/code-changes.ts).
+ *
  * It needs a usable index (codebase-shared.ts judgeIndex): when there is none, a run is in
  * flight, or source files changed in commits since the last one, it says so and points at
  * codebase_index. Uncommitted edits newer than the index give a warning, not a refusal.
  */
 
 import { z } from "zod";
-import { limitArgument, sectionsArgument } from "../argument-vocabulary.js";
+import { filesArgument, limitArgument, sectionsArgument, sinceArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { splitVerifyLayers, VERIFIABLE_LAYERS } from "../../analyzers/active-analyzer.js";
 import { apiLayerReport } from "../../analyzers/verify-engine.js";
@@ -33,7 +38,9 @@ import {
 } from "../../analyzers/consumed-api-check.js";
 import type { LayerVerifyEntry, LayerVerifyReport, VerifySummary } from "../../analyzers/types.js";
 import { PagedLists, type MultiListPage, type PageArgs } from "../../core/list-page.js";
-import { compactJson, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { compactJson, detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { codeChangesSince, sinceWarning } from "../../analyzers/code-changes.js";
+import { VerifyScope, verifyScopeBlocks } from "../../analyzers/verify-scope.js";
 import type { Model } from "../../core/model.js";
 import { codebaseVerifyInterpret } from "../../core/verify-interpret.js";
 import {
@@ -117,6 +124,18 @@ const inputSchema = {
     "Only these lists carry entries (default: every list): the others are counted in page.totals and left empty, so `limit` applies to the lists you asked for and fits the size budget with room. " +
       "A section is the same list of every layer asked for (testing's relationships.in_graph_only, and the api layer's, are both `relationships.in_graph_only`; narrow with layers). " +
       "consumedApis lists the consumed-API findings grouped per element; without it the answer holds only their counts."
+  ),
+  since: sinceArgument(
+    "A git ref (branch, tag or commit): marks (in_range: true) every entry, link and test-file row in a file the range since its merge base with HEAD changed or deleted (uncommitted edits included), " +
+      "lists those first and counts the rest per list under range, so a PR's drift is read in one call. The file is the grain: lines are not compared. Nothing is hidden or decided: statuses, coverage and summary stay over everything. " +
+      "A local branch behind its upstream (a main not pulled) widens the range to earlier work: the answer's sinceWarning says so and names the upstream (origin/main) to pass."
+  ),
+  files: filesArgument(
+    "A file, a folder or a glob from the codebase root (cli/src/mcp/, cli/src/**/*.ts; * stays in one folder), or a list: every list holds only the entries in matching files (a link when an end of it is in one), " +
+      "and filter counts what it left out per list. With since, the entries of these files in the range come first."
+  ),
+  detail: detailField().describe(
+    "With since: compact (the default) lists the in-range entries and counts the others (range.lists), full lists the others after them. It changes nothing without since. summary: true is the counts alone."
   ),
   offset: z
     .number()
@@ -324,45 +343,57 @@ type PagedLayer = Omit<LayerVerifyReport, "buckets"> & { buckets: Record<string,
  * are over the whole layer. One window applies to every list, so one call returns the next page of
  * each.
  */
-export function pageLayerReport(layer: LayerVerifyReport, args: PageArgs, include?: (name: string) => boolean): { layer: PagedLayer; pager: PagedLists } {
+export function pageLayerReport(
+  layer: LayerVerifyReport,
+  args: PageArgs,
+  include?: (name: string) => boolean,
+  scope?: VerifyScope
+): { layer: PagedLayer; pager: PagedLists } {
   const pager = new PagedLists(args, VERIFY_PAGE_SIZE, include);
+  // A list under `files` and `since` (analyzers/verify-scope.ts): narrowed, its in-range entries marked and first, the rest counted.
+  const entries = (name: string, list: LayerVerifyEntry[]): LayerVerifyEntry[] => (scope ? scope.list(`${layer.layer}.${name}`, list, (e) => e.files) : list);
+  const links = <L extends { source: string; target: string }>(name: string, list: L[]): L[] => (scope ? scope.list(`${layer.layer}.${name}`, list, (l) => scope.filesOfLink(l)) : list);
   // An entry whose symbol is its name (a test case's title) says it once: on a layer of thousands
   // that is a third of the page.
   const lean = (entries: LayerVerifyEntry[]) =>
     entries.map((e) => (e.symbol !== undefined && e.symbol === e.name ? (({ symbol: _symbol, ...rest }) => rest)(e) : e));
-  const inModelOnly = pager.list("in_model_only", layer.buckets.in_model_only);
+  const inModelOnly = pager.list("in_model_only", entries("in_model_only", layer.buckets.in_model_only));
   // A sketch the matcher offers rename candidates for is left out of the ready delete: it is probably renamed, not gone (#2057).
   const modelDelete = modelDeleteCallFor(inModelOnly.filter((e) => !(e as LayerVerifyEntry).renamed_to?.length));
   const buckets = {
-    matched: lean(pager.list("matched", layer.buckets.matched)),
-    in_graph_only: lean(pager.list("in_graph_only", layer.buckets.in_graph_only)),
+    matched: lean(pager.list("matched", entries("matched", layer.buckets.matched))),
+    in_graph_only: lean(pager.list("in_graph_only", entries("in_graph_only", layer.buckets.in_graph_only))),
     in_model_only: lean(inModelOnly),
-    not_indexed: lean(pager.list("not_indexed", layer.buckets.not_indexed)),
-    ...(layer.buckets.ignored ? { ignored: lean(pager.list("ignored", layer.buckets.ignored)) } : {}),
+    not_indexed: lean(pager.list("not_indexed", entries("not_indexed", layer.buckets.not_indexed))),
+    ...(layer.buckets.ignored ? { ignored: lean(pager.list("ignored", entries("ignored", layer.buckets.ignored))) } : {}),
   };
   // Suggestions are grouped by rule and kind, counted, with a sample: thousands of them hid the real differences (#2403).
+  // The scope reads the suggestions themselves, before they are grouped; suggested_to_check_total stays the layer's whole count.
+  const suggestedScoped = layer.buckets.suggested_to_check ? entries("suggested_to_check", layer.buckets.suggested_to_check) : undefined;
   const suggested = layer.buckets.suggested_to_check?.length
     ? {
-        suggested_to_check_groups: pager.list("suggested_to_check_groups", groupSuggestions(layer.buckets.suggested_to_check).map((g) => ({ ...g, sample: lean(g.sample) }))),
+        suggested_to_check_groups: pager.list("suggested_to_check_groups", groupSuggestions(suggestedScoped ?? []).map((g) => ({ ...g, sample: lean(g.sample) }))),
         suggested_to_check_total: layer.buckets.suggested_to_check.length,
         suggested_to_check_note:
           "Suggestions of one rule and kind are grouped and counted, with a sample. They are evidence for you to check in the code, not drift and not a gap; the relationship differences above are the ones to read first. codebase_extract has a card for each symbol.",
       }
     : undefined;
-  const notChecked = layer.not_checked?.map((group, i) => ({ ...group, ids: pager.list(`not_checked[${i}].ids`, group.ids) }));
+  const notChecked = layer.not_checked?.map((group, i) => ({ ...group, ids: pager.list(`not_checked[${i}].ids`, scope ? scope.list(`${layer.layer}.not_checked[${i}].ids`, group.ids, (id) => scope.filesOfId(id)) : group.ids) }));
   const relationships = layer.relationships
     ? {
-        matched: pager.list("relationships.matched", layer.relationships.matched),
-        in_graph_only: pager.list("relationships.in_graph_only", layer.relationships.in_graph_only),
-        tests_to_check: pager.list("relationships.tests_to_check", layer.relationships.tests_to_check),
-        ...(layer.relationships.inferred_to_check ? { inferred_to_check: pager.list("relationships.inferred_to_check", layer.relationships.inferred_to_check) } : {}),
+        matched: pager.list("relationships.matched", links("relationships.matched", layer.relationships.matched)),
+        in_graph_only: pager.list("relationships.in_graph_only", links("relationships.in_graph_only", layer.relationships.in_graph_only)),
+        tests_to_check: pager.list("relationships.tests_to_check", links("relationships.tests_to_check", layer.relationships.tests_to_check)),
+        ...(layer.relationships.inferred_to_check
+          ? { inferred_to_check: pager.list("relationships.inferred_to_check", links("relationships.inferred_to_check", layer.relationships.inferred_to_check)) }
+          : {}),
       }
     : undefined;
   const fileRows = testFileTable(layer);
   const testFiles = fileRows
     ? {
         ...testFileSummary(fileRows),
-        groups: pager.list("test_files", fileRows).map(compactRow),
+        groups: pager.list("test_files", scope ? scope.list(`${layer.layer}.test_files`, fileRows, (r) => [r.file]) : fileRows).map(compactRow),
         note: "Per test file, most left to read first, a zero count left out; counts over the lists above, which stay whole. Evidence, not a decision.",
       }
     : undefined;
@@ -415,6 +446,24 @@ export function summaryOf(result: Record<string, any>): Record<string, unknown> 
     ...(acceptedGaps ? { acceptedGaps: { contradictedCount: acceptedGaps.contradicted.length, note: acceptedGaps.note } } : {}),
     more: "This is the summary: page.totals gives every list's true length. For entries call codebase_verify again without summary, with layers: [one layer] and limit.",
   };
+}
+
+/**
+ * The files each model element is sourced to, by its id and its path: how a link's two ends and a not-checked id are placed
+ * in a file when `since` or `files` is asked (the entries of a list carry their own files).
+ */
+async function elementFiles(model: Model): Promise<Map<string, string[]>> {
+  const files = new Map<string, string[]>();
+  for (const layerName of model.getLayerNames()) {
+    const layer = await model.getLayer(layerName);
+    for (const e of layer?.listElements() ?? []) {
+      const sourced = [...new Set((e.source_reference?.locations ?? []).map((l: { file: string }) => l.file))];
+      if (sourced.length === 0) continue;
+      files.set(e.id, sourced);
+      if (e.path) files.set(e.path, sourced);
+    }
+  }
+  return files;
 }
 
 /**
@@ -529,6 +578,10 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
       const backend = await deps.getAnalyzer(analyzer);
       if (!backend) throw analyzerNotFoundError(analyzer);
 
+      // `since`: the files the range changed, read as codebase_extract reads them (and the same warning for a base that is behind).
+      const changes = args.since ? await (deps.codeChanges ?? codeChangesSince)(codebaseRoot, args.since) : undefined;
+      const staleBase = changes ? sinceWarning(changes) : undefined;
+
       const report = await backend.verify(projectRoot, {
         layers: verifiable,
         changesetAware: true,
@@ -547,6 +600,15 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
       const consumedRead = verifiable.includes("api") || consumedListed;
       const consumedCheck = consumedRead ? await consumedApisOf(model, (deps.codebaseFiles ?? readCodebaseFiles)(codebaseRoot)) : undefined;
       const include = sectionIncluder(args.sections);
+      // `files` and `since` order and count the lists (analyzers/verify-scope.ts); links and not-checked ids are placed by their elements' files.
+      const scope = new VerifyScope({
+        ...(args.files !== undefined ? { files: args.files } : {}),
+        ...(changes && args.since
+          ? { range: { since: args.since, base: changes.base, changed: changes.changed, deleted: new Set([...changes.deleted.keys()]) } }
+          : {}),
+        compact: args.detail !== "full",
+        idFiles: args.files !== undefined || changes ? await elementFiles(model) : undefined,
+      });
       const suggestionDrift = await suggestionDriftFor(projectRoot, analyzer, args.limit ? { limit: args.limit } : {});
       const apiVerified = verifiable.includes("api") && !failed.has("api");
       // Each layer's result first: in step, drifted, or not checked. A layer whose check failed,
@@ -555,18 +617,26 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
       const layers = report.layers ?? (apiVerified ? [apiLayerReport(report)] : []);
       // Every list is a page (limit, offset); what is not whole is named, with the call for the rest.
       const pageAt = (pageArgs: PageArgs) => {
-        const paged = layers.map((l) => pageLayerReport(l, pageArgs, include));
+        const paged = layers.map((l) => pageLayerReport(l, pageArgs, include, scope));
         const top = new PagedLists(pageArgs, VERIFY_PAGE_SIZE, include);
         // The top-level buckets are the API layer's lists, on the same page.
+        const route = <T extends { source_file: string }>(name: string, list: T[]): T[] => (scope.active ? scope.list(`api.${name}`, list, (e) => [e.source_file]) : list);
+        // An ignored route is named file#METHOD /path; an ignored element is placed by the element's own files.
+        const ignoredFiles = (e: { id: string }) => (e.id.includes("#") ? [e.id.slice(0, e.id.indexOf("#"))] : scope.filesOfId(e.id));
         const buckets = {
           ...report.buckets,
-          matched: top.list("matched", report.buckets.matched),
-          in_graph_only: top.list("in_graph_only", report.buckets.in_graph_only),
-          in_model_only: top.list("in_model_only", report.buckets.in_model_only),
-          ignored: top.list("ignored", report.buckets.ignored),
-          ...(report.buckets.not_indexed ? { not_indexed: top.list("not_indexed", report.buckets.not_indexed) } : {}),
+          matched: top.list("matched", route("matched", report.buckets.matched)),
+          in_graph_only: top.list("in_graph_only", route("in_graph_only", report.buckets.in_graph_only)),
+          in_model_only: top.list("in_model_only", route("in_model_only", report.buckets.in_model_only)),
+          ignored: top.list("ignored", scope.active ? scope.list("api.ignored", report.buckets.ignored, ignoredFiles) : report.buckets.ignored),
+          ...(report.buckets.not_indexed ? { not_indexed: top.list("not_indexed", route("not_indexed", report.buckets.not_indexed)) } : {}),
           ...(report.buckets.not_checked
-            ? { not_checked: report.buckets.not_checked.map((group, i) => ({ ...group, ids: top.list(`not_checked[${i}].ids`, group.ids) })) }
+            ? {
+                not_checked: report.buckets.not_checked.map((group, i) => ({
+                  ...group,
+                  ids: top.list(`not_checked[${i}].ids`, scope.active ? scope.list(`api.not_checked[${i}].ids`, group.ids, (id) => scope.filesOfId(id)) : group.ids),
+                })),
+              }
             : {}),
         };
         return { paged, top, buckets };
@@ -640,6 +710,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
         ];
         return {
           status,
+          ...(staleBase ? { sinceWarning: staleBase } : {}),
           page: pageInfo,
           ...(more ? { more } : {}),
           ...rest,
@@ -650,6 +721,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
           ...(apiDelete ? { model_delete: apiDelete } : {}),
           ...(apiReject ? { reject_call: apiReject } : {}),
           ...(hints.length > 0 ? { hints } : {}),
+          ...(scope.active ? verifyScopeBlocks(scope, `codebase_verify ${JSON.stringify({ since: args.since, ...(args.layers ? { layers: args.layers } : {}), detail: "full" })}`) : {}),
           // The layers compared with the code: not one whose check failed, and not one whose check
           // ran and could compare nothing (status not_checked).
           ...(report.layers_verified
@@ -742,7 +814,7 @@ export const codebaseVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "elements (system software sourced to a dependency manifest against what it lists); test cases and their tests " +
     "relationships against the testing layer. layers (default all of api, data-store, technology, testing) picks which. " +
     "Every answer carries `interpret`: what each list is, where it came from (a symbol a Tier 0 rule suggests is an element is under suggested_to_check, with suggested_by naming the rule: never a gap or drift), that the judgement is yours, and how to start. " +
-    "consumedApis (when present) counts where the model leaves an API the code calls unlinked: a client the model lacks, a client element that reaches no operation or external component, an operation of an API description the code holds that nothing reaches: leads, never drift. It carries the counts and the call that lists them; sections: [\"consumedApis\"] lists the findings grouped per element (named by dotted id), each with what to check, paged with limit and offset. It is read only when layers includes api (or sections names it). sections: [...] gives entries for only the lists named (the others stay counted in page.totals): one list at the limit you ask for. suggestionDrift compares what the cascade suggested for each symbol at the last two full `dr analyzer classify` runs (state: compared, with the symbols whose suggestion moved, new and gone, and basis: what differs besides the code), or not_checked with why: a lead to read in the code, never drift or a gap, and not_checked never means no drift. "+
+    "consumedApis (when present) counts where the model leaves an API the code calls unlinked: a client the model lacks, a client element that reaches no operation or external component, an operation of an API description the code holds that nothing reaches: leads, never drift. It carries the counts and the call that lists them; sections: [\"consumedApis\"] lists the findings grouped per element (named by dotted id), each with what to check, paged with limit and offset. It is read only when layers includes api (or sections names it). sections: [...] gives entries for only the lists named (the others stay counted in page.totals): one list at the limit you ask for. since (a git ref) and files (paths or globs) read one PR's drift in one call: since marks (in_range: true) the entries, links and test-file rows in files the range changed or deleted, lists them first and counts the rest per list under range (detail: compact, the default with since, lists only the in-range ones; full lists the others after them), and files narrows every list to matching files and counts what it left out under filter; statuses, coverage and summary stay over everything, and nothing is decided for you. A since that names a local branch behind its upstream says so in sinceWarning, with the since to pass. suggestionDrift compares what the cascade suggested for each symbol at the last two full `dr analyzer classify` runs (state: compared, with the symbols whose suggestion moved, new and gone, and basis: what differs besides the code), or not_checked with why: a lead to read in the code, never drift or a gap, and not_checked never means no drift. "+
     "The comparison is evidence, not a verdict: you read the code behind what it lists, and what it can't see or confirm is yours to check, never counted as drift. " +
     "The top-level summary is the sum of the verified layers' own summaries (each layer's is under layers). The testing layer carries test_files: one row per test file with how many of its tests the model ties to a sketch and what is left to read there (sections: [\"test_files\"] lists the rows; the summary answer keeps their counts). " +
     "reject_call (with routes in the code only) is the codebase_extract reject call for the routes on the page, each named file#METHOD /path: write each reason, drop the routes you model, send it. A route in a test file is listed like any other: nothing leaves the list until you record it. " +

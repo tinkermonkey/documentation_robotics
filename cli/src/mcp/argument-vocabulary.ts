@@ -4,7 +4,7 @@
  * shape for a refusal to name.
  *
  * - A **fragment** builds the schema of a canonical argument (`changesetArgument`, `elementIdArgument`,
- *   `baseArgument`, `sectionsArgument`, `limitArgument`; `detailField` in tools/shared.ts). Every tool
+ *   `baseArgument`, `sectionsArgument`, `limitArgument`, `sinceArgument`, `filesArgument`; `detailField` in tools/shared.ts). Every tool
  *   that takes the concept builds its argument from the fragment, and the fragment records the schema
  *   (`vocabularyArgumentOf`), so a contract test can check each tool's argument is the shared one.
  * - A **concept** lists the names one argument goes by (`ARGUMENT_CONCEPTS`), canonical first. A tool
@@ -16,7 +16,7 @@
 import { z } from "zod";
 
 /** The canonical arguments: one name and one shape across the tools that take them (#2171). */
-export const VOCABULARY_ARGUMENTS = ["changeset", "id", "base", "detail", "sections", "limit"] as const;
+export const VOCABULARY_ARGUMENTS = ["changeset", "id", "base", "detail", "sections", "limit", "since", "files"] as const;
 export type VocabularyArgument = (typeof VOCABULARY_ARGUMENTS)[number];
 
 /** Which canonical argument a schema was built as. A registry, so it is not sent in tools/list. */
@@ -63,6 +63,10 @@ export const ARGUMENT_CONCEPTS: Record<VocabularyArgument, { names: readonly str
   detail: { names: ["detail", "detailLevel", "verbosity"] },
   sections: { names: ["sections", "section"], read: (value) => (typeof value === "string" ? [value] : value) },
   limit: { names: ["limit", "pageSize", "maxResults", "max"] },
+  // A git ref (codebase_extract, codebase_verify). changeset_brief's own `since` is a brief's revision, not this one.
+  since: { names: ["since"] },
+  // A path, folder or glob from the codebase root. codebase_extract's own `files` narrows a re-run and is not this one.
+  files: { names: ["files"] },
 };
 
 /** The concept a name belongs to, or undefined. */
@@ -110,7 +114,7 @@ export function baseArgument(description: string) {
     error: (issue) =>
       issue.code === "invalid_type"
         ? "base is true or false: true reads the committed model only, not the active changeset's view. " +
-          "A git ref goes in since (codebase_extract), or in changeset_merge's base for a merge base."
+          "A git ref goes in since (codebase_extract, codebase_verify), or in changeset_merge's base for a merge base."
         : undefined,
   });
   return sharedArgument("base", flag.optional().describe(description));
@@ -145,6 +149,23 @@ export function limitArgument(description: string) {
 /** `limit` where 0 is a size too: count the entries and list none (a batch's items that need attention). */
 export function countLimitArgument(description: string) {
   return sharedArgument("limit", z.number().int().min(0).optional().describe(description));
+}
+
+/**
+ * `since`: a git ref (branch, tag or commit) naming where a range starts: the files changed since its merge base with HEAD, plus
+ * uncommitted ones (analyzers/code-changes.ts). A local branch behind its upstream is read as asked and the answer's `sinceWarning`
+ * names the upstream to pass. Not a revision of a changeset (changeset_brief's own `since`).
+ */
+export function sinceArgument(description: string) {
+  return sharedArgument("since", z.string().min(1).optional().describe(description));
+}
+
+/**
+ * `files`: a file, a folder or a glob from the codebase root (`cli/src/mcp/`, `cli/src/**\/*.ts`; `*` stays in one folder), or a list of
+ * them, that an answer is narrowed to. Matched as codebase_extract's `files` conditions are (analyzers/project-rules.ts filesMatcher).
+ */
+export function filesArgument(description: string) {
+  return sharedArgument("files", z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe(description));
 }
 
 // ---------------------------------------------------------------------------------------------------
