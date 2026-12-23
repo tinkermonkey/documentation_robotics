@@ -991,7 +991,7 @@ describe("paged listings: a limit is a page size, never a cut-off", () => {
           counts.set(layer.layer, layer.count);
           ids.push(...layer.elements.map((e: any) => e.path));
         }
-        if (part.page.nextOffset !== undefined) expect(part.more).toContain(`offset: ${part.page.nextOffset}`);
+        if (part.page.nextOffset !== undefined) expect(part.more).toContain(`"offset":${part.page.nextOffset}`);
         offset = part.page.nextOffset;
         pages++;
       }

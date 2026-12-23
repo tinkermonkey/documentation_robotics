@@ -22,16 +22,6 @@ export const COMPACT_BUDGET_BYTES = 15 * 1024;
  * call comes in under budget fails the test, so the list only shrinks.
  */
 export const OVER_BUDGET: Record<string, { issue: number; why: string }> = {
-  // 1.8 MB: the whole markdown export is in the answer.
-  model_export: {
-    issue: 2539,
-    why: "returns the export inline, not as a file or pages"
-  },
-  // 54 KB: inOtherCheckouts and changesets list all 120 sibling plans, though two pairs overlap.
-  changeset_overlaps: {
-    issue: 2540,
-    why: "lists every sibling plan whole by default"
-  },
   // 40 KB: sections pages aim at SECTIONS_TARGET_BYTES whatever the detail.
   "changeset_brief changes (compact)": {
     issue: 2541,
@@ -46,11 +36,6 @@ export const OVER_BUDGET: Record<string, { issue: number; why: string }> = {
   "codebase_extract view (compact)": {
     issue: 2542,
     why: "lists the undecided cards whole"
-  },
-  // 22 KB: 150 entries a page, by count.
-  "model_list (compact)": {
-    issue: 2543,
-    why: "the compact page is a count, not a size"
   }
 };
 

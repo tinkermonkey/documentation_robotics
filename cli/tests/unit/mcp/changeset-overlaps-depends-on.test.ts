@@ -147,7 +147,7 @@ describe("changeset_overlaps (#1209)", () => {
     const page = parse(await changesetOverlapsHandler({ limit: 1, rootPath }));
     expect(page.page).toMatchObject({ total: 2, returned: 1, offset: 0, nextOffset: 1 });
     expect(page.counts.total).toBe(2);
-    expect(page.more).toContain("offset: 1");
+    expect(page.more).toContain(`changeset_overlaps ${JSON.stringify({ limit: 1, rootPath, offset: 1 })}`);
   });
 
   it("agrees when two changesets stage the same thing, and never merges anything", async () => {

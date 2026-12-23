@@ -28,14 +28,14 @@ import {
 import { describeDrift } from "../../core/changeset-base-index.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { milestoneLabel, milestoneScope, scopeViewOfGraph } from "../../core/milestone-scope.js";
-import { computeChangesetOverlaps } from "../../core/changeset-overlaps.js";
+import { computeChangesetOverlaps, plansInOverlaps, type ChangesetOverlap } from "../../core/changeset-overlaps.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import type { SiblingPlan } from "../../core/checkout-types.js";
 import { RECORD_PURPOSES } from "../../core/sibling-plans.js";
 import { collectSiblingChangesets, findSiblingPlan, type SiblingChangesets } from "./sibling-plans.js";
 import type { Changeset } from "../../core/changeset.js";
 import { reviewForAgent } from "../../core/changeset-review.js";
-import { nextPageCall } from "../../core/paging.js";
+import { COMPACT_ANSWER_BYTES, nextPageCall, pageOf, pageWithinBytes } from "../../core/paging.js";
 import { emptyPlanFields } from "../../core/empty-plan.js";
 import { detailField, compactJson, jsonResult, loadModel, rootPathSchema, runTool, writeLockRoot, type McpToolDefinition } from "./shared.js";
 import { elementCard, graphConnections } from "./element-card.js";
@@ -572,10 +572,27 @@ const overlapsInputSchema = {
     .min(2)
     .optional()
     .describe("Staged changesets (IDs or names) to compare with each other, in the order to consider them: this checkout's, or plans staged in the project's other checkouts (worktrees). Default: every staged plan in this checkout and the other checkouts."),
-  limit: limitArgument("How many overlaps to list (default all), conflicts first. A page size: counts are whole."),
+  detail: detailField().describe(
+    "compact (default): the overlaps and the plans they involve (those that overlap another or depend on one), a page of at most 15 KB; " +
+      "the plans that overlap nothing are counted, with the calls that list them. full: every compared plan listed " +
+      "(changesets, suggestedOrder, inOtherCheckouts, leftOut) and every overlap, all on one page unless limit says otherwise (large with many plans)."
+  ),
+  limit: limitArgument(
+    "How many overlaps to list, conflicts first (default: as many as keep a compact answer within 15 KB, all of them with detail full). " +
+      "A page size: counts are whole."
+  ),
   offset: z.number().int().min(0).optional().describe("Where in the list to start; pass page.nextOffset to go on."),
   rootPath: rootPathSchema,
 };
+
+/** What an overlap weighs in the answer as it is written: its lines, indented under `overlaps`, and the comma. */
+function listedOverlapBytes(overlap: ChangesetOverlap): number {
+  const lines = compactJson(overlap).split("\n");
+  return lines.reduce((sum, line) => sum + Buffer.byteLength(line, "utf-8") + 5, 0) + 1;
+}
+
+/** Plans already landed in other checkouts that a compact answer names; the rest are counted (detail full lists all). */
+const LEFT_OUT_LISTED = 10;
 
 export type ChangesetOverlapsArgs = z.infer<z.ZodObject<typeof overlapsInputSchema>>;
 
@@ -720,11 +737,34 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
         }
       }
     }
+    // The compact answer is about the plans that meet something: the others are counted (#2540). Plans the
+    // caller named are all listed (it chose them), and so is everything with detail full.
+    const full = args.detail === "full" || named.length > 0;
+    const report = computeChangesetOverlaps(loaded);
+    const involved = full ? undefined : plansInOverlaps(report);
+    const listed = (name: string) => !involved || involved.has(name);
+    const unlisted = full ? 0 : report.changesets.filter((c) => !listed(c.name)).length;
+    const landedNotListed = full ? 0 : Math.max(0, leftOut.length - LEFT_OUT_LISTED);
     const siblingFields = {
-      ...(elsewhere.length > 0 ? { inOtherCheckouts: elsewhere } : {}),
-      ...(leftOut.length > 0 ? { leftOut } : {}),
+      ...(elsewhere.some((p) => listed(p.name)) ? { inOtherCheckouts: elsewhere.filter((p) => listed(p.name)) } : {}),
+      ...(leftOut.length > 0 ? { leftOut: full ? leftOut : leftOut.slice(0, LEFT_OUT_LISTED) } : {}),
       ...(notes.length > 0 ? { siblingPlansNotRead: notes } : {})
     };
+    const unlistedPlans =
+      unlisted > 0 || landedNotListed > 0
+        ? {
+            plansNotListed: {
+              compared: report.changesets.length,
+              notListed: unlisted,
+              ...(landedNotListed > 0 ? { leftOutNotListed: landedNotListed } : {}),
+              more:
+                `${unlisted} of the ${report.changesets.length} compared plans overlap nothing and depend on nothing, so they are counted here, not listed` +
+                `${landedNotListed > 0 ? `; ${landedNotListed} more already-landed plans in other checkouts were left out (leftOut names ${LEFT_OUT_LISTED})` : ""}. ` +
+                `changeset_overlaps ${JSON.stringify({ ...(args.rootPath ? { rootPath: args.rootPath } : {}), detail: "full" })} lists every one of them; ` +
+                `project_status ${JSON.stringify({ ...(args.rootPath ? { rootPath: args.rootPath } : {}), list: "siblingPlans" })} pages the plans in the other checkouts and changeset_list the ones here.`
+            }
+          }
+        : {};
     if (loaded.length < 2) {
       return jsonResult({
         changesets: loaded.map((c) => ({ id: c.id, name: c.name })),
@@ -732,31 +772,41 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
           loaded.length === 1
             ? `Only '${loaded[0].name}' is staged: nothing to compare it with.`
             : "No changesets are staged.",
-        ...siblingFields
+        ...siblingFields,
+        ...unlistedPlans
       });
     }
-    const report = computeChangesetOverlaps(loaded, { limit: args.limit, offset: args.offset });
-    const offset = args.offset ?? 0;
-    const returned = report.overlaps.length;
-    const total = report.counts.total;
-    const nextOffset = offset + returned < total ? offset + returned : undefined;
+    const overlaps = report.overlaps;
+    const shown = {
+      ...report,
+      changesets: report.changesets.filter((c) => listed(c.name)),
+      suggestedOrder: report.suggestedOrder.filter(listed),
+      ...(unlisted > 0 && report.suggestedOrder.some(listed) ? { suggestedOrderNote: `suggestedOrder holds the ${report.suggestedOrder.filter(listed).length} plans listed, the ones with an order to keep: the other ${unlisted} land in any order.` } : {})
+    };
+    const next =
+      report.counts.bySeverity.conflict > 0
+        ? "Conflicts are changes that cannot both land as they are. Nothing is merged for you: decide each (combined shows what one change would carry), restage it in one changeset, unstage it from the other, then land in suggestedOrder."
+        : shown.suggestedOrder.length > 0
+          ? "Land them with changeset_commit and changesets: [...] in suggestedOrder."
+          : "No plan overlaps or depends on another: land them with changeset_commit in any order (changesets: [...] lands several in the order you give).";
+    // The overlaps on the page: all of them with detail full (or a limit), else as many as keep the answer within the
+    // compact budget once what is around them is counted.
+    const around = Buffer.byteLength(compactJson({ ...shown, overlaps: [], ...siblingFields, ...unlistedPlans, next, page: {}, more: "x".repeat(400) }), "utf-8");
+    const { items, page } = full
+      ? pageOf(overlaps, { limit: args.limit, offset: args.offset }, Math.max(1, overlaps.length))
+      : pageWithinBytes(overlaps, { limit: args.limit, offset: args.offset }, COMPACT_ANSWER_BYTES - around, (o: ChangesetOverlap) => listedOverlapBytes(o));
+    const callArgs = { ...(args.changesets ? { changesets: args.changesets } : {}), ...(args.detail ? { detail: args.detail } : {}), ...(args.limit ? { limit: args.limit } : {}), ...(args.rootPath ? { rootPath: args.rootPath } : {}) };
     return jsonResult(
       {
-        ...report,
+        ...shown,
+        overlaps: items,
         ...siblingFields,
-        page: {
-          total,
-          returned,
-          offset,
-          ...(nextOffset !== undefined ? { nextOffset } : {})
-        },
-        ...(nextOffset !== undefined
-          ? { more: `${returned} of ${total} overlaps listed: changeset_overlaps with offset: ${nextOffset}${args.limit ? `, limit: ${args.limit}` : ""} lists the rest.` }
+        ...unlistedPlans,
+        page,
+        ...(page.nextOffset !== undefined
+          ? { more: `${page.returned} of ${page.total} overlaps listed: ${nextPageCall("changeset_overlaps", callArgs, page.nextOffset)} lists the next page.` }
           : {}),
-        next:
-          report.counts.bySeverity.conflict > 0
-            ? "Conflicts are changes that cannot both land as they are. Nothing is merged for you: decide each (combined shows what one change would carry), restage it in one changeset, unstage it from the other, then land in suggestedOrder."
-            : "Land them with changeset_commit and changesets: [...] in suggestedOrder.",
+        next,
       },
       { compact: true }
     );
@@ -773,7 +823,10 @@ export const changesetOverlapsTool: McpToolDefinition<typeof overlapsInputSchema
     "replace each other's text: those are conflicts, with a combined entry saying which fields each changed and what one " +
     "update carrying both would need. Each overlap has a severity (conflict: cannot both land as they are; ordered; " +
     "agrees; info). It suggests a landing order (dependsOn, an element's adder before what links to it, a delete last). " +
-    "It never merges anything: the agent decides. The counts are whole; limit and offset page the list, conflicts first. " +
+    "It never merges anything: the agent decides. The counts are whole; limit and offset page the list, conflicts first, " +
+    "and by default a page is as many overlaps as keep the answer within 15 KB, each page naming the call for the next. " +
+    "The answer lists the plans that overlap another or depend on one; the others are counted (plansNotListed) with the calls that list them, " +
+    "and detail: \"full\" lists every compared plan. " +
     "Default: every staged plan here and in the project's other checkouts (the plans changeset_create counts as siblingPlans and project_status lists with list: \"siblingPlans\", landed ones left out and listed); changesets names some, by id or name, from any checkout (inOtherCheckouts says where each lives).",
   inputSchema: overlapsInputSchema,
   handler: changesetOverlapsHandler,
