@@ -1,0 +1,12 @@
+id: changeset-1798042165582-fer76qqtq
+name: 2509-as-built-2
+description: "Verify PR 2530 after the review fixes: the code behind the cards is test code for the compact scope lists and the changed-files read; the plan already landed."
+created: 2026-12-23T16:09:25.653Z
+status: staged
+baseSnapshot: v2:sha256:a3fcf42f054a9ebb639bd23be7eb4171a3cb0848e0de3ea9fa87347d384feab2
+origin:
+  kind: extract
+purpose: verification
+scope:
+  since: c5dd3392
+  codeCommit: ffedf2064b87aeb4ac5c539ab320d36d4ded029c
