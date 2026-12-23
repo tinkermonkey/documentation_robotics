@@ -24,6 +24,7 @@ import { limitArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { pageOf, type ListPage } from "../../core/list-page.js";
 import { ArchitectureRequest, LOUVAIN_ASPECT, SYSTEM_STRUCTURE_ASPECT } from "../../analyzers/cards/clusters.js";
+import { TEST_CASE_LABEL, TEST_SUITE_LABEL } from "../../analyzers/cards/test-cases.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { analyzerNotFoundError, canonicalRoots, defaultCodebaseToolDeps, requireFreshIndex, type CodebaseToolDeps } from "./codebase-shared.js";
@@ -46,6 +47,33 @@ const VIEWS = ["schema", "components", "clusters"] as const;
 
 const LABELS_QUERY = "MATCH (n) RETURN labels(n) AS label, count(*) AS n";
 const EDGES_QUERY = "MATCH ()-[r]->() RETURN type(r) AS edge, count(*) AS n";
+
+/**
+ * DR's own card labels: extraction and verification read them from the text of the test files
+ * (an `it` / `test` call is a TestCase, a `describe` a TestSuite), so the graph has no node for them.
+ */
+const CARD_ONLY_LABELS = [TEST_CASE_LABEL, TEST_SUITE_LABEL] as const;
+
+/** The graph's own record of a JavaScript or TypeScript test file: a Module the analyzer marks `is_test` (#2451). */
+export const TEST_FILES_QUERY = "MATCH (m:Module) WHERE m.is_test = 'true' RETURN m.file_path AS file";
+
+/** The label the query matches on a node pattern, `(t:TestCase)` or `[:TestCase]`, for each card-only label it names. */
+const CARD_LABEL_IN_QUERY = new RegExp(`:\\s*\`?(${CARD_ONLY_LABELS.join("|")})\\b`, "g");
+
+/**
+ * What to tell the agent when a query names a label that is a card, not a graph label, and found
+ * nothing: where the graph does hold the test files, and that the cards come from reading them.
+ * Evidence to read, not a rule (#2451).
+ */
+export function cardLabelNote(cypher: string): string | undefined {
+  const named = [...new Set([...cypher.matchAll(CARD_LABEL_IN_QUERY)].map((m) => m[1]))];
+  if (named.length === 0) return undefined;
+  return (
+    `${named.join(" and ")} ${named.length > 1 ? "are" : "is"} not a label in the graph: codebase_extract and codebase_verify make ` +
+    `${TEST_CASE_LABEL} and ${TEST_SUITE_LABEL} cards by reading the it()/test() and describe() calls in the test files, so a query can't count them. ` +
+    `The graph holds the test files: ${TEST_FILES_QUERY}. Read those files for their cases, or ask codebase_extract for the cards.`
+  );
+}
 
 const inputSchema = {
   cypher: z
@@ -179,7 +207,11 @@ export function createCodebaseQueryHandler(deps: CodebaseToolDeps = defaultCodeb
         const { columns, rows } = asQueryResult(await backend.query(projectRoot, args.cypher, { codebaseRoot }));
         const { items, page, byteLimited } = pageWithinBudget(rows, paging, byteBudget);
         const more = moreSentence(page, byteLimited);
-        return jsonResult({ analyzer, query: args.cypher, columns, rows: items, page, ...(more ? { more } : {}), ...(warning ? { warning } : {}), evidence: EVIDENCE }, { compact: true });
+        const note = rows.length === 0 ? cardLabelNote(args.cypher) : undefined;
+        return jsonResult(
+          { analyzer, query: args.cypher, columns, rows: items, page, ...(more ? { more } : {}), ...(note ? { note } : {}), ...(warning ? { warning } : {}), evidence: EVIDENCE },
+          { compact: true }
+        );
       }
 
       if (args.view === "schema") {
@@ -195,6 +227,7 @@ export function createCodebaseQueryHandler(deps: CodebaseToolDeps = defaultCodeb
             node_labels: { columns: ["label", "count"], rows: nodeLabels, total: nodeLabels.length },
             edge_types: { columns: ["edge", "count"], rows: edgeTypes, total: edgeTypes.length },
             next: "Query a label with cypher, for example MATCH (n:Route) RETURN n.name AS name, n.file_path AS file. Node properties include name, qualified_name and file_path.",
+            card_labels: `${CARD_ONLY_LABELS.join(" and ")} are not graph labels: they are the cards codebase_extract and codebase_verify make from the test files' it() / describe() calls. The graph holds the files: ${TEST_FILES_QUERY}.`,
             ...(warning ? { warning } : {}),
             evidence: EVIDENCE,
           },
@@ -279,6 +312,7 @@ export const codebaseQueryTool: McpToolDefinition<typeof inputSchema> = {
     "files that import files: MATCH (a)-[:IMPORTS]->(b) RETURN DISTINCT a.file_path AS src, b.file_path AS dst; counts: MATCH (r:Route) RETURN count(*) AS n; " +
     "callers: MATCH (a)-[:CALLS]->(b) WHERE b.name = 'x' RETURN a.qualified_name AS caller, a.file_path AS file). " +
     "view: schema (the labels and edge types the graph holds, with counts: start here when unsure what to ask), components (component candidates) or clusters (call-graph communities). " +
+    `${CARD_ONLY_LABELS.join(" and ")} are extraction's card labels, not graph labels: the graph holds the test files (${TEST_FILES_QUERY}), and extraction reads the cases from them. ` +
     "Needs a fresh index (codebase_index). Lists are pages with the true total (page.total) and the next offset, never cut off. " +
     "What the graph shows is evidence to check against the code, not a verdict; read-only.",
   inputSchema,

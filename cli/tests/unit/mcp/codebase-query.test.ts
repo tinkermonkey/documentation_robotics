@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
-import { codebaseQueryTool, createCodebaseQueryHandler, QUERY_PAGE_SIZE } from "../../../src/mcp/tools/codebase-query.js";
+import { cardLabelNote, codebaseQueryTool, createCodebaseQueryHandler, QUERY_PAGE_SIZE, TEST_FILES_QUERY } from "../../../src/mcp/tools/codebase-query.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
 import { registeredToolNames } from "../../../src/mcp/tool-registry.js";
 import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
@@ -114,6 +114,52 @@ describe("codebase_query", () => {
     expect(r.node_labels.rows).toEqual([["Route", "535"], ["File", "10"]]);
     expect(r.edge_types.rows).toEqual([["IMPORTS", "9"], ["CALLS", "5"]]);
     expect(r.next).toContain("cypher");
+  });
+
+  it("says TestCase and TestSuite are extraction's cards, not graph labels, and gives the query that lists the test files (#2451)", async () => {
+    const labels = "MATCH (n) RETURN labels(n) AS label, count(*) AS n";
+    const edges = "MATCH ()-[r]->() RETURN type(r) AS edge, count(*) AS n";
+    const count = "MATCH (t:TestCase) RETURN count(t) AS n";
+    const h = createCodebaseQueryHandler(
+      deps({
+        [labels]: { columns: ["label", "n"], rows: [['["Module"]', "10"]] },
+        [edges]: { columns: ["edge", "n"], rows: [["CALLS", "5"]] },
+        [count]: { columns: ["n"], rows: [] },
+        [TEST_FILES_QUERY]: { columns: ["file"], rows: [["tests/a.test.ts"], ["tests/b.test.ts"]] },
+      })
+    );
+
+    // The empty answer says why, and the call it names works: it lists the files extraction reads the cases from.
+    const empty = ok(await h({ cypher: count, rootPath }));
+    expect(empty.rows).toEqual([]);
+    expect(empty.note).toContain("TestCase is not a label in the graph");
+    expect(empty.note).toContain(TEST_FILES_QUERY);
+    const files = ok(await h({ cypher: TEST_FILES_QUERY, rootPath }));
+    expect(files.rows).toEqual([["tests/a.test.ts"], ["tests/b.test.ts"]]);
+    expect(files.note).toBeUndefined();
+
+    // view: schema says it too, and the tool description does.
+    const schema = ok(await h({ view: "schema", rootPath }));
+    expect(schema.card_labels).toContain("TestCase and TestSuite are not graph labels");
+    expect(schema.card_labels).toContain(TEST_FILES_QUERY);
+    expect(codebaseQueryTool.description).toContain(TEST_FILES_QUERY);
+  });
+
+  it("adds no note to an empty answer that names no card label, or to one that found rows", async () => {
+    const none = "MATCH (r:Route) RETURN r.name AS route";
+    const some = "MATCH (t:TestCase) RETURN t.name AS name";
+    const h = createCodebaseQueryHandler(deps({ [none]: { columns: ["route"], rows: [] }, [some]: { columns: ["name"], rows: [["x"]] } }));
+    expect(ok(await h({ cypher: none, rootPath })).note).toBeUndefined();
+    expect(ok(await h({ cypher: some, rootPath })).note).toBeUndefined();
+  });
+
+  it("finds a card label in a node, relationship or quoted label, and only those", () => {
+    expect(cardLabelNote("MATCH (t:TestSuite) RETURN t")).toContain("TestSuite is not a label");
+    expect(cardLabelNote("MATCH (t : TestCase)-[:CALLS]->(f) RETURN f")).toContain("TestCase is not a label");
+    expect(cardLabelNote("MATCH (t:`TestCase`) RETURN t")).toContain("TestCase");
+    expect(cardLabelNote("MATCH (a:TestCase), (b:TestSuite) RETURN a, b")).toContain("TestCase and TestSuite are not a label in the graph");
+    expect(cardLabelNote("MATCH (m:Module) WHERE m.name = 'TestCase' RETURN m")).toBeUndefined();
+    expect(cardLabelNote("MATCH (t:TestCaseFoo) RETURN t")).toBeUndefined();
   });
 
   it("view: components pages the analyzer's component candidates and asks the aspect alone", async () => {
