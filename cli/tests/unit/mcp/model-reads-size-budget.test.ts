@@ -380,6 +380,13 @@ describe("model_search match: any matches whole words (#2438)", () => {
     expect(ids(found)).toEqual(["PinPopover", "pin-count"]);
   });
 
+  it("a camelCase name is also found whole, by the word it is written as", async () => {
+    const found = parse(
+      await modelSearchHandler({ query: "pinpopover", match: "any", rootPath })
+    );
+    expect(ids(found)).toEqual(["PinPopover"]);
+  });
+
   it("match: substring finds a word inside other words, as any did", async () => {
     const found = parse(
       await modelSearchHandler({ query: "pin", match: "substring", rootPath })

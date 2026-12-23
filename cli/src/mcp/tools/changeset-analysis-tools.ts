@@ -4,6 +4,7 @@
  */
 
 import { z } from "zod";
+import { getAllLayerIds, isValidLayer } from "../../generated/layer-registry.js";
 import { limitArgument, sectionsArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { AnnotationStore } from "../../core/annotation-store.js";
@@ -113,6 +114,11 @@ export async function changesetImpactHandler(args: ChangesetImpactArgs): Promise
     const model = await loadModel(args.rootPath);
     const { changeset, graph } = await loadChangesetGraph(model, changesetArg(args));
     const detail = args.detail ?? "compact";
+    for (const layer of args.layers ?? []) {
+      if (!isValidLayer(layer)) {
+        throw new CLIError(`Unknown layer "${layer}"`, ErrorCategory.USER, [`Use a valid layer name: ${getAllLayerIds().join(", ")}`]);
+      }
+    }
     const report = computeImpact(graph, {
       depth: args.depth,
       maxElements: args.limit ?? args.maxElements ?? IMPACT_LIMITS[detail],
@@ -128,7 +134,7 @@ export async function changesetImpactHandler(args: ChangesetImpactArgs): Promise
     const notes: string[] = [];
     if (page.nextOffset !== undefined) {
       notes.push(
-        `byLayer lists ${page.returned} of the ${page.total} elements reached` +
+        `byLayer lists ${page.returned} of the ${page.total} elements ${page.total === report.reached ? "reached" : "it can list"}` +
           `${page.offset ? ` (from ${page.offset})` : ""}; reached, reachedByLayer, perHop and hubs count them all. ` +
           `Next page: ${nextPageCall("changeset_impact", { ...args }, page.nextOffset)}.`
       );

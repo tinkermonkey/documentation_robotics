@@ -185,6 +185,15 @@ describe("changeset_impact compact counts test sketches (#2494)", () => {
     expect(impact.page.total).toBe(TESTS);
   });
 
+  it("refuses a layer name that is not one, rather than listing nothing", async () => {
+    const result = await changesetImpactHandler({
+      layers: ["Testing"],
+      rootPath
+    });
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result)).toContain("Unknown layer");
+  });
+
   it("pages the listed elements, so no test sketch counted is also skipped", async () => {
     const first = parse(
       await changesetImpactHandler({ layers: ["testing"], limit: 50, rootPath })

@@ -16845,8 +16845,6 @@ application.applicationfunction.has-whole-word:
     provenance: manual
     locations:
       - file: cli/src/mcp/tools/model-search.ts
-        symbol: wholeWordHit
-      - file: cli/src/mcp/tools/model-search.ts
         symbol: hasWholeWord
   metadata:
     created_at: 2026-12-23T12:46:34.824Z
@@ -33380,12 +33378,10 @@ application.applicationfunction.show-sections:
   type: applicationfunction
   layer_id: application
   name: showSections
-  description: "model_show's answer for one element: compact by default (the card), or the sections named (description whole, attributes, sources, relationships, acceptedGaps) so a description is read without the relationship bulk (#2320)."
+  description: "model_show's answer for one element read by sections: only the sections named (description whole, attributes, sources, relationships, acceptedGaps) so a description is read without the relationship bulk (#2320)."
   source_reference:
     provenance: manual
     locations:
-      - file: cli/src/mcp/tools/model-show.ts
-        symbol: showElementSections
       - file: cli/src/mcp/tools/model-show.ts
         symbol: showSections
   metadata:

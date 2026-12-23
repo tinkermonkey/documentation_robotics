@@ -111,7 +111,10 @@ export interface ImpactReport {
    * `nextOffset` where the next page starts, absent when nothing is left.
    */
   page: { total: number; returned: number; offset: number; nextOffset?: number };
-  /** Whether `byLayer` lists fewer elements than the walk reached. */
+  /**
+   * Whether this page lists fewer elements than the walk reached: true on any later page, with `layers`, or with
+   * test sketches counted. Whether another page follows is `page.nextOffset`, absent on the last.
+   */
   truncated: boolean;
   /** Set when reached test sketches are counted, not listed (`testSketchExamples`): `layers: ["testing"]` lists them. */
   testSketches?: ReachedTestSketches;

@@ -203,8 +203,11 @@ function hitOf(
   const matchedIn = new Set<SearchField>();
   let matchedWords = 0;
   for (const word of words) {
-    // "any" counts a word only where it is a whole word (#2438); the other modes find it anywhere.
-    const where = fields.filter((field) => (match === "any" ? hasWholeWord(wordTexts[field], word) : texts[field].includes(word)));
+    // "any" counts a word only where it is a whole word (#2438); the other modes find it anywhere. A camelCase name
+    // is both its words (`pin` finds `PinPopover`) and itself (`pinpopover` or `oauth` finds `OAuth`).
+    const where = fields.filter((field) =>
+      match === "any" ? hasWholeWord(wordTexts[field], word) || hasWholeWord(texts[field], word) : texts[field].includes(word)
+    );
     if (where.length > 0) matchedWords += 1;
     for (const field of where) matchedIn.add(field);
   }
