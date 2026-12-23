@@ -22,16 +22,6 @@ export const COMPACT_BUDGET_BYTES = 15 * 1024;
  * call comes in under budget fails the test, so the list only shrinks.
  */
 export const OVER_BUDGET: Record<string, { issue: number; why: string }> = {
-  // 40 KB: sections pages aim at SECTIONS_TARGET_BYTES whatever the detail.
-  "changeset_brief changes (compact)": {
-    issue: 2541,
-    why: "compact sections are sized to 40 KB"
-  },
-  // 18 KB: pages aim at VERIFY_RESULT_TARGET (40 KB).
-  "changeset_verify (compact)": {
-    issue: 2541,
-    why: "compact answer is sized to 40 KB"
-  },
   // 29 KB: the undecided cards of a 20-file range, listed whole.
   "codebase_extract view (compact)": {
     issue: 2542,

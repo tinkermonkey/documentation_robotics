@@ -44,6 +44,13 @@ export interface PageArgs {
   offset?: number;
 }
 
+/**
+ * The size a compact answer aims for, in bytes: 15 KB, the same in every tool (0.24.0, "One tool
+ * contract"). A target the paged answers size their pages to; `detail: "full"` and a caller's own
+ * size (targetBytes, limit) go beyond it.
+ */
+export const COMPACT_ANSWER_BYTES = 15 * 1024;
+
 /** Where a page sits in its list. `nextOffset` is absent when nothing is left. */
 export interface Page {
   /** How many items the whole list has. */
@@ -108,9 +115,6 @@ export function pageOf<T>(all: readonly T[], args: PageArgs, defaultLimit: numbe
 
 /** What a default answer may weigh: it fits one tool result (0.24.0, the size-budget contract). */
 export const DEFAULT_ANSWER_BYTES = 40 * 1024;
-
-/** What a compact answer (`detail: "compact"`) may weigh, in every tool (0.24.0: compact is one size). */
-export const COMPACT_ANSWER_BYTES = 15 * 1024;
 
 /** A page sized by bytes: the page, and whether the byte budget cut it shorter than `limit` or the list allowed. */
 export interface BytePage<T> {

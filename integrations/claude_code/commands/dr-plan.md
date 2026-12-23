@@ -53,8 +53,9 @@ A changeset is for a change to the model; a change to behavior only, which leave
    on the PR's branch finds the plan staged, not active, and opens it by name. Any time you point
    at an element, layer or diagram, give a `viewer_link` url rather than describing it.
 6. **Build** from the brief: `changeset_brief` with `sections: ["changes"]` for each changed
-   element's attributes and connections (for a large plan, one layer at a time with
-   `layers: ["<layer>"]`, from the default brief's `byLayer`). Commit only the plan's own changeset directory
+   element's attributes and connections (a big plan comes in pages of about 15 KB, each naming the
+   exact call for the next; or one layer at a time with `layers: ["<layer>"]`, from the default
+   brief's `byLayer`). Commit only the plan's own changeset directory
    (`documentation-robotics/changesets/<id>/`) on the branch with the code.
    The as-built verification record is created in Verify, after this build commit. Don't verify
    during the build: no `codebase_extract`, no as-built changeset and no `changeset_verify` until
