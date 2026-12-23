@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798047072766-lyqkk278l",
+  "changesetName": "2461-as-built",
+  "gitHead": "c79f7b829eec64bbc4d75848f599bd5fe324f315",
+  "since": "origin/main",
+  "base": "336b759583205265db27c4f3bce60e89784cf65e",
+  "layers": null,
+  "writtenAt": "2026-12-23T17:35:18.649Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.every-tools-answer-stays-within-its-size-budget-on-a-large-fixture-model-2461",
+      "file": "cli/tests/unit/mcp/tool-size-budget.test.ts",
+      "symbol": "every tool's answer stays within its size budget on a large fixture model (#2461)",
+      "name": "every tool's answer stays within its size budget on a large fixture model (#2461)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
