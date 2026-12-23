@@ -11375,6 +11375,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.cap-relationship-rows
+  target: application.applicationservice.model-show-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.capped-reason
   target: data-model.objectschema.tier1month
   predicate: accesses
@@ -16121,6 +16126,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.compact-brief
+  target: application.applicationfunction.count-test-sketch-connections
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compact-brief
   target: application.applicationfunction.delta-lists
   predicate: depends-on
   layer: application
@@ -17334,6 +17344,11 @@
   category: structural
 - source: application.applicationfunction.count-files
   target: application.applicationservice.upgrade-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.count-test-sketch-connections
+  target: application.applicationservice.changeset-brief-handler
   predicate: realizes
   layer: application
   category: structural
@@ -23382,6 +23397,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.has-whole-word
+  target: application.applicationservice.model-search-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.hash-files
   target: application.applicationservice.upgrade-command
   predicate: realizes
@@ -26645,6 +26665,11 @@
 - source: application.applicationfunction.match-sibling-plans
   target: application.applicationfunction.plan-landed-signal
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.matched-source-location
+  target: application.applicationservice.model-search-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.mcp-http-endpoint
@@ -38595,6 +38620,16 @@
 - source: application.applicationfunction.show-command
   target: application.applicationfunction.say
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.show-sections
+  target: application.applicationfunction.cap-relationship-rows
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.show-sections
+  target: application.applicationservice.model-show-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.shown-hints

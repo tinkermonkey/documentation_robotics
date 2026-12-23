@@ -1,0 +1,14 @@
+id: changeset-1798031166129-cwdrwe6qt
+name: extract-ee489b7..83ab490
+description: "As-built record of the model-reads-and-brief-stay-in-budget build (#2320, #2332, #2316, #2438, #2494)"
+created: 2026-12-23T13:06:06.179Z
+modified: 2026-12-23T13:08:39.245Z
+status: recorded
+baseSnapshot: v2:sha256:43dad150d76f565dbbb25ea673b48e81516d68b15d511bc7086534b67f0c228d
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798029953733-2eig4prhr
+scope:
+  since: ee489b7e7955561a77a2af604295c8fca95607d9
+  codeCommit: 83ab490af6b70633bd4d877527ee46c3e23700f5

@@ -3632,6 +3632,23 @@ application.applicationfunction.cap-problems:
     created_at: 2026-12-13T15:18:30.478Z
     updated_at: 2026-12-13T15:18:30.478Z
     version: 1
+application.applicationfunction.cap-relationship-rows:
+  id: 99d9a8ab-7f06-4d28-b56f-71eca2759dd9
+  path: application.applicationfunction.cap-relationship-rows
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: capRelationshipRows
+  description: Caps the relationship rows model_show lists per predicate and direction at maxConnections, at every detail level, and counts the ones left out (#2332).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/model-show.ts
+        symbol: capRelationshipRows
+  metadata:
+    created_at: 2026-12-23T12:46:34.824Z
+    updated_at: 2026-12-23T12:46:34.824Z
+    version: 1
 application.applicationfunction.capped-reason:
   id: aca2a986-cd2d-438f-8220-d284866b62a4
   path: application.applicationfunction.capped-reason
@@ -8886,6 +8903,23 @@ application.applicationfunction.count-predictions:
   metadata:
     created_at: 2026-12-13T14:02:34.389Z
     updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+application.applicationfunction.count-test-sketch-connections:
+  id: 9ed3fdc7-7856-4295-b156-9cdf3c89cf95
+  path: application.applicationfunction.count-test-sketch-connections
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: countTestSketchConnections
+  description: The compact brief lists an updated element's unchanged test-sketch connections as a count with a few examples, and the call that lists the rest (#2494).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-brief-compact.ts
+        symbol: countTestSketchConnections
+  metadata:
+    created_at: 2026-12-23T12:46:34.824Z
+    updated_at: 2026-12-23T12:46:34.824Z
     version: 1
 application.applicationfunction.count-uncached:
   id: 63c242f1-f701-417d-8ba5-2fbbc0bd65c3
@@ -16799,6 +16833,25 @@ application.applicationfunction.has-visualize-argument:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.has-whole-word:
+  id: 70256cab-b68e-4260-b460-7586a76c872c
+  path: application.applicationfunction.has-whole-word
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: hasWholeWord
+  description: "match: any matches whole words (camelCase and separators split words); match: substring keeps the old any-word-inside-a-word behaviour (#2438)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/model-search.ts
+        symbol: wholeWordHit
+      - file: cli/src/mcp/tools/model-search.ts
+        symbol: hasWholeWord
+  metadata:
+    created_at: 2026-12-23T12:46:34.824Z
+    updated_at: 2026-12-23T13:07:15.268Z
+    version: 1
 application.applicationfunction.hash-files:
   id: ff1332e7-bc3b-4bed-bc08-5d0c1eb7c394
   path: application.applicationfunction.hash-files
@@ -20689,6 +20742,23 @@ application.applicationfunction.match-sibling-plans:
     created_at: 2026-11-26T14:32:37.975Z
     updated_at: 2026-12-22T22:13:43.167Z
     version: 2
+application.applicationfunction.matched-source-location:
+  id: 90b49603-5cf1-4846-b668-57698faa80a0
+  path: application.applicationfunction.matched-source-location
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: matchedSourceLocation
+  description: The source location a model_search by sourceFile matched (the primary one first, else a secondary one with its symbol), shown on the result when it is not the primary (#2316).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/model-search.ts
+        symbol: matchedSourceLocation
+  metadata:
+    created_at: 2026-12-23T12:46:34.824Z
+    updated_at: 2026-12-23T12:46:34.824Z
+    version: 1
 application.applicationfunction.mcnemar:
   id: fa870525-22a7-4b17-b7a6-438c769c4144
   path: application.applicationfunction.mcnemar
@@ -33302,6 +33372,25 @@ application.applicationfunction.show-command:
   metadata:
     created_at: 2026-12-13T14:02:34.388Z
     updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.show-sections:
+  id: ff4b72ec-4542-4bfb-9077-fdc8b031e21f
+  path: application.applicationfunction.show-sections
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: showSections
+  description: "model_show's answer for one element: compact by default (the card), or the sections named (description whole, attributes, sources, relationships, acceptedGaps) so a description is read without the relationship bulk (#2320)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/model-show.ts
+        symbol: showElementSections
+      - file: cli/src/mcp/tools/model-show.ts
+        symbol: showSections
+  metadata:
+    created_at: 2026-12-23T12:46:34.824Z
+    updated_at: 2026-12-23T13:07:10.432Z
     version: 1
 application.applicationfunction.shown-hints:
   id: 4f94130e-9848-45cb-bb39-cde776b19f51
