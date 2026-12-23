@@ -7,7 +7,7 @@
  * gone (#2256).
  */
 
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it as bunIt } from "bun:test";
 import { z } from "zod";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
@@ -24,7 +24,10 @@ import {
   STATUS_LISTS,
   type ListSections
 } from "../../../src/mcp/tools/project-status-collectors.js";
-import { centralFarm, type CentralFarm } from "./central-farm-fixture.js";
+import { centralFarm, type CentralFarm, FARM_TEST_TIMEOUT_MS } from "./central-farm-fixture.js";
+
+/** Each test sets up a farm, worktrees or hundreds of checkouts: its timeout fits that setup, not bun's 5 s default (#2562). */
+const it = (name: string, run: () => unknown) => bunIt(name, run as () => Promise<unknown>, FARM_TEST_TIMEOUT_MS);
 
 /** What the compact answer may weigh on a farm with 12 worktrees and 3 plans each, with the caller's own plan staged. */
 const COMPACT_FARM_BYTES = 5_000;
@@ -36,12 +39,12 @@ let farm: CentralFarm;
 beforeEach(async () => {
   clearModelCache();
   farm = await centralFarm("Status Compact Model");
-});
+}, FARM_TEST_TIMEOUT_MS);
 
 afterEach(async () => {
   clearModelCache();
   await farm.cleanup();
-});
+}, FARM_TEST_TIMEOUT_MS);
 
 const over = () => ({
   central: {

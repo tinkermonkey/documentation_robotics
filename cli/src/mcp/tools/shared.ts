@@ -432,7 +432,8 @@ export function jsonResult(
   };
 }
 
-const COMPACT_LINE = 140;
+/** How wide a line of compact JSON is by default: what fits on it stays on one line. */
+export const COMPACT_LINE = 140;
 
 /**
  * JSON indented by two spaces, with every object or array whose one-line form fits in `lineWidth`

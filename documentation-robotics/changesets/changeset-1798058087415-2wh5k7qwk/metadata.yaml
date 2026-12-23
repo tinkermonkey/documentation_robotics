@@ -1,0 +1,14 @@
+id: changeset-1798058087415-2wh5k7qwk
+name: extract-35fff05..ff6ae0e
+description: "As-built record of the #2558/#2562 build: project_status list pages sized by bytes, the contract fixture and entries, the farm tests' timeout. Verifies the plan 2558-2562-project-status-list-pages-in-bytes."
+created: 2026-12-23T20:34:47.473Z
+modified: 2026-12-23T20:42:17.882Z
+status: recorded
+baseSnapshot: v2:sha256:01e016af797db597d9d3b90b74c25eba12a1a74d8374f3c5aa0d8f4ed6e53503
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798056843246-fj6b4t6no
+scope:
+  since: 35fff05a
+  codeCommit: ff6ae0e44b99b6330b25ae0948ece0aa69429fa9

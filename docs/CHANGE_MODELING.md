@@ -447,9 +447,10 @@ says compact, with `project` and `nextStep`; `sectionsLeftOut` names the rest. T
 not cut-offs. `project_status` with `list` returns any list in full: `stagedChangesets`,
 `changedSourceFiles`, `uncommittedSourceFiles`, `unreferencedFiles`, `landedSince`,
 `changedSinceIndex`, `uncommittedEdits`, `otherCheckouts`, `siblingPlans` or `siblingPlansNotRead`,
-paged with `limit` (default 50, no upper bound) and `offset`. The answer is `items` and
-`page: {total, returned, offset, nextOffset}`, the shape every paged dr tool uses, with
-`nextOffset` absent on the last page. `list` takes neither `detail` nor `sections`. A changeset's
+paged by bytes: a page holds as many entries as fit 15 KB unless `limit` says otherwise (no upper bound), and
+`offset` reads on. The answer is `items` and `page: {total, returned, offset, nextOffset}`, the shape every
+paged dr tool uses, with `nextOffset` absent on the last page, and `more` naming the exact call for the next
+page with your own arguments. `list` takes neither `detail` nor `sections`. A changeset's
 overlapping changes are listed by `changeset_brief` with `sections: ["drift"]`. Every status, count
 and `nextStep` is computed over the whole lists before anything is shortened, so they are the same
 in every detail.

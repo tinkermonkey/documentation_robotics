@@ -5,7 +5,7 @@
  * who staged it and the moves (#2452).
  */
 
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it as bunIt } from "bun:test";
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -15,19 +15,22 @@ import { projectStatusList } from "../../../src/mcp/tools/project-status.js";
 import { projectStatus } from "./project-status-full.js";
 import { staleCheckoutNotes } from "../../../src/core/sibling-plans.js";
 import { staleStagedChangeset, STALE_AFTER_DAYS, type GitReader } from "../../../src/core/stale-changesets.js";
-import { centralFarm, fakeFind, git, type CentralFarm } from "./central-farm-fixture.js";
+import { centralFarm, fakeFind, git, type CentralFarm, FARM_TEST_TIMEOUT_MS } from "./central-farm-fixture.js";
+
+/** Each test sets up a farm, worktrees or hundreds of checkouts: its timeout fits that setup, not bun's 5 s default (#2562). */
+const it = (name: string, run: () => unknown) => bunIt(name, run as () => Promise<unknown>, FARM_TEST_TIMEOUT_MS);
 
 let farm: CentralFarm;
 
 beforeEach(async () => {
   clearModelCache();
   farm = await centralFarm("Sibling Plans Say What Is True");
-});
+}, FARM_TEST_TIMEOUT_MS);
 
 afterEach(async () => {
   clearModelCache();
   await farm.cleanup();
-});
+}, FARM_TEST_TIMEOUT_MS);
 
 const parsed = (result: any) => JSON.parse(result.content[0].text);
 const options = () => ({ central: { openRegistry: farm.openRegistry, findRunningServer: fakeFind(null), cliVersion: "999.0.0" } });
