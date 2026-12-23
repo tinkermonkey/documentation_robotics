@@ -9,7 +9,7 @@
  *
  * What it matches: `fields` (id and name by default; description and attributes on request), and
  * `match`: the query as one phrase (default), every word of it, any whole word of it (`any`, #2438:
- * `pin` is not in `mapping`; `substring` is any word inside other words), Results rank the
+ * `pin` is not in `mapping`; `substring` is any word inside other words). Results rank the
  * closest first: an exact id or name, then more words matched, then a name or id hit before one in
  * the description, then one in the attributes; ties keep layer order. `_`, `-` and spaces are one
  * separator (`project_status` finds `project-status`), and an id or name that starts with the query
