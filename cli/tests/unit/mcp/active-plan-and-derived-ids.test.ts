@@ -80,7 +80,7 @@ describe("changeset_commit_preview and changeset_show default to the active chan
     await stagePlan("the-plan");
     const refused = parse(await changesetCommitHandler({ rootPath } as never));
     expect(refused.error).toBeDefined();
-    expect(JSON.stringify(refused)).toContain("changeset");
+    expect(refused.error).toContain("Name the changeset to land");
   });
 });
 

@@ -91,7 +91,7 @@ A changeset is for a change to the model; a change to behavior only, which leave
 8. **Land**: the PR carries the plan, not the as-built changeset, and a person approves it there.
    Land it with the code that builds it, once you have read the verify evidence against the code and settled it: `changeset_commit` (no dialog, no token: git and the PR
    are the gate; `changesets: [...]` lands several in order). Then commit its `filesToCommit`, the
-   changeset folder among them, with the code. `changeset_commit_preview(changeset=<id>)` is the read-only dry run (it needs the changeset to preview: pass its id or name; it previews one at a time, with no fallback to the active one).
+   changeset folder among them, with the code. `changeset_commit_preview(changeset=<id>)` is the read-only dry run (`changeset` defaults to the active changeset and it previews one at a time; `changeset_commit` always names the one it lands).
    A changeset-only (DrBot) session can't land: the user presses Apply in the viewer (`review_open`);
    never point them to the `dr` CLI. Never discard the plan yourself.
    A landed plan stays a fixed record. Fixes made after it landed (review fixes, say) go into a new, small plan: `changeset_create`, stage the fixes, verify it, and land it as the PR's last commit. Don't reactivate or edit the landed plan, and don't `reland` it to amend it: `changeset_activate`, `changeset_update`, `changeset_unstage` and staging into a landed plan are refused with this step, and `reland: true` lands a plan again only when its landing is missing from the base after a merge, answering `already-landed` (with this step) when the landing is there.

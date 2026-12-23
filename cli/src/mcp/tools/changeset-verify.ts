@@ -240,42 +240,63 @@ export async function runVerify(
   // started. Verify is infrequent, so the reload is cheap insurance.
   const model = await reloadModel(args.rootPath);
   const manager = new StagingAreaManager(model.rootPath, model);
-  let planned = await resolveChangeset(manager, plannedName, "changeset");
   const asBuilt = asBuiltName ? await resolveChangeset(manager, asBuiltName) : undefined;
   // `against` names the as-built record and `changeset` the plan, whether or not `changeset` is sent (#2488).
-  // After codebase_extract the as-built record is the active changeset, so a call with no plan named
-  // reads the plan the record verifies (#2174); a record whose plan can't be found is refused, never
-  // compared with itself or read as the plan.
+  // With no plan named the plan is the active changeset; when none is active, or the active one is itself an
+  // as-built record (codebase_extract leaves its record active, #2174), it is the plan the record verifies. A
+  // record whose plan can't be found is refused, never compared with itself or read as the plan.
+  let planned: Changeset;
   let defaultedPlan: string | undefined;
-  if (asBuilt) {
-    if (!plannedName && (await manager.purposeOf(planned)).purpose === "verification") {
-      const verifies = (await manager.purposeOf(planned)).verifies;
-      const plan = verifies ? await manager.load(verifies).catch(() => null) : null;
-      if (!plan) {
-        throw new CLIError(
-          `No changeset was named, and the active changeset '${planned.name}' is an as-built record whose plan ${verifies ? `('${verifies}') is no longer staged` : "is not recorded"}`,
-          ErrorCategory.USER,
-          [
-            `Pass the plan: changeset_verify ${JSON.stringify({ changeset: "<the plan>", against: asBuilt.name })} (against is the as-built record, changeset the plan)`,
-            'Use "changeset_list" to find the plan',
-          ]
-        );
+  if (plannedName) {
+    planned = await resolveChangeset(manager, plannedName, "changeset");
+  } else {
+    const activeId = await manager.getActiveId();
+    const active = activeId ? await manager.load(activeId) : null;
+    const activeIsRecord = active ? (await manager.purposeOf(active)).purpose === "verification" : false;
+    if (active && !activeIsRecord) {
+      planned = active;
+      const asBuiltPlan = asBuilt ? (await manager.purposeOf(asBuilt)).verifies : undefined;
+      if (asBuilt && asBuiltPlan && asBuiltPlan !== active.id) {
+        defaultedPlan = `No changeset was named, so the active changeset '${active.name}' is the plan, though '${asBuilt.name}' records a build of '${asBuiltPlan}'. Pass changeset to name the plan.`;
       }
-      planned = plan;
-      defaultedPlan = `No changeset was named and the active one is the as-built record, so the plan it verifies, '${planned.name}', was used. Pass changeset to name another.`;
+    } else {
+      const asBuiltPurpose = asBuilt ? await manager.purposeOf(asBuilt) : undefined;
+      const record = asBuiltPurpose?.purpose === "verification" ? asBuilt : active ?? undefined;
+      if (!record) {
+        planned = await resolveChangeset(manager, undefined, "changeset"); // none active: refused with the calls that fix it
+      } else {
+        const verifies = (await manager.purposeOf(record)).verifies;
+        const plan = verifies ? await manager.load(verifies).catch(() => null) : null;
+        if (!plan) {
+          throw new CLIError(
+            `No changeset was named, and '${record.name}' is an as-built record whose plan ${verifies ? `('${verifies}') is no longer staged` : "is not recorded"}`,
+            ErrorCategory.USER,
+            [
+              `Pass the plan: changeset_verify ${JSON.stringify({ changeset: "<the plan>", against: record.name })} (against is the as-built record, changeset the plan)`,
+              'Use "changeset_list" to find the plan',
+            ]
+          );
+        }
+        planned = plan;
+        defaultedPlan = active
+          ? `No changeset was named and the active one is the as-built record, so the plan it verifies, '${planned.name}', was used. Pass changeset to name another.`
+          : `No changeset was named and none is active, so the plan '${record.name}' verifies, '${planned.name}', was used. Pass changeset to name another.`;
+      }
     }
+  }
+  if (asBuilt) {
     if (planned.id === asBuilt.id) {
       throw new CLIError(`"${asBuilt.name}" is both the changeset and against: the as-built record would be compared with itself`, ErrorCategory.USER, [
         `Pass changeset: the plan (changeset_verify ${JSON.stringify({ changeset: "<the plan>", against: asBuilt.name })})`,
       ]);
     }
-    const asBuiltPurpose = (await manager.purposeOf(asBuilt)).purpose;
-    if ((await manager.purposeOf(planned)).purpose === "verification" && asBuiltPurpose !== "verification") {
+    const plannedPurpose = await manager.purposeOf(planned);
+    if (plannedPurpose.purpose === "verification" && (await manager.purposeOf(asBuilt)).purpose !== "verification") {
       throw new CLIError(
         `"${planned.name}" is an as-built record and "${asBuilt.name}" is not: the plan and the record are the wrong way round`,
         ErrorCategory.USER,
         [
-          `against names the as-built record and changeset the plan: changeset_verify ${JSON.stringify({ changeset: asBuilt.name, against: planned.name })}`,
+          `against names the as-built record and changeset the plan: changeset_verify ${JSON.stringify({ changeset: plannedPurpose.verifies ?? asBuilt.name, against: planned.name })}`,
         ]
       );
     }

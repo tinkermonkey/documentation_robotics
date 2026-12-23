@@ -178,7 +178,12 @@ export async function missingChangesets(rootPath: string | undefined, names: Rea
 export async function namedOrActiveChangeset(rootPath: string | undefined, named: string | undefined, tool: string): Promise<string> {
   if (named !== undefined) return named;
   const root = await writeLockRoot(rootPath);
-  const active = existsSync(path.join(root, "documentation-robotics")) ? await new StagingAreaManager(root).getActiveId() : undefined;
+  if (!existsSync(path.join(root, "documentation-robotics"))) {
+    throw new CLIError(`${tool} found no documentation-robotics model at ${root}`, ErrorCategory.USER, [
+      'Pass "rootPath": the project root that holds documentation-robotics/, or use "project_init" to create the model',
+    ]);
+  }
+  const active = await new StagingAreaManager(root).getActiveId();
   if (!active) {
     throw new CLIError(`${tool} was given no changeset and none is active`, ErrorCategory.USER, [
       'Pass "changeset": the changeset\'s ID or name',

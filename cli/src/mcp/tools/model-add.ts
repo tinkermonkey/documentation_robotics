@@ -224,17 +224,17 @@ export async function prepareElement(spec: ElementSpec, specVersion?: DeclaredSp
   const derived = deriveElementId(spec.layer, resolvedType, spec.name);
   const elementPath = derived.id;
 
+  if (!derived.slug) {
+    throw new CLIError(`Cannot generate a valid element ID from name "${spec.name}"`, ErrorCategory.USER, [
+      "Element names must contain at least one letter or digit",
+    ]);
+  }
+
   // An id is derived from the name; one sent is read only when it is that id (#2333).
   if (spec.id !== undefined && spec.id !== elementPath) {
     throw new CLIError(`The id '${spec.id}' is not the id the name "${spec.name}" derives: ${elementPath}`, ErrorCategory.USER, [
       `Ids come from names (layer.type.kebab-name): send the name alone and the id is ${elementPath}`,
       `To have the id '${spec.id}', give the element the name that derives it`,
-    ]);
-  }
-
-  if (!derived.slug) {
-    throw new CLIError(`Cannot generate a valid element ID from name "${spec.name}"`, ErrorCategory.USER, [
-      "Element names must contain at least one letter or digit",
     ]);
   }
 
