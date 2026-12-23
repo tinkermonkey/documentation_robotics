@@ -347,6 +347,8 @@ const RUN_LISTS = [
   "impacted",
   "ruleDecided",
   "sharedHelpers",
+  "sharedTestHelpers",
+  "unplacedWrites",
   "planCoverage",
   "unwiredTests",
   "weakCalls",
@@ -1324,17 +1326,24 @@ const COMPACT_NOTE =
 const KEPT_NOTES = new Set(["detailNote", "purposeNote", "keptRulesNote"]);
 
 /**
+ * Objects whose `note` says what a call did not do or what the agent must decide, not how to read a list: a reject's kept, inModel and
+ * relationshipsInModel (rejecting did not remove them), declaredSpec (a landing would refuse them) and acceptedGaps (the code contradicts a
+ * decision). A compact answer keeps them.
+ */
+const KEPT_NOTE_PARENTS = new Set(["kept", "inModel", "relationshipsInModel", "declaredSpec", "acceptedGaps"]);
+
+/**
  * The answer without its reading notes (#2235): every `note` and `*Note` string, the long guides on what each list is, which a call
  * that decides or accepts repeats on every answer. detail: "full" has them. Counts, messages, warnings and the call that
  * lists each shortened list are not notes and stay.
  */
-function dropNotes<T>(value: T): T {
-  if (Array.isArray(value)) return value.map((v) => dropNotes(v)) as T;
+function dropNotes<T>(value: T, parent = ""): T {
+  if (Array.isArray(value)) return value.map((v) => dropNotes(v, parent)) as T;
   if (value === null || typeof value !== "object") return value;
   const out: Record<string, unknown> = {};
   for (const [key, v] of Object.entries(value as Record<string, unknown>)) {
-    if (typeof v === "string" && (key === "note" || key.endsWith("Note")) && !KEPT_NOTES.has(key)) continue;
-    out[key] = dropNotes(v);
+    if (typeof v === "string" && (key === "note" || key.endsWith("Note")) && !KEPT_NOTES.has(key) && !(key === "note" && KEPT_NOTE_PARENTS.has(parent))) continue;
+    out[key] = dropNotes(v, key);
   }
   return out as T;
 }
@@ -1386,6 +1395,9 @@ function shortenBatch<R extends { attentionNotListed?: { count: number; groups: 
     attentionNotListed: {
       ...rest,
       groups,
+      more:
+        `${rest.more} In this compact answer a group lists its first ${COMPACT_GROUP_ITEMS} positions (itemsNotListed counts the rest) and only the first ` +
+        `${COMPACT_ATTENTION} groups are listed (groupsNotListed counts the rest): detail: "full" or a limit as large as the call lists every one.`,
       ...(rest.groups.length > groups.length ? { groupsNotListed: rest.groups.length - groups.length } : {}),
     },
   };
@@ -6058,6 +6070,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         keepList("impacted", impactedList);
         keepList("rules", ruleReports);
         keepList("sharedHelpers", helpers.helpers);
+        keepList("sharedTestHelpers", planned.sharedTestHelpers);
+        keepList("unplacedWrites", unplacedWrites);
         keepList("unwiredTests", planned.unwiredTests);
         keepList("weakCalls", planned.weakCallPairs);
         keepList("unmodelledCalls", planned.unmodelledCalls);
@@ -6726,7 +6740,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ? {
                   storeCandidates: {
                     ...capped(storeCandidates, bulk, "storeCandidates"),
-                    ...(unplacedWrites.length ? { unplacedWrites: { total: unplacedWrites.length, items: fit.compact ? [] : unplacedWrites.slice(0, 10), note: "Write calls whose directory the reader could not place (a bare file name, an argument): listed to check, not candidates." } } : {}),
+                    ...(unplacedWrites.length ? { unplacedWrites: { total: unplacedWrites.length, items: fit.compact ? [] : unplacedWrites.slice(0, 10), ...(fit.compact ? { more: listAllCall("unplacedWrites", unplacedWrites.length) } : {}), note: "Write calls whose directory the reader could not place (a bare file name, an argument): listed to check, not candidates." } } : {}),
                     ...(storeUnreadable ? { sourceFilesNotRead: storeUnreadable } : {}),
                     ...(storeNotReached ? { sourceFilesNotReached: `${storeNotReached} source file(s) were not read: the run's time budget ran out first, so this list may be missing folders. Call codebase_extract again.` } : {}),
                     ...(storeReadError ? { error: `The codebase's files could not be listed (${storeReadError}), so no store candidates were looked for.` } : {}),
@@ -6995,7 +7009,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ? {
                   testLinks: {
                     ...(planned.inferredTests ? { inferredFromFileName: planned.inferredTests } : {}),
-                    ...(planned.sharedTestHelpers.length ? { sharedHelpers: { total: planned.sharedTestHelpers.length, listed: fit.compact ? [] : planned.sharedTestHelpers.slice(0, 20) } } : {}),
+                    ...(planned.sharedTestHelpers.length ? { sharedHelpers: { total: planned.sharedTestHelpers.length, listed: fit.compact ? [] : planned.sharedTestHelpers.slice(0, 20), ...(fit.compact ? { more: listAllCall("sharedTestHelpers", planned.sharedTestHelpers.length) } : {}) } } : {}),
                     unwired: {
                       cases: planned.unwiredTests.reduce((n, f) => n + f.cases, 0),
                       files: capped(planned.unwiredTests, Math.min(bulk ?? 20, 20), "unwiredTests"),

@@ -153,6 +153,21 @@ function busyProject(folders: number): {
       }
     });
   }
+  // Calls the index matched by name alone (a low-confidence suffix match): weak pairs for the agent to check.
+  for (let i = 0; i + 1 < 6; i++) {
+    project.edges.push({
+      type: "CALLS",
+      from: callers[i].qualified_name,
+      to: callers[i + 1].qualified_name,
+      evidence: {
+        strategy: "suffix_match",
+        confidence: 0.28,
+        candidates: 3,
+        callee: callers[i + 1].name,
+        importance: 4
+      }
+    });
+  }
   const files: Record<string, string> = {
     "scripts/dump.ts": Array.from(
       { length: 40 },
@@ -238,6 +253,12 @@ describe("compact answers stay within their size budget (#2235, #2370, #2406)", 
       expect(run.storeCandidates.items).toEqual([]);
       expect(run.storeCandidates.more).toContain('list: "storeCandidates"');
       expect(run.storeCandidates.note).toBeUndefined();
+      // The writes it could not place are a could-not-check list: a total and the call that reads them.
+      expect(run.storeCandidates.unplacedWrites.total).toBeGreaterThan(0);
+      expect(run.storeCandidates.unplacedWrites.items).toEqual([]);
+      expect(run.storeCandidates.unplacedWrites.more).toContain(
+        'list: "unplacedWrites"'
+      );
       // What changed is still listed.
       expect(run.contentChanges.items.length).toBeGreaterThan(0);
       // The list the answer points to has the items.
@@ -251,6 +272,16 @@ describe("compact answers stay within their size budget (#2235, #2370, #2406)", 
       );
       expect(listed.total).toBe(run.storeCandidates.total);
       expect(listed.items.length).toBeGreaterThan(0);
+      const writes = ok(
+        await handler({
+          since: "main",
+          list: "unplacedWrites",
+          rootPath,
+          changeset: "extract-busy"
+        })
+      );
+      expect(writes.total).toBe(run.storeCandidates.unplacedWrites.total);
+      expect(writes.items.length).toBeGreaterThan(0);
       // The whole report is still there for the asking.
       const full = ok(
         await handler({
@@ -304,9 +335,16 @@ describe("compact answers stay within their size budget (#2235, #2370, #2406)", 
         COMPACT_BYTES
       );
       expect(accept.open).toBeDefined();
-      for (const name of ["unmodelledCalls", "weakCallPairs"] as const) {
+      // Each list is a total and the call that reads it, never its items.
+      for (const [name, call] of [
+        ["unmodelledCalls", "unmodelledCalls"],
+        ["weakCallPairs", "weakCalls"]
+      ] as const) {
         const list = accept.unchanged?.[name] ?? accept[name];
-        if (list) expect(list.items ?? []).toEqual([]);
+        expect(list, `${name} is in the answer`).toBeDefined();
+        expect(list.total).toBeGreaterThan(0);
+        expect(list.items ?? []).toEqual([]);
+        expect(list.more).toContain(`list: "${call}"`);
       }
     },
     SLOW
@@ -442,6 +480,9 @@ describe("compact answers stay within their size budget (#2235, #2370, #2406)", 
         run.decide.attentionNotListed.count
       );
       expect(JSON.stringify(run.decide.attentionNotListed)).toContain("limit");
+      // What the answer says about the rest matches what it lists: positions of a group are cut, and it says so.
+      expect(run.decide.attentionNotListed.more).toContain("compact answer");
+      expect(run.decide.attentionNotListed.more).toContain("itemsNotListed");
       // limit gives every one in full.
       const everyone = ok(
         await handler({
