@@ -26292,6 +26292,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.limit-reduced
+  target: application.applicationfunction.next-page-call
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.link-cross-repo-targets
   target: data-model.objectschema.cross-repo-run
   predicate: accesses
