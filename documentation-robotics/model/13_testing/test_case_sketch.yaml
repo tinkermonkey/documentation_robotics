@@ -16689,6 +16689,78 @@ testing.testcasesketch.chat-turns-in-one-conversation-sends-nothing-more-for-a-c
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.check-baseline-agents-2498-has-nothing-to-check-where-the-repo-keeps-no-baseline-folder:
+  id: 3f840e73-9c2d-4358-8e11-ccd79242bb73
+  path: testing.testcasesketch.check-baseline-agents-2498-has-nothing-to-check-where-the-repo-keeps-no-baseline-folder
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: checkBaselineAgents (#2498) > has nothing to check where the repo keeps no baseline folder
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/build-plugin-agents.test.ts
+        symbol: checkBaselineAgents (#2498) > has nothing to check where the repo keeps no baseline folder
+  metadata:
+    created_at: 2026-12-23T15:45:05.094Z
+    updated_at: 2026-12-23T15:45:05.094Z
+    version: 1
+testing.testcasesketch.check-baseline-agents-2498-is-written-by-the-build-so-a-tool-list-change-lands-in-every-copy:
+  id: 11607ddf-2077-4d12-a9ce-e9c00c379738
+  path: testing.testcasesketch.check-baseline-agents-2498-is-written-by-the-build-so-a-tool-list-change-lands-in-every-copy
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: checkBaselineAgents (#2498) > is written by the build, so a tool list change lands in every copy
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/build-plugin-agents.test.ts
+        symbol: checkBaselineAgents (#2498) > is written by the build, so a tool list change lands in every copy
+  metadata:
+    created_at: 2026-12-23T15:45:05.094Z
+    updated_at: 2026-12-23T15:45:05.094Z
+    version: 1
+testing.testcasesketch.check-baseline-agents-2498-passes-when-every-baseline-copy-is-its-source-whatever-the-line-endings:
+  id: ba4a40e7-0a86-41ff-8510-8cc223e104c4
+  path: testing.testcasesketch.check-baseline-agents-2498-passes-when-every-baseline-copy-is-its-source-whatever-the-line-endings
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: checkBaselineAgents (#2498) > passes when every baseline copy is its source, whatever the line endings
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/build-plugin-agents.test.ts
+        symbol: checkBaselineAgents (#2498) > passes when every baseline copy is its source, whatever the line endings
+  metadata:
+    created_at: 2026-12-23T15:45:05.094Z
+    updated_at: 2026-12-23T15:45:05.094Z
+    version: 1
+testing.testcasesketch.check-baseline-agents-2498-reports-a-copy-that-differs-a-missing-copy-and-a-copy-with-no-source-for-73c9bab2:
+  id: d7978249-2216-46e9-a801-a5488c0ba267
+  path: testing.testcasesketch.check-baseline-agents-2498-reports-a-copy-that-differs-a-missing-copy-and-a-copy-with-no-source-for-73c9bab2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: checkBaselineAgents (#2498) > reports a copy that differs, a missing copy and a copy with no source, for every agent
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/build-plugin-agents.test.ts
+        symbol: checkBaselineAgents (#2498) > reports a copy that differs, a missing copy and a copy with no source, for every agent
+  metadata:
+    created_at: 2026-12-23T15:45:05.094Z
+    updated_at: 2026-12-23T15:45:05.094Z
+    version: 1
 testing.testcasesketch.check-consumed-apis-does-not-take-a-test-sketch-sourced-to-the-clients-file-for-the-client-2098:
   id: 141f8b1a-ec3a-409f-b584-9c71871404c0
   path: testing.testcasesketch.check-consumed-apis-does-not-take-a-test-sketch-sourced-to-the-clients-file-for-the-client-2098
@@ -52903,6 +52975,96 @@ testing.testcasesketch.model-trace-changed-edges-over-a-changeset-1203-lists-the
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.model-trace-compact-by-default-2518-answers-a-hubs-trace-inside-the-budget-where-detail-full-is-343ab8d6:
+  id: 819dc5f8-529b-4355-93ab-175eeaa4ec4d
+  path: testing.testcasesketch.model-trace-compact-by-default-2518-answers-a-hubs-trace-inside-the-budget-where-detail-full-is-343ab8d6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_trace: compact by default (#2518) > answers a hub's trace inside the budget, where detail: full is several times larger"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-trace-compact.test.ts
+        symbol: "model_trace: compact by default (#2518) > answers a hub's trace inside the budget, where detail: full is several times larger"
+  metadata:
+    created_at: 2026-12-23T15:45:05.093Z
+    updated_at: 2026-12-23T15:45:05.093Z
+    version: 1
+testing.testcasesketch.model-trace-compact-by-default-2518-keeps-an-explicit-limit-as-the-page-size-and-narrows-predicates-c8c331d4:
+  id: 8ea31aff-ce02-46bb-bbb7-5965f66dc70d
+  path: testing.testcasesketch.model-trace-compact-by-default-2518-keeps-an-explicit-limit-as-the-page-size-and-narrows-predicates-c8c331d4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_trace: compact by default (#2518) > keeps an explicit limit as the page size, and narrows predicates with the layer filter"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-trace-compact.test.ts
+        symbol: "model_trace: compact by default (#2518) > keeps an explicit limit as the page size, and narrows predicates with the layer filter"
+  metadata:
+    created_at: 2026-12-23T15:45:05.094Z
+    updated_at: 2026-12-23T15:45:05.094Z
+    version: 1
+testing.testcasesketch.model-trace-compact-by-default-2518-leaves-a-small-trace-as-it-was-whole-with-no-summary:
+  id: 7d3375f8-b84c-45c3-b401-f91d8aed8f1c
+  path: testing.testcasesketch.model-trace-compact-by-default-2518-leaves-a-small-trace-as-it-was-whole-with-no-summary
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_trace: compact by default (#2518) > leaves a small trace as it was: whole, with no summary"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-trace-compact.test.ts
+        symbol: "model_trace: compact by default (#2518) > leaves a small trace as it was: whole, with no summary"
+  metadata:
+    created_at: 2026-12-23T15:45:05.094Z
+    updated_at: 2026-12-23T15:45:05.094Z
+    version: 1
+testing.testcasesketch.model-trace-compact-by-default-2518-lists-a-few-ids-per-list-and-counts-the-rest-per-predicate-and-105ccd4e:
+  id: aca238e6-b022-40e3-bf52-9b516383e415
+  path: testing.testcasesketch.model-trace-compact-by-default-2518-lists-a-few-ids-per-list-and-counts-the-rest-per-predicate-and-105ccd4e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_trace: compact by default (#2518) > lists a few ids per list and counts the rest, per predicate and per layer and type"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-trace-compact.test.ts
+        symbol: "model_trace: compact by default (#2518) > lists a few ids per list and counts the rest, per predicate and per layer and type"
+  metadata:
+    created_at: 2026-12-23T15:45:05.094Z
+    updated_at: 2026-12-23T15:45:05.094Z
+    version: 1
+testing.testcasesketch.model-trace-compact-by-default-2518-names-the-call-that-reads-the-rest-and-that-call-works:
+  id: 7359d6df-3895-4ede-bad3-8609e170edff
+  path: testing.testcasesketch.model-trace-compact-by-default-2518-names-the-call-that-reads-the-rest-and-that-call-works
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_trace: compact by default (#2518) > names the call that reads the rest, and that call works"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-trace-compact.test.ts
+        symbol: "model_trace: compact by default (#2518) > names the call that reads the rest, and that call works"
+  metadata:
+    created_at: 2026-12-23T15:45:05.094Z
+    updated_at: 2026-12-23T15:45:05.094Z
+    version: 1
 testing.testcasesketch.model-trace-layers-and-exclude-layers-2241-filters-a-changeset-traces-changed-elements-and-edges-too:
   id: 2f3138fb-c388-45f7-9e0a-62112a70c7fc
   path: testing.testcasesketch.model-trace-layers-and-exclude-layers-2241-filters-a-changeset-traces-changed-elements-and-edges-too
@@ -57957,6 +58119,24 @@ testing.testcasesketch.project-naming-kebab-cases-folder-names:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.project-naming-names-a-second-clone-for-its-parent-folder-numbered-while-that-is-held-too-2161:
+  id: c243668e-b54c-4d71-a44e-8d7f70586561
+  path: testing.testcasesketch.project-naming-names-a-second-clone-for-its-parent-folder-numbered-while-that-is-held-too-2161
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project naming > names a second clone for its parent folder, numbered while that is held too (#2161)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/project-registry.test.ts
+        symbol: project naming > names a second clone for its parent folder, numbered while that is held too (#2161)
+  metadata:
+    created_at: 2026-12-23T15:45:05.093Z
+    updated_at: 2026-12-23T15:45:05.093Z
+    version: 1
 testing.testcasesketch.project-naming-refuses-a-name-another-repository-holds-naming-the-explicit-name-call-never-suffixing:
   id: 89246967-0bb7-47cb-b4b1-dc388665b0a3
   path: testing.testcasesketch.project-naming-refuses-a-name-another-repository-holds-naming-the-explicit-name-call-never-suffixing
@@ -57992,6 +58172,24 @@ testing.testcasesketch.project-naming-refuses-a-second-repository-with-the-same-
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.project-naming-registers-a-second-clone-under-a-derived-name-only-when-asked-to-and-tells-what-it-e45541e9:
+  id: 41b9e3f5-ac04-4540-9e77-8b1384177b2a
+  path: testing.testcasesketch.project-naming-registers-a-second-clone-under-a-derived-name-only-when-asked-to-and-tells-what-it-e45541e9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project naming > registers a second clone under a derived name only when asked to, and tells what it wanted
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/project-registry.test.ts
+        symbol: project naming > registers a second clone under a derived name only when asked to, and tells what it wanted
+  metadata:
+    created_at: 2026-12-23T15:45:05.093Z
+    updated_at: 2026-12-23T15:45:05.093Z
     version: 1
 testing.testcasesketch.project-naming-sketch:
   id: ebe77ec1-b1df-43bb-917c-046baf5a03c0
@@ -66124,6 +66322,24 @@ testing.testcasesketch.review-open-and-project-status-on-a-real-central-process-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.review-open-answers-a-folder-the-farm-cant-take-with-a-call-that-works-not-the-clis:
+  id: e2c704b4-72ed-45f4-8894-be1e0b92bfb4
+  path: testing.testcasesketch.review-open-answers-a-folder-the-farm-cant-take-with-a-call-that-works-not-the-clis
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: review_open > answers a folder the farm can't take with a call that works, not the CLI's
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/review-open.test.ts
+        symbol: review_open > answers a folder the farm can't take with a call that works, not the CLI's
+  metadata:
+    created_at: 2026-12-23T15:45:05.094Z
+    updated_at: 2026-12-23T15:45:05.094Z
+    version: 1
 testing.testcasesketch.review-open-errors-clearly-when-no-changeset-is-named-and-none-is-active-and-asks-for-no-process:
   id: 4c4e3ce4-8178-4a4c-a797-a431e15af319
   path: testing.testcasesketch.review-open-errors-clearly-when-no-changeset-is-named-and-none-is-active-and-asks-for-no-process
@@ -66303,6 +66519,24 @@ testing.testcasesketch.review-open-opens-a-named-changeset-by-id-or-name-rather-
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.review-open-opens-a-second-clone-of-a-registered-project-under-a-name-of-its-own-and-says-so-2161:
+  id: 7a9101b6-ab20-477c-9fdb-8e2c6366aa98
+  path: testing.testcasesketch.review-open-opens-a-second-clone-of-a-registered-project-under-a-name-of-its-own-and-says-so-2161
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: review_open > opens a second clone of a registered project under a name of its own, and says so (#2161)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/review-open.test.ts
+        symbol: review_open > opens a second clone of a registered project under a name of its own, and says so (#2161)
+  metadata:
+    created_at: 2026-12-23T15:45:05.094Z
+    updated_at: 2026-12-23T15:45:05.094Z
     version: 1
 testing.testcasesketch.review-open-returns-a-deep-link-to-the-changeset-on-the-central-process-with-the-token-in-the-dccc309c:
   id: 10aa75a9-d609-4aa6-a91a-8ed3caf04d3c
@@ -73903,6 +74137,42 @@ testing.testcasesketch.the-committed-plugin-agents-give-each-agent-the-plugin-se
   metadata:
     created_at: 2026-12-13T20:57:21.820Z
     updated_at: 2026-12-13T20:57:21.820Z
+    version: 1
+testing.testcasesketch.the-committed-plugin-agents-keep-a-baseline-copy-of-every-source-agent-and-each-is-the-source-2498:
+  id: f1ec18b6-d153-43f2-bb0e-7d944c85570f
+  path: testing.testcasesketch.the-committed-plugin-agents-keep-a-baseline-copy-of-every-source-agent-and-each-is-the-source-2498
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the committed plugin agents > keep a baseline copy of every source agent, and each is the source (#2498)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/build-plugin-agents.test.ts
+        symbol: the committed plugin agents > keep a baseline copy of every source agent, and each is the source (#2498)
+  metadata:
+    created_at: 2026-12-23T15:45:05.094Z
+    updated_at: 2026-12-23T15:45:05.094Z
+    version: 1
+testing.testcasesketch.the-committed-plugin-agents-list-the-same-tools-in-the-source-the-plugin-copy-and-the-baseline-copy-baa2fd61:
+  id: 8621c4ce-29f0-4fef-844c-e71e7a42686d
+  path: testing.testcasesketch.the-committed-plugin-agents-list-the-same-tools-in-the-source-the-plugin-copy-and-the-baseline-copy-baa2fd61
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the committed plugin agents > list the same tools in the source, the plugin copy and the baseline copy of every agent (#2498)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/build-plugin-agents.test.ts
+        symbol: the committed plugin agents > list the same tools in the source, the plugin copy and the baseline copy of every agent (#2498)
+  metadata:
+    created_at: 2026-12-23T15:45:05.094Z
+    updated_at: 2026-12-23T15:45:05.094Z
     version: 1
 testing.testcasesketch.the-committed-plugin-agents-tell-dr-architect-to-re-index-when-the-index-is-stale-before-it-verifies:
   id: 6e32f73b-c19a-440b-80c6-9803fb923e4f

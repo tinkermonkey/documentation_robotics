@@ -385,6 +385,36 @@ export function deriveProjectName(
   return name;
 }
 
+/** The farm can't take this folder (not a git working tree, an old farm file): the caller can name another folder, unlike a failed write. */
+export class ProjectRegistrationRefused extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ProjectRegistrationRefused";
+  }
+}
+
+/**
+ * The name a second clone of a project gets when its folder name is held by another repository
+ * (#2161): the name with the clone's parent folder (`/work/a/heimdall` is `heimdall-a`), then
+ * numbered (`heimdall-a-2`) while that is held too. Only for a caller that can't ask the user for a
+ * name (review_open, viewer_link); `deriveProjectName` and the farm commands still refuse a clash.
+ *
+ * @param holderOf - the repository (main checkout path) that holds a name in the farm, if any
+ */
+export function deriveCloneProjectName(mainCheckout: string, holderOf: (name: string) => string | undefined): string {
+  const folder = toKebabCase(path.basename(mainCheckout));
+  const parent = toKebabCase(path.basename(path.dirname(mainCheckout)));
+  const base = [folder, parent].filter(Boolean).join("-");
+  if (!folder || !isProjectName(base)) {
+    throw new Error(`Cannot derive a project name for '${mainCheckout}' from its folder names.`);
+  }
+  for (let n = 1; ; n++) {
+    const name = n === 1 ? base : `${base}-${n}`;
+    const holder = holderOf(name);
+    if (holder === undefined || holder === mainCheckout) return name;
+  }
+}
+
 // ---------------------------------------------------------------------------------------------
 // The registry
 // ---------------------------------------------------------------------------------------------
@@ -403,12 +433,19 @@ export interface RegisterProjectOptions {
   /** The model folder (absolute, or relative to the main checkout). Default: the one the repository carries, else documentation-robotics/model. */
   model?: string;
   remote?: string;
+  /**
+   * When the name derived from the folder is held by another repository, register under a derived
+   * second-clone name (`deriveCloneProjectName`) instead of refusing (#2161). Ignored with an explicit `name`.
+   */
+  deriveNameOnClash?: boolean;
 }
 
 export interface RegisterProjectResult {
   project: FarmProject;
   /** False when a project already owned the repository. */
   created: boolean;
+  /** Set when `deriveNameOnClash` gave the project another name than its folder's: the name wanted and the repository that holds it. */
+  renamedFrom?: { name: string; heldBy: string };
 }
 
 /** The cost of one farm listing: wall time, and changeset statuses served from cache versus read from disk. */
@@ -950,11 +987,11 @@ export class ProjectRegistry {
    */
   async registerProject(target: string, options: RegisterProjectOptions = {}): Promise<RegisterProjectResult> {
     if (this.manifest.isLegacy()) {
-      throw new Error(this.manifest.legacyNotice() ?? "Farm is dr-farm-v1; run 'dr farm migrate'");
+      throw new ProjectRegistrationRefused(this.manifest.legacyNotice() ?? "Farm is dr-farm-v1; run 'dr farm migrate'");
     }
     const repository = await resolveRepository(target);
     if (!repository) {
-      throw new Error(`${path.resolve(target)} is not in a git working tree; a project is a git repository.`);
+      throw new ProjectRegistrationRefused(`${path.resolve(target)} is not in a git working tree; a project is a git repository.`);
     }
     const existing = await this.projectForRepository(repository);
     if (existing) {
@@ -971,7 +1008,17 @@ export class ProjectRegistry {
       const held = await this.repositoryOf(project);
       holders.set(project.name, held?.mainCheckout ?? this.repositoryPath(project));
     }
-    const name = deriveProjectName(repository.mainCheckout, (n) => holders.get(n), options.name);
+    let name: string;
+    let renamedFrom: RegisterProjectResult["renamedFrom"];
+    try {
+      name = deriveProjectName(repository.mainCheckout, (n) => holders.get(n), options.name);
+    } catch (error) {
+      const wanted = toKebabCase(path.basename(repository.mainCheckout));
+      const heldBy = holders.get(wanted);
+      if (!options.deriveNameOnClash || options.name || heldBy === undefined || heldBy === repository.mainCheckout) throw error;
+      name = deriveCloneProjectName(repository.mainCheckout, (n) => holders.get(n));
+      renamedFrom = { name: wanted, heldBy };
+    }
 
     const model = await this.modelFor(repository.mainCheckout, options.model);
     const project: FarmProject = {
@@ -983,7 +1030,7 @@ export class ProjectRegistry {
     this.manifest.addProject(name, project);
     await this.manifest.save(this.farm.file);
     this.repositories.set(name, repository);
-    return { project, created: true };
+    return { project, created: true, ...(renamedFrom ? { renamedFrom } : {}) };
   }
 
   /**

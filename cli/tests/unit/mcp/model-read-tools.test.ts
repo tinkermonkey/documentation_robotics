@@ -1052,7 +1052,7 @@ describe("paged listings: a limit is a page size, never a cut-off", () => {
       });
       expect(whole.more).toBeUndefined();
 
-      const first = parse(await modelTraceHandler({ id: RECORDER, rootPath }));
+      const first = parse(await modelTraceHandler({ id: RECORDER, detail: "full", rootPath }));
       expect(first.dependents.direct).toHaveLength(TRACE_LIST_LIMIT);
       // The short lists are whole on the first page, and the totals are the true lengths.
       expect(first.dependencies).toEqual(whole.dependencies);
@@ -1060,9 +1060,9 @@ describe("paged listings: a limit is a page size, never a cut-off", () => {
       expect(first.summary.dependents).toEqual([
         { layer: "application", count: count + 1, types: { applicationcomponent: count + 1 } },
       ]);
-      expect(first.more).toContain(`offset: ${TRACE_LIST_LIMIT}`);
+      expect(first.more).toContain(`"offset":${TRACE_LIST_LIMIT}`);
 
-      const second = parse(await modelTraceHandler({ id: RECORDER, offset: first.page.nextOffset, rootPath }));
+      const second = parse(await modelTraceHandler({ id: RECORDER, detail: "full", offset: first.page.nextOffset, rootPath }));
       expect(second.page).toEqual({ offset: TRACE_LIST_LIMIT, totals: whole.page.totals });
       expect(second.dependencies).toEqual({ direct: [], transitive: [] });
       expect([...first.dependents.direct, ...second.dependents.direct]).toEqual(whole.dependents.direct);
@@ -1093,7 +1093,7 @@ describe("paged listings: a limit is a page size, never a cut-off", () => {
           rootPath,
         })
       );
-      const whole = parse(await modelTraceHandler({ id: RECORDER, direction: "up", rootPath }));
+      const whole = parse(await modelTraceHandler({ id: RECORDER, direction: "up", detail: "full", rootPath }));
       expect(whole.changedEdges).toHaveLength(12);
       expect(whole.page.totals).toMatchObject({ changedEdges: 12, changedElements: 12, "dependents.direct": 13 });
 

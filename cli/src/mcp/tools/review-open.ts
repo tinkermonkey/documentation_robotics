@@ -35,6 +35,7 @@ import type { ViewerLinkTarget } from "../../server/viewer-link.js";
 import type { EnsureCentralServer } from "../../server/central-mcp-contract.js";
 import { serveCommand } from "../../commands/serve.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
+import { ProjectRegistrationRefused } from "../../core/project-registry.js";
 import { installedCliVersions, isServingInProcess } from "../../utils/serving-mode.js";
 import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { resolveChangeset } from "./changeset-shared.js";
@@ -157,17 +158,33 @@ export function createViewerLinkOpener(overrides: Partial<ReviewOpenDeps> = {}) 
         if (refusal) throw refusal;
       }
 
-      const session = await resolveSessionCheckout(model.rootPath, { register: true, deps });
+      let session;
+      try {
+        session = await resolveSessionCheckout(model.rootPath, { register: true, deps });
+      } catch (error) {
+        // The registry says why it can't take the folder (not in a git working tree, an old farm file); say what to call.
+        // Any other failure (an unwritable farm file, say) keeps its own category and message.
+        if (!(error instanceof ProjectRegistrationRefused)) throw error;
+        throw new CLIError(error instanceof Error ? error.message : String(error), ErrorCategory.USER, [
+          `project_list shows which checkouts the farm holds; call this tool again with rootPath set to the folder of a git checkout of the project (now ${model.rootPath})`,
+        ]);
+      }
       if (!session) {
-        throw new CLIError(`No project in the farm owns ${model.rootPath}.`, ErrorCategory.USER);
+        throw new CLIError(`No project in the farm owns ${model.rootPath}.`, ErrorCategory.USER, [
+          "project_list shows which checkouts the farm holds; call this tool again with rootPath set to one of them",
+        ]);
       }
       const ref = session.resolved.ref;
+      const registeredNotice = session.renamedFrom
+        ? `This checkout is a second clone of '${session.renamedFrom.name}' (held by ${session.renamedFrom.heldBy}), so it was added to the farm as project '${ref.project}'; the link opens it there.`
+        : undefined;
 
       const replaced = args.restart === true ? await stopForRestart(model.rootPath) : null;
       const ensured = await deps.ensureCentralServer({ cwd: model.rootPath });
       const { link, outdated } = centralLink(ensured, ref, resolved.target, deps.cliVersion);
       const notices = [
         ensured.notice || outdated ? (ensured.notice ?? outdatedNotice(ensured.record, deps.cliVersion)) : undefined,
+        registeredNotice,
         resolved.notice,
       ].filter((n): n is string => Boolean(n));
 

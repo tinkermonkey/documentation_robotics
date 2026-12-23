@@ -7,11 +7,12 @@
 
 import { describe, it, expect, beforeAll, afterAll } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
   PLUGIN_AGENTS,
+  checkBaselineAgents,
   checkPluginAgents,
   manifestAgentPaths,
   toPluginAgent,
@@ -22,6 +23,8 @@ import { parseAgentFrontmatterTools } from "../../../src/coding-agents/drbot-mcp
 const REPO_ROOT = resolve(import.meta.dir, "../../../..");
 const PLUGIN_DIR = join(REPO_ROOT, "integrations/claude_code");
 const SCRIPT = "scripts/build-plugin-agents.ts";
+const BASELINE_AGENTS = join(REPO_ROOT, "cli-validation/test-project/baseline/.claude/agents");
+const SOURCE_AGENT_FILES = readdirSync(join(PLUGIN_DIR, "agents")).filter((file) => file.endsWith(".md"));
 
 let scratch: string;
 
@@ -139,6 +142,53 @@ describe("checkPluginAgents", () => {
   });
 });
 
+describe("checkBaselineAgents (#2498)", () => {
+  /** A fixture with a baseline folder holding a copy of every source agent. */
+  function withBaseline(name: string): string {
+    const root = fixture(name);
+    const baseline = join(root, "cli-validation/test-project/baseline/.claude/agents");
+    mkdirSync(baseline, { recursive: true });
+    for (const file of SOURCE_AGENT_FILES) cpSync(join(PLUGIN_DIR, "agents", file), join(baseline, file));
+    return root;
+  }
+
+  it("passes when every baseline copy is its source, whatever the line endings", () => {
+    const root = withBaseline("baseline-ok");
+    expect(checkBaselineAgents(root)).toEqual([]);
+    const copy = join(root, "cli-validation/test-project/baseline/.claude/agents", SOURCE_AGENT_FILES[0]);
+    writeFileSync(copy, readFileSync(copy, "utf8").replace(/\n/g, "\r\n"));
+    expect(checkBaselineAgents(root)).toEqual([]);
+  });
+
+  it("reports a copy that differs, a missing copy and a copy with no source, for every agent", () => {
+    const root = withBaseline("baseline-drift");
+    const baseline = join(root, "cli-validation/test-project/baseline/.claude/agents");
+    writeFileSync(join(baseline, "dr-advisor.md"), "an old advisor\n");
+    rmSync(join(baseline, "dr-architect.md"));
+    writeFileSync(join(baseline, "dr-gone.md"), "no source\n");
+    const problems = checkBaselineAgents(root).join("\n");
+    expect(problems).toMatch(/dr-advisor\.md differs from integrations\/claude_code\/agents\/dr-advisor\.md/);
+    expect(problems).toMatch(/dr-architect\.md is missing/);
+    expect(problems).toMatch(/dr-gone\.md has no source agent/);
+    // checkPluginAgents reports them with the rest.
+    expect(checkPluginAgents(root).join("\n")).toContain("dr-advisor.md differs");
+  });
+
+  it("is written by the build, so a tool list change lands in every copy", () => {
+    const root = withBaseline("baseline-write");
+    const baseline = join(root, "cli-validation/test-project/baseline/.claude/agents");
+    writeFileSync(join(baseline, "dr-advisor.md"), "an old advisor\n");
+    writePluginAgents(root);
+    const lf = (text: string) => text.replace(/\r\n/g, "\n");
+    expect(lf(readFileSync(join(baseline, "dr-advisor.md"), "utf8"))).toBe(lf(readFileSync(join(PLUGIN_DIR, "agents", "dr-advisor.md"), "utf8")));
+    expect(checkBaselineAgents(root)).toEqual([]);
+  });
+
+  it("has nothing to check where the repo keeps no baseline folder", () => {
+    expect(checkBaselineAgents(fixture("no-baseline"))).toEqual([]);
+  });
+});
+
 describe("build-plugin-agents.ts started through a symlink", () => {
   it("checks the repo it was started from", () => {
     const link = join(scratch, "repo-link");
@@ -191,6 +241,23 @@ describe("the committed plugin agents", () => {
     for (const tool of codeChecks) {
       expect(project).toContain(`mcp__dr__${tool}`);
       expect(plugin).toContain(`mcp__plugin_dr_dr__${tool}`);
+    }
+  });
+
+  it("keep a baseline copy of every source agent, and each is the source (#2498)", () => {
+    expect(SOURCE_AGENT_FILES.length).toBeGreaterThan(0);
+    expect(existsSync(BASELINE_AGENTS)).toBe(true);
+    expect(readdirSync(BASELINE_AGENTS).filter((file) => file.endsWith(".md")).sort()).toEqual([...SOURCE_AGENT_FILES].sort());
+    expect(checkBaselineAgents(REPO_ROOT)).toEqual([]);
+  });
+
+  it("list the same tools in the source, the plugin copy and the baseline copy of every agent (#2498)", () => {
+    for (const file of SOURCE_AGENT_FILES) {
+      const source = parseAgentFrontmatterTools(readFileSync(join(PLUGIN_DIR, "agents", file), "utf8"))!;
+      const baseline = parseAgentFrontmatterTools(readFileSync(join(BASELINE_AGENTS, file), "utf8"))!;
+      const plugin = parseAgentFrontmatterTools(readFileSync(join(PLUGIN_DIR, "plugin-agents", file), "utf8"))!;
+      expect({ file, tools: baseline }).toEqual({ file, tools: source });
+      expect({ file, tools: plugin }).toEqual({ file, tools: source.map((tool) => tool.replace(/^mcp__dr__/, "mcp__plugin_dr_dr__")) });
     }
   });
 

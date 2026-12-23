@@ -5975,6 +5975,23 @@ application.applicationfunction.check-agent-mcp-tools:
     created_at: 2026-11-20T15:06:32.643Z
     updated_at: 2026-11-20T15:06:32.643Z
     version: 1
+application.applicationfunction.check-baseline-agents:
+  id: c6ec1885-793a-4a00-8a5d-883148ead929
+  path: application.applicationfunction.check-baseline-agents
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: checkBaselineAgents
+  description: "What differs between each source agent and its baseline copy in the test project (cli-validation/test-project/baseline/.claude/agents): a missing copy, a stray file, a copy that differs."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/plugin-agents.ts
+        symbol: checkBaselineAgents
+  metadata:
+    created_at: 2026-12-23T15:27:32.222Z
+    updated_at: 2026-12-23T15:27:32.222Z
+    version: 1
 application.applicationfunction.check-consumed-apis:
   id: 54622756-7db4-40c0-b1de-0a48f1b87bac
   path: application.applicationfunction.check-consumed-apis
@@ -10622,6 +10639,23 @@ application.applicationfunction.derive-attributes:
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
     updated_at: 2026-11-20T15:04:45.123Z
+    version: 1
+application.applicationfunction.derive-clone-project-name:
+  id: 1ab7c67d-d871-4fab-a069-daa590d5c5f5
+  path: application.applicationfunction.derive-clone-project-name
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: deriveCloneProjectName
+  description: A second clone of a registered project gets a name of its own (the project's name with the clone's parent folder, numbered when taken), so review_open and viewer_link register it instead of refusing with the CLI's dr farm add.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/project-registry.ts
+        symbol: deriveCloneProjectName
+  metadata:
+    created_at: 2026-12-23T15:27:32.222Z
+    updated_at: 2026-12-23T15:27:32.222Z
     version: 1
 application.applicationfunction.derive-element-id:
   id: b24e0e61-a222-4e15-acf6-9f3184010fa5
@@ -26340,6 +26374,23 @@ application.applicationfunction.precheck-update-source-reference-options:
   metadata:
     created_at: 2026-11-20T15:08:14.665Z
     updated_at: 2026-11-20T15:08:14.665Z
+    version: 1
+application.applicationfunction.predicate-counts:
+  id: 0223c44c-5f68-441f-91b5-ffb7a1aa6c14
+  path: application.applicationfunction.predicate-counts
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: predicateCounts
+  description: The count of a trace side's direct relationships per predicate, kept by a compact model_trace answer beside its few listed ids.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/model-trace.ts
+        symbol: predicateCounts
+  metadata:
+    created_at: 2026-12-23T15:27:32.222Z
+    updated_at: 2026-12-23T15:27:32.222Z
     version: 1
 application.applicationfunction.predicate-map:
   id: 3217d033-7f33-472c-9775-a1fbc6dd2093

@@ -1,0 +1,2 @@
+- {"sequence":5,"removedAt":7,"change":{"type":"relationship-add","elementId":"application.applicationfunction.derive-clone-project-name::depends-on::application.applicationfunction.derive-project-name","layerName":"application","after":{"source":"application.applicationfunction.derive-clone-project-name","target":"application.applicationfunction.derive-project-name","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-23T15:27:37.339Z"}}
+#

@@ -17,6 +17,11 @@
  * in the plugin that a project copy lacks (#1462, #1990, #2029: dr-architect's code checks were
  * once added only to the plugin's copy, and a project copy, which outranks the plugin's, lacked them).
  *
+ * The test project's golden `.claude/agents` (cli-validation/test-project/baseline) is a third copy,
+ * the one `dr claude install` leaves in a project, and it is the source as it is: the build writes it
+ * and the check compares it, for every agent the sources have (#2498; dr-architect's lacked every
+ * mcp__dr__ tool and dr-advisor's was a release behind, and nothing said so).
+ *
  * Copies are written with LF line endings and compared after converting to LF, so a CRLF
  * checkout neither breaks the build nor fails the check.
  */
@@ -41,6 +46,7 @@ export function pluginPaths(root: string) {
     sourceDir: join(pluginDir, "agents"),
     outDir: join(pluginDir, "plugin-agents"),
     manifest: join(pluginDir, ".claude-plugin/plugin.json"),
+    baselineDir: join(root, "cli-validation/test-project/baseline/.claude/agents"),
   };
 }
 
@@ -77,16 +83,55 @@ export function manifestAgentPaths(root: string): string[] {
   return PLUGIN_AGENTS.map((name) => `./${relative(pluginDir, join(outDir, `${name}.md`))}`);
 }
 
-/** Writes every plugin copy (LF line endings). Returns the paths written. */
+/** The agent sources, by file name. */
+function sourceAgentFiles(sourceDir: string): string[] {
+  return existsSync(sourceDir) ? readdirSync(sourceDir).filter((file) => file.endsWith(".md")).sort() : [];
+}
+
+/**
+ * What differs between each source agent and its baseline copy in the test project: a missing copy,
+ * a copy that differs (compared as LF), and a file with no source. Empty when the repo has no
+ * baseline folder (a fixture), or when every copy is its source.
+ */
+export function checkBaselineAgents(root: string): string[] {
+  const { sourceDir, baselineDir } = pluginPaths(root);
+  if (!existsSync(baselineDir)) return [];
+  const problems: string[] = [];
+  const sources = sourceAgentFiles(sourceDir);
+  for (const file of sources) {
+    const sourcePath = join(sourceDir, file);
+    const copyPath = join(baselineDir, file);
+    if (!existsSync(copyPath)) problems.push(`${relative(root, copyPath)} is missing`);
+    else if (toLf(readFileSync(copyPath, "utf8")) !== toLf(readFileSync(sourcePath, "utf8"))) {
+      problems.push(`${relative(root, copyPath)} differs from ${relative(root, sourcePath)}`);
+    }
+  }
+  for (const file of readdirSync(baselineDir)) {
+    if (file.endsWith(".md") && !sources.includes(file)) {
+      problems.push(`${relative(root, join(baselineDir, file))} has no source agent; remove it`);
+    }
+  }
+  return problems;
+}
+
+/** Writes every plugin copy and, where the repo has one, the baseline copies (LF line endings). Returns the paths written. */
 export function writePluginAgents(root: string): string[] {
-  const { sourceDir, outDir } = pluginPaths(root);
+  const { sourceDir, outDir, baselineDir } = pluginPaths(root);
   mkdirSync(outDir, { recursive: true });
-  return PLUGIN_AGENTS.map((name) => {
+  const written = PLUGIN_AGENTS.map((name) => {
     const sourcePath = join(sourceDir, `${name}.md`);
     const outPath = join(outDir, `${name}.md`);
     writeFileSync(outPath, toPluginAgent(readFileSync(sourcePath, "utf8"), relative(root, sourcePath)));
     return outPath;
   });
+  if (existsSync(baselineDir)) {
+    for (const file of sourceAgentFiles(sourceDir)) {
+      const copyPath = join(baselineDir, file);
+      writeFileSync(copyPath, toLf(readFileSync(join(sourceDir, file), "utf8")));
+      written.push(copyPath);
+    }
+  }
+  return written;
 }
 
 /** What has drifted: copies that differ from their sources, stray files, plugin.json's list. */
@@ -116,5 +161,6 @@ export function checkPluginAgents(root: string): string[] {
   if (JSON.stringify(agents) !== JSON.stringify(expectedAgents)) {
     problems.push(`${relative(root, manifest)} "agents" should be ${JSON.stringify(expectedAgents)}`);
   }
+  problems.push(...checkBaselineAgents(root));
   return problems;
 }

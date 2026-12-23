@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798040495700-vugnut4ih",
+  "changesetName": "extract-e648ad4..8153f8a",
+  "gitHead": "8153f8a8d3250305d10ec6b4b48a0c0b03b6d8c4",
+  "since": "e648ad4a",
+  "base": "e648ad4a5a05641c1de6ebd50cdd2f479f5566d0",
+  "layers": null,
+  "writtenAt": "2026-12-23T15:44:02.787Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.derive-clone-project-name",
+      "file": "cli/src/core/project-registry.ts",
+      "symbol": "deriveCloneProjectName",
+      "name": "deriveCloneProjectName",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.predicate-counts",
+      "file": "cli/src/mcp/tools/model-trace.ts",
+      "symbol": "predicateCounts",
+      "name": "predicateCounts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.check-baseline-agents",
+      "file": "scripts/plugin-agents.ts",
+      "symbol": "checkBaselineAgents",
+      "name": "checkBaselineAgents",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-naming-names-a-second-clone-for-its-parent-folder-numbered-while-that-is-held-too-2161",
+      "file": "cli/tests/unit/core/project-registry.test.ts",
+      "symbol": "project naming > names a second clone for its parent folder, numbered while that is held too (#2161)",
+      "name": "project naming > names a second clone for its parent folder, numbered while that is held too (#2161)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-naming-registers-a-second-clone-under-a-derived-name-only-when-asked-to-and-tells-what-it-e45541e9",
+      "file": "cli/tests/unit/core/project-registry.test.ts",
+      "symbol": "project naming > registers a second clone under a derived name only when asked to, and tells what it wanted",
+      "name": "project naming > registers a second clone under a derived name only when asked to, and tells what it wanted",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-trace-compact-by-default-2518-answers-a-hubs-trace-inside-the-budget-where-detail-full-is-343ab8d6",
+      "file": "cli/tests/unit/mcp/model-trace-compact.test.ts",
+      "symbol": "model_trace: compact by default (#2518) > answers a hub's trace inside the budget, where detail: full is several times larger",
+      "name": "model_trace: compact by default (#2518) > answers a hub's trace inside the budget, where detail: full is several times larger",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-trace-compact-by-default-2518-keeps-an-explicit-limit-as-the-page-size-and-narrows-predicates-c8c331d4",
+      "file": "cli/tests/unit/mcp/model-trace-compact.test.ts",
+      "symbol": "model_trace: compact by default (#2518) > keeps an explicit limit as the page size, and narrows predicates with the layer filter",
+      "name": "model_trace: compact by default (#2518) > keeps an explicit limit as the page size, and narrows predicates with the layer filter",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-trace-compact-by-default-2518-leaves-a-small-trace-as-it-was-whole-with-no-summary",
+      "file": "cli/tests/unit/mcp/model-trace-compact.test.ts",
+      "symbol": "model_trace: compact by default (#2518) > leaves a small trace as it was: whole, with no summary",
+      "name": "model_trace: compact by default (#2518) > leaves a small trace as it was: whole, with no summary",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-trace-compact-by-default-2518-lists-a-few-ids-per-list-and-counts-the-rest-per-predicate-and-105ccd4e",
+      "file": "cli/tests/unit/mcp/model-trace-compact.test.ts",
+      "symbol": "model_trace: compact by default (#2518) > lists a few ids per list and counts the rest, per predicate and per layer and type",
+      "name": "model_trace: compact by default (#2518) > lists a few ids per list and counts the rest, per predicate and per layer and type",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-trace-compact-by-default-2518-names-the-call-that-reads-the-rest-and-that-call-works",
+      "file": "cli/tests/unit/mcp/model-trace-compact.test.ts",
+      "symbol": "model_trace: compact by default (#2518) > names the call that reads the rest, and that call works",
+      "name": "model_trace: compact by default (#2518) > names the call that reads the rest, and that call works",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.review-open-answers-a-folder-the-farm-cant-take-with-a-call-that-works-not-the-clis",
+      "file": "cli/tests/unit/mcp/review-open.test.ts",
+      "symbol": "review_open > answers a folder the farm can't take with a call that works, not the CLI's",
+      "name": "review_open > answers a folder the farm can't take with a call that works, not the CLI's",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.review-open-opens-a-second-clone-of-a-registered-project-under-a-name-of-its-own-and-says-so-2161",
+      "file": "cli/tests/unit/mcp/review-open.test.ts",
+      "symbol": "review_open > opens a second clone of a registered project under a name of its own, and says so (#2161)",
+      "name": "review_open > opens a second clone of a registered project under a name of its own, and says so (#2161)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.check-baseline-agents-2498-has-nothing-to-check-where-the-repo-keeps-no-baseline-folder",
+      "file": "cli/tests/unit/scripts/build-plugin-agents.test.ts",
+      "symbol": "checkBaselineAgents (#2498) > has nothing to check where the repo keeps no baseline folder",
+      "name": "checkBaselineAgents (#2498) > has nothing to check where the repo keeps no baseline folder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.check-baseline-agents-2498-is-written-by-the-build-so-a-tool-list-change-lands-in-every-copy",
+      "file": "cli/tests/unit/scripts/build-plugin-agents.test.ts",
+      "symbol": "checkBaselineAgents (#2498) > is written by the build, so a tool list change lands in every copy",
+      "name": "checkBaselineAgents (#2498) > is written by the build, so a tool list change lands in every copy",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.check-baseline-agents-2498-passes-when-every-baseline-copy-is-its-source-whatever-the-line-endings",
+      "file": "cli/tests/unit/scripts/build-plugin-agents.test.ts",
+      "symbol": "checkBaselineAgents (#2498) > passes when every baseline copy is its source, whatever the line endings",
+      "name": "checkBaselineAgents (#2498) > passes when every baseline copy is its source, whatever the line endings",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.check-baseline-agents-2498-reports-a-copy-that-differs-a-missing-copy-and-a-copy-with-no-source-for-73c9bab2",
+      "file": "cli/tests/unit/scripts/build-plugin-agents.test.ts",
+      "symbol": "checkBaselineAgents (#2498) > reports a copy that differs, a missing copy and a copy with no source, for every agent",
+      "name": "checkBaselineAgents (#2498) > reports a copy that differs, a missing copy and a copy with no source, for every agent",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-committed-plugin-agents-keep-a-baseline-copy-of-every-source-agent-and-each-is-the-source-2498",
+      "file": "cli/tests/unit/scripts/build-plugin-agents.test.ts",
+      "symbol": "the committed plugin agents > keep a baseline copy of every source agent, and each is the source (#2498)",
+      "name": "the committed plugin agents > keep a baseline copy of every source agent, and each is the source (#2498)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-committed-plugin-agents-list-the-same-tools-in-the-source-the-plugin-copy-and-the-baseline-copy-baa2fd61",
+      "file": "cli/tests/unit/scripts/build-plugin-agents.test.ts",
+      "symbol": "the committed plugin agents > list the same tools in the source, the plugin copy and the baseline copy of every agent (#2498)",
+      "name": "the committed plugin agents > list the same tools in the source, the plugin copy and the baseline copy of every agent (#2498)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.project-registry::assigned-to::application.applicationfunction.plan-landed-signal",
+    "application.applicationcomponent.project-registry::assigned-to::application.applicationfunction.sibling-changeset-loader",
+    "application.applicationfunction.derive-clone-project-name::depends-on::application.applicationfunction.is-project-name",
+    "application.applicationfunction.derive-clone-project-name::depends-on::application.applicationfunction.project-registry-to-kebab-case",
+    "application.applicationfunction.filter-trace::accesses::data-model.objectschema.model-trace-trace-result",
+    "application.applicationfunction.predicate-counts::accesses::data-model.objectschema.model-trace-trace-result",
+    "application.applicationfunction.register-project::depends-on::application.applicationfunction.derive-clone-project-name",
+    "application.applicationfunction.register-project::depends-on::application.applicationfunction.project-registry-to-kebab-case",
+    "testing.testcasesketch.check-baseline-agents-2498-has-nothing-to-check-where-the-repo-keeps-no-baseline-folder::tests::application.applicationcomponent.plugin-agent-copies",
+    "testing.testcasesketch.check-baseline-agents-2498-has-nothing-to-check-where-the-repo-keeps-no-baseline-folder::tests::application.applicationfunction.check-baseline-agents",
+    "testing.testcasesketch.check-baseline-agents-2498-is-written-by-the-build-so-a-tool-list-change-lands-in-every-copy::tests::application.applicationcomponent.plugin-agent-copies",
+    "testing.testcasesketch.check-baseline-agents-2498-is-written-by-the-build-so-a-tool-list-change-lands-in-every-copy::tests::application.applicationfunction.check-baseline-agents",
+    "testing.testcasesketch.check-baseline-agents-2498-passes-when-every-baseline-copy-is-its-source-whatever-the-line-endings::tests::application.applicationcomponent.plugin-agent-copies",
+    "testing.testcasesketch.check-baseline-agents-2498-passes-when-every-baseline-copy-is-its-source-whatever-the-line-endings::tests::application.applicationfunction.check-baseline-agents",
+    "testing.testcasesketch.check-baseline-agents-2498-reports-a-copy-that-differs-a-missing-copy-and-a-copy-with-no-source-for-73c9bab2::tests::application.applicationcomponent.cbm-analyzer",
+    "testing.testcasesketch.check-plugin-agents-reports-a-drifted-copy-a-stray-file-and-a-wrong-plugin-json-list::tests::application.applicationcomponent.cbm-analyzer",
+    "testing.testcasesketch.project-naming-names-a-second-clone-for-its-parent-folder-numbered-while-that-is-held-too-2161::tests::application.applicationfunction.derive-clone-project-name",
+    "testing.testcasesketch.the-committed-plugin-agents-keep-a-baseline-copy-of-every-source-agent-and-each-is-the-source-2498::tests::application.applicationfunction.check-baseline-agents"
+  ],
+  "suggestedDeletes": []
+}

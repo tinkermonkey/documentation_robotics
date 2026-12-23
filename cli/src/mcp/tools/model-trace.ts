@@ -24,18 +24,26 @@ import { ReferenceRegistry } from "../../core/reference-registry.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { findElementLayer } from "../../utils/element-utils.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
-import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { activeStagedChangeset, changesetArg, changesetArgFields, resolveChangeset } from "./changeset-shared.js";
 import { countByLayerAndType } from "./model-view.js";
-import { listsPager, pagingFields } from "../../core/paging.js";
+import { listsPager, nextPageCall, pagingFields } from "../../core/paging.js";
 
 /**
- * The default page of each list of a trace. A trace has up to six lists (direct and transitive, each
- * way, the changed elements and the changed edges): 100 of each is about 40 KB at most, where 200
- * gave 112 KB for one service (#1587). A longer list is paged; `page.totals` always has every list's
- * true length.
+ * The page of each list of a `detail: "full"` trace. A trace has up to six lists (direct and
+ * transitive, each way, the changed elements and the changed edges): 100 of each is about 40 KB at
+ * most, where 200 gave 112 KB for one service (#1587). A longer list is paged; `page.totals` always
+ * has every list's true length.
  */
 export const TRACE_LIST_LIMIT = 100;
+
+/**
+ * The page of each list of a compact trace, the default (#2518): next to a hub the lists ran to
+ * 100 ids each, tens of KB, where the other reads answer with counts and the call that reads the rest.
+ * Ten ids of each list, `predicates` counting the direct relationships of each side per predicate,
+ * `summary` counting each side by layer and type, and `more` naming the next call.
+ */
+export const TRACE_COMPACT_LIST_LIMIT = 10;
 
 const inputSchema = {
   id: elementIdArgument("Element ID or path to trace.", { required: true }),
@@ -51,9 +59,13 @@ const inputSchema = {
         "requirement and goal it stands under."
     ),
   depth: z.number().int().positive().optional().describe("Maximum trace depth. Omit for unlimited."),
+  detail: detailField().describe(
+    `"compact" (default): ${TRACE_COMPACT_LIST_LIMIT} ids of each list, the true counts per predicate and per layer and type, and the call that reads more. ` +
+      `"full": ${TRACE_LIST_LIMIT} ids of each list a page.`
+  ),
   ...pagingFields(
     "ids of each list of the trace (direct and transitive dependents and dependencies, changedElements, changedEdges)",
-    `${TRACE_LIST_LIMIT} of each`
+    `${TRACE_COMPACT_LIST_LIMIT} of each, ${TRACE_LIST_LIMIT} with detail: "full"`
   ),
   ...changesetArgFields(
     "Trace through this changeset's projected graph (ID or name). Defaults to the active changeset, if any."
@@ -80,12 +92,20 @@ const inputSchema = {
 
 export type ModelTraceArgs = z.infer<z.ZodObject<typeof inputSchema>>;
 
+/** A relationship the trace walked from the traced element: the predicate and the element at its other end. */
+interface DirectEdge {
+  predicate: string;
+  id: string;
+}
+
 interface TraceResult {
   id: string;
   layer: string;
   direction: string;
   dependents?: { direct: string[]; transitive: string[] };
   dependencies?: { direct: string[]; transitive: string[] };
+  /** The relationships that reach each side's direct elements, for `predicates`; never part of the answer itself. */
+  directEdges?: { dependents?: DirectEdge[]; dependencies?: DirectEdge[] };
   changeset?: { id: string; name: string; elementStatus: string };
   /** With layers or excludeLayers: what the lists were narrowed to and how many ids each left out. */
   filter?: ElementFilterSpec & { leftOut: Record<string, number> };
@@ -152,8 +172,11 @@ function filterTrace(trace: TraceResult, filter: ElementFilter): TraceResult {
     leftOut.changedEdges = changedEdges.length - kept.length;
     changedEdges = kept;
   }
+  const narrowEdges = (name: "dependents" | "dependencies") => trace.directEdges?.[name]?.filter((edge) => keepsId(filter, edge.id));
+  const directEdges = { dependents: narrowEdges("dependents"), dependencies: narrowEdges("dependencies") };
   return {
     ...trace,
+    ...(trace.directEdges ? { directEdges } : {}),
     ...(dependents ? { dependents } : {}),
     ...(dependencies ? { dependencies } : {}),
     ...(changedElements ? { changedElements } : {}),
@@ -169,7 +192,8 @@ function filterTrace(trace: TraceResult, filter: ElementFilter): TraceResult {
  * offset applies to every list, so the pages together are the whole trace.
  */
 function pagedTrace(trace: TraceResult, args: ModelTraceArgs): Record<string, unknown> {
-  const pager = listsPager({ limit: args.limit, offset: args.offset }, TRACE_LIST_LIMIT);
+  const defaultLimit = args.detail === "full" ? TRACE_LIST_LIMIT : TRACE_COMPACT_LIST_LIMIT;
+  const pager = listsPager({ limit: args.limit, offset: args.offset }, defaultLimit);
   const side = (name: "dependents" | "dependencies") =>
     trace[name]
       ? {
@@ -179,7 +203,15 @@ function pagedTrace(trace: TraceResult, args: ModelTraceArgs): Record<string, un
           },
         }
       : {};
-  const { dependents: _dependents, dependencies: _dependencies, changedElements, changedEdges, warnings, ...head } = trace;
+  const {
+    dependents: _dependents,
+    dependencies: _dependencies,
+    directEdges,
+    changedElements,
+    changedEdges,
+    warnings,
+    ...head
+  } = trace;
   const paged = {
     ...head,
     ...side("dependents"),
@@ -192,7 +224,7 @@ function pagedTrace(trace: TraceResult, args: ModelTraceArgs): Record<string, un
   const page = pager.page();
   // A trace that is paged at all (a list longer than one page) keeps its summary of each side on
   // every page, the last included, so whichever page a caller reads, the counts are of the whole.
-  const limit = args.limit ?? TRACE_LIST_LIMIT;
+  const limit = args.limit ?? defaultLimit;
   const isPaged = Object.values(page.totals).some((total) => total > limit);
   if (!isPaged) {
     return { ...paged, page, ...(warnings ? { warnings } : {}) };
@@ -200,25 +232,48 @@ function pagedTrace(trace: TraceResult, args: ModelTraceArgs): Record<string, un
   const whole = (name: "dependents" | "dependencies") =>
     trace[name] ? { [name]: countByLayerAndType([...trace[name]!.direct, ...trace[name]!.transitive]) } : {};
   const summary = { ...whole("dependents"), ...whole("dependencies") };
+  const predicates = predicateCounts(directEdges);
   const hasTestSketches = Object.values(summary).some((layers) => layers.some((l) => l.layer === "testing"));
   const sketchHint =
     hasTestSketches && !args.excludeLayers?.length && !args.layers?.length
       ? ' excludeLayers: ["testing"] leaves the test sketches out (layers keeps only the layers named).'
       : "";
+  const callArgs = args as Record<string, unknown>;
+  const fullCall = `model_trace ${JSON.stringify(Object.fromEntries(Object.entries({ ...callArgs, detail: "full", offset: undefined, limit: undefined }).filter(([, v]) => v !== undefined)))}`;
+  const fullNote =
+    args.detail === "full" || args.limit !== undefined
+      ? ""
+      : ` ${TRACE_LIST_LIMIT} ids a page: ${fullCall}.`;
   const more =
     page.nextOffset !== undefined
-      ? `A list of this trace is longer than one page (${limit} ids): page.totals has each list's true length and ` +
-        `summary counts each side by layer and type. Call model_trace again with the same arguments and offset: ` +
-        `${page.nextOffset} for the next page of every list; depth: 1 gives only the direct ones.`
+      ? `A list of this trace is longer than one page (${limit} ids): page.totals has each list's true length, ` +
+        `predicates counts the direct relationships of each side per predicate and summary counts each side by layer and type. ` +
+        `Next page of every list: ${nextPageCall("model_trace", callArgs, page.nextOffset)}; depth: 1 gives only the direct ones.${fullNote}`
       : `This is the last page of a trace longer than one page (${limit} ids): page.totals has each list's true ` +
-        "length and summary counts each side by layer and type.";
+        "length, predicates counts the direct relationships of each side per predicate and summary counts each side by layer and type.";
   return {
     ...paged,
     page,
     summary,
+    predicates,
     more: more + sketchHint,
     ...(warnings ? { warnings } : {}),
   };
+}
+
+/** How many of each side's direct elements each predicate reaches (a compact answer lists a few ids and counts the rest). */
+export function predicateCounts(
+  edges: TraceResult["directEdges"]
+): { dependents?: Record<string, number>; dependencies?: Record<string, number> } {
+  const count = (list: DirectEdge[] | undefined) => {
+    if (!list) return undefined;
+    const counts: Record<string, number> = {};
+    for (const { predicate } of list) counts[predicate] = (counts[predicate] ?? 0) + 1;
+    return Object.fromEntries(Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])));
+  };
+  const dependents = count(edges?.dependents);
+  const dependencies = count(edges?.dependencies);
+  return { ...(dependents ? { dependents } : {}), ...(dependencies ? { dependencies } : {}) };
 }
 
 /** The committed model: cross-layer references plus relationships.yaml. */
@@ -421,12 +476,22 @@ function walk(
   return { direct, transitive, edges };
 }
 
+/** The relationships the walk follows from `start`, with the element at the other end: what `predicates` counts. */
+function directOf(start: string, edgesOf: Map<string, TraceEdge[]>, otherEnd: (edge: TraceEdge) => string): DirectEdge[] {
+  const found: DirectEdge[] = [];
+  for (const edge of edgesOf.get(start) ?? []) {
+    const id = otherEnd(edge);
+    if (edge.follow && id !== start) found.push({ predicate: edge.predicate, id });
+  }
+  return found;
+}
+
 function runTrace(
   graph: DependencyGraph,
   id: string,
   args: ModelTraceArgs
 ): {
-  trace: Pick<TraceResult, "direction" | "dependents" | "dependencies">;
+  trace: Pick<TraceResult, "direction" | "dependents" | "dependencies" | "directEdges">;
   /** The traced element and everything the trace reached. */
   reached: Set<string>;
   /** Every edge the trace met, once each. */
@@ -434,7 +499,8 @@ function runTrace(
 } {
   const direction = args.direction ?? "both";
   const maxDepth = args.depth ?? null;
-  const trace: Pick<TraceResult, "direction" | "dependents" | "dependencies"> = { direction };
+  const trace: Pick<TraceResult, "direction" | "dependents" | "dependencies" | "directEdges"> = { direction };
+  const directEdges: NonNullable<TraceResult["directEdges"]> = {};
   const reached = new Set<string>([id]);
   const edges = new Set<TraceEdge>();
   const keep = (side: { direct: string[]; transitive: string[]; edges: TraceEdge[] }) => {
@@ -444,11 +510,16 @@ function runTrace(
   };
 
   if (direction === "up" || direction === "both") {
-    trace.dependents = keep(walk(id, graph.dependents, (edge) => dependencyEnds(edge).dependent, maxDepth));
+    const otherEnd = (edge: TraceEdge) => dependencyEnds(edge).dependent;
+    trace.dependents = keep(walk(id, graph.dependents, otherEnd, maxDepth));
+    directEdges.dependents = directOf(id, graph.dependents, otherEnd);
   }
   if (direction === "down" || direction === "both") {
-    trace.dependencies = keep(walk(id, graph.dependencies, (edge) => dependencyEnds(edge).dependency, maxDepth));
+    const otherEnd = (edge: TraceEdge) => dependencyEnds(edge).dependency;
+    trace.dependencies = keep(walk(id, graph.dependencies, otherEnd, maxDepth));
+    directEdges.dependencies = directOf(id, graph.dependencies, otherEnd);
   }
+  if (directEdges.dependents || directEdges.dependencies) trace.directEdges = directEdges;
   return { trace, reached, edges: [...edges] };
 }
 
@@ -464,8 +535,9 @@ export const modelTraceTool: McpToolDefinition<typeof inputSchema> = {
     "relationships are followed, staged removals are not, and changedEdges / changedElements mark what the " +
     "changeset adds or deletes among the edges walked and the elements reached. base: true traces the committed model " +
     "only; layers and excludeLayers narrow the lists to some layers (a hub's test sketches: excludeLayers: [\"testing\"]). The walk is always whole; each " +
-    `list is returned ${TRACE_LIST_LIMIT} ids a page (limit, offset), with page.totals the true length of every list and ` +
-    "page.nextOffset when one has more.",
+    `list is returned compact by default: ${TRACE_COMPACT_LIST_LIMIT} ids a page (limit, offset), with page.totals the true length of every list, ` +
+    "predicates the count of each side's direct relationships per predicate, summary the count of each side by layer and type, " +
+    `and more the call for the next page; detail: "full" returns ${TRACE_LIST_LIMIT} ids a page. page.nextOffset is present when one list has more.`,
   inputSchema,
   handler: modelTraceHandler,
 };

@@ -12,7 +12,7 @@
 
 import path from "node:path";
 import type { CheckoutRef, ResolvedCheckout, ServerRecord, ViewerLink } from "../../core/checkout-types.js";
-import { ProjectRegistry } from "../../core/project-registry.js";
+import { ProjectRegistry, type RegisterProjectResult } from "../../core/project-registry.js";
 import { findRunningServer, type RunningServer } from "../../server/server-record.js";
 import { viewerUrl, type ViewerLinkTarget } from "../../server/viewer-link.js";
 import type { EnsureCentralServer } from "../../server/central-mcp-contract.js";
@@ -50,6 +50,8 @@ export async function sessionRoot(rootPath?: string): Promise<string> {
 export interface SessionCheckout {
   registry: ProjectRegistry;
   resolved: ResolvedCheckout;
+  /** Set when this call added the checkout's repository to the farm, and under another name than its folder's (#2161). */
+  renamedFrom?: RegisterProjectResult["renamedFrom"];
 }
 
 /**
@@ -62,8 +64,18 @@ export async function resolveSessionCheckout(
 ): Promise<SessionCheckout | null> {
   const deps = options.deps ?? DEFAULT_CENTRAL_DEPS;
   const registry = await deps.openRegistry(dir);
-  const resolved = options.register ? await registry.resolveOrRegister(dir) : await registry.resolvePath(dir);
-  return resolved ? { registry, resolved } : null;
+  if (!options.register) {
+    const resolved = await registry.resolvePath(dir);
+    return resolved ? { registry, resolved } : null;
+  }
+  // A second clone of a registered project has a folder name the farm already holds: it is
+  // registered under a name of its own, not refused with a CLI call (#2161).
+  const existing = await registry.resolvePath(dir);
+  if (existing) return { registry, resolved: existing };
+  const { renamedFrom } = await registry.registerProject(dir, { deriveNameOnClash: true });
+  const resolved = await registry.resolvePath(dir);
+  if (!resolved) throw new Error(`Registered the repository of ${dir}, but no checkout of it contains that path`);
+  return { registry, resolved, ...(renamedFrom ? { renamedFrom } : {}) };
 }
 
 /** A link and what it says about the process it points at. */
