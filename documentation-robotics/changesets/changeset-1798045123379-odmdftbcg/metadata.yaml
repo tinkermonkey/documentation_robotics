@@ -10,7 +10,8 @@ description: |-
 
   **Done when:** a PR check is one `codebase_verify {since}` call that marks and counts what the range touched, a stale local base says so, and the size-budget test still passes.
 created: 2026-12-23T16:58:43.480Z
-status: staged
+modified: 2026-12-23T17:47:55.580Z
+status: committed
 baseSnapshot: v2:sha256:e15baeb60316b058a56ac5217c503c4a3d6e10d16c4414cc38a0ac2d31550e21
 origin:
   kind: plan

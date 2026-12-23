@@ -24448,6 +24448,25 @@ data-model.objectschema.verify-relationship:
     created_at: 2026-11-20T15:08:11.170Z
     updated_at: 2026-11-20T15:08:11.170Z
     version: 1
+data-model.objectschema.verify-scope:
+  id: 8e0149b2-d87f-4be8-9bdc-4fc7bec91df1
+  path: data-model.objectschema.verify-scope
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: VerifyScope
+  description: "What codebase_verify's `since`, `files` and `detail` ask: the changed and deleted files of the range, the file matchers, whether compact, and the element-id to file map links and not-checked ids are read through."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/verify-scope.ts
+        symbol: VerifyScope
+  metadata:
+    created_at: 2026-12-23T16:59:07.716Z
+    updated_at: 2026-12-23T16:59:07.716Z
+    version: 1
 data-model.objectschema.verify-sections-report:
   id: 9a9f9e58-f8fa-412b-95d3-09140fe8eabe
   path: data-model.objectschema.verify-sections-report

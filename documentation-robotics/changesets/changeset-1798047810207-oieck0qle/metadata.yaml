@@ -1,0 +1,14 @@
+id: changeset-1798047810207-oieck0qle
+name: extract-6953840..95d27a9
+description: "As-built record of PR 2545 after review fixes: codebase_verify since/files/detail and the shared sinceWarning"
+created: 2026-12-23T17:43:30.296Z
+modified: 2026-12-23T17:47:56.853Z
+status: recorded
+baseSnapshot: v2:sha256:263d697040426cf616e840259ebd15c9bed5ea74ae8d67c160e46b595f777e65
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798045123379-odmdftbcg
+scope:
+  since: origin/main
+  codeCommit: 95d27a9195a029f937da8143f334fe13695d30e6

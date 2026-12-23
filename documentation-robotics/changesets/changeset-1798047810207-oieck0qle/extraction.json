@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798047810207-oieck0qle",
+  "changesetName": "extract-6953840..95d27a9",
+  "gitHead": "95d27a9195a029f937da8143f334fe13695d30e6",
+  "since": "origin/main",
+  "base": "695384043f1d96438b9576552667cc84c989e685",
+  "layers": null,
+  "writtenAt": "2026-12-23T17:46:29.885Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.since-warning",
+      "file": "cli/src/analyzers/code-changes.ts",
+      "symbol": "sinceWarning",
+      "name": "since-warning",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.verify-scope-blocks",
+      "file": "cli/src/analyzers/verify-scope.ts",
+      "symbol": "verifyScopeBlocks",
+      "name": "verify-scope-blocks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.verify-scope",
+      "file": "cli/src/analyzers/verify-scope.ts",
+      "symbol": "VerifyScope",
+      "name": "verify-scope",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-files-narrows-the-lists-and-counts-what-it-left-out-2508-keeps-a-link-when-an-end-4212cc14",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify files narrows the lists and counts what it left out (#2508) > keeps a link when an end of it is in a matching file",
+      "name": "codebase_verify files narrows the lists and counts what it left out (#2508) > keeps a link when an end of it is in a matching file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-files-narrows-the-lists-and-counts-what-it-left-out-2508-keeps-the-entries-in-ed4c8d3a",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify files narrows the lists and counts what it left out (#2508) > keeps the entries in matching files (a path, a folder or a glob) and counts the rest per list",
+      "name": "codebase_verify files narrows the lists and counts what it left out (#2508) > keeps the entries in matching files (a path, a folder or a glob) and counts the rest per list",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-files-narrows-the-lists-and-counts-what-it-left-out-2508-with-since-too-the-entries-405f0f36",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify files narrows the lists and counts what it left out (#2508) > with since too, the entries of those files in the range come first and are marked",
+      "name": "codebase_verify files narrows the lists and counts what it left out (#2508) > with since too, the entries of those files in the range come first and are marked",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-reads-a-real-stale-local-main-2268-names-origin-main-when-the-local-main-is-behind-02c3339b",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify reads a real stale local main (#2268) > names origin/main when the local main is behind it, and reads the range the since asked for",
+      "name": "codebase_verify reads a real stale local main (#2268) > names origin/main when the local main is behind it, and reads the range the since asked for",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-review-fixes-2545-places-a-link-by-the-active-plans-elements-too-a-planned-sketch-265ee206",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify review fixes (#2545) > places a link by the active plan's elements too: a planned sketch in a changed file marks its link",
+      "name": "codebase_verify review fixes (#2545) > places a link by the active plan's elements too: a planned sketch in a changed file marks its link",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-review-fixes-2545-scopes-the-top-level-api-lists-routes-by-their-file-an-ignored-fa74d2e2",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify review fixes (#2545) > scopes the top-level API lists: routes by their file, an ignored file#METHOD by its file, not-checked ids by their elements",
+      "name": "codebase_verify review fixes (#2545) > scopes the top-level API lists: routes by their file, an ignored file#METHOD by its file, not-checked ids by their elements",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-review-fixes-2545-summary-true-under-since-says-its-totals-are-the-scoped-lists-and-ea7478d7",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify review fixes (#2545) > summary: true under since says its totals are the scoped lists and points at range and filter",
+      "name": "codebase_verify review fixes (#2545) > summary: true under since says its totals are the scoped lists and points at range and filter",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-review-fixes-2545-the-call-that-reads-the-rest-carries-files-sections-and-root-path-c29e9bf3",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify review fixes (#2545) > the call that reads the rest carries files, sections and rootPath, so it returns what the count promised",
+      "name": "codebase_verify review fixes (#2545) > the call that reads the rest carries files, sections and rootPath, so it returns what the count promised",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-says-when-since-names-a-base-that-is-behind-its-upstream-2268-answers-since-warning-adc72b58",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify says when since names a base that is behind its upstream (#2268) > answers sinceWarning, the one sentence codebase_extract gives, naming the since to pass",
+      "name": "codebase_verify says when since names a base that is behind its upstream (#2268) > answers sinceWarning, the one sentence codebase_extract gives, naming the since to pass",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-says-when-since-names-a-base-that-is-behind-its-upstream-2268-says-nothing-for-a-11977f0f",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify says when since names a base that is behind its upstream (#2268) > says nothing for a base that is level, and the shared helper adds a tool's own next step",
+      "name": "codebase_verify says when since names a base that is behind its upstream (#2268) > says nothing for a base that is level, and the shared helper adds a tool's own next step",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-detail-full-lists-the-entries-outside-the-61df8910",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify since marks what the range touched (#2531) > detail: full lists the entries outside the range after the in-range ones, unmarked",
+      "name": "codebase_verify since marks what the range touched (#2531) > detail: full lists the entries outside the range after the in-range ones, unmarked",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-keeps-the-statuses-coverage-and-summary-0f62ef31",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify since marks what the range touched (#2531) > keeps the statuses, coverage and summary over everything",
+      "name": "codebase_verify since marks what the range touched (#2531) > keeps the statuses, coverage and summary over everything",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-marks-a-link-when-either-end-is-in-a-809fe80f",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify since marks what the range touched (#2531) > marks a link when either end is in a changed file, and a test-file row by its file",
+      "name": "codebase_verify since marks what the range touched (#2531) > marks a link when either end is in a changed file, and a test-file row by its file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-marks-the-in-range-entries-and-lists-them-ad3f9391",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify since marks what the range touched (#2531) > marks the in-range entries and lists them first; compact lists only them and counts the rest",
+      "name": "codebase_verify since marks what the range touched (#2531) > marks the in-range entries and lists them first; compact lists only them and counts the rest",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-refuses-a-since-that-is-not-a-commit-with-d4209c1f",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify since marks what the range touched (#2531) > refuses a since that is not a commit with what the range read said",
+      "name": "codebase_verify since marks what the range touched (#2531) > refuses a since that is not a commit with what the range read said",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-summary-true-keeps-the-counts-per-list-and-c1dd013f",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify since marks what the range touched (#2531) > summary: true keeps the counts per list and no entries",
+      "name": "codebase_verify since marks what the range touched (#2531) > summary: true keeps the counts per list and no entries",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-with-a-range-that-touches-nothing-lists-c6b49860",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify since marks what the range touched (#2531) > with a range that touches nothing, lists none and counts all",
+      "name": "codebase_verify since marks what the range touched (#2531) > with a range that touches nothing, lists none and counts all",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-files-for-one-folder-6d79be76",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify's compact since answer stays small on a layer of thousands (#2508) > files for one folder is one small call, and says what it left out",
+      "name": "codebase_verify's compact since answer stays small on a layer of thousands (#2508) > files for one folder is one small call, and says what it left out",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-lists-the-five-files-fc034317",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify's compact since answer stays small on a layer of thousands (#2508) > lists the five files' entries and counts the thousands, within the compact budget",
+      "name": "codebase_verify's compact since answer stays small on a layer of thousands (#2508) > lists the five files' entries and counts the thousands, within the compact budget",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-the-full-form-of-the-27404f68",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify's compact since answer stays small on a layer of thousands (#2508) > the full form of the same call still fits the size target and pages the rest",
+      "name": "codebase_verify's compact since answer stays small on a layer of thousands (#2508) > the full form of the same call still fits the size target and pages the rest",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-arguments-are-the-shared-fragments-builds-since-and-files-from-the-vocabulary-and-accepts-a-34787bef",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "the arguments are the shared fragments > builds since and files from the vocabulary, and accepts a string or a list for files",
+      "name": "the arguments are the shared fragments > builds since and files from the vocabulary, and accepts a string or a list for files",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-scope-an-item-with-no-file-never-matches-files-and-is-counted-as-left-out",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "VerifyScope > an item with no file never matches files, and is counted as left out",
+      "name": "VerifyScope > an item with no file never matches files, and is counted as left out",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-scope-blocks-leave-out-lists-the-scope-found-empty-and-name-the-call-that-lists-the-outside-e918d501",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "VerifyScope > blocks leave out lists the scope found empty, and name the call that lists the outside entries",
+      "name": "VerifyScope > blocks leave out lists the scope found empty, and name the call that lists the outside entries",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-scope-is-compact-only-with-a-range-whatever-detail-says",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "VerifyScope > is compact only with a range, whatever detail says",
+      "name": "VerifyScope > is compact only with a range, whatever detail says",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-scope-marks-objects-puts-in-range-items-first-in-the-order-they-came-and-leaves-strings-10e705c3",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "VerifyScope > marks objects, puts in-range items first in the order they came, and leaves strings unmarked",
+      "name": "VerifyScope > marks objects, puts in-range items first in the order they came, and leaves strings unmarked",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-scope-passes-every-list-through-when-neither-files-nor-since-was-asked",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "VerifyScope > passes every list through when neither files nor since was asked",
+      "name": "VerifyScope > passes every list through when neither files nor since was asked",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.scope-verify-list",
+      "file": "cli/src/analyzers/verify-scope.ts",
+      "symbol": "VerifyScope.list",
+      "name": "scope-verify-list",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.files-argument",
+      "file": "cli/src/mcp/argument-vocabulary.ts",
+      "symbol": "filesArgument",
+      "name": "files-argument",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.since-argument",
+      "file": "cli/src/mcp/argument-vocabulary.ts",
+      "symbol": "sinceArgument",
+      "name": "since-argument",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-shared-argument-vocabulary-2171-builds-since-a-git-ref-and-files-from-the-shared-fragments-on-890eb06e",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "the shared argument vocabulary (#2171) > builds since (a git ref) and files from the shared fragments on the tools that take them (#2508, #2531)",
+      "name": "the shared argument vocabulary (#2171) > builds since (a git ref) and files from the shared fragments on the tools that take them (#2508, #2531)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "application.applicationfunction.behind-upstream-warning"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.files-argument::depends-on::application.applicationfunction.argument-vocabulary",
+    "application.applicationfunction.page-layer-report::accesses::data-model.objectschema.verify-scope",
+    "application.applicationfunction.page-layer-report::depends-on::application.applicationfunction.scope-verify-list",
+    "application.applicationfunction.since-argument::depends-on::application.applicationfunction.argument-vocabulary",
+    "application.applicationfunction.since-warning::accesses::data-model.objectschema.code-changes-result",
+    "testing.testcasesketch.codebase-verify-files-narrows-the-lists-and-counts-what-it-left-out-2508-keeps-a-link-when-an-end-4212cc14::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-files-narrows-the-lists-and-counts-what-it-left-out-2508-with-since-too-the-entries-405f0f36::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-reads-a-real-stale-local-main-2268-names-origin-main-when-the-local-main-is-behind-02c3339b::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-review-fixes-2545-summary-true-under-since-says-its-totals-are-the-scoped-lists-and-ea7478d7::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-review-fixes-2545-the-call-that-reads-the-rest-carries-files-sections-and-root-path-c29e9bf3::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-says-when-since-names-a-base-that-is-behind-its-upstream-2268-answers-since-warning-adc72b58::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-says-when-since-names-a-base-that-is-behind-its-upstream-2268-answers-since-warning-adc72b58::tests::data-model.objectschema.behind-upstream",
+    "testing.testcasesketch.codebase-verify-says-when-since-names-a-base-that-is-behind-its-upstream-2268-answers-since-warning-adc72b58::tests::data-model.objectschema.code-changes-result",
+    "testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-detail-full-lists-the-entries-outside-the-61df8910::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-keeps-the-statuses-coverage-and-summary-0f62ef31::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-marks-a-link-when-either-end-is-in-a-809fe80f::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-refuses-a-since-that-is-not-a-commit-with-d4209c1f::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-summary-true-keeps-the-counts-per-list-and-c1dd013f::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-with-a-range-that-touches-nothing-lists-c6b49860::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-files-for-one-folder-6d79be76::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-lists-the-five-files-fc034317::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-the-full-form-of-the-27404f68::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.the-shared-argument-vocabulary-2171-builds-since-a-git-ref-and-files-from-the-shared-fragments-on-890eb06e::tests::application.applicationfunction.files-argument",
+    "testing.testcasesketch.verify-scope-an-item-with-no-file-never-matches-files-and-is-counted-as-left-out::tests::data-model.objectschema.verify-scope",
+    "testing.testcasesketch.verify-scope-blocks-leave-out-lists-the-scope-found-empty-and-name-the-call-that-lists-the-outside-e918d501::tests::data-model.objectschema.verify-scope",
+    "testing.testcasesketch.verify-scope-is-compact-only-with-a-range-whatever-detail-says::tests::data-model.objectschema.verify-scope",
+    "testing.testcasesketch.verify-scope-marks-objects-puts-in-range-items-first-in-the-order-they-came-and-leaves-strings-10e705c3::tests::data-model.objectschema.verify-scope",
+    "testing.testcasesketch.verify-scope-passes-every-list-through-when-neither-files-nor-since-was-asked::tests::data-model.objectschema.verify-scope"
+  ],
+  "suggestedDeletes": [
+    "application.applicationfunction.behind-upstream-warning"
+  ]
+}
