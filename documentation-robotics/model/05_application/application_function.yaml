@@ -3784,6 +3784,23 @@ application.applicationfunction.card-id:
     created_at: 2026-11-20T15:06:35.165Z
     updated_at: 2026-11-20T15:06:35.165Z
     version: 1
+application.applicationfunction.card-label-note:
+  id: 8cf764f5-e47f-44d8-9f62-6dd9e2448efa
+  path: application.applicationfunction.card-label-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: cardLabelNote
+  description: "What codebase_query says when a cypher query names a label the graph has no node for (TestCase, TestSuite: DR's own card labels, read by extraction from it()/test()/describe() calls in the test files) and returns no rows: those labels are cards, not graph labels, and the graph holds the test files as Module nodes with is_test, which a query can list. Also stated by view: schema. Evidence for the agent to read, never a rule (#2451)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-query.ts
+        symbol: cardLabelNote
+  metadata:
+    created_at: 2026-12-23T12:46:59.856Z
+    updated_at: 2026-12-23T12:46:59.856Z
+    version: 1
 application.applicationfunction.card-of:
   id: e2dea54f-02c8-4900-aa00-c42c0c627bf5
   path: application.applicationfunction.card-of
