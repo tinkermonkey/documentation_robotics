@@ -41,6 +41,10 @@ import { PagedLists, type MultiListPage, type PageArgs } from "../../core/list-p
 import { compactJson, detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { codeChangesSince, sinceWarning } from "../../analyzers/code-changes.js";
 import { VerifyScope, verifyScopeBlocks } from "../../analyzers/verify-scope.js";
+import { ChangesetGraph } from "../../core/changeset-graph.js";
+import { Changeset } from "../../core/changeset.js";
+import { StagingAreaManager } from "../../core/staging-area.js";
+import { elementLocations } from "../../core/code-matcher.js";
 import type { Model } from "../../core/model.js";
 import { codebaseVerifyInterpret } from "../../core/verify-interpret.js";
 import {
@@ -110,7 +114,7 @@ const inputSchema = {
   limit: limitArgument(
       `The most entries to return from each list (default: as many as fit about ${Math.round(VERIFY_SIZE_TARGET / 1000)} KB, ` +
         `${VERIFY_MIN_PAGE_SIZE} to ${VERIFY_MAX_PAGE_SIZE}; page.limit says what was used; any size is accepted). A page size, not a cut-off: ` +
-        "statuses, coverage and summary counts are over everything, and each layer's page.totals gives every list's true length."
+        "statuses, coverage and summary counts are over everything, and each layer's page.totals gives every list's true length (under since or files, the lists as scoped: range and filter count the rest)."
     ),
   summary: z
     .boolean()
@@ -429,9 +433,11 @@ export function layerForResult(paged: PagedLayer): Record<string, unknown> {
  * `summary`, for one layer at a time.
  */
 export function summaryOf(result: Record<string, any>): Record<string, unknown> {
-  const { buckets: _buckets, more: _more, limitReduced: _reduced, page, layers, hints: _hints, acceptedGaps, consumedApis, model_delete: _delete, reject_call: _reject, ...rest } = result;
+  const { buckets: _buckets, more: _more, limitReduced: _reduced, page, range, filter, layers, hints: _hints, acceptedGaps, consumedApis, model_delete: _delete, reject_call: _reject, ...rest } = result;
   return {
     ...rest,
+    ...(range ? { range } : {}),
+    ...(filter ? { filter } : {}),
     page: { totals: page.totals },
     ...(layers
       ? {
@@ -444,7 +450,10 @@ export function summaryOf(result: Record<string, any>): Record<string, unknown> 
       : {}),
     ...(consumedApis ? { consumedApis: (({ items: _items, ...counts }) => counts)(consumedApis) } : {}),
     ...(acceptedGaps ? { acceptedGaps: { contradictedCount: acceptedGaps.contradicted.length, note: acceptedGaps.note } } : {}),
-    more: "This is the summary: page.totals gives every list's true length. For entries call codebase_verify again without summary, with layers: [one layer] and limit.",
+    more:
+      range || filter
+        ? "This is the summary: page.totals counts each list as since and files left it (the entries kept); range.lists and filter.lists count what each set aside, and statuses, coverage and summary are over everything. For entries call codebase_verify again without summary, with layers: [one layer] and limit."
+        : "This is the summary: page.totals gives every list's true length. For entries call codebase_verify again without summary, with layers: [one layer] and limit.",
   };
 }
 
@@ -453,15 +462,17 @@ export function summaryOf(result: Record<string, any>): Record<string, unknown> 
  * in a file when `since` or `files` is asked (the entries of a list carry their own files).
  */
 async function elementFiles(model: Model): Promise<Map<string, string[]>> {
+  // The same view the analyzer compares: the active changeset's, so an element only the plan has is placed in its files too.
+  const manager = new StagingAreaManager(model.rootPath, model);
+  const active = await manager.getActive();
+  const now = new Date().toISOString();
+  const base = new Changeset({ id: "verify-base", name: "base model", created: now, modified: now, status: "committed", baseSnapshot: "", changes: [] });
+  const graph = await ChangesetGraph.build(model, active ?? base);
   const files = new Map<string, string[]>();
-  for (const layerName of model.getLayerNames()) {
-    const layer = await model.getLayer(layerName);
-    for (const e of layer?.listElements() ?? []) {
-      const sourced = [...new Set((e.source_reference?.locations ?? []).map((l: { file: string }) => l.file))];
-      if (sourced.length === 0) continue;
-      files.set(e.id, sourced);
-      if (e.path) files.set(e.path, sourced);
-    }
+  for (const e of graph.elements.values()) {
+    const sourced = [...new Set(elementLocations(e).map((l) => l.file))];
+    if (sourced.length === 0) continue;
+    files.set(e.id, sourced);
   }
   return files;
 }
@@ -721,7 +732,17 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
           ...(apiDelete ? { model_delete: apiDelete } : {}),
           ...(apiReject ? { reject_call: apiReject } : {}),
           ...(hints.length > 0 ? { hints } : {}),
-          ...(scope.active ? verifyScopeBlocks(scope, `codebase_verify ${JSON.stringify({ since: args.since, ...(args.layers ? { layers: args.layers } : {}), detail: "full" })}`) : {}),
+          ...(scope.active ? verifyScopeBlocks(
+                scope,
+                `codebase_verify ${JSON.stringify({
+                  since: args.since,
+                  ...(args.files !== undefined ? { files: args.files } : {}),
+                  ...(args.layers ? { layers: args.layers } : {}),
+                  ...(args.sections ? { sections: args.sections } : {}),
+                  detail: "full",
+                  ...(args.rootPath ? { rootPath: args.rootPath } : {}),
+                })}`
+              ) : {}),
           // The layers compared with the code: not one whose check failed, and not one whose check
           // ran and could compare nothing (status not_checked).
           ...(report.layers_verified

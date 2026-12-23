@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { codebaseVerifyTool, createCodebaseVerifyHandler, VERIFY_SIZE_TARGET } from "../../../src/mcp/tools/codebase-verify.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
@@ -91,7 +92,7 @@ const range = (extra: Partial<CodeChangesResult> = {}): CodeChangesResult => ({
   ...extra,
 });
 
-function deps(layer: LayerVerifyReport = testingLayer(), changes: CodeChangesResult | Error = range()): CodebaseToolDeps & { asked: string[] } {
+function deps(layer: LayerVerifyReport = testingLayer(), changes: CodeChangesResult | Error = range(), buckets?: Record<string, unknown>): CodebaseToolDeps & { asked: string[] } {
   const asked: string[] = [];
   const backend = {
     name: "cbm",
@@ -99,7 +100,7 @@ function deps(layer: LayerVerifyReport = testingLayer(), changes: CodeChangesRes
     detect: async () => ({ installed: true, binary_path: "/bin/cbm" }),
     verify: async (projectRoot: string, options: any) => {
       const report = await new VerifyEngine().computeReport(projectRoot, [], { ...options, layers: ["api"] }, "cbm", META);
-      return { ...report, layers: [layer] };
+      return { ...report, ...(buckets ? { buckets: { ...report.buckets, ...buckets } } : {}), layers: [layer] };
     },
   } as unknown as AnalyzerBackend;
   return {
@@ -375,5 +376,59 @@ describe("the arguments are the shared fragments", () => {
     expect(codebaseVerifyTool.inputSchema.since.safeParse("").success).toBe(false);
     expect(codebaseVerifyTool.inputSchema.detail.safeParse("compact").success).toBe(true);
     expect(codebaseVerifyTool.inputSchema.detail.safeParse("everything").success).toBe(false);
+  });
+});
+
+describe("codebase_verify review fixes (#2545)", () => {
+  it("places a link by the active plan's elements too: a planned sketch in a changed file marks its link", async () => {
+    ok(await changesetCreateHandler({ name: "plan-only-sketch", description: "A sketch only the plan has", rootPath } as any));
+    ok(await modelAddHandler({ layer: "testing", type: "testcasesketch", name: "planned", attributes: { status: "draft" }, sourceFile: "tests/a.test.ts", sourceSymbol: "planned", sourceProvenance: "extracted", rootPath } as any));
+    clearModelCache();
+    const layer = testingLayer();
+    layer.relationships!.in_graph_only = [
+      { source: "testing.testcasesketch.planned", predicate: "tests", target: "application.applicationfunction.fc" },
+      { source: "application.applicationfunction.fc", predicate: "tests", target: "application.applicationfunction.fc2" },
+    ];
+    const answer = ok(await verify({ since: "origin/main" }, deps(layer)));
+    expect(testing(answer).relationships.in_graph_only.map((l: any) => [l.source, l.in_range])).toEqual([["testing.testcasesketch.planned", true]]);
+    const kept = ok(await verify({ files: "tests/a.test.ts" }, deps(layer)));
+    expect(testing(kept).relationships.in_graph_only).toHaveLength(1);
+  });
+
+  it("the call that reads the rest carries files, sections and rootPath, so it returns what the count promised", async () => {
+    const answer = ok(await verify({ since: "origin/main", files: "tests/", sections: ["in_graph_only"] }));
+    const note: string = answer.range.note;
+    const call = JSON.parse(note.slice(note.indexOf("codebase_verify ") + "codebase_verify ".length).split(" lists them")[0]);
+    expect(call).toEqual({ since: "origin/main", files: "tests/", layers: ["testing"], sections: ["in_graph_only"], detail: "full", rootPath });
+  });
+
+  it("summary: true under since says its totals are the scoped lists and points at range and filter", async () => {
+    const answer = ok(await verify({ since: "origin/main", summary: true }));
+    expect(answer.more).toContain("range.lists");
+    expect(answer.more).not.toContain("true length");
+    expect(answer.range.lists["testing.in_graph_only"]).toEqual({ in_range: 1, outside_range: 2 });
+    expect(answer.page.totals["testing.in_graph_only"]).toBe(1);
+    const plain = ok(await verify({ summary: true }));
+    expect(plain.more).toContain("true length");
+  });
+
+  it("scopes the top-level API lists: routes by their file, an ignored file#METHOD by its file, not-checked ids by their elements", async () => {
+    const route = (id: string, file: string) => ({ id, type: "api.operation", source_file: file, source_symbol: id });
+    const buckets = {
+      matched: [route("m-in", "src/a.ts"), route("m-out", "src/c.ts")],
+      in_graph_only: [route("g-in", "src/a.ts"), route("g-out", "src/c.ts")],
+      ignored: [{ id: "src/a.ts#GET /x", reason: "r" }, { id: "src/c.ts#GET /y", reason: "r" }],
+      not_checked: [{ reason: "r", ids: ["application.applicationfunction.fa", "application.applicationfunction.fc"] }],
+    };
+    const answer = ok(await verify({ since: "origin/main" }, deps(testingLayer(), range(), buckets as any)));
+    expect(answer.buckets.matched.map((e: any) => [e.id, e.in_range])).toEqual([["m-in", true]]);
+    expect(answer.buckets.in_graph_only.map((e: any) => e.id)).toEqual(["g-in"]);
+    expect(answer.buckets.ignored.map((e: any) => e.id)).toEqual(["src/a.ts#GET /x"]);
+    expect(answer.buckets.not_checked[0].ids).toEqual(["application.applicationfunction.fa"]);
+    expect(answer.range.lists["api.matched"]).toEqual({ in_range: 1, outside_range: 1 });
+    const filtered = ok(await verify({ files: "src/c.ts" }, deps(testingLayer(), range(), buckets as any)));
+    expect(filtered.buckets.matched.map((e: any) => e.id)).toEqual(["m-out"]);
+    expect(filtered.buckets.ignored.map((e: any) => e.id)).toEqual(["src/c.ts#GET /y"]);
+    expect(filtered.filter.lists["api.matched"]).toEqual({ left_out: 1, kept: 1 });
   });
 });
