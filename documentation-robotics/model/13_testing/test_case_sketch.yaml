@@ -39436,6 +39436,25 @@ testing.testcasesketch.every-tool-answer-stays-within-its-size-budget-on-a-large
     created_at: 2026-12-23T16:57:14.751Z
     updated_at: 2026-12-23T16:57:14.751Z
     version: 1
+testing.testcasesketch.every-tool-keeps-the-tool-contract:
+  id: 48aab316-6fb3-4b6f-bb42-4d275424656c
+  path: testing.testcasesketch.every-tool-keeps-the-tool-contract
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: every tool keeps the tool contract
+  description: "Walks every registered dr MCP tool (#2460): each argument named for a shared concept (changeset, id, base, detail, sections, limit, since, files) is built from its fragment and reads the concept's synonyms; every list and sections value a schema offers answers on an empty model, empty with total 0; every hint an answer carries (call objects such as nextStep and takeBuilt, and calls named in prose, refusals included) parses against the named tool's registered input schema. A tool that cannot pass yet is named in one allowlist with its open issue."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/tool-contract.test.ts
+        symbol: every dr MCP tool keeps the tool contract (#2460)
+  metadata:
+    created_at: 2026-12-23T20:08:06.255Z
+    updated_at: 2026-12-23T20:08:06.255Z
+    version: 1
 testing.testcasesketch.existing-ids-are-never-renamed-adds-a-name-an-earlier-rule-merged-with-an-existing-elements-when-4f30af79:
   id: 6106d430-e1bc-4682-88b8-7eb91b33d196
   path: testing.testcasesketch.existing-ids-are-never-renamed-adds-a-name-an-earlier-rule-merged-with-an-existing-elements-when-4f30af79

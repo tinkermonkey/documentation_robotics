@@ -80605,6 +80605,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.every-tool-keeps-the-tool-contract
+  target: motivation.requirement.the-dr-mcp-tools-share-one-argument-vocabulary
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.every-tool-keeps-the-tool-contract
+  target: application.applicationcomponent.mcp-tool-registry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.every-tool-keeps-the-tool-contract
+  target: application.applicationfunction.argument-vocabulary
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.every-tool-keeps-the-tool-contract
+  target: application.applicationfunction.registered-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.existing-ids-are-never-renamed-adds-a-name-an-earlier-rule-merged-with-an-existing-elements-when-4f30af79
   target: application.applicationfunction.clear-model-cache
   predicate: tests

@@ -1,0 +1,10 @@
+id: changeset-1798056474481-84koaoc9u
+name: 2460-tool-contract-test
+description: "#2460: a contract test that walks every registered dr MCP tool and checks it takes the shared argument names and their synonyms, every list and sections value it offers answers (empty with total 0 on an empty model), and every hint an answer carries (nextStep, ready calls, prose calls, refusals) is a call its tool accepts. Tools that can't pass yet sit in one allowlist, each with its open issue."
+created: 2026-12-23T20:07:54.620Z
+modified: 2026-12-23T20:43:27.078Z
+status: committed
+baseSnapshot: v2:sha256:01e016af797db597d9d3b90b74c25eba12a1a74d8374f3c5aa0d8f4ed6e53503
+origin:
+  kind: plan
+purpose: plan
