@@ -1,0 +1,14 @@
+id: changeset-1798050811573-obatgh8e4
+name: 2541-as-built
+description: "As-built record of the #2541 build: compact brief sections and changeset_verify page to 15 KB."
+created: 2026-12-23T18:33:31.652Z
+modified: 2026-12-23T18:39:34.501Z
+status: recorded
+baseSnapshot: v2:sha256:59de741089f121c4bc48f1d2b9a4aadf756af34702df2fcd9908402ec1ee1ccf
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798049407704-rvgozpjcg
+scope:
+  since: origin/main
+  codeCommit: 8d1a4a6752324ffffa690322ad258d1ee6225ce7

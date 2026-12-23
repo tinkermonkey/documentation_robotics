@@ -23,6 +23,7 @@ import {
   compactBrief,
   CONNECTIONS_PER_GROUP,
   LIST_LIMIT,
+  SECTIONS_COMPACT_TARGET_BYTES,
   SECTIONS_TARGET_BYTES,
 } from "../../core/changeset-brief-compact.js";
 import { describeDrift } from "../../core/changeset-base-index.js";
@@ -214,10 +215,11 @@ const briefInputSchema = {
         "counts), each in a compact form. Every list in the answer is the same page (limit items from offset): page " +
         "has each list's true total (totals) and how many items the answer holds (returned), and nextOffset while " +
         "any list has more, so the same call with that offset continues them all. Nothing is dropped, and counts " +
-        `and summaries are over the whole lists. Without limit, the page is as long as keeps the answer near ${SECTIONS_TARGET_BYTES / 1024} KB ` +
-        "(targetBytes changes that); a section returned in part also gets a summary of all of it. " +
+        `and summaries are over the whole lists. Without limit, the page is as long as keeps the answer near ${SECTIONS_COMPACT_TARGET_BYTES / 1024} KB, the compact budget ` +
+        "(targetBytes changes that), each page naming the exact call for the next; a section returned in part also gets a summary of all of it. " +
         "[\"changes\"] is the build view: each changed element with its name, description, attributes, changed fields " +
-        "(before and after), files and connections as `predicate → id` lines. [\"intent\"]: counts, the untraced ids " +
+        "(before and after), files and connections as `predicate → id` lines; a big plan comes a page at a time (follow the next-page calls), " +
+        "or one layer at a time (layers: [\"<layer>\"], the answer names them with their counts). [\"intent\"]: counts, the untraced ids " +
         "(every untraced element counted per type beside a page of them), the unanchored, the noCatalogRoute ids, " +
         "the walk's maxHops and hubThreshold with how many elements the hub rule stopped (notWalked lists them, apart from untraced), and with traced: " +
         "true the traced, each with what it traces to. [\"gaps\"]: one line per gap. [\"summary\"] or [\"byLayer\"]: " +
@@ -331,8 +333,8 @@ const briefInputSchema = {
     .min(2000)
     .optional()
     .describe(
-      `With sections: the size the answer aims for, limit or not (default ${SECTIONS_TARGET_BYTES}, about ${SECTIONS_TARGET_BYTES / 1024} KB, which fits one tool ` +
-        "result). A target, not a cut-off: a page always holds at least one item. Pass a larger one for larger pages."
+      `With sections: the size the answer aims for, limit or not (default ${SECTIONS_COMPACT_TARGET_BYTES}, about ${SECTIONS_COMPACT_TARGET_BYTES / 1024} KB, the compact budget; ` +
+        `up to about ${SECTIONS_TARGET_BYTES / 1024} KB fits one tool result). A target, not a cut-off: a page always holds at least one item. Pass a larger one for larger pages.`
     ),
   maxConnections: z
     .number()
@@ -465,7 +467,7 @@ export async function changesetBriefHandler(args: ChangesetBriefArgs): Promise<C
         offset: args.offset,
         limit: args.limit,
         // The reviewer's verdicts ride along: they come out of the same target.
-        targetBytes: (args.targetBytes ?? SECTIONS_TARGET_BYTES) - (review ? measure({ review }) : 0),
+        targetBytes: (args.targetBytes ?? SECTIONS_COMPACT_TARGET_BYTES) - (review ? measure({ review }) : 0),
         maxConnections: args.maxConnections,
         traced: args.traced,
         driftWhole,
@@ -541,7 +543,7 @@ export const changesetBriefTool: McpToolDefinition<typeof briefInputSchema> = {
     "changed element with its type, operation and connections as `predicate → id` lines (for a plan of more " +
     "than 60 elements, counts per type with the first ids of each, and long id lists counted per type). " +
     "sections: [...] returns only the sections named, with a small header, in compact forms. Long lists come a " +
-    "page at a time, sized to fit one tool result: page gives each list's true total and how many items the " +
+    "page at a time, sized to the 15 KB compact budget (targetBytes changes it): page gives each list's true total and how many items the " +
     "answer holds, with nextOffset while any has more, and more names the exact next call (offset, limit), so no " +
     "answer reads as complete when it is not. Narrow with layers, types or ids (ids the plan does not change " +
     'come back in unchanged, a card each). detail: "full" returns the whole brief (attributes, connection names, ' +

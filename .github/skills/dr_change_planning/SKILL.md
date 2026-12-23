@@ -209,11 +209,12 @@ A changeset is for a change to the model; a change to behavior only, which leave
    rather than expect it active; `project_status` with `task: "review"` points at it.
 6. **Build.** Build from the brief. At the start of the build, read it with
    `sections: ["changes"]`: each changed element's attributes and changed fields, and its
-   connections as `predicate → id` lines. For a large plan, read one layer at a time with
-   `sections: ["changes"], layers: ["<layer>"]`, taking the layers from the default brief's
-   `byLayer`. A long list comes a page at a time: `page` gives each list's total (`totals`) and how
-   many items the answer holds (`returned`), so while `page` has a `nextOffset`, repeat the call with
-   `offset` set to it (`more` names the call) until it has none. The default brief's "code touched" list is what you will edit or must not
+   connections as `predicate → id` lines. A big plan comes a page at a time (about 15 KB, the compact
+   budget): `page` gives each list's total (`totals`) and how many items the answer holds (`returned`),
+   so while `page` has a `nextOffset`, make the exact call `more` names (the same arguments with
+   `offset`) until it has none. To read it one layer at a time instead, add `layers: ["<layer>"]`
+   (the first page names the layers with their counts, and the default brief has `byLayer`); each layer's
+   pages follow their own next-page calls. The default brief's "code touched" list is what you will edit or must not
    break. Keep the changeset staged and commit only the plan's own directory
    (`documentation-robotics/changesets/<id>/`, with the id `changeset_show` reports) on the branch
    with the code. Don't add the whole `changesets/` directory.
