@@ -66421,6 +66421,36 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.check-build-outputs-2537-exits-1-naming-what-is-missing-as-the-build-runs-it-and-0-once-it-is-all-cf08c8b8
+  target: application.applicationfunction.missing-build-outputs
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.check-build-outputs-2537-lists-the-files-the-generators-write
+  target: application.applicationfunction.missing-build-outputs
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.check-build-outputs-2537-names-every-file-when-src-generated-was-not-written-at-all
+  target: application.applicationfunction.missing-build-outputs
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.check-build-outputs-2537-names-only-what-is-missing
+  target: application.applicationfunction.missing-build-outputs
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.check-build-outputs-2537-reports-nothing-when-every-generated-file-is-there
+  target: application.applicationfunction.missing-build-outputs
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.check-consumed-apis-does-not-take-a-test-sketch-sourced-to-the-clients-file-for-the-client-2098
   target: application.applicationfunction.check-consumed-apis
   predicate: tests
