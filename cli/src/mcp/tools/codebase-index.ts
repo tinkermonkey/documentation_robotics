@@ -146,6 +146,19 @@ function indexStep(job: IndexJob | null, freshness: IndexFreshness, judgement: I
   if (state === "fresh-with-uncommitted-edits") {
     return "Source files were edited after the index was taken (index.uncommittedEdits). Call codebase_index with wait: 30 to re-index them.";
   }
+  if (job?.state === "done" && freshness.meta.joined) {
+    // The run waited for another process's index twice and recorded it joined (#2232): it is done,
+    // and the index still reads stale. No third attempt inside the run: the next call is the agent's.
+    return (
+      "The run is done (job.state done), but the index is still stale: another process (a watcher, or another DR session) " +
+      "indexed this code during both of the run's attempts, and DR can't know which commit that run read. " +
+      "Once that process is done, call codebase_index with wait: 30 again: it indexes the code at a commit DR records."
+    );
+  }
+  if (judgement?.analyzerMismatch?.installedIsOlder) {
+    // Re-indexing would rebuild the index with the older analyzer this dr runs (#2396).
+    return `The index is stale (${judgement.reason}). A codebase_index call rebuilds it with ${judgement.analyzerMismatch.installed}: make one only if that is the version you mean to use.`;
+  }
   // The reason says which: commits that changed source files, another analyzer version, or no code in it.
   return `The index is stale${judgement?.reason ? ` (${judgement.reason})` : ""}. Call codebase_index with wait: 30 to re-index.`;
 }

@@ -24,7 +24,7 @@ import {
   VERIFY_PAGE_SIZE,
   VERIFY_SIZE_TARGET,
 } from "../../../src/mcp/tools/codebase-verify.js";
-import { describeIndex, isIndexedSource, judgeIndex, requireFreshIndex, type CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
+import { describeIndex, isIndexedSource, judgeIndex, requireFreshIndex, staleSuggestions, type CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { finishIndexJob, readIndexJob, recordIndexJobFill, type SpawnFn } from "../../../src/analyzers/index-job.js";
 import { readSession, writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
 import { VerifyEngine, apiLayerReport, type DiscoveredRoute } from "../../../src/analyzers/verify-engine.js";
@@ -982,7 +982,7 @@ describe("index freshness (bug 11)", () => {
     const h = harness({ analyzerVersion: async () => installed.value });
 
     await expect(requireFreshIndex(rootPath, rootPath, h.deps, "codebase_verify")).rejects.toThrow(
-      "it was built by analyzer version 0.12.0, and 0.12.1 is installed now"
+      "it was built by analyzer version 0.12.0, and this dr runs 0.12.1"
     );
     // codebase_index starts a run instead of calling the index fresh.
     ok(await createCodebaseIndexHandler(h.deps)({ rootPath }));
@@ -1246,6 +1246,69 @@ describe("an index that holds no code (#1345)", () => {
     expect(status.index).toMatchObject({ fresh: false, state: "stale", joined: true });
     // Not skipped as fresh: a run starts, and the child's own check agrees (CbmAnalyzer.status).
     expect(ok(await createCodebaseIndexHandler(h.deps)({ rootPath })).started).toBe(true);
+  });
+
+  it("a run that finishes done but joined another process's says the index is still stale, with the next call (#2232)", async () => {
+    await selectCbm();
+    const h = harness();
+    const handler = createCodebaseIndexHandler(h.deps);
+    const { job } = ok(await handler({ rootPath }));
+    // What the child records when another process indexed the code during both of its attempts.
+    await writeIndexMeta({ ...META, joined: true }, rootPath, "cbm");
+    await finishIndexJob(rootPath, job.jobId, { result: META });
+    h.killAll();
+
+    const polled = ok(await handler({ status: true, rootPath }));
+    expect(polled.job.state).toBe("done");
+    expect(polled.index).toMatchObject({ state: "stale", joined: true });
+    expect(polled.next).toContain("The run is done (job.state done), but the index is still stale");
+    expect(polled.next).toContain("call codebase_index with wait: 30 again");
+    await expect(requireFreshIndex(rootPath, rootPath, h.deps, "codebase_verify")).rejects.toThrow("once that process is done");
+  });
+
+  it("names the analyzer binary dr runs, and says re-indexing would downgrade when it is older (#2396)", async () => {
+    const probe = { changedBetween: async () => [], editedSince: async () => [] };
+    const index = { indexedCommit: HEAD, indexedAt: META.timestamp, analyzerVersion: "0.13.0" };
+    const older = await judgeIndex(index, HEAD, probe, { name: "codebase-memory-mcp", path: "/old/bin/codebase-memory-mcp", version: "0.12.1" });
+    expect(older.state).toBe("stale");
+    expect(older.analyzerMismatch).toEqual({ indexedWith: "0.13.0", installed: "0.12.1", binary: "/old/bin/codebase-memory-mcp", installedIsOlder: true });
+    expect(older.reason).toContain("this dr runs 0.12.1 (/old/bin/codebase-memory-mcp)");
+    expect(older.reason).toContain("re-indexing would rebuild it with 0.12.1");
+    const suggestions = staleSuggestions(older, "Call codebase_index");
+    expect(suggestions[0]).toContain("/old/bin/codebase-memory-mcp");
+    expect(suggestions[1]).toBe("Or, to use 0.12.1: Call codebase_index");
+
+    // An upgrade (the index is older): re-indexing is the fix, as before.
+    const newer = await judgeIndex({ ...index, analyzerVersion: "0.12.1" }, HEAD, probe, { name: "codebase-memory-mcp", path: "/bin/cbm", version: "0.13.0" });
+    expect(newer.analyzerMismatch?.installedIsOlder).toBe(false);
+    expect(newer.reason).not.toContain("re-indexing would");
+    expect(staleSuggestions(newer, "Call codebase_index")).toEqual(["Call codebase_index"]);
+
+    // Through the tools: the refusal names the binary, codebase_index doesn't tell the agent to re-index.
+    await selectCbm();
+    await writeIndexMeta({ ...META, analyzer_version: "0.13.0" }, rootPath, "cbm");
+    const h = harness({ analyzerBinary: async () => ({ name: "codebase-memory-mcp", path: "/old/bin/codebase-memory-mcp", version: "0.12.1" }) });
+    await expect(requireFreshIndex(rootPath, rootPath, h.deps, "codebase_query")).rejects.toThrow("/old/bin/codebase-memory-mcp");
+    const status = ok(await createCodebaseIndexHandler(h.deps)({ status: true, rootPath }));
+    expect(status.index.analyzerMismatch).toMatchObject({ installedIsOlder: true });
+    expect(status.next).toContain("make one only if that is the version you mean to use");
+  });
+
+  it("doesn't count changes to files .cbmignore leaves out, unless .cbmignore itself changed (#2239)", async () => {
+    const ignored = async (files: readonly string[]) => new Set(files.filter((f) => f.startsWith("scripts/")));
+    const probe = { changedBetween: async () => ["scripts/bench.py", "README.md"], editedSince: async () => ["scripts/carry.py"], ignored };
+    const judged = await judgeIndex({ indexedCommit: HEAD, indexedAt: META.timestamp }, NEW_HEAD, probe);
+    expect(judged.state).toBe("fresh");
+    expect(judged.ignoredChanges).toEqual(["scripts/bench.py", "scripts/carry.py"]);
+    expect(judged.reason).toContain(".cbmignore leaves out the ones that changed: scripts/bench.py");
+
+    // A commit that changed .cbmignore changes what the index holds: its lines don't excuse anything.
+    const changedIgnore = await judgeIndex({ indexedCommit: HEAD, indexedAt: META.timestamp }, NEW_HEAD, {
+      ...probe,
+      changedBetween: async () => ["scripts/bench.py", ".cbmignore"],
+    });
+    expect(changedIgnore.state).toBe("stale");
+    expect(changedIgnore.committedSince).toEqual(["scripts/bench.py"]);
   });
 
   it("never reads fresh: codebase_index re-indexes it at the same HEAD, and the tools refuse it", async () => {

@@ -11,7 +11,16 @@ import { mkdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { AnalyzerRegistry } from "../../analyzers/registry.js";
 import { analyzerInstallGuide } from "../../analyzers/install-guide.js";
-import { analyzerHomepage, currentGitHead, installedAnalyzerVersion, readIndexFreshness, type IndexFreshness } from "../../analyzers/active-analyzer.js";
+import {
+  analyzerHomepage,
+  currentGitHead,
+  installedAnalyzerBinary,
+  readIndexFreshness,
+  type IndexFreshness,
+  type InstalledAnalyzerBinary,
+} from "../../analyzers/active-analyzer.js";
+import { cbmIgnored } from "../../analyzers/range-coverage.js";
+import { compareSpecVersions } from "../../utils/spec-version.js";
 import { SOURCE_EXT, VENDOR_EXCLUDE } from "../../analyzers/cards/build.js";
 import { readIndexJob } from "../../analyzers/index-job.js";
 import { analyzerChanged } from "../../analyzers/version.js";
@@ -51,6 +60,14 @@ export interface CodebaseToolDeps {
    * `--version`). An index another version built is stale.
    */
   analyzerVersion?: (analyzer: string) => Promise<string | null>;
+  /**
+   * The installed analyzer binary: its version and where this process's PATH finds it (defaults to
+   * `which` and `--version`). Used before `analyzerVersion` when both are given; a mismatch with
+   * the index's version names the path, so an old second install is visible (#2396).
+   */
+  analyzerBinary?: (analyzer: string) => Promise<InstalledAnalyzerBinary | null>;
+  /** Which of `files` the codebase's `.cbmignore` leaves out of the index (defaults to git's ignore matching). */
+  indexIgnored?: (codebaseRoot: string, files: readonly string[]) => ReadonlySet<string> | Promise<ReadonlySet<string>>;
   /** Files a git range changed, for codebase_extract's `since` (defaults to git). */
   codeChanges?: (codebaseRoot: string, since: string) => Promise<CodeChangesResult>;
   /** The codebase's files and their text, for the store-candidate reader (defaults to git's file list and `fs`). */
@@ -104,8 +121,21 @@ export const defaultCodebaseToolDeps: CodebaseToolDeps = {
     return { found: discoveryResult.found, selected: discoveryResult.selected ?? undefined };
   },
   gitHead: currentGitHead,
-  analyzerVersion: installedAnalyzerVersion,
+  analyzerBinary: installedAnalyzerBinary,
 };
+
+/**
+ * The analyzer this dr process runs, for judging an index by its version: `analyzerBinary` when
+ * given, else `analyzerVersion` (a version without a path), else the installed binary.
+ */
+export async function installedAnalyzer(
+  analyzer: string,
+  deps: Pick<CodebaseToolDeps, "analyzerBinary" | "analyzerVersion">
+): Promise<InstalledAnalyzerBinary | string | null> {
+  if (deps.analyzerBinary) return deps.analyzerBinary(analyzer);
+  if (deps.analyzerVersion) return deps.analyzerVersion(analyzer);
+  return installedAnalyzerBinary(analyzer);
+}
 
 /**
  * The project and codebase roots, spelled canonically (symlinks resolved). The background child
@@ -340,6 +370,24 @@ export interface IndexJudgement {
   /** Source files with uncommitted edits written after the index was taken. */
   editedSince: string[];
   /**
+   * Source files the index read with uncommitted changes that have none now, and whose content is
+   * no longer what the index read (reverted, or committed with other content). The index describes
+   * code that is in no file now, so it is stale; they are not uncommitted edits (#2196).
+   */
+  changedSinceRead?: string[];
+  /**
+   * Changed source files (by commits since the index, or uncommitted) that the codebase's
+   * `.cbmignore` leaves out of the index: they can't change what it holds, so they don't make it
+   * stale (#2239). Listed so nothing is hidden.
+   */
+  ignoredChanges?: string[];
+  /**
+   * When the analyzer this dr runs is not the version that built the index: both versions, where
+   * this process's PATH finds the binary, and whether the one it runs is the older (then
+   * re-indexing would rebuild the index with it, #2396).
+   */
+  analyzerMismatch?: { indexedWith: string; installed: string; binary?: string; installedIsOlder: boolean };
+  /**
    * Source files with uncommitted changes the index did read (they were already there when it was
    * taken, and have not changed since). The index describes them, but no commit does: an
    * extraction from this index is recorded against a HEAD that lacks that code (#1330). Does not
@@ -371,6 +419,14 @@ export interface IndexProbe {
   editedSince(sinceMs: number): Promise<string[]>;
   /** Every source file with uncommitted changes now, seen by the index or not; absent when not asked. */
   dirtyFiles?(): Promise<string[]>;
+  /**
+   * Of the files the index read with uncommitted changes (the index run's snapshot), those that
+   * have none now: `same` when their content is what the index read (they were committed as read),
+   * `changed` otherwise. Absent without a snapshot.
+   */
+  readThenCommitted?(): Promise<{ same: string[]; changed: string[] }>;
+  /** Which of `files` the codebase's `.cbmignore` leaves out of the index; absent: none. */
+  ignored?(files: readonly string[]): Promise<ReadonlySet<string>>;
 }
 
 /**
@@ -383,10 +439,36 @@ export interface IndexProbe {
  */
 export function indexProbe(
   codebaseRoot: string,
-  options: { git?: GitRunner; snapshot?: WorktreeSnapshot | null } & Pick<CodebaseToolDeps, "committedChanges" | "sourceEdits" | "sourceDirty"> = {}
+  options: { git?: GitRunner; snapshot?: WorktreeSnapshot | null } & Pick<
+    CodebaseToolDeps,
+    "committedChanges" | "sourceEdits" | "sourceDirty" | "indexIgnored"
+  > = {}
 ): IndexProbe {
   const git = options.git ?? runGit;
+  const snapshot = options.snapshot;
   return {
+    async ignored(files) {
+      if (files.length === 0) return new Set();
+      return (options.indexIgnored ?? cbmIgnored)(codebaseRoot, files);
+    },
+    ...(snapshot
+      ? {
+          async readThenCommitted() {
+            const changes = await workingChanges(git, codebaseRoot);
+            if (!changes) return { same: [], changed: [] };
+            const dirtyNow = new Set(changes.map((c) => c.file));
+            const clean = Object.keys(snapshot.files).filter((file) => !dirtyNow.has(file));
+            const same: string[] = [];
+            const changed: string[] = [];
+            for (const file of clean) {
+              const now = await hashWorkingChanges(codebaseRoot, [{ file, gone: false }]);
+              // Equal hashes, or gone both then and now (a delete committed as read).
+              (now[file] === snapshot.files[file] ? same : changed).push(file);
+            }
+            return { same: same.sort(), changed: changed.sort() };
+          },
+        }
+      : {}),
     async changedBetween(from, to) {
       if (options.committedChanges) return options.committedChanges(codebaseRoot, from, to);
       const result = await git(["diff", "--name-only", "--no-renames", "-z", "--relative", from, to, "--"], codebaseRoot);
@@ -400,11 +482,12 @@ export function indexProbe(
       if (options.sourceEdits) return options.sourceEdits(codebaseRoot, sinceMs, isIndexedSource);
       const changes = await workingChanges(git, codebaseRoot);
       if (!changes) return [];
-      if (options.snapshot) {
+      if (snapshot) {
+        // Only files with uncommitted changes now: one the index read uncommitted that has none now
+        // is readThenCommitted's, never an uncommitted edit (#2196).
         const now = await hashWorkingChanges(codebaseRoot, changes);
-        const then = options.snapshot.files;
-        const files = new Set([...Object.keys(now), ...Object.keys(then)]);
-        return [...files].filter((file) => !(file in now) || !(file in then) || now[file] !== then[file]);
+        const then = snapshot.files;
+        return Object.keys(now).filter((file) => !(file in then) || now[file] !== then[file]);
       }
       const limit = Date.now() + CLOCK_SKEW_MS;
       const edited: string[] = [];
@@ -431,38 +514,70 @@ function listed(files: string[]): string {
   return files.length > 5 ? `${files.slice(0, 5).join(", ")} and ${files.length - 5} more` : files.join(", ");
 }
 
+/** The `.cbmignore` at the codebase root, as git names it from there. */
+const CBM_IGNORE = ".cbmignore";
+
+/**
+ * The analyzer mismatch's reason: which version built the index, which one this dr runs and where
+ * its PATH finds it, and, when the one it runs is older, that re-indexing would rebuild the index
+ * with it (#2396): the PATH, not the index, is then what to look at.
+ */
+function analyzerMismatchReason(m: NonNullable<IndexJudgement["analyzerMismatch"]>): string {
+  const where = m.binary ? ` (${m.binary})` : "";
+  const base = `it was built by analyzer version ${m.indexedWith}, and this dr runs ${m.installed}${where}`;
+  if (!m.installedIsOlder) return base;
+  return (
+    `${base}, an older version: re-indexing would rebuild it with ${m.installed}. If ${m.indexedWith} is installed ` +
+    "elsewhere (first on your shell's PATH, say), the dr MCP server's PATH finds the older copy first: remove that copy " +
+    "or put the newer one first on the server's PATH and restart the client; re-index only to use the older version"
+  );
+}
+
 /**
  * Whether an index taken at `indexedCommit` and `indexedAt` still describes the code at `head`.
- * The one freshness rule for project_status, codebase_index, codebase_verify and codebase_extract.
+ * The one freshness rule for project_status, codebase_index, codebase_verify, codebase_query and
+ * codebase_extract: each reads the index's state from here, never by a rule of its own.
  *
- * An index built by another analyzer version than `installedVersion` is stale whatever the code
- * did: an analyzer upgrade can change the graph's format and qualified names (codebase-memory-mcp
- * 0.11, 0.12.0 and 0.12.1 each did). A version unknown on either side does not count.
+ * An index built by another analyzer version than `installed` is stale whatever the code did: an
+ * analyzer upgrade can change the graph's format and qualified names (codebase-memory-mcp 0.11,
+ * 0.12.0 and 0.12.1 each did). A version unknown on either side does not count. With the binary's
+ * path, the reason names it, and says when re-indexing would downgrade (#2396).
  *
  * An index that holds no code (`nodeCount` 0), or that was joined from another process's run
  * (`joined`: its commit and start are unknown), is stale whatever its commit (#1345): a tool that
  * read it as fresh could find nothing, or miss code, and say nothing changed.
+ *
+ * Changes the index can't hold don't count: files the codebase's `.cbmignore` leaves out
+ * (`ignoredChanges`, #2239; unless commits since the index changed `.cbmignore` itself), and files
+ * the index read with uncommitted changes that were then committed as read (#2196). A file the
+ * index read uncommitted whose content has changed since, with no uncommitted change now
+ * (reverted, or committed differently), makes it stale, and is never called an uncommitted edit.
  */
 export async function judgeIndex(
   index: { indexedCommit: string; indexedAt: string; analyzerVersion?: string; nodeCount?: number; joined?: boolean },
   head: string | null,
   probe: IndexProbe,
-  installedVersion?: string | null
+  installed?: InstalledAnalyzerBinary | string | null
 ): Promise<IndexJudgement> {
   if (head === null) {
     return { state: "stale", reason: "the code's git HEAD can't be read", committedSince: [], editedSince: [] };
   }
   const untrusted = indexUntrusted({ node_count: index.nodeCount ?? 1, joined: index.joined });
   if (untrusted) return { state: "stale", reason: untrusted, committedSince: [], editedSince: [] };
+  const installedVersion = typeof installed === "string" ? installed : (installed?.version ?? null);
   if (analyzerChanged({ analyzer_version: index.analyzerVersion }, installedVersion)) {
-    return {
-      state: "stale",
-      reason: `it was built by analyzer version ${index.analyzerVersion}, and ${installedVersion} is installed now`,
-      committedSince: [],
-      editedSince: [],
+    const analyzerMismatch = {
+      indexedWith: index.analyzerVersion!,
+      installed: installedVersion!,
+      ...(installed && typeof installed !== "string" && installed.path ? { binary: installed.path } : {}),
+      installedIsOlder: compareSpecVersions(installedVersion!, index.analyzerVersion!) < 0,
     };
+    return { state: "stale", reason: analyzerMismatchReason(analyzerMismatch), committedSince: [], editedSince: [], analyzerMismatch };
   }
+  const readThen = probe.readThenCommitted ? await probe.readThenCommitted() : { same: [], changed: [] };
+  const readAsCommitted = new Set(readThen.same);
   let committedSince: string[] = [];
+  let ignoreFileChanged = false;
   let moved: string | undefined;
   if (head !== index.indexedCommit) {
     const changed = await probe.changedBetween(index.indexedCommit, head);
@@ -474,23 +589,55 @@ export async function judgeIndex(
         editedSince: [],
       };
     }
-    committedSince = changed.filter(isIndexedSource).sort();
-    if (committedSince.length > 0) {
-      const n = committedSince.length;
-      return {
-        state: "stale",
-        reason:
-          `${n} source file${n === 1 ? "" : "s"} changed in commits since it was taken at ` +
-          `${short(index.indexedCommit)} (the code is now at ${short(head)}): ${listed(committedSince)}`,
-        committedSince,
-        editedSince: [],
-      };
-    }
-    moved = `the code moved from ${short(index.indexedCommit)} to ${short(head)}, but no commit since changed a source file`;
+    ignoreFileChanged = changed.includes(CBM_IGNORE);
+    // A file the index read uncommitted and that was committed as read: the index has that content.
+    committedSince = changed.filter((file) => isIndexedSource(file) && !readAsCommitted.has(file)).sort();
+  }
+  // What .cbmignore leaves out can't change the index, unless commits since changed .cbmignore itself.
+  const ignore = async (files: string[]): Promise<ReadonlySet<string>> =>
+    ignoreFileChanged || !probe.ignored || files.length === 0 ? new Set() : probe.ignored(files);
+  const ignoredCommitted = await ignore(committedSince);
+  committedSince = committedSince.filter((file) => !ignoredCommitted.has(file));
+  const ignoredChanges = new Set(ignoredCommitted);
+  const ignoredNote = () => (ignoredChanges.size ? { ignoredChanges: [...ignoredChanges].sort() } : {});
+  if (committedSince.length > 0) {
+    const n = committedSince.length;
+    return {
+      state: "stale",
+      reason:
+        `${n} source file${n === 1 ? "" : "s"} changed in commits since it was taken at ` +
+        `${short(index.indexedCommit)} (the code is now at ${short(head)}): ${listed(committedSince)}`,
+      committedSince,
+      editedSince: [],
+      ...ignoredNote(),
+    };
+  }
+  const changedSinceRead = readThen.changed;
+  if (changedSinceRead.length > 0) {
+    const n = changedSinceRead.length;
+    return {
+      state: "stale",
+      reason:
+        `${n} source file${n === 1 ? "" : "s"} the index read with uncommitted changes ${n === 1 ? "has" : "have"} none now, ` +
+        `and ${n === 1 ? "its" : "their"} content is no longer what it read (reverted, or committed differently): ${listed(changedSinceRead)}`,
+      committedSince,
+      editedSince: [],
+      changedSinceRead,
+      ...ignoredNote(),
+    };
+  }
+  if (head !== index.indexedCommit) {
+    moved = `the code moved from ${short(index.indexedCommit)} to ${short(head)}, but no commit since changed a source file the index holds`;
+    if (ignoredChanges.size) moved += ` (.cbmignore leaves out the ones that changed: ${listed([...ignoredChanges].sort())})`;
+    if (readAsCommitted.size) moved += "; the index read the committed changes before they were committed";
   }
   const at = Date.parse(index.indexedAt);
-  const editedSince = Number.isNaN(at) ? [] : [...(await probe.editedSince(at))].sort();
-  const dirty = probe.dirtyFiles ? (await probe.dirtyFiles()).filter((f) => !editedSince.includes(f)) : [];
+  let editedSince = Number.isNaN(at) ? [] : [...(await probe.editedSince(at))].sort();
+  let dirty = probe.dirtyFiles ? (await probe.dirtyFiles()).filter((f) => !editedSince.includes(f)) : [];
+  const ignoredNow = await ignore([...editedSince, ...dirty]);
+  for (const file of ignoredNow) ignoredChanges.add(file);
+  editedSince = editedSince.filter((file) => !ignoredNow.has(file));
+  dirty = dirty.filter((file) => !ignoredNow.has(file));
   const uncommittedRead = dirty.length ? { uncommittedRead: dirty } : {};
   if (editedSince.length > 0) {
     const n = editedSince.length;
@@ -500,9 +647,10 @@ export async function judgeIndex(
       committedSince,
       editedSince,
       ...uncommittedRead,
+      ...ignoredNote(),
     };
   }
-  return { state: "fresh", ...(moved ? { reason: moved } : {}), committedSince, editedSince, ...uncommittedRead };
+  return { state: "fresh", ...(moved ? { reason: moved } : {}), committedSince, editedSince, ...uncommittedRead, ...ignoredNote() };
 }
 
 /**
@@ -520,7 +668,7 @@ export async function assessIndex(
   const freshness = await readIndexFreshness(projectRoot, analyzer, codebaseRoot, deps.gitHead);
   if (!freshness.indexed) return { freshness, judgement: null };
   // Only an index that recorded its analyzer version can be judged by it; don't run the binary otherwise.
-  const installedVersion = freshness.meta.analyzer_version ? await (deps.analyzerVersion ?? installedAnalyzerVersion)(analyzer) : null;
+  const installed = freshness.meta.analyzer_version ? await installedAnalyzer(analyzer, deps) : null;
   const snapshot =
     options.uncommittedEdits === false ? null : await readWorktreeSnapshot(projectRoot, analyzer, freshness.meta.timestamp, deps.isAlive);
   const probe = indexProbe(codebaseRoot, { ...deps, snapshot });
@@ -534,7 +682,7 @@ export async function assessIndex(
     },
     freshness.currentGitHead,
     options.uncommittedEdits === false ? { ...probe, editedSince: async () => [], dirtyFiles: undefined } : probe,
-    installedVersion
+    installed
   );
   return { freshness, judgement };
 }
@@ -586,6 +734,9 @@ export function describeIndex(freshness: IndexFreshness, judgement?: IndexJudgem
     state,
     ...(judgement?.reason ? { reason: judgement.reason } : {}),
     ...(judgement?.editedSince.length ? { uncommittedEdits: judgement.editedSince } : {}),
+    ...(judgement?.changedSinceRead?.length ? { changedSinceRead: judgement.changedSinceRead } : {}),
+    ...(judgement?.ignoredChanges?.length ? { ignoredChanges: judgement.ignoredChanges } : {}),
+    ...(judgement?.analyzerMismatch ? { analyzerMismatch: judgement.analyzerMismatch } : {}),
     ...(judgement?.uncommittedRead?.length ? { uncommittedInIndex: judgement.uncommittedRead, uncommittedNote: uncommittedReadNote(judgement.uncommittedRead) } : {}),
     lastIndexed: freshness.meta.timestamp,
     gitHead: freshness.meta.git_head,
@@ -596,6 +747,19 @@ export function describeIndex(freshness: IndexFreshness, judgement?: IndexJudgem
     ...(freshness.meta.joined ? { joined: true } : {}),
     ...(judgement?.indexedFirst ? { indexedFirst: judgement.indexedFirst } : {}),
   };
+}
+
+/**
+ * What to do about a stale index: re-index, except when this dr runs an older analyzer than the
+ * one that built it (#2396), where the PATH is the thing to fix and re-indexing would downgrade.
+ */
+export function staleSuggestions(judgement: Pick<IndexJudgement, "analyzerMismatch">, reindex: string): string[] {
+  const m = judgement.analyzerMismatch;
+  if (!m?.installedIsOlder) return [reindex];
+  return [
+    `Check which codebase-memory-mcp the dr MCP server runs${m.binary ? ` (${m.binary}, ${m.installed})` : ""} against the one you meant to install (${m.indexedWith}); fix the server's PATH or remove the old copy, then restart the client`,
+    `Or, to use ${m.installed}: ${reindex}`,
+  ];
 }
 
 /** How an agent waits for an index run: a blocking call, not a tight polling loop. */
@@ -640,7 +804,7 @@ export async function requireFreshIndex(
   }
   if (judgement.state === "stale" || freshness.currentGitHead === null) {
     const why = freshness.currentGitHead === null ? `the code's git HEAD can't be read in ${codebaseRoot}` : judgement.reason;
-    throw new CLIError(`The index is stale: ${why}`, ErrorCategory.USER, [reindex, ...refusedBecause]);
+    throw new CLIError(`The index is stale: ${why}`, ErrorCategory.USER, [...staleSuggestions(judgement, reindex), ...refusedBecause]);
   }
   return {
     analyzer,

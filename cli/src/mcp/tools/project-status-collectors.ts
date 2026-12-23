@@ -41,7 +41,6 @@ import {
 import { onePerPlan, type ListedPlan } from "./sibling-plans.js";
 import { DEFAULT_CENTRAL_DEPS, runningCentralLink, type CentralDeps, type SessionCheckout } from "./central-viewer.js";
 import { readIndexJob } from "../../analyzers/index-job.js";
-import { installedAnalyzerVersion } from "../../analyzers/active-analyzer.js";
 import { getErrorMessage } from "../../utils/errors.js";
 import {
   describeRunningCodeDrift,
@@ -56,7 +55,8 @@ import {
   type InstalledCli,
 } from "../../utils/running-code.js";
 import { servingInfo, type ServingInfo } from "../../utils/serving-mode.js";
-import { indexProbe, isIndexedSource, judgeIndex, readWorktreeSnapshot, type GitRunner } from "./codebase-shared.js";
+import { indexProbe, installedAnalyzer, isIndexedSource, judgeIndex, readWorktreeSnapshot, type GitRunner } from "./codebase-shared.js";
+import { cbmIgnored } from "../../analyzers/range-coverage.js";
 import { isExtractionChangeset } from "./codebase-extract.js";
 import { parse as parseYaml } from "yaml";
 import { baseRef, extractionOrigin, readReconciledStamp } from "../../core/reconciliation.js";
@@ -1095,12 +1095,23 @@ export type CodeIndexSection =
       uncommittedEdits?: string[];
       /** How many there are; `uncommittedEdits` lists the first. */
       uncommittedEditsCount?: number;
+      /** Source files the index read uncommitted whose content has changed since, with no uncommitted change now (#2196). */
+      changedSinceRead?: string[];
+      /** Changed source files `.cbmignore` leaves out of the index: they don't make it stale (#2239). The first IGNORED_SHOWN. */
+      ignoredChanges?: string[];
+      /** How many there are. */
+      ignoredChangesCount?: number;
+      /** The analyzer this dr runs is not the version that built the index (#2396). */
+      analyzerMismatch?: { indexedWith: string; installed: string; binary?: string; installedIsOlder: boolean };
       /** For each list shortened here: where the part shown sits in the whole list. */
       pages?: ShortenedPages;
       /** For each shortened list, in one string: what is shown, of how many, and the call that returns the rest. */
       more?: string;
       note?: string;
     };
+
+/** How many of the changed files `.cbmignore` leaves out a status section names; the count is the true one. */
+const IGNORED_SHOWN = 10;
 
 /**
  * Reads what `dr analyzer status` reads (.dr/analyzers/), and judges freshness by the rule the
@@ -1154,12 +1165,13 @@ export async function collectCodeIndex(ctx: StatusContext): Promise<CodeIndexSec
     };
   }
   const headCommit = head.stdout.trim();
-  const installedVersion = meta.analyzer_version ? await (ctx.analyzerVersion ?? installedAnalyzerVersion)(analyzer) : null;
+  // The one rule the codebase tools judge by (judgeIndex), with the analyzer they run (installedAnalyzer).
+  const installed = meta.analyzer_version ? await installedAnalyzer(analyzer, { analyzerVersion: ctx.analyzerVersion }) : null;
   const judgement = await judgeIndex(
     { indexedCommit: meta.git_head, indexedAt: meta.timestamp, analyzerVersion: meta.analyzer_version, nodeCount: meta.node_count, joined: meta.joined },
     headCommit,
     indexProbe(await real(codebaseRoot), { git: ctx.git, snapshot: await readWorktreeSnapshot(base, analyzer, meta.timestamp) }),
-    installedVersion
+    installed
   );
   return {
     status: judgement.state,
@@ -1172,6 +1184,11 @@ export async function collectCodeIndex(ctx: StatusContext): Promise<CodeIndexSec
     ...(judgement.editedSince.length > 0
       ? { uncommittedEdits: judgement.editedSince, uncommittedEditsCount: judgement.editedSince.length }
       : {}),
+    ...(judgement.changedSinceRead?.length ? { changedSinceRead: judgement.changedSinceRead } : {}),
+    ...(judgement.ignoredChanges?.length
+      ? { ignoredChanges: judgement.ignoredChanges.slice(0, IGNORED_SHOWN), ignoredChangesCount: judgement.ignoredChanges.length }
+      : {}),
+    ...(judgement.analyzerMismatch ? { analyzerMismatch: judgement.analyzerMismatch } : {}),
   };
 }
 
@@ -1339,6 +1356,12 @@ export interface UnreferencedChanges {
    */
   excludedByRule?: { files: number; rules: Array<{ rule: string; reason: string; files: string[] }> };
   /**
+   * Of the changed source files no element references, those the codebase's `.cbmignore` leaves out
+   * of the index (#2239): no extraction reads them, so they are not in `sourceFiles` or
+   * `newSourceFiles`. Counted apart and named, never hidden: they stay in `files` and `all`.
+   */
+  cbmignored?: { files: number; first: string[] };
+  /**
    * Every unreferenced file: new source files first, then the other source files, then the rest.
    * Only on the collector's own answer and in the `unreferencedFiles` list; the default answer
    * keeps `first`.
@@ -1352,6 +1375,8 @@ export interface UnreferencedFile {
   source: boolean;
   /** Added since the baseline. */
   added: boolean;
+  /** A source file the codebase's `.cbmignore` leaves out of the index. */
+  cbmignored?: true;
 }
 
 export type CodeDriftSection =
@@ -1675,7 +1700,13 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
   // Files a kept `as: none` rule decides whole are not unreferenced: the project decided they hold no
   // elements. Counted apart, naming the rule, never hidden (#2142).
   const ruleExcluded = await wholeFileNoneRules(projectRoot, prefix);
-  const unreferenced = unreferencedChanges(changedEntries, referenced, prefix, ruleExcluded);
+  // Paths here are from the repository top; .cbmignore reads them from the codebase root.
+  const notIndexed = (files: string[]): ReadonlySet<string> => {
+    const local = files.map((file) => (prefix ? file.slice(prefix.length + 1) : file));
+    const ignored = cbmIgnored(codebaseRoot, local);
+    return new Set([...ignored].map((file) => (prefix ? `${prefix}/${file}` : file)));
+  };
+  const unreferenced = unreferencedChanges(changedEntries, referenced, prefix, ruleExcluded, notIndexed);
   const landedSince = reconciled ? landedSinceReconciliation(model, reconciled, uncommittedReconciliation) : undefined;
   const reconciledBy = reconciled
     ? {
@@ -1828,7 +1859,8 @@ function unreferencedChanges(
   changed: Array<{ file: string; added: boolean }>,
   referenced: Map<string, string[]>,
   prefix: string,
-  excludedBy: (file: string) => { rule: string; reason: string } | undefined = () => undefined
+  excludedBy: (file: string) => { rule: string; reason: string } | undefined = () => undefined,
+  notIndexed: (files: string[]) => ReadonlySet<string> = () => new Set()
 ): UnreferencedChanges | undefined {
   const unmatched = changed.filter((entry) => !referenced.has(entry.file));
   const byRule = new Map<string, { rule: string; reason: string; files: string[] }>();
@@ -1849,18 +1881,34 @@ function unreferencedChanges(
       : undefined;
   if (rest.length === 0 && !excludedByRule) return undefined;
   // isIndexedSource reads a path from the codebase root; a file outside it is not the model's code.
-  const source = rest.filter((entry) => {
+  const anySource = rest.filter((entry) => {
     if (!prefix) return isIndexedSource(entry.file);
     return entry.file.startsWith(`${prefix}/`) && isIndexedSource(entry.file.slice(prefix.length + 1));
   });
+  // Source files .cbmignore leaves out of the index: counted apart, never as code to model (#2239).
+  const ignored = notIndexed(anySource.map((entry) => entry.file));
+  const source = anySource.filter((entry) => !ignored.has(entry.file));
   const sourceFiles = new Set(source.map((entry) => entry.file));
   const added = source.filter((entry) => entry.added);
+  const ignoredFiles = anySource.filter((entry) => ignored.has(entry.file)).map((entry) => entry.file);
   const all: UnreferencedFile[] = [
     ...added,
     ...source.filter((entry) => !entry.added),
     ...rest.filter((entry) => !sourceFiles.has(entry.file)),
-  ].map((entry) => ({ file: entry.file, source: sourceFiles.has(entry.file), added: entry.added }));
-  return { files: rest.length, sourceFiles: source.length, newSourceFiles: added.length, all, ...(excludedByRule ? { excludedByRule } : {}) };
+  ].map((entry) => ({
+    file: entry.file,
+    source: sourceFiles.has(entry.file),
+    added: entry.added,
+    ...(ignored.has(entry.file) ? { cbmignored: true as const } : {}),
+  }));
+  return {
+    files: rest.length,
+    sourceFiles: source.length,
+    newSourceFiles: added.length,
+    all,
+    ...(excludedByRule ? { excludedByRule } : {}),
+    ...(ignoredFiles.length ? { cbmignored: { files: ignoredFiles.length, first: ignoredFiles.slice(0, IGNORED_SHOWN) } } : {}),
+  };
 }
 
 /**
@@ -2349,6 +2397,7 @@ export function shortenSections<S extends Partial<ListSections>>(sections: S, ro
           rules: counts.excludedByRule.rules.map((r) => ({ ...r, files: r.files.slice(0, 3) })),
         };
       }
+      if (counts.cbmignored) unreferenced.cbmignored = { ...counts.cbmignored, first: counts.cbmignored.first.slice(0, 3) };
     }
 
     let landedSince = drift.landedSince;
@@ -2513,14 +2562,27 @@ export type IndexingSection =
        * of total and cost so far. Phase `classifying` while it runs; the index is done meanwhile.
        */
       tier1?: { state: string; cards: { done: number; total: number } | null; costUsd: number; reason?: string };
+      /**
+       * A failed run whose index a later one replaced (#2060): a run that keeps no job record (the
+       * analyzer indexing inside another tool, or `dr analyzer index`) wrote the index there is now.
+       * The failure is past; `codeIndex` says the index's state now.
+       */
+      supersededBy?: { indexedAt: string; indexedCommit: string };
+      note?: string;
     };
 
-/** The last codebase_index run, from `.dr/analyzers/index-job.json`. */
+/**
+ * The last codebase_index run, from `.dr/analyzers/index-job.json`. A failed run's record stays
+ * until the next codebase_index run, so when an index taken after it started exists, the section
+ * says the failure is past (#2060) rather than reading as the index's state now.
+ */
 export async function collectIndexing(ctx: StatusContext): Promise<IndexingSection> {
   if (!ctx.projectRoot) return { status: "none" };
   // The same liveness check as the tier1 section's `warming` (tests pass one).
   const job = await readIndexJob(ctx.projectRoot, ctx.tier1?.isAlive ? { isAlive: ctx.tier1.isAlive } : {});
   if (!job) return { status: "none" };
+  const meta = job.state === "failed" ? await readIndexMeta(ctx.projectRoot, job.analyzer).catch(() => null) : null;
+  const superseded = meta && Date.parse(meta.timestamp) > Date.parse(job.startedAt);
   return {
     status: job.state,
     jobId: job.jobId,
@@ -2531,6 +2593,14 @@ export async function collectIndexing(ctx: StatusContext): Promise<IndexingSecti
     logPath: job.logPath,
     ...(job.tier1
       ? { tier1: { state: job.tier1.state, cards: job.tier1.cards, costUsd: job.tier1.costUsd, ...(job.tier1.reason ? { reason: job.tier1.reason } : {}) } }
+      : {}),
+    ...(superseded
+      ? {
+          supersededBy: { indexedAt: meta.timestamp, indexedCommit: meta.git_head },
+          note:
+            `This codebase_index run failed, but a later index (taken ${meta.timestamp}, at ${meta.git_head.slice(0, 7)}) replaced the one it left: ` +
+            "the failure is past. codeIndex says whether that index is fresh.",
+        }
       : {}),
   };
 }

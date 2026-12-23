@@ -1010,6 +1010,26 @@ describe("project_status", () => {
       expect(data.nextStep.summary).toContain("3 more changed files are referenced by no element (2 source, 1 new), so they can't show here");
     });
 
+    it("counts unreferenced source files .cbmignore leaves out apart from code to model (#2239)", async () => {
+      await writeFile(join(rootPath, ".cbmignore"), "bench/\n");
+      await mkdir(join(rootPath, "bench"), { recursive: true });
+      await writeFile(join(rootPath, "bench", "carry.ts"), "export const carry = 1;\n");
+      await writeFile(join(rootPath, "src", "lighting.ts"), "export const lighting = 1;\n");
+      git(rootPath, "add", "src/lighting.ts", "bench/carry.ts");
+      git(rootPath, "commit", "-q", "-m", "a benchmark and some code");
+
+      const data = await status(rootPath);
+
+      // Both stay counted in files; only the indexed one is source code to model.
+      expect(data.codeDrift.unreferenced).toEqual({
+        files: 2,
+        sourceFiles: 1,
+        newSourceFiles: 1,
+        first: ["src/lighting.ts"],
+        cbmignored: { files: 1, first: ["bench/carry.ts"] },
+      });
+    });
+
     it("shortens the changed files by default, counts them all, and returns the rest through list", async () => {
       const names = Array.from({ length: 17 }, (_, i) => `part-${String(i).padStart(2, "0")}`);
       for (const name of names) {
@@ -2319,11 +2339,107 @@ describe("project_status", () => {
       // The working tree is as it was indexed: fresh, though the edit is newer than the index time.
       expect((await status(rootPath)).codeIndex.status).toBe("fresh");
 
-      // `git checkout -- file` puts back the committed text: no longer what the index read.
+      // `git checkout -- file` puts back the committed text: no longer what the index read. The
+      // index describes code in no file now: stale, and not an uncommitted edit (the tree is clean, #2196).
       git(rootPath, "checkout", "--", "src/other.ts");
       const data = await status(rootPath);
-      expect(data.codeIndex.status).toBe("fresh-with-uncommitted-edits");
-      expect(data.codeIndex.uncommittedEdits).toEqual(["src/other.ts"]);
+      expect(data.codeIndex.status).toBe("stale");
+      expect(data.codeIndex.changedSinceRead).toEqual(["src/other.ts"]);
+      expect(data.codeIndex.uncommittedEdits).toBeUndefined();
+      expect(data.codeIndex.reason).toContain("has none now");
+    });
+
+    /** A codebase_index job record, as the run that wrote the index leaves it. */
+    async function writeJob(rootPath: string, job: { jobId: string; state: "done" | "failed"; startedAt: Date; error?: string }) {
+      const analyzers = join(rootPath, ".dr", "analyzers");
+      const finishedAt = new Date(job.startedAt.getTime() + 5000).toISOString();
+      await mkdir(analyzers, { recursive: true });
+      await writeFile(
+        join(analyzers, "index-job.json"),
+        JSON.stringify({
+          version: 1,
+          jobId: job.jobId,
+          pid: null,
+          state: job.state,
+          analyzer: "cbm",
+          force: false,
+          startedAt: job.startedAt.toISOString(),
+          finishedAt,
+          error: job.error ?? null,
+          progress: { phase: job.state, updatedAt: finishedAt },
+          logPath: join(analyzers, "index-job.log"),
+          result: null,
+        })
+      );
+    }
+
+    it("keeps the index fresh after a commit of edits it read uncommitted, and calls nothing uncommitted (#2196)", async () => {
+      // Indexed (by codebase_index's run job-8) while src/other.ts had an uncommitted edit; then committed as read.
+      const edited = "export const other = 7;\n";
+      await writeFile(join(rootPath, "src", "other.ts"), edited);
+      const takenAt = new Date(Date.now() - 60_000);
+      await writeIndex(rootPath, modelSha, new Date(takenAt.getTime() + 1000).toISOString());
+      await writeJob(rootPath, { jobId: "job-8", state: "done", startedAt: takenAt });
+      await writeFile(
+        join(rootPath, ".dr", "analyzers", "cbm", "index-worktree.json"),
+        JSON.stringify({ version: 1, jobId: "job-8", takenAt: takenAt.toISOString(), files: { "src/other.ts": createHash("sha1").update(edited).digest("hex") } })
+      );
+      git(rootPath, "commit", "-q", "-am", "commit what the index read");
+
+      const data = await status(rootPath);
+      expect(data.codeIndex.status).toBe("fresh");
+      expect(data.codeIndex.headCommit).not.toBe(modelSha);
+      expect(data.codeIndex.changedSinceIndex).toBeUndefined();
+      expect(data.codeIndex.uncommittedEdits).toBeUndefined();
+      expect(data.codeIndex.reason).toContain("read the committed changes before they were committed");
+
+      // Committed with other content than the index read: stale, by the commit.
+      await writeFile(join(rootPath, "src", "other.ts"), "export const other = 8;\n");
+      git(rootPath, "commit", "-q", "-am", "change it again");
+      const after = await status(rootPath);
+      expect(after.codeIndex.status).toBe("stale");
+      expect(after.codeIndex.changedSinceIndex).toEqual(["src/other.ts"]);
+    });
+
+    it("keeps the index fresh after commits to files .cbmignore leaves out, and names them (#2239)", async () => {
+      await writeIndex(rootPath, modelSha);
+      await writeFile(join(rootPath, ".cbmignore"), "scripts/\n");
+      await mkdir(join(rootPath, "scripts"), { recursive: true });
+      await writeFile(join(rootPath, "scripts", "bench.ts"), "export const bench = 1;\n");
+      git(rootPath, "add", "scripts/bench.ts");
+      git(rootPath, "commit", "-q", "-m", "a benchmark script");
+
+      const data = await status(rootPath);
+      expect(data.codeIndex.status).toBe("fresh");
+      expect(data.codeIndex.ignoredChanges).toEqual(["scripts/bench.ts"]);
+      expect(data.codeIndex.ignoredChangesCount).toBe(1);
+      expect(data.codeIndex.reason).toContain(".cbmignore leaves out");
+
+      // A source file .cbmignore doesn't name still makes it stale.
+      await writeFile(join(rootPath, "src", "other.ts"), "export const other = 9;\n");
+      git(rootPath, "commit", "-q", "-am", "real code");
+      const after = await status(rootPath);
+      expect(after.codeIndex.status).toBe("stale");
+      expect(after.codeIndex.changedSinceIndex).toEqual(["src/other.ts"]);
+      expect(after.codeIndex.ignoredChanges).toEqual(["scripts/bench.ts"]);
+    });
+
+    it("says an old failed index run is past when a later index replaced the one it left (#2060)", async () => {
+      const failedAt = new Date(Date.now() - 120_000);
+      await writeJob(rootPath, { jobId: "job-9", state: "failed", startedAt: failedAt, error: "no analyzer" });
+      // An index written later by a path that keeps no job record (dr analyzer index, an inline index).
+      await writeIndex(rootPath, modelSha, new Date(failedAt.getTime() + 60_000).toISOString());
+
+      const data = await status(rootPath);
+      expect(data.indexing.status).toBe("failed");
+      expect(data.indexing.supersededBy).toEqual({ indexedAt: new Date(failedAt.getTime() + 60_000).toISOString(), indexedCommit: modelSha });
+      expect(data.indexing.note).toContain("the failure is past");
+      expect(data.codeIndex.status).toBe("fresh");
+
+      // An index older than the failed run is not a later one: the failure stands.
+      await writeIndex(rootPath, modelSha, new Date(failedAt.getTime() - 60_000).toISOString());
+      const before = await status(rootPath);
+      expect(before.indexing.supersededBy).toBeUndefined();
     });
   });
 });

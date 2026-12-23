@@ -100,6 +100,25 @@ export function currentGitHead(dir: string): string | null {
  * binaries runs or prints a version. Reads the binary names from the analyzer's mapping metadata.
  */
 export async function installedAnalyzerVersion(analyzerName: string): Promise<string | null> {
+  return (await installedAnalyzerBinary(analyzerName))?.version ?? null;
+}
+
+/** The analyzer binary this process resolves, and the version it prints. */
+export interface InstalledAnalyzerBinary {
+  /** The binary's name (`codebase-memory-mcp`). */
+  name: string;
+  /** Where this process's PATH resolves it (`which`), or null when `which` can't say. */
+  path: string | null;
+  version: string;
+}
+
+/**
+ * The analyzer binary this dr process runs: the first of the analyzer's binary names that prints a
+ * version, with the path its own PATH resolves it to (#2396). The dr MCP server's PATH can differ
+ * from the user's shell, so an old second install can be the one dr runs: naming the path makes
+ * that visible. Null when none of its binaries runs or prints a version.
+ */
+export async function installedAnalyzerBinary(analyzerName: string): Promise<InstalledAnalyzerBinary | null> {
   let binaryNames: string[] = [];
   try {
     const mapper = await MappingLoader.load(analyzerName);
@@ -110,12 +129,22 @@ export async function installedAnalyzerVersion(analyzerName: string): Promise<st
   for (const binary of binaryNames) {
     try {
       const version = binaryVersion(binary);
-      if (version) return version;
+      if (version) return { name: binary, path: resolveOnPath(binary), version };
     } catch {
       // not installed under this name
     }
   }
   return null;
+}
+
+/** Where this process's PATH finds `binary` (`which`), or null. */
+function resolveOnPath(binary: string): string | null {
+  try {
+    const result = spawnSync("which", [binary], { stdio: "pipe", encoding: "utf-8", timeout: 5000 });
+    return result.status === 0 ? result.stdout.trim().split("\n")[0] || null : null;
+  } catch {
+    return null;
+  }
 }
 
 export type IndexFreshness =
