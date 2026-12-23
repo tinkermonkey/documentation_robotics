@@ -1,0 +1,14 @@
+id: changeset-1798056875184-qd20dvp4c
+name: extract-35fff05..640b897
+description: "As-built record of #2566: a plan's landing is where its kept record first reached the line. Verifies record-landing-is-first-reach-on-the-line."
+created: 2026-12-23T20:14:35.246Z
+modified: 2026-12-23T20:16:10.026Z
+status: recorded
+baseSnapshot: v2:sha256:01e016af797db597d9d3b90b74c25eba12a1a74d8374f3c5aa0d8f4ed6e53503
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798056303659-nk5xmuc59
+scope:
+  since: origin/main
+  codeCommit: 640b897b782fff4248c67441279146c4b9f62363

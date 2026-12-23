@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798056875184-qd20dvp4c",
+  "changesetName": "extract-35fff05..640b897",
+  "gitHead": "640b897b782fff4248c67441279146c4b9f62363",
+  "since": "origin/main",
+  "base": "35fff05a62a5ebdffdb2f70e403fad71bab5dc98",
+  "layers": null,
+  "writtenAt": "2026-12-23T20:14:37.929Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.first-landed",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "firstLanded",
+      "name": "firstLanded",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.dr-model-check-first-landed",
+      "file": "scripts/dr-model-check.mjs",
+      "symbol": "firstLanded",
+      "name": "dr-model-check firstLanded",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.keeps-a-plans-landing-where-its-record-first-reached-the-line-when-a-later-branch-carries-a-copy-of-80084bf0",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > keeps a plan's landing where its record first reached the line when a later branch carries a copy of it (#2566)",
+      "name": "keeps a plan's landing where its record first reached the line when a later branch carries a copy of it",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.plan-covered-files::depends-on::application.applicationfunction.dr-model-check-first-landed",
+    "application.applicationfunction.verified-plan-coverage::depends-on::application.applicationfunction.first-landed",
+    "testing.testcasesketch.keeps-a-plans-landing-where-its-record-first-reached-the-line-when-a-later-branch-carries-a-copy-of-80084bf0::tests::application.applicationfunction.first-landed",
+    "testing.testcasesketch.keeps-a-plans-landing-where-its-record-first-reached-the-line-when-a-later-branch-carries-a-copy-of-80084bf0::tests::application.applicationfunction.verified-plan-coverage"
+  ],
+  "suggestedDeletes": []
+}

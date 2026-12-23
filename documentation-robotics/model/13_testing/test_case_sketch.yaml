@@ -46607,6 +46607,25 @@ testing.testcasesketch.judge-the-sealed-session-loads-no-settings-adds-the-model
     created_at: 2026-12-13T15:18:30.483Z
     updated_at: 2026-12-13T15:18:30.483Z
     version: 1
+testing.testcasesketch.keeps-a-plans-landing-where-its-record-first-reached-the-line-when-a-later-branch-carries-a-copy-of-80084bf0:
+  id: 770b6394-8462-46bb-846d-cde8921774a4
+  path: testing.testcasesketch.keeps-a-plans-landing-where-its-record-first-reached-the-line-when-a-later-branch-carries-a-copy-of-80084bf0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: keeps a plan's landing where its record first reached the line when a later branch carries a copy of it
+  description: "A later branch carries a first plan's kept record and files in one flattened single-parent commit and merges after it: the landing stays the first plan's merge, and the plan still covers its files in project_status and the CI script alike (#2566)."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > keeps a plan's landing where its record first reached the line when a later branch carries a copy of it (#2566)
+  metadata:
+    created_at: 2026-12-23T20:15:11.604Z
+    updated_at: 2026-12-23T20:15:11.604Z
+    version: 1
 testing.testcasesketch.label-default-suggestion-has-the-labels-rule-name-the-low-band-and-its-own-source:
   id: 29cce53c-ce2e-47d1-9b11-718eb539776b
   path: testing.testcasesketch.label-default-suggestion-has-the-labels-rule-name-the-low-band-and-its-own-source

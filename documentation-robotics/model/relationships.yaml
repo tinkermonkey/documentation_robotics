@@ -22370,6 +22370,12 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.first-landed
+  target: motivation.requirement.drift-counts-only-what-is-unreconciled
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.first-lines
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
@@ -31590,6 +31596,11 @@
 - source: application.applicationfunction.plan-coverage
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-covered-files
+  target: application.applicationfunction.first-landed
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.plan-covered-files
@@ -45615,6 +45626,11 @@
   category: structural
 - source: application.applicationfunction.verification-record-behind-warnings
   target: application.applicationfunction.staging-area-manager-list
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verified-plan-coverage
+  target: application.applicationfunction.first-landed
   predicate: depends-on
   layer: application
   category: structural
@@ -85127,6 +85143,12 @@
   category: structural
 - source: testing.testcasesketch.judge-the-sealed-session-loads-no-settings-adds-the-model-folder-and-refuses-what-isnt-allowed
   target: application.applicationfunction.judge-corpus
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.keeps-a-plans-landing-where-its-record-first-reached-the-line-when-a-later-branch-carries-a-copy-of-80084bf0
+  target: application.applicationfunction.first-landed
   predicate: tests
   layer: testing
   targetLayer: application
