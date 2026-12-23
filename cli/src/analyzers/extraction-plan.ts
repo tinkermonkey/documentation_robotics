@@ -518,7 +518,8 @@ export function decisionKey(file: string | null, symbol: string): string {
   return `${file ?? ""}#${routeKey(symbol) ?? symbol}`;
 }
 
-const HTTP_METHODS = "GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE";
+// ANY and ALL are what the index reports for a route registered for every method (app.all, HandleFunc).
+const HTTP_METHODS = "GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE|ANY|ALL";
 
 /**
  * A route as `reject` names it, with no card: `file#METHOD /path` (what codebase_verify's in-code-only

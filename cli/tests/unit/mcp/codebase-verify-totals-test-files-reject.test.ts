@@ -487,6 +487,16 @@ describe("the reject hint for a route in the code only is a call that works (#21
       ])
     ).toBeUndefined();
   });
+
+  it("offers a route registered for every method, and leaves out one reject could not read back", () => {
+    const call = rejectRoutesCallFor([
+      { http_method: "ANY", http_path: "/health", source_file: "src/app.ts" },
+      { http_method: "GET", http_path: "users", source_file: "src/app.ts" },
+      { http_method: "GET", http_path: "/a b", source_file: "src/app.ts" }
+    ]);
+    expect(call?.arguments.reject.map((r: { card: string }) => r.card)).toEqual(["src/app.ts#ANY /health"]);
+    expect(parseRouteReference("src/app.ts#ANY /health")).toEqual({ file: "src/app.ts", symbol: "ANY /health" });
+  });
 });
 
 describe("a route as reject names it", () => {

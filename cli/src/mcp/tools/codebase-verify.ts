@@ -20,7 +20,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { splitVerifyLayers, VERIFIABLE_LAYERS } from "../../analyzers/active-analyzer.js";
 import { apiLayerReport } from "../../analyzers/verify-engine.js";
 import { suggestionDriftFor } from "../../analyzers/suggestion-drift.js";
-import { routeReference } from "../../analyzers/extraction-plan.js";
+import { parseRouteReference, routeReference } from "../../analyzers/extraction-plan.js";
 import { findApiClientCandidates } from "../../analyzers/cards/api-client-candidates.js";
 import { readCodebaseFiles } from "../../analyzers/codebase-files.js";
 import {
@@ -182,7 +182,8 @@ export function modelDeleteCallFor(entries: Array<{ id: string; path?: string }>
  * drops the ones it models instead, and writes each reason. Undefined when no route on the page has a file.
  */
 export function rejectRoutesCallFor(entries: Array<{ http_method?: string; http_path?: string; source_file: string }>) {
-  const routes = entries.filter((e) => e.source_file && e.http_method && e.http_path);
+  // Only a route whose reference reject reads back (a path starting with "/", no space in it): the call never offers an item it refuses.
+  const routes = entries.filter((e) => e.source_file && e.http_method && e.http_path && parseRouteReference(routeReference(e.source_file, e.http_method, e.http_path)));
   if (routes.length === 0) return undefined;
   return {
     tool: "codebase_extract",
