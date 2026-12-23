@@ -19,6 +19,8 @@ import { StagingAreaManager } from "../../core/staging-area.js";
 import { MigrationRegistry, type MigrationKind } from "../../core/migration-registry.js";
 import { StagedChangesetStorage } from "../../core/staged-changeset-storage.js";
 import { readIndexMeta, readSession } from "../../analyzers/session-state.js";
+import { modelView } from "./model-view.js";
+import { specReferenceNotice, specReferenceStanding } from "../../utils/spec-installer.js";
 import { compareSpecVersions, getCliBundledSpecVersion, getCliVersion, getModelSpecVersion } from "../../utils/spec-version.js";
 import { fileExists, readFile } from "../../utils/file-io.js";
 import { existsSync } from "node:fs";
@@ -267,9 +269,36 @@ export type SpecSection = {
   /** Set when the manifest names no spec version and `model` is the assumed one. */
   assumed?: true;
   note?: string;
+  /**
+   * The checkout's `.dr/spec` copy of the spec, for tools that read it (#2105): per-checkout, not committed, and
+   * never read by dr's own validation. installed: it is the spec this dr carries; missing: a fresh clone or
+   * worktree has none; stale: it is for another spec version (`version`, null when its manifest is unreadable).
+   * `note` is there only when the copy is behind the model's spec: the line model_validate gives too.
+   */
+  reference?: { state: "installed" | "missing" | "stale"; version?: string | null; note?: string };
 };
 
 export async function collectSpec(ctx: StatusContext): Promise<SpecSection> {
+  const section = await collectSpecVersions(ctx);
+  if (!ctx.projectRoot || section.status === "no-model") return section;
+  try {
+    const standing = await specReferenceStanding(ctx.projectRoot);
+    const note = specReferenceNotice(standing, "mcp", section.model ?? undefined);
+    return {
+      ...section,
+      reference: {
+        state: standing.state,
+        ...(standing.state !== "missing" && standing.version ? { version: standing.version } : {}),
+        ...(note ? { note } : {}),
+      },
+    };
+  } catch {
+    // The reference is advice: a folder that can't be read leaves the section without it
+    return section;
+  }
+}
+
+async function collectSpecVersions(ctx: StatusContext): Promise<SpecSection> {
   const bundledSpec = getCliBundledSpecVersion();
   if (!ctx.modelDir) return { status: "no-model", model: null, bundledSpec, upgradeNeeded: false };
 
@@ -1448,6 +1477,12 @@ export interface UnreferencedChanges {
    */
   generated?: { files: number; byKind: Record<string, number>; first: string[] };
   /**
+   * Changed files the committed model has no element for, but the active changeset stages elements that
+   * reference (#2524): counted as referenced, so they are in none of the counts above. The count is how
+   * many; `changeset` is the one read. Absent with no active changeset, or when it covers none.
+   */
+  referencedByActiveChangeset?: { changeset: string; files: number };
+  /**
    * Every unreferenced file: new source files first, then the other source files, then the rest.
    * Only on the collector's own answer and in the `unreferencedFiles` list; the default answer
    * keeps `first`.
@@ -1798,7 +1833,22 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
     const ignored = cbmIgnored(codebaseRoot, local);
     return new Set([...ignored].map((file) => (prefix ? `${prefix}/${file}` : file)));
   };
-  const unreferenced = unreferencedChanges(changedEntries, referenced, prefix, ruleExcluded, notIndexed);
+  // A file the active changeset stages elements for is referenced as the changeset leaves the model (#2524).
+  // Only this count reads it: the drift above stays on the committed model, which is what the baseline compares.
+  const staged = await stagedReferencedSourceFiles(model, prefix);
+  const isStagedOnly = (file: string) => !!staged && !referenced.has(file) && staged.referenced.has(file);
+  const stagedOnly = changedEntries.filter((entry) => isStagedOnly(entry.file));
+  const unreferencedBase = unreferencedChanges(
+    changedEntries.filter((entry) => !isStagedOnly(entry.file)),
+    referenced,
+    prefix,
+    ruleExcluded,
+    notIndexed
+  );
+  const unreferenced =
+    unreferencedBase && staged && stagedOnly.length > 0
+      ? { ...unreferencedBase, referencedByActiveChangeset: { changeset: staged.changeset, files: stagedOnly.length } }
+      : unreferencedBase;
   const landedSince = reconciled ? landedSinceReconciliation(model, reconciled, uncommittedReconciliation) : undefined;
   const reconciledBy = reconciled
     ? {
@@ -2374,6 +2424,25 @@ function referencedSourceFiles(model: Model, prefix: string): Map<string, string
   return files;
 }
 
+/**
+ * The source files the active changeset's staged elements reference, read from the model as the changeset leaves
+ * it (the view model_validate and model_show read), with the changeset's name. Undefined with no active changeset,
+ * or when its view can't be built: the count then reads the committed model, as it did before (#2524).
+ */
+async function stagedReferencedSourceFiles(
+  model: Model,
+  prefix: string
+): Promise<{ changeset: string; referenced: Map<string, string[]> } | undefined> {
+  if (!model.getActiveChangesetId()) return undefined;
+  try {
+    const { model: view, view: named } = await modelView(model);
+    if (named.model !== "changeset") return undefined;
+    return { changeset: named.changeset.name, referenced: referencedSourceFiles(view, prefix) };
+  } catch {
+    return undefined;
+  }
+}
+
 function matchReferenced(changed: ReadonlyArray<{ file: string; deleted?: boolean }>, referenced: Map<string, string[]>): ChangedSourceFile[] {
   const out: ChangedSourceFile[] = [];
   for (const { file, deleted } of changed) {
@@ -2797,14 +2866,8 @@ export async function collectIndexing(ctx: StatusContext): Promise<IndexingSecti
     ...(job.tier1
       ? { tier1: { state: job.tier1.state, cards: job.tier1.cards, costUsd: job.tier1.costUsd, ...(job.tier1.reason ? { reason: job.tier1.reason } : {}) } }
       : {}),
-    ...(superseded
-      ? {
-          supersededBy: { indexedAt: meta.timestamp, indexedCommit: meta.git_head },
-          note:
-            `This codebase_index run failed, but a later index (taken ${meta.timestamp}, at ${meta.git_head.slice(0, 7)}) replaced the one it left: ` +
-            "the failure is past. codeIndex says whether that index is fresh.",
-        }
-      : {}),
+    // The failure is past: supersededBy says so with the index that replaced it, and codeIndex says that index's state (#2517).
+    ...(superseded ? { supersededBy: { indexedAt: meta.timestamp, indexedCommit: meta.git_head } } : {}),
   };
 }
 

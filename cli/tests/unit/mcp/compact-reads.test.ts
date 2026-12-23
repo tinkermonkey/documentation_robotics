@@ -487,7 +487,7 @@ describe("model_trace honours limit on every list (#1299)", () => {
       expect(trace.changedEdges).toHaveLength(2);
       expect(trace.page.totals.changedEdges).toBe(6);
       expect(trace.page.nextOffset).toBe(2);
-      expect(trace.more).toContain("offset: 2");
+      expect(trace.more).toContain('"offset":2');
     });
   });
 });
