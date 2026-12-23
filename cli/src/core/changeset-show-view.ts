@@ -14,8 +14,8 @@ import { allowedActions } from "./changeset-purpose.js";
 import { elementFilter, unknownFilterNote } from "./element-filter.js";
 import { nextPageHint, pageOf } from "./paging.js";
 
-/** Changes listed per page by default, per detail: about 20 KB of lines, objects or snapshots. */
-export const SHOW_LIMITS = { compact: 200, summary: 100, full: 25, ids: 500 } as const;
+/** Changes listed per page by default, per detail: about 20 KB of objects or snapshots, and compact lines within the 15 KB compact budget (#2461). */
+export const SHOW_LIMITS = { compact: 75, summary: 100, full: 25, ids: 500 } as const;
 
 /** The files an element change's snapshot is sourced to (its source reference's locations). */
 function sourceFilesOf(change: Change | StagedChange): string[] {
