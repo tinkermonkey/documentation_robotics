@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797994760286-raqtme8k6",
+  "changesetName": "extract-46cbb92..37f714d",
+  "gitHead": "37f714dfe2356ad41cafea4fe39dc355cb7f5d11",
+  "since": "origin/main",
+  "base": "46cbb92a6c5565d3d434c675ce8578f4b760333c",
+  "layers": null,
+  "writtenAt": "2026-12-23T03:02:04.564Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.stale-checkout-notes",
+      "file": "cli/src/core/sibling-plans.ts",
+      "symbol": "staleCheckoutNotes",
+      "name": "staleCheckoutNotes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.stale-staged-changeset",
+      "file": "cli/src/core/stale-changesets.ts",
+      "symbol": "staleStagedChangeset",
+      "name": "staleStagedChangeset",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.one-per-plan",
+      "file": "cli/src/mcp/tools/sibling-plans.ts",
+      "symbol": "onePerPlan",
+      "name": "onePerPlan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-of-an-as-built-changeset-while-a-plan-is-staged-does-not-warn-when-the-as-built-411831de",
+      "file": "cli/tests/unit/mcp/changeset-commit-tool.test.ts",
+      "symbol": "changeset_commit of an as-built changeset while a plan is staged > does not warn when the as-built changeset is a reconcile: it has no plan to land first (#2452)",
+      "name": "changeset_commit of an as-built changeset while a plan is staged > does not warn when the as-built changeset is a reconcile: it has no plan to land first (#2452)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-does-not-call-a-plan-landed-because-b043d3b2",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2024: a plan that landed is listed as landed, not warned about > does not call a plan landed because a branch holding it merged, when the plan is staged in the base itself",
+      "name": "#2024: a plan that landed is listed as landed, not warned about > does not call a plan landed because a branch holding it merged, when the plan is staged in the base itself",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-lists-a-plan-whose-branch-is-merged-30ff3241",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2024: a plan that landed is listed as landed, not warned about > lists a plan whose branch is merged into the base as landed, and not one whose branch only trails the base",
+      "name": "#2024: a plan that landed is listed as landed, not warned about > lists a plan whose branch is merged into the base as landed, and not one whose branch only trails the base",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-lists-a-plan-whose-landing-is-on-the-9ba384ec",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2024: a plan that landed is listed as landed, not warned about > lists a plan whose landing is on the base branch as landed, with the landing named, and raises no warning",
+      "name": "#2024: a plan that landed is listed as landed, not warned about > lists a plan whose landing is on the base branch as landed, with the landing named, and raises no warning",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-reads-the-landing-records-of-the-a963754c",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2024: a plan that landed is listed as landed, not warned about > reads the landing records of the checkout that holds the plan and of the one asking",
+      "name": "#2024: a plan that landed is listed as landed, not warned about > reads the landing records of the checkout that holds the plan and of the one asking",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2409-changeset-overlaps-reads-the-plans-changeset-create-lists-compares-a-plan-named-from-another-7f6e6429",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2409: changeset_overlaps reads the plans changeset_create lists > compares a plan named from another worktree with this checkout's plan, and says where it lives",
+      "name": "#2409: changeset_overlaps reads the plans changeset_create lists > compares a plan named from another worktree with this checkout's plan, and says where it lives",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.review-of-2482-a-live-plan-is-never-read-as-landed-or-lost-does-not-call-a-plan-landed-when-its-eae2d26a",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "review of #2482: a live plan is never read as landed or lost > does not call a plan landed when its branch was reset onto the base after a commit",
+      "name": "review of #2482: a live plan is never read as landed or lost > does not call a plan landed when its branch was reset onto the base after a commit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-keeps-the-plans-of-a-2ba6bb05",
+      "file": "cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts",
+      "symbol": "#2026: a checkout that is gone or empty is one note with how to clear it > keeps the plans of a checkout that also holds a folder with no metadata.yaml, and counts that folder apart from the unreadable ones",
+      "name": "#2026: a checkout that is gone or empty is one note with how to clear it > keeps the plans of a checkout that also holds a folder with no metadata.yaml, and counts that folder apart from the unreadable ones",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-reports-a-scratch-checkout-b614bcbc",
+      "file": "cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts",
+      "symbol": "#2026: a checkout that is gone or empty is one note with how to clear it > reports a scratch checkout whose changeset folders hold no metadata.yaml once, not one ENOENT per folder",
+      "name": "#2026: a checkout that is gone or empty is one note with how to clear it > reports a scratch checkout whose changeset folders hold no metadata.yaml once, not one ENOENT per folder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-reports-worktrees-whose-f88ffc3d",
+      "file": "cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts",
+      "symbol": "#2026: a checkout that is gone or empty is one note with how to clear it > reports worktrees whose folders are gone once, not unreadable plans, and clears nothing",
+      "name": "#2026: a checkout that is gone or empty is one note with how to clear it > reports worktrees whose folders are gone once, not unreadable plans, and clears nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-words-the-notes-gone-cbbedfee",
+      "file": "cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts",
+      "symbol": "#2026: a checkout that is gone or empty is one note with how to clear it > words the notes: gone checkouts once, naming a few and the git call; empty ones once, naming the worktree call",
+      "name": "#2026: a checkout that is gone or empty is one note with how to clear it > words the notes: gone checkouts once, naming a few and the git call; empty ones once, naming the worktree call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2435-changeset-create-counts-the-other-checkouts-plans-and-lists-only-the-matches-keeps-the-0f824ae1",
+      "file": "cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts",
+      "symbol": "#2435: changeset_create counts the other checkouts' plans and lists only the matches > keeps the answer small when many worktrees hold the same plans, and project_status lists each plan once",
+      "name": "#2435: changeset_create counts the other checkouts' plans and lists only the matches > keeps the answer small when many worktrees hold the same plans, and project_status lists each plan once",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2435-changeset-create-counts-the-other-checkouts-plans-and-lists-only-the-matches-lists-the-7711fe6e",
+      "file": "cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts",
+      "symbol": "#2435: changeset_create counts the other checkouts' plans and lists only the matches > lists the matching plan and names it once in the warning, whatever the number of checkouts holding it",
+      "name": "#2435: changeset_create counts the other checkouts' plans and lists only the matches > lists the matching plan and names it once in the warning, whatever the number of checkouts holding it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2452-project-status-marks-a-staged-changeset-left-behind-as-stale-does-not-flag-an-old-plan-that-b0a299ff",
+      "file": "cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts",
+      "symbol": "#2452: project_status marks a staged changeset left behind as stale > does not flag an old plan that only a live branch holds, and does not flag the active changeset",
+      "name": "#2452: project_status marks a staged changeset left behind as stale > does not flag an old plan that only a live branch holds, and does not flag the active changeset",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2452-project-status-marks-a-staged-changeset-left-behind-as-stale-flags-an-old-plan-the-base-2c5310a6",
+      "file": "cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts",
+      "symbol": "#2452: project_status marks a staged changeset left behind as stale > flags an old plan the base holds and never landed, with who staged it and the moves; leaves young, uncommitted and live-branch ones alone",
+      "name": "#2452: project_status marks a staged changeset left behind as stale > flags an old plan the base holds and never landed, with who staged it and the moves; leaves young, uncommitted and live-branch ones alone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2452-project-status-marks-a-staged-changeset-left-behind-as-stale-reads-a-commit-no-branch-holds-4a41f669",
+      "file": "cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts",
+      "symbol": "#2452: project_status marks a staged changeset left behind as stale > reads a commit no branch holds as gone, and says nothing when git can't tell or there is no base",
+      "name": "#2452: project_status marks a staged changeset left behind as stale > reads a commit no branch holds as gone, and says nothing when git can't tell or there is no base",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-create-and-sibling-plans-counts-a-siblings-plan-without-listing-it-or-warning-when-f229a0fb",
+      "file": "cli/tests/unit/mcp/sibling-plans.test.ts",
+      "symbol": "changeset_create and sibling plans > counts a sibling's plan without listing it or warning when nothing matches (#2435)",
+      "name": "changeset_create and sibling plans > counts a sibling's plan without listing it or warning when nothing matches (#2435)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-create-and-sibling-plans-warns-without-refusing-when-another-checkout-has-a-plan-for-the-e59f5173",
+      "file": "cli/tests/unit/mcp/sibling-plans.test.ts",
+      "symbol": "changeset_create and sibling plans > warns, without refusing, when another checkout has a plan for the same issue or a similar name",
+      "name": "changeset_create and sibling plans > warns, without refusing, when another checkout has a plan for the same issue or a similar name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.sibling-plan-fields-a-count-and-the-plans-that-match-1617-2435-adds-nothing-when-there-are-no-plans-62ffe4e0",
+      "file": "cli/tests/unit/mcp/sibling-plans.test.ts",
+      "symbol": "siblingPlanFields: a count and the plans that match (#1617, #2435) > adds nothing when there are no plans and all was read, and keeps what could not be read",
+      "name": "siblingPlanFields: a count and the plans that match (#1617, #2435) > adds nothing when there are no plans and all was read, and keeps what could not be read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.sibling-plan-fields-a-count-and-the-plans-that-match-1617-2435-counts-each-plan-once-however-many-ab184409",
+      "file": "cli/tests/unit/mcp/sibling-plans.test.ts",
+      "symbol": "siblingPlanFields: a count and the plans that match (#1617, #2435) > counts each plan once however many checkouts hold it, counts landed ones and records apart, and lists only the matches",
+      "name": "siblingPlanFields: a count and the plans that match (#1617, #2435) > counts each plan once however many checkouts hold it, counts landed ones and records apart, and lists only the matches",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.sibling-plan-fields-a-count-and-the-plans-that-match-1617-2435-keeps-a-record-that-matched-this-5e20acc9",
+      "file": "cli/tests/unit/mcp/sibling-plans.test.ts",
+      "symbol": "siblingPlanFields: a count and the plans that match (#1617, #2435) > keeps a record that matched this plan in the list, and says nothing is listed when nothing matches",
+      "name": "siblingPlanFields: a count and the plans that match (#1617, #2435) > keeps a record that matched this plan in the list, and says nothing is listed when nothing matches",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "application.applicationfunction.listable-plans",
+    "testing.testcasesketch.sibling-plan-fields-a-short-deduplicated-list-1617-keeps-a-record-that-matched-this-plan-and-adds-aaa49801",
+    "testing.testcasesketch.sibling-plan-fields-a-short-deduplicated-list-1617-names-a-plan-once-with-every-checkout-that-holds-684de208"
+  ],
+  "suggestedLinks": [
+    "application.applicationcomponent.project-registry::assigned-to::application.applicationfunction.plan-landed-signal",
+    "application.applicationcomponent.project-registry::assigned-to::application.applicationfunction.sibling-changeset-loader",
+    "application.applicationfunction.as-built-first-warning::depends-on::application.applicationfunction.purpose-of",
+    "application.applicationfunction.collect-checkout::depends-on::application.applicationfunction.one-per-plan",
+    "application.applicationfunction.one-per-plan::accesses::data-model.objectschema.sibling-plan",
+    "application.applicationfunction.plan-landed-signal::depends-on::application.applicationfunction.get-error-message",
+    "application.applicationfunction.plan-landed-signal::depends-on::application.applicationfunction.project-registry-checkouts",
+    "application.applicationfunction.plan-landed-signal::depends-on::application.applicationfunction.project-registry-repository-path",
+    "application.applicationfunction.plan-landed-signal::depends-on::application.applicationfunction.read-active-marker",
+    "application.applicationfunction.plan-landed-signal::depends-on::application.applicationfunction.staged-changeset-storage-list-staged-summaries",
+    "application.applicationfunction.plan-landed-signal::depends-on::application.applicationfunction.stale-checkout-notes",
+    "application.applicationfunction.sibling-plan-fields::depends-on::application.applicationfunction.one-per-plan",
+    "testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-words-the-notes-gone-cbbedfee::tests::application.applicationfunction.stale-checkout-notes",
+    "testing.testcasesketch.n-2452-project-status-marks-a-staged-changeset-left-behind-as-stale-reads-a-commit-no-branch-holds-4a41f669::tests::application.applicationfunction.stale-staged-changeset",
+    "testing.testcasesketch.sibling-plan-fields-a-count-and-the-plans-that-match-1617-2435-adds-nothing-when-there-are-no-plans-62ffe4e0::tests::application.applicationfunction.sibling-plan-fields",
+    "testing.testcasesketch.sibling-plan-fields-a-count-and-the-plans-that-match-1617-2435-counts-each-plan-once-however-many-ab184409::tests::application.applicationfunction.sibling-plan-fields",
+    "testing.testcasesketch.sibling-plan-fields-a-count-and-the-plans-that-match-1617-2435-keeps-a-record-that-matched-this-5e20acc9::tests::application.applicationfunction.sibling-plan-fields"
+  ],
+  "suggestedDeletes": []
+}

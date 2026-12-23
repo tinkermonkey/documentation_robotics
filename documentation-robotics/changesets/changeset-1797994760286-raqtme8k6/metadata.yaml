@@ -1,0 +1,14 @@
+id: changeset-1797994760286-raqtme8k6
+name: extract-46cbb92..37f714d
+description: "As-built record of the sibling-plans-say-what-is-true build (#2026, #2435, #2452): verify the plan against the code."
+created: 2026-12-23T02:59:20.345Z
+modified: 2026-12-23T03:03:03.858Z
+status: recorded
+baseSnapshot: v2:sha256:3ce0d721fef750c25b77d2d3aa97b0dd0b71fdc5151482d3153ac0a2e8de8692
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797992554497-ysta650rw
+scope:
+  since: origin/main
+  codeCommit: 37f714dfe2356ad41cafea4fe39dc355cb7f5d11

@@ -1,0 +1,19 @@
+id: changeset-1797992554497-ysta650rw
+name: 2026-sibling-plans-say-what-is-true
+description: |-
+  # Sibling-plan listing says what is true now
+
+  Closes #2026, Closes #2435, Closes #2452.
+
+  - #2026: a registered checkout that is gone, or holds no readable changesets (every changeset folder without metadata), is reported once as gone, with how to clear it from the farm, instead of one siblingPlansNotRead line per folder.
+  - #2435: changeset_create's siblingPlans folds to a count plus the plans that overlap or warn (landed counted, not listed), with the call that lists them all.
+  - #2452: project_status flags stale staged changesets (old, on a branch merged or gone) with who staged them and the next step (land, discard on the user's word, or leave).
+
+  Agents interpret: nothing is discarded or hidden by a rule; stale means "read this and decide".
+created: 2026-12-23T02:22:34.555Z
+modified: 2026-12-23T03:03:03.824Z
+status: committed
+baseSnapshot: v2:sha256:3ce0d721fef750c25b77d2d3aa97b0dd0b71fdc5151482d3153ac0a2e8de8692
+origin:
+  kind: plan
+purpose: plan
