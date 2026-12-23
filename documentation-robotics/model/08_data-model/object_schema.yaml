@@ -1775,6 +1775,25 @@ data-model.objectschema.branch-drift:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+data-model.objectschema.branch-facts:
+  id: c77d9c42-e36b-431c-b754-92f2d5ed46f2
+  path: data-model.objectschema.branch-facts
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: BranchFacts
+  description: What git says of a branch against the base, asked once per branch in a listing.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/sibling-plans.ts
+        symbol: BranchFacts
+  metadata:
+    created_at: 2026-12-23T15:29:28.838Z
+    updated_at: 2026-12-23T15:29:28.838Z
+    version: 1
 data-model.objectschema.bridge-cli:
   id: 6c4b55d1-00e7-4ca3-9f4c-e2832c322efe
   path: data-model.objectschema.bridge-cli
@@ -11557,6 +11576,25 @@ data-model.objectschema.init-options:
     created_at: 2026-11-20T15:07:03.798Z
     updated_at: 2026-11-20T15:07:03.798Z
     version: 1
+data-model.objectschema.installed-analyzer-binary:
+  id: c4adedbb-9bc7-4c7c-96a6-b130cf5af8b7
+  path: data-model.objectschema.installed-analyzer-binary
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: InstalledAnalyzerBinary
+  description: The analyzer binary this process resolves, and the version it prints.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/active-analyzer.ts
+        symbol: InstalledAnalyzerBinary
+  metadata:
+    created_at: 2026-12-23T15:29:28.838Z
+    updated_at: 2026-12-23T15:29:28.838Z
+    version: 1
 data-model.objectschema.installed-cli:
   id: 2d63be51-f1fa-4e39-afa1-1de3f23cb374
   path: data-model.objectschema.installed-cli
@@ -12186,6 +12224,25 @@ data-model.objectschema.landed-part:
   metadata:
     created_at: 2026-12-15T17:41:08.427Z
     updated_at: 2026-12-15T17:41:08.427Z
+    version: 1
+data-model.objectschema.landed-source:
+  id: c85daad8-ee26-42ec-bd56-e45565500a67
+  path: data-model.objectschema.landed-source
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LandedSource
+  description: "Where a plan's landing may be recorded: landed changesets by landing slug, with when, read from `where`."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/sibling-plans.ts
+        symbol: LandedSource
+  metadata:
+    created_at: 2026-12-23T15:29:28.838Z
+    updated_at: 2026-12-23T15:29:28.838Z
     version: 1
 data-model.objectschema.landing-merge:
   id: 013abbe9-3e97-4c55-b8f4-50901f09a146
@@ -12971,6 +13028,25 @@ data-model.objectschema.listed-legacy-viewer:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+data-model.objectschema.listed-suggested-link:
+  id: c5526394-1e22-4d50-a3b9-0ef596e78b03
+  path: data-model.objectschema.listed-suggested-link
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ListedSuggestedLink
+  description: "A suggested link as a run's record lists it (codebase_extract's suggestedLinkItem): enough to read it by the conditions acceptLinks takes."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestions.ts
+        symbol: ListedSuggestedLink
+  metadata:
+    created_at: 2026-12-23T15:29:28.838Z
+    updated_at: 2026-12-23T15:29:28.838Z
     version: 1
 data-model.objectschema.listed-viewer:
   id: e0ec8eaf-92c7-4446-a186-7b3222892e50
@@ -16072,6 +16148,25 @@ data-model.objectschema.plan:
     created_at: 2026-11-20T15:08:11.170Z
     updated_at: 2026-11-20T15:08:11.170Z
     version: 1
+data-model.objectschema.plan-candidate:
+  id: 9c259533-098c-488b-9542-fc2c3dce399a
+  path: data-model.objectschema.plan-candidate
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PlanCandidate
+  description: "The plan about to be made, as the sibling-plan heuristic reads it (#1368): its name, intent and the branch it is made on, whose issue number says what the work is for."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/sibling-plans.ts
+        symbol: PlanCandidate
+  metadata:
+    created_at: 2026-12-23T15:29:28.838Z
+    updated_at: 2026-12-23T15:29:28.838Z
+    version: 1
 data-model.objectschema.plan-coverage-item:
   id: cde36e3f-a2d3-43f9-adcb-ba07ea4a83f9
   path: data-model.objectschema.plan-coverage-item
@@ -17399,6 +17494,25 @@ data-model.objectschema.raw-stage:
   metadata:
     created_at: 2026-11-20T15:05:16.825Z
     updated_at: 2026-11-20T15:05:16.825Z
+    version: 1
+data-model.objectschema.reached-test-sketches:
+  id: a35fba8c-dd27-42ed-a334-781a6e44e742
+  path: data-model.objectschema.reached-test-sketches
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ReachedTestSketches
+  description: The reached test sketches an answer lists fewer of than it reached.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-analysis.ts
+        symbol: ReachedTestSketches
+  metadata:
+    created_at: 2026-12-23T15:29:28.838Z
+    updated_at: 2026-12-23T15:29:28.838Z
     version: 1
 data-model.objectschema.ready-tier1:
   id: e751c8e3-332f-4cc4-9c87-8f43a4cf1575
@@ -20107,6 +20221,25 @@ data-model.objectschema.shutdown-options:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+data-model.objectschema.sibling-changesets:
+  id: 35b3b2c3-5149-4060-af99-fb06928b84a5
+  path: data-model.objectschema.sibling-changesets
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SiblingChangesets
+  description: "The staged plans of the project's other checkouts as changesets one can read whole (#2409): what changeset_overlaps compares."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/sibling-plans.ts
+        symbol: SiblingChangesets
+  metadata:
+    created_at: 2026-12-23T15:29:28.838Z
+    updated_at: 2026-12-23T15:29:28.838Z
+    version: 1
 data-model.objectschema.sibling-plan:
   id: 58287e20-8a90-467a-b76f-ff435c5171e6
   path: data-model.objectschema.sibling-plan
@@ -20126,6 +20259,44 @@ data-model.objectschema.sibling-plan:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-22T22:13:43.167Z
     version: 2
+data-model.objectschema.sibling-plan-match:
+  id: 70bf0955-e80a-473d-ba0b-d08c4a4aff0a
+  path: data-model.objectschema.sibling-plan-match
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SiblingPlanMatch
+  description: A plan staged in another checkout that looks like the same work, with the reasons in words, each naming the text that matched.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/sibling-plans.ts
+        symbol: SiblingPlanMatch
+  metadata:
+    created_at: 2026-12-23T15:29:28.838Z
+    updated_at: 2026-12-23T15:29:28.838Z
+    version: 1
+data-model.objectschema.sibling-plans-section:
+  id: 16682981-a005-4aff-9aa1-dd4260d5f91d
+  path: data-model.objectschema.sibling-plans-section
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SiblingPlansSection
+  description: The staged plans in the project's other checkouts as changeset_create and project_status report them (#1368), with notes on what could not be read, or unavailable with the reason; never none in place of could not look.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/sibling-plans.ts
+        symbol: SiblingPlansSection
+  metadata:
+    created_at: 2026-12-23T15:29:28.838Z
+    updated_at: 2026-12-23T15:29:28.838Z
+    version: 1
 data-model.objectschema.side-cost:
   id: b1d84ed0-07e8-4ba1-a6e4-c4e12c908ff9
   path: data-model.objectschema.side-cost
@@ -21835,6 +22006,25 @@ data-model.objectschema.suggestion-snapshot:
     created_at: 2026-12-03T19:20:54.682Z
     updated_at: 2026-12-03T19:20:54.682Z
     version: 1
+data-model.objectschema.suggestions-link-filter:
+  id: ba4f206d-a784-49ed-ac47-73f9564e6ded
+  path: data-model.objectschema.suggestions-link-filter
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: suggestions LinkFilter
+  description: "The conditions of a link filter: those of an acceptLinks item that read (not `all`, not `reason`)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestions.ts
+        symbol: LinkFilter
+  metadata:
+    created_at: 2026-12-23T15:29:28.838Z
+    updated_at: 2026-12-23T15:29:28.838Z
+    version: 1
 data-model.objectschema.summary-report:
   id: 26d00cfa-a679-4312-ab78-89b8a5e3b8f7
   path: data-model.objectschema.summary-report
@@ -22241,6 +22431,25 @@ data-model.objectschema.test-link-suggestion:
   metadata:
     created_at: 2026-12-03T19:45:48.472Z
     updated_at: 2026-12-03T19:45:48.472Z
+    version: 1
+data-model.objectschema.test-sketch-count:
+  id: 648077ac-b595-40a8-a67c-35baf430c29e
+  path: data-model.objectschema.test-sketch-count
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TestSketchCount
+  description: "An element's test sketches the compact entry counts instead of listing: how many it has, how many are listed."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-brief-compact.ts
+        symbol: TestSketchCount
+  metadata:
+    created_at: 2026-12-23T15:29:28.838Z
+    updated_at: 2026-12-23T15:29:28.838Z
     version: 1
 data-model.objectschema.test-span-context:
   id: 94ff29a7-c5e7-4cb3-a2a6-9a583be23c20

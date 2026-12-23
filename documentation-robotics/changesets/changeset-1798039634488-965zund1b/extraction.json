@@ -1,0 +1,1333 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798039634488-965zund1b",
+  "changesetName": "extract-54fc320..e648ad4",
+  "gitHead": "e648ad4a5a05641c1de6ebd50cdd2f479f5566d0",
+  "since": "54fc320",
+  "base": "54fc32037ddde1fac58302bcd2cfe3994e838623",
+  "layers": null,
+  "writtenAt": "2026-12-23T15:34:17.991Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.installed-analyzer-binary",
+      "file": "cli/src/analyzers/active-analyzer.ts",
+      "symbol": "InstalledAnalyzerBinary",
+      "name": "InstalledAnalyzerBinary",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.suggestions-link-filter",
+      "file": "cli/src/analyzers/suggestions.ts",
+      "symbol": "LinkFilter",
+      "name": "suggestions LinkFilter",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.listed-suggested-link",
+      "file": "cli/src/analyzers/suggestions.ts",
+      "symbol": "ListedSuggestedLink",
+      "name": "ListedSuggestedLink",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.reached-test-sketches",
+      "file": "cli/src/core/changeset-analysis.ts",
+      "symbol": "ReachedTestSketches",
+      "name": "ReachedTestSketches",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.test-sketch-count",
+      "file": "cli/src/core/changeset-brief-compact.ts",
+      "symbol": "TestSketchCount",
+      "name": "TestSketchCount",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.branch-facts",
+      "file": "cli/src/core/sibling-plans.ts",
+      "symbol": "BranchFacts",
+      "name": "BranchFacts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.landed-source",
+      "file": "cli/src/core/sibling-plans.ts",
+      "symbol": "LandedSource",
+      "name": "LandedSource",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.plan-candidate",
+      "file": "cli/src/core/sibling-plans.ts",
+      "symbol": "PlanCandidate",
+      "name": "PlanCandidate",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.sibling-plan-match",
+      "file": "cli/src/core/sibling-plans.ts",
+      "symbol": "SiblingPlanMatch",
+      "name": "SiblingPlanMatch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.sibling-changesets",
+      "file": "cli/src/mcp/tools/sibling-plans.ts",
+      "symbol": "SiblingChangesets",
+      "name": "SiblingChangesets",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.sibling-plans-section",
+      "file": "cli/src/mcp/tools/sibling-plans.ts",
+      "symbol": "SiblingPlansSection",
+      "name": "SiblingPlansSection",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.cbm-analyzer-call-paths",
+      "file": "cli/src/analyzers/cbm-analyzer.ts",
+      "symbol": "CbmAnalyzer.callPaths",
+      "name": "CbmAnalyzer.callPaths",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.link-filter-given",
+      "file": "cli/src/analyzers/suggestions.ts",
+      "symbol": "linkFilterGiven",
+      "name": "linkFilterGiven",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-ancestor",
+      "file": "cli/src/core/reconciliation.ts",
+      "symbol": "isAncestor",
+      "name": "isAncestor",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.plan-issues",
+      "file": "cli/src/core/sibling-plans.ts",
+      "symbol": "planIssues",
+      "name": "planIssues",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.default-against",
+      "file": "cli/src/mcp/tools/changeset-verify.ts",
+      "symbol": "defaultAgainst",
+      "name": "defaultAgainst",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-pairs-a-parameterized-route-however-the-plan-spells-it-2274-against-the-code-the-378c2ca8",
+      "file": "cli/tests/integration/matcher-pairing.test.ts",
+      "symbol": "changeset_verify pairs a parameterized route however the plan spells it (#2274) > against the code, the answer is the compact form by default, sections on request, and the report with detail: full (#2458, #2163)",
+      "name": "changeset_verify pairs a parameterized route however the plan spells it (#2274) > against the code, the answer is the compact form by default, sections on request, and the report with detail: full (#2458, #2163)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-is-a-name-only-match-not-a8e68869",
+      "file": "cli/tests/unit/analyzers/call-collisions.test.ts",
+      "symbol": "a call from another file onto a function declared inside a function (#2478) > is a name-only match, not an unmodelled call, when the callee is declared inside a function",
+      "name": "a call from another file onto a function declared inside a function (#2478) > is a name-only match, not an unmodelled call, when the callee is declared inside a function",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-is-listed-as-an-unmodelled-4333df37",
+      "file": "cli/tests/unit/analyzers/call-collisions.test.ts",
+      "symbol": "a call from another file onto a function declared inside a function (#2478) > is listed as an unmodelled call when the callee is a plain function (what the index says)",
+      "name": "a call from another file onto a function declared inside a function (#2478) > is listed as an unmodelled call when the callee is a plain function (what the index says)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-still-counts-a-call-from-c1928d97",
+      "file": "cli/tests/unit/analyzers/call-collisions.test.ts",
+      "symbol": "a call from another file onto a function declared inside a function (#2478) > still counts a call from the nested function's own file",
+      "name": "a call from another file onto a function declared inside a function (#2478) > still counts a call from the nested function's own file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-call-path-to-any-symbol-of-a-file-2479-finds-nothing-when-no-call-reaches-the-file-and-nothing-d6fd7aa1",
+      "file": "cli/tests/unit/analyzers/call-path.test.ts",
+      "symbol": "findCallPath to any symbol of a file (#2479) > finds nothing when no call reaches the file, and nothing from the file's own symbols",
+      "name": "findCallPath to any symbol of a file (#2479) > finds nothing when no call reaches the file, and nothing from the file's own symbols",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-call-path-to-any-symbol-of-a-file-2479-reaches-the-file-through-another-of-its-symbols-which-e8b7f55a",
+      "file": "cli/tests/unit/analyzers/call-path.test.ts",
+      "symbol": "findCallPath to any symbol of a file (#2479) > reaches the file through another of its symbols, which the symbol-only search can't",
+      "name": "findCallPath to any symbol of a file (#2479) > reaches the file through another of its symbols, which the symbol-only search can't",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.plan-coverage-candidates-for-an-element-the-plan-gave-no-code-to-2484-leaves-the-cards-of-an-bd35a498",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "planCoverage candidates for an element the plan gave no code to (#2484) > leaves the cards of an element that names code as they were",
+      "name": "planCoverage candidates for an element the plan gave no code to (#2484) > leaves the cards of an element that names code as they were",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.plan-coverage-candidates-for-an-element-the-plan-gave-no-code-to-2484-lists-the-cards-whose-symbols-cd183f38",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "planCoverage candidates for an element the plan gave no code to (#2484) > lists the cards whose symbols share words with the element's name or description, first the one sharing the most, and counts the rest",
+      "name": "planCoverage candidates for an element the plan gave no code to (#2484) > lists the cards whose symbols share words with the element's name or description, first the one sharing the most, and counts the rest",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.plan-coverage-candidates-for-an-element-the-plan-gave-no-code-to-2484-reads-the-description-too-and-22833d06",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "planCoverage candidates for an element the plan gave no code to (#2484) > reads the description too, and lists every changed card when nothing shares a word",
+      "name": "planCoverage candidates for an element the plan gave no code to (#2484) > reads the description too, and lists every changed card when nothing shares a word",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.shared-use-on-a-card-2362-is-not-claimed-for-a-function-declared-inside-another-the-other-files-295b8397",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "shared use on a card (#2362) > is not claimed for a function declared inside another: the other files' uses are the index matching a name (#2478)",
+      "name": "shared use on a card (#2362) > is not claimed for a function declared inside another: the other files' uses are the index matching a name (#2478)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-sections-with-detail-full-2163-gives-the-sections-asked-for-and-not-the-whole-55a377e1",
+      "file": "cli/tests/unit/core/changeset-verify-sections.test.ts",
+      "symbol": "changeset_verify sections with detail: full (#2163) > gives the sections asked for and not the whole report, whatever detail says",
+      "name": "changeset_verify sections with detail: full (#2163) > gives the sections asked for and not the whole report, whatever detail says",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-sections-with-detail-full-2163-gives-those-sections-whole-limit-and-offset-are-not-f495a155",
+      "file": "cli/tests/unit/core/changeset-verify-sections.test.ts",
+      "symbol": "changeset_verify sections with detail: full (#2163) > gives those sections whole: limit and offset are not applied, and nothing is left for a next page",
+      "name": "changeset_verify sections with detail: full (#2163) > gives those sections whole: limit and offset are not applied, and nothing is left for a next page",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-sections-with-detail-full-2163-pages-a-section-by-limit-and-offset-without-detail",
+      "file": "cli/tests/unit/core/changeset-verify-sections.test.ts",
+      "symbol": "changeset_verify sections with detail: full (#2163) > pages a section by limit and offset without detail",
+      "name": "changeset_verify sections with detail: full (#2163) > pages a section by limit and offset without detail",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-sections-with-detail-full-2163-pages-suggested-to-check-deletions-too-a-long-list-9418ebac",
+      "file": "cli/tests/unit/core/changeset-verify-sections.test.ts",
+      "symbol": "changeset_verify sections with detail: full (#2163) > pages suggestedToCheck.deletions too: a long list of suggested deletions is cut at the limit, its total kept",
+      "name": "changeset_verify sections with detail: full (#2163) > pages suggestedToCheck.deletions too: a long list of suggested deletions is cut at the limit, its total kept",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-sections-with-detail-full-2163-without-sections-detail-full-is-still-the-whole-7c34afc3",
+      "file": "cli/tests/unit/core/changeset-verify-sections.test.ts",
+      "symbol": "changeset_verify sections with detail: full (#2163) > without sections, detail: full is still the whole report",
+      "name": "changeset_verify sections with detail: full (#2163) > without sections, detail: full is still the whole report",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.apply-call-paths-to-a-module-element-2479-asks-for-a-path-to-any-symbol-of-the-file-only-after-the-147d04c9",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "applyCallPaths to a module element (#2479) > asks for a path to any symbol of the file only after the symbol itself has none, and not for a file's own symbols",
+      "name": "applyCallPaths to a module element (#2479) > asks for a path to any symbol of the file only after the symbol itself has none, and not for a file's own symbols",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.apply-call-paths-to-a-module-element-2479-finds-the-other-element-that-names-a-method-reached-by-caacf723",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "applyCallPaths to a module element (#2479) > finds the other element that names a method reached by its simple name",
+      "name": "applyCallPaths to a module element (#2479) > finds the other element that names a method reached by its simple name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.apply-call-paths-to-a-module-element-2479-keeps-a-path-to-the-targets-own-symbol-a-plain-call-path",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "applyCallPaths to a module element (#2479) > keeps a path to the target's own symbol a plain call path",
+      "name": "applyCallPaths to a module element (#2479) > keeps a path to the target's own symbol a plain call path",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.apply-call-paths-to-a-module-element-2479-keeps-what-the-first-search-found-when-the-search-for-the-2cb7ce5d",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "applyCallPaths to a module element (#2479) > keeps what the first search found when the search for the rest of the file fails, and says so",
+      "name": "applyCallPaths to a module element (#2479) > keeps what the first search found when the search for the rest of the file fails, and says so",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.apply-call-paths-to-a-module-element-2479-lists-a-link-whose-caller-reaches-another-export-of-the-1afe2d7f",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "applyCallPaths to a module element (#2479) > lists a link whose caller reaches another export of the target's file under callPathsToCheck, not as missing",
+      "name": "applyCallPaths to a module element (#2479) > lists a link whose caller reaches another export of the target's file under callPathsToCheck, not as missing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.apply-call-paths-to-a-module-element-2479-looks-past-the-named-symbol-only-for-a-depends-on-any-80f960fd",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "applyCallPaths to a module element (#2479) > looks past the named symbol only for a depends-on: any other link stays missing (#2485 review)",
+      "name": "applyCallPaths to a module element (#2479) > looks past the named symbol only for a depends-on: any other link stays missing (#2485 review)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.apply-call-paths-to-a-module-element-2479-names-the-other-element-that-names-the-symbol-reached-6b3d4dc4",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "applyCallPaths to a module element (#2479) > names the other element that names the symbol reached, since the call may be its link",
+      "name": "applyCallPaths to a module element (#2479) > names the other element that names the symbol reached, since the call may be its link",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.apply-call-paths-to-a-module-element-2479-treats-an-element-sourced-to-a-whole-file-with-no-symbol-27142988",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "applyCallPaths to a module element (#2479) > treats an element sourced to a whole file, with no symbol, as the module: any symbol of the file is a path to check",
+      "name": "applyCallPaths to a module element (#2479) > treats an element sourced to a whole file, with no symbol, as the module: any symbol of the file is a path to check",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-counts-and-groups-what-198c5d3f",
+      "file": "cli/tests/unit/core/code-evidence-compact.test.ts",
+      "symbol": "changeset_verify against the code, when most elements can't be checked (#2458) > counts and groups what couldn't be checked by reason, files once per group, and names the call that lists them",
+      "name": "changeset_verify against the code, when most elements can't be checked (#2458) > counts and groups what couldn't be checked by reason, files once per group, and names the call that lists them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-gives-the-whole-report-991930a4",
+      "file": "cli/tests/unit/core/code-evidence-compact.test.ts",
+      "symbol": "changeset_verify against the code, when most elements can't be checked (#2458) > gives the whole report with detail: full alone",
+      "name": "changeset_verify against the code, when most elements can't be checked (#2458) > gives the whole report with detail: full alone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-groups-the-links-it-5c503473",
+      "file": "cli/tests/unit/core/code-evidence-compact.test.ts",
+      "symbol": "changeset_verify against the code, when most elements can't be checked (#2458) > groups the links it couldn't look up by reason, not one by one",
+      "name": "changeset_verify against the code, when most elements can't be checked (#2458) > groups the links it couldn't look up by reason, not one by one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-is-far-past-the-budget-as-95b68acb",
+      "file": "cli/tests/unit/core/code-evidence-compact.test.ts",
+      "symbol": "changeset_verify against the code, when most elements can't be checked (#2458) > is far past the budget as the whole report, and inside it by default",
+      "name": "changeset_verify against the code, when most elements can't be checked (#2458) > is far past the budget as the whole report, and inside it by default",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-keeps-a-test-sketchs-f21f329c",
+      "file": "cli/tests/unit/core/code-evidence-compact.test.ts",
+      "symbol": "changeset_verify against the code, when most elements can't be checked (#2458) > keeps a test sketch's rename candidates, and its links, in their own groups",
+      "name": "changeset_verify against the code, when most elements can't be checked (#2458) > keeps a test sketch's rename candidates, and its links, in their own groups",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-lists-the-not-checked-in-3023ddd9",
+      "file": "cli/tests/unit/core/code-evidence-compact.test.ts",
+      "symbol": "changeset_verify against the code, when most elements can't be checked (#2458) > lists the not-checked in full behind sections, a page each, and whole with detail: full",
+      "name": "changeset_verify against the code, when most elements can't be checked (#2458) > lists the not-checked in full behind sections, a page each, and whole with detail: full",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-narrows-by-ids-and-layers-2beabc54",
+      "file": "cli/tests/unit/core/code-evidence-compact.test.ts",
+      "symbol": "changeset_verify against the code, when most elements can't be checked (#2458) > narrows by ids and layers, the counts too, with the whole plan's beside them",
+      "name": "changeset_verify against the code, when most elements can't be checked (#2458) > narrows by ids and layers, the counts too, with the whole plan's beside them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-takes-every-section-it-be621c0c",
+      "file": "cli/tests/unit/core/code-evidence-compact.test.ts",
+      "symbol": "changeset_verify against the code, when most elements can't be checked (#2458) > takes every section it lists",
+      "name": "changeset_verify against the code, when most elements can't be checked (#2458) > takes every section it lists",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-through-the-tool-surface-changeset-activate-with-id-activates-the-changeset-and-says-which-d4530877",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "a call through the tool surface > changeset_activate with id activates the changeset, and says which argument it read (#2171)",
+      "name": "a call through the tool surface > changeset_activate with id activates the changeset, and says which argument it read (#2171)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-through-the-tool-surface-changeset-adopt-source-references-with-from-says-it-read-it-as-78b063fb",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "a call through the tool surface > changeset_adopt_source_references with from says it read it as against (#2297)",
+      "name": "a call through the tool surface > changeset_adopt_source_references with from says it read it as against (#2297)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.describe-shape-says-what-an-argument-takes-in-a-few-words",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "describeShape > says what an argument takes in a few words",
+      "name": "describeShape > says what an argument takes in a few words",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-shared-argument-vocabulary-2171-answers-changeset-update-sent-an-elements-fields-with-the-calls-d7e8dea6",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "the shared argument vocabulary (#2171) > answers changeset_update sent an element's fields with the calls that change a staged element (#2297)",
+      "name": "the shared argument vocabulary (#2171) > answers changeset_update sent an element's fields with the calls that change a staged element (#2297)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-shared-argument-vocabulary-2171-base-is-the-shared-true-or-false-switch-a-git-ref-is-since-and-57d2d994",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "the shared argument vocabulary (#2171) > base is the shared true-or-false switch; a git ref is since, and changeset_merge's base is its own (#2171)",
+      "name": "the shared argument vocabulary (#2171) > base is the shared true-or-false switch; a git ref is since, and changeset_merge's base is its own (#2171)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-shared-argument-vocabulary-2171-builds-every-tools-changeset-id-detail-sections-and-limit-from-91f8f583",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "the shared argument vocabulary (#2171) > builds every tool's changeset, id, detail, sections and limit from the shared fragments",
+      "name": "the shared argument vocabulary (#2171) > builds every tool's changeset, id, detail, sections and limit from the shared fragments",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-shared-argument-vocabulary-2171-does-not-read-a-name-that-means-something-else-on-a-tool",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "the shared argument vocabulary (#2171) > does not read a name that means something else on a tool",
+      "name": "the shared argument vocabulary (#2171) > does not read a name that means something else on a tool",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-shared-argument-vocabulary-2171-names-the-shapes-of-changeset-adopt-source-referencess-c52fd01b",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "the shared argument vocabulary (#2171) > names the shapes of changeset_adopt_source_references's arguments (#2436)",
+      "name": "the shared argument vocabulary (#2171) > names the shapes of changeset_adopt_source_references's arguments (#2436)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-shared-argument-vocabulary-2171-reads-a-name-only-when-its-value-fits-the-argument-it-would-be-65ec89b7",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "the shared argument vocabulary (#2171) > reads a name only when its value fits the argument it would be read as",
+      "name": "the shared argument vocabulary (#2171) > reads a name only when its value fits the argument it would be read as",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-shared-argument-vocabulary-2171-reads-a-page-size-and-one-section-under-their-other-names",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "the shared argument vocabulary (#2171) > reads a page size and one section under their other names",
+      "name": "the shared argument vocabulary (#2171) > reads a page size and one section under their other names",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-shared-argument-vocabulary-2171-reads-an-element-id-under-any-of-its-names-as-the-name-the-tool-43fb1f6d",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "the shared argument vocabulary (#2171) > reads an element id under any of its names as the name the tool takes",
+      "name": "the shared argument vocabulary (#2171) > reads an element id under any of its names as the name the tool takes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-shared-argument-vocabulary-2171-reads-id-as-changeset-on-changeset-activate-the-call-2171-378c4919",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "the shared argument vocabulary (#2171) > reads id as changeset on changeset_activate (the call #2171 reports), and changesetId as changeset on any tool",
+      "name": "the shared argument vocabulary (#2171) > reads id as changeset on changeset_activate (the call #2171 reports), and changesetId as changeset on any tool",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-shared-argument-vocabulary-2171-records-each-fragment-as-its-canonical-argument-through-fb56a7f1",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "the shared argument vocabulary (#2171) > records each fragment as its canonical argument, through optional and describe",
+      "name": "the shared argument vocabulary (#2171) > records each fragment as its canonical argument, through optional and describe",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-shared-argument-vocabulary-2171-refuses-a-section-the-tool-doesnt-take-naming-the-ones-it-does-9190922c",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "the shared argument vocabulary (#2171) > refuses a section the tool doesn't take naming the ones it does, and why it has no summary (#2436)",
+      "name": "the shared argument vocabulary (#2171) > refuses a section the tool doesn't take naming the ones it does, and why it has no summary (#2436)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-shared-argument-vocabulary-2171-refuses-an-unknown-argument-naming-the-closest-argument-the-bffd5ebe",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "the shared argument vocabulary (#2171) > refuses an unknown argument naming the closest argument the tool takes and its shape",
+      "name": "the shared argument vocabulary (#2171) > refuses an unknown argument naming the closest argument the tool takes and its shape",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-adopt-unplanned-2064-with-no-against-takes-from-the-plans-only-as-built-record-and-says-fed10737",
+      "file": "cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts",
+      "symbol": "changeset_adopt_unplanned (#2064) > with no against takes from the plan's only as-built record, and says so (#2297)",
+      "name": "changeset_adopt_unplanned (#2064) > with no against takes from the plan's only as-built record, and says so (#2297)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-verify-takes-a-call-without-against-8c6faa93",
+      "file": "cli/tests/unit/mcp/changeset-argument-errors.test.ts",
+      "symbol": "argument errors name the argument and its shapes (#1928) > changeset_verify takes a call without against (it defaults to the plan's only as-built record, #2297), and its schema names the default",
+      "name": "argument errors name the argument and its shapes (#1928) > changeset_verify takes a call without against (it defaults to the plan's only as-built record, #2297), and its schema names the default",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-sections-that-changeset-brief-has-2163-refuses-summary-and-unwired-naming-what-a26dabed",
+      "file": "cli/tests/unit/mcp/changeset-argument-errors.test.ts",
+      "symbol": "changeset_verify sections that changeset_brief has (#2163) > refuses summary and unwired naming what changeset_verify takes and where the thing they ask for is",
+      "name": "changeset_verify sections that changeset_brief has (#2163) > refuses summary and unwired naming what changeset_verify takes and where the thing they ask for is",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-sections-that-changeset-brief-has-2163-takes-every-section-of-the-as-built-report-b11ad9e3",
+      "file": "cli/tests/unit/mcp/changeset-argument-errors.test.ts",
+      "symbol": "changeset_verify sections that changeset_brief has (#2163) > takes every section of the as-built report and of the code evidence",
+      "name": "changeset_verify sections that changeset_brief has (#2163) > takes every section of the as-built report and of the code evidence",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-of-an-as-built-changeset-while-a-plan-is-staged-does-not-warn-when-the-as-built-411831de",
+      "file": "cli/tests/unit/mcp/changeset-commit-tool.test.ts",
+      "symbol": "changeset_commit of an as-built changeset while a plan is staged > does not warn when the as-built changeset is a reconcile: it has no plan to land first (#2452)",
+      "name": "changeset_commit of an as-built changeset while a plan is staged > does not warn when the as-built changeset is a reconcile: it has no plan to land first (#2452)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-compact-counts-test-sketches-2494-count-test-sketch-connections-leaves-the-lines-15a2de30",
+      "file": "cli/tests/unit/mcp/changeset-test-sketch-counts.test.ts",
+      "symbol": "changeset_brief compact counts test sketches (#2494) > countTestSketchConnections leaves the lines alone up to the examples, and never counts a staged one",
+      "name": "changeset_brief compact counts test sketches (#2494) > countTestSketchConnections leaves the lines alone up to the examples, and never counts a staged one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-compact-counts-test-sketches-2494-detail-full-still-lists-them-all",
+      "file": "cli/tests/unit/mcp/changeset-test-sketch-counts.test.ts",
+      "symbol": "changeset_brief compact counts test sketches (#2494) > detail: full still lists them all",
+      "name": "changeset_brief compact counts test sketches (#2494) > detail: full still lists them all",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-compact-counts-test-sketches-2494-lists-a-few-of-an-updated-elements-test-sketches-07476e49",
+      "file": "cli/tests/unit/mcp/changeset-test-sketch-counts.test.ts",
+      "symbol": "changeset_brief compact counts test sketches (#2494) > lists a few of an updated element's test sketches and counts them all, in a small answer",
+      "name": "changeset_brief compact counts test sketches (#2494) > lists a few of an updated element's test sketches and counts them all, in a small answer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-compact-counts-test-sketches-2494-sections-changes-lists-every-connection-of-the-64308922",
+      "file": "cli/tests/unit/mcp/changeset-test-sketch-counts.test.ts",
+      "symbol": "changeset_brief compact counts test sketches (#2494) > sections: changes lists every connection of the element, for the call that lists the rest",
+      "name": "changeset_brief compact counts test sketches (#2494) > sections: changes lists every connection of the element, for the call that lists the rest",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-impact-compact-counts-test-sketches-2494-detail-full-lists-them-all-a-page-at-a-time-as-7a7b1c67",
+      "file": "cli/tests/unit/mcp/changeset-test-sketch-counts.test.ts",
+      "symbol": "changeset_impact compact counts test sketches (#2494) > detail: full lists them all, a page at a time, as before",
+      "name": "changeset_impact compact counts test sketches (#2494) > detail: full lists them all, a page at a time, as before",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-impact-compact-counts-test-sketches-2494-layers-testing-lists-every-reached-test-sketch-3d999bdf",
+      "file": "cli/tests/unit/mcp/changeset-test-sketch-counts.test.ts",
+      "symbol": "changeset_impact compact counts test sketches (#2494) > layers: [testing] lists every reached test sketch, and the counts stay whole",
+      "name": "changeset_impact compact counts test sketches (#2494) > layers: [testing] lists every reached test sketch, and the counts stay whole",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-impact-compact-counts-test-sketches-2494-lists-a-few-reached-test-sketches-and-counts-1dcd06f1",
+      "file": "cli/tests/unit/mcp/changeset-test-sketch-counts.test.ts",
+      "symbol": "changeset_impact compact counts test sketches (#2494) > lists a few reached test sketches and counts them all, in a small answer",
+      "name": "changeset_impact compact counts test sketches (#2494) > lists a few reached test sketches and counts them all, in a small answer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-impact-compact-counts-test-sketches-2494-pages-the-listed-elements-so-no-test-sketch-7ab2cc78",
+      "file": "cli/tests/unit/mcp/changeset-test-sketch-counts.test.ts",
+      "symbol": "changeset_impact compact counts test sketches (#2494) > pages the listed elements, so no test sketch counted is also skipped",
+      "name": "changeset_impact compact counts test sketches (#2494) > pages the listed elements, so no test sketch counted is also skipped",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-impact-compact-counts-test-sketches-2494-refuses-a-layer-name-that-is-not-one-rather-than-69821fce",
+      "file": "cli/tests/unit/mcp/changeset-test-sketch-counts.test.ts",
+      "symbol": "changeset_impact compact counts test sketches (#2494) > refuses a layer name that is not one, rather than listing nothing",
+      "name": "changeset_impact compact counts test sketches (#2494) > refuses a layer name that is not one, rather than listing nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-sections-and-limit-with-detail-full-2163-refuses-a-section-of-the-other-form-ed46a824",
+      "file": "cli/tests/unit/mcp/changeset-verify-tool.test.ts",
+      "symbol": "changeset_verify sections and limit with detail: full (#2163) > refuses a section of the other form, naming the sections this form takes",
+      "name": "changeset_verify sections and limit with detail: full (#2163) > refuses a section of the other form, naming the sections this form takes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-sections-and-limit-with-detail-full-2163-returns-only-the-sections-named-whole-1e8c9084",
+      "file": "cli/tests/unit/mcp/changeset-verify-tool.test.ts",
+      "symbol": "changeset_verify sections and limit with detail: full (#2163) > returns only the sections named, whole, when detail: full comes with them: limit and offset are not applied",
+      "name": "changeset_verify sections and limit with detail: full (#2163) > returns only the sections named, whole, when detail: full comes with them: limit and offset are not applied",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-with-no-against-2297-refuses-naming-the-records-when-the-plan-has-several",
+      "file": "cli/tests/unit/mcp/changeset-verify-tool.test.ts",
+      "symbol": "changeset_verify with no against (#2297) > refuses naming the records when the plan has several",
+      "name": "changeset_verify with no against (#2297) > refuses naming the records when the plan has several",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-with-no-against-2297-uses-the-plans-only-staged-as-built-record-and-says-so",
+      "file": "cli/tests/unit/mcp/changeset-verify-tool.test.ts",
+      "symbol": "changeset_verify with no against (#2297) > uses the plan's only staged as-built record and says so",
+      "name": "changeset_verify with no against (#2297) > uses the plan's only staged as-built record and says so",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-with-no-against-2297-with-no-as-built-record-says-how-to-make-one",
+      "file": "cli/tests/unit/mcp/changeset-verify-tool.test.ts",
+      "symbol": "changeset_verify with no against (#2297) > with no as-built record, says how to make one",
+      "name": "changeset_verify with no against (#2297) > with no as-built record, says how to make one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-with-no-against-2297-with-the-as-built-record-active-and-no-plan-named-compares-it-b9290145",
+      "file": "cli/tests/unit/mcp/changeset-verify-tool.test.ts",
+      "symbol": "changeset_verify with no against (#2297) > with the as-built record active and no plan named, compares it with the plan it verifies",
+      "name": "changeset_verify with no against (#2297) > with the as-built record active and no plan named, compares it with the plan it verifies",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-declares-confirm-in-the-tools-input-9b5be868",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract decide applies only what the agent meant (#2027) > declares confirm in the tool's input schema, as a boolean like preview (#2230)",
+      "name": "codebase_extract decide applies only what the agent meant (#2027) > declares confirm in the tool's input schema, as a boolean like preview (#2230)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-since-the-ranges-pile-counts-the-cards-not-the-groups-they-fold-into-when-helpers-dbf9cddc",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract since: the range's pile > counts the cards, not the groups they fold into, when helpers of a modelled element changed (#2160)",
+      "name": "codebase_extract since: the range's pile > counts the cards, not the groups they fold into, when helpers of a modelled element changed (#2160)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-since-the-ranges-pile-counts-the-members-of-a-group-the-answer-listed-as-shown-a-cc0d5087",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract since: the range's pile > counts the members of a group the answer listed as shown: a where item over them needs no confirm (#2230)",
+      "name": "codebase_extract since: the range's pile > counts the members of a group the answer listed as shown: a where item over them needs no confirm (#2230)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-paging-read-that-names-the-changeset-and-gives-an-intent-15138aba",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract round-2 fixes (wave 3) > a paging read that names the changeset and gives an intent makes it, with the run's purpose and the cards kept (#2493)",
+      "name": "codebase_extract round-2 fixes (wave 3) > a paging read that names the changeset and gives an intent makes it, with the run's purpose and the cards kept (#2493)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-search-answers-stay-in-their-size-budget-2320-a-compact-page-of-50-results-is-under-20-kb-36cc7685",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_search answers stay in their size budget (#2320) > a compact page of 50 results is under 20 KB, with descriptions cut to a sentence",
+      "name": "model_search answers stay in their size budget (#2320) > a compact page of 50 results is under 20 KB, with descriptions cut to a sentence",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-search-by-source-file-names-the-location-that-matched-2316-shows-the-secondary-location-with-b4e9dd32",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_search by source file names the location that matched (#2316) > shows the secondary location, with its symbol, and lists primary matches first",
+      "name": "model_search by source file names the location that matched (#2316) > shows the secondary location, with its symbol, and lists primary matches first",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-search-match-any-matches-whole-words-2438-a-camel-case-name-is-also-found-whole-by-the-word-96d49196",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_search match: any matches whole words (#2438) > a camelCase name is also found whole, by the word it is written as",
+      "name": "model_search match: any matches whole words (#2438) > a camelCase name is also found whole, by the word it is written as",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-search-match-any-matches-whole-words-2438-any-with-several-words-counts-a-word-only-where-it-c0db3e5e",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_search match: any matches whole words (#2438) > any with several words counts a word only where it is whole, and ranks more words first",
+      "name": "model_search match: any matches whole words (#2438) > any with several words counts a word only where it is whole, and ranks more words first",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-search-match-any-matches-whole-words-2438-finds-pin-pin-popover-and-pin-count-not-mapping-or-41c7d167",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_search match: any matches whole words (#2438) > finds pin, PinPopover and pin-count, not mapping or spinner",
+      "name": "model_search match: any matches whole words (#2438) > finds pin, PinPopover and pin-count, not mapping or spinner",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-search-match-any-matches-whole-words-2438-has-whole-word-bounds-a-word-by-the-ends-or-a-0e3f5967",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_search match: any matches whole words (#2438) > hasWholeWord bounds a word by the ends or a character that is not a letter or digit",
+      "name": "model_search match: any matches whole words (#2438) > hasWholeWord bounds a word by the ends or a character that is not a letter or digit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-search-match-any-matches-whole-words-2438-match-substring-finds-a-word-inside-other-words-as-35434f26",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_search match: any matches whole words (#2438) > match: substring finds a word inside other words, as any did",
+      "name": "model_search match: any matches whole words (#2438) > match: substring finds a word inside other words, as any did",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-search-match-any-matches-whole-words-2438-phrase-and-all-match-as-before",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_search match: any matches whole words (#2438) > phrase and all match as before",
+      "name": "model_search match: any matches whole words (#2438) > phrase and all match as before",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-search-match-any-matches-whole-words-2438-says-when-whole-words-found-nothing-and-the-f521e73d",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_search match: any matches whole words (#2438) > says when whole words found nothing and the substring would",
+      "name": "model_search match: any matches whole words (#2438) > says when whole words found nothing and the substring would",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-answers-stay-in-their-size-budget-2320-the-compact-card-of-a-hub-is-under-3-kb-and-the-19b75733",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_show answers stay in their size budget (#2320) > the compact card of a hub is under 3 KB, and the sections answer under 6 KB with its whole description",
+      "name": "model_show answers stay in their size budget (#2320) > the compact card of a hub is under 3 KB, and the sections answer under 6 KB with its whole description",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-answers-stay-in-their-size-budget-2320-the-element-read-whole-lists-at-most-id-f4076cde",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_show answers stay in their size budget (#2320) > the element read whole lists at most ID_CONNECTIONS per predicate and direction",
+      "name": "model_show answers stay in their size budget (#2320) > the element read whole lists at most ID_CONNECTIONS per predicate and direction",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-answers-stay-in-their-size-budget-2320-with-max-connections-the-whole-element-of-a-hub-ea5967ca",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_show answers stay in their size budget (#2320) > with maxConnections the whole element of a hub is under 12 KB",
+      "name": "model_show answers stay in their size budget (#2320) > with maxConnections the whole element of a hub is under 12 KB",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-max-connections-at-every-detail-level-2332-caps-the-relationships-of-detail-full-per-8cbbbae4",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_show: maxConnections at every detail level (#2332) > caps the relationships of detail: full per predicate and direction, and counts the rest",
+      "name": "model_show: maxConnections at every detail level (#2332) > caps the relationships of detail: full per predicate and direction, and counts the rest",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-max-connections-at-every-detail-level-2332-caps-the-relationships-section-and-each-1db6cccc",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_show: maxConnections at every detail level (#2332) > caps the relationships section and each element of an ids read the same way",
+      "name": "model_show: maxConnections at every detail level (#2332) > caps the relationships section and each element of an ids read the same way",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-max-connections-at-every-detail-level-2332-lists-the-staged-ones-first-so-a-cap-never-8505e30b",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_show: maxConnections at every detail level (#2332) > lists the staged ones first, so a cap never hides what a plan changes",
+      "name": "model_show: maxConnections at every detail level (#2332) > lists the staged ones first, so a cap never hides what a plan changes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-max-connections-at-every-detail-level-2332-max-connections-0-lists-none-and-counts-all",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_show: maxConnections at every detail level (#2332) > maxConnections: 0 lists none and counts all",
+      "name": "model_show: maxConnections at every detail level (#2332) > maxConnections: 0 lists none and counts all",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-sections-2320-reads-a-whole-description-without-the-relationships-in-a-small-answer",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_show: sections (#2320) > reads a whole description without the relationships, in a small answer",
+      "name": "model_show: sections (#2320) > reads a whole description without the relationships, in a small answer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-sections-2320-refuses-a-section-it-does-not-take-naming-the-ones-it-does",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_show: sections (#2320) > refuses a section it does not take, naming the ones it does",
+      "name": "model_show: sections (#2320) > refuses a section it does not take, naming the ones it does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-sections-2320-returns-each-part-named-and-only-those",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_show: sections (#2320) > returns each part named, and only those",
+      "name": "model_show: sections (#2320) > returns each part named, and only those",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-sections-2320-with-ids-one-entry-per-element-ten-a-page-with-ids-not-in-the-model-listed",
+      "file": "cli/tests/unit/mcp/model-reads-size-budget.test.ts",
+      "symbol": "model_show: sections (#2320) > with ids, one entry per element, ten a page, with ids not in the model listed",
+      "name": "model_show: sections (#2320) > with ids, one entry per element, ten a page, with ids not in the model listed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-counts-a-landing-only-when-it-is-not-72636ea3",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2024: a plan that landed is listed as landed, not warned about > counts a landing only when it is not older than the plan, and never a discard",
+      "name": "#2024: a plan that landed is listed as landed, not warned about > counts a landing only when it is not older than the plan, and never a discard",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-does-not-call-a-plan-landed-because-b043d3b2",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2024: a plan that landed is listed as landed, not warned about > does not call a plan landed because a branch holding it merged, when the plan is staged in the base itself",
+      "name": "#2024: a plan that landed is listed as landed, not warned about > does not call a plan landed because a branch holding it merged, when the plan is staged in the base itself",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-does-not-raise-the-warning-for-a-2ccaae6a",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2024: a plan that landed is listed as landed, not warned about > does not raise the warning for a landed plan that matches by name, and still does for one that did not land",
+      "name": "#2024: a plan that landed is listed as landed, not warned about > does not raise the warning for a landed plan that matches by name, and still does for one that did not land",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-lists-a-plan-whose-branch-is-merged-30ff3241",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2024: a plan that landed is listed as landed, not warned about > lists a plan whose branch is merged into the base as landed, and not one whose branch only trails the base",
+      "name": "#2024: a plan that landed is listed as landed, not warned about > lists a plan whose branch is merged into the base as landed, and not one whose branch only trails the base",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-lists-a-plan-whose-landing-is-on-the-9ba384ec",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2024: a plan that landed is listed as landed, not warned about > lists a plan whose landing is on the base branch as landed, with the landing named, and raises no warning",
+      "name": "#2024: a plan that landed is listed as landed, not warned about > lists a plan whose landing is on the base branch as landed, with the landing named, and raises no warning",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-reads-the-landing-records-of-the-a963754c",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2024: a plan that landed is listed as landed, not warned about > reads the landing records of the checkout that holds the plan and of the one asking",
+      "name": "#2024: a plan that landed is listed as landed, not warned about > reads the landing records of the checkout that holds the plan and of the one asking",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-shows-landed-on-project-statuss-9d981298",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2024: a plan that landed is listed as landed, not warned about > shows landed on project_status's siblingPlans too",
+      "name": "#2024: a plan that landed is listed as landed, not warned about > shows landed on project_status's siblingPlans too",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-skips-a-landed-plan-in-match-sibling-678c3b54",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2024: a plan that landed is listed as landed, not warned about > skips a landed plan in matchSiblingPlans even when its name is the same",
+      "name": "#2024: a plan that landed is listed as landed, not warned about > skips a landed plan in matchSiblingPlans even when its name is the same",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2366-the-warning-matches-on-the-issues-a-plan-closes-or-is-for-and-says-which-text-matched-0221c2e4",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > changeset_create warns on the issue in the names and says so in the warning, and not on a shared mention",
+      "name": "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > changeset_create warns on the issue in the names and says so in the warning, and not on a shared mention",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2366-the-warning-matches-on-the-issues-a-plan-closes-or-is-for-and-says-which-text-matched-does-0df2c2e0",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > does not match two plans that only both mention an out-of-scope issue",
+      "name": "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > does not match two plans that only both mention an out-of-scope issue",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2366-the-warning-matches-on-the-issues-a-plan-closes-or-is-for-and-says-which-text-matched-dd2c3dfb",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > matches the same issue named in the plans' names, branches or closing lines, and says where each names it",
+      "name": "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > matches the same issue named in the plans' names, branches or closing lines, and says where each names it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2366-the-warning-matches-on-the-issues-a-plan-closes-or-is-for-and-says-which-text-matched-reads-99741830",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > reads an issue from a plan's name, branch, title and closing line, not from any #n in its intent",
+      "name": "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > reads an issue from a plan's name, branch, title and closing line, not from any #n in its intent",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2366-the-warning-matches-on-the-issues-a-plan-closes-or-is-for-and-says-which-text-matched-says-df3c7755",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > says which words a similar name or intent shares",
+      "name": "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > says which words a similar name or intent shares",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2409-changeset-overlaps-reads-the-plans-changeset-create-lists-compares-a-plan-named-from-another-7f6e6429",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2409: changeset_overlaps reads the plans changeset_create lists > compares a plan named from another worktree with this checkout's plan, and says where it lives",
+      "name": "#2409: changeset_overlaps reads the plans changeset_create lists > compares a plan named from another worktree with this checkout's plan, and says where it lives",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2409-changeset-overlaps-reads-the-plans-changeset-create-lists-finds-the-overlap-between-two-8146880f",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2409: changeset_overlaps reads the plans changeset_create lists > finds the overlap between two staged plans in different worktrees, by default, without naming them",
+      "name": "#2409: changeset_overlaps reads the plans changeset_create lists > finds the overlap between two staged plans in different worktrees, by default, without naming them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2409-changeset-overlaps-reads-the-plans-changeset-create-lists-leaves-a-landed-plan-out-of-the-23499433",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2409: changeset_overlaps reads the plans changeset_create lists > leaves a landed plan out of the default set and says so, and leaves records out",
+      "name": "#2409: changeset_overlaps reads the plans changeset_create lists > leaves a landed plan out of the default set and says so, and leaves records out",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2409-changeset-overlaps-reads-the-plans-changeset-create-lists-refuses-a-name-that-two-other-7372bd9c",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2409: changeset_overlaps reads the plans changeset_create lists > refuses a name that two other checkouts hold for different plans, asking for the id",
+      "name": "#2409: changeset_overlaps reads the plans changeset_create lists > refuses a name that two other checkouts hold for different plans, asking for the id",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2409-changeset-overlaps-reads-the-plans-changeset-create-lists-says-plans-in-other-checkouts-were-ece503de",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2409: changeset_overlaps reads the plans changeset_create lists > says plans in other checkouts were not compared when the farm can't tell",
+      "name": "#2409: changeset_overlaps reads the plans changeset_create lists > says plans in other checkouts were not compared when the farm can't tell",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2409-changeset-overlaps-reads-the-plans-changeset-create-lists-says-the-other-checkouts-were-8d35ac97",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2409: changeset_overlaps reads the plans changeset_create lists > says the other checkouts were searched when a name is in none",
+      "name": "#2409: changeset_overlaps reads the plans changeset_create lists > says the other checkouts were searched when a name is in none",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.review-of-2482-a-live-plan-is-never-read-as-landed-or-lost-changeset-overlaps-compares-the-rest-and-597b7f7a",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "review of #2482: a live plan is never read as landed or lost > changeset_overlaps compares the rest and says so when one plan in another worktree can't be read",
+      "name": "review of #2482: a live plan is never read as landed or lost > changeset_overlaps compares the rest and says so when one plan in another worktree can't be read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.review-of-2482-a-live-plan-is-never-read-as-landed-or-lost-does-not-call-a-plan-landed-when-its-eae2d26a",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "review of #2482: a live plan is never read as landed or lost > does not call a plan landed when its branch was reset onto the base after a commit",
+      "name": "review of #2482: a live plan is never read as landed or lost > does not call a plan landed when its branch was reset onto the base after a commit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.review-of-2482-a-live-plan-is-never-read-as-landed-or-lost-does-not-count-a-landing-with-no-038ded45",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "review of #2482: a live plan is never read as landed or lost > does not count a landing with no readable time, and keeps the latest of a repeated name",
+      "name": "review of #2482: a live plan is never read as landed or lost > does not count a landing with no readable time, and keeps the latest of a repeated name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.review-of-2482-a-live-plan-is-never-read-as-landed-or-lost-does-not-read-a-date-in-a-name-or-branch-3ffef5eb",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "review of #2482: a live plan is never read as landed or lost > does not read a date in a name or branch as an issue number",
+      "name": "review of #2482: a live plan is never read as landed or lost > does not read a date in a name or branch as an issue number",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-does-not-call-a-checkout-881af670",
+      "file": "cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts",
+      "symbol": "#2026: a checkout that is gone or empty is one note with how to clear it > does not call a checkout empty when it also holds a changeset that is no longer staged",
+      "name": "#2026: a checkout that is gone or empty is one note with how to clear it > does not call a checkout empty when it also holds a changeset that is no longer staged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-keeps-the-plans-of-a-2ba6bb05",
+      "file": "cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts",
+      "symbol": "#2026: a checkout that is gone or empty is one note with how to clear it > keeps the plans of a checkout that also holds a folder with no metadata.yaml, and counts that folder apart from the unreadable ones",
+      "name": "#2026: a checkout that is gone or empty is one note with how to clear it > keeps the plans of a checkout that also holds a folder with no metadata.yaml, and counts that folder apart from the unreadable ones",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-reports-a-scratch-checkout-b614bcbc",
+      "file": "cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts",
+      "symbol": "#2026: a checkout that is gone or empty is one note with how to clear it > reports a scratch checkout whose changeset folders hold no metadata.yaml once, not one ENOENT per folder",
+      "name": "#2026: a checkout that is gone or empty is one note with how to clear it > reports a scratch checkout whose changeset folders hold no metadata.yaml once, not one ENOENT per folder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-reports-worktrees-whose-f88ffc3d",
+      "file": "cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts",
+      "symbol": "#2026: a checkout that is gone or empty is one note with how to clear it > reports worktrees whose folders are gone once, not unreadable plans, and clears nothing",
+      "name": "#2026: a checkout that is gone or empty is one note with how to clear it > reports worktrees whose folders are gone once, not unreadable plans, and clears nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-words-the-notes-gone-cbbedfee",
+      "file": "cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts",
+      "symbol": "#2026: a checkout that is gone or empty is one note with how to clear it > words the notes: gone checkouts once, naming a few and the git call; empty ones once, naming the worktree call",
+      "name": "#2026: a checkout that is gone or empty is one note with how to clear it > words the notes: gone checkouts once, naming a few and the git call; empty ones once, naming the worktree call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2435-changeset-create-counts-the-other-checkouts-plans-and-lists-only-the-matches-keeps-the-0f824ae1",
+      "file": "cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts",
+      "symbol": "#2435: changeset_create counts the other checkouts' plans and lists only the matches > keeps the answer small when many worktrees hold the same plans, and project_status lists each plan once",
+      "name": "#2435: changeset_create counts the other checkouts' plans and lists only the matches > keeps the answer small when many worktrees hold the same plans, and project_status lists each plan once",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2435-changeset-create-counts-the-other-checkouts-plans-and-lists-only-the-matches-lists-the-7711fe6e",
+      "file": "cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts",
+      "symbol": "#2435: changeset_create counts the other checkouts' plans and lists only the matches > lists the matching plan and names it once in the warning, whatever the number of checkouts holding it",
+      "name": "#2435: changeset_create counts the other checkouts' plans and lists only the matches > lists the matching plan and names it once in the warning, whatever the number of checkouts holding it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2452-project-status-marks-a-staged-changeset-left-behind-as-stale-does-not-flag-an-old-plan-that-b0a299ff",
+      "file": "cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts",
+      "symbol": "#2452: project_status marks a staged changeset left behind as stale > does not flag an old plan that only a live branch holds, and does not flag the active changeset",
+      "name": "#2452: project_status marks a staged changeset left behind as stale > does not flag an old plan that only a live branch holds, and does not flag the active changeset",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2452-project-status-marks-a-staged-changeset-left-behind-as-stale-flags-an-old-plan-the-base-2c5310a6",
+      "file": "cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts",
+      "symbol": "#2452: project_status marks a staged changeset left behind as stale > flags an old plan the base holds and never landed, with who staged it and the moves; leaves young, uncommitted and live-branch ones alone",
+      "name": "#2452: project_status marks a staged changeset left behind as stale > flags an old plan the base holds and never landed, with who staged it and the moves; leaves young, uncommitted and live-branch ones alone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2452-project-status-marks-a-staged-changeset-left-behind-as-stale-reads-a-commit-no-branch-holds-4a41f669",
+      "file": "cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts",
+      "symbol": "#2452: project_status marks a staged changeset left behind as stale > reads a commit no branch holds as gone, and says nothing when git can't tell or there is no base",
+      "name": "#2452: project_status marks a staged changeset left behind as stale > reads a commit no branch holds as gone, and says nothing when git can't tell or there is no base",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-create-and-sibling-plans-counts-a-siblings-plan-without-listing-it-or-warning-when-f229a0fb",
+      "file": "cli/tests/unit/mcp/sibling-plans.test.ts",
+      "symbol": "changeset_create and sibling plans > counts a sibling's plan without listing it or warning when nothing matches (#2435)",
+      "name": "changeset_create and sibling plans > counts a sibling's plan without listing it or warning when nothing matches (#2435)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-create-and-sibling-plans-warns-without-refusing-when-another-checkout-has-a-plan-for-the-e59f5173",
+      "file": "cli/tests/unit/mcp/sibling-plans.test.ts",
+      "symbol": "changeset_create and sibling plans > warns, without refusing, when another checkout has a plan for the same issue or a similar name",
+      "name": "changeset_create and sibling plans > warns, without refusing, when another checkout has a plan for the same issue or a similar name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.match-sibling-plans-matches-the-same-name-a-similar-name-a-shared-issue-and-a-similar-intent-and-2023631c",
+      "file": "cli/tests/unit/mcp/sibling-plans.test.ts",
+      "symbol": "matchSiblingPlans > matches the same name, a similar name, a shared issue and a similar intent, and not unrelated plans",
+      "name": "matchSiblingPlans > matches the same name, a similar name, a shared issue and a similar intent, and not unrelated plans",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.sibling-plan-fields-a-count-and-the-plans-that-match-1617-2435-adds-nothing-when-there-are-no-plans-62ffe4e0",
+      "file": "cli/tests/unit/mcp/sibling-plans.test.ts",
+      "symbol": "siblingPlanFields: a count and the plans that match (#1617, #2435) > adds nothing when there are no plans and all was read, and keeps what could not be read",
+      "name": "siblingPlanFields: a count and the plans that match (#1617, #2435) > adds nothing when there are no plans and all was read, and keeps what could not be read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.sibling-plan-fields-a-count-and-the-plans-that-match-1617-2435-counts-each-plan-once-however-many-ab184409",
+      "file": "cli/tests/unit/mcp/sibling-plans.test.ts",
+      "symbol": "siblingPlanFields: a count and the plans that match (#1617, #2435) > counts each plan once however many checkouts hold it, counts landed ones and records apart, and lists only the matches",
+      "name": "siblingPlanFields: a count and the plans that match (#1617, #2435) > counts each plan once however many checkouts hold it, counts landed ones and records apart, and lists only the matches",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.sibling-plan-fields-a-count-and-the-plans-that-match-1617-2435-keeps-a-record-that-matched-this-5e20acc9",
+      "file": "cli/tests/unit/mcp/sibling-plans.test.ts",
+      "symbol": "siblingPlanFields: a count and the plans that match (#1617, #2435) > keeps a record that matched this plan in the list, and says nothing is listed when nothing matches",
+      "name": "siblingPlanFields: a count and the plans that match (#1617, #2435) > keeps a record that matched this plan in the list, and says nothing is listed when nothing matches",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.strict-arguments-inside-arrays-and-nested-objects-round-3-refuses-a-key-an-elements-item-doesnt-1164b93b",
+      "file": "cli/tests/unit/mcp/unknown-arguments.test.ts",
+      "symbol": "strict arguments inside arrays and nested objects (round 3) > refuses a key an elements[] item doesn't take, with the likely match",
+      "name": "strict arguments inside arrays and nested objects (round 3) > refuses a key an elements[] item doesn't take, with the likely match",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.sibling-plan-fields-a-short-deduplicated-list-1617-keeps-a-record-that-matched-this-plan-and-adds-aaa49801",
+    "testing.testcasesketch.sibling-plan-fields-a-short-deduplicated-list-1617-names-a-plan-once-with-every-checkout-that-holds-684de208"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
