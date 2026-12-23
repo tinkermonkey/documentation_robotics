@@ -1,0 +1,15 @@
+id: changeset-1797995284969-q50j4zvg2
+name: close-model-gaps-reviewing-pr-2485
+description: |-
+  Close the model gaps found reviewing PR #2485 (changeset_verify sections, budget and module depends-on): the exported types and functions the PR added or changed that the model lacks, the links of the two elements the plan added, and `find-call-path`'s description.
+
+  **In scope:** `cli/src/core/code-evidence-compact.ts`, `cli/src/core/code-evidence.ts`, `cli/src/analyzers/call-path.ts`, `cli/src/core/changeset-verify.ts` (CallPathRelationship, CallPathFinder, filterKeeper) and `cli/src/mcp/tools/changeset-verify.ts` (codeEvidenceAnswer, fitCodeEvidence).
+
+  **Done when:** each exported symbol has an element sourced to it, wired like its neighbours (`compact-verify-report`, `fit-verify-report`).
+created: 2026-12-23T03:08:05.033Z
+modified: 2026-12-23T03:10:26.728Z
+status: committed
+baseSnapshot: v2:sha256:300b9ab180ee87e93cf2c932789efd88741fc5c235737ca1bbf76980338e5238
+origin:
+  kind: plan
+purpose: plan

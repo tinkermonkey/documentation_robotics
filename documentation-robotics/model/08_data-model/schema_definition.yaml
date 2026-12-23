@@ -203,6 +203,26 @@ data-model.schemadefinition.built-change:
     created_at: 2026-11-20T15:07:04.583Z
     updated_at: 2026-11-20T15:07:04.583Z
     version: 1
+data-model.schemadefinition.call-path-finder:
+  id: f56c310a-de7c-4131-ae74-dc1be2821c43
+  path: data-model.schemadefinition.call-path-finder
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: CallPathFinder
+  description: "Finds a path of calls between each pair of code symbols, or null: the analyzer's callPaths as changeset_verify takes it."
+  attributes:
+    title: CallPathFinder
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: CallPathFinder
+  metadata:
+    created_at: 2026-12-23T03:08:26.483Z
+    updated_at: 2026-12-23T03:08:26.483Z
+    version: 1
 data-model.schemadefinition.call-verdict-reason:
   id: 53a06a74-c470-472a-920b-5cb978fbb42d
   path: data-model.schemadefinition.call-verdict-reason
@@ -452,6 +472,26 @@ data-model.schemadefinition.chat-log-entry-type:
     created_at: 2026-11-20T15:07:42.636Z
     updated_at: 2026-11-20T15:07:42.636Z
     version: 1
+data-model.schemadefinition.code-evidence-section:
+  id: 0f6227b5-aae7-4ead-9b14-1916a69c93e8
+  path: data-model.schemadefinition.code-evidence-section
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: CodeEvidenceSection
+  description: "A section of the code answer: elements, elementsNotChecked, relationships, relationshipsNotChecked or toRead."
+  attributes:
+    title: CodeEvidenceSection
+    type: string
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-evidence-compact.ts
+        symbol: CodeEvidenceSection
+  metadata:
+    created_at: 2026-12-23T03:08:26.483Z
+    updated_at: 2026-12-23T03:08:26.483Z
+    version: 1
 data-model.schemadefinition.concern:
   id: e2e274ef-2468-4bee-ba37-f224aae37320
   path: data-model.schemadefinition.concern
@@ -657,6 +697,26 @@ data-model.schemadefinition.element-id:
   metadata:
     created_at: 2026-11-20T15:07:42.636Z
     updated_at: 2026-11-20T15:07:42.636Z
+    version: 1
+data-model.schemadefinition.element-not-checked-kind:
+  id: 5a79cb7f-bfc8-46bd-add2-925a5d3132ab
+  path: data-model.schemadefinition.element-not-checked-kind
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: ElementNotCheckedKind
+  description: "Why the code graph could not check a planned element: no source file, no symbol, a configuration file, or a test title or file it could not read."
+  attributes:
+    title: ElementNotCheckedKind
+    type: string
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-evidence.ts
+        symbol: ElementNotCheckedKind
+  metadata:
+    created_at: 2026-12-23T03:08:26.483Z
+    updated_at: 2026-12-23T03:08:26.483Z
     version: 1
 data-model.schemadefinition.error-category:
   id: 81f1746a-4fd9-4c65-8473-4b0f9e117966
@@ -1020,6 +1080,26 @@ data-model.schemadefinition.layer-verify-status:
     created_at: 2026-11-20T18:09:54.576Z
     updated_at: 2026-11-20T18:09:54.576Z
     version: 1
+data-model.schemadefinition.link-not-checked-kind:
+  id: 85548e20-9519-4df5-baf7-2c2f3931900a
+  path: data-model.schemadefinition.link-not-checked-kind
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: LinkNotCheckedKind
+  description: "Why the code graph could not look up a planned link: a test case at an end, no symbol at an end, not a call, or a hook."
+  attributes:
+    title: LinkNotCheckedKind
+    type: string
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-evidence.ts
+        symbol: LinkNotCheckedKind
+  metadata:
+    created_at: 2026-12-23T03:08:26.483Z
+    updated_at: 2026-12-23T03:08:26.483Z
+    version: 1
 data-model.schemadefinition.match-kind:
   id: c579f1c3-8d50-4842-8cf7-f64885ffc3f2
   path: data-model.schemadefinition.match-kind
@@ -1088,6 +1168,26 @@ data-model.schemadefinition.mutation-type:
   metadata:
     created_at: 2026-11-20T15:07:42.636Z
     updated_at: 2026-11-20T15:07:42.636Z
+    version: 1
+data-model.schemadefinition.narrowed-code-evidence:
+  id: 7cca28ce-c0c2-4a22-af6f-d0f4db84751e
+  path: data-model.schemadefinition.narrowed-code-evidence
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: NarrowedCodeEvidence
+  description: The code evidence report narrowed by ids, layers or milestone, with the subset and the whole plan's counts.
+  attributes:
+    title: NarrowedCodeEvidence
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-evidence-compact.ts
+        symbol: NarrowedCodeEvidence
+  metadata:
+    created_at: 2026-12-23T03:08:26.483Z
+    updated_at: 2026-12-23T03:08:26.483Z
     version: 1
 data-model.schemadefinition.narrowing:
   id: 84c7d4dd-fbc3-4f45-88f1-2fd52ee4c546

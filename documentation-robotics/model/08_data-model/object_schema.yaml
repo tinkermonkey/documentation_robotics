@@ -2550,6 +2550,63 @@ data-model.objectschema.call-graph-node:
     created_at: 2026-11-20T15:05:52.456Z
     updated_at: 2026-11-20T15:05:52.456Z
     version: 1
+data-model.objectschema.call-path-options:
+  id: cc843062-ebe0-451f-9d6d-30ff5e237b6d
+  path: data-model.objectschema.call-path-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CallPathOptions
+  description: Limits of a call-path search (hops, nodes read) and toAnyInFile, which ends it at any symbol of the target's file.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/call-path.ts
+        symbol: CallPathOptions
+  metadata:
+    created_at: 2026-12-23T03:08:26.483Z
+    updated_at: 2026-12-23T03:08:26.483Z
+    version: 1
+data-model.objectschema.call-path-pair:
+  id: df65b832-6a8a-40e4-99fe-699ea8edd030
+  path: data-model.objectschema.call-path-pair
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CallPathPair
+  description: "One search for a call path: the symbol it starts at, the symbol it ends at, and whether any symbol of the end's file will do (#2479)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/call-path.ts
+        symbol: CallPathPair
+  metadata:
+    created_at: 2026-12-23T03:08:26.483Z
+    updated_at: 2026-12-23T03:08:26.483Z
+    version: 1
+data-model.objectschema.call-path-relationship:
+  id: acf1280a-4ecf-4b20-8d6f-ef316e553187
+  path: data-model.objectschema.call-path-relationship
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CallPathRelationship
+  description: "A planned link listed under callPathsToCheck: the link, the path of calls between its ends, and toFile when the path ends at another symbol of the target's file."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: CallPathRelationship
+  metadata:
+    created_at: 2026-12-23T03:08:26.483Z
+    updated_at: 2026-12-23T03:08:26.483Z
+    version: 1
 data-model.objectschema.call-row:
   id: 2e936da6-9654-49af-9628-362ec854e282
   path: data-model.objectschema.call-row
@@ -4953,6 +5010,25 @@ data-model.objectschema.code-evidence-interpret-input:
     created_at: 2026-12-01T21:03:01.111Z
     updated_at: 2026-12-01T21:03:01.111Z
     version: 1
+data-model.objectschema.code-evidence-not-checked-group:
+  id: 8f703e4a-d21d-4810-a7e7-8a8487569ef0
+  path: data-model.objectschema.code-evidence-not-checked-group
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodeEvidenceNotCheckedGroup
+  description: "What the code graph could not check, grouped by why: the reason, the count, the first ids and the files to read once."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-evidence-compact.ts
+        symbol: NotCheckedGroup
+  metadata:
+    created_at: 2026-12-23T03:08:26.483Z
+    updated_at: 2026-12-23T03:08:26.483Z
+    version: 1
 data-model.objectschema.code-evidence-options:
   id: 8fcf145c-82d1-4b96-8ac0-6fb13972033f
   path: data-model.objectschema.code-evidence-options
@@ -4989,6 +5065,25 @@ data-model.objectschema.code-evidence-report:
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
     updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+data-model.objectschema.code-evidence-sections-report:
+  id: 32f654ac-97da-4136-8582-1f0c8a511bca
+  path: data-model.objectschema.code-evidence-sections-report
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodeEvidenceSectionsReport
+  description: "The code answer's named sections only, each a page of its list (whole with detail: full), under the header."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-evidence-compact.ts
+        symbol: CodeEvidenceSectionsReport
+  metadata:
+    created_at: 2026-12-23T03:08:26.483Z
+    updated_at: 2026-12-23T03:08:26.483Z
     version: 1
 data-model.objectschema.code-link-evidence:
   id: b879890a-d432-4ffb-a1bc-21406d4acf50
@@ -5508,6 +5603,25 @@ data-model.objectschema.compact-code-evidence:
   metadata:
     created_at: 2026-12-23T02:23:20.044Z
     updated_at: 2026-12-23T02:23:20.044Z
+    version: 1
+data-model.objectschema.compact-code-evidence-options:
+  id: 6746c6b5-4542-41d9-b314-3137f38aaa67
+  path: data-model.objectschema.compact-code-evidence-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CompactCodeEvidenceOptions
+  description: "What narrows and pages the code answer of changeset_verify: detail, sections, limit, offset and the ids, layers and milestone filter."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-evidence-compact.ts
+        symbol: CompactCodeEvidenceOptions
+  metadata:
+    created_at: 2026-12-23T03:08:26.483Z
+    updated_at: 2026-12-23T03:08:26.483Z
     version: 1
 data-model.objectschema.compact-code-file:
   id: 12ec4a2e-532b-45d1-9f2f-7c1d5827f1d2

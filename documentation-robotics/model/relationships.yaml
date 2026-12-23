@@ -1546,6 +1546,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationcomponent.cbm-analyzer
+  target: data-model.objectschema.call-path-pair
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.cbm-analyzer
   target: data-model.objectschema.card-graph
   predicate: accesses
   layer: application
@@ -9045,6 +9051,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.apply-call-paths
+  target: data-model.objectschema.call-path-relationship
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-call-paths
   target: data-model.objectschema.changeset-verify-verify-report
   predicate: accesses
   layer: application
@@ -9058,6 +9070,12 @@
   category: structural
 - source: application.applicationfunction.apply-call-paths
   target: data-model.objectschema.plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-call-paths
+  target: data-model.schemadefinition.call-path-finder
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -15078,6 +15096,27 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.code-evidence-answer
+  target: data-model.objectschema.code-evidence-report
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.code-evidence-answer
+  target: application.applicationfunction.fit-code-evidence
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.code-evidence-answer
+  target: application.applicationfunction.verify-against-code
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.code-evidence-answer
+  target: application.applicationservice.changeset-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.code-evidence-interpret
   target: application.dataobject.layer
   predicate: accesses
@@ -16088,7 +16127,19 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.compact-code-evidence
+  target: data-model.objectschema.code-evidence-not-checked-group
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compact-code-evidence
   target: data-model.objectschema.code-evidence-report
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compact-code-evidence
+  target: data-model.objectschema.code-evidence-sections-report
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -16100,10 +16151,27 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.compact-code-evidence
+  target: data-model.objectschema.compact-code-evidence-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compact-code-evidence
   target: data-model.objectschema.verify-filter
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compact-code-evidence
+  target: data-model.schemadefinition.code-evidence-section
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compact-code-evidence
+  target: application.applicationfunction.narrow-code-evidence
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.compact-code-evidence
   target: application.applicationfunction.paged-lists-list
@@ -16113,6 +16181,11 @@
 - source: application.applicationfunction.compact-code-evidence
   target: application.applicationfunction.paged-lists-page
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compact-code-evidence
+  target: application.applicationservice.changeset-verify-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.compact-delta
@@ -21230,6 +21303,18 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.find-call-path
+  target: data-model.objectschema.call-path-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.find-call-path
+  target: data-model.objectschema.call-path-pair
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.find-call-path
   target: data-model.objectschema.card-graph
   predicate: accesses
   layer: application
@@ -21620,6 +21705,22 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.fit-code-evidence
+  target: data-model.objectschema.compact-code-evidence
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.fit-code-evidence
+  target: application.applicationfunction.compact-code-evidence
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fit-code-evidence
+  target: application.applicationservice.changeset-verify-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.fit-verify-report
   target: application.applicationfunction.compact-verify-report
@@ -28598,6 +28699,28 @@
 - source: application.applicationfunction.naming-validator-validate-layer
   target: application.dataobject.validation-result
   predicate: accesses
+  layer: application
+  category: structural
+- source: application.applicationfunction.narrow-code-evidence
+  target: data-model.objectschema.verify-filter
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.narrow-code-evidence
+  target: data-model.schemadefinition.narrowed-code-evidence
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.narrow-code-evidence
+  target: application.applicationfunction.filter-keeper
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.narrow-code-evidence
+  target: application.applicationservice.changeset-verify-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.narrow-verify-report
@@ -44120,6 +44243,18 @@
   category: structural
 - source: application.applicationfunction.verify-against-code
   target: data-model.objectschema.verify-interpret
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.verify-against-code
+  target: data-model.schemadefinition.element-not-checked-kind
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.verify-against-code
+  target: data-model.schemadefinition.link-not-checked-kind
   predicate: accesses
   layer: application
   targetLayer: data-model
