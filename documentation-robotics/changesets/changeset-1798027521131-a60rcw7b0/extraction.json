@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798027521131-a60rcw7b0",
+  "changesetName": "extract-cdef9a7..a15adf5",
+  "gitHead": "a15adf54b49d56b8e5bb711057770d6842cf3ba8",
+  "since": "origin/main",
+  "base": "cdef9a7697b3144ffa040ddefa69a466bc31f0f9",
+  "layers": null,
+  "writtenAt": "2026-12-23T12:05:24.118Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-a-record-named-as-both-the-changeset-and-d33c89b9",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: a record named as both the changeset and against is refused",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: a record named as both the changeset and against is refused",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-against-the-base-with-the-as-built-record-7999a897",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: against the base with the as-built record active reads the plan it verifies, not the record",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: against the base with the as-built record active reads the plan it verifies, not the record",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-an-active-plan-other-than-the-one-the-record-32faf585",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: an active plan other than the one the record verifies is the plan, and the notes say so",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: an active plan other than the one the record verifies is the plan, and the notes say so",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-the-adopt-tools-read-against-the-same-way-a-3e043b71",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: the adopt tools read against the same way: a record named as the plan is refused, the active record's plan is used",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: the adopt tools read against the same way: a record named as the plan is refused, the active record's plan is used",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-with-nothing-active-against-alone-reads-the-130fc6c3",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: with nothing active, against alone reads the plan the record verifies",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2488: with nothing active, against alone reads the plan the record verifies",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.named-or-active-changeset::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.named-or-active-changeset::depends-on::application.applicationfunction.write-lock-root",
+    "application.applicationfunction.resolve-changeset::realizes::application.applicationservice.changeset-show-handler",
+    "application.applicationfunction.run-verify::accesses::data-model.schemadefinition.call-path-finder",
+    "application.applicationfunction.run-verify::depends-on::application.applicationfunction.staging-area-manager-load",
+    "application.applicationfunction.run-verify::depends-on::application.applicationfunction.staging-area-manager-purpose-of",
+    "testing.testcasesketch.changeset-commit-preview-and-changeset-show-default-to-the-active-changeset-2071-an-explicit-3877d48f::tests::product.feature.commit-preview",
+    "testing.testcasesketch.changeset-commit-preview-and-changeset-show-default-to-the-active-changeset-2071-changeset-show-3fa43021::tests::application.applicationservice.changeset-show-handler",
+    "testing.testcasesketch.changeset-commit-preview-and-changeset-show-default-to-the-active-changeset-2071-previews-the-e7bf97b8::tests::product.feature.commit-preview",
+    "testing.testcasesketch.changeset-commit-preview-and-changeset-show-default-to-the-active-changeset-2071-shows-the-active-8abf558a::tests::application.applicationservice.changeset-show-handler",
+    "testing.testcasesketch.changeset-commit-preview-and-changeset-show-default-to-the-active-changeset-2071-with-none-named-801299dd::tests::product.feature.commit-preview",
+    "testing.testcasesketch.tools-take-changeset-changeset-show::tests::application.applicationservice.changeset-show-handler"
+  ],
+  "suggestedDeletes": []
+}

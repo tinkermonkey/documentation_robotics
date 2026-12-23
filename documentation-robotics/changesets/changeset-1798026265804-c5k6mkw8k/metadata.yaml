@@ -1,0 +1,14 @@
+id: changeset-1798026265804-c5k6mkw8k
+name: as-built-compact-answers
+description: "As-built record of the compact-answers size-budget PR (#2235, #2370, #2406)"
+created: 2026-12-23T11:44:25.900Z
+modified: 2026-12-23T12:06:51.646Z
+status: recorded
+baseSnapshot: v2:sha256:d1b5e84618416a23188c6c085f7ba996f5986d289d2ccd7ea0381a3300a366d9
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798024468313-nv7jr1aag
+scope:
+  since: cdef9a76
+  codeCommit: 5ca585f1885ab4fcb0de096dcd757c23f9f398de

@@ -379,8 +379,10 @@ export interface UnverifiableRelationship {
 
 export interface UnplannedRelationship extends VerifyRelationship {
   change: Exclude<BuiltChange, "updated"> | "present";
-  /** A ready relationship_add for the built link, unless the build deleted it. */
+  /** A ready relationship_add for the built link, unless the build deleted it or an unplanned element's takeBuilt already carries it (`takeBuiltWith`). */
   takeBuilt?: TakeBuiltCall[];
+  /** The unplanned element whose takeBuilt holds this link's relationship_add: sent once, there (#2370). */
+  takeBuiltWith?: string;
 }
 
 export interface RelationshipDeletionNotDone {
@@ -1676,7 +1678,7 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
         "Judge each first (the build may be what is wrong); they are offered, never applied, and stage into the active changeset (activate the plan). Description notes are never offered. "
       : "") +
     (report.elements.unplanned.length + report.relationships.unplanned.length > 0
-      ? 'Each unplanned item in sections: ["unplanned"] carries takeBuilt too: a ready model_add for an element the build added (with a relationship_add for each of its links to the plan or the model), a ready relationship_add for a link, and a ready model_delete for an element the build deleted that the plan does not (several can go in one ids list). Send the ones you agree belong in the plan; nothing is copied for you. '
+      ? 'Each unplanned item in sections: ["unplanned"] carries takeBuilt too: a ready model_add for an element the build added (with a relationship_add for each of its links to the plan or the model), a ready relationship_add for a link (once: a link to an element the build added is sent with that element, and its takeBuiltWith names it), and a ready model_delete for an element the build deleted that the plan does not (several can go in one ids list). Send the ones you agree belong in the plan; nothing is copied for you. '
       : "") +
     nextPageSentence(pager) +
     (unverifiable.some((line) => line.includes(" more)")) || missing.some((line) => line.includes(" more]"))
@@ -2780,6 +2782,9 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     const element = builtById.get(builtId);
     return element && !element.change ? builtId : undefined;
   };
+  /** The link calls an unplanned element's takeBuilt carries, by the link, so the same link's own takeBuilt isn't sent twice (#2370). */
+  const carriedLinks = new Map<string, string>();
+  const linkKey = (call: TakeBuiltCall) => `${call.arguments.source}|${call.arguments.predicate}|${call.arguments.target}`;
   for (const unplanned of report.elements.unplanned) {
     // A delete the as-built changeset holds that the plan lacks (#1979): the ready call that deletes it in the plan.
     if (unplanned.change === "deleted") {
@@ -2801,13 +2806,15 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
       if (known === undefined) return [];
       return [takeBuiltAddRelationship(rel.source === unplanned.id ? unplanned.id : known, rel.predicate, rel.source === unplanned.id ? known : unplanned.id)];
     });
+    for (const link of links) carriedLinks.set(linkKey(link), unplanned.id);
     unplanned.takeBuilt = [...takeBuiltForUnplannedElement(element), ...links];
   }
   for (const unplanned of report.relationships.unplanned) {
     if (unplanned.change === "deleted") continue;
-    unplanned.takeBuilt = [
-      takeBuiltAddRelationship(plannedIdOf.get(unplanned.source) ?? unplanned.source, unplanned.predicate, plannedIdOf.get(unplanned.target) ?? unplanned.target),
-    ];
+    const call = takeBuiltAddRelationship(plannedIdOf.get(unplanned.source) ?? unplanned.source, unplanned.predicate, plannedIdOf.get(unplanned.target) ?? unplanned.target);
+    const carriedBy = carriedLinks.get(linkKey(call));
+    if (carriedBy !== undefined) unplanned.takeBuiltWith = carriedBy;
+    else unplanned.takeBuilt = [call];
   }
 
   const baseElements = report.elements.unverifiable.filter((u) => u.reason === ALREADY_IN_BASE_REASON).length;

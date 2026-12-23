@@ -19,6 +19,8 @@ import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
 import { changesetCreateHandler, changesetDeactivateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 import { changesetVerifyHandler, changesetVerifyTool } from "../../../src/mcp/tools/changeset-verify.js";
+import { changesetAdoptSourceReferencesHandler } from "../../../src/mcp/tools/changeset-adopt-source-references.js";
+import { changesetAdoptUnplannedHandler } from "../../../src/mcp/tools/changeset-adopt-unplanned.js";
 import { formatVerifyReport } from "../../../src/commands/changeset-verify.js";
 import { loadExtractionCoverage } from "../../../src/core/extraction-observability.js";
 import { changesetCommitHandler } from "../../../src/mcp/tools/changeset-commit.js";
@@ -736,7 +738,7 @@ describe("changeset_verify fix wave 3 (FINDINGS-ROUND2.md)", () => {
     // createAsBuilt left the as-built changeset active.
     const report = await ok(await changesetVerifyHandler({ against: { changeset: "verifying-as-built" }, rootPath }));
     expect(report.plannedChangeset.name).toBe("graph-degree-plan");
-    expect(report.notes[0]).toContain("the plan it verifies, 'graph-degree-plan'");
+    expect(report.notes[0]).toContain("verifies, 'graph-degree-plan'");
     expect(report.notes.join(" ")).not.toContain("same changeset");
   });
 
@@ -747,6 +749,118 @@ describe("changeset_verify fix wave 3 (FINDINGS-ROUND2.md)", () => {
     const result = await changesetVerifyHandler({ against: { changeset: "no-plan-as-built" }, rootPath });
     expect(result.isError).toBe(true);
     expect((result.content[0] as any).text).toContain("compared with itself");
+  });
+
+  it("#2488: against names the as-built record and changeset the plan, with the plan active or not", async () => {
+    await stageShapedPlan();
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+    const plan = (await manager.load("graph-degree-plan"))!;
+    const id = await createAsBuilt("both-ways-as-built");
+    await writeExtractionRecord(id, { cards: CARDS });
+    await manager.declarePurpose("both-ways-as-built", { purpose: "verification", verifies: plan.id });
+    // The as-built record is active: against alone reads the plan it verifies, never the record as the plan.
+    const fromRecord = await ok(await changesetVerifyHandler({ against: "both-ways-as-built", rootPath }));
+    expect(fromRecord.plannedChangeset.name).toBe("graph-degree-plan");
+    // The plan is active: the same call reads the same way.
+    await manager.setActive(plan.id);
+    const fromPlan = await ok(await changesetVerifyHandler({ against: "both-ways-as-built", rootPath }));
+    expect(fromPlan.plannedChangeset.name).toBe("graph-degree-plan");
+    expect(fromPlan.summary).toEqual(fromRecord.summary);
+  });
+
+  it("#2488: an active as-built record whose plan can't be found is refused with the call that names the plan", async () => {
+    await stageShapedPlan();
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+    const id = await createAsBuilt("orphan-as-built");
+    await writeExtractionRecord(id, { cards: CARDS });
+    await manager.declarePurpose("orphan-as-built", { purpose: "verification", verifies: "changeset-that-is-gone" });
+    const result = await changesetVerifyHandler({ against: "orphan-as-built", rootPath });
+    expect(result.isError).toBe(true);
+    const { error, suggestions } = JSON.parse((result.content[0] as any).text);
+    expect(error).toContain("changeset-that-is-gone");
+    expect(suggestions.join("\n")).toContain('"changeset":"<the plan>","against":"orphan-as-built"');
+  });
+
+  it("#2488: with nothing active, against alone reads the plan the record verifies", async () => {
+    await stageShapedPlan();
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+    const plan = (await manager.load("graph-degree-plan"))!;
+    const id = await createAsBuilt("nothing-active-as-built");
+    await writeExtractionRecord(id, { cards: CARDS });
+    await manager.declarePurpose("nothing-active-as-built", { purpose: "verification", verifies: plan.id });
+    await manager.clearActive();
+    const report = await ok(await changesetVerifyHandler({ against: "nothing-active-as-built", rootPath }));
+    expect(report.plannedChangeset.name).toBe("graph-degree-plan");
+    expect(report.notes[0]).toContain("none is active");
+  });
+
+  it("#2488: an active plan other than the one the record verifies is the plan, and the notes say so", async () => {
+    await stageShapedPlan();
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+    const plan = (await manager.load("graph-degree-plan"))!;
+    const id = await createAsBuilt("other-plan-as-built");
+    await writeExtractionRecord(id, { cards: CARDS });
+    await manager.declarePurpose("other-plan-as-built", { purpose: "verification", verifies: plan.id });
+    const other = await manager.create("some-other-plan", "A different plan");
+    await manager.setActive(other.id);
+    const report = await ok(await changesetVerifyHandler({ against: "other-plan-as-built", rootPath }));
+    expect(report.plannedChangeset.name).toBe("some-other-plan");
+    expect(report.notes[0]).toContain("though 'other-plan-as-built' records a build of");
+  });
+
+  it("#2488: against the base with the as-built record active reads the plan it verifies, not the record", async () => {
+    await stageShapedPlan();
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+    const plan = (await manager.load("graph-degree-plan"))!;
+    const id = await createAsBuilt("base-as-built");
+    await writeExtractionRecord(id, { cards: CARDS });
+    await manager.declarePurpose("base-as-built", { purpose: "verification", verifies: plan.id });
+    const report = await ok(await changesetVerifyHandler({ against: { base: true }, rootPath }));
+    expect(report.plannedChangeset.name).toBe("graph-degree-plan");
+  });
+
+  it("#2488: the adopt tools read against the same way: a record named as the plan is refused, the active record's plan is used", async () => {
+    await stageShapedPlan();
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+    const plan = (await manager.load("graph-degree-plan"))!;
+    const id = await createAsBuilt("adopt-as-built");
+    await writeExtractionRecord(id, { cards: CARDS });
+    await manager.declarePurpose("adopt-as-built", { purpose: "verification", verifies: plan.id });
+    for (const handler of [changesetAdoptSourceReferencesHandler, changesetAdoptUnplannedHandler] as const) {
+      const swapped = await (handler as any)({ changeset: "adopt-as-built", against: "graph-degree-plan", rootPath });
+      expect(swapped.isError).toBe(true);
+      expect((swapped.content[0] as any).text).toContain("the wrong way round");
+    }
+    // The record is active and no plan is named: the plan it verifies is the one adopted into.
+    const adopted = await (changesetAdoptUnplannedHandler as any)({ against: "adopt-as-built", rootPath });
+    expect(adopted.isError).not.toBe(true);
+    expect(JSON.parse((adopted.content[0] as any).text).plannedChangeset.name).toBe("graph-degree-plan");
+  });
+
+  it("#2488: a record named as both the changeset and against is refused", async () => {
+    await stageShapedPlan();
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+    const plan = (await manager.load("graph-degree-plan"))!;
+    const id = await createAsBuilt("self-as-built");
+    await writeExtractionRecord(id, { cards: CARDS });
+    await manager.declarePurpose("self-as-built", { purpose: "verification", verifies: plan.id });
+    const result = await changesetVerifyHandler({ changeset: "self-as-built", against: "self-as-built", rootPath });
+    expect(result.isError).toBe(true);
+    expect((result.content[0] as any).text).toContain("compared with itself");
+  });
+
+  it("#2488: a record named as the plan beside a plan named as against is refused, never swapped", async () => {
+    await stageShapedPlan();
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+    const plan = (await manager.load("graph-degree-plan"))!;
+    const id = await createAsBuilt("swapped-as-built");
+    await writeExtractionRecord(id, { cards: CARDS });
+    await manager.declarePurpose("swapped-as-built", { purpose: "verification", verifies: plan.id });
+    const result = await changesetVerifyHandler({ changeset: "swapped-as-built", against: "graph-degree-plan", rootPath });
+    expect(result.isError).toBe(true);
+    const { error, suggestions } = JSON.parse((result.content[0] as any).text);
+    expect(error).toContain("the wrong way round");
+    expect(suggestions.join("\n")).toContain(`"changeset":"${plan.id}","against":"swapped-as-built"`);
   });
 
   it("#2176: against the base, a committed plan reads low confidence and counts what matched itself", async () => {

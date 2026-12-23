@@ -72,7 +72,7 @@ import {
   type McpToolContext,
   type McpToolDefinition,
 } from "./shared.js";
-import { assertChangesetsExist, resolveChangeset } from "./changeset-shared.js";
+import { assertChangesetsExist, namedOrActiveChangeset, resolveChangeset } from "./changeset-shared.js";
 import { StagedChangesetStorage } from "../../core/staged-changeset-storage.js";
 import { assertDependenciesInOrder, overlapsForLanding } from "./changeset-landing-check.js";
 import { alreadyLandedResult, changesMissingFromBase, filesToCommit, notInBaseResult, previewFilesToCommit } from "./changeset-landed.js";
@@ -941,7 +941,7 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
 };
 
 const previewInputSchema = {
-  changeset: changesetArgument("Changeset ID or name to land.", { required: true, minLength: 1 }),
+  changeset: changesetArgument("Changeset ID or name to land. Defaults to the active changeset (changeset_commit itself always names the one it lands).", { minLength: 1 }),
   ...partFields,
   force: z.boolean().optional().describe("Deprecated and ignored: drift does not refuse a commit, and force does not land a field both the plan and the base changed."),
   rootPath: rootPathSchema,
@@ -950,10 +950,12 @@ const previewInputSchema = {
 export type ChangesetCommitPreviewArgs = z.infer<z.ZodObject<typeof previewInputSchema>>;
 
 export async function changesetCommitPreviewHandler(
-  args: ChangesetCommitPreviewArgs,
+  rawArgs: ChangesetCommitPreviewArgs,
   _context?: McpToolContext
 ): Promise<CallToolResult> {
   return runTool(async () => {
+    // The preview defaults to the active changeset (#2071); landing stays explicit in changeset_commit.
+    const args = { ...rawArgs, changeset: await namedOrActiveChangeset(rawArgs.rootPath, rawArgs.changeset, "changeset_commit_preview") };
     await refuseWhileMergeConflicts(args.rootPath, args.changeset);
     if (choosesPart(args)) return previewPart(args);
     if (args.crossing) {
@@ -1000,7 +1002,7 @@ export async function changesetCommitPreviewHandler(
 export const changesetCommitPreviewTool: McpToolDefinition<typeof previewInputSchema> = {
   name: "changeset_commit_preview",
   description:
-    "Check a staged changeset for landing without writing anything (changeset, its id or name, is required; it does not fall back to the active one): validation and the landing summary (intent, " +
+    "Check a staged changeset for landing without writing anything (changeset, its id or name; default the active changeset: changeset_commit never defaults, it lands the one it names): validation and the landing summary (intent, " +
     "counts, layers, and drift: the true count of staged changes the base overlaps, and for every kind of overlap " +
     "what landing does about it; when a kind has many it names the first and says where the rest are), and the " +
     "files the landing would put in the commit. Drift does not stop a landing, except a field both the plan and the base changed (the preview is refused, naming it); an update to an element the base edited lands only the fields the plan changed. A read-only dry run: it returns no " +

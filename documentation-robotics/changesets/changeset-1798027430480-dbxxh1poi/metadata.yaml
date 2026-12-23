@@ -1,0 +1,10 @@
+id: changeset-1798027430480-dbxxh1poi
+name: review-fixes-for-the-active-plan-and-verify-against
+description: "Review fixes on PR 2491 (#2071, #2333, #2488): runVerify reads the plan the record verifies when no changeset is named and none is active, or against the base with a record active; namedOrActiveChangeset says so when there is no model."
+created: 2026-12-23T12:03:50.653Z
+modified: 2026-12-23T12:27:12.502Z
+status: committed
+baseSnapshot: v2:sha256:18a311e432b4a00b4d079ac479eef8c167b139eaf6ca36cd1353a0027139cec2
+origin:
+  kind: plan
+purpose: plan

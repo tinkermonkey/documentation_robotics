@@ -1,0 +1,19 @@
+id: changeset-1798024493725-tb780m9ul
+name: tools-name-the-active-plan-and-derived-ids
+description: |-
+  Three tool-contract fixes (#2071, #2333, #2488), 0.24.0.
+
+  - `changeset_commit_preview` and `changeset_show` default to the active changeset; `changeset_commit`, `changeset_activate`, `changeset_discard` stay explicit.
+  - `model_add` takes an optional `id` only when it equals the id its name derives, else refuses naming the derived id; its schema says ids come from names.
+  - `changeset_verify`: `against` always names the as-built record and `changeset` (default the active plan) the plan; an active as-built record reads the plan it verifies, a plan that can't be found is refused with the call that fixes it, and a record is never compared with itself or read as the plan.
+
+  **In scope:** `namedOrActiveChangeset` (changeset-shared.ts), `runVerify`, `changesetCommitPreviewHandler`, `changesetShowHandler`, `prepareElement`.
+
+  **Done when:** the three behaviours are covered by unit tests and the CHANGELOG has an [Unreleased] entry.
+created: 2026-12-23T11:14:53.787Z
+modified: 2026-12-23T11:51:37.214Z
+status: committed
+baseSnapshot: v2:sha256:d1b5e84618416a23188c6c085f7ba996f5986d289d2ccd7ea0381a3300a366d9
+origin:
+  kind: plan
+purpose: plan

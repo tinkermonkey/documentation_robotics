@@ -153,7 +153,8 @@ describe("tools take changeset", () => {
     const shown = parse(await changesetShowHandler({ changeset: "plan-b", rootPath, detail: "summary" }));
     expect(shown.name).toBe("plan-b");
     expect(shown.changes.map((c: any) => c.elementId)).toEqual([SERVICE, BILLING]);
-    expect(errorText(await changesetShowHandler({ rootPath }))).toContain('"changeset" is required');
+    // With none named it shows the active changeset, plan-a (#2071).
+    expect(parse(await changesetShowHandler({ rootPath })).name).toBe("plan-a");
   });
 
   it("changeset_update, changeset_unstage and changeset_discard", async () => {

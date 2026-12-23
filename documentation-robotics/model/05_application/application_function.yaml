@@ -7702,6 +7702,23 @@ application.applicationfunction.compact-code-evidence:
     created_at: 2026-12-23T02:23:15.890Z
     updated_at: 2026-12-23T02:23:15.890Z
     version: 1
+application.applicationfunction.compact-coverage:
+  id: ca868b0d-0a76-4e03-9d83-9d78349f8869
+  path: application.applicationfunction.compact-coverage
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: compactCoverage
+  description: "Plan coverage for a compact answer: the first items with at most three candidates each, and the total of the candidates and of the items left out, so a plan's repeated candidates stay out of the size budget."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: compactCoverage
+  metadata:
+    created_at: 2026-12-23T11:28:44.822Z
+    updated_at: 2026-12-23T11:28:44.822Z
+    version: 1
 application.applicationfunction.compact-delta:
   id: c1a26d85-517f-4624-952e-561c64e3ae94
   path: application.applicationfunction.compact-delta
@@ -7794,7 +7811,7 @@ application.applicationfunction.compact-run:
   type: applicationfunction
   layer_id: application
   name: compactRun
-  description: "The compact answer of a codebase_extract run that decides or accepts: the cards left reduced to a count and the call that lists them, the reading guide dropped (#1650)."
+  description: "The compact answer of a codebase_extract run: counts and what changed. The cards left are their count and the call that lists them, the evidence lists are totals with the list: call that reads them, the reading notes are dropped (dropNotes), the reading guide of a first run is not repeated, and once no card is open the answer says so in a few lines."
   source_reference:
     provenance: extracted
     locations:
@@ -7802,8 +7819,8 @@ application.applicationfunction.compact-run:
         symbol: compactRun
   metadata:
     created_at: 2026-12-04T22:14:30.021Z
-    updated_at: 2026-12-04T22:14:30.021Z
-    version: 1
+    updated_at: 2026-12-23T12:19:26.687Z
+    version: 3
 application.applicationfunction.compact-verify-report:
   id: cfc02e4d-a7b3-4f60-a906-3dcad396dec3
   path: application.applicationfunction.compact-verify-report
@@ -11983,6 +12000,23 @@ application.applicationfunction.drop-landed-changes:
     created_at: 2026-12-15T17:41:08.427Z
     updated_at: 2026-12-15T17:41:08.427Z
     version: 1
+application.applicationfunction.drop-notes:
+  id: 33505f97-41f3-4064-a27e-194c7e56e69a
+  path: application.applicationfunction.drop-notes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: dropNotes
+  description: 'A compact answer without its reading notes: every `note` and `*Note` string (the long guides on what each list is) is removed, except the detail, purpose and kept-rules notes and the `note` of an object that says what a call did not do or what the agent must decide (a reject''s kept, inModel and relationshipsInModel, declaredSpec, acceptedGaps). The answer''s detailNote says detail: "full" brings the rest back. Warnings, messages, counts and the call that lists each shortened list are never dropped.'
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: dropNotes
+  metadata:
+    created_at: 2026-12-23T11:14:45.042Z
+    updated_at: 2026-12-23T12:19:26.687Z
+    version: 2
 application.applicationfunction.drop-unstaged-changes:
   id: e47fa19e-8c13-4a6f-83d6-a85ed0df9bcd
   path: application.applicationfunction.drop-unstaged-changes
@@ -14795,6 +14829,23 @@ application.applicationfunction.finish-model-merge-steps:
   metadata:
     created_at: 2026-12-16T14:22:22.303Z
     updated_at: 2026-12-16T14:22:22.303Z
+    version: 1
+application.applicationfunction.first-lines:
+  id: 9b11d5e3-ec95-4573-a282-7fac2bc08e4f
+  path: application.applicationfunction.first-lines
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: firstLines
+  description: The first few lines of a long list (the warnings of a rule) with how many more there are, for a compact answer; detail full lists them all.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: firstLines
+  metadata:
+    created_at: 2026-12-23T11:28:44.822Z
+    updated_at: 2026-12-23T11:28:44.822Z
     version: 1
 application.applicationfunction.first-sentence:
   id: d3d4963f-f53b-4887-86c9-bfa32064ed5e
@@ -22619,6 +22670,23 @@ application.applicationfunction.named-by:
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
     version: 1
+application.applicationfunction.named-or-active-changeset:
+  id: f8cbfa55-606c-4f88-9224-6214e65a0cb7
+  path: application.applicationfunction.named-or-active-changeset
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: namedOrActiveChangeset
+  description: The changeset a call names, or the active one's name when it names none (#2071), for a tool whose work starts from a name before the model loads (changeset_commit_preview). With none named and none active it is refused with the calls that fix it; with no documentation-robotics model at the root it says so and names project_init.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/changeset-shared.ts
+        symbol: namedOrActiveChangeset
+  metadata:
+    created_at: 2026-12-23T11:14:59.019Z
+    updated_at: 2026-12-23T12:27:07.169Z
+    version: 2
 application.applicationfunction.named-route-path:
   id: f02d7aaf-fe2d-484e-954a-06cf4e7cb0b7
   path: application.applicationfunction.named-route-path
@@ -25779,7 +25847,7 @@ application.applicationfunction.prepare-element:
   type: applicationfunction
   layer_id: application
   name: prepareElement
-  description: Validates one element and builds it; throws a CLIError saying what is wrong. `specVersion`, the spec the model declares (its manifest), refuses a type only a later spec has, or warns about it when the manifest has no spec_version (#1411).
+  description: Validates one element and builds it; throws a CLIError saying what is wrong. An id sent beside the name is accepted only when it is the id the name derives; any other is refused naming the derived id (#2333).
   source_reference:
     provenance: extracted
     locations:
@@ -25787,8 +25855,8 @@ application.applicationfunction.prepare-element:
         symbol: prepareElement
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-22T21:07:45.183Z
-    version: 1
+    updated_at: 2026-12-23T11:51:31.384Z
+    version: 2
 application.applicationfunction.prepare-landing:
   id: 982b66ed-a1bb-4e74-bba1-26a139f43098
   path: application.applicationfunction.prepare-landing
@@ -31769,7 +31837,7 @@ application.applicationfunction.run-verify:
   type: applicationfunction
   layer_id: application
   name: runVerify
-  description: Compares the plan with what was built, reading the model fresh from disk. Shared by changeset_verify and changeset_adopt_source_references. With no plan named and the as-built changeset active, the plan is the one the as-built record verifies, else the call is refused (#2174).
+  description: Compares the plan with what was built, reading the model fresh from disk. against always names the as-built record and changeset the plan, whether or not changeset is sent (#2488). With no plan named the active changeset is the plan; when none is active, or the active one is itself an as-built record (also against the base), the plan the record verifies is used, and the notes say so (and when the active plan is not the one the record verifies). A record whose plan can't be found, a record named as its own plan, or a record named as the plan beside a plan named as against, is refused with the call that fixes it.
   source_reference:
     provenance: extracted
     locations:
@@ -31777,8 +31845,8 @@ application.applicationfunction.run-verify:
         symbol: runVerify
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-12-21T17:52:42.946Z
-    version: 2
+    updated_at: 2026-12-23T12:27:07.168Z
+    version: 4
 application.applicationfunction.run-with-session-env:
   id: 20e1f0f7-5c9e-4848-9174-3fc0f9b1334b
   path: application.applicationfunction.run-with-session-env
@@ -33218,6 +33286,23 @@ application.applicationfunction.short-qualified-name:
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
     updated_at: 2026-11-20T15:06:35.166Z
+    version: 1
+application.applicationfunction.shorten-batch:
+  id: aa2b56a2-941a-4da1-ba37-68f2079881d7
+  path: application.applicationfunction.shorten-batch
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: shortenBatch
+  description: "Shortens a decide answer's batch report: the attention items past the first few are grouped by reason with the positions of their first items (the first ten groups), and the count of what the groups leave out says limit lists more. Every item that did nothing is still counted."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: shortenBatch
+  metadata:
+    created_at: 2026-12-23T11:28:44.822Z
+    updated_at: 2026-12-23T11:28:44.822Z
     version: 1
 application.applicationfunction.shorten-sections:
   id: c925c8d9-3f95-41b8-a643-ca16b19c2ab7
@@ -39070,7 +39155,7 @@ application.applicationfunction.verify-changeset:
   type: applicationfunction
   layer_id: application
   name: verifyChangeset
-  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence and never a verdict. An unplanned delete (the as-built deletes an element the plan keeps) carries a ready model_delete in takeBuilt, offered and never applied (#1979)."
+  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence and never a verdict. An unplanned element carries a ready takeBuilt (a model_add and a relationship_add per link to the plan or the model), and an unplanned delete a ready model_delete (#1979). A link the build added between an unplanned element and a known one is offered once, on the element's takeBuilt; the unplanned relationship says which element carries it (takeBuiltWith)."
   source_reference:
     provenance: extracted
     locations:
@@ -39078,8 +39163,8 @@ application.applicationfunction.verify-changeset:
         symbol: verifyChangeset
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-11-20T15:07:43.622Z
-    version: 1
+    updated_at: 2026-12-23T12:19:26.687Z
+    version: 3
 application.applicationfunction.verify-changeset-in-model:
   id: 1f106bef-ac4c-4717-8a66-72a73a85d796
   path: application.applicationfunction.verify-changeset-in-model

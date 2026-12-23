@@ -3560,7 +3560,7 @@ describe("codebase_extract infrastructure (#1081)", () => {
     const previewed = ok(await handler({ rootPath, preview: true }));
     expect(previewed.suggested?.updates).toMatchObject({ total: 1 });
     const decide = [{ name: "overlay-config", where: { files: "k8s/overlays/" }, as: "suggestion", reason: "the overlay declares the same ConfigMap", keep: false }];
-    const run = ok(await handler({ rootPath, decide, verbose: true }));
+    const run = ok(await handler({ rootPath, decide, verbose: true, detail: "full" }));
     expect(run.staged).toMatchObject({ adds: 0, updates: 1 });
     // Taken: nothing is left to suggest, said as an empty list (#1992).
     expect(run.suggested?.updates).toMatchObject({ total: 0, items: [] });
@@ -5032,7 +5032,7 @@ describe("codebase_extract acceptLinks: one parent per target (#2047) and the it
     expect(link.conflict.message).toContain("Not staged");
     expect(link.conflict.message).toContain("reject this suggestion");
     expect(run.suggested.accepted.links.notStaged.count).toBe(1);
-    expect(run.suggested.accepted.links.notStaged.note).toContain("Nothing was rejected");
+    expect(run.suggested.accepted.links.notStaged.message).toContain("Nothing was rejected");
     // Nothing is recorded as rejected: the suggestion is still offered on the next run.
     clearModelCache();
     const again = ok(await handler({ changeset: first.changeset.name, detail: "full", rootPath }));
@@ -5467,7 +5467,10 @@ describe("codebase_extract: a read with no changeset names the other records (#2
     expect(first.interpret.cards).toBe(first.open.cards);
     // The analyzer's own tally is named for what it is, apart, and its decided and rejected are not decisions.
     expect(first.cards.tier0.cards).toBeGreaterThanOrEqual(first.open.cards);
-    expect(first.cards.note).toContain("tier0");
+    // A compact answer leaves the reading notes out (#2235); the full report names the tally.
+    expect(first.cards.note).toBeUndefined();
+    const full = ok(await createCodebaseExtractHandler(harness().deps)({ detail: "full", rootPath }));
+    expect(full.cards.note).toContain("tier0");
   }, SLOW);
 
   it("contentChanges counts the folders it lists, says how many files they hold, and the message says both (#2226)", async () => {

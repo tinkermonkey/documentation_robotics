@@ -365,7 +365,7 @@ application.applicationservice.changeset-commit-preview-handler:
   type: applicationservice
   layer_id: application
   name: changesetCommitPreviewHandler
-  description: "Checks a staged changeset for landing without writing anything and returns the landing summary (it returns no token: changeset_commit needs none); reports a changeset already landed as an answer. It is never refused for a DR process whose installed CLI changed under it: it writes nothing, so only the landing is guarded (#2181)."
+  description: "Checks a staged changeset for landing without writing anything and returns the landing summary (it returns no token: changeset_commit needs none); reports a changeset already landed as an answer. With no changeset named it previews the active one, and with none active is refused naming changeset_list and changeset_activate (#2071); changeset_commit never defaults. It is never refused for a DR process whose installed CLI changed under it: it writes nothing, so only the landing is guarded (#2181)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -375,8 +375,8 @@ application.applicationservice.changeset-commit-preview-handler:
         symbol: changesetCommitPreviewHandler
   metadata:
     created_at: 2026-11-20T15:08:59.540Z
-    updated_at: 2026-11-20T15:08:59.540Z
-    version: 1
+    updated_at: 2026-12-23T11:51:31.384Z
+    version: 2
 application.applicationservice.changeset-create-command:
   id: eba0074f-1d4d-47c8-a781-e0887cf7fd0d
   path: application.applicationservice.changeset-create-command
@@ -748,6 +748,7 @@ application.applicationservice.changeset-show-handler:
   type: applicationservice
   layer_id: application
   name: changesetShowHandler
+  description: "changeset_show: shows one changeset, its totals and its changes a page at a time. With no changeset named it shows the active one, and with none active is refused naming changeset_list and changeset_activate (#2071)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -757,8 +758,8 @@ application.applicationservice.changeset-show-handler:
         symbol: changesetShowHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-11-20T15:05:59.974Z
-    version: 1
+    updated_at: 2026-12-23T11:51:31.384Z
+    version: 2
 application.applicationservice.changeset-staged-command:
   id: 3e4c0e4f-5ed8-4b14-8a7f-31ff9ac03fce
   path: application.applicationservice.changeset-staged-command
