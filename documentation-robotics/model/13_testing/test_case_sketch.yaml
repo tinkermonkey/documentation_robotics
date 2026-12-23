@@ -916,6 +916,60 @@ testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-
     created_at: 2026-12-12T12:40:50.036Z
     updated_at: 2026-12-12T12:40:50.036Z
     version: 1
+testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-keeps-an-id-verify-did-not-compare-in-unknown-ids-beside-the-d9b9069f:
+  id: 9d1f26a3-3eb1-4e4b-ad7b-0ab1e7129fdf
+  path: testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-keeps-an-id-verify-did-not-compare-in-unknown-ids-beside-the-d9b9069f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a confirmed id that needs no copy (#2489) > keeps an id verify did not compare in unknownIds, beside the ones that need no copy
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify-scope.test.ts
+        symbol: a confirmed id that needs no copy (#2489) > keeps an id verify did not compare in unknownIds, beside the ones that need no copy
+  metadata:
+    created_at: 2026-12-23T14:54:53.295Z
+    updated_at: 2026-12-23T14:54:53.295Z
+    version: 1
+testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-leaves-a-probable-match-with-nothing-to-copy-in-unknown-ids-95370e42:
+  id: aaddd528-d794-4a51-ae1a-6310228101c1
+  path: testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-leaves-a-probable-match-with-nothing-to-copy-in-unknown-ids-95370e42
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a confirmed id that needs no copy (#2489) > leaves a probable match with nothing to copy in unknownIds, with what to do: whether it is the element is the agent's to confirm"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify-scope.test.ts
+        symbol: "a confirmed id that needs no copy (#2489) > leaves a probable match with nothing to copy in unknownIds, with what to do: whether it is the element is the agent's to confirm"
+  metadata:
+    created_at: 2026-12-23T15:02:10.922Z
+    updated_at: 2026-12-23T15:02:10.922Z
+    version: 1
+testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify-matched-with-nothing-to-copy-under-8564d0d8:
+  id: e98bf00c-2524-45d4-ba2b-a5a714b2ee69
+  path: testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify-matched-with-nothing-to-copy-under-8564d0d8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a confirmed id that needs no copy (#2489) > names an id verify matched exactly, with nothing to copy, under alreadyPresent with the reason, not under unknownIds
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify-scope.test.ts
+        symbol: a confirmed id that needs no copy (#2489) > names an id verify matched exactly, with nothing to copy, under alreadyPresent with the reason, not under unknownIds
+  metadata:
+    created_at: 2026-12-23T14:54:53.295Z
+    updated_at: 2026-12-23T15:02:34.637Z
+    version: 2
 testing.testcasesketch.a-description-only-plan-is-not-a-build-to-compare-2228-the-interpret-block-says-so-first:
   id: 06aab9d2-43f9-4a5b-853d-166d72a9868e
   path: testing.testcasesketch.a-description-only-plan-is-not-a-build-to-compare-2228-the-interpret-block-says-so-first
@@ -2483,6 +2537,78 @@ testing.testcasesketch.a-session-that-cant-be-ended-on-the-process-it-left-2234-
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+testing.testcasesketch.a-staged-add-and-delete-of-one-element-2278-does-not-name-a-pair-a-changeset-it-depends-on-staged-07d1f51c:
+  id: ebf1b6a6-2289-49d1-b084-45253ae12996
+  path: testing.testcasesketch.a-staged-add-and-delete-of-one-element-2278-does-not-name-a-pair-a-changeset-it-depends-on-staged-07d1f51c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a staged add and delete of one element (#2278) > does not name a pair a changeset it depends on staged: that pair is the dependency's, not this plan's to unstage"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-stored-answers.test.ts
+        symbol: "a staged add and delete of one element (#2278) > does not name a pair a changeset it depends on staged: that pair is the dependency's, not this plan's to unstage"
+  metadata:
+    created_at: 2026-12-23T15:02:10.925Z
+    updated_at: 2026-12-23T15:02:10.925Z
+    version: 1
+testing.testcasesketch.a-staged-add-and-delete-of-one-element-2278-names-it-in-the-full-brief-and-in-a-sections-answers-f6f5902a:
+  id: 1b3c407d-cdb1-42ee-8bae-8df272444156
+  path: testing.testcasesketch.a-staged-add-and-delete-of-one-element-2278-names-it-in-the-full-brief-and-in-a-sections-answers-f6f5902a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a staged add and delete of one element (#2278) > names it in the full brief, and in a sections answer's header
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-stored-answers.test.ts
+        symbol: a staged add and delete of one element (#2278) > names it in the full brief, and in a sections answer's header
+  metadata:
+    created_at: 2026-12-23T14:54:53.295Z
+    updated_at: 2026-12-23T14:54:53.295Z
+    version: 1
+testing.testcasesketch.a-staged-add-and-delete-of-one-element-2278-names-the-pair-in-the-compact-brief-which-counts-the-8c944062:
+  id: c2a9af54-a6eb-47ac-bfd7-cfe072548e33
+  path: testing.testcasesketch.a-staged-add-and-delete-of-one-element-2278-names-the-pair-in-the-compact-brief-which-counts-the-8c944062
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a staged add and delete of one element (#2278) > names the pair in the compact brief, which counts the element as neither added nor deleted
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-stored-answers.test.ts
+        symbol: a staged add and delete of one element (#2278) > names the pair in the compact brief, which counts the element as neither added nor deleted
+  metadata:
+    created_at: 2026-12-23T14:54:53.295Z
+    updated_at: 2026-12-23T14:54:53.295Z
+    version: 1
+testing.testcasesketch.a-staged-add-and-delete-of-one-element-2278-says-nothing-when-no-element-is-both-added-and-deleted:
+  id: cad97f00-8c77-435e-b068-54652d6d0ae8
+  path: testing.testcasesketch.a-staged-add-and-delete-of-one-element-2278-says-nothing-when-no-element-is-both-added-and-deleted
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a staged add and delete of one element (#2278) > says nothing when no element is both added and deleted
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-stored-answers.test.ts
+        symbol: a staged add and delete of one element (#2278) > says nothing when no element is both added and deleted
+  metadata:
+    created_at: 2026-12-23T14:54:53.296Z
+    updated_at: 2026-12-23T14:54:53.296Z
+    version: 1
 testing.testcasesketch.a-staged-change-is-compared-with-the-base-through-what-it-was-staged-on-an-update-restaged-on-the-96a46fc7:
   id: b2bd7f2a-bede-43d6-baac-54fe6bb72cf2
   path: testing.testcasesketch.a-staged-change-is-compared-with-the-base-through-what-it-was-staged-on-an-update-restaged-on-the-96a46fc7
@@ -3833,6 +3959,24 @@ testing.testcasesketch.adoption-result-accounts-for-every-item-past-the-limit-co
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.adoption-result-counts-and-lists-an-id-that-needed-no-copy-under-already-present-and-none-under-8e81d90d:
+  id: 9ec095c6-845a-4366-9ad1-7a048bce8896
+  path: testing.testcasesketch.adoption-result-counts-and-lists-an-id-that-needed-no-copy-under-already-present-and-none-under-8e81d90d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: adoptionResult > counts and lists an id that needed no copy under alreadyPresent, and none under unknownIds (#2489)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/adoption-result.test.ts
+        symbol: adoptionResult > counts and lists an id that needed no copy under alreadyPresent, and none under unknownIds (#2489)
+  metadata:
+    created_at: 2026-12-23T14:54:53.295Z
+    updated_at: 2026-12-23T14:54:53.295Z
+    version: 1
 testing.testcasesketch.adoption-result-gives-one-compact-line-of-data-per-copied-reference-with-counts-over-everything:
   id: a79c2ab5-cf55-4244-bc0c-531cf6435eb0
   path: testing.testcasesketch.adoption-result-gives-one-compact-line-of-data-per-copied-reference-with-counts-over-everything
@@ -5111,23 +5255,23 @@ testing.testcasesketch.apply-call-paths-1464-moves-a-missing-link-whose-ends-the
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
-testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-a-call-that-sends-from-purpose-or-changes-is-08dd9b30:
-  id: 4ddd3007-5d8b-41fe-be4c-64024f217b53
-  path: testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-a-call-that-sends-from-purpose-or-changes-is-08dd9b30
+testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-a-call-that-sends-from-or-changes-is-read-as-b6818113:
+  id: ade2e8da-3b2f-4b79-9e9a-84f2f0f646d8
+  path: testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-a-call-that-sends-from-or-changes-is-read-as-b6818113
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: argument errors name the argument and its shapes (#1928) > a call that sends from, purpose or changes is read as against, intent or updates (#1973)
+  name: argument errors name the argument and its shapes (#1928) > a call that sends from or changes is read as against or updates (#1973)
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
-        symbol: argument errors name the argument and its shapes (#1928) > a call that sends from, purpose or changes is read as against, intent or updates (#1973)
+        symbol: argument errors name the argument and its shapes (#1928) > a call that sends from or changes is read as against or updates (#1973)
   metadata:
-    created_at: 2026-12-14T15:34:27.070Z
-    updated_at: 2026-12-14T15:34:27.070Z
+    created_at: 2026-12-23T14:54:53.296Z
+    updated_at: 2026-12-23T14:54:53.296Z
     version: 1
 testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-a-string-against-and-each-object-shape-are-d71405bd:
   id: 1ba041cf-1b21-4ebf-b6ed-dfcb918cf08f
@@ -5147,6 +5291,24 @@ testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-a-s
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-create-refuses-purpose-as-an-989d91b8:
+  id: 3fde8799-9767-4048-80f8-ab23683a472b
+  path: testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-create-refuses-purpose-as-an-989d91b8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: argument errors name the argument and its shapes (#1928) > changeset_create refuses purpose as an argument it doesn't take, naming intent and description, with or without either (#2510)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
+        symbol: argument errors name the argument and its shapes (#1928) > changeset_create refuses purpose as an argument it doesn't take, naming intent and description, with or without either (#2510)
+  metadata:
+    created_at: 2026-12-23T14:54:53.295Z
+    updated_at: 2026-12-23T14:54:53.295Z
+    version: 1
 testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-verify-with-an-against-of-the-wrong-494d5dc4:
   id: d29fadcc-6603-4a68-94c9-07456980dd66
   path: testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-verify-with-an-against-of-the-wrong-494d5dc4
@@ -5161,24 +5323,6 @@ testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-cha
     locations:
       - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
         symbol: argument errors name the argument and its shapes (#1928) > changeset_verify with an against of the wrong type says what it got
-  metadata:
-    created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
-    version: 1
-testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-verify-without-against-says-it-is-1ecd00b1:
-  id: d8620407-582c-4d26-9b48-4788bf643c80
-  path: testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-verify-without-against-says-it-is-1ecd00b1
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: argument errors name the argument and its shapes (#1928) > changeset_verify without against says it is required and lists the shapes
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
-        symbol: argument errors name the argument and its shapes (#1928) > changeset_verify without against says it is required and lists the shapes
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
@@ -34982,6 +35126,78 @@ testing.testcasesketch.element-type-renames-0-9-0-0-10-0-renames-elements-their-
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.elements-the-hub-rule-stopped-the-trace-for-2437-has-no-not-walked-when-the-hub-rule-cut-nothing:
+  id: 107d65cd-552f-4f3d-b23d-90ee541e3d20
+  path: testing.testcasesketch.elements-the-hub-rule-stopped-the-trace-for-2437-has-no-not-walked-when-the-hub-rule-cut-nothing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: elements the hub rule stopped the trace for (#2437) > has no notWalked when the hub rule cut nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-stored-answers.test.ts
+        symbol: elements the hub rule stopped the trace for (#2437) > has no notWalked when the hub rule cut nothing
+  metadata:
+    created_at: 2026-12-23T14:54:53.296Z
+    updated_at: 2026-12-23T14:54:53.296Z
+    version: 1
+testing.testcasesketch.elements-the-hub-rule-stopped-the-trace-for-2437-leaves-the-full-briefs-untraced-and-walk-blocked-d4f60d5b:
+  id: 903785a8-4bf7-4298-bd9f-a8100ba94447
+  path: testing.testcasesketch.elements-the-hub-rule-stopped-the-trace-for-2437-leaves-the-full-briefs-untraced-and-walk-blocked-d4f60d5b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "elements the hub rule stopped the trace for (#2437) > leaves the full brief's untraced and walk.blockedByHub as they were: one list, and the ones the hub rule cut"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-stored-answers.test.ts
+        symbol: "elements the hub rule stopped the trace for (#2437) > leaves the full brief's untraced and walk.blockedByHub as they were: one list, and the ones the hub rule cut"
+  metadata:
+    created_at: 2026-12-23T14:54:53.296Z
+    updated_at: 2026-12-23T14:54:53.296Z
+    version: 1
+testing.testcasesketch.elements-the-hub-rule-stopped-the-trace-for-2437-lists-the-element-the-walk-did-not-go-through-as-1fa88c19:
+  id: e6479ac1-81af-4c84-9387-483e9161b390
+  path: testing.testcasesketch.elements-the-hub-rule-stopped-the-trace-for-2437-lists-the-element-the-walk-did-not-go-through-as-1fa88c19
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: elements the hub rule stopped the trace for (#2437) > lists the element the walk did not go through as notWalked, and the one that traces to nothing as untraced
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-stored-answers.test.ts
+        symbol: elements the hub rule stopped the trace for (#2437) > lists the element the walk did not go through as notWalked, and the one that traces to nothing as untraced
+  metadata:
+    created_at: 2026-12-23T14:54:53.296Z
+    updated_at: 2026-12-23T14:54:53.296Z
+    version: 1
+testing.testcasesketch.elements-the-hub-rule-stopped-the-trace-for-2437-pages-not-walked-beside-untraced-under-sections-15493a26:
+  id: a2ffc0f0-4b0b-454c-9a1c-97eb1408c141
+  path: testing.testcasesketch.elements-the-hub-rule-stopped-the-trace-for-2437-pages-not-walked-beside-untraced-under-sections-15493a26
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: elements the hub rule stopped the trace for (#2437) > pages notWalked beside untraced under sections, with counts over all
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-stored-answers.test.ts
+        symbol: elements the hub rule stopped the trace for (#2437) > pages notWalked beside untraced under sections, with counts over all
+  metadata:
+    created_at: 2026-12-23T14:54:53.296Z
+    updated_at: 2026-12-23T14:54:53.296Z
+    version: 1
 testing.testcasesketch.end-to-end-pairs-the-highest-suite-version-both-judged-on-the-same-fingerprint-and-agent-model:
   id: 5e87d69f-6590-48ee-8e21-f33228ab8d70
   path: testing.testcasesketch.end-to-end-pairs-the-highest-suite-version-both-judged-on-the-same-fingerprint-and-agent-model
@@ -61270,18 +61486,18 @@ testing.testcasesketch.registered-input-schema-refuses-changeset-for-changeset-i
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: registeredInputSchema > refuses changeset for changesetId, and the other way round, even when the meant one is required
+  name: "registeredInputSchema > reads changeset as changesetId, and the other way round, for any tool (the argument vocabulary, #2171)"
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/unknown-arguments.test.ts
-        symbol: registeredInputSchema > refuses changeset for changesetId, and the other way round, even when the meant one is required
+        symbol: "registeredInputSchema > reads changeset as changesetId, and the other way round, for any tool (the argument vocabulary, #2171)"
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
-    updated_at: 2026-12-14T15:34:27.070Z
-    version: 1
+    updated_at: 2026-12-23T15:02:34.637Z
+    version: 2
 testing.testcasesketch.registration-is-allowed-in-changeset-only-mode-since-it-only-writes-a-changeset:
   id: 6b71fd35-e388-4d46-927e-cc5bd8454de0
   path: testing.testcasesketch.registration-is-allowed-in-changeset-only-mode-since-it-only-writes-a-changeset

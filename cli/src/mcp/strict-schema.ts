@@ -95,7 +95,6 @@ const CHANGES_AS_UPDATES: Synonym = {
 };
 
 const ARGUMENT_SYNONYMS: Record<string, Record<string, Synonym | typeof NOT_READ>> = {
-  changeset_create: { purpose: "intent" },
   changeset_commit: CHANGESET_TARGET,
   changeset_commit_preview: CHANGESET_TARGET,
   changeset_show: CHANGESET_TARGET,
@@ -140,6 +139,10 @@ const VERIFY_AGAINST_HINTS: Record<string, string> = {
   extracted: 'it goes inside against: {"base": true, "extracted": true}',
 };
 const ARGUMENT_HINTS: Record<string, Record<string, string>> = {
+  // A plan's purpose is not its intent (#2510): reading `purpose` as `intent` made a call that also sent `description` collide with itself.
+  changeset_create: {
+    purpose: "a plan's purpose is set when it is made, not by the caller; the change's intent goes in intent (or description), one of them",
+  },
   changeset_verify: {
     ...VERIFY_AGAINST_HINTS,
     code: 'it is a form of against: pass against: {"code": true} to read the plan against the code graph, with no as-built changeset',

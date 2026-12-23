@@ -215,7 +215,7 @@ const briefInputSchema = {
         "[\"changes\"] is the build view: each changed element with its name, description, attributes, changed fields " +
         "(before and after), files and connections as `predicate → id` lines. [\"intent\"]: counts, the untraced ids " +
         "(every untraced element counted per type beside a page of them), the unanchored, the noCatalogRoute ids, " +
-        "the walk's maxHops and hubThreshold with how many elements the hub rule leaves untraced, and with traced: " +
+        "the walk's maxHops and hubThreshold with how many elements the hub rule stopped (notWalked lists them, apart from untraced), and with traced: " +
         "true the traced, each with what it traces to. [\"gaps\"]: one line per gap. [\"summary\"] or [\"byLayer\"]: " +
         "the counts alone. [\"drift\"]: the drift, its base-change lists paged with the answer's other lists (named " +
         "once: the changeset section then leaves it out). " +
@@ -312,7 +312,7 @@ const briefInputSchema = {
     .optional()
     .describe(
       `The intent trace does not walk through an element with more relationships than this (default ${DEFAULT_HUB_THRESHOLD}). ` +
-        "intent.walk names the value used and how many elements it leaves untraced that a larger one would trace."
+        "intent.walk names the value used and how many elements it stops that a larger one would trace (listed apart as notWalked, not as untraced)."
     ),
   maxHops: z
     .number()
@@ -527,7 +527,9 @@ export const changesetBriefTool: McpToolDefinition<typeof briefInputSchema> = {
     "included), and an element whose type the catalog gives " +
     "no relationship to those layers is counted apart (noCatalogRoute), not as untraced. The trace walks maxHops " +
     `hops (default ${INTENT_TRACE_DEPTH}) and not through an element with more than hubThreshold relationships (default ${DEFAULT_HUB_THRESHOLD}): ` +
-    "intent.walk names both and counts the elements that rule leaves untraced; drift since " +
+    "intent.walk names both, and the elements that rule stopped (they would trace if hubs were walked through) are listed apart as notWalked, " +
+    "not as untraced, in the compact and sections answers (detail full keeps them in its one untraced list, and walk.blockedByHub says which): they are for you to check, or to trace with a larger hubThreshold; netZero, when the plan stages an add and a delete of one " +
+    "element (the two cancel, so it is in no count; changeset_unstage takes the pair out); drift since " +
     "the changeset was created; unwired connections (catalog connections an added or updated element has no " +
     "relationship for) counted per layer, only the links an element of its type is expected to have (required, high-strength, or carried by existing elements of the type), with the optional catalog triples and the pre-existing ones of updated elements counted apart; the files of the changed elements; open review annotations; and each " +
     "changed element with its type, operation and connections as `predicate → id` lines (for a plan of more " +

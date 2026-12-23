@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798037600196-w81a6ui2x",
+  "changesetName": "extract-cb39fb2..6eee528",
+  "gitHead": "6eee5289628af43419ceae553184b2d2702ea31a",
+  "since": "cb39fb22",
+  "base": "cb39fb22612f1bbbecd3872007e7b4eb36e03f43",
+  "layers": null,
+  "writtenAt": "2026-12-23T14:54:32.105Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-keeps-an-id-verify-did-not-compare-in-unknown-ids-beside-the-d9b9069f",
+      "file": "cli/tests/unit/core/changeset-verify-scope.test.ts",
+      "symbol": "a confirmed id that needs no copy (#2489) > keeps an id verify did not compare in unknownIds, beside the ones that need no copy",
+      "name": "a confirmed id that needs no copy (#2489) > keeps an id verify did not compare in unknownIds, beside the ones that need no copy",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify-matched-with-nothing-to-copy-under-8564d0d8",
+      "file": "cli/tests/unit/core/changeset-verify-scope.test.ts",
+      "symbol": "a confirmed id that needs no copy (#2489) > names an id verify matched, with nothing to copy, under alreadyPresent with the reason, not under unknownIds",
+      "name": "a confirmed id that needs no copy (#2489) > names an id verify matched, with nothing to copy, under alreadyPresent with the reason, not under unknownIds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.adoption-result-counts-and-lists-an-id-that-needed-no-copy-under-already-present-and-none-under-8e81d90d",
+      "file": "cli/tests/unit/mcp/adoption-result.test.ts",
+      "symbol": "adoptionResult > counts and lists an id that needed no copy under alreadyPresent, and none under unknownIds (#2489)",
+      "name": "adoptionResult > counts and lists an id that needed no copy under alreadyPresent, and none under unknownIds (#2489)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-create-refuses-purpose-as-an-989d91b8",
+      "file": "cli/tests/unit/mcp/changeset-argument-errors.test.ts",
+      "symbol": "argument errors name the argument and its shapes (#1928) > changeset_create refuses purpose as an argument it doesn't take, naming intent and description, with or without either (#2510)",
+      "name": "argument errors name the argument and its shapes (#1928) > changeset_create refuses purpose as an argument it doesn't take, naming intent and description, with or without either (#2510)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-staged-add-and-delete-of-one-element-2278-names-it-in-the-full-brief-and-in-a-sections-answers-f6f5902a",
+      "file": "cli/tests/unit/mcp/changeset-brief-stored-answers.test.ts",
+      "symbol": "a staged add and delete of one element (#2278) > names it in the full brief, and in a sections answer's header",
+      "name": "a staged add and delete of one element (#2278) > names it in the full brief, and in a sections answer's header",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-staged-add-and-delete-of-one-element-2278-names-the-pair-in-the-compact-brief-which-counts-the-8c944062",
+      "file": "cli/tests/unit/mcp/changeset-brief-stored-answers.test.ts",
+      "symbol": "a staged add and delete of one element (#2278) > names the pair in the compact brief, which counts the element as neither added nor deleted",
+      "name": "a staged add and delete of one element (#2278) > names the pair in the compact brief, which counts the element as neither added nor deleted",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-staged-add-and-delete-of-one-element-2278-says-nothing-when-no-element-is-both-added-and-deleted",
+      "file": "cli/tests/unit/mcp/changeset-brief-stored-answers.test.ts",
+      "symbol": "a staged add and delete of one element (#2278) > says nothing when no element is both added and deleted",
+      "name": "a staged add and delete of one element (#2278) > says nothing when no element is both added and deleted",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.elements-the-hub-rule-stopped-the-trace-for-2437-has-no-not-walked-when-the-hub-rule-cut-nothing",
+      "file": "cli/tests/unit/mcp/changeset-brief-stored-answers.test.ts",
+      "symbol": "elements the hub rule stopped the trace for (#2437) > has no notWalked when the hub rule cut nothing",
+      "name": "elements the hub rule stopped the trace for (#2437) > has no notWalked when the hub rule cut nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.elements-the-hub-rule-stopped-the-trace-for-2437-leaves-the-full-briefs-untraced-and-walk-blocked-d4f60d5b",
+      "file": "cli/tests/unit/mcp/changeset-brief-stored-answers.test.ts",
+      "symbol": "elements the hub rule stopped the trace for (#2437) > leaves the full brief's untraced and walk.blockedByHub as they were: one list, and the ones the hub rule cut",
+      "name": "elements the hub rule stopped the trace for (#2437) > leaves the full brief's untraced and walk.blockedByHub as they were: one list, and the ones the hub rule cut",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.elements-the-hub-rule-stopped-the-trace-for-2437-lists-the-element-the-walk-did-not-go-through-as-1fa88c19",
+      "file": "cli/tests/unit/mcp/changeset-brief-stored-answers.test.ts",
+      "symbol": "elements the hub rule stopped the trace for (#2437) > lists the element the walk did not go through as notWalked, and the one that traces to nothing as untraced",
+      "name": "elements the hub rule stopped the trace for (#2437) > lists the element the walk did not go through as notWalked, and the one that traces to nothing as untraced",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.elements-the-hub-rule-stopped-the-trace-for-2437-pages-not-walked-beside-untraced-under-sections-15493a26",
+      "file": "cli/tests/unit/mcp/changeset-brief-stored-answers.test.ts",
+      "symbol": "elements the hub rule stopped the trace for (#2437) > pages notWalked beside untraced under sections, with counts over all",
+      "name": "elements the hub rule stopped the trace for (#2437) > pages notWalked beside untraced under sections, with counts over all",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.compact-net-zero",
+      "file": "cli/src/core/changeset-brief-compact.ts",
+      "symbol": "compactNetZero",
+      "name": "Compact Net Zero",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.split-untraced",
+      "file": "cli/src/core/changeset-brief-compact.ts",
+      "symbol": "splitUntraced",
+      "name": "Split Untraced",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.changeset-graph-net-zero-elements",
+      "file": "cli/src/core/changeset-graph.ts",
+      "symbol": "ChangesetGraph.netZeroElements",
+      "name": "ChangesetGraph Net Zero Elements",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.needs-no-copy",
+      "file": "cli/src/core/source-reference-adoption.ts",
+      "symbol": "needsNoCopy",
+      "name": "Needs No Copy",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.net-zero-elements",
+      "file": "cli/src/core/changeset-brief-compact.ts",
+      "symbol": "NetZeroElements",
+      "name": "Net Zero Elements",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-a-call-that-sends-from-or-changes-is-read-as-b6818113",
+      "file": "cli/tests/unit/mcp/changeset-argument-errors.test.ts",
+      "symbol": "argument errors name the argument and its shapes (#1928) > a call that sends from or changes is read as against or updates (#1973)",
+      "name": "argument errors name the argument and its shapes (#1928) > a call that sends from or changes is read as against or updates (#1973)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-a-call-that-sends-from-purpose-or-changes-is-08dd9b30",
+    "testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-verify-without-against-says-it-is-1ecd00b1"
+  ],
+  "suggestedLinks": [
+    "application.applicationcomponent.changeset-graph::assigned-to::application.applicationfunction.changeset-graph-net-zero-elements",
+    "application.applicationfunction.adopt-verified-source-references::depends-on::application.applicationfunction.needs-no-copy",
+    "application.applicationfunction.brief-sections::depends-on::application.applicationfunction.compact-net-zero",
+    "application.applicationfunction.brief-sections::depends-on::application.applicationfunction.split-untraced",
+    "application.applicationfunction.build-brief::depends-on::application.applicationfunction.changeset-graph-net-zero-elements",
+    "application.applicationfunction.compact-brief::depends-on::application.applicationfunction.compact-net-zero",
+    "application.applicationfunction.compact-intent::depends-on::application.applicationfunction.split-untraced",
+    "application.applicationfunction.compact-net-zero::accesses::data-model.objectschema.changeset-brief",
+    "application.applicationfunction.compact-net-zero::accesses::data-model.objectschema.net-zero-elements",
+    "application.applicationfunction.needs-no-copy::accesses::data-model.objectschema.changeset-verify-verify-report",
+    "application.applicationfunction.split-untraced::accesses::data-model.objectschema.changeset-brief",
+    "testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-keeps-an-id-verify-did-not-compare-in-unknown-ids-beside-the-d9b9069f::tests::application.applicationfunction.adopt-verified-source-references",
+    "testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify-matched-with-nothing-to-copy-under-8564d0d8::tests::application.applicationfunction.adopt-verified-source-references"
+  ],
+  "suggestedDeletes": []
+}

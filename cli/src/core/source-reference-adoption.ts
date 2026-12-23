@@ -336,6 +336,18 @@ export async function adoptConfirmedReferences(
 }
 
 /**
+ * Whether verify matched a confirmed id's planned element exactly (or compared only fields extraction doesn't
+ * write) and the as-built side has nothing the plan lacks: the id is known and fine, so it is not an unknown id
+ * (#2489). A probable match stays out: whether it is the element is for the agent to confirm, and the plan may
+ * have no source reference at all (`explainUnknownId` says what to do).
+ */
+export function needsNoCopy(id: string, elements: VerifyReport["elements"] | undefined): boolean {
+  if (!elements) return false;
+  if ([...elements.matched, ...elements.divergent].some((m) => m.planned === id && m.match === "exact")) return true;
+  return elements.unverifiable.some((u) => u.planned === id && u.op === "update");
+}
+
+/**
  * Why a confirmed id names none of the listed references: what verify found for that planned element,
  * and what to do. changeset_adopt_source_references takes a match only when verify lists it in
  * sourceReferences.missing: a match whose as-built element names a file and symbol the plan lacks.
@@ -366,14 +378,17 @@ export interface VerifiedAdoptionReport {
   skipped?: AdoptionResult["skipped"];
   /** The listed references still not on the plan. */
   missing?: SourceReferenceGap[];
-  /** Confirmed ids that name no listed reference: nothing to confirm for them. */
+  /** Confirmed ids that verify did not compare at all: nothing to confirm for them. An id that needs no copy is in `alreadyPresent`. */
   unknownIds?: string[];
   /** Why each of unknownIds is not taken, and what to do instead (#1253). */
   unknownIdReasons?: Array<{ id: string; reason: string }>;
   /** The references the caller confirmed in the code, staged onto planned elements with no as-built match. */
   confirmed?: ConfirmedAdoptionResult["confirmed"];
-  /** Locations from references the element already named: nothing was written for them. */
-  alreadyPresent?: ConfirmedAdoptionResult["alreadyPresent"];
+  /**
+   * What needed no write: locations from references the element already named (`location`), and confirmed ids
+   * whose matched element has nothing the plan lacks (`reason`, #2489). The id is known and fine, not unknown.
+   */
+  alreadyPresent?: Array<ConfirmedAdoptionResult["alreadyPresent"][number] | { planned: string; reason: string }>;
   /** What was written (#1324): references copied from the as-built side, and locations set from references. */
   written: { copied: number; fromReferences: number; elementsFromReferences: number };
   /**
@@ -423,7 +438,7 @@ export async function adoptVerifiedSourceReferences(
   // An as-built record read at an older commit than the branch has: which of the files it names changed since (#2275).
   const behind =
     asBuilt?.id && gaps.length > 0 ? await extractionRecordBehind(model.rootPath, model.codebaseRoot, { id: asBuilt.id, name: asBuilt.name }) : null;
-  const { adopted, skipped, unknownIds } = await adoptSourceReferences(model, manager, planned, gaps, {
+  const { adopted, skipped, unknownIds: notListed } = await adoptSourceReferences(model, manager, planned, gaps, {
     confirmed: inputs.confirmed,
     ...(behind?.headMoved
       ? { changedSinceRead: { commit: behind.read.gitHead, files: (files: string[]) => filesChangedSince(model.codebaseRoot, behind.read.gitHead, files) } }
@@ -438,6 +453,14 @@ export async function adoptVerifiedSourceReferences(
     copyable: new Set(gaps.filter((g) => !g.builtByAgent).map((g) => g.planned)),
   });
   const allSkipped = [...skipped, ...own.skipped];
+  // A confirmed id verify matched with nothing to copy is known and fine: said under alreadyPresent, not as an id that names nothing (#2489).
+  const notListedIds = notListed ?? [];
+  const noCopy = notListedIds.filter((id) => needsNoCopy(id, report.elements));
+  const unknownIds = notListedIds.filter((id) => !noCopy.includes(id));
+  const alreadyPresent: NonNullable<VerifiedAdoptionReport["alreadyPresent"]> = [
+    ...own.alreadyPresent,
+    ...noCopy.map((planned) => ({ planned, reason: explainUnknownId(planned, report.elements) })),
+  ];
   // Planned adds that have no source reference anywhere, less the ones this call just set.
   const setNow = new Set(own.confirmed.map((c) => c.planned));
   const noReference = (report.sourceReferences?.unreferenced ?? []).map((u) => u.planned).filter((id) => !setNow.has(id));
@@ -463,18 +486,19 @@ export async function adoptVerifiedSourceReferences(
     parts.push("Nothing was written.");
   }
   if (own.alreadyPresent.length > 0) parts.push(`${own.alreadyPresent.length} location(s) from references were already on the plan (alreadyPresent).`);
+  if (noCopy.length > 0) parts.push(`${noCopy.length} confirmed id(s) needed no copy (alreadyPresent says why): ${noCopy.join(", ")}.`);
   if (left.length > 0) parts.push(`${left.length} listed reference(s) were not copied (skipped says why).`);
   if (own.skipped.length > 0) parts.push(`${own.skipped.length} of references were not set (skipped says why).`);
   return {
     plannedChangeset: { id: planned.id, name: planned.name },
     adopted,
     written,
-    ...(own.alreadyPresent.length > 0 ? { alreadyPresent: own.alreadyPresent } : {}),
+    ...(alreadyPresent.length > 0 ? { alreadyPresent } : {}),
     ...(own.confirmed.length > 0 ? { confirmed: own.confirmed } : {}),
     ...(noReference.length > 0 ? { unreferenced: { count: noReference.length, ids: noReference } } : {}),
     ...(allSkipped.length > 0 ? { skipped: allSkipped } : {}),
     ...(left.length > 0 ? { missing: left } : {}),
-    ...(unknownIds && unknownIds.length > 0
+    ...(unknownIds.length > 0
       ? { unknownIds, unknownIdReasons: unknownIds.map((id) => ({ id, reason: explainUnknownId(id, report.elements) })) }
       : {}),
     next: `${parts.join(" ")}${unreferencedText}`,

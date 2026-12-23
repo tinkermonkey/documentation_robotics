@@ -409,7 +409,7 @@ application.applicationfunction.adopt-verified-source-references:
   type: applicationfunction
   layer_id: application
   name: adoptVerifiedSourceReferences
-  description: Copy onto the plan the source references a verify report lists in `sourceReferences.missing`
+  description: Copy onto the plan the source references a verify report lists in `sourceReferences.missing`. A confirmed id that names an element verify matched, with nothing to copy (the plan already names every location, or the match names none the plan lacks), is reported under alreadyPresent with the reason, not under unknownIds, which holds only ids verify did not compare (#2489).
   source_reference:
     provenance: extracted
     locations:
@@ -417,8 +417,8 @@ application.applicationfunction.adopt-verified-source-references:
         symbol: adoptVerifiedSourceReferences
   metadata:
     created_at: 2026-11-20T15:04:44.846Z
-    updated_at: 2026-11-20T15:04:44.846Z
-    version: 1
+    updated_at: 2026-12-23T14:55:34.414Z
+    version: 2
 application.applicationfunction.adoption-result:
   id: c089a063-612d-4f6e-a6a1-b9d3b699b601
   path: application.applicationfunction.adoption-result
@@ -5308,6 +5308,23 @@ application.applicationfunction.changeset-graph-neighbors:
     created_at: 2026-11-20T15:07:07.582Z
     updated_at: 2026-11-20T15:07:07.582Z
     version: 1
+application.applicationfunction.changeset-graph-net-zero-elements:
+  id: 4c8a0015-f2e3-474c-855f-43eab3bc7479
+  path: application.applicationfunction.changeset-graph-net-zero-elements
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ChangesetGraph Net Zero Elements
+  description: "Elements the changeset itself stages both an add and a delete of, with nothing left of them (#2278): the two cancel, so the projection holds no trace of the element and no count includes it. A pair a changeset it depends on staged is that changeset's, and is not listed."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-graph.ts
+        symbol: ChangesetGraph.netZeroElements
+  metadata:
+    created_at: 2026-12-23T14:54:53.296Z
+    updated_at: 2026-12-23T15:02:34.637Z
+    version: 2
 application.applicationfunction.changeset-graph-relationships:
   id: 85782ae5-93e7-44a0-b21e-79454b784ae2
   path: application.applicationfunction.changeset-graph-relationships
@@ -7863,7 +7880,7 @@ application.applicationfunction.compact-intent:
   type: applicationfunction
   layer_id: application
   name: compactIntent
-  description: "The intent section's compact form: counts always, the untraced and unanchored elements listed (per type with the first ids when the list is long), traced elements as lines only when there are few, elements whose type has no catalog route to intent counted apart, and a note when nothing was traced because every change is an intent element."
+  description: "The intent section's compact form: counts always, the untraced and unanchored elements listed (per type with the first ids when the list is long), traced as counts. An element the hub rule left untraced that would trace once hubs are walked through is listed apart as notWalked (counts.notWalked), not as untraced: the walk did not go through the hub, so the element is for the agent to check, not known untraced (#2437)."
   source_reference:
     provenance: extracted
     locations:
@@ -7871,8 +7888,8 @@ application.applicationfunction.compact-intent:
         symbol: compactIntent
   metadata:
     created_at: 2026-11-20T16:31:14.121Z
-    updated_at: 2026-11-20T16:31:14.121Z
-    version: 1
+    updated_at: 2026-12-23T14:55:34.414Z
+    version: 2
 application.applicationfunction.compact-json:
   id: 412b4d8a-d6ac-444e-9833-b55489669396
   path: application.applicationfunction.compact-json
@@ -7889,6 +7906,23 @@ application.applicationfunction.compact-json:
   metadata:
     created_at: 2026-11-20T15:07:06.100Z
     updated_at: 2026-11-20T15:07:06.100Z
+    version: 1
+application.applicationfunction.compact-net-zero:
+  id: e4d67cf3-0c08-4f41-b293-6633ce61b6a7
+  path: application.applicationfunction.compact-net-zero
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Compact Net Zero
+  description: "The brief's net-zero elements as the compact answers show them: counted, with the first `limit` ids; undefined when there are none."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-brief-compact.ts
+        symbol: compactNetZero
+  metadata:
+    created_at: 2026-12-23T14:54:53.296Z
+    updated_at: 2026-12-23T14:54:53.296Z
     version: 1
 application.applicationfunction.compact-run:
   id: 144ba5fb-6f81-417c-8904-4390b6ec2623
@@ -15263,7 +15297,7 @@ application.applicationfunction.format-adoption-report:
   type: applicationfunction
   layer_id: application
   name: formatAdoptionReport
-  description: Human-readable rendering of what `--adopt-source-references` copied onto the plan.
+  description: Human-readable rendering of what `--adopt-source-references` copied onto the plan, with a "Needed no copy" section for the confirmed ids verify matched exactly that had nothing to copy (#2489).
   source_reference:
     provenance: extracted
     locations:
@@ -15271,8 +15305,8 @@ application.applicationfunction.format-adoption-report:
         symbol: formatAdoptionReport
   metadata:
     created_at: 2026-11-20T15:06:32.643Z
-    updated_at: 2026-11-20T15:06:32.643Z
-    version: 1
+    updated_at: 2026-12-23T15:02:34.637Z
+    version: 2
 application.applicationfunction.format-audit-report:
   id: 8fce947c-d0d0-4299-b329-b86bdf247491
   path: application.applicationfunction.format-audit-report
@@ -23268,6 +23302,23 @@ application.applicationfunction.needs-attributes-card:
     created_at: 2026-11-20T15:04:45.123Z
     updated_at: 2026-11-20T15:04:45.123Z
     version: 1
+application.applicationfunction.needs-no-copy:
+  id: 71a4bb1b-7af5-4124-8d49-f997ce1bc293
+  path: application.applicationfunction.needs-no-copy
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Needs No Copy
+  description: "Whether verify matched a confirmed id's planned element exactly (or compared only fields extraction doesn't write) and the as-built side has nothing the plan lacks: the id is known and fine, so it is not an unknown id (#2489). A probable match stays out: whether it is the element is for the agent to confirm, and the plan may have no source reference at all (`explainUnknownId` says what to do)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/source-reference-adoption.ts
+        symbol: needsNoCopy
+  metadata:
+    created_at: 2026-12-23T14:54:53.296Z
+    updated_at: 2026-12-23T15:02:34.637Z
+    version: 2
 application.applicationfunction.needs-spec-reference-install:
   id: e34af950-61d6-4265-8390-d42ef3bfc804
   path: application.applicationfunction.needs-spec-reference-install
@@ -24067,7 +24118,7 @@ application.applicationfunction.normalize-tool-arguments:
   type: applicationfunction
   layer_id: application
   name: normalizeToolArguments
-  description: "Reads a tool call's arguments before they are validated: a top-level null (and a null on a key of an item in a top-level list) is absent, a name the tool does not take but ARGUMENT_SYNONYMS maps to one it does (name for changeset, path for id, changes for updates, ids for elementId, type for otherType) is read as that canonical argument, never when the call also sends the canonical one, and a key HOISTED_FROM_OBJECT names inside an object argument (codebase_extract view: limit, pageSize, page) is read as the tool's own top-level argument, unless that is also sent (#2028). Returns the arguments and a note per synonym or hoist read, so the result can say which name was meant. Nothing is renamed: the canonical names are the only ones the tools list."
+  description: "Reads a tool call's arguments before they are validated: a top-level null (and a null on a key of an item in a top-level list) is absent, a name the tool does not take is read as the argument it means when the tool or the argument vocabulary says so, and a note records each. A name that means something else on the tool is not read as an argument that looks like it: changeset_create's purpose is not its intent (#2510), so it is refused as an unknown argument that names intent and description."
   source_reference:
     provenance: extracted
     locations:
@@ -24075,8 +24126,8 @@ application.applicationfunction.normalize-tool-arguments:
         symbol: normalizeToolArguments
   metadata:
     created_at: 2026-12-13T15:34:03.780Z
-    updated_at: 2026-12-13T15:34:03.780Z
-    version: 1
+    updated_at: 2026-12-23T14:55:34.414Z
+    version: 2
 application.applicationfunction.normalize-trace-path:
   id: 73e80ae8-227c-4473-9bfa-81d84fa2d9e9
   path: application.applicationfunction.normalize-trace-path
@@ -35220,6 +35271,23 @@ application.applicationfunction.split-shell-line:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.split-untraced:
+  id: eb6ecaf5-6cf2-4859-b90f-072007524556
+  path: application.applicationfunction.split-untraced
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Split Untraced
+  description: "The brief's untraced ids split by what the hub rule did: `untraced` is the ones the trace found nothing for, `notWalked` the ones it did not walk far enough for (#2437). The `walk.blockedByHub` list says which."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-brief-compact.ts
+        symbol: splitUntraced
+  metadata:
+    created_at: 2026-12-23T14:54:53.296Z
+    updated_at: 2026-12-23T14:54:53.296Z
     version: 1
 application.applicationfunction.split-verify-layers:
   id: 50ec4c82-b005-4a31-9652-61d32abd6ea2

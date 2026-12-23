@@ -161,8 +161,8 @@ export interface CompactChange {
   /** The element's description, cut at 160 characters. */
   description?: string;
   /**
-   * The files its source reference names: where the build edits. A file's name alone when no other
-   * touched file has it; `codeTouched` has the path.
+   * The files its source reference names: where the build edits, as the stored repo-relative paths
+   * (`model_show` and `changes.yaml` have the same), never a shortened name (#2231).
    */
   sourceFiles?: string[];
   /** Updates: the fields that change. */
@@ -256,6 +256,8 @@ export interface CompactBrief {
   /** `status source --predicate--> target` for relationships between unchanged elements. */
   relationshipChanges: string[];
   alreadyInBase?: ChangesetBrief["alreadyInBase"];
+  /** Elements the plan stages an add and a delete of (#2278): in no count; set only when there are some. */
+  netZero?: NetZeroElements;
   /** Files of the changed elements, with how many changed elements each has. */
   codeTouched: string[];
   /** Files that hold only existing elements next to the change: the build must not break them. */
@@ -393,6 +395,23 @@ export interface IdsByType {
   count: number;
 }
 
+/** The elements a plan stages both an add and a delete of: the two cancel (#2278). */
+export interface NetZeroElements {
+  count: number;
+  ids: string[];
+  note: string;
+}
+
+const NET_ZERO_NOTE =
+  "The plan stages an add and a delete of each of these: the two cancel, so none is in a count above and the build has nothing to do for it. " +
+  "changeset_unstage with the element's id takes the pair out of the plan.";
+
+/** The brief's net-zero elements as the compact answers show them: counted, with the first `limit` ids; undefined when there are none. */
+function compactNetZero(brief: ChangesetBrief, limit: number): NetZeroElements | undefined {
+  const ids = brief.netZero ?? [];
+  return ids.length > 0 ? { count: ids.length, ids: ids.slice(0, limit), note: NET_ZERO_NOTE } : undefined;
+}
+
 /**
  * The intent section as the compact brief and `sections` return it. What an agent acts on is
  * listed (the untraced and the unanchored); what it does not is counted (the traced, unless asked
@@ -401,14 +420,17 @@ export interface IdsByType {
  */
 export interface CompactIntent {
   /** How many changed elements each group holds, listed or not. */
-  counts: { traced: number; untraced: number; unanchored?: number; noCatalogRoute?: number };
+  counts: { traced: number; untraced: number; unanchored?: number; noCatalogRoute?: number; notWalked?: number };
   /**
    * Traced elements. Default brief: the first `limit` ids. Under `sections`: only with
    * `traced: true`, as `element → intent element` lines (`through <whole>` when it traces through
    * the whole that composes it, `anchored by <id>` when the intent element is one the changeset adds).
    */
   traced?: string[];
-  /** Untraced ids: the first `limit` in the default brief, a page under `sections`. `counts.untraced` is how many there are. */
+  /**
+   * Untraced ids: the first `limit` in the default brief, a page under `sections`. `counts.untraced` is how many there are.
+   * Not the ones the hub rule cut off (`notWalked`).
+   */
   untraced: string[];
   /** When `untraced` is not the whole list: every untraced element counted per `layer.type`, largest first. */
   untracedByType?: IdsByType[];
@@ -421,6 +443,13 @@ export interface CompactIntent {
    * `untraced`: per type, with their ids (a page of them, like `untraced`).
    */
   noCatalogRoute?: { byType: Record<string, number>; ids: string[]; note: string };
+  /**
+   * Elements the hub rule stopped the trace for (#2437): the walk did not go through a hub, and
+   * would reach intent within `maxHops` if it did, by a route the trace allows. Not known untraced,
+   * so counted apart from `untraced` and left for the agent to check: a larger `hubThreshold` traces
+   * them. Per type, with their ids (a page of them, like `untraced`).
+   */
+  notWalked?: { byType: Record<string, number>; ids: string[]; note: string };
   /**
    * The two numbers that bound the trace. `blockedByHub` is how many of the elements above do reach
    * intent within `maxHops` once hubs are walked through: not traced under the rule, and traced
@@ -436,6 +465,20 @@ export interface CompactIntent {
 const NO_CATALOG_ROUTE_NOTE =
   "The catalog gives these types no relationship to a motivation, business or product type, so they trace only " +
   "through a neighbour: the element that composes, uses or realizes them. They are not counted as untraced.";
+
+const NOT_WALKED_NOTE =
+  "The hub rule stopped the trace: each of these would reach a motivation, business or product element within the same hops if the walk went through " +
+  "the hubs (elements with many relationships) on its way, by a route the trace allows. They are not known to be untraced: check them, or pass a larger hubThreshold to trace them.";
+
+/**
+ * The brief's untraced ids split by what the hub rule did: `untraced` is the ones the trace found nothing for,
+ * `notWalked` the ones it did not walk far enough for (#2437). The `walk.blockedByHub` list says which.
+ */
+export function splitUntraced(intent: ChangesetBrief["intent"]): { untraced: string[]; notWalked: string[] } {
+  const blocked = new Set(intent.walk.blockedByHub);
+  if (blocked.size === 0) return { untraced: intent.untraced, notWalked: [] };
+  return { untraced: intent.untraced.filter((id) => !blocked.has(id)), notWalked: intent.untraced.filter((id) => blocked.has(id)) };
+}
 
 /** Ids counted per `layer.type`, largest type first. */
 function idsByType(ids: string[]): IdsByType[] {
@@ -476,7 +519,11 @@ export function compactIntent(
   const byIntent: Record<string, number> = {};
   for (const u of unanchored) byIntent[u.tracesTo] = (byIntent[u.tracesTo] ?? 0) + 1;
 
-  const untraced = cutOf(intent.untraced);
+  const split = splitUntraced(intent);
+  const untraced = cutOf(split.untraced);
+  const notWalked = cutOf(split.notWalked);
+  const notWalkedByType: Record<string, number> = {};
+  for (const id of split.notWalked) notWalkedByType[typeOfId(id)] = (notWalkedByType[typeOfId(id)] ?? 0) + 1;
   const unanchoredShown = cutOf(unanchored);
   const noRouteShown = cutOf(noRoute);
   const tracedShown = page ? (page.traced ? cutOf(intent.traced) : undefined) : cutOf(intent.traced);
@@ -489,7 +536,8 @@ export function compactIntent(
     const part = (shown: number, total: number, what: string) => {
       if (shown < total) short.push(`${shown} of ${total} ${what}`);
     };
-    part(untraced.length, intent.untraced.length, "untraced");
+    part(untraced.length, split.untraced.length, "untraced");
+    part(notWalked.length, split.notWalked.length, "notWalked");
     part(unanchoredShown.length, unanchored.length, "unanchored");
     part(noRouteShown.length, noRoute.length, "noCatalogRoute");
     part(tracedShown?.length ?? 0, intent.traced.length, "traced");
@@ -498,17 +546,19 @@ export function compactIntent(
   return {
     counts: {
       traced: intent.traced.length,
-      untraced: intent.untraced.length,
+      untraced: split.untraced.length,
+      ...(split.notWalked.length > 0 ? { notWalked: split.notWalked.length } : {}),
       ...(unanchored.length > 0 ? { unanchored: unanchored.length } : {}),
       ...(noRoute.length > 0 ? { noCatalogRoute: noRoute.length } : {}),
     },
     ...(tracedShown && intent.traced.length > 0 ? { traced: lines ? tracedShown.map(tracedLine) : tracedShown.map((t) => t.element) } : {}),
     untraced,
     // The ids are in `untraced` (its first entries, or a page): beside it, every one counted per type.
-    ...(untraced.length < intent.untraced.length ? { untracedByType: idsByType(intent.untraced) } : {}),
+    ...(untraced.length < split.untraced.length ? { untracedByType: idsByType(split.untraced) } : {}),
     ...(unanchored.length > 0 ? { unanchored: unanchoredShown.map((u) => `${u.element} → ${u.tracesTo}`) } : {}),
     ...(unanchoredShown.length < unanchored.length ? { unanchoredByIntent: byIntent } : {}),
     ...(noRoute.length > 0 ? { noCatalogRoute: { byType, ids: noRouteShown, note: NO_CATALOG_ROUTE_NOTE } } : {}),
+    ...(split.notWalked.length > 0 ? { notWalked: { byType: notWalkedByType, ids: notWalked, note: NOT_WALKED_NOTE } } : {}),
     walk: {
       maxHops: intent.walk.maxHops,
       hubThreshold: intent.walk.hubThreshold,
@@ -518,7 +568,8 @@ export function compactIntent(
             note:
               `The trace walks ${intent.walk.maxHops} hops and does not go through an element with more than ` +
               `${intent.walk.hubThreshold} relationships. ${blocked} of the elements that do not trace would, within ` +
-              "the same hops and by a route the trace allows, if it did: a larger hubThreshold traces them.",
+              "the same hops and by a route the trace allows, if it did: a larger hubThreshold traces them" +
+              (split.notWalked.length > 0 ? " (notWalked lists the ones that are not counted as untraced)." : "."),
           }
         : {}),
     },
@@ -683,16 +734,11 @@ function compactChanges(
   const filesOf = new Map<string, string[]>();
   const files = new Map<string, number>();
   const neighborFiles: string[] = [];
-  // Per element, a file's name stands for its path when no other touched file has that name.
-  const baseName = (file: string) => file.slice(file.lastIndexOf("/") + 1);
-  const nameCount = new Map<string, number>();
-  for (const { file } of brief.codeTouched) nameCount.set(baseName(file), (nameCount.get(baseName(file)) ?? 0) + 1);
-  const shortName = (file: string) => (nameCount.get(baseName(file)) === 1 ? baseName(file) : file);
   for (const { file, elements } of brief.codeTouched) {
     const changed = elements.filter((e) => e.role === "changed");
     if (changed.length === 0) neighborFiles.push(file);
     else files.set(file, changed.length);
-    for (const e of changed) filesOf.set(e.id, [...(filesOf.get(e.id) ?? []), shortName(file)]);
+    for (const e of changed) filesOf.set(e.id, [...(filesOf.get(e.id) ?? []), file]);
   }
 
   const changes: CompactChange[] = [];
@@ -844,6 +890,8 @@ export function compactBrief(
     // Short, and commit skips them: listed whenever there are any.
     out.alreadyInBase = brief.alreadyInBase;
   }
+  const netZero = compactNetZero(brief, limit);
+  if (netZero) out.netZero = netZero;
   if (options.delta) out.delta = compactDelta(options.delta, { limit });
   return out;
 }
@@ -962,6 +1010,8 @@ export interface SectionsBrief {
    */
   changeset: { id: string; name: string; status: string; description?: string; drift?: BriefDrift | CompactDrift };
   summary: ChangesetBrief["summary"];
+  /** Elements the plan stages an add and a delete of (#2278): in no count, named in every answer that has any. */
+  netZero?: NetZeroElements;
   /** With `summary` or `byLayer`: changed elements per layer, in layer order (the filter's, when one is given). */
   byLayer?: CompactBrief["byLayer"];
   reach?: ChangesetBrief["reach"];
@@ -1167,12 +1217,14 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
     return (ids?.has(id) ?? false) || (byKind?.keeps(id) ?? false);
   };
   const full = !!options.full;
+  const netZeroHeader = compactNetZero(brief, LIST_LIMIT);
   const out: SectionsBrief = {
     detail: full ? "full" : "compact",
     revision: brief.revision,
     revisionToken: brief.revisionToken,
     changeset: headerOf(brief),
     summary: brief.summary,
+    ...(netZeroHeader ? { netZero: netZeroHeader } : {}),
     sections: names,
     ...(filter
       ? {
@@ -1427,9 +1479,11 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
           out.intent = intent;
           break;
         }
-        // Three lists, or four with the traced: each the same page; the counts beside them are of all.
+        // The untraced, the ones the hub rule did not walk (notWalked), the unanchored and the noCatalogRoute ids, and the traced with `traced`: each the same page; the counts beside them are of all.
         const part = (key: string, total: number) => lists.push({ key: `intent.${key}`, section: name, total });
-        part("untraced", intent.untraced.length);
+        const split = splitUntraced(intent);
+        part("untraced", split.untraced.length);
+        if (split.notWalked.length) part("notWalked", split.notWalked.length);
         if (intent.unanchored?.length) part("unanchored", intent.unanchored.length);
         if (intent.noCatalogRoute?.length) part("noCatalogRoute", intent.noCatalogRoute.length);
         if (options.traced) part("traced", intent.traced.length);

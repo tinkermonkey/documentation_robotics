@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798038099898-s2v97jrr8",
+  "changesetName": "extract-cb39fb2..f209edc",
+  "gitHead": "f209edca570bc070ccaf670f6ce18b5486b81329",
+  "since": "cb39fb22",
+  "base": "cb39fb22612f1bbbecd3872007e7b4eb36e03f43",
+  "layers": null,
+  "writtenAt": "2026-12-23T15:01:42.433Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-leaves-a-probable-match-with-nothing-to-copy-in-unknown-ids-95370e42",
+      "file": "cli/tests/unit/core/changeset-verify-scope.test.ts",
+      "symbol": "a confirmed id that needs no copy (#2489) > leaves a probable match with nothing to copy in unknownIds, with what to do: whether it is the element is the agent's to confirm",
+      "name": "a confirmed id that needs no copy (#2489) > leaves a probable match with nothing to copy in unknownIds, with what to do: whether it is the element is the agent's to confirm",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-staged-add-and-delete-of-one-element-2278-does-not-name-a-pair-a-changeset-it-depends-on-staged-07d1f51c",
+      "file": "cli/tests/unit/mcp/changeset-brief-stored-answers.test.ts",
+      "symbol": "a staged add and delete of one element (#2278) > does not name a pair a changeset it depends on staged: that pair is the dependency's, not this plan's to unstage",
+      "name": "a staged add and delete of one element (#2278) > does not name a pair a changeset it depends on staged: that pair is the dependency's, not this plan's to unstage",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify-matched-with-nothing-to-copy-under-8564d0d8"
+  ],
+  "suggestedLinks": [
+    "application.applicationcomponent.changeset-graph::assigned-to::application.applicationfunction.changeset-graph-net-zero-elements",
+    "application.applicationfunction.adopt-verified-source-references::depends-on::application.applicationfunction.needs-no-copy",
+    "application.applicationfunction.brief-sections::depends-on::application.applicationfunction.compact-net-zero",
+    "application.applicationfunction.brief-sections::depends-on::application.applicationfunction.split-untraced",
+    "application.applicationfunction.build-brief::depends-on::application.applicationfunction.changeset-graph-net-zero-elements",
+    "application.applicationfunction.compact-brief::depends-on::application.applicationfunction.compact-net-zero",
+    "application.applicationfunction.compact-intent::depends-on::application.applicationfunction.split-untraced",
+    "application.applicationfunction.compact-net-zero::accesses::data-model.objectschema.changeset-brief",
+    "application.applicationfunction.compact-net-zero::accesses::data-model.objectschema.net-zero-elements",
+    "application.applicationfunction.needs-no-copy::accesses::data-model.objectschema.changeset-verify-verify-report",
+    "application.applicationfunction.split-untraced::accesses::data-model.objectschema.changeset-brief",
+    "testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-keeps-an-id-verify-did-not-compare-in-unknown-ids-beside-the-d9b9069f::tests::application.applicationfunction.adopt-verified-source-references",
+    "testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-leaves-a-probable-match-with-nothing-to-copy-in-unknown-ids-95370e42::tests::application.applicationfunction.adopt-verified-source-references"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify-matched-with-nothing-to-copy-under-8564d0d8"
+  ]
+}

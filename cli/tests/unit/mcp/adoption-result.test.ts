@@ -86,4 +86,15 @@ describe("adoptionResult", () => {
     expect(verbose.missing).toEqual(full.missing);
     expect(verbose.counts).toMatchObject({ adopted: ADOPT_LIST_LIMIT + 20, skipped: ADOPT_LIST_LIMIT + 5 });
   });
+
+  it("counts and lists an id that needed no copy under alreadyPresent, and none under unknownIds (#2489)", () => {
+    const full = {
+      ...report(0, 0, 0),
+      alreadyPresent: [{ planned: "data-model.objectschema.link-filter", reason: "its match to data-model.objectschema.link-filter is exact and the plan already names every source location it has: nothing to copy" }],
+    };
+    const result = adoptionResult(full) as any;
+    expect(result.counts).toMatchObject({ alreadyPresent: 1, unknownIds: 0 });
+    expect(result.alreadyPresent).toEqual(full.alreadyPresent);
+    expect(result.unknownIds).toBeUndefined();
+  });
 });

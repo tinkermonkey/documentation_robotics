@@ -55985,12 +55985,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-a-call-that-sends-from-purpose-or-changes-is-08dd9b30
-  target: application.applicationfunction.registered-input-schema
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
 - source: testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-names-the-synonyms-canonical-argument-when-b21151d9
   target: application.applicationfunction.registered-input-schema
   predicate: tests
