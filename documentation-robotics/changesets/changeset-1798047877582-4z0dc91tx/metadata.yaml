@@ -1,0 +1,10 @@
+id: changeset-1798047877582-4z0dc91tx
+name: empty-plan-review-fixes
+description: "Review of #2544: the empty-plan note is not said of a changeset DrBot made, and two tests pin the impact walk-from case and the create path. Stages the two new test sketches. Done when: the extract since origin/main reads only them."
+created: 2026-12-23T17:44:37.753Z
+modified: 2026-12-23T17:48:22.693Z
+status: committed
+baseSnapshot: v2:sha256:8b5900514cb7cf5306ee49727a79e0cba988983023492c75640b1b3b2b768891
+origin:
+  kind: plan
+purpose: plan

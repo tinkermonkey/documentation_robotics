@@ -952,7 +952,7 @@ application.applicationservice.codebase-tests-handler:
   type: applicationservice
   layer_id: application
   name: codebaseTestsHandler
-  description: "The codebase_tests tool: reads the sketches' test files, returns clusters and links as paged suggestions, and stages the ones the agent accepts through model_add and relationship_add."
+  description: "The codebase_tests tool: reads the sketches' test files, returns clusters and links as paged suggestions, and stages the ones the agent accepts through model_add and relationship_add. A cut list says how to read on: a `more` line names the codebase_tests call for the next page."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -962,8 +962,8 @@ application.applicationservice.codebase-tests-handler:
         symbol: codebaseTestsHandler
   metadata:
     created_at: 2026-12-03T19:45:48.472Z
-    updated_at: 2026-12-03T19:45:48.472Z
-    version: 1
+    updated_at: 2026-12-23T17:48:36.762Z
+    version: 2
 application.applicationservice.completeness-judge-run:
   id: f6beee41-6523-48a5-bbb6-2eb620bdb9f3
   path: application.applicationservice.completeness-judge-run
