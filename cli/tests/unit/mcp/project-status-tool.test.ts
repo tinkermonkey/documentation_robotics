@@ -1496,14 +1496,58 @@ describe("project_status", () => {
           const covered = await status(rootPath);
           expect(covered.codeDrift.status).toBe("in-step");
           expect(covered.codeDrift.referencedFilesChanged).toBe(0);
-          expect(covered.codeDrift.coveredByVerifiedPlans).toEqual({ files: 1, first: [{ file: "src/checkout.ts", plan: "changeset-plan-1" }] });
+          // The build's commit changed only the covered file, so it is not counted either (#2447).
+          expect(covered.codeDrift.commitsSince).toBe(0);
+          expect(covered.codeDrift.coveredByVerifiedPlans).toEqual({ files: 1, commits: 1, first: [{ file: "src/checkout.ts", plan: "changeset-plan-1" }] });
 
           await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 3;\n");
           git(rootPath, "commit", "-q", "-am", "changed after the record read it");
           const drifted = await status(rootPath);
           expect(drifted.codeDrift.status).toBe("drift");
           expect(drifted.codeDrift.changedSourceFiles.map((f: any) => f.file)).toEqual(["src/checkout.ts"]);
-          expect(drifted.codeDrift.coveredByVerifiedPlans).toBeUndefined();
+          // The plan reconciled the file through its landing: the build's commit stays out of the count, the new one counts (#2447).
+          expect(drifted.codeDrift.commitsSince).toBe(1);
+          expect(drifted.codeDrift.coveredByVerifiedPlans).toEqual({ files: 0, commits: 1 });
+        });
+
+        it("covers a file from the commit the plan landed in, after a review fix changed it, and marks it for checking (#2447)", async () => {
+          await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 2;\n");
+          git(rootPath, "commit", "-q", "-am", "the plan's build");
+          const built = git(rootPath, "rev-parse", "HEAD");
+          await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 2; // review fix\n");
+          git(rootPath, "commit", "-q", "-am", "review fix after the record read the build");
+          await stampReconciled(rootPath, { changeset: "extract-bootstrap", codeCommit: modelSha });
+          await recordVerification(built, "src/checkout.ts");
+          commitModel();
+
+          const data = await status(rootPath);
+          expect(data.codeDrift.status).toBe("in-step");
+          expect(data.codeDrift.commitsSince).toBe(0);
+          expect(data.codeDrift.coveredByVerifiedPlans).toEqual({
+            files: 1,
+            commits: 2,
+            changedAfterRead: 1,
+            first: [{ file: "src/checkout.ts", plan: "changeset-plan-1", changedAfterRead: true }],
+          });
+        });
+
+        it("counts a commit that changed a file no plan covers, and not one that changed only docs (#2447)", async () => {
+          await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 2;\n");
+          git(rootPath, "commit", "-q", "-am", "the plan's build");
+          const built = git(rootPath, "rev-parse", "HEAD");
+          await stampReconciled(rootPath, { changeset: "extract-bootstrap", codeCommit: modelSha });
+          await recordVerification(built, "src/checkout.ts");
+          commitModel();
+          await writeFile(join(rootPath, "NOTES.md"), "notes\n");
+          git(rootPath, "add", "-A");
+          git(rootPath, "commit", "-q", "-m", "docs only");
+          await writeFile(join(rootPath, "src", "fresh.ts"), "export const fresh = 1;\n");
+          git(rootPath, "add", "-A");
+          git(rootPath, "commit", "-q", "-m", "an unreferenced source file");
+
+          const data = await status(rootPath);
+          expect(data.codeDrift.commitsSince).toBe(1);
+          expect(data.codeDrift.coveredByVerifiedPlans).toMatchObject({ files: 1, commits: 2 });
         });
 
         it("keeps a changed file the record does not name as drift", async () => {
