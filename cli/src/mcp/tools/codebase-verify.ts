@@ -320,10 +320,12 @@ export function limitReduced(
   asked: number,
   used: number,
   page: { totals: Record<string, number>; nextOffset?: number },
-  layers: readonly string[] | undefined
+  layers: readonly string[] | undefined,
+  include?: (name: string) => boolean
 ): { limitReduced: string; limitAsked: number } {
+  // A list `sections` left out holds no entries on this page: it is not why the limit was lowered.
   const longest = Object.entries(page.totals)
-    .filter(([, n]) => n > used)
+    .filter(([key, n]) => n > used && (include?.(key.slice(key.indexOf(".") + 1)) ?? true))
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3);
   const call = (key: string) => {
@@ -480,11 +482,13 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
                     ? `For the next page call codebase_verify again with the same arguments and offset: ${nextOffset}` +
                       (args.limit === undefined
                         ? ` (later pages hold more, since the short lists are done; about ${Math.ceil(
-                            Math.max(...shortened.flatMap((p) => Object.values(p.pager.pages).map((g) => g.total - (g.offset + g.returned)))) /
-                              Math.max(top.limit, 1)
+                            Math.max(
+                              1,
+                              ...[...shortened.flatMap((p) => Object.values(p.pager.pages)), ...(consumedShort ? [consumedShort] : [])].map((g) => g.total - (g.offset + g.returned))
+                            ) / Math.max(top.limit, 1)
                           )} calls at this size at most)`
                         : "") +
-                      (shortened.length < paged.length
+                      (shortened.length > 0 && shortened.length < paged.length
                         ? ` (layers: ${JSON.stringify(shortened.filter((p) => p.pager.nextOffset !== undefined).map((p) => p.layer.layer))} is enough)`
                         : "") +
                       "; limit takes any size, for more at once."
@@ -547,7 +551,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
         args.limit === undefined ? fitting(VERIFY_MAX_PAGE_SIZE, VERIFY_MIN_PAGE_SIZE) : fitting(args.limit, 1);
       const result = compose(limit);
       // Short objects on one line: a long list is the bulk of the result.
-      return jsonResult(args.limit !== undefined && limit < args.limit ? { ...result, ...limitReduced(args.limit, limit, result.page, args.layers) } : result, { compact: true });
+      return jsonResult(args.limit !== undefined && limit < args.limit ? { ...result, ...limitReduced(args.limit, limit, result.page, args.layers, include) } : result, { compact: true });
     });
   };
 }

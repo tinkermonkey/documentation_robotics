@@ -193,6 +193,13 @@ describe("an env read in a comment or a string is not a use of the variable (#24
     expect(real).toEqual(["API_URL", "PY_URL", "TPL_URL", "VITE_API_URL"]);
   });
 
+  it("reads an env read inside an f-string or a Kotlin ${...} as code, and ends a stray backtick at its line", () => {
+    expect(vars({ "svc/a.py": 'import os\nu = f"{os.environ[\'FSTR_URL\']}/v1"\nv = "plain os.environ[\'IN_STRING_URL\']"\n' })).toEqual(["FSTR_URL"]);
+    expect(vars({ "app/A.kt": 'val u = "${System.getenv("KT_URL")}/v1"\nval s = "System.getenv(\\"IN_STRING_URL\\")"\n' })).toEqual(["KT_URL"]);
+    // A backtick inside a regex literal does not hide the reads that follow it.
+    expect(vars({ "src/a.ts": "const re = /`/;\nconst a = process.env.AFTER_URL;\n" })).toEqual(["AFTER_URL"]);
+  });
+
   it("does not take a URL call written in a comment for a call", () => {
     const calls = (text: string) => findApiClientCandidates(sources({ "src/a.ts": text }), undefined).candidates.map((c) => c.where);
     expect(calls('/* fetch("https://api.example.org/x") */\nconst y = 1;')).toEqual([]);

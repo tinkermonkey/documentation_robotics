@@ -239,6 +239,25 @@ describe("codebase_verify's consumed-APIs block (#2056, #2422)", () => {
     expect(second.page.nextOffset).toBeUndefined();
   });
 
+  it("pages sections: [consumedApis] at the default size without a layer to count, and names no empty layers hint", async () => {
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    for (let i = 0; i < 400; i++) files[`src/c${i}.ts`] = `export const u = process.env.SVC_${letters[i % 26]}${letters[Math.floor(i / 26)]}_URL;`;
+    const result = await verify({ sections: ["consumedApis"] });
+    const answer = ok(result);
+    expect(answer.page.nextOffset).toBeDefined();
+    expect(answer.more).toContain("consumedApis (");
+    expect(answer.more).not.toContain("Infinity");
+    expect(answer.more).not.toContain("layers: []");
+    expect(bytes(result)).toBeLessThanOrEqual(VERIFY_SIZE_TARGET);
+  });
+
+  it("limitReduced leaves out a list that sections excluded", () => {
+    const totals = { "testing.matched": 500, "testing.in_graph_only": 3000 };
+    const text = limitReduced(100, 20, { totals }, ["testing"], (name) => name === "matched").limitReduced;
+    expect(text).toContain("testing.matched (500)");
+    expect(text).not.toContain("in_graph_only");
+  });
+
   it("is not read when layers leaves out the api layer, and the answer says so", async () => {
     await addClient();
     const answer = ok(await verify({ layers: ["testing"], limit: 5 }));

@@ -135,10 +135,13 @@ export const STRING = 2;
  * `process.env.API_URL`, and a literal read of it listed API_URL as a base URL the code reads.
  *
  * A lexical approximation, not a parser: `//` and block comments (and `#` for Python, Ruby and shell),
- * single, double and triple quotes, and template literals with their `${...}` read as code. A regex
+ * single, double and triple quotes, and the interpolations a string holds read as code (a template
+ * literal's `${...}`, a Python f-string's `{...}`, a Ruby or Kotlin `#{...}` or `${...}`). A regex
  * literal that holds a quote can mark the rest of its line as a string (a string ends at the line's
- * end), so the damage stays on that line. Nothing is decided from the mask but "this match starts in
- * a comment or a literal": a match it wrongly hides is a lead the agent finds by reading the file.
+ * end), so the damage stays on that line. A stray backtick with no closing one is read as code from
+ * the end of its line; one that pairs with a later backtick hides what lies between them. Nothing is
+ * decided from the mask but "this match starts in a comment or a literal": a match it wrongly hides
+ * is a lead the agent finds by reading the file.
  */
 export function maskCommentsAndStrings(text: string, file: string): Uint8Array {
   const out = new Uint8Array(text.length);
@@ -155,17 +158,30 @@ export function maskCommentsAndStrings(text: string, file: string): Uint8Array {
   /** A quoted string from the quote at `start`: to the closing quote, or the line's end when there is none. Returns the next index. */
   const quoted = (start: number): number => {
     const quote = text[start];
+    const marker = interpolation(start);
     let i = start + 1;
+    let from = start;
     while (i < n && text[i] !== "\n") {
       if (text[i] === "\\") i += 2;
       else if (text[i] === quote) {
         i++;
         break;
+      } else if (marker && text.startsWith(marker, i) && !(marker === "{" && text[i + 1] === "{")) {
+        out.fill(STRING, from, i + marker.length);
+        i = code(i + marker.length, true);
+        from = i;
       } else i++;
     }
     i = Math.min(i, n);
-    out.fill(STRING, start, i);
+    out.fill(STRING, from, i);
     return i;
+  };
+  /** What opens an interpolation in the quoted string at `start`, in the languages that have them: an f-string's `{`, Ruby's `#{` (double quotes), Kotlin, Scala and Groovy's `${`. */
+  const interpolation = (start: number): string | undefined => {
+    if (triple) return /(^|[^\w])(?:[rRbBuU]?[fF]|[fF][rR])$/.test(text.slice(Math.max(0, start - 3), start)) ? "{" : undefined;
+    if (/\.rb$/i.test(file)) return text[start] === '"' ? "#{" : undefined;
+    if (/\.(kt|kts|scala|groovy)$/i.test(file)) return text[start] === '"' ? "${" : undefined;
+    return undefined;
   };
   /** A triple-quoted string (Python): to the closing triple, or the end of the file. */
   const tripled = (start: number): number => {
@@ -189,8 +205,9 @@ export function maskCommentsAndStrings(text: string, file: string): Uint8Array {
         from = i;
       } else i++;
     }
-    out.fill(STRING, from, n);
-    return n;
+    // No closing backtick: a stray one (in a regex literal, in template text) hides the file no further than its line.
+    out.fill(CODE, start - 1, n);
+    return eol(start);
   };
   /** Code from `start`; with `untilBrace`, up to the `}` that closes a template's `${`. Returns the next index. */
   const code = (start: number, untilBrace: boolean): number => {
