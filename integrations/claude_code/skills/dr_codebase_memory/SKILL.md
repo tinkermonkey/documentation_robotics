@@ -471,7 +471,8 @@ This ensures the analyzer indexes the correct codebase root.
 
 ## Files the code writes: caches and file stores
 
-`codebase_extract` lists directories the code writes as `storeCandidates` of kind `written-directory`: where
+`codebase_extract` lists directories the code writes as `storeCandidates` of kind `written-directory` (a compact
+answer, the default for a decide or acceptLinks call, shows their total and `list: "storeCandidates"` reads them): where
 the directory starts (an OS lookup such as Electron's `app.getPath('userData')` is named), the code that
 writes and reads it, `keyDerivation` (the lines near a writer that digest values: a hash of a path, a size, an
 mtime) and `eviction` lines. They are evidence, never staged: read the writers, then decide. A cache's key is

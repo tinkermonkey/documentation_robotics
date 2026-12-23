@@ -1,0 +1,10 @@
+id: changeset-1798027953594-z8jzx2jo1
+name: compact-answers-descriptions-true
+description: 'Review fix for PR 2495 (#2235, #2370, #2406): three landed descriptions say what the code does. dropNotes keeps the notes that say what a call did not do (a reject''s kept, inModel and relationshipsInModel, declaredSpec, acceptedGaps) and the detail, purpose and kept-rules notes; compactRun names no totalsOnly symbol; verifyChangeset keeps "evidence, never a verdict" and the takeBuilt of an unplanned delete (#1979) beside the takeBuiltWith link.'
+created: 2026-12-23T12:12:33.966Z
+modified: 2026-12-23T12:19:28.432Z
+status: committed
+baseSnapshot: v2:sha256:40a5a4355fb5eb4ab83145accd6502dc429dea92d4c7a709aa7eea8fb5bc4a93
+origin:
+  kind: plan
+purpose: plan
