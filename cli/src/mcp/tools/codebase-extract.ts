@@ -69,7 +69,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { changesetArgument, countLimitArgument } from "../argument-vocabulary.js";
+import { changesetArgument, countLimitArgument, sinceArgument } from "../argument-vocabulary.js";
 import { requiredAttributesFor } from "../../utils/required-attributes.js";
 import { itemOrOther, strictItem } from "../strict-schema.js";
 import { suggestedLinkConflicts, type SuggestedLinkConflict } from "../../core/cardinality.js";
@@ -89,7 +89,7 @@ import {
 } from "../../analyzers/suggestions.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { cbmIgnored, rangeCoverage, type RangeCoverage } from "../../analyzers/range-coverage.js";
-import { codeChangesSince, inDirs, scopeChanges, type BehindUpstream, type CodeChangesResult } from "../../analyzers/code-changes.js";
+import { codeChangesSince, inDirs, scopeChanges, sinceWarning, type CodeChangesResult } from "../../analyzers/code-changes.js";
 import { INFRA_FILE, SOURCE_EXT, VENDOR_EXCLUDE } from "../../analyzers/cards/build.js";
 import { findContentFolders, groupContentChanges, scanWrittenDirectories, type CodeSite, type ContentChangeGroup, type ContentFolderCandidate, type StoreCandidate } from "../../analyzers/cards/store-candidates.js";
 import { readCodebaseFiles } from "../../analyzers/codebase-files.js";
@@ -431,17 +431,13 @@ const inputSchema = {
         "(an extraction with the same since, or an empty one that says as-built in its name or description), and changesetChosen says so. " +
         "Never a plan: a changeset that is a plan (changeset_create made it) is refused, because staging into it would change its purpose; pass the plan as plan (with since) " +
         "and a name that does not exist yet here, or leave this out.", { minLength: 1 }),
-  since: z
-    .string()
-    .min(1)
-    .optional()
-    .describe(
-      "A git ref (branch, tag or commit). Extract only the files changed since its merge base with HEAD, plus " +
-        "uncommitted ones. To verify a branch's build, pass the branch it started from. A local branch that is behind its upstream (a main not pulled) widens the range " +
-        "to earlier work: the answer's sinceWarning says so and names the upstream (origin/main) to pass instead; the range asked for is still the one read. " +
-        "Into a staged reconcile, a since inside its range (from where it started up to the head it read) extends it: the run re-reads its own since up to the current head, " +
-        "keeps its decisions, and lists in extended.changedDecided the decided cards the new commits changed, for you to read again (#2525)."
-    ),
+  since: sinceArgument(
+    "A git ref (branch, tag or commit). Extract only the files changed since its merge base with HEAD, plus " +
+      "uncommitted ones. To verify a branch's build, pass the branch it started from. A local branch that is behind its upstream (a main not pulled) widens the range " +
+      "to earlier work: the answer's sinceWarning says so and names the upstream (origin/main) to pass instead; the range asked for is still the one read. " +
+      "Into a staged reconcile, a since inside its range (from where it started up to the head it read) extends it: the run re-reads its own since up to the current head, " +
+      "keeps its decisions, and lists in extended.changedDecided the decided cards the new commits changed, for you to read again (#2525)."
+  ),
   purpose: z
     .enum(EXTRACTION_PURPOSE_ARGS)
     .optional()
@@ -2721,18 +2717,8 @@ function nextStepToStage(name: string): string {
   );
 }
 
-/**
- * The warning for a `since` that names a local branch behind its upstream (#2191): the range it gave, the one the upstream's merge base
- * gives, and what to pass to get that one. The range asked for is the one used: the ref the agent named is its decision.
- */
-function behindUpstreamWarning(b: BehindUpstream, changes: Pick<CodeChangesResult, "base">): string {
-  const reads = (n: number | null): string => (n === null ? "" : ` and reads ${n} file(s)`);
-  return (
-    `since: ${b.branch} is a local branch ${b.behind} commit(s) behind ${b.upstream}, so this range starts at ${changes.base.slice(0, 7)}${reads(b.files)}, earlier work included; ` +
-    `from ${b.upstream} (merge base ${b.upstreamBase.slice(0, 7)}) it ${b.upstreamFiles === null ? "starts later" : `reads ${b.upstreamFiles}`}. If the work started from ${b.upstream}, call again with since: "${b.upstream}" ` +
-    `(a new run, so its default changeset name is made from that base).`
-  );
-}
+/** What codebase_extract adds to the shared stale-base warning: its next call is a new run. */
+const NEW_RUN_NOTE = "a new run, so its default changeset name is made from that base";
 
 /**
  * The `pending` line of a read that finds a run's record but no changeset (the run staged nothing). A run that left no cards, links
@@ -6847,7 +6833,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                     `(${edited.slice(0, 5).join(", ")}${edited.length > 5 ? ", ..." : ""}). Re-index with codebase_index, then call codebase_extract again.`,
                 }
               : {}),
-            ...(changes?.behindUpstream ? { sinceWarning: behindUpstreamWarning(changes.behindUpstream, changes) } : {}),
+            ...(changes?.behindUpstream ? { sinceWarning: sinceWarning(changes, NEW_RUN_NOTE) } : {}),
             ...(changes?.hunksError
               ? {
                   hunksWarning: changes.seeds

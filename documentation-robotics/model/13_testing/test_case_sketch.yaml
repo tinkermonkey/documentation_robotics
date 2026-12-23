@@ -25434,6 +25434,60 @@ testing.testcasesketch.codebase-verify-compares-the-analyzers-routes-with-the-mo
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.codebase-verify-files-narrows-the-lists-and-counts-what-it-left-out-2508-keeps-a-link-when-an-end-4212cc14:
+  id: c60ac13f-c689-4f68-818d-a93b30cd248d
+  path: testing.testcasesketch.codebase-verify-files-narrows-the-lists-and-counts-what-it-left-out-2508-keeps-a-link-when-an-end-4212cc14
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files narrows the lists and counts what it left out (#2508) > keeps a link when an end of it is in a matching file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files narrows the lists and counts what it left out (#2508) > keeps a link when an end of it is in a matching file
+  metadata:
+    created_at: 2026-12-23T17:45:05.225Z
+    updated_at: 2026-12-23T17:45:05.225Z
+    version: 1
+testing.testcasesketch.codebase-verify-files-narrows-the-lists-and-counts-what-it-left-out-2508-keeps-the-entries-in-ed4c8d3a:
+  id: f1c1d352-c4e6-4037-9026-ff55d1a7c155
+  path: testing.testcasesketch.codebase-verify-files-narrows-the-lists-and-counts-what-it-left-out-2508-keeps-the-entries-in-ed4c8d3a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files narrows the lists and counts what it left out (#2508) > keeps the entries in matching files (a path, a folder or a glob) and counts the rest per list
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files narrows the lists and counts what it left out (#2508) > keeps the entries in matching files (a path, a folder or a glob) and counts the rest per list
+  metadata:
+    created_at: 2026-12-23T17:45:05.225Z
+    updated_at: 2026-12-23T17:45:05.225Z
+    version: 1
+testing.testcasesketch.codebase-verify-files-narrows-the-lists-and-counts-what-it-left-out-2508-with-since-too-the-entries-405f0f36:
+  id: e4fff77d-ae64-4883-99d5-b2d3c6363dc4
+  path: testing.testcasesketch.codebase-verify-files-narrows-the-lists-and-counts-what-it-left-out-2508-with-since-too-the-entries-405f0f36
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files narrows the lists and counts what it left out (#2508) > with since too, the entries of those files in the range come first and are marked
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files narrows the lists and counts what it left out (#2508) > with since too, the entries of those files in the range come first and are marked
+  metadata:
+    created_at: 2026-12-23T17:45:05.225Z
+    updated_at: 2026-12-23T17:45:05.225Z
+    version: 1
 testing.testcasesketch.codebase-verify-gives-a-layer-with-no-check-the-status-not-checked:
   id: 748b6555-c122-4a19-912a-acb661e80b02
   path: testing.testcasesketch.codebase-verify-gives-a-layer-with-no-check-the-status-not-checked
@@ -25523,6 +25577,96 @@ testing.testcasesketch.codebase-verify-points-at-codebase-index-when-the-index-i
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.codebase-verify-reads-a-real-stale-local-main-2268-names-origin-main-when-the-local-main-is-behind-02c3339b:
+  id: 9265c0e4-bbbc-4672-87f6-6ac503ff7ea7
+  path: testing.testcasesketch.codebase-verify-reads-a-real-stale-local-main-2268-names-origin-main-when-the-local-main-is-behind-02c3339b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify reads a real stale local main (#2268) > names origin/main when the local main is behind it, and reads the range the since asked for
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify reads a real stale local main (#2268) > names origin/main when the local main is behind it, and reads the range the since asked for
+  metadata:
+    created_at: 2026-12-23T17:45:05.225Z
+    updated_at: 2026-12-23T17:45:05.225Z
+    version: 1
+testing.testcasesketch.codebase-verify-review-fixes-2545-places-a-link-by-the-active-plans-elements-too-a-planned-sketch-265ee206:
+  id: e221fd10-91c5-498e-98a2-eb199ffa68aa
+  path: testing.testcasesketch.codebase-verify-review-fixes-2545-places-a-link-by-the-active-plans-elements-too-a-planned-sketch-265ee206
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_verify review fixes (#2545) > places a link by the active plan's elements too: a planned sketch in a changed file marks its link"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: "codebase_verify review fixes (#2545) > places a link by the active plan's elements too: a planned sketch in a changed file marks its link"
+  metadata:
+    created_at: 2026-12-23T17:45:05.225Z
+    updated_at: 2026-12-23T17:45:05.225Z
+    version: 1
+testing.testcasesketch.codebase-verify-review-fixes-2545-scopes-the-top-level-api-lists-routes-by-their-file-an-ignored-fa74d2e2:
+  id: f03c459d-ebf9-4227-9fdd-22111a15f7d3
+  path: testing.testcasesketch.codebase-verify-review-fixes-2545-scopes-the-top-level-api-lists-routes-by-their-file-an-ignored-fa74d2e2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_verify review fixes (#2545) > scopes the top-level API lists: routes by their file, an ignored file#METHOD by its file, not-checked ids by their elements"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: "codebase_verify review fixes (#2545) > scopes the top-level API lists: routes by their file, an ignored file#METHOD by its file, not-checked ids by their elements"
+  metadata:
+    created_at: 2026-12-23T17:45:05.225Z
+    updated_at: 2026-12-23T17:45:05.225Z
+    version: 1
+testing.testcasesketch.codebase-verify-review-fixes-2545-summary-true-under-since-says-its-totals-are-the-scoped-lists-and-ea7478d7:
+  id: ad3e0397-0926-4bc4-8f56-6704a40010c2
+  path: testing.testcasesketch.codebase-verify-review-fixes-2545-summary-true-under-since-says-its-totals-are-the-scoped-lists-and-ea7478d7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_verify review fixes (#2545) > summary: true under since says its totals are the scoped lists and points at range and filter"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: "codebase_verify review fixes (#2545) > summary: true under since says its totals are the scoped lists and points at range and filter"
+  metadata:
+    created_at: 2026-12-23T17:45:05.225Z
+    updated_at: 2026-12-23T17:45:05.225Z
+    version: 1
+testing.testcasesketch.codebase-verify-review-fixes-2545-the-call-that-reads-the-rest-carries-files-sections-and-root-path-c29e9bf3:
+  id: 9d232764-d578-46fa-bc6a-405754d3369f
+  path: testing.testcasesketch.codebase-verify-review-fixes-2545-the-call-that-reads-the-rest-carries-files-sections-and-root-path-c29e9bf3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify review fixes (#2545) > the call that reads the rest carries files, sections and rootPath, so it returns what the count promised
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify review fixes (#2545) > the call that reads the rest carries files, sections and rootPath, so it returns what the count promised
+  metadata:
+    created_at: 2026-12-23T17:45:05.225Z
+    updated_at: 2026-12-23T17:45:05.225Z
     version: 1
 testing.testcasesketch.codebase-verify-review-keeps-the-analyzers-failed-layers-beside-the-unsupported-ones-and-doesnt-dd09e028:
   id: 108eafd7-15db-4f03-88b6-196817d35884
@@ -25650,6 +25794,168 @@ testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197
     created_at: 2026-12-23T14:06:05.689Z
     updated_at: 2026-12-23T14:06:05.689Z
     version: 1
+testing.testcasesketch.codebase-verify-says-when-since-names-a-base-that-is-behind-its-upstream-2268-answers-since-warning-adc72b58:
+  id: 49a99990-c871-4379-b2c8-b719cbac369d
+  path: testing.testcasesketch.codebase-verify-says-when-since-names-a-base-that-is-behind-its-upstream-2268-answers-since-warning-adc72b58
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify says when since names a base that is behind its upstream (#2268) > answers sinceWarning, the one sentence codebase_extract gives, naming the since to pass
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify says when since names a base that is behind its upstream (#2268) > answers sinceWarning, the one sentence codebase_extract gives, naming the since to pass
+  metadata:
+    created_at: 2026-12-23T17:45:05.225Z
+    updated_at: 2026-12-23T17:45:05.225Z
+    version: 1
+testing.testcasesketch.codebase-verify-says-when-since-names-a-base-that-is-behind-its-upstream-2268-says-nothing-for-a-11977f0f:
+  id: a285be03-3b78-4bed-b0cf-ae47226fe9f8
+  path: testing.testcasesketch.codebase-verify-says-when-since-names-a-base-that-is-behind-its-upstream-2268-says-nothing-for-a-11977f0f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify says when since names a base that is behind its upstream (#2268) > says nothing for a base that is level, and the shared helper adds a tool's own next step
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify says when since names a base that is behind its upstream (#2268) > says nothing for a base that is level, and the shared helper adds a tool's own next step
+  metadata:
+    created_at: 2026-12-23T17:45:05.225Z
+    updated_at: 2026-12-23T17:45:05.225Z
+    version: 1
+testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-detail-full-lists-the-entries-outside-the-61df8910:
+  id: d893e026-716c-48cc-a322-eb5d64b2a676
+  path: testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-detail-full-lists-the-entries-outside-the-61df8910
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_verify since marks what the range touched (#2531) > detail: full lists the entries outside the range after the in-range ones, unmarked"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: "codebase_verify since marks what the range touched (#2531) > detail: full lists the entries outside the range after the in-range ones, unmarked"
+  metadata:
+    created_at: 2026-12-23T17:45:05.225Z
+    updated_at: 2026-12-23T17:45:05.225Z
+    version: 1
+testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-keeps-the-statuses-coverage-and-summary-0f62ef31:
+  id: cc59fcb0-f73d-43e8-8004-c17e0e8e2483
+  path: testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-keeps-the-statuses-coverage-and-summary-0f62ef31
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify since marks what the range touched (#2531) > keeps the statuses, coverage and summary over everything
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify since marks what the range touched (#2531) > keeps the statuses, coverage and summary over everything
+  metadata:
+    created_at: 2026-12-23T17:45:05.226Z
+    updated_at: 2026-12-23T17:45:05.226Z
+    version: 1
+testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-marks-a-link-when-either-end-is-in-a-809fe80f:
+  id: 474d33d4-a705-4d95-8587-54fb21c256e7
+  path: testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-marks-a-link-when-either-end-is-in-a-809fe80f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify since marks what the range touched (#2531) > marks a link when either end is in a changed file, and a test-file row by its file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify since marks what the range touched (#2531) > marks a link when either end is in a changed file, and a test-file row by its file
+  metadata:
+    created_at: 2026-12-23T17:45:05.226Z
+    updated_at: 2026-12-23T17:45:05.226Z
+    version: 1
+testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-marks-the-in-range-entries-and-lists-them-ad3f9391:
+  id: 50dc4475-ad40-4ea1-9ad4-b05676116192
+  path: testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-marks-the-in-range-entries-and-lists-them-ad3f9391
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify since marks what the range touched (#2531) > marks the in-range entries and lists them first; compact lists only them and counts the rest
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify since marks what the range touched (#2531) > marks the in-range entries and lists them first; compact lists only them and counts the rest
+  metadata:
+    created_at: 2026-12-23T17:45:05.226Z
+    updated_at: 2026-12-23T17:45:05.226Z
+    version: 1
+testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-refuses-a-since-that-is-not-a-commit-with-d4209c1f:
+  id: 32594d2d-95ea-4157-b269-5ea21e0fff00
+  path: testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-refuses-a-since-that-is-not-a-commit-with-d4209c1f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify since marks what the range touched (#2531) > refuses a since that is not a commit with what the range read said
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify since marks what the range touched (#2531) > refuses a since that is not a commit with what the range read said
+  metadata:
+    created_at: 2026-12-23T17:45:05.226Z
+    updated_at: 2026-12-23T17:45:05.226Z
+    version: 1
+testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-summary-true-keeps-the-counts-per-list-and-c1dd013f:
+  id: 405b25c9-c18b-4d6a-b6bd-fdb401311255
+  path: testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-summary-true-keeps-the-counts-per-list-and-c1dd013f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_verify since marks what the range touched (#2531) > summary: true keeps the counts per list and no entries"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: "codebase_verify since marks what the range touched (#2531) > summary: true keeps the counts per list and no entries"
+  metadata:
+    created_at: 2026-12-23T17:45:05.226Z
+    updated_at: 2026-12-23T17:45:05.226Z
+    version: 1
+testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-with-a-range-that-touches-nothing-lists-c6b49860:
+  id: e519d9da-9e4e-4291-820b-c3310270af93
+  path: testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-with-a-range-that-touches-nothing-lists-c6b49860
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify since marks what the range touched (#2531) > with a range that touches nothing, lists none and counts all
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify since marks what the range touched (#2531) > with a range that touches nothing, lists none and counts all
+  metadata:
+    created_at: 2026-12-23T17:45:05.226Z
+    updated_at: 2026-12-23T17:45:05.226Z
+    version: 1
 testing.testcasesketch.codebase-verify-sizes-the-default-page-to-the-size-target-at-each-offset-and-the-pages-stay-c5f5d47c:
   id: c7f99102-8412-4fb8-b09d-3a70a4981a7f
   path: testing.testcasesketch.codebase-verify-sizes-the-default-page-to-the-size-target-at-each-offset-and-the-pages-stay-c5f5d47c
@@ -25721,6 +26027,60 @@ testing.testcasesketch.codebase-verify-wording-d6-says-which-layers-it-checks-th
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-files-for-one-folder-6d79be76:
+  id: fa69d4d2-3f5e-43fc-ad0d-e2a05f541df9
+  path: testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-files-for-one-folder-6d79be76
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify's compact since answer stays small on a layer of thousands (#2508) > files for one folder is one small call, and says what it left out
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify's compact since answer stays small on a layer of thousands (#2508) > files for one folder is one small call, and says what it left out
+  metadata:
+    created_at: 2026-12-23T17:45:05.226Z
+    updated_at: 2026-12-23T17:45:05.226Z
+    version: 1
+testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-lists-the-five-files-fc034317:
+  id: b7a49b94-b538-41c3-99fb-2f87f0f0d288
+  path: testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-lists-the-five-files-fc034317
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify's compact since answer stays small on a layer of thousands (#2508) > lists the five files' entries and counts the thousands, within the compact budget
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify's compact since answer stays small on a layer of thousands (#2508) > lists the five files' entries and counts the thousands, within the compact budget
+  metadata:
+    created_at: 2026-12-23T17:45:05.226Z
+    updated_at: 2026-12-23T17:45:05.226Z
+    version: 1
+testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-the-full-form-of-the-27404f68:
+  id: f1f7ca8d-c936-426b-941a-efde7a09fbd6
+  path: testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-the-full-form-of-the-27404f68
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify's compact since answer stays small on a layer of thousands (#2508) > the full form of the same call still fits the size target and pages the rest
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify's compact since answer stays small on a layer of thousands (#2508) > the full form of the same call still fits the size target and pages the rest
+  metadata:
+    created_at: 2026-12-23T17:45:05.226Z
+    updated_at: 2026-12-23T17:45:05.226Z
     version: 1
 testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-a-layer-scoped-answer-with-a-small-limit-stays-1b1c3ef2:
   id: 67c69037-7887-4ae1-b66e-d7754cf15af4
@@ -72536,6 +72896,24 @@ testing.testcasesketch.the-analyzer-verify-report-codebase-verify-dr-analyzer-ve
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.the-arguments-are-the-shared-fragments-builds-since-and-files-from-the-vocabulary-and-accepts-a-34787bef:
+  id: bf9ee9e9-19ad-4616-bca1-ba72933871c9
+  path: testing.testcasesketch.the-arguments-are-the-shared-fragments-builds-since-and-files-from-the-vocabulary-and-accepts-a-34787bef
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the arguments are the shared fragments > builds since and files from the vocabulary, and accepts a string or a list for files
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: the arguments are the shared fragments > builds since and files from the vocabulary, and accepts a string or a list for files
+  metadata:
+    created_at: 2026-12-23T17:45:05.226Z
+    updated_at: 2026-12-23T17:45:05.226Z
+    version: 1
 testing.testcasesketch.the-base-hash-covers-content-and-relationships-only-with-a-version-prefix-1169-a-hash-recorded-81c7e4b7:
   id: b9b6f606-7ec4-4967-b442-06e97c07554f
   path: testing.testcasesketch.the-base-hash-covers-content-and-relationships-only-with-a-version-prefix-1169-a-hash-recorded-81c7e4b7
@@ -75991,6 +76369,24 @@ testing.testcasesketch.the-shared-argument-vocabulary-2171-builds-every-tools-ch
   metadata:
     created_at: 2026-12-23T15:31:10.363Z
     updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.the-shared-argument-vocabulary-2171-builds-since-a-git-ref-and-files-from-the-shared-fragments-on-890eb06e:
+  id: fa2f9554-4e06-4108-afe7-9554331a8a06
+  path: testing.testcasesketch.the-shared-argument-vocabulary-2171-builds-since-a-git-ref-and-files-from-the-shared-fragments-on-890eb06e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the shared argument vocabulary (#2171) > builds since (a git ref) and files from the shared fragments on the tools that take them (#2508, #2531)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: "the shared argument vocabulary (#2171) > builds since (a git ref) and files from the shared fragments on the tools that take them (#2508, #2531)"
+  metadata:
+    created_at: 2026-12-23T17:35:29.051Z
+    updated_at: 2026-12-23T17:35:29.051Z
     version: 1
 testing.testcasesketch.the-shared-argument-vocabulary-2171-does-not-read-a-name-that-means-something-else-on-a-tool:
   id: 0f58c2e7-c151-4b58-9d2e-4762e2cf4afa
@@ -81373,6 +81769,96 @@ testing.testcasesketch.verify-formatters-layers-beyond-the-api-layer-1082-render
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.verify-scope-an-item-with-no-file-never-matches-files-and-is-counted-as-left-out:
+  id: 03e60246-c529-44fa-8e00-90d8f079e91b
+  path: testing.testcasesketch.verify-scope-an-item-with-no-file-never-matches-files-and-is-counted-as-left-out
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: VerifyScope > an item with no file never matches files, and is counted as left out
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: VerifyScope > an item with no file never matches files, and is counted as left out
+  metadata:
+    created_at: 2026-12-23T17:45:05.226Z
+    updated_at: 2026-12-23T17:45:05.226Z
+    version: 1
+testing.testcasesketch.verify-scope-blocks-leave-out-lists-the-scope-found-empty-and-name-the-call-that-lists-the-outside-e918d501:
+  id: 5dbae0fb-8519-4736-b867-701ef3af95e5
+  path: testing.testcasesketch.verify-scope-blocks-leave-out-lists-the-scope-found-empty-and-name-the-call-that-lists-the-outside-e918d501
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: VerifyScope > blocks leave out lists the scope found empty, and name the call that lists the outside entries
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: VerifyScope > blocks leave out lists the scope found empty, and name the call that lists the outside entries
+  metadata:
+    created_at: 2026-12-23T17:45:05.226Z
+    updated_at: 2026-12-23T17:45:05.226Z
+    version: 1
+testing.testcasesketch.verify-scope-is-compact-only-with-a-range-whatever-detail-says:
+  id: 88bceeac-f0b9-4f2f-b0a8-410e27a8ccf6
+  path: testing.testcasesketch.verify-scope-is-compact-only-with-a-range-whatever-detail-says
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: VerifyScope > is compact only with a range, whatever detail says
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: VerifyScope > is compact only with a range, whatever detail says
+  metadata:
+    created_at: 2026-12-23T17:45:05.226Z
+    updated_at: 2026-12-23T17:45:05.226Z
+    version: 1
+testing.testcasesketch.verify-scope-marks-objects-puts-in-range-items-first-in-the-order-they-came-and-leaves-strings-10e705c3:
+  id: dbcb3cbb-4a72-40f5-af3a-6684900986ab
+  path: testing.testcasesketch.verify-scope-marks-objects-puts-in-range-items-first-in-the-order-they-came-and-leaves-strings-10e705c3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: VerifyScope > marks objects, puts in-range items first in the order they came, and leaves strings unmarked
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: VerifyScope > marks objects, puts in-range items first in the order they came, and leaves strings unmarked
+  metadata:
+    created_at: 2026-12-23T17:45:05.226Z
+    updated_at: 2026-12-23T17:45:05.226Z
+    version: 1
+testing.testcasesketch.verify-scope-passes-every-list-through-when-neither-files-nor-since-was-asked:
+  id: 97521506-5434-4cfa-a5da-ea94b652311f
+  path: testing.testcasesketch.verify-scope-passes-every-list-through-when-neither-files-nor-since-was-asked
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: VerifyScope > passes every list through when neither files nor since was asked
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: VerifyScope > passes every list through when neither files nor since was asked
+  metadata:
+    created_at: 2026-12-23T17:45:05.226Z
+    updated_at: 2026-12-23T17:45:05.226Z
     version: 1
 testing.testcasesketch.verifying-against-a-committed-as-built-changeset-pr-1021-review-keeps-a-committed-changesets-adds-71317256:
   id: 475ea99c-af60-4c2a-a7d6-d12ad516d2e7

@@ -10521,6 +10521,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.behind-upstream-warning
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.binary-version
   target: application.applicationfunction.parse-version
   predicate: depends-on
@@ -21601,6 +21606,11 @@
 - source: application.applicationfunction.file-lock-with-lock
   target: application.applicationfunction.file-lock-release
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.files-argument
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.files-changed-since
@@ -38810,6 +38820,17 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.scope-verify-list
+  target: data-model.objectschema.verify-scope
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.scope-verify-list
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.scoped-replacements
   target: application.applicationfunction.route-key
   predicate: depends-on
@@ -39644,6 +39665,31 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.since-argument
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.since-argument
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.since-warning
+  target: application.applicationfunction.behind-upstream-warning
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.since-warning
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.since-warning
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.skipped-block
   target: data-model.objectschema.tier1block
@@ -46089,6 +46135,17 @@
 - source: application.applicationfunction.verify-layers
   target: application.applicationfunction.verify-layer
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-scope-blocks
+  target: data-model.objectschema.verify-scope
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.verify-scope-blocks
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.verify-sections
@@ -74004,6 +74061,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-verify-files-narrows-the-lists-and-counts-what-it-left-out-2508-keeps-the-entries-in-ed4c8d3a
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-verify-gives-a-layer-with-no-check-the-status-not-checked
   target: application.applicationfunction.write-index-meta
   predicate: tests
@@ -74095,6 +74158,24 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.codebase-verify-points-at-codebase-index-when-the-index-is-stale
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-reads-a-real-stale-local-main-2268-names-origin-main-when-the-local-main-is-behind-02c3339b
+  target: application.applicationfunction.since-warning
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-review-fixes-2545-places-a-link-by-the-active-plans-elements-too-a-planned-sketch-265ee206
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-review-fixes-2545-scopes-the-top-level-api-lists-routes-by-their-file-an-ignored-fa74d2e2
   target: application.applicationservice.create-codebase-verify-handler
   predicate: tests
   layer: testing
@@ -74185,6 +74266,24 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-sections-gives-one-list-at-the-limit-81ba0ba4
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-says-when-since-names-a-base-that-is-behind-its-upstream-2268-answers-since-warning-adc72b58
+  target: application.applicationfunction.since-warning
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-says-when-since-names-a-base-that-is-behind-its-upstream-2268-says-nothing-for-a-11977f0f
+  target: application.applicationfunction.since-warning
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-marks-the-in-range-entries-and-lists-them-ad3f9391
   target: application.applicationservice.create-codebase-verify-handler
   predicate: tests
   layer: testing
@@ -99852,6 +99951,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-arguments-are-the-shared-fragments-builds-since-and-files-from-the-vocabulary-and-accepts-a-34787bef
+  target: application.applicationfunction.files-argument
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-arguments-are-the-shared-fragments-builds-since-and-files-from-the-vocabulary-and-accepts-a-34787bef
+  target: application.applicationfunction.since-argument
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-base-hash-covers-content-and-relationships-only-with-a-version-prefix-1169-a-hash-recorded-81c7e4b7
   target: application.applicationcomponent.base-snapshot-manager
   predicate: tests
@@ -101498,6 +101609,12 @@
   category: structural
 - source: testing.testcasesketch.the-shared-argument-vocabulary-2171-builds-every-tools-changeset-id-detail-sections-and-limit-from-91f8f583
   target: application.applicationfunction.argument-vocabulary
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-shared-argument-vocabulary-2171-builds-since-a-git-ref-and-files-from-the-shared-fragments-on-890eb06e
+  target: application.applicationfunction.since-argument
   predicate: tests
   layer: testing
   targetLayer: application
@@ -104618,6 +104735,24 @@
   category: structural
 - source: testing.testcasesketch.verify-formatters-layers-beyond-the-api-layer-1082-renders-the-other-layers-in-markdown-and-no-api-4047a69d
   target: application.applicationfunction.format-verify-markdown
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.verify-scope-an-item-with-no-file-never-matches-files-and-is-counted-as-left-out
+  target: application.applicationfunction.scope-verify-list
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.verify-scope-blocks-leave-out-lists-the-scope-found-empty-and-name-the-call-that-lists-the-outside-e918d501
+  target: application.applicationfunction.verify-scope-blocks
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.verify-scope-marks-objects-puts-in-range-items-first-in-the-order-they-came-and-leaves-strings-10e705c3
+  target: application.applicationfunction.scope-verify-list
   predicate: tests
   layer: testing
   targetLayer: application
