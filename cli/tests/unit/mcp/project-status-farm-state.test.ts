@@ -107,7 +107,7 @@ describe("a farm entry inside another project's checkout (#2093)", () => {
     expect(s.checkout.status).toBe("ok");
     expect(s.checkout.project).toBe("inner");
     expect(s.checkout.nested).toMatchObject({ project: "project", checkout: "main", path: farm.project, remove: "dr farm remove inner" });
-    expect(s.checkout.nested.note).toContain("check whether it is one before keeping it");
+    expect(s.checkout.nested.note).toContain("check whether it is one before keeping the entry");
 
     const listed = await registry.listProjects();
     expect(listed.find((p) => p.name === "inner")?.nested).toMatchObject({ project: "project", remove: "dr farm remove inner" });

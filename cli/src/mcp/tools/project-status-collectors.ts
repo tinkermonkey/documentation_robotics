@@ -2885,7 +2885,7 @@ export interface RegistrationAdvice {
 function nestedNote(inside: { project: string; checkout: string; path: string }): string {
   return (
     `inside ${inside.path}, the ${inside.checkout} checkout of farm project ${inside.project}. A worktree or a clone registered as a project ` +
-    "of its own would read like this: check whether it is one before keeping it, and the farm entry is the only thing the remove call drops."
+    "of its own looks like this: check whether it is one before keeping the entry. The remove call drops the farm entry only."
   );
 }
 
