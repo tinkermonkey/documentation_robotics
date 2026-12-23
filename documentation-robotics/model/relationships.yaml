@@ -16087,6 +16087,34 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.compact-code-evidence
+  target: data-model.objectschema.code-evidence-report
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compact-code-evidence
+  target: data-model.objectschema.compact-code-evidence
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compact-code-evidence
+  target: data-model.objectschema.verify-filter
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compact-code-evidence
+  target: application.applicationfunction.paged-lists-list
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compact-code-evidence
+  target: application.applicationfunction.paged-lists-page
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.compact-delta
   target: application.dataobject.element
   predicate: accesses

@@ -1268,7 +1268,7 @@ application.applicationfunction.apply-call-paths:
   type: applicationfunction
   layer_id: application
   name: applyCallPaths
-  description: Moves a planned link the build has no direct link for, whose ends are matched to elements naming code, from missing to callPathsToCheck with the call path between them (#1464), and works the summary and counts out again. Evidence only; the agent reads the path.
+  description: "Moves a planned link the build has no direct link for, whose ends are matched to elements naming code, from missing to callPathsToCheck with the call path between them (#1464), and works the summary and counts out again. Where the target element stands for a module (its source is a file, with no symbol), a call that reaches any other symbol of that file is listed too, with toFile and the other elements that name the reached symbol (#2479): never counted as built. Evidence only; the agent reads the path."
   source_reference:
     provenance: extracted
     locations:
@@ -1276,8 +1276,8 @@ application.applicationfunction.apply-call-paths:
         symbol: applyCallPaths
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-01T21:03:01.112Z
-    version: 1
+    updated_at: 2026-12-23T02:54:58.048Z
+    version: 2
 application.applicationfunction.apply-catalog-migrations:
   id: 79baa7a7-ce27-4073-8409-473694f1d2c8
   path: application.applicationfunction.apply-catalog-migrations
@@ -7667,6 +7667,23 @@ application.applicationfunction.compact-change:
   metadata:
     created_at: 2026-11-20T15:07:43.623Z
     updated_at: 2026-11-20T15:07:43.623Z
+    version: 1
+application.applicationfunction.compact-code-evidence:
+  id: 6b062a4d-8b5a-46c2-a725-7df051616e7c
+  path: application.applicationfunction.compact-code-evidence
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: compactCodeEvidence
+  description: "The compact and sections forms of changeset_verify's code evidence: counts, the checked elements and links, and what can't be checked grouped by reason with the files to read once per group; sections and detail: full give those lists whole."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/code-evidence-compact.ts
+        symbol: compactCodeEvidence
+  metadata:
+    created_at: 2026-12-23T02:23:15.890Z
+    updated_at: 2026-12-23T02:23:15.890Z
     version: 1
 application.applicationfunction.compact-delta:
   id: c1a26d85-517f-4624-952e-561c64e3ae94

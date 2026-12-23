@@ -1,0 +1,14 @@
+id: changeset-1797994344392-95eebuddt
+name: extract-46cbb92..d8cd952
+description: As-built record of 2163-verify-sections-budget-depends-on
+created: 2026-12-23T02:52:24.455Z
+modified: 2026-12-23T02:55:01.364Z
+status: recorded
+baseSnapshot: v2:sha256:3ce0d721fef750c25b77d2d3aa97b0dd0b71fdc5151482d3153ac0a2e8de8692
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1797992582849-5rwhvw5tt
+scope:
+  since: 46cbb92a6c5565d3d434c675ce8578f4b760333c
+  codeCommit: d8cd952f661fa9f38909acda5bc2613fa59d5340
