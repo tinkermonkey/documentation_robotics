@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797994344392-95eebuddt",
+  "changesetName": "extract-46cbb92..d8cd952",
+  "gitHead": "d8cd952f661fa9f38909acda5bc2613fa59d5340",
+  "since": "46cbb92a6c5565d3d434c675ce8578f4b760333c",
+  "base": "46cbb92a6c5565d3d434c675ce8578f4b760333c",
+  "layers": null,
+  "writtenAt": "2026-12-23T02:54:23.431Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.compact-code-evidence",
+      "file": "cli/src/core/code-evidence-compact.ts",
+      "symbol": "compactCodeEvidence",
+      "name": "Compact Code Evidence",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.compact-code-evidence",
+      "file": "cli/src/core/code-evidence-compact.ts",
+      "symbol": "CompactCodeEvidence",
+      "name": "Compact Code Evidence",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-verify-without-against-says-it-is-1ecd00b1"
+  ],
+  "suggestedLinks": [
+    "testing.testcasesketch.changeset-verify-pairs-a-parameterized-route-however-the-plan-spells-it-2274-against-an-as-built-ec083535::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.changeset-verify-pairs-a-parameterized-route-however-the-plan-spells-it-2274-against-the-code-the-b2d95d8d::tests::data-model.objectschema.changeset-verify-args",
+    "testing.testcasesketch.changeset-verify-pairs-a-parameterized-route-however-the-plan-spells-it-2274-against-the-code-the-b2d95d8d::tests::data-model.objectschema.code-evidence-report",
+    "testing.testcasesketch.changeset-verify-pairs-a-parameterized-route-however-the-plan-spells-it-2274-against-the-code-the-b2d95d8d::tests::data-model.objectschema.codebase-tool-deps"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-verify-without-against-says-it-is-1ecd00b1"
+  ]
+}

@@ -917,6 +917,18 @@ per planned element, whether its symbol is in the code (in its file, or by name 
 have moved to), and per link, whether the code calls from one end's symbol to the other's, directly or
 through other symbols (with the path). A link that is not about calls can read "no path" and be right.
 
+The code form answers compactly by default, so a plan that is mostly beyond the graph's sight (configuration,
+Ansible, workflow files) still fits one result: elements and links come back as one line each, and what the
+graph can't check is counted and grouped by reason (`notChecked`), each group with a few ids, the files to read
+and the call that lists the rest. Those are items to check, never missing. `sections` (`elements`,
+`elementsNotChecked`, `relationships`, `relationshipsNotChecked`, `toRead`) pages a list, and with
+`detail: "full"` gives it whole; `ids`, `layers`, `milestone`, `limit` and `offset` narrow and page it as they
+do the as-built form (#2163, #2458). A planned `depends-on` whose target element stands for a whole file (a
+module) is looked up too: if the caller's code reaches another symbol of that file, the link is listed under
+`callPathsToCheck` with `toFile`, the path and the other elements that name the reached symbol. It is never
+counted as built: whether a call into one export means the module-level link holds is the agent's reading
+(#2479).
+
 A run creates and activates a changeset only when it stages something. One that stages nothing
 creates nothing, so no empty changeset is left to sit in `project_status` as the next thing to
 resume. If it still leaves cards or candidate deletes, its `message` and `next` name the

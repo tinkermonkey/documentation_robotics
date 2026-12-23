@@ -41,7 +41,7 @@ export interface AnalyzerCodebaseOptions {
   codebaseRoot?: string;
 }
 
-import type { CodeSymbol } from "./call-path.js";
+import type { CallPathPair } from "./call-path.js";
 import type { CardGraph } from "./cards/types.js";
 
 export interface AnalyzerBackend {
@@ -205,7 +205,7 @@ export interface AnalyzerBackend {
    */
   callPaths?(
     projectRoot: string,
-    pairs: ReadonlyArray<{ from: CodeSymbol; to: CodeSymbol }>,
+    pairs: ReadonlyArray<CallPathPair>,
     options?: AnalyzerCodebaseOptions
   ): Promise<Array<string[] | null>>;
 

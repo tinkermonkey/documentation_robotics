@@ -173,6 +173,7 @@ All exporters validate layer support before exporting. Attempting to export unsu
 - `cli/src/core/staged-changeset-storage.ts` - Changeset persistence
 - `cli/src/core/staging-area.ts` - Changeset staging and drift detection (`StagingAreaManager.detectDrift`)
 - `cli/src/core/code-matcher.ts` - The one element-to-code matcher `codebase_extract`, `changeset_verify` and `codebase_verify` pair elements with code through: every source location, the base element's, git renames, route keys and router prefixes; evidence only (#2351)
+- `cli/src/core/code-evidence-compact.ts` - The forms of `changeset_verify`'s code evidence (`against: {code: true}`): compact (counts, looked-up items as lines, what couldn't be looked up grouped by reason with the files to read once per group), `sections` (a page each, whole with `detail: "full"`), and the whole report; `ids`, `layers` and `milestone` narrow every form (#2458, #2163)
 - `spec/schemas/base/spec-node.schema.json` - Base schema for all node types
 - `spec/scripts/build-spec.ts` - Compiles the spec sources into `spec/dist/` (`npm run build:spec`)
 - `scripts/generate-layer-reports.ts` - Generates the layer reports in `spec/browser/` (`npm run generate:layer-reports`)

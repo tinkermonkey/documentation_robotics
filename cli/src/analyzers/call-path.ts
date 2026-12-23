@@ -20,6 +20,19 @@ export interface CallPathOptions {
   maxHops?: number;
   /** The most graph nodes read before giving up (default 300). */
   maxNodes?: number;
+  /**
+   * The path may end at any symbol in `to`'s file, not only the symbol `to` names (#2479): an element
+   * sourced to one symbol of a module stands for the module, and a caller reaches it through another of
+   * its exports. The path's last step says which.
+   */
+  toAnyInFile?: boolean;
+}
+
+/** A pair of code symbols to look a call path up between; `toAnyInFile` ends it at any symbol in the target's file. */
+export interface CallPathPair {
+  from: CodeSymbol;
+  to: CodeSymbol;
+  toAnyInFile?: boolean;
 }
 
 interface NodeRef {
@@ -105,8 +118,10 @@ const label = (n: NodeRef) => (n.file ? `${n.file}#${n.name}` : n.name);
 export async function findCallPath(graph: CardGraph, from: CodeSymbol, to: CodeSymbol, options: CallPathOptions = {}): Promise<string[] | null> {
   const maxHops = options.maxHops ?? 5;
   const maxNodes = options.maxNodes ?? 300;
-  const targets = new Set((await nodesOf(graph, to)).map((n) => n.qualifiedName));
+  const targets = new Set((await (options.toAnyInFile ? nodesInFile(graph, to.file) : nodesOf(graph, to))).map((n) => n.qualifiedName));
   const starts = await nodesOf(graph, from);
+  // A walk from a file's own symbols to its other symbols says nothing of the file being reached.
+  if (options.toAnyInFile && from.file === to.file) return null;
   if (targets.size === 0 || starts.length === 0) return null;
 
   const seen = new Set(starts.map((n) => n.qualifiedName));

@@ -19,7 +19,10 @@ import {
   VERIFY_LIST_LIMIT,
   VERIFY_SECTION_PAGE_SIZE,
   VERIFY_SECTIONS,
+  type VerifySection,
 } from "../../core/changeset-verify.js";
+import { CODE_EVIDENCE_SECTIONS, compactCodeEvidence, type CodeEvidenceSection } from "../../core/code-evidence-compact.js";
+import type { CodeEvidenceReport } from "../../core/code-evidence.js";
 import type { Model } from "../../core/model.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
@@ -102,6 +105,7 @@ const VERIFY_SECTIONS_NOT_TAKEN: Record<string, string> = {
   summary: "the counts head every changeset_verify answer: leave sections out for the compact report, which is the summary",
   byLayer: "pass layers to narrow the items and their counts to some layers",
   changes: "that is a changeset_brief section: changeset_verify lists matched, missing, divergent and the others",
+  unwired: "that is a changeset_brief section, for catalog links a plan's elements lack: changeset_verify lists the planned links the build lacks as missing, and the ones it can't see as unverifiable",
 };
 
 /** The forms `against` takes, said whenever it is missing or wrong (#1928). */
@@ -136,7 +140,9 @@ const inputSchema = {
         "references; the warning; unverifiable items one line per reason; unplanned changes counted per type. full: " +
         "the whole report (every match with its notes and unverifiable fields, every unplanned item)."
     ),
-  sections: sectionsArgument(VERIFY_SECTIONS, "Return only these sections, each in full (elements and relationships), under the counts. " +
+  sections: sectionsArgument([...VERIFY_SECTIONS, ...CODE_EVIDENCE_SECTIONS] as const, "Return only these sections, each in full (elements and relationships), under the counts, a page of limit entries each; " +
+        "with detail: \"full\" they come whole, as changeset_brief gives them. Against an as-built changeset or the base: " +
+        VERIFY_SECTIONS.join(", ") + ". Against the code ({code: true}): " + CODE_EVIDENCE_SECTIONS.join(", ") + ' (elementsNotChecked and relationshipsNotChecked list what the graph could not look up, each with its reason; toRead the files to read). ' +
         '["unplanned"] lists the unplanned items the compact report counts; ["matched"] every match with its notes; ' +
         '["probable"] the probable matches with their reasons; ["sourceReferences"] each gap with the reference to adopt. ' +
         '["divergent"] carries takeBuilt on each item: ready model_update, relationship_delete and relationship_add calls ' +
@@ -269,7 +275,25 @@ export function fitVerifyReport(
   report: Parameters<typeof compactVerifyReport>[0],
   options: Parameters<typeof compactVerifyReport>[1] & {}
 ): ReturnType<typeof compactVerifyReport> | (ReturnType<typeof compactVerifyReport> & { sized: string }) {
-  const at = (limit?: number) => compactVerifyReport(report, { ...options, ...(limit !== undefined ? { limit } : {}) });
+  return fitPages((limit) => compactVerifyReport(report, { ...options, ...(limit !== undefined ? { limit } : {}) }), options);
+}
+
+/**
+ * The code evidence's answer, sized the same way (#2458): without a limit, pages are as long as keeps it
+ * near {@link VERIFY_RESULT_TARGET}.
+ */
+export function fitCodeEvidence(
+  report: CodeEvidenceReport,
+  options: Parameters<typeof compactCodeEvidence>[1] & {}
+): ReturnType<typeof compactCodeEvidence> | (ReturnType<typeof compactCodeEvidence> & { sized: string }) {
+  return fitPages((limit) => compactCodeEvidence(report, { ...options, ...(limit !== undefined ? { limit } : {}) }), options);
+}
+
+/** The pages of `at(limit)`: the call's limit as given, else the most entries per list that keep the answer near the target. */
+function fitPages<T extends object>(
+  at: (limit?: number) => T,
+  options: { limit?: number; detail?: "compact" | "full"; sections?: readonly unknown[] }
+): T | (T & { sized: string }) {
   const first = at(options.limit);
   if (options.detail === "full" || options.limit !== undefined) return first;
   const size = (r: unknown) => Buffer.byteLength(compactJson(r), "utf-8");
@@ -325,8 +349,13 @@ async function codeGraphCallPaths(rootPath: string | undefined, deps: CodebaseTo
   };
 }
 
-/** changeset_verify against the code graph (#1465): evidence per planned element and link, no verdict. */
-export async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
+/** changeset_verify against the code graph (#1465): evidence per planned element and link, no verdict. The whole report; the call's answer is {@link changesetVerifyHandler}'s. */
+export async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: CodebaseToolDeps = defaultCodebaseToolDeps): Promise<CodeEvidenceReport> {
+  return (await readCodeEvidence(args, deps)).report;
+}
+
+/** The code evidence, with the milestone filter the call gives (the elements scheduled for it and what reaches them in the plan). */
+async function readCodeEvidence(args: ChangesetVerifyArgs, deps: CodebaseToolDeps): Promise<{ report: CodeEvidenceReport; milestone: Awaited<ReturnType<typeof milestoneFilter>> }> {
   const against = normalizeAgainst(args.against) ?? {};
   if (againstChangeset(against) || against.base || against.extracted) {
     throw new CLIError('Pass "against": {"code": true} alone', ErrorCategory.USER, [
@@ -338,6 +367,7 @@ export async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: Co
   const manager = new StagingAreaManager(model.rootPath, model);
   const planned = await resolveChangeset(manager, changesetArg(args, { alias: "planned" }), "changeset");
   const plan = await planFromModel(model, planned);
+  const milestone = await milestoneFilter(model, planned, args.milestone);
   const { projectRoot, codebaseRoot } = await canonicalRoots(model);
   const { analyzer } = await requireFreshIndex(projectRoot, codebaseRoot, deps, "changeset_verify", { uncommittedEdits: true });
   const backend = await deps.getAnalyzer(analyzer);
@@ -351,7 +381,7 @@ export async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: Co
   // The router prefixes a route's file declares, so a route the graph reads without its prefix pairs (#2159, #2274).
   const coverage = await loadExtractionCoverage(analyzer);
   const prefixesOf = routerPrefixReader((file) => readFileSync(nodePath.join(codebaseRoot, file), "utf-8"));
-  return backend.withCodeGraph(
+  const report = await backend.withCodeGraph(
     projectRoot,
     (graph) =>
       verifyAgainstCode(plan, {
@@ -372,6 +402,7 @@ export async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: Co
       }, { lookup, coverage }),
     { codebaseRoot }
   );
+  return { report, milestone };
 }
 
 /**
@@ -406,9 +437,40 @@ export async function defaultAgainst(args: Pick<ChangesetVerifyArgs, "changeset"
   };
 }
 
+/**
+ * changeset_verify's answer against the code: the evidence in the form the call asks for (compact,
+ * sections, or whole with detail: "full"), a page of each list sized to keep it near
+ * {@link VERIFY_RESULT_TARGET} (#2458).
+ */
+export async function codeEvidenceAnswer(args: ChangesetVerifyArgs, deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
+  const sections = sectionsFor<CodeEvidenceSection>(args.sections, CODE_EVIDENCE_SECTIONS, 'changeset_verify against the code ({"code": true})', `Against an as-built changeset or the base the sections are ${VERIFY_SECTIONS.join(", ")}`);
+  const { report, milestone } = await readCodeEvidence(args, deps);
+  return fitCodeEvidence(report, { detail: args.detail, sections, layers: args.layers, ids: args.ids, milestone, limit: args.limit, offset: args.offset });
+}
+
+/**
+ * `sections` as the form of answer the call reads: each name must be one that form has, or the call is
+ * refused naming the valid ones (a section of the other form, `summary` or `unwired` too, is a
+ * mistake the refusal says how to correct).
+ */
+function sectionsFor<S extends string>(sections: readonly string[] | undefined, valid: readonly S[], form: string, other: string): S[] | undefined {
+  if (!sections?.length) return undefined;
+  const bad = sections.filter((s) => !(valid as readonly string[]).includes(s));
+  if (bad.length > 0) {
+    throw new CLIError(`sections ${bad.map((s) => `'${s}'`).join(", ")} ${bad.length > 1 ? "are" : "is"} not ${bad.length > 1 ? "sections" : "a section"} of ${form}`, ErrorCategory.USER, [
+      `${form} takes sections: ${valid.join(", ")}`,
+      `${other}`,
+    ]);
+  }
+  return sections as S[];
+}
+
 export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise<CallToolResult> {
   return runTool(async () => {
-    if (normalizeAgainst(args.against)?.code) return jsonResult(await verifyAgainstCodeGraph(args), { compact: true });
+    if (normalizeAgainst(args.against)?.code) {
+      return jsonResult(await codeEvidenceAnswer(args, defaultCodebaseToolDeps), { compact: true });
+    }
+    const sections = sectionsFor<VerifySection>(args.sections, VERIFY_SECTIONS, "changeset_verify against an as-built changeset or the base", `Against the code ({"code": true}) the sections are ${CODE_EVIDENCE_SECTIONS.join(", ")}`);
     const defaulted = args.against === undefined ? await defaultAgainst(args) : undefined;
     const { report, model, planned } = await runVerify(defaulted ? { ...args, against: defaulted.against } : args, {
       callPaths: await codeGraphCallPaths(args.rootPath),
@@ -418,7 +480,7 @@ export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise
     const milestone = await milestoneFilter(model, planned, args.milestone);
     const result = fitVerifyReport(report, {
       detail: args.detail,
-      sections: args.sections,
+      sections,
       layers: args.layers,
       ids: args.ids,
       milestone,
@@ -451,8 +513,8 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "lists planned adds with no source reference and no as-built match, with the build's files that may hold their code " +
     "as candidates: confirm those the build has code for and pass them to changeset_adopt_source_references in " +
     "references. For more, pass sections: [...] for only some sections in full (unplanned " +
-    "lists the unplanned items; matched every match with its notes), narrowed with layers or ids; or detail: \"full\" " +
-    "for the whole report (large for a big build). Every list is a page (limit, offset): page.totals gives every list's " +
+    "lists the unplanned items; matched every match with its notes), narrowed with layers or ids; detail: \"full\" with sections gives those " +
+    "sections whole, unpaged, and detail: \"full\" alone the whole report (large for a big build). Every list is a page (limit, offset): page.totals gives every list's " +
     `true length, page.nextOffset the next offset (absent on the last page), and more the call for it; without limit a page is smaller than the default when that keeps the answer near ${VERIFY_RESULT_TARGET / 1000} KB (sized says so). ` +
     "An as-built record read at another commit, or from another base, than the branch has now (a review fix committed, a rebase over a newer main) is said first in the notes, with both commits: " +
     "its cards and what it staged describe the older build. It is a note, not a refusal: whether to run codebase_extract again is yours. " +
@@ -472,7 +534,9 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "from the file (found, or listed as not checked: a title it can't match is for you to check, never absent), and a link with a test sketch at an end is not checked. " +
     "The way to verify a change whose code codebase_extract can't read (Ansible, GitHub workflow files, other configuration): extraction stages no cards, so there is no as-built changeset; " +
     "pass against: {code: true} alone. Every item such a file holds comes back not checked, with toRead (the files to read, each with its elements) and noSourceFile: that is what the graph can't see, never drift or missing, " +
-    "and the check is your reading of each file, element by element. Then set the source references you confirmed with changeset_adopt_source_references and references, with no against. " +
+    "and the check is your reading of each file, element by element. Against the code the default answer is compact: the counts, the elements and links the graph looked up as lines, and what it couldn't look up " +
+    "counted and grouped by why in notChecked (the files to read once per group, the first ids, never missing), with sections [\"elementsNotChecked\"], [\"relationshipsNotChecked\"] and [\"toRead\"] listing every one " +
+    "(sections elements, relationships too; detail: \"full\" with sections whole, alone the whole report); ids, layers and milestone narrow it as they do an as-built comparison. Then set the source references you confirmed with changeset_adopt_source_references and references, with no against. " +
     "With no changeset named and the as-built changeset active, the plan is the one that record verifies. Against the base, a committed plan is compared with itself: low confidence. A small as-built record against a big plan says so and names the ids call that counts only the part built. " +
     "onChangedFiles lists model elements sourced to files the as-built range changed that neither the plan nor the as-built record touches: leads to check in the code, never drift or missing. unreferencedChangedFiles lists files the range changed that no element references: leads too. " +
     "Reads the model fresh from disk, so a commit made outside MCP is seen. Read-only.",

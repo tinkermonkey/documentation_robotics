@@ -18,7 +18,7 @@ import { Model } from "../../src/core/model.js";
 import { clearModelCache } from "../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../src/mcp/tools/model-add.js";
 import { changesetCreateHandler, changesetDeactivateHandler } from "../../src/mcp/tools/changeset-lifecycle.js";
-import { changesetVerifyHandler, verifyAgainstCodeGraph } from "../../src/mcp/tools/changeset-verify.js";
+import { changesetVerifyHandler, codeEvidenceAnswer, verifyAgainstCodeGraph } from "../../src/mcp/tools/changeset-verify.js";
 import { createCodebaseExtractHandler } from "../../src/mcp/tools/codebase-extract.js";
 import type { CodebaseToolDeps } from "../../src/mcp/tools/codebase-shared.js";
 import { writeIndexMeta, writeSession } from "../../src/analyzers/session-state.js";
@@ -180,6 +180,31 @@ describe("changeset_verify pairs a parameterized route however the plan spells i
       { planned: "api.operation.generate-from-board", op: "add", site: { file: ROUTE_FILE, symbol: "POST /api/boards/{boardId}/generate" }, found: "found", line: null },
     ]);
     expect(report.summary.elements).toMatchObject({ found: 1, absent: 0 });
+  }, 120_000);
+
+  it("against the code, the answer is the compact form by default, sections on request, and the report with detail: full (#2458, #2163)", async () => {
+    ok(await changesetCreateHandler({ name: "generate", description: "Generate from a board.", rootPath }));
+    ok(await modelAddHandler(operation("generate-from-board", "POST /api/boards/{boardId}/generate") as any));
+    ok(await modelAddHandler({ layer: "technology", type: "node", name: "docs", attributes: { nodeType: "artifact-host" }, sourceFile: "docs/README.md", sourceProvenance: "manual", rootPath } as any));
+    ok(await changesetDeactivateHandler({ rootPath }));
+    clearModelCache();
+    const args = { changeset: "generate", against: { code: true }, rootPath } as any;
+    const compact: any = await codeEvidenceAnswer(args, routeDeps());
+    expect(compact.detail).toBe("compact");
+    expect(compact.elements).toEqual([`api.operation.generate-from-board (add): found at ${ROUTE_FILE}#POST /api/boards/{boardId}/generate`]);
+    expect(compact.notChecked.elements).toMatchObject([{ count: 1, first: ["technology.node.docs"], files: ["docs/README.md"], filesTotal: 1 }]);
+
+    const sections: any = await codeEvidenceAnswer({ ...args, sections: ["elementsNotChecked"], detail: "full", limit: 1 }, routeDeps());
+    expect(sections.sections).toEqual(["elementsNotChecked"]);
+    expect(sections.elementsNotChecked).toMatchObject([{ planned: "technology.node.docs", kind: "noSymbol" }]);
+
+    const whole: any = await codeEvidenceAnswer({ ...args, detail: "full" }, routeDeps());
+    expect(whole.elementsNotChecked).toHaveLength(1);
+    expect(whole.elements).toHaveLength(1);
+
+    const only: any = await codeEvidenceAnswer({ ...args, ids: ["technology.node.docs"] }, routeDeps());
+    expect(only.summary.elements).toMatchObject({ found: 0, notChecked: 1 });
+    expect(only.wholePlan.summary.elements).toMatchObject({ found: 1, notChecked: 1 });
   }, 120_000);
 
   it("against an as-built changeset: {boardId} in the plan pairs exactly with {} in the build", async () => {

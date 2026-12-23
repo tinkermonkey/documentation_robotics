@@ -1,0 +1,15 @@
+id: changeset-1797992582849-5rwhvw5tt
+name: 2163-verify-sections-budget-depends-on
+description: |-
+  changeset_verify honours `sections`/`limit` (and `detail: "full"` with `sections` gives those sections whole), stays within its size budget against code when most elements can't be checked (unchecked ones counted and grouped by reason with the call that lists them, never "missing"), and lists a planned depends-on to a module element as a call path to check when the caller reaches another export of the target's file (#2163, #2458, #2479).
+
+  **In scope:** `cli/src/core/changeset-verify.ts` (compactVerifyReport, applyCallPaths), `cli/src/core/code-evidence.ts` and a new compact form of it, `cli/src/mcp/tools/changeset-verify.ts`, `cli/src/analyzers/call-path.ts`.
+
+  **Done when:** sections/limit/ids/layers apply on both the as-built and the code path; the code answer's default fits one result; a module-level import is listed under callPathsToCheck.
+created: 2026-12-23T02:23:02.912Z
+modified: 2026-12-23T02:55:01.312Z
+status: committed
+baseSnapshot: v2:sha256:3ce0d721fef750c25b77d2d3aa97b0dd0b71fdc5151482d3153ac0a2e8de8692
+origin:
+  kind: plan
+purpose: plan

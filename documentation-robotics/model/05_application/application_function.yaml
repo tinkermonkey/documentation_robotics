@@ -1268,7 +1268,7 @@ application.applicationfunction.apply-call-paths:
   type: applicationfunction
   layer_id: application
   name: applyCallPaths
-  description: Moves a planned link the build has no direct link for, whose ends are matched to elements naming code, from missing to callPathsToCheck with the call path between them (#1464), and works the summary and counts out again. Evidence only; the agent reads the path.
+  description: "Moves a planned link the build has no direct link for, whose ends are matched to elements naming code, from missing to callPathsToCheck with the call path between them (#1464), and works the summary and counts out again. For a depends-on whose target element stands for a module (sourced to a whole file, or to one symbol of it), a call that reaches any other symbol of the target's file is listed too, with toFile and the other elements that name the reached symbol (#2479): never counted as built, and no other predicate is looked at past the named symbol. Evidence only; the agent reads the path."
   source_reference:
     provenance: extracted
     locations:
@@ -1276,8 +1276,8 @@ application.applicationfunction.apply-call-paths:
         symbol: applyCallPaths
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-01T21:03:01.112Z
-    version: 1
+    updated_at: 2026-12-23T03:10:23.624Z
+    version: 3
 application.applicationfunction.apply-catalog-migrations:
   id: 79baa7a7-ce27-4073-8409-473694f1d2c8
   path: application.applicationfunction.apply-catalog-migrations
@@ -7231,6 +7231,23 @@ application.applicationfunction.code-changes-since:
     created_at: 2026-11-20T15:04:09.981Z
     updated_at: 2026-11-20T15:04:09.981Z
     version: 1
+application.applicationfunction.code-evidence-answer:
+  id: 6726b60f-55f3-47ff-9ebf-d3527d27c9e6
+  path: application.applicationfunction.code-evidence-answer
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: codeEvidenceAnswer
+  description: "changeset_verify against the code: reads the plan against the code graph and answers compact, by sections or whole, narrowed and fitted to the budget."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/changeset-verify.ts
+        symbol: codeEvidenceAnswer
+  metadata:
+    created_at: 2026-12-23T03:08:26.483Z
+    updated_at: 2026-12-23T03:08:26.483Z
+    version: 1
 application.applicationfunction.code-evidence-interpret:
   id: cb8bccc0-b17e-4d34-a26b-4b48d97f9bde
   path: application.applicationfunction.code-evidence-interpret
@@ -7667,6 +7684,23 @@ application.applicationfunction.compact-change:
   metadata:
     created_at: 2026-11-20T15:07:43.623Z
     updated_at: 2026-11-20T15:07:43.623Z
+    version: 1
+application.applicationfunction.compact-code-evidence:
+  id: 6b062a4d-8b5a-46c2-a725-7df051616e7c
+  path: application.applicationfunction.compact-code-evidence
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: compactCodeEvidence
+  description: "The compact and sections forms of changeset_verify's code evidence: counts, the checked elements and links, and what can't be checked grouped by reason with the files to read once per group; sections and detail: full give those lists whole."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/code-evidence-compact.ts
+        symbol: compactCodeEvidence
+  metadata:
+    created_at: 2026-12-23T02:23:15.890Z
+    updated_at: 2026-12-23T02:23:15.890Z
     version: 1
 application.applicationfunction.compact-delta:
   id: c1a26d85-517f-4624-952e-561c64e3ae94
@@ -14221,6 +14255,23 @@ application.applicationfunction.filter-cards:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.filter-keeper:
+  id: 2bfcea29-8ee6-48d5-9502-28d2631cb128
+  path: application.applicationfunction.filter-keeper
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: filterKeeper
+  description: The test a verify filter (ids, layers, milestone) applies to an element id.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: filterKeeper
+  metadata:
+    created_at: 2026-12-23T03:08:26.483Z
+    updated_at: 2026-12-23T03:08:26.483Z
+    version: 1
 application.applicationfunction.find-accepted-gap:
   id: 18c2d225-7e52-49c9-af0e-3b8f7583e0e4
   path: application.applicationfunction.find-accepted-gap
@@ -14311,7 +14362,7 @@ application.applicationfunction.find-call-path:
   type: applicationfunction
   layer_id: application
   name: findCallPath
-  description: Finds the shortest path of calls in the code graph between two code symbols, through symbols no model element names, by breadth-first reads of CALLS edges; line ranges read from the graph as numbers or numeric strings.
+  description: The shortest call path from one code symbol to another, as file#symbol steps, or null within the hops and nodes budget; with toAnyInFile it ends at any symbol of the target's file, but never from a symbol of that same file (#2479).
   source_reference:
     provenance: extracted
     locations:
@@ -14319,8 +14370,8 @@ application.applicationfunction.find-call-path:
         symbol: findCallPath
   metadata:
     created_at: 2026-12-03T19:38:34.799Z
-    updated_at: 2026-12-21T19:33:34.788Z
-    version: 2
+    updated_at: 2026-12-23T03:10:23.624Z
+    version: 3
 application.applicationfunction.find-content-folders:
   id: 7498e2fe-4010-4dcc-895d-2de685281366
   path: application.applicationfunction.find-content-folders
@@ -14744,6 +14795,23 @@ application.applicationfunction.first-sentence:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.fit-code-evidence:
+  id: 7e22e503-4a69-4b2d-9aa3-bb9497f4548f
+  path: application.applicationfunction.fit-code-evidence
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fitCodeEvidence
+  description: changeset_verify's code answer at the most entries per list that keep it near 40 KB when no limit is given, with page.totals and the call for the next page.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/changeset-verify.ts
+        symbol: fitCodeEvidence
+  metadata:
+    created_at: 2026-12-23T03:08:26.483Z
+    updated_at: 2026-12-23T03:08:26.483Z
     version: 1
 application.applicationfunction.fit-verify-report:
   id: 52abaa68-055a-426b-9013-c0f1d7759374
@@ -22567,6 +22635,23 @@ application.applicationfunction.naming-validator-validate-layer:
   metadata:
     created_at: 2026-11-20T15:04:09.766Z
     updated_at: 2026-11-20T15:04:09.766Z
+    version: 1
+application.applicationfunction.narrow-code-evidence:
+  id: c7a206f3-ee8b-4ac4-beae-3eb2ebd9eb02
+  path: application.applicationfunction.narrow-code-evidence
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: narrowCodeEvidence
+  description: The code evidence report narrowed to the items the ids, layers or milestone filter keeps, with its summary and interpret counted over them and the whole plan's beside.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-evidence-compact.ts
+        symbol: narrowCodeEvidence
+  metadata:
+    created_at: 2026-12-23T03:08:26.483Z
+    updated_at: 2026-12-23T03:08:26.483Z
     version: 1
 application.applicationfunction.narrow-verify-report:
   id: d01e1606-ebea-4098-9cb3-2f749da572ea

@@ -24,6 +24,22 @@ function refusal(tool: { name: string; inputSchema: any }, args: Record<string, 
   return parsed.error.issues.map((issue) => issue.message).join(" | ");
 }
 
+describe("changeset_verify sections that changeset_brief has (#2163)", () => {
+  it("refuses summary and unwired naming what changeset_verify takes and where the thing they ask for is", () => {
+    for (const section of ["summary", "unwired"]) {
+      const message = refusal(changesetVerifyTool, { changeset: "plan", sections: [section] });
+      expect(message).toContain(`'${section}' is not one of them`);
+      expect(message).toContain("sections takes missing, divergent, probable");
+    }
+    expect(refusal(changesetVerifyTool, { sections: ["unwired"] })).toContain("catalog links a plan's elements lack");
+  });
+
+  it("takes every section of the as-built report and of the code evidence", () => {
+    const schema = registeredInputSchema(changesetVerifyTool.name, changesetVerifyTool.inputSchema);
+    expect(schema.safeParse({ changeset: "plan", sections: ["missing", "notes", "elements", "elementsNotChecked", "toRead"] }).success).toBe(true);
+  });
+});
+
 describe("argument errors name the argument and its shapes (#1928)", () => {
   it("changeset_verify takes a call without against (it defaults to the plan's only as-built record, #2297), and its schema names the default", () => {
     expect(registeredInputSchema(changesetVerifyTool.name, changesetVerifyTool.inputSchema).safeParse({ changeset: "plan" }).success).toBe(true);
