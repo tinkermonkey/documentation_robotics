@@ -325,13 +325,21 @@ describe("changeset_brief compact (D2)", () => {
 
     // The build view of all 133 is past one result: the answer holds a page, says so, and offset continues it.
     const all = await brief({ sections: ["changes"] });
-    expect(all.bytes).toBeLessThanOrEqual(40 * 1024);
+    expect(all.bytes).toBeLessThanOrEqual(15 * 1024);
     const page = all.json.page;
     expect(page).toMatchObject({ offset: 0, totals: { changes: 133 }, returned: { changes: all.json.changes.length }, nextOffset: all.json.changes.length });
     expect(page.summaries.changes.byType["testing.testcasesketch"]).toBe(90);
-    const rest = await brief({ sections: ["changes"], offset: page.nextOffset });
-    expect(rest.json.page.nextOffset).toBeUndefined();
-    expect(new Set([...all.json.changes, ...rest.json.changes].map((c: any) => c.id)).size).toBe(133);
+    // The pages together are the 133, each once, every page within the compact budget.
+    const seen = [...all.json.changes];
+    let next = page.nextOffset;
+    while (next !== undefined) {
+      const more = await brief({ sections: ["changes"], offset: next });
+      expect(more.bytes).toBeLessThanOrEqual(15 * 1024);
+      seen.push(...more.json.changes);
+      next = more.json.page.nextOffset;
+    }
+    expect(new Set(seen.map((c: any) => c.id)).size).toBe(133);
+    expect(seen).toHaveLength(133);
     expect((await brief({ sections: ["changes"], detail: "full" })).json.changes).toHaveLength(133);
 
     // A delta from the start lists at most 30 of each, with the full counts.

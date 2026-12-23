@@ -2952,7 +2952,7 @@ application.applicationfunction.brief-sections:
   type: applicationfunction
   layer_id: application
   name: briefSections
-  description: "Only the named sections under a small header, each in its compact form. Every list in the answer is the same page (limit items from offset): the answer's page has each list's true total and how many items it holds, and the next offset while any list has more. Without a limit the page is as long as keeps the answer near the size target. With full, each section as the full brief has it, whatever its size."
+  description: "Only the named sections under a small header, each in its compact form. A list too long for the size target comes a page at a time: 15 KB for compact (the compact budget every tool keeps), the caller's targetBytes otherwise, each page naming the exact next call, and, for the build view (changes), how to read the rest layer by layer."
   source_reference:
     provenance: extracted
     locations:
@@ -2960,8 +2960,8 @@ application.applicationfunction.brief-sections:
         symbol: briefSections
   metadata:
     created_at: 2026-11-20T15:07:07.581Z
-    updated_at: 2026-11-20T15:07:07.581Z
-    version: 1
+    updated_at: 2026-12-23T18:39:22.238Z
+    version: 2
 application.applicationfunction.broadcast-commit-progress:
   id: 6cdfaee9-b3d2-4530-8f22-1bcb7a0730aa
   path: application.applicationfunction.broadcast-commit-progress
@@ -15356,7 +15356,7 @@ application.applicationfunction.fit-code-evidence:
   type: applicationfunction
   layer_id: application
   name: fitCodeEvidence
-  description: changeset_verify's code answer at the most entries per list that keep it near 40 KB when no limit is given, with page.totals and the call for the next page.
+  description: changeset_verify's code answer at the most entries per list that keep it near 15 KB (the compact budget) when no limit is given, with page.totals and the exact call for the next page.
   source_reference:
     provenance: extracted
     locations:
@@ -15364,8 +15364,8 @@ application.applicationfunction.fit-code-evidence:
         symbol: fitCodeEvidence
   metadata:
     created_at: 2026-12-23T03:08:26.483Z
-    updated_at: 2026-12-23T03:08:26.483Z
-    version: 1
+    updated_at: 2026-12-23T18:39:22.238Z
+    version: 2
 application.applicationfunction.fit-verify-report:
   id: 52abaa68-055a-426b-9013-c0f1d7759374
   path: application.applicationfunction.fit-verify-report
@@ -15373,7 +15373,7 @@ application.applicationfunction.fit-verify-report:
   type: applicationfunction
   layer_id: application
   name: fitVerifyReport
-  description: changeset_verify's compact or sections answer at the most entries per list that keep it near 40 KB when no limit is given (measured with its sized note included), with page.totals and the call for the next page.
+  description: changeset_verify's compact or sections answer at the most entries per list that keep it near 15 KB (the compact budget) when no limit is given, with page.totals and the exact call for the next page (the call's own arguments and the next offset).
   source_reference:
     provenance: extracted
     locations:
@@ -15381,8 +15381,8 @@ application.applicationfunction.fit-verify-report:
         symbol: fitVerifyReport
   metadata:
     created_at: 2026-11-25T16:10:29.154Z
-    updated_at: 2026-11-25T16:10:29.154Z
-    version: 1
+    updated_at: 2026-12-23T18:39:22.238Z
+    version: 2
 application.applicationfunction.fix:
   id: 39111e05-d80b-4f82-a746-c5b23ffbcbec
   path: application.applicationfunction.fix

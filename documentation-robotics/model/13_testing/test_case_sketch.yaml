@@ -10531,6 +10531,26 @@ testing.testcasesketch.changeset-brief-compact-d2-summarises-a-large-plan-by-typ
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.changeset-brief-compact-sections-page-to-15-kb:
+  id: 527b98ca-92a3-4857-933f-ff2a9aac8384
+  path: testing.testcasesketch.changeset-brief-compact-sections-page-to-15-kb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief compact sections page to 15 KB
+  description: A plan of 110 changes read with sections [changes] comes in pages of at most 15 KB, each naming the exact next call; following the calls reads every change once, and layers narrows to one layer's pages. detail full keeps the whole section.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-sections.test.ts
+        symbol: "changeset_brief sections: long lists page, nothing is dropped (#1183, #1232) > changeset_brief compact sections page to the 15 KB compact budget (#2541): the build reads page by page, or layer by layer"
+  metadata:
+    created_at: 2026-12-23T18:10:18.555Z
+    updated_at: 2026-12-23T18:10:18.555Z
+    version: 1
 testing.testcasesketch.changeset-brief-delta-after-an-unstage-is-not-empty-when-an-unstage-and-a-stage-leave-the-change-23800628:
   id: 5c881caa-d17f-4808-8fcc-d7fe202cd169
   path: testing.testcasesketch.changeset-brief-delta-after-an-unstage-is-not-empty-when-an-unstage-and-a-stage-leave-the-change-23800628
@@ -11428,11 +11448,11 @@ testing.testcasesketch.changeset-brief-sections-long-lists-page-nothing-is-dropp
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/changeset-brief-sections.test.ts
-        symbol: "changeset_brief sections: long lists page, nothing is dropped (#1183, #1232) > keeps a real 220-element answer near the 40 KB target through the tool, and returns it whole on request"
+        symbol: "changeset_brief sections: long lists page, nothing is dropped (#1183, #1232) > keeps a real 220-element answer near the 15 KB compact target through the tool, and returns it whole on request"
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
+    updated_at: 2026-12-23T18:39:22.242Z
+    version: 2
 testing.testcasesketch.changeset-brief-sections-long-lists-page-nothing-is-dropped-1183-1232-lists-a-peer-pattern-gap-in-c44b1a90:
   id: ddbb58c0-7fb0-4706-91f2-ae1389b10d34
   path: testing.testcasesketch.changeset-brief-sections-long-lists-page-nothing-is-dropped-1183-1232-lists-a-peer-pattern-gap-in-c44b1a90
@@ -15267,6 +15287,26 @@ testing.testcasesketch.changeset-verify-carries-interpret-in-every-form-the-repo
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.changeset-verify-compact-pages-to-15-kb:
+  id: b76c3770-ec04-4656-91c8-56104943a604
+  path: testing.testcasesketch.changeset-verify-compact-pages-to-15-kb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify compact pages to 15 KB
+  description: A compact changeset_verify of a large plan comes in pages of at most 15 KB, each naming the exact next call with the call's own arguments; detail full keeps the whole report.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
+        symbol: changeset_verify sized pages (#1350) > changeset_verify compact pages to the 15 KB compact budget (#2541), each page naming the exact call for the next, and detail full keeps the whole report
+  metadata:
+    created_at: 2026-12-23T18:10:18.555Z
+    updated_at: 2026-12-23T18:10:18.555Z
+    version: 1
 testing.testcasesketch.changeset-verify-compact-result-1152-lists-a-probable-match-to-confirm:
   id: 6d643c11-b9d2-44a0-8abd-4b53c7cce26f
   path: testing.testcasesketch.changeset-verify-compact-result-1152-lists-a-probable-match-to-confirm
@@ -16558,11 +16598,11 @@ testing.testcasesketch.changeset-verify-sized-pages-1350-holds-fewer-entries-per
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
-        symbol: changeset_verify sized pages (#1350) > holds fewer entries per list than the default when the default would pass about 40 KB, and pages on contiguously
+        symbol: changeset_verify sized pages (#1350) > holds fewer entries per list than the default when the default would pass about 15 KB, and pages on contiguously
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
-    updated_at: 2026-12-01T20:59:48.513Z
-    version: 1
+    updated_at: 2026-12-23T18:39:22.242Z
+    version: 2
 testing.testcasesketch.changeset-verify-with-no-against-2297-refuses-naming-the-records-when-the-plan-has-several:
   id: ef802507-3ca3-4e0a-a382-2fe2edcde2a0
   path: testing.testcasesketch.changeset-verify-with-no-against-2297-refuses-naming-the-records-when-the-plan-has-several

@@ -1,0 +1,15 @@
+id: changeset-1798049407704-rvgozpjcg
+name: 2541-brief-and-verify-compact-pages
+description: |-
+  Compact answers of `changeset_brief` (sections) and `changeset_verify` page to the 15 KB compact budget (#2541), like every other tool: pages sized by bytes, each naming the exact next-page call, `full` detail keeping its size.
+
+  **In scope:** `application.applicationfunction.brief-sections` (compact pages aim at 15 KB, say how to read the rest layer by layer), `application.applicationfunction.fit-verify-report` and `application.applicationfunction.fit-code-evidence` (compact pages aim at 15 KB, name the exact call), two test sketches for them; the skills, server instructions and tool descriptions that describe how a build reads the brief.
+
+  **Done when:** `changeset_brief {sections: ["changes"]}` and `changeset_verify` compact are within 15 KB on the size-budget fixture and their `OVER_BUDGET` entries are gone.
+created: 2026-12-23T18:10:07.817Z
+modified: 2026-12-23T18:39:28.227Z
+status: committed
+baseSnapshot: v2:sha256:d9a4166fff1ae03abf2240de14538fd7ee694e7a92c2351ca3a68d26e8d7b63a
+origin:
+  kind: plan
+purpose: plan

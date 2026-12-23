@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798050811573-obatgh8e4",
+  "changesetName": "2541-as-built",
+  "gitHead": "8d1a4a6752324ffffa690322ad258d1ee6225ce7",
+  "since": "origin/main",
+  "base": "72d5fee9589ed1b00bd0a8493e6a49ded4a5e7a5",
+  "layers": null,
+  "writtenAt": "2026-12-23T18:35:46.846Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.changeset-brief-sections-long-lists-page-nothing-is-dropped-1183-1232-changeset-brief-compact-cfb791be",
+      "file": "cli/tests/unit/mcp/changeset-brief-sections.test.ts",
+      "symbol": "changeset_brief sections: long lists page, nothing is dropped (#1183, #1232) > changeset_brief compact sections page to the 15 KB compact budget (#2541): the build reads page by page, or layer by layer",
+      "name": "changeset_brief sections: long lists page, nothing is dropped (#1183, #1232) > changeset_brief compact sections page to the 15 KB compact budget (#2541): the build reads page by page, or layer by layer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-sized-pages-1350-changeset-verify-compact-pages-to-the-15-kb-compact-budget-2541-d9de5a43",
+      "file": "cli/tests/unit/mcp/changeset-verify-tool.test.ts",
+      "symbol": "changeset_verify sized pages (#1350) > changeset_verify compact pages to the 15 KB compact budget (#2541), each page naming the exact call for the next, and detail full keeps the whole report",
+      "name": "changeset_verify sized pages (#1350) > changeset_verify compact pages to the 15 KB compact budget (#2541), each page naming the exact call for the next, and detail full keeps the whole report",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.changeset-brief-sections-long-lists-page-nothing-is-dropped-1183-1232-keeps-a-real-220-element-f288233d",
+    "testing.testcasesketch.changeset-verify-sized-pages-1350-holds-fewer-entries-per-list-than-the-default-when-the-default-405bfc12"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.next-page-sentence::depends-on::application.applicationfunction.next-page-call",
+    "testing.testcasesketch.changeset-brief-sections-long-lists-page-nothing-is-dropped-1183-1232-changeset-brief-compact-cfb791be::tests::application.applicationservice.changeset-brief-handler",
+    "testing.testcasesketch.changeset-verify-sections-and-limit-with-detail-full-2163-refuses-a-section-of-the-other-form-ed46a824::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.changeset-verify-sections-and-limit-with-detail-full-2163-returns-only-the-sections-named-whole-1e8c9084::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.changeset-verify-sized-pages-1350-changeset-verify-compact-pages-to-the-15-kb-compact-budget-2541-d9de5a43::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.changeset-verify-with-no-against-2297-refuses-naming-the-records-when-the-plan-has-several::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.changeset-verify-with-no-against-2297-uses-the-plans-only-staged-as-built-record-and-says-so::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.changeset-verify-with-no-against-2297-with-no-as-built-record-says-how-to-make-one::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.changeset-verify-with-no-against-2297-with-the-as-built-record-active-and-no-plan-named-compares-it-b9290145::tests::application.applicationservice.changeset-verify-handler"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.changeset-brief-sections-long-lists-page-nothing-is-dropped-1183-1232-keeps-a-real-220-element-f288233d",
+    "testing.testcasesketch.changeset-verify-sized-pages-1350-holds-fewer-entries-per-list-than-the-default-when-the-default-405bfc12"
+  ]
+}

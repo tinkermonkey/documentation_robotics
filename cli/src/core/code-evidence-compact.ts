@@ -18,6 +18,7 @@
 import { filterKeeper, shownFilter, VERIFY_LIST_LIMIT, VERIFY_SECTION_PAGE_SIZE, type VerifyFilter } from "./changeset-verify.js";
 import type { CodeEvidenceReport, CodeElementEvidence, CodeLinkEvidence, ElementNotCheckedKind, LinkNotCheckedKind } from "./code-evidence.js";
 import { PagedLists, type MultiListPage } from "./list-page.js";
+import { nextPageCall } from "./paging.js";
 import { codeEvidenceInterpret } from "./verify-interpret.js";
 
 /** The sections `against: {code: true}` takes: the lists of the report, each a page of objects. */
@@ -128,6 +129,8 @@ export interface CompactCodeEvidenceOptions {
   milestone?: VerifyFilter["milestone"];
   limit?: number;
   offset?: number;
+  /** The call's own arguments, so the next page is named as an exact call (the same arguments with the next offset). */
+  callArgs?: Record<string, unknown>;
 }
 
 /** A group of not-checked items that share a reason. */
@@ -212,13 +215,16 @@ function groupBy<T>(items: T[], keyOf: (t: T) => { key: string; reason: string }
 }
 
 /** How the page window is said: the same words as the as-built report's. */
-function pageSentence(pager: PagedLists): string {
+function pageSentence(pager: PagedLists, callArgs?: Record<string, unknown>): string {
   if (Object.keys(pager.pages).length === 0) return "";
   const next = pager.nextOffset;
   return (
     `Lists are pages of ${pager.limit} from ${pager.offset}; the summary counts are over everything. Not whole here: ${pager.describe()}. ` +
     (next !== undefined
-      ? `For the next page call changeset_verify again with the same arguments and offset: ${next}; limit takes any size, for more at once. `
+      ? (callArgs
+          ? `Next page: ${nextPageCall("changeset_verify", callArgs, next)}; `
+          : `For the next page call changeset_verify again with the same arguments and offset: ${next}; `) +
+        "limit takes any size, for more at once. "
       : "This is the last page: call again with offset: 0 for the start. ")
   );
 }
@@ -277,7 +283,7 @@ export function compactCodeEvidence(whole: CodeEvidenceReport, options: CompactC
     out.page = pager.page();
     // Whole lists have no page to continue: the limit says how long the longest is, not a size they were cut to.
     if (options.detail === "full") out.page = { ...out.page, limit: Math.max(1, ...Object.values(out.page.totals)) };
-    out.more = pageSentence(pager) || `These sections are whole. sections takes ${CODE_EVIDENCE_SECTIONS.join(", ")}; detail: "full" with no sections is the whole report.`;
+    out.more = pageSentence(pager, options.callArgs) || `These sections are whole. sections takes ${CODE_EVIDENCE_SECTIONS.join(", ")}; detail: "full" with no sections is the whole report.`;
     return out;
   }
 
@@ -312,7 +318,7 @@ export function compactCodeEvidence(whole: CodeEvidenceReport, options: CompactC
     interpret: report.interpret,
     page: pager.page(),
     more:
-      pageSentence(pager) +
+      pageSentence(pager, options.callArgs) +
       (unchecked > 0
         ? `${unchecked} planned item(s) the graph could not be asked about are counted and grouped by why in notChecked, never as missing: sections ["elementsNotChecked"] and ["relationshipsNotChecked"] list each with its reason` +
           (report.toRead?.length ? ', ["toRead"] each file to read with its elements' : "") +

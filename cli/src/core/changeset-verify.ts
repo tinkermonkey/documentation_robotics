@@ -59,6 +59,7 @@ import {
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { loadDependencyChain } from "./changeset-dependencies.js";
 import { PagedLists, type MultiListPage } from "./list-page.js";
+import { nextPageCall } from "./paging.js";
 import { classifyUnseenElements } from "./unverifiable-classification.js";
 import { checkPlanAcceptedGaps, type AcceptedGapsCheck } from "./accepted-gaps-verify.js";
 import { acceptedGapLine, LIST_LIMIT as BRIEF_LIST_LIMIT, NON_CODE_LAYERS } from "./changeset-brief-compact.js";
@@ -1212,6 +1213,8 @@ export interface CompactVerifyOptions {
   limit?: number;
   /** Skip this many lines or items of each list. */
   offset?: number;
+  /** The call's own arguments, so the next page is named as an exact call (the same arguments with the next offset). */
+  callArgs?: Record<string, unknown>;
 }
 
 const relLine = (r: VerifyRelationship) => `${r.source} --${r.predicate}--> ${r.target}`;
@@ -1256,14 +1259,17 @@ function cappedList(list: string[], name: string, counts: Record<string, number>
 }
 
 /** The sentence naming the call for the next page, or that this is the last one. */
-function nextPageSentence(pager: PagedLists): string {
+function nextPageSentence(pager: PagedLists, callArgs?: Record<string, unknown>): string {
   if (Object.keys(pager.pages).length === 0) return "";
   const next = pager.nextOffset;
   return (
     `Lists are pages of ${pager.limit} from ${pager.offset}; the summary counts are over everything. ` +
     `Not whole here: ${pager.describe()}. ` +
     (next !== undefined
-      ? `For the next page call changeset_verify again with the same arguments and offset: ${next}; limit takes any size, for more at once. `
+      ? (callArgs
+          ? `Next page: ${nextPageCall("changeset_verify", callArgs, next)}; `
+          : `For the next page call changeset_verify again with the same arguments and offset: ${next}; `) +
+        "limit takes any size, for more at once. "
       : "This is the last page: call again with offset: 0 for the start. ")
   );
 }
@@ -1518,7 +1524,7 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
   const report = filtered ? narrowVerifyReport(whole, filter) : whole;
   // sections come first (#2163): detail: "full" with them gives those sections whole, as changeset_brief does.
   if (options.sections && options.sections.length > 0) {
-    return verifySections(whole, options.sections, filtered ? filter : undefined, { limit: options.limit, offset: options.offset, whole: options.detail === "full" });
+    return verifySections(whole, options.sections, filtered ? filter : undefined, { limit: options.limit, offset: options.offset, whole: options.detail === "full", callArgs: options.callArgs });
   }
   if (options.detail === "full") {
     return { ...report, confidence: confidenceOf(report), interpret: changesetVerifyInterpret(report) };
@@ -1680,7 +1686,7 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
     (report.elements.unplanned.length + report.relationships.unplanned.length > 0
       ? 'Each unplanned item in sections: ["unplanned"] carries takeBuilt too: a ready model_add for an element the build added (with a relationship_add for each of its links to the plan or the model), a ready relationship_add for a link (once: a link to an element the build added is sent with that element, and its takeBuiltWith names it), and a ready model_delete for an element the build deleted that the plan does not (several can go in one ids list). Send the ones you agree belong in the plan; nothing is copied for you. '
       : "") +
-    nextPageSentence(pager) +
+    nextPageSentence(pager, options.callArgs) +
     (unverifiable.some((line) => line.includes(" more)")) || missing.some((line) => line.includes(" more]"))
       ? `A line that groups several items shows its first ${IDS_PER_LINE} ids (sections: ["unverifiable"] or ["missing"] lists every one). `
       : "") +
@@ -1699,7 +1705,7 @@ export function verifySections(
   whole: VerifyReport & { plannedChangeset?: { id: string; name: string } },
   sections: readonly VerifySection[],
   filter?: VerifyFilter,
-  page: { limit?: number; offset?: number; /** The sections whole, not a page of each (`detail: "full"`). */ whole?: boolean } = {}
+  page: { limit?: number; offset?: number; /** The sections whole, not a page of each (`detail: "full"`). */ whole?: boolean; /** The call's own arguments, for the exact next-page call. */ callArgs?: Record<string, unknown> } = {}
 ): VerifySectionsReport {
   const report = narrowVerifyReport(whole, filter);
   const names = [...new Set(sections)];
@@ -1853,7 +1859,7 @@ export function verifySections(
   if (page.whole) out.page = { ...out.page, limit: Math.max(1, ...Object.values(out.page.totals)) };
   out.more = [
     ...notes,
-    nextPageSentence(pager).trim(),
+    nextPageSentence(pager, page.callArgs).trim(),
     `Only the sections asked for are returned (${names.join(", ")})` +
       (page.whole ? ", whole (detail: \"full\")" : "") +
       (out.filter ? ", for the items the filter keeps" : "") +

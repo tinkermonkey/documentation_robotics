@@ -360,7 +360,7 @@ describe("changeset_verify sections and limit with detail: full (#2163)", () => 
 });
 
 describe("changeset_verify sized pages (#1350)", () => {
-  it("holds fewer entries per list than the default when the default would pass about 40 KB, and pages on contiguously", async () => {
+  it("holds fewer entries per list than the default when the default would pass about 15 KB, and pages on contiguously", async () => {
     await stagePlan("plan");
     await stagePlan("as-built", "export-order-csv");
     const { report } = await runVerify({ changeset: "plan", against: { changeset: "as-built" }, rootPath });
@@ -386,6 +386,51 @@ describe("changeset_verify sized pages (#1350)", () => {
     expect(size(sections)).toBeLessThanOrEqual(VERIFY_RESULT_TARGET);
     expect(sections.sized).toBeDefined();
   });
+
+  it("changeset_verify compact pages to the 15 KB compact budget (#2541), each page naming the exact call for the next, and detail full keeps the whole report", async () => {
+    // A plan of 150 functions with long names, against a build that has none of them.
+    await ok(await changesetCreateHandler({ name: "big-plan", rootPath }));
+    const names = Array.from({ length: 150 }, (_, i) => `export-orders-to-the-warehouse-system-and-confirm-delivery-number-${i}`);
+    await ok(
+      await modelAddHandler({
+        elements: names.map((name) => ({ layer: "application", type: "applicationfunction", name })),
+        relationships: names.map((name) => ({ source: `application.applicationfunction.${name}`, predicate: "realizes", target: SERVICE })),
+        rootPath,
+      } as any)
+    );
+    await ok(await changesetDeactivateHandler({ rootPath }));
+    await stagePlan("as-built", "something-else");
+
+    const call = { changeset: "big-plan", against: { changeset: "as-built" }, rootPath } as const;
+    const bytesOf = (result: any) => Buffer.byteLength(result.content.map((p: any) => p.text).join(""), "utf-8");
+    const missing: string[] = [];
+    let args: Record<string, unknown> = { ...call };
+    let pages = 0;
+    for (;;) {
+      const result = await changesetVerifyHandler(args as any);
+      const json = await ok(result);
+      expect(bytesOf(result)).toBeLessThanOrEqual(VERIFY_RESULT_TARGET);
+      expect(VERIFY_RESULT_TARGET).toBe(15 * 1024);
+      missing.push(...json.missing);
+      pages++;
+      expect(json.page.totals.missing).toBe(150 + 150);
+      if (json.page.nextOffset === undefined) break;
+      // The answer names the call: the caller's own arguments with the next offset.
+      const named = /Next page: changeset_verify (\{.*?\}); /.exec(json.more)![1];
+      args = JSON.parse(named);
+      expect(args).toEqual({ ...call, offset: json.page.nextOffset });
+    }
+    expect(pages).toBeGreaterThan(2);
+    expect(missing).toHaveLength(300);
+    expect(new Set(missing).size).toBe(300);
+
+    // The same for sections, and detail: full is the whole report, not a page.
+    const sections = await ok(await changesetVerifyHandler({ ...call, sections: ["missing"] } as any));
+    expect(sections.more).toContain(`Next page: changeset_verify ${JSON.stringify({ ...call, sections: ["missing"], offset: sections.page.nextOffset })}`);
+    const whole = await changesetVerifyHandler({ ...call, detail: "full" } as any);
+    expect(bytesOf(whole)).toBeGreaterThan(VERIFY_RESULT_TARGET);
+    expect((await ok(whole)).sized).toBeUndefined();
+  }, 60_000);
 });
 
 describe("changeset_verify and changeset_adopt_source_references argument names (#1158)", () => {

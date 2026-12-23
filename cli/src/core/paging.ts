@@ -44,6 +44,13 @@ export interface PageArgs {
   offset?: number;
 }
 
+/**
+ * The size a compact answer aims for, in bytes: 15 KB, the same in every tool (0.24.0, "One tool
+ * contract"). A target the paged answers size their pages to; `detail: "full"` and a caller's own
+ * size (targetBytes, limit) go beyond it.
+ */
+export const COMPACT_ANSWER_BYTES = 15 * 1024;
+
 /** Where a page sits in its list. `nextOffset` is absent when nothing is left. */
 export interface Page {
   /** How many items the whole list has. */
