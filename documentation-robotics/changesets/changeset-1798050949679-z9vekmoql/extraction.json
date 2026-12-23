@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798050949679-z9vekmoql",
+  "changesetName": "extract-compact-within-budget-as-built",
+  "gitHead": "44e6b949508906783b65babd0416828fe4564199",
+  "since": "origin/main",
+  "base": "72d5fee9589ed1b00bd0a8493e6a49ded4a5e7a5",
+  "layers": null,
+  "writtenAt": "2026-12-23T18:38:22.157Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.reads-record-only",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "readsRecordOnly",
+      "name": "Reads Record Only",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.shared-card-fields",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "sharedCardFields",
+      "name": "Shared Card Fields",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.compact-view-of-a-large-since-range-fits-15-kb-with-shared-card-fields",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "compact answers stay within their size budget (#2235, #2370, #2406) > a compact view of a large pile fits 15 KB, says what its cards share once and names the exact next page (#2542)",
+      "name": "Compact view of a large since range fits 15 KB with shared card fields",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.first-run-with-no-changeset-names-the-exact-call-that-makes-it",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "compact answers stay within their size budget (#2235, #2370, #2406) > a first run with no changeset says the exact call that makes it, with since and intent (#2538)",
+      "name": "First run with no changeset names the exact call that makes it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.list-call-after-a-new-commit-reads-the-record-and-names-the-run-call",
+      "file": "cli/tests/unit/mcp/codebase-extract-index-first.test.ts",
+      "symbol": "codebase_extract calls that don't extract never index first (review) > a page or list after a new commit reads the record without indexing, and names the run call that reads the code now (#2538)",
+      "name": "List call after a new commit reads the record and names the run call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-calls-that-dont-extract-never-index-first-review-a-page-or-list-on-a-stale-index-26cbcf84",
+      "file": "cli/tests/unit/mcp/codebase-extract-index-first.test.ts",
+      "symbol": "codebase_extract calls that don't extract never index first (review) > a page or list on a stale index with no run record says what to run (#2538)",
+      "name": "codebase_extract calls that don't extract never index first (review) > a page or list on a stale index with no run record says what to run (#2538)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-read-json-stringifyread-that-names-the-waiting-runs-8dd4d1e5",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract round-2 fixes (wave 3) > a read (${JSON.stringify(read)}) that names the waiting run's changeset and gives an intent makes it (#2509)",
+      "name": "codebase_extract round-2 fixes (wave 3) > a read (${JSON.stringify(read)}) that names the waiting run's changeset and gives an intent makes it (#2509)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.codebase-extract-calls-that-dont-extract-never-index-first-review-a-page-or-list-on-a-stale-index-c735d2bd"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

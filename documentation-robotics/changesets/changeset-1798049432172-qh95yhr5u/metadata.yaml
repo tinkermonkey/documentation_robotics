@@ -11,7 +11,8 @@ description: |-
 
   **Done when:** the size-budget contract test passes without the entry, with the per-tool extract size tests, and the new behaviour has unit tests.
 created: 2026-12-23T18:10:32.239Z
-status: staged
+modified: 2026-12-23T18:39:34.242Z
+status: committed
 baseSnapshot: v2:sha256:d9a4166fff1ae03abf2240de14538fd7ee694e7a92c2351ca3a68d26e8d7b63a
 origin:
   kind: plan
