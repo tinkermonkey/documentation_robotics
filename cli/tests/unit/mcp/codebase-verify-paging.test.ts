@@ -56,6 +56,8 @@ describe("pageLayerReport", () => {
         "relationships.matched": 0,
         "relationships.in_graph_only": 60,
         "relationships.tests_to_check": 0,
+        // Rows of the test-file table: the tests' file, and the sketches with no file (the relationships' sources here).
+        test_files: 2,
       },
       nextOffset: VERIFY_PAGE_SIZE,
     });

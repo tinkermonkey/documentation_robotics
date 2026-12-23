@@ -106,6 +106,7 @@ import type { ClusterReport } from "../../analyzers/cards/clusters.js";
 import {
   attributeChangedLines,
   decisionKey,
+  parseRouteReference,
   ownerTypeResolver,
   impactedElements,
   weakCallKeys,
@@ -291,7 +292,9 @@ const rejectItemSchema = strictItem("A reject[] item", {
           .string()
           .min(1)
           .optional()
-          .describe("The card's cardId, its symbol (or file#symbol), or the id of an element this extraction staged."),
+          .describe(
+            "The card's cardId, its symbol (or file#symbol), the id of an element this extraction staged, or a route in the code only that codebase_verify lists, as file#METHOD /path (file:METHOD /path is read as it): a route needs no card."
+          ),
         files: z
           .string()
           .min(1)
@@ -523,7 +526,7 @@ const inputSchema = {
         "later runs leave them out; what is still staged for them in the changeset is unstaged (an element with its relationships). " +
         "An item that names nothing (a pattern no card is in, an unknown card) is listed in reject.attention and the others are still recorded; " +
         "the call is refused only when no item applies. A call with only reject or clearRejected records and runs nothing. " +
-        "Recorded decisions are this worktree's: each worktree starts from a copy of the main checkout's file, and later ones don't reach the others (not in git); keep: true writes a rule instead. A card you can name as file#symbol is rejected without a run having shown it; any other name needs the run that shows its cards (codebase_extract with since in this worktree). With preview: true nothing is recorded or unstaged and each item says would-record."
+        "Recorded decisions are this worktree's: each worktree starts from a copy of the main checkout's file, and later ones don't reach the others (not in git); keep: true writes a rule instead. A card you can name as file#symbol, and a route as file#METHOD /path (codebase_verify's in_graph_only routes, which have no card), is rejected without a run having shown it; any other name needs the run that shows its cards (codebase_extract with since in this worktree). With preview: true nothing is recorded or unstaged and each item says would-record."
     ),
   clearRejected: z
     .union([z.literal(true), z.array(z.string().min(1))])
@@ -3068,6 +3071,11 @@ function cardsToReject(
         status: "ambiguous",
         message: `names more than one card: ${distinct.map((d) => d.cardId ?? `${d.file ?? ""}#${d.symbol}`).join(", ")}`,
       });
+    } else if (parseRouteReference(ref.card)) {
+      // A route has no card unless a run shows one: codebase_verify lists the routes in the code only, each as file#METHOD /path, and this
+      // records that route as named (#2189). The agent's own decision, as a card named as file#symbol is.
+      const route = parseRouteReference(ref.card)!;
+      found.push({ file: normFile(route.file), symbol: route.symbol, label: "Route", reason: ref.reason, index: ref.index });
     } else if (noRun) {
       // No run in this worktree has shown cards: a card named as file#symbol is the agent's own decision, so it is recorded as named.
       const hash = ref.card.indexOf("#");
