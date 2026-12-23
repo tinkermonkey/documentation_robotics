@@ -1,0 +1,15 @@
+id: changeset-1798036030831-4l10pv77u
+name: review-fixes-codebase-verify-size-budget
+description: |-
+  Review fixes to the codebase_verify size-budget PR (#2511): three test cases the fixes added.
+
+  **In scope:** `testing.testcasesketch` for the f-string/Kotlin env-read test (api-client-candidates.test.ts), the consumedApis-only paging test and the limitReduced-with-sections test (codebase-verify-size-budget.test.ts); each tests the function it covers (`maskCommentsAndStrings`, `consumedApisSection`, `limitReduced`).
+
+  **Done when:** the three sketches exist with source references, linked to what they test, and `changeset_verify` finds nothing unplanned for the fixes.
+created: 2026-12-23T14:27:10.887Z
+modified: 2026-12-23T14:33:59.827Z
+status: committed
+baseSnapshot: v2:sha256:bd2cdaa0a25b5d6fe6a00f88848828fe6c00fb8ac08fa21da596b4f9511e7efc
+origin:
+  kind: plan
+purpose: plan
