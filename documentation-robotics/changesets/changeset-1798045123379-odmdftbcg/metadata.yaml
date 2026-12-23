@@ -1,0 +1,17 @@
+id: changeset-1798045123379-odmdftbcg
+name: 2508-2531-2268-verify-since-files-detail
+description: |-
+  codebase_verify reads one PR's drift in one call, and every tool that takes a `since` says when the base ref is stale (#2508, #2531, #2268).
+
+  **In scope:**
+  - `since` (git ref), `files` (paths/globs) and `detail` (compact/full) on `codebase_verify`, built from the shared fragments in `cli/src/mcp/argument-vocabulary.ts` (new `sinceArgument`, `filesArgument`).
+  - `since` marks every entry, link and test-file row whose file the range changed or deleted (`in_range`), lists them first and counts them per list under `range`; `detail: compact` (default with since) lists those and counts the rest, `full` lists all. `files` narrows the lists to matching files and counts what it left out under `filter`. Nothing is decided or hidden: the whole counts stay in `summary`, `status` and `range`.
+  - One shared stale-base warning (`behindUpstreamWarning` in `cli/src/analyzers/code-changes.ts`) used by `codebase_extract` and `codebase_verify` as `sinceWarning`. project_status gets nothing here (another session owns it).
+
+  **Done when:** a PR check is one `codebase_verify {since}` call that marks and counts what the range touched, a stale local base says so, and the size-budget test still passes.
+created: 2026-12-23T16:58:43.480Z
+status: staged
+baseSnapshot: v2:sha256:e15baeb60316b058a56ac5217c503c4a3d6e10d16c4414cc38a0ac2d31550e21
+origin:
+  kind: plan
+purpose: plan

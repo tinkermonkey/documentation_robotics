@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798047160353-8a8vyep27",
+  "changesetName": "extract-6953840..8088d97",
+  "gitHead": "8088d97a8bce34ddb5624da9515f81c93511ea74",
+  "since": "origin/main",
+  "base": "695384043f1d96438b9576552667cc84c989e685",
+  "layers": null,
+  "writtenAt": "2026-12-23T17:34:53.828Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.since-warning",
+      "file": "cli/src/analyzers/code-changes.ts",
+      "symbol": "sinceWarning",
+      "name": "Since Warning",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.scope-verify-list",
+      "file": "cli/src/analyzers/verify-scope.ts",
+      "symbol": "VerifyScope.list",
+      "name": "Scope Verify List",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.verify-scope-blocks",
+      "file": "cli/src/analyzers/verify-scope.ts",
+      "symbol": "verifyScopeBlocks",
+      "name": "Verify Scope Blocks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.files-argument",
+      "file": "cli/src/mcp/argument-vocabulary.ts",
+      "symbol": "filesArgument",
+      "name": "Files Argument",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.since-argument",
+      "file": "cli/src/mcp/argument-vocabulary.ts",
+      "symbol": "sinceArgument",
+      "name": "Since Argument",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.verify-scope",
+      "file": "cli/src/analyzers/verify-scope.ts",
+      "symbol": "VerifyScope",
+      "name": "Verify Scope",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-shared-argument-vocabulary-2171-builds-since-a-git-ref-and-files-from-the-shared-fragments-on-890eb06e",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "the shared argument vocabulary (#2171) > builds since (a git ref) and files from the shared fragments on the tools that take them (#2508, #2531)",
+      "name": "the shared argument vocabulary (#2171) > builds since (a git ref) and files from the shared fragments on the tools that take them (#2508, #2531)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [
+    {
+      "id": "application.applicationfunction.behind-upstream-warning",
+      "fields": [
+        "source_reference"
+      ],
+      "values": {
+        "source_reference": {
+          "provenance": "extracted",
+          "locations": [
+            {
+              "file": "cli/src/mcp/tools/codebase-extract.ts",
+              "symbol": "behindUpstreamWarning"
+            },
+            {
+              "file": "cli/src/analyzers/code-changes.ts",
+              "symbol": "behindUpstreamWarning"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "candidateDeletes": [
+    "application.applicationfunction.behind-upstream-warning"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.files-argument::depends-on::application.applicationfunction.argument-vocabulary",
+    "application.applicationfunction.page-layer-report::accesses::data-model.objectschema.verify-scope",
+    "application.applicationfunction.page-layer-report::depends-on::application.applicationfunction.scope-verify-list",
+    "application.applicationfunction.since-argument::depends-on::application.applicationfunction.argument-vocabulary",
+    "application.applicationfunction.since-warning::accesses::data-model.objectschema.code-changes-result",
+    "application.applicationfunction.since-warning::depends-on::application.applicationfunction.behind-upstream-warning",
+    "application.applicationfunction.verify-scope-blocks::accesses::data-model.objectschema.verify-scope",
+    "testing.testcasesketch.the-shared-argument-vocabulary-2171-builds-since-a-git-ref-and-files-from-the-shared-fragments-on-890eb06e::tests::application.applicationfunction.files-argument",
+    "testing.testcasesketch.the-shared-argument-vocabulary-2171-builds-since-a-git-ref-and-files-from-the-shared-fragments-on-890eb06e::tests::application.applicationfunction.since-argument"
+  ],
+  "suggestedDeletes": []
+}
