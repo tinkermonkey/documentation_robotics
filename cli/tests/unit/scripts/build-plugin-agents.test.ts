@@ -194,6 +194,20 @@ describe("the committed plugin agents", () => {
     }
   });
 
+  it("give dr-architect the steps its instructions tell it to take: index, activate and discard, in every copy that lists tools (#2318)", () => {
+    const steps = ["codebase_index", "changeset_activate", "changeset_discard"];
+    const copies = [
+      { path: join(PLUGIN_DIR, "agents", "dr-architect.md"), prefix: "mcp__dr__" },
+      { path: join(PLUGIN_DIR, "plugin-agents", "dr-architect.md"), prefix: "mcp__plugin_dr_dr__" },
+      // The test project's golden copy of the agent the release gate installs.
+      { path: join(REPO_ROOT, "cli-validation/test-project/baseline/.claude/agents/dr-architect.md"), prefix: "mcp__dr__" },
+    ];
+    for (const { path, prefix } of copies) {
+      const tools = parseAgentFrontmatterTools(readFileSync(path, "utf8"))!;
+      for (const step of steps) expect({ path, tool: tools.includes(`${prefix}${step}`) ? step : null }).toEqual({ path, tool: step });
+    }
+  });
+
   it("tell dr-architect to re-index when the index is stale before it verifies", () => {
     const body = readFileSync(join(PLUGIN_DIR, "agents", "dr-architect.md"), "utf8");
     expect(body).toMatch(/Re-index whenever the index is missing or stale, and always before `codebase_verify`/);

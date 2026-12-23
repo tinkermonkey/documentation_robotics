@@ -23274,6 +23274,24 @@ testing.testcasesketch.codebase-index-writes-no-model-files:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.codebase-query-adds-no-note-to-an-empty-answer-that-names-no-card-label-or-to-one-that-found-rows:
+  id: 742744b8-2b31-4601-aba7-f2b1c573b826
+  path: testing.testcasesketch.codebase-query-adds-no-note-to-an-empty-answer-that-names-no-card-label-or-to-one-that-found-rows
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_query > adds no note to an empty answer that names no card label, or to one that found rows
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: codebase_query > adds no note to an empty answer that names no card label, or to one that found rows
+  metadata:
+    created_at: 2026-12-23T12:56:34.955Z
+    updated_at: 2026-12-23T12:56:34.955Z
+    version: 1
 testing.testcasesketch.codebase-query-an-entry-bigger-than-the-budget-still-comes-back-alone:
   id: d463dfc1-fac3-40d1-9f80-fc18638bceff
   path: testing.testcasesketch.codebase-query-an-entry-bigger-than-the-budget-still-comes-back-alone
@@ -23291,6 +23309,24 @@ testing.testcasesketch.codebase-query-an-entry-bigger-than-the-budget-still-come
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.codebase-query-finds-a-card-label-in-a-node-relationship-or-quoted-label-and-only-those:
+  id: 3a71342a-5a78-4f24-a442-5081907223de
+  path: testing.testcasesketch.codebase-query-finds-a-card-label-in-a-node-relationship-or-quoted-label-and-only-those
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_query > finds a card label in a node, relationship or quoted label, and only those
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: codebase_query > finds a card label in a node, relationship or quoted label, and only those
+  metadata:
+    created_at: 2026-12-23T12:56:34.955Z
+    updated_at: 2026-12-23T12:56:34.955Z
     version: 1
 testing.testcasesketch.codebase-query-holds-a-page-of-big-rows-under-the-byte-budget-with-the-true-total-and-the-next-956775f9:
   id: e7b0a83e-26a3-43a8-8fa2-bf96a4dd17e6
@@ -23381,6 +23417,24 @@ testing.testcasesketch.codebase-query-runs-a-cypher-query-and-returns-every-row-
   metadata:
     created_at: 2026-12-03T17:32:09.931Z
     updated_at: 2026-12-03T17:32:09.931Z
+    version: 1
+testing.testcasesketch.codebase-query-says-test-case-and-test-suite-are-extractions-cards-not-graph-labels-and-gives-the-81eca28b:
+  id: 76c3d7d4-f595-46df-babc-06a4b436aefa
+  path: testing.testcasesketch.codebase-query-says-test-case-and-test-suite-are-extractions-cards-not-graph-labels-and-gives-the-81eca28b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_query > says TestCase and TestSuite are extraction's cards, not graph labels, and gives the query that lists the test files (#2451)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-query.test.ts
+        symbol: codebase_query > says TestCase and TestSuite are extraction's cards, not graph labels, and gives the query that lists the test files (#2451)
+  metadata:
+    created_at: 2026-12-23T12:56:34.955Z
+    updated_at: 2026-12-23T12:56:34.955Z
     version: 1
 testing.testcasesketch.codebase-query-says-to-index-when-there-is-no-index-and-doesnt-query:
   id: 2ebdb6af-fe6a-4e0c-a5d1-249de65e8553
@@ -33127,6 +33181,24 @@ testing.testcasesketch.dr-visualize-one-central-process-for-the-farm-writes-no-p
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.dr-visualize-path-names-only-dr-farm-commands-that-exist-when-it-cant-register-a-folder-2193:
+  id: ffac12e0-d07a-406c-870d-32b3684d5e74
+  path: testing.testcasesketch.dr-visualize-path-names-only-dr-farm-commands-that-exist-when-it-cant-register-a-folder-2193
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr visualize [path] > names only dr farm commands that exist when it can't register a folder (#2193)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/visualize-command.test.ts
+        symbol: dr visualize [path] > names only dr farm commands that exist when it can't register a folder (#2193)
+  metadata:
+    created_at: 2026-12-23T12:56:34.955Z
+    updated_at: 2026-12-23T12:56:34.955Z
     version: 1
 testing.testcasesketch.dr-visualize-path-names-the-start-only-flags-given:
   id: 23c42152-42bf-4a90-bb2e-68562eb090bc
@@ -69979,6 +70051,24 @@ testing.testcasesketch.the-committed-plugin-agents-give-dr-architect-the-code-ch
   metadata:
     created_at: 2026-12-13T20:57:21.820Z
     updated_at: 2026-12-13T20:57:21.820Z
+    version: 1
+testing.testcasesketch.the-committed-plugin-agents-give-dr-architect-the-steps-its-instructions-tell-it-to-take-index-66bfbd94:
+  id: d875715b-5ff1-41b0-a36e-35b6ac1b7b9b
+  path: testing.testcasesketch.the-committed-plugin-agents-give-dr-architect-the-steps-its-instructions-tell-it-to-take-index-66bfbd94
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the committed plugin agents > give dr-architect the steps its instructions tell it to take: index, activate and discard, in every copy that lists tools (#2318)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/build-plugin-agents.test.ts
+        symbol: "the committed plugin agents > give dr-architect the steps its instructions tell it to take: index, activate and discard, in every copy that lists tools (#2318)"
+  metadata:
+    created_at: 2026-12-23T12:56:34.955Z
+    updated_at: 2026-12-23T12:56:34.955Z
     version: 1
 testing.testcasesketch.the-committed-plugin-agents-give-each-agent-the-plugin-servers-names-for-exactly-the-tools-its-e6ad7924:
   id: 6c36e739-b430-45be-b5d7-1b621bfe2947
