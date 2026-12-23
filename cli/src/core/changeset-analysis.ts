@@ -63,6 +63,20 @@ export interface ImpactOptions {
   hubThreshold?: number;
   /** Walk through hubs as through any other element (default false). */
   expandHubs?: boolean;
+  /** List only the reached elements in these layers (canonical names): `reached`, `perHop`, `reachedByLayer` and `hubs` still count them all. */
+  layers?: string[];
+  /**
+   * List this many reached test sketches and count the rest (`testSketches`), unless `layers` names
+   * the testing layer: a compact answer grows with the plan, not with how many tests an element has (#2494).
+   * Default: every one.
+   */
+  testSketchExamples?: number;
+}
+
+/** The reached test sketches an answer lists fewer of than it reached. */
+export interface ReachedTestSketches {
+  total: number;
+  listed: number;
 }
 
 export interface ImpactedElement {
@@ -92,12 +106,15 @@ export interface ImpactReport {
   /** Existing elements the walk reached: all of them, listed or not. */
   reached: number;
   /**
-   * Where `byLayer` sits in the reached elements (nearest first): `total` is `reached`, `returned`
-   * the elements listed, and `nextOffset` where the next page starts, absent when nothing is left.
+   * Where `byLayer` sits in the elements it can list (nearest first): `total` is `reached`, less the
+   * ones `layers` or `testSketches` leave out of the list; `returned` the elements listed, and
+   * `nextOffset` where the next page starts, absent when nothing is left.
    */
   page: { total: number; returned: number; offset: number; nextOffset?: number };
   /** Whether `byLayer` lists fewer elements than the walk reached. */
   truncated: boolean;
+  /** Set when reached test sketches are counted, not listed (`testSketchExamples`): `layers: ["testing"]` lists them. */
+  testSketches?: ReachedTestSketches;
   /** The listed elements, by layer. The whole of what was reached only when `truncated` is false. */
   byLayer: Record<string, ImpactedElement[]>;
   /** Elements reached at each hop. */
@@ -203,12 +220,26 @@ export function computeImpact(graph: ChangesetGraph, options: ImpactOptions = {}
   const ordered = [...reached.values()].sort(
     (a, b) => a.distance - b.distance || layerRank.get(a.layer)! - layerRank.get(b.layer)! || a.id.localeCompare(b.id)
   );
-  const page = ordered.slice(offset, offset + maxElements);
+  // What the list can hold: the layers asked for, or every layer with a long run of test sketches cut to a few.
+  let listable = ordered;
+  let testSketches: ReachedTestSketches | undefined;
+  if (options.layers?.length) {
+    const wanted = new Set(options.layers);
+    listable = ordered.filter((e) => wanted.has(e.layer));
+  } else if (options.testSketchExamples !== undefined) {
+    const tests = ordered.filter((e) => e.layer === "testing");
+    if (tests.length > options.testSketchExamples) {
+      const keep = new Set(tests.slice(0, options.testSketchExamples).map((e) => e.id));
+      listable = ordered.filter((e) => e.layer !== "testing" || keep.has(e.id));
+      testSketches = { total: tests.length, listed: options.testSketchExamples };
+    }
+  }
+  const page = listable.slice(offset, offset + maxElements);
   const byLayer: Record<string, ImpactedElement[]> = {};
   for (const layer of orderedLayers(page.map((e) => e.layer))) {
     byLayer[layer] = page.filter((e) => e.layer === layer).map(({ layer: _layer, ...rest }) => rest);
   }
-  const nextOffset = offset + page.length < ordered.length ? offset + page.length : undefined;
+  const nextOffset = offset + page.length < listable.length ? offset + page.length : undefined;
   const reachedByLayer: ImpactReport["reachedByLayer"] = {};
   for (const layer of orderedLayers(ordered.map((e) => e.layer))) {
     const types = new Map<string, number>();
@@ -223,8 +254,9 @@ export function computeImpact(graph: ChangesetGraph, options: ImpactOptions = {}
     depth,
     changed: changed.size,
     reached: reached.size,
-    page: { total: reached.size, returned: page.length, offset, ...(nextOffset !== undefined ? { nextOffset } : {}) },
+    page: { total: listable.length, returned: page.length, offset, ...(nextOffset !== undefined ? { nextOffset } : {}) },
     truncated: page.length < reached.size,
+    ...(testSketches ? { testSketches } : {}),
     byLayer,
     perHop: [...perHop.entries()].sort(([a], [b]) => a - b).map(([d, n]) => ({ depth: d, reached: n })),
     reachedByLayer,

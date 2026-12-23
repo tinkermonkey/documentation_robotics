@@ -8,7 +8,8 @@
  * each result says how the changeset leaves it.
  *
  * What it matches: `fields` (id and name by default; description and attributes on request), and
- * `match`: the query as one phrase (default), every word of it, or any word. Results rank the
+ * `match`: the query as one phrase (default), every word of it, any whole word of it (`any`, #2438:
+ * `pin` is not in `mapping`; `substring` is any word inside other words), Results rank the
  * closest first: an exact id or name, then more words matched, then a name or id hit before one in
  * the description, then one in the attributes; ties keep layer order. `_`, `-` and spaces are one
  * separator (`project_status` finds `project-status`), and an id or name that starts with the query
@@ -60,11 +61,13 @@ const inputSchema = {
         '["id", "name"]. Name and id hits rank before description hits, and those before attribute hits.'
     ),
   match: z
-    .enum(["phrase", "all", "any"])
+    .enum(["phrase", "all", "any", "substring"])
     .optional()
     .describe(
       '"phrase" (default): the whole query as one substring. "all": every word of the query, each in any field ' +
-        'searched. "any": at least one word; results with more of the words come first.'
+        'searched. "any": at least one whole word (`pin` finds pin-popover and PinPopover, not mapping or spinner); ' +
+        'results with more of the words come first. "substring": at least one word, found anywhere, inside other ' +
+        'words too (the old behaviour of "any").'
     ),
   layer: z.string().optional().describe("Restrict search to a single layer."),
   type: z.string().optional().describe("Restrict search to a single element type."),
@@ -82,7 +85,9 @@ const inputSchema = {
     .optional()
     .describe(
       "Find elements whose source_reference points at this file, at a file under this folder (cli/src/mcp), or at a " +
-        "file this glob matches (cli/src/**/*.ts), as changeset_show's sourceFile and codebase_extract's files read it."
+        "file this glob matches (cli/src/**/*.ts), as changeset_show's sourceFile and codebase_extract's files read it. " +
+        "A result whose primary location is not the one that matched says which location did (matchedSource); " +
+        "elements whose primary location matches come first."
     ),
   detail: detailField()
     .describe(
@@ -95,10 +100,17 @@ const inputSchema = {
 
 export type ModelSearchArgs = z.infer<z.ZodObject<typeof inputSchema>>;
 
-/** Whether any of the element's source locations is the file, a file under the folder, or a file the glob matches. */
-function matchesSourceFile(element: Element, sourceFilePath: string): boolean {
+/**
+ * The source location that matches the file, a file under the folder, or a file the glob matches, or
+ * undefined when none does (#2316). The primary location (the first) wins when it matches; else the
+ * first secondary one that does.
+ */
+export function matchedSourceLocation(element: Element, sourceFilePath: string): { file: string; symbol?: string; primary: boolean } | undefined {
   const locations = element.getSourceReference()?.locations ?? [];
-  return locations.some((loc) => fileMatches(loc.file, [sourceFilePath]));
+  const index = locations.findIndex((loc) => fileMatches(loc.file, [sourceFilePath]));
+  if (index < 0) return undefined;
+  const { file, symbol } = locations[index];
+  return { file, ...(symbol ? { symbol } : {}), primary: index === 0 };
 }
 
 /** Lower-cases and reads a run of `_`, `-` and spaces as one separator, so `project_status` is `project-status`. */
@@ -137,16 +149,29 @@ function checkType(type: string, layer?: string): void {
 }
 
 /** The searchable text of each field, folded (see {@link fold}). */
-function fieldTexts(element: Element): Record<SearchField, string> {
+function fieldTexts(element: Element, words = false): Record<SearchField, string> {
   const attributes = Object.values(element.attributes ?? {})
     .map((value) => (typeof value === "string" ? value : JSON.stringify(value)))
     .join(" ");
+  // For whole-word matching a camelCase name is its words: `PinPopover` is `pin-popover`.
+  const prepare = (text: string) => (words ? text.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2") : text);
   return {
-    id: fold(element.path || element.id),
-    name: fold(element.name),
-    description: fold(element.description ?? ""),
-    attributes: fold(attributes),
+    id: fold(prepare(element.path || element.id)),
+    name: fold(prepare(element.name)),
+    description: fold(prepare(element.description ?? "")),
+    attributes: fold(prepare(attributes)),
   };
+}
+
+/** Whether `word` (folded) is a whole word of `text` (folded): bounded by the ends or a character that is not a letter or digit. */
+export function hasWholeWord(text: string, word: string): boolean {
+  if (word === "") return true;
+  for (let at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + 1)) {
+    const before = text[at - 1];
+    const after = text[at + word.length];
+    if ((before === undefined || !/[a-z0-9]/.test(before)) && (after === undefined || !/[a-z0-9]/.test(after))) return true;
+  }
+  return false;
 }
 
 interface Hit {
@@ -165,18 +190,25 @@ interface Hit {
 }
 
 /** How an element matches the query in these fields, or undefined when it does not. */
-function hitOf(texts: Record<SearchField, string>, fields: readonly SearchField[], query: string, match: string): Hit | undefined {
+function hitOf(
+  texts: Record<SearchField, string>,
+  fields: readonly SearchField[],
+  query: string,
+  match: string,
+  wordTexts: Record<SearchField, string> = texts
+): Hit | undefined {
   const phrase = fold(query);
   const words = match === "phrase" ? [phrase] : [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean).map(fold))];
   if (words.length === 0) words.push("");
   const matchedIn = new Set<SearchField>();
   let matchedWords = 0;
   for (const word of words) {
-    const where = fields.filter((field) => texts[field].includes(word));
+    // "any" counts a word only where it is a whole word (#2438); the other modes find it anywhere.
+    const where = fields.filter((field) => (match === "any" ? hasWholeWord(wordTexts[field], word) : texts[field].includes(word)));
     if (where.length > 0) matchedWords += 1;
     for (const field of where) matchedIn.add(field);
   }
-  const enough = match === "any" ? matchedWords > 0 : matchedWords === words.length;
+  const enough = match === "any" || match === "substring" ? matchedWords > 0 : matchedWords === words.length;
   if (!enough) return undefined;
   const found = [...matchedIn].sort((a, b) => FIELD_RANK[a] - FIELD_RANK[b]);
   return {
@@ -202,6 +234,8 @@ interface SearchResult {
   description?: string;
   sourceFile?: string;
   sourceSymbol?: string;
+  /** With sourceFile: the secondary location that matched, `file#symbol`, when the element's primary location did not (#2316). */
+  matchedSource?: string;
   /** The fields the query was found in, when not the id or name. */
   matchedIn?: SearchField[];
   changeStatus?: string;
@@ -249,7 +283,7 @@ export async function modelSearchHandler(args: ModelSearchArgs): Promise<CallToo
         : undefined;
     const inScope = scope ? new Set(scope.elements) : undefined;
 
-    const found: Array<{ result: SearchResult; hit?: Hit; order: number }> = [];
+    const found: Array<{ result: SearchResult; hit?: Hit; order: number; secondary?: boolean }> = [];
     for (const layerName of model.getLayerNames()) {
       if (args.layer && layerName !== args.layer) continue;
       const layerObj = await model.getLayer(layerName);
@@ -260,15 +294,18 @@ export async function modelSearchHandler(args: ModelSearchArgs): Promise<CallToo
         if (inScope && !inScope.has(element.path || element.id)) continue;
 
         let hit: Hit | undefined;
+        let matchedSource: { file: string; symbol?: string; primary: boolean } | undefined;
         if (isSourceFileSearch) {
-          if (!matchesSourceFile(element, args.sourceFile!)) continue;
+          matchedSource = matchedSourceLocation(element, args.sourceFile!);
+          if (!matchedSource) continue;
         } else if (args.query) {
           const texts = fieldTexts(element);
-          hit = hitOf(texts, fields, args.query, match);
+          const wordTexts = match === "any" ? fieldTexts(element, true) : texts;
+          hit = hitOf(texts, fields, args.query, match, wordTexts);
           if (!hit) {
             // Would it match with every field searched? Then name the fields not searched that it needs:
             // with match "all" the words may be split between a searched field and one that is not.
-            const wide = otherFields.length > 0 ? hitOf(texts, FIELDS, args.query, match) : undefined;
+            const wide = otherFields.length > 0 ? hitOf(texts, FIELDS, args.query, match, wordTexts) : undefined;
             for (const field of wide?.matchedIn ?? []) {
               if (!fields.includes(field)) elsewhere[field] = (elsewhere[field] ?? 0) + 1;
             }
@@ -282,6 +319,7 @@ export async function modelSearchHandler(args: ModelSearchArgs): Promise<CallToo
         found.push({
           order: found.length,
           hit,
+          secondary: !!matchedSource && !matchedSource.primary,
           result: {
             layer: layerName,
             id: element.path || element.id,
@@ -290,6 +328,9 @@ export async function modelSearchHandler(args: ModelSearchArgs): Promise<CallToo
             ...(description ? { description } : {}),
             ...(location?.file ? { sourceFile: location.file } : {}),
             ...(location?.symbol ? { sourceSymbol: location.symbol } : {}),
+            ...(matchedSource && !matchedSource.primary
+              ? { matchedSource: matchedSource.symbol ? `${matchedSource.file}#${matchedSource.symbol}` : matchedSource.file }
+              : {}),
             ...(hit && hit.rank > FIELD_RANK.id ? { matchedIn: hit.matchedIn } : {}),
             ...(scope ? { scopeVia: scope.via[element.path || element.id] } : {}),
           },
@@ -303,7 +344,8 @@ export async function modelSearchHandler(args: ModelSearchArgs): Promise<CallToo
     const isTest = (f: { result: SearchResult }) => f.result.layer === "testing";
     const leads = (f: { hit?: Hit; result: SearchResult }) => Boolean(f.hit?.leads) && !isTest(f);
     found.sort((a, b) => {
-      if (!a.hit || !b.hit) return a.order - b.order;
+      // A source file search: the elements whose primary location matched, then the ones a secondary location did.
+      if (!a.hit || !b.hit) return Number(!!a.secondary) - Number(!!b.secondary) || a.order - b.order;
       return (
         Number(b.hit.exact) - Number(a.hit.exact) ||
         Number(leads(b)) - Number(leads(a)) ||
@@ -342,6 +384,12 @@ export async function modelSearchHandler(args: ModelSearchArgs): Promise<CallToo
     if (byLayer && !args.excludeLayers?.length && byLayer.some((l) => l.layer === "testing")) {
       notes.push('excludeLayers: ["testing"] leaves the test sketches out.');
     }
+    if (match === "any" && all.length === 0 && args.query) {
+      notes.push('match: "any" finds whole words only: match: "substring" finds a word inside other words.');
+    }
+    if (isSourceFileSearch && results.some((r) => r.matchedSource)) {
+      notes.push("matchedSource names the secondary source location that matched where the element's own sourceFile is its primary one.");
+    }
 
     return jsonResult(
       {
@@ -376,7 +424,7 @@ export const modelSearchTool: McpToolDefinition<typeof inputSchema> = {
   description:
     "Search for elements across the model (inside an active changeset, the model as it leaves it, staged elements " +
     "included) by name/ID substring, by words in descriptions and attributes (fields), or by source file reference. " +
-    'match: "all" or "any" matches the query\'s words apart. The closest come first: an exact id or name, then ' +
+    'match: "all" or "any" (whole words) or "substring" (words inside other words) matches the query\'s words apart. The closest come first: an exact id or name, then ' +
     "one that starts with the query, then more words, then name and id hits before description hits, test sketches " +
     "after the elements they test. _, - and spaces match one another (project_status finds project-status). layer and " +
     "type narrow; excludeLayers and excludeTypes " +
