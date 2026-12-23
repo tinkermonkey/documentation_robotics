@@ -630,3 +630,28 @@ describe("review of #2482: a live plan is never read as landed or lost", () => {
     );
   });
 });
+
+describe("#2520: changeset_create's answer stays small however many plans the other checkouts hold", () => {
+  it("counts the plans of five other checkouts, lists none that does not match, and weighs under 2 KB", async () => {
+    await farm.register();
+    const mine = await farm.addWorktree("mine");
+    for (let i = 0; i < 5; i++) {
+      const other = await farm.addWorktree(`other-${i}`);
+      await changesetCreateHandler({
+        name: `unrelated-work-${i}`,
+        intent: `Something else entirely, number ${i}, which covers ${"a long description of the work ".repeat(8)}`,
+        rootPath: other
+      });
+    }
+    const result = await changesetCreateHandler({
+      name: "extract-answers-and-route-lines",
+      intent: "Size the compact answers.",
+      rootPath: mine
+    });
+    const answer = parsed(result);
+    expect(Buffer.byteLength(result.content[0].text, "utf-8")).toBeLessThan(2048);
+    expect(answer.siblingPlans).toMatchObject({ total: 5, matching: [] });
+    expect(answer.siblingPlans.more).toContain('project_status with list: "siblingPlans"');
+    expect(answer).not.toHaveProperty("siblingWarning");
+  }, 30_000);
+});

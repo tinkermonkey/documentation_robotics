@@ -233,6 +233,49 @@ async function busy(folders = 6): Promise<{ h: Harness; callers: FakeNode[] }> {
 
 describe("compact answers stay within their size budget (#2235, #2370, #2406)", () => {
   it(
+    "a range that changed many documents and files the graph has no nodes in: the counts are whole, the files are the first ten of each, detail full lists more (#2520)",
+    async () => {
+      const { h } = await busy();
+      const docs = Array.from({ length: 150 }, (_, i) => `docs/notes/guide-${String(i).padStart(3, "0")}.md`);
+      const code = Array.from({ length: 60 }, (_, i) => `src/generated/unindexed-${String(i).padStart(2, "0")}.ts`);
+      h.changes.value = {
+        ...h.changes.value!,
+        changed: new Set([...h.changes.value!.changed, ...docs, ...code])
+      };
+      for (const f of code) h.files[f] = "export const x = 1;";
+      const handler = createCodebaseExtractHandler(h.deps);
+      const first = await handler({
+        since: "main",
+        rootPath,
+        changeset: "extract-busy-docs",
+        intent: "busy range with documents",
+        detail: "compact"
+      });
+      // The busy range's own answer plus the lists of 210 files that gave no card: the files add a few hundred bytes, not a line each.
+      const run = within(first, ATTENTION_BYTES);
+      expect(Buffer.byteLength(JSON.stringify(run.scope), "utf-8")).toBeLessThan(2048);
+      const notRead = run.scope.notRead;
+      // The 150 documents and the busy range's own data files (fixtures/*.json): every one counted.
+      const total = notRead.notCode.total;
+      expect(total).toBeGreaterThanOrEqual(150);
+      expect(notRead.notCode.files).toHaveLength(10);
+      expect(notRead.notCode.filesNotListed).toBe(total - 10);
+      expect(notRead.notCode.more).toContain('detail: "full"');
+      const full = ok(
+        await handler({
+          since: "main",
+          rootPath,
+          changeset: "extract-busy-docs",
+          detail: "full"
+        })
+      );
+      expect(full.scope.notRead.notCode.total).toBe(total);
+      expect(full.scope.notRead.notCode.files.length).toBeGreaterThan(10);
+    },
+    SLOW
+  );
+
+  it(
     "a since run with cards open: counts and what changed, the evidence lists as totals with the call that reads them",
     async () => {
       const { h } = await busy();

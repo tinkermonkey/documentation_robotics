@@ -92,3 +92,57 @@ describe("findRouteCandidates: a line already on a route card (#2062)", () => {
     expect(findRouteCandidates(sources, undefined, new Set()).candidates.map((c) => `${c.method} ${c.path} :${c.line}`)).toEqual(["ANY /v1/ :2"]);
   });
 });
+
+describe("findRouteCandidates: only the lines a range changed (#2521)", () => {
+  const server = [
+    'import { Hono } from "hono";',
+    "class Server {",
+    '  setup() { this.app.all("/mcp", mcpHandler); }',
+    "  routes() {",
+    '    this.app.get("/health", healthHandler);',
+    '    this.app.post("/central/health", centralHealth);',
+    "  }",
+    "}",
+  ].join("\n");
+  const files: Record<string, string> = { "src/server.ts": server, "src/new.ts": 'app.get("/created", h);' };
+  const sources = { files: Object.keys(files), read: (f: string) => files[f] };
+  const key = (c: { method: string; path: string; line: number }) => `${c.method} ${c.path}:${c.line}`;
+
+  it("lists a registration on a changed line, and counts the ones the changed file holds on lines it did not change", () => {
+    const hunks = new Map([["src/server.ts", [[6, 6] as [number, number]]]]);
+    const result = findRouteCandidates(sources, ["src/server.ts"], new Set(), new Set(), hunks);
+    expect(result.candidates.map(key)).toEqual(["POST /central/health:6"]);
+    expect(result.outsideChangedLines).toBe(2);
+    expect(result.byFile).toEqual([{ file: "src/server.ts", candidates: 1 }]);
+    expect(result.changedLinesUnread).toBeUndefined();
+  });
+
+  it("lists every registration of a file the range created, and none of a file with no changed lines", () => {
+    const hunks = new Map<string, "all" | Array<[number, number]>>([
+      ["src/new.ts", "all"],
+      ["src/server.ts", []],
+    ]);
+    const result = findRouteCandidates(sources, ["src/server.ts", "src/new.ts"], new Set(), new Set(), hunks);
+    expect(result.candidates.map((c) => `${c.file}:${c.line}`)).toEqual(["src/new.ts:1"]);
+    expect(result.outsideChangedLines).toBe(3);
+  });
+
+  it("a deletion marker next to a registration does not make it a changed line", () => {
+    const hunks = new Map([["src/server.ts", [[4, 4, true] as [number, number, boolean]]]]);
+    const result = findRouteCandidates(sources, ["src/server.ts"], new Set(), new Set(), hunks);
+    expect(result.candidates).toEqual([]);
+  });
+
+  it("says the changed lines were not read when a range comes without them, and lists the whole file", () => {
+    const result = findRouteCandidates(sources, ["src/server.ts"], new Set());
+    expect(result.candidates.map(key)).toEqual(["ANY /mcp:3", "GET /health:5", "POST /central/health:6"]);
+    expect(result.changedLinesUnread).toBe(true);
+    expect(result.outsideChangedLines).toBeUndefined();
+  });
+
+  it("a run with no range reads every file and says nothing of lines", () => {
+    const result = findRouteCandidates(sources, undefined, new Set());
+    expect(result.outsideChangedLines).toBeUndefined();
+    expect(result.changedLinesUnread).toBeUndefined();
+  });
+});

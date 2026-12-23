@@ -501,6 +501,32 @@ describe("codebase_extract", () => {
     expect(result.routeCandidates.note).toContain("never counted as missing");
   });
 
+  it("lists only the route lines the range changed, counts the changed file's other registrations, and says when the changed lines were not read (#2521)", async () => {
+    await indexed();
+    const h = harness();
+    const files: Record<string, string> = {
+      "src/server.ts": ['this.app.all("/mcp", mcpHandler);', "", "", 'this.app.get("/central/health", centralHealth);'].join("\n"),
+    };
+    h.deps.codebaseFiles = () => ({ files: Object.keys(files), read: (f) => files[f] });
+    h.changes.value = { base: "abc123", changed: new Set(["src/server.ts"]), deleted: new Map(), hunks: new Map([["src/server.ts", [[4, 4]]]]) };
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    expect(result.routeCandidates.items.map((c: any) => `${c.method} ${c.path} ${c.file}:${c.line}`)).toEqual(["GET /central/health src/server.ts:4"]);
+    expect(result.routeCandidates.outsideChangedLines).toBe(1);
+    expect(result.routeCandidates.changedLinesUnread).toBeUndefined();
+    expect(result.routeCandidates.note).toContain("outsideChangedLines");
+
+    // Only registrations outside the changed lines: no candidate, and the count says they were seen.
+    h.changes.value = { base: "abc123", changed: new Set(["src/server.ts"]), deleted: new Map(), hunks: new Map([["src/server.ts", [[2, 3]]]]) };
+    const outside = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    expect(outside.routeCandidates).toMatchObject({ total: 0, outsideChangedLines: 2 });
+
+    // The changed lines couldn't be read: the whole file is listed, and the answer says so.
+    h.changes.value = { base: "abc123", changed: new Set(["src/server.ts"]), deleted: new Map(), hunks: new Map(), hunksError: "git diff failed" };
+    const unread = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    expect(unread.routeCandidates.items.map((c: any) => c.line)).toEqual([1, 4]);
+    expect(unread.routeCandidates.changedLinesUnread).toContain("could not be read");
+  });
+
   it("hides a registration only behind a served Route card or the graph's own edge from that file, and counts candidates by file (#2062)", async () => {
     await indexed();
     const h = harness();
@@ -2684,6 +2710,45 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const again = ok(await handler({ changeset: "extract-1111111", intent: "extract the code", view: {}, rootPath }));
     expect(again.changeset.id).toBe(read.changeset.id);
     expect(again.created).toBeUndefined();
+  });
+
+  for (const read of [{ view: {} }, { view: { limit: 2 }, detail: "compact" as const }, { list: "unmodelledCalls" as const }, { view: {}, page: 2 }]) {
+    it(`a read (${JSON.stringify(read)}) that names the waiting run's changeset and gives an intent makes it (#2509)`, async () => {
+      await indexed();
+      const h = harness();
+      const handler = createRealCodebaseExtractHandler(h.deps);
+      h.changes.value = { base: HEAD, changed: new Set([SERVICE_FILE, HELPERS_FILE]), deleted: new Map() };
+      const first = ok(await handler({ since: "HEAD", rootPath }));
+      const name = first.message.match(/changeset: "([^"]+)" and intent/)![1];
+      const made = await handler({ since: "HEAD", changeset: name, intent: "record the work", ...read, rootPath } as any);
+      expect(made.isError, JSON.stringify(made)).toBeFalsy();
+      const answer = ok(made);
+      expect(answer.changeset).toMatchObject({ name });
+      expect(answer.pending).toBeUndefined();
+      expect(answer.created).toContain(`Made the as-built changeset '${name}'`);
+    });
+  }
+
+  it("a view that gives an intent under another name says the call that makes it: the waiting run's name with the intent, or a run under its own (#2509)", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    h.changes.value = { base: HEAD, changed: new Set([SERVICE_FILE, HELPERS_FILE]), deleted: new Map() };
+    ok(await handler({ since: "HEAD", rootPath }));
+    const refused = await handler({ since: "HEAD", changeset: "work-as-built", intent: "record the work", view: {}, rootPath });
+    expect(refused.isError).toBe(true);
+    const body = JSON.parse(refused.content[0].text);
+    const hints: string[] = body.suggestions;
+    // It names the waiting run and asks for the intent again: the call it was told to make is not the call it just made.
+    expect(hints.join("\n")).toMatch(/changeset: "extract-1111111[^"]*", the intent and the same view or list/);
+    expect(hints.join("\n")).toContain('to make \'work-as-built\' with this intent, call codebase_extract with changeset: "work-as-built", the intent and the run\'s arguments (since, layers), without page, view or list');
+    // Both advised calls work.
+    const waiting = hints.join("\n").match(/with changeset: "([^"]+)", the intent and the same view/)![1];
+    const viaWaiting = ok(await handler({ since: "HEAD", changeset: waiting, intent: "record the work", view: {}, rootPath }));
+    expect(viaWaiting.changeset).toMatchObject({ name: waiting });
+    expect(viaWaiting.created).toContain("Made the as-built changeset");
+    const viaRun = ok(await handler({ since: "HEAD", changeset: "work-as-built", intent: "record the work", rootPath }));
+    expect(viaRun.changeset).toMatchObject({ name: "work-as-built" });
   });
 
   it("track D: isExtractionChangeset tells an extraction changeset from a plan, waiting cards included", async () => {
