@@ -4,7 +4,7 @@
  * siblings' plans, both say so when the farm can't tell, and a landing names its branch.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it as bunIt } from "bun:test";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { landsOnSentence } from "../../../src/mcp/tools/central-viewer.js";
@@ -18,19 +18,22 @@ import { siblingPlanFields } from "../../../src/mcp/tools/sibling-plans.js";
 import { withResultCheckout } from "../../../src/mcp/tool-registry.js";
 import { jsonResult } from "../../../src/mcp/tools/shared.js";
 import path from "node:path";
-import { centralFarm, fakeFind, git, type CentralFarm } from "./central-farm-fixture.js";
+import { centralFarm, fakeFind, git, type CentralFarm, FARM_TEST_TIMEOUT_MS } from "./central-farm-fixture.js";
+
+/** Each test sets up a farm, worktrees or hundreds of checkouts: its timeout fits that setup, not bun's 5 s default (#2562). */
+const it = (name: string, run: () => unknown) => bunIt(name, run as () => Promise<unknown>, FARM_TEST_TIMEOUT_MS);
 
 let farm: CentralFarm;
 
 beforeEach(async () => {
   clearModelCache();
   farm = await centralFarm("Sibling Plans Model");
-});
+}, FARM_TEST_TIMEOUT_MS);
 
 afterEach(async () => {
   clearModelCache();
   await farm.cleanup();
-});
+}, FARM_TEST_TIMEOUT_MS);
 
 const created = (result: any) => JSON.parse(result.content[0].text);
 const deps = () => ({ openRegistry: farm.openRegistry });

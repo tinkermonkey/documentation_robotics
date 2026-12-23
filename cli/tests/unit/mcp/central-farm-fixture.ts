@@ -23,6 +23,14 @@ const GIT_ENV = {
   GIT_COMMITTER_EMAIL: "test@example.com",
 };
 
+/**
+ * How long a test that builds a farm may take: git worktrees, registered checkouts, plans staged in
+ * each. Bun's 5 s default fits a test that reads a folder; a test that builds a dozen worktrees and
+ * creates plans in them takes seconds on an idle machine and several times that on a loaded one
+ * (#2562), so these tests give their own, per test and per hook, and leave the global default alone.
+ */
+export const FARM_TEST_TIMEOUT_MS = 120_000;
+
 export function git(cwd: string, ...args: string[]): string {
   return execFileSync("git", ["-c", "commit.gpgsign=false", ...args], { cwd, env: GIT_ENV, stdio: "pipe", encoding: "utf-8" });
 }

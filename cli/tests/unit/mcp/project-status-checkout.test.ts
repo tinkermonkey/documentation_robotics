@@ -4,26 +4,29 @@
  * link into the shared viewer when the central process runs. It never starts that process.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it as bunIt } from "bun:test";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { projectStatusList } from "../../../src/mcp/tools/project-status.js";
 import { projectStatus } from "./project-status-full.js";
 import { LIST_DEFAULTS } from "../../../src/mcp/tools/project-status-collectors.js";
 import type { RunningServer } from "../../../src/server/server-record.js";
-import { centralFarm, fakeFind, git, serverRecord, type CentralFarm } from "./central-farm-fixture.js";
+import { centralFarm, fakeFind, git, serverRecord, type CentralFarm, FARM_TEST_TIMEOUT_MS } from "./central-farm-fixture.js";
+
+/** Each test sets up a farm, worktrees or hundreds of checkouts: its timeout fits that setup, not bun's 5 s default (#2562). */
+const it = (name: string, run: () => unknown) => bunIt(name, run as () => Promise<unknown>, FARM_TEST_TIMEOUT_MS);
 
 let farm: CentralFarm;
 
 beforeEach(async () => {
   clearModelCache();
   farm = await centralFarm("Status Checkout Model");
-});
+}, FARM_TEST_TIMEOUT_MS);
 
 afterEach(async () => {
   clearModelCache();
   await farm.cleanup();
-});
+}, FARM_TEST_TIMEOUT_MS);
 
 /** Status options over the test farm, with the central process `running` (or none). */
 function over(running: RunningServer | null = null, cliVersion = "999.0.0") {
@@ -131,7 +134,7 @@ describe("project_status checkout section", () => {
 
     const first = await projectStatusList({ rootPath: farm.project, list: "otherCheckouts", limit: 3 }, over().options);
     expect(first.page).toEqual({ total: count, returned: 3, offset: 0, nextOffset: 3 });
-    expect(first.more).toContain(`${count - 3} more: project_status with list: "otherCheckouts", offset: 3, limit: 3`);
+    expect(first.more).toContain(`${count - 3} more: next page: project_status {"rootPath":"${farm.project}","list":"otherCheckouts","limit":3,"offset":3}`);
   });
 });
 

@@ -12,7 +12,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Model } from "../../../../src/core/model.js";
 import { Layer } from "../../../../src/core/layer.js";
@@ -47,6 +47,13 @@ export const FIXTURE_SIZE = {
   planAdds: 90,
   planUpdates: 20,
   sinceFiles: 20,
+  /** Source files the code commits after the model's baseline change, each referenced by up to 25 elements (code drift). */
+  driftFiles: 24,
+  /** Commits that changed them, and files edited since the last one (uncommitted). */
+  driftCommits: 6,
+  uncommittedFiles: 4,
+  /** Plans staged, inactive, in the main checkout. */
+  stagedPlans: 12,
   /** Sketches testing the hub function, and functions it depends on. */
   hubTests: 400,
   hubDependencies: 60
@@ -337,6 +344,45 @@ async function stageSiblingPlans(worktrees: string[]): Promise<void> {
   }
 }
 
+/** What the files hold: a line per commit, so each commit changes each file. */
+const sourceText = (file: string, revision: number) =>
+  Array.from({ length: revision + 1 }, (_, i) => `// ${file}: revision ${i}`).join("\n") + "\n";
+
+/**
+ * What project_status reads on a real repository and a bare model doesn't have: code commits after
+ * the model's baseline (the files the elements reference, and files nothing references), uncommitted
+ * edits, and plans staged and left inactive. The status's compact answer counts them; its lists
+ * (changedSourceFiles, stagedChangesets, ...) page them.
+ */
+async function stageDrift(root: string): Promise<void> {
+  const S = FIXTURE_SIZE;
+  const referenced = Array.from({ length: S.driftFiles }, (_, i) =>
+    sourceFileOf("functions", i * 25)
+  );
+  const unreferenced = ["scripts/build.ts", "scripts/release.ts", "docs/notes.md"];
+  const files = [...referenced, ...unreferenced];
+  for (let commit = 0; commit < S.driftCommits; commit++) {
+    for (const file of files) {
+      await mkdir(path.dirname(path.join(root, file)), { recursive: true });
+      await writeFile(path.join(root, file), sourceText(file, commit));
+    }
+    git(root, "add", ...files);
+    git(root, "commit", "-q", "-m", `code change ${commit}`);
+  }
+  for (const file of referenced.slice(0, S.uncommittedFiles))
+    await writeFile(path.join(root, file), sourceText(file, S.driftCommits));
+  const storage = new StagedChangesetStorage(root);
+  for (let i = 0; i < S.stagedPlans; i++)
+    await storage.create(
+      `changeset-1797900000${String(i).padStart(3, "0")}-staged${i}`,
+      `staged-plan-${i}-for-issue-${2000 + i}`,
+      `Plan ${i}, staged and left. ${SENTENCE}`,
+      "0",
+      undefined,
+      { purpose: "plan" }
+    );
+}
+
 export async function largeFixture(): Promise<LargeFixture> {
   clearModelCache();
   const farm = await centralFarm("Large Fixture Model");
@@ -355,6 +401,7 @@ export async function largeFixture(): Promise<LargeFixture> {
     await stageSiblingPlans(worktrees);
     clearModelCache();
     await stagePlan(root);
+    await stageDrift(root);
     await writeSession(
       { active_analyzer: "cbm", selected_at: "2026-12-20T12:00:00.000Z" },
       root
