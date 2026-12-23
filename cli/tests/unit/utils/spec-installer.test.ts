@@ -276,6 +276,7 @@ describe('spec-installer', () => {
 
       const stale = specReferenceNotice({ state: 'stale', version: '0.12.0' }, 'mcp')!;
       expect(stale).toContain('for spec v0.12.0');
+      expect(stale).toContain('a per-checkout copy for tools that read .dr/spec, not a problem with the model');
       expect(stale).toContain('project_upgrade refreshes it');
       expect(stale).toContain('apply: true, modelOnly: true');
       expect(stale).not.toMatch(/\bdr (upgrade|validate)\b/);

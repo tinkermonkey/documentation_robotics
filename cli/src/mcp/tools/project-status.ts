@@ -51,6 +51,7 @@ import {
   type StatusSession,
 } from "./project-status-collectors.js";
 import { DEFAULT_CENTRAL_DEPS, type CentralDeps } from "./central-viewer.js";
+import { staleSuggestions } from "./codebase-shared.js";
 import { isLargeCommitDrift, MAX_DRIFT_COMMITS } from "../../core/drift-rule.js";
 
 /** How many entries a `list` call returns when `limit` is not given. */
@@ -173,6 +174,8 @@ interface StatusOptions {
   runningCodeBaseline?: StatusContext["runningCodeBaseline"];
   startedAt?: StatusContext["startedAt"];
   bridge?: StatusContext["bridge"];
+  /** The installed analyzer's version (tests pass their own; default: the binary's `--version`). */
+  analyzerVersion?: StatusContext["analyzerVersion"];
   /** How the farm and the server record are read (tests pass their own). */
   central?: Partial<CentralDeps>;
 }
@@ -218,6 +221,7 @@ async function statusContext(args: ProjectStatusArgs, options: StatusOptions): P
     ...(options.runningCodeBaseline ? { runningCodeBaseline: options.runningCodeBaseline } : {}),
     ...(options.startedAt !== undefined ? { startedAt: options.startedAt } : {}),
     ...(options.bridge !== undefined ? { bridge: options.bridge } : {}),
+    ...(options.analyzerVersion ? { analyzerVersion: options.analyzerVersion } : {}),
     session,
     central,
   };
@@ -671,6 +675,14 @@ function pickNextStep(s: Sections, root: string, task?: StatusTask): NextStep {
     const { from, partial, drift, clear } = reconcileCall(codeDrift);
     // codebase_verify refuses without a fresh index, so build or refresh it first.
     if (codeIndex.status !== "fresh") {
+      const older = olderAnalyzerStep(codeIndex);
+      if (older) {
+        return {
+          summary: `${drift} ${older.summary} Then check the model against the code with codebase_verify and ${clear}${taskHint}`,
+          tool: null,
+          also: older.also,
+        };
+      }
       const index =
         codeIndex.status === "stale"
           ? "The code index is stale"
@@ -981,6 +993,8 @@ function missingIndexStep(s: Sections, task?: StatusTask): NextStep | undefined 
   const { codeIndex, codeDrift } = s;
   if (codeIndex?.status !== "absent" && codeIndex?.status !== "stale")
     return undefined;
+  // An index built by a newer analyzer than this dr runs: re-indexing would downgrade it, so the step is the PATH (#2517).
+  const older = olderAnalyzerStep(codeIndex);
   const why =
     codeIndex.status === "absent"
       ? "The code has no index. Build one with codebase_index"
@@ -1002,14 +1016,45 @@ function missingIndexStep(s: Sections, task?: StatusTask): NextStep | undefined 
     : drifted
       ? { tool: "codebase_verify" }
       : undefined;
+  const driftSentence = call
+    ? ` ${call.drift}${large ? (codeDrift.branch ? " This branch's own part is large drift: after the index, check what it built against the model." : " That is large drift: after the index, reconcile the model with the code before planning or reviewing on it.") : ""}`
+    : "";
+  if (older) {
+    return {
+      summary:
+        `${older.summary} Extraction and verification read the index, and without a current one this session works from a model it can't check.${driftSentence}`,
+      tool: null,
+      also: older.also,
+      ...(large ? { gating: true as const } : {}),
+    };
+  }
   return {
     summary:
       `${why}: extraction and verification read it, and without a current one this session works from a model it can't check.` +
-      `${call ? ` ${call.drift}${large ? (codeDrift.branch ? " This branch's own part is large drift: after the index, check what it built against the model." : " That is large drift: after the index, reconcile the model with the code before planning or reviewing on it.") : ""}` : ""}`,
+      driftSentence,
     tool: "codebase_index",
     args: INDEX_ARGS,
     ...(then ? { then } : {}),
     ...(large ? { gating: true as const } : {})
+  };
+}
+
+/**
+ * The step for a stale index built by a newer analyzer than the one this dr runs (analyzerMismatch.installedIsOlder, #2517):
+ * it names the older analyzer the dr MCP server found (version and binary) and the one that built the index, and says the
+ * fix is the server's PATH, since a codebase_index call would rebuild the index with the older one. That call is the `also`,
+ * for whoever means to use the older analyzer. Undefined for an index stale for any other reason.
+ */
+function olderAnalyzerStep(codeIndex: Sections["codeIndex"]): { summary: string; also: NonNullable<NextStep["also"]> } | undefined {
+  if (codeIndex?.status !== "stale") return undefined;
+  const m = codeIndex.analyzerMismatch;
+  if (!m?.installedIsOlder) return undefined;
+  const [fix, alternative] = staleSuggestions({ analyzerMismatch: m }, "rebuild the index with codebase_index");
+  return {
+    summary:
+      `The code index was built by ${codeIndex.analyzer} ${m.indexedWith}, and the ${codeIndex.analyzer} this dr runs is ${m.installed}${m.binary ? ` (${m.binary})` : ""}, an older one, ` +
+      `so the index reads stale and a codebase_index call would rebuild it with the older ${m.installed}. ${fix}.`,
+    also: { summary: alternative, tool: "codebase_index", args: INDEX_ARGS },
   };
 }
 
@@ -1270,7 +1315,7 @@ export async function projectStatusHandler(args: ProjectStatusArgs): Promise<Cal
 export const projectStatusTool: McpToolDefinition<typeof inputSchema> = {
   name: "project_status",
   description:
-    "Where this repo stands with DR, and what to do next: the project root and how it was found, whether a model exists (model.layout counts the layer files not in id order, which project_upgrade with relayout: true sorts), its spec version against the spec version this CLI bundles (spec.model against spec.bundledSpec: a spec version, never the CLI's own), which CLI version answered (server.version, the only CLI version in the answer) and what answers the session (server.serving: this dr mcp in process, when it was started from a binary other than the installed dr or with DR_MCP_IN_PROCESS=1, or the shared DR process the installed dr bridges to, with the CLI version and the spec it bundles) and whether this dr server is older than the CLI installed now, where it was loaded from or where this session's dr mcp was (then it needs dr serve --restart, not an update), this session's dr mcp bridge (server.bridge: its own CLI, behind when it predates 0.23.0 or is older than the process, then reconnect it in the client) or differs from this checkout's own cli/ code when the checkout is the dr repository (server.status behind-checkout, or a server.note naming both versions and how to run the checkout's build), the active changeset (in this checkout: the marker is per checkout, in .dr/; an old documentation-robotics/changesets/.active still on disk or in git is reported as legacyMarker, with what to commit), the plans this branch landed since its base, with their as-built records (changesets.landedOnBranch: what task: review reads), and the staged changesets (for one whose base moved: its drift state, what a landing does about it and the call that lists what moved; for the active one also what changed under it and what overlaps; one staged 14 days ago or more, committed where the base holds it or on no branch and never landed, is marked stale with who staged it and the moves: land, discard on the user's word, or leave), whether the code index exists and is fresh (and any indexing run in progress), code changed since the model was last reconciled with it (counted from the code the last as-built landing read, from git, by the rule the CI check shares; landed plans do not move the baseline, but the files a verified, landed plan covers (those its kept as-built record names and those its landing merge brought in, unchanged since) and the commits that changed only those are not counted, and are listed apart in coveredByVerifiedPlans with the ones to check (changedAfterRead, rangeOnly), and files a kept as: none rule decides whole in unreferenced.excludedByRule; changed files no element references are counted apart, snapshots, changelog fragments and lockfiles among them in unreferenced.generated, and a referenced file the change deleted is marked deleted; the changed files are counted per folder and their elements per layer in changedSourceSummary), the farm project and checkout this folder is (checkout, labelled by its real branch) with the project's other checkouts (branch, head, state, active changeset, staged count), the central DR process serving the shared viewer with this checkout's link when it runs (it never starts it: review_open does), and Tier 1 (the opt-in decision model codebase_extract asks): its state (warming, with progress, while the codebase_index job fills its answer cache) and this month's spend against the cap (tier1_status has more). Ends with nextStep: a sentence and the tool to call. Pass task (plan, review or reconcile) to say what the session is for: while planning or reviewing, small code drift goes in nextStep.info, not the step; a missing or stale code index, and large drift (flagged gating), are the step for every task; on a branch only its own part of the drift (codeDrift.branch.sinceBase, since it left its base) can gate, and what came before the base is information with the one reconcile that clears it. The answer is compact by default: every list is counted, not listed (its section says how many under pages, and a more line names the list call for it), so the call that opens a session stays small. " +
+    "Where this repo stands with DR, and what to do next: the project root and how it was found, whether a model exists (model.layout counts the layer files not in id order, which project_upgrade with relayout: true sorts), its spec version against the spec version this CLI bundles (spec.model against spec.bundledSpec: a spec version, never the CLI's own; spec.reference: whether this checkout's per-checkout .dr/spec copy is installed, missing or stale, with the note model_validate gives when it is behind the model, which is never a model problem), which CLI version answered (server.version, the only CLI version in the answer) and what answers the session (server.serving: this dr mcp in process, when it was started from a binary other than the installed dr or with DR_MCP_IN_PROCESS=1, or the shared DR process the installed dr bridges to, with the CLI version and the spec it bundles) and whether this dr server is older than the CLI installed now, where it was loaded from or where this session's dr mcp was (then it needs dr serve --restart, not an update), this session's dr mcp bridge (server.bridge: its own CLI, behind when it predates 0.23.0 or is older than the process, then reconnect it in the client) or differs from this checkout's own cli/ code when the checkout is the dr repository (server.status behind-checkout, or a server.note naming both versions and how to run the checkout's build), the active changeset (in this checkout: the marker is per checkout, in .dr/; an old documentation-robotics/changesets/.active still on disk or in git is reported as legacyMarker, with what to commit), the plans this branch landed since its base, with their as-built records (changesets.landedOnBranch: what task: review reads), and the staged changesets (for one whose base moved: its drift state, what a landing does about it and the call that lists what moved; for the active one also what changed under it and what overlaps; one staged 14 days ago or more, committed where the base holds it or on no branch and never landed, is marked stale with who staged it and the moves: land, discard on the user's word, or leave), whether the code index exists and is fresh (and any indexing run in progress: indexing.supersededBy says a failed run's index was replaced by a later one, so the failure is past and codeIndex says the index's state; when the analyzer this dr runs is older than the one that built the index, nextStep names both and the PATH fix, never a re-index), code changed since the model was last reconciled with it (counted from the code the last as-built landing read, from git, by the rule the CI check shares; landed plans do not move the baseline, but the files a verified, landed plan covers (those its kept as-built record names and those its landing merge brought in, unchanged since) and the commits that changed only those are not counted, and are listed apart in coveredByVerifiedPlans with the ones to check (changedAfterRead, rangeOnly), and files a kept as: none rule decides whole in unreferenced.excludedByRule; changed files no element references are counted apart (a file the active changeset stages elements for counts as referenced: unreferenced.referencedByActiveChangeset), snapshots, changelog fragments and lockfiles among them in unreferenced.generated, and a referenced file the change deleted is marked deleted; the changed files are counted per folder and their elements per layer in changedSourceSummary), the farm project and checkout this folder is (checkout, labelled by its real branch) with the project's other checkouts (branch, head, state, active changeset, staged count), the central DR process serving the shared viewer with this checkout's link when it runs (it never starts it: review_open does), and Tier 1 (the opt-in decision model codebase_extract asks): its state (warming, with progress, while the codebase_index job fills its answer cache) and this month's spend against the cap (tier1_status has more). Ends with nextStep: a sentence and the tool to call. Pass task (plan, review or reconcile) to say what the session is for: while planning or reviewing, small code drift goes in nextStep.info, not the step; a missing or stale code index, and large drift (flagged gating), are the step for every task; on a branch only its own part of the drift (codeDrift.branch.sinceBase, since it left its base) can gate, and what came before the base is information with the one reconcile that clears it. The answer is compact by default: every list is counted, not listed (its section says how many under pages, and a more line names the list call for it), so the call that opens a session stays small. " +
     `detail: "full" shows each list's first entries instead (${LIST_DEFAULTS.stagedChangesets} staged changesets, ${LIST_DEFAULTS.changedSourceFiles} changed source files with ${LIST_DEFAULTS.elementsPerFile} elements each, ` +
     `${LIST_DEFAULTS.unreferencedFiles} unreferenced files, the ${LIST_DEFAULTS.landedSince} latest changesets landed since, ${LIST_DEFAULTS.changedSinceIndex} files changed since the index, ` +
     `${LIST_DEFAULTS.otherCheckouts} other checkouts, ${LIST_DEFAULTS.siblingPlans} plans staged in them (siblingPlans: work already planned in another worktree, one entry per plan; siblingPlansUnavailable says when the farm could not list them, siblingPlansNotRead says what could not be read in other checkouts, once, with how to clear it)), ` +
