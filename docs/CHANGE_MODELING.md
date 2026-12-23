@@ -610,8 +610,11 @@ the cards of that run, so cards are never read at an older commit; on a fresh in
 ([#1867](https://github.com/tinkermonkey/documentation_robotics/issues/1867),
 [#1879](https://github.com/tinkermonkey/documentation_robotics/issues/1879)). A preview never
 indexes, since it changes nothing (an index run writes `.dr/` and may write `.cbmignore`); nor does a
-later page, a list or a reject-only call, which read the last run's record. With no usable index they
-point at `codebase_index`, as does `autoIndex: false`. In a `since` run, the cards for private helpers
+later page, a list or a reject-only call, which read the last run's record. After a new commit a later
+page or a list still reads that record, and its `stale` block names the exact run call (the run's
+changeset, `since` and `layers`, with `view: {}`) that reads the code as it is now
+([#2538](https://github.com/tinkermonkey/documentation_robotics/issues/2538)). With no usable index
+or no record they point at that call or `codebase_index`, as does `autoIndex: false`. In a `since` run, the cards for private helpers
 and tests of an element the model already holds are folded into one card per element ("N helpers/tests
 of X changed", `kind: "group"`), whose `members` are the full cards: a reading aid, nothing hidden or
 decided ([#1910](https://github.com/tinkermonkey/documentation_robotics/issues/1910)). Freshness is the shared
@@ -738,7 +741,10 @@ AI (@cf/cloudflare/clef, account …3f9a)`); `next` tells the agent to relay it.
    the id extraction would give the symbol, with dots and slashes as word breaks: a module's is its
    path without the extension (`src utils graphDegree`, so `…applicationcomponent.src-utils-graph-degree`),
    a route's its method and path (`GET owners ownerId`). A response is kept under about 28 KB, so a
-   client doesn't save it to a file. When the other lists alone (candidate deletes, updates,
+   client doesn't save it to a file, and a `detail: "compact"` view under 15 KB, with what its cards
+repeat (each file's `sameFile` elements, a rule's suggestion fields, a hint) said once per page
+(`sameFileElements`, `suggestionRules`, `hints`;
+[#2542](https://github.com/tinkermonkey/documentation_robotics/issues/2542)). When the other lists alone (candidate deletes, updates,
    `retyped`, recorded decisions) would pass that, they list fewer items, and `listsShortened` says
    so (each `total` keeps the full count). Then a page that would be larger has its cards shortened
    (`undecided.detail: "shortened"`, then `"compact"`, with a note), and as a last resort is cut

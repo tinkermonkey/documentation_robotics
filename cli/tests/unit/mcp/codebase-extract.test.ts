@@ -5403,7 +5403,7 @@ describe("codebase_extract lists answer: after a run that staged nothing, after 
       now: NEW_HEAD.slice(0, 7),
     });
     // The exact run call that reads the code as it is now (#2538).
-    expect(read.stale.note).toContain('call codebase_extract with changeset: "extract-1111111", view: {}');
+    expect(read.stale.note).toContain('call codebase_extract with changeset: "extract-1111111" to read the code as it is now');
     const listed = ok(await handler({ list: "suggestedLinks", rootPath }));
     expect(listed).toMatchObject({ list: "suggestedLinks" });
     expect(listed.stale).toBeDefined();

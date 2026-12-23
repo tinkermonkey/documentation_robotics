@@ -299,7 +299,9 @@ describe("codebase_extract calls that don't extract never index first (review)",
     for (const call of [{ page: 2 }, { view: {}, page: 2 }, { list: "groups" as const }]) {
       const read = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, ...call }));
       expect(read.stale.now).toBe(NEW_HEAD.slice(0, 7));
-      expect(read.stale.note).toContain('call codebase_extract with changeset: "as-built", view: {}');
+      expect(read.stale.note).toContain('call codebase_extract with changeset: "as-built" to read the code as it is now');
+      // A run, not a view: a view on a fresh index only reads this record again.
+      expect(read.stale.note).not.toContain("view: {}");
     }
     expect(h.spawns).toHaveLength(0);
   });

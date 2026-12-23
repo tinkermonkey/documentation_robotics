@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
-import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import { createCodebaseExtractHandler, sharedCardFields } from "../../../src/mcp/tools/codebase-extract.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import {
   writeIndexMeta,
@@ -650,6 +650,9 @@ describe("compact answers stay within their size budget (#2235, #2370, #2406)", 
       const second = within(await handler({ rootPath, changeset: "extract-big", view: {}, detail: "compact", page: 2 }), 15 * 1024);
       const firstIds = new Set(page.items.map((c: any) => c.cardId));
       expect(second.undecided.items.some((c: any) => firstIds.has(c.cardId))).toBe(false);
+      // A compact page read without view names a compact next page too.
+      const third = within(await handler({ rootPath, changeset: "extract-big", detail: "compact", page: 2 }), 15 * 1024);
+      expect(JSON.stringify(third.next)).toContain('detail: \\"compact\\", page: 3');
     },
     SLOW
   );
@@ -665,4 +668,31 @@ describe("compact answers stay within their size budget (#2235, #2370, #2406)", 
     },
     SLOW
   );
+});
+
+describe("sharedCardFields moves a value to the page only when every card that names it has it (#2542)", () => {
+  const sf = [{ id: "application.applicationfunction.e", type: "application.applicationfunction", symbols: ["e"] }];
+  it("a card in the file with no sameFile keeps the file's list off the page", () => {
+    const cards: any[] = [
+      { cardId: "a", file: "f.ts", sameFile: sf },
+      { cardId: "b", file: "f.ts", sameFile: sf },
+      { cardId: "c", file: "f.ts" },
+    ];
+    const { items, shared } = sharedCardFields(cards);
+    expect(shared.sameFileElements).toBeUndefined();
+    expect(items.filter((c) => c.sameFile).length).toBe(2);
+  });
+  it("cards of one rule with different evidence, or one with none, keep their own", () => {
+    const s = (evidence?: string) => ({ as: "none", rule: "r", confidence: "high", source: "tier0", ...(evidence ? { evidence } : {}) });
+    const differ = sharedCardFields([{ suggestion: s("x") }, { suggestion: s("y") }] as any[]);
+    expect(differ.shared.suggestionRules).toBeUndefined();
+    const same = sharedCardFields([{ suggestion: s("x") }, { suggestion: s("x") }] as any[]);
+    expect(same.shared.suggestionRules?.r).toEqual({ source: "tier0", evidence: "x" });
+    expect((same.items[0].suggestion as any).evidence).toBeUndefined();
+  });
+  it("a hintFrom with a card that has no hint is not lifted", () => {
+    const { shared, items } = sharedCardFields([{ hintFrom: "h", hint: "x" }, { hintFrom: "h", hint: "x" }, { hintFrom: "h" }] as any[]);
+    expect(shared.hints).toBeUndefined();
+    expect(items.filter((c) => c.hint).length).toBe(2);
+  });
 });

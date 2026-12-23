@@ -489,7 +489,7 @@ const inputSchema = {
     .optional()
     .describe(
       `Undecided cards per page (default ${DEFAULT_PAGE_SIZE}). A page that would make the response larger than about ` +
-        `${RESPONSE_BUDGET_BYTES / 1024} KB has its cards shortened, then is cut to its first cards, and says so with the call that reads on.`
+        `${RESPONSE_BUDGET_BYTES / 1024} KB (${COMPACT_BUDGET_BYTES / 1024} KB with detail: "compact") has its cards shortened, then is cut to its first cards, and says so with the call that reads on.`
     ),
   status: z
     .boolean()
@@ -1512,7 +1512,7 @@ function viewCallArgs(args: Pick<CodebaseExtractArgs, "view" | "groupBy" | "grou
     `${args.view ? `view: ${JSON.stringify(args.view)}, ` : ""}${args.groupBy ? `groupBy: "${args.groupBy}", ` : ""}` +
     `${args.groupBy && args.groupDepth ? `groupDepth: ${args.groupDepth}, ` : ""}` +
     // A compact page's next page is compact too (#2542).
-    `${args.view && args.detail === "compact" ? 'detail: "compact", ' : ""}`
+    `${args.detail === "compact" ? 'detail: "compact", ' : ""}`
   );
 }
 
@@ -1603,35 +1603,38 @@ export interface SharedCardFields {
  * hintFrom). Group cards' members are left as they are.
  */
 export function sharedCardFields(items: Array<Partial<UndecidedCard>>): { items: Array<Partial<UndecidedCard>>; shared: SharedCardFields } {
-  /** The one value every card with `key` has, when two or more cards share it and none differs. */
-  const sharedBy = <V>(keyOf: (c: Partial<UndecidedCard>) => string | undefined, valueOf: (c: Partial<UndecidedCard>) => V | undefined) => {
-    const seen = new Map<string, { json: string; value: V; n: number } | null>();
+  /**
+   * The one value every card with `key` has, when two or more cards share it and none differs. A card with the key and no value
+   * (valueOf gives null) differs from the rest, so nothing is moved for that key: a card never reads a value it did not have.
+   */
+  const sharedBy = <V>(keyOf: (c: Partial<UndecidedCard>) => string | undefined, valueOf: (c: Partial<UndecidedCard>) => V | null) => {
+    const seen = new Map<string, { json: string; value: V | null; n: number } | null>();
     for (const c of items) {
       const key = keyOf(c);
-      const value = key === undefined ? undefined : valueOf(c);
-      if (key === undefined || value === undefined) continue;
+      if (key === undefined) continue;
+      const value = valueOf(c);
       const json = JSON.stringify(value);
       const was = seen.get(key);
       if (was === undefined) seen.set(key, { json, value, n: 1 });
       else if (was && was.json === json) was.n++;
       else seen.set(key, null);
     }
-    return new Map([...seen].filter(([, v]) => v && v.n > 1).map(([k, v]) => [k, v!.value] as const));
+    return new Map([...seen].filter(([, v]) => v && v.n > 1 && v.value !== null).map(([k, v]) => [k, v!.value as V] as const));
   };
   const sameFile = sharedBy(
-    (c) => (c.file && c.sameFile?.length ? c.file : undefined),
-    (c) => c.sameFile
+    (c) => c.file || undefined,
+    (c) => (c.sameFile?.length ? c.sameFile : null)
   );
   const rules = sharedBy(
     (c) => (c.suggestion?.rule ? c.suggestion.rule : undefined),
     (c) => {
       const { as: _as, rule: _rule, confidence: _confidence, ...rest } = c.suggestion as unknown as Record<string, unknown>;
-      return Object.keys(rest).length ? rest : undefined;
+      return Object.keys(rest).length ? rest : null;
     }
   );
   const hints = sharedBy(
-    (c) => (c.hint && c.hintFrom ? c.hintFrom : undefined),
-    (c) => c.hint
+    (c) => c.hintFrom || undefined,
+    (c) => c.hint ?? null
   );
   if (!sameFile.size && !rules.size && !hints.size) return { items, shared: {} };
   return {
@@ -4838,8 +4841,10 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const runName = changeset?.name ?? stored.changesetName;
           // The code moved since the run: its record is still read (#2054), with what the commits since changed among the cards' files, for the agent to weigh.
           let stale: Record<string, unknown> | undefined;
-          // The run call that reads the code as it is now: the run's own changeset, since and layers, and view: {} for its first page of cards (#2538).
-          const refresh = `${runCallArgs({ changeset: runName, since: stored.since, layers: stored.layers })}, view: {}`;
+          // The run call that reads the code as it is now: the run's own changeset, since and layers (#2538). After a new commit it is a run
+          // with no view, which re-runs on a fresh index too; on a stale index view: {} indexes first and re-runs, then answers with its cards.
+          const runCall = runCallArgs({ changeset: runName, since: stored.since, layers: stored.layers });
+          const refresh = `${runCall}, view: {}`;
           if (stored.gitHead !== head) {
             // A later commit that touches none of the files the cards are in leaves them as read (#1697).
             const changed = filesChangedBetween(codebaseRoot, stored.gitHead, head);
@@ -4858,7 +4863,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                     : changed
                       ? ""
                       : " (the files they changed could not be read)") +
-                  `. The record is read as it was: check it against the code, and call codebase_extract with ${refresh} to read the code as it is now (it indexes first and re-runs).`,
+                  `. The record is read as it was: check it against the code, and call codebase_extract with ${runCall} to read the code as it is now (it indexes first when the index is stale).`,
               };
             }
           }
