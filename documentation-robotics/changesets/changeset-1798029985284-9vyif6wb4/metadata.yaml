@@ -1,0 +1,10 @@
+id: changeset-1798029985284-9vyif6wb4
+name: every-hint-works-farm-agent-testcase
+description: "Milestone 0.24.0 hints that work: dr visualize points at dr farm status (#2193); dr-architect gets changeset_discard (#2318); codebase_query says TestCase/TestSuite are DR card labels, not graph labels, and names the Module is_test query that finds test files (#2451)."
+created: 2026-12-23T12:46:25.347Z
+modified: 2026-12-23T12:58:50.740Z
+status: committed
+baseSnapshot: v2:sha256:43dad150d76f565dbbb25ea673b48e81516d68b15d511bc7086534b67f0c228d
+origin:
+  kind: plan
+purpose: plan

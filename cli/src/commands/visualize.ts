@@ -202,7 +202,7 @@ async function resolveTarget(target: string, deps: VisualizeDeps): Promise<Resol
       resolved = await registry.resolveOrRegister(target);
     } catch (error) {
       throw new CLIError(`Could not add ${target} to the project registry: ${getErrorMessage(error)}`, 1, [
-        "dr farm add <path> registers a project by hand; dr farm list shows the farm.",
+        "dr farm add <path> registers a project by hand; dr farm status shows the farm.",
       ]);
     }
   }

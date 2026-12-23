@@ -11,7 +11,10 @@ import { join } from "node:path";
 import type { ResolvedCheckout, ServerRecord } from "../../../src/core/checkout-types.js";
 import type { ProjectRegistry } from "../../../src/core/project-registry.js";
 import type { EnsureCentralServerOptions, EnsuredCentralServer } from "../../../src/server/central-mcp-contract.js";
+import { Command } from "commander";
 import { refusedVisualizeOptions, startOnlyFlags, visualizeCommand, type VisualizeDeps } from "../../../src/commands/visualize.js";
+import { farmCommands } from "../../../src/commands/farm.js";
+import { CLIError } from "../../../src/utils/errors.js";
 
 const scratch = mkdtempSync(join(tmpdir(), "dr-visualize-command-"));
 mkdirSync(join(scratch, "sub"));
@@ -79,6 +82,26 @@ describe("dr visualize [path]", () => {
     await visualizeCommand({ path: "sub", noBrowser: true, json: false }, w.deps);
     expect(w.registered).toEqual([join(scratch, "sub")]);
     expect(w.out.join("\n")).toContain("gamma / main");
+  });
+
+  it("names only dr farm commands that exist when it can't register a folder (#2193)", async () => {
+    const w = world({ known: false });
+    const registry = {
+      resolvePath: async () => null,
+      resolveOrRegister: async () => {
+        throw new Error("another project holds this repository");
+      },
+    } as unknown as ProjectRegistry;
+    const error = await visualizeCommand({ path: "sub", noBrowser: true, json: false }, { ...w.deps, openRegistry: async () => registry }).catch((e) => e);
+    expect(error).toBeInstanceOf(CLIError);
+    const hint = ((error as CLIError).suggestions ?? []).join("\n");
+    expect(hint).toContain("dr farm status");
+
+    const program = new Command();
+    farmCommands(program);
+    const farm = program.commands.find((c) => c.name() === "farm")!;
+    const subcommands = farm.commands.map((c) => c.name());
+    for (const [, sub] of hint.matchAll(/dr farm ([a-z-]+)/g)) expect(subcommands).toContain(sub);
   });
 
   it("refuses a folder with no model instead of registering it", async () => {

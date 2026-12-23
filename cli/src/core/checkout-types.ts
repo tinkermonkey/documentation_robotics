@@ -113,7 +113,8 @@ export interface ProjectListCheckout {
 }
 
 /**
- * What `project_list`, `GET /api/projects` and `dr farm list` return for a project.
+ * What `project_list` and `GET /api/projects` return for a project (`dr farm status` lists the
+ * farm's projects in its own shape).
  * (`data-model.objectschema.project-list-entry`)
  */
 export interface ProjectListEntry {
