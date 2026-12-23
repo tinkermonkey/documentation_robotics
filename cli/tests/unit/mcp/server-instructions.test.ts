@@ -4,15 +4,73 @@
  */
 
 import { describe, expect, it } from "bun:test";
-import { SERVER_INSTRUCTIONS } from "../../../src/mcp/server-instructions.js";
-import { registeredToolNames } from "../../../src/mcp/tool-registry.js";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { SERVER_INSTRUCTIONS, SERVER_INSTRUCTIONS_CAP } from "../../../src/mcp/server-instructions.js";
+import { registeredTools, registeredToolNames } from "../../../src/mcp/tool-registry.js";
 import { reviewOpenTool } from "../../../src/mcp/tools/review-open.js";
 
 const TOOL_GROUPS = /\b(?:model|changeset|relationship|spec|annotation|chat|project|codebase|review)_[a-z_]+\b/g;
 
+const ROOT = path.resolve(import.meta.dir, "..", "..", "..", "..");
+const read = (rel: string) => readFileSync(path.join(ROOT, rel), "utf8");
+
+/** How many of the longest sections a size report names. */
+const LONGEST_SECTIONS = 3;
+
+/**
+ * The instructions' size against the cap, and where the characters are: each non-empty line is a
+ * section (a paragraph, or one numbered step of the plan), labelled by its first words. Said by
+ * the length test, so the next person to edit the text sees the headroom, and when it is over,
+ * which sections to look at first.
+ */
+function sizeReport(text: string, cap: number) {
+  const sections = text
+    .split("\n")
+    .filter((line) => line.trim() !== "")
+    .map((line) => ({
+      label: line.slice(0, 48).trimEnd(),
+      length: line.length,
+    }))
+    .sort((a, b) => b.length - a.length);
+  const headroom = cap - text.length;
+  const longest = sections
+    .slice(0, LONGEST_SECTIONS)
+    .map((section) => `"${section.label}" (${section.length})`)
+    .join(", ");
+  const summary =
+    headroom >= 0 ? `${text.length} of ${cap} characters, ${headroom} of headroom.` : `${text.length} characters, ${-headroom} over the ${cap} cap.`;
+  const advice =
+    headroom >= 0
+      ? ""
+      : " Move detail the skills (integrations/claude_code), a tool's answer (interpret, nextStep) or its description already carry out of the instructions; never drop a rule only they state.";
+  return {
+    headroom,
+    message: `${summary} Longest sections: ${longest}.${advice}`,
+  };
+}
+
 describe("SERVER_INSTRUCTIONS", () => {
   it("fits within Claude Code's 4096-character cap on server instructions", () => {
-    expect(SERVER_INSTRUCTIONS.length).toBeLessThanOrEqual(4096);
+    const report = sizeReport(SERVER_INSTRUCTIONS, SERVER_INSTRUCTIONS_CAP);
+    console.log(`SERVER_INSTRUCTIONS: ${report.message}`);
+    if (report.headroom < 0) throw new Error(`SERVER_INSTRUCTIONS is over its cap: ${report.message}`);
+    expect(SERVER_INSTRUCTIONS.length).toBeLessThanOrEqual(SERVER_INSTRUCTIONS_CAP);
+  });
+
+  it("reports its headroom, and names the longest sections when over the cap (#2559)", () => {
+    expect(SERVER_INSTRUCTIONS_CAP).toBe(4096);
+    const text = ["short one", "x".repeat(50), "y".repeat(200), "z".repeat(120), "w".repeat(10)].join("\n\n");
+    const under = sizeReport(text, 1000);
+    expect(under.headroom).toBe(1000 - text.length);
+    expect(under.message).toContain(`${text.length} of 1000 characters, ${1000 - text.length} of headroom`);
+    const over = sizeReport(text, 300);
+    expect(over.headroom).toBeLessThan(0);
+    expect(over.message).toContain(`${text.length} characters, ${text.length - 300} over the 300 cap`);
+    // The longest first, three of them, by length.
+    expect(over.message).toContain(`"${"y".repeat(48)}" (200), "${"z".repeat(48)}" (120), "${"x".repeat(48)}" (50)`);
+    expect(over.message).not.toContain("short one");
+    expect(over.message).toContain("never drop a rule only they state");
   });
 
   it("names only registered tools", () => {
@@ -22,11 +80,39 @@ describe("SERVER_INSTRUCTIONS", () => {
     expect(named.filter((name) => !registered.has(name))).toEqual([]);
   });
 
+  it("names only arguments its tools take, so every call it spells out works (#2559)", () => {
+    // The arguments the text spells out, by tool: each must be in the text and in the tool's input schema.
+    const named: Record<string, string[]> = {
+      project_status: ["task"],
+      project_upgrade: ["apply"],
+      changeset_brief: ["sections", "unwiredLayers", "layers"],
+      changeset_unstage: ["changes"],
+      changeset_verify: ["against"],
+      changeset_commit: ["changesets"],
+      codebase_index: ["wait", "status"],
+      codebase_extract: ["since", "decide"],
+      codebase_query: ["view", "cypher"],
+      model_add: ["elements", "relationships"],
+      relationship_add: ["relationships"],
+    };
+    const tools = new Map(registeredTools().map((tool) => [tool.name, Object.keys(tool.inputSchema ?? {})]));
+    for (const [tool, args] of Object.entries(named)) {
+      expect(tools.has(tool), `${tool} is registered`).toBe(true);
+      for (const arg of args) {
+        expect(SERVER_INSTRUCTIONS, `the text names ${tool}'s ${arg}`).toContain(arg);
+        expect(tools.get(tool), `${tool} takes ${arg}`).toContain(arg);
+      }
+    }
+  });
+
   it("lands a change with the code that builds it, with git and the PR as the gate (#1419, #1449)", () => {
     expect(SERVER_INSTRUCTIONS).toContain("changeset_commit, with the code that builds it");
     expect(SERVER_INSTRUCTIONS).toContain("git and the PR are the gate");
     expect(SERVER_INSTRUCTIONS).toContain("changesets: [...] lands several in order");
-    expect(SERVER_INSTRUCTIONS).toContain("filesToCommit");
+    // The result's filesToCommit is the landing's own answer, and the plan skill and command say to commit it (#2559).
+    expect(SERVER_INSTRUCTIONS).not.toContain("filesToCommit");
+    expect(read("integrations/claude_code/skills/dr_change_planning/SKILL.md")).toContain("`filesToCommit`");
+    expect(read("integrations/claude_code/commands/dr-plan.md")).toContain("`filesToCommit`");
     expect(SERVER_INSTRUCTIONS).not.toContain("Never land on your own initiative");
     expect(SERVER_INSTRUCTIONS).not.toContain("confirmToken");
     expect(SERVER_INSTRUCTIONS).not.toContain("in a dialog");
@@ -46,7 +132,7 @@ describe("SERVER_INSTRUCTIONS", () => {
   });
 
   it("waits on the index with wait: 30 rather than polling in a loop", () => {
-    expect(SERVER_INSTRUCTIONS).toContain("codebase_index indexes in the background. Call it with wait: 30");
+    expect(SERVER_INSTRUCTIONS).toContain("codebase_index runs in the background: wait: 30");
     expect(SERVER_INSTRUCTIONS).toContain("status: true and wait: 30");
     expect(SERVER_INSTRUCTIONS).not.toContain("about every 30 seconds");
   });
@@ -60,7 +146,7 @@ describe("SERVER_INSTRUCTIONS", () => {
   it("reads the compact brief, asking for detail only when needed", () => {
     // The build reads only the changes section, in 15 KB pages or one layer at a time for a large plan (track C, #2541).
     expect(SERVER_INSTRUCTIONS).not.toContain('detail: "full"');
-    expect(SERVER_INSTRUCTIONS).toContain("15 KB pages, each naming its next call");
+    expect(SERVER_INSTRUCTIONS).toContain("15 KB pages");
     expect(SERVER_INSTRUCTIONS).toContain("one at a time");
   });
 
@@ -82,7 +168,7 @@ describe("SERVER_INSTRUCTIONS", () => {
     expect(SERVER_INSTRUCTIONS).toContain("Verify as its own step, once the build's code is committed to git");
     expect(SERVER_INSTRUCTIONS).toContain("changeset_activate the plan (previousActive) before editing it");
     expect(SERVER_INSTRUCTIONS).toContain("never written by hand or copied from the plan");
-    expect(SERVER_INSTRUCTIONS).toContain("the as-built changeset is a record, never landed: landing the plan marks a kept one recorded");
+    expect(SERVER_INSTRUCTIONS).toContain("the as-built changeset is a record, never landed");
     expect(SERVER_INSTRUCTIONS).toContain("Ask the user about cards you can't place, in one short list");
     expect(SERVER_INSTRUCTIONS).toContain("changeset_unstage (changes: [...] for several)");
   });
@@ -92,8 +178,14 @@ describe("SERVER_INSTRUCTIONS", () => {
     expect(SERVER_INSTRUCTIONS).toContain("ignoreFile.missing: lines for the user to add.");
   });
 
-  it("says how to get a changeset for an extract that stages nothing (track B, #1154)", () => {
-    expect(SERVER_INSTRUCTIONS).toContain("with intent it makes a changeset even if it stages nothing");
+  it("leaves an extract's intent, acceptLinks and acceptDeletes to the extract skill and tool, which say them (track B, #1154, #2559)", () => {
+    expect(SERVER_INSTRUCTIONS).not.toContain("with intent it makes a changeset");
+    const skill = read("integrations/claude_code/skills/dr_extract/SKILL.md");
+    expect(skill).toContain("`intent` of one or two sentences");
+    expect(skill).toContain("`acceptLinks`");
+    expect(skill).toContain("`acceptDeletes`");
+    const extract = registeredTools().find((tool) => tool.name === "codebase_extract")!;
+    expect(extract.description).toContain("when intent is given");
   });
 
   it("says extraction only suggests and the agent interprets, for model the code and for verify (#1463, #1492)", () => {
@@ -102,7 +194,8 @@ describe("SERVER_INSTRUCTIONS", () => {
     expect(SERVER_INSTRUCTIONS).toContain("nothing is staged until you decide");
     expect(SERVER_INSTRUCTIONS).toContain('accept the suggestions you agree with in bulk (decide, as: "suggestion"');
     expect(SERVER_INSTRUCTIONS).toContain("accounts for every change in the diff, checked by reading the code");
-    expect(SERVER_INSTRUCTIONS).toContain("Report what you checked, corrected and couldn't settle");
+    // What a suggestion changes with the code and the rules behind it, so it is never kept as a rule: keep is the tool's to say.
+    expect(SERVER_INSTRUCTIONS).not.toContain("keep: true records a rule");
     expect(SERVER_INSTRUCTIONS).not.toContain("what the rules decide");
     expect(SERVER_INSTRUCTIONS).not.toContain("decide them by rule");
   });

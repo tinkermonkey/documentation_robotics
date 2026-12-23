@@ -69675,6 +69675,24 @@ testing.testcasesketch.server-instructions-lands-a-change-with-the-code-that-bui
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.server-instructions-leaves-an-extracts-intent-accept-links-and-accept-deletes-to-the-extract-skill-3bffed52:
+  id: e922fe1b-5dff-4fa0-965d-903292c22111
+  path: testing.testcasesketch.server-instructions-leaves-an-extracts-intent-accept-links-and-accept-deletes-to-the-extract-skill-3bffed52
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "SERVER_INSTRUCTIONS > leaves an extract's intent, acceptLinks and acceptDeletes to the extract skill and tool, which say them (track B, #1154, #2559)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/server-instructions.test.ts
+        symbol: "SERVER_INSTRUCTIONS > leaves an extract's intent, acceptLinks and acceptDeletes to the extract skill and tool, which say them (track B, #1154, #2559)"
+  metadata:
+    created_at: 2026-12-23T20:12:44.687Z
+    updated_at: 2026-12-23T20:12:44.687Z
+    version: 1
 testing.testcasesketch.server-instructions-names-no-dr-command-not-even-as-the-fallback-for-a-refused-commit-round-3:
   id: 0f331209-3d5e-4ca9-8752-fbffc5c12310
   path: testing.testcasesketch.server-instructions-names-no-dr-command-not-even-as-the-fallback-for-a-refused-commit-round-3
@@ -69692,6 +69710,24 @@ testing.testcasesketch.server-instructions-names-no-dr-command-not-even-as-the-f
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.server-instructions-names-only-arguments-its-tools-take-so-every-call-it-spells-out-works-2559:
+  id: 675690f6-31b1-4c45-b7f8-064d9a6419b2
+  path: testing.testcasesketch.server-instructions-names-only-arguments-its-tools-take-so-every-call-it-spells-out-works-2559
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: SERVER_INSTRUCTIONS > names only arguments its tools take, so every call it spells out works (#2559)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/server-instructions.test.ts
+        symbol: SERVER_INSTRUCTIONS > names only arguments its tools take, so every call it spells out works (#2559)
+  metadata:
+    created_at: 2026-12-23T20:12:44.687Z
+    updated_at: 2026-12-23T20:12:44.687Z
     version: 1
 testing.testcasesketch.server-instructions-names-only-registered-tools:
   id: 038163c9-ebe8-4fcb-a896-76cf6a7425d5
@@ -69729,6 +69765,24 @@ testing.testcasesketch.server-instructions-reads-the-compact-brief-asking-for-de
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.server-instructions-reports-its-headroom-and-names-the-longest-sections-when-over-the-cap-2559:
+  id: cc816966-3d09-4836-9b49-ed74071d97b7
+  path: testing.testcasesketch.server-instructions-reports-its-headroom-and-names-the-longest-sections-when-over-the-cap-2559
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: SERVER_INSTRUCTIONS > reports its headroom, and names the longest sections when over the cap (#2559)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/server-instructions.test.ts
+        symbol: SERVER_INSTRUCTIONS > reports its headroom, and names the longest sections when over the cap (#2559)
+  metadata:
+    created_at: 2026-12-23T20:05:20.292Z
+    updated_at: 2026-12-23T20:05:20.292Z
+    version: 1
 testing.testcasesketch.server-instructions-review-opens-description-never-sends-the-human-to-the-cli:
   id: 4bfd7eff-0560-45b9-8c31-1515f9148acc
   path: testing.testcasesketch.server-instructions-review-opens-description-never-sends-the-human-to-the-cli
@@ -69761,24 +69815,6 @@ testing.testcasesketch.server-instructions-says-extraction-only-suggests-and-the
     locations:
       - file: cli/tests/unit/mcp/server-instructions.test.ts
         symbol: "SERVER_INSTRUCTIONS > says extraction only suggests and the agent interprets, for model the code and for verify (#1463, #1492)"
-  metadata:
-    created_at: 2026-12-01T20:59:48.513Z
-    updated_at: 2026-12-01T20:59:48.513Z
-    version: 1
-testing.testcasesketch.server-instructions-says-how-to-get-a-changeset-for-an-extract-that-stages-nothing-track-b-1154:
-  id: bfa379c0-2298-489c-ad87-536c2be5f808
-  path: testing.testcasesketch.server-instructions-says-how-to-get-a-changeset-for-an-extract-that-stages-nothing-track-b-1154
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: "SERVER_INSTRUCTIONS > says how to get a changeset for an extract that stages nothing (track B, #1154)"
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/server-instructions.test.ts
-        symbol: "SERVER_INSTRUCTIONS > says how to get a changeset for an extract that stages nothing (track B, #1154)"
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z

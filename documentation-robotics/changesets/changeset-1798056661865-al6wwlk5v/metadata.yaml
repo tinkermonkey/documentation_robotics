@@ -1,0 +1,14 @@
+id: changeset-1798056661865-al6wwlk5v
+name: extract-35fff05..560dbde
+description: "As-built record of the #2559 build: SERVER_INSTRUCTIONS trimmed to 3,786 characters, SERVER_INSTRUCTIONS_CAP added, the length test reports headroom."
+created: 2026-12-23T20:11:01.956Z
+modified: 2026-12-23T20:15:19.455Z
+status: recorded
+baseSnapshot: v2:sha256:01e016af797db597d9d3b90b74c25eba12a1a74d8374f3c5aa0d8f4ed6e53503
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798056308546-prhycodhy
+scope:
+  since: origin/main
+  codeCommit: 560dbde317016c854c8840a90d3e4ff01d4a340d
