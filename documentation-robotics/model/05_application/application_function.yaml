@@ -5926,6 +5926,7 @@ application.applicationfunction.check-consumed-apis:
   type: applicationfunction
   layer_id: application
   name: checkConsumedApis
+  description: Reads the candidates against the model's elements and relationships and lists the leads. An element is named by its dotted id and a relationship names an element by either of its ids (uuid or path), so a client already linked to an external component or an operation is not flagged.
   source_reference:
     provenance: extracted
     locations:
@@ -5933,8 +5934,8 @@ application.applicationfunction.check-consumed-apis:
         symbol: checkConsumedApis
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
+    updated_at: 2026-12-23T14:22:40.416Z
+    version: 2
 application.applicationfunction.check-description-only-plan:
   id: 7f558168-4305-45ee-bd0a-fae2df41036c
   path: application.applicationfunction.check-description-only-plan
@@ -8496,6 +8497,40 @@ application.applicationfunction.connectivity-analyzer-get-connectivity-stats:
     created_at: 2026-11-20T15:05:58.730Z
     updated_at: 2026-11-20T15:05:58.730Z
     version: 1
+application.applicationfunction.consumed-apis-call:
+  id: 66c157cc-74eb-4b0a-bce4-de22278f3a4f
+  path: application.applicationfunction.consumed-apis-call
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: consumedApisCall
+  description: The call that lists the consumed-APIs findings, grouped per element.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: consumedApisCall
+  metadata:
+    created_at: 2026-12-23T14:06:05.687Z
+    updated_at: 2026-12-23T14:06:05.687Z
+    version: 1
+application.applicationfunction.consumed-apis-section:
+  id: 9b37f301-a1bc-4349-ae31-e9a44b3b65b4
+  path: application.applicationfunction.consumed-apis-section
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: consumedApisSection
+  description: "The consumedApis part of a codebase_verify answer: counts and a sections call by default, the grouped findings paged with limit and offset when sections names consumedApis, and only a pointer when layers leaves out the api layer."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: consumedApisSection
+  metadata:
+    created_at: 2026-12-23T13:49:27.728Z
+    updated_at: 2026-12-23T13:49:27.728Z
+    version: 1
 application.applicationfunction.content-free-drift:
   id: dec6206d-e1d8-4111-92cb-d6a9352570a8
   path: application.applicationfunction.content-free-drift
@@ -8903,6 +8938,23 @@ application.applicationfunction.count-by-status:
   metadata:
     created_at: 2026-11-20T15:04:44.845Z
     updated_at: 2026-11-20T15:04:44.845Z
+    version: 1
+application.applicationfunction.count-consumed-apis:
+  id: 93e78212-b6db-4259-883b-8763c06e36d8
+  path: application.applicationfunction.count-consumed-apis
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: countConsumedApis
+  description: "What a compact answer says of the check: how many findings, of what kind, about how many elements."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/consumed-api-check.ts
+        symbol: countConsumedApis
+  metadata:
+    created_at: 2026-12-23T14:06:05.686Z
+    updated_at: 2026-12-23T14:06:05.686Z
     version: 1
 application.applicationfunction.count-dropped-relationships:
   id: f44f30fc-243b-4499-83ac-abba4e469123
@@ -14500,6 +14552,7 @@ application.applicationfunction.find-api-client-candidates:
   type: applicationfunction
   layer_id: application
   name: findApiClientCandidates
+  description: "Finds where the code calls an API it does not own: API descriptions, generated clients, URLs and base-URL variables. A base-URL variable read only in a comment or a string literal is not a use of it."
   source_reference:
     provenance: extracted
     locations:
@@ -14507,8 +14560,8 @@ application.applicationfunction.find-api-client-candidates:
         symbol: findApiClientCandidates
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
+    updated_at: 2026-12-23T14:22:40.416Z
+    version: 2
 application.applicationfunction.find-available-port:
   id: 01716bfd-2d17-4529-9450-7991910162f4
   path: application.applicationfunction.find-available-port
@@ -16608,6 +16661,23 @@ application.applicationfunction.group-cards:
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
     updated_at: 2026-11-20T16:56:25.765Z
+    version: 1
+application.applicationfunction.group-consumed-apis:
+  id: 51015675-242b-4bae-8e25-93c22dc9d1cc
+  path: application.applicationfunction.group-consumed-apis
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: groupConsumedApis
+  description: Groups a consumed-API check's findings per element (one client element repeats once per environment variable) and counts them by kind; the compact form of the block is these counts and the call that lists the groups.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/consumed-api-check.ts
+        symbol: groupConsumedApis
+  metadata:
+    created_at: 2026-12-23T13:49:27.727Z
+    updated_at: 2026-12-23T13:49:27.727Z
     version: 1
 application.applicationfunction.group-content-changes:
   id: ffb45ed4-e0b5-41fa-9257-4d8c9c5c19be
@@ -19764,6 +19834,23 @@ application.applicationfunction.legacy-viewer-record-path:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.limit-reduced:
+  id: 1978f404-e1a1-4e65-87ab-22130f6dd11c
+  path: application.applicationfunction.limit-reduced
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: limitReduced
+  description: "What an answer says when `limit` was lowered to fit the size target (#2197): the limit asked for, the one used, the lists that hold the bytes (the longest, by their true length) and the calls that read one of them whole."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: limitReduced
+  metadata:
+    created_at: 2026-12-23T14:06:05.687Z
+    updated_at: 2026-12-23T14:06:05.687Z
+    version: 1
 application.applicationfunction.link-cross-repo-targets:
   id: 510da8c9-3030-4b07-85ea-ca38017383d3
   path: application.applicationfunction.link-cross-repo-targets
@@ -20647,7 +20734,7 @@ application.applicationfunction.manifest-versions:
   type: applicationfunction
   layer_id: application
   name: manifestVersions
-  description: The top-level `cli_version` and `spec_version` of a model manifest's YAML text (each undefined when absent).
+  description: The top-level `spec_version` of a model manifest's YAML text (undefined when absent).
   source_reference:
     provenance: extracted
     locations:
@@ -20655,8 +20742,8 @@ application.applicationfunction.manifest-versions:
         symbol: manifestVersions
   metadata:
     created_at: 2026-12-23T13:29:55.941Z
-    updated_at: 2026-12-23T13:29:55.941Z
-    version: 1
+    updated_at: 2026-12-23T14:44:59.416Z
+    version: 2
 application.applicationfunction.manifest-volatile-data:
   id: bac54496-c228-42f3-8312-3d38c1843167
   path: application.applicationfunction.manifest-volatile-data
@@ -20842,6 +20929,23 @@ application.applicationfunction.markdown-generator-generate:
   metadata:
     created_at: 2026-11-20T15:05:54.214Z
     updated_at: 2026-11-20T15:05:54.214Z
+    version: 1
+application.applicationfunction.mask-comments-and-strings:
+  id: 260a87e2-bdfa-4b4f-9cb1-2e2017513a58
+  path: application.applicationfunction.mask-comments-and-strings
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: maskCommentsAndStrings
+  description: Marks the characters of a source file that are in a comment or a string literal, so the env-var reader skips documentation of the pattern it reads.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/api-client-candidates.ts
+        symbol: maskCommentsAndStrings
+  metadata:
+    created_at: 2026-12-23T13:49:27.728Z
+    updated_at: 2026-12-23T13:49:27.728Z
     version: 1
 application.applicationfunction.match-dr-command:
   id: ee2fb525-8527-4af1-93ce-1dbd9bd67f9e
@@ -21781,7 +21885,7 @@ application.applicationfunction.model-currency-rows:
   type: applicationfunction
   layer_id: application
   name: modelCurrencyRows
-  description: "The rows for one model: its manifest's cli_version against the CLI being released and its spec_version against the spec."
+  description: "The row for one model: its manifest's spec_version against the spec being released. A manifest's cli_version only records which CLI last wrote it, so it is not compared with the release (#2505)."
   source_reference:
     provenance: extracted
     locations:
@@ -21789,8 +21893,8 @@ application.applicationfunction.model-currency-rows:
         symbol: modelCurrencyRows
   metadata:
     created_at: 2026-12-23T13:29:55.941Z
-    updated_at: 2026-12-23T13:29:55.941Z
-    version: 1
+    updated_at: 2026-12-23T14:44:59.416Z
+    version: 2
 application.applicationfunction.model-delete-call-for:
   id: d88b4aa2-c9d5-43c0-b646-c71900b42bcd
   path: application.applicationfunction.model-delete-call-for
@@ -24634,7 +24738,7 @@ application.applicationfunction.page-layer-report:
   type: applicationfunction
   layer_id: application
   name: pageLayerReport
-  description: A layer's report with every list a page of it; status, coverage and summary stay over the whole layer.
+  description: A layer's report with every list a page of it, or only the lists `sections` names (the others counted in page.totals with no entries); status, coverage and summary stay over the whole layer.
   source_reference:
     provenance: extracted
     locations:
@@ -24642,8 +24746,8 @@ application.applicationfunction.page-layer-report:
         symbol: pageLayerReport
   metadata:
     created_at: 2026-11-20T18:09:28.172Z
-    updated_at: 2026-11-20T18:09:28.172Z
-    version: 1
+    updated_at: 2026-12-23T14:22:40.416Z
+    version: 2
 application.applicationfunction.page-of:
   id: ed57750d-58df-45e5-9ae4-794f3e1238a0
   path: application.applicationfunction.page-of
@@ -25509,6 +25613,23 @@ application.applicationfunction.pick-session-env:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.pick-status-sections:
+  id: 22507f98-e029-47c3-9437-706d8362f594
+  path: application.applicationfunction.pick-status-sections
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pickStatusSections
+  description: "project_status's sections argument: the answer keeps the project, the nextStep and the sections the call named, each in full; the rest are left out and the answer says which (#2109)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status.ts
+        symbol: pickStatusSections
+  metadata:
+    created_at: 2026-12-23T13:50:52.815Z
+    updated_at: 2026-12-23T13:50:52.815Z
     version: 1
 application.applicationfunction.pipeline-orchestrator-execute-pipeline:
   id: e84ffc30-0f6f-4bea-af6c-2c943005ed71
@@ -26850,7 +26971,7 @@ application.applicationfunction.project-status:
   type: applicationfunction
   layer_id: application
   name: projectStatus
-  description: Collects every section and picks the next step. A missing or stale code index is the step for every task; large drift (LARGE_DRIFT) is the reconcile step, gating, for plan and review; small drift stays nextStep.info for them.
+  description: Collects every section and picks the next step, then returns the sections compact or full (detail) and, with sections, only those named (#2109).
   source_reference:
     provenance: extracted
     locations:
@@ -26858,8 +26979,8 @@ application.applicationfunction.project-status:
         symbol: projectStatus
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-11-20T15:06:30.044Z
-    version: 1
+    updated_at: 2026-12-23T14:32:52.971Z
+    version: 2
 application.applicationfunction.project-status-collectors-page-of:
   id: f23cec75-dfdb-4c2f-b4fd-62c223cbe73f
   path: application.applicationfunction.project-status-collectors-page-of
@@ -32713,6 +32834,40 @@ application.applicationfunction.scratch-dir-for:
     created_at: 2026-12-14T15:36:17.942Z
     updated_at: 2026-12-14T15:36:17.942Z
     version: 1
+application.applicationfunction.section-includer:
+  id: c9214d51-cdb7-415e-b17e-47dbb8281d07
+  path: application.applicationfunction.section-includer
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sectionIncluder
+  description: Which lists carry entries when `sections` is given; undefined when it is not (every list does).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: sectionIncluder
+  metadata:
+    created_at: 2026-12-23T14:06:05.687Z
+    updated_at: 2026-12-23T14:06:05.687Z
+    version: 1
+application.applicationfunction.section-of-list:
+  id: 0cfb09cd-ccac-4e91-848b-8496c171d2e1
+  path: application.applicationfunction.section-of-list
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sectionOfList
+  description: "The section a list belongs to: a not-checked group's ids (`not_checked[0].ids`) are the `not_checked` section."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: sectionOfList
+  metadata:
+    created_at: 2026-12-23T14:06:05.687Z
+    updated_at: 2026-12-23T14:06:05.687Z
+    version: 1
 application.applicationfunction.select-chat-client:
   id: c0742cb9-371e-4289-ac90-3a081b499408
   path: application.applicationfunction.select-chat-client
@@ -33618,7 +33773,7 @@ application.applicationfunction.shorten-sections:
   type: applicationfunction
   layer_id: application
   name: shortenSections
-  description: "The sections as the default answer shows them: each list cut to its default size, with its true count beside it and a more line naming the call that returns the rest. Nothing but the lists changes."
+  description: "The sections as the answer shows them: compact (the default) shows none of each list, only its true count under pages and one more line naming list: for the rest, and drops the prose a count makes redundant; full cuts each list to its default size. Counts, statuses and nextStep are computed over the whole lists either way (#2109)."
   source_reference:
     provenance: extracted
     locations:
@@ -33626,8 +33781,8 @@ application.applicationfunction.shorten-sections:
         symbol: shortenSections
   metadata:
     created_at: 2026-11-20T16:49:54.901Z
-    updated_at: 2026-11-20T16:49:54.901Z
-    version: 1
+    updated_at: 2026-12-23T14:32:52.971Z
+    version: 2
 application.applicationfunction.show-command:
   id: 12eb1d1d-af74-4d9d-962d-9c17b12ee2e8
   path: application.applicationfunction.show-command
@@ -40049,6 +40204,23 @@ application.applicationfunction.visualization-server-listening-port:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.visualization-server-reload-and-broadcast:
+  id: 04847c01-5c28-45af-aad4-c2d441b92474
+  path: application.applicationfunction.visualization-server-reload-and-broadcast
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: VisualizationServer.reloadAndBroadcast
+  description: "Reloads the model and changesets from disk and sends `model.updated` to every subscriber. A write of several files starts one reload per file event: a reload that a newer one overtook drops its result, and its caller waits for the newest reload to broadcast, so a returned call means the newest model went out and the commit route answers only after `model.updated` was sent (#2499)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/server.ts
+        symbol: VisualizationServer.reloadAndBroadcast
+  metadata:
+    created_at: 2026-12-23T14:47:49.568Z
+    updated_at: 2026-12-23T14:47:49.568Z
     version: 1
 application.applicationfunction.visualization-server-serve-custom-viewer:
   id: 309be28e-4b18-44af-b0ef-07e145e85906

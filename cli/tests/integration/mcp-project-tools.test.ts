@@ -489,7 +489,7 @@ describe("project_status over MCP", () => {
     await call("changeset_deactivate");
     await call("model_update", { id: "application.applicationfunction.audit", name: "audit trail" });
 
-    const result = await callTool(state, "project_status");
+    const result = await callTool(state, "project_status", { detail: "full" });
     expect(result.isError).toBe(false);
     const status = result.body;
 

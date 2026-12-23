@@ -124,6 +124,129 @@ export interface ApiClientResult {
   notRead: string[];
 }
 
+/** What a character of a source file is, for {@link maskCommentsAndStrings}. */
+export const CODE = 0;
+export const COMMENT = 1;
+export const STRING = 2;
+
+/**
+ * Marks each character of a source file as code, comment or string literal (#2477), so a reader of
+ * the code skips documentation of the pattern it reads: the doc comment above `BASE_URL_ENV` shows
+ * `process.env.API_URL`, and a literal read of it listed API_URL as a base URL the code reads.
+ *
+ * A lexical approximation, not a parser: `//` and block comments (and `#` for Python, Ruby and shell),
+ * single, double and triple quotes, and the interpolations a string holds read as code (a template
+ * literal's `${...}`, a Python f-string's `{...}`, a Ruby or Kotlin `#{...}` or `${...}`). A regex
+ * literal that holds a quote can mark the rest of its line as a string (a string ends at the line's
+ * end), so the damage stays on that line. A stray backtick with no closing one is read as code from
+ * the end of its line; one that pairs with a later backtick hides what lies between them. Nothing is
+ * decided from the mask but "this match starts in a comment or a literal": a match it wrongly hides
+ * is a lead the agent finds by reading the file.
+ */
+export function maskCommentsAndStrings(text: string, file: string): Uint8Array {
+  const out = new Uint8Array(text.length);
+  const n = text.length;
+  const hashComments = /\.(py|rb|sh|bash)$/i.test(file);
+  const slashComments = !hashComments;
+  const triple = /\.py$/i.test(file);
+  // A Rust `'a` is a lifetime, not the start of a string.
+  const single = !/\.rs$/i.test(file);
+  const eol = (from: number) => {
+    const at = text.indexOf("\n", from);
+    return at < 0 ? n : at;
+  };
+  /** A quoted string from the quote at `start`: to the closing quote, or the line's end when there is none. Returns the next index. */
+  const quoted = (start: number): number => {
+    const quote = text[start];
+    const marker = interpolation(start);
+    let i = start + 1;
+    let from = start;
+    while (i < n && text[i] !== "\n") {
+      if (text[i] === "\\") i += 2;
+      else if (text[i] === quote) {
+        i++;
+        break;
+      } else if (marker && text.startsWith(marker, i) && !(marker === "{" && text[i + 1] === "{")) {
+        out.fill(STRING, from, i + marker.length);
+        i = code(i + marker.length, true);
+        from = i;
+      } else i++;
+    }
+    i = Math.min(i, n);
+    out.fill(STRING, from, i);
+    return i;
+  };
+  /** What opens an interpolation in the quoted string at `start`, in the languages that have them: an f-string's `{`, Ruby's `#{` (double quotes), Kotlin, Scala and Groovy's `${`. */
+  const interpolation = (start: number): string | undefined => {
+    if (triple) return /(^|[^\w])(?:[rRbBuU]?[fF]|[fF][rR])$/.test(text.slice(Math.max(0, start - 3), start)) ? "{" : undefined;
+    if (/\.rb$/i.test(file)) return text[start] === '"' ? "#{" : undefined;
+    if (/\.(kt|kts|scala|groovy)$/i.test(file)) return text[start] === '"' ? "${" : undefined;
+    return undefined;
+  };
+  /** A triple-quoted string (Python): to the closing triple, or the end of the file. */
+  const tripled = (start: number): number => {
+    const close = text.indexOf(text.slice(start, start + 3), start + 3);
+    const end = close < 0 ? n : close + 3;
+    out.fill(STRING, start, end);
+    return end;
+  };
+  /** A template literal from just after its backtick; a `${...}` in it is code. Returns the next index. */
+  const template = (start: number): number => {
+    let i = start;
+    let from = start - 1;
+    while (i < n) {
+      if (text[i] === "\\") i += 2;
+      else if (text[i] === "`") {
+        out.fill(STRING, from, i + 1);
+        return i + 1;
+      } else if (text[i] === "$" && text[i + 1] === "{") {
+        out.fill(STRING, from, i + 2);
+        i = code(i + 2, true);
+        from = i;
+      } else i++;
+    }
+    // No closing backtick: a stray one (in a regex literal, in template text) hides the file no further than its line.
+    out.fill(CODE, start - 1, n);
+    return eol(start);
+  };
+  /** Code from `start`; with `untilBrace`, up to the `}` that closes a template's `${`. Returns the next index. */
+  const code = (start: number, untilBrace: boolean): number => {
+    let i = start;
+    let depth = 0;
+    while (i < n) {
+      const c = text[i];
+      const d = text[i + 1];
+      if (untilBrace) {
+        if (c === "{") depth++;
+        else if (c === "}") {
+          if (depth === 0) return i + 1;
+          depth--;
+        }
+      }
+      if (slashComments && c === "/" && d === "/") {
+        const end = eol(i);
+        out.fill(COMMENT, i, end);
+        i = end;
+      } else if (slashComments && c === "/" && d === "*") {
+        const close = text.indexOf("*/", i + 2);
+        const end = close < 0 ? n : close + 2;
+        out.fill(COMMENT, i, end);
+        i = end;
+      } else if (hashComments && c === "#") {
+        const end = eol(i);
+        out.fill(COMMENT, i, end);
+        i = end;
+      } else if (triple && (c === '"' || c === "'") && text.startsWith(c.repeat(3), i)) i = tripled(i);
+      else if (c === '"' || (c === "'" && single)) i = quoted(i);
+      else if (c === "`" && !triple) i = template(i + 1);
+      else i++;
+    }
+    return n;
+  };
+  code(0, false);
+  return out;
+}
+
 function oneLine(text: string): string {
   const t = text.trim();
   return t.length > 160 ? `${t.slice(0, 157)}...` : t;
@@ -293,7 +416,13 @@ export function findApiClientCandidates(sources: StoreSources, changed: Iterable
   for (const file of sourceFiles) {
     const text = sources.read(file);
     if (text === undefined || text.length > MAX_SOURCE_BYTES) continue;
+    // Read only when a line has a match: most files have none.
+    let mask: Uint8Array | undefined;
+    const kindAt = (at: number) => (mask ??= maskCommentsAndStrings(text, file))[at];
+    let lineStart = 0;
     text.split("\n").forEach((raw, i) => {
+      const start = lineStart;
+      lineStart += raw.length + 1;
       const trimmed = raw.trim();
       if (trimmed.startsWith("//") || trimmed.startsWith("#") || trimmed.startsWith("*")) return;
       const ref = { file, line: i + 1, text: oneLine(trimmed) };
@@ -301,10 +430,13 @@ export function findApiClientCandidates(sources: StoreSources, changed: Iterable
         for (const m of raw.matchAll(re)) {
           const host = hostOf(m[2]);
           if (!host || NOT_A_SERVICE.test(host.replace(/:\d+$/, ""))) continue;
+          // A call written in a comment is not a call (a string may hold the key: "baseURL": "https://...").
+          if (kindAt(start + m.index!) === COMMENT) continue;
           add(`url:${host}`, "url-literal", { kind: "literal", value: m[2] }, ref);
         }
       }
-      for (const m of raw.matchAll(BASE_URL_ENV)) add(`var:${m[1]}`, "base-url-variable", { kind: "variable", variable: m[1] }, ref);
+      // A variable read starts in code: one shown in a comment or a string is documentation of the read (#2477).
+      for (const m of raw.matchAll(BASE_URL_ENV)) if (kindAt(start + m.index!) === CODE) add(`var:${m[1]}`, "base-url-variable", { kind: "variable", variable: m[1] }, ref);
     });
   }
   for (const [key, entry] of byTarget) {

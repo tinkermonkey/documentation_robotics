@@ -1,0 +1,10 @@
+id: changeset-1798036699447-8uyj0s6fs
+name: project-status-cli-options-after-review
+description: "Review fix for PR 2512: the model's lists of dr project status options and arguments name --detail and --sections."
+created: 2026-12-23T14:38:19.508Z
+modified: 2026-12-23T14:55:25.490Z
+status: committed
+baseSnapshot: v2:sha256:a8725db4013b6135ddebdafcfe2af3de0b6b1a3d5e173444872865a2786b8723
+origin:
+  kind: plan
+purpose: plan

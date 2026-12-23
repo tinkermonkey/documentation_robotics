@@ -1,0 +1,14 @@
+id: changeset-1798037022804-k5e7gigzd
+name: extract-2109-review-fixes-as-built
+description: As-built record of the review fixes on PR 2512, verifying the plan project-status-cli-options-after-review.
+created: 2026-12-23T14:43:42.900Z
+modified: 2026-12-23T14:55:28.089Z
+status: recorded
+baseSnapshot: v2:sha256:a8725db4013b6135ddebdafcfe2af3de0b6b1a3d5e173444872865a2786b8723
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798036699447-8uyj0s6fs
+scope:
+  since: origin/main
+  codeCommit: a680b7a0ad07227f3bf168c803fa8a2db76b69df

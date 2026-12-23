@@ -18,12 +18,8 @@ import {
   changesetCreateHandler,
   changesetDeactivateHandler,
 } from "../../../src/mcp/tools/changeset-lifecycle.js";
-import {
-  projectStatus,
-  LARGE_DRIFT,
-  projectStatusHandler,
-  suggestNextStep,
-} from "../../../src/mcp/tools/project-status.js";
+import { LARGE_DRIFT, projectStatusHandler, suggestNextStep } from "../../../src/mcp/tools/project-status.js";
+import { projectStatus } from "./project-status-full.js";
 import {
   changesSpecVersion,
   LANDING_WHEN_DRIFT_BLOCKS,
@@ -46,7 +42,7 @@ const DRIFTED_LANDING = "allowed-with-warning";
 const DRIFTED_LANDING_WORDS = "Landing it is allowed, with a warning";
 
 async function status(rootPath?: string): Promise<any> {
-  const result = await projectStatusHandler(rootPath === undefined ? {} : { rootPath });
+  const result = await projectStatusHandler(rootPath === undefined ? { detail: "full" } : { rootPath, detail: "full" });
   if (result.isError) throw new Error((result.content[0] as { text: string }).text);
   return JSON.parse((result.content[0] as { text: string }).text);
 }
@@ -184,7 +180,6 @@ describe("project_status", () => {
       status: "no-model",
       model: null,
       bundledSpec: getCliBundledSpecVersion(),
-      cli: getCliBundledSpecVersion(),
       upgradeNeeded: false,
     });
     expect(data.changesets).toEqual({ status: "no-model" });
@@ -220,7 +215,8 @@ describe("project_status", () => {
     expect(data.spec.status).toBe("behind");
     // bundledSpec is the spec version this CLI carries, named for what it is; cli is its alias for this release (#2143)
     expect(data.spec.bundledSpec).toBe(getCliBundledSpecVersion());
-    expect(data.spec.cli).toBe(data.spec.bundledSpec);
+    // The deprecated alias is gone (#2256): the bundled spec has one name.
+    expect(data.spec).not.toHaveProperty("cli");
     expect(data.spec.model).toBe("0.10.0");
     expect(data.spec.upgradeNeeded).toBe(true);
     expect(data.spec.migration.available).toBe(true);
@@ -1716,6 +1712,7 @@ describe("project_status", () => {
           ok(
             await projectStatusHandler({
               rootPath,
+              detail: "full",
               ...(task ? { task } : {})
             } as any)
           );
@@ -2467,7 +2464,7 @@ describe("changesSpecVersion (round 2, bug 2)", () => {
 describe("suggestNextStep", () => {
   const base = {
     model: { status: "present", path: "/p/documentation-robotics/model" },
-    spec: { status: "current", model: "0.11.0", bundledSpec: "0.11.0", cli: "0.11.0", upgradeNeeded: false },
+    spec: { status: "current", model: "0.11.0", bundledSpec: "0.11.0", upgradeNeeded: false },
     changesets: { status: "ok", active: null, staged: [], committed: 0, discarded: 0 },
     codeIndex: { status: "absent", analyzer: null, reason: "none" },
     codeDrift: { status: "in-step" },
@@ -2650,7 +2647,7 @@ describe("suggestNextStep", () => {
 describe("suggestNextStep on base drift and a stale server", () => {
   const fresh = {
     model: { status: "present", path: "/p/documentation-robotics/model" },
-    spec: { status: "current", model: "0.14.0", bundledSpec: "0.14.0", cli: "0.14.0", upgradeNeeded: false },
+    spec: { status: "current", model: "0.14.0", bundledSpec: "0.14.0", upgradeNeeded: false },
     server: { status: "current", version: "0.6.0" },
     changesets: { status: "ok", active: null, staged: [], committed: 0, discarded: 0 },
     codeIndex: { status: "fresh", analyzer: "cbm" },

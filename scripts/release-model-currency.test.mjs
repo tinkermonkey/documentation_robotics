@@ -12,80 +12,62 @@ cli_version: 0.23.0
 spec_version: "0.21.0" # the spec it follows
 project:
   name: x
-  cli_version: 9.9.9
+  spec_version: 9.9.9
 `;
 
-test("reads the top-level cli_version and spec_version, quoted or not, ignoring nested keys", () => {
-  assert.deepEqual(manifestVersions(MANIFEST), {
-    cli_version: "0.23.0",
-    spec_version: "0.21.0"
-  });
-  assert.deepEqual(manifestVersions("name: x\n"), {
-    cli_version: undefined,
-    spec_version: undefined
-  });
-  assert.deepEqual(manifestVersions(undefined), {
-    cli_version: undefined,
-    spec_version: undefined
-  });
+test("reads the top-level spec_version, quoted or not, ignoring nested keys", () => {
+  assert.deepEqual(manifestVersions(MANIFEST), { spec_version: "0.21.0" });
+  assert.deepEqual(manifestVersions("name: x\n"), { spec_version: undefined });
+  assert.deepEqual(manifestVersions(undefined), { spec_version: undefined });
 });
 
-test("a model on the release's versions passes both rows (#2229)", () => {
+test("a model on the release's spec passes, whatever CLI last wrote it (#2229, #2505)", () => {
   const rows = modelCurrencyRows({
     model: "DR model",
     manifest: "documentation-robotics/model/manifest.yaml",
     text: MANIFEST,
-    cli: "0.23.0",
     spec: "0.21.0"
   });
-  assert.equal(rows.length, 2);
+  assert.equal(rows.length, 1);
   assert.ok(rows.every((r) => r.ok));
+  // The manifest's cli_version is never compared: a CLI release that changed no model leaves it behind.
+  assert.ok(rows.every((r) => !/cli_version/.test(r.location + r.fix)));
 });
 
-test("a model behind the release fails naming the manifest, the version it has and the one it needs (#2229)", () => {
-  const rows = modelCurrencyRows({
+test("a model behind the spec fails naming the manifest, the version it has and the one it needs (#2229)", () => {
+  const [row, ...rest] = modelCurrencyRows({
     model: "viewer model",
     manifest: "documentation-robotics/model/manifest.yaml",
     text: MANIFEST,
-    cli: "0.24.0",
-    spec: "0.21.0"
+    spec: "0.22.0"
   });
-  const [cli, spec] = rows;
-  assert.equal(cli.ok, false);
+  assert.equal(rest.length, 0);
+  assert.equal(row.ok, false);
   assert.match(
-    cli.location,
-    /viewer model: documentation-robotics\/model\/manifest.yaml \(cli_version\)/
+    row.location,
+    /viewer model: documentation-robotics\/model\/manifest.yaml \(spec_version\)/
   );
-  assert.equal(cli.found, "0.23.0");
-  assert.match(cli.fix, /has 0\.23\.0 and the release needs 0\.24\.0/);
-  assert.match(cli.fix, /land a real model change with this release.s CLI build/);
-  assert.equal(spec.ok, true);
+  assert.equal(row.found, "0.21.0");
+  assert.match(row.fix, /has 0\.21\.0 and the release needs 0\.22\.0/);
+  assert.match(row.fix, /upgrade --model-only --yes/);
 });
 
-test("a manifest that lacks a version, or can't be read, fails and says so", () => {
+test("a manifest that lacks a spec_version, or can't be read, fails and says so", () => {
   const missing = modelCurrencyRows({
     model: "DR model",
     manifest: "m.yaml",
-    text: "name: x\n",
-    cli: "0.24.0",
+    text: "name: x\ncli_version: 0.24.0\n",
     spec: "0.21.0"
   });
   assert.deepEqual(
     missing.map((r) => [r.ok, r.found]),
-    [
-      [false, "(missing)"],
-      [false, "(missing)"]
-    ]
+    [[false, "(missing)"]]
   );
-  assert.match(
-    missing[0].fix,
-    /has no cli_version and the release needs 0\.24\.0/
-  );
+  assert.match(missing[0].fix, /has no spec_version and the release needs 0\.21\.0/);
   const unread = modelCurrencyRows({
     model: "viewer model",
     manifest: "m.yaml",
     text: undefined,
-    cli: "0.24.0",
     spec: "0.21.0",
     readFix: "gh auth login"
   });
@@ -97,21 +79,17 @@ test("a manifest that lacks a version, or can't be read, fails and says so", () 
 
 test("reads a manifest with Windows line endings", () => {
   assert.deepEqual(manifestVersions(MANIFEST.replace(/\n/g, "\r\n")), {
-    cli_version: "0.23.0",
     spec_version: "0.21.0"
   });
 });
 
 test("the fix never sends anyone to a path that only exists in this repo, or to a hand edit", () => {
-  const rows = modelCurrencyRows({
+  const [row] = modelCurrencyRows({
     model: "viewer model",
     manifest: "m.yaml",
     text: MANIFEST,
-    cli: "0.24.0",
     spec: "0.22.0"
   });
-  for (const row of rows) {
-    assert.match(row.fix, /<this repo>\/cli\/dist\/cli\.js/);
-    assert.match(row.fix, /don't edit/);
-  }
+  assert.match(row.fix, /<this repo>\/cli\/dist\/cli\.js/);
+  assert.match(row.fix, /don't edit/);
 });

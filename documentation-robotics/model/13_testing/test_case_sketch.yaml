@@ -1547,23 +1547,23 @@ testing.testcasesketch.a-layer-file-named-in-another-letter-case-is-never-delete
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.a-manifest-that-lacks-a-version-or-cant-be-read-fails-and-says-so:
-  id: 30411fe2-8d12-4206-8074-22651e1decf9
-  path: testing.testcasesketch.a-manifest-that-lacks-a-version-or-cant-be-read-fails-and-says-so
+testing.testcasesketch.a-manifest-that-lacks-a-spec-version-or-cant-be-read-fails-and-says-so:
+  id: 323bca37-44e6-4370-89a8-90153bf1a4ec
+  path: testing.testcasesketch.a-manifest-that-lacks-a-spec-version-or-cant-be-read-fails-and-says-so
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a manifest that lacks a version, or can't be read, fails and says so
+  name: a manifest that lacks a spec_version, or can't be read, fails and says so
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: scripts/release-model-currency.test.mjs
-        symbol: a manifest that lacks a version, or can't be read, fails and says so
+        symbol: a manifest that lacks a spec_version, or can't be read, fails and says so
   metadata:
-    created_at: 2026-12-23T13:29:55.941Z
-    updated_at: 2026-12-23T13:29:55.941Z
+    created_at: 2026-12-23T14:44:32.074Z
+    updated_at: 2026-12-23T14:44:32.074Z
     version: 1
 testing.testcasesketch.a-mapping-the-other-way-round-a-taxonomy-onto-the-spec-checks-the-targets-kinds-and-relations-8cb10c1c:
   id: ee9010f6-681c-48f5-b072-779abe77c453
@@ -1727,41 +1727,41 @@ testing.testcasesketch.a-missing-changeset-is-refused-before-the-model-is-read-1
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
-testing.testcasesketch.a-model-behind-the-release-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229:
-  id: 41755419-a20b-451c-b869-557bd60cb729
-  path: testing.testcasesketch.a-model-behind-the-release-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229
+testing.testcasesketch.a-model-behind-the-spec-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229:
+  id: e92d8f85-6b35-4b11-9128-bf246c8c49ed
+  path: testing.testcasesketch.a-model-behind-the-spec-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a model behind the release fails naming the manifest, the version it has and the one it needs (#2229)
+  name: a model behind the spec fails naming the manifest, the version it has and the one it needs (#2229)
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: scripts/release-model-currency.test.mjs
-        symbol: a model behind the release fails naming the manifest, the version it has and the one it needs (#2229)
+        symbol: a model behind the spec fails naming the manifest, the version it has and the one it needs (#2229)
   metadata:
-    created_at: 2026-12-23T13:29:55.941Z
-    updated_at: 2026-12-23T13:29:55.941Z
+    created_at: 2026-12-23T14:44:32.074Z
+    updated_at: 2026-12-23T14:44:32.074Z
     version: 1
-testing.testcasesketch.a-model-on-the-releases-versions-passes-both-rows-2229:
-  id: ebd73ae6-3f18-4f7a-8cdb-1def603d9b31
-  path: testing.testcasesketch.a-model-on-the-releases-versions-passes-both-rows-2229
+testing.testcasesketch.a-model-on-the-releases-spec-passes-whatever-cli-last-wrote-it-2229-2505:
+  id: 1218f98d-c15a-4021-a2eb-e61462525fab
+  path: testing.testcasesketch.a-model-on-the-releases-spec-passes-whatever-cli-last-wrote-it-2229-2505
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a model on the release's versions passes both rows (#2229)
+  name: "a model on the release's spec passes, whatever CLI last wrote it (#2229, #2505)"
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: scripts/release-model-currency.test.mjs
-        symbol: a model on the release's versions passes both rows (#2229)
+        symbol: "a model on the release's spec passes, whatever CLI last wrote it (#2229, #2505)"
   metadata:
-    created_at: 2026-12-23T13:29:55.941Z
-    updated_at: 2026-12-23T13:29:55.941Z
+    created_at: 2026-12-23T14:44:32.074Z
+    updated_at: 2026-12-23T14:44:32.074Z
     version: 1
 testing.testcasesketch.a-paired-tests-call-never-decides-on-fewer-than-six-discordant-items-and-decides-at-p-0-05:
   id: 4e9cae3d-8920-4bc3-a5b5-3781cc4f5b8a
@@ -3904,6 +3904,114 @@ testing.testcasesketch.an-element-claims-every-symbol-its-locations-name-2156-le
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.an-env-read-in-a-comment-or-a-string-is-not-a-use-of-the-variable-2477-does-not-take-a-url-call-0e786844:
+  id: b6cba823-e223-4785-9541-21d5218db87b
+  path: testing.testcasesketch.an-env-read-in-a-comment-or-a-string-is-not-a-use-of-the-variable-2477-does-not-take-a-url-call-0e786844
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an env read in a comment or a string is not a use of the variable (#2477) > does not take a URL call written in a comment for a call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/api-client-candidates.test.ts
+        symbol: an env read in a comment or a string is not a use of the variable (#2477) > does not take a URL call written in a comment for a call
+  metadata:
+    created_at: 2026-12-23T14:06:05.687Z
+    updated_at: 2026-12-23T14:06:05.687Z
+    version: 1
+testing.testcasesketch.an-env-read-in-a-comment-or-a-string-is-not-a-use-of-the-variable-2477-reads-an-env-read-inside-an-d617be45:
+  id: 2818dbe1-096b-41ec-ba33-4bc425b6d659
+  path: testing.testcasesketch.an-env-read-in-a-comment-or-a-string-is-not-a-use-of-the-variable-2477-reads-an-env-read-inside-an-d617be45
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an env read in a comment or a string is not a use of the variable (#2477) > reads an env read inside an f-string or a Kotlin $ as code, and ends a stray backtick at its line
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/api-client-candidates.test.ts
+        symbol: an env read in a comment or a string is not a use of the variable (#2477) > reads an env read inside an f-string or a Kotlin ${...} as code, and ends a stray backtick at its line
+  metadata:
+    created_at: 2026-12-23T14:27:17.176Z
+    updated_at: 2026-12-23T14:27:17.176Z
+    version: 1
+testing.testcasesketch.an-env-read-in-a-comment-or-a-string-is-not-a-use-of-the-variable-2477-skips-a-string-that-mentions-916384ad:
+  id: 0e36c01e-4f65-4061-9ce3-86b1fa00e0ad
+  path: testing.testcasesketch.an-env-read-in-a-comment-or-a-string-is-not-a-use-of-the-variable-2477-skips-a-string-that-mentions-916384ad
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an env read in a comment or a string is not a use of the variable (#2477) > skips a string that mentions a read, and an error message that tells the reader what to set
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/api-client-candidates.test.ts
+        symbol: an env read in a comment or a string is not a use of the variable (#2477) > skips a string that mentions a read, and an error message that tells the reader what to set
+  metadata:
+    created_at: 2026-12-23T14:06:05.687Z
+    updated_at: 2026-12-23T14:06:05.687Z
+    version: 1
+testing.testcasesketch.an-env-read-in-a-comment-or-a-string-is-not-a-use-of-the-variable-2477-skips-block-comments-over-30deaa4f:
+  id: a141f2f1-3366-46be-bfc5-899da7e6497a
+  path: testing.testcasesketch.an-env-read-in-a-comment-or-a-string-is-not-a-use-of-the-variable-2477-skips-block-comments-over-30deaa4f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an env read in a comment or a string is not a use of the variable (#2477) > skips block comments over several lines, trailing line comments, and Python comments and docstrings
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/api-client-candidates.test.ts
+        symbol: an env read in a comment or a string is not a use of the variable (#2477) > skips block comments over several lines, trailing line comments, and Python comments and docstrings
+  metadata:
+    created_at: 2026-12-23T14:06:05.687Z
+    updated_at: 2026-12-23T14:06:05.687Z
+    version: 1
+testing.testcasesketch.an-env-read-in-a-comment-or-a-string-is-not-a-use-of-the-variable-2477-skips-the-doc-comment-above-63aba8c2:
+  id: 2f8e82db-9653-42e0-8b9d-cae9ca2c6f4a
+  path: testing.testcasesketch.an-env-read-in-a-comment-or-a-string-is-not-a-use-of-the-variable-2477-skips-the-doc-comment-above-63aba8c2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an env read in a comment or a string is not a use of the variable (#2477) > skips the doc comment above the pattern, as the analyzer's own source has it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/api-client-candidates.test.ts
+        symbol: an env read in a comment or a string is not a use of the variable (#2477) > skips the doc comment above the pattern, as the analyzer's own source has it
+  metadata:
+    created_at: 2026-12-23T14:06:05.687Z
+    updated_at: 2026-12-23T14:06:05.687Z
+    version: 1
+testing.testcasesketch.an-env-read-in-a-comment-or-a-string-is-not-a-use-of-the-variable-2477-still-reads-a-real-read-in-1c6f1869:
+  id: d34d9646-d40d-4de1-944e-660970a15d66
+  path: testing.testcasesketch.an-env-read-in-a-comment-or-a-string-is-not-a-use-of-the-variable-2477-still-reads-a-real-read-in-1c6f1869
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an env read in a comment or a string is not a use of the variable (#2477) > still reads a real read, in code, in a template literal's ${...}, and in a Python subscript
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/api-client-candidates.test.ts
+        symbol: an env read in a comment or a string is not a use of the variable (#2477) > still reads a real read, in code, in a template literal's ${...}, and in a Python subscript
+  metadata:
+    created_at: 2026-12-23T14:06:05.687Z
+    updated_at: 2026-12-23T14:06:05.687Z
     version: 1
 testing.testcasesketch.an-index-that-holds-no-code-1345-a-run-that-finishes-done-but-joined-another-processs-says-the-b718403b:
   id: e3b21dcc-4225-45a4-a87b-9dbe9375beff
@@ -15663,6 +15771,60 @@ testing.testcasesketch.check-consumed-apis-looks-at-a-url-candidates-files-and-a
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.check-consumed-apis-names-elements-by-dotted-id-and-reads-either-id-of-a-relationship-2422-an-6a47117e:
+  id: 77042462-64c8-461c-b18c-15e65ccfccce
+  path: testing.testcasesketch.check-consumed-apis-names-elements-by-dotted-id-and-reads-either-id-of-a-relationship-2422-an-6a47117e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: checkConsumedApis names elements by dotted id and reads either id of a relationship (#2422) > an operation the relationship names by its dotted id is reached
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/consumed-api-check.test.ts
+        symbol: checkConsumedApis names elements by dotted id and reads either id of a relationship (#2422) > an operation the relationship names by its dotted id is reached
+  metadata:
+    created_at: 2026-12-23T14:06:05.688Z
+    updated_at: 2026-12-23T14:06:05.688Z
+    version: 1
+testing.testcasesketch.check-consumed-apis-names-elements-by-dotted-id-and-reads-either-id-of-a-relationship-2422-counts-a-9ab5e252:
+  id: 9e487fec-1e1a-46c7-bd3e-aedd3e29aba7
+  path: testing.testcasesketch.check-consumed-apis-names-elements-by-dotted-id-and-reads-either-id-of-a-relationship-2422-counts-a-9ab5e252
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: checkConsumedApis names elements by dotted id and reads either id of a relationship (#2422) > counts a client as linked when the relationship names the external component by its dotted id and the client by its uuid
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/consumed-api-check.test.ts
+        symbol: checkConsumedApis names elements by dotted id and reads either id of a relationship (#2422) > counts a client as linked when the relationship names the external component by its dotted id and the client by its uuid
+  metadata:
+    created_at: 2026-12-23T14:06:05.688Z
+    updated_at: 2026-12-23T14:06:05.688Z
+    version: 1
+testing.testcasesketch.check-consumed-apis-names-elements-by-dotted-id-and-reads-either-id-of-a-relationship-2422-names-an-65cec96f:
+  id: 7695ab79-7f28-44f5-8361-bca2595d3511
+  path: testing.testcasesketch.check-consumed-apis-names-elements-by-dotted-id-and-reads-either-id-of-a-relationship-2422-names-an-65cec96f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: checkConsumedApis names elements by dotted id and reads either id of a relationship (#2422) > names an unlinked client by its dotted id and name, never its uuid
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/consumed-api-check.test.ts
+        symbol: checkConsumedApis names elements by dotted id and reads either id of a relationship (#2422) > names an unlinked client by its dotted id and name, never its uuid
+  metadata:
+    created_at: 2026-12-23T14:06:05.688Z
+    updated_at: 2026-12-23T14:06:05.688Z
+    version: 1
 testing.testcasesketch.check-consumed-apis-says-nothing-when-every-link-is-there-or-there-is-no-candidate:
   id: a95e62c7-f320-45c2-b623-45c8ec822a9b
   path: testing.testcasesketch.check-consumed-apis-says-nothing-when-every-link-is-there-or-there-is-no-candidate
@@ -24192,6 +24354,96 @@ testing.testcasesketch.codebase-verify-says-not-checked-never-in-step-when-no-op
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-a-section-a-list-of-the-api-layer-has-is-f6cd6d45:
+  id: 1a1a2bd8-c16b-47fa-8213-54b4f36f42c4
+  path: testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-a-section-a-list-of-the-api-layer-has-is-f6cd6d45
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify says when it caps a list below limit (#2197) > a section a list of the api layer has is read for the top-level buckets too
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-size-budget.test.ts
+        symbol: codebase_verify says when it caps a list below limit (#2197) > a section a list of the api layer has is read for the top-level buckets too
+  metadata:
+    created_at: 2026-12-23T14:06:05.688Z
+    updated_at: 2026-12-23T14:06:05.688Z
+    version: 1
+testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-limit-reduced-names-no-list-that-is-cc9b4e94:
+  id: 7837616f-4ea8-496d-a821-a1606353cfcc
+  path: testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-limit-reduced-names-no-list-that-is-cc9b4e94
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify says when it caps a list below limit (#2197) > limitReduced names no list that is shorter than the limit used
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-size-budget.test.ts
+        symbol: codebase_verify says when it caps a list below limit (#2197) > limitReduced names no list that is shorter than the limit used
+  metadata:
+    created_at: 2026-12-23T14:06:05.688Z
+    updated_at: 2026-12-23T14:06:05.688Z
+    version: 1
+testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-names-the-limit-asked-for-the-one-used-3180c00a:
+  id: 0cdd8969-2db6-487f-b413-d6dfc4ff2e07
+  path: testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-names-the-limit-asked-for-the-one-used-3180c00a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify says when it caps a list below limit (#2197) > names the limit asked for, the one used, the longest lists and the call that reads one at the limit asked
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-size-budget.test.ts
+        symbol: codebase_verify says when it caps a list below limit (#2197) > names the limit asked for, the one used, the longest lists and the call that reads one at the limit asked
+  metadata:
+    created_at: 2026-12-23T14:06:05.688Z
+    updated_at: 2026-12-23T14:06:05.688Z
+    version: 1
+testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-refuses-a-section-it-does-not-have-naming-4b1055aa:
+  id: 66912444-3335-4216-a29a-aac644e90924
+  path: testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-refuses-a-section-it-does-not-have-naming-4b1055aa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify says when it caps a list below limit (#2197) > refuses a section it does not have, naming the ones it has
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-size-budget.test.ts
+        symbol: codebase_verify says when it caps a list below limit (#2197) > refuses a section it does not have, naming the ones it has
+  metadata:
+    created_at: 2026-12-23T14:06:05.688Z
+    updated_at: 2026-12-23T14:06:05.688Z
+    version: 1
+testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-sections-gives-one-list-at-the-limit-81ba0ba4:
+  id: cd915e61-a2ee-4fd8-ba13-23ac479a53a4
+  path: testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-sections-gives-one-list-at-the-limit-81ba0ba4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_verify says when it caps a list below limit (#2197) > sections gives one list at the limit asked: the others are counted in page.totals and left empty, and nothing is lowered"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-size-budget.test.ts
+        symbol: "codebase_verify says when it caps a list below limit (#2197) > sections gives one list at the limit asked: the others are counted in page.totals and left empty, and nothing is lowered"
+  metadata:
+    created_at: 2026-12-23T14:06:05.689Z
+    updated_at: 2026-12-23T14:06:05.689Z
+    version: 1
 testing.testcasesketch.codebase-verify-sizes-the-default-page-to-the-size-target-at-each-offset-and-the-pages-stay-c5f5d47c:
   id: c7f99102-8412-4fb8-b09d-3a70a4981a7f
   path: testing.testcasesketch.codebase-verify-sizes-the-default-page-to-the-size-target-at-each-offset-and-the-pages-stay-c5f5d47c
@@ -24263,6 +24515,150 @@ testing.testcasesketch.codebase-verify-wording-d6-says-which-layers-it-checks-th
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-a-layer-scoped-answer-with-a-small-limit-stays-1b1c3ef2:
+  id: 67c69037-7887-4ae1-b66e-d7754cf15af4
+  path: testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-a-layer-scoped-answer-with-a-small-limit-stays-1b1c3ef2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_verify's consumed-APIs block (#2056, #2422) > a layer-scoped answer with a small limit stays within the byte budget, and the summary keeps only counts"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-size-budget.test.ts
+        symbol: "codebase_verify's consumed-APIs block (#2056, #2422) > a layer-scoped answer with a small limit stays within the byte budget, and the summary keeps only counts"
+  metadata:
+    created_at: 2026-12-23T14:06:05.689Z
+    updated_at: 2026-12-23T14:06:05.689Z
+    version: 1
+testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-does-not-flag-a-client-the-model-already-links-to-an-304da410:
+  id: 71d5643a-bf93-4ce8-aa29-e6dc0b9f2a36
+  path: testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-does-not-flag-a-client-the-model-already-links-to-an-304da410
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_verify's consumed-APIs block (#2056, #2422) > does not flag a client the model already links to an external component, whichever id the relationship row uses"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-size-budget.test.ts
+        symbol: "codebase_verify's consumed-APIs block (#2056, #2422) > does not flag a client the model already links to an external component, whichever id the relationship row uses"
+  metadata:
+    created_at: 2026-12-23T14:06:05.689Z
+    updated_at: 2026-12-23T14:06:05.689Z
+    version: 1
+testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-is-counts-and-the-call-that-lists-them-within-a-2f0dd10b:
+  id: 0ef4131a-c9ed-41a1-b7ca-effb60c1e3a6
+  path: testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-is-counts-and-the-call-that-lists-them-within-a-2f0dd10b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_verify's consumed-APIs block (#2056, #2422) > is counts and the call that lists them, within a small byte budget, and does not lower the limit asked for"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-size-budget.test.ts
+        symbol: "codebase_verify's consumed-APIs block (#2056, #2422) > is counts and the call that lists them, within a small byte budget, and does not lower the limit asked for"
+  metadata:
+    created_at: 2026-12-23T14:06:05.689Z
+    updated_at: 2026-12-23T14:06:05.689Z
+    version: 1
+testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-is-not-read-when-layers-leaves-out-the-api-layer-and-3e8bece5:
+  id: c7b114d6-ac7c-408b-ab6f-6ede3df9b2b3
+  path: testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-is-not-read-when-layers-leaves-out-the-api-layer-and-3e8bece5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_verify's consumed-APIs block (#2056, #2422) > is not read when layers leaves out the api layer, and the answer says so"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-size-budget.test.ts
+        symbol: "codebase_verify's consumed-APIs block (#2056, #2422) > is not read when layers leaves out the api layer, and the answer says so"
+  metadata:
+    created_at: 2026-12-23T14:06:05.689Z
+    updated_at: 2026-12-23T14:06:05.689Z
+    version: 1
+testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-limit-reduced-leaves-out-a-list-that-sections-e4d8ee9a:
+  id: d7894c18-b4c6-4567-82a8-49371b50e666
+  path: testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-limit-reduced-leaves-out-a-list-that-sections-e4d8ee9a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_verify's consumed-APIs block (#2056, #2422) > limitReduced leaves out a list that sections excluded"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-size-budget.test.ts
+        symbol: "codebase_verify's consumed-APIs block (#2056, #2422) > limitReduced leaves out a list that sections excluded"
+  metadata:
+    created_at: 2026-12-23T14:27:22.938Z
+    updated_at: 2026-12-23T14:27:22.938Z
+    version: 1
+testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-lists-the-findings-grouped-per-element-named-by-ab9d2d15:
+  id: 49542546-77d6-494c-a9ae-9d49149e6064
+  path: testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-lists-the-findings-grouped-per-element-named-by-ab9d2d15
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_verify's consumed-APIs block (#2056, #2422) > lists the findings grouped per element, named by dotted id, with sections: consumedApis"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-size-budget.test.ts
+        symbol: "codebase_verify's consumed-APIs block (#2056, #2422) > lists the findings grouped per element, named by dotted id, with sections: consumedApis"
+  metadata:
+    created_at: 2026-12-23T14:06:05.689Z
+    updated_at: 2026-12-23T14:06:05.689Z
+    version: 1
+testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-pages-sections-consumed-apis-at-the-default-size-f50ce773:
+  id: 4b9e6522-b685-459d-b3fb-7f48495afef8
+  path: testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-pages-sections-consumed-apis-at-the-default-size-f50ce773
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_verify's consumed-APIs block (#2056, #2422) > pages sections: [consumedApis] at the default size without a layer to count, and names no empty layers hint"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-size-budget.test.ts
+        symbol: "codebase_verify's consumed-APIs block (#2056, #2422) > pages sections: [consumedApis] at the default size without a layer to count, and names no empty layers hint"
+  metadata:
+    created_at: 2026-12-23T14:27:21.070Z
+    updated_at: 2026-12-23T14:27:21.070Z
+    version: 1
+testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-pages-the-grouped-findings-with-limit-and-offset-and-617f120e:
+  id: f634e47f-9e06-43c6-b834-67edba32b4c9
+  path: testing.testcasesketch.codebase-verifys-consumed-apis-block-2056-2422-pages-the-grouped-findings-with-limit-and-offset-and-617f120e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_verify's consumed-APIs block (#2056, #2422) > pages the grouped findings with limit and offset, and says when the page is not whole"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-size-budget.test.ts
+        symbol: "codebase_verify's consumed-APIs block (#2056, #2422) > pages the grouped findings with limit and offset, and says when the page is not whole"
+  metadata:
+    created_at: 2026-12-23T14:06:05.689Z
+    updated_at: 2026-12-23T14:06:05.689Z
     version: 1
 testing.testcasesketch.collect-js-test-cases-attributes-each-call-to-the-cases-that-make-it-through-helpers-and-keeps-only-d8b6b14c:
   id: d75b902c-902c-46c1-ae65-aba6e8872353
@@ -32299,6 +32695,24 @@ testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-takes-an-element
   metadata:
     created_at: 2026-12-15T20:20:02.598Z
     updated_at: 2026-12-15T20:20:02.598Z
+    version: 1
+testing.testcasesketch.dr-project-status-detail-or-sections-with-list-is-refused-in-the-clis-own-words-and-the-compact-466063c6:
+  id: e00f7bd5-fef7-4968-b682-45b198416a48
+  path: testing.testcasesketch.dr-project-status-detail-or-sections-with-list-is-refused-in-the-clis-own-words-and-the-compact-466063c6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr project status > --detail or --sections with --list is refused in the CLI's own words, and the compact answer names the CLI options (#2109)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/project-status-cli.test.ts
+        symbol: dr project status > --detail or --sections with --list is refused in the CLI's own words, and the compact answer names the CLI options (#2109)
+  metadata:
+    created_at: 2026-12-23T14:42:41.935Z
+    updated_at: 2026-12-23T14:42:41.935Z
     version: 1
 testing.testcasesketch.dr-project-status-is-listed-under-dr-help-and-has-its-own-help:
   id: a9f5d707-b98c-47e4-8284-ebf2884d22a0
@@ -41968,6 +42382,42 @@ testing.testcasesketch.golden-copy-cache-repair-1220-takes-the-age-of-a-killed-b
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.group-consumed-apis-and-count-consumed-apis-2056-counts-findings-groups-elements-and-kinds-over-0cc7f931:
+  id: d06648d0-7262-4019-9dd4-734fefb34ba7
+  path: testing.testcasesketch.group-consumed-apis-and-count-consumed-apis-2056-counts-findings-groups-elements-and-kinds-over-0cc7f931
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: groupConsumedApis and countConsumedApis (#2056) > counts findings, groups, elements and kinds over everything
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/consumed-api-check.test.ts
+        symbol: groupConsumedApis and countConsumedApis (#2056) > counts findings, groups, elements and kinds over everything
+  metadata:
+    created_at: 2026-12-23T14:06:05.688Z
+    updated_at: 2026-12-23T14:06:05.688Z
+    version: 1
+testing.testcasesketch.group-consumed-apis-and-count-consumed-apis-2056-folds-a-client-element-repeated-once-per-variable-ab57c340:
+  id: 0480c907-4d53-4913-811f-417298ec1735
+  path: testing.testcasesketch.group-consumed-apis-and-count-consumed-apis-2056-folds-a-client-element-repeated-once-per-variable-ab57c340
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: groupConsumedApis and countConsumedApis (#2056) > folds a client element repeated once per variable into one group with every place
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/consumed-api-check.test.ts
+        symbol: groupConsumedApis and countConsumedApis (#2056) > folds a client element repeated once per variable into one group with every place
+  metadata:
+    created_at: 2026-12-23T14:06:05.688Z
+    updated_at: 2026-12-23T14:06:05.688Z
+    version: 1
 testing.testcasesketch.group-content-changes-groups-changed-content-under-the-candidate-folder-else-its-own-folder-with-c922c81c:
   id: 5381a03c-9dbd-4fc2-9f82-9b9b862f7770
   path: testing.testcasesketch.group-content-changes-groups-changed-content-under-the-candidate-folder-else-its-own-folder-with-c922c81c
@@ -46640,6 +47090,78 @@ testing.testcasesketch.mapping-loader-get-edge-mapping-should-return-mapping-for
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
     version: 1
+testing.testcasesketch.mask-comments-and-strings-ends-a-string-at-its-lines-end-so-a-stray-quote-in-a-regex-marks-only-62f9d475:
+  id: cd28cde2-0642-4b9d-96b3-880f410403ab
+  path: testing.testcasesketch.mask-comments-and-strings-ends-a-string-at-its-lines-end-so-a-stray-quote-in-a-regex-marks-only-62f9d475
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: maskCommentsAndStrings > ends a string at its line's end, so a stray quote in a regex marks only that line
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/api-client-candidates.test.ts
+        symbol: maskCommentsAndStrings > ends a string at its line's end, so a stray quote in a regex marks only that line
+  metadata:
+    created_at: 2026-12-23T14:06:05.687Z
+    updated_at: 2026-12-23T14:06:05.687Z
+    version: 1
+testing.testcasesketch.mask-comments-and-strings-marks-each-character-as-code-comment-or-string-literal:
+  id: f24db589-4461-45d3-be5d-4cce73e7a9e9
+  path: testing.testcasesketch.mask-comments-and-strings-marks-each-character-as-code-comment-or-string-literal
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: maskCommentsAndStrings > marks each character as code, comment or string literal
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/api-client-candidates.test.ts
+        symbol: maskCommentsAndStrings > marks each character as code, comment or string literal
+  metadata:
+    created_at: 2026-12-23T14:06:05.687Z
+    updated_at: 2026-12-23T14:06:05.687Z
+    version: 1
+testing.testcasesketch.mask-comments-and-strings-reads-a-template-literals-interpolation-as-code-and-an-escaped-quote-as-b42dea4f:
+  id: 365dd379-2021-4a91-91d1-a6fcc0eb9f3d
+  path: testing.testcasesketch.mask-comments-and-strings-reads-a-template-literals-interpolation-as-code-and-an-escaped-quote-as-b42dea4f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: maskCommentsAndStrings > reads a template literal's interpolation as code, and an escaped quote as part of the string
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/api-client-candidates.test.ts
+        symbol: maskCommentsAndStrings > reads a template literal's interpolation as code, and an escaped quote as part of the string
+  metadata:
+    created_at: 2026-12-23T14:06:05.688Z
+    updated_at: 2026-12-23T14:06:05.688Z
+    version: 1
+testing.testcasesketch.mask-comments-and-strings-reads-as-a-comment-in-python-ruby-and-shell-and-not-in-type-script-and-a-8937edde:
+  id: aa480a70-d143-4b42-a1dc-237e26cab01d
+  path: testing.testcasesketch.mask-comments-and-strings-reads-as-a-comment-in-python-ruby-and-shell-and-not-in-type-script-and-a-8937edde
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "maskCommentsAndStrings > reads # as a comment in Python, Ruby and shell and not in TypeScript, and a Rust lifetime is not a string"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/api-client-candidates.test.ts
+        symbol: "maskCommentsAndStrings > reads # as a comment in Python, Ruby and shell and not in TypeScript, and a Rust lifetime is not a string"
+  metadata:
+    created_at: 2026-12-23T14:06:05.687Z
+    updated_at: 2026-12-23T14:06:05.687Z
+    version: 1
 testing.testcasesketch.match-planned-elements-an-operations-route-2166-does-not-pair-a-different-method-or-a-route-with-an-1c5a301a:
   id: e589b2af-ea6c-409d-9a12-8003cf766b18
   path: testing.testcasesketch.match-planned-elements-an-operations-route-2166-does-not-pair-a-different-method-or-a-route-with-an-1c5a301a
@@ -50346,6 +50868,24 @@ testing.testcasesketch.model-load-relationships-behavior-with-lazy-load-true-pro
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.model-reloads-a-reload-that-a-newer-one-overtook-returns-only-once-the-newer-one-has-broadcast-2499:
+  id: 8633d335-6ef7-483f-85cc-3966716ff7e9
+  path: testing.testcasesketch.model-reloads-a-reload-that-a-newer-one-overtook-returns-only-once-the-newer-one-has-broadcast-2499
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model reloads > a reload that a newer one overtook returns only once the newer one has broadcast (#2499)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/changeset-drift-rest.test.ts
+        symbol: model reloads > a reload that a newer one overtook returns only once the newer one has broadcast (#2499)
+  metadata:
+    created_at: 2026-12-23T14:44:32.074Z
+    updated_at: 2026-12-23T14:44:32.074Z
     version: 1
 testing.testcasesketch.model-reloads-a-reload-that-finishes-after-a-newer-one-started-does-not-put-its-older-model-back:
   id: 54a0c3cc-6f72-4262-a4c7-b3c0f982a51e
@@ -57412,6 +57952,78 @@ testing.testcasesketch.project-status-indexing-section-reports-an-index-run-in-p
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.project-status-is-compact-by-default-2109-counts-the-other-checkouts-and-their-plans-lists-none-and-2720c572:
+  id: 6b3c3db8-6566-46c0-a04b-252db75b4daa
+  path: testing.testcasesketch.project-status-is-compact-by-default-2109-counts-the-other-checkouts-and-their-plans-lists-none-and-2720c572
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status is compact by default (#2109) > counts the other checkouts and their plans, lists none, and says the call for each
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-compact-answer.test.ts
+        symbol: project_status is compact by default (#2109) > counts the other checkouts and their plans, lists none, and says the call for each
+  metadata:
+    created_at: 2026-12-23T14:32:26.817Z
+    updated_at: 2026-12-23T14:32:26.817Z
+    version: 1
+testing.testcasesketch.project-status-is-compact-by-default-2109-doesnt-read-an-empty-list-as-none-a-list-with-entries-is-bdd08bcc:
+  id: c3ae0b90-7ca7-4233-89ac-feb61f61e4bf
+  path: testing.testcasesketch.project-status-is-compact-by-default-2109-doesnt-read-an-empty-list-as-none-a-list-with-entries-is-bdd08bcc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "project_status is compact by default (#2109) > doesn't read an empty list as none: a list with entries is counted, one with none stays empty"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-compact-answer.test.ts
+        symbol: "project_status is compact by default (#2109) > doesn't read an empty list as none: a list with entries is counted, one with none stays empty"
+  metadata:
+    created_at: 2026-12-23T14:32:26.817Z
+    updated_at: 2026-12-23T14:32:26.817Z
+    version: 1
+testing.testcasesketch.project-status-is-compact-by-default-2109-has-no-spec-cli-spec-bundled-spec-is-the-one-name-for-the-f3cf2cf7:
+  id: 44253cda-2f2d-4924-b544-29b4d34a7517
+  path: testing.testcasesketch.project-status-is-compact-by-default-2109-has-no-spec-cli-spec-bundled-spec-is-the-one-name-for-the-f3cf2cf7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "project_status is compact by default (#2109) > has no spec.cli: spec.bundledSpec is the one name for the bundled spec version (#2256)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-compact-answer.test.ts
+        symbol: "project_status is compact by default (#2109) > has no spec.cli: spec.bundledSpec is the one name for the bundled spec version (#2256)"
+  metadata:
+    created_at: 2026-12-23T14:32:26.817Z
+    updated_at: 2026-12-23T14:32:26.817Z
+    version: 1
+testing.testcasesketch.project-status-is-compact-by-default-2109-keeps-the-verdicts-the-counts-and-next-step-the-same-in-46b3da85:
+  id: cdb3bf35-bdd5-490e-90eb-e8855e6cc9c7
+  path: testing.testcasesketch.project-status-is-compact-by-default-2109-keeps-the-verdicts-the-counts-and-next-step-the-same-in-46b3da85
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status is compact by default (#2109) > keeps the verdicts, the counts and nextStep the same in every detail
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-compact-answer.test.ts
+        symbol: project_status is compact by default (#2109) > keeps the verdicts, the counts and nextStep the same in every detail
+  metadata:
+    created_at: 2026-12-23T14:32:26.818Z
+    updated_at: 2026-12-23T14:32:26.818Z
+    version: 1
 testing.testcasesketch.project-status-lists-staged-changesets-that-arent-active-and-flags-one-whose-base-moved-under-what-bd17e239:
   id: 4351e006-17bd-4219-8452-cc447e57bb5a
   path: testing.testcasesketch.project-status-lists-staged-changesets-that-arent-active-and-flags-one-whose-base-moved-under-what-bd17e239
@@ -57663,6 +58275,60 @@ testing.testcasesketch.project-status-says-when-an-outdated-model-has-no-migrati
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.project-status-sections-names-the-sections-it-has-one-per-collector:
+  id: 1a1ca8b7-fc0e-471f-a30c-1b4e470c7bf2
+  path: testing.testcasesketch.project-status-sections-names-the-sections-it-has-one-per-collector
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status sections > names the sections it has, one per collector
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-compact-answer.test.ts
+        symbol: project_status sections > names the sections it has, one per collector
+  metadata:
+    created_at: 2026-12-23T14:32:26.818Z
+    updated_at: 2026-12-23T14:32:26.818Z
+    version: 1
+testing.testcasesketch.project-status-sections-refuses-an-unknown-section-naming-the-ones-there-are-and-detail-or-sections-2e90c20a:
+  id: 7495e00c-eb0c-4f50-b2bd-3f5e3ea1903a
+  path: testing.testcasesketch.project-status-sections-refuses-an-unknown-section-naming-the-ones-there-are-and-detail-or-sections-2e90c20a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status sections > refuses an unknown section naming the ones there are, and detail or sections with list
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-compact-answer.test.ts
+        symbol: project_status sections > refuses an unknown section naming the ones there are, and detail or sections with list
+  metadata:
+    created_at: 2026-12-23T14:32:26.818Z
+    updated_at: 2026-12-23T14:32:26.818Z
+    version: 1
+testing.testcasesketch.project-status-sections-returns-only-the-sections-named-in-full-and-says-which-it-left-out:
+  id: e41bb615-2ce8-415a-b7c8-80872dc62b90
+  path: testing.testcasesketch.project-status-sections-returns-only-the-sections-named-in-full-and-says-which-it-left-out
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status sections > returns only the sections named, in full, and says which it left out
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-compact-answer.test.ts
+        symbol: project_status sections > returns only the sections named, in full, and says which it left out
+  metadata:
+    created_at: 2026-12-23T14:32:26.818Z
+    updated_at: 2026-12-23T14:32:26.818Z
     version: 1
 testing.testcasesketch.project-status-shows-ten-staged-changesets-by-default-counts-them-all-and-judges-drift-over-every-b42486ca:
   id: c3ecc0b8-38e3-43e0-ad5e-21f41883f6a7
@@ -60148,23 +60814,23 @@ testing.testcasesketch.reads-a-manifest-with-windows-line-endings:
     created_at: 2026-12-23T13:37:53.614Z
     updated_at: 2026-12-23T13:37:53.614Z
     version: 1
-testing.testcasesketch.reads-the-top-level-cli-version-and-spec-version-quoted-or-not-ignoring-nested-keys:
-  id: f3554784-bf13-40d0-af6c-23c5b470424b
-  path: testing.testcasesketch.reads-the-top-level-cli-version-and-spec-version-quoted-or-not-ignoring-nested-keys
+testing.testcasesketch.reads-the-top-level-spec-version-quoted-or-not-ignoring-nested-keys:
+  id: 6a6f3536-3589-402f-9a4c-12a0803820fb
+  path: testing.testcasesketch.reads-the-top-level-spec-version-quoted-or-not-ignoring-nested-keys
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: reads the top-level cli_version and spec_version, quoted or not, ignoring nested keys
+  name: reads the top-level spec_version, quoted or not, ignoring nested keys
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: scripts/release-model-currency.test.mjs
-        symbol: reads the top-level cli_version and spec_version, quoted or not, ignoring nested keys
+        symbol: reads the top-level spec_version, quoted or not, ignoring nested keys
   metadata:
-    created_at: 2026-12-23T13:29:55.941Z
-    updated_at: 2026-12-23T13:29:55.941Z
+    created_at: 2026-12-23T14:44:32.074Z
+    updated_at: 2026-12-23T14:44:32.074Z
     version: 1
 testing.testcasesketch.reason-for-2415-a-row-that-says-no-gives-its-reason-a-row-that-says-yes-or-none-gives-undefined:
   id: 80c94c77-b31b-4c40-9148-b19383496b98
@@ -60327,6 +60993,24 @@ testing.testcasesketch.record-build-points-the-judge-at-a-builds-model-only-when
   metadata:
     created_at: 2026-12-13T15:29:32.214Z
     updated_at: 2026-12-13T15:29:32.214Z
+    version: 1
+testing.testcasesketch.recorded-changesets-project-status-doesnt-count-a-recorded-record-as-staged-work-and-counts-it-apart:
+  id: 26ba04b4-def5-4e15-b4ed-d610c42fbf1d
+  path: testing.testcasesketch.recorded-changesets-project-status-doesnt-count-a-recorded-record-as-staged-work-and-counts-it-apart
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: recorded changesets > project_status doesn't count a recorded record as staged work, and counts it apart
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/recorded-changesets.test.ts
+        symbol: recorded changesets > project_status doesn't count a recorded record as staged work, and counts it apart
+  metadata:
+    created_at: 2026-12-23T14:32:26.818Z
+    updated_at: 2026-12-23T14:32:26.818Z
     version: 1
 testing.testcasesketch.registered-by-name-1226-finds-a-tool-the-code-registers-by-a-name-string-with-no-declaration-of-d5dbdc47:
   id: efdb1e21-6a74-45ce-920f-19434fa3e28a
@@ -70771,6 +71455,60 @@ testing.testcasesketch.the-committed-suites-of-the-held-out-corpora-every-held-o
   metadata:
     created_at: 2026-12-13T14:30:28.402Z
     updated_at: 2026-12-13T14:30:28.402Z
+    version: 1
+testing.testcasesketch.the-compact-form-of-long-lists-2109-keeps-each-long-section-to-counts-and-a-call-whatever-the-list-cb1061ef:
+  id: dd817433-8243-408e-aa4a-aca3a18287bf
+  path: testing.testcasesketch.the-compact-form-of-long-lists-2109-keeps-each-long-section-to-counts-and-a-call-whatever-the-list-cb1061ef
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the compact form of long lists (#2109) > keeps each long section to counts and a call, whatever the list lengths
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-compact-answer.test.ts
+        symbol: the compact form of long lists (#2109) > keeps each long section to counts and a call, whatever the list lengths
+  metadata:
+    created_at: 2026-12-23T14:32:26.818Z
+    updated_at: 2026-12-23T14:32:26.818Z
+    version: 1
+testing.testcasesketch.the-compact-form-of-long-lists-2109-keeps-the-full-answer-as-it-was-the-first-entries-of-each-list-d2cd2857:
+  id: b84f006c-6b3f-4f0e-bf36-5d11d6b26090
+  path: testing.testcasesketch.the-compact-form-of-long-lists-2109-keeps-the-full-answer-as-it-was-the-first-entries-of-each-list-d2cd2857
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the compact form of long lists (#2109) > keeps the full answer as it was: the first entries of each list, the prose, a more line per list"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-compact-answer.test.ts
+        symbol: "the compact form of long lists (#2109) > keeps the full answer as it was: the first entries of each list, the prose, a more line per list"
+  metadata:
+    created_at: 2026-12-23T14:32:26.818Z
+    updated_at: 2026-12-23T14:32:26.818Z
+    version: 1
+testing.testcasesketch.the-compact-form-of-long-lists-2109-names-a-list-call-for-every-list-it-counts-each-is-one-project-73e5e5d9:
+  id: ba482d3a-1203-48e5-964a-a59e4e9f7785
+  path: testing.testcasesketch.the-compact-form-of-long-lists-2109-names-a-list-call-for-every-list-it-counts-each-is-one-project-73e5e5d9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the compact form of long lists (#2109) > names a list call for every list it counts: each is one project_status accepts"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-compact-answer.test.ts
+        symbol: "the compact form of long lists (#2109) > names a list call for every list it counts: each is one project_status accepts"
+  metadata:
+    created_at: 2026-12-23T14:32:26.818Z
+    updated_at: 2026-12-23T14:32:26.818Z
     version: 1
 testing.testcasesketch.the-conformance-check-catches-a-spec-change-that-orphans-a-rule-the-same-mapping-against-a-spec-072e17cf:
   id: 13b0b01e-ee71-4226-9e2b-88f4d825e920

@@ -3859,15 +3859,29 @@ export class VisualizationServer {
 
   /**
    * Reload the model and changesets from disk and send the new model to every client.
+   *
+   * A write of several files starts one reload per file event, and they overlap. A reload that
+   * started earlier may have read the disk mid-write, so once a newer one is under way its result
+   * is dropped: the newest reload, started after the last write, is the one that sets the model
+   * (which the changesets' drift is read against) and broadcasts it. A caller whose reload was
+   * dropped waits for the newest one to finish, so a call that returns has seen the model it
+   * returns for broadcast: the commit route answers only after `model.updated` went out, even when
+   * the watcher's reload of the same write overtook its own (#2499).
    */
   private async reloadAndBroadcast(): Promise<void> {
-    // A write of several files starts one reload per file event, and they overlap. A reload that
-    // started earlier may have read the disk mid-write, so once a newer one is under way its result
-    // is dropped: the newest reload, started after the last write, is the one that sets the model
-    // (which the changesets' drift is read against) and broadcasts it.
-    const generation = ++this.context.reloadGeneration;
+    const context = this.context;
+    const generation = ++context.reloadGeneration;
+    const mine = this.applyReload(generation);
+    context.latestReload = mine;
+    let settled = await mine;
+    // Dropped: a newer reload was started in the same synchronous step that made it newer, so the latest one is already set.
+    while (!settled) settled = await context.latestReload!;
+  }
+
+  /** One reload: true once it set the model and broadcast it, false when a newer reload started first and its result was dropped. */
+  private async applyReload(generation: number): Promise<boolean> {
     const model = await this.loadModelFromDisk();
-    if (generation !== this.context.reloadGeneration) return;
+    if (generation !== this.context.reloadGeneration) return false;
     this.model = model;
     await this.loadChangesetsFromDisk();
 
@@ -3888,6 +3902,7 @@ export class VisualizationServer {
         console.warn(`[Watcher] Failed to send update: ${msg}`);
       }
     }
+    return true;
   }
 
   /** Whether a request's token is the server's, compared in constant time. */

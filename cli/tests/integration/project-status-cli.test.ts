@@ -69,7 +69,8 @@ describe("dr project status", () => {
     // model.layout.note is prose, so the CLI prints it in CLI terms too
     expect(printed.model).toEqual(JSON.parse(answerInCliTerms(JSON.stringify(tool.model))));
     expect(printed.spec).toEqual(tool.spec);
-    expect(printed.changesets).toEqual(tool.changesets);
+    // its more line names the call too, so it is prose in CLI terms
+    expect(printed.changesets).toEqual(JSON.parse(answerInCliTerms(JSON.stringify(tool.changesets))));
   });
 
   it("reads the project from --model, wherever it runs", async () => {
@@ -155,5 +156,22 @@ describe("dr project status", () => {
     const body = jsonOf(json.stdout);
     expect(body).toMatchObject({ status: "error", code: 1 });
     expect(body.suggestions[0]).toContain("--list");
+  });
+
+  it("--detail or --sections with --list is refused in the CLI's own words, and the compact answer names the CLI options (#2109)", async () => {
+    const refused = await runDr(["project", "status", "--list", "stagedChangesets", "--detail", "full"], { cwd: root });
+    expect(refused.exitCode).toBe(1);
+    expect(refused.stderr).toContain("--detail and --sections shape the status itself, so they don't go with --list");
+    expect(refused.stderr).not.toContain("[mcp]");
+    expect(refused.stderr).not.toContain('detail: "full"');
+
+    const compact = jsonOf((await runDr(["project", "status"], { cwd: root })).stdout);
+    expect(compact.more).toContain("--detail full");
+    expect(compact.more).toContain("--sections codeDrift");
+    expect(compact.more).not.toContain('detail: "full"');
+    // and the options work: one section in full, the rest named
+    const one = jsonOf((await runDr(["project", "status", "--sections", "spec"], { cwd: root })).stdout);
+    expect(one.spec.bundledSpec).toBeDefined();
+    expect(one.sectionsLeftOut).toContain("changesets");
   });
 });

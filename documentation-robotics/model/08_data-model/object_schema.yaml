@@ -10733,6 +10733,25 @@ data-model.objectschema.group-options:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.grouped-consumed-api:
+  id: d7146302-4216-4f0d-848d-0d6159075267
+  path: data-model.objectschema.grouped-consumed-api
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: GroupedConsumedApi
+  description: "One element's consumed-API findings of one kind: the element's dotted id and name, every place the code calls (where), the evidence and what to check."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/consumed-api-check.ts
+        symbol: GroupedConsumedApi
+  metadata:
+    created_at: 2026-12-23T13:49:32.182Z
+    updated_at: 2026-12-23T13:49:32.182Z
+    version: 1
 data-model.objectschema.hand-over-options:
   id: d8a4d19e-2e3f-4ab7-80d6-438318dc5a2f
   path: data-model.objectschema.hand-over-options
@@ -16773,7 +16792,7 @@ data-model.objectschema.project-status-args:
   type: objectschema
   layer_id: data-model
   name: ProjectStatusArgs
-  description: "project_status's input: rootPath, task (plan, review or reconcile), and list with limit and offset for one of the shortened lists, or checkouts for the registered checkouts under a root with no model."
+  description: "project_status's input: rootPath, task (plan, review or reconcile), detail (compact by default: counts and the call for each list; full: the lists at their usual default sizes), sections (only these sections of the status, each in full), and list with limit and offset for one of the shortened lists, or checkouts for the registered checkouts under a root with no model."
   attributes:
     type: object
   source_reference:
@@ -16783,8 +16802,8 @@ data-model.objectschema.project-status-args:
         symbol: ProjectStatusArgs
   metadata:
     created_at: 2026-11-20T15:05:47.924Z
-    updated_at: 2026-11-20T15:05:47.924Z
-    version: 1
+    updated_at: 2026-12-23T14:32:52.971Z
+    version: 2
 data-model.objectschema.project-status-collectors-list-page:
   id: af64d290-641d-4ba6-b103-9263f2f5bb04
   path: data-model.objectschema.project-status-collectors-list-page
@@ -16811,7 +16830,7 @@ data-model.objectschema.project-status-options:
   type: objectschema
   layer_id: data-model
   name: ProjectStatusOptions
-  description: "The options of `dr project status`: --task, --list, --limit, --offset, --model and --json."
+  description: "The options of `dr project status`: --task, --detail, --sections, --list, --limit, --offset, --model and --json."
   attributes:
     type: object
   source_reference:
@@ -16821,8 +16840,8 @@ data-model.objectschema.project-status-options:
         symbol: ProjectStatusOptions
   metadata:
     created_at: 2026-12-13T20:55:49.698Z
-    updated_at: 2026-12-13T20:55:49.698Z
-    version: 1
+    updated_at: 2026-12-23T14:55:20.053Z
+    version: 2
 data-model.objectschema.project-status-project-status:
   id: 73967bd7-7205-4b6e-940d-a93467badde0
   path: data-model.objectschema.project-status-project-status
@@ -20708,7 +20727,7 @@ data-model.objectschema.spec-section:
   type: objectschema
   layer_id: data-model
   name: SpecSection
-  description: "project_status's spec section: status, the model's spec version, bundledSpec (the spec version the running CLI bundles; not the CLI's own version) and cli, its deprecated alias for this release, upgradeNeeded, and the migration."
+  description: "project_status's spec section: status, the model's spec version, bundledSpec (the spec version the running CLI bundles; not the CLI's own version) and upgradeNeeded. The deprecated cli alias of bundledSpec is gone (#2256)."
   attributes:
     type: object
   source_reference:
@@ -20718,8 +20737,8 @@ data-model.objectschema.spec-section:
         symbol: SpecSection
   metadata:
     created_at: 2026-11-20T15:05:47.924Z
-    updated_at: 2026-11-20T15:05:47.924Z
-    version: 1
+    updated_at: 2026-12-23T14:32:52.971Z
+    version: 2
 data-model.objectschema.spec-statistics:
   id: b4ae4665-da70-4ebe-9291-7c4236883dac
   path: data-model.objectschema.spec-statistics

@@ -120,6 +120,8 @@ export class CheckoutContext<S extends CheckoutSubscriber = CheckoutSubscriber> 
   watcherReady?: Promise<void>;
   /** Counts model reloads, so one that finishes after a newer one started doesn't put its model back. */
   reloadGeneration = 0;
+  /** The newest reload started (settles true once it broadcast, false when a still newer one took over), for a dropped one to wait on. */
+  latestReload?: Promise<boolean>;
   /** Pending debounced broadcasts from the file watcher. */
   private timers: Map<string, ReturnType<typeof setTimeout>> = new Map();
 
