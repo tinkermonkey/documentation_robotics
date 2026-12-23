@@ -1,0 +1,15 @@
+id: changeset-1798032209571-g6ek5b00l
+name: 2285-model-check-release-prs-and-suggested-cards
+description: |-
+  The DR model check passes a release PR and its failure says how to clear a suggested card (#2285), and `/dr-release-prep` checks both models' manifests against the release versions (#2229).
+
+  **In scope:** `application.applicationcomponent.dr-model-check` and its functions `application.applicationfunction.run-check` and `application.applicationfunction.fix` (the exemption and the failure text); a new `scripts/dr-model-check.mjs` function for a version-only change to a listed JSON file. The release-prep command and preflight agent are markdown and carry no element.
+
+  **Done when:** a PR changing only `plugin.json`'s `version` reads not-applicable; the failure text tells the agent to read the cards, decide the ones that are not elements as rejects, run again and record the run that reads 0; release prep stops on a stale model manifest, naming the manifest, the version it has and the one it needs.
+created: 2026-12-23T13:23:29.622Z
+modified: 2026-12-23T13:30:34.712Z
+status: committed
+baseSnapshot: v2:sha256:16495c92c690e0addded4e05ead27faa807ce924979498619de3bed3c4a30db9
+origin:
+  kind: plan
+purpose: plan

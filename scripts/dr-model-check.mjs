@@ -41,6 +41,12 @@ export const CONFIG = {
     "scripts",
     ":(exclude)cli/src/schemas/bundled",
   ],
+  /**
+   * JSON files whose version-only change is not a model-relevant change (#2285). /dr-release-prep moves the plugin's version
+   * with every release, and the plugin runs the `dr` on PATH, so the bump says nothing about what the model describes.
+   * A change to any other key in the file counts as usual.
+   */
+  VERSION_ONLY_FILES: ["integrations/claude_code/.claude-plugin/plugin.json"],
   /** A change under here is a model change. */
   MODEL_DIR: "documentation-robotics",
   /** Where the as-built landings (and their reconciled stamps) are kept. */
@@ -205,6 +211,22 @@ export function leadsText({ onChangedFiles, unreferencedChangedFiles }, limit = 
   return out.join("\n");
 }
 
+/**
+ * Does `file` differ between `mergeBase` and `head` only in its top-level `version` (#2285)? False when it is added or
+ * deleted, isn't JSON at either end, or anything else in it changed: the file then counts as an ordinary change.
+ */
+export function versionOnlyChange(cwd, mergeBase, head, file) {
+  try {
+    const without = (ref) => {
+      const { version: _version, ...rest } = JSON.parse(git(cwd, ["show", `${ref}:${file}`]));
+      return JSON.stringify(rest);
+    };
+    return without(mergeBase) === without(head);
+  } catch {
+    return false;
+  }
+}
+
 /** The recorded zero-card extract in a PR body: { since } or null. */
 export function recordedExtract(body, config = CONFIG) {
   const heading = new RegExp(`^#{2,4}[ \\t]+${config.RECORD_HEADING.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[ \\t]*$`, "im");
@@ -231,12 +253,18 @@ export const FIX = (config = CONFIG) =>
     "  1. Land a model change in this PR: plan it as a changeset with /dr-plan (before the source edit), build, then",
     "     verify and land it (changeset_commit) as the PR's last commit, so documentation-robotics/ changes.",
     "  2. If the change really adds nothing to the model, run codebase_extract with since=<this PR's base> (index the",
-    "     worktree first), read the cards, and when it returns zero cards record it in the PR description:",
+    "     worktree first), read the cards, and when the run reads zero cards record it in the PR description:",
     "",
     `       ## ${config.RECORD_HEADING}`,
     "       codebase_extract since=<base>: 0 cards",
     "",
-    "     Editing the description re-runs this check. Cards are a reason to land a changeset (option 1), not to hide them.",
+    "     Editing the description re-runs this check.",
+    "",
+    "A card the extract only suggests is not an element (for example `none` on an edited test suite) still counts as a card:",
+    "the run reads 0 only once every card is decided. Read the code behind each card. A card that is a model element is a",
+    "reason to land a changeset (option 1). A card that is not one is yours to decide: reject it with a reason",
+    "(codebase_extract reject: [{card, reason}], or decide with as: none), run codebase_extract with the same since again,",
+    "and record the run that reads 0 cards.",
   ].join("\n");
 
 /**
@@ -246,8 +274,16 @@ export const FIX = (config = CONFIG) =>
 export function runCheck({ cwd = process.cwd(), base, head, body = "", baseName = "main", config = CONFIG }) {
   try {
     const mergeBase = git(cwd, ["merge-base", base, head]).trim();
-    const changed = lines(git(cwd, ["diff", "--name-only", mergeBase, head, "--", ...config.SOURCE_PATHS]));
-    if (changed.length === 0) return { status: "not-applicable", summary: "No model-relevant file changed: nothing to check." };
+    const touched = lines(git(cwd, ["diff", "--name-only", mergeBase, head, "--", ...config.SOURCE_PATHS]));
+    // A file that only moved its version (a release's plugin.json) says nothing about what the model describes (#2285).
+    const versionOnly = touched.filter((f) => (config.VERSION_ONLY_FILES ?? []).includes(f) && versionOnlyChange(cwd, mergeBase, head, f));
+    const changed = touched.filter((f) => !versionOnly.includes(f));
+    if (changed.length === 0) {
+      return {
+        status: "not-applicable",
+        summary: versionOnly.length > 0 ? `Only version bumps changed (${versionOnly.join(", ")}): nothing to check.` : "No model-relevant file changed: nothing to check.",
+      };
+    }
     // Leads for the agent, never a verdict: they ride along on whatever the check decides.
     let leads = null;
     try {

@@ -241,6 +241,21 @@ motivation.requirement.a-refused-landing-says-why:
     created_at: 2026-11-17T20:42:52.468Z
     updated_at: 2026-11-17T20:42:52.468Z
     version: 1
+motivation.requirement.a-released-model-is-on-the-releases-versions:
+  id: e297d211-dbcd-4bbe-9bc1-00a7892928e5
+  path: motivation.requirement.a-released-model-is-on-the-releases-versions
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A released model is on the release's versions
+  description: The DR models released alongside the CLI (this repo's and the viewer's) carry the release's cli_version and spec_version in their manifests, checked in release prep and never edited by hand, so a model left on the previous release is caught before the release and not after it (#2229).
+  attributes:
+    priority: medium
+    requirementType: quality
+  metadata:
+    created_at: 2026-12-23T13:36:11.293Z
+    updated_at: 2026-12-23T13:36:11.293Z
+    version: 1
 motivation.requirement.a-restart-of-the-shared-dr-process-drops-no-sessions-work:
   id: ec7089de-ccc1-4556-82fa-74ad6ac0c659
   path: motivation.requirement.a-restart-of-the-shared-dr-process-drops-no-sessions-work

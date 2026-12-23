@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { CONFIG, runCheck, measureDrift, recordedExtract, stampCommit } from "./dr-model-check.mjs";
+import { CONFIG, FIX, runCheck, measureDrift, recordedExtract, stampCommit, versionOnlyChange } from "./dr-model-check.mjs";
 
 const sh = (cwd, ...args) => {
   const r = spawnSync("git", args, { cwd, encoding: "utf-8" });
@@ -188,4 +188,53 @@ test("leads: elements sourced to a changed file the PR leaves alone, and changed
   assert.match(result.detail, /onChangedFiles: 1 model element/);
   assert.match(result.detail, /unreferencedChangedFiles: 1 changed file/);
   void base;
+});
+
+const PLUGIN = "integrations/claude_code/.claude-plugin/plugin.json";
+const plugin = (extra = {}) => JSON.stringify({ name: "dr", version: "0.1.0", ...extra }, null, 2);
+
+test("a PR that only moves the plugin's version is not applicable, even on a drifted base (#2285)", () => {
+  const { cwd } = fixture(30);
+  const base = commit(cwd, PLUGIN, plugin());
+  const head = commit(cwd, PLUGIN, plugin({ version: "0.2.0" }));
+  assert.equal(versionOnlyChange(cwd, base, head, PLUGIN), true);
+  const result = runCheck({ cwd, base, head });
+  assert.equal(result.status, "not-applicable");
+  assert.match(result.summary, /Only version bumps changed \(integrations\/claude_code\/.claude-plugin\/plugin.json\)/);
+});
+
+test("a release PR with the plugin bump and another source edit still wants the check for the edit (#2285)", () => {
+  const { cwd } = fixture(30);
+  const base = commit(cwd, PLUGIN, plugin());
+  commit(cwd, PLUGIN, plugin({ version: "0.2.0" }));
+  const head = commit(cwd, "cli/src/new.ts", "x");
+  assert.equal(runCheck({ cwd, base, head }).status, "fail");
+  assert.equal(runCheck({ cwd, base, head, body: RECORD }).status, "pass");
+});
+
+test("a plugin.json change beyond its version, a new file or a file that isn't JSON counts as a change (#2285)", () => {
+  const { cwd } = fixture(30);
+  const base = commit(cwd, PLUGIN, plugin());
+  const head = commit(cwd, PLUGIN, plugin({ version: "0.2.0", description: "new" }));
+  assert.equal(versionOnlyChange(cwd, base, head, PLUGIN), false);
+  assert.equal(runCheck({ cwd, base, head }).status, "fail");
+  // the file is new at head: no earlier copy to compare with
+  const { cwd: other } = fixture(0);
+  const b = sh(other, "rev-parse", "HEAD");
+  const h = commit(other, PLUGIN, plugin());
+  assert.equal(versionOnlyChange(other, b, h, PLUGIN), false);
+  // not JSON at head
+  const { cwd: bad } = fixture(0);
+  const b2 = commit(bad, PLUGIN, plugin());
+  const h2 = commit(bad, PLUGIN, "{ not json");
+  assert.equal(versionOnlyChange(bad, b2, h2, PLUGIN), false);
+});
+
+test("the failure says how to clear a suggested card: decide it, run again, record the run that reads 0 (#2285)", () => {
+  const { cwd, base } = fixture(30);
+  const head = commit(cwd, "cli/src/new.ts", "x");
+  const bad = runCheck({ cwd, base, head });
+  assert.equal(bad.status, "fail");
+  for (const part of [/only suggests is not an element/, /reject/, /same since again/, /reads 0 cards/]) assert.match(bad.detail, part);
+  assert.equal(bad.detail.includes(FIX()), true);
 });

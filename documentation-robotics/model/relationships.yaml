@@ -3780,6 +3780,11 @@
   predicate: assigned-to
   layer: application
   category: structural
+- source: application.applicationcomponent.dr-model-check
+  target: application.applicationfunction.version-only-change
+  predicate: assigned-to
+  layer: application
+  category: structural
 - source: application.applicationcomponent.dr-names
   target: data-model.objectschema.dr-bundle-like
   predicate: accesses
@@ -5669,6 +5674,22 @@
   target: application.applicationfunction.relationship-validator-validate-model
   predicate: assigned-to
   layer: application
+  category: structural
+- source: application.applicationcomponent.release-model-currency
+  target: application.applicationfunction.manifest-versions
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.release-model-currency
+  target: application.applicationfunction.model-currency-rows
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.release-model-currency
+  target: motivation.requirement.a-released-model-is-on-the-releases-versions
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationcomponent.report-data-model
   target: application.dataobject.layer
@@ -27734,6 +27755,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.model-currency-rows
+  target: application.applicationfunction.manifest-versions
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.model-delete-call-for
   target: application.applicationservice.create-codebase-verify-handler
   predicate: realizes
@@ -36702,6 +36728,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.run-check
+  target: application.applicationfunction.version-only-change
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.run-checked
   target: application.applicationservice.changeset-brief-command
   predicate: realizes
@@ -45286,6 +45317,12 @@
   target: application.applicationfunction.paged-lists-page
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.version-only-change
+  target: motivation.requirement.a-code-change-carries-its-model-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.viewer-health
   target: data-model.objectschema.viewer-health
@@ -53964,6 +54001,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-manifest-that-lacks-a-version-or-cant-be-read-fails-and-says-so
+  target: application.applicationfunction.model-currency-rows
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-mapping-the-other-way-round-a-taxonomy-onto-the-spec-checks-the-targets-kinds-and-relations-8cb10c1c
   target: application.applicationfunction.check-mapping-conformance
   predicate: tests
@@ -54002,6 +54045,18 @@
   category: structural
 - source: testing.testcasesketch.a-member-of-a-class-the-callers-file-never-refers-to-python-cabinet-sheets-stages-the-link-when-the-cad1dd54
   target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-model-behind-the-release-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229
+  target: application.applicationfunction.model-currency-rows
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-model-on-the-releases-versions-passes-both-rows-2229
+  target: application.applicationfunction.model-currency-rows
   predicate: tests
   layer: testing
   targetLayer: application
@@ -54078,6 +54133,18 @@
   layer: testing
   targetLayer: product
   category: structural
+- source: testing.testcasesketch.a-plugin-json-change-beyond-its-version-a-new-file-or-a-file-that-isnt-json-counts-as-a-change-2285
+  target: application.applicationfunction.version-only-change
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-pr-that-only-moves-the-plugins-version-is-not-applicable-even-on-a-drifted-base-2285
+  target: application.applicationfunction.version-only-change
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-pr-touching-no-model-relevant-path-is-not-applicable
   target: application.applicationcomponent.dr-model-check
   predicate: tests
@@ -54103,6 +54170,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-the-base-does-not-count
+  target: application.applicationfunction.run-check
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-release-pr-with-the-plugin-bump-and-another-source-edit-still-wants-the-check-for-the-edit-2285
   target: application.applicationfunction.run-check
   predicate: tests
   layer: testing
@@ -92688,6 +92761,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.reads-a-manifest-with-windows-line-endings
+  target: application.applicationfunction.manifest-versions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.reads-the-top-level-cli-version-and-spec-version-quoted-or-not-ignoring-nested-keys
+  target: application.applicationfunction.manifest-versions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.record-behind-does-not-count-a-commit-that-touches-only-drs-own-folders-landing-a-plan-commits-those
   target: application.applicationfunction.record-behind
   predicate: tests
@@ -98816,6 +98901,18 @@
   category: structural
 - source: testing.testcasesketch.the-extraction-summary-committed-with-a-changeset-writes-nothing-for-a-changeset-that-has-no-folder
   target: application.applicationfunction.write-extraction-summary
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-failure-says-how-to-clear-a-suggested-card-decide-it-run-again-record-the-run-that-reads-0-2285
+  target: application.applicationfunction.fix
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-fix-never-sends-anyone-to-a-path-that-only-exists-in-this-repo-or-to-a-hand-edit
+  target: application.applicationfunction.model-currency-rows
   predicate: tests
   layer: testing
   targetLayer: application

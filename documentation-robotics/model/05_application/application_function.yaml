@@ -14973,6 +14973,7 @@ application.applicationfunction.fix:
   type: applicationfunction
   layer_id: application
   name: FIX
+  description: "The failure text of the DR model check: the two ways to clear it (land a model change, or record a zero-card extract). A card Tier 0 suggests is not an element does not clear itself: the text tells the agent to read the card's code, decide it as a reject with its reason, run codebase_extract again and record the run that reads 0 cards (#2285). Nothing is rejected for the agent."
   source_reference:
     provenance: extracted
     locations:
@@ -14980,8 +14981,8 @@ application.applicationfunction.fix:
         symbol: FIX
   metadata:
     created_at: 2026-12-14T15:36:17.942Z
-    updated_at: 2026-12-14T15:36:17.942Z
-    version: 1
+    updated_at: 2026-12-23T13:30:29.189Z
+    version: 2
 application.applicationfunction.flag-str:
   id: f06f0fde-3e41-40ee-984e-89934cedb0ce
   path: application.applicationfunction.flag-str
@@ -20571,6 +20572,23 @@ application.applicationfunction.manifest-lists:
     created_at: 2026-11-20T18:09:28.172Z
     updated_at: 2026-11-20T18:09:28.172Z
     version: 1
+application.applicationfunction.manifest-versions:
+  id: 59b65b98-c816-47c4-97d0-bcbfbdd402dd
+  path: application.applicationfunction.manifest-versions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: manifestVersions
+  description: The top-level `cli_version` and `spec_version` of a model manifest's YAML text (each undefined when absent).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/release-model-currency.mjs
+        symbol: manifestVersions
+  metadata:
+    created_at: 2026-12-23T13:29:55.941Z
+    updated_at: 2026-12-23T13:29:55.941Z
+    version: 1
 application.applicationfunction.manifest-volatile-data:
   id: bac54496-c228-42f3-8312-3d38c1843167
   path: application.applicationfunction.manifest-volatile-data
@@ -21670,6 +21688,23 @@ application.applicationfunction.model-create-backup:
   metadata:
     created_at: 2026-11-20T15:04:10.839Z
     updated_at: 2026-11-20T15:04:10.839Z
+    version: 1
+application.applicationfunction.model-currency-rows:
+  id: 6de282eb-1995-4854-941c-00b15bf6818d
+  path: application.applicationfunction.model-currency-rows
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: modelCurrencyRows
+  description: "The rows for one model: its manifest's cli_version against the CLI being released and its spec_version against the spec."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/release-model-currency.mjs
+        symbol: modelCurrencyRows
+  metadata:
+    created_at: 2026-12-23T13:29:55.941Z
+    updated_at: 2026-12-23T13:29:55.941Z
     version: 1
 application.applicationfunction.model-delete-call-for:
   id: d88b4aa2-c9d5-43c0-b646-c71900b42bcd
@@ -31686,7 +31721,7 @@ application.applicationfunction.run-check:
   type: applicationfunction
   layer_id: application
   name: runCheck
-  description: "The pull-request gate. Returns { status, summary, detail } with status pass | not-applicable | fail | warn (infrastructure error: passes). A PR that changes the model passes, and carries a drift note when the code has drifted past the threshold, since a landed plan does not reset the count."
+  description: "The pull-request gate. Returns { status, summary, detail } with status pass | not-applicable | fail | warn (infrastructure error: passes). A PR that changes the model passes, and carries a drift note when the code has drifted past the threshold, since a landed plan does not reset the count. A changed file that is only a version bump (CONFIG.VERSION_ONLY_FILES) does not count as a model-relevant change, so a release PR passes as not-applicable (#2285)."
   source_reference:
     provenance: extracted
     locations:
@@ -31694,8 +31729,8 @@ application.applicationfunction.run-check:
         symbol: runCheck
   metadata:
     created_at: 2026-12-14T15:36:17.942Z
-    updated_at: 2026-12-14T15:36:17.942Z
-    version: 1
+    updated_at: 2026-12-23T13:30:29.189Z
+    version: 2
 application.applicationfunction.run-checked:
   id: a1708fe5-e2d8-4608-bfe6-6643bcae67f4
   path: application.applicationfunction.run-checked
@@ -39470,6 +39505,23 @@ application.applicationfunction.version-get-cli-version:
   metadata:
     created_at: 2026-11-20T15:05:21.254Z
     updated_at: 2026-11-20T15:05:21.254Z
+    version: 1
+application.applicationfunction.version-only-change:
+  id: f0bd6ee1-0a09-496b-90d2-8748be4eea12
+  path: application.applicationfunction.version-only-change
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: versionOnlyChange
+  description: Is a changed file only a version bump (#2285)? True when the file, a JSON file the check lists in CONFIG.VERSION_ONLY_FILES (the plugin's plugin.json), parses at the merge base and at head and differs only in its `version`. runCheck leaves such a file out of the changed files, so a release PR that only moves versions reads not-applicable.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: scripts/dr-model-check.mjs
+        symbol: versionOnlyChange
+  metadata:
+    created_at: 2026-12-23T13:23:39.095Z
+    updated_at: 2026-12-23T13:23:39.095Z
     version: 1
 application.applicationfunction.viewer-control-compare-cli-versions:
   id: c07faffc-7b88-4f42-9042-30f5ac0e392f

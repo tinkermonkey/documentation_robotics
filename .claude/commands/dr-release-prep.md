@@ -20,17 +20,19 @@ Arguments: `$ARGUMENTS`
 `npx tsx scripts/release-versions.ts` checks all of these and reports what is stale. `--set` writes
 the hand-edited ones.
 
-| Location                                                                                | Kind                                                                                 |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `cli/package.json`, `cli/package-lock.json`                                             | `--set` (runs `npm version <v> --no-git-tag-version`); esbuild injects `CLI_VERSION` |
-| `integrations/claude_code/.claude-plugin/plugin.json` `version`                         | `--set`; same as the CLI version. The plugin runs the `dr` on PATH                   |
-| README badges, CLAUDE.md "Current Versions"                                             | `--set`                                                                              |
-| `spec/VERSION`                                                                          | `--set`                                                                              |
-| `cli-validation/test-project/baseline/.../manifest.yaml` `spec_version`                 | `--set`                                                                              |
-| `spec/dist/**` `specVersion`                                                            | generated: `npm run build:spec` at the root                                          |
-| `cli/src/schemas/bundled/**`, `BUNDLED_SPEC_VERSION` in `cli/src/utils/spec-version.ts` | generated: `npm run build` in `cli/` (`scripts/sync-spec-schemas.sh`)                |
-| `cli/src/core/migration-registry.ts` latest `toVersion`                                 | by hand, on a spec bump                                                              |
-| `cli/CHANGELOG.md`, `spec/CHANGELOG.md` sections                                        | by hand                                                                              |
+| Location                                                                                | Kind                                                                                  |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `cli/package.json`, `cli/package-lock.json`                                             | `--set` (runs `npm version <v> --no-git-tag-version`); esbuild injects `CLI_VERSION`  |
+| `integrations/claude_code/.claude-plugin/plugin.json` `version`                         | `--set`; same as the CLI version. The plugin runs the `dr` on PATH                    |
+| README badges, CLAUDE.md "Current Versions"                                             | `--set`                                                                               |
+| `spec/VERSION`                                                                          | `--set`                                                                               |
+| `cli-validation/test-project/baseline/.../manifest.yaml` `spec_version`                 | `--set`                                                                               |
+| `spec/dist/**` `specVersion`                                                            | generated: `npm run build:spec` at the root                                           |
+| `cli/src/schemas/bundled/**`, `BUNDLED_SPEC_VERSION` in `cli/src/utils/spec-version.ts` | generated: `npm run build` in `cli/` (`scripts/sync-spec-schemas.sh`)                 |
+| `cli/src/core/migration-registry.ts` latest `toVersion`                                 | by hand, on a spec bump                                                               |
+| `cli/CHANGELOG.md`, `spec/CHANGELOG.md` sections                                        | by hand                                                                               |
+| `documentation-robotics/model/manifest.yaml` `cli_version`, `spec_version`              | checked, never edited: the dr that writes the model stamps them (step 5a)             |
+| the viewer repo's `documentation-robotics/model/manifest.yaml` (same two keys)          | checked with `--remote`, read with `gh api`; its own repo's PR brings it up (step 5a) |
 
 ## Steps
 
@@ -68,7 +70,9 @@ git diff --stat "$PREV_SPEC"..HEAD -- spec/schemas spec/layers   # did the spec 
 npx tsx scripts/release-versions.ts --cli <cli-version> [--spec <spec-version>] --remote
 ```
 
-At this point the version rows fail; that is expected. Look at the `origin tag` and `npm` rows:
+At this point the version rows fail, and so do the two `DR model` and `viewer model` rows when the models are
+still on the previous release; that is expected, and step 5a is where they have to pass. Look at the `origin tag`
+and `npm` rows:
 
 - If `cli-v<cli-version>` already exists on origin, stop. Show the maintainer what it points at
   (`git ls-remote --tags origin cli-v<v>` and `git log -1 <sha>`). A stale tag from an earlier
@@ -102,6 +106,32 @@ npx tsx scripts/release-versions.ts --set --cli <cli-version> [--spec <spec-vers
 - **Upgrade tests.** Update the expected latest version in
   `cli/tests/integration/upgrade-command.test.ts` (search for the previous spec version).
 - **Rebuild.** Run `npm run build:spec` at the root, then `npm run build` in `cli/`.
+
+### 5a. Every release: the DR models are on the release versions (#2229)
+
+Release prep never edits versions by hand, so a model left on the previous release is only noticed after the
+release (as with #1597). Check both models now, with the versions written (step 4) and the build current:
+
+```bash
+(cd cli && npm run build)
+npx tsx scripts/release-versions.ts --cli <cli-version> [--spec <spec-version>] --remote
+```
+
+Read the `DR model` and `viewer model` rows. `DR model` is this repo's
+`documentation-robotics/model/manifest.yaml`; `viewer model` is the viewer repo's, read with `gh api`, so no
+sibling clone is needed. Each row names the manifest, the version it has and the one the release needs.
+
+**A model row that fails stops release prep.** Report it to the maintainer in those words (manifest, has, needs) and
+go no further until it passes:
+
+- **This repo's model** (`DR model` rows): bring it onto the release with the release's own build, since the dr
+  that writes the model stamps `cli_version` (only a landing does: `dr upgrade` leaves it alone when only the CLI
+  differs) and `dr upgrade` moves `spec_version`; the row's fix line says how. Commit the manifest with the rest of
+  the release. Never edit it by hand, and never invent a model change to stamp it: when the model has nothing real
+  to land, tell the maintainer, who decides.
+- **The viewer's model** (`viewer model` rows): it lives in another repository, so this command doesn't change
+  it. Tell the maintainer the viewer's model needs the same, as a PR in the viewer repo, and wait. If the row says
+  `(could not read)`, run `gh auth status` and try again before reporting it as behind.
 
 ### 6. Viewer pin
 
@@ -142,7 +172,8 @@ git add -A && git commit -m "release: CLI <cli-version>[ with spec <spec-version
 
 ### 9. Validate
 
-Run the `dr-release-preflight` agent with the target versions. It runs the version check, rebuilds
+Run the `dr-release-preflight` agent with the target versions. It runs the version check (which includes the two
+models' manifests, step 5a), rebuilds
 and checks that generated files are unchanged, runs the spec checks and the test suites, and returns
 a CLEARED or BLOCKED report. Fix what it reports, amend or add commits, and run it again until it
 reports CLEARED (or CLEARED (Linux not run), below).

@@ -66,7 +66,12 @@ git fetch -q origin && git log --oneline HEAD..origin/main   # main commits miss
 npx tsx scripts/release-versions.ts --cli <cli> [--spec <spec>] --remote
 ```
 
-Every row must be `ok`.
+Every row must be `ok`, the two model rows included (#2229): `DR model` is this repo's
+`documentation-robotics/model/manifest.yaml` and `viewer model` is the viewer repo's, read with `gh api`, each
+checked for `cli_version` (the CLI being released) and `spec_version` (the spec being released). A model row that
+fails is a failure of this phase: name the manifest, the version it has and the one it needs, as the row says.
+A `viewer model` row that says `(could not read)` is a failure too (say `gh api` could not read it); don't report it as
+behind. Never edit a manifest to make the row pass.
 
 - The `origin tag cli-v<cli>` row must say `free`.
 - The npm row must show an older published version.
@@ -209,16 +214,16 @@ Otherwise:
 
 **Status: CLEARED** | **Status: CLEARED (Linux not run)** | **Status: BLOCKED (<n> failures)**
 
-| Phase           | Result                      | Detail                                                  |
-| --------------- | --------------------------- | ------------------------------------------------------- |
-| Environment     | ok / FAIL                   | ...                                                     |
-| Versions        | ok / FAIL                   | ...                                                     |
-| Generated files | ok / FAIL                   | ...                                                     |
-| Spec checks     | ok / FAIL                   | ...                                                     |
-| Tests           | ok / FAIL                   | unit n/n, integration n/n, smoke n/n, compatibility n/n |
-| Linux           | ok / FAIL / not run         | npm test n/n at <commit>, bun <version>; or why not     |
-| Changelogs      | ok / FAIL / warn            | ...                                                     |
-| CI              | ok / pending / FAIL / no PR | ...                                                     |
+| Phase           | Result                      | Detail                                                    |
+| --------------- | --------------------------- | --------------------------------------------------------- |
+| Environment     | ok / FAIL                   | ...                                                       |
+| Versions        | ok / FAIL                   | locations, tags, npm, DR model and viewer model manifests |
+| Generated files | ok / FAIL                   | ...                                                       |
+| Spec checks     | ok / FAIL                   | ...                                                       |
+| Tests           | ok / FAIL                   | unit n/n, integration n/n, smoke n/n, compatibility n/n   |
+| Linux           | ok / FAIL / not run         | npm test n/n at <commit>, bun <version>; or why not       |
+| Changelogs      | ok / FAIL / warn            | ...                                                       |
+| CI              | ok / pending / FAIL / no PR | ...                                                       |
 
 ## Failures
 

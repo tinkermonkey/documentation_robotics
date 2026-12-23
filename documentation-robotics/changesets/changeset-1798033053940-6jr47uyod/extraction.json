@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798033053940-6jr47uyod",
+  "changesetName": "extract-e5c8104..72c3662",
+  "gitHead": "72c366226a512d0407a67a4797ccaa7a4cf4cf5f",
+  "since": "origin/main",
+  "base": "e5c81042865374612c2e8a844685084794c1bbd8",
+  "layers": null,
+  "writtenAt": "2026-12-23T13:37:35.766Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.reads-a-manifest-with-windows-line-endings",
+      "file": "scripts/release-model-currency.test.mjs",
+      "symbol": "reads a manifest with Windows line endings",
+      "name": "reads a manifest with Windows line endings",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-fix-never-sends-anyone-to-a-path-that-only-exists-in-this-repo-or-to-a-hand-edit",
+      "file": "scripts/release-model-currency.test.mjs",
+      "symbol": "the fix never sends anyone to a path that only exists in this repo, or to a hand edit",
+      "name": "the fix never sends anyone to a path that only exists in this repo, or to a hand edit",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "testing.testcasesketch.a-manifest-that-lacks-a-version-or-cant-be-read-fails-and-says-so::tests::application.applicationcomponent.release-model-currency",
+    "testing.testcasesketch.a-model-behind-the-release-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229::tests::application.applicationcomponent.release-model-currency",
+    "testing.testcasesketch.a-model-on-the-releases-versions-passes-both-rows-2229::tests::application.applicationcomponent.release-model-currency",
+    "testing.testcasesketch.a-plugin-json-change-beyond-its-version-a-new-file-or-a-file-that-isnt-json-counts-as-a-change-2285::tests::application.applicationcomponent.dr-model-check",
+    "testing.testcasesketch.a-pr-that-only-moves-the-plugins-version-is-not-applicable-even-on-a-drifted-base-2285::tests::application.applicationcomponent.dr-model-check",
+    "testing.testcasesketch.a-release-pr-with-the-plugin-bump-and-another-source-edit-still-wants-the-check-for-the-edit-2285::tests::application.applicationcomponent.dr-model-check",
+    "testing.testcasesketch.reads-a-manifest-with-windows-line-endings::tests::application.applicationfunction.manifest-versions",
+    "testing.testcasesketch.the-failure-says-how-to-clear-a-suggested-card-decide-it-run-again-record-the-run-that-reads-0-2285::tests::application.applicationcomponent.dr-model-check",
+    "testing.testcasesketch.the-fix-never-sends-anyone-to-a-path-that-only-exists-in-this-repo-or-to-a-hand-edit::tests::application.applicationcomponent.release-model-currency"
+  ],
+  "suggestedDeletes": []
+}
