@@ -1132,6 +1132,42 @@ testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-set
     created_at: 2026-12-15T13:08:01.982Z
     updated_at: 2026-12-15T13:08:01.982Z
     version: 1
+testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-flags-nothing-for-a-project-whose-worktrees-sit-70e92194:
+  id: 0fe761bf-6de4-40a4-83e4-d41704fb3ad3
+  path: testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-flags-nothing-for-a-project-whose-worktrees-sit-70e92194
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a farm entry inside another project's checkout (#2093) > flags nothing for a project whose worktrees sit inside its own folder, or for plain neighbours
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-farm-state.test.ts
+        symbol: a farm entry inside another project's checkout (#2093) > flags nothing for a project whose worktrees sit inside its own folder, or for plain neighbours
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:39:38.961Z
+    version: 1
+testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-is-flagged-on-the-projects-checkout-section-and-a2b416cd:
+  id: 5f721aab-8110-494a-b2be-368512dc1628
+  path: testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-is-flagged-on-the-projects-checkout-section-and-a2b416cd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a farm entry inside another project's checkout (#2093) > is flagged on the project's checkout section and in the farm listing, with the call that drops the entry
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-farm-state.test.ts
+        symbol: a farm entry inside another project's checkout (#2093) > is flagged on the project's checkout section and in the farm listing, with the call that drops the entry
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:39:38.961Z
+    version: 1
 testing.testcasesketch.a-form-of-against-sent-at-the-top-level-names-against-1965-changeset-adopt-source-references-says-ea95ebcd:
   id: 20b58027-c36b-4659-b6cf-eeacfe8ebcc1
   path: testing.testcasesketch.a-form-of-against-sent-at-the-top-level-names-against-1965-changeset-adopt-source-references-says-ea95ebcd
@@ -4912,6 +4948,78 @@ testing.testcasesketch.an-unreaped-zombie-linux-is-swept-from-the-viewer-registr
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.an-unregistered-repository-2093-flags-a-repository-that-sits-inside-another-projects-checkout:
+  id: 8edf8b3f-102d-413c-9b78-1cdabb60a2b9
+  path: testing.testcasesketch.an-unregistered-repository-2093-flags-a-repository-that-sits-inside-another-projects-checkout
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an unregistered repository (#2093) > flags a repository that sits inside another project's checkout
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-farm-state.test.ts
+        symbol: an unregistered repository (#2093) > flags a repository that sits inside another project's checkout
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:39:38.961Z
+    version: 1
+testing.testcasesketch.an-unregistered-repository-2093-gives-no-call-for-a-folder-that-is-no-git-repository:
+  id: 7c6145a6-4aaf-4f13-9079-489d0445c385
+  path: testing.testcasesketch.an-unregistered-repository-2093-gives-no-call-for-a-folder-that-is-no-git-repository
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an unregistered repository (#2093) > gives no call for a folder that is no git repository
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-farm-state.test.ts
+        symbol: an unregistered repository (#2093) > gives no call for a folder that is no git repository
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:39:38.961Z
+    version: 1
+testing.testcasesketch.an-unregistered-repository-2093-names-a-second-clone-the-way-review-open-does-and-says-which-e145b81b:
+  id: c7ae2955-77f7-410a-9bcf-429a1fcfc70e
+  path: testing.testcasesketch.an-unregistered-repository-2093-names-a-second-clone-the-way-review-open-does-and-says-which-e145b81b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an unregistered repository (#2093) > names a second clone the way review_open does, and says which project holds the folder's name (#2161)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-farm-state.test.ts
+        symbol: an unregistered repository (#2093) > names a second clone the way review_open does, and says which project holds the folder's name (#2161)
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:39:38.961Z
+    version: 1
+testing.testcasesketch.an-unregistered-repository-2093-says-it-is-not-registered-and-gives-the-call-that-registers-it-and-8d682b78:
+  id: 71f650f4-0aca-4828-a8a9-3eeca9fa7c60
+  path: testing.testcasesketch.an-unregistered-repository-2093-says-it-is-not-registered-and-gives-the-call-that-registers-it-and-8d682b78
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an unregistered repository (#2093) > says it is not registered and gives the call that registers it, and registers nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-farm-state.test.ts
+        symbol: an unregistered repository (#2093) > says it is not registered and gives the call that registers it, and registers nothing
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:39:38.961Z
     version: 1
 testing.testcasesketch.an-upgrade-that-drops-relationships-writes-one-staged-record-naming-each-one-what-retired-it-and-64448c0f:
   id: 5959806e-6a86-4fb0-8a00-38776a884d8c
@@ -34538,6 +34646,60 @@ testing.testcasesketch.dr-merge-model-as-gits-merge-driver-1937-takes-an-element
     created_at: 2026-12-15T20:20:02.598Z
     updated_at: 2026-12-15T20:20:02.598Z
     version: 1
+testing.testcasesketch.dr-project-status-answers-for-itself-2329-is-the-shared-processs-wording-only-for-a-session-that-is-68626e1e:
+  id: 14024b49-84bf-4ad4-a5a9-e8b477570d8f
+  path: testing.testcasesketch.dr-project-status-answers-for-itself-2329-is-the-shared-processs-wording-only-for-a-session-that-is-68626e1e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr project status answers for itself (#2329) > is the shared process's wording only for a session that is not a CLI run
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-farm-state.test.ts
+        symbol: dr project status answers for itself (#2329) > is the shared process's wording only for a session that is not a CLI run
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:39:38.961Z
+    version: 1
+testing.testcasesketch.dr-project-status-answers-for-itself-2329-never-starts-a-central-process-nothing-a-status-runs-eddc3cea:
+  id: 701f0822-2b60-4c20-9c4d-a9b91d1e087b
+  path: testing.testcasesketch.dr-project-status-answers-for-itself-2329-never-starts-a-central-process-nothing-a-status-runs-eddc3cea
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr project status answers for itself (#2329) > never starts a central process: nothing a status runs reaches the code that starts one"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-farm-state.test.ts
+        symbol: "dr project status answers for itself (#2329) > never starts a central process: nothing a status runs reaches the code that starts one"
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:39:38.961Z
+    version: 1
+testing.testcasesketch.dr-project-status-answers-for-itself-2329-says-the-commands-own-process-answered-that-it-started-no-52654306:
+  id: 5e8719c9-cc8d-40b2-85cf-8ade1133f7c2
+  path: testing.testcasesketch.dr-project-status-answers-for-itself-2329-says-the-commands-own-process-answered-that-it-started-no-52654306
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr project status answers for itself (#2329) > says the command's own process answered, that it started no central process, and how to stop one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-farm-state.test.ts
+        symbol: dr project status answers for itself (#2329) > says the command's own process answered, that it started no central process, and how to stop one
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-23T18:39:38.961Z
+    version: 1
 testing.testcasesketch.dr-project-status-detail-or-sections-with-list-is-refused-in-the-clis-own-words-and-the-compact-466063c6:
   id: e00f7bd5-fef7-4968-b682-45b198416a48
   path: testing.testcasesketch.dr-project-status-detail-or-sections-with-list-is-refused-in-the-clis-own-words-and-the-compact-466063c6
@@ -60894,6 +61056,24 @@ testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-t
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-7d7fb5f0:
+  id: 16df0b40-f399-4018-a9d5-0b452a3bb29e
+  path: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-7d7fb5f0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > on a branch that left its base after the drift began (#2379) > says when the base is a local branch behind its upstream, in the one sentence codebase_extract gives (#2546)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, large drift > on a branch that left its base after the drift began (#2379) > says when the base is a local branch behind its upstream, in the one sentence codebase_extract gives (#2546)"
+  metadata:
+    created_at: 2026-12-23T18:39:38.962Z
+    updated_at: 2026-12-23T18:39:38.962Z
+    version: 1
 testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-8901b927:
   id: 591581dc-6e46-4748-8c21-c99d5fe20b4a
   path: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-8901b927
@@ -60929,6 +61109,24 @@ testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-t
   metadata:
     created_at: 2026-12-23T15:47:20.926Z
     updated_at: 2026-12-23T15:47:20.926Z
+    version: 1
+testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-9b2e2dfd:
+  id: caf6bf00-532b-4427-8ac4-d369fb4ee4fc
+  path: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-9b2e2dfd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > says a landed plan's base is a local branch behind its upstream, in codebase_extract's words (#2546)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: "project_status > in a git repository > with drift > a session that says what it is for (task, #1301; the index and large drift, #1981) > fresh index, small drift > says a landed plan's base is a local branch behind its upstream, in codebase_extract's words (#2546)"
+  metadata:
+    created_at: 2026-12-23T18:39:38.962Z
+    updated_at: 2026-12-23T18:39:38.962Z
     version: 1
 testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-a84c50b0:
   id: 65c39b43-7ad2-4c4b-aded-8bed880a858f

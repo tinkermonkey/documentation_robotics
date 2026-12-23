@@ -16,6 +16,7 @@ import { STATUS_LISTS } from "../mcp/tools/project-status-collectors.js";
 import { COMPACT_MORE, COMPACT_MORE_CLI, projectStatusHandler, projectStatusTool, STATUS_SECTIONS, STATUS_TASKS } from "../mcp/tools/project-status.js";
 import type { ProjectStatusArgs } from "../mcp/tools/project-status.js";
 import { isJson } from "../utils/globals.js";
+import { setServingCli } from "../utils/serving-mode.js";
 import { CLI_COMMAND_OF_TOOL, NO_CLI_COMMAND, parseInteger, rootPathOf, runChangesetAnalysis, runChecked, withoutUndefined } from "./mcp-command.js";
 
 /** The options of `dr project status`, as commander hands them over. */
@@ -118,6 +119,8 @@ function collectStatusSections(value: string, previous: ProjectStatusArgs["secti
 /** `dr project status`. */
 export async function projectStatusCommand(options: ProjectStatusOptions = {}): Promise<void> {
   const json = options.json === true || isJson();
+  // This process answers for itself: the answer's server section says so rather than naming the shared process (#2329).
+  setServingCli();
   const args: ProjectStatusArgs = {
     rootPath: rootPathOf(options.model),
     task: options.task,

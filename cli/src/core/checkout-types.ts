@@ -128,6 +128,11 @@ export interface ProjectListEntry {
   missing?: true;
   /** With `missing`: the call that drops the project from the farm (`dr farm remove <name>`). */
   remove?: string;
+  /**
+   * Set when this entry's repository sits inside a checkout of another project (a worktree, usually): the entry may be
+   * a worktree or a clone registered as a project of its own (#2093). `remove` is the call that drops the entry.
+   */
+  nested?: { project: string; checkout: string; path: string; remove: string };
   checkouts: ProjectListCheckout[];
 }
 

@@ -1,0 +1,15 @@
+id: changeset-1798051614892-3z1q7whe2
+name: close-model-gaps-pr-2556
+description: |-
+  Close the model gaps a fresh review of PR #2556 found: descriptions that still describe the serving mode, farm entry and checkout section before this PR, and links the code has that the landed plan left out.
+
+  **In scope:** `data-model.objectschema.serving-info`, `project-list-entry`, `checkout-section`, `branch-drift`, `landed-on-branch`, `application.applicationfunction.serving-mode`; links from `set-serving-cli`, `base-ref-warning`, `held-within`, `preview-registration` and the new test sketches.
+
+  **Done when:** an agent reading these elements gets mode `cli`, `nested`, `register` and `sinceWarning` right.
+created: 2026-12-23T18:46:54.986Z
+modified: 2026-12-23T18:47:55.114Z
+status: committed
+baseSnapshot: v2:sha256:c7cc94ebd0ede5ea3868c0ad98234bc981a3f9ed0fc9a893273bd719c0241ae8
+origin:
+  kind: plan
+purpose: plan

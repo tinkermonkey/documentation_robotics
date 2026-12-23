@@ -1,0 +1,14 @@
+id: changeset-1798051126471-xj7fpclxz
+name: extract-72d5fee..a8942f1
+description: "Verification record for the project_status state-reads-as-it-is plan (#2546, #2093, #2329): what the build changed since origin/main."
+created: 2026-12-23T18:38:46.549Z
+modified: 2026-12-23T18:40:44.467Z
+status: recorded
+baseSnapshot: v2:sha256:59de741089f121c4bc48f1d2b9a4aadf756af34702df2fcd9908402ec1ee1ccf
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798049270941-zabbnel0l
+scope:
+  since: origin/main
+  codeCommit: a8942f1d8a88746775223745d619a44fcb07a883

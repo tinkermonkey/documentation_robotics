@@ -167,14 +167,22 @@ export function describeMcpServing(decision: McpServingDecision, version: string
  * The version it runs is `server.version` and the spec it bundles `spec.bundledSpec`, beside it in project_status.
  */
 export interface ServingInfo {
-  mode: "in-process" | "central";
+  mode: "in-process" | "central" | "cli";
   /** Why, and what changes it, in a sentence. */
   summary: string;
   /** In process: the package folder this binary runs from. */
   packageRoot?: string;
 }
 
-let serving: { inProcess: boolean; decision?: McpServingDecision } = { inProcess: false };
+let serving: { inProcess: boolean; decision?: McpServingDecision; cli?: true } = { inProcess: false };
+
+/**
+ * Records that this process is a `dr` command answering for itself (`dr project status`), not a session of the shared DR process (#2329):
+ * its pid and start time in the answer are the command's own, and it started no central process.
+ */
+export function setServingCli(): void {
+  serving = { inProcess: false, cli: true };
+}
 
 /** Records that this process serves one `dr mcp` client in process, with why. */
 export function setServingInProcess(decision: McpServingDecision): void {
@@ -212,6 +220,15 @@ export async function installedCliVersions(): Promise<string[]> {
 
 /** What answers a session here, for project_status's `server.serving`. */
 export function servingInfo(): ServingInfo {
+  if (serving.cli) {
+    return {
+      mode: "cli",
+      summary:
+        "Answered by this dr command in its own process: the pid and startedAt here are the command's, which ends when it returns. " +
+        "A status only reads: it started no central DR process and leaves none. Only review_open, viewer_link, dr mcp, dr visualize and dr serve start one; " +
+        "dr serve --status shows whether one runs and dr serve --stop ends it (every session's tabs and DrBot turns with it).",
+    };
+  }
   if (serving.inProcess && serving.decision) {
     return {
       mode: "in-process",
