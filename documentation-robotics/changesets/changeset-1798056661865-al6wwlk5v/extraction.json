@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798056661865-al6wwlk5v",
+  "changesetName": "extract-35fff05..560dbde",
+  "gitHead": "560dbde317016c854c8840a90d3e4ff01d4a340d",
+  "since": "origin/main",
+  "base": "35fff05a62a5ebdffdb2f70e403fad71bab5dc98",
+  "layers": null,
+  "writtenAt": "2026-12-23T20:12:23.118Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.server-instructions-leaves-an-extracts-intent-accept-links-and-accept-deletes-to-the-extract-skill-3bffed52",
+      "file": "cli/tests/unit/mcp/server-instructions.test.ts",
+      "symbol": "SERVER_INSTRUCTIONS > leaves an extract's intent, acceptLinks and acceptDeletes to the extract skill and tool, which say them (track B, #1154, #2559)",
+      "name": "SERVER_INSTRUCTIONS > leaves an extract's intent, acceptLinks and acceptDeletes to the extract skill and tool, which say them (track B, #1154, #2559)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.server-instructions-names-only-arguments-its-tools-take-so-every-call-it-spells-out-works-2559",
+      "file": "cli/tests/unit/mcp/server-instructions.test.ts",
+      "symbol": "SERVER_INSTRUCTIONS > names only arguments its tools take, so every call it spells out works (#2559)",
+      "name": "SERVER_INSTRUCTIONS > names only arguments its tools take, so every call it spells out works (#2559)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.server-instructions-reports-its-headroom-and-names-the-longest-sections-when-over-the-cap-2559",
+      "file": "cli/tests/unit/mcp/server-instructions.test.ts",
+      "symbol": "SERVER_INSTRUCTIONS > reports its headroom, and names the longest sections when over the cap (#2559)",
+      "name": "SERVER_INSTRUCTIONS > reports its headroom, and names the longest sections when over the cap (#2559)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.server-instructions-says-how-to-get-a-changeset-for-an-extract-that-stages-nothing-track-b-1154"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
