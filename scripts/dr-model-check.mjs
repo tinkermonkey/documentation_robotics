@@ -234,10 +234,10 @@ export function planCoveredFiles(cwd, ref, head, from, files, config = CONFIG) {
       )
     );
     const point = landingPoint(cwd, landing, ref);
-    const range = point ? filesOf(["diff", "--name-only", "--no-renames", `${point}^`, point]) : undefined;
+    const range = point ? filesOf(["-c", "core.quotePath=false", "diff", "--name-only", "--no-renames", `${point}^`, point]) : undefined;
     const candidates = [...wanted].filter((f) => !covered.has(f) && (named.has(f) || range?.has(f)));
     if (candidates.length === 0) continue;
-    const since = (commit) => (commit ? filesOf(["diff", "--name-only", "--no-renames", commit, head, "--", ...candidates]) : undefined);
+    const since = (commit) => (commit ? filesOf(["-c", "core.quotePath=false", "diff", "--name-only", "--no-renames", commit, head, "--", ...candidates]) : undefined);
     const reach = { named, range, sinceRead: since(codeCommit), sinceLanding: since(point) };
     const verifies = /^verifies:[ \t]*["']?([^"'\n]+?)["']?[ \t]*$/m.exec(meta)?.[1];
     const plan = (verifies && nameAt(`${dir}/${verifies}/metadata.yaml`)) ?? verifies ?? nameAt(metadataPath);
@@ -261,7 +261,7 @@ export function measureDrift(cwd, ref, head = ref, config = CONFIG) {
   if (!gitOk(cwd, ["cat-file", "-e", `${baseline.commit}^{commit}`])) {
     throw new Error(`the reconciled commit ${baseline.commit.slice(0, 7)} is not in this clone (shallow? fetch full history)`);
   }
-  const changed = lines(git(cwd, ["diff", "--name-only", "--no-renames", baseline.commit, head, "--", ...config.SOURCE_PATHS]));
+  const changed = lines(git(cwd, ["-c", "core.quotePath=false", "diff", "--name-only", "--no-renames", baseline.commit, head, "--", ...config.SOURCE_PATHS]));
   let coveredFiles = new Map();
   let reconciled = () => false;
   try {

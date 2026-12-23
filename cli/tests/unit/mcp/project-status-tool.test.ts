@@ -1101,6 +1101,8 @@ describe("project_status", () => {
       await writeFile(join(rootPath, "src", "plain.ts"), "export const plain = 1;\n");
       git(rootPath, "add", "-A");
       git(rootPath, "commit", "-q", "-m", "two new files");
+      await writeFile(join(rootPath, "src", "sketched.ts"), "export const sketched = 2;\n");
+      git(rootPath, "commit", "-q", "-am", "only the file the changeset will stage");
 
       const before = await status(rootPath);
       expect(before.codeDrift.unreferenced.files).toBe(2);
@@ -1122,6 +1124,8 @@ describe("project_status", () => {
       clearModelCache();
 
       const during = await status(rootPath);
+      // The commit count stays on the committed model too: staging an element for a file doesn't take its commit out
+      expect(during.codeDrift.commitsSince).toBe(before.codeDrift.commitsSince);
       expect(during.codeDrift.unreferenced.files).toBe(1);
       expect(during.codeDrift.unreferenced.referencedByActiveChangeset).toEqual({ changeset: "sketch-it", files: 1 });
       expect((await page(rootPath, "unreferencedFiles")).items.map((f: any) => f.file)).toEqual(["src/plain.ts"]);

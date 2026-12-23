@@ -1898,6 +1898,8 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
   const counted = new Set<string>([
     ...matched.map((entry) => entry.file),
     ...(unreferenced?.all ?? []).filter((entry) => entry.source && !entry.cbmignored && !verified.has(entry.file)).map((entry) => entry.file),
+    // A file only the active changeset references is still drift: the count stays on the committed model (#2524).
+    ...stagedOnly.filter((entry) => !verified.has(entry.file)).map((entry) => entry.file),
   ]);
   const allCommits = parseDriftLog(countResult.stdout);
   const reconciledFor = reconciledThrough(reached, await commitsThrough(ctx.git, repo.top, from, reached));
