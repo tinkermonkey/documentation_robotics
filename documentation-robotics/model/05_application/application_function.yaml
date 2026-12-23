@@ -22107,6 +22107,23 @@ application.applicationfunction.milestone-scope:
     created_at: 2026-11-28T13:32:18.000Z
     updated_at: 2026-11-28T13:32:18.000Z
     version: 1
+application.applicationfunction.missing-build-outputs:
+  id: b94efad6-6760-49f1-a717-53108f2d83d9
+  path: application.applicationfunction.missing-build-outputs
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: missingBuildOutputs
+  description: "The build's closing check: which files of src/generated (the registry, layer and node types, relationship index, compiled validators, index and spec fingerprint) the build did not write, as relative paths. The build scripts end with it so a step that stopped early (an unzip prompt, a failed generator that still exited 0) fails the build with a message naming what is missing, instead of leaving a tree whose tests refuse to run as a STALE BUILD."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/scripts/check-build-outputs.js
+        symbol: missingBuildOutputs
+  metadata:
+    created_at: 2026-12-23T20:04:50.370Z
+    updated_at: 2026-12-23T20:04:50.370Z
+    version: 1
 application.applicationfunction.missing-index-step:
   id: 5adb4eed-7790-4176-9fac-8971ca775b76
   path: application.applicationfunction.missing-index-step
