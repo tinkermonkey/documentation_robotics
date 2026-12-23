@@ -448,6 +448,60 @@ testing.testcasesketch.a-bootstrap-codebase-extract-staged-is-stamped-on-every-l
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-is-a-name-only-match-not-a8e68869:
+  id: 0f346818-fa70-42b6-90ae-3ae378cffe67
+  path: testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-is-a-name-only-match-not-a8e68869
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call from another file onto a function declared inside a function (#2478) > is a name-only match, not an unmodelled call, when the callee is declared inside a function
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-collisions.test.ts
+        symbol: a call from another file onto a function declared inside a function (#2478) > is a name-only match, not an unmodelled call, when the callee is declared inside a function
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-is-listed-as-an-unmodelled-4333df37:
+  id: fab0af2c-ba4b-42a8-b83d-f593920c8f2a
+  path: testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-is-listed-as-an-unmodelled-4333df37
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call from another file onto a function declared inside a function (#2478) > is listed as an unmodelled call when the callee is a plain function (what the index says)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-collisions.test.ts
+        symbol: a call from another file onto a function declared inside a function (#2478) > is listed as an unmodelled call when the callee is a plain function (what the index says)
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-still-counts-a-call-from-c1928d97:
+  id: 04161e8d-07b2-4f8d-a3ce-8b9c2bd2211c
+  path: testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-still-counts-a-call-from-c1928d97
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call from another file onto a function declared inside a function (#2478) > still counts a call from the nested function's own file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-collisions.test.ts
+        symbol: a call from another file onto a function declared inside a function (#2478) > still counts a call from the nested function's own file
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
 testing.testcasesketch.a-call-the-index-resolved-into-another-language-1642-suggests-nothing-for-a-type-script-call-that-10eb164b:
   id: 3975a828-e550-451d-ae1b-2eae97ac5781
   path: testing.testcasesketch.a-call-the-index-resolved-into-another-language-1642-suggests-nothing-for-a-type-script-call-that-10eb164b
@@ -537,6 +591,42 @@ testing.testcasesketch.a-call-through-the-tool-surface-an-error-result-carries-t
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.a-call-through-the-tool-surface-changeset-activate-with-id-activates-the-changeset-and-says-which-d4530877:
+  id: e8533c0f-ca35-48e9-b2fe-686b6b8a1dba
+  path: testing.testcasesketch.a-call-through-the-tool-surface-changeset-activate-with-id-activates-the-changeset-and-says-which-d4530877
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call through the tool surface > changeset_activate with id activates the changeset, and says which argument it read (#2171)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: a call through the tool surface > changeset_activate with id activates the changeset, and says which argument it read (#2171)
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.a-call-through-the-tool-surface-changeset-adopt-source-references-with-from-says-it-read-it-as-78b063fb:
+  id: 68cfe2c5-243b-4e6b-bc1c-43c8ab0d133c
+  path: testing.testcasesketch.a-call-through-the-tool-surface-changeset-adopt-source-references-with-from-says-it-read-it-as-78b063fb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call through the tool surface > changeset_adopt_source_references with from says it read it as against (#2297)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: a call through the tool surface > changeset_adopt_source_references with from says it read it as against (#2297)
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
     version: 1
 testing.testcasesketch.a-call-through-the-tool-surface-changeset-commit-preview-with-name-reads-it-as-changeset:
   id: fb757ae7-e76e-416f-a029-0c1fe2ced3e0
@@ -2014,6 +2104,60 @@ testing.testcasesketch.a-pr-touching-no-model-relevant-path-is-not-applicable:
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-names-the-tool-bbaf9a00:
+  id: 7ec42148-1df0-4a6e-af03-9b1f5c9f8104
+  path: testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-names-the-tool-bbaf9a00
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a process that does not answer the replayed initialize says whether it is busy (#2397) > names the tool call the process is still running
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/stdio-bridge-handover.test.ts
+        symbol: a process that does not answer the replayed initialize says whether it is busy (#2397) > names the tool call the process is still running
+  metadata:
+    created_at: 2026-12-23T14:57:16.580Z
+    updated_at: 2026-12-23T14:57:16.580Z
+    version: 1
+testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-says-it-is-busy-5253acf9:
+  id: e527ddb2-41a9-4d2e-8e66-ae4f1320e334
+  path: testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-says-it-is-busy-5253acf9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a process that does not answer the replayed initialize says whether it is busy (#2397) > says it is busy or hung when it does not answer /health either
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/stdio-bridge-handover.test.ts
+        symbol: a process that does not answer the replayed initialize says whether it is busy (#2397) > says it is busy or hung when it does not answer /health either
+  metadata:
+    created_at: 2026-12-23T14:57:16.580Z
+    updated_at: 2026-12-23T14:57:16.580Z
+    version: 1
+testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-says-it-is-not-f5485525:
+  id: 1238a161-838d-48b9-836b-048418acfe7c
+  path: testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-says-it-is-not-f5485525
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a process that does not answer the replayed initialize says whether it is busy (#2397) > says it is not busy when it answers /health with no call running
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/stdio-bridge-handover.test.ts
+        symbol: a process that does not answer the replayed initialize says whether it is busy (#2397) > says it is not busy when it answers /health with no call running
+  metadata:
+    created_at: 2026-12-23T14:57:16.580Z
+    updated_at: 2026-12-23T14:57:16.580Z
     version: 1
 testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-the-base-does-not-count:
   id: 15918c74-d46e-40c0-8c63-c7738f8bfb7d
@@ -5219,6 +5363,150 @@ testing.testcasesketch.apply-call-paths-1464-moves-a-missing-link-whose-ends-the
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.apply-call-paths-to-a-module-element-2479-asks-for-a-path-to-any-symbol-of-the-file-only-after-the-147d04c9:
+  id: 6378cfc3-79af-44f7-8669-a8521f7d71de
+  path: testing.testcasesketch.apply-call-paths-to-a-module-element-2479-asks-for-a-path-to-any-symbol-of-the-file-only-after-the-147d04c9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: applyCallPaths to a module element (#2479) > asks for a path to any symbol of the file only after the symbol itself has none, and not for a file's own symbols
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: applyCallPaths to a module element (#2479) > asks for a path to any symbol of the file only after the symbol itself has none, and not for a file's own symbols
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.apply-call-paths-to-a-module-element-2479-finds-the-other-element-that-names-a-method-reached-by-caacf723:
+  id: 3134e053-6f58-4349-972e-6d09ab0eb903
+  path: testing.testcasesketch.apply-call-paths-to-a-module-element-2479-finds-the-other-element-that-names-a-method-reached-by-caacf723
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: applyCallPaths to a module element (#2479) > finds the other element that names a method reached by its simple name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: applyCallPaths to a module element (#2479) > finds the other element that names a method reached by its simple name
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.apply-call-paths-to-a-module-element-2479-keeps-a-path-to-the-targets-own-symbol-a-plain-call-path:
+  id: 96f37758-c907-4ebd-9e5d-fd03d6c82895
+  path: testing.testcasesketch.apply-call-paths-to-a-module-element-2479-keeps-a-path-to-the-targets-own-symbol-a-plain-call-path
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: applyCallPaths to a module element (#2479) > keeps a path to the target's own symbol a plain call path
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: applyCallPaths to a module element (#2479) > keeps a path to the target's own symbol a plain call path
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.apply-call-paths-to-a-module-element-2479-keeps-what-the-first-search-found-when-the-search-for-the-2cb7ce5d:
+  id: bfba9ea1-a161-4cf7-b4d7-262af4a4d3da
+  path: testing.testcasesketch.apply-call-paths-to-a-module-element-2479-keeps-what-the-first-search-found-when-the-search-for-the-2cb7ce5d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: applyCallPaths to a module element (#2479) > keeps what the first search found when the search for the rest of the file fails, and says so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: applyCallPaths to a module element (#2479) > keeps what the first search found when the search for the rest of the file fails, and says so
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.apply-call-paths-to-a-module-element-2479-lists-a-link-whose-caller-reaches-another-export-of-the-1afe2d7f:
+  id: f407ffa3-8794-42c1-b368-233008a11a78
+  path: testing.testcasesketch.apply-call-paths-to-a-module-element-2479-lists-a-link-whose-caller-reaches-another-export-of-the-1afe2d7f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: applyCallPaths to a module element (#2479) > lists a link whose caller reaches another export of the target's file under callPathsToCheck, not as missing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: applyCallPaths to a module element (#2479) > lists a link whose caller reaches another export of the target's file under callPathsToCheck, not as missing
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.apply-call-paths-to-a-module-element-2479-looks-past-the-named-symbol-only-for-a-depends-on-any-80f960fd:
+  id: f51ebf48-0ee9-4f9a-891a-42f19b815b0f
+  path: testing.testcasesketch.apply-call-paths-to-a-module-element-2479-looks-past-the-named-symbol-only-for-a-depends-on-any-80f960fd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "applyCallPaths to a module element (#2479) > looks past the named symbol only for a depends-on: any other link stays missing (#2485 review)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: "applyCallPaths to a module element (#2479) > looks past the named symbol only for a depends-on: any other link stays missing (#2485 review)"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.apply-call-paths-to-a-module-element-2479-names-the-other-element-that-names-the-symbol-reached-6b3d4dc4:
+  id: ad64f1e1-62cb-459d-907b-af3334470880
+  path: testing.testcasesketch.apply-call-paths-to-a-module-element-2479-names-the-other-element-that-names-the-symbol-reached-6b3d4dc4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: applyCallPaths to a module element (#2479) > names the other element that names the symbol reached, since the call may be its link
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: applyCallPaths to a module element (#2479) > names the other element that names the symbol reached, since the call may be its link
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.apply-call-paths-to-a-module-element-2479-treats-an-element-sourced-to-a-whole-file-with-no-symbol-27142988:
+  id: ccab714f-ac98-4f40-92f3-da034dc82b75
+  path: testing.testcasesketch.apply-call-paths-to-a-module-element-2479-treats-an-element-sourced-to-a-whole-file-with-no-symbol-27142988
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "applyCallPaths to a module element (#2479) > treats an element sourced to a whole file, with no symbol, as the module: any symbol of the file is a path to check"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: "applyCallPaths to a module element (#2479) > treats an element sourced to a whole file, with no symbol, as the module: any symbol of the file is a path to check"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
 testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-a-call-that-sends-from-or-changes-is-read-as-b6818113:
   id: ade2e8da-3b2f-4b79-9e9a-84f2f0f646d8
   path: testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-a-call-that-sends-from-or-changes-is-read-as-b6818113
@@ -5272,6 +5560,24 @@ testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-cha
   metadata:
     created_at: 2026-12-23T14:54:53.295Z
     updated_at: 2026-12-23T14:54:53.295Z
+    version: 1
+testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-verify-takes-a-call-without-against-8c6faa93:
+  id: bd4bb9ec-a3a4-4dbc-99dd-796b3176faa6
+  path: testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-verify-takes-a-call-without-against-8c6faa93
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "argument errors name the argument and its shapes (#1928) > changeset_verify takes a call without against (it defaults to the plan's only as-built record, #2297), and its schema names the default"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
+        symbol: "argument errors name the argument and its shapes (#1928) > changeset_verify takes a call without against (it defaults to the plan's only as-built record, #2297), and its schema names the default"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
     version: 1
 testing.testcasesketch.argument-errors-name-the-argument-and-its-shapes-1928-changeset-verify-with-an-against-of-the-wrong-494d5dc4:
   id: d29fadcc-6603-4a68-94c9-07456980dd66
@@ -9613,6 +9919,24 @@ testing.testcasesketch.changeset-adopt-unplanned-2064-with-confirm-stages-the-el
     created_at: 2026-12-21T18:58:38.408Z
     updated_at: 2026-12-21T18:58:38.408Z
     version: 1
+testing.testcasesketch.changeset-adopt-unplanned-2064-with-no-against-takes-from-the-plans-only-as-built-record-and-says-fed10737:
+  id: fd0b7ffb-dc7b-4a61-ab2f-1e9d4164f925
+  path: testing.testcasesketch.changeset-adopt-unplanned-2064-with-no-against-takes-from-the-plans-only-as-built-record-and-says-fed10737
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_unplanned (#2064) > with no against takes from the plan's only as-built record, and says so (#2297)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: changeset_adopt_unplanned (#2064) > with no against takes from the plan's only as-built record, and says so (#2297)
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
 testing.testcasesketch.changeset-brief-after-the-base-changes-under-the-plan-dogfood-bug-6-counts-staged-adds-the-base-46c5a9e9:
   id: c2efaed5-615d-42b6-8bff-1727dbc9480c
   path: testing.testcasesketch.changeset-brief-after-the-base-changes-under-the-plan-dogfood-bug-6-counts-staged-adds-the-base-46c5a9e9
@@ -9684,6 +10008,78 @@ testing.testcasesketch.changeset-brief-answers-a-peer-pattern-gap-with-an-accept
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.changeset-brief-compact-counts-test-sketches-2494-count-test-sketch-connections-leaves-the-lines-15a2de30:
+  id: c411571b-b004-46c5-b9de-be9a2f23b0ce
+  path: testing.testcasesketch.changeset-brief-compact-counts-test-sketches-2494-count-test-sketch-connections-leaves-the-lines-15a2de30
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief compact counts test sketches (#2494) > countTestSketchConnections leaves the lines alone up to the examples, and never counts a staged one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-test-sketch-counts.test.ts
+        symbol: changeset_brief compact counts test sketches (#2494) > countTestSketchConnections leaves the lines alone up to the examples, and never counts a staged one
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-brief-compact-counts-test-sketches-2494-detail-full-still-lists-them-all:
+  id: 9613eb68-c728-4d4d-8cec-aa3010c3b626
+  path: testing.testcasesketch.changeset-brief-compact-counts-test-sketches-2494-detail-full-still-lists-them-all
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_brief compact counts test sketches (#2494) > detail: full still lists them all"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-test-sketch-counts.test.ts
+        symbol: "changeset_brief compact counts test sketches (#2494) > detail: full still lists them all"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-brief-compact-counts-test-sketches-2494-lists-a-few-of-an-updated-elements-test-sketches-07476e49:
+  id: 5cd204f7-cb93-43ee-834c-e423d4acae3e
+  path: testing.testcasesketch.changeset-brief-compact-counts-test-sketches-2494-lists-a-few-of-an-updated-elements-test-sketches-07476e49
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief compact counts test sketches (#2494) > lists a few of an updated element's test sketches and counts them all, in a small answer
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-test-sketch-counts.test.ts
+        symbol: changeset_brief compact counts test sketches (#2494) > lists a few of an updated element's test sketches and counts them all, in a small answer
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-brief-compact-counts-test-sketches-2494-sections-changes-lists-every-connection-of-the-64308922:
+  id: 32c2cd4a-1446-4e8c-9327-7316423ebf11
+  path: testing.testcasesketch.changeset-brief-compact-counts-test-sketches-2494-sections-changes-lists-every-connection-of-the-64308922
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_brief compact counts test sketches (#2494) > sections: changes lists every connection of the element, for the call that lists the rest"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-test-sketch-counts.test.ts
+        symbol: "changeset_brief compact counts test sketches (#2494) > sections: changes lists every connection of the element, for the call that lists the rest"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
     version: 1
 testing.testcasesketch.changeset-brief-compact-d2-defaults-to-a-compact-summary-with-connections-as-ids:
   id: a61620c4-4fd8-450c-a483-941d1c5b9768
@@ -11739,6 +12135,24 @@ testing.testcasesketch.changeset-commit-of-a-plans-verification-record-refuses-i
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.changeset-commit-of-an-as-built-changeset-while-a-plan-is-staged-does-not-warn-when-the-as-built-411831de:
+  id: f6a350dd-c020-4b64-914e-91ed769fb320
+  path: testing.testcasesketch.changeset-commit-of-an-as-built-changeset-while-a-plan-is-staged-does-not-warn-when-the-as-built-411831de
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_commit of an as-built changeset while a plan is staged > does not warn when the as-built changeset is a reconcile: it has no plan to land first (#2452)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-tool.test.ts
+        symbol: "changeset_commit of an as-built changeset while a plan is staged > does not warn when the as-built changeset is a reconcile: it has no plan to land first (#2452)"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
 testing.testcasesketch.changeset-commit-of-an-as-built-changeset-while-a-plan-is-staged-does-not-warn-when-the-plan-itself-5ac6a3bc:
   id: c544e7fb-83f7-4651-9ff1-af3b2bf6f871
   path: testing.testcasesketch.changeset-commit-of-an-as-built-changeset-while-a-plan-is-staged-does-not-warn-when-the-plan-itself-5ac6a3bc
@@ -12477,6 +12891,42 @@ testing.testcasesketch.changeset-commits-refusal-hands-the-user-the-link-when-th
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.changeset-create-and-sibling-plans-counts-a-siblings-plan-without-listing-it-or-warning-when-f229a0fb:
+  id: 71bd1ab7-d69f-4064-b377-dd0f84c502aa
+  path: testing.testcasesketch.changeset-create-and-sibling-plans-counts-a-siblings-plan-without-listing-it-or-warning-when-f229a0fb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_create and sibling plans > counts a sibling's plan without listing it or warning when nothing matches (#2435)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans.test.ts
+        symbol: changeset_create and sibling plans > counts a sibling's plan without listing it or warning when nothing matches (#2435)
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-create-and-sibling-plans-warns-without-refusing-when-another-checkout-has-a-plan-for-the-e59f5173:
+  id: 5c215ed8-8fc5-41d0-add0-d281dd3fc2c5
+  path: testing.testcasesketch.changeset-create-and-sibling-plans-warns-without-refusing-when-another-checkout-has-a-plan-for-the-e59f5173
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_create and sibling plans > warns, without refusing, when another checkout has a plan for the same issue or a similar name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans.test.ts
+        symbol: changeset_create and sibling plans > warns, without refusing, when another checkout has a plan for the same issue or a similar name
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
 testing.testcasesketch.changeset-create-description-tells-the-agent-to-create-without-asking-and-no-longer-says-changesets-0eef7f92:
   id: 0eaf22a3-f3a6-4113-89d0-00cf015460a3
   path: testing.testcasesketch.changeset-create-description-tells-the-agent-to-create-without-asking-and-no-longer-says-changesets-0eef7f92
@@ -12692,6 +13142,96 @@ testing.testcasesketch.changeset-history-across-commits-moves-the-history-out-of
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.changeset-impact-compact-counts-test-sketches-2494-detail-full-lists-them-all-a-page-at-a-time-as-7a7b1c67:
+  id: a3344f90-3734-47c3-8416-cf7d53a76a26
+  path: testing.testcasesketch.changeset-impact-compact-counts-test-sketches-2494-detail-full-lists-them-all-a-page-at-a-time-as-7a7b1c67
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_impact compact counts test sketches (#2494) > detail: full lists them all, a page at a time, as before"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-test-sketch-counts.test.ts
+        symbol: "changeset_impact compact counts test sketches (#2494) > detail: full lists them all, a page at a time, as before"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-impact-compact-counts-test-sketches-2494-layers-testing-lists-every-reached-test-sketch-3d999bdf:
+  id: b9086ded-673e-4740-8fae-1ec2e5363357
+  path: testing.testcasesketch.changeset-impact-compact-counts-test-sketches-2494-layers-testing-lists-every-reached-test-sketch-3d999bdf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_impact compact counts test sketches (#2494) > layers: [testing] lists every reached test sketch, and the counts stay whole"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-test-sketch-counts.test.ts
+        symbol: "changeset_impact compact counts test sketches (#2494) > layers: [testing] lists every reached test sketch, and the counts stay whole"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-impact-compact-counts-test-sketches-2494-lists-a-few-reached-test-sketches-and-counts-1dcd06f1:
+  id: 191e99c8-f9c7-47f6-b153-b715d9209c5b
+  path: testing.testcasesketch.changeset-impact-compact-counts-test-sketches-2494-lists-a-few-reached-test-sketches-and-counts-1dcd06f1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_impact compact counts test sketches (#2494) > lists a few reached test sketches and counts them all, in a small answer
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-test-sketch-counts.test.ts
+        symbol: changeset_impact compact counts test sketches (#2494) > lists a few reached test sketches and counts them all, in a small answer
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-impact-compact-counts-test-sketches-2494-pages-the-listed-elements-so-no-test-sketch-7ab2cc78:
+  id: b74d381c-3b51-4b95-9ae6-42b32c67e8f7
+  path: testing.testcasesketch.changeset-impact-compact-counts-test-sketches-2494-pages-the-listed-elements-so-no-test-sketch-7ab2cc78
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_impact compact counts test sketches (#2494) > pages the listed elements, so no test sketch counted is also skipped
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-test-sketch-counts.test.ts
+        symbol: changeset_impact compact counts test sketches (#2494) > pages the listed elements, so no test sketch counted is also skipped
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-impact-compact-counts-test-sketches-2494-refuses-a-layer-name-that-is-not-one-rather-than-69821fce:
+  id: 1c063156-8dee-409a-8c4a-456211bc0e16
+  path: testing.testcasesketch.changeset-impact-compact-counts-test-sketches-2494-refuses-a-layer-name-that-is-not-one-rather-than-69821fce
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_impact compact counts test sketches (#2494) > refuses a layer name that is not one, rather than listing nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-test-sketch-counts.test.ts
+        symbol: changeset_impact compact counts test sketches (#2494) > refuses a layer name that is not one, rather than listing nothing
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
     version: 1
 testing.testcasesketch.changeset-impact-focus-and-hubs-keeps-todays-output-for-a-small-model-no-hubs-no-from:
   id: 3cad990a-c6f6-4bcd-bbd5-cb20ad93a18c
@@ -13845,6 +14385,150 @@ testing.testcasesketch.changeset-verify-against-the-code-stands-alone-and-the-co
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-counts-and-groups-what-198c5d3f:
+  id: 6bf62015-bcef-4f5f-a1bd-bf3a016a462e
+  path: testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-counts-and-groups-what-198c5d3f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify against the code, when most elements can't be checked (#2458) > counts and groups what couldn't be checked by reason, files once per group, and names the call that lists them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-evidence-compact.test.ts
+        symbol: changeset_verify against the code, when most elements can't be checked (#2458) > counts and groups what couldn't be checked by reason, files once per group, and names the call that lists them
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-gives-the-whole-report-991930a4:
+  id: ea0ddcda-d761-4e1d-ba80-be3d22301410
+  path: testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-gives-the-whole-report-991930a4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify against the code, when most elements can't be checked (#2458) > gives the whole report with detail: full alone"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-evidence-compact.test.ts
+        symbol: "changeset_verify against the code, when most elements can't be checked (#2458) > gives the whole report with detail: full alone"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-groups-the-links-it-5c503473:
+  id: 38555711-b234-44fa-a096-7fb2baba9880
+  path: testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-groups-the-links-it-5c503473
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify against the code, when most elements can't be checked (#2458) > groups the links it couldn't look up by reason, not one by one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-evidence-compact.test.ts
+        symbol: changeset_verify against the code, when most elements can't be checked (#2458) > groups the links it couldn't look up by reason, not one by one
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-is-far-past-the-budget-as-95b68acb:
+  id: 64182491-76fb-4fc4-9c15-7e1390d85b81
+  path: testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-is-far-past-the-budget-as-95b68acb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify against the code, when most elements can't be checked (#2458) > is far past the budget as the whole report, and inside it by default
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-evidence-compact.test.ts
+        symbol: changeset_verify against the code, when most elements can't be checked (#2458) > is far past the budget as the whole report, and inside it by default
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-keeps-a-test-sketchs-f21f329c:
+  id: 30668ef9-791f-48f5-afa6-af0cd976ab3c
+  path: testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-keeps-a-test-sketchs-f21f329c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify against the code, when most elements can't be checked (#2458) > keeps a test sketch's rename candidates, and its links, in their own groups
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-evidence-compact.test.ts
+        symbol: changeset_verify against the code, when most elements can't be checked (#2458) > keeps a test sketch's rename candidates, and its links, in their own groups
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-lists-the-not-checked-in-3023ddd9:
+  id: 1a0eda22-a794-48d5-9e6f-ddcb86905637
+  path: testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-lists-the-not-checked-in-3023ddd9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify against the code, when most elements can't be checked (#2458) > lists the not-checked in full behind sections, a page each, and whole with detail: full"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-evidence-compact.test.ts
+        symbol: "changeset_verify against the code, when most elements can't be checked (#2458) > lists the not-checked in full behind sections, a page each, and whole with detail: full"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-narrows-by-ids-and-layers-2beabc54:
+  id: 1c52168a-8f8b-4dcd-9afb-eef8757969d0
+  path: testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-narrows-by-ids-and-layers-2beabc54
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify against the code, when most elements can't be checked (#2458) > narrows by ids and layers, the counts too, with the whole plan's beside them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-evidence-compact.test.ts
+        symbol: changeset_verify against the code, when most elements can't be checked (#2458) > narrows by ids and layers, the counts too, with the whole plan's beside them
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-takes-every-section-it-be621c0c:
+  id: 5d69d3cc-5a5f-4095-ab95-8a313455bbb1
+  path: testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-takes-every-section-it-be621c0c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify against the code, when most elements can't be checked (#2458) > takes every section it lists
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-evidence-compact.test.ts
+        symbol: changeset_verify against the code, when most elements can't be checked (#2458) > takes every section it lists
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
 testing.testcasesketch.changeset-verify-and-changeset-adopt-source-references-argument-names-1158-accepts-the-older-names-7af98589:
   id: 6596c515-832d-4c59-aa35-c73e8000fe5c
   path: testing.testcasesketch.changeset-verify-and-changeset-adopt-source-references-argument-names-1158-accepts-the-older-names-7af98589
@@ -14997,6 +15681,24 @@ testing.testcasesketch.changeset-verify-pairs-a-parameterized-route-however-the-
     created_at: 2026-12-21T15:59:29.754Z
     updated_at: 2026-12-21T15:59:29.754Z
     version: 1
+testing.testcasesketch.changeset-verify-pairs-a-parameterized-route-however-the-plan-spells-it-2274-against-the-code-the-378c2ca8:
+  id: fc8cb650-118e-4093-a973-b1d404beccf1
+  path: testing.testcasesketch.changeset-verify-pairs-a-parameterized-route-however-the-plan-spells-it-2274-against-the-code-the-378c2ca8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify pairs a parameterized route however the plan spells it (#2274) > against the code, the answer is the compact form by default, sections on request, and the report with detail: full (#2458, #2163)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/matcher-pairing.test.ts
+        symbol: "changeset_verify pairs a parameterized route however the plan spells it (#2274) > against the code, the answer is the compact form by default, sections on request, and the report with detail: full (#2458, #2163)"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
 testing.testcasesketch.changeset-verify-pairs-a-parameterized-route-however-the-plan-spells-it-2274-against-the-code-the-b2d95d8d:
   id: 77f66809-9d96-475c-acde-22b84dd48910
   path: testing.testcasesketch.changeset-verify-pairs-a-parameterized-route-however-the-plan-spells-it-2274-against-the-code-the-b2d95d8d
@@ -15393,6 +16095,168 @@ testing.testcasesketch.changeset-verify-review-fixes-pr-1057-risk-5-planned-upda
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.changeset-verify-sections-and-limit-with-detail-full-2163-refuses-a-section-of-the-other-form-ed46a824:
+  id: 8b6353f6-5870-4402-97ca-bc8141b66d88
+  path: testing.testcasesketch.changeset-verify-sections-and-limit-with-detail-full-2163-refuses-a-section-of-the-other-form-ed46a824
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify sections and limit with detail: full (#2163) > refuses a section of the other form, naming the sections this form takes"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
+        symbol: "changeset_verify sections and limit with detail: full (#2163) > refuses a section of the other form, naming the sections this form takes"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-verify-sections-and-limit-with-detail-full-2163-returns-only-the-sections-named-whole-1e8c9084:
+  id: fa0e9b2a-28f9-4bb9-a0fd-98d9b062e3a5
+  path: testing.testcasesketch.changeset-verify-sections-and-limit-with-detail-full-2163-returns-only-the-sections-named-whole-1e8c9084
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify sections and limit with detail: full (#2163) > returns only the sections named, whole, when detail: full comes with them: limit and offset are not applied"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
+        symbol: "changeset_verify sections and limit with detail: full (#2163) > returns only the sections named, whole, when detail: full comes with them: limit and offset are not applied"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-verify-sections-that-changeset-brief-has-2163-refuses-summary-and-unwired-naming-what-a26dabed:
+  id: 425e9d69-c23b-4c5b-8768-624c54110efa
+  path: testing.testcasesketch.changeset-verify-sections-that-changeset-brief-has-2163-refuses-summary-and-unwired-naming-what-a26dabed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify sections that changeset_brief has (#2163) > refuses summary and unwired naming what changeset_verify takes and where the thing they ask for is
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
+        symbol: changeset_verify sections that changeset_brief has (#2163) > refuses summary and unwired naming what changeset_verify takes and where the thing they ask for is
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-verify-sections-that-changeset-brief-has-2163-takes-every-section-of-the-as-built-report-b11ad9e3:
+  id: a13910c6-608d-496f-a0bd-aaeb1ab075c1
+  path: testing.testcasesketch.changeset-verify-sections-that-changeset-brief-has-2163-takes-every-section-of-the-as-built-report-b11ad9e3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify sections that changeset_brief has (#2163) > takes every section of the as-built report and of the code evidence
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
+        symbol: changeset_verify sections that changeset_brief has (#2163) > takes every section of the as-built report and of the code evidence
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-verify-sections-with-detail-full-2163-gives-the-sections-asked-for-and-not-the-whole-55a377e1:
+  id: 2b0c6a34-7c8e-43eb-9cd5-d3b5fb4552ec
+  path: testing.testcasesketch.changeset-verify-sections-with-detail-full-2163-gives-the-sections-asked-for-and-not-the-whole-55a377e1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify sections with detail: full (#2163) > gives the sections asked for and not the whole report, whatever detail says"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify-sections.test.ts
+        symbol: "changeset_verify sections with detail: full (#2163) > gives the sections asked for and not the whole report, whatever detail says"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-verify-sections-with-detail-full-2163-gives-those-sections-whole-limit-and-offset-are-not-f495a155:
+  id: fcec9a2f-62a7-4ab8-9b6c-3db904d0cdbf
+  path: testing.testcasesketch.changeset-verify-sections-with-detail-full-2163-gives-those-sections-whole-limit-and-offset-are-not-f495a155
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify sections with detail: full (#2163) > gives those sections whole: limit and offset are not applied, and nothing is left for a next page"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify-sections.test.ts
+        symbol: "changeset_verify sections with detail: full (#2163) > gives those sections whole: limit and offset are not applied, and nothing is left for a next page"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-verify-sections-with-detail-full-2163-pages-a-section-by-limit-and-offset-without-detail:
+  id: 340204c9-cb16-4791-b165-78cbca5ee1c1
+  path: testing.testcasesketch.changeset-verify-sections-with-detail-full-2163-pages-a-section-by-limit-and-offset-without-detail
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify sections with detail: full (#2163) > pages a section by limit and offset without detail"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify-sections.test.ts
+        symbol: "changeset_verify sections with detail: full (#2163) > pages a section by limit and offset without detail"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-verify-sections-with-detail-full-2163-pages-suggested-to-check-deletions-too-a-long-list-9418ebac:
+  id: 1046be86-f70f-457b-a6e5-008c05d4f8e6
+  path: testing.testcasesketch.changeset-verify-sections-with-detail-full-2163-pages-suggested-to-check-deletions-too-a-long-list-9418ebac
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify sections with detail: full (#2163) > pages suggestedToCheck.deletions too: a long list of suggested deletions is cut at the limit, its total kept"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify-sections.test.ts
+        symbol: "changeset_verify sections with detail: full (#2163) > pages suggestedToCheck.deletions too: a long list of suggested deletions is cut at the limit, its total kept"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-verify-sections-with-detail-full-2163-without-sections-detail-full-is-still-the-whole-7c34afc3:
+  id: 46cfc5e4-a360-42e7-b4d7-51899f08b341
+  path: testing.testcasesketch.changeset-verify-sections-with-detail-full-2163-without-sections-detail-full-is-still-the-whole-7c34afc3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify sections with detail: full (#2163) > without sections, detail: full is still the whole report"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify-sections.test.ts
+        symbol: "changeset_verify sections with detail: full (#2163) > without sections, detail: full is still the whole report"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
 testing.testcasesketch.changeset-verify-sees-a-build-committed-outside-mcp-after-the-server-cached-the-model:
   id: 51452871-dd24-4a4c-82f9-6a7c4caed27e
   path: testing.testcasesketch.changeset-verify-sees-a-build-committed-outside-mcp-after-the-server-cached-the-model
@@ -15428,6 +16292,78 @@ testing.testcasesketch.changeset-verify-sized-pages-1350-holds-fewer-entries-per
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.changeset-verify-with-no-against-2297-refuses-naming-the-records-when-the-plan-has-several:
+  id: ef802507-3ca3-4e0a-a382-2fe2edcde2a0
+  path: testing.testcasesketch.changeset-verify-with-no-against-2297-refuses-naming-the-records-when-the-plan-has-several
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify with no against (#2297) > refuses naming the records when the plan has several
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
+        symbol: changeset_verify with no against (#2297) > refuses naming the records when the plan has several
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-verify-with-no-against-2297-uses-the-plans-only-staged-as-built-record-and-says-so:
+  id: e0f0ce22-07c5-4dd2-99b5-276ee2ff6ad2
+  path: testing.testcasesketch.changeset-verify-with-no-against-2297-uses-the-plans-only-staged-as-built-record-and-says-so
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify with no against (#2297) > uses the plan's only staged as-built record and says so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
+        symbol: changeset_verify with no against (#2297) > uses the plan's only staged as-built record and says so
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-verify-with-no-against-2297-with-no-as-built-record-says-how-to-make-one:
+  id: 0f351742-fc79-4e7e-99f9-092414a42129
+  path: testing.testcasesketch.changeset-verify-with-no-against-2297-with-no-as-built-record-says-how-to-make-one
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify with no against (#2297) > with no as-built record, says how to make one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
+        symbol: changeset_verify with no against (#2297) > with no as-built record, says how to make one
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-verify-with-no-against-2297-with-the-as-built-record-active-and-no-plan-named-compares-it-b9290145:
+  id: 30bf1947-da42-4aeb-9111-834876bca96c
+  path: testing.testcasesketch.changeset-verify-with-no-against-2297-with-the-as-built-record-active-and-no-plan-named-compares-it-b9290145
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify with no against (#2297) > with the as-built record active and no plan named, compares it with the plan it verifies
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
+        symbol: changeset_verify with no against (#2297) > with the as-built record active and no plan named, compares it with the plan it verifies
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
     version: 1
 testing.testcasesketch.changesets-updated-broadcast-broadcasts-when-the-base-model-changes-under-a-staged-changeset-whose-458546ef:
   id: 4b688771-b942-4ec5-b757-63d3ce63287e
@@ -18504,6 +19440,24 @@ testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant
     created_at: 2026-12-13T16:29:19.096Z
     updated_at: 2026-12-13T16:29:19.096Z
     version: 1
+testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-declares-confirm-in-the-tools-input-9b5be868:
+  id: 8da9b5d1-b557-4e25-8a28-4101ab3c2616
+  path: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-declares-confirm-in-the-tools-input-9b5be868
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract decide applies only what the agent meant (#2027) > declares confirm in the tool's input schema, as a boolean like preview (#2230)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
+        symbol: codebase_extract decide applies only what the agent meant (#2027) > declares confirm in the tool's input schema, as a boolean like preview (#2230)
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
 testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-does-not-hold-an-item-for-symbols-59023d61:
   id: 1c69f1aa-f718-46f7-b764-7e5a09b83788
   path: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-does-not-hold-an-item-for-symbols-59023d61
@@ -20808,6 +21762,24 @@ testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-layers-filter-tha
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-paging-read-that-names-the-changeset-and-gives-an-intent-15138aba:
+  id: bd6ea061-3e8c-4b45-a5bb-d2a76af15648
+  path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-paging-read-that-names-the-changeset-and-gives-an-intent-15138aba
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract round-2 fixes (wave 3) > a paging read that names the changeset and gives an intent makes it, with the run's purpose and the cards kept (#2493)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: codebase_extract round-2 fixes (wave 3) > a paging read that names the changeset and gives an intent makes it, with the run's purpose and the cards kept (#2493)
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
 testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-read-that-finds-cards-and-no-changeset-says-the-next-step-64d4bb06:
   id: d696f4d2-d6ec-4c45-98f8-8d2c417d6499
   path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-read-that-finds-cards-and-no-changeset-says-the-next-step-64d4bb06
@@ -21528,6 +22500,24 @@ testing.testcasesketch.codebase-extract-shared-helpers-and-relationship-rules-re
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.codebase-extract-since-a-decide-that-accepts-a-none-suggestion-covers-the-cards-in-view-2502-takes-0df342fa:
+  id: 46579296-c32e-4cbf-accc-c690cfec86b3
+  path: testing.testcasesketch.codebase-extract-since-a-decide-that-accepts-a-none-suggestion-covers-the-cards-in-view-2502-takes-0df342fa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract since: a decide that accepts a none suggestion covers the cards in view (#2502) > takes the changed test card, counts the untouched ones apart, and is not held as beyond the view"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
+        symbol: "codebase_extract since: a decide that accepts a none suggestion covers the cards in view (#2502) > takes the changed test card, counts the untouched ones apart, and is not held as beyond the view"
+  metadata:
+    created_at: 2026-12-23T14:57:16.580Z
+    updated_at: 2026-12-23T14:57:16.580Z
+    version: 1
 testing.testcasesketch.codebase-extract-since-detect-changes-1084-a-run-that-staged-nothing-keeps-the-lists-it-held-so-2ba4c81e:
   id: aaafd010-86f4-49ab-a752-419749c16e37
   path: testing.testcasesketch.codebase-extract-since-detect-changes-1084-a-run-that-staged-nothing-keeps-the-lists-it-held-so-2ba4c81e
@@ -21798,6 +22788,24 @@ testing.testcasesketch.codebase-extract-since-detect-changes-1084-reports-how-ch
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.codebase-extract-since-detect-changes-1084-resumable-a-long-detect-changes-runs-in-the-background-026d900d:
+  id: b2493936-360f-47b6-a94a-d8d16319fb21
+  path: testing.testcasesketch.codebase-extract-since-detect-changes-1084-resumable-a-long-detect-changes-runs-in-the-background-026d900d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract since: detect_changes (#1084) > resumable: a long detect_changes runs in the background and is cached (#1976) > a run that outlasts its budget after detect_changes says the result is kept, and the same call reads it from the cache (#2397)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract since: detect_changes (#1084) > resumable: a long detect_changes runs in the background and is cached (#1976) > a run that outlasts its budget after detect_changes says the result is kept, and the same call reads it from the cache (#2397)"
+  metadata:
+    created_at: 2026-12-23T14:57:16.580Z
+    updated_at: 2026-12-23T14:57:16.580Z
+    version: 1
 testing.testcasesketch.codebase-extract-since-detect-changes-1084-resumable-a-long-detect-changes-runs-in-the-background-21d7e96f:
   id: 9206ebb5-171d-4dc0-a71d-b87070302742
   path: testing.testcasesketch.codebase-extract-since-detect-changes-1084-resumable-a-long-detect-changes-runs-in-the-background-21d7e96f
@@ -21995,6 +23003,42 @@ testing.testcasesketch.codebase-extract-since-the-ranges-pile-a-preview-of-a-rej
   metadata:
     created_at: 2026-12-16T14:30:46.881Z
     updated_at: 2026-12-16T14:30:46.881Z
+    version: 1
+testing.testcasesketch.codebase-extract-since-the-ranges-pile-counts-the-cards-not-the-groups-they-fold-into-when-helpers-dbf9cddc:
+  id: f9e96876-1d30-48b3-82f6-2a86e4299cd7
+  path: testing.testcasesketch.codebase-extract-since-the-ranges-pile-counts-the-cards-not-the-groups-they-fold-into-when-helpers-dbf9cddc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract since: the range's pile > counts the cards, not the groups they fold into, when helpers of a modelled element changed (#2160)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
+        symbol: "codebase_extract since: the range's pile > counts the cards, not the groups they fold into, when helpers of a modelled element changed (#2160)"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.codebase-extract-since-the-ranges-pile-counts-the-members-of-a-group-the-answer-listed-as-shown-a-cc0d5087:
+  id: 8f37c2d5-edad-4ca3-a720-3d5cfc5adfab
+  path: testing.testcasesketch.codebase-extract-since-the-ranges-pile-counts-the-members-of-a-group-the-answer-listed-as-shown-a-cc0d5087
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract since: the range's pile > counts the members of a group the answer listed as shown: a where item over them needs no confirm (#2230)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
+        symbol: "codebase_extract since: the range's pile > counts the members of a group the answer listed as shown: a where item over them needs no confirm (#2230)"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
     version: 1
 testing.testcasesketch.codebase-extract-since-the-ranges-pile-lists-every-card-when-the-ranges-changed-lines-could-not-be-90ccdaf1:
   id: 8a9297d5-6926-4325-aa4e-dfe573b075a5
@@ -25019,6 +26063,24 @@ testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2
   metadata:
     created_at: 2026-12-23T11:47:11.240Z
     updated_at: 2026-12-23T11:47:11.240Z
+    version: 1
+testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-over-a-busy-range-answers-7a2304cc:
+  id: de4f931e-a85d-48da-bd30-1bd058c39ad4
+  path: testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-over-a-busy-range-answers-7a2304cc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "compact answers stay within their size budget (#2235, #2370, #2406) > a decide over a busy range answers with what it decided and counts, not the store, call and route candidate lists again (#2497)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: "compact answers stay within their size budget (#2235, #2370, #2406) > a decide over a busy range answers with what it decided and counts, not the store, call and route candidate lists again (#2497)"
+  metadata:
+    created_at: 2026-12-23T14:57:16.580Z
+    updated_at: 2026-12-23T14:57:16.580Z
     version: 1
 testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-since-run-with-cards-open-counts-and-e3fc1315:
   id: 24240850-9e34-4384-b32d-f89a357c03f6
@@ -29657,6 +30719,24 @@ testing.testcasesketch.describe-checkout-1998-names-the-main-worktree-by-its-rea
   metadata:
     created_at: 2026-12-13T21:01:11.993Z
     updated_at: 2026-12-13T21:01:11.993Z
+    version: 1
+testing.testcasesketch.describe-shape-says-what-an-argument-takes-in-a-few-words:
+  id: 37772738-ab00-498f-ba32-d9a15102815a
+  path: testing.testcasesketch.describe-shape-says-what-an-argument-takes-in-a-few-words
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: describeShape > says what an argument takes in a few words
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: describeShape > says what an argument takes in a few words
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
     version: 1
 testing.testcasesketch.diff-bundles-compares-attributes-treating-a-missing-required-flag-as-false:
   id: 9ff9df40-fce5-4b7e-9d73-fdfd9817277e
@@ -40690,6 +41770,42 @@ testing.testcasesketch.find-api-client-candidates-uses-the-only-description-when
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.find-call-path-to-any-symbol-of-a-file-2479-finds-nothing-when-no-call-reaches-the-file-and-nothing-d6fd7aa1:
+  id: e80ee32c-eb16-40c3-b0af-27e29b69b9a5
+  path: testing.testcasesketch.find-call-path-to-any-symbol-of-a-file-2479-finds-nothing-when-no-call-reaches-the-file-and-nothing-d6fd7aa1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: findCallPath to any symbol of a file (#2479) > finds nothing when no call reaches the file, and nothing from the file's own symbols
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-path.test.ts
+        symbol: findCallPath to any symbol of a file (#2479) > finds nothing when no call reaches the file, and nothing from the file's own symbols
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.find-call-path-to-any-symbol-of-a-file-2479-reaches-the-file-through-another-of-its-symbols-which-e8b7f55a:
+  id: 88f902a7-114e-4f3c-86ca-07014ce12a62
+  path: testing.testcasesketch.find-call-path-to-any-symbol-of-a-file-2479-reaches-the-file-through-another-of-its-symbols-which-e8b7f55a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: findCallPath to any symbol of a file (#2479) > reaches the file through another of its symbols, which the symbol-only search can't
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-path.test.ts
+        symbol: findCallPath to any symbol of a file (#2479) > reaches the file through another of its symbols, which the symbol-only search can't
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
 testing.testcasesketch.find-content-folders-counts-a-one-word-literal-only-on-a-line-that-does-something-with-paths:
   id: 82b89d83-e8e8-4e35-9e4b-76f4ebb06ac4
   path: testing.testcasesketch.find-content-folders-counts-a-one-word-literal-only-on-a-line-that-does-something-with-paths
@@ -47450,6 +48566,24 @@ testing.testcasesketch.match-planned-elements-planned-js-ts-test-sketches-2245-p
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+testing.testcasesketch.match-sibling-plans-matches-the-same-name-a-similar-name-a-shared-issue-and-a-similar-intent-and-2023631c:
+  id: 06354a8e-f8f1-4c10-9740-16b72f19777f
+  path: testing.testcasesketch.match-sibling-plans-matches-the-same-name-a-similar-name-a-shared-issue-and-a-similar-intent-and-2023631c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: matchSiblingPlans > matches the same name, a similar name, a shared issue and a similar intent, and not unrelated plans
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans.test.ts
+        symbol: matchSiblingPlans > matches the same name, a similar name, a shared issue and a similar intent, and not unrelated plans
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
 testing.testcasesketch.mcnemar-is-exact-and-two-sided:
   id: 1a0a3446-49ae-4280-aea6-0bf6ea743b95
   path: testing.testcasesketch.mcnemar-is-exact-and-two-sided
@@ -51085,6 +52219,24 @@ testing.testcasesketch.model-save-layer-writes-in-id-order-2286-writes-elements-
     created_at: 2026-12-15T17:55:02.937Z
     updated_at: 2026-12-15T17:55:02.937Z
     version: 1
+testing.testcasesketch.model-search-answers-stay-in-their-size-budget-2320-a-compact-page-of-50-results-is-under-20-kb-36cc7685:
+  id: 913ed81c-7255-443f-a361-078ea2e23148
+  path: testing.testcasesketch.model-search-answers-stay-in-their-size-budget-2320-a-compact-page-of-50-results-is-under-20-kb-36cc7685
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_search answers stay in their size budget (#2320) > a compact page of 50 results is under 20 KB, with descriptions cut to a sentence
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: model_search answers stay in their size budget (#2320) > a compact page of 50 results is under 20 KB, with descriptions cut to a sentence
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
 testing.testcasesketch.model-search-base-true-2164-searches-the-committed-model-finds-the-deleted-element-not-the-added-fce3f6a0:
   id: e3f2e237-4af9-4e7c-9d54-8d46042412ae
   path: testing.testcasesketch.model-search-base-true-2164-searches-the-committed-model-finds-the-deleted-element-not-the-added-fce3f6a0
@@ -51102,6 +52254,150 @@ testing.testcasesketch.model-search-base-true-2164-searches-the-committed-model-
   metadata:
     created_at: 2026-12-23T14:01:24.510Z
     updated_at: 2026-12-23T14:01:24.510Z
+    version: 1
+testing.testcasesketch.model-search-by-source-file-names-the-location-that-matched-2316-shows-the-secondary-location-with-b4e9dd32:
+  id: 78e232ac-36fc-4128-a98e-2c1b138ea125
+  path: testing.testcasesketch.model-search-by-source-file-names-the-location-that-matched-2316-shows-the-secondary-location-with-b4e9dd32
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_search by source file names the location that matched (#2316) > shows the secondary location, with its symbol, and lists primary matches first
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: model_search by source file names the location that matched (#2316) > shows the secondary location, with its symbol, and lists primary matches first
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.model-search-match-any-matches-whole-words-2438-a-camel-case-name-is-also-found-whole-by-the-word-96d49196:
+  id: 3ce05bb1-9d0e-46c4-a24a-4e43eea6594e
+  path: testing.testcasesketch.model-search-match-any-matches-whole-words-2438-a-camel-case-name-is-also-found-whole-by-the-word-96d49196
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_search match: any matches whole words (#2438) > a camelCase name is also found whole, by the word it is written as"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: "model_search match: any matches whole words (#2438) > a camelCase name is also found whole, by the word it is written as"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.model-search-match-any-matches-whole-words-2438-any-with-several-words-counts-a-word-only-where-it-c0db3e5e:
+  id: 73b3402e-1313-4aa0-b7b1-24cc5822c9dd
+  path: testing.testcasesketch.model-search-match-any-matches-whole-words-2438-any-with-several-words-counts-a-word-only-where-it-c0db3e5e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_search match: any matches whole words (#2438) > any with several words counts a word only where it is whole, and ranks more words first"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: "model_search match: any matches whole words (#2438) > any with several words counts a word only where it is whole, and ranks more words first"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.model-search-match-any-matches-whole-words-2438-finds-pin-pin-popover-and-pin-count-not-mapping-or-41c7d167:
+  id: 1b84817d-048f-493d-a7b5-ceb126095333
+  path: testing.testcasesketch.model-search-match-any-matches-whole-words-2438-finds-pin-pin-popover-and-pin-count-not-mapping-or-41c7d167
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_search match: any matches whole words (#2438) > finds pin, PinPopover and pin-count, not mapping or spinner"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: "model_search match: any matches whole words (#2438) > finds pin, PinPopover and pin-count, not mapping or spinner"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.model-search-match-any-matches-whole-words-2438-has-whole-word-bounds-a-word-by-the-ends-or-a-0e3f5967:
+  id: 3b3630f7-9ac8-40e1-b171-ababd4f9d48a
+  path: testing.testcasesketch.model-search-match-any-matches-whole-words-2438-has-whole-word-bounds-a-word-by-the-ends-or-a-0e3f5967
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_search match: any matches whole words (#2438) > hasWholeWord bounds a word by the ends or a character that is not a letter or digit"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: "model_search match: any matches whole words (#2438) > hasWholeWord bounds a word by the ends or a character that is not a letter or digit"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.model-search-match-any-matches-whole-words-2438-match-substring-finds-a-word-inside-other-words-as-35434f26:
+  id: cb3406a4-8c94-46f8-8017-e9c586270ef4
+  path: testing.testcasesketch.model-search-match-any-matches-whole-words-2438-match-substring-finds-a-word-inside-other-words-as-35434f26
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_search match: any matches whole words (#2438) > match: substring finds a word inside other words, as any did"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: "model_search match: any matches whole words (#2438) > match: substring finds a word inside other words, as any did"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.model-search-match-any-matches-whole-words-2438-phrase-and-all-match-as-before:
+  id: 689dac0a-0e74-4b67-bc4d-189f3bf69715
+  path: testing.testcasesketch.model-search-match-any-matches-whole-words-2438-phrase-and-all-match-as-before
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_search match: any matches whole words (#2438) > phrase and all match as before"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: "model_search match: any matches whole words (#2438) > phrase and all match as before"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.model-search-match-any-matches-whole-words-2438-says-when-whole-words-found-nothing-and-the-f521e73d:
+  id: a807ec84-1ca0-4590-9ced-7daa24162257
+  path: testing.testcasesketch.model-search-match-any-matches-whole-words-2438-says-when-whole-words-found-nothing-and-the-f521e73d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_search match: any matches whole words (#2438) > says when whole words found nothing and the substring would"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: "model_search match: any matches whole words (#2438) > says when whole words found nothing and the substring would"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
     version: 1
 testing.testcasesketch.model-search-separators-fold-and-what-the-query-starts-is-first-1988-finds-project-status-elements-96080995:
   id: 0d64c764-f00d-4372-a932-962fdd8ec760
@@ -51193,6 +52489,60 @@ testing.testcasesketch.model-search-source-file-is-a-file-a-folder-or-a-glob-201
     created_at: 2026-12-13T17:33:44.120Z
     updated_at: 2026-12-13T17:33:44.120Z
     version: 1
+testing.testcasesketch.model-show-answers-stay-in-their-size-budget-2320-the-compact-card-of-a-hub-is-under-3-kb-and-the-19b75733:
+  id: f2e4dc02-b7c1-4032-848d-e54331995652
+  path: testing.testcasesketch.model-show-answers-stay-in-their-size-budget-2320-the-compact-card-of-a-hub-is-under-3-kb-and-the-19b75733
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show answers stay in their size budget (#2320) > the compact card of a hub is under 3 KB, and the sections answer under 6 KB with its whole description
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: model_show answers stay in their size budget (#2320) > the compact card of a hub is under 3 KB, and the sections answer under 6 KB with its whole description
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.model-show-answers-stay-in-their-size-budget-2320-the-element-read-whole-lists-at-most-id-f4076cde:
+  id: 2e524aeb-c748-4804-90e4-d26e591f090e
+  path: testing.testcasesketch.model-show-answers-stay-in-their-size-budget-2320-the-element-read-whole-lists-at-most-id-f4076cde
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show answers stay in their size budget (#2320) > the element read whole lists at most ID_CONNECTIONS per predicate and direction
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: model_show answers stay in their size budget (#2320) > the element read whole lists at most ID_CONNECTIONS per predicate and direction
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.model-show-answers-stay-in-their-size-budget-2320-with-max-connections-the-whole-element-of-a-hub-ea5967ca:
+  id: 31b653b4-e990-4a04-8867-b0dad25854ed
+  path: testing.testcasesketch.model-show-answers-stay-in-their-size-budget-2320-with-max-connections-the-whole-element-of-a-hub-ea5967ca
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show answers stay in their size budget (#2320) > with maxConnections the whole element of a hub is under 12 KB
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: model_show answers stay in their size budget (#2320) > with maxConnections the whole element of a hub is under 12 KB
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
 testing.testcasesketch.model-show-base-true-2164-shows-an-element-the-plan-deletes-whole-with-its-relationships-and-no-18087c4e:
   id: ef617589-3b49-4615-a236-1d14f172d020
   path: testing.testcasesketch.model-show-base-true-2164-shows-an-element-the-plan-deletes-whole-with-its-relationships-and-no-18087c4e
@@ -51228,6 +52578,150 @@ testing.testcasesketch.model-show-ids-several-elements-in-one-call-1395-id-with-
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.model-show-max-connections-at-every-detail-level-2332-caps-the-relationships-of-detail-full-per-8cbbbae4:
+  id: 77f71562-2ffd-4de9-88da-dadaa5c6f99f
+  path: testing.testcasesketch.model-show-max-connections-at-every-detail-level-2332-caps-the-relationships-of-detail-full-per-8cbbbae4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_show: maxConnections at every detail level (#2332) > caps the relationships of detail: full per predicate and direction, and counts the rest"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: "model_show: maxConnections at every detail level (#2332) > caps the relationships of detail: full per predicate and direction, and counts the rest"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.model-show-max-connections-at-every-detail-level-2332-caps-the-relationships-section-and-each-1db6cccc:
+  id: a0490afc-fcec-4398-a690-ba786ecb084c
+  path: testing.testcasesketch.model-show-max-connections-at-every-detail-level-2332-caps-the-relationships-section-and-each-1db6cccc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_show: maxConnections at every detail level (#2332) > caps the relationships section and each element of an ids read the same way"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: "model_show: maxConnections at every detail level (#2332) > caps the relationships section and each element of an ids read the same way"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.model-show-max-connections-at-every-detail-level-2332-lists-the-staged-ones-first-so-a-cap-never-8505e30b:
+  id: 6fa6a7f3-6e42-4498-a9d5-438e98b4b882
+  path: testing.testcasesketch.model-show-max-connections-at-every-detail-level-2332-lists-the-staged-ones-first-so-a-cap-never-8505e30b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_show: maxConnections at every detail level (#2332) > lists the staged ones first, so a cap never hides what a plan changes"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: "model_show: maxConnections at every detail level (#2332) > lists the staged ones first, so a cap never hides what a plan changes"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.model-show-max-connections-at-every-detail-level-2332-max-connections-0-lists-none-and-counts-all:
+  id: 7f86653c-ad47-4e5a-b846-a6cdae105e62
+  path: testing.testcasesketch.model-show-max-connections-at-every-detail-level-2332-max-connections-0-lists-none-and-counts-all
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_show: maxConnections at every detail level (#2332) > maxConnections: 0 lists none and counts all"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: "model_show: maxConnections at every detail level (#2332) > maxConnections: 0 lists none and counts all"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.model-show-sections-2320-reads-a-whole-description-without-the-relationships-in-a-small-answer:
+  id: 2b2e507f-72ef-4c3b-b5ee-00be6cf9c5fe
+  path: testing.testcasesketch.model-show-sections-2320-reads-a-whole-description-without-the-relationships-in-a-small-answer
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_show: sections (#2320) > reads a whole description without the relationships, in a small answer"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: "model_show: sections (#2320) > reads a whole description without the relationships, in a small answer"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.model-show-sections-2320-refuses-a-section-it-does-not-take-naming-the-ones-it-does:
+  id: a6d5f1d1-d13e-415e-a8e2-aaed11801c1a
+  path: testing.testcasesketch.model-show-sections-2320-refuses-a-section-it-does-not-take-naming-the-ones-it-does
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_show: sections (#2320) > refuses a section it does not take, naming the ones it does"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: "model_show: sections (#2320) > refuses a section it does not take, naming the ones it does"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.model-show-sections-2320-returns-each-part-named-and-only-those:
+  id: 02c70937-fdc5-4b45-b9ee-07f27cec15bf
+  path: testing.testcasesketch.model-show-sections-2320-returns-each-part-named-and-only-those
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_show: sections (#2320) > returns each part named, and only those"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: "model_show: sections (#2320) > returns each part named, and only those"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.model-show-sections-2320-with-ids-one-entry-per-element-ten-a-page-with-ids-not-in-the-model-listed:
+  id: 046f221e-96b2-4de1-a0f1-4621f346e81a
+  path: testing.testcasesketch.model-show-sections-2320-with-ids-one-entry-per-element-ten-a-page-with-ids-not-in-the-model-listed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_show: sections (#2320) > with ids, one entry per element, ten a page, with ids not in the model listed"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-reads-size-budget.test.ts
+        symbol: "model_show: sections (#2320) > with ids, one entry per element, ten a page, with ids not in the model listed"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
     version: 1
 testing.testcasesketch.model-stats-and-model-validate-over-the-same-view-1214-agree-that-a-changesets-relationships-e0810e81:
   id: 93de41bb-4390-4d9f-8203-118280b50999
@@ -52614,6 +54108,528 @@ testing.testcasesketch.model-writes-keep-files-whose-data-is-unchanged-1246-writ
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-counts-a-landing-only-when-it-is-not-72636ea3:
+  id: 7ce54031-7c8d-4812-9662-64606e46cb83
+  path: testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-counts-a-landing-only-when-it-is-not-72636ea3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2024: a plan that landed is listed as landed, not warned about > counts a landing only when it is not older than the plan, and never a discard"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "#2024: a plan that landed is listed as landed, not warned about > counts a landing only when it is not older than the plan, and never a discard"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-does-not-call-a-plan-landed-because-b043d3b2:
+  id: e5e1027c-f35d-41d5-8e5f-5316a76b944c
+  path: testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-does-not-call-a-plan-landed-because-b043d3b2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2024: a plan that landed is listed as landed, not warned about > does not call a plan landed because a branch holding it merged, when the plan is staged in the base itself"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "#2024: a plan that landed is listed as landed, not warned about > does not call a plan landed because a branch holding it merged, when the plan is staged in the base itself"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-does-not-raise-the-warning-for-a-2ccaae6a:
+  id: 51bbad99-c019-4f5e-aa88-e1612900c324
+  path: testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-does-not-raise-the-warning-for-a-2ccaae6a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2024: a plan that landed is listed as landed, not warned about > does not raise the warning for a landed plan that matches by name, and still does for one that did not land"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "#2024: a plan that landed is listed as landed, not warned about > does not raise the warning for a landed plan that matches by name, and still does for one that did not land"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-lists-a-plan-whose-branch-is-merged-30ff3241:
+  id: 19a155e8-0b6c-4a50-a715-888519099774
+  path: testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-lists-a-plan-whose-branch-is-merged-30ff3241
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2024: a plan that landed is listed as landed, not warned about > lists a plan whose branch is merged into the base as landed, and not one whose branch only trails the base"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "#2024: a plan that landed is listed as landed, not warned about > lists a plan whose branch is merged into the base as landed, and not one whose branch only trails the base"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-lists-a-plan-whose-landing-is-on-the-9ba384ec:
+  id: 77c2cc63-e3d2-410c-93fc-88807b0f9da9
+  path: testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-lists-a-plan-whose-landing-is-on-the-9ba384ec
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2024: a plan that landed is listed as landed, not warned about > lists a plan whose landing is on the base branch as landed, with the landing named, and raises no warning"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "#2024: a plan that landed is listed as landed, not warned about > lists a plan whose landing is on the base branch as landed, with the landing named, and raises no warning"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-reads-the-landing-records-of-the-a963754c:
+  id: e8576a08-72c4-4beb-8147-e5f9ff6df12f
+  path: testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-reads-the-landing-records-of-the-a963754c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2024: a plan that landed is listed as landed, not warned about > reads the landing records of the checkout that holds the plan and of the one asking"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "#2024: a plan that landed is listed as landed, not warned about > reads the landing records of the checkout that holds the plan and of the one asking"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-shows-landed-on-project-statuss-9d981298:
+  id: 51f06c5d-4e00-424d-a95d-56ad3b385160
+  path: testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-shows-landed-on-project-statuss-9d981298
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2024: a plan that landed is listed as landed, not warned about > shows landed on project_status's siblingPlans too"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "#2024: a plan that landed is listed as landed, not warned about > shows landed on project_status's siblingPlans too"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-skips-a-landed-plan-in-match-sibling-678c3b54:
+  id: bdd5895d-4df7-4033-8a54-62daefb76344
+  path: testing.testcasesketch.n-2024-a-plan-that-landed-is-listed-as-landed-not-warned-about-skips-a-landed-plan-in-match-sibling-678c3b54
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2024: a plan that landed is listed as landed, not warned about > skips a landed plan in matchSiblingPlans even when its name is the same"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "#2024: a plan that landed is listed as landed, not warned about > skips a landed plan in matchSiblingPlans even when its name is the same"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-does-not-call-a-checkout-881af670:
+  id: 8f850bb5-286b-4063-ae7a-b223ad39be64
+  path: testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-does-not-call-a-checkout-881af670
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2026: a checkout that is gone or empty is one note with how to clear it > does not call a checkout empty when it also holds a changeset that is no longer staged"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts
+        symbol: "#2026: a checkout that is gone or empty is one note with how to clear it > does not call a checkout empty when it also holds a changeset that is no longer staged"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-keeps-the-plans-of-a-2ba6bb05:
+  id: 3568f507-9f52-4217-b24e-1c993bc0ffc6
+  path: testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-keeps-the-plans-of-a-2ba6bb05
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2026: a checkout that is gone or empty is one note with how to clear it > keeps the plans of a checkout that also holds a folder with no metadata.yaml, and counts that folder apart from the unreadable ones"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts
+        symbol: "#2026: a checkout that is gone or empty is one note with how to clear it > keeps the plans of a checkout that also holds a folder with no metadata.yaml, and counts that folder apart from the unreadable ones"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-reports-a-scratch-checkout-b614bcbc:
+  id: 065acbc8-1eab-40d7-86c0-0ef25c96018f
+  path: testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-reports-a-scratch-checkout-b614bcbc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2026: a checkout that is gone or empty is one note with how to clear it > reports a scratch checkout whose changeset folders hold no metadata.yaml once, not one ENOENT per folder"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts
+        symbol: "#2026: a checkout that is gone or empty is one note with how to clear it > reports a scratch checkout whose changeset folders hold no metadata.yaml once, not one ENOENT per folder"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-reports-worktrees-whose-f88ffc3d:
+  id: d072f875-790f-4ab5-a525-c34be846ff5a
+  path: testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-reports-worktrees-whose-f88ffc3d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2026: a checkout that is gone or empty is one note with how to clear it > reports worktrees whose folders are gone once, not unreadable plans, and clears nothing"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts
+        symbol: "#2026: a checkout that is gone or empty is one note with how to clear it > reports worktrees whose folders are gone once, not unreadable plans, and clears nothing"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-words-the-notes-gone-cbbedfee:
+  id: 38ebbae5-0438-45de-a31e-290c0633f9d9
+  path: testing.testcasesketch.n-2026-a-checkout-that-is-gone-or-empty-is-one-note-with-how-to-clear-it-words-the-notes-gone-cbbedfee
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2026: a checkout that is gone or empty is one note with how to clear it > words the notes: gone checkouts once, naming a few and the git call; empty ones once, naming the worktree call"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts
+        symbol: "#2026: a checkout that is gone or empty is one note with how to clear it > words the notes: gone checkouts once, naming a few and the git call; empty ones once, naming the worktree call"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2366-the-warning-matches-on-the-issues-a-plan-closes-or-is-for-and-says-which-text-matched-0221c2e4:
+  id: 1f5d0d53-167b-4c03-85bd-1dd2440266a8
+  path: testing.testcasesketch.n-2366-the-warning-matches-on-the-issues-a-plan-closes-or-is-for-and-says-which-text-matched-0221c2e4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > changeset_create warns on the issue in the names and says so in the warning, and not on a shared mention"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > changeset_create warns on the issue in the names and says so in the warning, and not on a shared mention"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2366-the-warning-matches-on-the-issues-a-plan-closes-or-is-for-and-says-which-text-matched-dd2c3dfb:
+  id: df87c0a6-56bb-4a82-b890-a62f988193f1
+  path: testing.testcasesketch.n-2366-the-warning-matches-on-the-issues-a-plan-closes-or-is-for-and-says-which-text-matched-dd2c3dfb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > matches the same issue named in the plans' names, branches or closing lines, and says where each names it"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > matches the same issue named in the plans' names, branches or closing lines, and says where each names it"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2366-the-warning-matches-on-the-issues-a-plan-closes-or-is-for-and-says-which-text-matched-does-0df2c2e0:
+  id: e21f8bd0-970b-4efc-91cb-902bd1363ada
+  path: testing.testcasesketch.n-2366-the-warning-matches-on-the-issues-a-plan-closes-or-is-for-and-says-which-text-matched-does-0df2c2e0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > does not match two plans that only both mention an out-of-scope issue"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > does not match two plans that only both mention an out-of-scope issue"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2366-the-warning-matches-on-the-issues-a-plan-closes-or-is-for-and-says-which-text-matched-reads-99741830:
+  id: f3a34f37-518b-4d51-aaab-c926223d3461
+  path: testing.testcasesketch.n-2366-the-warning-matches-on-the-issues-a-plan-closes-or-is-for-and-says-which-text-matched-reads-99741830
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > reads an issue from a plan's name, branch, title and closing line, not from any #n in its intent"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > reads an issue from a plan's name, branch, title and closing line, not from any #n in its intent"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2366-the-warning-matches-on-the-issues-a-plan-closes-or-is-for-and-says-which-text-matched-says-df3c7755:
+  id: 91a76250-ae9a-4599-b2c4-4ce562ec771a
+  path: testing.testcasesketch.n-2366-the-warning-matches-on-the-issues-a-plan-closes-or-is-for-and-says-which-text-matched-says-df3c7755
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > says which words a similar name or intent shares"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "#2366: the warning matches on the issues a plan closes or is for, and says which text matched > says which words a similar name or intent shares"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2409-changeset-overlaps-reads-the-plans-changeset-create-lists-compares-a-plan-named-from-another-7f6e6429:
+  id: 41d960ee-682f-4758-a58a-b3ca09ce05a9
+  path: testing.testcasesketch.n-2409-changeset-overlaps-reads-the-plans-changeset-create-lists-compares-a-plan-named-from-another-7f6e6429
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2409: changeset_overlaps reads the plans changeset_create lists > compares a plan named from another worktree with this checkout's plan, and says where it lives"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "#2409: changeset_overlaps reads the plans changeset_create lists > compares a plan named from another worktree with this checkout's plan, and says where it lives"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2409-changeset-overlaps-reads-the-plans-changeset-create-lists-finds-the-overlap-between-two-8146880f:
+  id: 929a2fbf-008f-4e47-91e0-9a0d79242ead
+  path: testing.testcasesketch.n-2409-changeset-overlaps-reads-the-plans-changeset-create-lists-finds-the-overlap-between-two-8146880f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2409: changeset_overlaps reads the plans changeset_create lists > finds the overlap between two staged plans in different worktrees, by default, without naming them"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "#2409: changeset_overlaps reads the plans changeset_create lists > finds the overlap between two staged plans in different worktrees, by default, without naming them"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2409-changeset-overlaps-reads-the-plans-changeset-create-lists-leaves-a-landed-plan-out-of-the-23499433:
+  id: 91822834-f923-41d9-9adc-7ec611fc9129
+  path: testing.testcasesketch.n-2409-changeset-overlaps-reads-the-plans-changeset-create-lists-leaves-a-landed-plan-out-of-the-23499433
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2409: changeset_overlaps reads the plans changeset_create lists > leaves a landed plan out of the default set and says so, and leaves records out"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "#2409: changeset_overlaps reads the plans changeset_create lists > leaves a landed plan out of the default set and says so, and leaves records out"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2409-changeset-overlaps-reads-the-plans-changeset-create-lists-refuses-a-name-that-two-other-7372bd9c:
+  id: 769c99a8-fbc1-4c7a-9237-40a0d585f49b
+  path: testing.testcasesketch.n-2409-changeset-overlaps-reads-the-plans-changeset-create-lists-refuses-a-name-that-two-other-7372bd9c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2409: changeset_overlaps reads the plans changeset_create lists > refuses a name that two other checkouts hold for different plans, asking for the id"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "#2409: changeset_overlaps reads the plans changeset_create lists > refuses a name that two other checkouts hold for different plans, asking for the id"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2409-changeset-overlaps-reads-the-plans-changeset-create-lists-says-plans-in-other-checkouts-were-ece503de:
+  id: 303d18fc-a784-49b5-8361-d6499d757cf4
+  path: testing.testcasesketch.n-2409-changeset-overlaps-reads-the-plans-changeset-create-lists-says-plans-in-other-checkouts-were-ece503de
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2409: changeset_overlaps reads the plans changeset_create lists > says plans in other checkouts were not compared when the farm can't tell"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "#2409: changeset_overlaps reads the plans changeset_create lists > says plans in other checkouts were not compared when the farm can't tell"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2409-changeset-overlaps-reads-the-plans-changeset-create-lists-says-the-other-checkouts-were-8d35ac97:
+  id: eded5c4b-069d-4ff8-a01b-edd6ce9d60d3
+  path: testing.testcasesketch.n-2409-changeset-overlaps-reads-the-plans-changeset-create-lists-says-the-other-checkouts-were-8d35ac97
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2409: changeset_overlaps reads the plans changeset_create lists > says the other checkouts were searched when a name is in none"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "#2409: changeset_overlaps reads the plans changeset_create lists > says the other checkouts were searched when a name is in none"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2435-changeset-create-counts-the-other-checkouts-plans-and-lists-only-the-matches-keeps-the-0f824ae1:
+  id: 958122d4-5aa0-41aa-a53f-e9dc851d44fd
+  path: testing.testcasesketch.n-2435-changeset-create-counts-the-other-checkouts-plans-and-lists-only-the-matches-keeps-the-0f824ae1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2435: changeset_create counts the other checkouts' plans and lists only the matches > keeps the answer small when many worktrees hold the same plans, and project_status lists each plan once"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts
+        symbol: "#2435: changeset_create counts the other checkouts' plans and lists only the matches > keeps the answer small when many worktrees hold the same plans, and project_status lists each plan once"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2435-changeset-create-counts-the-other-checkouts-plans-and-lists-only-the-matches-lists-the-7711fe6e:
+  id: 44364ba2-cafb-4c3b-b12a-1f97cb135220
+  path: testing.testcasesketch.n-2435-changeset-create-counts-the-other-checkouts-plans-and-lists-only-the-matches-lists-the-7711fe6e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2435: changeset_create counts the other checkouts' plans and lists only the matches > lists the matching plan and names it once in the warning, whatever the number of checkouts holding it"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts
+        symbol: "#2435: changeset_create counts the other checkouts' plans and lists only the matches > lists the matching plan and names it once in the warning, whatever the number of checkouts holding it"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2452-project-status-marks-a-staged-changeset-left-behind-as-stale-does-not-flag-an-old-plan-that-b0a299ff:
+  id: 1b225ebb-358f-4df8-af70-021ce963fd84
+  path: testing.testcasesketch.n-2452-project-status-marks-a-staged-changeset-left-behind-as-stale-does-not-flag-an-old-plan-that-b0a299ff
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2452: project_status marks a staged changeset left behind as stale > does not flag an old plan that only a live branch holds, and does not flag the active changeset"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts
+        symbol: "#2452: project_status marks a staged changeset left behind as stale > does not flag an old plan that only a live branch holds, and does not flag the active changeset"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2452-project-status-marks-a-staged-changeset-left-behind-as-stale-flags-an-old-plan-the-base-2c5310a6:
+  id: ace06d1c-dec4-405a-a360-c159b998202e
+  path: testing.testcasesketch.n-2452-project-status-marks-a-staged-changeset-left-behind-as-stale-flags-an-old-plan-the-base-2c5310a6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2452: project_status marks a staged changeset left behind as stale > flags an old plan the base holds and never landed, with who staged it and the moves; leaves young, uncommitted and live-branch ones alone"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts
+        symbol: "#2452: project_status marks a staged changeset left behind as stale > flags an old plan the base holds and never landed, with who staged it and the moves; leaves young, uncommitted and live-branch ones alone"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.n-2452-project-status-marks-a-staged-changeset-left-behind-as-stale-reads-a-commit-no-branch-holds-4a41f669:
+  id: d7bc1197-3ecf-44b3-9f98-4d56a626609e
+  path: testing.testcasesketch.n-2452-project-status-marks-a-staged-changeset-left-behind-as-stale-reads-a-commit-no-branch-holds-4a41f669
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2452: project_status marks a staged changeset left behind as stale > reads a commit no branch holds as gone, and says nothing when git can't tell or there is no base"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-say-what-is-true.test.ts
+        symbol: "#2452: project_status marks a staged changeset left behind as stale > reads a commit no branch holds as gone, and says nothing when git can't tell or there is no base"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
     version: 1
 testing.testcasesketch.name-spellings-gives-the-name-as-code-may-spell-it-from-the-name-and-the-id:
   id: dcebcf46-a489-4ab1-9bf2-b37df49fb776
@@ -54878,6 +56894,60 @@ testing.testcasesketch.plan-coverage-2106-2177-offers-a-changed-card-whose-candi
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.plan-coverage-candidates-for-an-element-the-plan-gave-no-code-to-2484-leaves-the-cards-of-an-bd35a498:
+  id: f94ac223-8802-4f1d-beaa-1a3d59ec4b3a
+  path: testing.testcasesketch.plan-coverage-candidates-for-an-element-the-plan-gave-no-code-to-2484-leaves-the-cards-of-an-bd35a498
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: planCoverage candidates for an element the plan gave no code to (#2484) > leaves the cards of an element that names code as they were
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/extraction-batch-0230.test.ts
+        symbol: planCoverage candidates for an element the plan gave no code to (#2484) > leaves the cards of an element that names code as they were
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.plan-coverage-candidates-for-an-element-the-plan-gave-no-code-to-2484-lists-the-cards-whose-symbols-cd183f38:
+  id: babd15cc-4a53-4c0e-8636-2c34960cb271
+  path: testing.testcasesketch.plan-coverage-candidates-for-an-element-the-plan-gave-no-code-to-2484-lists-the-cards-whose-symbols-cd183f38
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: planCoverage candidates for an element the plan gave no code to (#2484) > lists the cards whose symbols share words with the element's name or description, first the one sharing the most, and counts the rest
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/extraction-batch-0230.test.ts
+        symbol: planCoverage candidates for an element the plan gave no code to (#2484) > lists the cards whose symbols share words with the element's name or description, first the one sharing the most, and counts the rest
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.plan-coverage-candidates-for-an-element-the-plan-gave-no-code-to-2484-reads-the-description-too-and-22833d06:
+  id: 20328099-d498-4041-96be-b9de796b5891
+  path: testing.testcasesketch.plan-coverage-candidates-for-an-element-the-plan-gave-no-code-to-2484-reads-the-description-too-and-22833d06
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: planCoverage candidates for an element the plan gave no code to (#2484) > reads the description too, and lists every changed card when nothing shares a word
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/extraction-batch-0230.test.ts
+        symbol: planCoverage candidates for an element the plan gave no code to (#2484) > reads the description too, and lists every changed card when nothing shares a word
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
     version: 1
 testing.testcasesketch.plan-coverage-when-the-plans-symbol-is-not-the-codes-2393-offers-the-files-cards-that-could-be-the-fe7b7bf4:
   id: 669a58bd-397a-4c87-a278-7fb5181821dc
@@ -63712,6 +65782,78 @@ testing.testcasesketch.review-fixes-uses-one-canonical-spelling-of-the-roots-on-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.review-of-2482-a-live-plan-is-never-read-as-landed-or-lost-changeset-overlaps-compares-the-rest-and-597b7f7a:
+  id: e9a5dbb6-f855-430d-b0f8-8a2d2841dd1c
+  path: testing.testcasesketch.review-of-2482-a-live-plan-is-never-read-as-landed-or-lost-changeset-overlaps-compares-the-rest-and-597b7f7a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "review of #2482: a live plan is never read as landed or lost > changeset_overlaps compares the rest and says so when one plan in another worktree can't be read"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "review of #2482: a live plan is never read as landed or lost > changeset_overlaps compares the rest and says so when one plan in another worktree can't be read"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.review-of-2482-a-live-plan-is-never-read-as-landed-or-lost-does-not-call-a-plan-landed-when-its-eae2d26a:
+  id: 4e8fc730-b586-41ec-94e7-09fdff2013a3
+  path: testing.testcasesketch.review-of-2482-a-live-plan-is-never-read-as-landed-or-lost-does-not-call-a-plan-landed-when-its-eae2d26a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "review of #2482: a live plan is never read as landed or lost > does not call a plan landed when its branch was reset onto the base after a commit"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "review of #2482: a live plan is never read as landed or lost > does not call a plan landed when its branch was reset onto the base after a commit"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.review-of-2482-a-live-plan-is-never-read-as-landed-or-lost-does-not-count-a-landing-with-no-038ded45:
+  id: c5d1895d-a494-450d-a44a-0a1d4db53601
+  path: testing.testcasesketch.review-of-2482-a-live-plan-is-never-read-as-landed-or-lost-does-not-count-a-landing-with-no-038ded45
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "review of #2482: a live plan is never read as landed or lost > does not count a landing with no readable time, and keeps the latest of a repeated name"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "review of #2482: a live plan is never read as landed or lost > does not count a landing with no readable time, and keeps the latest of a repeated name"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.review-of-2482-a-live-plan-is-never-read-as-landed-or-lost-does-not-read-a-date-in-a-name-or-branch-3ffef5eb:
+  id: f0eead80-96d7-420a-816b-f827e12d6885
+  path: testing.testcasesketch.review-of-2482-a-live-plan-is-never-read-as-landed-or-lost-does-not-read-a-date-in-a-name-or-branch-3ffef5eb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "review of #2482: a live plan is never read as landed or lost > does not read a date in a name or branch as an issue number"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts
+        symbol: "review of #2482: a live plan is never read as landed or lost > does not read a date in a name or branch as an issue number"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
 testing.testcasesketch.review-open-adds-a-repository-no-project-owns-to-the-farm-before-linking-into-it:
   id: 6c6d8855-0d56-4c0c-80ad-db33dd98984d
   path: testing.testcasesketch.review-open-adds-a-repository-no-project-owns-to-the-farm-before-linking-into-it
@@ -66282,6 +68424,24 @@ testing.testcasesketch.server-record-paths-lives-at-servers-farm-hash-json-and-t
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.shared-use-on-a-card-2362-is-not-claimed-for-a-function-declared-inside-another-the-other-files-295b8397:
+  id: dc6ca055-954a-4cd6-bb42-cec904939878
+  path: testing.testcasesketch.shared-use-on-a-card-2362-is-not-claimed-for-a-function-declared-inside-another-the-other-files-295b8397
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "shared use on a card (#2362) > is not claimed for a function declared inside another: the other files' uses are the index matching a name (#2478)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/extraction-batch-0230.test.ts
+        symbol: "shared use on a card (#2362) > is not claimed for a function declared inside another: the other files' uses are the index matching a name (#2478)"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
 testing.testcasesketch.shared-use-on-a-card-2362-names-who-uses-a-symbol-several-files-use-the-specs-alternatives-to-its-628aba9d:
   id: cb30b579-a8a8-44f1-913f-ac1a0789ead0
   path: testing.testcasesketch.shared-use-on-a-card-2362-names-who-uses-a-symbol-several-files-use-the-specs-alternatives-to-its-628aba9d
@@ -66408,41 +68568,59 @@ testing.testcasesketch.shipped-integration-entries-names-the-leftovers-of-older-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.sibling-plan-fields-a-short-deduplicated-list-1617-keeps-a-record-that-matched-this-plan-and-adds-aaa49801:
-  id: 29359668-1dac-4cc8-afb6-4c3aefb8aca8
-  path: testing.testcasesketch.sibling-plan-fields-a-short-deduplicated-list-1617-keeps-a-record-that-matched-this-plan-and-adds-aaa49801
+testing.testcasesketch.sibling-plan-fields-a-count-and-the-plans-that-match-1617-2435-adds-nothing-when-there-are-no-plans-62ffe4e0:
+  id: 5ab2c7e4-53b3-4de6-8ec5-237a2a43ed9c
+  path: testing.testcasesketch.sibling-plan-fields-a-count-and-the-plans-that-match-1617-2435-adds-nothing-when-there-are-no-plans-62ffe4e0
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "siblingPlanFields: a short, deduplicated list (#1617) > keeps a record that matched this plan, and adds no page note when everything fits"
+  name: "siblingPlanFields: a count and the plans that match (#1617, #2435) > adds nothing when there are no plans and all was read, and keeps what could not be read"
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/sibling-plans.test.ts
-        symbol: "siblingPlanFields: a short, deduplicated list (#1617) > keeps a record that matched this plan, and adds no page note when everything fits"
+        symbol: "siblingPlanFields: a count and the plans that match (#1617, #2435) > adds nothing when there are no plans and all was read, and keeps what could not be read"
   metadata:
-    created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
     version: 1
-testing.testcasesketch.sibling-plan-fields-a-short-deduplicated-list-1617-names-a-plan-once-with-every-checkout-that-holds-684de208:
-  id: f71a2a80-05fa-4096-a0ac-fe632e99dc14
-  path: testing.testcasesketch.sibling-plan-fields-a-short-deduplicated-list-1617-names-a-plan-once-with-every-checkout-that-holds-684de208
+testing.testcasesketch.sibling-plan-fields-a-count-and-the-plans-that-match-1617-2435-counts-each-plan-once-however-many-ab184409:
+  id: 3d40867b-2527-492e-a324-170123703e71
+  path: testing.testcasesketch.sibling-plan-fields-a-count-and-the-plans-that-match-1617-2435-counts-each-plan-once-however-many-ab184409
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "siblingPlanFields: a short, deduplicated list (#1617) > names a plan once with every checkout that holds it, leaves records out and pages the rest"
+  name: "siblingPlanFields: a count and the plans that match (#1617, #2435) > counts each plan once however many checkouts hold it, counts landed ones and records apart, and lists only the matches"
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/sibling-plans.test.ts
-        symbol: "siblingPlanFields: a short, deduplicated list (#1617) > names a plan once with every checkout that holds it, leaves records out and pages the rest"
+        symbol: "siblingPlanFields: a count and the plans that match (#1617, #2435) > counts each plan once however many checkouts hold it, counts landed ones and records apart, and lists only the matches"
   metadata:
-    created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.sibling-plan-fields-a-count-and-the-plans-that-match-1617-2435-keeps-a-record-that-matched-this-5e20acc9:
+  id: a8cf0ebf-d328-465e-9756-b992b4f01f92
+  path: testing.testcasesketch.sibling-plan-fields-a-count-and-the-plans-that-match-1617-2435-keeps-a-record-that-matched-this-5e20acc9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "siblingPlanFields: a count and the plans that match (#1617, #2435) > keeps a record that matched this plan in the list, and says nothing is listed when nothing matches"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans.test.ts
+        symbol: "siblingPlanFields: a count and the plans that match (#1617, #2435) > keeps a record that matched this plan in the list, and says nothing is listed when nothing matches"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
     version: 1
 testing.testcasesketch.sibling-plan-matching-and-warning-1869-1908-never-matches-a-verification-or-upgrade-record-even-12868a92:
   id: f80a0dd7-15d2-4793-82a4-a7858ce19228
@@ -68197,6 +70375,24 @@ testing.testcasesketch.stop-viewer-waits-as-long-as-dr-viewer-stop-timeout-ms-sa
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.strict-arguments-inside-arrays-and-nested-objects-round-3-refuses-a-key-an-elements-item-doesnt-1164b93b:
+  id: 4a0db6fd-60bd-4e0b-bf2f-ef3b5353f7fb
+  path: testing.testcasesketch.strict-arguments-inside-arrays-and-nested-objects-round-3-refuses-a-key-an-elements-item-doesnt-1164b93b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: strict arguments inside arrays and nested objects (round 3) > refuses a key an elements[] item doesn't take, with the likely match
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/unknown-arguments.test.ts
+        symbol: strict arguments inside arrays and nested objects (round 3) > refuses a key an elements[] item doesn't take, with the likely match
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
     version: 1
 testing.testcasesketch.strict-arguments-inside-arrays-and-nested-objects-round-3-refuses-unknown-keys-in-relationship-add-841e7ba3:
   id: 9c9845bf-23f3-41e6-aeb6-b0ef5c6f4d39
@@ -73274,6 +75470,150 @@ testing.testcasesketch.the-same-shape-in-type-script-leaves-out-a-usage-of-camer
     created_at: 2026-11-26T18:49:51.720Z
     updated_at: 2026-11-26T18:49:51.720Z
     version: 1
+testing.testcasesketch.the-shared-argument-vocabulary-2171-answers-changeset-update-sent-an-elements-fields-with-the-calls-d7e8dea6:
+  id: cccf1261-3e41-4b07-84ac-596a53bdaa25
+  path: testing.testcasesketch.the-shared-argument-vocabulary-2171-answers-changeset-update-sent-an-elements-fields-with-the-calls-d7e8dea6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the shared argument vocabulary (#2171) > answers changeset_update sent an element's fields with the calls that change a staged element (#2297)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: the shared argument vocabulary (#2171) > answers changeset_update sent an element's fields with the calls that change a staged element (#2297)
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.the-shared-argument-vocabulary-2171-base-is-the-shared-true-or-false-switch-a-git-ref-is-since-and-57d2d994:
+  id: 746a804b-ee49-4c26-aedf-d0654a0c0fa4
+  path: testing.testcasesketch.the-shared-argument-vocabulary-2171-base-is-the-shared-true-or-false-switch-a-git-ref-is-since-and-57d2d994
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the shared argument vocabulary (#2171) > base is the shared true-or-false switch; a git ref is since, and changeset_merge's base is its own (#2171)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: the shared argument vocabulary (#2171) > base is the shared true-or-false switch; a git ref is since, and changeset_merge's base is its own (#2171)
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.the-shared-argument-vocabulary-2171-builds-every-tools-changeset-id-detail-sections-and-limit-from-91f8f583:
+  id: 998490be-4ceb-441b-b423-053c02efa195
+  path: testing.testcasesketch.the-shared-argument-vocabulary-2171-builds-every-tools-changeset-id-detail-sections-and-limit-from-91f8f583
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the shared argument vocabulary (#2171) > builds every tool's changeset, id, detail, sections and limit from the shared fragments
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: the shared argument vocabulary (#2171) > builds every tool's changeset, id, detail, sections and limit from the shared fragments
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.the-shared-argument-vocabulary-2171-does-not-read-a-name-that-means-something-else-on-a-tool:
+  id: 0f58c2e7-c151-4b58-9d2e-4762e2cf4afa
+  path: testing.testcasesketch.the-shared-argument-vocabulary-2171-does-not-read-a-name-that-means-something-else-on-a-tool
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the shared argument vocabulary (#2171) > does not read a name that means something else on a tool
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: the shared argument vocabulary (#2171) > does not read a name that means something else on a tool
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.the-shared-argument-vocabulary-2171-names-the-shapes-of-changeset-adopt-source-referencess-c52fd01b:
+  id: f7fd5262-aab7-4ea8-b62f-1f31da3ca620
+  path: testing.testcasesketch.the-shared-argument-vocabulary-2171-names-the-shapes-of-changeset-adopt-source-referencess-c52fd01b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the shared argument vocabulary (#2171) > names the shapes of changeset_adopt_source_references's arguments (#2436)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: the shared argument vocabulary (#2171) > names the shapes of changeset_adopt_source_references's arguments (#2436)
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.the-shared-argument-vocabulary-2171-reads-a-name-only-when-its-value-fits-the-argument-it-would-be-65ec89b7:
+  id: 69655770-c741-4f43-81b2-21b0c06c8288
+  path: testing.testcasesketch.the-shared-argument-vocabulary-2171-reads-a-name-only-when-its-value-fits-the-argument-it-would-be-65ec89b7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the shared argument vocabulary (#2171) > reads a name only when its value fits the argument it would be read as
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: the shared argument vocabulary (#2171) > reads a name only when its value fits the argument it would be read as
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.the-shared-argument-vocabulary-2171-reads-a-page-size-and-one-section-under-their-other-names:
+  id: 740598ca-f01d-4f87-a436-be399ed20856
+  path: testing.testcasesketch.the-shared-argument-vocabulary-2171-reads-a-page-size-and-one-section-under-their-other-names
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the shared argument vocabulary (#2171) > reads a page size and one section under their other names
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: the shared argument vocabulary (#2171) > reads a page size and one section under their other names
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.the-shared-argument-vocabulary-2171-reads-an-element-id-under-any-of-its-names-as-the-name-the-tool-43fb1f6d:
+  id: 9dd017fb-1178-4907-bd7b-b66d056ce398
+  path: testing.testcasesketch.the-shared-argument-vocabulary-2171-reads-an-element-id-under-any-of-its-names-as-the-name-the-tool-43fb1f6d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the shared argument vocabulary (#2171) > reads an element id under any of its names as the name the tool takes
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: the shared argument vocabulary (#2171) > reads an element id under any of its names as the name the tool takes
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
 testing.testcasesketch.the-shared-argument-vocabulary-2171-reads-base-only-and-committed-as-base-on-every-model-read-2164:
   id: 803ee19b-aeea-4312-b7b9-a9b3c5b782ab
   path: testing.testcasesketch.the-shared-argument-vocabulary-2171-reads-base-only-and-committed-as-base-on-every-model-read-2164
@@ -73291,6 +75631,78 @@ testing.testcasesketch.the-shared-argument-vocabulary-2171-reads-base-only-and-c
   metadata:
     created_at: 2026-12-23T14:01:24.510Z
     updated_at: 2026-12-23T14:01:24.510Z
+    version: 1
+testing.testcasesketch.the-shared-argument-vocabulary-2171-reads-id-as-changeset-on-changeset-activate-the-call-2171-378c4919:
+  id: da9d0418-ac60-4b0c-9648-9b402a314232
+  path: testing.testcasesketch.the-shared-argument-vocabulary-2171-reads-id-as-changeset-on-changeset-activate-the-call-2171-378c4919
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the shared argument vocabulary (#2171) > reads id as changeset on changeset_activate (the call #2171 reports), and changesetId as changeset on any tool"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: "the shared argument vocabulary (#2171) > reads id as changeset on changeset_activate (the call #2171 reports), and changesetId as changeset on any tool"
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.the-shared-argument-vocabulary-2171-records-each-fragment-as-its-canonical-argument-through-fb56a7f1:
+  id: c9dc724c-b34b-4343-865d-d2a212788013
+  path: testing.testcasesketch.the-shared-argument-vocabulary-2171-records-each-fragment-as-its-canonical-argument-through-fb56a7f1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the shared argument vocabulary (#2171) > records each fragment as its canonical argument, through optional and describe
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: the shared argument vocabulary (#2171) > records each fragment as its canonical argument, through optional and describe
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.the-shared-argument-vocabulary-2171-refuses-a-section-the-tool-doesnt-take-naming-the-ones-it-does-9190922c:
+  id: 04b34cdf-9226-4439-a171-a3e4d85e7451
+  path: testing.testcasesketch.the-shared-argument-vocabulary-2171-refuses-a-section-the-tool-doesnt-take-naming-the-ones-it-does-9190922c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the shared argument vocabulary (#2171) > refuses a section the tool doesn't take naming the ones it does, and why it has no summary (#2436)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: the shared argument vocabulary (#2171) > refuses a section the tool doesn't take naming the ones it does, and why it has no summary (#2436)
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.the-shared-argument-vocabulary-2171-refuses-an-unknown-argument-naming-the-closest-argument-the-bffd5ebe:
+  id: 5a3804b8-eff0-4e58-a2f5-a7f37d0527bc
+  path: testing.testcasesketch.the-shared-argument-vocabulary-2171-refuses-an-unknown-argument-naming-the-closest-argument-the-bffd5ebe
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the shared argument vocabulary (#2171) > refuses an unknown argument naming the closest argument the tool takes and its shape
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: the shared argument vocabulary (#2171) > refuses an unknown argument naming the closest argument the tool takes and its shape
+  metadata:
+    created_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-23T15:31:10.363Z
     version: 1
 testing.testcasesketch.the-shared-option-helpers-root-path-of-parse-integer-and-without-undefined-behave-as-they-did-in-bd1c5f00:
   id: 53f3c4a6-2572-48e7-9eb4-0e7292b343ba

@@ -51,6 +51,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A `codebase_extract` decide item that accepts a `none` suggestion covers the cards the since range changed (#2502):** `{where: {suggestedBy}, as: "suggestion"}` over a suggestion that says not-an-element (the test-file rules) reached every symbol in the changed files, recorded the untouched ones as not elements unseen, and was held as beyond the view. It is scoped like every other item of a since run: the untouched symbols are counted (`untouched`) and left alone.
+- **A `codebase_extract` run past its budget says its `detect_changes` result is kept (#2397):** the error names the changed-symbol count and that the same call reads it from the cache and spends the whole budget on the rest.
+- **The `dr mcp` bridge says whether the DR process is busy when it does not answer initialize (#2397):** the 30 s wait covers the request itself (a process busy with a call never accepted it, and the bridge waited without a limit), then asks `/health`: the error names the tool call still running and for how long, or says the process answers and is not busy, or that it does not answer `/health` either. `/health` (with the token) lists the running MCP tool calls as `toolCalls`.
+- **`codebase_extract` decide answers stay compact (#2497, measured):** a decide over a busy range answers about 7.5 KB against the 23 KB of the run's own report, with no store, call or route candidate repeated. The release 0.23.0 sent them whole (#2495 fixed it); `codebase-extract-compact-size.test.ts` pins the numbers.
+
 - **The changeset tools' answers match what is stored, and their arguments read as one vocabulary (#2278, #2231, #2437, #2489, #2510):**
   - `changeset_brief` names an element the plan stages both an add and a delete of (`netZero`: count, ids, and the `changeset_unstage` call that takes the pair out). The two cancel, so the element is in no count, and a changeset staged before a delete unstaged its add (#2046) showed no sign of it.
   - The compact `changeset_brief` `sourceFiles` are the stored repo-relative paths (`scripts/lib/routed-edge-metrics.mjs`), as `model_show` gives them, not a file's name alone.

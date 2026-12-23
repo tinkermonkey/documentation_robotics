@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798037592715-wqpbplwg8",
+  "changesetName": "as-built-2497-2502-2397",
+  "gitHead": "cc66fc19508911b03d31912d5ae3b4a61435eca7",
+  "since": "a4490c96",
+  "base": "a4490c96dc231539b81c46773266d5853ae9e58c",
+  "layers": null,
+  "writtenAt": "2026-12-23T14:56:24.137Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.bridge-describe-busy",
+      "file": "cli/src/mcp/stdio-bridge.ts",
+      "symbol": "Bridge.describeBusy",
+      "name": "Bridge.describeBusy",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.running-tool-calls",
+      "file": "cli/src/mcp/tool-calls-in-flight.ts",
+      "symbol": "runningToolCalls",
+      "name": "runningToolCalls",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.detect-kept-of",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "detectKeptOf",
+      "name": "detectKeptOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-over-a-busy-range-answers-7a2304cc",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "compact answers stay within their size budget (#2235, #2370, #2406) > a decide over a busy range answers with what it decided and counts, not the store, call and route candidate lists again (#2497)",
+      "name": "compact answers stay within their size budget (#2235, #2370, #2406) > a decide over a busy range answers with what it decided and counts, not the store, call and route candidate lists again (#2497)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-since-a-decide-that-accepts-a-none-suggestion-covers-the-cards-in-view-2502-takes-0df342fa",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract since: a decide that accepts a none suggestion covers the cards in view (#2502) > takes the changed test card, counts the untouched ones apart, and is not held as beyond the view",
+      "name": "codebase_extract since: a decide that accepts a none suggestion covers the cards in view (#2502) > takes the changed test card, counts the untouched ones apart, and is not held as beyond the view",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-since-detect-changes-1084-resumable-a-long-detect-changes-runs-in-the-background-026d900d",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract since: detect_changes (#1084) > resumable: a long detect_changes runs in the background and is cached (#1976) > a run that outlasts its budget after detect_changes says the result is kept, and the same call reads it from the cache (#2397)",
+      "name": "codebase_extract since: detect_changes (#1084) > resumable: a long detect_changes runs in the background and is cached (#1976) > a run that outlasts its budget after detect_changes says the result is kept, and the same call reads it from the cache (#2397)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-names-the-tool-bbaf9a00",
+      "file": "cli/tests/unit/mcp/stdio-bridge-handover.test.ts",
+      "symbol": "a process that does not answer the replayed initialize says whether it is busy (#2397) > names the tool call the process is still running",
+      "name": "a process that does not answer the replayed initialize says whether it is busy (#2397) > names the tool call the process is still running",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-says-it-is-busy-5253acf9",
+      "file": "cli/tests/unit/mcp/stdio-bridge-handover.test.ts",
+      "symbol": "a process that does not answer the replayed initialize says whether it is busy (#2397) > says it is busy or hung when it does not answer /health either",
+      "name": "a process that does not answer the replayed initialize says whether it is busy (#2397) > says it is busy or hung when it does not answer /health either",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-says-it-is-not-f5485525",
+      "file": "cli/tests/unit/mcp/stdio-bridge-handover.test.ts",
+      "symbol": "a process that does not answer the replayed initialize says whether it is busy (#2397) > says it is not busy when it answers /health with no call running",
+      "name": "a process that does not answer the replayed initialize says whether it is busy (#2397) > says it is not busy when it answers /health with no call running",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.bridge::accesses::data-model.objectschema.central-health",
+    "application.applicationcomponent.bridge::assigned-to::application.applicationfunction.bridge-describe-busy",
+    "application.applicationfunction.bridge-describe-busy::accesses::data-model.objectschema.ensured-central-server",
+    "application.applicationfunction.detect-kept-of::accesses::data-model.objectschema.change-detection",
+    "testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-names-the-tool-bbaf9a00::tests::application.applicationcomponent.mcp-stdio-bridge",
+    "testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-says-it-is-busy-5253acf9::tests::application.applicationcomponent.mcp-stdio-bridge",
+    "testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-says-it-is-not-f5485525::tests::application.applicationcomponent.mcp-stdio-bridge",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-over-a-busy-range-answers-7a2304cc::tests::application.applicationservice.create-codebase-extract-handler"
+  ],
+  "suggestedDeletes": []
+}

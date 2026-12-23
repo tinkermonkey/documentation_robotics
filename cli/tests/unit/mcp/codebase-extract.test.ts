@@ -4012,6 +4012,23 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
       expect(h.detectCalls).toHaveLength(1);
     });
 
+    it("a run that outlasts its budget after detect_changes says the result is kept, and the same call reads it from the cache (#2397)", async () => {
+      resetDetectJobs();
+      const h = await setup(async () => detected());
+      // Read once: detect_changes finishes and is cached for the range.
+      ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+      expect(h.detectCalls).toHaveLength(1);
+      // A call with no budget left reads the cached result, then runs past its deadline.
+      const over = fail(await createCodebaseExtractHandler({ ...h.deps, budgetMs: -1 })({ since: "main", rootPath }));
+      expect(over.error).toContain("ran past its");
+      expect(over.error).toContain("Its detect_changes read (1 changed symbol(s)) finished and is kept for this range, HEAD and index");
+      expect(over.error).toContain("the same call reads it from the cache");
+      // Asked again with a budget, it reads that cache and asks the analyzer nothing.
+      const again = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+      expect(again.scope.changedSymbols.cached).toBe(true);
+      expect(h.detectCalls).toHaveLength(1);
+    });
+
     it("a failed job surfaces its error in status and in the run, and the next run asks again", async () => {
       resetDetectJobs();
       let calls = 0;

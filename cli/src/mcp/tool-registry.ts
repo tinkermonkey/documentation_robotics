@@ -408,7 +408,8 @@ export class McpToolRegistry {
           return countToolCall(() =>
             runAsWriter(writer, () =>
               session ? runInMcpSession(session.root, () => runWithSessionEnv(session.env, call)) : call()
-            )
+            ),
+            tool.name
           );
         }
       );

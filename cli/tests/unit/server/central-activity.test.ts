@@ -75,7 +75,7 @@ describe("VisualizationServer.centralActivity", () => {
       central: { serverId: "server-xyz" },
     });
     const health = async (init: RequestInit) => ((await t.raw("/health", init)) as Response).json();
-    const identity = ["serverId", "pid", "launcherPid", "farmRoot", "clients", "mcpSessions", "drBotTurns", "loadedCheckouts"];
+    const identity = ["serverId", "pid", "launcherPid", "farmRoot", "clients", "mcpSessions", "drBotTurns", "loadedCheckouts", "toolCalls"];
     try {
       expect(await health({ headers: { Authorization: "Bearer secret" } })).toMatchObject({
         status: "ok",
@@ -87,6 +87,7 @@ describe("VisualizationServer.centralActivity", () => {
         mcpSessions: 0,
         drBotTurns: 0,
         loadedCheckouts: expect.any(Number),
+        toolCalls: [],
       });
       expect(await health({ headers: { Authorization: "Bearer wrong" } })).toEqual({
         status: "ok",
