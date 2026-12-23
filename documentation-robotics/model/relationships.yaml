@@ -59024,6 +59024,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.changeset-brief-compact-sections-page-to-15-kb
+  target: motivation.requirement.model-reads-fit-one-result-and-agree
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.changeset-brief-compact-sections-page-to-15-kb
+  target: application.applicationfunction.brief-sections
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-compact-sections-page-to-15-kb
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.changeset-brief-delta-after-an-unstage-is-not-empty-when-an-unstage-and-a-stage-leave-the-change-23800628
   target: application.applicationservice.changeset-brief-handler
   predicate: tests
@@ -64624,6 +64642,24 @@
   category: structural
 - source: testing.testcasesketch.changeset-verify-carries-interpret-in-every-form-the-report-the-cli-prints-says-how-to-read-it-in-fe16dbf7
   target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-compact-pages-to-15-kb
+  target: motivation.requirement.model-reads-fit-one-result-and-agree
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.changeset-verify-compact-pages-to-15-kb
+  target: application.applicationfunction.fit-verify-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-compact-pages-to-15-kb
+  target: application.applicationservice.changeset-verify-handler
   predicate: tests
   layer: testing
   targetLayer: application
