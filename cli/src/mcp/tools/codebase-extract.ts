@@ -230,7 +230,7 @@ import {
 } from "../../analyzers/triage.js";
 import { foldHelperCards, type HeldElement } from "../../analyzers/helper-groups.js";
 import { BATCH_FILE_DESCRIPTION, readBatchFile } from "../batch-file.js";
-import { batchReport, verboseSchema, type BatchItemResult } from "./batch-result.js";
+import { batchReport, verboseSchema, type BatchAttentionGroup, type BatchItemResult } from "./batch-result.js";
 import {
   cardsNamed,
   compileDecide,
@@ -621,7 +621,8 @@ const inputSchema = {
   detail: detailField()
     .describe(
       'How much a run answers. "compact" (the default for a call that decides or accepts: decide, acceptLinks, acceptDeletes, acceptTier1; without view) gives counts and what needs ' +
-        'attention: what was staged, what the call applied, and each list\'s total, not the cards left, the suggested links or the other lists. "full" is the whole report ' +
+        'attention: what was staged, what the call applied, and each list\'s total (the run\'s evidence lists, such as storeCandidates, unmodelledCalls and weakCallPairs, show their total and the list: call that reads them), ' +
+        'not the cards left, the suggested links or the other lists, and leaves the reading notes out; a decide answers with its counts and the items to check (the first ten in full, the rest grouped by reason; limit lists more). "full" is the whole report ' +
         "(the default for a run that decides nothing, and for a call with view). Read what compact leaves out with view, page or list. " +
         "Every answer's next holds the one next call and a pointer to the rest; \"full\" lists every step."
     ),
@@ -1094,7 +1095,7 @@ function listCall(name: RunListName, nextOffset: number): string {
 
 /** The call that lists a list none of whose items an answer shows: the answer's count is of these, and they are one call away (#2433). */
 function listAllCall(name: RunListName, total: number): string {
-  return `None of the ${total} are listed in this answer: call codebase_extract with list: "${name}" to list them (nothing is extracted or staged).`;
+  return `None of the ${total} are listed here: list: "${name}" lists them (nothing is extracted or staged).`;
 }
 
 /** What a run says about the non-source files a range changed (#1196). */
@@ -1314,10 +1315,81 @@ function shortNext(steps: string[], all: boolean): string[] {
   return [first, `${left} more step(s) follow this one (what to check, and how the changeset stands): call codebase_extract again with the same arguments and detail: "full" to list them.`];
 }
 
-/** What a compact answer says it left out (#1650). */
+/** What a compact answer says it left out (#1650, #2235). */
 const COMPACT_NOTE =
-  'detail: "compact": counts and what needs attention. The cards left, the suggested links and updates, candidate deletes and the other lists show their totals only. ' +
+  'detail: "compact": counts and what needs attention. The cards left and every evidence list show their totals, and the reading notes are left out. ' +
   'Read the cards with view: {} (and page), a list with list: "<name>", or repeat the call with detail: "full" for the whole report.';
+
+/** The notes a compact answer keeps: what the answer says about itself, and what the changeset's purpose means (a decision's context, not a list's guide). */
+const KEPT_NOTES = new Set(["detailNote", "purposeNote", "keptRulesNote"]);
+
+/**
+ * The answer without its reading notes (#2235): every `note` and `*Note` string, the long guides on what each list is, which a call
+ * that decides or accepts repeats on every answer. detail: "full" has them. Counts, messages, warnings and the call that
+ * lists each shortened list are not notes and stay.
+ */
+function dropNotes<T>(value: T): T {
+  if (Array.isArray(value)) return value.map((v) => dropNotes(v)) as T;
+  if (value === null || typeof value !== "object") return value;
+  const out: Record<string, unknown> = {};
+  for (const [key, v] of Object.entries(value as Record<string, unknown>)) {
+    if (typeof v === "string" && (key === "note" || key.endsWith("Note")) && !KEPT_NOTES.has(key)) continue;
+    out[key] = dropNotes(v);
+  }
+  return out as T;
+}
+
+/** How many items of a long attention list (decide results, ruleWarnings, kept rules, conflicts) a compact answer lists: the rest are counted, one call away. */
+const COMPACT_ATTENTION = 10;
+
+/** The first lines of a long list of warnings, with how many more there are (a compact answer; detail: "full" lists them). */
+function firstLines(lines: string[], what: string): string[] {
+  return lines.length <= COMPACT_ATTENTION ? lines : [...lines.slice(0, COMPACT_ATTENTION), `${lines.length - COMPACT_ATTENTION} more ${what}: detail: "full" lists them.`];
+}
+
+/** How many candidate cards a compact answer names under each planned element: the same cards repeat under many of them. */
+const COMPACT_CANDIDATES = 3;
+
+/**
+ * The plan's elements with no as-built element yet, for a compact answer: each with its first candidate cards and how many there are
+ * (the cards themselves are `view: {planned: true}` or the full answer's), and the first COMPACT_ATTENTION * 2 elements, the rest counted.
+ */
+function compactCoverage(items: PlanCoverageItem[]): Record<string, unknown> {
+  const shown = items.slice(0, COMPACT_ATTENTION * 2).map((c) =>
+    c.candidates && c.candidates.length > COMPACT_CANDIDATES
+      ? { ...c, candidates: c.candidates.slice(0, COMPACT_CANDIDATES), candidatesTotal: c.candidates.length }
+      : c
+  );
+  return {
+    total: items.length,
+    returned: shown.length,
+    items: shown,
+    ...(items.length > shown.length ? { more: `${items.length - shown.length} more: list: "planCoverage" lists them (nothing is extracted or staged).` } : {}),
+  };
+}
+
+/** How many positions each reason group of a decide or reject result lists in a compact answer (the group's count is the whole). */
+const COMPACT_GROUP_ITEMS = 5;
+
+/**
+ * A decide or reject result for a compact answer (#2406): the counts, the first attention items and, for the rest, each reason with its count
+ * and its first positions, so a call of hundreds of items answers in a few KB. `limit` or verbose: true gives every item.
+ */
+function shortenBatch<R extends { attentionNotListed?: { count: number; groups: BatchAttentionGroup[]; more: string } }>(report: R): R {
+  const rest = report.attentionNotListed;
+  if (!rest || (rest.groups.length <= COMPACT_ATTENTION && rest.groups.every((g) => g.items.length <= COMPACT_GROUP_ITEMS))) return report;
+  const groups = rest.groups.slice(0, COMPACT_ATTENTION).map((g) =>
+    g.items.length > COMPACT_GROUP_ITEMS ? { ...g, items: g.items.slice(0, COMPACT_GROUP_ITEMS), itemsNotListed: g.items.length - COMPACT_GROUP_ITEMS } : g
+  );
+  return {
+    ...report,
+    attentionNotListed: {
+      ...rest,
+      groups,
+      ...(rest.groups.length > groups.length ? { groupsNotListed: rest.groups.length - groups.length } : {}),
+    },
+  };
+}
 
 /**
  * The compact answer of a run (#1650): the run's report with the cards left reduced to their count and the call that
@@ -1328,10 +1400,19 @@ function compactRun(answer: Record<string, unknown>, total: number, pages: numbe
   if (!undecided) return answer;
   const { items: _i, byFolder: _d, byFile: _f, candidateLists: _c, requiredAttributes: _r, groups: _g, ...counts } = undecided;
   // The reading guide of a first run is not repeated on a call that is already deciding.
-  const { rule: _rule, start: _start, ...interpret } = (answer.interpret ?? {}) as Record<string, unknown>;
+  const { rule: _rule, start: _start, ...guide } = (answer.interpret ?? {}) as Record<string, unknown>;
+  // The rules the agent kept are listed for it to re-check, a few of them here; a project with hundreds says how many more (#2406).
+  const kept = Array.isArray(guide.keptRules) ? guide.keptRules : [];
+  const interpret =
+    kept.length > COMPACT_ATTENTION
+      ? { ...guide, keptRules: kept.slice(0, COMPACT_ATTENTION), keptRulesNotListed: kept.length - COMPACT_ATTENTION }
+      : guide;
   const left = typeof counts.total === "number" ? counts.total : total;
-  return {
+  // Tier 1 off is one word; its reason and how to enable it are in the full answer (nothing was sent to a model, so there is no notice to tell).
+  const tier1 = answer.tier1 as Record<string, unknown> | undefined;
+  return dropNotes({
     ...answer,
+    ...(tier1?.state === "off" ? { tier1: { state: "off" } } : {}),
     ...(answer.interpret ? { interpret } : {}),
     undecided: {
       ...counts,
@@ -1341,7 +1422,7 @@ function compactRun(answer: Record<string, unknown>, total: number, pages: numbe
         ? `${left} card(s) are left undecided and are not listed in a compact answer: call codebase_extract with view: {} (and page) to read them, or detail: "full" for the whole report.`
         : "No card is left undecided.",
     },
-  };
+  });
 }
 
 /** The response's notes on what fitting it left out, at its top level. */
@@ -4342,6 +4423,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 : {}),
           };
         };
+        // A decide or reject result lists a few reasons and positions, the rest counted, unless the call asked for more (limit, verbose) or the whole report (#2406).
+        const shortened = <R extends Parameters<typeof shortenBatch>[0]>(report: R): R => (args.detail === "full" || args.limit !== undefined || args.verbose ? report : shortenBatch(report));
         const rejectSection = () => {
           const results = rejectItems.map((_, index) => rejectItemResult(index));
           const recordedLocally = !preview && results.some((r) => r.status === "recorded" || r.recordedLocally);
@@ -5861,7 +5944,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const decideSection = decideItems.length
           ? {
               decide: {
-                ...batchReport(decideResults, { verbose: args.verbose, limit: args.limit, written: ["applied", "kept", "would-apply"] }),
+                ...shortened(batchReport(decideResults, { verbose: args.verbose, limit: args.limit ?? (args.detail === "full" ? undefined : COMPACT_ATTENTION), written: ["applied", "kept", "would-apply"] })),
                 ...(recordedNone && !preview
                   ? {
                       rulesFile:
@@ -6562,7 +6645,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                       `makes it a ${purposeDecision.declaration.purpose} from this run's record, or call codebase_extract again with changeset: "${name}" and intent.`,
                 }
               : {}),
-            ...(warnings.length ? { ruleWarnings: warnings } : {}),
+            ...(warnings.length ? { ruleWarnings: fit.compact ? firstLines(warnings, "rule warning(s)") : warnings } : {}),
             interpret,
             ...fitNotes(fit),
             ...(edited.length
@@ -6643,7 +6726,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ? {
                   storeCandidates: {
                     ...capped(storeCandidates, bulk, "storeCandidates"),
-                    ...(unplacedWrites.length ? { unplacedWrites: { total: unplacedWrites.length, items: unplacedWrites.slice(0, 10), note: "Write calls whose directory the reader could not place (a bare file name, an argument): listed to check, not candidates." } } : {}),
+                    ...(unplacedWrites.length ? { unplacedWrites: { total: unplacedWrites.length, items: fit.compact ? [] : unplacedWrites.slice(0, 10), note: "Write calls whose directory the reader could not place (a bare file name, an argument): listed to check, not candidates." } } : {}),
                     ...(storeUnreadable ? { sourceFilesNotRead: storeUnreadable } : {}),
                     ...(storeNotReached ? { sourceFilesNotReached: `${storeNotReached} source file(s) were not read: the run's time budget ran out first, so this list may be missing folders. Call codebase_extract again.` } : {}),
                     ...(storeReadError ? { error: `The codebase's files could not be listed (${storeReadError}), so no store candidates were looked for.` } : {}),
@@ -6753,10 +6836,10 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                                       ? {
                                           notStaged: {
                                             count: acceptConflicts.length,
-                                            note:
+                                            message:
                                               "Accepted by an item but not staged: it would be a second parent, or a second link out of its source, where the catalog allows one (a one-to-many link takes one parent, a many-to-one gives one). Each stays in suggested.links with the parent it has on its card " +
                                               "(conflict). You decide: move it (relationship_delete the parent, accept again), keep the parent and reject this suggestion, or say the second placement in the element's description. Nothing was rejected.",
-                                            links: acceptConflicts.slice(0, 20).map((r) => ({ key: linkKey(r), ...linkConflicts.get(linkKey(r))! })),
+                                            links: acceptConflicts.slice(0, fit.compact ? COMPACT_ATTENTION : 20).map((r) => ({ key: linkKey(r), ...linkConflicts.get(linkKey(r))! })),
                                           },
                                         }
                                       : {}),
@@ -6800,7 +6883,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ...(weakCalls
                 ? {
                     weakCalls,
-                    weakCallPairs: capped(planned.weakCallPairs, Math.min(fit.listLimit ?? 20, 20), "weakCalls"),
+                    weakCallPairs: capped(planned.weakCallPairs, fit.compact ? 0 : Math.min(fit.listLimit ?? 20, 20), "weakCalls"),
                     weakCallsNote:
                       "Call-graph links left out because the index matched them by name: reason name-matched is a low-confidence call nothing corroborates; " +
                       "member-of-unreferenced-class is a read, write or call of a class member (Xform.pts) from a file that never imports, calls or names the class. " +
@@ -6811,7 +6894,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ...(planned.unmodelledCalls.length
                 ? {
                     unmodelledCalls: {
-                      ...capped(planned.unmodelledCalls, Math.min(fit.listLimit ?? 20, 20), "unmodelledCalls"),
+                      ...capped(planned.unmodelledCalls, fit.compact ? 0 : Math.min(fit.listLimit ?? 20, 20), "unmodelledCalls"),
                       note:
                         "Calls from an element's code to code no element names and no element contains (its class or module, or an element sourced at its whole file), so no link is suggested: " +
                         "a function or class that only shares the callee's file is not what the call reaches. Read the callee: model it (model_add), or leave it out when it is a detail of its callers.",
@@ -6868,8 +6951,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                   },
                 }
               : {}),
-            ...notElementsResult(decisions, plan.skipped, recordedNow, cleared, fit.listLimit, args.verbose),
-            ...notRelationshipsResult(decisions, relationshipsSkipped, recordedRelationshipsNow, 0, fit.listLimit, args.verbose),
+            ...notElementsResult(decisions, plan.skipped, recordedNow, cleared, bulk, args.verbose),
+            ...notRelationshipsResult(decisions, relationshipsSkipped, recordedRelationshipsNow, 0, bulk, args.verbose),
             ...(range?.long ? { range } : {}),
             ...(ignore ? { ignoreCandidates: ignore } : {}),
             undecided: grouped
@@ -6912,7 +6995,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ? {
                   testLinks: {
                     ...(planned.inferredTests ? { inferredFromFileName: planned.inferredTests } : {}),
-                    ...(planned.sharedTestHelpers.length ? { sharedHelpers: { total: planned.sharedTestHelpers.length, listed: planned.sharedTestHelpers.slice(0, 20) } } : {}),
+                    ...(planned.sharedTestHelpers.length ? { sharedHelpers: { total: planned.sharedTestHelpers.length, listed: fit.compact ? [] : planned.sharedTestHelpers.slice(0, 20) } } : {}),
                     unwired: {
                       cases: planned.unwiredTests.reduce((n, f) => n + f.cases, 0),
                       files: capped(planned.unwiredTests, Math.min(bulk ?? 20, 20), "unwiredTests"),
@@ -6928,9 +7011,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               : {}),
             ...rejectSection(),
             ...budgetSection,
-            ...rulesSection(fit.listLimit),
+            ...rulesSection(bulk),
             ...decideSection,
-            ...helpersSection(fit.listLimit),
+            ...helpersSection(bulk),
             ...(since && recordedPrevious && !coverage.length
               ? {
                   planCoverage: {
@@ -6947,11 +7030,13 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                   planCoverage: {
                     plan: recordedPrevious!.name,
                     ...coverageCounts,
-                    items: capped(
-                      coverage.filter((c) => c.status !== "staged"),
-                      Math.min(fit.listLimit ?? 30, 30),
-                      "planCoverage"
-                    ),
+                    items: fit.compact
+                      ? compactCoverage(coverage.filter((c) => c.status !== "staged"))
+                      : capped(
+                          coverage.filter((c) => c.status !== "staged"),
+                          Math.min(fit.listLimit ?? 30, 30),
+                          "planCoverage"
+                        ),
                     note:
                       "The plan's added and updated elements that code can show, against this as-built side (an update is staged when this run stages it; a suggested update is a candidate until you accept it). candidates: no as-built element yet, and these cards could be it " +
                       "(stage a card with decide: [{card, as: <the planned type>, reason}] when it is that element). none: nothing in the range is a candidate. " +
@@ -6960,9 +7045,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 }
               : {}),
             ...(ruledOutUnstaged
-              ? { unstagedByRule: { relationships: ruledOutUnstaged, note: `Staged by an earlier run and ruled out by this call's decide: unstaged from '${changeset!.name}'.` } }
+              ? { unstagedByRule: { relationships: ruledOutUnstaged, message: `Staged by an earlier run and ruled out by this call's decide: unstaged from '${changeset!.name}'.` } }
               : {}),
-            ...documentationResult(plan, describe, extraction.docsError, fit.listLimit),
+            ...documentationResult(plan, describe, extraction.docsError, bulk),
             ...(extraction.clusters ? { clusters: clustersSection(extraction.clusters, bulk) } : {}),
             ...(tier1Block ? { tier1: tier1Block } : {}),
             durationMs: Date.now() - startedAt,

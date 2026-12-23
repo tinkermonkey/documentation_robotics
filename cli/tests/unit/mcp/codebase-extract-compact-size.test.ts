@@ -1,0 +1,464 @@
+/**
+ * The compact answers of codebase_extract stay within a size budget (#2235, #2370, #2406): counts and what changed,
+ * the run-wide evidence lists (storeCandidates, unmodelledCalls, weakCallPairs, ...) as totals with the call that reads them.
+ */
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { EventEmitter } from "node:events";
+import { mkdir, realpath, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Model } from "../../../src/core/model.js";
+import { clearModelCache } from "../../../src/mcp/tools/shared.js";
+import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
+import {
+  writeIndexMeta,
+  writeSession
+} from "../../../src/analyzers/session-state.js";
+import type { SpawnFn } from "../../../src/analyzers/index-job.js";
+import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
+import { collectExtraction } from "../../../src/analyzers/cards/extract.js";
+import type { CodeChangesResult } from "../../../src/analyzers/code-changes.js";
+import {
+  CONFIG,
+  P,
+  fakeGraph,
+  springProject,
+  type FakeNode,
+  type FakeProject
+} from "../../helpers/fake-cbm-graph.js";
+
+const HEAD = "1111111111111111111111111111111111111111";
+const META = {
+  git_head: HEAD,
+  timestamp: "2026-11-20T12:00:00.000Z",
+  node_count: 120,
+  edge_count: 340
+};
+const SLOW = 120_000;
+
+/** What a compact answer may weigh: a few KB once nothing is open, under 8 KB for a run with cards left. */
+const NOTHING_OPEN_BYTES = 4 * 1024;
+const COMPACT_BYTES = 8 * 1024;
+/** A decide with a hundred items that did nothing also lists the first ten of them in full. */
+const ATTENTION_BYTES = 10 * 1024;
+
+function text(result: any): string {
+  return result.content[0].text;
+}
+function ok(result: any): any {
+  if (result.isError) throw new Error(text(result));
+  return JSON.parse(text(result));
+}
+const bytes = (result: any) => Buffer.byteLength(text(result), "utf-8");
+/** The answer, once it weighs no more than the budget: a failure names what weighs most. */
+function within(result: any, budget: number): any {
+  const answer = ok(result);
+  if (bytes(result) > budget)
+    throw new Error(
+      `the answer is ${bytes(result)} bytes, over ${budget}: ${weigh(answer)}`
+    );
+  return answer;
+}
+/** Bytes of each top-level key, largest first: what a failing size test prints. */
+function weigh(answer: Record<string, unknown>): string {
+  return Object.entries(answer)
+    .map(
+      ([k, v]) =>
+        [k, Buffer.byteLength(JSON.stringify(v) ?? "", "utf-8")] as const
+    )
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 12)
+    .map(([k, n]) => `${k}=${n}`)
+    .join(" ");
+}
+
+interface Harness {
+  deps: CodebaseToolDeps;
+  project: FakeProject;
+  changes: { value: CodeChangesResult | null };
+  files: Record<string, string>;
+}
+
+function harness(p: FakeProject): Harness {
+  const h: Harness = {
+    project: p,
+    changes: { value: null },
+    files: {},
+    deps: undefined as unknown as CodebaseToolDeps
+  };
+  const backend = {
+    name: "cbm",
+    detect: async () => ({ installed: true, binary_path: "/bin/cbm" }),
+    extract: async (_root: string, options: any) =>
+      collectExtraction(fakeGraph(h.project), CONFIG, "cbm", options)
+  } as unknown as AnalyzerBackend;
+  const spawn: SpawnFn = () =>
+    Object.assign(new EventEmitter(), { pid: 60000, unref() {} }) as any;
+  h.deps = {
+    getAnalyzer: async (name) => (name === "cbm" ? backend : undefined),
+    discover: async () => ({ found: [], selected: "cbm" }),
+    spawn,
+    drCommand: { command: "/usr/bin/node", args: ["/opt/dr/dist/cli.js"] },
+    isAlive: () => true,
+    gitHead: () => HEAD,
+    codeChanges: async () => {
+      if (!h.changes.value) throw new Error("no changes configured");
+      return h.changes.value;
+    },
+    codebaseFiles: () => ({
+      files: Object.keys(h.files),
+      read: (f) => h.files[f]
+    })
+  };
+  return h;
+}
+
+const fn = (file: string, name: string): FakeNode => ({
+  label: "Function",
+  name,
+  qualified_name: `${P}.${file.replace(/\.tsx?$/, "").replace(/\//g, ".")}.${name}`,
+  file_path: file,
+  start_line: 1,
+  end_line: 9,
+  source: `export function ${name}() {}`
+});
+
+/** The pile a since run over a busy range leaves: callers that call code no element names, folders of changed data, and writes to unplaced paths. */
+const CALLERS = 30;
+function busyProject(folders: number): {
+  project: FakeProject;
+  callers: FakeNode[];
+  files: Record<string, string>;
+  changed: string[];
+} {
+  const project = springProject();
+  const callers: FakeNode[] = [];
+  for (let i = 0; i < CALLERS; i++) {
+    const caller = fn(`src/scripts/caller${i}.ts`, `runStep${i}`);
+    const callee = fn(`src/scripts/library${i}.ts`, `inspectThing${i}`);
+    callers.push(caller);
+    project.nodes.push(caller, callee);
+    project.edges.push({
+      type: "CALLS",
+      from: caller.qualified_name,
+      to: callee.qualified_name,
+      evidence: {
+        strategy: "lsp_ts_import",
+        confidence: 0.95,
+        candidates: 1,
+        callee: callee.name,
+        importance: 4
+      }
+    });
+  }
+  const files: Record<string, string> = {
+    "scripts/dump.ts": Array.from(
+      { length: 40 },
+      (_, i) => `fs.writeFileSync(name${i}, data${i});`
+    ).join("\n")
+  };
+  // Folders of data the code reads: each one a store candidate in a range that changed them.
+  const changed: string[] = [];
+  for (let i = 0; i < folders; i++) {
+    for (const f of [
+      `fixtures/set${i}/a.layer.json`,
+      `fixtures/set${i}/b.layer.json`
+    ]) {
+      files[f] = "{}";
+      changed.push(f);
+    }
+    files[`tests/set${i}.test.ts`] =
+      `readFileSync("fixtures/set${i}/a.layer.json")`;
+  }
+  return { project, callers, files, changed };
+}
+
+let rootPath: string;
+
+beforeEach(async () => {
+  clearModelCache();
+  const dir = join(
+    tmpdir(),
+    `dr-mcp-compact-size-${Date.now()}-${Math.random().toString(36).slice(2)}`
+  );
+  await mkdir(dir, { recursive: true });
+  rootPath = await realpath(dir);
+  await Model.init(rootPath, {
+    name: "Compact Size Test Model",
+    version: "0.1.0"
+  });
+  await writeSession(
+    { active_analyzer: "cbm", selected_at: new Date().toISOString() },
+    rootPath
+  );
+  await writeIndexMeta(META, rootPath, "cbm");
+});
+
+afterEach(async () => {
+  clearModelCache();
+  await rm(rootPath, { recursive: true, force: true });
+});
+
+async function busy(folders = 6): Promise<{ h: Harness; callers: FakeNode[] }> {
+  const { project, callers, files, changed } = busyProject(folders);
+  const h = harness(project);
+  h.files = files;
+  h.changes.value = {
+    base: "abc123",
+    changed: new Set([
+      ...project.nodes.map((n) => n.file_path).filter((f): f is string => !!f),
+      ...changed
+    ]),
+    deleted: new Map()
+  };
+  return { h, callers };
+}
+
+describe("compact answers stay within their size budget (#2235, #2370, #2406)", () => {
+  it(
+    "a since run with cards open: counts and what changed, the evidence lists as totals with the call that reads them",
+    async () => {
+      const { h } = await busy();
+      const handler = createCodebaseExtractHandler(h.deps);
+      const first = await handler({
+        since: "main",
+        rootPath,
+        changeset: "extract-busy",
+        intent: "busy range",
+        detail: "compact"
+      });
+      const run = within(first, COMPACT_BYTES);
+      // Never hides that cards are open, nor what the tools could not check.
+      expect(run.open.cards).toBeGreaterThan(0);
+      expect(run.open.list).toBe("view: {}");
+      // The store candidates are a total and the call that lists them; not the items, and not their reading notes.
+      expect(run.storeCandidates.total).toBeGreaterThan(0);
+      expect(run.storeCandidates.items).toEqual([]);
+      expect(run.storeCandidates.more).toContain('list: "storeCandidates"');
+      expect(run.storeCandidates.note).toBeUndefined();
+      // What changed is still listed.
+      expect(run.contentChanges.items.length).toBeGreaterThan(0);
+      // The list the answer points to has the items.
+      const listed = ok(
+        await handler({
+          since: "main",
+          list: "storeCandidates",
+          rootPath,
+          changeset: "extract-busy"
+        })
+      );
+      expect(listed.total).toBe(run.storeCandidates.total);
+      expect(listed.items.length).toBeGreaterThan(0);
+      // The whole report is still there for the asking.
+      const full = ok(
+        await handler({
+          since: "main",
+          rootPath,
+          changeset: "extract-busy",
+          detail: "full"
+        })
+      );
+      expect(full.storeCandidates.items.length).toBeGreaterThan(0);
+      expect(JSON.stringify(full).length).toBeGreaterThan(
+        JSON.stringify(run).length
+      );
+    },
+    SLOW
+  );
+
+  it(
+    "accepting links answers with counts, the unmodelled calls and weak pairs as totals (#2235)",
+    async () => {
+      const { h, callers } = await busy();
+      const handler = createCodebaseExtractHandler(h.deps);
+      ok(
+        await handler({
+          since: "main",
+          rootPath,
+          pageSize: 5,
+          changeset: "extract-busy",
+          intent: "busy range"
+        })
+      );
+      await modelAddHandler({
+        elements: callers.map((c) => ({
+          layer: "application",
+          type: "applicationfunction",
+          name: c.name,
+          sourceFile: c.file_path,
+          sourceSymbol: c.name,
+          sourceProvenance: "extracted" as const
+        })),
+        rootPath
+      });
+      clearModelCache();
+      const accept = within(
+        await handler({
+          since: "main",
+          acceptLinks: [{ all: true }],
+          changeset: "extract-busy",
+          rootPath
+        }),
+        COMPACT_BYTES
+      );
+      expect(accept.open).toBeDefined();
+      for (const name of ["unmodelledCalls", "weakCallPairs"] as const) {
+        const list = accept.unchanged?.[name] ?? accept[name];
+        if (list) expect(list.items ?? []).toEqual([]);
+      }
+    },
+    SLOW
+  );
+
+  it(
+    "once nothing is undecided, a compact answer is a few KB (#2370)",
+    async () => {
+      const { h } = await busy(0);
+      const handler = createCodebaseExtractHandler(h.deps);
+      ok(
+        await handler({
+          since: "main",
+          rootPath,
+          pageSize: 5,
+          changeset: "extract-busy",
+          intent: "busy range"
+        })
+      );
+      const decided = await handler({
+        since: "main",
+        confirm: true,
+        changeset: "extract-busy",
+        decide: [
+          { where: { files: "src/" }, as: "none", reason: "scripts" },
+          { where: { files: "scripts/" }, as: "none", reason: "scripts" }
+        ],
+        rootPath
+      });
+      within(decided, COMPACT_BYTES);
+      const after = within(
+        await handler({
+          since: "main",
+          detail: "compact",
+          changeset: "extract-busy",
+          rootPath
+        }),
+        NOTHING_OPEN_BYTES
+      );
+      expect(after.open.cards).toBe(after.undecided.total);
+    },
+    SLOW
+  );
+
+  it(
+    "a decide of hundreds of items answers with what it decided, not the run report (#2406)",
+    async () => {
+      const project = springProject();
+      const BULK = 400;
+      for (let i = 0; i < BULK; i++)
+        project.nodes.push(fn(`src/bulk/item${i}.ts`, `handleItem${i}`));
+      const h = harness(project);
+      h.changes.value = {
+        base: "abc123",
+        changed: new Set(
+          project.nodes.map((n) => n.file_path).filter((f): f is string => !!f)
+        ),
+        deleted: new Map()
+      };
+      const handler = createCodebaseExtractHandler(h.deps);
+      const decide = [
+        {
+          where: { files: "src/bulk/" },
+          as: "application.applicationfunction",
+          reason: "every bulk function is an application function"
+        }
+      ];
+      const answered = await handler({
+        since: "main",
+        confirm: true,
+        changeset: "extract-bulk",
+        intent: "bulk",
+        decide,
+        rootPath
+      });
+      const run = within(answered, COMPACT_BYTES);
+      // What it decided: how many items, how each ended, and what it staged; not each item, and not the run's evidence lists.
+      expect(run.decide).toMatchObject({ total: 1, counts: { applied: 1 } });
+      expect(run.staged.adds).toBeGreaterThanOrEqual(BULK);
+      // The cards still open and the way to the whole report are said.
+      expect(run.open.cards).toBeGreaterThan(0);
+      expect(run.detailNote).toContain('detail: "full"');
+    },
+    SLOW
+  );
+
+  it(
+    "a decide of hundreds of items, some that name nothing, lists the ones to check and groups the rest (#2406)",
+    async () => {
+      const project = springProject();
+      const BULK = 300;
+      for (let i = 0; i < BULK; i++)
+        project.nodes.push(fn(`src/bulk/item${i}.ts`, `handleItem${i}`));
+      const h = harness(project);
+      h.changes.value = {
+        base: "abc123",
+        changed: new Set(
+          project.nodes.map((n) => n.file_path).filter((f): f is string => !!f)
+        ),
+        deleted: new Map()
+      };
+      const handler = createCodebaseExtractHandler(h.deps);
+      const decide = [
+        ...Array.from({ length: BULK }, (_, i) => ({
+          where: { symbol: `^handleItem${i}$` },
+          as: "application.applicationfunction",
+          reason: "an application function"
+        })),
+        ...Array.from({ length: 100 }, (_, i) => ({
+          where: { symbol: `^missingItem${i}$` },
+          as: "application.applicationfunction",
+          reason: "named nothing"
+        }))
+      ];
+      const answered = await handler({
+        since: "main",
+        confirm: true,
+        changeset: "extract-many",
+        intent: "many",
+        decide,
+        rootPath
+      });
+      const run = within(answered, ATTENTION_BYTES);
+      expect(run.decide.total).toBe(BULK + 100);
+      expect(run.decide.counts.applied).toBe(BULK);
+      // Every item that did nothing is accounted for by its position: the first few in full, the rest grouped under their reason.
+      expect(run.decide.attentionTotal).toBe(100);
+      expect(run.decide.attention.length).toBeLessThanOrEqual(10);
+      expect(run.decide.attentionNotListed.count).toBe(
+        100 - run.decide.attention.length
+      );
+      expect(run.decide.attentionNotListed.groups[0].items.length).toBeLessThan(
+        run.decide.attentionNotListed.count
+      );
+      expect(JSON.stringify(run.decide.attentionNotListed)).toContain("limit");
+      // limit gives every one in full.
+      const everyone = ok(
+        await handler({
+          since: "main",
+          confirm: true,
+          changeset: "extract-many",
+          decide,
+          limit: 500,
+          rootPath
+        })
+      );
+      // (the 300 applied in the first call name nothing now: they are decided)
+      expect(everyone.decide.attention.length).toBe(
+        everyone.decide.attentionTotal
+      );
+      expect(everyone.decide.attentionNotListed).toBeUndefined();
+    },
+    SLOW
+  );
+});
