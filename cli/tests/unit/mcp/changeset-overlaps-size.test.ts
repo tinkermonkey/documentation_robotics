@@ -132,4 +132,25 @@ describe("changeset_overlaps sizes its answer (#2540)", () => {
     // detail full is one page of everything.
     expect(parse(await changesetOverlapsHandler({ rootPath, detail: "full" })).overlaps).toHaveLength(SHARED);
   });
+
+  it("counts the plan pairs it leaves out, and says so when the plans around the overlaps take most of the budget", async () => {
+    const PLANS = 60;
+    for (let i = 0; i < PLANS; i++) {
+      await plan(`crowd-${String(i).padStart(2, "0")}-${"x".repeat(60)}`, [
+        { name: "Crowded service one", description: `Described by plan ${i}.` },
+        { name: "Crowded service two", description: `Described by plan ${i}.` },
+        { name: "Crowded service three", description: `Described by plan ${i}.` },
+      ]);
+    }
+    const data = parse(await changesetOverlapsHandler({ rootPath }));
+    expect(data.counts.total).toBeGreaterThan(1);
+    // 60 plans that all conflict are n² pairs: 25 are listed, the rest counted, and the plan lists beside them are named as the cause.
+    expect(data.page.returned).toBeGreaterThanOrEqual(1);
+    expect(data.more).toContain("plans listed take");
+    expect(data.pairs.length).toBeLessThan(data.counts.pairs);
+    expect(data.pairsNotListed.total).toBe(data.counts.pairs);
+    expect(data.pairsNotListed.more).toContain('"detail":"full"');
+    expect(Buffer.byteLength(JSON.stringify(data), "utf-8")).toBeLessThan(COMPACT_BUDGET * 2);
+    expect(data.page.nextOffset === undefined || data.more.includes("changeset_overlaps")).toBe(true);
+  }, 60_000);
 });

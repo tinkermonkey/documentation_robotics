@@ -783,6 +783,18 @@ describe("MCP model tools", () => {
       });
     });
 
+    it("refuses an out outside the project, or in the model or .git, and writes nothing there", async () => {
+      await withProject(async (rootPath) => {
+        for (const out of ["../escaped.md", join(tmpdir(), "dr-escaped.md"), "documentation-robotics/model/manifest.yaml", ".git/config", "docs/../../up.md"]) {
+          const result = await modelExportHandler({ format: "markdown", out, rootPath });
+          expect(result.isError).toBe(true);
+          expect(JSON.stringify(result)).toContain("inside the project");
+        }
+        const inside = parse(await modelExportHandler({ format: "markdown", out: "docs/../exports/ok.md", rootPath }));
+        expect(inside.file.path).toBe(join(rootPath, "exports", "ok.md"));
+      });
+    });
+
     it("reads the export a page at a time through the call, each page naming the next, and the pages are the file", async () => {
       await withProject(async (rootPath) => {
         await modelAddHandler({

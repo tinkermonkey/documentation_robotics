@@ -593,6 +593,10 @@ function listedOverlapBytes(overlap: ChangesetOverlap): number {
 
 /** Plans already landed in other checkouts that a compact answer names; the rest are counted (detail full lists all). */
 const LEFT_OUT_LISTED = 10;
+/** The least a page of overlaps is given, however much the plan lists around it take. */
+const MIN_OVERLAPS_PAGE_BYTES = 3 * 1024;
+/** The most plan pairs the compact answer lists, the ones with most conflicts first; the rest are counted. */
+const PAIRS_LISTED = 25;
 
 export type ChangesetOverlapsArgs = z.infer<z.ZodObject<typeof overlapsInputSchema>>;
 
@@ -780,6 +784,8 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
     const shown = {
       ...report,
       changesets: report.changesets.filter((c) => listed(c.name)),
+      // Plans that all overlap one another are n² pairs: the compact answer lists the ones with most conflicts and counts the rest.
+      pairs: full ? report.pairs : [...report.pairs].sort((a, b) => b.conflicts - a.conflicts || b.total - a.total).slice(0, PAIRS_LISTED),
       suggestedOrder: report.suggestedOrder.filter(listed),
       ...(unlisted > 0 && report.suggestedOrder.some(listed) ? { suggestedOrderNote: `suggestedOrder holds the ${report.suggestedOrder.filter(listed).length} plans listed, the ones with an order to keep: the other ${unlisted} land in any order.` } : {})
     };
@@ -794,7 +800,10 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
     const around = Buffer.byteLength(compactJson({ ...shown, overlaps: [], ...siblingFields, ...unlistedPlans, next, page: {}, more: "x".repeat(400) }), "utf-8");
     const { items, page } = full
       ? pageOf(overlaps, { limit: args.limit, offset: args.offset }, Math.max(1, overlaps.length))
-      : pageWithinBytes(overlaps, { limit: args.limit, offset: args.offset }, COMPACT_ANSWER_BYTES - around, (o: ChangesetOverlap) => listedOverlapBytes(o));
+      : pageWithinBytes(overlaps, { limit: args.limit, offset: args.offset }, Math.max(COMPACT_ANSWER_BYTES - around, MIN_OVERLAPS_PAGE_BYTES), (o: ChangesetOverlap) => listedOverlapBytes(o));
+    // With very many plans involved, the plan lists around the overlaps are themselves most of the budget: say so,
+    // and keep a page of overlaps worth reading, rather than a page of one.
+    const aroundOverBudget = around > COMPACT_ANSWER_BYTES - MIN_OVERLAPS_PAGE_BYTES;
     const callArgs = { ...(args.changesets ? { changesets: args.changesets } : {}), ...(args.detail ? { detail: args.detail } : {}), ...(args.limit ? { limit: args.limit } : {}), ...(args.rootPath ? { rootPath: args.rootPath } : {}) };
     return jsonResult(
       {
@@ -802,9 +811,26 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
         overlaps: items,
         ...siblingFields,
         ...unlistedPlans,
+        ...(shown.pairs.length < report.pairs.length
+          ? {
+              pairsNotListed: {
+                listed: shown.pairs.length,
+                total: report.pairs.length,
+                more: `Pairs of plans with overlaps: the ${shown.pairs.length} with most conflicts are listed of ${report.pairs.length}. changeset_overlaps ${JSON.stringify({ ...(args.changesets ? { changesets: args.changesets } : {}), detail: "full", ...(args.rootPath ? { rootPath: args.rootPath } : {}) })} lists them all.`
+              }
+            }
+          : {}),
         page,
-        ...(page.nextOffset !== undefined
-          ? { more: `${page.returned} of ${page.total} overlaps listed: ${nextPageCall("changeset_overlaps", callArgs, page.nextOffset)} lists the next page.` }
+        ...(page.nextOffset !== undefined || aroundOverBudget
+          ? {
+              more:
+                (page.nextOffset !== undefined
+                  ? `${page.returned} of ${page.total} overlaps listed: ${nextPageCall("changeset_overlaps", callArgs, page.nextOffset)} lists the next page. `
+                  : "") +
+                (aroundOverBudget
+                  ? `The ${shown.changesets.length} plans listed take ${Math.round(around / 1024)} KB of this answer before any overlap: name fewer in changesets to list fewer.`
+                  : "")
+            }
           : {}),
         next,
       },

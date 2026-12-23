@@ -29,7 +29,7 @@ const inputSchema = {
     .string()
     .optional()
     .describe(
-      "The file to write the export to. A relative path is relative to the project root. Default: .dr/exports/<format>.<extension> " +
+      "The file to write the export to, inside the project (a path outside it, or in documentation-robotics/ or .git/, is refused). A relative path is relative to the project root. Default: .dr/exports/<format>.<extension> " +
         "(per checkout, git-ignored), replaced by the next export of that format."
     ),
   offset: z
@@ -65,6 +65,18 @@ const OUTLINE_HEADINGS = 40;
 /** What a line of the export weighs in a page: the line, its break and the JSON escaping around it. */
 function lineBytes(line: string): number {
   return Buffer.byteLength(JSON.stringify(line), "utf-8") + 1;
+}
+
+/** `out` names a file under the project root: a path outside it, or one in the model or git folders, is refused. */
+export function exportTarget(root: string, out: string): string {
+  const target = path.resolve(root, out);
+  const inside = path.relative(root, target).split(path.sep);
+  if (inside[0] === ".." || path.isAbsolute(path.relative(root, target)) || inside[0] === ".git" || inside[0] === "documentation-robotics") {
+    throw new CLIError(`out must be a file inside the project, not the model or .git: ${out}`, ErrorCategory.USER, [
+      "Leave out to write to .dr/exports/, or name a path under the project root such as docs/model.md"
+    ]);
+  }
+  return target;
 }
 
 /** Where an export is written when the caller names no file. */
@@ -160,7 +172,7 @@ export async function modelExportHandler(args: ModelExportArgs): Promise<CallToo
       });
     }
 
-    const target = args.out ? path.resolve(model.rootPath, args.out) : defaultExportPath(model.rootPath, format, args.layers);
+    const target = args.out ? exportTarget(model.rootPath, args.out) : defaultExportPath(model.rootPath, format, args.layers);
     const file = await writeExportFile(content, target);
     const read = { format: args.format, layers: args.layers, includeSources: args.includeSources, out: args.out, rootPath: args.rootPath };
     return jsonResult(
