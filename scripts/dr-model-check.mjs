@@ -124,7 +124,7 @@ export function reconcileBaseline(cwd, ref, config = CONFIG) {
 }
 
 /*
- * What counts (#2447): the rule in cli/src/core/drift-rule.ts (planCovers, landingPoint, driftLogArgs, parseDriftLog,
+ * What counts (#2447): the rule in cli/src/core/drift-rule.ts (planCovers, firstLanded, driftLogArgs, parseDriftLog,
  * driftCommits), repeated here. A changed file a verified, landed plan's kept as-built record names, or that the plan's
  * landing point brought in, is covered while it is unchanged since that point or since the code the record read; a commit
  * counts when it changed a file that changed since the baseline and is not covered (a merge by its first-parent diff).
@@ -135,9 +135,9 @@ export function driftLogArgs(from, head, paths) {
   return ["-c", "core.quotePath=false", "log", "--format=%x1e%H", "--name-only", "--no-renames", "--diff-merges=first-parent", `${from}..${head}`, "--", ...paths];
 }
 
-/** The git log arguments that list the non-merge commits since `from` that wrote a record (drift-rule.ts landingLogArgs). */
+/** The git log arguments that list the first-parent commits since `from` that wrote a record (drift-rule.ts landingLogArgs). */
 export function landingLogArgs(from, head, paths) {
-  return ["-c", "core.quotePath=false", "log", "--format=%x1e%H", "--name-only", "--no-renames", "--no-merges", `${from}..${head}`, "--", ...paths];
+  return ["-c", "core.quotePath=false", "log", "--format=%x1e%H", "--name-only", "--no-renames", "--first-parent", "--diff-merges=first-parent", `${from}..${head}`, "--", ...paths];
 }
 
 /** driftLogArgs' output as [{ sha, files }] (drift-rule.ts parseDriftLog). */
@@ -150,23 +150,11 @@ export function parseDriftLog(stdout) {
   return out;
 }
 
-/** The newest commit that touched each file (drift-rule.ts lastTouched). */
-export function lastTouched(commits) {
+/** The oldest commit that touched each file: where a record first reached the line (drift-rule.ts firstLanded, #2566). */
+export function firstLanded(commits) {
   const out = new Map();
-  for (const c of commits) for (const f of c.files) if (!out.has(f)) out.set(f, c.sha);
+  for (const c of commits) for (const f of c.files) out.set(f, c.sha);
   return out;
-}
-
-/** Where `landing` joined `head`'s first-parent line (drift-rule.ts landingLineArgs and landingPoint). */
-export function landingPoint(cwd, landing, head) {
-  const r = spawnSync("git", ["rev-list", "--ancestry-path", "--parents", `${landing}..${head}`], { cwd, encoding: "utf-8" });
-  if (r.status !== 0) return undefined;
-  const rows = r.stdout.split("\n").map((l) => l.trim().split(/\s+/)).filter((p) => p[0]);
-  const firstParent = new Map(rows.map((p) => [p[0], p[1]]));
-  let point = rows[0]?.[0];
-  if (!point) return landing;
-  for (let next = firstParent.get(point); next && firstParent.has(next); next = firstParent.get(point)) point = next;
-  return firstParent.get(point) === landing ? landing : point;
 }
 
 /** The commits that changed at least one file drift still counts, for that commit (drift-rule.ts driftCommits). */
@@ -200,7 +188,7 @@ export function planCoveredFiles(cwd, ref, head, from, files, config = CONFIG) {
   const reached = new Map();
   if (files.length === 0) return { covered, reached };
   const dir = `${config.MODEL_DIR}/changesets`;
-  const landingOf = lastTouched(parseDriftLog(git(cwd, landingLogArgs(from, ref, [`${dir}/*/metadata.yaml`]))));
+  const landingOf = firstLanded(parseDriftLog(git(cwd, landingLogArgs(from, ref, [`${dir}/*/metadata.yaml`]))));
   const wanted = new Set(files);
   const filesOf = (args) => {
     const r = spawnSync("git", args, { cwd, encoding: "utf-8", maxBuffer: 64 * 1024 * 1024 });
@@ -233,7 +221,7 @@ export function planCoveredFiles(cwd, ref, head, from, files, config = CONFIG) {
         m[1].replace(/\\\\/g, "/").replace(/^\.\//, "")
       )
     );
-    const point = landingPoint(cwd, landing, ref);
+    const point = landing; // where the record first reached `ref`'s first-parent line: a merge, or the commit itself
     const range = point ? filesOf(["-c", "core.quotePath=false", "diff", "--name-only", "--no-renames", `${point}^`, point]) : undefined;
     const candidates = [...wanted].filter((f) => !covered.has(f) && (named.has(f) || range?.has(f)));
     if (candidates.length === 0) continue;
