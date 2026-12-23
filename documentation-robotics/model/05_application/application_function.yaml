@@ -7980,6 +7980,23 @@ application.applicationfunction.compact-net-zero:
     created_at: 2026-12-23T14:54:53.296Z
     updated_at: 2026-12-23T14:54:53.296Z
     version: 1
+application.applicationfunction.compact-range-read:
+  id: 9c9bfbcf-c172-48a3-b750-a1f701df4b5e
+  path: application.applicationfunction.compact-range-read
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: compactRangeRead
+  description: 'The changed files a since run read no cards from, for a compact answer (#2520): every count whole, the first few files of each list (in noGraphNodes the files with model elements sourced to them come first), the rest counted; detail: "full" lists the first forty of each.'
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: compactRangeRead
+  metadata:
+    created_at: 2026-12-23T16:02:14.739Z
+    updated_at: 2026-12-23T16:02:14.739Z
+    version: 1
 application.applicationfunction.compact-run:
   id: 144ba5fb-6f81-417c-8904-4390b6ec2623
   path: application.applicationfunction.compact-run
@@ -14946,7 +14963,7 @@ application.applicationfunction.find-route-candidates:
   type: applicationfunction
   layer_id: application
   name: findRouteCandidates
-  description: 'Route registrations static analysis did not turn into a served Route card, listed for the agent to check (#1722, #2062): `<x>.<verb>("/path", ...)`, a method-pattern string (`"POST /v1/users"`, Go 1.22 ServeMux) and `Handle`/`HandleFunc("/path", ...)`. Compared only with the Route cards the code serves, so a route the code calls does not hide one it registers; grouped by file. Nothing is staged and nothing counted as missing.'
+  description: 'Route registrations static analysis did not turn into a served Route card, listed for the agent to check (#1722, #2062): `<x>.<verb>("/path", ...)`, a method-pattern string (`"POST /v1/users"`, Go 1.22 ServeMux) and `Handle`/`HandleFunc("/path", ...)`. Compared only with the Route cards the code serves, so a route the code calls does not hide one it registers; grouped by file. With a range''s changed hunks it lists only the lines the range changed and counts the registrations the changed files hold elsewhere (outsideChangedLines); hunks it could not read are said (changedLinesUnread), never guessed (#2521). Nothing is staged and nothing counted as missing.'
   source_reference:
     provenance: extracted
     locations:
@@ -14954,8 +14971,8 @@ application.applicationfunction.find-route-candidates:
         symbol: findRouteCandidates
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
+    updated_at: 2026-12-23T16:04:29.348Z
+    version: 2
 application.applicationfunction.find-running-server:
   id: 573ef8ad-8d4b-435f-9329-56b953f26396
   path: application.applicationfunction.find-running-server
@@ -23704,7 +23721,7 @@ application.applicationfunction.no-record-hints:
   type: applicationfunction
   layer_id: application
   name: noRecordHints
-  description: "What a codebase_extract view or list that finds no run record says to do (#2054, #2073): which record exists (a preview's, a waiting run's, the last run's, under which name), the call that reads it, and that nothing was read or created under the name asked for."
+  description: "What a codebase_extract view or list that finds no run record says to do (#2054, #2073, #2509): which record exists (a preview's, a waiting run's, the last run's, under which name), the call that reads it, and that nothing was read or created under the name asked for. A call that already gave an intent is told the call that makes its changeset (the run, with that name and intent and no view or list), never a call it just made."
   source_reference:
     provenance: extracted
     locations:
@@ -23712,8 +23729,8 @@ application.applicationfunction.no-record-hints:
         symbol: noRecordHints
   metadata:
     created_at: 2026-12-22T21:34:23.512Z
-    updated_at: 2026-12-22T21:34:23.512Z
-    version: 1
+    updated_at: 2026-12-23T16:04:29.348Z
+    version: 2
 application.applicationfunction.no-usable-analyzers-report:
   id: d2e6a085-0c9e-41fa-bd26-4912c0c5e9df
   path: application.applicationfunction.no-usable-analyzers-report
@@ -27535,7 +27552,7 @@ application.applicationfunction.range-coverage:
   type: applicationfunction
   layer_id: application
   name: rangeCoverage
-  description: "For a since run: the changed files it read no cards from, as evidence for the agent. Code the graph has no nodes in (flagged when .cbmignore excludes it, and when model elements are sourced to it) and files that are not code. Nothing is staged, hidden or counted missing for them."
+  description: "For a since run: the changed files it read no cards from, as evidence for the agent. Code the graph has no nodes in (flagged when .cbmignore excludes it, and when model elements are sourced to it) and files that are not code. Counts are whole; a compact answer lists the first few files of each (#2520). Nothing is staged, hidden or counted missing for them."
   source_reference:
     provenance: manual
     locations:
@@ -27543,8 +27560,8 @@ application.applicationfunction.range-coverage:
         symbol: rangeCoverage
   metadata:
     created_at: 2026-12-21T20:10:02.068Z
-    updated_at: 2026-12-21T20:10:02.068Z
-    version: 1
+    updated_at: 2026-12-23T16:04:29.348Z
+    version: 2
 application.applicationfunction.range-size:
   id: 8e4bfb52-4091-43a1-baab-78690b6380f2
   path: application.applicationfunction.range-size

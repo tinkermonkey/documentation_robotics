@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798041536035-8nwl5dz0a",
+  "changesetName": "2509-as-built",
+  "gitHead": "30696b4d6a62c8f9ed13a9e0884f89a8cdbf0ee4",
+  "since": "692f4d29",
+  "base": "692f4d291cfd6910996da62f503a07b7209e872b",
+  "layers": null,
+  "writtenAt": "2026-12-23T16:00:29.330Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.compact-range-read",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "compactRangeRead",
+      "name": "compactRangeRead",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.compact-range-read::accesses::data-model.objectschema.range-coverage",
+    "application.applicationfunction.find-route-candidates::depends-on::application.applicationfunction.changed-in-range",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-over-a-busy-range-answers-7a2304cc::tests::application.applicationservice.create-codebase-extract-handler"
+  ],
+  "suggestedDeletes": []
+}
