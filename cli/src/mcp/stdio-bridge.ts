@@ -38,6 +38,7 @@ import {
 import { pickSessionEnv } from "../core/session-env.js";
 import type { EnsureCentralServer, EnsuredCentralServer } from "../server/central-mcp-contract.js";
 import { MCP_ROOT_PATH_ENV } from "../server/central-mcp-contract.js";
+import type { CentralHealth } from "../server/central-server-contract.js";
 import { getErrorMessage } from "../utils/errors.js";
 import { cachedInstalledVersion } from "../utils/running-code.js";
 import {
@@ -59,6 +60,10 @@ export interface McpStdioBridgeOptions {
   /** Why this process bridges (`describeMcpServing`), said in the startup line. */
   servingNote?: string;
   now?: () => number;
+  /** Reads a process's `/health` (null when it doesn't answer). Default: `fetchCentralHealth`. */
+  fetchHealth?: (record: EnsuredCentralServer["record"], token: string | null) => Promise<CentralHealth | null>;
+  /** How long a process a session moves to has to answer the replayed initialize (ms). Default 30 s. */
+  replayTimeoutMs?: number;
   cwd?: string;
   stdin?: Readable;
   stdout?: Writable;
@@ -124,7 +129,8 @@ export async function runMcpStdioBridge(options: McpStdioBridgeOptions = {}): Pr
         ),
     });
 
-  const bridge = new Bridge(await connect(), env, connect, log, options.cwd ?? process.cwd(), installedVersion, options.servingNote, options.now ?? Date.now);
+  const fetchHealth = options.fetchHealth ?? (async (record, token) => (await import("../commands/serve.js")).fetchCentralHealth(record, token));
+  const bridge = new Bridge(await connect(), env, connect, log, options.cwd ?? process.cwd(), installedVersion, options.servingNote, options.now ?? Date.now, fetchHealth, options.replayTimeoutMs ?? REPLAY_TIMEOUT_MS);
   const stdin = options.stdin ?? process.stdin;
   const stdio = new StdioServerTransport(stdin, options.stdout);
   // The client ends the session by closing stdin, or (after a grace period) with a signal: either
@@ -180,7 +186,9 @@ class Bridge {
     private readonly cwd: string,
     private readonly installedVersion: () => Promise<string | null>,
     private readonly servingNote?: string,
-    private readonly now: () => number = Date.now
+    private readonly now: () => number = Date.now,
+    private readonly fetchHealth: (record: EnsuredCentralServer["record"], token: string | null) => Promise<CentralHealth | null> = async () => null,
+    private readonly replayTimeoutMs: number = REPLAY_TIMEOUT_MS
   ) {}
 
   async run(stdio: StdioServerTransport): Promise<void> {
@@ -362,12 +370,19 @@ class Bridge {
       const id = `dr-bridge-replay-${++this.replaySeq}`;
       const answered = new Promise<string | undefined>((resolve) => this.replayed.set(id, resolve));
       const timeout = new Promise<never>((_, reject) => {
-        const timer = setTimeout(() => reject(new Error(`the DR process did not answer initialize within ${REPLAY_TIMEOUT_MS / 1000}s`)), REPLAY_TIMEOUT_MS);
+        const timer = setTimeout(
+          () =>
+            void this.describeBusy(next).then((busy) =>
+              reject(new Error(`the DR process did not answer initialize within ${this.replayTimeoutMs / 1000}s: ${busy}`))
+            ),
+          this.replayTimeoutMs
+        );
         timer.unref();
         void answered.then(() => clearTimeout(timer));
       });
       timeout.catch(() => {});
-      await upstream.send({ ...this.initialize!, id });
+      // The POST is raced with the timeout too: a process busy with an earlier call doesn't even answer the request (#2397).
+      await Promise.race([upstream.send({ ...this.initialize!, id }), timeout]);
       const version = await Promise.race([answered, timeout]);
       if (version) upstream.setProtocolVersion(version);
       await upstream.send({ jsonrpc: "2.0", method: "notifications/initialized" });
@@ -380,6 +395,28 @@ class Bridge {
     this.upstream = upstream;
     this.retire(old, options.endOldSession === true);
     return true;
+  }
+
+  /**
+   * Whether a process that did not answer initialize is busy, from its `/health` (#2397): running tool calls (the longest named)
+   * mean it is busy with an earlier call, and a process that answers `/health` with none running is not; one that doesn't
+   * answer `/health` either is busy or hung. Says what to do next.
+   */
+  private async describeBusy(ensured: EnsuredCentralServer): Promise<string> {
+    const who = `the process (pid ${ensured.record.pid})`;
+    const health = await this.fetchHealth(ensured.record, ensured.token).catch(() => null);
+    if (!health) {
+      return `${who} does not answer /health either: it is busy or hung. A tool call that is still running holds it (a codebase_extract over a long range does); wait and call again, and if it stays silent, stop that process so the next call starts a new one.`;
+    }
+    const calls = health.toolCalls ?? [];
+    if (calls.length) {
+      const longest = calls[0];
+      return (
+        `${who} is busy with ${calls.length} tool call(s) still running, the longest ${longest.tool} for ${longest.seconds} s. ` +
+        "It answers once they finish: call again then (a codebase_extract since run keeps its detect_changes result, so the same call is faster)."
+      );
+    }
+    return `${who} answers /health and runs no tool call, so it is not busy with an earlier call. Restart the dr MCP server from the client's /mcp menu.`;
   }
 
   /** Tells the client a request failed (a notification or response that can't be sent is only logged). */

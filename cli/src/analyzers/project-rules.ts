@@ -646,7 +646,9 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
     if (typed.decision.kind === "suggestion") {
       // Accepting a suggestion is the agent's decision with the suggestion's content.
       if (!suggested) return s;
-      if (context.changed && suggested.as !== "none" && !context.changed(s)) {
+      // A since run's decision covers the cards the range changed, the ones the agent was shown: a suggestion that says none is no exception (#2502),
+      // or an item that accepts the test files' suggestion would record every untouched test symbol it reaches as not an element, unseen.
+      if (context.changed && !context.changed(s)) {
         untouched.set(typed.rule.name, (untouched.get(typed.rule.name) ?? 0) + 1);
         return s;
       }

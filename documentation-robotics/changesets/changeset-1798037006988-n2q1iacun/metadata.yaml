@@ -1,0 +1,10 @@
+id: changeset-1798037006988-n2q1iacun
+name: 2497-2502-2397-extract-answers-and-bridge-busy
+description: "#2497, #2502, #2397 (CLI 0.24.0). A codebase_extract decide item that accepts a none suggestion covers only the cards the since range changed; a decide answer's size is pinned by a test; a run past its budget says its detect_changes result is kept; the dr mcp bridge says whether the DR process is busy when it does not answer initialize (the central /health lists the running tool calls)."
+created: 2026-12-23T14:43:27.054Z
+modified: 2026-12-23T15:15:37.218Z
+status: committed
+baseSnapshot: v2:sha256:43f4bf4ea3161348a89a7aca8f3daa82a08bed5bda5f974dbb9a4c20f6e8b41c
+origin:
+  kind: plan
+purpose: plan

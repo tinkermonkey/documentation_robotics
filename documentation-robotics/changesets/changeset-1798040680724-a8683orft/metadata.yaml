@@ -1,0 +1,14 @@
+id: changeset-1798040680724-a8683orft
+name: extract-e648ad4..ebeceaf
+description: "As-built record of the project_status fixes (#2198, #2448, #2101, #2326, #2490), to verify the plan project-status-reads-it-as-it-is"
+created: 2026-12-23T15:44:40.786Z
+modified: 2026-12-23T15:48:20.339Z
+status: recorded
+baseSnapshot: v2:sha256:8cc54168ea6cfbe49fb2d36e1ce0aa1526d70b0754cc34b40b75b1373ed9b781
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798039640587-wzp9fybjb
+scope:
+  since: e648ad4a
+  codeCommit: ebeceaf57271f7edd4567f321d2d98107d03bbb1

@@ -1,0 +1,10 @@
+id: changeset-1798039634488-965zund1b
+name: extract-54fc320..e648ad4
+description: Reconcile DR's own model with the code on main since 54fc320 (#2503), so the model describes the code CLI 0.24.0 ships and the CI drift check reads clear.
+created: 2026-12-23T15:27:14.550Z
+modified: 2026-12-23T15:43:29.610Z
+status: committed
+baseSnapshot: v2:sha256:8cc54168ea6cfbe49fb2d36e1ce0aa1526d70b0754cc34b40b75b1373ed9b781
+origin:
+  kind: extract
+purpose: reconcile
