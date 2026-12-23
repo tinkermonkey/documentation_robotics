@@ -58,8 +58,9 @@ describe("SERVER_INSTRUCTIONS", () => {
   });
 
   it("reads the compact brief, asking for detail only when needed", () => {
-    // The build reads only the changes section, one layer at a time for a large plan (track C).
+    // The build reads only the changes section, in 15 KB pages or one layer at a time for a large plan (track C, #2541).
     expect(SERVER_INSTRUCTIONS).not.toContain('detail: "full"');
+    expect(SERVER_INSTRUCTIONS).toContain("15 KB pages, each naming its next call");
     expect(SERVER_INSTRUCTIONS).toContain("one at a time");
   });
 

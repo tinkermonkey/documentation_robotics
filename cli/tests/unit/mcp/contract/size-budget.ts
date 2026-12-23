@@ -32,16 +32,6 @@ export const OVER_BUDGET: Record<string, { issue: number; why: string }> = {
     issue: 2540,
     why: "lists every sibling plan whole by default"
   },
-  // 40 KB: sections pages aim at SECTIONS_TARGET_BYTES whatever the detail.
-  "changeset_brief changes (compact)": {
-    issue: 2541,
-    why: "compact sections are sized to 40 KB"
-  },
-  // 18 KB: pages aim at VERIFY_RESULT_TARGET (40 KB).
-  "changeset_verify (compact)": {
-    issue: 2541,
-    why: "compact answer is sized to 40 KB"
-  },
   // 22 KB: 150 entries a page, by count.
   "model_list (compact)": {
     issue: 2543,

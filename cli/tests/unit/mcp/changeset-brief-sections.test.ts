@@ -23,6 +23,7 @@ import {
   compactIntent,
   deltaLists,
   gapLines,
+  SECTIONS_COMPACT_TARGET_BYTES,
   SECTIONS_TARGET_BYTES,
   type BriefSection,
   type SectionsOptions,
@@ -313,7 +314,7 @@ describe("changeset_brief sections: long lists page, nothing is dropped (#1183, 
       expect(page.totals).toEqual({ changes: 44 });
       expect(page.returned).toEqual({ changes: result.changes!.length });
       expect(result.changes!.length).toBeGreaterThan(0);
-      expect(page.summaries).toEqual({ changes: { byType: { "application.applicationservice": 4, "application.applicationfunction": 40 } } });
+      expect(page.summaries).toEqual({ changes: { byLayer: { application: 44 }, byType: { "application.applicationservice": 4, "application.applicationfunction": 40 } } });
       if (page.nextOffset !== undefined) {
         expect(result.more).toContain(
           `Next page: changeset_brief ${JSON.stringify({ layers: ["application"], sections: ["changes"], offset: page.nextOffset })}`
@@ -505,11 +506,11 @@ describe("changeset_brief sections: long lists page, nothing is dropped (#1183, 
     expect(collected.traced).toHaveLength(45);
   });
 
-  it("keeps a real 220-element answer near the 40 KB target through the tool, and returns it whole on request", async () => {
+  it("keeps a real 220-element answer near the 15 KB compact target through the tool, and returns it whole on request", async () => {
     await planLarge(110);
     for (const args of [{ sections: ["changes"] }, { sections: ["layers"] }, { sections: ["changes", "layers", "gaps", "intent", "codeTouched"] }]) {
       const { json, bytes } = await brief(args);
-      expect(bytes).toBeLessThanOrEqual(SECTIONS_TARGET_BYTES);
+      expect(bytes).toBeLessThanOrEqual(SECTIONS_COMPACT_TARGET_BYTES);
       expect(json.page.totals.changes ?? json.page.totals.layers).toBe(231);
       expect(json.page.nextOffset).toBeGreaterThan(0);
       expect(json.more).toContain("Not everything is here");
@@ -523,16 +524,16 @@ describe("changeset_brief sections: long lists page, nothing is dropped (#1183, 
     expect(second.changes[0].id).not.toBe(first.changes[0].id);
     expect(second.page).toMatchObject({ offset: first.page.nextOffset, totals: { changes: 231 } });
 
-    // A larger target or a limit returns more in one answer: the 40 KB is a default.
+    // A larger target or a limit returns more in one answer: the 15 KB is a default.
     const roomy = await brief({ sections: ["changes"], targetBytes: 400_000 });
     expect(roomy.json.changes).toHaveLength(231);
     expect(roomy.json.page).toEqual({ offset: 0, totals: { changes: 231 }, returned: { changes: 231 } });
     expect((await brief({ sections: ["changes"], limit: 231, targetBytes: 400_000 })).json.changes).toHaveLength(231);
-    // A limit alone stays near the 40 KB target, and says it holds fewer than the limit (#1334).
+    // A limit alone stays near the 15 KB target, and says it holds fewer than the limit (#1334).
     const limited = (await brief({ sections: ["changes"], limit: 231 })).json;
     expect(limited.changes.length).toBeLessThan(231);
     expect(limited.page).toMatchObject({ totals: { changes: 231 }, nextOffset: limited.changes.length });
-    expect(limited.more).toContain("limit 231 would take this answer past the 40 KB target");
+    expect(limited.more).toContain("limit 231 would take this answer past the 15 KB target");
 
     // A filtered section costs what it returns: one element, one element's bytes.
     const one = await brief({ sections: ["changes", "intent", "gaps"], ids: ["data-model.objectschema.export-row-shape-7"] });
@@ -542,6 +543,58 @@ describe("changeset_brief sections: long lists page, nothing is dropped (#1183, 
     expect(one.json.page.returned).toEqual({ changes: 1, "intent.untraced": 1, gaps: 1 });
     expect(one.bytes).toBeLessThan(3_000);
   }, 60_000);
+
+  it("changeset_brief compact sections page to the 15 KB compact budget (#2541): the build reads page by page, or layer by layer", async () => {
+    await planLarge(110);
+    const named = (more: string) => JSON.parse(/Next page: changeset_brief (\{.*?\})\. /.exec(more)![1]);
+
+    // Following the calls the answers name reads every change once, each page within the compact budget.
+    const seen: string[] = [];
+    let args: Record<string, unknown> = { sections: ["changes"] };
+    let pages = 0;
+    for (;;) {
+      const { json, bytes } = await brief(args);
+      expect(bytes).toBeLessThanOrEqual(SECTIONS_COMPACT_TARGET_BYTES);
+      seen.push(...json.changes.map((c: any) => c.id));
+      pages++;
+      if (json.page.nextOffset === undefined) break;
+      args = named(json.more);
+      expect(args).toEqual({ rootPath, sections: ["changes"], offset: json.page.nextOffset });
+    }
+    expect(pages).toBeGreaterThan(1);
+    expect(seen).toHaveLength(231);
+    expect(new Set(seen).size).toBe(231);
+
+    // The first page says how to read the rest one layer at a time, with each layer's count.
+    const first = (await brief({ sections: ["changes"] })).json;
+    expect(first.page.summaries.changes.byLayer).toEqual({ application: 121, "data-model": 110 });
+    expect(first.more).toContain("one layer at a time instead (application 121, data-model 110)");
+    const layerCall = JSON.parse(/one layer at a time instead \(.*?\): changeset_brief (\{.*?\}), then/.exec(first.more)![1]);
+    expect(layerCall).toEqual({ rootPath, sections: ["changes"], layers: ["application"] });
+
+    // That call reads the layer alone, page by page, each next page keeping the layer.
+    const inLayer: string[] = [];
+    let layerArgs: Record<string, unknown> = layerCall;
+    for (;;) {
+      const { json, bytes } = await brief(layerArgs);
+      expect(bytes).toBeLessThanOrEqual(SECTIONS_COMPACT_TARGET_BYTES);
+      expect(json.page.totals).toEqual({ changes: 121 });
+      inLayer.push(...json.changes.map((c: any) => c.id));
+      if (json.page.nextOffset === undefined) break;
+      layerArgs = named(json.more);
+      expect(layerArgs.layers).toEqual(["application"]);
+      // Already narrowed to a layer: no second layer-by-layer suggestion.
+      expect(json.more).not.toContain("one layer at a time");
+    }
+    expect(inLayer).toHaveLength(121);
+    expect(inLayer.every((id) => id.startsWith("application."))).toBe(true);
+
+    // detail: full keeps its size: the whole section at once. A caller's own targetBytes goes beyond the compact budget.
+    expect((await brief({ sections: ["changes"], detail: "full" })).json.changes).toHaveLength(231);
+    const roomy = await brief({ sections: ["changes"], targetBytes: SECTIONS_TARGET_BYTES });
+    expect(roomy.bytes).toBeLessThanOrEqual(SECTIONS_TARGET_BYTES);
+    expect(roomy.bytes).toBeGreaterThan(SECTIONS_COMPACT_TARGET_BYTES);
+  }, 120_000);
 
   it("says when a layer name is not a layer, so an empty answer is not read as no changes", async () => {
     await planLarge(10);
@@ -837,8 +890,8 @@ describe("changeset_brief sections: long lists page, nothing is dropped (#1183, 
     expect(Object.keys(schema)).toEqual(
       expect.arrayContaining(["offset", "limit", "targetBytes", "maxConnections", "otherLayers", "traced", "hubThreshold", "maxHops", "idsPerType"])
     );
-    expect(schema.sections.description).toContain("40 KB");
-    expect(schema.targetBytes.description).toContain("40960");
+    expect(schema.sections.description).toContain("15 KB");
+    expect(schema.targetBytes.description).toContain("15360");
     expect(schema.limit.description).toContain("default 30");
     expect(schema.maxConnections.description).toContain("default 8");
     expect(schema.hubThreshold.description).toContain("default 15");

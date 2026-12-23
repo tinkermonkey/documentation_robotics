@@ -38,10 +38,14 @@ import * as nodePath from "node:path";
 import { detailField, compactJson, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { assertChangesetsExist, CHANGESET_ALIAS_DESCRIPTION, changesetArg, milestoneArgs, milestoneField, resolveChangeset } from "./changeset-shared.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
+import { COMPACT_ANSWER_BYTES } from "../../core/paging.js";
 import { milestoneScope, scopeViewOfGraph } from "../../core/milestone-scope.js";
 
-/** The size a compact or sections answer aims at without a limit (#1350): about one tool result. */
-export const VERIFY_RESULT_TARGET = 40_000;
+/**
+ * The size a compact or sections answer aims at without a limit: the 15 KB compact budget every tool keeps
+ * (#2541; it was 40 KB, about one tool result, #1350). detail: "full" and a limit of the caller's own go beyond it.
+ */
+export const VERIFY_RESULT_TARGET = COMPACT_ANSWER_BYTES;
 
 /**
  * The as-built changeset `against` names: `against.changeset`, or its older name
@@ -167,7 +171,7 @@ const inputSchema = {
   milestone: milestoneField,
   limit: limitArgument(
       `The most entries to return from each list: lines of the compact report (default ${VERIFY_LIST_LIMIT}) or items of a section ` +
-        `(default ${VERIFY_SECTION_PAGE_SIZE}), fewer when the default would make the answer larger than about ${VERIFY_RESULT_TARGET / 1000} KB (page.limit says what was used); ` +
+        `(default ${VERIFY_SECTION_PAGE_SIZE}), fewer when the default would make the answer larger than about ${Math.round(VERIFY_RESULT_TARGET / 1024)} KB (page.limit says what was used); ` +
         "any size is accepted and taken as given. A page size, not a cut-off: the summary counts are " +
         "over everything, and page.totals gives every list's true length."
     ),
@@ -351,7 +355,7 @@ function fitPages<T extends object>(
   const sized = (limit: number, over: boolean) => ({
     ...at(limit),
     sized:
-      `Lists are pages of ${limit} entries here, not the default ${defaultLimit}, to keep this answer near ${VERIFY_RESULT_TARGET / 1000} KB` +
+      `Lists are pages of ${limit} entries here, not the default ${defaultLimit}, to keep this answer near ${Math.round(VERIFY_RESULT_TARGET / 1024)} KB` +
       (over ? " (even so it is larger: its fixed parts alone are)" : "") +
       ". The counts are over everything; page.totals gives each list's length and more names the call for the next page. limit takes any size.",
   });
@@ -484,6 +488,12 @@ export async function defaultAgainst(args: Pick<ChangesetVerifyArgs, "changeset"
   };
 }
 
+/** The call's own arguments, for the next-page call an answer names: everything it was given but the offset. */
+function callArgsOf(args: ChangesetVerifyArgs): Record<string, unknown> {
+  const { offset: _offset, ...own } = args;
+  return Object.fromEntries(Object.entries(own).filter(([, value]) => value !== undefined));
+}
+
 /**
  * changeset_verify's answer against the code: the evidence in the form the call asks for (compact,
  * sections, or whole with detail: "full"), a page of each list sized to keep it near
@@ -492,7 +502,7 @@ export async function defaultAgainst(args: Pick<ChangesetVerifyArgs, "changeset"
 export async function codeEvidenceAnswer(args: ChangesetVerifyArgs, deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
   const sections = sectionsFor<CodeEvidenceSection>(args.sections, CODE_EVIDENCE_SECTIONS, 'changeset_verify against the code ({"code": true})', `Against an as-built changeset or the base the sections are ${VERIFY_SECTIONS.join(", ")}`);
   const { report, milestone } = await readCodeEvidence(args, deps);
-  return fitCodeEvidence(report, { detail: args.detail, sections, layers: args.layers, ids: args.ids, milestone, limit: args.limit, offset: args.offset });
+  return fitCodeEvidence(report, { detail: args.detail, sections, layers: args.layers, ids: args.ids, milestone, limit: args.limit, offset: args.offset, callArgs: callArgsOf(args) });
 }
 
 /**
@@ -533,6 +543,7 @@ export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise
       milestone,
       limit: args.limit,
       offset: args.offset,
+      callArgs: callArgsOf(args),
     });
     // The same JSON, short objects kept on one line: the full report is the largest result.
     return jsonResult(result, { compact: true });
@@ -562,7 +573,7 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "references. For more, pass sections: [...] for only some sections in full (unplanned " +
     "lists the unplanned items; matched every match with its notes), narrowed with layers or ids; detail: \"full\" with sections gives those " +
     "sections whole, unpaged, and detail: \"full\" alone the whole report (large for a big build). Every list is a page (limit, offset): page.totals gives every list's " +
-    `true length, page.nextOffset the next offset (absent on the last page), and more the call for it; without limit a page is smaller than the default when that keeps the answer near ${VERIFY_RESULT_TARGET / 1000} KB (sized says so). ` +
+    `true length, page.nextOffset the next offset (absent on the last page), and more the call for it; without limit a page is smaller than the default when that keeps the answer near ${Math.round(VERIFY_RESULT_TARGET / 1024)} KB (sized says so). ` +
     "An as-built record read at another commit, or from another base, than the branch has now (a review fix committed, a rebase over a newer main) is said first in the notes, with both commits: " +
     "its cards and what it staged describe the older build. It is a note, not a refusal: whether to run codebase_extract again is yours. " +
     "A plan applied before its build (committed, or its adds already in the base unchanged) is said first in the notes: those " +

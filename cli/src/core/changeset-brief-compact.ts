@@ -9,7 +9,7 @@
  * LARGE_PLAN changed elements, a bootstrap) has its elements summarised by type instead, and long id
  * lists summarised, so the default stays well under 30 KB. `sections` returns only the sections it
  * names (a small header besides), each in a compact form. A list too long for the size target
- * (SECTIONS_TARGET_BYTES, the caller's to change) comes a page at a time: `pages` gives each list's
+ * (SECTIONS_COMPACT_TARGET_BYTES, 15 KB, the caller's to change with targetBytes) comes a page at a time: `pages` gives each list's
  * true total, how many items the answer holds, and the call that returns the next page. No limit
  * here puts anything out of reach: counts and summaries are over the whole list, and every item is
  * a page away. `detail: "full"` returns the full brief unchanged, or the named sections as it has them.
@@ -19,7 +19,7 @@
 
 import { getAllLayerIds } from "../generated/layer-registry.js";
 import { elementFilter, unknownFilterNote } from "./element-filter.js";
-import { nextPageCall } from "./paging.js";
+import { COMPACT_ANSWER_BYTES, nextPageCall } from "./paging.js";
 import type { BriefDelta } from "./changeset-brief-delta.js";
 import { unwiredTotals } from "./changeset-analysis.js";
 import type { BriefAcceptedGap, BriefDrift, BriefFieldChange, BriefGap, ChangesetBrief, ElementUnwired } from "./changeset-analysis.js";
@@ -71,12 +71,20 @@ const IDS_PER_TYPE = 5;
 export const LIST_LIMIT = 30;
 
 /**
- * The size a `sections` answer aims for by default, in bytes of the JSON the tool returns: under
- * the 25,000 tokens a client takes in one tool result, with room for the ids, which tokenise
- * poorly. A target, not a cut-off: it decides how many items a page holds when the caller names no
- * `limit`, a page always holds at least one item, and the caller can pass another target.
+ * The most a `sections` answer should weigh: under the 25,000 tokens a client takes in one tool
+ * result, with room for the ids, which tokenise poorly. It is the default budget of every answer
+ * (the size-budget contract test holds them to it) and what a caller passes as `targetBytes` for
+ * the largest page; a compact answer aims lower, at {@link SECTIONS_COMPACT_TARGET_BYTES}. A target,
+ * not a cut-off: a page always holds at least one item.
  */
 export const SECTIONS_TARGET_BYTES = 40 * 1024;
+
+/**
+ * The size a compact `sections` answer aims for when the caller names no `targetBytes`: the compact
+ * budget every tool keeps (#2541, 0.24.0 "compact by default"), smaller than {@link SECTIONS_TARGET_BYTES},
+ * the most a tool result takes. A build reads a big plan a page at a time; each page names the call for the next.
+ */
+export const SECTIONS_COMPACT_TARGET_BYTES = COMPACT_ANSWER_BYTES;
 
 /**
  * Default for `maxConnections`: connections of one direction, predicate and other layer listed per
@@ -1067,7 +1075,7 @@ export interface SectionsOptions {
    * (every list whole, when they fit). When given, it is the page size whatever the bytes.
    */
   limit?: number;
-  /** The size the answer aims for when `limit` is absent (default SECTIONS_TARGET_BYTES). A target: a page holds at least one item. */
+  /** The size the answer aims for when `limit` is absent (default SECTIONS_COMPACT_TARGET_BYTES, the compact budget). A target: a page holds at least one item. */
   targetBytes?: number;
   /** Connections listed per direction, predicate and other layer in the compact `layers` section (default CONNECTIONS_PER_GROUP). */
   maxConnections?: number;
@@ -1387,7 +1395,7 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
       case "changes": {
         const all = compactChanges(brief, keep).build.filter((c) => keep(c.id));
         if (full) out.changes = all;
-        else list(name, all, (page) => page, () => ({ byType: countBy(all.map((c) => typeOfId(c.id))) }));
+        else list(name, all, (page) => page, () => ({ byLayer: countBy(all.map((c) => c.id.split(".")[0])), byType: countBy(all.map((c) => typeOfId(c.id))) }));
         break;
       }
       case "layers": {
@@ -1467,7 +1475,7 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
         // The elements are listed beside it, a page at a time, as a row each: the connections are not repeated on every element.
         const withEntries = unwiredByType(elements);
         const measure = options.measure ?? ((value: unknown) => Buffer.byteLength(JSON.stringify(value, null, 2) ?? ""));
-        const room = (options.targetBytes ?? SECTIONS_TARGET_BYTES) / 4;
+        const room = (options.targetBytes ?? SECTIONS_COMPACT_TARGET_BYTES) / 4;
         const grouped = measure(withEntries) <= room ? withEntries : unwiredByType(elements, false);
         // unwired: "full" asked for every element's own entries: they stay.
         const rows = unwired.mode === "full" ? elements : elements.map(({ byLayer, ...row }) => ({ ...row, byLayer: byLayer.map(({ entries: _entries, ...layer }) => layer) }));
@@ -1573,8 +1581,25 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
   }
 
   const measure = options.measure ?? ((value: unknown) => Buffer.byteLength(JSON.stringify(value, null, 2) ?? ""));
-  const target = options.targetBytes ?? SECTIONS_TARGET_BYTES;
+  const target = options.targetBytes ?? SECTIONS_COMPACT_TARGET_BYTES;
   const longest = Math.max(0, ...lists.map((l) => l.total - offset));
+  /**
+   * How to read a build view (`changes`) cut into pages one layer at a time (#2541): the layers it
+   * has, with their counts, and the call for the first. Only while the page is cut and no layer is asked for.
+   */
+  const layerReading = (short: PagedList[]): string => {
+    if (!short.some((l) => l.key === "changes") || options.filter?.layers?.length) return "";
+    const byLayer = lists.find((l) => l.key === "changes")?.summary?.().byLayer as Record<string, number> | undefined;
+    const layers = Object.entries(byLayer ?? {});
+    if (layers.length < 2) return "";
+    const first = layers[0][0];
+    return (
+      ` To read it one layer at a time instead (${layers.map(([layer, count]) => `${layer} ${count}`).join(", ")}): ` +
+      `changeset_brief ${JSON.stringify({ ...options.callArgs, sections: names, layers: [first] })}, ` +
+      "then each other layer, each following its own next-page call."
+    );
+  };
+
   /** The answer with every list a page of `n` items from the offset. */
   const render = (n: number) => {
     for (const renderer of renderers) renderer(n);
@@ -1608,6 +1633,7 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
               : ` Not everything is here: ${short.map((l) => `${l.key} holds ${page.returned[l.key]} of ${l.total}`).join("; ")}` +
                 `${offset > 0 ? ` (from ${offset})` : ""}; counts and summaries are over the whole lists.` +
                 ` Next page: ${nextPageCall("changeset_brief", { ...options.callArgs, sections: names }, page.nextOffset)}.` +
+                layerReading(short) +
                 (options.limit === undefined
                   ? ` The page is sized to keep the answer near ${Math.round(target / 1024)} KB: pass targetBytes for larger or ` +
                     "smaller pages, limit for at most that many items, or narrow with layers, types or ids."
