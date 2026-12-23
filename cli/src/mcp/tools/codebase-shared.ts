@@ -803,7 +803,17 @@ export async function requireFreshIndex(
   codebaseRoot: string,
   deps: CodebaseToolDeps,
   tool: string,
-  options: { uncommittedEdits?: boolean; indexedFirst?: IndexedFirst | null; assessment?: IndexAssessment; whenRefused?: string } = {}
+  options: {
+    uncommittedEdits?: boolean;
+    indexedFirst?: IndexedFirst | null;
+    assessment?: IndexAssessment;
+    whenRefused?: string;
+    /**
+     * The call only reads a record a run wrote (codebase_extract's list or later page, #2538): a stale index doesn't refuse it, since it
+     * reads no graph. The returned judgement keeps state "stale", for the caller to say so with the call that reads the code as it is now.
+     */
+    readsRecord?: boolean;
+  } = {}
 ): Promise<{
   analyzer: string;
   freshness: Extract<IndexFreshness, { indexed: true }> & { currentGitHead: string };
@@ -823,14 +833,15 @@ export async function requireFreshIndex(
   if (!analyzer || !freshness.indexed || !judgement) {
     throw new CLIError("The code is not indexed", ErrorCategory.USER, [reindex, ...refusedBecause]);
   }
-  if (judgement.state === "stale" || freshness.currentGitHead === null) {
+  const readsStale = options.readsRecord === true && judgement.state === "stale" && freshness.currentGitHead !== null;
+  if (!readsStale && (judgement.state === "stale" || freshness.currentGitHead === null)) {
     const why = freshness.currentGitHead === null ? `the code's git HEAD can't be read in ${codebaseRoot}` : judgement.reason;
     throw new CLIError(`The index is stale: ${why}`, ErrorCategory.USER, [...staleSuggestions(judgement, reindex), ...refusedBecause]);
   }
   return {
     analyzer,
     // `fresh` by the rule, not by HEAD equality, for callers that describe it (describeIndex).
-    freshness: { ...freshness, fresh: true } as Extract<IndexFreshness, { indexed: true }> & { currentGitHead: string },
+    freshness: { ...freshness, fresh: !readsStale } as Extract<IndexFreshness, { indexed: true }> & { currentGitHead: string },
     index: options.indexedFirst ? { ...judgement, indexedFirst: options.indexedFirst } : judgement,
   };
 }

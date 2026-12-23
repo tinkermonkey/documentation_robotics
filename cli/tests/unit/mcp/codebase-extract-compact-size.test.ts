@@ -597,4 +597,72 @@ describe("compact answers stay within their size budget (#2235, #2370, #2406)", 
     },
     SLOW
   );
+
+  it(
+    "a compact view of a large pile fits 15 KB, says what its cards share once and names the exact next page (#2542)",
+    async () => {
+      const project = springProject();
+      const files = [0, 1, 2].map((k) => `src/big/module${k}.ts`);
+      for (let i = 0; i < 60; i++) project.nodes.push(fn(files[i % 3], `freshFunction${i}`));
+      const h = harness(project);
+      h.changes.value = { base: "abc123", changed: new Set(files), deleted: new Map() };
+      // Elements of the cards' type the model already has in those files: each card of a file carries them as sameFile.
+      await modelAddHandler({
+        elements: files.flatMap((file, k) =>
+          [0, 1, 2, 3].map((j) => ({
+            layer: "application",
+            type: "applicationfunction",
+            name: `modelled ${k} ${j}`,
+            sourceFile: file,
+            sourceSymbol: `modelled${k}x${j}`,
+            sourceProvenance: "extracted" as const
+          }))
+        ),
+        rootPath
+      });
+      clearModelCache();
+      const handler = createCodebaseExtractHandler(h.deps);
+      const run = ok(await handler({ since: "main", rootPath, changeset: "extract-big", intent: "a big pile", detail: "compact" }));
+      expect(run.open.cards).toBeGreaterThanOrEqual(60);
+      const view = within(await handler({ rootPath, changeset: "extract-big", view: {}, detail: "compact" }), 15 * 1024);
+      const page = view.undecided;
+      // Nothing is hidden: the total is every card, and the next page is one exact call away.
+      expect(page.total).toBe(run.open.cards);
+      expect(page.items.length).toBeGreaterThan(0);
+      const shown = page.cut ? page.items.length : page.pageSize;
+      expect(view.next).toContain('view: {}, detail: "compact", page: 2');
+      expect(shown).toBeGreaterThan(0);
+      // What the cards share is said once: each file's sameFile, each rule's source and evidence.
+      const pageFiles = [...new Set(page.items.map((c: any) => c.file))].sort();
+      expect(pageFiles.length).toBeGreaterThan(0);
+      expect(Object.keys(page.sameFileElements).sort()).toEqual(pageFiles);
+      expect(page.sameFileElements[files[0]]).toHaveLength(4);
+      expect(page.items.some((c: any) => c.sameFile)).toBe(false);
+      const rule = page.items[0].suggestion.rule;
+      expect(page.suggestionRules[rule].evidence).toBeDefined();
+      expect(page.items[0].suggestion.evidence).toBeUndefined();
+      expect(page.sharedFieldsNote).toContain("sameFileElements[file]");
+      // The full view keeps each card whole.
+      const full = ok(await handler({ rootPath, changeset: "extract-big", view: {}, pageSize: 3, detail: "full" }));
+      expect(full.undecided.sameFileElements).toBeUndefined();
+      expect(full.undecided.items[0].sameFile).toHaveLength(4);
+      // The next page reads on, compact, with nothing listed twice.
+      const second = within(await handler({ rootPath, changeset: "extract-big", view: {}, detail: "compact", page: 2 }), 15 * 1024);
+      const firstIds = new Set(page.items.map((c: any) => c.cardId));
+      expect(second.undecided.items.some((c: any) => firstIds.has(c.cardId))).toBe(false);
+    },
+    SLOW
+  );
+
+  it(
+    "a first run with no changeset says the exact call that makes it, with since and intent (#2538)",
+    async () => {
+      const { h } = await busy(1);
+      const run = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath, detail: "compact" }));
+      expect(run.changeset).toBeNull();
+      expect(run.message).toMatch(/call codebase_extract with changeset: "[^"]+", since: "main" and intent: "/);
+      expect(run.next[0]).toMatch(/call codebase_extract again with changeset: "[^"]+", since: "main" and intent: "/);
+    },
+    SLOW
+  );
 });

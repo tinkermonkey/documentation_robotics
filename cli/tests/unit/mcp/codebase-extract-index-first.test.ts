@@ -289,17 +289,28 @@ describe("codebase_extract calls that don't extract never index first (review)",
     expect(result.index?.indexedFirst).toBeUndefined();
   });
 
-  it("a page or list on a stale index stays read-only: refused, saying a first-page view indexes first", async () => {
+  it("a page or list after a new commit reads the record without indexing, and names the run call that reads the code now (#2538)", async () => {
+    await selectCbm();
+    await writeIndexMeta(META, rootPath, "cbm");
+    const h = harness();
+    const run = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, changeset: "as-built", intent: "What the code is." }));
+    expect(run.changeset.name).toBe("as-built");
+    h.head.value = NEW_HEAD;
+    for (const call of [{ page: 2 }, { view: {}, page: 2 }, { list: "groups" as const }]) {
+      const read = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, ...call }));
+      expect(read.stale.now).toBe(NEW_HEAD.slice(0, 7));
+      expect(read.stale.note).toContain('call codebase_extract with changeset: "as-built", view: {}');
+    }
+    expect(h.spawns).toHaveLength(0);
+  });
+
+  it("a page or list on a stale index with no run record says what to run (#2538)", async () => {
     await selectCbm();
     await writeIndexMeta(META, rootPath, "cbm");
     const h = harness();
     h.head.value = NEW_HEAD;
-    for (const call of [{ page: 2 }, { view: {}, page: 2 }, { list: "groups" as const }]) {
-      const error = fail(await createCodebaseExtractHandler(h.deps)({ rootPath, ...call }));
-      expect(error.error).toContain("The index is stale");
-      expect(error.suggestions.join("\n")).toContain("never indexes first");
-      expect(error.suggestions.join("\n")).toContain("view (page 1)");
-    }
+    const error = fail(await createCodebaseExtractHandler(h.deps)({ rootPath, list: "groups" }));
+    expect(error.error).not.toContain("The index is stale");
     expect(h.spawns).toHaveLength(0);
   });
 

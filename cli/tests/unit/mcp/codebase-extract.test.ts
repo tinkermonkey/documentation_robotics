@@ -2698,7 +2698,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const handler = createRealCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath }));
     expect(first.changeset).toBeNull();
-    expect(first.message).toContain('call codebase_extract again with changeset: "extract-1111111" and intent');
+    expect(first.message).toContain('call codebase_extract with changeset: "extract-1111111" and intent: "');
     expect(first.message).toContain("A plan you already have goes in plan, with since, never in changeset");
     const read = ok(await handler({ view: {}, rootPath }));
     expect(read.pending).toContain("No changeset yet");
@@ -2742,7 +2742,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
       const handler = createRealCodebaseExtractHandler(h.deps);
       h.changes.value = { base: HEAD, changed: new Set([SERVICE_FILE, HELPERS_FILE]), deleted: new Map() };
       const first = ok(await handler({ since: "HEAD", rootPath }));
-      const name = first.message.match(/changeset: "([^"]+)" and intent/)![1];
+      const name = first.message.match(/changeset: "([^"]+)", since: "HEAD" and intent/)![1];
       const made = await handler({ since: "HEAD", changeset: name, intent: "record the work", ...read, rootPath } as any);
       expect(made.isError, JSON.stringify(made)).toBeFalsy();
       const answer = ok(made);
@@ -5321,7 +5321,8 @@ describe("codebase_extract lists answer: after a run that staged nothing, after 
       readAt: HEAD.slice(0, 7),
       now: NEW_HEAD.slice(0, 7),
     });
-    expect(read.stale.note).toContain("call codebase_extract again without page, view or list");
+    // The exact run call that reads the code as it is now (#2538).
+    expect(read.stale.note).toContain('call codebase_extract with changeset: "extract-1111111", view: {}');
     const listed = ok(await handler({ list: "suggestedLinks", rootPath }));
     expect(listed).toMatchObject({ list: "suggestedLinks" });
     expect(listed.stale).toBeDefined();
