@@ -22441,7 +22441,7 @@ application.applicationfunction.model-view:
   type: applicationfunction
   layer_id: application
   name: modelView
-  description: "The view of the model a read tool validates and measures: the base model, or the base with the active changeset projected onto it, with the view's name."
+  description: "The view of the model a read tool validates and measures: the base model, or the base with the active changeset projected onto it, with the view's name; with base: true, the committed model whatever changeset is active, through baseRead."
   source_reference:
     provenance: extracted
     locations:
@@ -22449,8 +22449,8 @@ application.applicationfunction.model-view:
         symbol: modelView
   metadata:
     created_at: 2026-11-20T16:31:17.295Z
-    updated_at: 2026-11-20T16:31:17.295Z
-    version: 1
+    updated_at: 2026-12-23T14:07:53.043Z
+    version: 2
 application.applicationfunction.model-write-generation:
   id: d8a3b12c-0765-46c9-84a7-d5b5fe04efd3
   path: application.applicationfunction.model-write-generation

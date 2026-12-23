@@ -49807,6 +49807,42 @@ testing.testcasesketch.model-add-with-a-list-d3-writes-the-model-when-no-changes
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.model-as-base-2164-carries-its-own-data-fields-so-a-spread-of-the-view-keeps-the-manifest-and-root-c2aea43b:
+  id: 2e26a6cb-beb5-4b19-b635-b3fcbc97db9c
+  path: testing.testcasesketch.model-as-base-2164-carries-its-own-data-fields-so-a-spread-of-the-view-keeps-the-manifest-and-root-c2aea43b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Model.asBase (#2164) > carries its own data fields, so a spread of the view keeps the manifest and rootPath
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-base-reads.test.ts
+        symbol: Model.asBase (#2164) > carries its own data fields, so a spread of the view keeps the manifest and rootPath
+  metadata:
+    created_at: 2026-12-23T14:07:35.134Z
+    updated_at: 2026-12-23T14:07:35.134Z
+    version: 1
+testing.testcasesketch.model-as-base-2164-model-validate-base-true-with-layers-answers-for-the-committed-model-while-a-ed521707:
+  id: 8182d612-f405-4839-a41d-c91ef51b4025
+  path: testing.testcasesketch.model-as-base-2164-model-validate-base-true-with-layers-answers-for-the-committed-model-while-a-ed521707
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "Model.asBase (#2164) > model_validate base: true with layers answers for the committed model while a plan is active"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-base-reads.test.ts
+        symbol: "Model.asBase (#2164) > model_validate base: true with layers answers for the committed model while a plan is active"
+  metadata:
+    created_at: 2026-12-23T14:07:35.134Z
+    updated_at: 2026-12-23T14:07:35.134Z
+    version: 1
 testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-does-the-same-in-a-list-and-a-list-sent-again-is-3fdfcb42:
   id: 2b283411-7c04-4024-a8c6-7f381309a3cf
   path: testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-does-the-same-in-a-list-and-a-list-sent-again-is-3fdfcb42

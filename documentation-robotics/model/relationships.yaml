@@ -10284,6 +10284,16 @@
   targetLayer: motivation
   category: structural
 - source: application.applicationfunction.base-read
+  target: application.applicationfunction.model-as-base
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.base-read
+  target: application.applicationservice.model-list-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.base-read
   target: motivation.requirement.the-dr-mcp-tools-share-one-argument-vocabulary
   predicate: satisfies
   layer: application
@@ -21339,6 +21349,11 @@
 - source: application.applicationfunction.filter-cards
   target: application.applicationfunction.visibility-matches
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.filter-trace
+  target: application.applicationservice.model-trace-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.find-accepted-gap

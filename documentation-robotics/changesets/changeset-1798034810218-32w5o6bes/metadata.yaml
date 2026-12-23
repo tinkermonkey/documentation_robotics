@@ -1,0 +1,14 @@
+id: changeset-1798034810218-32w5o6bes
+name: 2069-as-built-2
+description: "As-built record of PR 2507 after review fixes: what the code at the branch head adds to the model, read against the descriptions plan."
+created: 2026-12-23T14:06:50.285Z
+modified: 2026-12-23T14:07:59.133Z
+status: recorded
+baseSnapshot: v2:sha256:a793fe74da2242b09a3c641d03e023f9fc27ece7e8469ba2fb52cb9bcd34ce2f
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798034742257-948zwtq22
+scope:
+  since: 6a8a878b
+  codeCommit: 3e1d2229d12065d8bcba4d341988c6b3817bc1d6
