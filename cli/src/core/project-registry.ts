@@ -448,6 +448,20 @@ export interface RegisterProjectResult {
   renamedFrom?: { name: string; heldBy: string };
 }
 
+/** What registering a folder would do (`previewRegistration`): nothing is written. */
+export interface RegistrationPreview {
+  /** The repository's main checkout. */
+  repository: string;
+  /** The name the farm would give it; absent when none can be derived from the folder (the call has `<name>` to fill in). */
+  name?: string;
+  /** Set when the name is derived because another repository holds the folder's own: the name wanted and the repository that holds it. */
+  renamedFrom?: { name: string; heldBy: string };
+  /** The call that registers it: `dr farm add <name> --codebase <repository>`. */
+  call: string;
+  /** The checkout of another project whose folder holds this repository, when one does. */
+  nested: { project: string; checkout: string; path: string } | null;
+}
+
 /** The cost of one farm listing: wall time, and changeset statuses served from cache versus read from disk. */
 export interface ScanStats {
   ms: number;
@@ -968,15 +982,87 @@ export class ProjectRegistry {
       });
     }
     const repository = this.repositoryPath(project);
+    const nested = await this.heldWithin(repository, project.name);
     return {
       name: project.name,
       repository,
       model: project.model,
       ...(project.remote ? { remote: project.remote } : {}),
+      // A farm entry that sits inside another project's checkout: said, never removed (#2093).
+      ...(nested ? { nested: { ...nested, remove: removeProjectCall(project.name) } } : {}),
       // A project whose repository was deleted stays in the farm until removed: say so, and how (#1438).
       ...(existsSync(repository) ? {} : { missing: true as const, remove: removeProjectCall(project.name) }),
       checkouts: listed,
     };
+  }
+
+  /**
+   * The checkout of another project whose folder holds `repository` (a farm entry nested in another repository's
+   * worktree, #2093), the innermost one; null when none does. Reads the farm and the cached worktree lists only.
+   */
+  async heldWithin(repository: string, except?: string): Promise<{ project: string; checkout: string; path: string } | null> {
+    const full = await realOrResolved(repository);
+    let best: { project: string; checkout: string; path: string } | null = null;
+    for (const other of this.manifest.getAllProjects()) {
+      if (other.name === except) continue;
+      let checkouts: Checkout[];
+      try {
+        checkouts = await this.checkouts(other.name);
+      } catch {
+        continue; // a project whose folder can't be read holds nothing we can say
+      }
+      for (const checkout of checkouts) {
+        if (checkout.state !== "present" || !full.startsWith(checkout.path + path.sep)) continue;
+        if (!best || checkout.path.length > best.path.length) best = { project: other.name, checkout: checkout.key, path: checkout.path };
+      }
+    }
+    return best;
+  }
+
+  /**
+   * What registering `target` would do, without doing it (project_status reads, never writes): the repository
+   * it belongs to, the name the farm would give it (a second clone gets a derived name, as review_open's does),
+   * the call that registers it and the checkout of another project it sits inside, if any. Null when the farm
+   * can't take it (not a git working tree, an old farm file) or the repository is registered already.
+   */
+  async previewRegistration(target: string): Promise<RegistrationPreview | null> {
+    if (this.manifest.isLegacy()) return null;
+    const repository = await resolveRepository(target);
+    if (!repository || (await this.projectForRepository(repository))) return null;
+    let named: { name: string; renamedFrom?: RegisterProjectResult["renamedFrom"] };
+    try {
+      named = await this.nameForNewProject(repository, { deriveNameOnClash: true });
+    } catch {
+      // No name can be derived from the folder: the explicit-name call is the way, with a name of the caller's own.
+      return { repository: repository.mainCheckout, call: explicitNameCall(repository.mainCheckout), nested: await this.heldWithin(repository.mainCheckout) };
+    }
+    return {
+      repository: repository.mainCheckout,
+      name: named.name,
+      ...(named.renamedFrom ? { renamedFrom: named.renamedFrom } : {}),
+      call: `dr farm add ${named.name} --codebase ${repository.mainCheckout}`,
+      nested: await this.heldWithin(repository.mainCheckout),
+    };
+  }
+
+  /** The name a new project for `repository` gets, and the name it wanted when another repository holds that (a second clone). */
+  private async nameForNewProject(
+    repository: Repository,
+    options: RegisterProjectOptions
+  ): Promise<{ name: string; renamedFrom?: RegisterProjectResult["renamedFrom"] }> {
+    const holders = new Map<string, string>();
+    for (const project of this.manifest.getAllProjects()) {
+      const held = await this.repositoryOf(project);
+      holders.set(project.name, held?.mainCheckout ?? this.repositoryPath(project));
+    }
+    try {
+      return { name: deriveProjectName(repository.mainCheckout, (n) => holders.get(n), options.name) };
+    } catch (error) {
+      const wanted = toKebabCase(path.basename(repository.mainCheckout));
+      const heldBy = holders.get(wanted);
+      if (!options.deriveNameOnClash || options.name || heldBy === undefined || heldBy === repository.mainCheckout) throw error;
+      return { name: deriveCloneProjectName(repository.mainCheckout, (n) => holders.get(n)), renamedFrom: { name: wanted, heldBy } };
+    }
   }
 
   /**
@@ -1003,22 +1089,7 @@ export class ProjectRegistry {
       return { project: existing, created: false };
     }
 
-    const holders = new Map<string, string>();
-    for (const project of this.manifest.getAllProjects()) {
-      const held = await this.repositoryOf(project);
-      holders.set(project.name, held?.mainCheckout ?? this.repositoryPath(project));
-    }
-    let name: string;
-    let renamedFrom: RegisterProjectResult["renamedFrom"];
-    try {
-      name = deriveProjectName(repository.mainCheckout, (n) => holders.get(n), options.name);
-    } catch (error) {
-      const wanted = toKebabCase(path.basename(repository.mainCheckout));
-      const heldBy = holders.get(wanted);
-      if (!options.deriveNameOnClash || options.name || heldBy === undefined || heldBy === repository.mainCheckout) throw error;
-      name = deriveCloneProjectName(repository.mainCheckout, (n) => holders.get(n));
-      renamedFrom = { name: wanted, heldBy };
-    }
+    const { name, renamedFrom } = await this.nameForNewProject(repository, options);
 
     const model = await this.modelFor(repository.mainCheckout, options.model);
     const project: FarmProject = {
