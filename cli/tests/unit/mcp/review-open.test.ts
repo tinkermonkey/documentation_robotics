@@ -88,6 +88,38 @@ describe("review_open", () => {
     expect((await (await farm.openRegistry(rootPath)).resolvePath(rootPath))?.ref).toEqual({ project: "project", checkout: "main" });
   });
 
+  it("opens a second clone of a registered project under a name of its own, and says so (#2161)", async () => {
+    await farm.register();
+    const clone = await farm.addClone("elsewhere");
+    const created = parse(await changesetCreateHandler({ name: "in-the-clone", rootPath: clone }));
+    const { handler, ensure } = handlerFor();
+
+    const result = parse(await handler({ rootPath: clone }));
+    expect(result).toMatchObject({ project: "project-elsewhere", checkout: "main", changesetId: created.id });
+    expect(result.url).toStartWith(`http://127.0.0.1:4567/#/p/project-elsewhere/c/main/changesets/${created.id}`);
+    expect(result.notice).toContain("second clone of 'project'");
+    expect(result.notice).toContain("project-elsewhere");
+    expect(result.notice).not.toContain("dr farm");
+    expect(ensure.calls).toEqual([{ cwd: clone }]);
+    // The first project is untouched, and a second call finds the clone without registering it again.
+    const registry = await farm.openRegistry(clone);
+    expect((await registry.resolvePath(farm.project))?.ref.project).toBe("project");
+    expect(parse(await handler({ rootPath: clone })).notice).toBeUndefined();
+  });
+
+  it("answers a folder the farm can't take with a call that works, not the CLI's", async () => {
+    await farm.register();
+    const plain = await farm.addPlainFolder("not-a-repo");
+    await changesetCreateHandler({ name: "in-plain-folder", rootPath: plain });
+    const { handler } = handlerFor();
+    const refused = await handler({ rootPath: plain });
+    expect(refused.isError).toBe(true);
+    const text = refused.content[0].text as string;
+    expect(text).toContain("not in a git working tree");
+    expect(text).toContain("project_list");
+    expect(text).not.toContain("dr farm");
+  });
+
   it("links a linked worktree as its own checkout", async () => {
     await farm.register();
     const worktree = await farm.addWorktree("feature-x");

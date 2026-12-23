@@ -13,6 +13,7 @@ import path from "node:path";
 import { FarmManifest } from "../../../src/core/farm-manifest.js";
 import {
   ProjectRegistry,
+  deriveCloneProjectName,
   deriveProjectName,
   listCheckouts,
   loadFarm,
@@ -144,6 +145,37 @@ describe("project naming", () => {
     );
     // The same repository may keep its name.
     expect(deriveProjectName("/a/service", holder)).toBe("service");
+  });
+
+  it("names a second clone for its parent folder, numbered while that is held too (#2161)", () => {
+    const holders: Record<string, string> = { service: "/a/service" };
+    const holderOf = (name: string) => holders[name];
+    expect(deriveCloneProjectName("/work/b/service", holderOf)).toBe("service-b");
+    holders["service-b"] = "/work/b/service";
+    // The same clone keeps its name; another clone with the same parent folder name is numbered.
+    expect(deriveCloneProjectName("/work/b/service", holderOf)).toBe("service-b");
+    expect(deriveCloneProjectName("/other/b/service", holderOf)).toBe("service-b-2");
+    expect(() => deriveCloneProjectName("/", holderOf)).toThrow(/Cannot derive/);
+  });
+
+  it("registers a second clone under a derived name only when asked to, and tells what it wanted", async () => {
+    const tmp = await scratch();
+    const { registry } = await folderFarm(tmp);
+    const first = await createRepo(path.join(tmp, "one", "service"));
+    const second = await createRepo(path.join(tmp, "two", "service"));
+    await registry.registerProject(first);
+
+    await expect(registry.registerProject(second)).rejects.toThrow(/already held by/);
+    const derived = await registry.registerProject(second, { deriveNameOnClash: true });
+    expect(derived).toMatchObject({ created: true, renamedFrom: { name: "service", heldBy: first } });
+    expect(derived.project.name).toBe("service-two");
+    // Registered once: asking again finds it, with nothing renamed.
+    const again = await registry.registerProject(second, { deriveNameOnClash: true });
+    expect(again.created).toBe(false);
+    expect(again.renamedFrom).toBeUndefined();
+    // An explicit name that clashes is still refused.
+    const third = await createRepo(path.join(tmp, "three", "service"));
+    await expect(registry.registerProject(third, { name: "service", deriveNameOnClash: true })).rejects.toThrow(/already held by/);
   });
 
   it("refuses a second repository with the same folder name; a worktree path finds the existing project", async () => {

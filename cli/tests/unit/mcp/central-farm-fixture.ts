@@ -38,6 +38,10 @@ export interface CentralFarm {
   register: () => Promise<void>;
   /** A linked worktree of the project on a new branch, inside the farm folder (so the folder farm is found from it); returns its real path. */
   addWorktree: (name: string) => Promise<string>;
+  /** A second git repository with a model, in a folder named `project` under `<farm>/<parent>` (the same folder name as the first project's); returns its real path. */
+  addClone: (parent: string) => Promise<string>;
+  /** A folder with a model that is no git repository; returns its real path. */
+  addPlainFolder: (name: string) => Promise<string>;
   cleanup: () => Promise<void>;
 }
 
@@ -67,6 +71,21 @@ export async function centralFarm(modelName = "Central Farm Model"): Promise<Cen
       const dir = path.join(farmRoot, ".worktrees", name);
       await mkdir(path.dirname(dir), { recursive: true });
       git(project, "worktree", "add", "-q", "-b", `branch-${name}`, dir);
+      return realpath(dir);
+    },
+    addClone: async (parent) => {
+      const dir = path.join(farmRoot, parent, "project");
+      await mkdir(dir, { recursive: true });
+      git(dir, "init", "-q", "-b", "main");
+      await Model.init(dir, { name: modelName, version: "0.1.0" });
+      git(dir, "add", "-A");
+      git(dir, "commit", "-q", "-m", "init");
+      return realpath(dir);
+    },
+    addPlainFolder: async (name) => {
+      const dir = path.join(farmRoot, name);
+      await mkdir(dir, { recursive: true });
+      await Model.init(dir, { name: modelName, version: "0.1.0" });
       return realpath(dir);
     },
     cleanup: () => rm(scratch, { recursive: true, force: true }),
