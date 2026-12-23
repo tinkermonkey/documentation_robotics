@@ -1,0 +1,18 @@
+id: changeset-1798045160760-bp9d4j1ru
+name: drift-counts-what-is-unreconciled
+description: |-
+  Drift counts only what is really unreconciled (#2447), and a reconcile can take in commits that land while it is decided (#2525).
+
+  **In scope:**
+  - #2447, built to the decision "what counts as reconciled" (2026-12-14). A referenced file that a verified, landed plan's kept as-built record names is covered from the commit the plan landed in, or the code its record read, whichever leaves it unchanged since. A file that changed between the read and the landing is marked for the agent to check.
+  - #2447: the commit count counts only commits that changed a file drift still counts. In project_status that is a referenced file no plan covers, or an unreferenced source file. In the CI check it is a model-relevant file no plan covers. `collectCodeDrift` (project_status) and `measureDrift` (scripts/dr-model-check.mjs) share the rule: `countDriftCommits` in `cli/src/core/drift-rule.ts`, repeated in the script and held together by the parity test.
+  - #2525: a since run into a staged reconcile, whose since lies inside the run's own range, extends that run to the new head. Decided cards stay decided, and the landing stamps the newest head read. An active reconcile or bootstrap is never the plan a since run verifies.
+
+  **Done when:** a landed, verified plan's files and commits stop counting after review-fix and merge commits. The CI check and project_status agree on a shared fixture. A reconcile can be extended to a newer head and its stamp names that head. The tests cover each case.
+created: 2026-12-23T16:59:20.827Z
+modified: 2026-12-23T17:45:22.927Z
+status: committed
+baseSnapshot: v2:sha256:e15baeb60316b058a56ac5217c503c4a3d6e10d16c4414cc38a0ac2d31550e21
+origin:
+  kind: plan
+purpose: plan

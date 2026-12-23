@@ -3782,6 +3782,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.dr-model-check
+  target: application.applicationfunction.plan-covered-files
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.dr-model-check
   target: application.applicationfunction.reconcile-baseline
   predicate: assigned-to
   layer: application
@@ -15526,6 +15531,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collect-code-drift
+  target: application.applicationfunction.drift-commits
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-code-drift
   target: application.applicationfunction.get-error-message
   predicate: depends-on
   layer: application
@@ -18250,6 +18260,12 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.decide-extraction-purpose
+  target: motivation.requirement.a-reconcile-takes-in-commits-that-land-while-it-is-decided
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.decide-mcp-serving
   target: data-model.objectschema.mcp-serving-decision
   predicate: accesses
@@ -19954,6 +19970,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.drift-commits
+  target: motivation.requirement.drift-counts-only-what-is-unreconciled
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.drift-detail
   target: data-model.objectschema.drift-detail
   predicate: accesses
@@ -21008,6 +21030,17 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.extends-reconcile-run
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.extends-reconcile-run
+  target: motivation.requirement.a-reconcile-takes-in-commits-that-land-while-it-is-decided
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.extracted-element-id
   target: application.applicationfunction.derive-element-id
@@ -27450,6 +27483,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.measure-drift
+  target: application.applicationfunction.plan-covered-files
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.measure-drift
   target: application.applicationfunction.reconcile-baseline
   predicate: depends-on
   layer: application
@@ -31388,6 +31426,12 @@
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.plan-covered-files
+  target: motivation.requirement.drift-counts-only-what-is-unreconciled
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.plan-cross-model-references
   target: application.dataobject.layer
@@ -45304,6 +45348,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.verified-plan-coverage
+  target: motivation.requirement.drift-counts-only-what-is-unreconciled
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.verify-against-code
   target: application.dataobject.extraction-coverage
   predicate: accesses
@@ -50751,6 +50801,16 @@
   category: structural
 - source: motivation.requirement.a-code-change-carries-its-model-check
   target: motivation.requirement.a-pr-is-gated-only-on-drift-it-can-clear
+  predicate: aggregates
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-code-change-carries-its-model-check
+  target: motivation.requirement.a-reconcile-takes-in-commits-that-land-while-it-is-decided
+  predicate: aggregates
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-code-change-carries-its-model-check
+  target: motivation.requirement.drift-counts-only-what-is-unreconciled
   predicate: aggregates
   layer: motivation
   category: structural
