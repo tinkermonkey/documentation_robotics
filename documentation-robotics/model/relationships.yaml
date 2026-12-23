@@ -15252,6 +15252,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.collect-checkout
+  target: application.applicationfunction.one-per-plan
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.collect-code-drift
   target: data-model.objectschema.commit-info
   predicate: accesses

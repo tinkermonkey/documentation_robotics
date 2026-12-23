@@ -23609,13 +23609,11 @@ application.applicationfunction.one-per-plan:
     provenance: manual
     locations:
       - file: cli/src/mcp/tools/sibling-plans.ts
-        symbol: listablePlans
-      - file: cli/src/mcp/tools/sibling-plans.ts
         symbol: onePerPlan
   metadata:
     created_at: 2026-12-04T19:49:31.370Z
-    updated_at: 2026-12-23T02:34:15.144Z
-    version: 1
+    updated_at: 2026-12-23T03:07:21.786Z
+    version: 2
 application.applicationfunction.open-apiexporter-export:
   id: cfb1a19f-c430-49a2-bfaa-0ea7d9ddb381
   path: application.applicationfunction.open-apiexporter-export
@@ -34767,7 +34765,7 @@ application.applicationfunction.staged-changeset-storage-list-staged-summaries:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage.listStagedSummaries
-  description: "Every staged changeset's id, name, description and purpose, from metadata.yaml alone (never changes.yaml, which runs to megabytes). A folder whose metadata can't be read is not dropped silently: it is counted in `unreadable`, with why, so a caller can say it could not look."
+  description: "Every staged changeset's id, name, description and purpose, from metadata.yaml alone (never changes.yaml, which runs to megabytes). Nothing is dropped silently: a folder whose metadata can't be read is counted in `unreadable`, with why; a folder with no metadata.yaml at all is counted in `absent` (it is not a plan); and the changesets whose metadata reads but say they are no longer staged are counted in `notStaged`, so a caller can tell a checkout in use from one holding only empty folders."
   source_reference:
     provenance: extracted
     locations:
@@ -34775,8 +34773,8 @@ application.applicationfunction.staged-changeset-storage-list-staged-summaries:
         symbol: StagedChangesetStorage.listStagedSummaries
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
+    updated_at: 2026-12-23T03:07:21.786Z
+    version: 2
 application.applicationfunction.staged-changeset-storage-list-statuses:
   id: fa1a5a84-5f5e-4ea4-a6b1-ab134be7f833
   path: application.applicationfunction.staged-changeset-storage-list-statuses
