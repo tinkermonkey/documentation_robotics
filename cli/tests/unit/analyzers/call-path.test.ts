@@ -179,3 +179,25 @@ describe("a test title as a symbol (#1684)", () => {
     expect(seen.join("\n")).not.toContain("n.name = 'json'");
   });
 });
+
+describe("findCallPath to any symbol of a file (#2479)", () => {
+  const nodes: N[] = [
+    { qn: "p.norm", file: "src/strict-schema.ts", name: "normalizeToolArguments", start: 1, end: 20 },
+    { qn: "p.shared", file: "src/argument-vocabulary.ts", name: "sharedArgument", start: 1, end: 5 },
+    { qn: "p.concept", file: "src/argument-vocabulary.ts", name: "conceptTarget", start: 7, end: 12 },
+  ];
+  const from = { file: "src/strict-schema.ts", symbol: "normalizeToolArguments" };
+  const to = { file: "src/argument-vocabulary.ts", symbol: "sharedArgument" };
+
+  it("reaches the file through another of its symbols, which the symbol-only search can't", async () => {
+    const g = graph(nodes, [["p.norm", "p.concept"]]);
+    expect(await findCallPath(g, from, to)).toBeNull();
+    expect(await findCallPath(g, from, to, { toAnyInFile: true })).toEqual(["src/strict-schema.ts#normalizeToolArguments", "src/argument-vocabulary.ts#conceptTarget"]);
+  });
+
+  it("finds nothing when no call reaches the file, and nothing from the file's own symbols", async () => {
+    const g = graph(nodes, [["p.shared", "p.concept"]]);
+    expect(await findCallPath(g, from, to, { toAnyInFile: true })).toBeNull();
+    expect(await findCallPath(g, { file: to.file, symbol: "sharedArgument" }, to, { toAnyInFile: true })).toBeNull();
+  });
+});

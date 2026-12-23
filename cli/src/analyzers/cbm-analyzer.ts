@@ -74,7 +74,7 @@ import {
 import type { CbmGraphNode } from "./cbm-responses.js";
 import { cbmCardGraph } from "./cards/graph.js";
 import type { CardGraph } from "./cards/types.js";
-import { findCallPath, type CodeSymbol } from "./call-path.js";
+import { findCallPath, type CallPathPair } from "./call-path.js";
 import { TEST_CARD_LABELS, classifyTier0, defaultLabels, type ClassifyOptions, type ClassifyReport } from "./cards/classify.js";
 import { CARD_FIELDS, FILE_LABELS } from "./cards/build.js";
 import { tier0RulesFrom } from "./tier0-rules.js";
@@ -2483,7 +2483,7 @@ export class CbmAnalyzer implements AnalyzerBackend {
    */
   async callPaths(
     projectRoot: string,
-    pairs: ReadonlyArray<{ from: CodeSymbol; to: CodeSymbol }>,
+    pairs: ReadonlyArray<CallPathPair>,
     options?: AnalyzerCodebaseOptions
   ): Promise<Array<string[] | null>> {
     if (pairs.length === 0) return [];
@@ -2491,7 +2491,7 @@ export class CbmAnalyzer implements AnalyzerBackend {
       projectRoot,
       async (graph) => {
         const out: Array<string[] | null> = [];
-        for (const { from, to } of pairs) out.push(await findCallPath(graph, from, to));
+        for (const { from, to, toAnyInFile } of pairs) out.push(await findCallPath(graph, from, to, toAnyInFile ? { toAnyInFile } : {}));
         return out;
       },
       options

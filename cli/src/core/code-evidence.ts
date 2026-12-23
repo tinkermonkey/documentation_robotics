@@ -44,6 +44,11 @@ export interface CodeProbe {
   testCalls?(files: string[]): Promise<Array<{ file: string; title: string; callee: string; calleeQn: string; calleeFile: string | null; line: number | null; by: "byName" | "byLine" | "byFile" }>>;
 }
 
+/** Why a planned element can't be looked up in the code graph: the reasons the compact answer groups the unchecked by (#2458). */
+export type ElementNotCheckedKind = "noSourceFile" | "noSymbol" | "configFile" | "testTitleMissing" | "testFileNotRead";
+/** Why a planned link can't be looked up as a call path. */
+export type LinkNotCheckedKind = "testCase" | "noSymbolEnd" | "notACall" | "hook";
+
 export interface CodeElementEvidence {
   planned: string;
   op: PlannedElementChange["op"];
@@ -70,7 +75,7 @@ export interface CodeEvidenceReport {
   planned: { label: string; elements: number; relationships: number };
   elements: CodeElementEvidence[];
   /** Planned elements the code can't be asked about: no source file and symbol, or a test sketch the test file's titles don't confirm. */
-  elementsNotChecked: Array<{ planned: string; op: PlannedElementChange["op"]; reason: string; /** The files its source reference names, to read. */ files?: string[]; /** A planned test sketch whose title the file no longer has: the titles there no planned sketch names that it may have been renamed to, as codebase_verify's `renamed_to`. */ renamedTo?: Array<{ file: string; symbol: string; why: "near" | "only-unpaired" }> }>;
+  elementsNotChecked: Array<{ planned: string; op: PlannedElementChange["op"]; /** Why it can't be looked up, as a kind the compact answer groups by (#2458). */ kind: ElementNotCheckedKind; reason: string; /** The files its source reference names, to read. */ files?: string[]; /** A planned test sketch whose title the file no longer has: the titles there no planned sketch names that it may have been renamed to, as codebase_verify's `renamed_to`. */ renamedTo?: Array<{ file: string; symbol: string; why: "near" | "only-unpaired" }> }>;
   /**
    * The not-checked elements by the file to read for them (#1965): a change to configuration the code
    * graph doesn't hold (Ansible, workflow files, YAML) lands here, one entry per file, so the check is
@@ -81,7 +86,7 @@ export interface CodeEvidenceReport {
   noSourceFile?: string[];
   relationships: CodeLinkEvidence[];
   /** Planned links with an end the code can't be asked about. */
-  relationshipsNotChecked: Array<{ planned: { source: string; predicate: string; target: string; op: "add" | "delete" }; reason: string }>;
+  relationshipsNotChecked: Array<{ planned: { source: string; predicate: string; target: string; op: "add" | "delete" }; /** Why it can't be looked up, as a kind the compact answer groups by (#2458); `variant` tells apart reasons one kind has several of. */ kind: LinkNotCheckedKind; variant?: string; reason: string }>;
   summary: {
     elements: { found: number; elsewhere: number; absent: number; notChecked: number };
     relationships: { direct: number; throughCalls: number; none: number; notChecked: number };
@@ -188,6 +193,7 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
       report.elementsNotChecked.push({
         planned: element.id,
         op: element.op,
+        kind: files.length ? "noSymbol" : "noSourceFile",
         reason: files.length
           ? `its source reference names ${files.join(", ")} but no symbol, and the code graph is asked for symbols: read the file for what the element says`
           : "no source file and symbol to look for",
@@ -215,6 +221,7 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
       report.elementsNotChecked.push({
         planned: element.id,
         op: element.op,
+        kind: "configFile",
         reason: `the code graph holds no code symbols for ${site.file} (a workflow or other configuration file), so "${site.symbol}" can't be looked up there: read the file for what the element says`,
         files: [site.file],
       });
@@ -259,6 +266,7 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
       planned: element.id,
       op: element.op,
       ...(renamedTo.length ? { renamedTo } : {}),
+      kind: read ? "testTitleMissing" : "testFileNotRead",
       reason: read
         ? `${site.file} was read and none of its ${read.cases.length} test cases has this title${renamedTo.length ? `; ${renamedTo.map((c) => `"${c.symbol}"`).join(", ")}, which no planned sketch names, may be it renamed (renamedTo), so read the test` : "; a title built at run time, a renamed test and a deleted one all read this way, so read the file"}`
         : `${site.file} was not read for test titles (only JS/TS test files the analyzer indexed are), so the test can't be looked up; read the file`,
@@ -286,12 +294,15 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
     } else if (from && to && sketch.length) {
       report.relationshipsNotChecked.push({
         planned: { source: rel.source, predicate: rel.predicate, target: rel.target, op: rel.op },
+        kind: "testCase",
         reason: `${sketch.join(" and ")} ${sketch.length > 1 ? "are test cases" : "is a test case"}, which the code graph holds no node for: ${sketch.length === 1 && rel.op === "add" && sitesOf(sketch[0]).some((s) => testCalls.some((c) => c.file === s.file)) ? "none of the calls the test file's cases make (read from the file and the graph) is to the other end's symbol, which a helper or a call the graph misses would also read like; " : "no call path from " + (sketch.length > 1 ? "them" : "it") + " can be looked up; "}read the test for the call`,
       });
       report.summary.relationships.notChecked++;
     } else if (from && to && seen && !seen.observable && !seen.inferredFromCall) {
       report.relationshipsNotChecked.push({
         planned: { source: rel.source, predicate: rel.predicate, target: rel.target, op: rel.op },
+        kind: "notACall",
+        variant: seen.reason,
         reason: `${seen.reason}, so a call path can't show it either way (a render or a reference is not a call): read the code for the link`,
       });
       report.summary.relationships.notChecked++;
@@ -300,6 +311,7 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
       const lacking = [!from ? rel.source : "", !to ? rel.target : ""].filter(Boolean);
       report.relationshipsNotChecked.push({
         planned: { source: rel.source, predicate: rel.predicate, target: rel.target, op: rel.op },
+        kind: "noSymbolEnd",
         reason: `${lacking.join(" and ")} ${lacking.length > 1 ? "have" : "has"} no symbol the code graph can look up (no source file, or a file with no symbol, or a file the graph holds no code for): read the code or files behind each end for the link`,
       });
       report.summary.relationships.notChecked++;
@@ -324,6 +336,7 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
     } else if (hookEnd.length) {
       report.relationshipsNotChecked.push({
         planned,
+        kind: "hook",
         reason: `no call path was found, but ${hookEnd.join(" and ")} ${hookEnd.length > 1 ? "are" : "is"} a hook (use…), and the code graph holds no call edges to hook symbols (an analyzer gap), so the absence says nothing: read the code for the call`,
       });
       report.summary.relationships.notChecked++;

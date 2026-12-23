@@ -1080,6 +1080,72 @@ describe("applyCallPaths (#1464)", () => {
   });
 });
 
+describe("applyCallPaths to a module element (#2479)", () => {
+  const CALLER = "application.applicationfunction.normalize-tool-arguments";
+  const MODULE = "application.applicationcomponent.argument-vocabulary";
+  const OTHER = "application.applicationfunction.concept-target";
+
+  async function run(find: (pairs: unknown[]) => Promise<Array<string[] | null>>, others: string[] = []) {
+    const edits = [
+      addEl(CALLER, { file: "src/strict-schema.ts", symbol: "normalizeToolArguments" }),
+      // The element is the module, sourced to one symbol of it.
+      addEl(MODULE, { file: "src/argument-vocabulary.ts", symbol: "sharedArgument" }),
+      ...others.map((id) => addEl(id, { file: "src/argument-vocabulary.ts", symbol: "conceptTarget" })),
+    ];
+    const plan = planFromChangeset(changeset("plan", [...edits, addRel(CALLER, "depends-on", MODULE)]));
+    const built = await asBuilt(edits);
+    const report = verifyChangeset(plan, built);
+    expect(report.relationships.missing).toHaveLength(1);
+    const moved = await applyCallPaths(report, plan, built, find as never);
+    return { report, moved };
+  }
+
+  const viaOtherExport = async (pairs: unknown[]) =>
+    (pairs as Array<{ toAnyInFile?: boolean }>).map((p) =>
+      p.toAnyInFile ? ["src/strict-schema.ts#normalizeToolArguments", "src/argument-vocabulary.ts#conceptTarget"] : null
+    );
+
+  it("lists a link whose caller reaches another export of the target's file under callPathsToCheck, not as missing", async () => {
+    const { report, moved } = await run(viaOtherExport);
+    expect(moved).toBe(1);
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.callPathsToCheck).toEqual([
+      expect.objectContaining({
+        planned: { source: CALLER, predicate: "depends-on", target: MODULE },
+        toFile: "src/argument-vocabulary.ts",
+        path: ["src/strict-schema.ts#normalizeToolArguments", "src/argument-vocabulary.ts#conceptTarget"],
+      }),
+    ]);
+    const reason = report.relationships.callPathsToCheck![0].reason;
+    expect(reason).toContain("another symbol of src/argument-vocabulary.ts");
+    expect(reason).toContain("it names sharedArgument");
+    expect(reason).toContain("If the element stands for the module, the link holds");
+    expect(report.summary.relationships).toMatchObject({ missing: 0, callPathsToCheck: 1 });
+  });
+
+  it("names the other element that names the symbol reached, since the call may be its link", async () => {
+    const { report } = await run(viaOtherExport, [OTHER]);
+    expect(report.relationships.callPathsToCheck![0].reason).toContain(`also named by ${OTHER}`);
+  });
+
+  it("asks for a path to any symbol of the file only after the symbol itself has none, and not for a file's own symbols", async () => {
+    const asked: Array<{ toAnyInFile?: boolean }> = [];
+    const { report } = await run(async (pairs) => {
+      asked.push(...(pairs as Array<{ toAnyInFile?: boolean }>));
+      return pairs.map(() => null);
+    });
+    expect(asked.map((p) => !!p.toAnyInFile)).toEqual([false, true]);
+    // Nothing reached: the link stays missing, as before.
+    expect(report.relationships.missing).toHaveLength(1);
+    expect(report.relationships.callPathsToCheck).toBeUndefined();
+  });
+
+  it("keeps a path to the target's own symbol a plain call path", async () => {
+    const { report } = await run(async (pairs) => pairs.map(() => ["src/strict-schema.ts#normalizeToolArguments", "src/argument-vocabulary.ts#sharedArgument"]));
+    expect(report.relationships.callPathsToCheck![0]).not.toHaveProperty("toFile");
+  });
+});
+
 describe("verifyAgainstCode (#1465)", () => {
   const A = "application.applicationfunction.index-first";
   const B = "application.applicationfunction.settle-index-counts";

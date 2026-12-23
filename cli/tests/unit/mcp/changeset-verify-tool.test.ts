@@ -323,6 +323,42 @@ describe("changeset_verify compact result (#1152)", () => {
   });
 });
 
+describe("changeset_verify sections and limit with detail: full (#2163)", () => {
+  it("returns only the sections named, whole, when detail: full comes with them: limit and offset are not applied", async () => {
+    await stagePlan("plan");
+    await stagePlan("as-built", "export-order-csv");
+    const args = { changeset: "plan", against: { changeset: "as-built" }, sections: ["notes"], limit: 1, rootPath } as const;
+
+    const paged = await ok(await changesetVerifyHandler(args));
+    expect(paged.sections).toEqual(["notes"]);
+    expect(paged.page.limit).toBe(1);
+
+    // The reported call: the whole report came back, ignoring both arguments.
+    const full = await ok(await changesetVerifyHandler({ ...args, detail: "full" }));
+    expect(full.sections).toEqual(["notes"]);
+    expect(full.notes).toBeDefined();
+    expect(full).not.toHaveProperty("elements");
+    expect(full.page.nextOffset).toBeUndefined();
+    expect(JSON.stringify(full).length).toBeLessThan(JSON.stringify(await ok(await changesetVerifyHandler({ changeset: "plan", against: { changeset: "as-built" }, detail: "full", rootPath }))).length);
+  });
+
+  it("refuses a section of the other form, naming the sections this form takes", async () => {
+    await stagePlan("plan");
+    await stagePlan("as-built", "export-order-csv");
+    const asBuilt = await changesetVerifyHandler({ changeset: "plan", against: { changeset: "as-built" }, sections: ["elementsNotChecked"] as never, rootPath });
+    expect(asBuilt.isError).toBe(true);
+    const refusal = parse(asBuilt);
+    expect(refusal.error).toContain("'elementsNotChecked' is not a section of changeset_verify against an as-built");
+    expect(refusal.suggestions.join(" ")).toContain("missing, divergent, probable");
+    expect(refusal.suggestions.join(" ")).toContain("Against the code");
+
+    // The code form refuses an as-built section before it asks for the index.
+    const code = await changesetVerifyHandler({ changeset: "plan", against: { code: true }, sections: ["unplanned"] as never, rootPath });
+    expect(code.isError).toBe(true);
+    expect(parse(code).suggestions.join(" ")).toContain("elements, elementsNotChecked, relationships, relationshipsNotChecked, toRead");
+  });
+});
+
 describe("changeset_verify sized pages (#1350)", () => {
   it("holds fewer entries per list than the default when the default would pass about 40 KB, and pages on contiguously", async () => {
     await stagePlan("plan");

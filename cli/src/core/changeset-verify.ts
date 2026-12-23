@@ -363,6 +363,11 @@ export interface MissingRelationship {
 export interface CallPathRelationship extends MissingRelationship {
   /** The call path found, from the planned source's symbol to the planned target's (`file#symbol`). */
   path: string[];
+  /**
+   * Set when the path ends at another symbol of the target's file, not the symbol the target names (#2479):
+   * an element sourced to one symbol of a module may stand for the module. The file, for the agent to read.
+   */
+  toFile?: string;
 }
 
 /** A planned relationship extraction can't produce: an end it can't see, or no code edge maps to it. */
@@ -1099,7 +1104,8 @@ export const CALL_PATHS_TO_CHECK_NOTE =
   "callPathsToCheck lists planned links the build has no direct link for, whose ends the code graph connects through calls " +
   "(an inner closure, a private helper, a dynamic import, a method on an instance), with the path found. Not missing, and not matched: " +
   "read the path in the code and decide whether it is the relationship the plan means. If it is, nothing is wrong with the build; " +
-  "if it is only an incidental call, the link is what to fix.";
+  "if it is only an incidental call, the link is what to fix. A path with toFile ends at another symbol of the target's file, not the one the target " +
+  "names (a link to a module element, which the code reaches through another of its exports): read the code for whether the target stands for the module.";
 
 export interface CompactVerifyReport extends VerifyHeader {
   detail: "compact";
@@ -1304,7 +1310,7 @@ function headerOf(report: VerifyReport & { plannedChangeset?: { id: string; name
 }
 
 /** Which items a filter keeps: those touching an element with one of its ids or in one of its layers. */
-function filterKeeper(filter: VerifyFilter | undefined) {
+export function filterKeeper(filter: VerifyFilter | undefined) {
   const ids =
     filter?.ids?.length || filter?.milestone ? new Set([...(filter.ids ?? []), ...(filter.milestone?.elements ?? [])]) : undefined;
   const layers = filter?.layers?.length ? new Set(filter.layers) : undefined;
@@ -1508,11 +1514,12 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
   const filtered = Object.keys(filter).length > 0;
   // ids and layers narrow the counts too, not only the lists (#1346).
   const report = filtered ? narrowVerifyReport(whole, filter) : whole;
+  // sections come first (#2163): detail: "full" with them gives those sections whole, as changeset_brief does.
+  if (options.sections && options.sections.length > 0) {
+    return verifySections(whole, options.sections, filtered ? filter : undefined, { limit: options.limit, offset: options.offset, whole: options.detail === "full" });
+  }
   if (options.detail === "full") {
     return { ...report, confidence: confidenceOf(report), interpret: changesetVerifyInterpret(report) };
-  }
-  if (options.sections && options.sections.length > 0) {
-    return verifySections(whole, options.sections, filtered ? filter : undefined, { limit: options.limit, offset: options.offset });
   }
 
   const counts: Record<string, number> = {};
@@ -1690,11 +1697,11 @@ export function verifySections(
   whole: VerifyReport & { plannedChangeset?: { id: string; name: string } },
   sections: readonly VerifySection[],
   filter?: VerifyFilter,
-  page: { limit?: number; offset?: number } = {}
+  page: { limit?: number; offset?: number; /** The sections whole, not a page of each (`detail: "full"`). */ whole?: boolean } = {}
 ): VerifySectionsReport {
   const report = narrowVerifyReport(whole, filter);
   const names = [...new Set(sections)];
-  const pager = new PagedLists(page, VERIFY_SECTION_PAGE_SIZE);
+  const pager = new PagedLists(page.whole ? { limit: Number.MAX_SAFE_INTEGER, offset: 0 } : page, VERIFY_SECTION_PAGE_SIZE);
   /** A section's two lists, each a page, named `<section>.elements` and `<section>.relationships`. */
   const paged = <E, R>(section: string, lists: { elements: E[]; relationships: R[] }) => ({
     elements: pager.list(`${section}.elements`, lists.elements),
@@ -1760,7 +1767,10 @@ export function verifySections(
             "suggestedToCheck",
             (r.suggestedToCheck ?? []).filter((m) => keepRel(m.planned))
           ),
-          deletions: (e.deletionsToCheck ?? []).filter((d) => keep(d.planned, d.built)),
+          deletions: pager.list(
+            "suggestedToCheck.deletions",
+            (e.deletionsToCheck ?? []).filter((d) => keep(d.planned, d.built))
+          ),
         };
         break;
       case "callPathsToCheck":
@@ -1837,12 +1847,15 @@ export function verifySections(
     }
   }
   out.page = pager.page();
+  // Whole lists have no page to continue: the limit says how long the longest is, not a size they were cut to.
+  if (page.whole) out.page = { ...out.page, limit: Math.max(1, ...Object.values(out.page.totals)) };
   out.more = [
     ...notes,
     nextPageSentence(pager).trim(),
     `Only the sections asked for are returned (${names.join(", ")})` +
+      (page.whole ? ", whole (detail: \"full\")" : "") +
       (out.filter ? ", for the items the filter keeps" : "") +
-      '. Call without sections for the compact report, or with detail: "full" for everything.',
+      '. Call without sections for the compact report, or with detail: "full" and no sections for everything.',
   ]
     .filter(Boolean)
     .join(" ");
@@ -2837,7 +2850,9 @@ function codeSymbolOf(element: VerifyElement | undefined): { file: string; symbo
 }
 
 /** Finds, for each pair of code symbols, a path of calls between them, or null (the analyzer's `callPaths`). */
-export type CallPathFinder = (pairs: Array<{ from: { file: string; symbol: string }; to: { file: string; symbol: string } }>) => Promise<Array<string[] | null>>;
+export type CallPathFinder = (
+  pairs: Array<{ from: { file: string; symbol: string }; to: { file: string; symbol: string }; /** End at any symbol of `to`'s file (#2479). */ toAnyInFile?: boolean }>
+) => Promise<Array<string[] | null>>;
 
 /**
  * A planned link the build has no direct link for, whose ends are both matched to elements that name
@@ -2860,16 +2875,52 @@ export async function applyCallPaths(report: VerifyReport, plan: Plan, built: Bu
   }
   if (candidates.length === 0) return 0;
   const paths = await find(candidates.map(({ from, to }) => ({ from, to })));
-  const found = new Map<MissingRelationship, string[]>();
+  const found = new Map<MissingRelationship, { path: string[]; toFile?: string }>();
   candidates.forEach(({ entry }, i) => {
     const path = paths[i];
-    if (path && path.length > 1) found.set(entry, path);
+    if (path && path.length > 1) found.set(entry, { path });
   });
+  // An element sourced to one symbol of a module may stand for the module (#2479): a caller that reaches another
+  // symbol of the target's file reaches it, though not the symbol it names. Listed to check, with the file, never missing.
+  const unreached = candidates.filter(({ entry, from, to }) => !found.has(entry) && from.file !== to.file);
+  if (unreached.length > 0) {
+    const filePaths = await find(unreached.map(({ from, to }) => ({ from, to, toAnyInFile: true })));
+    unreached.forEach(({ entry, to }, i) => {
+      const path = filePaths[i];
+      if (path && path.length > 1) found.set(entry, { path, toFile: to.file });
+    });
+  }
   if (found.size === 0) return 0;
+  // Who else names a symbol: a path ending at one that another element names may be that element's link instead.
+  const namedBy = new Map<string, string[]>();
+  for (const element of [...plan.elements, ...built.elements]) {
+    for (const location of element.sourceReference?.locations ?? []) {
+      if (!location.file || !location.symbol) continue;
+      const key = `${location.file}#${location.symbol}`;
+      namedBy.set(key, [...new Set([...(namedBy.get(key) ?? []), element.id])]);
+    }
+  }
   report.relationships.missing = missing.filter((m) => !found.has(m));
   const list = (report.relationships.callPathsToCheck ??= []);
-  for (const [entry, path] of found) {
-    list.push({ ...entry, reason: `${path.length - 1} call(s) between the ends: ${path.join(" -> ")}`, path });
+  for (const [entry, { path, toFile }] of found) {
+    if (!toFile) {
+      list.push({ ...entry, reason: `${path.length - 1} call(s) between the ends: ${path.join(" -> ")}`, path });
+      continue;
+    }
+    const reached = path[path.length - 1];
+    const others = (namedBy.get(reached) ?? []).filter((id) => id !== entry.planned.target);
+    const target = symbolOf(entry.planned.target);
+    list.push({
+      ...entry,
+      reason:
+        `${path.length - 1} call(s) from the source reach ${reached}, another symbol of ${toFile}, the file ${entry.planned.target} is sourced to` +
+        (target ? ` (it names ${target.symbol})` : "") +
+        `: ${path.join(" -> ")}. If the element stands for the module, the link holds` +
+        (others.length ? `; ${reached} is also named by ${others.join(", ")}, so the call may be that element's link` : "") +
+        ": read the code to decide",
+      path,
+      toFile,
+    });
   }
   report.summary.relationships = {
     ...countCategories(plan.relationships.length, report.relationships),
