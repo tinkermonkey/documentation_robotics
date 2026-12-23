@@ -2263,7 +2263,7 @@ function extendedAnswer(extension: { since: string; from: string; to: string }, 
 export function extendsReconcileRun(dir: string, run: { purpose?: string; base?: string; gitHead: string }, since: string): string | undefined {
   if (run.purpose !== "reconcile" || !run.base) return undefined;
   const git = (args: string[]) => spawnSync("git", args, { cwd: dir, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
-  const resolved = git(["rev-parse", "--verify", "--quiet", `${since}^{commit}`]);
+  const resolved = git(["rev-parse", "--verify", "--quiet", "--end-of-options", `${since}^{commit}`]);
   const commit = resolved.status === 0 ? resolved.stdout.trim() : "";
   if (!commit) return undefined;
   const inRange = git(["merge-base", "--is-ancestor", run.base, commit]).status === 0 && git(["merge-base", "--is-ancestor", commit, run.gitHead]).status === 0;
