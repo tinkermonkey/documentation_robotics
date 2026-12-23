@@ -54,7 +54,7 @@ jobs:
             cat > "$RUNNER_TEMP/body.md" <<EOF
           The DR model was last reconciled with the code at \`${base:0:7}\`. Since then ${commits} commits (limit ${max}) touched ${files} model-relevant files on main.
 
-          To reconcile: in a worktree of main, index it (\`codebase_index\`), run \`/dr-extract\` (\`codebase_extract since=${base:0:7}\`), decide the cards, verify, and land the as-built changeset (\`changeset_commit\`) as a PR. Landing a reconcile resets the count; landing a plan does not.
+          To reconcile: in a worktree of main, index it (\`codebase_index\`), run \`/dr-extract\` (\`codebase_extract since=${base:0:7}\`), decide the cards, verify, and land the as-built changeset (\`changeset_commit\`) as a PR. Landing a reconcile resets the count; a verified, landed plan takes out only the files its as-built record covers.
 
           Opened and kept current by the weekly DR Model Reconcile workflow (threshold: \`MAX_DRIFT_COMMITS\` in \`scripts/dr-model-check.mjs\`).
           EOF

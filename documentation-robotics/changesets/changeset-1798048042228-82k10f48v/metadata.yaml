@@ -1,0 +1,18 @@
+id: changeset-1798048042228-82k10f48v
+name: drift-commits-names-its-code
+description: |-
+  Review fixes for PR #2550: `application.applicationfunction.drift-commits` names only code that exists.
+
+  **In scope:**
+  - Drop the `countDriftCommits` location from `drift-commits`. That function was removed.
+  - Add its twin in `scripts/dr-model-check.mjs#driftCommits` as a second location.
+  - Link `measure-drift` to it with `depends-on`.
+
+  **Done when:** every location of `drift-commits` resolves.
+created: 2026-12-23T17:47:22.338Z
+modified: 2026-12-23T17:52:34.330Z
+status: committed
+baseSnapshot: v2:sha256:4bac1797ea0868697889ce14a25a6ede0b3b99f85884d87f36de8d557096b453
+origin:
+  kind: plan
+purpose: plan

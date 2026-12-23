@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { CONFIG, FIX, runCheck, measureDrift, recordedExtract, stampCommit, versionOnlyChange } from "./dr-model-check.mjs";
+import { CONFIG, FIX, runCheck, measureDrift, planCoveredFiles, recordedExtract, stampCommit, versionOnlyChange } from "./dr-model-check.mjs";
 
 const sh = (cwd, ...args) => {
   const r = spawnSync("git", args, { cwd, encoding: "utf-8" });
@@ -42,9 +42,9 @@ test("PR with a model change passes", () => {
   const head = commit(cwd, `${CONFIG.MODEL_DIR}/model/05_application/e.yaml`, "x");
   const result = runCheck({ cwd, base, head });
   assert.equal(result.status, "pass");
-  // 30 commits since the reconcile is over the threshold: the pass says so, because a landed plan does not reconcile
+  // 30 commits since the reconcile, none covered by a verified plan, is over the threshold: the pass says so
   assert.equal(result.drift.overThreshold, true);
-  assert.match(result.summary, /does not reset that count/);
+  assert.match(result.summary, /Only a reconcile takes those in/);
 });
 
 test("PR with a model change under the drift threshold passes without a drift note", () => {
@@ -53,7 +53,7 @@ test("PR with a model change under the drift threshold passes without a drift no
   const head = commit(cwd, `${CONFIG.MODEL_DIR}/model/05_application/e.yaml`, "x");
   const result = runCheck({ cwd, base, head });
   assert.equal(result.status, "pass");
-  assert.doesNotMatch(result.summary, /does not reset/);
+  assert.doesNotMatch(result.summary, /Only a reconcile/);
 });
 
 test("PR whose model change lands a reconcile is not noted as drifted", () => {
@@ -63,7 +63,7 @@ test("PR whose model change lands a reconcile is not noted as drifted", () => {
   const result = runCheck({ cwd, base, head });
   assert.equal(result.status, "pass");
   assert.equal(result.drift.overThreshold, false);
-  assert.doesNotMatch(result.summary, /does not reset/);
+  assert.doesNotMatch(result.summary, /Only a reconcile/);
 });
 
 test("a zero-card record on a drifted base passes with no drift note", () => {
@@ -237,4 +237,34 @@ test("the failure says how to clear a suggested card: decide it, run again, reco
   assert.equal(bad.status, "fail");
   for (const part of [/only suggests is not an element/, /reject/, /same since again/, /reads 0 cards/]) assert.match(bad.detail, part);
   assert.equal(bad.detail.includes(FIX()), true);
+});
+
+test("a verified plan landed by a merge reconciles the files its PR brought in; a later change still counts (#2447)", () => {
+  const { cwd } = fixture(0);
+  for (let i = 0; i < 30; i++) commit(cwd, `cli/src/p${i}.ts`, String(i));
+  const built = sh(cwd, "rev-parse", "HEAD");
+  const dir = `${CONFIG.MODEL_DIR}/changesets/changeset-record`;
+  commit(cwd, `${CONFIG.MODEL_DIR}/changesets/changeset-plan/metadata.yaml`, "id: changeset-plan\nname: the-plan\nstatus: committed\npurpose: plan\n");
+  // the record in the one-JSON-object-a-line form; it names one file, the merge brought in the rest
+  commit(cwd, `${dir}/changes.yaml`, '{"type":"add","after":{"source_reference":{"locations":[{"file":"cli/src/p0.ts"}]}}}\n');
+  commit(cwd, `${dir}/metadata.yaml`, `id: changeset-record\nstatus: recorded\npurpose: verification\nverifies: changeset-plan\nscope:\n  since: origin/main\n  codeCommit: ${built}\n`);
+  sh(cwd, "checkout", "-q", "main");
+  sh(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "-q", "--no-ff", "-m", "Merge pull request", "pr");
+
+  const landed = measureDrift(cwd, "HEAD");
+  assert.equal(landed.commits, 0);
+  assert.equal(landed.files, 0);
+  assert.deepEqual(landed.covered, { files: 30, commits: 31 });
+  assert.equal(landed.overThreshold, false);
+  const { covered } = planCoveredFiles(cwd, "HEAD", "HEAD", landed.baseline, ["cli/src/p0.ts", "cli/src/p1.ts"]);
+  assert.deepEqual(Object.fromEntries(covered), {
+    "cli/src/p0.ts": { plan: "the-plan", changedAfterRead: false, rangeOnly: false },
+    "cli/src/p1.ts": { plan: "the-plan", changedAfterRead: false, rangeOnly: true },
+  });
+
+  // p1 changes after the landing: it is drift again, but the plan reconciled its build and merge, so only the new commit counts
+  commit(cwd, "cli/src/p1.ts", "changed after the landing");
+  const later = measureDrift(cwd, "HEAD");
+  assert.equal(later.commits, 1);
+  assert.equal(later.files, 1);
 });

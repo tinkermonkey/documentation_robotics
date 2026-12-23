@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798047560878-id9ldy4g4",
+  "changesetName": "extract-6953840..832dd78",
+  "gitHead": "cb064d568770bbe18a4902264881bb360a6167c4",
+  "since": "origin/main",
+  "base": "695384043f1d96438b9576552667cc84c989e685",
+  "layers": null,
+  "writtenAt": "2026-12-23T17:43:47.323Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.drift-commits",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "driftCommits",
+      "name": "driftCommits",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.extends-reconcile-run",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "extendsReconcileRun",
+      "name": "extendsReconcileRun",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.plan-covered-files",
+      "file": "scripts/dr-model-check.mjs",
+      "symbol": "planCoveredFiles",
+      "name": "planCoveredFiles",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationservice.model-validate-handler"
+  ],
+  "suggestedDeletes": []
+}
