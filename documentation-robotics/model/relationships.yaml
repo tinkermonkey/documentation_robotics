@@ -54028,8 +54028,8 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-manifest-that-lacks-a-version-or-cant-be-read-fails-and-says-so
-  target: application.applicationfunction.model-currency-rows
+- source: testing.testcasesketch.a-manifest-that-lacks-a-spec-version-or-cant-be-read-fails-and-says-so
+  target: application.applicationcomponent.release-model-currency
   predicate: tests
   layer: testing
   targetLayer: application
@@ -54076,14 +54076,14 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-model-behind-the-release-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229
-  target: application.applicationfunction.model-currency-rows
+- source: testing.testcasesketch.a-model-behind-the-spec-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229
+  target: application.applicationcomponent.release-model-currency
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-model-on-the-releases-versions-passes-both-rows-2229
-  target: application.applicationfunction.model-currency-rows
+- source: testing.testcasesketch.a-model-on-the-releases-spec-passes-whatever-cli-last-wrote-it-2229-2505
+  target: application.applicationcomponent.release-model-currency
   predicate: tests
   layer: testing
   targetLayer: application
@@ -92794,7 +92794,7 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.reads-the-top-level-cli-version-and-spec-version-quoted-or-not-ignoring-nested-keys
+- source: testing.testcasesketch.reads-the-top-level-spec-version-quoted-or-not-ignoring-nested-keys
   target: application.applicationfunction.manifest-versions
   predicate: tests
   layer: testing

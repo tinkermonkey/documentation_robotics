@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798036837358-k6tpkk45a",
+  "changesetName": "extract-a4490c9..8617f1c",
+  "gitHead": "8617f1c4a1bf9171359692877b7edcbb60d7d322",
+  "since": "origin/main",
+  "base": "a4490c96dc231539b81c46773266d5853ae9e58c",
+  "layers": null,
+  "writtenAt": "2026-12-23T14:44:00.280Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.model-reloads-a-reload-that-a-newer-one-overtook-returns-only-once-the-newer-one-has-broadcast-2499",
+      "file": "cli/tests/unit/server/changeset-drift-rest.test.ts",
+      "symbol": "model reloads > a reload that a newer one overtook returns only once the newer one has broadcast (#2499)",
+      "name": "model reloads > a reload that a newer one overtook returns only once the newer one has broadcast (#2499)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-model-on-the-releases-spec-passes-whatever-cli-last-wrote-it-2229-2505",
+      "file": "scripts/release-model-currency.test.mjs",
+      "symbol": "a model on the release's spec passes, whatever CLI last wrote it (#2229, #2505)",
+      "name": "a model on the release's spec passes, whatever CLI last wrote it (#2229, #2505)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-manifest-that-lacks-a-spec-version-or-cant-be-read-fails-and-says-so",
+      "file": "scripts/release-model-currency.test.mjs",
+      "symbol": "a manifest that lacks a spec_version, or can't be read, fails and says so",
+      "name": "a manifest that lacks a spec_version, or can't be read, fails and says so",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-model-behind-the-spec-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229",
+      "file": "scripts/release-model-currency.test.mjs",
+      "symbol": "a model behind the spec fails naming the manifest, the version it has and the one it needs (#2229)",
+      "name": "a model behind the spec fails naming the manifest, the version it has and the one it needs (#2229)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.reads-the-top-level-spec-version-quoted-or-not-ignoring-nested-keys",
+      "file": "scripts/release-model-currency.test.mjs",
+      "symbol": "reads the top-level spec_version, quoted or not, ignoring nested keys",
+      "name": "reads the top-level spec_version, quoted or not, ignoring nested keys",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.a-manifest-that-lacks-a-version-or-cant-be-read-fails-and-says-so",
+    "testing.testcasesketch.a-model-behind-the-release-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229",
+    "testing.testcasesketch.a-model-on-the-releases-versions-passes-both-rows-2229",
+    "testing.testcasesketch.reads-the-top-level-cli-version-and-spec-version-quoted-or-not-ignoring-nested-keys"
+  ],
+  "suggestedLinks": [
+    "testing.testcasesketch.the-fix-never-sends-anyone-to-a-path-that-only-exists-in-this-repo-or-to-a-hand-edit::tests::application.applicationcomponent.release-model-currency"
+  ],
+  "suggestedDeletes": []
+}
