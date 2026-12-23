@@ -2146,6 +2146,33 @@ describe("project_status", () => {
             expect(onMain.changesets.landedOnBranch).toBeUndefined();
           });
 
+          it("says a landed plan's base is a local branch behind its upstream, in codebase_extract's words (#2546)", async () => {
+            git(rootPath, "branch", "-M", "main");
+            const leftMainAt = git(rootPath, "rev-parse", "HEAD").trim();
+            // Work the upstream (a remote that isn't origin) has and the local main lacks; the branch is cut from it.
+            git(rootPath, "checkout", "-q", "-b", "feature");
+            await writeFile(join(rootPath, "src", "upstream.ts"), "export const upstream = 1;\n");
+            git(rootPath, "add", "-A");
+            git(rootPath, "commit", "-q", "-m", "work the upstream has");
+            git(rootPath, "remote", "add", "upstream", "/nonexistent/upstream.git");
+            git(rootPath, "update-ref", "refs/remotes/upstream/main", git(rootPath, "rev-parse", "HEAD").trim());
+            git(rootPath, "config", "branch.main.remote", "upstream");
+            git(rootPath, "config", "branch.main.merge", "refs/heads/main");
+            const planId = await stagePlan(rootPath, "add-refunds", "refunds");
+            await land(rootPath, planId);
+            git(rootPath, "add", "-A");
+            git(rootPath, "commit", "-q", "-m", "land the plan");
+            await freshIndex();
+
+            const data = await statusFor("review");
+
+            const stale = baseBehindUpstream(realpathSync(rootPath), "main");
+            expect(stale?.base).toBe(leftMainAt);
+            expect(data.changesets.landedOnBranch).toMatchObject({ base: "main", mergeBase: leftMainAt });
+            expect(data.changesets.landedOnBranch.sinceWarning).toBe(sinceWarning(stale!));
+            expect(data.changesets.landedOnBranch.sinceWarning).toContain("since: main is a local branch 1 commit(s) behind upstream/main");
+          });
+
           it("review says staged plans are not what the branch landed, and reads a landed plan with no record against the code (#2101)", async () => {
             git(rootPath, "branch", "-M", "main");
             git(rootPath, "checkout", "-q", "-b", "feature");

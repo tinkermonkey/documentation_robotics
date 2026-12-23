@@ -5,7 +5,7 @@
  * (`documentation-robotics/`, `.dr/`) are never part of it. Read-only git, no shell.
  */
 import { spawnSync } from "node:child_process";
-import { statSync } from "node:fs";
+import { realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 import { SOURCE_EXTENSIONS } from "./cards/build.js";
@@ -219,6 +219,15 @@ function localFiles(top: string, codebaseRoot: string): (file: string) => string
   };
 }
 
+/** git names paths from the real top of the work tree, so a root reached through a symlink (macOS /var) is read by its real path. */
+function realRoot(codebaseRoot: string): string {
+  try {
+    return realpathSync(codebaseRoot);
+  } catch {
+    return codebaseRoot;
+  }
+}
+
 /**
  * The stale-base check without reading the range: `since` (a branch, tag or commit) against HEAD, through the same
  * `behindItsUpstream` that `codeChangesSince` uses, for a tool that reads a base ref but not its diff (project_status, #2546).
@@ -234,7 +243,7 @@ export function baseBehindUpstream(
   if (!top.ok || !commit.ok || !commit.out.trim()) return undefined;
   const mergeBase = git(["merge-base", commit.out.trim(), "HEAD"], codebaseRoot);
   const base = mergeBase.ok && mergeBase.out.trim() ? mergeBase.out.trim() : commit.out.trim();
-  const behindUpstream = behindItsUpstream(codebaseRoot, since, commit.out.trim(), base, localFiles(top.out.trim(), codebaseRoot));
+  const behindUpstream = behindItsUpstream(codebaseRoot, since, commit.out.trim(), base, localFiles(top.out.trim(), realRoot(codebaseRoot)));
   return behindUpstream ? { base, behindUpstream } : undefined;
 }
 
