@@ -53,7 +53,7 @@ import {
 import type { ProjectRegistry } from "../core/project-registry.js";
 import { CheckoutContext, checkoutKey, type CheckoutSubscriber } from "./checkout-context.js";
 import type { CentralActivity, HandoverRequest, HandoverResult, HandoverState } from "./central-server-contract.js";
-import { toolCallsInFlight } from "../mcp/tool-calls-in-flight.js";
+import { runningToolCalls, toolCallsInFlight } from "../mcp/tool-calls-in-flight.js";
 import { assertRunningCodeInstalled, RunningCodeChangedError, withRunningCodeChecked, withWritingTool } from "../utils/running-code.js";
 import { CheckoutContextPool } from "./checkout-context-pool.js";
 import { DrBotLauncher, JSONRPC_ERRORS } from "./dr-bot-launcher.js";
@@ -4550,6 +4550,7 @@ export class VisualizationServer {
     response.mcpSessions = activity.mcpSessions;
     response.drBotTurns = activity.drBotTurns;
     response.loadedCheckouts = central.pool.size;
+    response.toolCalls = runningToolCalls();
     return response;
   }
 

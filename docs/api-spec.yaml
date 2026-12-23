@@ -967,6 +967,21 @@ paths:
                   loadedCheckouts:
                     type: integer
                     description: Checkout contexts loaded now. Only with the auth token
+                  toolCalls:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tool:
+                          type: string
+                        seconds:
+                          type: integer
+                      required:
+                        - tool
+                        - seconds
+                    description:
+                      The MCP tool calls running now, longest first, with the seconds
+                      each has run. Only with the auth token
                   handover:
                     type: boolean
                     description:

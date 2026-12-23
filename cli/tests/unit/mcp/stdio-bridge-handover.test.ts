@@ -26,7 +26,7 @@ interface FakeProcess {
 const open: FakeProcess[] = [];
 
 /** A central process's `/mcp`, answering initialize, tool calls (with its own name) and the end of a session. */
-async function fakeProcess(name: string, options: { failInitialize?: boolean; failDelete?: boolean } = {}): Promise<FakeProcess> {
+async function fakeProcess(name: string, options: { failInitialize?: boolean; failDelete?: boolean; hangInitialize?: boolean } = {}): Promise<FakeProcess> {
   const methods: string[] = [];
   const state = { deletes: 0 };
   let release: () => void = () => {};
@@ -50,6 +50,7 @@ async function fakeProcess(name: string, options: { failInitialize?: boolean; fa
         res.writeHead(202).end();
         return;
       }
+      if (message.method === "initialize" && options.hangInitialize) return; // busy with an earlier call: never answers
       if (message.method === "initialize" && options.failInitialize) {
         res.writeHead(500).end("this process can't serve a session");
         return;
@@ -120,6 +121,8 @@ function harness(options: {
   installed: { version: string | null };
   now?: () => number;
   servingNote?: string;
+  fetchHealth?: (record: any, token: string | null) => Promise<any>;
+  replayTimeoutMs?: number;
 }) {
   const stdin = new PassThrough();
   const stdout = new PassThrough();
@@ -140,6 +143,8 @@ function harness(options: {
     ensure: options.ensure,
     installedVersion: async () => options.installed.version,
     ...(options.now ? { now: options.now } : {}),
+    ...(options.fetchHealth ? { fetchHealth: options.fetchHealth } : {}),
+    ...(options.replayTimeoutMs ? { replayTimeoutMs: options.replayTimeoutMs } : {}),
     ...(options.servingNote ? { servingNote: options.servingNote } : {}),
     stdin,
     stdout,
@@ -411,5 +416,41 @@ describe("a session that can't be ended on the process it left (#2234)", () => {
     await until(() => old.deletes === 1);
     await until(() => bridge.log.some((l) => l.includes("could not end the session on the DR process it left")));
     await bridge.stop();
+  });
+});
+
+describe("a process that does not answer the replayed initialize says whether it is busy (#2397)", () => {
+  async function attempt(health: unknown): Promise<string> {
+    const old = await fakeProcess("old");
+    const stuck = await fakeProcess("stuck", { hangInitialize: true });
+    const installed = { version: "0.20.0" as string | null };
+    const bridge = harness({
+      installed,
+      replayTimeoutMs: 150,
+      fetchHealth: async () => health,
+      ensure: async (o) => (o?.cliVersion === "0.21.0" ? recordOf(stuck, "0.21.0") : recordOf(old, "0.20.0")),
+    });
+    await bridge.start();
+    installed.version = "0.21.0";
+    expect(await bridge.call(2)).toBe("old"); // the session stays where it was
+    await bridge.stop();
+    return bridge.log.join("\n");
+  }
+
+  it("names the tool call the process is still running", async () => {
+    const log = await attempt({ status: "ok", cliVersion: "0.21.0", toolCalls: [{ tool: "codebase_extract", seconds: 112 }, { tool: "model_info", seconds: 1 }] });
+    expect(log).toContain("did not answer initialize within 0.15s");
+    expect(log).toContain("busy with 2 tool call(s) still running, the longest codebase_extract for 112 s");
+    expect(log).toContain("the same call is faster");
+  });
+
+  it("says it is not busy when it answers /health with no call running", async () => {
+    const log = await attempt({ status: "ok", cliVersion: "0.21.0", toolCalls: [] });
+    expect(log).toContain("answers /health and runs no tool call, so it is not busy with an earlier call");
+  });
+
+  it("says it is busy or hung when it does not answer /health either", async () => {
+    const log = await attempt(null);
+    expect(log).toContain("does not answer /health either: it is busy or hung");
   });
 });

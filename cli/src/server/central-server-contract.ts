@@ -108,6 +108,8 @@ export interface CentralHealth {
   drBotTurns?: number;
   /** Checkout contexts loaded now. */
   loadedCheckouts?: number;
+  /** The MCP tool calls running now, longest first: what a process that is slow to answer is busy with (#2397). */
+  toolCalls?: Array<{ tool: string; seconds: number }>;
   /** True when the process can hand over to a new one (`POST /server/handover`, CLI 0.23.0 on). */
   handover?: boolean;
 }
