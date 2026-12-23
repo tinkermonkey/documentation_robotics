@@ -349,6 +349,7 @@ export const HealthResponseSchema = z.object({
   mcpSessions: z.number().int().optional().describe('MCP sessions open now. Only with the auth token'),
   drBotTurns: z.number().int().optional().describe('DrBot turns running now, across every checkout. Only with the auth token'),
   loadedCheckouts: z.number().int().optional().describe('Checkout contexts loaded now. Only with the auth token'),
+  toolCalls: z.array(z.object({ tool: z.string(), seconds: z.number().int() })).optional().describe('The MCP tool calls running now, longest first, with the seconds each has run. Only with the auth token'),
   handover: z.boolean().optional().describe('True when the process can hand over to a new one on the same port (`dr serve --restart`, CLI 0.23.0 on)'),
 });
 

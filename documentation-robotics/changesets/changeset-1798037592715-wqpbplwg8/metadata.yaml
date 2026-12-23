@@ -1,0 +1,14 @@
+id: changeset-1798037592715-wqpbplwg8
+name: as-built-2497-2502-2397
+description: "As-built record of the #2497, #2502, #2397 build"
+created: 2026-12-23T14:53:12.780Z
+modified: 2026-12-23T15:15:37.385Z
+status: recorded
+baseSnapshot: v2:sha256:43f4bf4ea3161348a89a7aca8f3daa82a08bed5bda5f974dbb9a4c20f6e8b41c
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798037006988-n2q1iacun
+scope:
+  since: a4490c96
+  codeCommit: cc66fc19508911b03d31912d5ae3b4a61435eca7
