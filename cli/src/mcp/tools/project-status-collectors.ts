@@ -31,7 +31,7 @@ import {
   legacyActiveMarkerPath,
   readActiveMarker,
 } from "../../core/active-changeset-marker.js";
-import type { ProjectListCheckout } from "../../core/checkout-types.js";
+import type { ProjectListCheckout, ProjectListEntry } from "../../core/checkout-types.js";
 import {
   currentMcpSession,
   describeCheckout,
@@ -61,6 +61,7 @@ import { indexProbe, installedAnalyzer, isIndexedSource, judgeIndex, readWorktre
 import { cbmIgnored } from "../../analyzers/range-coverage.js";
 import { isExtractionChangeset } from "./codebase-extract.js";
 import { parse as parseYaml } from "yaml";
+import { baseRefWarning } from "../../analyzers/code-changes.js";
 import { baseRef, extractionOrigin, readReconciledStamp } from "../../core/reconciliation.js";
 import { STALE_NEXT_STEP, staleStagedChangeset, type GitReader, type StaleStaged } from "../../core/stale-changesets.js";
 import { driftBaselineCandidates } from "../../core/drift-rule.js";
@@ -852,6 +853,8 @@ export interface LandedOnBranch {
   /** Where the branch left the base: what `codebase_extract since` reads from for its PR. */
   mergeBase: string;
   plans: LandedPlan[];
+  /** Set when `base` is a local branch behind its upstream: the shared `sinceWarning` of codebase_extract and codebase_verify (#2546). */
+  sinceWarning?: string;
 }
 
 /** Landed changesets whose folder is not in git (#1367). */
@@ -945,7 +948,9 @@ export async function collectLandedOnBranch(
     const record = records[0];
     plans.push({ id: changeset.id, name: changeset.name, ...(record ? { record: { id: record.id, name: record.name } } : {}) });
   }
-  return plans.length > 0 ? { base, mergeBase, plans } : undefined;
+  if (plans.length === 0) return undefined;
+  const sinceWarning = baseRefWarning(projectRoot, base);
+  return { base, mergeBase, plans, ...(sinceWarning ? { sinceWarning } : {}) };
 }
 
 /**
@@ -1924,6 +1929,8 @@ export interface BranchDrift {
   base: string;
   /** Where HEAD left the base: what `codebase_extract since` reads from for this branch's PR. */
   mergeBase: string;
+  /** Set when `base` is a local branch behind its upstream, so `mergeBase` reaches back past work the upstream has: the shared `sinceWarning` of codebase_extract and codebase_verify (#2546). */
+  sinceWarning?: string;
   /** The branch's own part: referenced files changed on the branch (committed, plus uncommitted edits) and its code commits. */
   sinceBase: { referencedFilesChanged: number; referencedFilesUncommitted: number; commits: number; files: string[] };
   /** The part from before the base: referenced files changed only between the count's start and the base, and those commits. */
@@ -1967,9 +1974,11 @@ export async function branchDrift(
   const onBranch = new Set(splitZ(diff.stdout));
   const own = options.matched.filter((entry) => onBranch.has(entry.file));
   const commits = Number.parseInt(count.stdout.trim(), 10) || 0;
+  const sinceWarning = baseRefWarning(top, base);
   return {
     base,
     mergeBase,
+    ...(sinceWarning ? { sinceWarning } : {}),
     sinceBase: {
       referencedFilesChanged: own.length,
       referencedFilesUncommitted: options.uncommitted,
@@ -2697,7 +2706,16 @@ export function shortenSections<S extends Partial<ListSections>>(sections: S, ro
  * whole here; the default answer shortens it (`otherCheckouts`, paged with `list`).
  */
 export type CheckoutSection =
-  | { status: "unregistered"; reason: string; farm: { root: string; source: string } }
+  | {
+      status: "unregistered";
+      reason: string;
+      farm: { root: string; source: string };
+      /**
+       * What registering this repository takes (#2093), read-only: project_status registers nothing. Absent when the farm
+       * can't take the folder (not a git working tree, an old farm file).
+       */
+      register?: RegistrationAdvice;
+    }
   | {
       status: "ok";
       project: string;
@@ -2709,6 +2727,11 @@ export type CheckoutSection =
       head: string;
       farm: { root: string; source: string };
       otherCheckouts: ProjectListCheckout[];
+      /**
+       * Set when this project's repository sits inside a checkout of another farm project (#2093): it may be a worktree or a clone
+       * registered as a project of its own. Said for the agent to check; nothing is removed.
+       */
+      nested?: NonNullable<ProjectListEntry["nested"]> & { note: string };
       /**
        * Plans staged in those other checkouts (#1368), one entry per plan with the checkouts that hold it
        * (#2435), so work already planned in a worktree is seen before it is planned again. Absent, with siblingPlansUnavailable saying why, when the farm
@@ -2723,16 +2746,55 @@ export type CheckoutSection =
       more?: string;
     };
 
+/** What registering a repository takes, for an answer about a folder no farm project owns. */
+export interface RegistrationAdvice {
+  repository: string;
+  /** The name the farm gives it (absent when none can be derived from the folder name: the call has `<name>`). */
+  name?: string;
+  /** A second clone gets a derived name, as review_open's registration does (#2161): the name wanted and the repository that holds it. */
+  renamedFrom?: { name: string; heldBy: string };
+  /** The call that registers it without starting anything. */
+  call: string;
+  /** Another way: review_open registers it too, when a model and a changeset to review exist, and also starts the central process. */
+  alsoRegisteredBy: string;
+  /** Set when the repository sits inside a checkout of another farm project. */
+  nested?: { project: string; checkout: string; path: string; note: string };
+}
+
+/** The sentence for a farm entry that sits inside another project's checkout: what it means may be, and what is the agent's to decide. */
+function nestedNote(inside: { project: string; checkout: string; path: string }): string {
+  return (
+    `inside ${inside.path}, the ${inside.checkout} checkout of farm project ${inside.project}. A worktree or a clone registered as a project ` +
+    "of its own would read like this: check whether it is one before keeping it, and the farm entry is the only thing the remove call drops."
+  );
+}
+
 export async function collectCheckout(ctx: StatusContext): Promise<CheckoutSection | { status: "none" }> {
   if (!ctx.session) return { status: "none" };
   const session = await ctx.session();
   if (!session) return { status: "none" };
   const farm = { root: session.registry.farm.root, source: session.registry.farm.source };
   if (!session.resolved) {
+    const where = ctx.projectRoot ?? ctx.root;
+    const preview = await session.registry.previewRegistration(where).catch(() => null);
     return {
       status: "unregistered",
-      reason: `No project in the farm at ${farm.root} owns ${ctx.projectRoot ?? ctx.root}; review_open adds its repository.`,
+      reason:
+        `No project in the farm at ${farm.root} owns ${where}, so this repository is not registered. project_status registers nothing: ` +
+        `the register call below does.`,
       farm,
+      ...(preview
+        ? {
+            register: {
+              repository: preview.repository,
+              ...(preview.name ? { name: preview.name } : {}),
+              ...(preview.renamedFrom ? { renamedFrom: preview.renamedFrom } : {}),
+              call: preview.call,
+              alsoRegisteredBy: `review_open with rootPath ${where} (it also starts the central DR process, which dr farm add does not)`,
+              ...(preview.nested ? { nested: { ...preview.nested, note: `Its repository sits ${nestedNote(preview.nested)}` } } : {}),
+            },
+          }
+        : {}),
     };
   }
   const { ref, checkout } = session.resolved;
@@ -2757,6 +2819,7 @@ export async function collectCheckout(ctx: StatusContext): Promise<CheckoutSecti
     head: checkout.head,
     farm,
     otherCheckouts: (entry?.checkouts ?? []).filter((c) => c.key !== ref.checkout),
+    ...(entry?.nested ? { nested: { ...entry.nested, note: `This project's repository sits ${nestedNote(entry.nested)}` } } : {}),
     ...(siblingPlans ? { siblingPlans } : { siblingPlansUnavailable }),
     ...(siblingPlansNotRead.length > 0 ? { siblingPlansNotRead } : {}),
   };
@@ -2792,7 +2855,9 @@ export async function collectViewer(ctx: StatusContext): Promise<ViewerSection> 
   if (!found) {
     return {
       status: "none",
-      note: "No central DR process runs for this farm. review_open starts it and returns the link to a changeset.",
+      note:
+        "No central DR process runs for this farm, and this call started none: a status only reads. review_open starts it and returns the link to a changeset; " +
+        "dr serve --stop ends it.",
     };
   }
   const { link, record, outdated } = found;

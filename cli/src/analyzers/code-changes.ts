@@ -182,12 +182,8 @@ export async function codeChangesSince(codebaseRoot: string, since: string): Pro
   const hunksError = diff.ok ? undefined : diff.error.split("\n")[0];
   for (const f of untrackedFiles) repoHunks.set(f, "all");
 
-  // git names files from the top of the work tree; source references from the codebase root.
   const prefix = toPosix(path.relative(top.out.trim(), codebaseRoot));
-  const local = (f: string): string | null => {
-    const l = !prefix ? f : f.startsWith(prefix + "/") ? f.slice(prefix.length + 1) : null;
-    return l && !inDirs(l, DR_OWN_DIRS) ? l : null;
-  };
+  const local = localFiles(top.out.trim(), codebaseRoot);
   const behindUpstream = behindItsUpstream(codebaseRoot, since, commit.out.trim(), base, local);
   const changed = new Set<string>();
   for (const f of repo.changed) {
@@ -212,6 +208,40 @@ export async function codeChangesSince(codebaseRoot: string, since: string): Pro
     return /does not exist in|exists on disk, but not in/.test(r.error) ? null : undefined;
   };
   return { base, changed, deleted, hunks, ...(hunksError ? { hunksError } : {}), ...(behindUpstream ? { behindUpstream } : {}), fileAtBase };
+}
+
+/** Maps a path git names (from the top of the work tree) to one relative to the codebase root: null outside it and inside DR's own folders. */
+function localFiles(top: string, codebaseRoot: string): (file: string) => string | null {
+  const prefix = toPosix(path.relative(top, codebaseRoot));
+  return (f) => {
+    const l = !prefix ? f : f.startsWith(prefix + "/") ? f.slice(prefix.length + 1) : null;
+    return l && !inDirs(l, DR_OWN_DIRS) ? l : null;
+  };
+}
+
+/**
+ * The stale-base check without reading the range: `since` (a branch, tag or commit) against HEAD, through the same
+ * `behindItsUpstream` that `codeChangesSince` uses, for a tool that reads a base ref but not its diff (project_status, #2546).
+ * Undefined when `since` is no local branch behind its upstream, and when git can't say.
+ */
+export function baseBehindUpstream(
+  codebaseRoot: string,
+  since: string
+): { base: string; behindUpstream: BehindUpstream } | undefined {
+  if (!since || since.startsWith("-")) return undefined;
+  const top = git(["rev-parse", "--show-toplevel"], codebaseRoot);
+  const commit = git(["rev-parse", "--verify", "--quiet", `${since}^{commit}`], codebaseRoot);
+  if (!top.ok || !commit.ok || !commit.out.trim()) return undefined;
+  const mergeBase = git(["merge-base", commit.out.trim(), "HEAD"], codebaseRoot);
+  const base = mergeBase.ok && mergeBase.out.trim() ? mergeBase.out.trim() : commit.out.trim();
+  const behindUpstream = behindItsUpstream(codebaseRoot, since, commit.out.trim(), base, localFiles(top.out.trim(), codebaseRoot));
+  return behindUpstream ? { base, behindUpstream } : undefined;
+}
+
+/** `sinceWarning` for a base ref read without its diff: the one sentence, or undefined when the base is not behind its upstream. */
+export function baseRefWarning(codebaseRoot: string, since: string, then?: string): string | undefined {
+  const stale = baseBehindUpstream(codebaseRoot, since);
+  return stale ? sinceWarning({ base: stale.base, behindUpstream: stale.behindUpstream }, then) : undefined;
 }
 
 /**

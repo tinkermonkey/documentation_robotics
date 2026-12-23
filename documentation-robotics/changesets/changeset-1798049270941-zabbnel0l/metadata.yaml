@@ -1,0 +1,18 @@
+id: changeset-1798049270941-zabbnel0l
+name: project-status-state-reads-as-it-is
+description: |-
+  project_status says what is true about base refs, farm registration and the process answering (#2546, #2093, #2329).
+
+  **In scope:**
+  - `application.applicationfunction.since-warning` also serves project_status: a base ref behind its upstream is said from the one shared check, in `codeDrift.branch` and `changesets.landedOnBranch`.
+  - A farm entry whose repository sits inside another project's worktree is flagged (`nested` on the farm listing entry, said in project_status's `checkout`).
+  - An unregistered repo is said so, with the exact call that registers it; project_status stays read-only.
+  - `dr project status` reports itself as the CLI process answering, not the shared DR process, and says it starts no central process and how to stop one.
+
+  **Done when:** each answer says so, with unit tests; the compact answer stays inside 15 KB.
+created: 2026-12-23T18:07:51.021Z
+status: staged
+baseSnapshot: v2:sha256:d9a4166fff1ae03abf2240de14538fd7ee694e7a92c2351ca3a68d26e8d7b63a
+origin:
+  kind: plan
+purpose: plan

@@ -55,7 +55,8 @@ describe("project_status checkout section", () => {
   it("says a folder no project owns is not in the farm, and registers nothing", async () => {
     const s: any = await projectStatus({ rootPath: farm.project }, over().options);
     expect(s.checkout).toMatchObject({ status: "unregistered", farm: { root: farm.farmRoot, source: "folder" } });
-    expect(s.checkout.reason).toContain("review_open");
+    expect(s.checkout.reason).toContain("not registered");
+    expect(s.checkout.register.call).toBe(`dr farm add project --codebase ${farm.project}`);
     expect(s.project).not.toHaveProperty("name");
     expect(s.viewer.status).toBe("none");
     expect(await (await farm.openRegistry(farm.project)).listProjects()).toEqual([]);

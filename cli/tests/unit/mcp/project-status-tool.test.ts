@@ -4,10 +4,12 @@
 
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import { spawnSync } from "node:child_process";
+import { realpathSync } from "node:fs";
 import { mkdir, readFile, rm, utimes, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { baseBehindUpstream, sinceWarning } from "../../../src/analyzers/code-changes.js";
 import { Model } from "../../../src/core/model.js";
 import { MigrationRegistry } from "../../../src/core/migration-registry.js";
 import { clearModelCache, loadModel } from "../../../src/mcp/tools/shared.js";
@@ -2233,6 +2235,36 @@ describe("project_status", () => {
               expect(data.nextStep.tool).toBe("changeset_brief");
               expect(data.nextStep.info).toContain(`This branch's own part (since it left ${base} at ${mergeBase.slice(0, 7)})`);
               expect(data.nextStep.info).toContain(`its PR clears that (codebase_extract since "${mergeBase.slice(0, 7)}"`);
+            });
+
+            it("says when the base is a local branch behind its upstream, in the one sentence codebase_extract gives (#2546)", async () => {
+              // The branch was cut from newer work than the local base has: the upstream (a remote that isn't origin) is ahead of it.
+              git(rootPath, "checkout", "-q", "-b", "up");
+              await writeFile(join(rootPath, "src", "upstream.ts"), "export const upstream = 1;\n");
+              git(rootPath, "add", "-A");
+              git(rootPath, "commit", "-q", "-m", "work the upstream has");
+              const upstreamHead = git(rootPath, "rev-parse", "HEAD").trim();
+              git(rootPath, "checkout", "-q", "feature");
+              git(rootPath, "merge", "-q", "--ff-only", "up");
+              git(rootPath, "remote", "add", "upstream", "/nonexistent/upstream.git");
+              git(rootPath, "update-ref", `refs/remotes/upstream/${base}`, upstreamHead);
+              git(rootPath, "config", `branch.${base}.remote`, "upstream");
+              git(rootPath, "config", `branch.${base}.merge`, `refs/heads/${base}`);
+              await branchCommit("checkout.ts", "export const checkout = 999;\n");
+              await freshIndex();
+              const data = await statusFor("review");
+
+              const stale = baseBehindUpstream(realpathSync(rootPath), base);
+              expect(stale).toBeDefined();
+              expect(data.codeDrift.branch.sinceWarning).toBe(sinceWarning(stale!));
+              expect(data.codeDrift.branch.sinceWarning).toContain(`since: ${base} is a local branch 1 commit(s) behind upstream/${base}`);
+              expect(data.codeDrift.branch.sinceWarning).toContain(`call again with since: "upstream/${base}"`);
+              expect(data.nextStep.info).toContain(data.codeDrift.branch.sinceWarning);
+
+              // Level with its upstream, there is nothing to say.
+              git(rootPath, "update-ref", `refs/remotes/upstream/${base}`, mergeBase.trim());
+              const level = await statusFor("review");
+              expect(level.codeDrift.branch).not.toHaveProperty("sinceWarning");
             });
 
             it("names the one reconcile on the base that clears drift from before it, and its size", async () => {
