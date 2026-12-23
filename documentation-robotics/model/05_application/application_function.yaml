@@ -7439,7 +7439,7 @@ application.applicationfunction.collect-indexing:
   type: applicationfunction
   layer_id: application
   name: collectIndexing
-  description: The last codebase_index run, from `.dr/analyzers/index-job.json`.
+  description: "The last codebase_index run, from `.dr/analyzers/index-job.json`. When that run failed and a later index (one written by a path that keeps no job record) replaced the one it left, says so (`supersededBy`, `note`): the failure is past, and `codeIndex` is the index's state now (#2060)."
   source_reference:
     provenance: extracted
     locations:
@@ -7447,8 +7447,8 @@ application.applicationfunction.collect-indexing:
         symbol: collectIndexing
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-11-20T15:06:30.044Z
-    version: 1
+    updated_at: 2026-12-23T11:53:20.900Z
+    version: 2
 application.applicationfunction.collect-js-test-cases:
   id: 6219bd48-9a3c-4f1e-841a-0b6bb74fc9cd
   path: application.applicationfunction.collect-js-test-cases
@@ -17461,6 +17461,40 @@ application.applicationfunction.install-suggestions:
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
     updated_at: 2026-11-20T15:06:30.044Z
+    version: 1
+application.applicationfunction.installed-analyzer:
+  id: 190e03d8-4ddc-4885-8bc1-1dfe1c24cab1
+  path: application.applicationfunction.installed-analyzer
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: installedAnalyzer
+  description: "The analyzer this dr process runs, for judging an index by its version: analyzerBinary when given, else analyzerVersion (a version without a path), else the installed binary."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-shared.ts
+        symbol: installedAnalyzer
+  metadata:
+    created_at: 2026-12-23T11:52:54.779Z
+    updated_at: 2026-12-23T11:52:54.779Z
+    version: 1
+application.applicationfunction.installed-analyzer-binary:
+  id: 7b1cc364-9d38-451f-b251-18ca013ae018
+  path: application.applicationfunction.installed-analyzer-binary
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: installedAnalyzerBinary
+  description: "The analyzer binary this dr process resolves on its own PATH (which), with the version it reports: what a version mismatch names, so a stale second install is visible."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/active-analyzer.ts
+        symbol: installedAnalyzerBinary
+  metadata:
+    created_at: 2026-12-23T11:15:27.213Z
+    updated_at: 2026-12-23T11:15:27.213Z
     version: 1
 application.applicationfunction.installed-analyzer-version:
   id: 6ad68c20-f15e-40bd-bd8d-f4dcbbcf903e
@@ -35878,6 +35912,23 @@ application.applicationfunction.stale-staged-changeset:
   metadata:
     created_at: 2026-12-23T02:24:17.015Z
     updated_at: 2026-12-23T02:24:17.015Z
+    version: 1
+application.applicationfunction.stale-suggestions:
+  id: ca94a6cb-cf30-40d3-9589-3362a5806bec
+  path: application.applicationfunction.stale-suggestions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: staleSuggestions
+  description: "What to do about a stale index: re-index, except when this dr runs an older analyzer than the one that built it (#2396), where the PATH is the thing to fix and re-indexing would downgrade."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-shared.ts
+        symbol: staleSuggestions
+  metadata:
+    created_at: 2026-12-23T11:52:54.779Z
+    updated_at: 2026-12-23T11:52:54.779Z
     version: 1
 application.applicationfunction.staleness:
   id: 3ec37a28-74f8-4a29-a882-d5aa76961339

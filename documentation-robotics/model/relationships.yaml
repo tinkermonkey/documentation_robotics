@@ -9661,6 +9661,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.assess-index
+  target: application.applicationfunction.installed-analyzer
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.assess-index
   target: application.applicationfunction.judge-index
   predicate: depends-on
   layer: application
@@ -15108,6 +15113,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.code-evidence-answer
+  target: data-model.objectschema.codebase-tool-deps
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.code-evidence-answer
   target: application.applicationfunction.fit-code-evidence
   predicate: depends-on
   layer: application
@@ -15320,6 +15331,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collect-code-drift
+  target: application.applicationfunction.cbm-ignored
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-code-drift
   target: application.applicationfunction.drift-baseline-candidates
   predicate: depends-on
   layer: application
@@ -15368,6 +15384,11 @@
   category: structural
 - source: application.applicationfunction.collect-code-index
   target: application.applicationfunction.index-probe
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-code-index
+  target: application.applicationfunction.installed-analyzer
   predicate: depends-on
   layer: application
   category: structural
@@ -15663,6 +15684,17 @@
   target: application.applicationfunction.read-index-job
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.collect-indexing
+  target: application.applicationfunction.read-index-meta
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-indexing
+  target: motivation.requirement.index-state-is-read-as-it-is
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.collect-js-test-cases
   target: application.dataobject.changeset
@@ -23678,10 +23710,27 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.index-probe
+  target: data-model.objectschema.index-probe
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.index-probe
   target: data-model.objectschema.worktree-snapshot
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.index-probe
+  target: application.applicationfunction.cbm-ignored
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.index-probe
+  target: motivation.requirement.index-state-is-read-as-it-is
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.index-untrusted
   target: data-model.objectschema.index-meta
@@ -23978,8 +24027,40 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.installed-analyzer
+  target: data-model.objectschema.codebase-tool-deps
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.installed-analyzer
+  target: application.applicationfunction.installed-analyzer-binary
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.installed-analyzer-binary
+  target: application.applicationfunction.binary-version
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.installed-analyzer-binary
+  target: application.applicationfunction.mapping-loader-load
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.installed-analyzer-binary
+  target: motivation.requirement.index-state-is-read-as-it-is
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.installed-analyzer-version
   target: application.applicationfunction.binary-version
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.installed-analyzer-version
+  target: application.applicationfunction.installed-analyzer-binary
   predicate: depends-on
   layer: application
   category: structural
@@ -24820,6 +24901,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.judge-index
+  target: data-model.objectschema.index-probe
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.judge-index
   target: application.applicationfunction.analyzer-changed
   predicate: depends-on
   layer: application
@@ -24833,6 +24920,12 @@
   target: application.applicationfunction.is-indexed-source
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.judge-index
+  target: motivation.requirement.index-state-is-read-as-it-is
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.judge-init-problem
   target: application.applicationservice.completeness-judge-run
@@ -35308,6 +35401,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.require-fresh-index
+  target: application.applicationfunction.stale-suggestions
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.require-fresh-index
   target: application.applicationservice.create-codebase-query-handler
   predicate: realizes
   layer: application
@@ -41387,6 +41485,12 @@
   target: application.applicationservice.project-status-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.stale-suggestions
+  target: data-model.objectschema.index-judgement
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.staleness
   target: data-model.objectschema.experiment-entry
@@ -51419,6 +51523,12 @@
   predicate: precedes
   layer: product
   category: structural
+- source: product.milestone.n-0-24-0-one-tool-contract
+  target: motivation.requirement.index-state-is-read-as-it-is
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
 - source: product.milestone.spec-gaps-landed-in-0-11-0
   target: product.milestone.c4-through-spec-mappings
   predicate: precedes
@@ -54902,6 +55012,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.an-index-that-holds-no-code-1345-a-run-that-finishes-done-but-joined-another-processs-says-the-b718403b
+  target: application.applicationfunction.require-fresh-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.an-index-that-holds-no-code-1345-an-index-joined-from-another-processs-run-is-stale-too-and-says-so
   target: application.applicationfunction.judge-index
   predicate: tests
@@ -54926,8 +55042,32 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.an-index-that-holds-no-code-1345-doesnt-count-changes-to-files-cbmignore-leaves-out-unless-bf33e627
+  target: application.applicationfunction.judge-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.an-index-that-holds-no-code-1345-is-stale-whatever-its-commit-and-says-why
   target: application.applicationfunction.judge-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-index-that-holds-no-code-1345-names-the-analyzer-binary-dr-runs-and-says-re-indexing-would-c38fc173
+  target: application.applicationfunction.judge-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-index-that-holds-no-code-1345-names-the-analyzer-binary-dr-runs-and-says-re-indexing-would-c38fc173
+  target: application.applicationfunction.require-fresh-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-index-that-holds-no-code-1345-names-the-analyzer-binary-dr-runs-and-says-re-indexing-would-c38fc173
+  target: application.applicationfunction.stale-suggestions
   predicate: tests
   layer: testing
   targetLayer: application
@@ -90146,6 +90286,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-counts-unreferenced-source-files-cbmignore-leaves-out-apart-from-15e6b60d
+  target: application.applicationfunction.collect-code-drift
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.project-status-in-a-git-repository-finds-the-code-in-step-with-the-model-right-after-the-models-9aee2aab
   target: application.applicationservice.project-status-handler
   predicate: tests
@@ -90176,6 +90322,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-keeps-the-index-fresh-after-a-commit-of-edits-it-read-66042467
+  target: application.applicationfunction.collect-code-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.project-status-in-a-git-repository-keeps-the-index-fresh-after-a-commit-that-touched-only-the-model-e2396c1f
   target: application.applicationfunction.clear-model-cache
   predicate: tests
@@ -90190,6 +90342,12 @@
   category: structural
 - source: testing.testcasesketch.project-status-in-a-git-repository-keeps-the-index-fresh-after-a-commit-that-touched-only-the-model-e2396c1f
   target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-keeps-the-index-fresh-after-commits-to-files-cbmignore-leaves-5065a2ff
+  target: application.applicationfunction.collect-code-index
   predicate: tests
   layer: testing
   targetLayer: application
@@ -90220,6 +90378,12 @@
   category: structural
 - source: testing.testcasesketch.project-status-in-a-git-repository-reports-uncommitted-source-edits-newer-than-the-index-bug-11
   target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-says-an-old-failed-index-run-is-past-when-a-later-index-replaced-9a0047ed
+  target: application.applicationfunction.collect-indexing
   predicate: tests
   layer: testing
   targetLayer: application
