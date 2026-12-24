@@ -79,6 +79,8 @@ export interface RangeCoverageInput {
   modelElements: ReadonlyMap<string, number>;
   /** Files `.cbmignore` excludes. */
   cbmignored: ReadonlySet<string>;
+  /** Range files an earlier run found no graph nodes in, which this run carried rather than read again (#2565). */
+  carriedNoNodes?: ReadonlySet<string>;
 }
 
 /** The changed files this run read no cards from, or null when it read something from every one. */
@@ -86,6 +88,11 @@ export function rangeCoverage(input: RangeCoverageInput): RangeCoverage | null {
   const noNodes: UnreadFile[] = [];
   for (const file of input.read) {
     if (!input.asked.has(file) || input.graphFiles.has(file)) continue;
+    const elements = input.modelElements.get(file) ?? 0;
+    noNodes.push({ file, ...(input.cbmignored.has(file) ? { cbmignored: true as const } : {}), ...(elements ? { modelElements: elements } : {}) });
+  }
+  for (const file of input.carriedNoNodes ?? []) {
+    if (input.read.has(file)) continue;
     const elements = input.modelElements.get(file) ?? 0;
     noNodes.push({ file, ...(input.cbmignored.has(file) ? { cbmignored: true as const } : {}), ...(elements ? { modelElements: elements } : {}) });
   }

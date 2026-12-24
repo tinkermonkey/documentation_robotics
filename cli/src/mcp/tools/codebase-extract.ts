@@ -101,9 +101,10 @@ import { rangeSize as gitRangeSize, type RangeSize } from "../../analyzers/range
 import { ExtractionTimeoutError, type ExtractionGraph } from "../../analyzers/cards/extract.js";
 import type { DocEvidence } from "../../analyzers/cards/docs.js";
 import type { AnalyzerBackend } from "../../analyzers/base-analyzer.js";
+import { getCliVersion } from "../../analyzers/version.js";
 import type { DetectedChanges, ImpactedSymbol } from "../../analyzers/types.js";
 import { detectChangesInBackground, detectJobStatus, detectionFallbackNotice, type DetectJob } from "./codebase-extract-detect.js";
-import { decidedByFile, incrementalRerun, isAncestorCommit, mergeRunLists, type IncrementalBasis, type IncrementalPlan, type WholeRead } from "./codebase-extract-incremental.js";
+import { decidedByFile, incrementalRerun, isAncestorCommit, mergeRunLists, ROUTE_EDGE_FILES, routeReach, type IncrementalBasis, type IncrementalPlan, type WholeRead } from "./codebase-extract-incremental.js";
 import type { ClusterReport } from "../../analyzers/cards/clusters.js";
 import {
   attributeChangedLines,
@@ -1511,7 +1512,8 @@ function incrementalBlock(plan: IncrementalPlan, filesRead: number, carried: num
       `An incremental re-run: an earlier run of this range was read at ${from}, so only the files changed since (by the commits, uncommitted then or now, or with a decision undone since) were read again, ` +
       `and their cards are of this commit (read counts those in the range's code). The earlier run's ${carried} undecided card(s) of the other files are carried, as read at ${from}: those files are unchanged since. ` +
       "Counts of what was read (budget, tier0, suggested, impacted) are this pass's; the cards, plan coverage and the record are the whole range's. " +
-      "The evidence lists that gather calls across files (unmodelledCalls, weakCalls) keep the earlier run's items for files not read again, so a callee's callers there can lag a whole read by the calls the changed files make or resolve differently: read the code behind one before relying on its count.",
+      "The evidence lists that gather calls across files (unmodelledCalls, weakCalls) keep the earlier run's items for files not read again, so a callee's callers there can lag a whole read by the calls the changed files make or resolve differently: read the code behind one before relying on its count. " +
+        "A carried card is the card as the earlier run read it: its code is unchanged, but evidence it holds from other files (callers, reach, sameFile, sharedUse, docs) was read then; which plan element names it (planned) is read now.",
   };
 }
 
@@ -5226,11 +5228,27 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // the commits since left alone; only the others are read again, and the earlier run's cards are carried for the rest.
         // A run that decides, rejects, accepts, narrows itself, previews, asks for clusters or Tier 1's band reads the whole range, as before.
         const rangeFilesInScope = changes ? changes.changed.size : 0;
+        // Everything that shapes a card besides its file's code: the project's rules, Tier 1, DR's own version (its card builder,
+        // Tier 0 rules and mappings) and the .cbmignore that decides which files the graph has.
+        const cbmignoreText = (() => {
+          try {
+            return readFileSync(path.join(codebaseRoot, ".cbmignore"), "utf-8");
+          } catch {
+            return null;
+          }
+        })();
         const basisReadWith = createHash("sha1")
-          .update(JSON.stringify({ rules: fileRules, tier1: tier1Session?.state ?? "off", tier1Arg: args.tier1 ?? null }))
+          .update(JSON.stringify({ rules: fileRules, tier1: tier1Session?.state ?? "off", tier1Arg: args.tier1 ?? null, dr: await getCliVersion(), cbmignore: cbmignoreText }))
           .digest("hex")
           .slice(0, 16);
         const basisAnalyzer = `${analyzer}@${freshness.meta?.analyzer_version ?? "?"}`;
+        // The routes with no file of their own the range reaches (#2565): read once a since run needs them, to compare or to record.
+        const readRoutesNow = () =>
+          routeReach(
+            changes!.changed,
+            backend?.withCodeGraph ? () => backend.withCodeGraph!(projectRoot, (g) => g.rows(ROUTE_EDGE_FILES), { codebaseRoot }) : undefined
+          );
+        let routesNow: { reach: string[] } | { error: string } | null = null;
         let incrementalPlan: IncrementalPlan | null = null;
         let incrementalRecord: StoredCards | null = null;
         let wholeRead: WholeRead | null = null;
@@ -5250,6 +5268,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             if (activeRecord) candidates.push(activeRecord);
           }
           const decidedNow = new Set([...liveKeys, ...notElementKeys, ...Object.keys(decisions.notElements)]);
+          routesNow = await readRoutesNow();
           const found = incrementalRerun({
             candidates,
             head,
@@ -5257,6 +5276,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             layers: layers ?? null,
             baseModified,
             basis: { analyzer: basisAnalyzer, readWith: basisReadWith },
+            routes: routesNow,
             decidedNow: (key) => decidedNow.has(key),
             uncommittedNow: [...new Set([...(indexJudgement.uncommittedRead ?? []), ...indexJudgement.editedSince])],
             changedBetween: (from, to) => (deps.filesChanged ?? filesChangedBetween)(codebaseRoot, from, to),
@@ -5264,11 +5284,12 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           });
           if (found && "files" in found && tier1Session?.state === "ready") {
             wholeRead = { prior: found.prior, reason: "Tier 1 is on, and its hints for the files the commits left alone may have changed since the earlier run" };
-          } else if (found && "files" in found) {
+          }
+          if (found && "files" in found && !wholeRead) {
             incrementalPlan = found;
             incrementalRecord = found.prior as StoredCards;
             narrowing = { files: new Set(found.files), by: ["incremental"] };
-          } else if (found) {
+          } else if (found && !("files" in found)) {
             wholeRead = found;
           }
         }
@@ -5372,16 +5393,23 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         }
 
         // The changed files this run read no cards from (#2199): not code, or code the graph has no nodes in (a .cbmignore line, mostly).
+        const graphFilesRead = new Set([...Object.keys(extraction.fileSymbols), ...extraction.symbols.map((s) => s.card.file_path).filter((f): f is string => !!f)]);
+        // An incremental re-run (#2565) carries the earlier run's files with no graph nodes for the files it didn't read again.
+        const carriedNoNodes = new Set(incrementalPlan ? (incrementalPlan.prior.basis?.noGraphFiles ?? []).filter((f) => !changes?.changed.has(f)) : []);
+        const noGraphFilesNow = changes
+          ? [...new Set([...[...changes.changed].filter((f) => checkFiles.has(f) && !graphFilesRead.has(f)), ...carriedNoNodes])].sort()
+          : [];
         const rangeRead =
           changes && rangeChanges
             ? rangeCoverage({
                 rangeChanged: rangeChanges.changed,
                 read: changes.changed,
-                graphFiles: new Set([...Object.keys(extraction.fileSymbols), ...extraction.symbols.map((s) => s.card.file_path).filter((f): f is string => !!f)]),
+                graphFiles: graphFilesRead,
                 asked: checkFiles,
                 isCode: inCodeScope ?? (() => false),
                 modelElements: referencedCount,
-                cbmignored: cbmIgnored(codebaseRoot, [...changes.changed].filter((f) => checkFiles.has(f) && !(f in extraction.fileSymbols))),
+                cbmignored: cbmIgnored(codebaseRoot, [...[...changes.changed].filter((f) => checkFiles.has(f) && !(f in extraction.fileSymbols)), ...carriedNoNodes]),
+                carriedNoNodes,
               })
             : null;
 
@@ -5622,9 +5650,16 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const reread = new Set(incrementalPlan.files);
           const fresh = new Set(undecided.map((c) => c.cardId));
           const decidedNowKeys = new Set([...liveKeys, ...notElementKeys, ...Object.keys(decisions.notElements), ...adds.map((a) => decisionKey(a.symbol.card.file_path, sourceSymbolOf(a.symbol)))]);
-          const carried = incrementalRecord.cards.filter((c) => !!c.file && !reread.has(c.file) && !fresh.has(c.cardId) && !decidedNowKeys.has(decisionKey(c.file, c.symbol)));
+          const carried = incrementalRecord.cards
+            .filter((c) => !!c.file && !reread.has(c.file) && !fresh.has(c.cardId) && !decidedNowKeys.has(decisionKey(c.file, c.symbol)))
+            // Which plan element names a card is the plan's now, not the earlier run's.
+            .map(({ planned: _wasPlanned, ...c }) => {
+              const planned = plannedAt.get(decisionKey(normFile(c.file), c.symbol));
+              return planned ? { ...c, planned } : c;
+            });
           carriedForward = carried.length;
-          undecided = [...undecided, ...carried];
+          // In the order a whole read gives (Tier 1 is never on for an incremental run, so there are no hints to keep first).
+          undecided = sortUndecided([...undecided, ...carried]);
         }
         // A since run's pile is what the range changed. Symbols it did not touch in the same files
         // are counted and kept in the record (view: {changed: false} lists them), not listed.
@@ -6757,13 +6792,17 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const wantedFiles = narrowing ? [...narrowing.files] : null;
         const decidedKeys = new Set([...liveKeys, ...notElementKeys, ...Object.keys(decisions.notElements), ...adds.map((a) => decisionKey(a.symbol.card.file_path, sourceSymbolOf(a.symbol)))]);
         // What a since run's cards were read with (#2565): a later run of the range compares it before carrying them.
-        // Only a run that read with no narrowing of its own: a run that narrowed itself (files, forAdded, fewer layers) keeps the earlier basis.
+        // Only a run that read with no narrowing of its own: a run that narrowed itself (files, forAdded, fewer layers) read part
+        // of the range, held or not, so its cards stand for the range only through the run it narrowed, at this commit.
+        const selfNarrowed = !incrementalPlan && (!!narrowing || (holdsRun && !sameLayers(recordLayers ?? null, layers ?? null)));
+        // An incremental pass read the routes before it narrowed; a whole read reads them now, over the range it read.
+        const routesRecorded = since && rangeChanges && changes && !preview && !selfNarrowed ? routesNow ?? (await readRoutesNow()) : null;
         const runBasis: IncrementalBasis | undefined = !since || !rangeChanges
           ? undefined
-          : narrowedRun && !incrementalPlan
+          : selfNarrowed
             ? // Its cards outside the narrowing were read at the earlier run's commit: they stand for this one only if that is this commit.
-              storedBefore?.gitHead === head ? storedBefore?.basis : undefined
-            : { analyzer: basisAnalyzer, readWith: basisReadWith, decided: decidedByFile(rangeChanges.changed, decidedKeys) };
+              holdsRun && storedBefore?.gitHead === head ? storedBefore?.basis : undefined
+            : { analyzer: basisAnalyzer, readWith: basisReadWith, decided: decidedByFile(rangeChanges.changed, decidedKeys), noGraphFiles: noGraphFilesNow, ...(routesRecorded && "reach" in routesRecorded ? { routes: routesRecorded.reach } : {}) };
         const carriedCards = narrowedRun ? (carrySource?.cards ?? []).filter((c) => !nowCards.has(c.cardId) && !decidedKeys.has(decisionKey(c.file, c.symbol)) && !(wantedFiles && c.file && fileMatches(c.file, wantedFiles))) : [];
         const carried = new Set(carriedCards.map((c) => c.cardId));
         // An extended reconcile (#2525): the decided cards whose files the new commits changed are listed with their decision,

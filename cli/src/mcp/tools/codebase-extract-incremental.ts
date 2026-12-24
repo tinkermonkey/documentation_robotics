@@ -20,7 +20,7 @@ export interface PriorRun {
   baseModified?: string;
   createdAt: string;
   uncommitted?: Record<string, string | null>;
-  cards: Array<{ cardId: string; file: string | null; symbol: string }>;
+  cards: Array<{ cardId: string; file: string | null; symbol: string; label?: string }>;
   /** What the run read the cards with, so a later run knows whether its cards still stand (#2565). */
   basis?: IncrementalBasis;
 }
@@ -33,6 +33,10 @@ export interface IncrementalBasis {
   readWith: string;
   /** Per file of the range, the symbols decided when the run read it (an element names it, or a recorded decision): one undone since makes its card come back. */
   decided: Record<string, string[]>;
+  /** The routes with no file of their own that the range's files reached ({@link routeReach}); absent when they couldn't be read. */
+  routes?: string[];
+  /** Range files the run read and the code graph had no nodes in (notRead.noGraphNodes): carried for the files a later run doesn't read again. */
+  noGraphFiles?: string[];
 }
 
 /** The files an incremental run reads again, and the run it carries the other cards from. */
@@ -75,7 +79,9 @@ export function incrementalRerun(input: {
   base: string;
   layers: string[] | null;
   baseModified?: string;
-  basis: Omit<IncrementalBasis, "decided">;
+  basis: Pick<IncrementalBasis, "analyzer" | "readWith">;
+  /** The routes with no file of their own the range's files reach now ({@link routeReach}). */
+  routes: { reach: string[] } | { error: string };
   /** Whether a symbol key (decisionKey) is decided now. */
   decidedNow: (key: string) => boolean;
   /** Source files with uncommitted changes now (read or edited since the index). */
@@ -91,12 +97,19 @@ export function incrementalRerun(input: {
   const prior = ofRange[0];
   if (!prior) return null;
   const whole = (reason: string): WholeRead => ({ prior, reason });
-  if (!prior.basis) return whole("the earlier run's record predates incremental re-runs (it doesn't say what it read the cards with)");
+  if (!prior.basis) return whole("the earlier run's record doesn't say what it read the cards with (it predates incremental re-runs, or read only part of the range)");
   if (prior.basis.analyzer !== input.basis.analyzer) return whole(`the code was indexed by ${input.basis.analyzer}, and the earlier run read ${prior.basis.analyzer}`);
   if (prior.basis.readWith !== input.basis.readWith) return whole("the project's rules, Tier 1 or the run's switches changed since the earlier run");
   if ((prior.baseModified ?? "") !== (input.baseModified ?? "")) return whole("the base model changed since the earlier run (a changeset landed)");
   if (!input.isAncestor(prior.gitHead, input.head)) return whole(`the earlier run's commit ${prior.gitHead.slice(0, 7)} is not an ancestor of HEAD (history was rewritten)`);
   if (prior.cards.some((c) => !c.file)) return whole("the earlier run has a card with no file, which can't be carried by file");
+  // A route with no file of its own takes its handler's file, so the file that defines it can change while its card's file
+  // doesn't: its cards are carried only while the routes the range reaches are the ones the earlier run saw.
+  if ("error" in input.routes) return whole(`${input.routes.error}, and a route's card takes its handler's file, so it can't be carried by file`);
+  if (!prior.basis.routes) return whole("the earlier run couldn't read which routes the range's files reach");
+  if (JSON.stringify(prior.basis.routes) !== JSON.stringify(input.routes.reach)) {
+    return whole("the routes with no file of their own that the range's files reach changed since the earlier run, and such a route's card takes its handler's file, so it can't be carried by file");
+  }
   const changed = input.changedBetween(prior.gitHead, input.head);
   if (!changed) return whole(`git couldn't list the files changed since ${prior.gitHead.slice(0, 7)}`);
   const files = new Set(changed);
@@ -110,6 +123,31 @@ export function incrementalRerun(input: {
   }
   if ([...files].some((f) => GLOB.test(f))) return whole("a file to read again has glob characters in its name");
   return { prior, files: [...files].sort(), why: { changedByCommits: changed.length, uncommitted: uncommitted.size, decisionsUndone } };
+}
+
+/** The query for every edge into a route: the file it comes from, the route's own file ("" or null when it has none), and the route. */
+export const ROUTE_EDGE_FILES = "MATCH (a)-[r]->(x:Route) RETURN a.file_path, x.file_path, x.qualified_name";
+
+/**
+ * Which routes with no file of their own the range's files reach, as `route <- file` lines, sorted (#2565), or why they
+ * couldn't be read. Such a route is built when a file of the range reaches it, and its card takes its handler's file, not
+ * the file that defines it: a run records these lines, and a later run carries its cards only while they are the same.
+ * `readRouteEdges` gives {@link ROUTE_EDGE_FILES}'s rows, or is undefined when the analyzer can't be asked.
+ */
+export async function routeReach(rangeFiles: Iterable<string>, readRouteEdges: (() => Promise<unknown[][]>) | undefined): Promise<{ reach: string[] } | { error: string }> {
+  if (!readRouteEdges) return { error: "the analyzer can't be asked which routes the range's files reach" };
+  let rows: unknown[][];
+  try {
+    rows = await readRouteEdges();
+  } catch (error) {
+    return { error: `the routes the range's files reach couldn't be read (${error instanceof Error ? error.message : String(error)})` };
+  }
+  const range = new Set(rangeFiles);
+  const reach = new Set<string>();
+  for (const [from, own, route] of rows) {
+    if (typeof from === "string" && range.has(from) && !own && typeof route === "string") reach.add(`${route} <- ${from}`);
+  }
+  return { reach: [...reach].sort() };
 }
 
 /** The decided symbols of each range file, as a run records them for the next one (IncrementalBasis.decided). */

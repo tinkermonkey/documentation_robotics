@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
-import { decidedByFile, incrementalRerun, mergeRunLists, type PriorRun } from "../../../src/mcp/tools/codebase-extract-incremental.js";
+import { decidedByFile, incrementalRerun, mergeRunLists, routeReach, type PriorRun } from "../../../src/mcp/tools/codebase-extract-incremental.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
 import type { SpawnFn } from "../../../src/analyzers/index-job.js";
@@ -21,7 +21,8 @@ import { FILE_BY_FILE_SEARCH, collectExtraction, searchLabel } from "../../../sr
 import { cbmCardGraph, sharedEdgeRead } from "../../../src/analyzers/cards/graph.js";
 import type { CardGraph } from "../../../src/analyzers/cards/types.js";
 import type { CodeChangesResult } from "../../../src/analyzers/code-changes.js";
-import { CONFIG, HELPERS_FILE, P, SERVICE_FILE, fakeGraph, springProject, type FakeProject } from "../../helpers/fake-cbm-graph.js";
+import { rangeCoverage } from "../../../src/analyzers/range-coverage.js";
+import { CONFIG, CONTROLLER_FILE, HELPERS_FILE, P, SERVICE_FILE, fakeGraph, springProject, type FakeProject } from "../../helpers/fake-cbm-graph.js";
 
 const HEAD = "1111111111111111111111111111111111111111";
 const NEW_HEAD = "2222222222222222222222222222222222222222";
@@ -47,7 +48,7 @@ function prior(over: Partial<PriorRun> = {}): PriorRun {
     layers: null,
     createdAt: "2026-12-01T00:00:00.000Z",
     cards: [{ cardId: "c1", file: "a.ts", symbol: "A" }],
-    basis: { ...BASIS, decided: {} },
+    basis: { ...BASIS, decided: {}, routes: [] },
     ...over,
   };
 }
@@ -59,6 +60,7 @@ function plan(over: Partial<Parameters<typeof incrementalRerun>[0]> = {}) {
     base: "base0",
     layers: null,
     basis: BASIS,
+    routes: { reach: [] },
     decidedNow: () => true,
     uncommittedNow: [],
     changedBetween: () => ["b.ts"],
@@ -77,7 +79,7 @@ describe("incrementalRerun", () => {
 
   it("also reads again files uncommitted then or now, and files with a decision undone since", () => {
     const found = plan({
-      candidates: [prior({ uncommitted: { "u1.ts": null }, basis: { ...BASIS, decided: { "d.ts": ["d.ts#D"], "e.ts": ["e.ts#E"] } } })],
+      candidates: [prior({ uncommitted: { "u1.ts": null }, basis: { ...BASIS, decided: { "d.ts": ["d.ts#D"], "e.ts": ["e.ts#E"] }, routes: [] } })],
       uncommittedNow: ["u2.ts", "b.ts"],
       decidedNow: (key) => key !== "d.ts#D",
     }) as any;
@@ -101,7 +103,7 @@ describe("incrementalRerun", () => {
 
   it("reads the whole range, saying why, when the earlier run can't stand in", () => {
     const why = (over: Partial<Parameters<typeof incrementalRerun>[0]>) => (plan(over) as any).reason as string;
-    expect(why({ candidates: [prior({ basis: undefined })] })).toContain("predates incremental");
+    expect(why({ candidates: [prior({ basis: undefined })] })).toContain("doesn't say what it read the cards with");
     expect(why({ basis: { ...BASIS, analyzer: "cbm@0.14.0" } })).toContain("indexed by cbm@0.14.0");
     expect(why({ basis: { ...BASIS, readWith: "rules-2" } })).toContain("rules, Tier 1");
     expect(why({ baseModified: "2026-12-02" })).toContain("base model changed");
@@ -109,6 +111,40 @@ describe("incrementalRerun", () => {
     expect(why({ candidates: [prior({ cards: [{ cardId: "c", file: null, symbol: "S" }] })] })).toContain("no file");
     expect(why({ changedBetween: () => undefined })).toContain("couldn't list");
     expect(why({ changedBetween: () => ["src/[id].ts"] })).toContain("glob characters");
+    expect(why({ routes: { reach: ["GET /x <- src/a.ts"] } })).toContain("routes with no file of their own");
+    expect(why({ routes: { error: "the routes couldn't be read" } })).toContain("the routes couldn't be read");
+    expect(why({ candidates: [prior({ basis: { ...BASIS, decided: {}, routes: undefined } })] })).toContain("couldn't read which routes");
+  });
+});
+
+describe("rangeCoverage with carried files", () => {
+  it("lists the earlier run's files with no graph nodes that this run didn't read again", () => {
+    const out = rangeCoverage({
+      rangeChanged: new Set(["a.ts", "gone.ts", "reread.ts"]),
+      read: new Set(["a.ts", "reread.ts"]),
+      graphFiles: new Set(["a.ts", "reread.ts"]),
+      asked: new Set(["a.ts", "reread.ts"]),
+      isCode: () => true,
+      modelElements: new Map([["gone.ts", 2]]),
+      cbmignored: new Set(["gone.ts"]),
+      // reread.ts had no nodes before and has them now: read again, it is not carried.
+      carriedNoNodes: new Set(["gone.ts", "reread.ts"]),
+    });
+    expect(out?.noGraphNodes?.files).toEqual([{ file: "gone.ts", cbmignored: true, modelElements: 2 }]);
+  });
+});
+
+describe("routeReach", () => {
+  it("lists the routes with no file of their own that the range's files reach", async () => {
+    const rows = async () => [["src/router.ts", "", "GET /b"], ["src/handler.ts", null, "GET /b"], ["src/other.ts", "", "GET /c"], ["src/router.ts", "api.yaml", "GET /d"]];
+    expect(await routeReach(["src/router.ts", "src/handler.ts"], rows)).toEqual({ reach: ["GET /b <- src/handler.ts", "GET /b <- src/router.ts"] });
+    // A route with a file of its own is carried by that file.
+    expect(await routeReach(["api.yaml"], rows)).toEqual({ reach: [] });
+  });
+
+  it("says why when the routes can't be asked or read", async () => {
+    expect(await routeReach(["a.ts"], undefined)).toEqual({ error: expect.stringContaining("can't be asked") });
+    expect(await routeReach(["a.ts"], async () => { throw new Error("busy"); })).toEqual({ error: expect.stringContaining("couldn't be read (busy)") });
   });
 });
 
@@ -261,6 +297,7 @@ function harness(): Harness {
       h.readFiles.push(options.files);
       return collectExtraction(fakeGraph(h.project), CONFIG, "cbm", options);
     },
+    withCodeGraph: async (_root: string, read: (graph: CardGraph) => Promise<unknown>) => read(fakeGraph(h.project)),
   } as unknown as AnalyzerBackend;
   const spawn: SpawnFn = () => Object.assign(new EventEmitter(), { pid: 60000, unref() {} }) as any;
   h.deps = {
@@ -357,6 +394,35 @@ describe("codebase_extract: an incremental since re-run (#2565)", () => {
     const rerun = ok(await handler({ since: "main", rootPath }));
     expect(rerun.scope.incremental.wholeRead).toContain("couldn't list");
     expect(new Set(h.readFiles[0] ?? [])).toEqual(new Set([SERVICE_FILE, HELPERS_FILE]));
+  });
+
+  it("carries a route's card while the routes the range reaches stay the same, and reads the whole range when they change", async () => {
+    const h = harness();
+    h.changes = { ...h.changes, changed: new Set([SERVICE_FILE, HELPERS_FILE, CONTROLLER_FILE]), hunks: new Map([[SERVICE_FILE, "all"], [HELPERS_FILE, "all"], [CONTROLLER_FILE, "all"]]) };
+    const handler = createCodebaseExtractHandler(h.deps);
+    ok(await handler({ since: "main", rootPath }));
+    const first = JSON.parse(await readFile(PENDING(), "utf-8"));
+    expect(first.basis.routes).toEqual([`__route__GET__/owners/{} <- ${CONTROLLER_FILE}`]);
+
+    // A commit that leaves the routes alone: the controller's cards, its route's among them, are carried.
+    await commitServiceChange(h);
+    h.readFiles.length = 0;
+    const rerun = ok(await handler({ since: "main", rootPath }));
+    expect(rerun.scope.incremental.reread.files).toEqual([SERVICE_FILE]);
+    const carried = JSON.parse(await readFile(PENDING(), "utf-8"));
+    expect(carried.cards.filter((c: any) => c.file === CONTROLLER_FILE).length).toBe(first.cards.filter((c: any) => c.file === CONTROLLER_FILE).length);
+
+    // A commit that adds a route the controller reaches, though the controller's file isn't among the files it changed.
+    const controller = h.project.nodes.find((n) => n.name === "showOwner")!;
+    h.project.nodes.push({ label: "Route", name: "__route__GET__/owners/new", qualified_name: "__route__GET__/owners/new", file_path: "", method: "GET" } as any);
+    h.project.edges.push({ type: "HANDLES", from: controller.qualified_name, to: "__route__GET__/owners/new" });
+    h.head.value = "3333333333333333333333333333333333333333";
+    await writeIndexMeta({ ...META, git_head: h.head.value }, rootPath, "cbm");
+    h.changedBetween.value = ["src/owner/routes.java"];
+    h.readFiles.length = 0;
+    const changed = ok(await handler({ since: "main", rootPath }));
+    expect(changed.scope.incremental.wholeRead).toContain("routes with no file of their own that the range's files reach changed");
+    expect(new Set(h.readFiles[0] ?? [])).toEqual(new Set([SERVICE_FILE, HELPERS_FILE, CONTROLLER_FILE]));
   });
 
   it("a re-run at the same commit is not incremental", async () => {

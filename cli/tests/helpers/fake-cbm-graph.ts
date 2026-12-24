@@ -127,6 +127,12 @@ export function fakeGraph(project: FakeProject): CardGraph {
       if (stored) return project.nodes.filter((n) => n.label === stored[1]).map((n) => [n.qualified_name, n.cbm_name ?? n.name]);
       if (/CALLS\]->/.test(cypher)) return edgesOf("CALLS").map((e) => [e.from, e.to]);
       if (/HANDLES\]->\(x:Route\)/.test(cypher)) return edgesOf("HANDLES").map((e) => [e.from, e.to]);
+      if (cypher === "MATCH (a)-[r]->(x:Route) RETURN a.file_path, x.file_path, x.qualified_name") {
+        // The file each edge into a route comes from, and the route's own file (#2565).
+        const fileOf = (qn: string) => project.nodes.find((n) => n.qualified_name === qn)?.file_path ?? "";
+        const routes = new Set(project.nodes.filter((n) => n.label === "Route").map((n) => n.qualified_name));
+        return project.edges.filter((e) => routes.has(e.to)).map((e) => [fileOf(e.from), fileOf(e.to), e.to]);
+      }
       if (/-\[r\]->\(x:Route\)/.test(cypher)) {
         // Every edge into a Route node, with its type, as CBM answers it.
         const routes = new Set(project.nodes.filter((n) => n.label === "Route").map((n) => n.qualified_name));
