@@ -1,0 +1,14 @@
+id: changeset-1798080800879-i4rasmlcg
+name: extract-707ffd6..4c2b968
+description: "As-built record of #2575: detail on the six batch tools"
+created: 2026-12-24T02:53:20.944Z
+modified: 2026-12-24T02:57:46.520Z
+status: recorded
+baseSnapshot: v2:sha256:ad2c84f04c6fabe10b875fe69349ad95fc3f82f7b71b1b8bbe7be0688e0b07f0
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798079358122-7eqb5o0eo
+scope:
+  since: origin/main
+  codeCommit: 4c2b96850cdc17123f4533073e038509b9b730e8

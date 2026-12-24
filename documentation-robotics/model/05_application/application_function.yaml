@@ -2741,6 +2741,23 @@ application.applicationfunction.batch-report:
     created_at: 2026-11-20T16:36:37.954Z
     updated_at: 2026-11-20T16:36:37.954Z
     version: 1
+application.applicationfunction.batch-report-options:
+  id: 774e0f55-44db-48d6-bfdf-bfb62873007d
+  path: application.applicationfunction.batch-report-options
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: batchReportOptions
+  description: 'What a batch write''s report reads from the call: `detail: "full"` returns every item, `limit` is how many that need attention are listed.'
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/batch-result.ts
+        symbol: batchReportOptions
+  metadata:
+    created_at: 2026-12-24T02:55:53.233Z
+    updated_at: 2026-12-24T02:55:53.233Z
+    version: 1
 application.applicationfunction.behind-its-upstream:
   id: c230992b-63ae-4aeb-bfd9-4037c70caaea
   path: application.applicationfunction.behind-its-upstream
