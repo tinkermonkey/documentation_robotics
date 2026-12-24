@@ -1,0 +1,10 @@
+id: changeset-1798118972490-pbnr32zuk
+name: 2588-2589-review-fixes
+description: "Review fixes for #2589: changeset_adopt_unplanned pages its deletes after its elements and keeps checkDescriptions to the page; an answer without its reading notes keeps sharedFieldsNote."
+created: 2026-12-24T13:29:32.607Z
+modified: 2026-12-24T13:31:02.304Z
+status: committed
+baseSnapshot: v2:sha256:cf8eb96cec1b3e15b87f08a024e010c15eafb2fd35c22cd47cc29959736a2904
+origin:
+  kind: plan
+purpose: plan

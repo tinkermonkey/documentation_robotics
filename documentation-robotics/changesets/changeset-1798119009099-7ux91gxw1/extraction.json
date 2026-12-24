@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798119009099-7ux91gxw1",
+  "changesetName": "verify-2588-2589-review-fixes",
+  "gitHead": "8d7659bbff7ba6022b652b2aa107b6232ee21685",
+  "since": "origin/main",
+  "base": "0a50115ee19664e5d90bf409258a58a746f83829",
+  "layers": null,
+  "writtenAt": "2026-12-24T13:30:40.951Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.changeset-adopt-unplanned-2064-pages-the-deletes-after-the-elements-within-15-kb-so-a-build-that-689bdada",
+      "file": "cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts",
+      "symbol": "changeset_adopt_unplanned (#2064) > pages the deletes after the elements, within 15 KB, so a build that deleted many elements still reads a page at a time (#2589)",
+      "name": "changeset_adopt_unplanned (#2064) > pages the deletes after the elements, within 15 KB, so a build that deleted many elements still reads a page at a time (#2589)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
