@@ -1,0 +1,12 @@
+id: changeset-1798081304845-l2iskmemf
+name: 2564-2581-as-built-2
+description: "As-built record after the review fix on PR 2585: the landed plan against the code since the base."
+created: 2026-12-24T03:01:44.952Z
+status: staged
+baseSnapshot: v2:sha256:15027983842e0920692dbc3a35b763062d87eb146b4af017f7ffa60057f1346d
+origin:
+  kind: extract
+purpose: verification
+scope:
+  since: 968a3b74
+  codeCommit: 91dc8bcba453d816d19a72ed9c0dfca77e283e43
