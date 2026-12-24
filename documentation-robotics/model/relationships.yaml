@@ -54938,6 +54938,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-a-key-inside-model-80710282
+  target: application.applicationcomponent.mcp-tool-registry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-a-near-miss-of-an-c2c098c9
+  target: application.applicationcomponent.mcp-tool-registry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-changeset-create-41c2a078
+  target: motivation.requirement.the-dr-mcp-tools-share-one-argument-vocabulary
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-changeset-create-41c2a078
+  target: application.applicationcomponent.mcp-tool-registry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-counts-the-calls-and-the-elements-that-make-them
   target: application.applicationfunction.plan-relationships
   predicate: tests
