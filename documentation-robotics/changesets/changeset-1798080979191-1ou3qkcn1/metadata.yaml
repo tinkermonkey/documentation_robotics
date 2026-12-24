@@ -1,0 +1,14 @@
+id: changeset-1798080979191-1ou3qkcn1
+name: 2564-2581-as-built
+description: "As-built record of the #2564 and #2581 build: what codebase_extract's decide-with-list wrapper and the no-run hints added."
+created: 2026-12-24T02:56:19.258Z
+modified: 2026-12-24T02:58:24.577Z
+status: recorded
+baseSnapshot: v2:sha256:f2b62045de433c8c5b8006a81ec4b3afdfd84404e980b4b54772416ae45f549c
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798079402412-ryr8p44fb
+scope:
+  since: 968a3b74
+  codeCommit: 1c4e23d1ce46470626b1349c13739fd83cffa537
