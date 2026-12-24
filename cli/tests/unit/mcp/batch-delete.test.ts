@@ -141,7 +141,7 @@ describe("relationship_delete with a list (#1372)", () => {
             { source: F("f"), target: F("a") },
             { source: F("e"), target: F("a") },
           ],
-          verbose: true,
+          detail: "full",
           rootPath,
         })
       );
@@ -227,7 +227,7 @@ describe("model_delete with a list (#1426)", () => {
     expect(refused.counts).toEqual({ invalid: 1, deleted: 1 });
     expect(listed(refused)[0]).toMatchObject({ index: 0, reason: "Element has dependencies" });
 
-    const preview = parse(await modelDeleteHandler({ ids: [F("a")], cascade: true, dryRun: true, verbose: true, rootPath }));
+    const preview = parse(await modelDeleteHandler({ ids: [F("a")], cascade: true, dryRun: true, detail: "full", rootPath }));
     expect(preview.dryRun).toBe(true);
     expect(preview.results[0]).toMatchObject({ status: "would-delete", elementsToRemove: [F("a"), F("e")] });
     clearModelCache();

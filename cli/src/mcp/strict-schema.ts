@@ -61,7 +61,9 @@ function meantName(key: string, accepted: string[]): string | undefined {
  *
  * A value is the canonical argument, or `{ to, convert }` when the value's shape differs too.
  */
-type Synonym = string | { to: string; convert: (value: unknown, sent: Record<string, unknown>) => { to: string; value: unknown } | undefined };
+type Synonym =
+  | string
+  | { to: string; convert: (value: unknown, sent: Record<string, unknown>) => { to: string; value: unknown; note?: string } | undefined };
 
 /**
  * A name the vocabulary's concepts would read that means something else on this tool, so it is not
@@ -88,6 +90,18 @@ const IDS_AS_ELEMENT_ID: Synonym = {
   },
 };
 
+/**
+ * `verbose: true`, what the batch writes and changeset_adopt_source_references took for "every item" before they took the shared
+ * `detail` (#2575), is `detail: "full"`; `verbose: false` is the default, `compact`. A value that is not true or false is refused.
+ */
+const VERBOSE_AS_DETAIL: Synonym = {
+  to: "detail",
+  convert: (value) =>
+    typeof value === "boolean"
+      ? { to: "detail", value: value ? "full" : "compact", note: `'verbose: ${value}' was read as 'detail: "${value ? "full" : "compact"}"': detail is compact (the default) or full` }
+      : undefined,
+};
+
 /** A single update sent as the `changes` object (or a list of them): the batch form is a list. */
 const CHANGES_AS_UPDATES: Synonym = {
   to: "updates",
@@ -105,12 +119,15 @@ const ARGUMENT_SYNONYMS: Record<string, Record<string, Synonym | typeof NOT_READ
   review_open: CHANGESET_TARGET,
   changeset_unstage: { ids: IDS_AS_ELEMENT_ID, name: "changeset" },
   changeset_verify: { from: "against", name: "changeset", plan: "changeset" },
-  changeset_adopt_source_references: { from: "against", name: "changeset", plan: "changeset" },
+  changeset_adopt_source_references: { from: "against", name: "changeset", plan: "changeset", verbose: VERBOSE_AS_DETAIL },
   changeset_adopt_unplanned: { from: "against", name: "changeset", plan: "changeset" },
-  model_update: { changes: CHANGES_AS_UPDATES, path: "id" },
+  model_add: { verbose: VERBOSE_AS_DETAIL },
+  model_update: { changes: CHANGES_AS_UPDATES, path: "id", verbose: VERBOSE_AS_DETAIL },
   model_show: { path: "id" },
   model_trace: { path: "id" },
-  model_delete: { path: "id" },
+  model_delete: { path: "id", verbose: VERBOSE_AS_DETAIL },
+  relationship_add: { verbose: VERBOSE_AS_DETAIL },
+  relationship_delete: { verbose: VERBOSE_AS_DETAIL },
   gap_accept: { type: "otherType" },
   gap_reopen: { type: "otherType" },
   // Its target is an element, a changeset or an annotation: `id` names none of them on its own.
@@ -228,7 +245,7 @@ export function normalizeToolArguments(
     if (accepted.includes(key)) continue;
     const synonym = synonyms[key];
     if (synonym === NOT_READ) continue;
-    let read: { to: string; value: unknown } | undefined;
+    let read: { to: string; value: unknown; note?: string } | undefined;
     if (synonym) {
       read = typeof synonym === "string" ? { to: synonym, value: out[key] } : synonym.convert(out[key], out);
     } else {
@@ -242,7 +259,7 @@ export function normalizeToolArguments(
     if (!read || !accepted.includes(read.to) || read.to in out) continue;
     delete out[key];
     out[read.to] = read.value;
-    notes.push(`'${key}' was read as '${read.to}': ${toolName} takes '${read.to}'`);
+    notes.push(read.note ?? `'${key}' was read as '${read.to}': ${toolName} takes '${read.to}'`);
   }
   for (const [container, hoist] of Object.entries(HOISTED_FROM_OBJECT[toolName] ?? {})) {
     const inner = out[container];

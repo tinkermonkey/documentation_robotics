@@ -29,8 +29,8 @@
  *   and suggestions with the ids, names and positions that differ between items taken out, and
  *   listed with its position in the request and those values in order. Nothing the full item says
  *   is lost: putting an item's `values` back into the group's `reason` and `suggestions` gives the
- *   item's own text. A higher `limit` or `verbose: true` returns items whole.
- * - `verbose: true` returns every item as `results`.
+ *   item's own text. A higher `limit` or `detail: "full"` returns items whole.
+ * - `detail: "full"` returns every item as `results` (`verbose: true` is read as it).
  *
  * What a write did without being asked in so many words is not a problem to look at: a
  * relationship end given by name and read as an id is reported once, in `readByName`
@@ -39,6 +39,7 @@
 
 import { z } from "zod";
 import { countLimitArgument } from "../argument-vocabulary.js";
+import { detailField } from "./shared.js";
 
 /**
  * The line width batch results are written at (jsonResult's compact form): wide enough that an
@@ -49,6 +50,22 @@ export const BATCH_RESULT_LINE_WIDTH = 400;
 /** How many attention items a batch lists in full unless `limit` says otherwise. */
 export const DEFAULT_ATTENTION_LIMIT = 50;
 
+/**
+ * `detail` for a batch write (model_add, model_update, model_delete, relationship_add, relationship_delete): `compact` (the default)
+ * answers the counts and the items that need attention, `full` returns every item as `results`. `verbose: true`, what the tools took
+ * before the shared vocabulary (#2575), is read as `detail: "full"` (strict-schema.ts VERBOSE_AS_DETAIL).
+ */
+export const batchDetailSchema = detailField().describe(
+  "Batch form only. compact (the default): the counts and the items that need attention. full: every item's result " +
+    "(results). Costs about 250 bytes an item; leave it on compact unless you need the id of every item."
+);
+
+/** What a batch write's report reads from the call: `detail: "full"` returns every item, `limit` is how many that need attention are listed. */
+export function batchReportOptions(args: { detail?: string; limit?: number }): { verbose?: boolean; limit?: number } {
+  return { verbose: args.detail === "full", limit: args.limit };
+}
+
+/** `verbose`, for the tools whose own argument it still is (codebase_extract): a batch write takes {@link batchDetailSchema}. */
 export const verboseSchema = z
   .boolean()
   .optional()
@@ -71,7 +88,7 @@ export const BATCH_RESULT_DESCRIPTION =
   "causes too, and causesTotal says how many there are); notListed counts the rest. An item already as sent is " +
   "unchanged: counted, not listed, so a list can be sent again after a partial failure and writes nothing twice " +
   "(an item written with a warning comes back unchanged too, so its warning is in the first answer only). " +
-  "verbose: true returns every item as results.";
+  'detail: "full" returns every item as results (verbose: true is read as it).';
 
 export interface BatchItemResult {
   /** Position in the request, from 0. */
@@ -135,7 +152,7 @@ export interface BatchReport<T extends BatchItemResult> {
   total: number;
   /** Items by status, over the whole batch. */
   counts: Record<string, number>;
-  /** Every item, with `verbose`. */
+  /** Every item, with `detail: "full"`. */
   results?: T[];
   /** The items that need attention, in full: not written first, then written with a warning or a note. */
   attention?: Array<T | (Omit<T, "suggestions"> & { suggestionsAsFor: number })>;
@@ -416,7 +433,7 @@ export function batchReport<T extends BatchItemResult>(
       ...(notListedWritten > 0
         ? [
             `The ${notListedWritten} written with a warning or note are counted only in this answer: send the next ` +
-              "list with verbose: true, or a larger limit, to have every one.",
+              'list with detail: "full", or a larger limit, to have every one.',
           ]
         : []),
     ].join(" ");
@@ -492,7 +509,7 @@ export function batchReport<T extends BatchItemResult>(
         `groups, each under its reason and suggestions by its position in the request (index). A group's text has ` +
         `<id>, "<name>" or [n] where its items differ; an item's values are what those stand for, in order. ` +
         `To get items whole, pass limit: ${flagged.length} (sending items that were not written again writes nothing ` +
-        `twice) or verbose: true.`,
+        `twice) or detail: "full".`,
     };
   }
   return report;

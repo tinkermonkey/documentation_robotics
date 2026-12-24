@@ -56519,7 +56519,7 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.adoption-result-returns-every-item-in-full-with-a-limit-that-covers-them-or-with-verbose
+- source: testing.testcasesketch.adoption-result-returns-every-item-in-full-with-a-limit-that-covers-them-or-with-detail-full
   target: application.applicationfunction.adoption-result
   predicate: tests
   layer: testing
@@ -58253,19 +58253,19 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-documents-the-result-shape-and-verbose-53bf76d0
+- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-documents-the-result-shape-and-detail-50a651d6
   target: application.applicationservice.model-add-handler
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-documents-the-result-shape-and-verbose-53bf76d0
+- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-documents-the-result-shape-and-detail-50a651d6
   target: application.applicationservice.model-update-handler
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-documents-the-result-shape-and-verbose-53bf76d0
+- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-documents-the-result-shape-and-detail-50a651d6
   target: application.applicationservice.relationship-add-handler
   predicate: tests
   layer: testing
@@ -58295,19 +58295,19 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-returns-every-item-with-verbose-true-as-e31226dc
+- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-returns-every-item-with-detail-full-as-e7b9d6b1
   target: application.applicationservice.changeset-create-handler
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-returns-every-item-with-verbose-true-as-e31226dc
+- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-returns-every-item-with-detail-full-as-e7b9d6b1
   target: application.applicationservice.model-add-handler
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-returns-every-item-with-verbose-true-as-e31226dc
+- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-returns-every-item-with-detail-full-as-e7b9d6b1
   target: application.applicationservice.relationship-add-handler
   predicate: tests
   layer: testing
@@ -89897,19 +89897,19 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.model-update-with-a-list-returns-every-items-changed-fields-with-verbose-true
+- source: testing.testcasesketch.model-update-with-a-list-returns-every-items-changed-fields-with-detail-full
   target: application.applicationservice.changeset-create-handler
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.model-update-with-a-list-returns-every-items-changed-fields-with-verbose-true
+- source: testing.testcasesketch.model-update-with-a-list-returns-every-items-changed-fields-with-detail-full
   target: application.applicationservice.model-add-handler
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.model-update-with-a-list-returns-every-items-changed-fields-with-verbose-true
+- source: testing.testcasesketch.model-update-with-a-list-returns-every-items-changed-fields-with-detail-full
   target: application.applicationservice.model-update-handler
   predicate: tests
   layer: testing

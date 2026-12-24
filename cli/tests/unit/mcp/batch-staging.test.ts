@@ -30,9 +30,9 @@ import {
 } from "../../../src/mcp/tools/relationship-tools.js";
 
 // These tests read every item's result, so they ask for it: a list returns only the items that
-// need attention unless verbose is set (#1182; see batch-write-cost.test.ts).
-const modelAddHandler = (args: any) => modelAdd(args.elements ? { verbose: true, ...args } : args);
-const relationshipAddHandler = (args: any) => relationshipAdd(args.relationships ? { verbose: true, ...args } : args);
+// need attention unless detail is full (#1182; see batch-write-cost.test.ts).
+const modelAddHandler = (args: any) => modelAdd(args.elements ? { detail: "full", ...args } : args);
+const relationshipAddHandler = (args: any) => relationshipAdd(args.relationships ? { detail: "full", ...args } : args);
 
 function parse(result: any): any {
   if (result.isError) throw new Error(result.content[0].text);

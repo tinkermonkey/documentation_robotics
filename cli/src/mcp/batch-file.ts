@@ -322,7 +322,7 @@ export async function readBatchFile<Shape extends ZodRawShape>(
     throw new CLIError(
       unknownArgumentsMessage(`${tool}'s file`, names, unknown),
       ErrorCategory.USER,
-      [shapeHint, "Other arguments (rootPath, verbose) go in the call, not the file"]
+      [shapeHint, "Other arguments (rootPath, detail) go in the call, not the file"]
     );
   }
   if (names.every((name) => (parsed as Record<string, unknown>)[name] === undefined)) {

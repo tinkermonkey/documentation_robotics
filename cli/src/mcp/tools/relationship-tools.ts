@@ -10,7 +10,7 @@
  *
  * relationship_add also takes a list (`relationships`, inline or in a JSON `file`): every item is
  * checked against the catalog and the projection, and the valid ones are staged in one write. The
- * result is the counts and the items that need attention (batch-result.ts); `verbose` returns
+ * result is the counts and the items that need attention (batch-result.ts); `detail: "full"` returns
  * every item.
  */
 
@@ -43,7 +43,8 @@ import {
   BATCH_RESULT_LINE_WIDTH,
   batchReport,
   limitSchema,
-  verboseSchema,
+  batchDetailSchema,
+  batchReportOptions,
   type BatchItemResult,
   type BatchReport,
 } from "./batch-result.js";
@@ -78,7 +79,7 @@ const addInputSchema = {
         "one write. Each item is checked on its own; an invalid one is skipped and reported, the rest are staged."
     ),
   file: z.string().optional().describe(`${BATCH_FILE_DESCRIPTION} The file is one JSON object: {"relationships": [...]}.`),
-  verbose: verboseSchema,
+  detail: batchDetailSchema,
   limit: limitSchema,
   rootPath: rootPathSchema,
 };
@@ -106,7 +107,7 @@ export async function relationshipAddHandler(args: RelationshipAddArgs): Promise
         const batch = await readBatchFile("relationship_add", args.file!, model.rootPath, { relationships: relationshipsSchema });
         items = batch.relationships ?? [];
       }
-      return jsonResult(await addRelationshipBatch(items, args.rootPath, args), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
+      return jsonResult(await addRelationshipBatch(items, args.rootPath, batchReportOptions(args)), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
     }
     if (!args.source || !args.predicate || !args.target) {
       throw new CLIError(
@@ -188,7 +189,7 @@ async function addSingleRelationship(
   return jsonResult({ status: outcome, changeset: active.name, ...triple, ...read, ...warned() });
 }
 
-/** What a batch did, for the tool result: counts, and the items that need attention (or all, with verbose). */
+/** What a batch did, for the tool result: counts, and the items that need attention (or all, with detail: "full"). */
 export interface RelationshipBatchSummary extends RelationshipBatchReport {
   changeset?: string;
 }
@@ -296,7 +297,7 @@ export const relationshipAddTool: McpToolDefinition<typeof addInputSchema> = {
     "one write, so use it when wiring several, and put a large one in a JSON file (file) instead of the call. " +
     "Name elements by their id, layer.type.kebab-name, where the name is split at camelCase ('GraphLayoutSnapshot' " +
     "→ graph-layout-snapshot); model_add reports an id when the name does not make it obvious, and every id " +
-    "with verbose: true. An end may also be an element's name or its id without hyphens, when exactly one " +
+    "with detail: \"full\". An end may also be an element's name or its id without hyphens, when exactly one " +
     "element in the model or the active changeset matches (more than one is refused, naming them); a list's " +
     "readByName says how each such reference was read. Single " +
     "status: 'staged' or 'added'; 'duplicate' when the model or " +
@@ -333,7 +334,7 @@ const deleteInputSchema = {
         "item is matched on its own; one that matches nothing is skipped and reported, the rest are still removed."
     ),
   file: z.string().optional().describe(`${BATCH_FILE_DESCRIPTION} The file is one JSON object: {"relationships": [...]}.`),
-  verbose: verboseSchema,
+  detail: batchDetailSchema,
   limit: limitSchema,
   rootPath: rootPathSchema,
 };
@@ -364,7 +365,7 @@ export async function relationshipDeleteHandler(args: RelationshipDeleteArgs): P
         const batch = await readBatchFile("relationship_delete", args.file!, model.rootPath, { relationships: deleteItemsSchema });
         items = batch.relationships ?? [];
       }
-      return jsonResult(await deleteRelationshipBatch(items, args.rootPath, args), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
+      return jsonResult(await deleteRelationshipBatch(items, args.rootPath, batchReportOptions(args)), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
     }
     if (!args.source || !args.target) {
       throw new CLIError("relationship_delete needs source and target, or a relationships list", ErrorCategory.USER, [

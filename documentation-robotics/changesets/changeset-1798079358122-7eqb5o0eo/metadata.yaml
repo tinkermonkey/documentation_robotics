@@ -1,0 +1,10 @@
+id: changeset-1798079358122-7eqb5o0eo
+name: 2575-detail-on-batch-writes
+description: '#2575: model_add, model_update, model_delete, relationship_add, relationship_delete and changeset_adopt_source_references take the shared detail argument (detailField: compact default, full gives every item); verbose: true is read as detail: "full" with an argumentNotes line. No new element types: the six tools'' handlers and schemas change in place.'
+created: 2026-12-24T02:29:18.188Z
+modified: 2026-12-24T02:57:44.548Z
+status: committed
+baseSnapshot: v2:sha256:80bb4c1eeda6cc0274cf05a6259b4accd60ced355baeb1a1c90672191381aab5
+origin:
+  kind: plan
+purpose: plan

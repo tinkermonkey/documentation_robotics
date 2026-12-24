@@ -6,7 +6,7 @@
  * It also takes a list (`elements`, with optional `relationships` between them and the model),
  * inline or in a JSON `file`: each item is validated on its own, and the valid ones are staged in
  * one write. Invalid items are skipped and reported. The result is the counts and the items that
- * need attention (batch-result.ts); `verbose` returns every item.
+ * need attention (batch-result.ts); `detail: "full"` returns every item.
  */
 
 import { z } from "zod";
@@ -53,7 +53,8 @@ import {
   BATCH_RESULT_LINE_WIDTH,
   batchReport,
   limitSchema,
-  verboseSchema,
+  batchDetailSchema,
+  batchReportOptions,
   type BatchItemResult,
 } from "./batch-result.js";
 
@@ -146,7 +147,7 @@ const inputSchema = {
     .string()
     .optional()
     .describe(`${BATCH_FILE_DESCRIPTION} The file is one JSON object: {"elements": [...], "relationships": [...]}.`),
-  verbose: verboseSchema,
+  detail: batchDetailSchema,
   limit: limitSchema,
   rootPath: rootPathSchema,
 };
@@ -322,7 +323,7 @@ export async function modelAddHandler(args: ModelAddArgs): Promise<CallToolResul
         );
       }
       if (args.file === undefined) {
-        return jsonResult(await addElementBatch(args.elements ?? [], args.relationships ?? [], args.rootPath, args), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
+        return jsonResult(await addElementBatch(args.elements ?? [], args.relationships ?? [], args.rootPath, batchReportOptions(args)), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
       }
       const inline = (["elements", "relationships"] as const).filter((field) => args[field] !== undefined);
       if (inline.length > 0) {
@@ -335,7 +336,7 @@ export async function modelAddHandler(args: ModelAddArgs): Promise<CallToolResul
         elements: elementsSchema,
         relationships: relationshipsSchema,
       });
-      return jsonResult(await addElementBatch(batch.elements ?? [], batch.relationships ?? [], args.rootPath, args), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
+      return jsonResult(await addElementBatch(batch.elements ?? [], batch.relationships ?? [], args.rootPath, batchReportOptions(args)), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
     }
     if (!args.layer || !args.type || !args.name) {
       throw new CLIError("model_add needs layer, type and name, or an elements list", ErrorCategory.USER, [
@@ -775,7 +776,7 @@ async function addElementBatch(
   const written = ["staged", "added"] as const;
   // Id notes say what a rule did to a name: the same for every element it applied to, so each rule
   // is said once with a count and sample ids, and none counts as an item needing attention (#1302,
-  // #1415). verbose keeps them on each item.
+  // #1415). detail: "full" keeps them on each item.
   const idNotes = new Map<IdNoteKind, string[]>();
   const items = report.verbose
     ? results
