@@ -5412,22 +5412,12 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.project-registry
-  target: application.applicationfunction.held-within
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.project-registry
   target: application.applicationfunction.list-projects
   predicate: assigned-to
   layer: application
   category: structural
 - source: application.applicationcomponent.project-registry
   target: application.applicationfunction.plan-landed-signal
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.project-registry
-  target: application.applicationfunction.preview-registration
   predicate: assigned-to
   layer: application
   category: structural
@@ -5452,6 +5442,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.project-registry
+  target: application.applicationfunction.project-registry-held-within
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.project-registry
   target: application.applicationfunction.project-registry-list-project
   predicate: assigned-to
   layer: application
@@ -5468,6 +5463,11 @@
   category: structural
 - source: application.applicationcomponent.project-registry
   target: application.applicationfunction.project-registry-open
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.project-registry
+  target: application.applicationfunction.project-registry-preview-registration
   predicate: assigned-to
   layer: application
   category: structural
@@ -24100,16 +24100,6 @@
   predicate: depends-on
   layer: application
   category: structural
-- source: application.applicationfunction.held-within
-  target: application.applicationservice.project-list-handler
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.held-within
-  target: application.applicationservice.project-status-handler
-  predicate: realizes
-  layer: application
-  category: structural
 - source: application.applicationfunction.hint-of
   target: data-model.objectschema.tier1decision
   predicate: accesses
@@ -33048,27 +33038,6 @@
   predicate: realizes
   layer: application
   category: structural
-- source: application.applicationfunction.preview-registration
-  target: data-model.objectschema.registration-preview
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.preview-registration
-  target: application.applicationfunction.explicit-name-call
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.preview-registration
-  target: application.applicationfunction.held-within
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.preview-registration
-  target: application.applicationservice.project-status-handler
-  predicate: realizes
-  layer: application
-  category: structural
 - source: application.applicationfunction.probe-affordable
   target: data-model.objectschema.ready-tier1
   predicate: accesses
@@ -33252,6 +33221,16 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.project-registry-held-within
+  target: application.applicationservice.project-list-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.project-registry-held-within
+  target: application.applicationservice.project-status-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.project-registry-list-project
   target: data-model.objectschema.project-list-entry
   predicate: accesses
@@ -33300,6 +33279,27 @@
 - source: application.applicationfunction.project-registry-open
   target: application.applicationfunction.resolve-farm
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.project-registry-preview-registration
+  target: data-model.objectschema.registration-preview
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.project-registry-preview-registration
+  target: application.applicationfunction.explicit-name-call
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.project-registry-preview-registration
+  target: application.applicationfunction.project-registry-held-within
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.project-registry-preview-registration
+  target: application.applicationservice.project-status-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.project-registry-project-for-repository
@@ -55043,7 +55043,7 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-flags-nothing-for-a-project-whose-worktrees-sit-70e92194
-  target: application.applicationfunction.held-within
+  target: application.applicationfunction.project-registry-held-within
   predicate: tests
   layer: testing
   targetLayer: application
@@ -56999,25 +56999,25 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.an-unregistered-repository-2093-flags-a-repository-that-sits-inside-another-projects-checkout
-  target: application.applicationfunction.preview-registration
+  target: application.applicationfunction.project-registry-preview-registration
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.an-unregistered-repository-2093-gives-no-call-for-a-folder-that-is-no-git-repository
-  target: application.applicationfunction.preview-registration
+  target: application.applicationfunction.project-registry-preview-registration
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.an-unregistered-repository-2093-names-a-second-clone-the-way-review-open-does-and-says-which-e145b81b
-  target: application.applicationfunction.preview-registration
+  target: application.applicationfunction.project-registry-preview-registration
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.an-unregistered-repository-2093-says-it-is-not-registered-and-gives-the-call-that-registers-it-and-8d682b78
-  target: application.applicationfunction.preview-registration
+  target: application.applicationfunction.project-registry-preview-registration
   predicate: tests
   layer: testing
   targetLayer: application
