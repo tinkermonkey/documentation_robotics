@@ -1523,7 +1523,7 @@ const COMPACT_NOTE =
   'Read the cards with view: {} (and page), a list with list: "<name>", or repeat the call with detail: "full" for the whole report.';
 
 /** The notes a compact answer keeps: what the answer says about itself, and what the changeset's purpose means (a decision's context, not a list's guide). */
-const KEPT_NOTES = new Set(["detailNote", "purposeNote", "keptRulesNote"]);
+const KEPT_NOTES = new Set(["detailNote", "purposeNote", "keptRulesNote", "sharedFieldsNote"]);
 
 /**
  * Objects whose `note` says what a call did not do or what the agent must decide, not how to read a list: a reject's kept, inModel and

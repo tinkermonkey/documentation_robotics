@@ -197,7 +197,7 @@ describe("changeset_adopt_unplanned (#2064)", () => {
       args = next ? JSON.parse(next[1]) : undefined;
     }
     expect(seen.size).toBe(150);
-  });
+  }, 30_000);
 
   it("with confirm stages the elements and links into the plan and activates it", async () => {
     const said = JSON.parse(

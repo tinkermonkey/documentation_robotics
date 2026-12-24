@@ -305,9 +305,10 @@ export async function changesetAdoptUnplannedHandler(
     const pageElements = listPage.items.flatMap((e) => ("element" in e ? [e.element] : []));
     const pageDeletes = listPage.items.flatMap((e) => ("delete" in e ? [e.delete] : []));
     const nextOffset = listPage.page.nextOffset;
-    const cut = selection.elements
-      .filter((e) => looksCut(e.add.arguments.description))
-      .map((e) => e.item.id);
+    // The page's own elements whose descriptions look cut, so the note stays within the page's budget; total counts all of them.
+    const cutAll = selection.elements.filter((e) => looksCut(e.add.arguments.description)).map((e) => e.item.id);
+    const onPage = new Set(pageElements.map((e) => e.id));
+    const cut = cutAll.filter((id) => onPage.has(id));
     const summary = {
       plannedChangeset: { id: planned.id, name: planned.name },
       ...(defaulted?.note ? { notes: [defaulted.note] } : {}),
@@ -329,11 +330,16 @@ export async function changesetAdoptUnplannedHandler(
               : {})
           }
         : {}),
-      ...(cut.length
+      ...(cutAll.length
         ? {
             checkDescriptions: {
               ids: cut,
-              note: "These descriptions end in an ellipsis: the code's comment was shortened. Write your own with model_update after taking them."
+              ...(cut.length < cutAll.length ? { total: cutAll.length } : {}),
+              note:
+                "These descriptions end in an ellipsis: the code's comment was shortened. Write your own with model_update after taking them." +
+                (cut.length < cutAll.length
+                  ? ` ids lists this page's ${cut.length} of ${cutAll.length}; the preview's other pages (offset) list the rest.`
+                  : "")
             }
           }
         : {})

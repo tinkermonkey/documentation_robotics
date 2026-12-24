@@ -2218,7 +2218,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     // The test agent runs with detail: "full" (acceptingAgent), whose answer may weigh 40 KB; reads keep to 15 KB.
     expect(Buffer.byteLength((raw.content[0] as any).text)).toBeLessThanOrEqual(40 * 1024);
     const result = parse(raw);
-    // Shortened to the largest list size that fits the 15 KB budget (#2589), with the call that reads on from there.
+    // Shortened to the largest list size that fits the run's budget (40 KB at detail: "full"; a compact run lists totals only), with the call that reads on from there.
     const shown = result.candidateDeletes.returned;
     expect(shown).toBeGreaterThan(0);
     expect(shown).toBeLessThan(120);
