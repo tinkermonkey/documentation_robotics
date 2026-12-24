@@ -611,7 +611,12 @@ the cards of that run, so cards are never read at an older commit; on a fresh in
 ([#1867](https://github.com/tinkermonkey/documentation_robotics/issues/1867),
 [#1879](https://github.com/tinkermonkey/documentation_robotics/issues/1879)). A preview never
 indexes, since it changes nothing (an index run writes `.dr/` and may write `.cbmignore`); nor does a
-later page, a list or a reject-only call, which read the last run's record. After a new commit a later
+later page, a list or a reject-only call, which read the last run's record. A `since` re-run at a newer commit
+reads again only the files the commits since the earlier run of that range changed (and files
+uncommitted then or now, or with a decision undone since), and carries that run's cards for the rest;
+`scope.incremental` says which files it read, and `scope.incremental.wholeRead` why a run read the
+whole range instead (a different analyzer, rules or Tier 1, a rewritten history)
+([#2565](https://github.com/tinkermonkey/documentation_robotics/issues/2565)). After a new commit a later
 page or a list still reads that record, and its `stale` block names the exact run call (the run's
 changeset, `since` and `layers`, with `view: {}`) that reads the code as it is now
 ([#2538](https://github.com/tinkermonkey/documentation_robotics/issues/2538)). With no usable index
