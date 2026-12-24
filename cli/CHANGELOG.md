@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`codebase_extract`: the links a decision leaves come in its answer, and a list read before any run names the call that makes one (#2564, #2581):** `decide`, `acceptLinks` and `acceptDeletes` take `list` (and its `limit`, `offset`, `linkFilter`): the answer carries that list read from the run they just made, under `listRead`, held with the answer to the 15 KB compact budget with the call for the rest in it. It was refused ("it can't be combined with list"), so reading the suggested links a decision left took a second call. Decisions that come from `file` still can't carry a list, and the refusal names both calls. A `list` or `view` read in a checkout where no run has been made is an error that says so and names the two calls that make one, `codebase_extract` with no page, view or list (the whole code) and `codebase_extract` with `since` (a change's range), instead of "no extraction changeset named extract-<commit>"; the contract test reads every list with no prior run.
+
 ### Added
 
 - **A contract test holds every dr MCP tool to the tool contract (#2460):** `tests/unit/mcp/tool-contract.test.ts` walks the registry. It checks that each argument named for a shared concept is built from that concept's fragment and reads the concept's other names. It checks that every `list` and `sections` value a schema offers answers on an empty model, empty with `total: 0`. It checks that every call an answer names (`nextStep`, ready calls such as `takeBuilt`, calls in prose and in refusals) parses against the named tool's registered schema. The hint check also reads every answer of the size-budget run on the large fixture. Tools that can't pass yet are listed in `contract/contract-gaps.ts` with their issues (#2575). A step that only points at a tool (`nextStep`, `then`, `also`) may leave out the arguments the agent supplies, so only the names and values it gives are checked; a ready call must parse whole (#2576).

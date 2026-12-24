@@ -206,8 +206,23 @@ beforeAll(async () => {
     );
 
   // The empty model, no changeset: every list of the tools that read the model or the code, codebase_extract's
-  // after a run that read no code (its lists read the run's record: a run comes first).
+  // before any run, and after a run that read no code.
   for (const listCall of [...listsOf("project_status", {}), ...listsOf("codebase_verify", {})]) await readList(listCall);
+  // Before any run in the checkout (#2581): each list answers, or is an error naming the exact call that makes a run. Nothing is run first.
+  for (const listCall of listsOf("codebase_extract", {})) {
+    const args = listCall.value === "ruleDecided" ? { rule: "decided-nothing" } : {};
+    const { text, isError } = await call("codebase_extract", { ...args, rootPath: root, list: listCall.value });
+    const name = `codebase_extract list: ${listCall.value} (no run yet)`;
+    hintsRead += hintsIn(text).length;
+    hintFails.push(...hintFailures(name, text));
+    if (isError) {
+      if (!/codebase_extract with [^"]*since:/.test(text) || !/codebase_extract with no page, view or list/.test(text))
+        listFailures.push({ key: "lists codebase_extract", detail: `${name}: an error that does not name the codebase_extract calls that make a run: ${text.slice(0, 300)}` });
+    } else {
+      const problem = listProblem({ ...listCall, args }, text, false);
+      if (problem) listFailures.push({ key: "lists codebase_extract", detail: `${name}: ${problem}` });
+    }
+  }
   const run = await call("codebase_extract", { rootPath: root, since: "main" });
   hintFails.push(...hintFailures("codebase_extract (empty run)", run.text));
   if (run.isError) listFailures.push({ key: "lists codebase_extract", detail: `codebase_extract since: "main" on the empty model: ${run.text.slice(0, 300)}` });

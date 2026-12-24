@@ -4969,11 +4969,13 @@ describe("codebase_extract: links and deletes are suggestions the agent accepts 
     expect(run.undecided.items.length).toBeLessThanOrEqual(1);
     expect(run.undecided.pageSize).toBe(1);
 
-    // A page without view, or a list, is still a read of the last run: refused, naming what to add or drop.
+    // A page without view is still a read of the last run: refused, naming what to add.
     const paged = await handler({ changeset: first.changeset.name, acceptLinks: [{ all: true }], page: 2, rootPath });
     expect(JSON.stringify(paged)).toContain("page without view");
-    const listed = await handler({ changeset: first.changeset.name, acceptDeletes: [{ all: true }], list: {}, rootPath } as any);
-    expect(JSON.stringify(listed)).toContain("drop list");
+    // A list rides on the run (#2564): the answer carries it.
+    clearModelCache();
+    const listed = ok(await handler({ changeset: first.changeset.name, acceptDeletes: [{ all: true }], list: "groups", rootPath }));
+    expect(listed.listRead).toMatchObject({ list: "groups" });
   }, SLOW);
 
   it("accepts suggested links in bulk, by evidence, as the agent's own decision", async () => {
@@ -5583,6 +5585,47 @@ describe("codebase_extract: suggestedLinks is read by the conditions acceptLinks
     expect(ok(await handler({ list: "suggestedLinks", linkFilter: { keys: [INFERRED_TEST] }, rootPath })).total).toBe(1);
     // An item of the call sites' files: the test's file for a tests link.
     expect(ok(await handler({ list: "suggestedLinks", linkFilter: { files: TEST_FILE }, rootPath })).items.map((l: any) => l.key)).toContain(INFERRED_TEST);
+  }, SLOW);
+
+  it("acceptLinks and decide with list answer with that list read from their run, the links left (#2564)", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    ok(await handler({ changeset: "links-left", rootPath }));
+    clearModelCache();
+    const accepted = ok(await handler({ changeset: "links-left", acceptLinks: [{ edge: "TEST_FILE_NAME" }], list: "suggestedLinks", rootPath }));
+    expect(accepted.suggested.accepted.links.items[0].matched).toBe(1);
+    // The same call as the second one it used to take: the list read from the record the run left.
+    expect(accepted.listRead).toMatchObject({ list: "suggestedLinks" });
+    expect(accepted.listRead.items).toHaveLength(accepted.listRead.total);
+    expect(accepted.listRead.items.map((l: any) => l.key)).not.toContain(INFERRED_TEST);
+    clearModelCache();
+    expect(ok(await handler({ list: "suggestedLinks", changeset: "links-left", rootPath })).total).toBe(accepted.listRead.total);
+
+    // decide takes list the same way, with the list's own paging and filter.
+    clearModelCache();
+    const decided = ok(
+      await handler({ changeset: "links-left", decide: [{ where: { files: "src/**" }, as: "none", reason: "nothing here is an element" }], list: "suggestedLinks", limit: 1, rootPath })
+    );
+    expect(decided.listRead).toMatchObject({ list: "suggestedLinks" });
+    expect(decided.listRead.items.length).toBeLessThanOrEqual(1);
+    expect(decided.listRead.total).toBeGreaterThanOrEqual(decided.listRead.items.length);
+    // A call that reads without deciding is unchanged, and one that decides without list has no listRead.
+    expect(ok(await handler({ changeset: "links-left", acceptLinks: [{ edge: "CALLS" }], rootPath })).listRead).toBeUndefined();
+  }, SLOW);
+
+  it("a list read before any run is an error naming the exact calls that make a run (#2581)", async () => {
+    await indexed();
+    const handler = createRealCodebaseExtractHandler(harness().deps);
+    for (const list of ["suggestedLinks", "impacted", "planCoverage"] as const) {
+      const none = fail(await handler({ list, rootPath }));
+      expect(none.error).toContain("No run has been made in this checkout yet");
+      const calls = none.suggestions.join("\n");
+      expect(calls).toContain("codebase_extract with no page, view or list");
+      expect(calls).toContain('codebase_extract with since: "main"');
+    }
+    // A run is the call it names: after it, the same list answers.
+    ok(await handler({ rootPath }));
+    expect(ok(await handler({ list: "suggestedLinks", rootPath }))).toMatchObject({ list: "suggestedLinks" });
   }, SLOW);
 
   it("lists exactly the links an acceptLinks item with the same conditions stages (one rule)", async () => {

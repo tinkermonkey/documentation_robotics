@@ -460,8 +460,10 @@ describe("codebase_extract decide: bulk decisions by a stated rule", () => {
     const ids = (await changesetOf(run.changeset.id)).changes.filter((c) => c.type === "add").map((c) => c.elementId);
     expect(ids).toContain("data-model.objectschema.plan-options");
     expect(Object.keys(JSON.parse(await readFile(decisionsFile(), "utf-8")).notElements)).toContain("src/app/report.ts#ReportRow");
-    // decide is a run: it cannot ride on a list read (with view it answers with the view, #1350).
-    expect(fail(await handler({ confirm: true, decide: [NOT_PRODUCT], list: "groups", rootPath })).error).toContain("decide is applied in a run");
+    // decide is a run, and a list rides on it (#2564): the answer carries the list read from the run (with view it answers with the view, #1350).
+    expect(ok(await handler({ confirm: true, decide: [NOT_PRODUCT], list: "groups", rootPath })).listRead).toMatchObject({ list: "groups" });
+    // decide with page 2 and no view is still a read of the last run: refused.
+    expect(fail(await handler({ confirm: true, decide: [NOT_PRODUCT], page: 2, rootPath })).error).toContain("decide is applied in a run");
   }, SLOW);
 
   it("takes reject and decide from a file, in the batch file format", async () => {
