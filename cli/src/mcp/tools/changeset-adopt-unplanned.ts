@@ -92,7 +92,7 @@ export type ChangesetAdoptUnplannedArgs = z.infer<
   z.ZodObject<typeof inputSchema>
 >;
 
-/** Room the preview keeps for its counts, deletes and next line around the page of elements, within the compact budget. */
+/** Room the preview keeps for its counts and next line around the page of elements and deletes, within the compact budget. */
 const PREVIEW_ENVELOPE_BYTES = 2 * 1024;
 
 function sourceFileOf(calls: TakeBuiltCall[] | undefined): string | undefined {
@@ -283,7 +283,7 @@ export async function changesetAdoptUnplannedHandler(
       report.relationships.unplanned,
       args
     );
-    // The elements come a page at a time, sized to the compact budget (#2589): the counts cover all of them, more names the next page.
+    // The elements, then the deletes, come a page at a time, sized to the compact budget (#2589): the counts cover all of them, more names the next page.
     const listed = selection.elements.map((e) => ({
       id: e.item.id,
       layer: e.item.layer,
@@ -291,14 +291,20 @@ export async function changesetAdoptUnplannedHandler(
       name: e.item.name,
       ...(e.file ? { file: e.file } : {})
     }));
-    const fixedBytes = Buffer.byteLength(compactJson({ deletes: selection.deletes, notes: defaulted?.note }), "utf-8");
-    const elementsPage = pageWithinBytes(
-      listed,
+    const entries: Array<{ element: (typeof listed)[number] } | { delete: string }> = [
+      ...listed.map((element) => ({ element })),
+      ...selection.deletes.map((id) => ({ delete: id }))
+    ];
+    const fixedBytes = Buffer.byteLength(compactJson({ notes: defaulted?.note }), "utf-8");
+    const listPage = pageWithinBytes(
+      entries,
       { limit: args.limit, offset: args.offset },
       Math.max(COMPACT_ANSWER_BYTES - PREVIEW_ENVELOPE_BYTES - fixedBytes, 1),
-      (e) => Buffer.byteLength(compactJson(e), "utf-8") + 8
+      (e) => Buffer.byteLength(compactJson("element" in e ? e.element : e.delete), "utf-8") + 8
     );
-    const nextOffset = elementsPage.page.nextOffset;
+    const pageElements = listPage.items.flatMap((e) => ("element" in e ? [e.element] : []));
+    const pageDeletes = listPage.items.flatMap((e) => ("delete" in e ? [e.delete] : []));
+    const nextOffset = listPage.page.nextOffset;
     const cut = selection.elements
       .filter((e) => looksCut(e.add.arguments.description))
       .map((e) => e.item.id);
@@ -311,18 +317,18 @@ export async function changesetAdoptUnplannedHandler(
         deletes: selection.deletes.length,
         leftOut: selection.leftOut
       },
-      elements: elementsPage.items,
-      ...(elementsPage.page.returned < listed.length
+      elements: pageElements,
+      ...(pageDeletes.length ? { deletes: pageDeletes } : {}),
+      ...(listPage.page.returned < entries.length
         ? {
-            elementsPage: elementsPage.page,
+            page: listPage.page,
             ...(nextOffset !== undefined
               ? {
-                  more: `${elementsPage.page.returned} of ${listed.length} elements listed (from ${elementsPage.page.offset}); next page: ${nextPageCall("changeset_adopt_unplanned", args as Record<string, unknown>, nextOffset, ["confirm"])} (a preview: it stages nothing).`
+                  more: `${listPage.page.returned} of ${entries.length} listed, the elements then the deletes (from ${listPage.page.offset}); next page: ${nextPageCall("changeset_adopt_unplanned", args as Record<string, unknown>, nextOffset, ["confirm"])} (a preview: it stages nothing).`
                 }
               : {})
           }
         : {}),
-      ...(selection.deletes.length ? { deletes: selection.deletes } : {}),
       ...(cut.length
         ? {
             checkDescriptions: {
