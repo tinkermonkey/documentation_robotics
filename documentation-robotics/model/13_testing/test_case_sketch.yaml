@@ -19498,6 +19498,24 @@ testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-after-a
     created_at: 2026-12-24T03:09:29.192Z
     updated_at: 2026-12-24T03:09:29.192Z
     version: 1
+testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-carries-a-routes-card-while-the-routes-the-range-853fc28b:
+  id: 74708545-f03a-458b-a3c4-c78873f22822
+  path: testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-carries-a-routes-card-while-the-routes-the-range-853fc28b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: an incremental since re-run (#2565) > carries a route's card while the routes the range reaches stay the same, and reads the whole range when they change"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: "codebase_extract: an incremental since re-run (#2565) > carries a route's card while the routes the range reaches stay the same, and reads the whole range when they change"
+  metadata:
+    created_at: 2026-12-24T03:41:05.718Z
+    updated_at: 2026-12-24T03:41:05.718Z
+    version: 1
 testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-reads-the-whole-range-and-says-why-when-git-cant-4198eb05:
   id: 6db74888-1e43-4f3a-972b-2b73c4c9ea9b
   path: testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-reads-the-whole-range-and-says-why-when-git-cant-4198eb05
@@ -63488,6 +63506,24 @@ testing.testcasesketch.quotes-url-review-reads-fetchs-method-past-nested-options
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.range-coverage-with-carried-files-lists-the-earlier-runs-files-with-no-graph-nodes-that-this-run-812c19cf:
+  id: 3e471b3e-f83d-464f-ba8d-27eb37c73976
+  path: testing.testcasesketch.range-coverage-with-carried-files-lists-the-earlier-runs-files-with-no-graph-nodes-that-this-run-812c19cf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: rangeCoverage with carried files > lists the earlier run's files with no graph nodes that this run didn't read again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: rangeCoverage with carried files > lists the earlier run's files with no graph nodes that this run didn't read again
+  metadata:
+    created_at: 2026-12-24T03:41:05.718Z
+    updated_at: 2026-12-24T03:41:05.718Z
+    version: 1
 testing.testcasesketch.ranking-points-1602-counts-a-card-whose-model-call-failed-in-the-escalate-band-and-out-of-the-auc:
   id: 6bcdab84-d416-4ac6-aa49-f2b9bade4478
   path: testing.testcasesketch.ranking-points-1602-counts-a-card-whose-model-call-failed-in-the-escalate-band-and-out-of-the-auc
@@ -68366,6 +68402,24 @@ testing.testcasesketch.route-reach-keeps-every-file-an-edge-comes-from-and-the-r
     created_at: 2026-12-13T19:34:36.014Z
     updated_at: 2026-12-13T19:34:36.014Z
     version: 1
+testing.testcasesketch.route-reach-lists-the-routes-with-no-file-of-their-own-that-the-ranges-files-reach:
+  id: 82786070-ed12-455e-884d-8892d23399af
+  path: testing.testcasesketch.route-reach-lists-the-routes-with-no-file-of-their-own-that-the-ranges-files-reach
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: routeReach > lists the routes with no file of their own that the range's files reach
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: routeReach > lists the routes with no file of their own that the range's files reach
+  metadata:
+    created_at: 2026-12-24T03:41:05.719Z
+    updated_at: 2026-12-24T03:41:05.719Z
+    version: 1
 testing.testcasesketch.route-reach-says-when-every-edge-is-from-a-test-file-and-lists-only-the-first-ones:
   id: a82403e7-dc9f-4125-be30-43dc8d72e595
   path: testing.testcasesketch.route-reach-says-when-every-edge-is-from-a-test-file-and-lists-only-the-first-ones
@@ -68383,6 +68437,24 @@ testing.testcasesketch.route-reach-says-when-every-edge-is-from-a-test-file-and-
   metadata:
     created_at: 2026-12-13T19:34:36.014Z
     updated_at: 2026-12-13T19:34:36.014Z
+    version: 1
+testing.testcasesketch.route-reach-says-why-when-the-routes-cant-be-asked-or-read:
+  id: 13b87efc-1ba9-47a7-92b9-32151944d6d1
+  path: testing.testcasesketch.route-reach-says-why-when-the-routes-cant-be-asked-or-read
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: routeReach > says why when the routes can't be asked or read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: routeReach > says why when the routes can't be asked or read
+  metadata:
+    created_at: 2026-12-24T03:41:05.719Z
+    updated_at: 2026-12-24T03:41:05.719Z
     version: 1
 testing.testcasesketch.routes-2159-2274-answers-a-key-the-model-names-from-a-route-the-graph-has-the-other-direction-2274:
   id: b5c35695-e7fc-4870-ae22-f2f184009041

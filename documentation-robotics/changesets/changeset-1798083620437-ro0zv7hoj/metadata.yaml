@@ -1,0 +1,14 @@
+id: changeset-1798083620437-ro0zv7hoj
+name: extract-e75a871..f330de7
+description: "As-built record of the #2565 review fixes, verifying the plan 2565-review-fixes."
+created: 2026-12-24T03:40:20.494Z
+modified: 2026-12-24T03:41:29.605Z
+status: recorded
+baseSnapshot: v2:sha256:3e85d2088be7cf7e7cc240391962704e506fc7b06cf2de423017216336280155
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798083553155-sgjv1dwb7
+scope:
+  since: origin/main
+  codeCommit: f330de768b1a55ae693684e2d9bd6e742ed7bf95

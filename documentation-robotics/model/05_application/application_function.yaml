@@ -17735,7 +17735,7 @@ application.applicationfunction.incremental-rerun:
   type: applicationfunction
   layer_id: application
   name: incrementalRerun
-  description: "Decides whether a since re-run of codebase_extract can be incremental (#2565): picks the newest earlier run of the same range at another commit, checks that its basis (analyzer, rules and switches, base model, history) still holds, and names the files to read again (changed by the commits since, uncommitted then or now, or with a decision undone since). Otherwise it says why the run reads the whole range. mergeRunLists merges that run's evidence lists with this pass's; decidedByFile records each range file's decided symbols for the next run."
+  description: "Decides whether a codebase_extract since re-run can carry an earlier run of the same range read at an older commit, and which files it must read again: the files the commits since changed, files uncommitted then or now, and files with a decision undone since. The earlier run's basis must match: the analyzer and its version; the project's rules, Tier 1, DR's own version and the .cbmignore text; the base model; history that only moved forward; and the routes with no file of their own that the range's files reach, since such a route's card takes its handler's file. Otherwise the run reads the whole range and says why. Carried cards keep the cross-file evidence the earlier run read; the files the graph has no nodes in are carried in the basis."
   source_reference:
     provenance: manual
     locations:
@@ -17743,8 +17743,8 @@ application.applicationfunction.incremental-rerun:
         symbol: incrementalRerun
   metadata:
     created_at: 2026-12-24T02:39:11.143Z
-    updated_at: 2026-12-24T02:39:11.143Z
-    version: 1
+    updated_at: 2026-12-24T03:41:23.311Z
+    version: 2
 application.applicationfunction.index-existing:
   id: 3e261028-934c-4a05-bbf3-26516edde102
   path: application.applicationfunction.index-existing

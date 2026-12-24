@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798083620437-ro0zv7hoj",
+  "changesetName": "extract-e75a871..f330de7",
+  "gitHead": "f330de768b1a55ae693684e2d9bd6e742ed7bf95",
+  "since": "origin/main",
+  "base": "e75a871552cc9653fd08383bf7d09db575a40eb5",
+  "layers": null,
+  "writtenAt": "2026-12-24T03:40:51.439Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-carries-a-routes-card-while-the-routes-the-range-853fc28b",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "codebase_extract: an incremental since re-run (#2565) > carries a route's card while the routes the range reaches stay the same, and reads the whole range when they change",
+      "name": "codebase_extract: an incremental since re-run (#2565) > carries a route's card while the routes the range reaches stay the same, and reads the whole range when they change",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.range-coverage-with-carried-files-lists-the-earlier-runs-files-with-no-graph-nodes-that-this-run-812c19cf",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "rangeCoverage with carried files > lists the earlier run's files with no graph nodes that this run didn't read again",
+      "name": "rangeCoverage with carried files > lists the earlier run's files with no graph nodes that this run didn't read again",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.route-reach-lists-the-routes-with-no-file-of-their-own-that-the-ranges-files-reach",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "routeReach > lists the routes with no file of their own that the range's files reach",
+      "name": "routeReach > lists the routes with no file of their own that the range's files reach",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.route-reach-says-why-when-the-routes-cant-be-asked-or-read",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "routeReach > says why when the routes can't be asked or read",
+      "name": "routeReach > says why when the routes can't be asked or read",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

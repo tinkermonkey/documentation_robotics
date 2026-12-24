@@ -1,0 +1,15 @@
+id: changeset-1798083553155-sgjv1dwb7
+name: 2565-review-fixes
+description: |-
+  Review fixes to the incremental `since` re-run (#2565), after its plan landed. A run's basis now records which routes with no file of their own the range's files reach (such a route's card takes its handler's file), DR's own version and the `.cbmignore` text, and the range files the graph has no nodes in; carried cards take `planned` from the plan now.
+
+  **In scope:** `application.applicationfunction.incremental-rerun` (description), the test sketches of the new tests.
+
+  **Done when:** the as-built extract since the PR's base reads 0 undecided cards and verifies against this plan.
+created: 2026-12-24T03:39:13.303Z
+modified: 2026-12-24T03:41:29.500Z
+status: committed
+baseSnapshot: v2:sha256:3e85d2088be7cf7e7cc240391962704e506fc7b06cf2de423017216336280155
+origin:
+  kind: plan
+purpose: plan

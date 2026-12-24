@@ -67688,6 +67688,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-carries-a-routes-card-while-the-routes-the-range-853fc28b
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-reads-the-whole-range-and-says-why-when-git-cant-4198eb05
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
@@ -94688,6 +94694,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.range-coverage-with-carried-files-lists-the-earlier-runs-files-with-no-graph-nodes-that-this-run-812c19cf
+  target: application.applicationfunction.range-coverage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.ranking-points-1602-counts-a-card-whose-model-call-failed-in-the-escalate-band-and-out-of-the-auc
   target: application.applicationfunction.ranking-points
   predicate: tests
@@ -97448,8 +97460,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.route-reach-lists-the-routes-with-no-file-of-their-own-that-the-ranges-files-reach
+  target: application.applicationfunction.incremental-rerun
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.route-reach-says-when-every-edge-is-from-a-test-file-and-lists-only-the-first-ones
   target: application.applicationfunction.route-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.route-reach-says-why-when-the-routes-cant-be-asked-or-read
+  target: application.applicationfunction.incremental-rerun
   predicate: tests
   layer: testing
   targetLayer: application
