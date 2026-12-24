@@ -147,7 +147,7 @@ function typoOf(name: string): string {
   return `${name[0]}${name[2]}${name[1]}${name.slice(3)}`;
 }
 
-/** What the refusal of `schema` for `extra` says, or the reason it refuses nothing. */
+/** What the refusal of `schema` for `input` says, or "" when it refuses nothing. */
 function refusalOf(schema: z.ZodType, input: Record<string, unknown>): string {
   const result = schema.safeParse(input);
   if (result.success) return "";
