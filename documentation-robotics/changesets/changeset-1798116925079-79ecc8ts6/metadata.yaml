@@ -1,0 +1,10 @@
+id: changeset-1798116925079-79ecc8ts6
+name: 2586-review-close-model-gaps
+description: "Close model gaps found reviewing PR #2591 (#2586): strictItem is now also used by model_update's addSourceLocation and removeSourceLocation, so its description says so and it realizes model_update's handler beside model_add's and codebase_tests'; the new refusal sketches test it directly."
+created: 2026-12-24T12:55:25.136Z
+modified: 2026-12-24T12:56:26.796Z
+status: committed
+baseSnapshot: v2:sha256:49b833beede20995ea16ef88dba3e222f9b3df5bc995928f8933d64964fb6e83
+origin:
+  kind: plan
+purpose: plan

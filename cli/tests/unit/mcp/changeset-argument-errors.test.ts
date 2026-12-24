@@ -7,8 +7,11 @@ import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import { mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Model } from "../../../src/core/model.js";
-import { registeredInputSchema } from "../../../src/mcp/tool-registry.js";
+import { McpToolRegistry, registeredInputSchema } from "../../../src/mcp/tool-registry.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { changesetCreateHandler, changesetCreateTool, changesetActivateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { changesetVerifyHandler, changesetVerifyTool } from "../../../src/mcp/tools/changeset-verify.js";
@@ -87,6 +90,50 @@ describe("argument errors name the argument and its shapes (#1928)", () => {
       expect(message).toContain("It takes: name, intent, description");
       expect(message).not.toContain("name the same thing");
     }
+  });
+});
+
+describe("a call through the tool surface that sends an argument the tool doesn't take (#2586)", () => {
+  let client: Client;
+
+  beforeEach(async () => {
+    const server = new McpServer({ name: "dr-test", version: "0.0.0" });
+    new McpToolRegistry().registerAll(server);
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await server.connect(serverTransport);
+    client = new Client({ name: "test-client", version: "0.0.0" }, { capabilities: {} });
+    await client.connect(clientTransport);
+  });
+
+  afterEach(async () => {
+    await client.close();
+  });
+
+  const refused = async (name: string, args: Record<string, unknown>): Promise<string> => {
+    const result = await client.callTool({ name, arguments: args });
+    expect(result.isError).toBe(true);
+    return (result.content as Array<{ type: string; text: string }>).map((part) => part.text).join("");
+  };
+
+  it("changeset_create with purpose beside intent and description says what it refused, what it takes and where purpose's meaning goes", async () => {
+    const text = await refused("changeset_create", { name: "x", purpose: "plan", description: "Why", intent: "Why" });
+    expect(text).toContain("changeset_create doesn't take 'purpose'");
+    expect(text).toContain("a plan's purpose is set when it is made");
+    expect(text).toContain("the change's intent goes in intent (or description)");
+    expect(text).toContain("It takes: name, intent, description, activate, dependsOn, rootPath.");
+    expect(text).not.toContain("name the same thing");
+  });
+
+  it("a near-miss of an argument it takes names the one meant, with every argument it takes", async () => {
+    const text = await refused("changeset_create", { name: "x", descripton: "Why" });
+    expect(text).toContain("did you mean 'description'");
+    expect(text).toContain("It takes: name, intent, description, activate, dependsOn, rootPath.");
+  });
+
+  it("a key inside model_update's addSourceLocation names the keys that object takes", async () => {
+    const text = await refused("model_update", { id: "a.b.c", addSourceLocation: { file: "x.ts", line: 3 } });
+    expect(text).toContain("addSourceLocation doesn't take 'line'");
+    expect(text).toContain("It takes: file, symbol.");
   });
 });
 

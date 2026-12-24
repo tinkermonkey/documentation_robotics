@@ -1,0 +1,14 @@
+id: changeset-1798116664466-hwxz70a0j
+name: extract-bd2aab6..8043c00
+description: "As-built record of the #2586 build: the contract test's refusal rule, the tool-surface test of changeset_create's purpose, and model_update's source location objects naming their keys."
+created: 2026-12-24T12:51:04.527Z
+modified: 2026-12-24T12:52:42.406Z
+status: recorded
+baseSnapshot: v2:sha256:ab7d77d32817c3f61dd7087acb00d162d218a47a7af89dd33b72d6d9c396bd5f
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798115873500-9pn7yqjfx
+scope:
+  since: bd2aab64
+  codeCommit: 8043c0067162f8f5dbe8aeba6d1ef354785e7f66

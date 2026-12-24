@@ -43255,6 +43255,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.strict-item
+  target: application.applicationservice.model-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.stringify-dr-yaml
   target: data-model.objectschema.dr-yaml-options
   predicate: accesses
@@ -54985,6 +54990,48 @@
   category: structural
 - source: testing.testcasesketch.a-call-through-the-tool-surface-model-update-with-path-and-with-a-single-update-sent-as-changes-2ac0bfc8
   target: application.applicationfunction.registered-input-schema
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-a-key-inside-model-80710282
+  target: application.applicationcomponent.mcp-tool-registry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-a-key-inside-model-80710282
+  target: application.applicationfunction.strict-item
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-a-near-miss-of-an-c2c098c9
+  target: application.applicationcomponent.mcp-tool-registry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-a-near-miss-of-an-c2c098c9
+  target: application.applicationfunction.unknown-arguments-message
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-changeset-create-41c2a078
+  target: motivation.requirement.the-dr-mcp-tools-share-one-argument-vocabulary
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-changeset-create-41c2a078
+  target: application.applicationcomponent.mcp-tool-registry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-changeset-create-41c2a078
+  target: application.applicationfunction.unknown-arguments-message
   predicate: tests
   layer: testing
   targetLayer: application
@@ -80821,6 +80868,18 @@
   category: structural
 - source: testing.testcasesketch.every-tool-keeps-the-tool-contract
   target: application.applicationfunction.registered-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.every-tool-keeps-the-tool-contract
+  target: application.applicationfunction.strict-item
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.every-tool-keeps-the-tool-contract
+  target: application.applicationfunction.unknown-arguments-message
   predicate: tests
   layer: testing
   targetLayer: application

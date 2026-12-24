@@ -47,13 +47,12 @@ import {
   type BatchItemResult,
 } from "./batch-result.js";
 
-const sourceLocationSchema = z
-  .object({
+/** A source location (file, and optionally a symbol) to add or remove: a key it doesn't take is refused naming the keys it does (#2586). */
+const sourceLocationSchema = (what: string) =>
+  strictItem(what, {
     file: z.string().min(1).describe("Source file path relative to the repository root."),
     symbol: z.string().min(1).optional(),
-  })
-  .strict()
-  .optional();
+  }).optional();
 
 /** What an update may change: the single form's fields, and each `updates[]` item's beside its id. */
 const updateFields = {
@@ -124,12 +123,12 @@ const updateFields = {
   sourceRepoRemote: z.string().optional(),
   sourceRepoCommit: z.string().optional().describe("Full 40-character Git commit SHA."),
   clearSourceReference: z.boolean().optional().describe("Remove the element's source reference. Cannot be combined with other source options."),
-  addSourceLocation: sourceLocationSchema.describe(
+  addSourceLocation: sourceLocationSchema("addSourceLocation").describe(
     "Add one source location beside the element's others: {file, symbol?}. It goes on a location of that file " +
       "with no symbol, else it is appended (never twice). Keeps the reference's provenance and repository unless " +
       "sourceProvenance or the repository fields are sent; an element with no reference gets 'manual'."
   ),
-  removeSourceLocation: sourceLocationSchema.describe(
+  removeSourceLocation: sourceLocationSchema("removeSourceLocation").describe(
     "Remove source locations: {file} every location in that file, {file, symbol} that one. Refused when none " +
       "matches. Removing the last location of an 'extracted' or 'manual' reference removes the reference. Applied " +
       "before addSourceLocation, so the two move a location. With sourceFile, they change the locations it sets."

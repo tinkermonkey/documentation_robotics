@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798116664466-hwxz70a0j",
+  "changesetName": "extract-bd2aab6..8043c00",
+  "gitHead": "8043c0067162f8f5dbe8aeba6d1ef354785e7f66",
+  "since": "bd2aab64",
+  "base": "bd2aab64b47932888c9cd1606dc3739921f9efcc",
+  "layers": null,
+  "writtenAt": "2026-12-24T12:52:16.326Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-a-key-inside-model-80710282",
+      "file": "cli/tests/unit/mcp/changeset-argument-errors.test.ts",
+      "symbol": "a call through the tool surface that sends an argument the tool doesn't take (#2586) > a key inside model_update's addSourceLocation names the keys that object takes",
+      "name": "a call through the tool surface that sends an argument the tool doesn't take (#2586) > a key inside model_update's addSourceLocation names the keys that object takes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-a-near-miss-of-an-c2c098c9",
+      "file": "cli/tests/unit/mcp/changeset-argument-errors.test.ts",
+      "symbol": "a call through the tool surface that sends an argument the tool doesn't take (#2586) > a near-miss of an argument it takes names the one meant, with every argument it takes",
+      "name": "a call through the tool surface that sends an argument the tool doesn't take (#2586) > a near-miss of an argument it takes names the one meant, with every argument it takes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-changeset-create-41c2a078",
+      "file": "cli/tests/unit/mcp/changeset-argument-errors.test.ts",
+      "symbol": "a call through the tool surface that sends an argument the tool doesn't take (#2586) > changeset_create with purpose beside intent and description says what it refused, what it takes and where purpose's meaning goes",
+      "name": "a call through the tool surface that sends an argument the tool doesn't take (#2586) > changeset_create with purpose beside intent and description says what it refused, what it takes and where purpose's meaning goes",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

@@ -15,12 +15,16 @@
  *    against the named tool's registered input schema: here on the empty fixture, through every
  *    contract call (most refuse there: their refusals are checked) and the list calls; on the large
  *    fixture in tool-size-budget.test.ts, which weighs the same answers.
+ * 4. **Every refusal of an argument names what the tool takes (#2586).** A call that sends an argument
+ *    the tool doesn't take, at the top level or inside one of the strict objects its arguments carry
+ *    (an `elements[]` item, `against`), is refused naming that argument and every argument that
+ *    object does take, and one that sends a near-miss of one of them names the one meant.
  *
  * A tool that can't pass yet is named in contract/contract-gaps.ts CONTRACT_GAPS with the issue that
  * fixes it; a failure names the tool and the argument or hint.
  */
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import type { z } from "zod";
+import { z } from "zod";
 import { registeredInputSchema, registeredTools } from "../../../src/mcp/tool-registry.js";
 import { ARGUMENT_CONCEPTS, conceptOf, conceptTarget, vocabularyArgumentOf, type VocabularyArgument } from "../../../src/mcp/argument-vocabulary.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
@@ -113,6 +117,67 @@ function nameFailures(): ContractFailure[] {
         else if (result.success && (synonym in (result.data as object) || !Object.keys(result.data as object).some((key) => conceptOf(key) === concept)))
           fail(`the synonym '${synonym}' of ${concept} is not read as '${to}'`);
       }
+    }
+  }
+  return failures;
+}
+
+// ------------------------------------------------------------------------------------------------
+// 4. Refusals of arguments a tool doesn't take
+
+const STRANGER = "zzUnknownArgument";
+
+type SchemaDef = { type: string; innerType?: z.ZodType; element?: z.ZodType; options?: z.ZodType[]; shape?: Record<string, z.ZodType>; catchall?: unknown };
+
+/** The objects inside a tool's arguments that take a fixed set of keys: lists' items, unions' forms, nested objects, each with where it is. */
+function objectsIn(schema: z.ZodType, where: string, found: Array<{ where: string; schema: z.ZodType; keys: string[]; strict: boolean }> = []) {
+  const def = schema._zod.def as SchemaDef;
+  if (def.type === "optional" || def.type === "default" || def.type === "nullable") objectsIn(def.innerType!, where, found);
+  else if (def.type === "array") objectsIn(def.element!, `${where}[]`, found);
+  else if (def.type === "union") for (const option of def.options!) objectsIn(option, where, found);
+  else if (def.type === "object") {
+    found.push({ where, schema, keys: Object.keys(def.shape!), strict: def.catchall !== undefined });
+    for (const [key, value] of Object.entries(def.shape!)) objectsIn(value, `${where}.${key}`, found);
+  }
+  return found;
+}
+
+/** A near-miss of `name`: two neighbouring letters swapped, which the refusal reads as one edit away. */
+function typoOf(name: string): string {
+  return `${name[0]}${name[2]}${name[1]}${name.slice(3)}`;
+}
+
+/** What the refusal of `schema` for `input` says, or "" when it refuses nothing. */
+function refusalOf(schema: z.ZodType, input: Record<string, unknown>): string {
+  const result = schema.safeParse(input);
+  if (result.success) return "";
+  return result.error.issues.filter((issue) => issue.code === "unrecognized_keys").map((issue) => issue.message).join("; ");
+}
+
+function refusalFailures(): ContractFailure[] {
+  const failures: ContractFailure[] = [];
+  for (const tool of registeredTools()) {
+    const fail = (detail: string) => failures.push({ key: `refusals ${tool.name}`, detail: `${tool.name}: ${detail}` });
+    const registered = registeredInputSchema(tool.name, tool.inputSchema);
+    const accepted = Object.keys((registered._zod.def as SchemaDef).shape!);
+    const named = (message: string, keys: string[], what: string) => {
+      if (!message.includes(`doesn't take '${STRANGER}'`)) fail(`${what} sent '${STRANGER}' and the refusal does not name it: ${message || "(not refused)"}`);
+      const missing = keys.filter((key) => !message.includes(key));
+      if (missing.length > 0) fail(`${what} refused '${STRANGER}' without naming what it takes: missing ${missing.join(", ")} in: ${message}`);
+    };
+    named(refusalOf(registered, { [STRANGER]: 1 }), accepted, "the call");
+    // A near-miss of one of the tool's own names (not one a synonym or concept reads as another argument) says which it meant.
+    const near = accepted.find((name) => name.length >= 5 && !conceptOf(typoOf(name)) && typoOf(name) !== name);
+    if (near) {
+      const message = refusalOf(registered, { [typoOf(near)]: 1 });
+      if (!message.includes(`'${near}'`)) fail(`'${typoOf(near)}' was sent for '${near}' and the refusal does not name it: ${message || "(not refused)"}`);
+    }
+    for (const object of objectsIn(registered, tool.name).slice(1)) {
+      if (!object.strict) {
+        fail(`${object.where.slice(tool.name.length + 1)} takes any key: an argument it doesn't take is dropped, not refused`);
+        continue;
+      }
+      named(refusalOf(object.schema, { [STRANGER]: 1 }), object.keys, object.where.slice(tool.name.length + 1));
     }
   }
   return failures;
@@ -291,6 +356,12 @@ describe("every dr MCP tool keeps the tool contract (#2460)", () => {
     ).toEqual([]);
   });
 
+  it("refuses an argument it doesn't take naming it and every argument it does take, at the top level and in its strict objects (#2586)", () => {
+    const failures = refusalFailures();
+    expect(unallowed(failures)).toEqual([]);
+    expect(staleGaps(failures, /^refusals /)).toEqual([]);
+  });
+
   it("answers every list and sections value a schema offers on an empty model, empty with total 0", () => {
     // Every tool with a list or sections argument is read here.
     const offering = registeredTools()
@@ -308,7 +379,7 @@ describe("every dr MCP tool keeps the tool contract (#2460)", () => {
   });
 
   it("names an issue for every tool it lets off", () => {
-    expect(Object.entries(CONTRACT_GAPS).filter(([key, gap]) => !/^(names|lists|hints) [a-z_0-9]+( \(large fixture\))?$/.test(key) || !(gap.issue > 0))).toEqual([]);
+    expect(Object.entries(CONTRACT_GAPS).filter(([key, gap]) => !/^(names|lists|hints|refusals) [a-z_0-9]+( \(large fixture\))?$/.test(key) || !(gap.issue > 0))).toEqual([]);
   });
 });
 

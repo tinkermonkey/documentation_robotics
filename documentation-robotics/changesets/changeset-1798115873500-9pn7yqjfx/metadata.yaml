@@ -1,0 +1,17 @@
+id: changeset-1798115873500-9pn7yqjfx
+name: 2586-unknown-argument-refusal-names-accepted
+description: |-
+  #2586 (0.24.0, One tool contract, Vocab workstream): a tool that refuses an argument it doesn't take says which argument it refused, every argument it takes, and the nearest one when there is an obvious match; changeset_create's `purpose` (with or without `intent`/`description`) is the case the issue found.
+
+  What exists: the refusal is already one shared path (registeredInputSchema's strict object, strict-schema.ts unknownArgumentsMessage, #2510 read `purpose` as `intent` before and collided with `description`; it now says "a plan's purpose is set when it is made ... intent (or description), one of them. It takes: ..."). The installed 0.23.0 server is older than that fix, which is what the issue hit.
+
+  What this builds: no new behaviour in the refusal path unless the check below finds a tool or nested item that doesn't name its accepted arguments. The contract test (tool-contract.test.ts) gains a fourth rule holding for every registered tool: an argument it doesn't take is refused naming that argument and all it does take, and a near-miss of one of its own names is refused naming it; nested strict items (elements[], against, ...) say the same. A test through the tool surface (in-memory MCP client) sends the issue's exact call to changeset_create and checks the answer.
+
+  Done when: the contract rule and the surface test pass, npm run test:unit in cli/ passes, and any tool the rule finds that fails is fixed in strict-schema.ts (the shared path), not per tool.
+created: 2026-12-24T12:37:53.556Z
+modified: 2026-12-24T12:52:42.367Z
+status: committed
+baseSnapshot: v2:sha256:ab7d77d32817c3f61dd7087acb00d162d218a47a7af89dd33b72d6d9c396bd5f
+origin:
+  kind: plan
+purpose: plan
