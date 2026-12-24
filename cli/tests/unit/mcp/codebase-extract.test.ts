@@ -5438,7 +5438,7 @@ describe("codebase_extract lists answer: after a run that staged nothing, after 
     const handler = createRealCodebaseExtractHandler(h.deps);
     const none = fail(await handler({ view: {}, changeset: "never-run", rootPath }));
     expect(none.error).toContain("nothing has been read or created under that name");
-    expect(none.suggestions.join(" ")).toContain("without page, view or list");
+    expect(none.suggestions.join(" ")).toContain('codebase_extract with changeset: "never-run", without page, view or list');
     // Another run's waiting cards are named, with the call that reads them.
     ok(await handler({ rootPath }));
     const other = fail(await handler({ view: {}, changeset: "never-run", rootPath }));

@@ -2874,7 +2874,7 @@ async function noRecordHints(projectRoot: string, name: string, changesetExists:
       ? `Changeset '${name}' holds no extraction run: call codebase_extract with a new changeset name (and intent), or with plan: "${name}" and since when '${name}' is a plan, to run one`
       : gaveIntent
         ? `Nothing has been read or created under '${name}', and a view or list reads a run's cards without making one under a new name: to make '${name}' with this intent, call codebase_extract with changeset: "${name}", the intent and the run's arguments (since, layers), without page, view or list`
-        : `Nothing has been read or created under '${name}': call codebase_extract without page, view or list to run it (it makes a changeset only when it stages something, or when you pass intent)`
+        : `Nothing has been read or created under '${name}': call codebase_extract with changeset: "${name}", without page, view or list, to run it (add since and layers for a range; it makes a changeset only when it stages something, or when you pass intent)`
   );
   return hints;
 }
