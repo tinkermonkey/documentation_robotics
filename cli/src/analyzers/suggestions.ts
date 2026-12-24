@@ -188,10 +188,19 @@ export function acceptedLinks(
   };
 }
 
-function deleteMatches(item: AcceptDeleteItem, d: CandidateDelete): boolean {
-  // A delete of an element the plan updates is taken only by its id: it is probably a rename (#1712).
-  // Likewise one a card in another file may be moved (#2260), or a test it was renamed to (#2057).
-  if (d.plannedUpdate || d.movedTo?.length || d.renamedTo?.length) return !!item.ids?.includes(d.id);
+/**
+ * Why only its id takes a suggested delete, or undefined when any matching item does: an element the plan updates is probably
+ * a rename (#1712), one a card in another file names may have moved (#2260), and a test may have been renamed (#2057).
+ */
+export function idOnlyReason(d: CandidateDelete): "plannedUpdate" | "movedTo" | "renamedTo" | undefined {
+  if (d.plannedUpdate) return "plannedUpdate";
+  if (d.movedTo?.length) return "movedTo";
+  if (d.renamedTo?.length) return "renamedTo";
+  return undefined;
+}
+
+/** Whether the item's conditions (all, evidence, files, ids) hold for the candidate, before the id-only rule. */
+function conditionsHold(item: AcceptDeleteItem, d: CandidateDelete): boolean {
   if (item.all) return true;
   const evidence = list(item.evidence);
   const files = list(item.files);
@@ -199,12 +208,21 @@ function deleteMatches(item: AcceptDeleteItem, d: CandidateDelete): boolean {
   return given && (!evidence || evidence.includes(d.evidence)) && (!files || fileMatches(d.file, files)) && (!item.ids || item.ids.includes(d.id));
 }
 
-/** The suggested deletes the items accept. */
+function deleteMatches(item: AcceptDeleteItem, d: CandidateDelete): boolean {
+  if (idOnlyReason(d)) return !!item.ids?.includes(d.id);
+  return conditionsHold(item, d);
+}
+
+/**
+ * The suggested deletes the items accept, and the ones an item's conditions hold for but only an id takes (heldBack, #2588): the
+ * answer names those with the call that takes them, so `all: true` over likely renames never stages nothing without saying why.
+ */
 export function acceptedDeletes(
   items: readonly AcceptDeleteItem[],
   suggested: readonly CandidateDelete[]
-): { accepted: CandidateDelete[]; matched: number[]; unmatched: number[]; empty: number[] } {
+): { accepted: CandidateDelete[]; matched: number[]; unmatched: number[]; empty: number[]; heldBack: CandidateDelete[] } {
   const accepted = new Map<string, CandidateDelete>();
+  const heldBack = new Map<string, CandidateDelete>();
   const matched = items.map(() => 0);
   const empty: number[] = [];
   items.forEach((item, i) => {
@@ -213,12 +231,19 @@ export function acceptedDeletes(
       return;
     }
     for (const d of suggested) {
-      if (!deleteMatches(item, d)) continue;
-      matched[i]++;
-      accepted.set(d.id, d);
+      if (deleteMatches(item, d)) {
+        matched[i]++;
+        accepted.set(d.id, d);
+      } else if (idOnlyReason(d) && conditionsHold(item, d)) heldBack.set(d.id, d);
     }
   });
-  return { accepted: [...accepted.values()], matched, unmatched: matched.flatMap((n, i) => (n === 0 && !empty.includes(i) ? [i] : [])), empty };
+  return {
+    accepted: [...accepted.values()],
+    matched,
+    unmatched: matched.flatMap((n, i) => (n === 0 && !empty.includes(i) ? [i] : [])),
+    empty,
+    heldBack: [...heldBack.values()].filter((d) => !accepted.has(d.id)),
+  };
 }
 
 /** How many suggestions rest on each value (`CALLS` 412, `TEST_FILE_NAME` 9), most first. */

@@ -172,7 +172,7 @@ A model with no default thresholds has no bands: every card is an escalate card 
 card Tier 1 is unsure of (a low top-layer probability) escalates; it is never dropped.
 
 The card hint (a new optional `tier1` field on `UndecidedCard`), kept small because a response aims
-to stay under 28 KB (`RESPONSE_BUDGET_BYTES` in `codebase-extract.ts`):
+to stay under 15 KB (`RESPONSE_BUDGET_BYTES` in `codebase-extract.ts`):
 
 ```json
 "tier1": {

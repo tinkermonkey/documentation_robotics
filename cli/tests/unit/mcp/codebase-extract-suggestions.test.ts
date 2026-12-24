@@ -118,7 +118,7 @@ async function stagedChangesets(): Promise<number> {
 describe("codebase_extract: Tier 0 suggests, the agent decides (#1492)", () => {
   it("a bootstrap stages nothing the agent did not decide: every symbol is a card with its suggestion", async () => {
     const h = harness(springProject());
-    const r = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, verbose: true }));
+    const r = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, verbose: true, detail: "full" }));
     expect(r.staged.adds).toBe(0);
     expect(r.staged.relationships).toBe(0);
     expect(await stagedChangesets()).toBe(0);
@@ -145,7 +145,7 @@ describe("codebase_extract: Tier 0 suggests, the agent decides (#1492)", () => {
 
   it("a card's label default is a low-confidence suggestion with its source, counted with the suggestions (#1581)", async () => {
     const h = harness(springProject());
-    const r = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, verbose: true }));
+    const r = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, verbose: true, detail: "full" }));
     const cards = r.undecided.items as any[];
     const defaulted = cards.filter((c) => c.suggestion?.source === "label-default");
     expect(defaulted.length).toBeGreaterThan(0);

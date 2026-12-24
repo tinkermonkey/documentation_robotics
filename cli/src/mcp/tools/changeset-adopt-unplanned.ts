@@ -19,7 +19,9 @@ import type {
   UnplannedElement,
   UnplannedRelationship
 } from "../../core/changeset-verify.js";
+import { COMPACT_ANSWER_BYTES, nextPageCall, pageWithinBytes } from "../../core/paging.js";
 import {
+  compactJson,
   jsonResult,
   reloadModel,
   runTool,
@@ -74,7 +76,15 @@ const inputSchema = {
       "false (default): preview what would be taken, stage nothing. true: stage it into the plan, which becomes the active changeset."
     ),
   limit: limitArgument(
-      "How many items the preview lists in full (default 50); counts cover all of them."
+      "How many elements the preview lists (default: as many as keep the answer within 15 KB); counts cover all of them, and more names the call for the next page."
+    ),
+  offset: z
+    .number()
+    .int()
+    .min(0)
+    .optional()
+    .describe(
+      "Skip this many elements in the preview's list: the previous answer's more names the call with the next offset. Paging only: confirm: true stages every element the filters pick, whatever page was read."
     )
 };
 
@@ -82,7 +92,8 @@ export type ChangesetAdoptUnplannedArgs = z.infer<
   z.ZodObject<typeof inputSchema>
 >;
 
-const LIST_LIMIT = 50;
+/** Room the preview keeps for its counts, deletes and next line around the page of elements, within the compact budget. */
+const PREVIEW_ENVELOPE_BYTES = 2 * 1024;
 
 function sourceFileOf(calls: TakeBuiltCall[] | undefined): string | undefined {
   const add = calls?.find((c) => c.tool === "model_add");
@@ -272,7 +283,22 @@ export async function changesetAdoptUnplannedHandler(
       report.relationships.unplanned,
       args
     );
-    const limit = Math.max(args.limit ?? LIST_LIMIT, 1);
+    // The elements come a page at a time, sized to the compact budget (#2589): the counts cover all of them, more names the next page.
+    const listed = selection.elements.map((e) => ({
+      id: e.item.id,
+      layer: e.item.layer,
+      type: e.item.type,
+      name: e.item.name,
+      ...(e.file ? { file: e.file } : {})
+    }));
+    const fixedBytes = Buffer.byteLength(compactJson({ deletes: selection.deletes, notes: defaulted?.note }), "utf-8");
+    const elementsPage = pageWithinBytes(
+      listed,
+      { limit: args.limit, offset: args.offset },
+      Math.max(COMPACT_ANSWER_BYTES - PREVIEW_ENVELOPE_BYTES - fixedBytes, 1),
+      (e) => Buffer.byteLength(compactJson(e), "utf-8") + 8
+    );
+    const nextOffset = elementsPage.page.nextOffset;
     const cut = selection.elements
       .filter((e) => looksCut(e.add.arguments.description))
       .map((e) => e.item.id);
@@ -285,15 +311,16 @@ export async function changesetAdoptUnplannedHandler(
         deletes: selection.deletes.length,
         leftOut: selection.leftOut
       },
-      elements: selection.elements.slice(0, limit).map((e) => ({
-        id: e.item.id,
-        layer: e.item.layer,
-        type: e.item.type,
-        name: e.item.name,
-        ...(e.file ? { file: e.file } : {})
-      })),
-      ...(selection.elements.length > limit
-        ? { elementsNotListed: selection.elements.length - limit }
+      elements: elementsPage.items,
+      ...(elementsPage.page.returned < listed.length
+        ? {
+            elementsPage: elementsPage.page,
+            ...(nextOffset !== undefined
+              ? {
+                  more: `${elementsPage.page.returned} of ${listed.length} elements listed (from ${elementsPage.page.offset}); next page: ${nextPageCall("changeset_adopt_unplanned", args as Record<string, unknown>, nextOffset, ["confirm"])} (a preview: it stages nothing).`
+                }
+              : {})
+          }
         : {}),
       ...(selection.deletes.length ? { deletes: selection.deletes } : {}),
       ...(cut.length

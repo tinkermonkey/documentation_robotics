@@ -62,4 +62,26 @@ describe("accepting suggested deletes (#1492)", () => {
     expect(acceptedDeletes([{ files: "src/c4.ts" }], all).accepted).toEqual([]);
     expect(acceptedDeletes([{ ids: [renamed.id] }], all).accepted.map((x) => x.id)).toEqual([renamed.id]);
   });
+
+  it("holds back the likely renames and moves an item's conditions name, so the answer can say why they were left out (#2588)", () => {
+    const renamed = { ...d("testing.testcasesketch.old-title", "symbol-missing", "tests/a.test.ts"), renamedTo: [{ file: "tests/a.test.ts", symbol: "new title", why: "near" as const }] };
+    const moved = { ...d("application.applicationfunction.moved", "symbol-missing", "src/m.ts"), movedTo: [{ cardId: "card-m", file: "src/n.ts" }] };
+    const planned = { ...d("application.applicationservice.c4", "symbol-missing", "src/c4.ts"), plannedUpdate: true as const };
+    const all = [...DELETES, renamed, moved, planned];
+    const everything = acceptedDeletes([{ all: true }], all);
+    expect(everything.accepted.map((x) => x.id)).toEqual(DELETES.map((x) => x.id));
+    expect(everything.heldBack.map((x) => x.id)).toEqual([renamed.id, moved.id, planned.id]);
+    expect(everything.unmatched).toEqual([]);
+    // Only the ones an item's conditions hold for are held back.
+    expect(acceptedDeletes([{ files: "tests/**" }], all).heldBack.map((x) => x.id)).toEqual([renamed.id]);
+    expect(acceptedDeletes([{ evidence: "file-deleted" }], all).heldBack).toEqual([]);
+    // An id takes it: then it is accepted, not held back, even when another item's conditions also name it.
+    const byId = acceptedDeletes([{ all: true }, { ids: [moved.id] }], all);
+    expect(byId.accepted.map((x) => x.id)).toContain(moved.id);
+    expect(byId.heldBack.map((x) => x.id)).toEqual([renamed.id, planned.id]);
+    // All of them likely renames: all matches none, and holds every one back.
+    const onlyRenames = acceptedDeletes([{ all: true }], [renamed, moved]);
+    expect(onlyRenames).toMatchObject({ accepted: [], matched: [0], unmatched: [0] });
+    expect(onlyRenames.heldBack).toHaveLength(2);
+  });
 });

@@ -14,7 +14,21 @@ import { writeFile } from "node:fs/promises";
 import { z } from "zod";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
-import { codebaseExtractTool, createCodebaseExtractHandler, normalizeAcceptDeletes, readShown, writeShown } from "../../../src/mcp/tools/codebase-extract.js";
+import {
+  acceptDeletesReport,
+  codebaseExtractTool,
+  createCodebaseExtractHandler,
+  listWithinBudget,
+  normalizeAcceptDeletes,
+  readShown,
+  withoutReadingNotes,
+  besideWarning,
+  writeShown,
+} from "../../../src/mcp/tools/codebase-extract.js";
+import { acceptedDeletes } from "../../../src/analyzers/suggestions.js";
+import { registeredInputSchema } from "../../../src/mcp/tool-registry.js";
+import { compactJson } from "../../../src/mcp/tools/shared.js";
+import type { CandidateDelete } from "../../../src/analyzers/extraction-plan.js";
 import { detectionFallbackNotice } from "../../../src/mcp/tools/codebase-extract-detect.js";
 import { normalizeToolArguments } from "../../../src/mcp/strict-schema.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
@@ -321,5 +335,126 @@ describe("the cards the agent was shown outlive a commit that leaves their files
     await writeShown(rootPath, "run", "head", [], false);
     await Promise.all(Array.from({ length: 12 }, (_, i) => writeShown(rootPath, "run", "head", [{ cardId: `c${i}`, file: `f${i}.ts` }], true)));
     expect((await readShown(rootPath, "run", "head")).size).toBe(12);
+  });
+});
+
+
+describe("acceptDeletes never stages nothing without saying why (#2588)", () => {
+  const plain: CandidateDelete = { id: "application.applicationfunction.gone", layer: "application", type: "applicationfunction", file: "src/gone.ts", evidence: "file-deleted", detail: "" };
+  const renamed: CandidateDelete = {
+    id: "testing.testcasesketch.old-title",
+    layer: "testing",
+    type: "testcasesketch",
+    file: "tests/a.test.ts",
+    symbol: "suite > old title",
+    evidence: "symbol-missing",
+    detail: "",
+    renamedTo: [{ file: "tests/a.test.ts", symbol: "suite > new title", why: "near" }],
+  };
+  const moved: CandidateDelete = { ...plain, id: "application.applicationfunction.moved", file: "src/m.ts", evidence: "symbol-missing", movedTo: [{ cardId: "card-m", file: "src/n.ts" }] };
+  const rerun = 'changeset: "extract-pr", since: "main"';
+
+  it("all: true over likely renames and moves names each, why, and the exact call that takes them by id", () => {
+    const items = [{ all: true as const }];
+    const report = acceptDeletesReport(items, acceptedDeletes(items, [renamed, moved]), { staged: 0, listed: 2, rerun, shown: 10 }) as any;
+    expect(report.staged).toBe(0);
+    expect(report.matchedNothing).toEqual([0]);
+    expect(report.items[0].message).toContain("likely renames or moves, which only an id takes");
+    expect(report.heldBack.count).toBe(2);
+    expect(report.heldBack.items).toEqual([
+      { id: renamed.id, why: expect.stringContaining("probably renamed"), renamedTo: "suite > new title" },
+      { id: moved.id, why: expect.stringContaining("probably moved"), movedTo: "src/n.ts" },
+    ]);
+    // The call is written out whole: the run's own arguments and the ids.
+    expect(report.heldBack.message).toContain(`call codebase_extract with ${rerun}, acceptDeletes: [{ids: ${JSON.stringify([renamed.id, moved.id])}}]`);
+    expect(report.heldBack.message).toContain("model_update");
+  });
+
+  it("names the ids it lists in the call, and points to the list for the rest", () => {
+    const many = Array.from({ length: 4 }, (_, i) => ({ ...renamed, id: `testing.testcasesketch.old-${i}` }));
+    const items = [{ all: true as const }];
+    const report = acceptDeletesReport(items, acceptedDeletes(items, many), { staged: 0, listed: 4, rerun, shown: 2 }) as any;
+    expect(report.heldBack.items).toHaveLength(2);
+    expect(report.heldBack.notListed).toBe(2);
+    expect(report.heldBack.message).toContain(`acceptDeletes: [{ids: ${JSON.stringify(["testing.testcasesketch.old-0", "testing.testcasesketch.old-1"])}}]`);
+    expect(report.heldBack.message).toContain('list: "candidateDeletes" lists the other 2');
+  });
+
+  it("an item that matched nothing says whether the run suggested any delete at all", () => {
+    const items = [{ all: true as const }];
+    const none = acceptDeletesReport(items, acceptedDeletes(items, []), { staged: 0, listed: 0, rerun, shown: 10 }) as any;
+    expect(none.items[0].message).toContain("suggests no deletes");
+    expect(none.heldBack).toBeUndefined();
+    const miss = [{ evidence: "file-renamed" }];
+    const missed = acceptDeletesReport(miss, acceptedDeletes(miss, [plain]), { staged: 0, listed: 1, rerun, shown: 10 }) as any;
+    expect(missed.items[0].message).toContain('Matched none of the 1 suggested delete(s): list: "candidateDeletes"');
+    // An item that took something has no message.
+    const took = [{ all: true as const }];
+    const staged = acceptDeletesReport(took, acceptedDeletes(took, [plain, renamed]), { staged: 1, listed: 2, rerun, shown: 10 }) as any;
+    expect(staged.items).toEqual([{ index: 0, matched: 1 }]);
+    expect(staged.heldBack.count).toBe(1);
+  });
+
+  it("refuses a shape it doesn't take, naming the shapes and the call, never reading it as accepting nothing", () => {
+    const schema = registeredInputSchema("codebase_extract", codebaseExtractTool.inputSchema);
+    for (const acceptDeletes of [{ all: false }, { all: "yes" }, true, [{ all: false }]]) {
+      const parsed = schema.safeParse({ acceptDeletes });
+      expect(parsed.success).toBe(false);
+      const message = parsed.error!.issues.map((i) => i.message).join(" ");
+      expect(message).toContain("is not one of its forms");
+      expect(message).toContain("{evidence, files, ids, all: true}");
+      expect(message).toContain("acceptDeletes: {all: true}");
+    }
+    const links = schema.safeParse({ acceptLinks: { all: false } });
+    expect(links.success).toBe(false);
+    expect(links.error!.issues.map((i) => i.message).join(" ")).toContain("acceptLinks: {all: true}");
+    // The shapes it takes still parse.
+    for (const acceptDeletes of [{ all: true }, "all", [{ ids: ["a.b.c"] }], "symbol-missing"]) expect(schema.safeParse({ acceptDeletes }).success).toBe(true);
+  });
+});
+
+describe("codebase_extract answers keep to the one 15 KB budget (#2589)", () => {
+  it("says a set of same-file neighbours once for every staged element beside it", () => {
+    const beside = ["t.a", "t.b", "t.c", "t.d", "t.e"].map((id) => ({ id }));
+    const adds = [
+      ...Array.from({ length: 6 }, (_, i) => ({ id: `new.${i}`, sameFile: beside })),
+      { id: "other.x", sameFile: [{ id: "t.z" }] },
+    ];
+    const text = besideWarning(adds);
+    expect(text.match(/t\.a/g)).toHaveLength(1);
+    expect(text).toContain("new.0, new.1, new.2, new.3, new.4 and 1 more (beside t.a, t.b, t.c and 2 more)");
+    expect(text).toContain("other.x (beside t.z)");
+  });
+
+  const BUDGET = 15 * 1024;
+
+  it("a list read holds as many items as keep the whole answer, header included, within the budget, and at least one", () => {
+    const items = Array.from({ length: 200 }, (_, i) => ({ id: `item-${i}`, text: "x".repeat(300) }));
+    const header = { note: "y".repeat(3000) };
+    const answer = (held: number) => ({ ...header, items: items.slice(0, held), returned: held });
+    const result = listWithinBudget(items, 0, 100, answer) as any;
+    expect(Buffer.byteLength(compactJson(result), "utf-8")).toBeLessThanOrEqual(BUDGET);
+    expect(result.returned).toBeGreaterThan(20);
+    expect(result.returned).toBeLessThan(100);
+    // One item over the budget still comes back alone, so reading on moves on.
+    const huge = [{ text: "z".repeat(BUDGET * 2) }, { text: "z" }];
+    expect((listWithinBudget(huge, 0, 100, (held) => ({ items: huge.slice(0, held), returned: held })) as any).returned).toBe(1);
+  });
+
+  it("an answer without its reading notes keeps the cards' own notes, its kept notes and says how to get the rest", () => {
+    const answer = {
+      message: "a message stays",
+      purposeNote: "kept",
+      storeCandidates: { total: 3, note: "a reading note", items: [] },
+      undecided: { total: 1, note: "a section note", detailNote: "cards are compact", items: [{ card: "c1", note: "the card's own note" }] },
+    };
+    const plain = withoutReadingNotes(answer) as any;
+    expect(plain.notesLeftOut).toContain('detail: "full"');
+    expect(plain.message).toBe("a message stays");
+    expect(plain.purposeNote).toBe("kept");
+    expect(plain.storeCandidates).toEqual({ total: 3, items: [] });
+    expect(plain.undecided.note).toBeUndefined();
+    expect(plain.undecided.detailNote).toBe("cards are compact");
+    expect(plain.undecided.items).toEqual([{ card: "c1", note: "the card's own note" }]);
   });
 });
