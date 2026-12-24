@@ -325,4 +325,19 @@ describe("the hint reader finds the calls an answer names (#2460)", () => {
     expect(failures[1].detail).toContain("changeset_brief");
     expect(failures[1].detail).toContain("nothing");
   });
+
+  it("lets a step that points at a tool leave out what the agent supplies, but a ready call must parse whole (#2576)", () => {
+    const pointing = hintsIn(
+      JSON.stringify({
+        nextStep: { tool: "changeset_create", then: { tool: "changeset_create", args: { name: 7 } }, also: { tool: "changeset_create", args: { nme: "x" } } },
+      })
+    );
+    expect(pointing.map((hint) => hint.pointer)).toEqual([true, true, true]);
+    expect(hintProblem(pointing[0])).toBeUndefined();
+    expect(hintProblem(pointing[1])).toContain("name");
+    expect(hintProblem(pointing[2])).toContain("nme");
+    const [ready] = hintsIn(JSON.stringify({ takeBuilt: { tool: "changeset_create", args: {} } }));
+    expect(ready.pointer).toBe(false);
+    expect(hintProblem(ready)).toContain("name");
+  });
 });

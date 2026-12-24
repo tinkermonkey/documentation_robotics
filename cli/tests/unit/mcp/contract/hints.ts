@@ -2,9 +2,11 @@
  * Every hint an answer carries is a call its tool accepts (#2460). A hint is found two ways:
  *
  * - **A call object**: any object in a JSON answer whose `tool` names a registered tool, with its
- *   arguments in `args` or `arguments` (project_status's nextStep, `then` and `also`; a ready
- *   `takeBuilt` call; a refusal's call). It is parsed whole through the schema the server registers
- *   the tool with (registeredInputSchema): a ready call has every argument it needs.
+ *   arguments in `args` or `arguments`. A ready call (a `takeBuilt` call, a refusal's call) is parsed
+ *   whole through the schema the server registers the tool with (registeredInputSchema): it has every
+ *   argument it needs. A step that only points at a tool (project_status's `nextStep`, `then` and
+ *   `also`) may leave out what the agent supplies (`changeset_create` without `name`), so it is
+ *   checked like prose: only the names and values it gives (#2576).
  * - **A call in prose**: a registered tool's name followed by `with` and `name: value` pairs
  *   (`project_status with list: "stagedChangesets", offset: 50`), in any string of the answer, or in
  *   an error's text. Prose leaves out what the agent fills in, so only what it names is checked: each
@@ -24,6 +26,8 @@ export interface Hint {
   args: Record<string, unknown>;
   /** A call read from prose: only the names and literal values it gives are checked. */
   prose: boolean;
+  /** A step that points at a tool (nextStep, then, also): checked like prose. */
+  pointer: boolean;
   /** The hint as the answer gives it (the sentence for prose), for a failure to print. */
   text: string;
 }
@@ -47,7 +51,8 @@ export function hintsIn(text: string): Hint[] {
     const o = value as Record<string, unknown>;
     if (typeof o.tool === "string" && tools.has(o.tool)) {
       const args = (isObject(o.args) ? o.args : isObject(o.arguments) ? o.arguments : {}) as Record<string, unknown>;
-      found.push({ at, tool: o.tool, args, prose: false, text: JSON.stringify({ tool: o.tool, args }).slice(0, 300) });
+      const pointer = POINTER_AT.test(at);
+      found.push({ at, tool: o.tool, args, prose: false, pointer, text: JSON.stringify({ tool: o.tool, args }).slice(0, 300) });
     }
     for (const [key, child] of Object.entries(o)) {
       // The call object's own arguments are checked as a call, not read again as prose.
@@ -58,6 +63,9 @@ export function hintsIn(text: string): Hint[] {
   walk(answer, "$");
   return found;
 }
+
+/** Where project_status puts a step that points at a tool: `nextStep`, and its `then` and `also`. */
+const POINTER_AT = /\.(nextStep|then|also)(\[\d+\])?$/;
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -86,7 +94,7 @@ export function proseCalls(text: string, at: string): Hint[] {
     }
     if (Object.keys(args).length === 0) continue;
     const start = Math.max(0, match.index! - 20);
-    found.push({ at: `${at} (prose)`, tool, args, prose: true, text: text.slice(start, match.index! + 160) });
+    found.push({ at: `${at} (prose)`, tool, args, prose: true, pointer: false, text: text.slice(start, match.index! + 160) });
   }
   return found;
 }
@@ -166,8 +174,8 @@ export function hintProblem(hint: Hint): string | undefined {
   const result = schema.safeParse(withStandIns(sent, placeholders, tool.inputSchema));
   if (result.success) return undefined;
   const issues = result.error.issues.filter((issue) => {
-    if (!hint.prose) return true;
-    // Prose leaves out what the agent fills in: a missing argument, or one a placeholder stands for, is not its fault.
+    if (!hint.prose && !hint.pointer) return true;
+    // Prose and a pointing step leave out what the agent fills in: a missing argument, or one a placeholder stands for, is not its fault.
     if (issue.code === "unrecognized_keys") return true;
     const top = issue.path[0];
     return typeof top === "string" && top in sent && !placeholders.includes(top) && sent[top] !== undefined;

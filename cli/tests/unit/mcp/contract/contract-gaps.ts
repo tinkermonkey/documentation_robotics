@@ -17,10 +17,6 @@ export const CONTRACT_GAPS: Record<string, { issue: number; why: string }> = {
   "names relationship_add": { issue: 2575, why: VERBOSE },
   "names relationship_delete": { issue: 2575, why: VERBOSE },
   "names changeset_adopt_source_references": { issue: 2575, why: VERBOSE },
-  "hints project_status": {
-    issue: 2576,
-    why: "nextStep {tool: \"changeset_create\"} carries no name, which changeset_create requires",
-  },
 };
 
 /** A failure, named so the allowlist can name it. */
