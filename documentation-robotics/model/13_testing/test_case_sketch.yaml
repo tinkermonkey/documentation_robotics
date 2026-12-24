@@ -8999,6 +8999,60 @@ testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-verify-route-shapi
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.cbm-card-graphs-shared-edge-reads-asks-again-after-a-failed-read:
+  id: 1405366a-357a-4134-9005-95304cd77659
+  path: testing.testcasesketch.cbm-card-graphs-shared-edge-reads-asks-again-after-a-failed-read
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbmCardGraph's shared edge reads > asks again after a failed read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: cbmCardGraph's shared edge reads > asks again after a failed read
+  metadata:
+    created_at: 2026-12-24T03:09:29.192Z
+    updated_at: 2026-12-24T03:09:29.192Z
+    version: 1
+testing.testcasesketch.cbm-card-graphs-shared-edge-reads-knows-the-whole-graph-reads-one-superset-answers-and-leaves-the-04229173:
+  id: 139adf6b-7c18-4da3-849c-22b35888bd07
+  path: testing.testcasesketch.cbm-card-graphs-shared-edge-reads-knows-the-whole-graph-reads-one-superset-answers-and-leaves-the-04229173
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbmCardGraph's shared edge reads > knows the whole-graph reads one superset answers, and leaves the rest
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: cbmCardGraph's shared edge reads > knows the whole-graph reads one superset answers, and leaves the rest
+  metadata:
+    created_at: 2026-12-24T03:09:29.192Z
+    updated_at: 2026-12-24T03:09:29.192Z
+    version: 1
+testing.testcasesketch.cbm-card-graphs-shared-edge-reads-reads-each-shared-edge-type-once-and-gives-every-reader-its-own-b4181e26:
+  id: 14275a06-fb02-4086-963a-c8a8b44699b1
+  path: testing.testcasesketch.cbm-card-graphs-shared-edge-reads-reads-each-shared-edge-type-once-and-gives-every-reader-its-own-b4181e26
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbmCardGraph's shared edge reads > reads each shared edge type once and gives every reader its own columns
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: cbmCardGraph's shared edge reads > reads each shared edge type once and gives every reader its own columns
+  metadata:
+    created_at: 2026-12-24T03:09:29.192Z
+    updated_at: 2026-12-24T03:09:29.192Z
+    version: 1
 testing.testcasesketch.cbm-infrastructure-mapping-1081-maps-the-infrastructure-labels-cbm-extracts:
   id: 21dfda4f-244a-4960-b6bf-0009a18caed6
   path: testing.testcasesketch.cbm-infrastructure-mapping-1081-maps-the-infrastructure-labels-cbm-extracts
@@ -19408,6 +19462,96 @@ testing.testcasesketch.codebase-extract-accepts-every-list-a-shortened-lists-hin
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-a-re-run-at-the-same-commit-is-not-incremental:
+  id: 975b5a26-f8e0-4b91-8393-91f12e93cf54
+  path: testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-a-re-run-at-the-same-commit-is-not-incremental
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: an incremental since re-run (#2565) > a re-run at the same commit is not incremental"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: "codebase_extract: an incremental since re-run (#2565) > a re-run at the same commit is not incremental"
+  metadata:
+    created_at: 2026-12-24T03:09:29.192Z
+    updated_at: 2026-12-24T03:09:29.192Z
+    version: 1
+testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-after-a-commit-reads-again-only-the-changed-file-a388d2ac:
+  id: c81e722a-b941-4e15-bfa1-66aa34ce033e
+  path: testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-after-a-commit-reads-again-only-the-changed-file-a388d2ac
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: an incremental since re-run (#2565) > after a commit, reads again only the changed file, carries the rest, and matches a whole read"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: "codebase_extract: an incremental since re-run (#2565) > after a commit, reads again only the changed file, carries the rest, and matches a whole read"
+  metadata:
+    created_at: 2026-12-24T03:09:29.192Z
+    updated_at: 2026-12-24T03:09:29.192Z
+    version: 1
+testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-carries-a-routes-card-while-the-routes-the-range-853fc28b:
+  id: 74708545-f03a-458b-a3c4-c78873f22822
+  path: testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-carries-a-routes-card-while-the-routes-the-range-853fc28b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: an incremental since re-run (#2565) > carries a route's card while the routes the range reaches stay the same, and reads the whole range when they change"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: "codebase_extract: an incremental since re-run (#2565) > carries a route's card while the routes the range reaches stay the same, and reads the whole range when they change"
+  metadata:
+    created_at: 2026-12-24T03:41:05.718Z
+    updated_at: 2026-12-24T03:41:05.718Z
+    version: 1
+testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-reads-the-whole-range-and-says-why-when-git-cant-4198eb05:
+  id: 6db74888-1e43-4f3a-972b-2b73c4c9ea9b
+  path: testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-reads-the-whole-range-and-says-why-when-git-cant-4198eb05
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: an incremental since re-run (#2565) > reads the whole range, and says why, when git can't list what the commits changed"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: "codebase_extract: an incremental since re-run (#2565) > reads the whole range, and says why, when git can't list what the commits changed"
+  metadata:
+    created_at: 2026-12-24T03:09:29.192Z
+    updated_at: 2026-12-24T03:09:29.192Z
+    version: 1
+testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-records-what-it-read-the-cards-with-for-the-next-c42dc38f:
+  id: 2a7a06af-43c6-44e6-8088-6ffc648ac5ac
+  path: testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-records-what-it-read-the-cards-with-for-the-next-c42dc38f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: an incremental since re-run (#2565) > records what it read the cards with, for the next run"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: "codebase_extract: an incremental since re-run (#2565) > records what it read the cards with, for the next run"
+  metadata:
+    created_at: 2026-12-24T03:09:29.192Z
+    updated_at: 2026-12-24T03:09:29.192Z
+    version: 1
 testing.testcasesketch.codebase-extract-bootstraps-an-empty-model-into-a-new-changeset-never-the-base-model:
   id: 0ef68a25-7d7d-4d53-a578-2eb08b878f59
   path: testing.testcasesketch.codebase-extract-bootstraps-an-empty-model-into-a-new-changeset-never-the-base-model
@@ -29055,6 +29199,24 @@ testing.testcasesketch.decide-mcp-serving-serves-in-process-when-this-binary-is-
   metadata:
     created_at: 2026-12-15T14:42:33.199Z
     updated_at: 2026-12-15T14:42:33.199Z
+    version: 1
+testing.testcasesketch.decided-by-file-files-each-decided-key-under-its-range-file-whichever-splits-it:
+  id: c832b9e4-00f8-44b8-891e-e44e63c258a4
+  path: testing.testcasesketch.decided-by-file-files-each-decided-key-under-its-range-file-whichever-splits-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: decidedByFile > files each decided key under its range file, whichever '#' splits it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: decidedByFile > files each decided key under its range file, whichever '#' splits it
+  metadata:
+    created_at: 2026-12-24T03:09:29.192Z
+    updated_at: 2026-12-24T03:09:29.192Z
     version: 1
 testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-is-a-rule-whatever-it-matched-one-that-cc4a6f49:
   id: f0862d86-5559-4303-920e-a475fa3d5ea7
@@ -45595,6 +45757,96 @@ testing.testcasesketch.in-model-only-comes-with-a-ready-model-delete-1979-uses-a
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.incremental-rerun-also-reads-again-files-uncommitted-then-or-now-and-files-with-a-decision-undone-d014fed4:
+  id: 2b9aadaf-dca1-424b-80f5-850abc944865
+  path: testing.testcasesketch.incremental-rerun-also-reads-again-files-uncommitted-then-or-now-and-files-with-a-decision-undone-d014fed4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: incrementalRerun > also reads again files uncommitted then or now, and files with a decision undone since
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: incrementalRerun > also reads again files uncommitted then or now, and files with a decision undone since
+  metadata:
+    created_at: 2026-12-24T03:09:29.192Z
+    updated_at: 2026-12-24T03:09:29.192Z
+    version: 1
+testing.testcasesketch.incremental-rerun-is-null-when-no-earlier-run-is-of-this-range-at-another-commit:
+  id: 6bf808cd-92f4-49bf-8022-496d79792daa
+  path: testing.testcasesketch.incremental-rerun-is-null-when-no-earlier-run-is-of-this-range-at-another-commit
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: incrementalRerun > is null when no earlier run is of this range at another commit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: incrementalRerun > is null when no earlier run is of this range at another commit
+  metadata:
+    created_at: 2026-12-24T03:09:29.192Z
+    updated_at: 2026-12-24T03:09:29.192Z
+    version: 1
+testing.testcasesketch.incremental-rerun-reads-again-the-files-the-commits-since-the-earlier-run-changed:
+  id: 600b6d81-515f-47a6-bb67-9fb0710da596
+  path: testing.testcasesketch.incremental-rerun-reads-again-the-files-the-commits-since-the-earlier-run-changed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: incrementalRerun > reads again the files the commits since the earlier run changed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: incrementalRerun > reads again the files the commits since the earlier run changed
+  metadata:
+    created_at: 2026-12-24T03:09:29.192Z
+    updated_at: 2026-12-24T03:09:29.192Z
+    version: 1
+testing.testcasesketch.incremental-rerun-reads-the-whole-range-saying-why-when-the-earlier-run-cant-stand-in:
+  id: 7c5b8133-7d0c-4ece-884f-53ea3e74ce88
+  path: testing.testcasesketch.incremental-rerun-reads-the-whole-range-saying-why-when-the-earlier-run-cant-stand-in
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: incrementalRerun > reads the whole range, saying why, when the earlier run can't stand in
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: incrementalRerun > reads the whole range, saying why, when the earlier run can't stand in
+  metadata:
+    created_at: 2026-12-24T03:09:29.192Z
+    updated_at: 2026-12-24T03:09:29.192Z
+    version: 1
+testing.testcasesketch.incremental-rerun-takes-the-newest-earlier-run-of-the-range:
+  id: aa86767b-5968-4aa8-98f9-900f79c39815
+  path: testing.testcasesketch.incremental-rerun-takes-the-newest-earlier-run-of-the-range
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: incrementalRerun > takes the newest earlier run of the range
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: incrementalRerun > takes the newest earlier run of the range
+  metadata:
+    created_at: 2026-12-24T03:09:29.192Z
+    updated_at: 2026-12-24T03:09:29.192Z
+    version: 1
 testing.testcasesketch.index-freshness-bug-11-asks-for-a-re-index-after-the-analyzer-is-upgraded-require-fresh-index-89d44fbd:
   id: 7bb204a5-52e0-448b-bb64-066f02368490
   path: testing.testcasesketch.index-freshness-bug-11-asks-for-a-re-index-after-the-analyzer-is-upgraded-require-fresh-index-89d44fbd
@@ -51743,6 +51995,24 @@ testing.testcasesketch.merge-model-file-1937-takes-the-later-metadata-stamp-only
   metadata:
     created_at: 2026-12-15T20:20:02.599Z
     updated_at: 2026-12-15T20:20:02.599Z
+    version: 1
+testing.testcasesketch.merge-run-lists-keeps-this-passs-items-and-the-earlier-runs-of-files-not-read-again-that-the-pass-7e28ffc2:
+  id: 06b09209-7f40-4626-973d-3d54485d5ca1
+  path: testing.testcasesketch.merge-run-lists-keeps-this-passs-items-and-the-earlier-runs-of-files-not-read-again-that-the-pass-7e28ffc2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeRunLists > keeps this pass's items, and the earlier run's of files not read again that the pass doesn't replace
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: mergeRunLists > keeps this pass's items, and the earlier run's of files not read again that the pass doesn't replace
+  metadata:
+    created_at: 2026-12-24T03:09:29.192Z
+    updated_at: 2026-12-24T03:09:29.192Z
     version: 1
 testing.testcasesketch.merge-staged-update-gives-no-data-on-a-conflict-naming-the-field:
   id: 3a50861d-a527-4c43-910e-1685012f5c7c
@@ -63236,6 +63506,24 @@ testing.testcasesketch.quotes-url-review-reads-fetchs-method-past-nested-options
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.range-coverage-with-carried-files-lists-the-earlier-runs-files-with-no-graph-nodes-that-this-run-812c19cf:
+  id: 3e471b3e-f83d-464f-ba8d-27eb37c73976
+  path: testing.testcasesketch.range-coverage-with-carried-files-lists-the-earlier-runs-files-with-no-graph-nodes-that-this-run-812c19cf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: rangeCoverage with carried files > lists the earlier run's files with no graph nodes that this run didn't read again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: rangeCoverage with carried files > lists the earlier run's files with no graph nodes that this run didn't read again
+  metadata:
+    created_at: 2026-12-24T03:41:05.718Z
+    updated_at: 2026-12-24T03:41:05.718Z
+    version: 1
 testing.testcasesketch.ranking-points-1602-counts-a-card-whose-model-call-failed-in-the-escalate-band-and-out-of-the-auc:
   id: 6bcdab84-d416-4ac6-aa49-f2b9bade4478
   path: testing.testcasesketch.ranking-points-1602-counts-a-card-whose-model-call-failed-in-the-escalate-band-and-out-of-the-auc
@@ -68114,6 +68402,24 @@ testing.testcasesketch.route-reach-keeps-every-file-an-edge-comes-from-and-the-r
     created_at: 2026-12-13T19:34:36.014Z
     updated_at: 2026-12-13T19:34:36.014Z
     version: 1
+testing.testcasesketch.route-reach-lists-the-routes-with-no-file-of-their-own-that-the-ranges-files-reach:
+  id: 82786070-ed12-455e-884d-8892d23399af
+  path: testing.testcasesketch.route-reach-lists-the-routes-with-no-file-of-their-own-that-the-ranges-files-reach
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: routeReach > lists the routes with no file of their own that the range's files reach
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: routeReach > lists the routes with no file of their own that the range's files reach
+  metadata:
+    created_at: 2026-12-24T03:41:05.719Z
+    updated_at: 2026-12-24T03:41:05.719Z
+    version: 1
 testing.testcasesketch.route-reach-says-when-every-edge-is-from-a-test-file-and-lists-only-the-first-ones:
   id: a82403e7-dc9f-4125-be30-43dc8d72e595
   path: testing.testcasesketch.route-reach-says-when-every-edge-is-from-a-test-file-and-lists-only-the-first-ones
@@ -68131,6 +68437,24 @@ testing.testcasesketch.route-reach-says-when-every-edge-is-from-a-test-file-and-
   metadata:
     created_at: 2026-12-13T19:34:36.014Z
     updated_at: 2026-12-13T19:34:36.014Z
+    version: 1
+testing.testcasesketch.route-reach-says-why-when-the-routes-cant-be-asked-or-read:
+  id: 13b87efc-1ba9-47a7-92b9-32151944d6d1
+  path: testing.testcasesketch.route-reach-says-why-when-the-routes-cant-be-asked-or-read
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: routeReach > says why when the routes can't be asked or read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: routeReach > says why when the routes can't be asked or read
+  metadata:
+    created_at: 2026-12-24T03:41:05.719Z
+    updated_at: 2026-12-24T03:41:05.719Z
     version: 1
 testing.testcasesketch.routes-2159-2274-answers-a-key-the-model-names-from-a-route-the-graph-has-the-other-direction-2274:
   id: b5c35695-e7fc-4870-ae22-f2f184009041
@@ -69585,6 +69909,42 @@ testing.testcasesketch.score-of-scores-layer-and-type-end-to-end-and-none-as-no-
   metadata:
     created_at: 2026-12-13T15:25:26.912Z
     updated_at: 2026-12-13T15:25:26.912Z
+    version: 1
+testing.testcasesketch.search-label-searches-file-by-file-when-a-run-reads-a-few-exact-files-keeping-exact-matches:
+  id: bce2e761-7912-4775-af16-33e5cd4dce69
+  path: testing.testcasesketch.search-label-searches-file-by-file-when-a-run-reads-a-few-exact-files-keeping-exact-matches
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: searchLabel > searches file by file when a run reads a few exact files, keeping exact matches
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: searchLabel > searches file by file when a run reads a few exact files, keeping exact matches
+  metadata:
+    created_at: 2026-12-24T03:09:29.193Z
+    updated_at: 2026-12-24T03:09:29.193Z
+    version: 1
+testing.testcasesketch.search-label-searches-the-project-for-routes-for-many-files-and-for-a-glob:
+  id: b39b2546-3014-4405-9579-730b44128e04
+  path: testing.testcasesketch.search-label-searches-the-project-for-routes-for-many-files-and-for-a-glob
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: searchLabel > searches the project for Routes, for many files, and for a glob
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: searchLabel > searches the project for Routes, for many files, and for a glob
+  metadata:
+    created_at: 2026-12-24T03:09:29.193Z
+    updated_at: 2026-12-24T03:09:29.193Z
     version: 1
 testing.testcasesketch.select-viewers-to-stop-refuses-to-guess-outside-a-project:
   id: 9466f40c-ebba-498b-8557-6d34301e9a15

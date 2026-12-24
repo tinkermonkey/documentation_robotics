@@ -13,7 +13,7 @@ import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { CbmToolError, CbmTools } from "../../../src/analyzers/cbm-responses.js";
-import { cbmCardGraph } from "../../../src/analyzers/cards/graph.js";
+import { cbmCardGraph, sharedEdgeRead } from "../../../src/analyzers/cards/graph.js";
 import { collectExtraction, extractionConfigFrom, type ExtractionGraph } from "../../../src/analyzers/cards/extract.js";
 import { buildDocIndex, collectDecisionCandidates, collectDecisionRecords, docsFor } from "../../../src/analyzers/cards/docs.js";
 import type { CardGraph } from "../../../src/analyzers/cards/types.js";
@@ -61,6 +61,34 @@ function replayGraph(): CardGraph {
       const key = `${tool} ${JSON.stringify(args ?? {})}`;
       // The candidate-document query was added after the recording: the fixture's records are all ADR nodes.
       if (tool === "query_graph" && !byCall.has(key) && String((args as { query?: string })?.query).includes("RETURN s.file_path, s.name")) return { columns: ["s.file_path", "s.name"], rows: [] };
+      // One read of an edge type now answers every reader of it (#2565): the recording has each
+      // reader's columns, so answer it from the type's recorded six-column read, the extra columns
+      // empty (no reader of this fixture's extraction takes them).
+      const query = String((args as { query?: string })?.query ?? "");
+      const shared = tool === "query_graph" && !byCall.has(key) ? sharedEdgeRead(query) : null;
+      if (shared) {
+        const base = `MATCH (a)-[r:${shared.type}]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name`;
+        const recorded = byCall.get(`${tool} ${JSON.stringify({ ...(args as object), query: base })}`) as { rows: unknown[][] } | undefined;
+        if (recorded) {
+          const response = structuredClone(recorded) as { columns: string[]; rows: unknown[][] };
+          response.columns = shared.columns;
+          response.rows = response.rows.map((row) => [...row, ...Array(shared.columns.length - row.length).fill("")]);
+          return response;
+        }
+      }
+      // A run of a few files searches each label file by file (#2565): answer from the recorded
+      // project-wide search, kept to that file.
+      const scoped = args as { file_pattern?: string } | undefined;
+      if (tool === "search_graph" && !byCall.has(key) && scoped?.file_pattern) {
+        const { file_pattern: file, ...wide } = scoped;
+        const recorded = byCall.get(`${tool} ${JSON.stringify(wide)}`) as { groups?: Array<{ file: string; rows: unknown[] }> } | undefined;
+        if (recorded?.groups) {
+          const response = structuredClone(recorded) as { groups: Array<{ file: string; rows: unknown[] }>; total: number; returned: number; count: number };
+          response.groups = response.groups.filter((g) => g.file === file);
+          response.total = response.returned = response.count = response.groups.reduce((n, g) => n + g.rows.length, 0);
+          return response;
+        }
+      }
       if (!byCall.has(key)) throw new Error(`not recorded: ${key}`);
       return structuredClone(byCall.get(key));
     },

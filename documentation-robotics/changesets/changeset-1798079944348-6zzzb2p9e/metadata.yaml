@@ -1,0 +1,10 @@
+id: changeset-1798079944348-6zzzb2p9e
+name: 2565-incremental-since-rerun
+description: "#2565: a since re-run after a small commit re-reads only the files the commits since the last run changed, and carries that run's cards for the others; extraction reads each edge type once and searches a small file set file by file; a stale-index preview names the fast call."
+created: 2026-12-24T02:39:04.417Z
+modified: 2026-12-24T03:16:20.231Z
+status: committed
+baseSnapshot: v2:sha256:80bb4c1eeda6cc0274cf05a6259b4accd60ced355baeb1a1c90672191381aab5
+origin:
+  kind: plan
+purpose: plan

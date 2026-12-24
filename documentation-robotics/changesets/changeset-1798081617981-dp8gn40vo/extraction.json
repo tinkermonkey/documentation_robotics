@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798081617981-dp8gn40vo",
+  "changesetName": "extract-05a7803..02e113c",
+  "gitHead": "02e113ca664f38fa8eca99a71006d852fbdf7139",
+  "since": "origin/main",
+  "base": "05a780353b937b9aab9b71f2805ffbc00669c40a",
+  "layers": null,
+  "writtenAt": "2026-12-24T03:08:51.620Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.incremental-rerun",
+      "file": "cli/src/mcp/tools/codebase-extract-incremental.ts",
+      "symbol": "incrementalRerun",
+      "name": "Incremental Rerun",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-card-graphs-shared-edge-reads-asks-again-after-a-failed-read",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "cbmCardGraph's shared edge reads > asks again after a failed read",
+      "name": "cbmCardGraph's shared edge reads > asks again after a failed read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-card-graphs-shared-edge-reads-knows-the-whole-graph-reads-one-superset-answers-and-leaves-the-04229173",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "cbmCardGraph's shared edge reads > knows the whole-graph reads one superset answers, and leaves the rest",
+      "name": "cbmCardGraph's shared edge reads > knows the whole-graph reads one superset answers, and leaves the rest",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-card-graphs-shared-edge-reads-reads-each-shared-edge-type-once-and-gives-every-reader-its-own-b4181e26",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "cbmCardGraph's shared edge reads > reads each shared edge type once and gives every reader its own columns",
+      "name": "cbmCardGraph's shared edge reads > reads each shared edge type once and gives every reader its own columns",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-a-re-run-at-the-same-commit-is-not-incremental",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "codebase_extract: an incremental since re-run (#2565) > a re-run at the same commit is not incremental",
+      "name": "codebase_extract: an incremental since re-run (#2565) > a re-run at the same commit is not incremental",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-after-a-commit-reads-again-only-the-changed-file-a388d2ac",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "codebase_extract: an incremental since re-run (#2565) > after a commit, reads again only the changed file, carries the rest, and matches a whole read",
+      "name": "codebase_extract: an incremental since re-run (#2565) > after a commit, reads again only the changed file, carries the rest, and matches a whole read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-reads-the-whole-range-and-says-why-when-git-cant-4198eb05",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "codebase_extract: an incremental since re-run (#2565) > reads the whole range, and says why, when git can't list what the commits changed",
+      "name": "codebase_extract: an incremental since re-run (#2565) > reads the whole range, and says why, when git can't list what the commits changed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-records-what-it-read-the-cards-with-for-the-next-c42dc38f",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "codebase_extract: an incremental since re-run (#2565) > records what it read the cards with, for the next run",
+      "name": "codebase_extract: an incremental since re-run (#2565) > records what it read the cards with, for the next run",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.decided-by-file-files-each-decided-key-under-its-range-file-whichever-splits-it",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "decidedByFile > files each decided key under its range file, whichever '#' splits it",
+      "name": "decidedByFile > files each decided key under its range file, whichever '#' splits it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.incremental-rerun-also-reads-again-files-uncommitted-then-or-now-and-files-with-a-decision-undone-d014fed4",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "incrementalRerun > also reads again files uncommitted then or now, and files with a decision undone since",
+      "name": "incrementalRerun > also reads again files uncommitted then or now, and files with a decision undone since",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.incremental-rerun-is-null-when-no-earlier-run-is-of-this-range-at-another-commit",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "incrementalRerun > is null when no earlier run is of this range at another commit",
+      "name": "incrementalRerun > is null when no earlier run is of this range at another commit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.incremental-rerun-reads-again-the-files-the-commits-since-the-earlier-run-changed",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "incrementalRerun > reads again the files the commits since the earlier run changed",
+      "name": "incrementalRerun > reads again the files the commits since the earlier run changed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.incremental-rerun-reads-the-whole-range-saying-why-when-the-earlier-run-cant-stand-in",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "incrementalRerun > reads the whole range, saying why, when the earlier run can't stand in",
+      "name": "incrementalRerun > reads the whole range, saying why, when the earlier run can't stand in",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.incremental-rerun-takes-the-newest-earlier-run-of-the-range",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "incrementalRerun > takes the newest earlier run of the range",
+      "name": "incrementalRerun > takes the newest earlier run of the range",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-run-lists-keeps-this-passs-items-and-the-earlier-runs-of-files-not-read-again-that-the-pass-7e28ffc2",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "mergeRunLists > keeps this pass's items, and the earlier run's of files not read again that the pass doesn't replace",
+      "name": "mergeRunLists > keeps this pass's items, and the earlier run's of files not read again that the pass doesn't replace",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.search-label-searches-file-by-file-when-a-run-reads-a-few-exact-files-keeping-exact-matches",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "searchLabel > searches file by file when a run reads a few exact files, keeping exact matches",
+      "name": "searchLabel > searches file by file when a run reads a few exact files, keeping exact matches",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.search-label-searches-the-project-for-routes-for-many-files-and-for-a-glob",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "searchLabel > searches the project for Routes, for many files, and for a glob",
+      "name": "searchLabel > searches the project for Routes, for many files, and for a glob",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

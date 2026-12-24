@@ -1,0 +1,208 @@
+/**
+ * An incremental since re-run (#2565): after a small commit, a since run re-reads only the files the
+ * commits since an earlier run of the same range changed, and carries that run's cards for every
+ * other file. The earlier run's record says what it read; this module says whether it can stand in
+ * for the files it doesn't re-read, and which files must be read again.
+ *
+ * Correctness first: a card of a file the commits changed is never carried (it is read fresh), and
+ * anything that could change a card of an unchanged file (the base model, the analyzer, the project's
+ * rules, Tier 1, a decision undone since) either re-reads that file or makes the run a whole read.
+ */
+import { spawnSync } from "node:child_process";
+
+/** What an incremental run needs of an earlier run's record (codebase-extract.ts StoredCards). */
+export interface PriorRun {
+  changesetName: string;
+  gitHead: string;
+  since: string | null;
+  base?: string;
+  layers: string[] | null;
+  baseModified?: string;
+  createdAt: string;
+  uncommitted?: Record<string, string | null>;
+  cards: Array<{ cardId: string; file: string | null; symbol: string; label?: string }>;
+  /** What the run read the cards with, so a later run knows whether its cards still stand (#2565). */
+  basis?: IncrementalBasis;
+}
+
+/** What a run's cards depend on beyond its files' code: recorded with the run, compared by a later one. */
+export interface IncrementalBasis {
+  /** The analyzer and its version that indexed the code the run read. */
+  analyzer: string;
+  /** The project's rules, Tier 1's state and the run's own switches that shape every card. */
+  readWith: string;
+  /** Per file of the range, the symbols decided when the run read it (an element names it, or a recorded decision): one undone since makes its card come back. */
+  decided: Record<string, string[]>;
+  /** The routes with no file of their own that the range's files reached ({@link routeReach}); absent when they couldn't be read. */
+  routes?: string[];
+  /** Range files the run read and the code graph had no nodes in (notRead.noGraphNodes): carried for the files a later run doesn't read again. */
+  noGraphFiles?: string[];
+}
+
+/** The files an incremental run reads again, and the run it carries the other cards from. */
+export interface IncrementalPlan {
+  prior: PriorRun;
+  /** Every file to read again, sorted: the commits' changes, uncommitted files then and now, and files with a decision undone since. */
+  files: string[];
+  /** Why each kind of file is read again, with counts. */
+  why: { changedByCommits: number; uncommitted: number; decisionsUndone: number };
+}
+
+/** An earlier run of the range that could not stand in, and why: the run reads the whole range. */
+export interface WholeRead {
+  prior: PriorRun;
+  reason: string;
+}
+
+/** Glob characters: a file named with them can't be told apart from a pattern by the narrowing, so it is read whole. */
+const GLOB = /[*?[\]{}]/;
+
+/** Whether `ancestor` is an ancestor of (or is) `commit` in the repository at `dir`. */
+export function isAncestorCommit(dir: string, ancestor: string, commit: string): boolean {
+  try {
+    return spawnSync("git", ["merge-base", "--is-ancestor", ancestor, commit], { cwd: dir, stdio: "pipe", timeout: 10_000 }).status === 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * What an incremental run re-reads, or why it can't be one (#2565). `candidates` are the earlier runs'
+ * records (the same changeset's, the waiting cards, the active extraction's, the last run's), newest
+ * wins among those of the same range. Null when none is of this range at another commit: there is
+ * nothing to carry, and the run reads the whole range as it always has.
+ */
+export function incrementalRerun(input: {
+  candidates: Array<PriorRun | null | undefined>;
+  head: string;
+  /** The merge base of this run's since and HEAD. */
+  base: string;
+  layers: string[] | null;
+  baseModified?: string;
+  basis: Pick<IncrementalBasis, "analyzer" | "readWith">;
+  /** The routes with no file of their own the range's files reach now ({@link routeReach}). */
+  routes: { reach: string[] } | { error: string };
+  /** Whether a symbol key (decisionKey) is decided now. */
+  decidedNow: (key: string) => boolean;
+  /** Source files with uncommitted changes now (read or edited since the index). */
+  uncommittedNow: string[];
+  /** The files two commits differ in (relative to the codebase root), or undefined when git can't say. */
+  changedBetween: (from: string, to: string) => string[] | undefined;
+  isAncestor: (ancestor: string, commit: string) => boolean;
+}): IncrementalPlan | WholeRead | null {
+  const sameLayers = (a: string[] | null) => JSON.stringify([...(a ?? [])].sort()) === JSON.stringify([...(input.layers ?? [])].sort());
+  const ofRange = input.candidates
+    .filter((c): c is PriorRun => !!c && !!c.since && c.base === input.base && c.gitHead !== input.head && sameLayers(c.layers))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const prior = ofRange[0];
+  if (!prior) return null;
+  const whole = (reason: string): WholeRead => ({ prior, reason });
+  if (!prior.basis) return whole("the earlier run's record doesn't say what it read the cards with (it predates incremental re-runs, or read only part of the range)");
+  if (prior.basis.analyzer !== input.basis.analyzer) return whole(`the code was indexed by ${input.basis.analyzer}, and the earlier run read ${prior.basis.analyzer}`);
+  if (prior.basis.readWith !== input.basis.readWith) return whole("the project's rules, Tier 1 or the run's switches changed since the earlier run");
+  if ((prior.baseModified ?? "") !== (input.baseModified ?? "")) return whole("the base model changed since the earlier run (a changeset landed)");
+  if (!input.isAncestor(prior.gitHead, input.head)) return whole(`the earlier run's commit ${prior.gitHead.slice(0, 7)} is not an ancestor of HEAD (history was rewritten)`);
+  if (prior.cards.some((c) => !c.file)) return whole("the earlier run has a card with no file, which can't be carried by file");
+  // A route with no file of its own takes its handler's file, so the file that defines it can change while its card's file
+  // doesn't: its cards are carried only while the routes the range reaches are the ones the earlier run saw.
+  if ("error" in input.routes) return whole(`${input.routes.error}, and a route's card takes its handler's file, so it can't be carried by file`);
+  if (!prior.basis.routes) return whole("the earlier run couldn't read which routes the range's files reach");
+  if (JSON.stringify(prior.basis.routes) !== JSON.stringify(input.routes.reach)) {
+    return whole("the routes with no file of their own that the range's files reach changed since the earlier run, and such a route's card takes its handler's file, so it can't be carried by file");
+  }
+  const changed = input.changedBetween(prior.gitHead, input.head);
+  if (!changed) return whole(`git couldn't list the files changed since ${prior.gitHead.slice(0, 7)}`);
+  const files = new Set(changed);
+  const uncommitted = new Set([...Object.keys(prior.uncommitted ?? {}), ...input.uncommittedNow].filter((f) => !files.has(f)));
+  for (const f of uncommitted) files.add(f);
+  let decisionsUndone = 0;
+  for (const [file, keys] of Object.entries(prior.basis.decided)) {
+    if (files.has(file) || keys.every((k) => input.decidedNow(k))) continue;
+    files.add(file);
+    decisionsUndone++;
+  }
+  if ([...files].some((f) => GLOB.test(f))) return whole("a file to read again has glob characters in its name");
+  return { prior, files: [...files].sort(), why: { changedByCommits: changed.length, uncommitted: uncommitted.size, decisionsUndone } };
+}
+
+/** The query for every edge into a route: the file it comes from, the route's own file ("" or null when it has none), and the route. */
+export const ROUTE_EDGE_FILES = "MATCH (a)-[r]->(x:Route) RETURN a.file_path, x.file_path, x.qualified_name";
+
+/**
+ * Which routes with no file of their own the range's files reach, as `route <- file` lines, sorted (#2565), or why they
+ * couldn't be read. Such a route is built when a file of the range reaches it, and its card takes its handler's file, not
+ * the file that defines it: a run records these lines, and a later run carries its cards only while they are the same.
+ * `readRouteEdges` gives {@link ROUTE_EDGE_FILES}'s rows, or is undefined when the analyzer can't be asked.
+ */
+export async function routeReach(rangeFiles: Iterable<string>, readRouteEdges: (() => Promise<unknown[][]>) | undefined): Promise<{ reach: string[] } | { error: string }> {
+  if (!readRouteEdges) return { error: "the analyzer can't be asked which routes the range's files reach" };
+  let rows: unknown[][];
+  try {
+    rows = await readRouteEdges();
+  } catch (error) {
+    return { error: `the routes the range's files reach couldn't be read (${error instanceof Error ? error.message : String(error)})` };
+  }
+  const range = new Set(rangeFiles);
+  const reach = new Set<string>();
+  for (const [from, own, route] of rows) {
+    if (typeof from === "string" && range.has(from) && !own && typeof route === "string") reach.add(`${route} <- ${from}`);
+  }
+  return { reach: [...reach].sort() };
+}
+
+/** The decided symbols of each range file, as a run records them for the next one (IncrementalBasis.decided). */
+export function decidedByFile(rangeFiles: Iterable<string>, decidedKeys: Iterable<string>): Record<string, string[]> {
+  const inRange = new Set(rangeFiles);
+  const out: Record<string, string[]> = {};
+  for (const key of decidedKeys) {
+    // The key is `file#symbol`; either may hold a '#', so the file is the prefix that is a range file.
+    for (let i = key.indexOf("#"); i >= 0; i = key.indexOf("#", i + 1)) {
+      const file = key.slice(0, i);
+      if (!inRange.has(file)) continue;
+      (out[file] ??= []).push(key);
+      break;
+    }
+  }
+  for (const keys of Object.values(out)) keys.sort();
+  return out;
+}
+
+/** The fields that say which item of a run's list an item is, so this pass's item replaces the earlier run's. */
+const IDENTITY_FIELDS = ["id", "key", "cardId", "callee", "source", "predicate", "target", "edge", "file", "symbol", "folder", "path"];
+/** The fields that place a list item in a file. */
+const FILE_FIELDS = ["file", "callerFile", "calleeFile", "sourceFile", "targetFile"];
+
+/** Whether a list item names a file this pass read again. */
+function touches(item: unknown, reread: ReadonlySet<string>): boolean {
+  if (!item || typeof item !== "object") return false;
+  const o = item as Record<string, unknown>;
+  if (FILE_FIELDS.some((f) => typeof o[f] === "string" && reread.has(o[f] as string))) return true;
+  return Array.isArray(o.files) && o.files.some((f) => typeof f === "string" && reread.has(f));
+}
+
+/** An item's identity: its identifying fields when it has any, else the whole item. */
+function identity(item: unknown): string {
+  if (!item || typeof item !== "object") return JSON.stringify(item);
+  const o = item as Record<string, unknown>;
+  const fields = IDENTITY_FIELDS.filter((f) => o[f] !== undefined);
+  return JSON.stringify(fields.length ? fields.map((f) => [f, o[f]]) : o);
+}
+
+/**
+ * An incremental re-run's lists (#2565): this pass's items, and the earlier run's items it didn't read again. An earlier
+ * item is dropped when it names a file this pass read again, or is the same item as one of this pass's (this pass's wins).
+ */
+export function mergeRunLists(
+  carried: Record<string, unknown[]> | undefined,
+  pass: Record<string, unknown[]>,
+  reread: ReadonlySet<string>
+): Record<string, unknown[]> {
+  const out: Record<string, unknown[]> = {};
+  for (const key of new Set([...Object.keys(carried ?? {}), ...Object.keys(pass)])) {
+    const now = pass[key] ?? [];
+    const seen = new Set(now.map(identity));
+    const kept = (carried?.[key] ?? []).filter((i) => !touches(i, reread) && !seen.has(identity(i)));
+    out[key] = [...now, ...kept];
+  }
+  return out;
+}

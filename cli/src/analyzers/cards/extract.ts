@@ -14,7 +14,7 @@ import { bareCallee, type CallEvidence, type CallGate } from "../call-evidence.j
 import type { Tier0Outcome, Tier0Rule } from "../tier0-rules.js";
 import type { AnalyzerEdgeMapping, AnalyzerNodeMapping } from "../types.js";
 import { parseRouteName } from "../../core/code-matcher.js";
-import { CARD_FIELDS, CardBuilder, VENDOR_EXCLUDE, cardId, isCandidate, withStoredNames } from "./build.js";
+import { CARD_FIELDS, CardBuilder, INFRA_LABELS, VENDOR_EXCLUDE, cardId, isCandidate, withStoredNames } from "./build.js";
 import {
   ArchitectureRequest,
   CLUSTER_NOTE,
@@ -456,6 +456,29 @@ function readUnder(root: string, file: string): string | null {
  * Read a project for extraction. Cards and Tier 0 are those of `dr analyzer classify
  * --tier0-only`; a label the node mapping decides outright (Route) is decided when no rule matches.
  */
+/** At most this many files are searched file by file (#2565); a larger scope searches the project once. */
+export const FILE_BY_FILE_SEARCH = 25;
+
+/**
+ * Every node of a label an extraction reads (#2565). With a small file scope (a narrowed or incremental re-run),
+ * a label whose cards need a file of their own is searched file by file, which is much faster on a large project
+ * than reading every symbol of the label: the search matches a path as a substring, so only exact paths are kept.
+ * A Route (which may take its handler's file), an infrastructure or EnvVar node (which may have none), or a path
+ * with glob characters is read across the project, as without a scope.
+ */
+export async function searchLabel(graph: CardGraph, label: string, files: ReadonlySet<string> | undefined): Promise<GraphNode[]> {
+  const fields = CARD_FIELDS[label] ?? [];
+  const fileless = label === "Route" || label === "EnvVar" || INFRA_LABELS.has(label);
+  if (!files || fileless || files.size > FILE_BY_FILE_SEARCH || [...files].some((f) => !f || /[*?[\]{}]/.test(f))) {
+    return graph.search(label, undefined, fields);
+  }
+  const nodes: GraphNode[] = [];
+  for (const file of [...files].sort()) {
+    for (const node of await graph.search(label, file, fields)) if (node.file_path === file) nodes.push(node);
+  }
+  return nodes;
+}
+
 export async function collectExtraction(
   graph: CardGraph,
   config: ExtractionConfig,
@@ -487,7 +510,7 @@ export async function collectExtraction(
   const seen = new Set<string>();
   for (const label of labels) {
     checkDeadline(`reading the ${label} symbols`);
-    for (const node of await withStoredNames(graph, label, await graph.search(label, undefined, CARD_FIELDS[label] ?? []))) {
+    for (const node of await withStoredNames(graph, label, await searchLabel(graph, label, options.files))) {
       if (label === "Route") {
         for (const s of symbolSpellings(node.qualified_name, node.name, graph.project)) routes.add(s);
         routeNodes.push(node);
