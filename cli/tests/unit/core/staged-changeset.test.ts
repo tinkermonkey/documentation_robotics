@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from "bun:test";
+import { describe, it, expect } from "bun:test";
 import { Changeset } from "../../../src/core/changeset.js";
 import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
 import { BaseSnapshotManager } from "../../../src/core/base-snapshot-manager.js";
@@ -9,8 +9,6 @@ import { Element } from "../../../src/core/element.js";
 import { rm, mkdtemp } from "fs/promises";
 import { tmpdir } from "os";
 import { join } from "path";
-
-let TEST_DIR: string;
 
 describe("Staged Changeset Data Model", () => {
   describe("Changeset with extended fields", () => {
@@ -147,106 +145,111 @@ describe("Staged Changeset Data Model", () => {
 });
 
 describe("BaseSnapshotManager", () => {
-  let testModel: Model;
-
-  beforeAll(async () => {
-    // Create test directory
-    TEST_DIR = await mkdtemp(join(tmpdir(), "dr-snapshot-test-"));
-
-    // Create a test model
-    const manifest = new Manifest({
-      name: "Test Model",
-      version: "1.0.0",
-      created: new Date().toISOString(),
-      modified: new Date().toISOString(),
-    });
-
-    testModel = new Model(TEST_DIR, manifest);
-
-    // Add some test layers
-    const apiLayer = new Layer("api");
-    apiLayer.addElement(
-      new Element({
-        id: "api-endpoint-test",
-        type: "endpoint",
-        name: "Test Endpoint",
-        attributes: { method: "GET", path: "/test" },
-      })
-    );
-    testModel.layers.set("api", apiLayer);
-
-    const appLayer = new Layer("application");
-    appLayer.addElement(
-      new Element({
-        id: "app-component-test",
-        type: "component",
-        name: "Test Component",
-        attributes: {},
-      })
-    );
-    testModel.layers.set("application", appLayer);
-  });
-
-  afterAll(async () => {
+  // Each test builds its own model in its own directory. The unit block runs with `bun test --concurrent`,
+  // so tests of one file interleave at their awaits: a model shared by the describe was changed by the
+  // drift test while the others snapshotted it, and the other describe's tests used the directory this
+  // one's afterAll removed (#2582).
+  const withTestModel = async (testFn: (testModel: Model) => Promise<void>) => {
+    const testDir = await mkdtemp(join(tmpdir(), "dr-snapshot-test-"));
     try {
-      await rm(TEST_DIR, { recursive: true });
-    } catch {
-      // Ignore
+      const manifest = new Manifest({
+        name: "Test Model",
+        version: "1.0.0",
+        created: new Date().toISOString(),
+        modified: new Date().toISOString(),
+      });
+
+      const testModel = new Model(testDir, manifest);
+
+      // Add some test layers
+      const apiLayer = new Layer("api");
+      apiLayer.addElement(
+        new Element({
+          id: "api-endpoint-test",
+          type: "endpoint",
+          name: "Test Endpoint",
+          attributes: { method: "GET", path: "/test" },
+        })
+      );
+      testModel.layers.set("api", apiLayer);
+
+      const appLayer = new Layer("application");
+      appLayer.addElement(
+        new Element({
+          id: "app-component-test",
+          type: "component",
+          name: "Test Component",
+          attributes: {},
+        })
+      );
+      testModel.layers.set("application", appLayer);
+
+      await testFn(testModel);
+    } finally {
+      await rm(testDir, { recursive: true, force: true });
     }
-  });
+  };
 
   it("should capture snapshot hash", async () => {
-    const manager = new BaseSnapshotManager();
-    const snapshot = await manager.captureSnapshot(testModel);
+    await withTestModel(async (testModel) => {
+      const manager = new BaseSnapshotManager();
+      const snapshot = await manager.captureSnapshot(testModel);
 
-    // The content snapshot carries its version prefix (#1169); the full snapshot is the earlier format.
-    expect(snapshot).toMatch(/^v2:sha256:[a-f0-9]{64}$/);
-    expect(await manager.captureFullSnapshot(testModel)).toMatch(/^sha256:[a-f0-9]{64}$/);
-    expect(await manager.captureSnapshotLike(testModel, "sha256:abc")).toMatch(/^sha256:[a-f0-9]{64}$/);
-    expect(await manager.captureSnapshotLike(testModel, snapshot)).toBe(snapshot);
+      // The content snapshot carries its version prefix (#1169); the full snapshot is the earlier format.
+      expect(snapshot).toMatch(/^v2:sha256:[a-f0-9]{64}$/);
+      expect(await manager.captureFullSnapshot(testModel)).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(await manager.captureSnapshotLike(testModel, "sha256:abc")).toMatch(/^sha256:[a-f0-9]{64}$/);
+      expect(await manager.captureSnapshotLike(testModel, snapshot)).toBe(snapshot);
+    });
   });
 
   it("should produce consistent snapshot hash", async () => {
-    const manager = new BaseSnapshotManager();
-    const snapshot1 = await manager.captureSnapshot(testModel);
-    const snapshot2 = await manager.captureSnapshot(testModel);
+    await withTestModel(async (testModel) => {
+      const manager = new BaseSnapshotManager();
+      const snapshot1 = await manager.captureSnapshot(testModel);
+      const snapshot2 = await manager.captureSnapshot(testModel);
 
-    expect(snapshot1).toBe(snapshot2);
+      expect(snapshot1).toBe(snapshot2);
+    });
   });
 
   it("should detect no drift for identical models", async () => {
-    const manager = new BaseSnapshotManager();
-    const snapshot = await manager.captureSnapshot(testModel);
+    await withTestModel(async (testModel) => {
+      const manager = new BaseSnapshotManager();
+      const snapshot = await manager.captureSnapshot(testModel);
 
-    const report = await manager.detectDrift(snapshot, testModel);
+      const report = await manager.detectDrift(snapshot, testModel);
 
-    expect(report.hasDrift).toBe(false);
-    expect(report.baseSnapshotHash).toBe(snapshot);
-    expect(report.currentModelHash).toBe(snapshot);
+      expect(report.hasDrift).toBe(false);
+      expect(report.baseSnapshotHash).toBe(snapshot);
+      expect(report.currentModelHash).toBe(snapshot);
+    });
   });
 
   it("should detect drift after model changes", async () => {
-    const manager = new BaseSnapshotManager();
-    const originalSnapshot = await manager.captureSnapshot(testModel);
+    await withTestModel(async (testModel) => {
+      const manager = new BaseSnapshotManager();
+      const originalSnapshot = await manager.captureSnapshot(testModel);
 
-    // Modify model by adding new element
-    const apiLayer = testModel.layers.get("api");
-    if (apiLayer) {
-      apiLayer.addElement(
-        new Element({
-          id: "api-endpoint-new",
-          type: "endpoint",
-          name: "New Endpoint",
-          attributes: { method: "POST", path: "/new" },
-        })
-      );
-    }
+      // Modify model by adding new element
+      const apiLayer = testModel.layers.get("api");
+      if (apiLayer) {
+        apiLayer.addElement(
+          new Element({
+            id: "api-endpoint-new",
+            type: "endpoint",
+            name: "New Endpoint",
+            attributes: { method: "POST", path: "/new" },
+          })
+        );
+      }
 
-    const report = await manager.detectDrift(originalSnapshot, testModel);
+      const report = await manager.detectDrift(originalSnapshot, testModel);
 
-    expect(report.hasDrift).toBe(true);
-    expect(report.baseSnapshotHash).toBe(originalSnapshot);
-    expect(report.currentModelHash).not.toBe(originalSnapshot);
+      expect(report.hasDrift).toBe(true);
+      expect(report.baseSnapshotHash).toBe(originalSnapshot);
+      expect(report.currentModelHash).not.toBe(originalSnapshot);
+    });
   });
 
   it("should compare snapshots", async () => {
@@ -435,34 +438,42 @@ describe("StagedChangesetStorage", () => {
 
   describe("ID sanitization edge cases", () => {
     it("should handle IDs starting with numbers", async () => {
-      const storage = new StagedChangesetStorage(TEST_DIR);
-      const changeset = await storage.create("123-test", "test", undefined, "snapshot");
-      expect(changeset.id).toBeDefined();
-      // Verify the ID starts with a number (not prefixed or removed)
-      expect(changeset.id).toMatch(/^123/);
+      await withTestDir(async (testDir) => {
+        const storage = new StagedChangesetStorage(testDir);
+        const changeset = await storage.create("123-test", "test", undefined, "snapshot");
+        expect(changeset.id).toBeDefined();
+        // Verify the ID starts with a number (not prefixed or removed)
+        expect(changeset.id).toMatch(/^123/);
+      });
     });
 
     it("should handle IDs longer than 100 characters", async () => {
-      const storage = new StagedChangesetStorage(TEST_DIR);
-      const longId = "a".repeat(150);
-      const changeset = await storage.create(longId, "test", undefined, "snapshot");
-      // Verify the ID is created (behavior: preserve full length)
-      expect(changeset.id).toBeDefined();
-      expect(changeset.id).toBe("a".repeat(150));
+      await withTestDir(async (testDir) => {
+        const storage = new StagedChangesetStorage(testDir);
+        const longId = "a".repeat(150);
+        const changeset = await storage.create(longId, "test", undefined, "snapshot");
+        // Verify the ID is created (behavior: preserve full length)
+        expect(changeset.id).toBeDefined();
+        expect(changeset.id).toBe("a".repeat(150));
+      });
     });
 
     it("should sanitize IDs with special characters", async () => {
-      const storage = new StagedChangesetStorage(TEST_DIR);
-      const changeset = await storage.create("test@#$%-feature", "test", undefined, "snapshot");
-      // Should sanitize special characters out (@ # $ % removed)
-      expect(changeset.id).toBeDefined();
-      expect(changeset.id).toMatch(/^[a-z0-9-]+$/);
-      expect(changeset.id).toBe("test-feature");
+      await withTestDir(async (testDir) => {
+        const storage = new StagedChangesetStorage(testDir);
+        const changeset = await storage.create("test@#$%-feature", "test", undefined, "snapshot");
+        // Should sanitize special characters out (@ # $ % removed)
+        expect(changeset.id).toBeDefined();
+        expect(changeset.id).toMatch(/^[a-z0-9-]+$/);
+        expect(changeset.id).toBe("test-feature");
+      });
     });
 
     it("should reject IDs that become empty after sanitization", async () => {
-      const storage = new StagedChangesetStorage(TEST_DIR);
-      await expect(storage.create("@#$%", "test", undefined, "snapshot")).rejects.toThrow();
+      await withTestDir(async (testDir) => {
+        const storage = new StagedChangesetStorage(testDir);
+        await expect(storage.create("@#$%", "test", undefined, "snapshot")).rejects.toThrow();
+      });
     });
   });
 });
