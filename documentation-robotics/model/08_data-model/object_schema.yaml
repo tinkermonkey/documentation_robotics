@@ -3428,6 +3428,7 @@ data-model.objectschema.changeset-adopt-unplanned-args:
   type: objectschema
   layer_id: data-model
   name: ChangesetAdoptUnplannedArgs
+  description: "changeset_adopt_unplanned's arguments: the plan (changeset), against, files, types, layers and ids to choose, deletes, confirm, and limit and offset to page the preview (#2589)."
   attributes:
     type: object
   source_reference:
@@ -3437,8 +3438,8 @@ data-model.objectschema.changeset-adopt-unplanned-args:
         symbol: ChangesetAdoptUnplannedArgs
   metadata:
     created_at: 2026-12-21T18:31:50.806Z
-    updated_at: 2026-12-21T18:31:50.806Z
-    version: 1
+    updated_at: 2026-12-24T13:18:11.040Z
+    version: 2
 data-model.objectschema.changeset-arg-options:
   id: 0843e3b3-6cdf-4534-99ed-caf38318fe4d
   path: data-model.objectschema.changeset-arg-options

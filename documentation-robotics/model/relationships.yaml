@@ -7667,11 +7667,31 @@
   predicate: triggers
   layer: application
   category: structural
+- source: application.applicationfunction.accept-deletes-report
+  target: application.applicationfunction.accepted-deletes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.accept-deletes-report
+  target: application.applicationfunction.id-only-reason
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.accept-deletes-report
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.accepted-deletes
   target: data-model.objectschema.candidate-delete
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.accepted-deletes
+  target: application.applicationfunction.id-only-reason
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.accepted-gap-info
   target: data-model.objectschema.accepted-gap-info
@@ -10558,6 +10578,11 @@
   category: structural
 - source: application.applicationfunction.behind-upstream-warning
   target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.beside-warning
+  target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
   category: structural
@@ -24129,6 +24154,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.id-only-reason
+  target: data-model.objectschema.candidate-delete
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.ignore-file-loader-load
   target: data-model.objectschema.ignore-pattern
   predicate: accesses
@@ -26575,6 +26606,16 @@
 - source: application.applicationfunction.list-with-problems
   target: application.applicationfunction.staged-changeset-storage-load
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.list-within-budget
+  target: application.applicationfunction.items-within-budget
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.list-within-budget
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.lists-pager
@@ -47301,6 +47342,16 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.without-reading-notes
+  target: application.applicationfunction.drop-notes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.without-reading-notes
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.without-staged
   target: data-model.objectschema.unfilled-required
   predicate: accesses
@@ -56330,6 +56381,48 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.accept-deletes-never-stages-nothing-without-saying-why-2588-all-true-over-likely-renames-and-moves-bfa07022
+  target: application.applicationfunction.accept-deletes-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.accept-deletes-never-stages-nothing-without-saying-why-2588-all-true-over-likely-renames-and-moves-bfa07022
+  target: application.applicationfunction.accepted-deletes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.accept-deletes-never-stages-nothing-without-saying-why-2588-an-item-that-matched-nothing-says-d2496bc1
+  target: application.applicationfunction.accept-deletes-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.accept-deletes-never-stages-nothing-without-saying-why-2588-an-item-that-matched-nothing-says-d2496bc1
+  target: application.applicationfunction.accepted-deletes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.accept-deletes-never-stages-nothing-without-saying-why-2588-names-the-ids-it-lists-in-the-call-and-b939c016
+  target: application.applicationfunction.accept-deletes-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.accept-deletes-never-stages-nothing-without-saying-why-2588-names-the-ids-it-lists-in-the-call-and-b939c016
+  target: application.applicationfunction.accepted-deletes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.accept-deletes-never-stages-nothing-without-saying-why-2588-refuses-a-shape-it-doesnt-take-naming-5b88db6c
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.accepted-gap-helpers-codebase-verify-reports-a-gap-the-routes-handler-contradicts
   target: application.applicationfunction.route-handler-contradictions
   predicate: tests
@@ -56416,6 +56509,12 @@
   category: structural
 - source: testing.testcasesketch.accepted-gap-helpers-review-codebase-verify-reports-a-handler-side-gap-against-the-handler
   target: application.applicationfunction.route-handler-contradictions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.accepting-suggested-deletes-1492-holds-back-the-likely-renames-and-moves-an-items-conditions-name-e1bc62d3
+  target: application.applicationfunction.accepted-deletes
   predicate: tests
   layer: testing
   targetLayer: application
@@ -59092,6 +59191,12 @@
   category: structural
 - source: testing.testcasesketch.changeset-adopt-source-references-without-against-1742-with-only-the-plan-it-says-where-the-plans-1686943b
   target: application.applicationservice.changeset-adopt-source-references-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-adopt-unplanned-2064-pages-a-large-preview-by-bytes-within-15-kb-with-the-exact-call-for-b2b993dc
+  target: application.applicationservice.changeset-adopt-unplanned-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -67706,6 +67811,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-a-list-read-holds-as-many-items-as-keep-295f0eb7
+  target: application.applicationfunction.list-within-budget
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-an-answer-without-its-reading-notes-442c5edc
+  target: application.applicationfunction.without-reading-notes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-says-a-set-of-same-file-neighbours-once-f9ea6cbc
+  target: application.applicationfunction.beside-warning
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-bootstraps-an-empty-model-into-a-new-changeset-never-the-base-model
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
@@ -71288,19 +71411,7 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-caps-a-pages-cards-and-shortens-them-to-keep-the-response-96e22adb
-  target: application.applicationfunction.write-index-meta
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-caps-a-pages-cards-and-shortens-them-to-keep-the-response-96e22adb
-  target: application.applicationfunction.write-session
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-caps-a-pages-cards-and-shortens-them-to-keep-the-response-96e22adb
+- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-caps-a-pages-cards-and-shortens-them-to-keep-the-response-cb59fde3
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
@@ -75087,6 +75198,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-since-run-with-cards-open-counts-and-e3fc1315
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-verify-step-at-default-detail-keeps-adb09a5f
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing

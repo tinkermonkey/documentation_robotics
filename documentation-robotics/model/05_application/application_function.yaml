@@ -15,6 +15,23 @@ application.applicationfunction.abortable-wait:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
     version: 1
+application.applicationfunction.accept-deletes-report:
+  id: 36a3663d-04a8-4954-8b47-68a7e3d223fb
+  path: application.applicationfunction.accept-deletes-report
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: acceptDeletesReport
+  description: "What an acceptDeletes call answers (#2588): per item what it matched and, when nothing, why; heldBack lists the likely renames and moves the items' conditions held for but only an id takes, each with why and the exact acceptDeletes ids call."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: acceptDeletesReport
+  metadata:
+    created_at: 2026-12-24T13:10:47.472Z
+    updated_at: 2026-12-24T13:10:47.472Z
+    version: 1
 application.applicationfunction.accepted-deletes:
   id: 7dfb886d-fa10-42d7-8c96-02479d4298f1
   path: application.applicationfunction.accepted-deletes
@@ -22,7 +39,7 @@ application.applicationfunction.accepted-deletes:
   type: applicationfunction
   layer_id: application
   name: acceptedDeletes
-  description: The suggested deletes the agent's acceptDeletes items accept (by evidence, files, ids or all). Stages nothing itself.
+  description: "The suggested deletes the agent's acceptDeletes items accept (by evidence, files, ids or all), and the ones an item's evidence, files or all would take but leaves out because only an id takes them (heldBack: a likely rename or move, renamedTo, movedTo or a planned update, #2588), so the answer names them with the call that takes them instead of staging nothing silently."
   source_reference:
     provenance: extracted
     locations:
@@ -30,8 +47,8 @@ application.applicationfunction.accepted-deletes:
         symbol: acceptedDeletes
   metadata:
     created_at: 2026-11-28T14:48:43.018Z
-    updated_at: 2026-11-28T14:48:43.018Z
-    version: 1
+    updated_at: 2026-12-24T13:18:11.040Z
+    version: 2
 application.applicationfunction.accepted-gap-info:
   id: 94d59390-8a06-4d15-a783-ea8415237e0f
   path: application.applicationfunction.accepted-gap-info
@@ -2792,6 +2809,23 @@ application.applicationfunction.behind-upstream-warning:
     created_at: 2026-12-15T12:54:20.575Z
     updated_at: 2026-12-23T17:47:48.124Z
     version: 2
+application.applicationfunction.beside-warning:
+  id: d6246807-ea9a-451f-9740-3f4ad0ed4689
+  path: application.applicationfunction.beside-warning
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: besideWarning
+  description: "A decide's same-file warning with each set of neighbours said once (#2589): staged elements beside the same ones are listed together, capped."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: besideWarning
+  metadata:
+    created_at: 2026-12-24T13:10:47.473Z
+    updated_at: 2026-12-24T13:10:47.473Z
+    version: 1
 application.applicationfunction.binary-version:
   id: 6f885df3-bfb6-4230-b586-34cbf822476d
   path: application.applicationfunction.binary-version
@@ -17560,6 +17594,23 @@ application.applicationfunction.id-note-kind:
     created_at: 2026-11-25T16:10:59.333Z
     updated_at: 2026-11-25T16:10:59.333Z
     version: 1
+application.applicationfunction.id-only-reason:
+  id: 87b72af4-eedc-446f-b11c-90746796f214
+  path: application.applicationfunction.id-only-reason
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: idOnlyReason
+  description: "Why a suggested delete is taken only by its id (plannedUpdate, movedTo or renamedTo): a likely rename or move that all, evidence and files leave out (#2588)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestions.ts
+        symbol: idOnlyReason
+  metadata:
+    created_at: 2026-12-24T13:10:47.473Z
+    updated_at: 2026-12-24T13:10:47.473Z
+    version: 1
 application.applicationfunction.ignore-file-loader-load:
   id: 2143d3cc-67a6-4aa7-bdc7-f5552acd7547
   path: application.applicationfunction.ignore-file-loader-load
@@ -19276,7 +19327,7 @@ application.applicationfunction.items-within-budget:
   type: applicationfunction
   layer_id: application
   name: itemsWithinBudget
-  description: "How many items of a codebase_extract list fit one answer: at most the limit, under the response budget, never fewer than one (#1671)."
+  description: "How many items of a codebase_extract list fit one answer: at most the limit, and as many as keep the whole answer (its header included) within the one 15 KB budget (#2589), never fewer than one (#1671)."
   source_reference:
     provenance: extracted
     locations:
@@ -19284,8 +19335,8 @@ application.applicationfunction.items-within-budget:
         symbol: itemsWithinBudget
   metadata:
     created_at: 2026-12-04T22:14:30.021Z
-    updated_at: 2026-12-04T22:14:30.021Z
-    version: 1
+    updated_at: 2026-12-24T13:18:11.040Z
+    version: 2
 application.applicationfunction.join-route-prefix:
   id: a63617dd-7fc2-4294-808e-00b4da12cbfc
   path: application.applicationfunction.join-route-prefix
@@ -20506,6 +20557,23 @@ application.applicationfunction.list-with-problems:
   metadata:
     created_at: 2026-12-12T13:27:16.636Z
     updated_at: 2026-12-12T13:27:16.636Z
+    version: 1
+application.applicationfunction.list-within-budget:
+  id: efd5aab1-b6ff-41d7-92c1-a4a952e54528
+  path: application.applicationfunction.list-within-budget
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: listWithinBudget
+  description: "Holds a list read's page to the one 15 KB budget, whole answer included (#2589): as many items as fit, at most the limit and never fewer than one."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: listWithinBudget
+  metadata:
+    created_at: 2026-12-24T13:10:47.473Z
+    updated_at: 2026-12-24T13:10:47.473Z
     version: 1
 application.applicationfunction.listed-cards:
   id: 0e3b3a66-3f0a-46fa-a51c-590843c9e0d8
@@ -39563,7 +39631,7 @@ application.applicationfunction.undecided-section:
   type: applicationfunction
   layer_id: application
   name: undecidedSection
-  description: "The undecided section of a codebase_extract answer: the page of cards, how it was fitted to the size limit (28 KB, or 15 KB for a compact view), and how to read on. At compact detail what repeats from card to card is said once per page (sharedCardFields)."
+  description: 'The undecided section of a codebase_extract answer: the page of cards, how it was fitted to the one 15 KB budget (40 KB with an explicit detail: "full", #2589), and how to read on.'
   source_reference:
     provenance: extracted
     locations:
@@ -39571,8 +39639,8 @@ application.applicationfunction.undecided-section:
         symbol: undecidedSection
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-23T18:39:28.300Z
-    version: 2
+    updated_at: 2026-12-24T13:18:11.040Z
+    version: 3
 application.applicationfunction.undeclared-targets-warning:
   id: 48f76a93-9e04-44dc-9d93-0a2c12c977f8
   path: application.applicationfunction.undeclared-targets-warning
@@ -41901,6 +41969,23 @@ application.applicationfunction.without-merge-rule-writes:
   metadata:
     created_at: 2026-12-21T15:42:50.782Z
     updated_at: 2026-12-21T15:42:50.782Z
+    version: 1
+application.applicationfunction.without-reading-notes:
+  id: 0678dda7-ad2d-444e-a1da-fe6f5f9da61c
+  path: application.applicationfunction.without-reading-notes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withoutReadingNotes
+  description: 'A codebase_extract answer that does not fit the 15 KB budget with its reading notes, without them (#2589): the notes go before cards are shortened, the cards themselves keep theirs, and notesLeftOut says detail: "full" brings them back.'
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: withoutReadingNotes
+  metadata:
+    created_at: 2026-12-24T12:43:30.688Z
+    updated_at: 2026-12-24T12:43:30.688Z
     version: 1
 application.applicationfunction.without-staged:
   id: e7b8f239-f28a-4047-a491-753218b812e5
