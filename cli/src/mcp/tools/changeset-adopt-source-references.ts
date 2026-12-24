@@ -12,7 +12,7 @@ import { z } from "zod";
 import { limitArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { adoptVerifiedSourceReferences, type ConfirmedReference, type VerifiedAdoptionInputs, type VerifiedAdoptionReport } from "../../core/source-reference-adoption.js";
-import { jsonResult, reloadModel, runTool, type McpToolDefinition } from "./shared.js";
+import { detailField, jsonResult, reloadModel, runTool, type McpToolDefinition } from "./shared.js";
 import { milestoneFilter, runVerify, verifyComparisonInputs } from "./changeset-verify.js";
 import { narrowVerifyReport } from "../../core/changeset-verify.js";
 import { assertChangesetsExist, changesetArg, milestoneField, resolveChangeset } from "./changeset-shared.js";
@@ -72,7 +72,9 @@ const inputSchema = {
         "listed under its reason."
     ),
   milestone: milestoneField,
-  verbose: z.boolean().optional().describe("Return every item in full, with the references still missing (large for a big plan)."),
+  detail: detailField().describe(
+    "compact (the default): each list in full up to limit. full: every item in full, with the references still missing (large for a big plan)."
+  ),
 };
 
 /**
@@ -104,7 +106,7 @@ export async function changesetAdoptSourceReferencesHandler(
         : 'Pass the plan as "changeset": the active changeset is the as-built one codebase_extract left active',
     });
     if (result.written.copied + result.written.fromReferences > 0) await reloadModel(args.rootPath);
-    return jsonResult(adoptionResult(result, { limit: args.limit, verbose: args.verbose, references: flattenReferences(args.references)?.length ?? 0 }));
+    return jsonResult(adoptionResult(result, { limit: args.limit, verbose: args.detail === "full", references: flattenReferences(args.references)?.length ?? 0 }));
   });
 }
 
@@ -133,7 +135,7 @@ async function adoptConfirmedOnly(args: ChangesetAdoptSourceReferencesArgs): Pro
     sameChangesetHint: 'Pass the plan as "changeset"',
   });
   if (result.written.fromReferences > 0) await reloadModel(args.rootPath);
-  return jsonResult(adoptionResult(result, { limit: args.limit, verbose: args.verbose, references: references.length }));
+  return jsonResult(adoptionResult(result, { limit: args.limit, verbose: args.detail === "full", references: references.length }));
 }
 
 /**
@@ -211,7 +213,7 @@ function reasonPattern(reason: string): string {
  * The tool's result, as the batch writes shape theirs: `total` and `counts` over everything; each
  * list in full up to `limit`; past it, a copied or confirmed reference is still named by its
  * element id, and every skipped one is listed under its reason. No item is dropped, and no count
- * is taken over the part returned. `verbose` returns the adoption report unshortened.
+ * is taken over the part returned. `detail: "full"` returns the adoption report unshortened.
  */
 export function adoptionResult(
   report: VerifiedAdoptionReport,
@@ -243,7 +245,7 @@ export function adoptionResult(
 
   const limit = Math.max(options.limit ?? ADOPT_LIST_LIMIT, 1);
   const where = (locations: Array<{ file: string; symbol?: string }>) => locations.map((l) => (l.symbol ? `${l.file}#${l.symbol}` : l.file));
-  const more = (what: string) => `${what}: pass limit: <count> for them in full, or verbose: true for everything.`;
+  const more = (what: string) => `${what}: pass limit: <count> for them in full, or detail: "full" for everything.`;
   const adopted = report.adopted.slice(0, limit).map((g) => ({
     planned: g.planned,
     ...(g.built !== g.planned ? { built: g.built } : {}),
@@ -306,7 +308,7 @@ export const changesetAdoptSourceReferencesTool: McpToolDefinition<typeof inputS
     "feature, a requirement, a tool the code registers by a name string), pass the reference you confirmed in the code in " +
     "references ({id, sourceFile, sourceSymbol}); changeset_verify lists candidates under sourceReferences.unreferenced. " +
     "The result gives total and counts over everything, then each list in full up to limit (default 50): past it a copied " +
-    "reference is still named by its element id and every skipped one is listed under its reason; verbose: true returns " +
+    "reference is still named by its element id and every skipped one is listed under its reason; detail: \"full\" returns " +
     "every item in full. With milestone, only the elements scheduled for it and what the plan has that realizes, serves or composes " +
     "them are copied; the rest stay as they are.",
   inputSchema,

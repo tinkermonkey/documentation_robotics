@@ -28,7 +28,8 @@ import {
   BATCH_RESULT_LINE_WIDTH,
   batchReport,
   limitSchema,
-  verboseSchema,
+  batchDetailSchema,
+  batchReportOptions,
   type BatchItemResult,
 } from "./batch-result.js";
 
@@ -47,7 +48,7 @@ const inputSchema = {
   cascade: z.boolean().optional().describe("Also delete elements that depend on this one."),
   force: z.boolean().optional().describe("Skip the dependency check and delete only this element, even if others depend on it."),
   dryRun: z.boolean().optional().describe("Preview what would be deleted without making changes."),
-  verbose: verboseSchema,
+  detail: batchDetailSchema,
   limit: limitSchema,
   rootPath: rootPathSchema,
 };
@@ -302,8 +303,7 @@ async function deleteElementBatch(ids: string[], args: ModelDeleteArgs) {
     ...(active ? { changeset: active.name } : {}),
     ...(args.dryRun ? { dryRun: true } : {}),
     ...batchReport(results, {
-      verbose: args.verbose,
-      limit: args.limit,
+      ...batchReportOptions(args),
       written: ["staged", "deleted", "would-delete"],
       settled: ["unchanged"],
       byCause: true,

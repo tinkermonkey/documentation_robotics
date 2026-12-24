@@ -36,7 +36,7 @@ beforeEach(async () => {
   parse(await changesetCreateHandler({ name: "plan", rootPath }));
   const added = parse(
     await modelAddHandler({
-      verbose: true,
+      detail: "full",
       elements: [
         { layer: "ux", type: "view", name: "proposal-list", attributes: { type: "page" } },
         { layer: "ux", type: "view", name: "proposal-detail", attributes: { type: "page" } },
@@ -54,7 +54,7 @@ afterEach(async () => {
 });
 
 const addAll = async (relationships: any[]) =>
-  parse(await relationshipAddHandler({ relationships, verbose: true, rootPath } as any)).results;
+  parse(await relationshipAddHandler({ relationships, detail: "full", rootPath } as any)).results;
 
 describe("relationship_add cardinality at staging (#1563)", () => {
   it("refuses a second composes parent and names the first, with what to do instead", async () => {
@@ -90,7 +90,7 @@ describe("relationship_add: a target takes one parent whatever type holds it (#2
   beforeEach(async () => {
     const added = parse(
       await modelAddHandler({
-        verbose: true,
+        detail: "full",
         elements: [
           { layer: "ux", type: "subview", name: "inspector" },
           { layer: "ux", type: "subview", name: "form" },

@@ -140,7 +140,7 @@ A changeset is for a change to the model; a change to behavior only, which leave
    staged in one write; an invalid item is skipped and reported. The result leads with `counts`,
    then `causes`: the items that need attention grouped by what is wrong, each with its true count
    (one missing element named by many links is one cause). Fix each cause and send the whole list
-   again: what is already there comes back `unchanged`, so nothing is staged twice (`verbose: true`
+   again: what is already there comes back `unchanged`, so nothing is staged twice (`detail: "full"`
    lists every item). `idNotes` says once what id derivation did to some names. A large batch goes
    in a JSON file passed as `file`, not in the call. `model_update` takes a list too
    (`updates: [...]`), and so do `model_delete` (`ids: [...]`) and `relationship_delete`

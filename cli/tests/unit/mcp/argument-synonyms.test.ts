@@ -396,3 +396,39 @@ describe("a boolean sent as a string (#2173)", () => {
     expect(schema.safeParse({ flag: "yes" }).success).toBe(false);
   });
 });
+
+describe("verbose is read as detail on the batch writes and changeset_adopt_source_references (#2575)", () => {
+  const TOOLS = ["model_add", "model_update", "model_delete", "relationship_add", "relationship_delete", "changeset_adopt_source_references"];
+  const byName = new Map(registeredTools().map((tool) => [tool.name, tool]));
+
+  for (const name of TOOLS) {
+    it(`${name} takes detail, not verbose, and reads verbose: true as detail: "full" with a note`, () => {
+      const tool = byName.get(name)!;
+      const accepted = [...Object.keys(tool.inputSchema), "rootPath"];
+      expect(accepted).toContain("detail");
+      expect(accepted).not.toContain("verbose");
+      const { args, notes } = normalizeToolArguments(name, { verbose: true, rootPath: "/x" }, accepted, tool.inputSchema);
+      expect(args).toEqual({ detail: "full", rootPath: "/x" });
+      expect(notes).toEqual([`'verbose: true' was read as 'detail: "full"': detail is compact (the default) or full`]);
+      // Through the registry's schema too: the call parses as detail: "full".
+      expect(registeredInputSchema(name, tool.inputSchema).parse({ verbose: true })).toMatchObject({ detail: "full" });
+    });
+  }
+
+  it("reads verbose: false as the default, compact", () => {
+    const tool = byName.get("model_add")!;
+    expect(registeredInputSchema("model_add", tool.inputSchema).parse({ verbose: false })).toMatchObject({ detail: "compact" });
+  });
+
+  it("refuses a verbose that is not true or false, naming detail", () => {
+    const tool = byName.get("relationship_add")!;
+    const result = registeredInputSchema("relationship_add", tool.inputSchema).safeParse({ verbose: "all" });
+    expect(result.success).toBe(false);
+    expect(JSON.stringify(result.error?.issues)).toContain("'detail'");
+  });
+
+  it("leaves a call that sent detail too, so the strict refusal names verbose", () => {
+    const tool = byName.get("model_delete")!;
+    expect(registeredInputSchema("model_delete", tool.inputSchema).safeParse({ verbose: true, detail: "compact" }).success).toBe(false);
+  });
+});

@@ -21,7 +21,7 @@ function parse(result: any): any {
 
 let rootPath: string;
 const add = async (args: Record<string, unknown>) =>
-  parse(await modelAddHandler({ ...(args as any), rootPath, verbose: true }));
+  parse(await modelAddHandler({ ...(args as any), rootPath, detail: "full" }));
 
 const LONG_NAME =
   "Measures how far the documentation robotics model has drifted from the code it describes by counting the commits and files " +

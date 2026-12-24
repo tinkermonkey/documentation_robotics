@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The batch writes and `changeset_adopt_source_references` take the shared `detail` (#2575):** `model_add`, `model_update`, `model_delete`, `relationship_add`, `relationship_delete` and `changeset_adopt_source_references` take `detail` (`compact`, the default answer, or `full`, every item) in place of `verbose`. `verbose: true` is still read as `detail: "full"` and `verbose: false` as `compact`, with an `argumentNotes` line naming what to send next time. The six `names <tool>` entries leave `CONTRACT_GAPS`.
+
 - **A contract test holds every dr MCP tool to the tool contract (#2460):** `tests/unit/mcp/tool-contract.test.ts` walks the registry. It checks that each argument named for a shared concept is built from that concept's fragment and reads the concept's other names. It checks that every `list` and `sections` value a schema offers answers on an empty model, empty with `total: 0`. It checks that every call an answer names (`nextStep`, ready calls such as `takeBuilt`, calls in prose and in refusals) parses against the named tool's registered schema. The hint check also reads every answer of the size-budget run on the large fixture. Tools that can't pass yet are listed in `contract/contract-gaps.ts` with their issues (#2575). A step that only points at a tool (`nextStep`, `then`, `also`) may leave out the arguments the agent supplies, so only the names and values it gives are checked; a ready call must parse whole (#2576).
 
 - **`project_status` says what the farm and git hold, read-only (#2546, #2093, #2329):**

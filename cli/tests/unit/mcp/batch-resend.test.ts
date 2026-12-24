@@ -94,7 +94,7 @@ describe("a list sent again writes nothing twice (#1296)", () => {
       })
     );
     const list = { relationships: [{ source: F("a"), target: F("b") }], rootPath };
-    expect(parse(await relationshipDeleteHandler({ ...list, verbose: true })).results[0].status).toBe("unstaged");
+    expect(parse(await relationshipDeleteHandler({ ...list, detail: "full" })).results[0].status).toBe("unstaged");
     const again = parse(await relationshipDeleteHandler(list));
     expect(again.counts).toEqual({ unchanged: 1 });
     // A link that never was is still refused.

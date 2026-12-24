@@ -8,16 +8,7 @@
  * fixtures of tool-contract.test.ts) or `hints <tool> (large fixture)` (the same, on the answers
  * tool-size-budget.test.ts weighs). An entry whose tool passes fails the test, so the list only shrinks.
  */
-const VERBOSE = 'verbose is a detail level (detail: "full"), but the tool takes no shared detail argument';
-
-export const CONTRACT_GAPS: Record<string, { issue: number; why: string }> = {
-  "names model_add": { issue: 2575, why: VERBOSE },
-  "names model_update": { issue: 2575, why: VERBOSE },
-  "names model_delete": { issue: 2575, why: VERBOSE },
-  "names relationship_add": { issue: 2575, why: VERBOSE },
-  "names relationship_delete": { issue: 2575, why: VERBOSE },
-  "names changeset_adopt_source_references": { issue: 2575, why: VERBOSE },
-};
+export const CONTRACT_GAPS: Record<string, { issue: number; why: string }> = {};
 
 /** A failure, named so the allowlist can name it. */
 export interface ContractFailure {

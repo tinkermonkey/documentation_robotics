@@ -25,9 +25,9 @@ function parse(result: any): any {
 
 let rootPath: string;
 
-const add = async (args: Record<string, unknown>) => parse(await modelAddHandler({ ...(args as any), rootPath, verbose: true }));
+const add = async (args: Record<string, unknown>) => parse(await modelAddHandler({ ...(args as any), rootPath, detail: "full" }));
 const relate = async (args: Record<string, unknown>) =>
-  parse(await relationshipAddHandler({ ...(args as any), rootPath, verbose: true }));
+  parse(await relationshipAddHandler({ ...(args as any), rootPath, detail: "full" }));
 
 const ID = "testing.testcoveragetarget.galaxy-layout-tests";
 const target = (name: string, targetType = "ui-component") => ({

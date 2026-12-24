@@ -2,7 +2,7 @@
  * The cost of a batch write, and the ids it makes (CLI 0.7.0, dogfood friction).
  *
  * - #1182: model_add and relationship_add echoed every item. They return counts and the items
- *   that need attention; `verbose: true` returns every item.
+ *   that need attention; `detail: "full"` returns every item.
  * - #1217: both take a JSON `file`, so a large batch is not copied into the call. So does
  *   model_update, which also gets a list form (`updates`).
  * - #1233: no "sourceProvenance was not given" warning when the documented default applies.
@@ -146,14 +146,14 @@ describe("batch results: counts and the items that need attention (#1182)", () =
     });
   });
 
-  it("returns every item with verbose: true, as before", async () => {
+  it("returns every item with detail: \"full\", as before", async () => {
     await createChangeset();
     const result = await add({
       elements: [fn("exportOrders"), fn("archiveOrders")],
       relationships: [
         { source: "application.applicationfunction.export-orders", predicate: "depends-on", target: "application.applicationfunction.archive-orders" },
       ],
-      verbose: true,
+      detail: "full",
     });
     expect(result.elements.causes).toBeUndefined();
     expect(result.elements.results).toEqual([
@@ -166,7 +166,7 @@ describe("batch results: counts and the items that need attention (#1182)", () =
       relationships: [
         { source: "application.applicationfunction.export-orders", predicate: "depends-on", target: "application.applicationfunction.archive-orders" },
       ],
-      verbose: true,
+      detail: "full",
     });
     expect(again.counts).toEqual({ unchanged: 1 });
     expect(again.results).toHaveLength(1);
@@ -214,7 +214,7 @@ describe("batch results: counts and the items that need attention (#1182)", () =
     expect(body.more).toContain("comes back unchanged");
 
     // Every listed item's text, rebuilt from its cause, is the message it has in full.
-    const whole = parse(await relationshipAddHandler({ relationships: relationships.slice(0, -1), verbose: true, rootPath } as any));
+    const whole = parse(await relationshipAddHandler({ relationships: relationships.slice(0, -1), detail: "full", rootPath } as any));
     for (const item of listed(body)) {
       expect(item.reason).toBe(whole.results[item.index].reason);
       expect(item.suggestions).toEqual(whole.results[item.index].suggestions);
@@ -405,17 +405,18 @@ describe("batch results: counts and the items that need attention (#1182)", () =
     expect(reasonParts("Source element <id> not found")).toEqual({ pattern: "Source element <id> not found", values: [], literal: true });
   });
 
-  it("documents the result shape and verbose in the tool descriptions", () => {
+  it("documents the result shape and detail in the tool descriptions", () => {
     for (const tool of [modelAddTool, relationshipAddTool, modelUpdateTool]) {
       expect(tool.description).toContain("summary first");
       expect(tool.description).toContain("causes");
       expect(tool.description).toContain("unchanged");
-      expect(tool.description).toContain("verbose: true");
+      expect(tool.description).toContain('detail: "full"');
       // The default is a named argument, stated in the description, and nothing is left out past it.
       expect(tool.description).toContain("up to limit items across the causes (default 50; limit caps the causes too");
       expect(tool.description).toContain("notListed");
       expect(Object.keys(tool.inputSchema)).toContain("limit");
-      expect(Object.keys(tool.inputSchema)).toContain("verbose");
+      expect(Object.keys(tool.inputSchema)).toContain("detail");
+      expect(Object.keys(tool.inputSchema)).not.toContain("verbose");
       expect(Object.keys(tool.inputSchema)).toContain("file");
     }
   });
@@ -542,12 +543,12 @@ describe("model_update with a list", () => {
     expect((await show("data-model.objectschema.order-export")).element.attributes).toEqual({ type: "object" });
   });
 
-  it("returns every item's changed fields with verbose: true", async () => {
+  it("returns every item's changed fields with detail: \"full\"", async () => {
     await createChangeset();
     await add({ elements: [fn("exportOrders")] });
     const result = await update({
       updates: [{ id: "application.applicationfunction.export-orders", description: "Exports orders" }],
-      verbose: true,
+      detail: "full",
     });
     expect(result.results).toEqual([
       { index: 0, id: "application.applicationfunction.export-orders", status: "staged", changedFields: ["description"], foldedIntoAdd: true },
@@ -623,8 +624,8 @@ describe("relationships naming elements an earlier call staged (#1230)", () => {
         "Render Busy": "application.applicationfunction.render-busy",
       },
     });
-    // verbose says where each element was found.
-    const again = await relate({ relationships: [{ source: "Offline Render Experience", predicate: "depends-on", target: "Render Idle" }], verbose: true });
+    // detail: "full" says where each element was found.
+    const again = await relate({ relationships: [{ source: "Offline Render Experience", predicate: "depends-on", target: "Render Idle" }], detail: "full" });
     expect(again.results[0]).toMatchObject({
       status: "unchanged",
       source: "application.applicationfunction.offline-render-experience",
@@ -687,7 +688,7 @@ describe("relationships naming elements an earlier call staged (#1230)", () => {
     const result = await add({
       elements: [fn("Render Busy")],
       relationships: [{ source: "Render Busy", predicate: "depends-on", target: "Render Idle" }],
-      verbose: true,
+      detail: "full",
     });
     expect(result.relationships.readByName).toEqual({
       "Render Busy": "application.applicationfunction.render-busy",
@@ -735,7 +736,7 @@ describe("relationships naming elements an earlier call staged (#1230)", () => {
   it("offers the id that starts the same when two tools cut one long name differently (#1225)", async () => {
     await createChangeset();
     const long = "refuses to land a verification record even when the caller passes force and the plan it verifies has already landed";
-    const added = await add({ elements: [fn(long), fn("Render Idle")], verbose: true });
+    const added = await add({ elements: [fn(long), fn("Render Idle")], detail: "full" });
     const id = added.elements.results[0].id as string;
     expect(id).toBe(extractedElementId("application", "applicationfunction", long));
     // The id an older build made for the same name: not cut.
@@ -801,7 +802,7 @@ describe("ids a name derives (#1212, #1184)", () => {
 
   it("splits digits the same way with and without a space", async () => {
     await createChangeset();
-    const result = await add({ elements: [schema("Tier1Status"), fn("Tier1 Panel"), fn("useTier1")], verbose: true });
+    const result = await add({ elements: [schema("Tier1Status"), fn("Tier1 Panel"), fn("useTier1")], detail: "full" });
     expect(result.elements.results.map((r: any) => r.id)).toEqual([
       "data-model.objectschema.tier1-status",
       "application.applicationfunction.tier1-panel",
@@ -820,8 +821,8 @@ describe("ids a name derives (#1212, #1184)", () => {
     expect(result.elements.idNotes).toEqual([
       { note: ID_NOTE_SUMMARY["word-breaks"], count: 1, sample: ["application.applicationfunction.node-js"] },
     ]);
-    // verbose keeps the note on the item.
-    const verbose = await add({ elements: [fn("Deno.js")], verbose: true });
+    // detail: "full" keeps the note on the item.
+    const verbose = await add({ elements: [fn("Deno.js")], detail: "full" });
     expect(verbose.elements.results[0].notes).toEqual(["Dots, slashes and braces in the name are word breaks in the id."]);
   });
 
@@ -976,7 +977,7 @@ describe("existing ids are never renamed", () => {
     await seed("api", "operation", "api.operation.version-12", "Version 12", { operationId: "v12", summary: "v12", tags: "x" });
     await createChangeset();
     const op = (name: string, operationId: string) => ({ layer: "api", type: "operation", name, attributes: { operationId, summary: name, tags: "x" } });
-    const list = await add({ elements: [op("GET /", "get-root"), op("Version 1.2", "v1-2")], verbose: true });
+    const list = await add({ elements: [op("GET /", "get-root"), op("Version 1.2", "v1-2")], detail: "full" });
     expect(list.elements.counts).toEqual({ staged: 2 });
     expect(list.elements.results.map((r: any) => r.id)).toEqual(["api.operation.get-root", "api.operation.version-1-2"]);
     // "Version 1.2" and "Version 12" differ only by hyphens: staged, with a warning to check.

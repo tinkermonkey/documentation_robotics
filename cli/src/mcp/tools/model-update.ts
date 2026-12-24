@@ -42,7 +42,8 @@ import {
   BATCH_RESULT_LINE_WIDTH,
   batchReport,
   limitSchema,
-  verboseSchema,
+  batchDetailSchema,
+  batchReportOptions,
   type BatchItemResult,
 } from "./batch-result.js";
 
@@ -153,7 +154,7 @@ const inputSchema = {
         "skipped and reported, the rest are still applied."
     ),
   file: z.string().optional().describe(`${BATCH_FILE_DESCRIPTION} The file is one JSON object: {"updates": [...]}.`),
-  verbose: verboseSchema,
+  detail: batchDetailSchema,
   limit: limitSchema,
   rootPath: rootPathSchema,
 };
@@ -307,8 +308,7 @@ async function updateElementBatch(model: Model, updates: UpdateSpec[], args: Mod
   return {
     ...(changeset ? { changeset } : {}),
     ...batchReport(results, {
-      verbose: args.verbose,
-      limit: args.limit,
+      ...batchReportOptions(args),
       written: ["staged", "updated"],
       settled: ["unchanged"],
       byCause: true,
@@ -642,7 +642,7 @@ export const modelUpdateTool: McpToolDefinition<typeof inputSchema> = {
     "is unchanged, and nothing is written. The items that need attention are invalid (with the reason), no-op, or " +
     "applied with a warning. " +
     BATCH_RESULT_DESCRIPTION +
-    " With verbose each item has its changedFields. Invalid items are skipped; the rest are still applied.",
+    " With detail: \"full\" each item has its changedFields. Invalid items are skipped; the rest are still applied.",
   inputSchema,
   handler: modelUpdateHandler,
 };
