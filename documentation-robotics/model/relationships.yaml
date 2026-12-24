@@ -24222,6 +24222,16 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.incremental-rerun
+  target: application.applicationfunction.files-changed-between
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.incremental-rerun
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.index-existing
   target: application.dataobject.layer
   predicate: accesses
@@ -58571,6 +58581,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.cbm-card-graphs-shared-edge-reads-asks-again-after-a-failed-read
+  target: application.applicationfunction.cbm-card-graph
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-card-graphs-shared-edge-reads-knows-the-whole-graph-reads-one-superset-answers-and-leaves-the-04229173
+  target: application.applicationfunction.cbm-card-graph
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-card-graphs-shared-edge-reads-reads-each-shared-edge-type-once-and-gives-every-reader-its-own-b4181e26
+  target: application.applicationfunction.cbm-card-graph
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.cbm-infrastructure-mapping-1081-maps-the-infrastructure-labels-cbm-extracts
   target: application.applicationfunction.cbm-analyzer-extraction-config
   predicate: tests
@@ -67643,6 +67671,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-a-re-run-at-the-same-commit-is-not-incremental
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-after-a-commit-reads-again-only-the-changed-file-a388d2ac
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-reads-the-whole-range-and-says-why-when-git-cant-4198eb05
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-records-what-it-read-the-cards-with-for-the-next-c42dc38f
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-bootstraps-an-empty-model-into-a-new-changeset-never-the-base-model
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
@@ -75847,6 +75899,12 @@
   category: structural
 - source: testing.testcasesketch.decide-mcp-serving-serves-in-process-when-this-binary-is-not-the-installed-dr-and-says-which-one-is
   target: application.applicationfunction.serving-mode
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.decided-by-file-files-each-decided-key-under-its-range-file-whichever-splits-it
+  target: application.applicationfunction.incremental-rerun
   predicate: tests
   layer: testing
   targetLayer: application
@@ -84467,6 +84525,36 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.incremental-rerun-also-reads-again-files-uncommitted-then-or-now-and-files-with-a-decision-undone-d014fed4
+  target: application.applicationfunction.incremental-rerun
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.incremental-rerun-is-null-when-no-earlier-run-is-of-this-range-at-another-commit
+  target: application.applicationfunction.incremental-rerun
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.incremental-rerun-reads-again-the-files-the-commits-since-the-earlier-run-changed
+  target: application.applicationfunction.incremental-rerun
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.incremental-rerun-reads-the-whole-range-saying-why-when-the-earlier-run-cant-stand-in
+  target: application.applicationfunction.incremental-rerun
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.incremental-rerun-takes-the-newest-earlier-run-of-the-range
+  target: application.applicationfunction.incremental-rerun
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.index-freshness-bug-11-asks-for-a-re-index-after-the-analyzer-is-upgraded-require-fresh-index-89d44fbd
   target: application.applicationfunction.describe-index
   predicate: tests
@@ -88363,6 +88451,12 @@
   category: structural
 - source: testing.testcasesketch.merge-model-file-1937-takes-the-later-metadata-stamp-only-when-both-sides-hold-one-of-its-kind-a4ec1a55
   target: application.applicationfunction.merge-model-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-run-lists-keeps-this-passs-items-and-the-earlier-runs-of-files-not-read-again-that-the-pass-7e28ffc2
+  target: application.applicationfunction.incremental-rerun
   predicate: tests
   layer: testing
   targetLayer: application
@@ -98041,6 +98135,18 @@
   category: structural
 - source: testing.testcasesketch.score-of-scores-layer-and-type-end-to-end-and-none-as-no-type
   target: application.applicationfunction.arms-score-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.search-label-searches-file-by-file-when-a-run-reads-a-few-exact-files-keeping-exact-matches
+  target: application.applicationfunction.collect-extraction
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.search-label-searches-the-project-for-routes-for-many-files-and-for-a-glob
+  target: application.applicationfunction.collect-extraction
   predicate: tests
   layer: testing
   targetLayer: application

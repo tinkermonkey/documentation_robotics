@@ -4440,6 +4440,7 @@ application.applicationfunction.cbm-card-graph:
   type: applicationfunction
   layer_id: application
   name: cbmCardGraph
+  description: "The card graph over codebase-memory-mcp for one extraction: search, rows, snippet and architecture. An edge type's whole-graph rows (MATCH (a)-[r:TYPE]->(b) RETURN ...) are read once per extraction with every column any reader asks of that type, and each reader gets its own columns from them (#2565)."
   source_reference:
     provenance: extracted
     locations:
@@ -4447,8 +4448,8 @@ application.applicationfunction.cbm-card-graph:
         symbol: cbmCardGraph
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-11-20T15:06:35.166Z
-    version: 1
+    updated_at: 2026-12-24T03:16:14.191Z
+    version: 2
 application.applicationfunction.cbm-compatible:
   id: 97e7c4ba-c9e8-49fc-b473-eec03bbefa4d
   path: application.applicationfunction.cbm-compatible
@@ -7615,7 +7616,7 @@ application.applicationfunction.collect-extraction:
   type: applicationfunction
   layer_id: application
   name: collectExtraction
-  description: "Read a project for extraction: every candidate symbol's card with its Tier-0 outcome, each Route card with its reach (#2062), and every graph route's served flag and reaching files (graphRoutes), whatever the run's scope."
+  description: "Read a project for extraction: every candidate symbol's card with its Tier-0 outcome, each Route card with its reach (#2062), and every graph route's served evidence. With a small file scope (a narrowed or incremental re-run), the symbols of labels that need a file are searched file by file instead of across the project (#2565)."
   source_reference:
     provenance: extracted
     locations:
@@ -7623,8 +7624,8 @@ application.applicationfunction.collect-extraction:
         symbol: collectExtraction
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-11-20T15:06:35.166Z
-    version: 1
+    updated_at: 2026-12-24T03:16:14.191Z
+    version: 2
 application.applicationfunction.collect-hand-routes:
   id: 648374cf-a186-402a-a086-8df00cd5dde5
   path: application.applicationfunction.collect-hand-routes
@@ -17726,6 +17727,23 @@ application.applicationfunction.in-memory-progress-tracker-mark-completed:
   metadata:
     created_at: 2026-11-20T15:05:21.255Z
     updated_at: 2026-11-20T15:05:21.255Z
+    version: 1
+application.applicationfunction.incremental-rerun:
+  id: 30f6dc34-9728-43de-869a-bcd7054f539c
+  path: application.applicationfunction.incremental-rerun
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: incrementalRerun
+  description: "Decides whether a since re-run of codebase_extract can be incremental (#2565): picks the newest earlier run of the same range at another commit, checks that its basis (analyzer, rules and switches, base model, history) still holds, and names the files to read again (changed by the commits since, uncommitted then or now, or with a decision undone since). Otherwise it says why the run reads the whole range. mergeRunLists merges that run's evidence lists with this pass's; decidedByFile records each range file's decided symbols for the next run."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-incremental.ts
+        symbol: incrementalRerun
+  metadata:
+    created_at: 2026-12-24T02:39:11.143Z
+    updated_at: 2026-12-24T02:39:11.143Z
     version: 1
 application.applicationfunction.index-existing:
   id: 3e261028-934c-4a05-bbf3-26516edde102
@@ -41416,7 +41434,7 @@ application.applicationfunction.why-not-indexed-first:
   type: applicationfunction
   layer_id: application
   name: whyNotIndexedFirst
-  description: "What a refused call is told about indexing (#1867, #1879, #2538): a preview or reject-only call (and autoIndex: false) does not index first, so a stale index refuses it; the hint names the exact call that indexes and re-runs, with the call's own changeset, since and layers. A list or later page is not refused: it reads the record (readsRecordOnly)."
+  description: "What a refused call is told about indexing (#1867, #1879, #2538, #2565): a preview or reject-only call (and autoIndex: false) does not index first, so a stale index refuses it; the message names the fast call that does, a view with the run's changeset, since and layers, which indexes and re-reads only the files changed since the run."
   source_reference:
     provenance: extracted
     locations:
@@ -41424,8 +41442,8 @@ application.applicationfunction.why-not-indexed-first:
         symbol: whyNotIndexedFirst
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-23T18:39:28.300Z
-    version: 2
+    updated_at: 2026-12-24T03:16:14.191Z
+    version: 3
 application.applicationfunction.wilson:
   id: 23fe47d2-b86a-4f5b-8964-bc1232de2328
   path: application.applicationfunction.wilson
