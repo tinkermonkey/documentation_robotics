@@ -746,12 +746,14 @@ AI (@cf/cloudflare/clef, account …3f9a)`); `next` tells the agent to relay it.
    default as a `hint`) and why Tier 0 couldn't decide. A card's `name` is one `model_add` turns into
    the id extraction would give the symbol, with dots and slashes as word breaks: a module's is its
    path without the extension (`src utils graphDegree`, so `…applicationcomponent.src-utils-graph-degree`),
-   a route's its method and path (`GET owners ownerId`). A response is kept under about 28 KB, so a
-   client doesn't save it to a file, and a `detail: "compact"` view under 15 KB, with what its cards
+   a route's its method and path (`GET owners ownerId`). A response is kept under about 15 KB, the one
+   budget every dr tool keeps to (40 KB with `detail: "full"`,
+   [#2589](https://github.com/tinkermonkey/documentation_robotics/issues/2589)), and a `detail: "compact"` view, with what its cards
 repeat (each file's `sameFile` elements, a rule's suggestion fields, a hint) said once per page
 (`sameFileElements`, `suggestionRules`, `hints`;
-[#2542](https://github.com/tinkermonkey/documentation_robotics/issues/2542)). When the other lists alone (candidate deletes, updates,
-   `retyped`, recorded decisions) would pass that, they list fewer items, and `listsShortened` says
+[#2542](https://github.com/tinkermonkey/documentation_robotics/issues/2542)). An answer that would pass it first leaves its reading notes out
+   (`notesLeftOut` says so). When the other lists alone (candidate deletes, updates,
+   `retyped`, recorded decisions) would still pass it, they list fewer items, and `listsShortened` says
    so (each `total` keeps the full count). Then a page that would be larger has its cards shortened
    (`undecided.detail: "shortened"`, then `"compact"`, with a note), and as a last resort is cut
    short: `undecided.cut`, `next` and the next steps all give the paging call that continues right
@@ -931,7 +933,11 @@ An element whose code is gone is a suggested deletion (`candidateDeletes`), neve
 and accepts what is really gone with `acceptDeletes` (by evidence, files or ids), which stages the
 delete with the relationships that name it, marked `origin: {by: agent, suggestedBy:
 candidate-delete:<evidence>}` and listed in `staged.deleted`. An element other elements still
-reference is not staged and says so. Relationships work the same way: the edge mapping's links
+reference is not staged and says so. A likely rename or move (`renamedTo`, `movedTo`, or an element the
+plan updates) is taken only by its id: `all`, an evidence kind or files leave it out, and the answer's
+`deletes.heldBack` names each one, why, and the exact `acceptDeletes: [{ids: [...]}]` call. An item that
+matched nothing says why in its `message`, and a shape `acceptDeletes` doesn't take is refused with the
+forms it takes ([#2588](https://github.com/tinkermonkey/documentation_robotics/issues/2588)). Relationships work the same way: the edge mapping's links
 (calls, usages, tests links inferred from a test file's name) are `suggested.links`, each with the
 CBM edge, call sites and resolution confidence, and `acceptLinks` stages the ones the agent accepts
 (origin `{by: agent, suggestedBy: edge:<CBM edge>}`). `changeset_verify` lists a planned link or

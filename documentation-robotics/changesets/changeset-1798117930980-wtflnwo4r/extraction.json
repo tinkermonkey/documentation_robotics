@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798117930980-wtflnwo4r",
+  "changesetName": "verify-2588-2589",
+  "gitHead": "f224125b599f978fc2cff5bb35c86b8d936af516",
+  "since": "origin/main",
+  "base": "bd2aab64b47932888c9cd1606dc3739921f9efcc",
+  "layers": null,
+  "writtenAt": "2026-12-24T13:14:04.918Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.id-only-reason",
+      "file": "cli/src/analyzers/suggestions.ts",
+      "symbol": "idOnlyReason",
+      "name": "idOnlyReason",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.accept-deletes-report",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "acceptDeletesReport",
+      "name": "acceptDeletesReport",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.beside-warning",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "besideWarning",
+      "name": "besideWarning",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.list-within-budget",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "listWithinBudget",
+      "name": "listWithinBudget",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.without-reading-notes",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "withoutReadingNotes",
+      "name": "withoutReadingNotes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.accepting-suggested-deletes-1492-holds-back-the-likely-renames-and-moves-an-items-conditions-name-e1bc62d3",
+      "file": "cli/tests/unit/analyzers/suggestions.test.ts",
+      "symbol": "accepting suggested deletes (#1492) > holds back the likely renames and moves an item's conditions name, so the answer can say why they were left out (#2588)",
+      "name": "accepting suggested deletes (#1492) > holds back the likely renames and moves an item's conditions name, so the answer can say why they were left out (#2588)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-adopt-unplanned-2064-pages-a-large-preview-by-bytes-within-15-kb-with-the-exact-call-for-b2b993dc",
+      "file": "cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts",
+      "symbol": "changeset_adopt_unplanned (#2064) > pages a large preview by bytes within 15 KB, with the exact call for the next page, and confirm takes every one (#2589)",
+      "name": "changeset_adopt_unplanned (#2064) > pages a large preview by bytes within 15 KB, with the exact call for the next page, and confirm takes every one (#2589)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.accept-deletes-never-stages-nothing-without-saying-why-2588-all-true-over-likely-renames-and-moves-bfa07022",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "acceptDeletes never stages nothing without saying why (#2588) > all: true over likely renames and moves names each, why, and the exact call that takes them by id",
+      "name": "acceptDeletes never stages nothing without saying why (#2588) > all: true over likely renames and moves names each, why, and the exact call that takes them by id",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.accept-deletes-never-stages-nothing-without-saying-why-2588-an-item-that-matched-nothing-says-d2496bc1",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "acceptDeletes never stages nothing without saying why (#2588) > an item that matched nothing says whether the run suggested any delete at all",
+      "name": "acceptDeletes never stages nothing without saying why (#2588) > an item that matched nothing says whether the run suggested any delete at all",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.accept-deletes-never-stages-nothing-without-saying-why-2588-names-the-ids-it-lists-in-the-call-and-b939c016",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "acceptDeletes never stages nothing without saying why (#2588) > names the ids it lists in the call, and points to the list for the rest",
+      "name": "acceptDeletes never stages nothing without saying why (#2588) > names the ids it lists in the call, and points to the list for the rest",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.accept-deletes-never-stages-nothing-without-saying-why-2588-refuses-a-shape-it-doesnt-take-naming-5b88db6c",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "acceptDeletes never stages nothing without saying why (#2588) > refuses a shape it doesn't take, naming the shapes and the call, never reading it as accepting nothing",
+      "name": "acceptDeletes never stages nothing without saying why (#2588) > refuses a shape it doesn't take, naming the shapes and the call, never reading it as accepting nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-a-list-read-holds-as-many-items-as-keep-295f0eb7",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "codebase_extract answers keep to the one 15 KB budget (#2589) > a list read holds as many items as keep the whole answer, header included, within the budget, and at least one",
+      "name": "codebase_extract answers keep to the one 15 KB budget (#2589) > a list read holds as many items as keep the whole answer, header included, within the budget, and at least one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-an-answer-without-its-reading-notes-442c5edc",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "codebase_extract answers keep to the one 15 KB budget (#2589) > an answer without its reading notes keeps the cards' own notes, its kept notes and says how to get the rest",
+      "name": "codebase_extract answers keep to the one 15 KB budget (#2589) > an answer without its reading notes keeps the cards' own notes, its kept notes and says how to get the rest",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-says-a-set-of-same-file-neighbours-once-f9ea6cbc",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "codebase_extract answers keep to the one 15 KB budget (#2589) > says a set of same-file neighbours once for every staged element beside it",
+      "name": "codebase_extract answers keep to the one 15 KB budget (#2589) > says a set of same-file neighbours once for every staged element beside it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-verify-step-at-default-detail-keeps-adb09a5f",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "compact answers stay within their size budget (#2235, #2370, #2406) > a verify step at default detail keeps every answer within 15 KB: the run, its card pages and each list, read on by the call each names (#2589)",
+      "name": "compact answers stay within their size budget (#2235, #2370, #2406) > a verify step at default detail keeps every answer within 15 KB: the run, its card pages and each list, read on by the call each names (#2589)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-caps-a-pages-cards-and-shortens-them-to-keep-the-response-cb59fde3",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract round-2 fixes (wave 3) > caps a page's cards and shortens them to keep the response within the one 15 KB budget, and says so (#2589)",
+      "name": "codebase_extract round-2 fixes (wave 3) > caps a page's cards and shortens them to keep the response within the one 15 KB budget, and says so (#2589)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-caps-a-pages-cards-and-shortens-them-to-keep-the-response-96e22adb"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

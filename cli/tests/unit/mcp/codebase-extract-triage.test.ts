@@ -194,8 +194,8 @@ describe("codebase_extract triage: groups before cards (#1154, #1177)", () => {
     // A card says what a rule can go by.
     const card = ok(await handler({ view: { label: "Interface" }, rootPath })).undecided.items[0];
     expect(card).toMatchObject({ symbol: "PlanOptions", visibility: "exported", label: "Interface" });
-    // view: {} is every card.
-    expect(ok(await handler({ view: {}, pageSize: 200, rootPath })).undecided.items).toHaveLength(38);
+    // view: {} is every card (detail: "full" so all 38 fit one answer; at the default 15 KB the page is cut and says so).
+    expect(ok(await handler({ view: {}, pageSize: 200, detail: "full", rootPath })).undecided.items).toHaveLength(38);
   }, SLOW);
 
   it("pages the groups, deeper on request, with the true total on every page", async () => {
@@ -1413,7 +1413,7 @@ describe("codebase_extract reject, keep and the files path (PR 1453 review)", ()
   it("groups a view page by folder, and decide with view reads page 2", async () => {
     const handler = createCodebaseExtractHandler(harness().deps);
     ok(await handler({ rootPath }));
-    const byFolder = ok(await handler({ view: {}, groupBy: "folder", groupDepth: 1, pageSize: 50, rootPath }));
+    const byFolder = ok(await handler({ view: {}, groupBy: "folder", groupDepth: 1, pageSize: 50, detail: "full", rootPath }));
     // Groups in the cards' order, each folder's cards together, the file kept on each card.
     expect(byFolder.undecided.byFolder.map((g: any) => [g.path, g.items.length])).toEqual([
       ["src/", 8],
@@ -1447,7 +1447,7 @@ describe("codebase_extract list pages fit one answer (#1671)", () => {
     const held = itemsWithinBudget(items, 0, 40);
     expect(held).toBeGreaterThan(1);
     expect(held).toBeLessThan(40);
-    expect(Buffer.byteLength(JSON.stringify(items.slice(0, held)))).toBeLessThanOrEqual(28 * 1024);
+    expect(Buffer.byteLength(JSON.stringify(items.slice(0, held)))).toBeLessThanOrEqual(15 * 1024);
     // The limit still caps a page, and a page starts where the offset says.
     expect(itemsWithinBudget(items, 0, 3)).toBe(3);
     expect(itemsWithinBudget(items, 38, 40)).toBe(2);

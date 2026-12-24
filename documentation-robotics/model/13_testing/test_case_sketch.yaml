@@ -3869,6 +3869,78 @@ testing.testcasesketch.a-zero-card-record-on-a-drifted-base-passes-with-no-drift
     created_at: 2026-12-14T15:53:56.567Z
     updated_at: 2026-12-14T15:53:56.567Z
     version: 1
+testing.testcasesketch.accept-deletes-never-stages-nothing-without-saying-why-2588-all-true-over-likely-renames-and-moves-bfa07022:
+  id: c1641f98-f8ea-492f-9638-a57e4076e615
+  path: testing.testcasesketch.accept-deletes-never-stages-nothing-without-saying-why-2588-all-true-over-likely-renames-and-moves-bfa07022
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "acceptDeletes never stages nothing without saying why (#2588) > all: true over likely renames and moves names each, why, and the exact call that takes them by id"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-answers.test.ts
+        symbol: "acceptDeletes never stages nothing without saying why (#2588) > all: true over likely renames and moves names each, why, and the exact call that takes them by id"
+  metadata:
+    created_at: 2026-12-24T13:17:43.298Z
+    updated_at: 2026-12-24T13:17:43.298Z
+    version: 1
+testing.testcasesketch.accept-deletes-never-stages-nothing-without-saying-why-2588-an-item-that-matched-nothing-says-d2496bc1:
+  id: 421a0de2-534e-47c6-929d-cca3caf463f3
+  path: testing.testcasesketch.accept-deletes-never-stages-nothing-without-saying-why-2588-an-item-that-matched-nothing-says-d2496bc1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: acceptDeletes never stages nothing without saying why (#2588) > an item that matched nothing says whether the run suggested any delete at all
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-answers.test.ts
+        symbol: acceptDeletes never stages nothing without saying why (#2588) > an item that matched nothing says whether the run suggested any delete at all
+  metadata:
+    created_at: 2026-12-24T13:17:43.298Z
+    updated_at: 2026-12-24T13:17:43.298Z
+    version: 1
+testing.testcasesketch.accept-deletes-never-stages-nothing-without-saying-why-2588-names-the-ids-it-lists-in-the-call-and-b939c016:
+  id: f927468c-c93e-4c11-90fb-6bcf2aedf926
+  path: testing.testcasesketch.accept-deletes-never-stages-nothing-without-saying-why-2588-names-the-ids-it-lists-in-the-call-and-b939c016
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: acceptDeletes never stages nothing without saying why (#2588) > names the ids it lists in the call, and points to the list for the rest
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-answers.test.ts
+        symbol: acceptDeletes never stages nothing without saying why (#2588) > names the ids it lists in the call, and points to the list for the rest
+  metadata:
+    created_at: 2026-12-24T13:17:43.299Z
+    updated_at: 2026-12-24T13:17:43.299Z
+    version: 1
+testing.testcasesketch.accept-deletes-never-stages-nothing-without-saying-why-2588-refuses-a-shape-it-doesnt-take-naming-5b88db6c:
+  id: dc841bf7-cc82-4965-8239-62692221c282
+  path: testing.testcasesketch.accept-deletes-never-stages-nothing-without-saying-why-2588-refuses-a-shape-it-doesnt-take-naming-5b88db6c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: acceptDeletes never stages nothing without saying why (#2588) > refuses a shape it doesn't take, naming the shapes and the call, never reading it as accepting nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-answers.test.ts
+        symbol: acceptDeletes never stages nothing without saying why (#2588) > refuses a shape it doesn't take, naming the shapes and the call, never reading it as accepting nothing
+  metadata:
+    created_at: 2026-12-24T13:17:43.299Z
+    updated_at: 2026-12-24T13:17:43.299Z
+    version: 1
 testing.testcasesketch.accepted-gap-helpers-codebase-verify-reports-a-gap-the-routes-handler-contradicts:
   id: 2a8b63cd-c012-411d-ab5b-0fda83ade0c0
   path: testing.testcasesketch.accepted-gap-helpers-codebase-verify-reports-a-gap-the-routes-handler-contradicts
@@ -4012,6 +4084,24 @@ testing.testcasesketch.accepted-gap-helpers-review-codebase-verify-reports-a-han
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.accepting-suggested-deletes-1492-holds-back-the-likely-renames-and-moves-an-items-conditions-name-e1bc62d3:
+  id: 9bfc646b-5598-4bf1-9a64-33d3b9fd5758
+  path: testing.testcasesketch.accepting-suggested-deletes-1492-holds-back-the-likely-renames-and-moves-an-items-conditions-name-e1bc62d3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: accepting suggested deletes (#1492) > holds back the likely renames and moves an item's conditions name, so the answer can say why they were left out (#2588)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/suggestions.test.ts
+        symbol: accepting suggested deletes (#1492) > holds back the likely renames and moves an item's conditions name, so the answer can say why they were left out (#2588)
+  metadata:
+    created_at: 2026-12-24T13:17:43.298Z
+    updated_at: 2026-12-24T13:17:43.298Z
     version: 1
 testing.testcasesketch.accepting-suggested-deletes-1492-leaves-a-delete-of-an-element-the-plan-updates-out-of-every-item-a85b45d3:
   id: d89eb523-7b82-463b-bc8e-7208a73f6018
@@ -10261,6 +10351,42 @@ testing.testcasesketch.changeset-adopt-unplanned-2064-needs-against:
     created_at: 2026-12-21T18:58:38.408Z
     updated_at: 2026-12-23T12:06:44.819Z
     version: 2
+testing.testcasesketch.changeset-adopt-unplanned-2064-pages-a-large-preview-by-bytes-within-15-kb-with-the-exact-call-for-b2b993dc:
+  id: f782962c-431e-4efc-9dba-688477bc0c1d
+  path: testing.testcasesketch.changeset-adopt-unplanned-2064-pages-a-large-preview-by-bytes-within-15-kb-with-the-exact-call-for-b2b993dc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_unplanned (#2064) > pages a large preview by bytes within 15 KB, with the exact call for the next page, and confirm takes every one (#2589)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: changeset_adopt_unplanned (#2064) > pages a large preview by bytes within 15 KB, with the exact call for the next page, and confirm takes every one (#2589)
+  metadata:
+    created_at: 2026-12-24T13:17:43.298Z
+    updated_at: 2026-12-24T13:17:43.298Z
+    version: 1
+testing.testcasesketch.changeset-adopt-unplanned-2064-pages-the-deletes-after-the-elements-within-15-kb-so-a-build-that-689bdada:
+  id: 320bbdaf-8f2e-4608-83e6-d8c951a6fde3
+  path: testing.testcasesketch.changeset-adopt-unplanned-2064-pages-the-deletes-after-the-elements-within-15-kb-so-a-build-that-689bdada
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_unplanned (#2064) > pages the deletes after the elements, within 15 KB, so a build that deleted many elements still reads a page at a time (#2589)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: changeset_adopt_unplanned (#2064) > pages the deletes after the elements, within 15 KB, so a build that deleted many elements still reads a page at a time (#2589)
+  metadata:
+    created_at: 2026-12-24T13:29:39.396Z
+    updated_at: 2026-12-24T13:29:39.396Z
+    version: 1
 testing.testcasesketch.changeset-adopt-unplanned-2064-previews-without-confirm-and-stages-nothing:
   id: cf4a1f63-d674-458f-ac9c-b85bee6b03a9
   path: testing.testcasesketch.changeset-adopt-unplanned-2064-previews-without-confirm-and-stages-nothing
@@ -19606,6 +19732,60 @@ testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-records
     created_at: 2026-12-24T03:09:29.192Z
     updated_at: 2026-12-24T03:09:29.192Z
     version: 1
+testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-a-list-read-holds-as-many-items-as-keep-295f0eb7:
+  id: c4911376-de3c-4f54-a818-bc352dbb867d
+  path: testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-a-list-read-holds-as-many-items-as-keep-295f0eb7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract answers keep to the one 15 KB budget (#2589) > a list read holds as many items as keep the whole answer, header included, within the budget, and at least one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-answers.test.ts
+        symbol: codebase_extract answers keep to the one 15 KB budget (#2589) > a list read holds as many items as keep the whole answer, header included, within the budget, and at least one
+  metadata:
+    created_at: 2026-12-24T13:17:43.299Z
+    updated_at: 2026-12-24T13:17:43.299Z
+    version: 1
+testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-an-answer-without-its-reading-notes-442c5edc:
+  id: 4eb41a61-d5c5-4a0e-be72-978e8797b54e
+  path: testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-an-answer-without-its-reading-notes-442c5edc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract answers keep to the one 15 KB budget (#2589) > an answer without its reading notes keeps the cards' own notes, its kept notes and says how to get the rest
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-answers.test.ts
+        symbol: codebase_extract answers keep to the one 15 KB budget (#2589) > an answer without its reading notes keeps the cards' own notes, its kept notes and says how to get the rest
+  metadata:
+    created_at: 2026-12-24T13:17:43.299Z
+    updated_at: 2026-12-24T13:17:43.299Z
+    version: 1
+testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-says-a-set-of-same-file-neighbours-once-f9ea6cbc:
+  id: 0dac9bd3-e6a2-4663-a4fc-e32bc9a6e63a
+  path: testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-says-a-set-of-same-file-neighbours-once-f9ea6cbc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract answers keep to the one 15 KB budget (#2589) > says a set of same-file neighbours once for every staged element beside it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-answers.test.ts
+        symbol: codebase_extract answers keep to the one 15 KB budget (#2589) > says a set of same-file neighbours once for every staged element beside it
+  metadata:
+    created_at: 2026-12-24T13:17:43.299Z
+    updated_at: 2026-12-24T13:17:43.299Z
+    version: 1
 testing.testcasesketch.codebase-extract-bootstraps-an-empty-model-into-a-new-changeset-never-the-base-model:
   id: 0ef68a25-7d7d-4d53-a578-2eb08b878f59
   path: testing.testcasesketch.codebase-extract-bootstraps-an-empty-model-into-a-new-changeset-never-the-base-model
@@ -22648,23 +22828,23 @@ testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-bug-8-a-run-with-no
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-caps-a-pages-cards-and-shortens-them-to-keep-the-response-96e22adb:
-  id: 9a44f9b7-1130-45ac-8f71-2746b9e62b1d
-  path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-caps-a-pages-cards-and-shortens-them-to-keep-the-response-96e22adb
+testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-caps-a-pages-cards-and-shortens-them-to-keep-the-response-cb59fde3:
+  id: 727b3bc3-f52f-40ad-8c8c-c97a14a1d400
+  path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-caps-a-pages-cards-and-shortens-them-to-keep-the-response-cb59fde3
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: codebase_extract round-2 fixes (wave 3) > caps a page's cards and shortens them to keep the response under about 28 KB, and says so
+  name: codebase_extract round-2 fixes (wave 3) > caps a page's cards and shortens them to keep the response within the one 15 KB budget, and says so (#2589)
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/codebase-extract.test.ts
-        symbol: codebase_extract round-2 fixes (wave 3) > caps a page's cards and shortens them to keep the response under about 28 KB, and says so
+        symbol: codebase_extract round-2 fixes (wave 3) > caps a page's cards and shortens them to keep the response within the one 15 KB budget, and says so (#2589)
   metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
+    created_at: 2026-12-24T13:17:43.299Z
+    updated_at: 2026-12-24T13:17:43.299Z
     version: 1
 testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-keeps-a-class-changed-in-range-when-lines-of-its-own-changed-7d7bea82:
   id: c0d19c91-91a2-43d6-8d5d-81b666555e34
@@ -27239,6 +27419,24 @@ testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2
   metadata:
     created_at: 2026-12-23T11:47:11.241Z
     updated_at: 2026-12-23T11:47:11.241Z
+    version: 1
+testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-verify-step-at-default-detail-keeps-adb09a5f:
+  id: cfee4c0f-f014-431a-af4b-bd8bb9314554
+  path: testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-verify-step-at-default-detail-keeps-adb09a5f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "compact answers stay within their size budget (#2235, #2370, #2406) > a verify step at default detail keeps every answer within 15 KB: the run, its card pages and each list, read on by the call each names (#2589)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: "compact answers stay within their size budget (#2235, #2370, #2406) > a verify step at default detail keeps every answer within 15 KB: the run, its card pages and each list, read on by the call each names (#2589)"
+  metadata:
+    created_at: 2026-12-24T13:17:43.299Z
+    updated_at: 2026-12-24T13:17:43.299Z
     version: 1
 testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-accepting-links-answers-with-counts-4b3ca105:
   id: 1c290955-315c-4883-864e-143e5ae2107f

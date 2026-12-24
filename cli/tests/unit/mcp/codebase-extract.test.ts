@@ -2071,7 +2071,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(modelAddName("GET /")).toBe("GET root");
   });
 
-  it("caps a page's cards and shortens them to keep the response under about 28 KB, and says so", async () => {
+  it("caps a page's cards and shortens them to keep the response within the one 15 KB budget, and says so (#2589)", async () => {
     await indexed();
     const h = harness();
     const file = "src/big/Big.ts";
@@ -2091,7 +2091,8 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const handler = createCodebaseExtractHandler(h.deps);
     const raw = await handler({ pageSize: 100, rootPath });
     const text = (raw.content[0] as any).text as string;
-    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(28 * 1024);
+    // The test agent runs with detail: "full" (acceptingAgent), whose answer may weigh 40 KB; reads keep to 15 KB.
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(40 * 1024);
     // 123 cards are more than the page of 100: the run groups them. The page size is not capped.
     const first = parse(raw);
     expect(first.undecided).toMatchObject({ total: 123, pageSize: 100, pages: 2 });
@@ -2101,7 +2102,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
 
     // The page itself: 100 cards don't fit, so they are shortened and the page is cut, and it says so.
     const p1raw = await handler({ view: {}, pageSize: 100, rootPath });
-    expect(Buffer.byteLength((p1raw.content[0] as any).text)).toBeLessThanOrEqual(28 * 1024);
+    expect(Buffer.byteLength((p1raw.content[0] as any).text)).toBeLessThanOrEqual(15 * 1024);
     const p1 = parse(p1raw);
     expect(p1.undecided.pageSize).toBe(100);
     expect(p1.undecided.pageSizeCapped).toBeUndefined();
@@ -2113,7 +2114,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(p1.undecided.detailNote).toContain("smaller pageSize");
 
     const p2raw = await handler({ page: 2, pageSize: 100, rootPath });
-    expect(Buffer.byteLength((p2raw.content[0] as any).text)).toBeLessThanOrEqual(28 * 1024);
+    expect(Buffer.byteLength((p2raw.content[0] as any).text)).toBeLessThanOrEqual(15 * 1024);
     expect(parse(p2raw).undecided.page).toBe(2);
 
     // A small page is shown in full.
@@ -2214,12 +2215,17 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     clearModelCache();
     const h = harness();
     const raw = await createCodebaseExtractHandler(h.deps)({ rootPath });
-    expect(Buffer.byteLength((raw.content[0] as any).text)).toBeLessThanOrEqual(28 * 1024);
+    // The test agent runs with detail: "full" (acceptingAgent), whose answer may weigh 40 KB; reads keep to 15 KB.
+    expect(Buffer.byteLength((raw.content[0] as any).text)).toBeLessThanOrEqual(40 * 1024);
     const result = parse(raw);
-    expect(result.candidateDeletes).toMatchObject({ total: 120, returned: 20, nextOffset: 20 });
+    // Shortened to the largest list size that fits the run's budget (40 KB at detail: "full"; a compact run lists totals only), with the call that reads on from there.
+    const shown = result.candidateDeletes.returned;
+    expect(shown).toBeGreaterThan(0);
+    expect(shown).toBeLessThan(120);
+    expect(result.candidateDeletes).toMatchObject({ total: 120, nextOffset: shown });
     expect(result.candidateDeletes.truncated).toBeUndefined();
-    expect(result.candidateDeletes.more).toContain('list: "candidateDeletes" and offset: 20');
-    expect(result.candidateDeletes.items).toHaveLength(20);
+    expect(result.candidateDeletes.more).toContain(`list: "candidateDeletes" and offset: ${shown}`);
+    expect(result.candidateDeletes.items).toHaveLength(shown);
     expect(result.listsShortened).toContain(`at most ${result.candidateDeletes.items.length} item`);
     expect(result.overBudget).toBeUndefined();
   });
@@ -2244,7 +2250,8 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     h.project.nodes.push(...springProject().nodes.filter((n) => n.name === "Owner"));
     const handler = createCodebaseExtractHandler(h.deps);
     const raw = await handler({ pageSize: 30, rootPath });
-    expect(Buffer.byteLength((raw.content[0] as any).text)).toBeLessThanOrEqual(28 * 1024);
+    // The test agent runs with detail: "full" (acceptingAgent), whose answer may weigh 40 KB; reads keep to 15 KB.
+    expect(Buffer.byteLength((raw.content[0] as any).text)).toBeLessThanOrEqual(40 * 1024);
     const first = parse(raw);
     const shown = first.undecided.items.length;
     expect(shown).toBeLessThan(30);
@@ -2264,7 +2271,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const huge = "x".repeat(40 * 1024);
     h.project.nodes.push({ label: "Function", name: `f${huge}`, qualified_name: `${P}.src.f${huge}`, file_path: "src/f.ts", start_line: 1, end_line: 3, source: "" } as FakeNode);
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
-    expect(result.overBudget).toContain("over about 28 KB");
+    expect(result.overBudget).toContain("over about 15 KB");
     expect(result.undecided.items).toHaveLength(1);
     expect(result.undecided.detail).toBe("compact");
   });

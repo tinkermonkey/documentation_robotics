@@ -71,11 +71,13 @@ import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promise
 import path from "node:path";
 import { z } from "zod";
 import { changesetArgument, countLimitArgument, sinceArgument } from "../argument-vocabulary.js";
+import { COMPACT_ANSWER_BYTES, DEFAULT_ANSWER_BYTES } from "../../core/paging.js";
 import { requiredAttributesFor } from "../../utils/required-attributes.js";
 import { itemOrOther, strictItem } from "../strict-schema.js";
 import { suggestedLinkConflicts, type SuggestedLinkConflict } from "../../core/cardinality.js";
 import {
   acceptedDeletes,
+  idOnlyReason,
   acceptedLinks,
   fileMatches,
   linkEdge,
@@ -272,9 +274,16 @@ const DEFAULT_PAGE_SIZE = 25;
  * The size a response with cards aims to stay under. Clients save larger tool results to a file
  * (Claude Code does above about 25-30 KB), which the agent then has to search.
  */
-const RESPONSE_BUDGET_BYTES = 28 * 1024;
 /** The size a compact answer (detail: "compact") stays under: the 15 KB every dr tool's compact answer keeps to (0.24.0, #2542). */
-export const COMPACT_BUDGET_BYTES = 15 * 1024;
+export const COMPACT_BUDGET_BYTES = COMPACT_ANSWER_BYTES;
+/**
+ * The size every answer with cards or a list aims to stay under (#2589): the one 15 KB budget, which a run, a page of cards and a
+ * list read keep to as a compact answer does. Clients save larger tool results to a file (Claude Code does above about 25-30 KB),
+ * which the agent then has to search.
+ */
+const RESPONSE_BUDGET_BYTES = COMPACT_BUDGET_BYTES;
+/** What an answer the agent asked for with detail: "full" may weigh: the whole report, within one tool result (0.24.0). */
+const FULL_BUDGET_BYTES = DEFAULT_ANSWER_BYTES;
 const MAX_LISTED = 100;
 /** Groups of cards a response lists by default. */
 const DEFAULT_GROUPS = 50;
@@ -430,6 +439,17 @@ const acceptDeleteItemSchema = strictItem("An acceptDeletes[] item", {
   all: z.literal(true).optional().describe("Every suggested delete this run lists. A decision to take all of them: read them first."),
 });
 
+/**
+ * The forms acceptLinks and acceptDeletes take, for the refusal of a value none of them fits (#2588): a shape the tool doesn't
+ * take is wrong input, refused naming the shapes and a call written in one, never read as accepting nothing.
+ */
+const ACCEPT_LINK_FORMS =
+  '"all", one source::predicate::target key, an item {edge, predicate, files, source, target, minConfidence, keys, all: true, reason} or a list of them, ' +
+  'with the run\'s own arguments: codebase_extract with changeset, since and acceptLinks: {all: true} accepts every suggested link as your decision';
+const ACCEPT_DELETE_FORMS =
+  '"all", one evidence kind (file-deleted, symbol-missing, file-renamed, file-missing, reference-never-matched, decision-superseded), an item {evidence, files, ids, all: true} or a list of them, ' +
+  'with the run\'s own arguments: codebase_extract with changeset, since and acceptDeletes: {all: true} accepts every suggested delete but the likely renames and moves, which only an ids item takes';
+
 const inputSchema = {
   changeset: changesetArgument("Name (or id) of the as-built changeset to stage into. Created when absent, reused when it is staged. " +
         "Default: extract-<short git HEAD>, or extract-<since base>..<HEAD> with since; but a call with decide and no changeset stages into the active changeset when that is an as-built record " +
@@ -492,7 +512,7 @@ const inputSchema = {
     .optional()
     .describe(
       `Undecided cards per page (default ${DEFAULT_PAGE_SIZE}). A page that would make the response larger than about ` +
-        `${RESPONSE_BUDGET_BYTES / 1024} KB (${COMPACT_BUDGET_BYTES / 1024} KB with detail: "compact") has its cards shortened, then is cut to its first cards, and says so with the call that reads on.`
+        `${RESPONSE_BUDGET_BYTES / 1024} KB (${FULL_BUDGET_BYTES / 1024} KB with detail: "full") leaves its reading notes out, has its cards shortened, then is cut to its first cards, and says so with the call that reads on.`
     ),
   status: z
     .boolean()
@@ -583,7 +603,10 @@ const inputSchema = {
         "this changeset's since and layers. Tier 1 only suggests; this is you deciding. Uses cached answers only, so it stages exactly what you were shown and sends nothing. " +
         "Pass it only after you read the cards; reject (or model_add differently) any accept card you disagree with first."
     ),
-  acceptLinks: itemOrOther([acceptLinkItemSchema, z.string().min(1), z.array(itemOrOther([acceptLinkItemSchema, z.string().min(1)]))])
+  acceptLinks: itemOrOther(
+    [acceptLinkItemSchema, z.string().min(1), z.array(itemOrOther([acceptLinkItemSchema, z.string().min(1)], { name: "acceptLinks[]", forms: ACCEPT_LINK_FORMS }))],
+    { name: "acceptLinks", forms: ACCEPT_LINK_FORMS }
+  )
     .optional()
     .describe(
       "An item, a list of items, or a string (\"all\", or one source::predicate::target key). Accept suggested relationships (suggested.links lists them, each with its evidence: the CBM edge, the call sites and the resolution confidence) as your own decision, " +
@@ -591,7 +614,10 @@ const inputSchema = {
         "Nothing is staged without it: a link is a suggestion until you read its evidence and accept it, and one you don't accept is left out of the model (reject it to stop it coming back). " +
         "reason (as a decide item's) is kept on each staged link's origin. A suggestion whose end is not in the model (or this run's adds) is not staged and says so; nor is one that would be a second parent, or a second link out of its source, where the catalog allows one (a one-to-many link takes one parent): it stays a suggestion with a conflict naming the link that holds the slot, for you to decide. A run with acceptLinks needs the run's own arguments (changeset, since, layers); with list the answer carries that list read from the run it just made (listRead: the suggested links left, say); it can't be combined with page without view; with view (and pageSize) the answer is that view's page of the cards left, as with decide."
     ),
-  acceptDeletes: itemOrOther([acceptDeleteItemSchema, z.string().min(1), z.array(itemOrOther([acceptDeleteItemSchema, z.string().min(1)]))])
+  acceptDeletes: itemOrOther(
+    [acceptDeleteItemSchema, z.string().min(1), z.array(itemOrOther([acceptDeleteItemSchema, z.string().min(1)], { name: "acceptDeletes[]", forms: ACCEPT_DELETE_FORMS }))],
+    { name: "acceptDeletes", forms: ACCEPT_DELETE_FORMS }
+  )
     .optional()
     .describe(
       "An item, a list of items, or a string (\"all\", or one evidence kind). Accept suggested deletions (candidateDeletes lists them, each with its evidence) as your own decision: by evidence, files or ids, or all: true. " +
@@ -1096,19 +1122,102 @@ function page<T>(items: T[], pageNumber: number, pageSize: number) {
 }
 
 /**
- * How many items of a list from `offset` fit one answer: at most `limit`, and as many as stay under the response
- * budget, never fewer than one. A list of heavy items (suggested links, each with its call sites) is paged to fit.
+ * How many items of a list from `offset` fit one answer: at most `limit`, and as many as weigh at most `budget` bytes together
+ * (the response budget by default), never fewer than one. A list of heavy items (suggested links, each with its call sites) is paged to fit.
  */
-export function itemsWithinBudget(items: readonly unknown[], offset: number, limit: number): number {
+export function itemsWithinBudget(items: readonly unknown[], offset: number, limit: number, budget: number = RESPONSE_BUDGET_BYTES): number {
   const start = Math.min(offset, items.length);
   let bytes = 0;
   let held = 0;
   for (const item of items.slice(start, start + limit)) {
     bytes += Buffer.byteLength(compactJson(item), "utf-8") + 1;
-    if (held > 0 && bytes > RESPONSE_BUDGET_BYTES) break;
+    if (held > 0 && bytes > budget) break;
     held++;
   }
   return held;
+}
+
+/**
+ * A list read's answer held to the response budget as a whole (#2589): `answer(held)` builds it with `held` items of the page, and
+ * the page holds at most `limit` items and as many as keep the answer, its header and paging included, within the 15 KB budget,
+ * never fewer than one, so reading on always moves on.
+ */
+export function listWithinBudget(
+  items: readonly unknown[],
+  offset: number,
+  limit: number,
+  answer: (held: number) => Record<string, unknown>
+): Record<string, unknown> {
+  const bytes = (value: unknown) => Buffer.byteLength(compactJson(value), "utf-8");
+  let held = itemsWithinBudget(items, offset, limit, Math.max(RESPONSE_BUDGET_BYTES - bytes(answer(0)), 1));
+  let result = answer(held);
+  while (held > 1 && bytes(result) > RESPONSE_BUDGET_BYTES) result = answer(--held);
+  return result;
+}
+
+/** What each id-only reason means, for a suggested delete an item's conditions held for but only its id takes (#2588). */
+const ID_ONLY_WHY: Record<NonNullable<ReturnType<typeof idOnlyReason>>, string> = {
+  renamedTo: "a test with a near title is in the same file: probably renamed",
+  movedTo: "cards for its symbol are in another file: probably moved",
+  plannedUpdate: "the plan updates this element: probably renamed or moved",
+};
+
+/**
+ * The acceptDeletes part of a run's answer (#2588): what each item matched and what was staged, and, so a call never stages nothing
+ * without saying why, an item that matched nothing (with what the run listed) and the suggested deletes an item's conditions held for
+ * but only an id takes (likely renames and moves: an evidence, files or all item leaves them out, as a decide sweep leaves a
+ * label-default suggestion out), each named with the exact call that takes them when they are really gone.
+ */
+export function acceptDeletesReport(
+  items: readonly AcceptDeleteItem[],
+  acceptance: ReturnType<typeof acceptedDeletes>,
+  run: { staged: number; listed: number; rerun: string; shown: number }
+): Record<string, unknown> {
+  const held = acceptance.heldBack;
+  // The call names the ones listed here, so it is complete as written; list: "candidateDeletes" reads the rest.
+  const heldIds = held.slice(0, run.shown).map((d) => d.id);
+  const takeCall = `call codebase_extract with ${run.rerun ? `${run.rerun}, ` : ""}acceptDeletes: [{ids: ${JSON.stringify(heldIds)}}]`;
+  const unmatchedMessage = (i: number): string => {
+    if (run.listed === 0) return "This run suggests no deletes (candidateDeletes is empty), so there was nothing to accept.";
+    const heldHere = held.filter((d) => {
+      const one = acceptedDeletes([items[i]], [d]);
+      return one.heldBack.length > 0;
+    }).length;
+    return heldHere
+      ? `Matched no delete it can take: the ${heldHere} its conditions hold for are likely renames or moves, which only an id takes (heldBack lists them).`
+      : `Matched none of the ${run.listed} suggested delete(s): list: "candidateDeletes" lists them with their evidence and files.`;
+  };
+  return {
+    staged: run.staged,
+    items: items.map((_, i) => ({
+      index: i,
+      matched: acceptance.matched[i] ?? 0,
+      ...(acceptance.unmatched.includes(i) ? { message: unmatchedMessage(i) } : {}),
+    })),
+    ...(acceptance.empty.length ? { problems: acceptance.empty.map((i) => ({ index: i, message: "names no condition: give evidence, files or ids, or all: true" })) } : {}),
+    ...(acceptance.unmatched.length ? { matchedNothing: acceptance.unmatched } : {}),
+    ...(held.length
+      ? {
+          heldBack: {
+            count: held.length,
+            message:
+              `${held.length} suggested delete(s) these items' conditions hold for were left out: each is probably a rename or a move (why), so all, evidence and files never take it, only its id. ` +
+              "Read the code: when the element's code was renamed or moved, update the element (model_update) instead of deleting it; when it is really gone, " +
+              `${takeCall} stages ${heldIds.length === 1 ? "it" : held.length > heldIds.length ? `the ${heldIds.length} listed here` : "them"} as your decision` +
+              `${held.length > heldIds.length ? ` (list: "candidateDeletes" lists the other ${held.length - heldIds.length})` : ""}.`,
+            items: held.slice(0, run.shown).map((d) => {
+              const why = idOnlyReason(d)!;
+              const to = why === "renamedTo" ? d.renamedTo?.[0]?.symbol : why === "movedTo" ? d.movedTo?.[0]?.file ?? undefined : undefined;
+              return { id: d.id, why: ID_ONLY_WHY[why], ...(to ? { [why]: to } : {}) };
+            }),
+            ...(held.length > run.shown ? { notListed: held.length - run.shown } : {}),
+          },
+        }
+      : {}),
+    ...(acceptance.accepted.length > run.staged
+      ? { notStaged: "Some accepted deletes were not staged: candidateDeletes lists them with why (still referenced, or not in the base model)." }
+      : {}),
+  };
 }
 
 /** How to read a named list of the last run from an offset: the `more` of a shortened list. */
@@ -1263,7 +1372,7 @@ interface PageFit {
 type CardPage = ReturnType<typeof page<UndecidedCard>>;
 
 /** How many items the other lists show, largest first, when they alone would fill the budget. */
-const LIST_LIMITS = [MAX_LISTED, 20, 5, 0];
+const LIST_LIMITS = [MAX_LISTED, 20, 5, 1, 0];
 
 /** The paging call that continues after a page cut to its first `shown` cards. */
 function cutInstruction(p: CardPage, shown: number, prefix = ""): string {
@@ -1274,11 +1383,63 @@ function cutInstruction(p: CardPage, shown: number, prefix = ""): string {
   );
 }
 
+/** The card fields of an answer's undecided section: a card's own notes stay when the answer's reading notes are left out. */
+const CARD_FIELDS = new Set(["items", "byFolder", "byFile", "candidateLists"]);
+
 /**
- * The response with a page of cards, at the most detail that keeps it under the budget. The other
- * lists come first: when they alone would fill it, they are shortened (`listLimit`). Then the
- * cards: shortened, then compact, then the page cut short (`shown`, with `readOn`). When even one
- * compact card and empty lists don't fit, the smallest response is returned with `overBudget`.
+ * The staged elements that sit beside one of their type in the same file, each set of neighbours said once (#2589): elements
+ * beside the same ones are listed together, five groups at most, and a group names its first three neighbours and counts the rest.
+ */
+export function besideWarning(adds: ReadonlyArray<{ id: string; sameFile?: ReadonlyArray<{ id: string }> }>): string {
+  const groups = new Map<string, { ids: string[]; beside: string[] }>();
+  for (const a of adds) {
+    const beside = (a.sameFile ?? []).map((n) => n.id);
+    const key = beside.join("\n");
+    const group = groups.get(key) ?? groups.set(key, { ids: [], beside }).get(key)!;
+    group.ids.push(a.id);
+  }
+  const all = [...groups.values()];
+  const named = (ids: string[], at: number) => (ids.length > at ? `${ids.slice(0, at).join(", ")} and ${ids.length - at} more` : ids.join(", "));
+  return (
+    all
+      .slice(0, 5)
+      .map((g) => `${named(g.ids, 5)} (beside ${named(g.beside, 3)})`)
+      .join("; ") + (all.length > 5 ? `; and ${all.length - 5} more set(s) of neighbours` : "")
+  );
+}
+
+/** What an answer that left its reading notes out says (#2589). */
+const NOTES_LEFT_OUT =
+  `The reading notes (what each list is and how to read it) are left out to keep this answer within ${RESPONSE_BUDGET_BYTES / 1024} KB: ` +
+  'repeat the call with detail: "full" for them. Counts, messages, warnings and the call that reads each list are all here.';
+
+/**
+ * The answer without its reading notes (#2589), for one that does not fit the budget with them: every `note` and `*Note` string
+ * dropNotes drops, except a card's own (the cards of the undecided section keep theirs), and notesLeftOut says how to get them.
+ */
+export function withoutReadingNotes(answer: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(answer)) {
+    if (key === "undecided" && value && typeof value === "object" && !Array.isArray(value)) {
+      const section = Object.entries(value as Record<string, unknown>);
+      out[key] = {
+        ...dropNotes(Object.fromEntries(section.filter(([k]) => !CARD_FIELDS.has(k))), key),
+        ...Object.fromEntries(section.filter(([k]) => CARD_FIELDS.has(k))),
+      };
+      continue;
+    }
+    const kept = dropNotes({ [key]: value });
+    if (key in kept) out[key] = kept[key];
+  }
+  return { notesLeftOut: NOTES_LEFT_OUT, ...out };
+}
+
+/**
+ * The response with a page of cards, at the most detail that keeps it under the budget: the one 15 KB budget (#2589), or 40 KB
+ * for an answer asked for with detail: "full". The reading notes go first (`withoutReadingNotes`; not for detail: "full"): an
+ * answer whose other lists, or whose cards even compact, don't fit with them is tried without them. Then the other lists are
+ * shortened (`listLimit`), the cards shortened, then compact, and last the page is cut short (`shown`, with `readOn`).
+ * When even one compact card and empty lists don't fit, the smallest response is returned with `overBudget`.
  * `render` builds the whole response from the page's cards and how it fitted them.
  */
 function fitCards(
@@ -1287,44 +1448,56 @@ function fitCards(
   render: (items: Array<Partial<UndecidedCard>>, fit: PageFit) => Record<string, unknown>,
   /** What the paging call needs before `page` to read the same cards (`view: {...}, `). */
   prefix = "",
-  /** A compact view (detail: "compact", #2542): its cards start at compact detail and the answer is held to COMPACT_BUDGET_BYTES. */
-  options: { compact?: boolean } = {}
+  /** compact: a compact view (detail: "compact", #2542), its cards start at compact detail. full: detail: "full" was asked for, so the budget is FULL_BUDGET_BYTES and the notes stay. */
+  options: { compact?: boolean; full?: boolean } = {}
 ): Record<string, unknown> {
-  const budget = options.compact ? COMPACT_BUDGET_BYTES : RESPONSE_BUDGET_BYTES;
+  const budget = options.full ? FULL_BUDGET_BYTES : RESPONSE_BUDGET_BYTES;
   const fits = (result: Record<string, unknown>) => Buffer.byteLength(compactJson(result), "utf-8") <= budget;
-  let lists: PageFit = {};
-  let listsFit = false;
-  for (const limit of LIST_LIMITS) {
-    lists = limit < MAX_LISTED ? { listLimit: limit } : {};
-    if (fits(render([], lists))) {
-      listsFit = true;
-      break;
-    }
-  }
   const compact = cards.map((c) => cardAt(c, "compact"));
+  let last: { draw: typeof render; lists: PageFit } = { draw: render, lists: {} };
   const smallest = (): Record<string, unknown> =>
-    render(compact.slice(0, 1), {
-      ...lists,
+    last.draw(compact.slice(0, 1), {
+      ...last.lists,
       ...(cards.length ? { detail: "compact", note: PAGE_NOTES.compact } : {}),
       ...(cards.length > 1 ? { shown: 1, readOn: cutInstruction(p, 1, prefix) } : {}),
       overBudget: true,
     });
-  if (!listsFit) return smallest();
-  let result: Record<string, unknown>;
-  if (!options.compact) {
-    result = render(cards, lists);
-    if (fits(result)) return result;
-  }
-  for (const detail of options.compact ? (["compact"] as const) : (["shortened", "compact"] as const)) {
-    result = render(
-      cards.map((c) => cardAt(c, detail)),
-      { ...lists, detail, note: PAGE_NOTES[detail] }
-    );
-    if (fits(result)) return result;
-  }
-  for (let shown = compact.length - 1; shown >= 1; shown--) {
-    result = render(compact.slice(0, shown), { ...lists, detail: "compact", note: PAGE_NOTES.compact, shown, readOn: cutInstruction(p, shown, prefix) });
-    if (fits(result)) return result;
+  const plain: typeof render = (items, fit) => withoutReadingNotes(render(items, fit));
+  const levels = options.full ? [render] : [render, plain];
+  for (const [level, draw] of levels.entries()) {
+    const lastLevel = level === levels.length - 1;
+    let lists: PageFit | undefined;
+    for (const limit of LIST_LIMITS) {
+      const candidate: PageFit = limit < MAX_LISTED ? { listLimit: limit } : {};
+      if (fits(draw([], candidate))) {
+        lists = candidate;
+        break;
+      }
+    }
+    // The reading notes go before any list is shortened.
+    if (!lists || (lists.listLimit !== undefined && !lastLevel)) {
+      last = { draw, lists: lists ?? { listLimit: 0 } };
+      continue;
+    }
+    last = { draw, lists };
+    let result: Record<string, unknown>;
+    if (!options.compact) {
+      result = draw(cards, lists);
+      if (fits(result)) return result;
+    }
+    for (const detail of options.compact ? (["compact"] as const) : (["shortened", "compact"] as const)) {
+      result = draw(
+        cards.map((c) => cardAt(c, detail)),
+        { ...lists, detail, note: PAGE_NOTES[detail] }
+      );
+      if (fits(result)) return result;
+    }
+    // Cards are cut only once the notes are out too.
+    if (!lastLevel) continue;
+    for (let shown = compact.length - 1; shown >= 1; shown--) {
+      result = draw(compact.slice(0, shown), { ...lists, detail: "compact", note: PAGE_NOTES.compact, shown, readOn: cutInstruction(p, shown, prefix) });
+      if (fits(result)) return result;
+    }
   }
   return smallest();
 }
@@ -1350,7 +1523,7 @@ const COMPACT_NOTE =
   'Read the cards with view: {} (and page), a list with list: "<name>", or repeat the call with detail: "full" for the whole report.';
 
 /** The notes a compact answer keeps: what the answer says about itself, and what the changeset's purpose means (a decision's context, not a list's guide). */
-const KEPT_NOTES = new Set(["detailNote", "purposeNote", "keptRulesNote"]);
+const KEPT_NOTES = new Set(["detailNote", "purposeNote", "keptRulesNote", "sharedFieldsNote"]);
 
 /**
  * Objects whose `note` says what a call did not do or what the agent must decide, not how to read a list: a reject's kept, inModel and
@@ -1528,7 +1701,7 @@ function fitNotes(fit: PageFit): Record<string, unknown> {
             "each total is the full count, and each shortened list's more names the call that reads the rest.",
         }
       : {}),
-    ...(fit.overBudget ? { overBudget: `Even shortened, this response is over about ${RESPONSE_BUDGET_BYTES / 1024} KB.` } : {}),
+    ...(fit.overBudget ? { overBudget: `Even shortened, this response is over about ${RESPONSE_BUDGET_BYTES / 1024} KB (${FULL_BUDGET_BYTES / 1024} KB with detail: "full").` } : {}),
   };
 }
 
@@ -3913,7 +4086,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ? Object.entries(decisions.notElements).map(([key, d]) => ({ key, symbol: d.symbol, file: d.file, how: d.how, reason: d.reason }))
             : notRelationshipItems(decisions);
         return jsonResult(
-          {
+          listWithinBudget(items, args.offset ?? 0, limit, (held) => ({
             list: args.list,
             note:
               args.list === "notElements"
@@ -3921,8 +4094,11 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   "decide with keep: true turns them into rules every checkout applies, and retires the records its rule covers."
                 : "This worktree's recorded not-a-relationship decisions, each with the reason it was recorded (a relationship the agent rejected, or one this tool staged that was unstaged): runs don't stage or suggest them again. " +
                   "Its own file in its git directory, as the not-an-element decisions are; git does not track it. clearRejected with source::predicate::target forgets one.",
-            ...pageOf(items, limit, args.offset ?? 0, (next) => `Call codebase_extract with list: "${args.list}", limit: ${limit} and offset: ${next} for the next ones.`),
-          },
+            ...pageOf(items, held, args.offset ?? 0, (next) => `Call codebase_extract with list: "${args.list}"${args.limit === undefined ? "" : `, limit: ${limit}`} and offset: ${next} for the next ones.`),
+            ...(held < Math.min(limit, items.length - Math.min(args.offset ?? 0, items.length))
+              ? { fewerThanLimit: `This page holds ${held} item(s), fewer than the limit (${limit}), to stay under about ${RESPONSE_BUDGET_BYTES / 1024} KB; the total is the true count.` }
+              : {}),
+          })),
           { compact: true }
         );
       }
@@ -5004,7 +5180,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                     ? `, linkFilter: ${JSON.stringify(args.linkFilter)}`
                     : "";
             return jsonResult(
-              asPreviewReads(previewRead, {
+              listWithinBudget(items, offset, limit, (held) => asPreviewReads(previewRead, {
                 ...readHeader,
                 list: args.list,
                 ...(args.rule ? { rule: args.rule } : {}),
@@ -5037,8 +5213,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                     }
                   : {}),
                 ...(() => {
-                  // A page holds at most the limit and stays under the response budget (#1671): a list of heavy items (links with their call sites) comes in pages that fit one result.
-                  const held = itemsWithinBudget(items, offset, limit);
+                  // A page holds at most the limit and keeps the whole answer within the response budget (#1671, #2589): a list of heavy items (links with their call sites) comes in pages that fit one result.
                   const call = (next: number) =>
                     `Call codebase_extract with list: "${args.list}"${extra}${args.limit === undefined ? "" : `, limit: ${limit}`} and offset: ${next} for the next ones.`;
                   return {
@@ -5048,7 +5223,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                       : {}),
                   };
                 })(),
-              }),
+              })),
               { compact: true }
             );
           }
@@ -5089,7 +5264,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 : pageNumber < p.pages
                   ? { next: `Call codebase_extract with ${viewArg}page: ${pageNumber + 1} for the next cards.` }
                   : {}),
-            }), viewArg, { compact: args.detail === "compact" })),
+            }), viewArg, { compact: args.detail === "compact", full: args.detail === "full" })),
             { compact: true }
           );
         }
@@ -5847,10 +6022,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const stagedHere = new Set(plan.byRule.get(r.name)?.staged ?? []);
           const besideOthers = plan.adds.filter((a) => stagedHere.has(a.id) && a.sameFile?.length);
           const sameFileWarn = besideOthers.length
-            ? `${besideOthers.length} element(s) it staged sit beside an element of their type in the same file: ${besideOthers
-                .slice(0, 5)
-                .map((a) => `${a.id} (beside ${a.sameFile!.map((n) => n.id).join(", ")})`)
-                .join("; ")}. If one is another location of that element, model_update it with the symbol (sourceFile, sourceSymbol) and unstage the add; two elements in one file are legitimate.`
+            ? `${besideOthers.length} element(s) it staged sit beside an element of their type in the same file: ${besideWarning(besideOthers)}. ` +
+              "If one is another location of that element, model_update it with the symbol (sourceFile, sourceSymbol) and unstage the add; two elements in one file are legitimate."
             : null;
           const nameNote = d.named ? ruleNameNote(d.named, found ? (plan.byRule.get(r.name)?.staged ?? []) : []) : null;
           // An item that matched only symbols the range did not touch stages and records nothing: not "applied" (#2097, #2183).
@@ -6068,6 +6241,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           }
         }
         const deleteAcceptance = acceptedDeletes(args.acceptDeletes ?? [], plan.candidateDeletes);
+        const candidateDeletesListed = plan.candidateDeletes.length;
         if (deleteAcceptance.accepted.length) {
           const tracker = dependencyTracker(model);
           const going = new Set(deleteAcceptance.accepted.map((d) => d.id));
@@ -7232,7 +7406,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ? {
                   storeCandidates: {
                     ...capped(storeCandidates, bulk, "storeCandidates"),
-                    ...(unplacedWrites.length ? { unplacedWrites: { total: unplacedWrites.length, items: fit.compact ? [] : unplacedWrites.slice(0, 10), ...(fit.compact ? { more: listAllCall("unplacedWrites", unplacedWrites.length) } : {}), note: "Write calls whose directory the reader could not place (a bare file name, an argument): listed to check, not candidates." } } : {}),
+                    // Shortened with the other lists (bulk): 10 at most, none in a compact answer or a shortened one (#2589).
+                    ...(unplacedWrites.length ? { unplacedWrites: { ...capped(unplacedWrites, Math.min(bulk ?? 10, 10), "unplacedWrites"), note: "Write calls whose directory the reader could not place (a bare file name, an argument): listed to check, not candidates." } } : {}),
                     ...(storeUnreadable ? { sourceFilesNotRead: storeUnreadable } : {}),
                     ...(storeNotReached ? { sourceFilesNotReached: `${storeNotReached} source file(s) were not read: the run's time budget ran out first, so this list may be missing folders. Call codebase_extract again.` } : {}),
                     ...(storeReadError ? { error: `The codebase's files could not be listed (${storeReadError}), so no store candidates were looked for.` } : {}),
@@ -7365,15 +7540,12 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                               : {}),
                             ...(args.acceptDeletes?.length
                               ? {
-                                  deletes: {
+                                  deletes: acceptDeletesReport(args.acceptDeletes, deleteAcceptance, {
                                     staged: stagedDeletes.length,
-                                    items: args.acceptDeletes.map((_, i) => ({ index: i, matched: deleteAcceptance.matched[i] ?? 0 })),
-                                    ...(deleteAcceptance.empty.length ? { problems: deleteAcceptance.empty.map((i) => ({ index: i, message: "names no condition: give evidence, files or ids, or all: true" })) } : {}),
-                                    ...(deleteAcceptance.unmatched.length ? { matchedNothing: deleteAcceptance.unmatched } : {}),
-                                    ...(deleteAcceptance.accepted.length > stagedDeletes.length
-                                      ? { notStaged: "Some accepted deletes were not staged: candidateDeletes lists them with why (still referenced, or not in the base model)." }
-                                      : {}),
-                                  },
+                                    listed: candidateDeletesListed,
+                                    rerun: `${runCallArgs({ changeset: changesetRef?.name ?? name, since, layers })}${args.plan ? `, plan: "${args.plan}"` : ""}`,
+                                    shown: fit.compact ? COMPACT_ATTENTION : 20,
+                                  }),
                                 }
                               : {}),
                           },
@@ -7605,7 +7777,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         return jsonResult(
           compactAnswer
             ? compactRun(renderAnswer([], { compact: true }), cards.total, cards.pages)
-            : fitCards(grouped ? [] : cards.items, cards, renderAnswer, viewArg),
+            : fitCards(grouped ? [] : cards.items, cards, renderAnswer, viewArg, { full: args.detail === "full" }),
           { compact: true }
         );
       } finally {

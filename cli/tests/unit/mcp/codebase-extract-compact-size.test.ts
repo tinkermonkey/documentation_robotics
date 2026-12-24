@@ -575,7 +575,8 @@ describe("compact answers stay within their size budget (#2235, #2370, #2406)", 
         rootPath
       });
       const run = within(decided, COMPACT_BYTES);
-      expect(bytes(decided)).toBeLessThan(firstBytes / 2);
+      // The run's own answer keeps to 15 KB too (#2589), its lists shortened: the decide's is smaller still, and lists no candidate.
+      expect(bytes(decided)).toBeLessThan(firstBytes);
       expect(run.decide).toMatchObject({ total: 1, counts: { applied: 1 } });
       // Every evidence list is its total and the call that lists it: no candidate is repeated.
       expect(run.storeCandidates.total).toBeGreaterThan(0);
@@ -653,6 +654,45 @@ describe("compact answers stay within their size budget (#2235, #2370, #2406)", 
       // A compact page read without view names a compact next page too.
       const third = within(await handler({ rootPath, changeset: "extract-big", detail: "compact", page: 2 }), 15 * 1024);
       expect(JSON.stringify(third.next)).toContain('detail: \\"compact\\", page: 3');
+    },
+    SLOW
+  );
+
+  it(
+    "a verify step at default detail keeps every answer within 15 KB: the run, its card pages and each list, read on by the call each names (#2589)",
+    async () => {
+      const { h } = await busy(12);
+      const handler = createCodebaseExtractHandler(h.deps);
+      const run = within(await handler({ since: "main", changeset: "extract-busy", intent: "busy range", rootPath }), 15 * 1024);
+      expect(run.open.cards).toBeGreaterThan(0);
+      const view = within(await handler({ view: {}, changeset: "extract-busy", rootPath }), 15 * 1024);
+      expect(view.undecided.items.length).toBeGreaterThan(0);
+      // Each list, read on by the call its answer names until every item has been read.
+      const readAll = async (list: string) => {
+        let read = within(await handler({ list, changeset: "extract-busy", rootPath }), 15 * 1024);
+        let items = read.items.length;
+        while (read.nextOffset !== undefined && read.nextOffset < read.total) {
+          const offset = Number(/offset: (\d+)/.exec(read.more)![1]);
+          expect(offset).toBe(items);
+          read = within(await handler({ list, offset, changeset: "extract-busy", rootPath }), 15 * 1024);
+          items += read.items.length;
+        }
+        expect(items).toBe(read.total);
+        return read.total as number;
+      };
+      for (const list of ["storeCandidates", "unplacedWrites", "contentChanges"]) expect(await readAll(list)).toBeGreaterThan(0);
+      // Cards decided as none, each with a long reason: the notElements list pages by bytes too.
+      within(
+        await handler({
+          since: "main",
+          changeset: "extract-busy",
+          confirm: true,
+          decide: [{ where: { files: "src/" }, as: "none", reason: `not an element: ${"a step of a script that is read as part of its caller, not on its own. ".repeat(4)}` }],
+          rootPath,
+        }),
+        15 * 1024
+      );
+      expect(await readAll("notElements")).toBeGreaterThan(0);
     },
     SLOW
   );

@@ -1,0 +1,14 @@
+id: changeset-1798117930980-wtflnwo4r
+name: verify-2588-2589
+description: "PR-time verification of #2588 and #2589"
+created: 2026-12-24T13:12:11.044Z
+modified: 2026-12-24T13:18:18.055Z
+status: recorded
+baseSnapshot: v2:sha256:ab7d77d32817c3f61dd7087acb00d162d218a47a7af89dd33b72d6d9c396bd5f
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798116193928-gswb357qe
+scope:
+  since: origin/main
+  codeCommit: f224125b599f978fc2cff5bb35c86b8d936af516

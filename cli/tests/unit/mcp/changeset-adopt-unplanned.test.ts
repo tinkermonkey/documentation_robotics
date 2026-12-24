@@ -122,6 +122,83 @@ describe("changeset_adopt_unplanned (#2064)", () => {
     expect(JSON.stringify(shown)).not.toContain("list-orders");
   });
 
+  it("pages a large preview by bytes within 15 KB, with the exact call for the next page, and confirm takes every one (#2589)", async () => {
+    // The build added many elements with long names (test sketches named for their suites, say).
+    const elements = Array.from({ length: 120 }, (_, i) => ({
+      layer: "application",
+      type: "applicationfunction",
+      name: `handleAVeryLongOperationNameThatATestSuiteMightGiveItsCaseNumber${i}`,
+      sourceFile: `src/generated/a-rather-long-folder-name/for-the-file-${i}.ts`,
+      sourceSymbol: `handleAVeryLongOperationNameThatATestSuiteMightGiveItsCaseNumber${i}`,
+      sourceProvenance: "extracted"
+    }));
+    const added = await modelAddHandler({ elements, rootPath } as any);
+    expect(added.isError).toBeFalsy();
+    const first = await call("changeset_adopt_unplanned", { changeset: "plan", against: "built" });
+    expect(Buffer.byteLength(text(first), "utf-8")).toBeLessThanOrEqual(15 * 1024);
+    const page = JSON.parse(text(first));
+    expect(page.counts.elements).toBe(122);
+    expect(page.page.total).toBe(122);
+    expect(page.page.nextOffset).toBe(page.elements.length);
+    // more names the next page as a call written out whole: follow it until the last page.
+    const seen = new Set<string>(page.elements.map((e: any) => e.id));
+    let more: string | undefined = page.more;
+    while (more) {
+      const call0 = /next page: changeset_adopt_unplanned (\{.*\}) \(a preview/.exec(more);
+      expect(call0).not.toBeNull();
+      const args = JSON.parse(call0![1]);
+      expect(args).toMatchObject({ changeset: "plan", against: "built" });
+      expect(args.confirm).toBeUndefined();
+      const next = await call("changeset_adopt_unplanned", args);
+      expect(Buffer.byteLength(text(next), "utf-8")).toBeLessThanOrEqual(15 * 1024);
+      const nextPage = JSON.parse(text(next));
+      for (const e of nextPage.elements) {
+        expect(seen.has(e.id)).toBe(false);
+        seen.add(e.id);
+      }
+      more = nextPage.more;
+    }
+    expect(seen.size).toBe(122);
+    // A limit is taken as given.
+    expect(JSON.parse(text(await call("changeset_adopt_unplanned", { changeset: "plan", against: "built", limit: 3 }))).elements).toHaveLength(3);
+    // confirm stages every element the filters pick, whatever page was read.
+    const staged = JSON.parse(text(await call("changeset_adopt_unplanned", { changeset: "plan", against: "built", confirm: true, offset: 50 })));
+    expect(staged.staged).toBe(true);
+    expect(staged.results.elements.counts.staged).toBe(122);
+  });
+
+  it("pages the deletes after the elements, within 15 KB, so a build that deleted many elements still reads a page at a time (#2589)", async () => {
+    // Many elements in the base model, which the build deleted and the plan keeps.
+    const names = Array.from({ length: 150 }, (_, i) => `handleAVeryLongOperationNameThatTheBuildRemovedFromTheCodebase${i}`);
+    expect((await call("changeset_deactivate", {})).isError).toBeFalsy();
+    const added = await call("model_add", {
+      elements: names.map((name) => ({ layer: "application", type: "applicationfunction", name })),
+      verbose: true
+    });
+    expect(added.isError).toBeFalsy();
+    expect((await call("changeset_activate", { changeset: "built" })).isError).toBeFalsy();
+    const ids: string[] = JSON.parse(text(added)).elements.results.map((r: any) => r.id);
+    expect(ids).toHaveLength(150);
+    const deleted = await call("model_delete", { ids, force: true });
+    expect(deleted.isError).toBeFalsy();
+    const seen = new Set<string>();
+    let args: Record<string, unknown> | undefined = { changeset: "plan", against: "built", deletes: true };
+    while (args) {
+      const answer = await call("changeset_adopt_unplanned", args);
+      expect(answer.isError).toBeFalsy();
+      expect(Buffer.byteLength(text(answer), "utf-8")).toBeLessThanOrEqual(15 * 1024);
+      const page = JSON.parse(text(answer));
+      expect(page.counts.deletes).toBe(150);
+      for (const id of page.deletes ?? []) {
+        expect(seen.has(id)).toBe(false);
+        seen.add(id);
+      }
+      const next = page.more && /next page: changeset_adopt_unplanned (\{.*\}) \(a preview/.exec(page.more);
+      args = next ? JSON.parse(next[1]) : undefined;
+    }
+    expect(seen.size).toBe(150);
+  }, 30_000);
+
   it("with confirm stages the elements and links into the plan and activates it", async () => {
     const said = JSON.parse(
       text(

@@ -1,0 +1,10 @@
+id: changeset-1798116193928-gswb357qe
+name: 2588-2589-accept-deletes-answer-sizes
+description: "#2588: acceptDeletes names the candidate deletes an item leaves out (likely renames or moves, taken only by id) and every item that matched nothing, with the exact call that takes them, so a call never stages nothing silently. #2589: codebase_extract's run, card pages and list reads keep to the one 15 KB budget (byte-sized pages, exact next-page calls, reading notes left out when they don't fit); changeset_adopt_unplanned's preview pages its elements by bytes with offset and the exact next-page call."
+created: 2026-12-24T12:43:14.015Z
+modified: 2026-12-24T13:18:18.014Z
+status: committed
+baseSnapshot: v2:sha256:ab7d77d32817c3f61dd7087acb00d162d218a47a7af89dd33b72d6d9c396bd5f
+origin:
+  kind: plan
+purpose: plan

@@ -244,7 +244,7 @@ application.applicationservice.changeset-adopt-unplanned-handler:
   type: applicationservice
   layer_id: application
   name: changesetAdoptUnplannedHandler
-  description: "changeset_adopt_unplanned: previews, then with confirm stages the as-built changeset's unplanned elements, links and (on request) deletes into the plan in one call. The agent chooses the subset; nothing is staged without confirm."
+  description: "changeset_adopt_unplanned: previews, then with confirm stages the as-built changeset's unplanned elements, links and (on request) deletes into the plan in one call. The preview's elements and deletes come a page at a time, sized to the 15 KB compact budget, with offset and the exact next-page call (#2589); counts cover all of them."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -254,8 +254,8 @@ application.applicationservice.changeset-adopt-unplanned-handler:
         symbol: changesetAdoptUnplannedHandler
   metadata:
     created_at: 2026-12-21T18:31:50.806Z
-    updated_at: 2026-12-21T18:31:50.806Z
-    version: 1
+    updated_at: 2026-12-24T13:18:11.040Z
+    version: 2
 application.applicationservice.changeset-apply-command:
   id: 7ee86eed-0727-4909-81e8-ed617aa36c6c
   path: application.applicationservice.changeset-apply-command
