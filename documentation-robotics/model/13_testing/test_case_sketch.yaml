@@ -718,6 +718,60 @@ testing.testcasesketch.a-call-through-the-tool-surface-model-update-with-path-an
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-a-key-inside-model-80710282:
+  id: 2ab07988-5b36-4b71-be14-b9c80f7b5657
+  path: testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-a-key-inside-model-80710282
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call through the tool surface that sends an argument the tool doesn't take (#2586) > a key inside model_update's addSourceLocation names the keys that object takes
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
+        symbol: a call through the tool surface that sends an argument the tool doesn't take (#2586) > a key inside model_update's addSourceLocation names the keys that object takes
+  metadata:
+    created_at: 2026-12-24T12:51:34.799Z
+    updated_at: 2026-12-24T12:51:34.799Z
+    version: 1
+testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-a-near-miss-of-an-c2c098c9:
+  id: 26669ebf-c603-4021-815c-c6c598367bf4
+  path: testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-a-near-miss-of-an-c2c098c9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call through the tool surface that sends an argument the tool doesn't take (#2586) > a near-miss of an argument it takes names the one meant, with every argument it takes
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
+        symbol: a call through the tool surface that sends an argument the tool doesn't take (#2586) > a near-miss of an argument it takes names the one meant, with every argument it takes
+  metadata:
+    created_at: 2026-12-24T12:51:34.799Z
+    updated_at: 2026-12-24T12:51:34.799Z
+    version: 1
+testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-changeset-create-41c2a078:
+  id: ab250238-9705-4853-aa54-b18fc3b4a2c4
+  path: testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-the-tool-doesnt-take-2586-changeset-create-41c2a078
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call through the tool surface that sends an argument the tool doesn't take (#2586) > changeset_create with purpose beside intent and description says what it refused, what it takes and where purpose's meaning goes
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
+        symbol: a call through the tool surface that sends an argument the tool doesn't take (#2586) > changeset_create with purpose beside intent and description says what it refused, what it takes and where purpose's meaning goes
+  metadata:
+    created_at: 2026-12-24T12:51:34.799Z
+    updated_at: 2026-12-24T12:51:34.799Z
+    version: 1
 testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-counts-the-calls-and-the-elements-that-make-them:
   id: a4b680c9-c76a-42cd-bd0f-a09d22d28308
   path: testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-counts-the-calls-and-the-elements-that-make-them
@@ -39677,7 +39731,7 @@ testing.testcasesketch.every-tool-keeps-the-tool-contract:
   type: testcasesketch
   layer_id: testing
   name: every tool keeps the tool contract
-  description: "Walks every registered dr MCP tool (#2460): each argument named for a shared concept (changeset, id, base, detail, sections, limit, since, files) is built from its fragment and reads the concept's synonyms; every list and sections value a schema offers answers on an empty model, empty with total 0; every hint an answer carries (call objects such as nextStep and takeBuilt, and calls named in prose, refusals included) parses against the named tool's registered input schema. A tool that cannot pass yet is named in one allowlist with its open issue."
+  description: "Walks every registered dr MCP tool (#2460): each argument named for a shared concept (changeset, id, base, detail, sections, limit, since, files) is built from its fragment and reads the concept's synonyms; every list and sections value a schema offers answers on an empty model, empty with total 0; every hint an answer carries (call objects such as nextStep and takeBuilt, and calls named in prose, refusals included) parses against the named tool's registered input schema; an argument the tool doesn't take, at the top level or inside a strict item, is refused naming it and every argument the tool does take, and a near-miss of one of its own names is refused naming that name (#2586). A tool that cannot pass yet is named in one allowlist with its open issue."
   attributes:
     status: automated
   source_reference:
@@ -39687,8 +39741,8 @@ testing.testcasesketch.every-tool-keeps-the-tool-contract:
         symbol: every dr MCP tool keeps the tool contract (#2460)
   metadata:
     created_at: 2026-12-23T20:08:06.255Z
-    updated_at: 2026-12-23T20:08:06.255Z
-    version: 1
+    updated_at: 2026-12-24T12:52:37.380Z
+    version: 2
 testing.testcasesketch.existing-ids-are-never-renamed-adds-a-name-an-earlier-rule-merged-with-an-existing-elements-when-4f30af79:
   id: 6106d430-e1bc-4682-88b8-7eb91b33d196
   path: testing.testcasesketch.existing-ids-are-never-renamed-adds-a-name-an-earlier-rule-merged-with-an-existing-elements-when-4f30af79

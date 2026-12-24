@@ -4,6 +4,7 @@
  *
  * A key is `<check> <tool>`: `names <tool>` (an argument not built from the shared fragment, or a
  * synonym it doesn't read), `lists <tool>` (a list or sections value that doesn't answer empty),
+ * `refusals <tool>` (an argument it doesn't take is not refused naming it and what it takes, #2586),
  * `hints <tool>` (an answer of the tool carries a call its named tool refuses, on the small
  * fixtures of tool-contract.test.ts) or `hints <tool> (large fixture)` (the same, on the answers
  * tool-size-budget.test.ts weighs). An entry whose tool passes fails the test, so the list only shrinks.
