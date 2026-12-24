@@ -78,6 +78,8 @@ export interface CodebaseToolDeps {
   extendsRun?: (codebaseRoot: string, run: { purpose?: string; base?: string; gitHead: string }, since: string) => string | undefined;
   /** filesChangedBetween's test seam: the files changed between two commits, from the codebase root. */
   filesChanged?: (codebaseRoot: string, from: string, to: string) => string[] | undefined;
+  /** isAncestorCommit's test seam: whether one commit is an ancestor of (or is) another (#2565). */
+  isAncestor?: (codebaseRoot: string, ancestor: string, commit: string) => boolean;
   /**
    * How many commits a `since` range covers, and shorter ranges inside it (defaults to git), for
    * codebase_extract's long-range notice and `preview`. Null when git can't say. The shorter

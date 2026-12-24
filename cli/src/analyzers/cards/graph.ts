@@ -22,7 +22,40 @@ export function graphNodeOf(node: CbmGraphNode): GraphNode {
   };
 }
 
+/** The columns every whole-graph reader of an edge type asks for (#2565). */
+const EDGE_COLUMNS = ["a.qualified_name", "a.file_path", "a.name", "b.qualified_name", "b.file_path", "b.name"];
+/**
+ * The edge types several readers of one extraction read whole (edge index, file facts, mapped edges,
+ * the call gate), each for its own columns: read once with all of them (#2565). The extra columns
+ * are those some reader asks of that type alone.
+ */
+const SHARED_EDGE_COLUMNS: Readonly<Record<string, readonly string[]>> = {
+  CALLS: [...EDGE_COLUMNS, "r.strategy", "r.confidence", "r.candidates", "r.callee", "b.importance"],
+  USAGE: EDGE_COLUMNS,
+  IMPORTS: [...EDGE_COLUMNS, "r.local_name"],
+};
+/** A whole-graph edge read: `MATCH (a)-[r:TYPE]->(b) RETURN <columns>`, no WHERE. */
+const WHOLE_EDGE_READ = /^MATCH \(a\)-\[r:([A-Z_]+)\]->\(b\) RETURN (.+)$/;
+
+/**
+ * The columns a whole-graph edge read asks for, when one shared read of its type answers it: the
+ * type is read whole by several readers, and every column asked for is one that read takes. Null
+ * otherwise (the query runs as it is).
+ */
+export function sharedEdgeRead(cypher: string): { type: string; columns: string[]; picks: number[] } | null {
+  const m = WHOLE_EDGE_READ.exec(cypher.trim());
+  if (!m) return null;
+  const all = SHARED_EDGE_COLUMNS[m[1]];
+  if (!all) return null;
+  const columns = m[2].split(",").map((c) => c.trim());
+  const picks = columns.map((c) => all.indexOf(c));
+  return picks.every((i) => i >= 0) ? { type: m[1], columns: [...all], picks } : null;
+}
+
 export function cbmCardGraph(tools: CbmTools, project: string): CardGraph {
+  // One read of each shared edge type per card graph (one extraction or verify): later readers take their columns from it.
+  const edgeReads = new Map<string, Promise<unknown[][]>>();
+  const rows = async (cypher: string): Promise<unknown[][]> => (await tools.queryGraph(cypher, project)).rows;
   return {
     project,
     async search(label, filePattern, fields) {
@@ -35,7 +68,16 @@ export function cbmCardGraph(tools: CbmTools, project: string): CardGraph {
       return nodes.map(graphNodeOf);
     },
     async rows(cypher) {
-      return (await tools.queryGraph(cypher, project)).rows;
+      const shared = sharedEdgeRead(cypher);
+      if (!shared) return rows(cypher);
+      let read = edgeReads.get(shared.type);
+      if (!read) {
+        read = rows(`MATCH (a)-[r:${shared.type}]->(b) RETURN ${shared.columns.join(", ")}`);
+        // A failed read is not kept: the next reader asks again.
+        read.catch(() => edgeReads.delete(shared.type));
+        edgeReads.set(shared.type, read);
+      }
+      return (await read).map((row) => shared.picks.map((i) => row[i]));
     },
     async snippet(qualifiedName) {
       try {

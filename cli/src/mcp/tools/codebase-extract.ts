@@ -65,6 +65,7 @@
 import { readDecisionsText, writeDecisionsText } from "../../core/extraction-decisions.js";
 import { writeExtractionSummary } from "../../core/extraction-summary.js";
 import { ignoreRecordBaseIndex } from "../../core/changeset-base-index.js";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -102,6 +103,7 @@ import type { DocEvidence } from "../../analyzers/cards/docs.js";
 import type { AnalyzerBackend } from "../../analyzers/base-analyzer.js";
 import type { DetectedChanges, ImpactedSymbol } from "../../analyzers/types.js";
 import { detectChangesInBackground, detectJobStatus, detectionFallbackNotice, type DetectJob } from "./codebase-extract-detect.js";
+import { decidedByFile, incrementalRerun, isAncestorCommit, mergeRunLists, type IncrementalBasis, type IncrementalPlan, type WholeRead } from "./codebase-extract-incremental.js";
 import type { ClusterReport } from "../../analyzers/cards/clusters.js";
 import {
   attributeChangedLines,
@@ -793,6 +795,8 @@ interface StoredCards {
   layers: string[] | null;
   /** The base model's manifest timestamp when the cards were read. */
   baseModified?: string;
+  /** A since run: what its cards were read with, so a later run of the range can carry them for files the commits since left alone (#2565). */
+  basis?: IncrementalBasis;
   previousActive?: { id: string; name: string } | null;
   /** The run named its plan (`plan`), so previousActive is that plan and the run left the active changeset alone (#1352). */
   planNamed?: boolean;
@@ -1478,6 +1482,37 @@ function compactRun(answer: Record<string, unknown>, total: number, pages: numbe
         : "No card is left undecided.",
     },
   });
+}
+
+/** Files an incremental re-run's answer names (#2565); the rest are counted. */
+const INCREMENTAL_FILES_SHOWN = 20;
+const INCREMENTAL_FILES_COMPACT = 5;
+
+/**
+ * What an incremental since re-run says it did (#2565): the earlier run it carried cards from, the files it read again and why,
+ * and how many cards it carried. A card of a file it read again is of this commit; a carried card was read at the earlier
+ * run's commit, and its file is unchanged since.
+ */
+function incrementalBlock(plan: IncrementalPlan, filesRead: number, carried: number, suggestedElsewhere: number, compact: boolean): Record<string, unknown> {
+  const shown = compact ? INCREMENTAL_FILES_COMPACT : INCREMENTAL_FILES_SHOWN;
+  const from = plan.prior.gitHead.slice(0, 7);
+  return {
+    from: { commit: from, changeset: plan.prior.changesetName },
+    reread: {
+      total: plan.files.length,
+      files: plan.files.slice(0, shown),
+      ...(plan.files.length > shown ? { notListed: plan.files.length - shown } : {}),
+      ...plan.why,
+      read: filesRead,
+    },
+    carriedCards: carried,
+    ...(suggestedElsewhere ? { suggestedLinksCarried: suggestedElsewhere } : {}),
+    note:
+      `An incremental re-run: an earlier run of this range was read at ${from}, so only the files changed since (by the commits, uncommitted then or now, or with a decision undone since) were read again, ` +
+      `and their cards are of this commit (read counts those in the range's code). The earlier run's ${carried} undecided card(s) of the other files are carried, as read at ${from}: those files are unchanged since. ` +
+      "Counts of what was read (budget, tier0, suggested, impacted) are this pass's; the cards, plan coverage and the record are the whole range's. " +
+      "The evidence lists that gather calls across files (unmodelledCalls, weakCalls) keep the earlier run's items for files not read again, so a callee's callers there can lag a whole read by the calls the changed files make or resolve differently: read the code behind one before relying on its count.",
+  };
 }
 
 /** The response's notes on what fitting it left out, at its top level. */
@@ -3818,7 +3853,8 @@ export function whyNotIndexedFirst(args: CodebaseExtractArgs): string {
   return (
     `A ${reads} call never indexes first (autoIndex applies to runs and to a view on page 1). ` +
     `To index and read the cards in one go: call codebase_extract with ${own ? `${own}, ` : ""}view: {}, which indexes first and re-runs` +
-    `${own ? "" : " (name the run's changeset, since and layers when it had them)"}; then repeat this call.`
+    `${own ? "" : " (name the run's changeset, since and layers when it had them)"}; ` +
+    "after a commit, a since re-run reads again only the files the commits since the last run of its range changed, and carries that run's cards for the rest. Then repeat this call."
   );
 }
 
@@ -5144,7 +5180,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           changes = scopeChanges(rangeChanges, inCodeScope);
         }
         // A narrower re-run (files, forAdded): inside the run's range, never beyond it.
-        const narrowing = narrowRerun({
+        let narrowing = narrowRerun({
           files: args.files,
           forAdded: args.forAdded === true,
           layers: argLayers,
@@ -5165,9 +5201,59 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             { compact: true }
           );
         }
+        // An incremental since re-run (#2565): an earlier run of this range, read at an ancestor of HEAD, stands in for the files
+        // the commits since left alone; only the others are read again, and the earlier run's cards are carried for the rest.
+        // A run that decides, rejects, accepts, narrows itself, previews, asks for clusters or Tier 1's band reads the whole range, as before.
+        const rangeFilesInScope = changes ? changes.changed.size : 0;
+        const basisReadWith = createHash("sha1")
+          .update(JSON.stringify({ rules: fileRules, tier1: tier1Session?.state ?? "off", tier1Arg: args.tier1 ?? null }))
+          .digest("hex")
+          .slice(0, 16);
+        const basisAnalyzer = `${analyzer}@${freshness.meta?.analyzer_version ?? "?"}`;
+        let incrementalPlan: IncrementalPlan | null = null;
+        let incrementalRecord: StoredCards | null = null;
+        let wholeRead: WholeRead | null = null;
+        const mayRunIncrementally =
+          !!since && !!changes && !narrowing && !preview && !decideItems.length && !rejectItems.length && args.clearRejected === undefined &&
+          !acceptsInRun && !acceptTier1 && !args.clusters && !extension;
+        if (mayRunIncrementally) {
+          const candidates: StoredCards[] = [];
+          if (holdsRun) candidates.push(stored!);
+          else if (!stored) {
+            if (pendingRecord?.pending) candidates.push(pendingRecord);
+            const lastRun = await readJson<StoredCards>(path.join(extractDir(projectRoot), LAST_RUN_FILE));
+            if (lastRun) candidates.push(lastRun);
+            const activeId = await manager.getActiveId();
+            const active = activeId && activeId !== namedPlan?.id ? await manager.load(activeId) : null;
+            const activeRecord = active?.status === "staged" ? await readJson<StoredCards>(cardsPath(projectRoot, active.id!)) : null;
+            if (activeRecord) candidates.push(activeRecord);
+          }
+          const decidedNow = new Set([...liveKeys, ...notElementKeys, ...Object.keys(decisions.notElements)]);
+          const found = incrementalRerun({
+            candidates,
+            head,
+            base: changes!.base,
+            layers: layers ?? null,
+            baseModified,
+            basis: { analyzer: basisAnalyzer, readWith: basisReadWith },
+            decidedNow: (key) => decidedNow.has(key),
+            uncommittedNow: [...new Set([...(indexJudgement.uncommittedRead ?? []), ...indexJudgement.editedSince])],
+            changedBetween: (from, to) => (deps.filesChanged ?? filesChangedBetween)(codebaseRoot, from, to),
+            isAncestor: (a, b) => (deps.isAncestor ?? isAncestorCommit)(codebaseRoot, a, b),
+          });
+          if (found && "files" in found && tier1Session?.state === "ready") {
+            wholeRead = { prior: found.prior, reason: "Tier 1 is on, and its hints for the files the commits left alone may have changed since the earlier run" };
+          } else if (found && "files" in found) {
+            incrementalPlan = found;
+            incrementalRecord = found.prior as StoredCards;
+            narrowing = { files: new Set(found.files), by: ["incremental"] };
+          } else if (found) {
+            wholeRead = found;
+          }
+        }
         let exactFiles: Set<string> | null = null;
-        if (narrowing?.files.size) {
-          const wanted = [...narrowing.files];
+        if (narrowing?.files.size || incrementalPlan) {
+          const wanted = [...narrowing!.files];
           if (changes) changes = scopeChanges(changes, (f) => fileMatches(f, wanted));
           else {
             const patterns = wanted.filter((f) => /[*?[\]{}]/.test(f) || f.endsWith("/"));
@@ -5257,7 +5343,10 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const recordFiles = new Set(extraction.decisions.map((r) => r.file));
           const keep = inCodeScope;
           if ([...rangeChanges.changed].some((f) => recordFiles.has(f) && !keep(f))) {
-            changes = scopeChanges(rangeChanges, (f) => keep(f) || recordFiles.has(f));
+            // A narrower or incremental pass stays inside the files it read (#2565), and keeps what detect_changes said of them.
+            const wanted = narrowing?.files.size || incrementalPlan ? [...narrowing!.files] : null;
+            const scoped = scopeChanges(rangeChanges, (f) => (keep(f) || recordFiles.has(f)) && (!wanted || fileMatches(f, wanted)));
+            changes = changes?.seeds ? { ...scoped, seeds: changes.seeds, lineRuleFiles: changes.lineRuleFiles } : scoped;
           }
         }
 
@@ -5504,6 +5593,17 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             undecided = undecided.filter((c) => !taken.has(c.cardId));
             plan.tally.recorded += taken.size;
           }
+        }
+        // An incremental re-run (#2565) carries the earlier run's cards of the files it didn't read again: their code is as it was
+        // read then. Cards decided since (an element names the symbol, or a recorded decision) are not carried.
+        let carriedForward = 0;
+        if (incrementalPlan && incrementalRecord) {
+          const reread = new Set(incrementalPlan.files);
+          const fresh = new Set(undecided.map((c) => c.cardId));
+          const decidedNowKeys = new Set([...liveKeys, ...notElementKeys, ...Object.keys(decisions.notElements), ...adds.map((a) => decisionKey(a.symbol.card.file_path, sourceSymbolOf(a.symbol)))]);
+          const carried = incrementalRecord.cards.filter((c) => !!c.file && !reread.has(c.file) && !fresh.has(c.cardId) && !decidedNowKeys.has(decisionKey(c.file, c.symbol)));
+          carriedForward = carried.length;
+          undecided = [...undecided, ...carried];
         }
         // A since run's pile is what the range changed. Symbols it did not touch in the same files
         // are counted and kept in the record (view: {changed: false} lists them), not listed.
@@ -6291,7 +6391,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         let apiClientCandidates: ApiClientCandidate[] = [];
         let apiClientsNotRead = 0;
         let unplacedWrites: CodeSite[] = [];
-        if (!narrowing && !exactFiles && Date.now() < deadline) {
+        // An incremental re-run reads the range's whole file list here, as a whole read does: these lists are the range's, not the files' (#2565).
+        if ((!narrowing || incrementalPlan) && !exactFiles && Date.now() < deadline) {
           const sources = (deps.codebaseFiles ?? readCodebaseFiles)(codebaseRoot);
           storeReadError = sources.error;
           if (!layers || layers.includes("data-store")) {
@@ -6625,10 +6726,24 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const nowCards = new Set(undecided.map((c) => c.cardId));
         // A narrower re-run (files, forAdded, fewer layers) read part of the run's range: the run's cards it did
         // not read, and nobody has decided, stay in the pile; the pile is not cut to what this pass saw.
-        const narrowedRun = holdsRun && (!!narrowing || !sameLayers(recordLayers ?? null, layers ?? null));
+        const narrowedRun = (holdsRun && (!!narrowing || !sameLayers(recordLayers ?? null, layers ?? null))) || !!incrementalPlan;
+        // The record a narrower pass carries from: the run it narrows, or for an incremental re-run the earlier run it read at another commit (#2565).
+        const carrySource = incrementalRecord ?? storedBefore;
+        // The lists a narrower pass records: an incremental re-run merges this pass's items with the earlier run's for the files it didn't read again;
+        // a narrower pass of the same run keeps the run's lists, this pass's replacing a list it has.
+        const carriedLists = (): Record<string, unknown[]> =>
+          incrementalPlan ? mergeRunLists(carrySource?.lists, runLists, new Set(incrementalPlan.files)) : { ...carrySource?.lists, ...runLists };
         const wantedFiles = narrowing ? [...narrowing.files] : null;
         const decidedKeys = new Set([...liveKeys, ...notElementKeys, ...Object.keys(decisions.notElements), ...adds.map((a) => decisionKey(a.symbol.card.file_path, sourceSymbolOf(a.symbol)))]);
-        const carriedCards = narrowedRun ? (storedBefore?.cards ?? []).filter((c) => !nowCards.has(c.cardId) && !decidedKeys.has(decisionKey(c.file, c.symbol)) && !(wantedFiles && c.file && fileMatches(c.file, wantedFiles))) : [];
+        // What a since run's cards were read with (#2565): a later run of the range compares it before carrying them.
+        // Only a run that read with no narrowing of its own: a run that narrowed itself (files, forAdded, fewer layers) keeps the earlier basis.
+        const runBasis: IncrementalBasis | undefined = !since || !rangeChanges
+          ? undefined
+          : narrowedRun && !incrementalPlan
+            ? // Its cards outside the narrowing were read at the earlier run's commit: they stand for this one only if that is this commit.
+              storedBefore?.gitHead === head ? storedBefore?.basis : undefined
+            : { analyzer: basisAnalyzer, readWith: basisReadWith, decided: decidedByFile(rangeChanges.changed, decidedKeys) };
+        const carriedCards = narrowedRun ? (carrySource?.cards ?? []).filter((c) => !nowCards.has(c.cardId) && !decidedKeys.has(decisionKey(c.file, c.symbol)) && !(wantedFiles && c.file && fileMatches(c.file, wantedFiles))) : [];
         const carried = new Set(carriedCards.map((c) => c.cardId));
         // An extended reconcile (#2525): the decided cards whose files the new commits changed are listed with their decision,
         // for the agent to read again; they stay decided, never silently. Cards the commits left alone stay decided as they were.
@@ -6670,7 +6785,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         if (narrowedRun) {
           const gone = new Set([...acceptedKeys, ...(planned.present ?? []).map(linkKey), ...suggestedLinkKeys.map((l) => l.key), ...Object.keys(decisions.notRelationships)]);
           // A link whose code is in this pass's files was read again: it is not carried unless this pass suggested it.
-          const rest = (storedBefore?.suggestedLinks ?? []).filter((l) => !gone.has(l.key) && !(wantedFiles && l.files?.some((f) => fileMatches(f, wantedFiles))));
+          const rest = (carrySource?.suggestedLinks ?? []).filter((l) => !gone.has(l.key) && !(wantedFiles && l.files?.some((f) => fileMatches(f, wantedFiles))));
           suggestedElsewhere = rest.length;
           suggestedLinkKeys.push(...rest);
         }
@@ -6770,6 +6885,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(since && changes?.base ? { base: changes.base } : {}),
             layers: recordLayers ?? null,
             baseModified,
+            ...(runBasis ? { basis: runBasis } : {}),
             previousActive: recordedPrevious,
             ...(namedPlan ? { planNamed: true } : {}),
             ...recordedPurpose(purposeDecision),
@@ -6780,7 +6896,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(earlierCards.size ? { earlierCards: [...earlierCards.values()] } : {}),
             ...accumulated,
             ...(rangeOnly ? { rangeOnly: true } : {}),
-            ...(Object.keys(runLists).length || narrowedRun ? { lists: narrowedRun ? { ...storedBefore?.lists, ...runLists } : runLists } : {}),
+            ...(Object.keys(runLists).length || narrowedRun ? { lists: narrowedRun ? carriedLists() : runLists } : {}),
             ...(stagedRelationships.length ? { stagedRelationships } : {}),
           };
           await writeCardsRecord(projectRoot, changeset.id!, record);
@@ -6797,6 +6913,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(since && changes?.base ? { base: changes.base } : {}),
             layers: recordLayers ?? null,
             baseModified,
+            ...(runBasis ? { basis: runBasis } : {}),
             previousActive,
             ...(namedPlan ? { planNamed: true } : {}),
             ...recordedPurpose(purposeDecision),
@@ -6807,7 +6924,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(earlierCards.size ? { earlierCards: [...earlierCards.values()] } : {}),
             ...accumulated,
             ...(rangeOnly ? { rangeOnly: true } : {}),
-            ...(Object.keys(runLists).length ? { lists: runLists } : {}),
+            ...(Object.keys(runLists).length || incrementalPlan ? { lists: incrementalPlan ? carriedLists() : runLists } : {}),
             pending: true,
           };
           // Another run's waiting cards, whose changeset the agent may have created: it stays extraction's.
@@ -6825,6 +6942,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(since && changes?.base ? { base: changes.base } : {}),
             layers: recordLayers ?? null,
             baseModified,
+            ...(runBasis ? { basis: runBasis } : {}),
             previousActive,
             ...(namedPlan ? { planNamed: true } : {}),
             ...recordedPurpose(purposeDecision),
@@ -6834,7 +6952,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             staged: [],
             ...(rangeOnly ? { rangeOnly: true } : {}),
             // The lists the run held that are not suggestions to decide (impacted elements, plan coverage, calls): a list read answers them, not an empty total.
-            ...(Object.keys(runLists).length ? { lists: runLists } : {}),
+            ...(Object.keys(runLists).length || incrementalPlan ? { lists: incrementalPlan ? carriedLists() : runLists } : {}),
             pending: true,
           };
           await writeFile(lastRunPath, JSON.stringify(empty), "utf-8");
@@ -6988,11 +7106,16 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             index: describeIndex(freshness, indexJudgement),
             scope: {
               since: since ?? null,
-              ...(changes ? { base: changes.base, changedFiles: changes.changed.size, deletedFiles: changes.deleted.size } : { files: "all" }),
+              ...(changes ? { base: changes.base, changedFiles: incrementalPlan ? rangeFilesInScope : changes.changed.size, deletedFiles: changes.deleted.size } : { files: "all" }),
               ...(rangeRead ? { notRead: compactAnswer ? compactRangeRead(rangeRead) : rangeRead } : {}),
               ...(detection ? { changedSymbols: describeDetection(detection) } : {}),
               layers: layers ?? "all",
-              ...(narrowedRun
+              ...(incrementalPlan
+                ? { incremental: incrementalBlock(incrementalPlan, changes?.changed.size ?? 0, carriedForward, suggestedElsewhere, compactAnswer) }
+                : wholeRead
+                  ? { incremental: { wholeRead: wholeRead.reason, earlierRun: { commit: wholeRead.prior.gitHead.slice(0, 7), changeset: wholeRead.prior.changesetName } } }
+                  : {}),
+              ...(narrowedRun && !incrementalPlan
                 ? {
                     narrowed: {
                       ...(narrowing ? { by: narrowing.by, files: narrowing.files.size, filesRead: changes ? changes.changed.size : (exactFiles?.size ?? 0), note: "files is what was asked for; filesRead is what was read (a file outside the run's range is not read)." } : {}),
