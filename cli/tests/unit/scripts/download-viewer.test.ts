@@ -69,22 +69,19 @@ function makeFixture(): Fixture {
   return { root, tmpdir, zip, run, env };
 }
 
-/** A test with its own fixture, removed when the test ends. */
-function withFixture(body: (f: Fixture) => void | Promise<void>) {
-  return async () => {
-    const f = makeFixture();
-    try {
-      await body(f);
-    } finally {
-      fs.rmSync(f.root, { recursive: true, force: true });
-    }
-  };
+/** Runs a test body with its own fixture, removed when the body ends. */
+async function withFixture(body: (f: Fixture) => void | Promise<void>) {
+  const f = makeFixture();
+  try {
+    await body(f);
+  } finally {
+    fs.rmSync(f.root, { recursive: true, force: true });
+  }
 }
 
 describe("download-viewer.sh (#2537)", () => {
-  it(
-    "installs the bundle, writes the version marker and leaves nothing in TMPDIR",
-    withFixture(({ root, tmpdir, run }) => {
+  it("installs the bundle, writes the version marker and leaves nothing in TMPDIR", async () => {
+    await withFixture(({ root, tmpdir, run }) => {
       const viewerDir = path.join(root, "viewer");
       const result = run(viewerDir);
       expect(result.status).toBe(0);
@@ -97,12 +94,11 @@ describe("download-viewer.sh (#2537)", () => {
         )
       ).toEqual({ version: VIEWER_VERSION });
       expect(fs.readdirSync(tmpdir)).toEqual([]);
-    })
-  );
+    });
+  });
 
-  it(
-    "is not stopped by the old shared extract folder and zip path, which another build may be using",
-    withFixture(({ root, tmpdir, zip, run }) => {
+  it("is not stopped by the old shared extract folder and zip path, which another build may be using", async () => {
+    await withFixture(({ root, tmpdir, run }) => {
       const sharedExtract = path.join(
         tmpdir,
         `dr-viewer-extract-${VIEWER_VERSION}`
@@ -137,12 +133,11 @@ describe("download-viewer.sh (#2537)", () => {
           path.join(tmpdir, `dr-viewer-bundle-${VIEWER_VERSION}.zip`)
         )
       ).toBe(true);
-    })
-  );
+    });
+  });
 
-  it(
-    "lets builds run at the same time with one TMPDIR",
-    withFixture(async ({ root, tmpdir, env }) => {
+  it("lets builds run at the same time with one TMPDIR", async () => {
+    await withFixture(async ({ root, tmpdir, env }) => {
       const dirs = [1, 2, 3, 4].map((n) => path.join(root, `viewer-${n}`));
       const codes = await Promise.all(
         dirs.map(
@@ -162,12 +157,11 @@ describe("download-viewer.sh (#2537)", () => {
           fs.readFileSync(path.join(viewerDir, "index.html"), "utf-8")
         ).toBe("<html></html>");
       expect(fs.readdirSync(tmpdir)).toEqual([]);
-    })
-  );
+    });
+  });
 
-  it(
-    "fails, names the reason and cleans up when the zip is not the viewer bundle",
-    withFixture(({ root, tmpdir, zip, run }) => {
+  it("fails, names the reason and cleans up when the zip is not the viewer bundle", async () => {
+    await withFixture(({ root, tmpdir, zip, run }) => {
       makeZip(zip, { "something-else/index.html": "x" });
       const viewerDir = path.join(root, "viewer");
       const result = run(viewerDir);
@@ -175,23 +169,21 @@ describe("download-viewer.sh (#2537)", () => {
       expect(result.stderr).toContain("dr-viewer-bundle/");
       expect(fs.existsSync(viewerDir)).toBe(false);
       expect(fs.readdirSync(tmpdir)).toEqual([]);
-    })
-  );
+    });
+  });
 
-  it(
-    "fails and cleans up when the download is not a zip",
-    withFixture(({ root, tmpdir, zip, run }) => {
+  it("fails and cleans up when the download is not a zip", async () => {
+    await withFixture(({ root, tmpdir, zip, run }) => {
       fs.writeFileSync(zip, "not a zip");
       const result = run(path.join(root, "viewer"));
       expect(result.status).not.toBe(0);
       expect(result.stderr).toContain("not a valid zip");
       expect(fs.readdirSync(tmpdir)).toEqual([]);
-    })
-  );
+    });
+  });
 
-  it(
-    "fails and points at build:dist when the download fails",
-    withFixture(({ root, tmpdir, zip, run }) => {
+  it("fails and points at build:dist when the download fails", async () => {
+    await withFixture(({ root, tmpdir, run }) => {
       const result = run(
         path.join(root, "viewer"),
         `file://${path.join(root, "missing.zip")}`
@@ -199,12 +191,11 @@ describe("download-viewer.sh (#2537)", () => {
       expect(result.status).not.toBe(0);
       expect(result.stderr).toContain("npm run build:dist");
       expect(fs.readdirSync(tmpdir)).toEqual([]);
-    })
-  );
+    });
+  });
 
-  it(
-    "skips the download when the right version is already installed",
-    withFixture(({ root, zip, run }) => {
+  it("skips the download when the right version is already installed", async () => {
+    await withFixture(({ root, run }) => {
       const viewerDir = path.join(root, "viewer");
       fs.mkdirSync(viewerDir);
       fs.writeFileSync(
@@ -214,6 +205,6 @@ describe("download-viewer.sh (#2537)", () => {
       const result = run(viewerDir, `file://${path.join(root, "missing.zip")}`);
       expect(result.status).toBe(0);
       expect(result.stdout).toContain("already present");
-    })
-  );
+    });
+  });
 });
