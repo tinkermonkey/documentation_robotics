@@ -1,0 +1,343 @@
+/**
+ * Every dr MCP tool keeps the tool contract (#2460), walking the registry (tool-registry.ts
+ * registeredTools):
+ *
+ * 1. **Shared names.** An argument named for a shared concept (argument-vocabulary.ts
+ *    ARGUMENT_CONCEPTS: changeset, id, base, detail, sections, limit, since, files) is built from the
+ *    concept's fragment, and a fragment-built argument is named for its concept; each of the concept's
+ *    other names is read as the tool's argument. A tool that takes a concept under a name the
+ *    vocabulary doesn't list (CONCEPT_ALIASES: `verbose` for a detail level) also takes the shared one.
+ *    A tool-local meaning of a shared name is listed by name in OWN_MEANINGS.
+ * 2. **Every list answers.** Every `list` and `sections` value a schema offers answers on the empty
+ *    fixture (contract/empty-fixture.ts), where every list is empty: no error, a list empty with
+ *    `total: 0`, and no "no such list".
+ * 3. **Every hint is a call that works.** Every call an answer names (contract/hints.ts) parses
+ *    against the named tool's registered input schema: here on the empty fixture, through every
+ *    contract call (most refuse there: their refusals are checked) and the list calls; on the large
+ *    fixture in tool-size-budget.test.ts, which weighs the same answers.
+ *
+ * A tool that can't pass yet is named in contract/contract-gaps.ts CONTRACT_GAPS with the issue that
+ * fixes it; a failure names the tool and the argument or hint.
+ */
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import type { z } from "zod";
+import { registeredInputSchema, registeredTools } from "../../../src/mcp/tool-registry.js";
+import { ARGUMENT_CONCEPTS, conceptOf, conceptTarget, vocabularyArgumentOf, type VocabularyArgument } from "../../../src/mcp/argument-vocabulary.js";
+import { clearModelCache } from "../../../src/mcp/tools/shared.js";
+import { CONTRACT_GAPS, staleGaps, unallowed, type ContractFailure } from "./contract/contract-gaps.js";
+import { emptyCode, emptyFixture, type EmptyFixture } from "./contract/empty-fixture.js";
+import { hintFailures, hintProblem, hintsIn } from "./contract/hints.js";
+import { CONTRACT_CALLS, callName, contractHandlers, initFolder, parsedArguments, type CallState } from "./contract/tool-calls.js";
+
+const SLOW = 120_000;
+const tools = new Map(registeredTools().map((tool) => [tool.name, tool]));
+
+// ------------------------------------------------------------------------------------------------
+// 1. Shared names
+
+/**
+ * A shared name a tool takes with a meaning of its own, by `<tool>.<argument>`, with why. Not a gap:
+ * the decision that kept it (0.24.0 tool contract shape) or the vocabulary's own note says so.
+ */
+export const OWN_MEANINGS: Record<string, string> = {
+  "changeset_merge.base": "the merge base's git ref (decision 0.24.0 tool contract shape, addendum 2026-12-22)",
+  "changeset_brief.since": "a revision of the brief (argument-vocabulary.ts: not a git ref)",
+  "codebase_extract.files": "narrows a re-run to files (argument-vocabulary.ts: not the shared files filter)",
+  "codebase_extract.pageSize": "the cards' page size, beside limit for its lists (strict-schema.ts ARGUMENT_SYNONYMS)",
+  "changeset_adopt_unplanned.files": "the as-built elements' source files to adopt, a list of paths",
+  "codebase_tests.files": "the test files to read, a list of paths",
+};
+
+/**
+ * Names that carry a shared concept but are not among its names in the vocabulary: a tool that takes
+ * one must also take the concept's shared argument (an older name can stay beside it).
+ */
+const CONCEPT_ALIASES: Record<string, VocabularyArgument> = {
+  verbose: "detail",
+  maxElements: "limit",
+};
+
+/**
+ * A shared name a tool reads as another of its arguments, or not at all, by `<tool>.<name>`, with why
+ * (strict-schema.ts ARGUMENT_SYNONYMS).
+ */
+const SYNONYMS_OF_ITS_OWN: Record<string, string> = {
+  "viewer_link.id": "its target is an element, a changeset or an annotation: id names none of them on its own",
+};
+
+/** A value `schema` takes, to send under a synonym: the first that parses. */
+function sampleFor(schema: z.ZodType): unknown {
+  const def = schema._zod.def as { type: string; innerType?: z.ZodType; element?: z.ZodType; entries?: Record<string, string> };
+  if (def.type === "optional" || def.type === "default" || def.type === "nullable") return sampleFor(def.innerType!);
+  if (def.type === "enum") return Object.values(def.entries!)[0];
+  if (def.type === "array" && def.element) return [sampleFor(def.element)];
+  return ["changeset-x", 3, true, ["x"]].find((value) => schema.safeParse(value).success);
+}
+
+function nameFailures(): ContractFailure[] {
+  const failures: ContractFailure[] = [];
+  for (const tool of registeredTools()) {
+    const shape = tool.inputSchema as Record<string, z.ZodType>;
+    const accepted = [...Object.keys(shape), "rootPath"];
+    const fail = (detail: string) => failures.push({ key: `names ${tool.name}`, detail: `${tool.name}: ${detail}` });
+    const taken = new Set<VocabularyArgument>();
+    for (const [name, schema] of Object.entries(shape)) {
+      const concept = conceptOf(name);
+      const fragment = vocabularyArgumentOf(schema);
+      if (fragment) taken.add(fragment);
+      if (`${tool.name}.${name}` in OWN_MEANINGS) continue;
+      if (concept && fragment !== concept)
+        fail(`'${name}' is the shared ${concept} argument's name but is not built from its fragment (argument-vocabulary.ts)`);
+      if (fragment && concept !== fragment) fail(`'${name}' is built as the shared ${fragment} argument but is not one of its names (${ARGUMENT_CONCEPTS[fragment].names.join(", ")})`);
+    }
+    for (const [name, concept] of Object.entries(CONCEPT_ALIASES)) {
+      if (name in shape && !(`${tool.name}.${name}` in OWN_MEANINGS) && !taken.has(concept))
+        fail(`takes '${name}' for the ${concept} concept but not the shared '${concept}' argument`);
+    }
+    // Every other name of a concept the tool takes is read as its argument.
+    const schema = registeredInputSchema(tool.name, tool.inputSchema);
+    for (const concept of taken) {
+      for (const synonym of ARGUMENT_CONCEPTS[concept].names) {
+        if (accepted.includes(synonym) || `${tool.name}.${synonym}` in SYNONYMS_OF_ITS_OWN) continue;
+        const to = conceptTarget(synonym, accepted);
+        if (!to) {
+          fail(`the synonym '${synonym}' of ${concept} is read as no argument`);
+          continue;
+        }
+        const value = sampleFor(shape[to]);
+        const sent = concept === "sections" && synonym === "section" && Array.isArray(value) ? value[0] : value;
+        const result = schema.safeParse({ [synonym]: sent });
+        const refused = result.success ? [] : result.error.issues.filter((issue) => issue.code === "unrecognized_keys" || issue.path[0] === to);
+        if (refused.length > 0) fail(`the synonym '${synonym}' of ${concept} is refused: ${refused.map((issue) => issue.message).join("; ")}`);
+        // Read as an argument of the concept: the shared one, or the tool's own (codebase_extract's pageSize for maxResults).
+        else if (result.success && (synonym in (result.data as object) || !Object.keys(result.data as object).some((key) => conceptOf(key) === concept)))
+          fail(`the synonym '${synonym}' of ${concept} is not read as '${to}'`);
+      }
+    }
+  }
+  return failures;
+}
+
+// ------------------------------------------------------------------------------------------------
+// 2 and 3: the empty fixture
+
+/** The values of an enum argument (`list`) or of a list of an enum (`sections`), or none. */
+function enumValues(schema: z.ZodType | undefined): string[] {
+  let current: z.ZodType | undefined = schema;
+  for (let depth = 0; current && depth < 6; depth++) {
+    const def = current._zod.def as { type: string; innerType?: z.ZodType; element?: z.ZodType; entries?: Record<string, string> };
+    if (def.type === "enum") return Object.values(def.entries!);
+    current = def.type === "array" ? def.element : def.innerType;
+  }
+  return [];
+}
+
+/** What a list call needs beside its list: the tools whose lists read a changeset or an element. */
+interface ListCall {
+  tool: string;
+  argument: "list" | "sections";
+  value: string;
+  /** The rest of the call: what the tool needs to read the list at all. */
+  args: Record<string, unknown>;
+  /** Arguments of the call's other form, whose own sections the first form refuses (changeset_verify against the code). */
+  otherForm?: Record<string, unknown>;
+}
+
+/** Text an answer must never carry for a list it offers. */
+const NO_SUCH_LIST = /\b(no such (list|section)|has no (list|section)|(isn't|is not|not) a (list|section)|unknown (list|section))\b/i;
+
+/** The lists and sections answers with nothing in them: empty, with `total: 0`. */
+function listProblem(call: ListCall, text: string, isError: boolean): string | undefined {
+  if (isError) return `refused: ${text.slice(0, 300)}`;
+  if (NO_SUCH_LIST.test(text)) return `says it has no such list: ${text.slice(0, 300)}`;
+  if (call.argument !== "list") return undefined;
+  const answer = JSON.parse(text);
+  const totals: number[] = [];
+  const walk = (value: unknown) => {
+    if (!value || typeof value !== "object") return;
+    if (Array.isArray(value)) return value.forEach(walk);
+    for (const [key, child] of Object.entries(value)) {
+      if (key === "total" && typeof child === "number") totals.push(child);
+      else walk(child);
+    }
+  };
+  walk(answer);
+  if (!totals.includes(0)) return `no total: 0 in ${text.slice(0, 300)}`;
+  const items = answer.items;
+  if (Array.isArray(items) && items.length > 0) return `${items.length} items on an empty model: ${JSON.stringify(items).slice(0, 200)}`;
+  return undefined;
+}
+
+let fixture: EmptyFixture;
+let init: Awaited<ReturnType<typeof initFolder>>;
+const listFailures: ContractFailure[] = [];
+const hintFails: ContractFailure[] = [];
+const listCalls: ListCall[] = [];
+/** Hints read on the empty fixture: a run that finds none checks nothing. */
+let hintsRead = 0;
+
+beforeAll(async () => {
+  fixture = await emptyFixture();
+  init = await initFolder();
+  const handlers = contractHandlers(fixture, emptyCode(fixture));
+  const call = async (tool: string, args: Record<string, unknown>) => {
+    clearModelCache();
+    const result = await handlers.get(tool)!(parsedArguments(tools.get(tool)!, args));
+    const text = result.content.map((part) => (part.type === "text" ? part.text : "")).join("");
+    return { text, isError: result.isError === true };
+  };
+  const root = fixture.root;
+  const readList = async (listCall: ListCall) => {
+    listCalls.push(listCall);
+    const send = (args: Record<string, unknown>) =>
+      call(listCall.tool, { ...args, rootPath: root, [listCall.argument]: listCall.argument === "list" ? listCall.value : [listCall.value] });
+    let { text, isError } = await send(listCall.args);
+    // A section of another form of the call (changeset_verify's against: {code: true} sections) answers in that form.
+    if (isError && listCall.otherForm && /takes sections/.test(text)) ({ text, isError } = await send({ ...listCall.args, ...listCall.otherForm }));
+    const name = `${listCall.tool} ${listCall.argument}: ${listCall.value}`;
+    const problem = listProblem(listCall, text, isError);
+    if (problem) listFailures.push({ key: `lists ${listCall.tool}`, detail: `${name}: ${problem}` });
+    hintsRead += hintsIn(text).length;
+    hintFails.push(...hintFailures(name, text));
+  };
+  const listsOf = (tool: string, args: Record<string, unknown>, otherForm?: Record<string, unknown>): ListCall[] =>
+    (["list", "sections"] as const).flatMap((argument) =>
+      enumValues(tools.get(tool)!.inputSchema[argument] as z.ZodType | undefined).map((value) => ({ tool, argument, value, args, otherForm }))
+    );
+
+  // The empty model, no changeset: every list of the tools that read the model or the code, codebase_extract's
+  // after a run that read no code (its lists read the run's record: a run comes first).
+  for (const listCall of [...listsOf("project_status", {}), ...listsOf("codebase_verify", {})]) await readList(listCall);
+  const run = await call("codebase_extract", { rootPath: root, since: "main" });
+  hintFails.push(...hintFailures("codebase_extract (empty run)", run.text));
+  if (run.isError) listFailures.push({ key: "lists codebase_extract", detail: `codebase_extract since: "main" on the empty model: ${run.text.slice(0, 300)}` });
+  for (const listCall of listsOf("codebase_extract", { since: "main" }))
+    // ruleDecided reads one rule's decisions: a rule that decided nothing.
+    await readList(listCall.value === "ruleDecided" ? { ...listCall, args: { ...listCall.args, rule: "decided-nothing" } } : listCall);
+
+  // An empty plan and an empty as-built record beside it: the changeset lists.
+  await call("changeset_create", { rootPath: root, name: "empty-as-built", activate: false });
+  await call("changeset_create", { rootPath: root, name: "empty-plan" });
+  for (const listCall of [
+    ...listsOf("changeset_brief", { changeset: "empty-plan" }),
+    ...listsOf("changeset_verify", { changeset: "empty-plan", against: "empty-as-built" }, { against: { code: true } }),
+  ])
+    await readList(listCall);
+  await call("changeset_deactivate", { rootPath: root });
+
+  // One element with nothing around it: model_show's sections.
+  await call("model_add", { rootPath: root, layer: "motivation", type: "goal", name: "Lonely goal", attributes: { priority: "high" } });
+  for (const listCall of listsOf("model_show", { id: "motivation.goal.lonely-goal" })) await readList(listCall);
+
+  // Every contract call on the empty fixture: most are refused here, and a refusal's hints count too.
+  clearModelCache();
+  const state: CallState = { initRoot: init.dir };
+  for (const contractCall of CONTRACT_CALLS) {
+    const tool = tools.get(contractCall.tool)!;
+    let text: string;
+    try {
+      clearModelCache();
+      const result = await handlers.get(contractCall.tool)!(parsedArguments(tool, contractCall.args(fixture, state)));
+      text = result.content.map((part) => (part.type === "text" ? part.text : "")).join("");
+      if (!result.isError) {
+        try {
+          contractCall.after?.(JSON.parse(text), state);
+        } catch {
+          // An answer that isn't JSON leaves nothing for a later call.
+        }
+      }
+    } catch (error) {
+      text = String(error);
+    }
+    hintsRead += hintsIn(text).length;
+    hintFails.push(...hintFailures(callName(contractCall), text));
+  }
+}, SLOW);
+
+afterAll(async () => {
+  clearModelCache();
+  await fixture?.cleanup();
+  await init?.cleanup();
+});
+
+describe("every dr MCP tool keeps the tool contract (#2460)", () => {
+  it("takes the shared argument for each concept it takes, and reads the concept's other names", () => {
+    const failures = nameFailures();
+    expect(unallowed(failures)).toEqual([]);
+    expect(staleGaps(failures, /^names /)).toEqual([]);
+  });
+
+  it("names only tool-local meanings of shared names that the tools still take", () => {
+    expect(
+      Object.keys(OWN_MEANINGS).filter((key) => {
+        const [tool, argument] = key.split(".");
+        return !(argument in (tools.get(tool)?.inputSchema ?? {}));
+      })
+    ).toEqual([]);
+  });
+
+  it("answers every list and sections value a schema offers on an empty model, empty with total 0", () => {
+    // Every tool with a list or sections argument is read here.
+    const offering = registeredTools()
+      .filter((tool) => enumValues(tool.inputSchema.list as z.ZodType).length + enumValues(tool.inputSchema.sections as z.ZodType).length > 0)
+      .map((tool) => tool.name);
+    expect(offering.filter((name) => !listCalls.some((call) => call.tool === name))).toEqual([]);
+    expect(unallowed(listFailures)).toEqual([]);
+    expect(staleGaps(listFailures, /^lists /)).toEqual([]);
+  });
+
+  it("gives only hints their tool accepts, refusals included, on the empty model", () => {
+    expect(hintsRead).toBeGreaterThan(0);
+    expect(unallowed(hintFails)).toEqual([]);
+    expect(staleGaps(hintFails, /^hints (?!.*\(large fixture\)$)/)).toEqual([]);
+  });
+
+  it("names an issue for every tool it lets off", () => {
+    expect(Object.entries(CONTRACT_GAPS).filter(([key, gap]) => !/^(names|lists|hints) [a-z_0-9]+( \(large fixture\))?$/.test(key) || !(gap.issue > 0))).toEqual([]);
+  });
+});
+
+describe("the hint reader finds the calls an answer names (#2460)", () => {
+  it("reads a call object, a call in prose and a call written as an object", () => {
+    const text = JSON.stringify({
+      nextStep: { tool: "changeset_brief", args: { sections: ["changes"] } },
+      more: 'project_status with list: "stagedChangesets", offset: 50 returns the rest; next page: model_search {"query":"x","offset":20}.',
+    });
+    const hints = hintsIn(text);
+    expect(hints.map((hint) => [hint.tool, hint.args])).toEqual([
+      ["changeset_brief", { sections: ["changes"] }],
+      ["project_status", { list: "stagedChangesets", offset: 50 }],
+      ["model_search", { query: "x", offset: 20 }],
+    ]);
+    expect(hints.map(hintProblem)).toEqual([undefined, undefined, undefined]);
+  });
+
+  it("fails a hint that names an argument its tool doesn't take, or a value it refuses, naming both", () => {
+    const failures = hintFailures(
+      "model_list",
+      JSON.stringify({
+        more: 'project_status with lists: "stagedChangesets" pages it; changeset_brief with sections: ["nothing"]; codebase_extract with limit: <count> is fine.',
+      })
+    );
+    expect(failures.map((failure) => failure.key)).toEqual(["hints model_list", "hints model_list"]);
+    expect(failures[0].detail).toContain("project_status");
+    expect(failures[0].detail).toContain("lists");
+    expect(failures[1].detail).toContain("changeset_brief");
+    expect(failures[1].detail).toContain("nothing");
+  });
+
+  it("lets a step that points at a tool leave out what the agent supplies, but a ready call must parse whole (#2576)", () => {
+    const pointing = hintsIn(
+      JSON.stringify({
+        nextStep: { tool: "changeset_create", then: { tool: "changeset_create", args: { name: 7 } }, also: { tool: "changeset_create", args: { nme: "x" } } },
+      })
+    );
+    expect(pointing.map((hint) => hint.pointer)).toEqual([true, true, true]);
+    expect(hintProblem(pointing[0])).toBeUndefined();
+    expect(hintProblem(pointing[1])).toContain("name");
+    expect(hintProblem(pointing[2])).toContain("nme");
+    const [ready] = hintsIn(JSON.stringify({ takeBuilt: { tool: "changeset_create", args: {} } }));
+    expect(ready.pointer).toBe(false);
+    expect(hintProblem(ready)).toContain("name");
+  });
+});

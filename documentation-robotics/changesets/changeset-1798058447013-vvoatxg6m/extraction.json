@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798058447013-vvoatxg6m",
+  "changesetName": "2460-as-built",
+  "gitHead": "d8e3db07a94b8b3724627d99a164cd91404ad718",
+  "since": "origin/main",
+  "base": "e4669687d12e7871387572612bfa38b336c10d6a",
+  "layers": null,
+  "writtenAt": "2026-12-23T20:42:50.642Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.every-tool-keeps-the-tool-contract",
+      "file": "cli/tests/unit/mcp/tool-contract.test.ts",
+      "symbol": "every dr MCP tool keeps the tool contract (#2460) > takes the shared argument for each concept it takes, and reads the concept's other names",
+      "name": "Every tool keeps the tool contract",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

@@ -1,0 +1,14 @@
+id: changeset-1798058447013-vvoatxg6m
+name: 2460-as-built
+description: "As-built record of the #2460 contract test change since origin/main."
+created: 2026-12-23T20:40:47.099Z
+modified: 2026-12-23T20:43:27.143Z
+status: recorded
+baseSnapshot: v2:sha256:2f1b9844af060739d4545ae60ce3812312c13d314bf057164d011abe50d6be20
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798056474481-84koaoc9u
+scope:
+  since: origin/main
+  codeCommit: d8e3db07a94b8b3724627d99a164cd91404ad718
