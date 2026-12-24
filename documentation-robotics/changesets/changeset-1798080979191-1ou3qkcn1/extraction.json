@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798080979191-1ou3qkcn1",
+  "changesetName": "2564-2581-as-built",
+  "gitHead": "1c4e23d1ce46470626b1349c13739fd83cffa537",
+  "since": "968a3b74",
+  "base": "968a3b74994aec9dd2adbeeaddee1d42d778182b",
+  "layers": null,
+  "writtenAt": "2026-12-24T02:56:52.602Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.with-list-after-decision",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "withListAfterDecision",
+      "name": "withListAfterDecision",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-a-list-read-aebc0bfb",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > a list read before any run is an error naming the exact calls that make a run (#2581)",
+      "name": "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > a list read before any run is an error naming the exact calls that make a run (#2581)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-accept-links-and-d74cccc8",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > acceptLinks and decide with list answer with that list read from their run, the links left (#2564)",
+      "name": "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > acceptLinks and decide with list answer with that list read from their run, the links left (#2564)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.with-list-after-decision::accesses::data-model.objectschema.mcp-tool-context",
+    "application.applicationfunction.with-list-after-decision::realizes::application.applicationservice.create-codebase-extract-handler"
+  ],
+  "suggestedDeletes": []
+}

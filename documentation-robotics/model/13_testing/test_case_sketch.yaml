@@ -23836,6 +23836,42 @@ testing.testcasesketch.codebase-extract-stages-the-delete-of-an-element-whose-fi
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-a-list-read-aebc0bfb:
+  id: 072c7a95-344d-4ecb-bec0-58f8e032047e
+  path: testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-a-list-read-aebc0bfb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > a list read before any run is an error naming the exact calls that make a run (#2581)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > a list read before any run is an error naming the exact calls that make a run (#2581)"
+  metadata:
+    created_at: 2026-12-24T02:57:39.855Z
+    updated_at: 2026-12-24T02:57:39.855Z
+    version: 1
+testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-accept-links-and-d74cccc8:
+  id: 19616fec-f28a-45b0-b02a-24f52b73c597
+  path: testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-accept-links-and-d74cccc8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > acceptLinks and decide with list answer with that list read from their run, the links left (#2564)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract: suggestedLinks is read by the conditions acceptLinks takes (#2476) > acceptLinks and decide with list answer with that list read from their run, the links left (#2564)"
+  metadata:
+    created_at: 2026-12-24T02:57:39.855Z
+    updated_at: 2026-12-24T02:57:39.855Z
+    version: 1
 testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-lists-exactly-5b4938dd:
   id: c8d90101-2754-48a4-9730-0e9d1051853b
   path: testing.testcasesketch.codebase-extract-suggested-links-is-read-by-the-conditions-accept-links-takes-2476-lists-exactly-5b4938dd

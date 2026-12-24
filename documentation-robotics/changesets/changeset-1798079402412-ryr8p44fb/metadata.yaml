@@ -1,0 +1,15 @@
+id: changeset-1798079402412-ryr8p44fb
+name: 2564-2581-extract-lists-and-decide
+description: |-
+  `codebase_extract`: a `decide` or `acceptLinks` call that also names `list` answers with that list read from the run it just made (#2564), and a list read before any run is an error whose suggestion is the exact call that makes a run (#2581). 0.24.0 One tool contract, Lists.
+
+  **In scope:** `application.applicationfunction.no-record-hints` (names the call that makes a run), the codebase_extract handler's decide/accept-in-run path (takes `list` as it takes `view`).
+
+  **Done when:** `decide` + `list: "suggestedLinks"` answers with the links left; a list read with no run is an `isError` result naming `codebase_extract` with the run's arguments; unit tests cover both.
+created: 2026-12-24T02:30:02.513Z
+modified: 2026-12-24T02:58:24.533Z
+status: committed
+baseSnapshot: v2:sha256:80bb4c1eeda6cc0274cf05a6259b4accd60ced355baeb1a1c90672191381aab5
+origin:
+  kind: plan
+purpose: plan

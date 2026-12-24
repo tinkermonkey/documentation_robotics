@@ -24032,7 +24032,7 @@ application.applicationfunction.no-record-hints:
   type: applicationfunction
   layer_id: application
   name: noRecordHints
-  description: "What a codebase_extract view or list that finds no run record says to do (#2054, #2073, #2509): which record exists (a preview's, a waiting run's, the last run's, under which name), the call that reads it, and that nothing was read or created under the name asked for. A call that already gave an intent is told the call that makes its changeset (the run, with that name and intent and no view or list), never a call it just made."
+  description: "What a codebase_extract view or list that finds no run record says to do (#2054, #2073, #2509, #2581): which record exists (a preview's, a waiting run's, the last run's, under which name), the call that reads it, and that nothing was read or created under the name asked for. Before any run in a checkout, the error says no run has been made and names the exact call that makes one: codebase_extract with no page, view or list (a bootstrap of the whole code), or with since for a change's range. A call that already gave an intent is told the call that makes its changeset (the run, with that name and intent and no view or list), never a call it just made."
   source_reference:
     provenance: extracted
     locations:
@@ -24040,8 +24040,8 @@ application.applicationfunction.no-record-hints:
         symbol: noRecordHints
   metadata:
     created_at: 2026-12-22T21:34:23.512Z
-    updated_at: 2026-12-23T16:04:29.348Z
-    version: 2
+    updated_at: 2026-12-24T02:58:17.981Z
+    version: 3
 application.applicationfunction.no-usable-analyzers-report:
   id: d2e6a085-0c9e-41fa-bd26-4912c0c5e9df
   path: application.applicationfunction.no-usable-analyzers-report
@@ -41612,6 +41612,23 @@ application.applicationfunction.with-legacy-marker-note:
   metadata:
     created_at: 2026-11-25T16:08:10.393Z
     updated_at: 2026-11-25T16:08:10.393Z
+    version: 1
+application.applicationfunction.with-list-after-decision:
+  id: bb37ac35-194c-43c9-8f57-505929c3e7a9
+  path: application.applicationfunction.with-list-after-decision
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withListAfterDecision
+  description: "Wraps the codebase_extract run handler for a decide, acceptLinks or acceptDeletes call that also names list (#2564): the call is run without the list, then the list is read from the record that run left and answered under listRead, narrowed until the whole answer fits the compact budget. The decisions' own answer is unchanged; a call without both, or whose run is an error, goes to the handler as it is."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: withListAfterDecision
+  metadata:
+    created_at: 2026-12-24T02:57:39.855Z
+    updated_at: 2026-12-24T02:57:39.855Z
     version: 1
 application.applicationfunction.with-model-output:
   id: 2a5913b5-2c3d-4882-b9c0-e48bd10840ae

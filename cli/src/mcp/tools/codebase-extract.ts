@@ -588,7 +588,7 @@ const inputSchema = {
       "An item, a list of items, or a string (\"all\", or one source::predicate::target key). Accept suggested relationships (suggested.links lists them, each with its evidence: the CBM edge, the call sites and the resolution confidence) as your own decision, " +
         "in bulk: by edge, predicate, files, source, target, minConfidence or keys, or all: true. Each is staged with origin agent. " +
         "Nothing is staged without it: a link is a suggestion until you read its evidence and accept it, and one you don't accept is left out of the model (reject it to stop it coming back). " +
-        "reason (as a decide item's) is kept on each staged link's origin. A suggestion whose end is not in the model (or this run's adds) is not staged and says so; nor is one that would be a second parent, or a second link out of its source, where the catalog allows one (a one-to-many link takes one parent): it stays a suggestion with a conflict naming the link that holds the slot, for you to decide. A run with acceptLinks needs the run's own arguments (changeset, since, layers); it can't be combined with list, or with page without view; with view (and pageSize) the answer is that view's page of the cards left, as with decide."
+        "reason (as a decide item's) is kept on each staged link's origin. A suggestion whose end is not in the model (or this run's adds) is not staged and says so; nor is one that would be a second parent, or a second link out of its source, where the catalog allows one (a one-to-many link takes one parent): it stays a suggestion with a conflict naming the link that holds the slot, for you to decide. A run with acceptLinks needs the run's own arguments (changeset, since, layers); with list the answer carries that list read from the run it just made (listRead: the suggested links left, say); it can't be combined with page without view; with view (and pageSize) the answer is that view's page of the cards left, as with decide."
     ),
   acceptDeletes: itemOrOther([acceptDeleteItemSchema, z.string().min(1), z.array(itemOrOther([acceptDeleteItemSchema, z.string().min(1)]))])
     .optional()
@@ -596,7 +596,7 @@ const inputSchema = {
       "An item, a list of items, or a string (\"all\", or one evidence kind). Accept suggested deletions (candidateDeletes lists them, each with its evidence) as your own decision: by evidence, files or ids, or all: true. " +
         "Each is staged as a delete with the relationships that name it, origin agent. An element that is the as-built changeset's own add, is not in the base model, " +
         "or is still referenced by an element that stays is not staged and says why. Nothing is deleted without it: check the code, then accept. " +
-        "A run with acceptDeletes needs the run's own arguments; it can't be combined with list, or with page without view; with view (and pageSize) the answer is that view's page of the cards left."
+        "A run with acceptDeletes needs the run's own arguments; with list the answer carries that list read from the run it just made (listRead); it can't be combined with page without view; with view (and pageSize) the answer is that view's page of the cards left."
     ),
   decide: z
     .array(decideItemSchema)
@@ -669,7 +669,7 @@ const inputSchema = {
       "Read one list of the last run in full, a page at a time (limit, offset): nothing is extracted or staged. Each list a run shortens says " +
         "which name to pass here. ruleDecided needs rule (the rule's name). notElements and notRelationships read this checkout's recorded decisions, run or no run. " +
         "A list (and page 2 on) reads the record on a stale index too: its stale block says so and names the run call that reads the code as it is now. " +
-        "suggestedLinks takes linkFilter."
+        "suggestedLinks takes linkFilter. With decide, acceptLinks or acceptDeletes the list is read from the run they make, under listRead in their answer."
     ),
   linkFilter: linkFilterSchema
     .optional()
@@ -2877,7 +2877,7 @@ function noChangesetYet(name: string, record?: Pick<StoredCards, "cards" | "list
  * What a read that found no record says to do (#2054, #2073): what record there is (a preview's, a waiting run's, the last run's, under which
  * name), and the call that reads it, or the one that makes a run to read.
  */
-async function noRecordHints(projectRoot: string, name: string, changesetExists: boolean, gaveIntent = false): Promise<string[]> {
+async function noRecordHints(projectRoot: string, name: string, changesetExists: boolean, gaveIntent = false, named = true): Promise<string[]> {
   const dir = extractDir(projectRoot);
   const hints: string[] = [];
   const preview = await readJson<StoredCards>(path.join(dir, PREVIEW_FILE));
@@ -2896,12 +2896,20 @@ async function noRecordHints(projectRoot: string, name: string, changesetExists:
       );
     }
   }
+  // A read that names no changeset, in a checkout where no run has left a record: the exact calls that make one (#2581).
+  if (!named && !changesetExists && !hints.length) {
+    return [
+      "To read the whole code, call codebase_extract with no page, view or list: it runs, and makes a changeset only when it stages something or when you pass intent",
+      'To read what a change built, call codebase_extract with since: "main" (the ref the work started from; also layers, to narrow it)',
+      "Then repeat this call to read the run's lists",
+    ];
+  }
   hints.push(
     changesetExists
       ? `Changeset '${name}' holds no extraction run: call codebase_extract with a new changeset name (and intent), or with plan: "${name}" and since when '${name}' is a plan, to run one`
       : gaveIntent
         ? `Nothing has been read or created under '${name}', and a view or list reads a run's cards without making one under a new name: to make '${name}' with this intent, call codebase_extract with changeset: "${name}", the intent and the run's arguments (since, layers), without page, view or list`
-        : `Nothing has been read or created under '${name}': call codebase_extract without page, view or list to run it (it makes a changeset only when it stages something, or when you pass intent)`
+        : `Nothing has been read or created under '${name}': call codebase_extract with changeset: "${name}", without page, view or list, to run it (add since and layers for a range; it makes a changeset only when it stages something, or when you pass intent)`
   );
   return hints;
 }
@@ -3859,7 +3867,7 @@ export function whyNotIndexedFirst(args: CodebaseExtractArgs): string {
 }
 
 export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
-  return async function codebaseExtractHandler(rawArgs: RawCodebaseExtractArgs, context?: McpToolContext): Promise<CallToolResult> {
+  const runHandler = async function codebaseExtractHandler(rawArgs: RawCodebaseExtractArgs, context?: McpToolContext): Promise<CallToolResult> {
     return runTool(async () => {
       const acceptLinks = normalizeAcceptLinks(rawArgs.acceptLinks);
       const acceptDeletes = normalizeAcceptDeletes(rawArgs.acceptDeletes);
@@ -3968,8 +3976,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       const reading = !viewAfterRun && (args.view !== undefined || args.list !== undefined);
       const paging = !viewAfterRun && ((args.page ?? 1) > 1 || reading);
       if (paging && decideItems.length) {
-        throw new CLIError("decide is applied in a run; it can't be combined with list, or with page without view", ErrorCategory.USER, [
-          "Call codebase_extract with decide and the run's own arguments (changeset, or since and layers); add view: {} (and page) to get the cards left; drop list",
+        throw new CLIError("decide is applied in a run; it can't be combined with page without view, nor with list when the items come from file", ErrorCategory.USER, [
+          "Call codebase_extract with decide and the run's own arguments (changeset, or since and layers); add view: {} (and page) to get the cards left",
+          ...(args.list !== undefined ? [`To read the list after the decisions: the same call with the decide items inline, which answers with list: "${args.list}" in listRead, or codebase_extract with list: "${args.list}" after it`] : []),
         ]);
       }
       // A call that only rejects cards or clears decisions records them and runs nothing.
@@ -3988,8 +3997,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         ]);
       }
       if (acceptsInRun && paging) {
-        throw new CLIError("acceptLinks and acceptDeletes accept suggestions in a run; they can't be combined with list, or with page without view", ErrorCategory.USER, [
-          "Call codebase_extract with acceptLinks or acceptDeletes and the run's own arguments (changeset, or since and layers); add view: {} (and page) to get the cards left, with pageSize to bound it; drop list",
+        throw new CLIError("acceptLinks and acceptDeletes accept suggestions in a run; they can't be combined with page without view", ErrorCategory.USER, [
+          "Call codebase_extract with acceptLinks or acceptDeletes and the run's own arguments (changeset, or since and layers); add view: {} (and page) to get the cards left, with pageSize to bound it",
         ]);
       }
       const rejects = rejectItems.length ? splitRejects(rejectItems) : null;
@@ -4869,9 +4878,11 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             throw new CLIError(
               changeset
                 ? `No cards recorded for '${changeset.name}'`
-                : `No extraction changeset or run record named '${name}' yet: nothing has been read or created under that name`,
+                : args.changeset
+                  ? `No extraction changeset or run record named '${name}' yet: nothing has been read or created under that name`
+                  : "No run has been made in this checkout yet, so there is nothing for this list or view to read: nothing was read or created",
               ErrorCategory.USER,
-              await noRecordHints(projectRoot, name, !!changeset, !!args.intent)
+              await noRecordHints(projectRoot, name, !!changeset, !!args.intent, !!args.changeset)
             );
           }
           const runName = changeset?.name ?? stored.changesetName;
@@ -7563,6 +7574,50 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         await lock.release().catch(() => undefined);
       }
     });
+  };
+  return withListAfterDecision(runHandler);
+}
+
+/**
+ * A decide, acceptLinks or acceptDeletes call that also names list (#2564): the decisions are applied in a run, and the list is then read
+ * from the record that run left, so the suggested links (or any list) a decision leaves come in the answer of the call that made it, not a
+ * second call. The list comes under `listRead`, held to the compact budget with the whole answer: the call for the rest is in it.
+ * A call without both, or one whose run answered an error, goes to the handler as it is.
+ */
+function withListAfterDecision(run: (args: RawCodebaseExtractArgs, context?: McpToolContext) => Promise<CallToolResult>) {
+  const textOf = (r: CallToolResult) => r.content.map((part) => (part.type === "text" ? part.text : "")).join("");
+  return async function codebaseExtractHandler(rawArgs: RawCodebaseExtractArgs, context?: McpToolContext): Promise<CallToolResult> {
+    // An accept item that does not parse is the run's error to say (it names the keys an item takes): the call goes to it as it is.
+    let decides = !!rawArgs.decide?.length;
+    try {
+      decides ||= !!normalizeAcceptLinks(rawArgs.acceptLinks)?.length || !!normalizeAcceptDeletes(rawArgs.acceptDeletes)?.length;
+    } catch {
+      return run(rawArgs, context);
+    }
+    if (rawArgs.list === undefined || typeof rawArgs.list !== "string" || !decides || rawArgs.preview || rawArgs.view !== undefined) return run(rawArgs, context);
+    const { list, limit, offset, rule, linkFilter, groupBy, groupDepth, ...runArgs } = rawArgs;
+    const made = await run(runArgs, context);
+    if (made.isError) return made;
+    let answer: Record<string, unknown>;
+    try {
+      answer = JSON.parse(textOf(made)) as Record<string, unknown>;
+    } catch {
+      return made;
+    }
+    const changesetName = (answer.changeset as { name?: string } | null | undefined)?.name ?? rawArgs.changeset;
+    // The list is read from the record the run left, in pages that keep the whole answer within the compact budget.
+    for (let held = limit ?? 20; ; held = Math.max(1, Math.floor(held / 2))) {
+      const read = await run(
+        { rootPath: rawArgs.rootPath, ...(changesetName ? { changeset: changesetName } : {}), list, limit: held, offset, rule, linkFilter, groupBy, groupDepth },
+        context
+      );
+      if (read.isError) return read;
+      const listRead = JSON.parse(textOf(read)) as Record<string, unknown>;
+      // What the run's own answer already says (the changeset, its scope, the record's notes) is not repeated.
+      for (const key of ["changeset", "scope", "pending", "created", "stale", "otherRecords", "warning", "message"]) delete listRead[key];
+      const combined = jsonResult({ ...answer, listRead }, { compact: true });
+      if (held === 1 || Buffer.byteLength(textOf(combined)) <= COMPACT_BUDGET_BYTES) return combined;
+    }
   };
 }
 

@@ -47117,6 +47117,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.with-list-after-decision
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.with-model-output
   target: data-model.objectschema.experiment-output
   predicate: accesses
