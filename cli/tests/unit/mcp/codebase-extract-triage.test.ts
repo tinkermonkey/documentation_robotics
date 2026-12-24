@@ -357,7 +357,16 @@ describe("codebase_extract decide: bulk decisions by a stated rule", () => {
     expect(decided).toMatchObject({ total: 31, returned: 20, nextOffset: 20 });
     const rest = ok(await handler({ list: "ruleDecided", rule: "not-in-design", limit: 20, offset: 20, rootPath }));
     expect(new Set([...decided.items, ...rest.items].map((x: any) => x.notElement)).size).toBe(31);
-    expect(fail(await handler({ list: "ruleDecided", rootPath })).error).toContain("needs rule");
+    // Without rule: the refusal names the rules that decided something, with the call for one (#2460).
+    const noRule = fail(await handler({ list: "ruleDecided", rootPath }));
+    expect(noRule.error).toContain("needs rule");
+    expect(noRule.suggestions.join(" ")).toContain('list: "ruleDecided", rule: "');
+    expect(noRule.suggestions.join(" ")).toContain("not-in-design");
+    // A rule that decided nothing in the run answers empty, not refused (#2460).
+    const nothing = ok(await handler({ list: "ruleDecided", rule: "decided-nothing", rootPath }));
+    expect(nothing).toMatchObject({ total: 0, items: [] });
+    // Empty, but a misspelled rule reads the same: the answer names the rules that did decide.
+    expect(nothing.ruleNote).toContain("not-in-design");
   }, SLOW);
 
   it("a typed rule sent in a call never stages what a none rule kept in the file excludes", async () => {
