@@ -1727,6 +1727,24 @@ testing.testcasesketch.a-layer-file-named-in-another-letter-case-is-never-delete
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.a-list-sent-again-writes-nothing-twice-1296-relationship-delete-a-link-whose-add-this-changeset-0f6e9b67:
+  id: 4202933f-769b-46f5-8ece-7696128a91e8
+  path: testing.testcasesketch.a-list-sent-again-writes-nothing-twice-1296-relationship-delete-a-link-whose-add-this-changeset-0f6e9b67
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a list sent again writes nothing twice (#1296) > relationship_delete: a link whose add this changeset already unstaged is unchanged"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/batch-resend.test.ts
+        symbol: "a list sent again writes nothing twice (#1296) > relationship_delete: a link whose add this changeset already unstaged is unchanged"
+  metadata:
+    created_at: 2026-12-24T02:55:53.234Z
+    updated_at: 2026-12-24T02:55:53.234Z
+    version: 1
 testing.testcasesketch.a-manifest-that-lacks-a-spec-version-or-cant-be-read-fails-and-says-so:
   id: 323bca37-44e6-4370-89a8-90153bf1a4ec
   path: testing.testcasesketch.a-manifest-that-lacks-a-spec-version-or-cant-be-read-fails-and-says-so
@@ -4139,23 +4157,23 @@ testing.testcasesketch.adoption-result-gives-one-compact-line-of-data-per-copied
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.adoption-result-returns-every-item-in-full-with-a-limit-that-covers-them-or-with-verbose:
-  id: 009e10fd-50cd-4ff0-b9b1-522eab448a58
-  path: testing.testcasesketch.adoption-result-returns-every-item-in-full-with-a-limit-that-covers-them-or-with-verbose
+testing.testcasesketch.adoption-result-returns-every-item-in-full-with-a-limit-that-covers-them-or-with-detail-full:
+  id: e355062f-3068-4767-be10-a79bff846252
+  path: testing.testcasesketch.adoption-result-returns-every-item-in-full-with-a-limit-that-covers-them-or-with-detail-full
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: adoptionResult > returns every item in full with a limit that covers them, or with verbose
+  name: adoptionResult > returns every item in full with a limit that covers them, or with detail full
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/adoption-result.test.ts
-        symbol: adoptionResult > returns every item in full with a limit that covers them, or with verbose
+        symbol: adoptionResult > returns every item in full with a limit that covers them, or with detail full
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
+    updated_at: 2026-12-24T02:55:57.658Z
     version: 1
 testing.testcasesketch.against-the-code-graph-carries-interpret-found-or-not:
   id: fa9595f0-c0f6-42f4-a7af-7d840e5d1eaf
@@ -7613,6 +7631,24 @@ testing.testcasesketch.base-snapshot-manager-should-produce-consistent-snapshot-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-accounts-for-every-failure-in-one-e7d203f9:
+  id: 42660e04-b741-44ba-9ea7-e44102ba2737
+  path: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-accounts-for-every-failure-in-one-e7d203f9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "batch results: counts and the items that need attention (#1182) > accounts for every failure in one response, by cause, when there are more than the limit lists"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/batch-write-cost.test.ts
+        symbol: "batch results: counts and the items that need attention (#1182) > accounts for every failure in one response, by cause, when there are more than the limit lists"
+  metadata:
+    created_at: 2026-12-24T02:55:53.234Z
+    updated_at: 2026-12-24T02:55:53.234Z
+    version: 1
 testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-answers-a-300-element-model-add-and-a-fcdb3bd6:
   id: d2e38b53-8da8-4191-a3d6-84d02d6dfd7d
   path: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-answers-a-300-element-model-add-and-a-fcdb3bd6
@@ -7667,23 +7703,23 @@ testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-11
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-documents-the-result-shape-and-verbose-53bf76d0:
-  id: 7fb4db8d-9cb5-4f34-a1ba-381572c4d95c
-  path: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-documents-the-result-shape-and-verbose-53bf76d0
+testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-documents-the-result-shape-and-detail-50a651d6:
+  id: 93f2ad11-7e3c-4024-b27b-92732595e9ee
+  path: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-documents-the-result-shape-and-detail-50a651d6
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "batch results: counts and the items that need attention (#1182) > documents the result shape and verbose in the tool descriptions"
+  name: "batch results: counts and the items that need attention (#1182) > documents the result shape and detail in the tool descriptions"
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/batch-write-cost.test.ts
-        symbol: "batch results: counts and the items that need attention (#1182) > documents the result shape and verbose in the tool descriptions"
+        symbol: "batch results: counts and the items that need attention (#1182) > documents the result shape and detail in the tool descriptions"
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
+    updated_at: 2026-12-24T02:55:57.729Z
     version: 1
 testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-lists-only-what-was-not-staged-as-sent-371bef74:
   id: c4361912-8362-4e0a-b748-f0f9b8d10514
@@ -7721,23 +7757,23 @@ testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-11
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-returns-every-item-with-verbose-true-as-e31226dc:
-  id: a883d373-dbb4-4832-a27d-accdd927dd90
-  path: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-returns-every-item-with-verbose-true-as-e31226dc
+testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-returns-every-item-with-detail-full-as-e7b9d6b1:
+  id: 36c4d427-34a3-42f8-8464-c49c479dcf1f
+  path: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-returns-every-item-with-detail-full-as-e7b9d6b1
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "batch results: counts and the items that need attention (#1182) > returns every item with verbose: true, as before"
+  name: 'batch results: counts and the items that need attention (#1182) > returns every item with detail: "full", as before'
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/batch-write-cost.test.ts
-        symbol: "batch results: counts and the items that need attention (#1182) > returns every item with verbose: true, as before"
+        symbol: 'batch results: counts and the items that need attention (#1182) > returns every item with detail: "full", as before'
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
+    updated_at: 2026-12-24T02:55:57.800Z
     version: 1
 testing.testcasesketch.branches-that-unstage-from-one-plan-1929-keeps-one-tombstone-when-two-branches-unstage-the-same-21ddf0e1:
   id: 5f825ff6-a50c-4fd5-8e3c-8ce4999c53cf
@@ -39436,6 +39472,25 @@ testing.testcasesketch.every-tool-answer-stays-within-its-size-budget-on-a-large
     created_at: 2026-12-23T16:57:14.751Z
     updated_at: 2026-12-23T16:57:14.751Z
     version: 1
+testing.testcasesketch.every-tool-keeps-the-tool-contract:
+  id: 48aab316-6fb3-4b6f-bb42-4d275424656c
+  path: testing.testcasesketch.every-tool-keeps-the-tool-contract
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: every tool keeps the tool contract
+  description: "Walks every registered dr MCP tool (#2460): each argument named for a shared concept (changeset, id, base, detail, sections, limit, since, files) is built from its fragment and reads the concept's synonyms; every list and sections value a schema offers answers on an empty model, empty with total 0; every hint an answer carries (call objects such as nextStep and takeBuilt, and calls named in prose, refusals included) parses against the named tool's registered input schema. A tool that cannot pass yet is named in one allowlist with its open issue."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/tool-contract.test.ts
+        symbol: every dr MCP tool keeps the tool contract (#2460)
+  metadata:
+    created_at: 2026-12-23T20:08:06.255Z
+    updated_at: 2026-12-23T20:08:06.255Z
+    version: 1
 testing.testcasesketch.existing-ids-are-never-renamed-adds-a-name-an-earlier-rule-merged-with-an-existing-elements-when-4f30af79:
   id: 6106d430-e1bc-4682-88b8-7eb91b33d196
   path: testing.testcasesketch.existing-ids-are-never-renamed-adds-a-name-an-earlier-rule-merged-with-an-existing-elements-when-4f30af79
@@ -45179,6 +45234,24 @@ testing.testcasesketch.ids-a-name-derives-1212-1184-does-not-call-an-id-the-sche
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.ids-a-name-derives-1212-1184-names-an-element-whose-id-is-not-its-names-plain-kebab-case-so-the-aeef1a8b:
+  id: 9fd4d27b-4c52-4d9c-9f93-b2373c71d2cc
+  path: testing.testcasesketch.ids-a-name-derives-1212-1184-names-an-element-whose-id-is-not-its-names-plain-kebab-case-so-the-aeef1a8b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "ids a name derives (#1212, #1184) > names an element whose id is not its name's plain kebab case, so the agent has the id"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/batch-write-cost.test.ts
+        symbol: "ids a name derives (#1212, #1184) > names an element whose id is not its name's plain kebab case, so the agent has the id"
+  metadata:
+    created_at: 2026-12-24T02:55:53.234Z
+    updated_at: 2026-12-24T02:55:53.234Z
     version: 1
 testing.testcasesketch.ids-a-name-derives-1212-1184-says-which-name-a-second-names-id-collided-with:
   id: efdc7364-4138-46e5-bb00-b6fac25bcd0e
@@ -52948,6 +53021,24 @@ testing.testcasesketch.model-delete-of-an-element-the-changeset-adds-unstages-th
     created_at: 2026-12-14T23:25:26.928Z
     updated_at: 2026-12-14T23:25:26.928Z
     version: 1
+testing.testcasesketch.model-delete-with-a-list-1426-refuses-an-element-with-dependents-outside-the-list-unless-cascade-or-0fbe590f:
+  id: bfcf6022-89de-46cc-a7b7-0af750822a8a
+  path: testing.testcasesketch.model-delete-with-a-list-1426-refuses-an-element-with-dependents-outside-the-list-unless-cascade-or-0fbe590f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_delete with a list (#1426) > refuses an element with dependents outside the list unless cascade or force, and previews with dryRun
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/batch-delete.test.ts
+        symbol: model_delete with a list (#1426) > refuses an element with dependents outside the list unless cascade or force, and previews with dryRun
+  metadata:
+    created_at: 2026-12-24T02:55:53.234Z
+    updated_at: 2026-12-24T02:55:53.234Z
+    version: 1
 testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-counts-a-file-as-conflicted-only-when-it-has-an-17d38a4b:
   id: 0c3d1ce7-dc0a-4451-beae-b88ba8427ec3
   path: testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-counts-a-file-as-conflicted-only-when-it-has-an-17d38a4b
@@ -54856,23 +54947,23 @@ testing.testcasesketch.model-update-with-a-list-keeps-the-single-form-and-refuse
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.model-update-with-a-list-returns-every-items-changed-fields-with-verbose-true:
-  id: 698d64bb-b4a3-47be-9685-3ba1c43bf8fd
-  path: testing.testcasesketch.model-update-with-a-list-returns-every-items-changed-fields-with-verbose-true
+testing.testcasesketch.model-update-with-a-list-returns-every-items-changed-fields-with-detail-full:
+  id: 37095af8-a2f6-4d8f-9974-189bd73283d4
+  path: testing.testcasesketch.model-update-with-a-list-returns-every-items-changed-fields-with-detail-full
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "model_update with a list > returns every item's changed fields with verbose: true"
+  name: 'model_update with a list > returns every item''s changed fields with detail: "full"'
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/batch-write-cost.test.ts
-        symbol: "model_update with a list > returns every item's changed fields with verbose: true"
+        symbol: 'model_update with a list > returns every item''s changed fields with detail: "full"'
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
+    updated_at: 2026-12-24T02:55:57.895Z
     version: 1
 testing.testcasesketch.model-update-with-a-list-writes-the-model-when-no-changeset-is-active:
   id: 26ad67a3-a513-44b8-8973-6126a99839ff
@@ -65664,6 +65755,24 @@ testing.testcasesketch.relationship-change-line-2346-says-a-duplicate-is-now-the
   metadata:
     created_at: 2026-12-22T00:55:45.447Z
     updated_at: 2026-12-22T00:55:45.447Z
+    version: 1
+testing.testcasesketch.relationship-delete-with-a-list-1372-unstages-a-link-this-changeset-added-instead-of-staging-its-7c35f2d0:
+  id: 016e668f-4578-4af3-80f7-faf40c45764f
+  path: testing.testcasesketch.relationship-delete-with-a-list-1372-unstages-a-link-this-changeset-added-instead-of-staging-its-7c35f2d0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: relationship_delete with a list (#1372) > unstages a link this changeset added instead of staging its removal
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/batch-delete.test.ts
+        symbol: relationship_delete with a list (#1372) > unstages a link this changeset added instead of staging its removal
+  metadata:
+    created_at: 2026-12-24T02:55:53.234Z
+    updated_at: 2026-12-24T02:55:53.234Z
     version: 1
 testing.testcasesketch.relationship-matching-a-plan-of-only-tests-links-to-check-is-not-read-as-an-exact-match-1413:
   id: 0c01be63-da43-4fa6-947b-ae1805154ba1
@@ -80680,6 +80789,78 @@ testing.testcasesketch.values-extraction-made-up-are-not-compared-1349-leaves-th
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.verbose-is-read-as-detail-on-the-batch-writes-and-changeset-adopt-source-references-2575-leaves-a-61227424:
+  id: 06987bb9-0e2b-4d76-9f1a-9b4e39d22427
+  path: testing.testcasesketch.verbose-is-read-as-detail-on-the-batch-writes-and-changeset-adopt-source-references-2575-leaves-a-61227424
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: verbose is read as detail on the batch writes and changeset_adopt_source_references (#2575) > leaves a call that sent detail too, so the strict refusal names verbose
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: verbose is read as detail on the batch writes and changeset_adopt_source_references (#2575) > leaves a call that sent detail too, so the strict refusal names verbose
+  metadata:
+    created_at: 2026-12-24T02:55:53.233Z
+    updated_at: 2026-12-24T02:55:53.233Z
+    version: 1
+testing.testcasesketch.verbose-is-read-as-detail-on-the-batch-writes-and-changeset-adopt-source-references-2575-name-takes-f3ebbfb1:
+  id: 42e93773-ebac-405b-bceb-eda90615645f
+  path: testing.testcasesketch.verbose-is-read-as-detail-on-the-batch-writes-and-changeset-adopt-source-references-2575-name-takes-f3ebbfb1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: 'verbose is read as detail on the batch writes and changeset_adopt_source_references (#2575) > ${name} takes detail, not verbose, and reads verbose: true as detail: "full" with a note'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: 'verbose is read as detail on the batch writes and changeset_adopt_source_references (#2575) > ${name} takes detail, not verbose, and reads verbose: true as detail: "full" with a note'
+  metadata:
+    created_at: 2026-12-24T02:55:53.233Z
+    updated_at: 2026-12-24T02:55:53.233Z
+    version: 1
+testing.testcasesketch.verbose-is-read-as-detail-on-the-batch-writes-and-changeset-adopt-source-references-2575-reads-69a58da5:
+  id: 0f5ac28e-714f-4041-895d-0b6dd03d0b5e
+  path: testing.testcasesketch.verbose-is-read-as-detail-on-the-batch-writes-and-changeset-adopt-source-references-2575-reads-69a58da5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "verbose is read as detail on the batch writes and changeset_adopt_source_references (#2575) > reads verbose: false as the default, compact"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: "verbose is read as detail on the batch writes and changeset_adopt_source_references (#2575) > reads verbose: false as the default, compact"
+  metadata:
+    created_at: 2026-12-24T02:55:53.234Z
+    updated_at: 2026-12-24T02:55:53.234Z
+    version: 1
+testing.testcasesketch.verbose-is-read-as-detail-on-the-batch-writes-and-changeset-adopt-source-references-2575-refuses-a-b3b59bcb:
+  id: 8bf590d1-c2e0-4850-8d15-b2dc6dfda393
+  path: testing.testcasesketch.verbose-is-read-as-detail-on-the-batch-writes-and-changeset-adopt-source-references-2575-refuses-a-b3b59bcb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: verbose is read as detail on the batch writes and changeset_adopt_source_references (#2575) > refuses a verbose that is not true or false, naming detail
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: verbose is read as detail on the batch writes and changeset_adopt_source_references (#2575) > refuses a verbose that is not true or false, naming detail
+  metadata:
+    created_at: 2026-12-24T02:55:53.234Z
+    updated_at: 2026-12-24T02:55:53.234Z
     version: 1
 testing.testcasesketch.verify-against-code-1465-calls-a-one-call-path-direct:
   id: 0a509054-4662-4007-8280-f0c8d5fb2604

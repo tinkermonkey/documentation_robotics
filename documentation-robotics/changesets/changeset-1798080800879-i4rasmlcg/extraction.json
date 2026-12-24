@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798080800879-i4rasmlcg",
+  "changesetName": "extract-707ffd6..4c2b968",
+  "gitHead": "4c2b96850cdc17123f4533073e038509b9b730e8",
+  "since": "origin/main",
+  "base": "707ffd6a31563771c3ab9dce857f371682ce0ca3",
+  "layers": null,
+  "writtenAt": "2026-12-24T02:55:21.168Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.batch-report-options",
+      "file": "cli/src/mcp/tools/batch-result.ts",
+      "symbol": "batchReportOptions",
+      "name": "batchReportOptions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verbose-is-read-as-detail-on-the-batch-writes-and-changeset-adopt-source-references-2575-name-takes-f3ebbfb1",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "verbose is read as detail on the batch writes and changeset_adopt_source_references (#2575) > ${name} takes detail, not verbose, and reads verbose: true as detail: \"full\" with a note",
+      "name": "verbose is read as detail on the batch writes and changeset_adopt_source_references (#2575) > ${name} takes detail, not verbose, and reads verbose: true as detail: \"full\" with a note",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verbose-is-read-as-detail-on-the-batch-writes-and-changeset-adopt-source-references-2575-leaves-a-61227424",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "verbose is read as detail on the batch writes and changeset_adopt_source_references (#2575) > leaves a call that sent detail too, so the strict refusal names verbose",
+      "name": "verbose is read as detail on the batch writes and changeset_adopt_source_references (#2575) > leaves a call that sent detail too, so the strict refusal names verbose",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verbose-is-read-as-detail-on-the-batch-writes-and-changeset-adopt-source-references-2575-reads-69a58da5",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "verbose is read as detail on the batch writes and changeset_adopt_source_references (#2575) > reads verbose: false as the default, compact",
+      "name": "verbose is read as detail on the batch writes and changeset_adopt_source_references (#2575) > reads verbose: false as the default, compact",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verbose-is-read-as-detail-on-the-batch-writes-and-changeset-adopt-source-references-2575-refuses-a-b3b59bcb",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "verbose is read as detail on the batch writes and changeset_adopt_source_references (#2575) > refuses a verbose that is not true or false, naming detail",
+      "name": "verbose is read as detail on the batch writes and changeset_adopt_source_references (#2575) > refuses a verbose that is not true or false, naming detail",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-delete-with-a-list-1426-refuses-an-element-with-dependents-outside-the-list-unless-cascade-or-0fbe590f",
+      "file": "cli/tests/unit/mcp/batch-delete.test.ts",
+      "symbol": "model_delete with a list (#1426) > refuses an element with dependents outside the list unless cascade or force, and previews with dryRun",
+      "name": "model_delete with a list (#1426) > refuses an element with dependents outside the list unless cascade or force, and previews with dryRun",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.relationship-delete-with-a-list-1372-unstages-a-link-this-changeset-added-instead-of-staging-its-7c35f2d0",
+      "file": "cli/tests/unit/mcp/batch-delete.test.ts",
+      "symbol": "relationship_delete with a list (#1372) > unstages a link this changeset added instead of staging its removal",
+      "name": "relationship_delete with a list (#1372) > unstages a link this changeset added instead of staging its removal",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-list-sent-again-writes-nothing-twice-1296-relationship-delete-a-link-whose-add-this-changeset-0f6e9b67",
+      "file": "cli/tests/unit/mcp/batch-resend.test.ts",
+      "symbol": "a list sent again writes nothing twice (#1296) > relationship_delete: a link whose add this changeset already unstaged is unchanged",
+      "name": "a list sent again writes nothing twice (#1296) > relationship_delete: a link whose add this changeset already unstaged is unchanged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-accounts-for-every-failure-in-one-e7d203f9",
+      "file": "cli/tests/unit/mcp/batch-write-cost.test.ts",
+      "symbol": "batch results: counts and the items that need attention (#1182) > accounts for every failure in one response, by cause, when there are more than the limit lists",
+      "name": "batch results: counts and the items that need attention (#1182) > accounts for every failure in one response, by cause, when there are more than the limit lists",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.ids-a-name-derives-1212-1184-names-an-element-whose-id-is-not-its-names-plain-kebab-case-so-the-aeef1a8b",
+      "file": "cli/tests/unit/mcp/batch-write-cost.test.ts",
+      "symbol": "ids a name derives (#1212, #1184) > names an element whose id is not its name's plain kebab case, so the agent has the id",
+      "name": "ids a name derives (#1212, #1184) > names an element whose id is not its name's plain kebab case, so the agent has the id",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.adoption-result-returns-every-item-in-full-with-a-limit-that-covers-them-or-with-detail-full",
+      "file": "cli/tests/unit/mcp/adoption-result.test.ts",
+      "symbol": "adoptionResult > returns every item in full with a limit that covers them, or with detail full",
+      "name": "adoptionResult > returns every item in full with a limit that covers them, or with detail full",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-documents-the-result-shape-and-detail-50a651d6",
+      "file": "cli/tests/unit/mcp/batch-write-cost.test.ts",
+      "symbol": "batch results: counts and the items that need attention (#1182) > documents the result shape and detail in the tool descriptions",
+      "name": "batch results: counts and the items that need attention (#1182) > documents the result shape and detail in the tool descriptions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-returns-every-item-with-detail-full-as-e7b9d6b1",
+      "file": "cli/tests/unit/mcp/batch-write-cost.test.ts",
+      "symbol": "batch results: counts and the items that need attention (#1182) > returns every item with detail: \"full\", as before",
+      "name": "batch results: counts and the items that need attention (#1182) > returns every item with detail: \"full\", as before",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-with-a-list-returns-every-items-changed-fields-with-detail-full",
+      "file": "cli/tests/unit/mcp/batch-write-cost.test.ts",
+      "symbol": "model_update with a list > returns every item's changed fields with detail: \"full\"",
+      "name": "model_update with a list > returns every item's changed fields with detail: \"full\"",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.adoption-result-returns-every-item-in-full-with-a-limit-that-covers-them-or-with-verbose",
+    "testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-documents-the-result-shape-and-verbose-53bf76d0",
+    "testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-returns-every-item-with-verbose-true-as-e31226dc",
+    "testing.testcasesketch.model-update-with-a-list-returns-every-items-changed-fields-with-verbose-true"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.batch-report-options::realizes::application.applicationservice.model-add-handler",
+    "application.applicationfunction.batch-report-options::realizes::application.applicationservice.relationship-add-handler",
+    "application.applicationfunction.batch-report-options::realizes::application.applicationservice.relationship-delete-handler",
+    "application.applicationfunction.delete-element-batch::depends-on::application.applicationfunction.batch-report-options",
+    "testing.testcasesketch.adoption-result-counts-and-lists-an-id-that-needed-no-copy-under-already-present-and-none-under-8e81d90d::tests::application.applicationfunction.adoption-result",
+    "testing.testcasesketch.adoption-result-returns-every-item-in-full-with-a-limit-that-covers-them-or-with-detail-full::tests::application.applicationfunction.adoption-result",
+    "testing.testcasesketch.verbose-is-read-as-detail-on-the-batch-writes-and-changeset-adopt-source-references-2575-name-takes-f3ebbfb1::tests::application.applicationfunction.normalize-tool-arguments"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.adoption-result-returns-every-item-in-full-with-a-limit-that-covers-them-or-with-verbose",
+    "testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-documents-the-result-shape-and-verbose-53bf76d0",
+    "testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-returns-every-item-with-verbose-true-as-e31226dc",
+    "testing.testcasesketch.model-update-with-a-list-returns-every-items-changed-fields-with-verbose-true"
+  ]
+}

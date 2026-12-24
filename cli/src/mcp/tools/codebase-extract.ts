@@ -4962,22 +4962,25 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             };
             const listName = args.list === "ruleDecided" ? (args.rule ? `ruleDecided:${args.rule}` : "") : args.list;
             // A list the run answers when it has items is empty, not missing, when it has none (#1992): total 0 is an answer.
-            const recordedItems = storedLists[listName] ?? ((RUN_LISTS as readonly string[]).includes(args.list) && args.list !== "ruleDecided" ? [] : undefined);
+            // A rule that decided nothing in the run has an empty list too (#2460).
+            const recordedItems = storedLists[listName] ?? ((RUN_LISTS as readonly string[]).includes(args.list) && (args.list !== "ruleDecided" || args.rule) ? [] : undefined);
             // suggestedLinks read by the conditions acceptLinks takes (#2476): the same rule matches them (acceptLinks stages those without a conflict or a missing end).
             const linksInRecord = args.list === "suggestedLinks" ? (recordedItems as ListedSuggestedLink[] | undefined) : undefined;
             const linkRead = linksInRecord && args.linkFilter ? suggestedLinkMatches(args.linkFilter, linksInRecord) : undefined;
             const items = linkRead ? linkRead.matched : recordedItems;
             if (!items) {
-              const available = Object.keys(storedLists).sort();
-              throw new CLIError(
-                args.list === "ruleDecided"
-                  ? args.rule
-                    ? `No rule '${args.rule}' decided anything in the last run of '${runName}'`
-                    : 'list: "ruleDecided" needs rule: the name of the project rule whose decisions to list'
-                  : `The last run of '${runName}' has no list '${args.list}'`,
-                ErrorCategory.USER,
-                [`Lists it has: ${available.join(", ") || "none"}`]
-              );
+              if (args.list === "ruleDecided") {
+                // Without rule: the rules that decided something in the run, each a call that lists them (#2460).
+                const rules = Object.keys(storedLists).filter((key) => key.startsWith("ruleDecided:")).map((key) => key.slice("ruleDecided:".length)).sort();
+                throw new CLIError('list: "ruleDecided" needs rule: the name of the project rule whose decisions to list', ErrorCategory.USER, [
+                  rules.length > 0
+                    ? `Rules that decided something in the last run: ${rules.join(", ")}. Call codebase_extract with list: "ruleDecided", rule: "${rules[0]}" for the first.`
+                    : "No rule decided anything in the last run: list: \"ruleDecided\" with any rule answers empty.",
+                ]);
+              }
+              throw new CLIError(`The last run of '${runName}' has no list '${args.list}'`, ErrorCategory.USER, [
+                `The lists list takes: ${[...RUN_LISTS].join(", ")}`,
+              ]);
             }
             const extra =
               args.list === "groups"
@@ -4992,6 +4995,13 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 ...readHeader,
                 list: args.list,
                 ...(args.rule ? { rule: args.rule } : {}),
+                ...(args.list === "ruleDecided" && !storedLists[listName]
+                  ? (() => {
+                      // Empty is an answer, but a misspelled rule reads the same: name the rules that did decide something (#2460).
+                      const decided = Object.keys(storedLists).filter((key) => key.startsWith("ruleDecided:")).map((key) => key.slice("ruleDecided:".length)).sort();
+                      return { ruleNote: `Rule '${args.rule}' decided nothing in the last run of '${runName}'. Rules that decided something: ${decided.join(", ") || "none"}.` };
+                    })()
+                  : {}),
                 ...filtered,
                 ...(args.list === "groups" ? { cards: cards.length, ...(untouched ? { untouched } : {}) } : {}),
                 ...(linksInRecord

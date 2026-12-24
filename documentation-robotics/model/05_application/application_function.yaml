@@ -2741,6 +2741,23 @@ application.applicationfunction.batch-report:
     created_at: 2026-11-20T16:36:37.954Z
     updated_at: 2026-11-20T16:36:37.954Z
     version: 1
+application.applicationfunction.batch-report-options:
+  id: 774e0f55-44db-48d6-bfdf-bfb62873007d
+  path: application.applicationfunction.batch-report-options
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: batchReportOptions
+  description: 'What a batch write''s report reads from the call: `detail: "full"` returns every item, `limit` is how many that need attention are listed.'
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/batch-result.ts
+        symbol: batchReportOptions
+  metadata:
+    created_at: 2026-12-24T02:55:53.233Z
+    updated_at: 2026-12-24T02:55:53.233Z
+    version: 1
 application.applicationfunction.behind-its-upstream:
   id: c230992b-63ae-4aeb-bfd9-4037c70caaea
   path: application.applicationfunction.behind-its-upstream
@@ -17474,23 +17491,6 @@ application.applicationfunction.held-out-verdict:
     created_at: 2026-11-20T15:07:11.556Z
     updated_at: 2026-11-20T15:07:11.556Z
     version: 1
-application.applicationfunction.held-within:
-  id: e37b3707-bb68-48e5-9654-8cd189609956
-  path: application.applicationfunction.held-within
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: ProjectRegistry.heldWithin
-  description: "The checkout of another project whose folder holds `repository` (a farm entry nested in another repository's worktree, #2093), the innermost one; null when none does. Reads the farm and the cached worktree lists only."
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/core/project-registry.ts
-        symbol: ProjectRegistry.heldWithin
-  metadata:
-    created_at: 2026-12-23T18:39:38.961Z
-    updated_at: 2026-12-23T18:47:51.623Z
-    version: 2
 application.applicationfunction.hint-of:
   id: 1f60478f-c95b-48cf-8fd7-e3096de15f80
   path: application.applicationfunction.hint-of
@@ -27025,23 +27025,6 @@ application.applicationfunction.preview-part:
     created_at: 2026-11-28T13:32:18.000Z
     updated_at: 2026-11-28T13:32:18.000Z
     version: 1
-application.applicationfunction.preview-registration:
-  id: f61eb76d-7ced-4d10-aff3-36faec6d5104
-  path: application.applicationfunction.preview-registration
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: ProjectRegistry.previewRegistration
-  description: "What registering `target` would do, without doing it (project_status reads, never writes): the repository it belongs to, the name the farm would give it (a second clone gets a derived name, as review_open's does), the call that registers it and the checkout of another project it sits inside, if any."
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/core/project-registry.ts
-        symbol: ProjectRegistry.previewRegistration
-  metadata:
-    created_at: 2026-12-23T18:39:38.961Z
-    updated_at: 2026-12-23T18:47:51.623Z
-    version: 2
 application.applicationfunction.price-per-asked-card:
   id: 832f21c8-0730-4665-95b7-65b4b4a12578
   path: application.applicationfunction.price-per-asked-card
@@ -27297,6 +27280,23 @@ application.applicationfunction.project-registry-get-project:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.project-registry-held-within:
+  id: 8c7373d3-53ff-4fd3-978a-430ab7506469
+  path: application.applicationfunction.project-registry-held-within
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ProjectRegistry.heldWithin
+  description: "The checkout of another project whose folder holds `repository` (a farm entry nested in another repository's worktree, #2093), the innermost one; null when none does. Reads the farm and the cached worktree lists only."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/project-registry.ts
+        symbol: ProjectRegistry.heldWithin
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-24T02:28:26.661Z
+    version: 2
 application.applicationfunction.project-registry-list-project:
   id: 29a8e126-894f-44c5-b935-526cf750154b
   path: application.applicationfunction.project-registry-list-project
@@ -27365,6 +27365,23 @@ application.applicationfunction.project-registry-open:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.project-registry-preview-registration:
+  id: 7cab1d03-4f4a-438d-bc9e-e7ff4885d7ed
+  path: application.applicationfunction.project-registry-preview-registration
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ProjectRegistry.previewRegistration
+  description: "What registering `target` would do, without doing it (project_status reads, never writes): the repository it belongs to, the name the farm would give it (a second clone gets a derived name, as review_open's does), the call that registers it and the checkout of another project it sits inside, if any."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/project-registry.ts
+        symbol: ProjectRegistry.previewRegistration
+  metadata:
+    created_at: 2026-12-23T18:39:38.961Z
+    updated_at: 2026-12-24T02:28:26.713Z
+    version: 2
 application.applicationfunction.project-registry-project-for-repository:
   id: f9ccbb76-79f2-4b94-9cf3-0dbfc58e733e
   path: application.applicationfunction.project-registry-project-for-repository

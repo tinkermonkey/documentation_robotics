@@ -5412,22 +5412,12 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.project-registry
-  target: application.applicationfunction.held-within
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.project-registry
   target: application.applicationfunction.list-projects
   predicate: assigned-to
   layer: application
   category: structural
 - source: application.applicationcomponent.project-registry
   target: application.applicationfunction.plan-landed-signal
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.project-registry
-  target: application.applicationfunction.preview-registration
   predicate: assigned-to
   layer: application
   category: structural
@@ -5452,6 +5442,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.project-registry
+  target: application.applicationfunction.project-registry-held-within
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.project-registry
   target: application.applicationfunction.project-registry-list-project
   predicate: assigned-to
   layer: application
@@ -5468,6 +5463,11 @@
   category: structural
 - source: application.applicationcomponent.project-registry
   target: application.applicationfunction.project-registry-open
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.project-registry
+  target: application.applicationfunction.project-registry-preview-registration
   predicate: assigned-to
   layer: application
   category: structural
@@ -24100,16 +24100,6 @@
   predicate: depends-on
   layer: application
   category: structural
-- source: application.applicationfunction.held-within
-  target: application.applicationservice.project-list-handler
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.held-within
-  target: application.applicationservice.project-status-handler
-  predicate: realizes
-  layer: application
-  category: structural
 - source: application.applicationfunction.hint-of
   target: data-model.objectschema.tier1decision
   predicate: accesses
@@ -33048,27 +33038,6 @@
   predicate: realizes
   layer: application
   category: structural
-- source: application.applicationfunction.preview-registration
-  target: data-model.objectschema.registration-preview
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.preview-registration
-  target: application.applicationfunction.explicit-name-call
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.preview-registration
-  target: application.applicationfunction.held-within
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.preview-registration
-  target: application.applicationservice.project-status-handler
-  predicate: realizes
-  layer: application
-  category: structural
 - source: application.applicationfunction.probe-affordable
   target: data-model.objectschema.ready-tier1
   predicate: accesses
@@ -33252,6 +33221,16 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.project-registry-held-within
+  target: application.applicationservice.project-list-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.project-registry-held-within
+  target: application.applicationservice.project-status-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.project-registry-list-project
   target: data-model.objectschema.project-list-entry
   predicate: accesses
@@ -33300,6 +33279,27 @@
 - source: application.applicationfunction.project-registry-open
   target: application.applicationfunction.resolve-farm
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.project-registry-preview-registration
+  target: data-model.objectschema.registration-preview
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.project-registry-preview-registration
+  target: application.applicationfunction.explicit-name-call
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.project-registry-preview-registration
+  target: application.applicationfunction.project-registry-held-within
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.project-registry-preview-registration
+  target: application.applicationservice.project-status-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.project-registry-project-for-repository
@@ -55038,7 +55038,7 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-flags-nothing-for-a-project-whose-worktrees-sit-70e92194
-  target: application.applicationfunction.held-within
+  target: application.applicationfunction.project-registry-held-within
   predicate: tests
   layer: testing
   targetLayer: application
@@ -56519,7 +56519,7 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.adoption-result-returns-every-item-in-full-with-a-limit-that-covers-them-or-with-verbose
+- source: testing.testcasesketch.adoption-result-returns-every-item-in-full-with-a-limit-that-covers-them-or-with-detail-full
   target: application.applicationfunction.adoption-result
   predicate: tests
   layer: testing
@@ -56994,25 +56994,25 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.an-unregistered-repository-2093-flags-a-repository-that-sits-inside-another-projects-checkout
-  target: application.applicationfunction.preview-registration
+  target: application.applicationfunction.project-registry-preview-registration
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.an-unregistered-repository-2093-gives-no-call-for-a-folder-that-is-no-git-repository
-  target: application.applicationfunction.preview-registration
+  target: application.applicationfunction.project-registry-preview-registration
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.an-unregistered-repository-2093-names-a-second-clone-the-way-review-open-does-and-says-which-e145b81b
-  target: application.applicationfunction.preview-registration
+  target: application.applicationfunction.project-registry-preview-registration
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.an-unregistered-repository-2093-says-it-is-not-registered-and-gives-the-call-that-registers-it-and-8d682b78
-  target: application.applicationfunction.preview-registration
+  target: application.applicationfunction.project-registry-preview-registration
   predicate: tests
   layer: testing
   targetLayer: application
@@ -58253,19 +58253,19 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-documents-the-result-shape-and-verbose-53bf76d0
+- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-documents-the-result-shape-and-detail-50a651d6
   target: application.applicationservice.model-add-handler
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-documents-the-result-shape-and-verbose-53bf76d0
+- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-documents-the-result-shape-and-detail-50a651d6
   target: application.applicationservice.model-update-handler
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-documents-the-result-shape-and-verbose-53bf76d0
+- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-documents-the-result-shape-and-detail-50a651d6
   target: application.applicationservice.relationship-add-handler
   predicate: tests
   layer: testing
@@ -58295,19 +58295,19 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-returns-every-item-with-verbose-true-as-e31226dc
+- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-returns-every-item-with-detail-full-as-e7b9d6b1
   target: application.applicationservice.changeset-create-handler
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-returns-every-item-with-verbose-true-as-e31226dc
+- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-returns-every-item-with-detail-full-as-e7b9d6b1
   target: application.applicationservice.model-add-handler
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-returns-every-item-with-verbose-true-as-e31226dc
+- source: testing.testcasesketch.batch-results-counts-and-the-items-that-need-attention-1182-returns-every-item-with-detail-full-as-e7b9d6b1
   target: application.applicationservice.relationship-add-handler
   predicate: tests
   layer: testing
@@ -80615,6 +80615,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.every-tool-keeps-the-tool-contract
+  target: motivation.requirement.the-dr-mcp-tools-share-one-argument-vocabulary
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.every-tool-keeps-the-tool-contract
+  target: application.applicationcomponent.mcp-tool-registry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.every-tool-keeps-the-tool-contract
+  target: application.applicationfunction.argument-vocabulary
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.every-tool-keeps-the-tool-contract
+  target: application.applicationfunction.registered-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.existing-ids-are-never-renamed-adds-a-name-an-earlier-rule-merged-with-an-existing-elements-when-4f30af79
   target: application.applicationfunction.clear-model-cache
   predicate: tests
@@ -89873,19 +89897,19 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.model-update-with-a-list-returns-every-items-changed-fields-with-verbose-true
+- source: testing.testcasesketch.model-update-with-a-list-returns-every-items-changed-fields-with-detail-full
   target: application.applicationservice.changeset-create-handler
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.model-update-with-a-list-returns-every-items-changed-fields-with-verbose-true
+- source: testing.testcasesketch.model-update-with-a-list-returns-every-items-changed-fields-with-detail-full
   target: application.applicationservice.model-add-handler
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.model-update-with-a-list-returns-every-items-changed-fields-with-verbose-true
+- source: testing.testcasesketch.model-update-with-a-list-returns-every-items-changed-fields-with-detail-full
   target: application.applicationservice.model-update-handler
   predicate: tests
   layer: testing

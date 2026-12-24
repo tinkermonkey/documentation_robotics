@@ -61,7 +61,7 @@ describe("adoptionResult", () => {
     expect(result.adoptedNotListed.count).toBe(20);
     // Listed and not listed together are every copied reference, once each.
     expect([...result.adopted.map((a: any) => a.planned), ...result.adoptedNotListed.ids]).toEqual(full.adopted.map((g) => g.planned));
-    expect(result.adoptedNotListed.more).toContain("verbose: true");
+    expect(result.adoptedNotListed.more).toContain('detail: "full"');
 
     expect(result.skipped).toHaveLength(ADOPT_LIST_LIMIT);
     expect(result.skippedNotListed.count).toBe(12);
@@ -73,7 +73,7 @@ describe("adoptionResult", () => {
     expect(everySkipped.sort()).toEqual(full.skipped!.map((k) => k.planned).sort());
   });
 
-  it("returns every item in full with a limit that covers them, or with verbose", () => {
+  it("returns every item in full with a limit that covers them, or with detail full", () => {
     const full = report(ADOPT_LIST_LIMIT + 20, ADOPT_LIST_LIMIT + 5, 0);
     const wide = adoptionResult(full, { limit: 500 }) as any;
     expect(wide.adopted).toHaveLength(ADOPT_LIST_LIMIT + 20);

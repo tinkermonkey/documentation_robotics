@@ -1,0 +1,2 @@
+- {"sequence":10,"removedAt":12,"change":{"type":"relationship-add","elementId":"application.applicationfunction.preview-registration::depends-on::application.applicationfunction.project-registry-held-within","layerName":"application","after":{"source":"application.applicationfunction.preview-registration","target":"application.applicationfunction.project-registry-held-within","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-24T02:28:26.671Z"}}
+#

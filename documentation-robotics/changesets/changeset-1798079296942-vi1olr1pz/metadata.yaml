@@ -1,0 +1,15 @@
+id: changeset-1798079296942-vi1olr1pz
+name: project-registry-ids-follow-names
+description: |-
+  Two ProjectRegistry method elements carry ids that don't follow their names (#2578): they were added as "Held Within" / "Preview Registration" and renamed by a later plan (a rename keeps the id). Give them the ids their names give.
+
+  **In scope:** `application.applicationfunction.held-within` → `application.applicationfunction.project-registry-held-within`; `application.applicationfunction.preview-registration` → `application.applicationfunction.project-registry-preview-registration`; every relationship follows.
+
+  **Done when:** `id-rules-existing-model.test.ts` passes; nothing else in the model changes.
+created: 2026-12-24T02:28:17.060Z
+modified: 2026-12-24T02:29:13.989Z
+status: committed
+baseSnapshot: v2:sha256:80bb4c1eeda6cc0274cf05a6259b4accd60ced355baeb1a1c90672191381aab5
+origin:
+  kind: plan
+purpose: plan

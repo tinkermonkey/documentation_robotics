@@ -5269,7 +5269,7 @@ describe("codebase_extract acceptLinks: one parent per target (#2047) and the it
     const { handler, first } = await renderedBy();
     // A subview composes the chip: its own entry is many-to-many, but the chip has its parent.
     ok(await modelAddHandler({ elements: [{ layer: "ux", type: "subview", name: "inspector" }], rootPath }));
-    const added = parse(await relationshipAddHandler({ relationships: [{ source: "ux.subview.inspector", predicate: "composes", target: CHIP }], verbose: true, rootPath } as any));
+    const added = parse(await relationshipAddHandler({ relationships: [{ source: "ux.subview.inspector", predicate: "composes", target: CHIP }], detail: "full", rootPath } as any));
     expect(added.results[0].status).toBe("staged");
     clearModelCache();
     const looked = ok(await handler({ changeset: first.changeset.name, detail: "full", rootPath }));
