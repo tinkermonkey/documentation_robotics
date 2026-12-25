@@ -1,0 +1,15 @@
+id: changeset-1798163817562-m2juqbs0d
+name: refusal-shared-error-shape
+description: |-
+  A call a dr MCP tool refuses on its input (#2590) is answered through the shared error path, not the MCP SDK's `Input validation error` text dump.
+
+  **In scope:** the server registers each tool with a deferring variant of `registeredInputSchema` (`deferredInputSchema`): a failed parse does not reach the SDK as a failure, it carries its refusal (`inputRefusalOf`) to the tool callback, which answers `errorResult` (`error`, `category: user`, `suggestions`). `argumentRefusal` in strict-schema.ts turns the zod issues (unknown keys, wrong types, missing arguments, bad nested keys) into the sentence and the suggestions (accepted arguments, nearest match). The contract test asserts the shape for every tool through a real server.
+
+  **Done when:** every tool's input refusal is an `isError` result with `error`, `category` and `suggestions`; the contract test checks it; `npm run test:unit` passes.
+created: 2026-12-25T01:56:57.625Z
+modified: 2026-12-25T02:16:35.488Z
+status: committed
+baseSnapshot: v2:sha256:e72be33bdc3c981f16019ea94c898259b6f68aa370b74acd8bceac4c2a1c4959
+origin:
+  kind: plan
+purpose: plan

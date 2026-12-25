@@ -9457,6 +9457,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.argument-refusal
+  target: motivation.requirement.a-refused-argument-is-answered-in-the-shared-error-shape
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.argument-vocabulary
   target: motivation.requirement.the-dr-mcp-tools-share-one-argument-vocabulary
   predicate: satisfies
@@ -18531,6 +18537,22 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.deferred-input-schema
+  target: application.applicationfunction.argument-refusal
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.deferred-input-schema
+  target: application.applicationfunction.registered-input-schema
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.deferred-input-schema
+  target: motivation.requirement.a-refused-argument-is-answered-in-the-shared-error-shape
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.delete-blockers
   target: data-model.objectschema.delete-blocker
   predicate: accesses
@@ -24585,6 +24607,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.input-refusal-of
+  target: motivation.requirement.a-refused-argument-is-answered-in-the-shared-error-shape
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.insert-workflow-step
   target: data-model.objectschema.element-spec
   predicate: accesses
@@ -27609,7 +27637,17 @@
   layer: application
   category: structural
 - source: application.applicationfunction.mcp-tool-registry-register-all
+  target: application.applicationfunction.deferred-input-schema
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
   target: application.applicationfunction.error-result
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
+  target: application.applicationfunction.input-refusal-of
   predicate: depends-on
   layer: application
   category: structural

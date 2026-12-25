@@ -240,6 +240,27 @@ motivation.requirement.a-reconcile-takes-in-commits-that-land-while-it-is-decide
     created_at: 2026-12-23T16:59:35.946Z
     updated_at: 2026-12-23T16:59:35.946Z
     version: 1
+motivation.requirement.a-refused-argument-is-answered-in-the-shared-error-shape:
+  id: 5c781f33-9b07-4768-be97-c62a5b8cb9f3
+  path: motivation.requirement.a-refused-argument-is-answered-in-the-shared-error-shape
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A refused argument is answered in the shared error shape
+  description: "A call a dr MCP tool refuses on its input (an argument it doesn't take, a wrong type, a missing required argument, a bad key inside a list item) is answered as every other refusal is: an isError result with error (the sentence), category and suggestions (the accepted arguments and the nearest match), not the MCP SDK's Input validation error text dump (#2590)."
+  attributes:
+    requirementType: functional
+    priority: high
+    obligation: must
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tool-registry.ts
+        symbol: inputRefusalOf
+  metadata:
+    created_at: 2026-12-25T01:57:08.679Z
+    updated_at: 2026-12-25T01:57:08.679Z
+    version: 1
 motivation.requirement.a-refused-landing-says-why:
   id: 829c1e18-29ab-4838-b6e0-9eab0ebf0a22
   path: motivation.requirement.a-refused-landing-says-why

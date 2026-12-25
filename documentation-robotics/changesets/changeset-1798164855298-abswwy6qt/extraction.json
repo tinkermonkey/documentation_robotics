@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798164855298-abswwy6qt",
+  "changesetName": "extract-628f268..a6526ca",
+  "gitHead": "a6526ca290a2576f5547193dd4cee4f20abd83d0",
+  "since": "main",
+  "base": "628f26847c6dd8b938ffb7c6bc35d979290e564e",
+  "layers": null,
+  "writtenAt": "2026-12-25T02:15:46.024Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.argument-refusal",
+      "file": "cli/src/mcp/strict-schema.ts",
+      "symbol": "argumentRefusal",
+      "name": "argumentRefusal",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.deferred-input-schema",
+      "file": "cli/src/mcp/tool-registry.ts",
+      "symbol": "deferredInputSchema",
+      "name": "deferredInputSchema",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.input-refusal-of",
+      "file": "cli/src/mcp/tool-registry.ts",
+      "symbol": "inputRefusalOf",
+      "name": "inputRefusalOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-a-bad-key-inside-a-list-item-names-the-item-the-keys-df848cf5",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a refused call is the shared error shape (#2590) > a bad key inside a list item names the item, the keys it takes and the nearest match",
+      "name": "a refused call is the shared error shape (#2590) > a bad key inside a list item names the item, the keys it takes and the nearest match",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-a-missing-required-argument-says-it-is-needed-and-a-1910125e",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a refused call is the shared error shape (#2590) > a missing required argument says it is needed, and a call with no arguments is read as one with none",
+      "name": "a refused call is the shared error shape (#2590) > a missing required argument says it is needed, and a call with no arguments is read as one with none",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-a-union-that-fails-says-what-its-closest-form-refused-adddf126",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a refused call is the shared error shape (#2590) > a union that fails says what its closest form refused, not 'Invalid input'",
+      "name": "a refused call is the shared error shape (#2590) > a union that fails says what its closest form refused, not 'Invalid input'",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-a-wrong-type-names-the-argument-and-what-it-takes",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a refused call is the shared error shape (#2590) > a wrong type names the argument and what it takes",
+      "name": "a refused call is the shared error shape (#2590) > a wrong type names the argument and what it takes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-an-argument-the-tool-doesnt-take-names-it-the-nearest-c381e18b",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a refused call is the shared error shape (#2590) > an argument the tool doesn't take names it, the nearest match and what the tool takes",
+      "name": "a refused call is the shared error shape (#2590) > an argument the tool doesn't take names it, the nearest match and what the tool takes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-an-unknown-argument-is-said-first-with-the-others-05a0f575",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a refused call is the shared error shape (#2590) > an unknown argument is said first, with the others counted past five",
+      "name": "a refused call is the shared error shape (#2590) > an unknown argument is said first, with the others counted past five",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-registered-input-schema-still-fails-to-parse-and-d68b8ea3",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a refused call is the shared error shape (#2590) > registeredInputSchema still fails to parse, and deferredInputSchema carries the refusal instead",
+      "name": "a refused call is the shared error shape (#2590) > registeredInputSchema still fails to parse, and deferredInputSchema carries the refusal instead",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.every-dr-mcp-tool-keeps-the-tool-contract-2460-answers-a-refusal-of-input-as-the-shared-error-shape-c6cdc5bf",
+      "file": "cli/tests/unit/mcp/tool-contract.test.ts",
+      "symbol": "every dr MCP tool keeps the tool contract (#2460) > answers a refusal of input as the shared error shape, through a real server, for every tool (#2590)",
+      "name": "every dr MCP tool keeps the tool contract (#2460) > answers a refusal of input as the shared error shape, through a real server, for every tool (#2590)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
