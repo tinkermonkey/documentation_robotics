@@ -30,6 +30,24 @@ const TEST_FILE = "src/ui/panel.test.tsx";
 const MODULE = `${P}.src.ui.panel.test`;
 const LOADER = `${P}.src.core.loader`;
 
+
+/** A test file whose callbacks are literals, wrapped in a call, or a named function given to a wrapper (#2592). */
+const WRAPPED_TESTS = [
+  'describe("Exporter", () => {',
+  '  it("plain literal", async () => { run(); });',
+  '  it("wrapped literal", withFixture(async () => { run(); }));',
+  '  it("wrapped named", withFixture(namedBody));',
+  '  describe("nested", () => {',
+  '    test("wrapped in a nested suite", retry(3, async () => { run(); }), 5000);',
+  '    it("options then a wrapped callback", { timeout: 10 }, wrap(() => { run(); }));',
+  "  });",
+  "});",
+  'describe("wrapped suite", wrap(() => {',
+  '  it("inside a wrapped suite", () => {});',
+  "}));",
+  "",
+].join("\n");
+
 describe("parseJsTestCalls", () => {
   it("reads suites and cases with their titles, nesting, modifiers and lines", async () => {
     const ts = await loadTypeScript();
@@ -96,6 +114,33 @@ describe("parseJsTestCalls", () => {
   it("review: takes a referenced callback only after a written title, not Playwright's test.skip(condition, reason)", async () => {
     const ts = await loadTypeScript();
     const calls = parseJsTestCalls(ts, "x.spec.ts", 'test.skip(isMobile, reason);\ntest("named", runIt);\ntest(TITLE, runIt);\n');
+    expect(calls.map((c) => c.title)).toEqual(["named"]);
+  });
+
+  it("reads a test whose callback is a call: a literal, wrap(async () => ...), wrap(namedFn) and a nested describe", async () => {
+    const ts = await loadTypeScript();
+    const calls = parseJsTestCalls(ts, "x.test.ts", WRAPPED_TESTS);
+    expect(calls.map((c) => [c.kind, [...c.suites, c.title].join(" > "), c.startLine])).toEqual([
+      ["suite", "Exporter", 1],
+      ["case", "Exporter > plain literal", 2],
+      ["case", "Exporter > wrapped literal", 3],
+      ["case", "Exporter > wrapped named", 4],
+      ["suite", "Exporter > nested", 5],
+      ["case", "Exporter > nested > wrapped in a nested suite", 6],
+      ["case", "Exporter > nested > options then a wrapped callback", 7],
+      ["suite", "wrapped suite", 10],
+      ["case", "wrapped suite > inside a wrapped suite", 11],
+    ]);
+    const byTitle = new Map(calls.map((c) => [c.title, c]));
+    // The wrapper's own name and what its function literal calls are what the case calls.
+    expect(byTitle.get("wrapped literal")!.calls).toEqual(expect.arrayContaining(["withFixture", "run"]));
+    expect(byTitle.get("wrapped named")!.calls).toEqual(["withFixture"]);
+    expect(byTitle.get("plain literal")!.calls).toEqual(["run"]);
+  });
+
+  it("a call as the callback needs a written title: test.skip(cond, reason()) is no test", async () => {
+    const ts = await loadTypeScript();
+    const calls = parseJsTestCalls(ts, "x.spec.ts", 'test.skip(isCI(), reason());\ntest(TITLE, wrap(fn));\ntest("named", wrap(fn));\n');
     expect(calls.map((c) => c.title)).toEqual(["named"]);
   });
 
@@ -560,6 +605,54 @@ describe("test cases through extraction and the plan", () => {
     } as any;
     const plan = planElements(asDecisions(extraction), existing, { fileExists: () => true, fileText: () => FIXTURE });
     expect(plan.candidateDeletes.map((d) => [d.id, d.evidence])).toEqual([["testing.testcasesketch.gone", "symbol-missing"]]);
+  });
+
+  it("a test whose callback is a call is a case, and its sketch is not a candidate delete (#2592)", async () => {
+    const { graph } = fixtureGraph();
+    const root = fixtureRoot();
+    writeFileSync(join(root, TEST_FILE), WRAPPED_TESTS);
+    const extraction = await collectExtraction(graph, CONFIG, "cbm", { sourceRoot: root, checkFiles: [TEST_FILE] });
+    expect(extraction.testCases).toMatchObject({ cases: 6, suites: 3 });
+    expect(extraction.testCaseTitles?.[TEST_FILE]).toContain("Exporter > wrapped literal");
+    expect(extraction.testCaseTitles?.[TEST_FILE]).toContain("Exporter > wrapped named");
+    const sketch = (symbol: string) => ({
+      id: `testing.testcasesketch.${symbol.replace(/\W+/g, "-")}`,
+      layer: "testing",
+      type: "testcasesketch",
+      name: symbol,
+      status: "active",
+      attributes: {},
+      sourceReference: { provenance: "extracted", locations: [{ file: TEST_FILE, symbol }] },
+    });
+    const symbols = ["Exporter > plain literal", "Exporter > wrapped literal", "Exporter > wrapped named", "Exporter > nested > wrapped in a nested suite", "Exporter > deleted test"];
+    const model = { elements: new Map(symbols.map((s) => [sketch(s).id, sketch(s)])), getRelationship: () => undefined } as any;
+    const plan = planElements(extraction, model, { fileExists: () => true, fileText: () => WRAPPED_TESTS });
+    expect(plan.candidateDeletes.map((d) => d.symbol)).toEqual(["Exporter > deleted test"]);
+    expect(plan.candidateDeletes[0].detail).toContain("no test titled");
+  });
+
+  it("a sketch whose title the file still quotes, that no read test names, is not called missing (#2592)", async () => {
+    const { graph } = fixtureGraph();
+    const root = fixtureRoot();
+    // `scenario(...)` is a runner's own test function: the reader doesn't know it, so it reads no case for it.
+    const text = ['it("read as a test", () => {});', 'scenario("a title only a custom function names", () => {});', 'it("repeated", () => {});', ""].join("\n");
+    writeFileSync(join(root, TEST_FILE), text);
+    const extraction = await collectExtraction(graph, CONFIG, "cbm", { sourceRoot: root, checkFiles: [TEST_FILE] });
+    expect(extraction.testCaseTitles?.[TEST_FILE]).toEqual(["read as a test", "repeated"]);
+    const sketch = (symbol: string) => ({
+      id: `testing.testcasesketch.${symbol.replace(/\W+/g, "-")}`,
+      layer: "testing",
+      type: "testcasesketch",
+      name: symbol,
+      status: "active",
+      attributes: {},
+      sourceReference: { provenance: "extracted", locations: [{ file: TEST_FILE, symbol }] },
+    });
+    const symbols = ["a title only a custom function names", "a title nobody writes", "repeated #2"];
+    const model = { elements: new Map(symbols.map((s) => [sketch(s).id, sketch(s)])), getRelationship: () => undefined } as any;
+    const plan = planElements(extraction, model, { fileExists: () => true, fileText: () => text });
+    // The quoted title is left for the agent to check; a title the file never writes, and a second of a repeated title the file has once, are gone.
+    expect(plan.candidateDeletes.map((d) => d.symbol).sort()).toEqual(["a title nobody writes", "repeated #2"]);
   });
 
   it("review: caps a long test title's id with a stable hash, and keeps the full title as name and symbol", async () => {
