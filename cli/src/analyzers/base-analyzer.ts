@@ -41,7 +41,7 @@ export interface AnalyzerCodebaseOptions {
   codebaseRoot?: string;
 }
 
-import type { CallPathPair } from "./call-path.js";
+import type { CallPathPair, SymbolLines } from "./call-path.js";
 import type { CardGraph } from "./cards/types.js";
 
 export interface AnalyzerBackend {
@@ -208,6 +208,14 @@ export interface AnalyzerBackend {
     pairs: ReadonlyArray<CallPathPair>,
     options?: AnalyzerCodebaseOptions
   ): Promise<Array<string[] | null>>;
+
+  /**
+   * The symbols the code graph holds in each of some files, with their lines (changeset_verify places a lead
+   * against the lines a range changed, #2605). A file the graph has nothing for maps to an empty list. Optional.
+   *
+   * @throws CLIError if the project is not indexed
+   */
+  symbolLines?(projectRoot: string, files: ReadonlyArray<string>, options?: AnalyzerCodebaseOptions): Promise<Map<string, SymbolLines[]>>;
 
   /**
    * What a git range changed, from the index: the symbols it changed and their callers

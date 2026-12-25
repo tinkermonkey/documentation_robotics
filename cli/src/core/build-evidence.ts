@@ -24,7 +24,7 @@
 
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { codeChangesSince } from "../analyzers/code-changes.js";
+import { codeChangesSince, type LineRanges } from "../analyzers/code-changes.js";
 import type { SourceReference } from "../types/source-reference.js";
 import { findSymbolDeclaration } from "./symbol-declaration.js";
 
@@ -408,6 +408,8 @@ export interface BuildFiles {
   files: BuildFile[];
   /** The files the `since` range changed (not the extra files), when they could be listed. */
   changed: Set<string>;
+  /** The lines git says each changed file changed (new side; "all" for a file new in the range), when git gave them (#2605). */
+  hunks?: Map<string, LineRanges>;
   /** Set when the range's files could not be listed, or more changed than are read. */
   note?: string;
 }
@@ -428,10 +430,12 @@ export async function readBuildFiles(codebaseRoot: string, since: string | undef
   };
   for (const f of extraFiles) want(f);
   const changed = new Set<string>();
+  let hunks: Map<string, LineRanges> | undefined;
   let note: string | undefined;
   if (since) {
     try {
       const changes = await codeChangesSince(codebaseRoot, since);
+      if (changes.hunks && !changes.hunksError) hunks = changes.hunks;
       for (const f of [...changes.changed].sort()) {
         want(f);
         changed.add(f.replace(/\\/g, "/").replace(/^\.\//, ""));
@@ -468,5 +472,5 @@ export async function readBuildFiles(codebaseRoot: string, since: string | undef
     const large = `${tooLarge.length} file(s) over ${BUILD_FILE_MAX_BYTES / 1024} KB were not searched for planned elements extraction can't see: ${tooLarge.join(", ")}.`;
     note = note ? `${note} ${large}` : large;
   }
-  return { files, changed, ...(note ? { note } : {}) };
+  return { files, changed, ...(hunks ? { hunks } : {}), ...(note ? { note } : {}) };
 }
