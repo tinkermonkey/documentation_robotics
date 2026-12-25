@@ -74,7 +74,7 @@ import {
 import type { CbmGraphNode } from "./cbm-responses.js";
 import { cbmCardGraph } from "./cards/graph.js";
 import type { CardGraph } from "./cards/types.js";
-import { findCallPath, type CallPathPair } from "./call-path.js";
+import { findCallPath, symbolLinesIn, type CallPathPair, type SymbolLines } from "./call-path.js";
 import { TEST_CARD_LABELS, classifyTier0, defaultLabels, type ClassifyOptions, type ClassifyReport } from "./cards/classify.js";
 import { CARD_FIELDS, FILE_LABELS } from "./cards/build.js";
 import { tier0RulesFrom } from "./tier0-rules.js";
@@ -2496,6 +2496,15 @@ export class CbmAnalyzer implements AnalyzerBackend {
       },
       options
     );
+  }
+
+  /**
+   * The symbols the code graph holds in each of some files, with their lines (changeset_verify, #2605).
+   * Read-only; a file the graph has no node for maps to an empty list.
+   */
+  async symbolLines(projectRoot: string, files: ReadonlyArray<string>, options?: AnalyzerCodebaseOptions): Promise<Map<string, SymbolLines[]>> {
+    if (files.length === 0) return new Map();
+    return this.withCodeGraph(projectRoot, (graph) => symbolLinesIn(graph, files), options);
   }
 
   /** Runs `read` over the code graph of the indexed project, closing the analyzer after (read-only). */

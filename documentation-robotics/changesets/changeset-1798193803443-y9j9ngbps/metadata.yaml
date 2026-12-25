@@ -1,0 +1,14 @@
+id: changeset-1798193803443-y9j9ngbps
+name: extract-3836000..c3f8083
+description: "As-built record of the #2605 build: changeset_verify onChangedFiles placed against the lines the range changed"
+created: 2026-12-25T10:16:43.509Z
+modified: 2026-12-25T10:18:29.784Z
+status: recorded
+baseSnapshot: v2:sha256:a7383aa03a93de345b2ba3dd554dedfafce2c03b9d7da72ceddbe8f21b8d0f56
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798192812929-djl8yi8vz
+scope:
+  since: origin/main
+  codeCommit: c3f8083f4a6a2bf6a87157e4caa2639d36018e4f

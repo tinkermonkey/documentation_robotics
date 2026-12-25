@@ -60,6 +60,10 @@ import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { loadDependencyChain } from "./changeset-dependencies.js";
 import { PagedLists, type MultiListPage } from "./list-page.js";
 import { nextPageCall } from "./paging.js";
+import { placeChangedFileLeads, type ChangedFileLead } from "./changed-file-leads.js";
+import { elementLocations } from "./code-matcher.js";
+import type { LineRanges } from "../analyzers/code-changes.js";
+import type { SymbolLines } from "../analyzers/call-path.js";
 import { classifyUnseenElements } from "./unverifiable-classification.js";
 import { checkPlanAcceptedGaps, type AcceptedGapsCheck } from "./accepted-gaps-verify.js";
 import { acceptedGapLine, LIST_LIMIT as BRIEF_LIST_LIMIT, NON_CODE_LAYERS } from "./changeset-brief-compact.js";
@@ -834,9 +838,12 @@ export interface VerifyReport {
   alreadyInBase?: { elements: number; relationships: number; planCommitted: boolean; /** The built side is the base that holds the plan: every match is the plan with itself (#2176). */ selfComparison?: true; /** The as-built record changes nothing over the base (its plan landed): nothing was compared (#2418). */ emptyRecord?: true };
   /**
    * Model elements sourced to a file the build's range changed, that neither the plan nor the as-built
-   * record touches (#2175). Leads for the agent to check against the code: never drift, never counted missing.
+   * record touches (#2175), each read against the lines the range changed (#2605): `changed` (a symbol it
+   * names holds a changed line, or it names the whole file), `unplaced` (the tool can't place its symbol) and
+   * `unchanged` (the file changed, the element's symbols didn't), in that order. Leads for the agent to check
+   * against the code: never drift, never counted missing.
    */
-  onChangedFiles?: Array<{ id: string; files: string[] }>;
+  onChangedFiles?: ChangedFileLead[];
   /**
    * Files the build's range changed that no model element (the plan's, the as-built record's or the base's) names in a
    * source reference (#2389): leads to check, since the model may have something to say about them or nothing to.
@@ -1007,6 +1014,8 @@ export const VERIFY_SECTIONS = [
   "sourceReferences",
   "extraction",
   "acceptedGaps",
+  "onChangedFiles",
+  "unreferencedChangedFiles",
   "notes",
 ] as const;
 
@@ -1068,6 +1077,24 @@ export interface CompactExtraction {
   };
 }
 
+/** The leads sourced to changed files, counted by how they stand against the changed lines, the first few to read, and the call for the rest (#2605). */
+export interface OnChangedFilesHeader {
+  total: number;
+  /** A symbol the element names holds a changed line, or it names the whole file: read these first. */
+  changed: number;
+  /** The tool can't place the element's symbol in the changed lines: the file is the grain. */
+  unplaced: number;
+  /** The file changed and the element's symbols didn't: counted here, listed by the call in `next`. */
+  unchanged: number;
+  /** The first changed and unplaced leads; every lead, unchanged ones included, is in the section `next` calls. */
+  first: ChangedFileLead[];
+  /** The exact call that lists them all, a page at a time. */
+  next?: string;
+}
+
+/** Leads shown in the header; the section lists them all. */
+export const ON_CHANGED_FILES_SHOWN = 10;
+
 /** The header every compact form starts with: what was compared, the counts and how far the evidence goes. */
 export interface VerifyHeader {
   plannedChangeset?: { id: string; name: string };
@@ -1080,9 +1107,9 @@ export interface VerifyHeader {
   summary: VerifyReport["summary"];
   alreadyInBase?: VerifyReport["alreadyInBase"];
   /** Elements sourced to files the range changed that the plan and the as-built record leave alone (#2175). */
-  onChangedFiles?: { total: number; first: Array<{ id: string; files: string[] }> };
+  onChangedFiles?: OnChangedFilesHeader;
   /** Files the range changed that no element references (#2389): leads to check, not drift. */
-  unreferencedChangedFiles?: { total: number; first: string[] };
+  unreferencedChangedFiles?: { total: number; first: string[]; /** The call that lists them all, when more are not shown. */ next?: string };
   /** Plan changes only descriptions: what was checked (the per-element detail is in detail: "full"). */
   descriptionOnly?: Omit<DescriptionOnlyCheck, "elements" | "withoutSourceReference"> & { withoutSourceReference: number };
   /** With ids or layers: the summary above is over this subset; wholePlan has the whole plan's. */
@@ -1101,6 +1128,17 @@ export const SUGGESTED_TO_CHECK_NOTE =
   "suggestedToCheck lists planned links and deletions the build doesn't show that extraction suggested (its suggested.links and candidateDeletes) and nobody has decided: " +
   "not missing, not 'not done', and not accepted away. Read the code. If the plan is right, accept the suggestion (codebase_extract acceptLinks or acceptDeletes, with the as-built changeset's own arguments); " +
   "if the code doesn't have it, the plan or the build is what to fix.";
+
+/** What reading onChangedFiles means (#2175, #2605). */
+export const ON_CHANGED_FILES_NOTE =
+  "Model elements sourced to a file the as-built range changed that neither the plan nor the as-built record touches: leads to read in the code, never drift and never missing. " +
+  "reading says how each stands against the lines the range changed: changed (a symbol the element names holds a changed line, or it names the whole file; symbols lists them), " +
+  "unplaced (the tool could not place its symbol in the changed lines, so the file is the grain) and unchanged (the file changed, the element's symbols did not: " +
+  "an element can still depend on a helper that changed, so these are listed, last, and not dropped). Read changed first, then unplaced.";
+
+/** What reading unreferencedChangedFiles means (#2389). */
+export const UNREFERENCED_CHANGED_FILES_NOTE =
+  "Files the as-built range changed that no element's source reference names: leads to read, never drift and never missing. Decide for each whether the model should describe it.";
 
 /** What checking a planned link with a call path between its ends means (#1464). */
 export const CALL_PATHS_TO_CHECK_NOTE =
@@ -1189,6 +1227,10 @@ export interface VerifySectionsReport extends VerifyHeader {
   sourceReferences?: SourceReferenceGaps;
   extraction?: VerifyExtraction;
   acceptedGaps?: AcceptedGapsCheck;
+  /** Every model element sourced to a changed file, changed ones first (see VerifyReport.onChangedFiles), a page of them. */
+  changedFileLeads?: { note: string; leads: ChangedFileLead[] };
+  /** Every file the range changed that no element references, a page of them (the header counts them). */
+  unreferencedFiles?: { note: string; files: string[] };
   notes?: string[];
   /** The page this result holds of its lists (`unplanned.elements`, ...): see CompactVerifyReport.page. */
   page: MultiListPage;
@@ -1292,7 +1334,29 @@ function unverifiableLines(report: VerifyReport): string[] {
   ];
 }
 
-function headerOf(report: VerifyReport & { plannedChangeset?: { id: string; name: string } }): VerifyHeader {
+/** The call that lists one section whole, from the call's own arguments (no paging arguments: the section starts at its first page). */
+function sectionCall(section: VerifySection, callArgs: Record<string, unknown> | undefined): string {
+  const kept = Object.entries(callArgs ?? {}).filter(([key, value]) => value !== undefined && !["sections", "offset", "limit", "detail"].includes(key));
+  return `changeset_verify ${JSON.stringify({ ...Object.fromEntries(kept), sections: [section] })}`;
+}
+
+function onChangedFilesHeader(leads: ChangedFileLead[], callArgs: Record<string, unknown> | undefined): OnChangedFilesHeader {
+  const count = (reading: ChangedFileLead["reading"]) => leads.filter((l) => l.reading === reading).length;
+  const toRead = leads.filter((l) => l.reading !== "unchanged");
+  return {
+    total: leads.length,
+    changed: count("changed"),
+    unplaced: count("unplaced"),
+    unchanged: count("unchanged"),
+    first: toRead.slice(0, ON_CHANGED_FILES_SHOWN),
+    ...(leads.length > Math.min(toRead.length, ON_CHANGED_FILES_SHOWN) ? { next: sectionCall("onChangedFiles", callArgs) } : {}),
+  };
+}
+
+function headerOf(
+  report: VerifyReport & { plannedChangeset?: { id: string; name: string } },
+  callArgs?: Record<string, unknown>
+): VerifyHeader {
   return {
     ...(report.plannedChangeset ? { plannedChangeset: report.plannedChangeset } : {}),
     planned: report.planned,
@@ -1301,8 +1365,16 @@ function headerOf(report: VerifyReport & { plannedChangeset?: { id: string; name
     interpret: changesetVerifyInterpret(report),
     summary: report.summary,
     ...(report.alreadyInBase ? { alreadyInBase: report.alreadyInBase } : {}),
-    ...(report.onChangedFiles?.length ? { onChangedFiles: { total: report.onChangedFiles.length, first: report.onChangedFiles.slice(0, 20) } } : {}),
-    ...(report.unreferencedChangedFiles?.length ? { unreferencedChangedFiles: { total: report.unreferencedChangedFiles.length, first: report.unreferencedChangedFiles.slice(0, 20) } } : {}),
+    ...(report.onChangedFiles?.length ? { onChangedFiles: onChangedFilesHeader(report.onChangedFiles, callArgs) } : {}),
+    ...(report.unreferencedChangedFiles?.length
+      ? {
+          unreferencedChangedFiles: {
+            total: report.unreferencedChangedFiles.length,
+            first: report.unreferencedChangedFiles.slice(0, 20),
+            ...(report.unreferencedChangedFiles.length > 20 ? { next: sectionCall("unreferencedChangedFiles", callArgs) } : {}),
+          },
+        }
+      : {}),
     ...(report.descriptionOnly
       ? {
           descriptionOnly: {
@@ -1611,7 +1683,7 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
 
   const out: CompactVerifyReport = {
     detail: "compact",
-    ...headerOf(report),
+    ...headerOf(report, options.callArgs),
     ...(report.warning ? { warning: report.warning } : {}),
     missing: cappedList(missing, "missing", counts, pager),
     divergent: cappedList(divergent, "divergent", counts, pager),
@@ -1725,7 +1797,7 @@ export function verifySections(
 
   const out: VerifySectionsReport = {
     detail: "compact",
-    ...headerOf(report),
+    ...headerOf(report, page.callArgs),
     sections: names,
     ...(filterKeeper(filter).narrows ? { filter: shownFilter(filter!) } : {}),
     page: pager.page(),
@@ -1848,6 +1920,26 @@ export function verifySections(
             ? { preexisting: pager.list("acceptedGaps.preexisting", report.acceptedGaps.preexisting.filter((g) => keep(g.element, g.builtElement))) }
             : {}),
         };
+        break;
+      case "onChangedFiles":
+        if (!report.onChangedFiles) {
+          notes.push("No onChangedFiles: no model element outside the plan and the as-built record is sourced to a file the range changed (or the as-built range is unknown).");
+          break;
+        }
+        out.changedFileLeads = {
+          note: ON_CHANGED_FILES_NOTE,
+          leads: pager.list(
+            "onChangedFiles",
+            report.onChangedFiles.filter((l) => keep(l.id))
+          ),
+        };
+        break;
+      case "unreferencedChangedFiles":
+        if (!report.unreferencedChangedFiles) {
+          notes.push("No unreferencedChangedFiles: every file the range changed is named by an element's source reference (or the as-built range is unknown).");
+          break;
+        }
+        out.unreferencedFiles = { note: UNREFERENCED_CHANGED_FILES_NOTE, files: pager.list("unreferencedChangedFiles", report.unreferencedChangedFiles) };
         break;
       case "notes":
         out.notes = pager.list("notes", report.notes);
@@ -2867,6 +2959,9 @@ function codeFileOf(element: VerifyElement | undefined): string | null {
   return element?.sourceReference?.locations?.find((l) => l.file && !l.symbol)?.file ?? null;
 }
 
+/** Reads the code graph's symbols, with their lines, in each of some files (the analyzer's `symbolLines`). */
+export type SymbolLinesFinder = (files: string[]) => Promise<Map<string, SymbolLines[]>>;
+
 /** Finds, for each pair of code symbols, a path of calls between them, or null (the analyzer's `callPaths`). */
 export type CallPathFinder = (
   pairs: Array<{ from: { file: string; symbol: string }; to: { file: string; symbol: string }; /** End at any symbol of `to`'s file (#2479). */ toAnyInFile?: boolean }>
@@ -2981,6 +3076,8 @@ export async function verifyChangesetInModel(
     coverage?: ExtractionCoverage | null;
     /** Finds call paths between the code symbols of a missing link's ends (#1464). Without it nothing is looked for. */
     callPaths?: CallPathFinder;
+    /** Reads the code graph's symbols with their lines for some files, to place a lead against the lines a range changed (#2605). Without it leads are unplaced. */
+    symbolLines?: SymbolLinesFinder;
   }
 ): Promise<VerifyReport & { plannedChangeset: { id: string; name: string } }> {
   const { planned } = options;
@@ -3093,6 +3190,8 @@ export async function verifyChangesetInModel(
   // may live in (build-evidence.ts). Read only when the built side came from extraction.
   let buildFiles: BuildFile[] = [];
   let changedBuildFiles = new Set<string>();
+  /** The lines git says each of them changed, when it gave them (#2605). */
+  let changedBuildHunks: Map<string, LineRanges> | undefined;
   /** Why the build's files were not all searched, when they were not. */
   let unsearched: string | undefined;
   /** Planned elements reported unverifiable only because a file's text may register them by name. */
@@ -3109,6 +3208,7 @@ export async function verifyChangesetInModel(
     );
     buildFiles = read.files;
     changedBuildFiles = read.changed;
+    changedBuildHunks = read.hunks;
     if (read.note) {
       notes.push(read.note);
       unsearched = read.note;
@@ -3281,18 +3381,40 @@ export async function verifyChangesetInModel(
     }
   }
   // Elements sourced to a file the build changed that neither the plan nor the as-built record touches (#2175): leads to check, not drift.
+  // Read against the lines the range changed, not the file (#2605): an element whose symbol the range left alone is a lead of a lesser kind.
   if ("changeset" in options.against && changedBuildFiles.size > 0) {
     const touched = new Set([...plan.elements.map((e) => e.id), ...(built.changedElements ?? []).map((e) => e.id)]);
-    const leads = built.elements
-      .filter((e) => !touched.has(e.id))
-      .map((e) => ({ id: e.id, files: sourceFiles(e).filter((f) => changedBuildFiles.has(f)) }))
-      .filter((l) => l.files.length > 0)
-      .sort((a, b) => a.id.localeCompare(b.id));
+    const candidates = built.elements.filter((e) => !touched.has(e.id)).map((e) => ({ id: e.id, locations: elementLocations(e) }));
+    const inChanged = candidates.filter((c) => c.locations.some((l) => changedBuildFiles.has(l.file)));
+    let lines: Map<string, SymbolLines[]> | undefined;
+    let placedWhy: string | undefined;
+    // The graph's lines are placed against git's: only for a file whose symbols the range's changed lines can be read against.
+    if (inChanged.length > 0 && changedBuildHunks && options.symbolLines) {
+      const files = [...new Set(inChanged.flatMap((c) => c.locations.map((l) => l.file)).filter((f) => changedBuildFiles.has(f) && changedBuildHunks!.get(f) !== "all"))];
+      if (inChanged.some((c) => c.locations.some((l) => l.symbol && changedBuildFiles.has(l.file)))) {
+        try {
+          lines = await options.symbolLines(files);
+        } catch (error) {
+          placedWhy = `the code graph's symbol lines could not be read (${error instanceof Error ? error.message : String(error)})`;
+        }
+      }
+    } else if (inChanged.length > 0 && !changedBuildHunks) {
+      placedWhy = "git gave no changed lines for the range";
+    } else if (inChanged.length > 0 && !options.symbolLines) {
+      placedWhy = "no code analyzer was given to read symbol lines";
+    }
+    const leads = placeChangedFileLeads(inChanged, changedBuildFiles, changedBuildHunks, lines);
     if (leads.length > 0) {
       report.onChangedFiles = leads;
+      const count = (reading: ChangedFileLead["reading"]) => leads.filter((l) => l.reading === reading).length;
+      const toRead = leads.filter((l) => l.reading !== "unchanged");
+      const parts = [`${count("changed")} changed`, `${count("unplaced")} unplaced`, `${count("unchanged")} unchanged`];
       report.notes.push(
-        `${leads.length} model element(s) are sourced to files the build changed (since ${options.against.changeset.scope?.since ?? "its base"}) that neither the plan nor the as-built record touches ` +
-          `(${firstIds(leads.map((l) => l.id))}): read the diff for each and decide whether its description, type or links still hold. They are leads to check, not drift and not missing (onChangedFiles).`
+        `${leads.length} model element(s) are sourced to files the build changed (since ${options.against.changeset.scope?.since ?? "its base"}) that neither the plan nor the as-built record touches: ${parts.join(", ")} ` +
+          "(changed: a symbol the element names holds a changed line; unplaced: the symbol couldn't be placed in the changed lines; unchanged: the file changed, the element's symbols didn't). " +
+          (toRead.length > 0 ? `Start with ${firstIds(toRead.map((l) => l.id))}: ` : "") +
+          "read the diff for each and decide whether its description, type or links still hold. They are leads to check, not drift and not missing (onChangedFiles lists every one, a page at a time)." +
+          (placedWhy ? ` None was placed in the changed lines: ${placedWhy}, so each is unplaced and the file is the grain.` : "")
       );
     }
   }

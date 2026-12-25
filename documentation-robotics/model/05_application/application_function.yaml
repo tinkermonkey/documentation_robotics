@@ -4467,6 +4467,23 @@ application.applicationfunction.cbm-analyzer-status:
     created_at: 2026-11-20T15:06:35.166Z
     updated_at: 2026-11-20T15:06:35.166Z
     version: 1
+application.applicationfunction.cbm-analyzer-symbol-lines:
+  id: 2189b664-8e65-4acf-9a50-4243b938b48a
+  path: application.applicationfunction.cbm-analyzer-symbol-lines
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: CBM Analyzer Symbol Lines
+  description: "The symbols the code graph holds in each of some files, with their lines (changeset_verify, #2605). Read-only; a file the graph has no node for maps to an empty list."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cbm-analyzer.ts
+        symbol: CbmAnalyzer.symbolLines
+  metadata:
+    created_at: 2026-12-25T10:17:34.377Z
+    updated_at: 2026-12-25T10:17:34.377Z
+    version: 1
 application.applicationfunction.cbm-analyzer-verify:
   id: 21a70efe-93b4-4947-9be4-d48eb10dc42e
   path: application.applicationfunction.cbm-analyzer-verify
@@ -26372,6 +26389,23 @@ application.applicationfunction.pipeline-orchestrator-execute-pipeline:
     created_at: 2026-11-20T15:05:21.255Z
     updated_at: 2026-11-20T15:05:21.255Z
     version: 1
+application.applicationfunction.place-changed-file-leads:
+  id: 53011aa2-b17e-40be-a430-72eb91f88dfb
+  path: application.applicationfunction.place-changed-file-leads
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: placeChangedFileLeads
+  description: "Places each model element sourced to a file the build's range changed against the lines git says changed: its symbol's lines (from the code graph) touch a changed line (changed), it can't be placed (no symbol, none in the graph, no index: unplaced) or the range left its lines alone (unchanged). Leads for the agent to read in the code, never drift and never missing; changed and unplaced come first and unchanged are counted and paged (#2605)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changed-file-leads.ts
+        symbol: placeChangedFileLeads
+  metadata:
+    created_at: 2026-12-25T10:00:20.401Z
+    updated_at: 2026-12-25T10:00:20.401Z
+    version: 1
 application.applicationfunction.placement-of:
   id: fff19839-9af4-481b-8442-168c090359d0
   path: application.applicationfunction.placement-of
@@ -38815,6 +38849,23 @@ application.applicationfunction.symbol-changed-in-range:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.symbol-lines-in:
+  id: 3dcda49e-c0fb-4d3f-a0ba-ff0f2accbbd9
+  path: application.applicationfunction.symbol-lines-in
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: symbolLinesIn
+  description: "Reads the start and end line of every symbol the code graph holds for some files, once per file: how a lead is placed against the lines a range changed (#2605)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/call-path.ts
+        symbol: symbolLinesIn
+  metadata:
+    created_at: 2026-12-25T10:00:20.402Z
+    updated_at: 2026-12-25T10:00:20.402Z
     version: 1
 application.applicationfunction.symbol-spellings:
   id: 3572c7ab-4309-4482-8f2b-d2d04b69328f
