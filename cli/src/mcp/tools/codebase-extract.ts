@@ -264,10 +264,14 @@ import {
   canonicalRoots,
   defaultCodebaseToolDeps,
   describeIndex,
+  refreshIndexCall,
   requireFreshIndex,
+  staleIndexSection,
   type CodebaseToolDeps,
 } from "./codebase-shared.js";
 import { indexFirst, indexFirstDeadline } from "./codebase-index.js";
+import { holdStaleInPlan, type HeldForStaleIndexPlan } from "../../analyzers/extract-stale.js";
+import { STALE_INDEX_KIND } from "../../analyzers/verify-stale.js";
 
 const DEFAULT_PAGE_SIZE = 25;
 /**
@@ -378,6 +382,7 @@ const rejectItemSchema = strictItem("A reject[] item", {
 const RUN_LISTS = [
   "groups",
   "candidateDeletes",
+  "sketchesToCheck",
   "deleted",
   "updated",
   "retyped",
@@ -613,7 +618,7 @@ const inputSchema = {
     .optional()
     .describe(
       "Default true: when the code is not indexed, the index is stale or an index run is in flight, a run indexes first (within this call's time budget) " +
-        "and says so in index.indexedFirst. false refuses instead, pointing at codebase_index. A preview, page, list or reject-only call never indexes; a view call on a stale index does, and re-runs, so its cards are never read at an older commit."
+        "and says so in index.indexedFirst. false refuses instead, pointing at codebase_index (an index stale in only some source files answers, with those files held out: staleIndex). A preview, page, list or reject-only call never indexes; a view call on a stale index does, and re-runs, so its cards are never read at an older commit."
     ),
   acceptTier1: z
     .literal(true)
@@ -1265,6 +1270,11 @@ function listCall(name: RunListName, nextOffset: number): string {
 function listAllCall(name: RunListName, total: number): string {
   return `None of the ${total} are listed here: list: "${name}" lists them (nothing is extracted or staged).`;
 }
+
+/** What a run says about the test sketches it did not judge because their file still quotes the title (#2600). */
+const SKETCHES_TO_CHECK_NOTE =
+  "Test case sketches the run did not judge: their file still quotes the title as a string, but no test the reader found has it (a callback shape it doesn't know, perhaps). " +
+  "Not candidate deletes and not drift: read the file, and if the test is gone model_delete the sketch, otherwise leave it.";
 
 /** What a run says about the non-source files a range changed (#1196). */
 const CONTENT_CHANGES_NOTE =
@@ -2697,11 +2707,19 @@ function interpretBlock(cards: readonly UndecidedCard[], keptRules: readonly Rul
   };
 }
 
+/** The step for the test sketches the run left unjudged because their file still quotes the title (#2600). */
+function sketchesToCheckStep(count: number): string {
+  return (
+    `Check sketchesToCheck (${count} test case sketch${count === 1 ? "" : "es"} not judged: the file still quotes the title, but no test the reader found has it). ` +
+    "They are not candidate deletes and not drift: read each file, and model_delete the sketch only if its test is gone."
+  );
+}
+
 function nextSteps(
   changeset: { id: string; name: string },
   previous: { id: string; name: string } | null,
   undecidedPages: number,
-  plan: Pick<ElementPlan, "candidateDeletes" | "outsideRange" | "retyped">,
+  plan: Pick<ElementPlan, "candidateDeletes" | "sketchesToCheck" | "outsideRange" | "retyped">,
   changedCards = 0,
   since?: string,
   readOn?: string,
@@ -2746,6 +2764,7 @@ function nextSteps(
         "reference-never-matched means the element's reference was wrong before the range: the range removed nothing, so fix or delete the element without blaming the range."
     );
   }
+  if (plan.sketchesToCheck.length) steps.push(sketchesToCheckStep(plan.sketchesToCheck.length));
   if (since && plan.outsideRange > 0) steps.push(outsideRangeStep(plan.outsideRange, since));
   if (plan.retyped.length) {
     steps.push("retyped lists elements whose type a rule now suggests differently. Leave them unless you read the code and the suggestion is right; changing a type means adding the new element and deleting the old.");
@@ -2779,7 +2798,7 @@ function pendingSteps(
   name: string,
   active: { id: string; name: string } | null,
   undecidedPages: number,
-  plan: Pick<ElementPlan, "candidateDeletes" | "outsideRange">,
+  plan: Pick<ElementPlan, "candidateDeletes" | "sketchesToCheck" | "outsideRange">,
   changedCards: number,
   since?: string,
   readOn?: string,
@@ -2823,6 +2842,7 @@ function pendingSteps(
         "reference-never-matched means the element's reference was wrong before the range: the range removed nothing."
     );
   }
+  if (plan.sketchesToCheck.length) steps.push(sketchesToCheckStep(plan.sketchesToCheck.length));
   if (since && plan.outsideRange > 0) steps.push(outsideRangeStep(plan.outsideRange, since));
   if (verify) {
     steps.push(
@@ -4047,7 +4067,7 @@ function rangeStep(r: RangeReport, since: string): string {
  * starts nothing and reads the record), unless autoIndex is false. A preview never does, since it
  * changes nothing and an index run writes .dr/ (and may write .cbmignore); a later page or a list
  * reads the last run's record read-only; a call that only rejects or clears decisions records them.
- * A preview or reject-only call is refused on a stale index; a list or later page reads the record (readsRecordOnly, #2538). A batch file may hold decide items, so a call with
+ * A preview or reject-only call is refused on an index stale as a whole (or missing) and answers on one stale in only some files (#2603); a list or later page reads the record (readsRecordOnly, #2538). A batch file may hold decide items, so a call with
  * one counts as a run. decide with view is a run that answers with the view's page of the cards
  * left (#1350), so it indexes first like any run.
  * (If indexing gets more expensive, reconsider whether a view should index; the maintainer chose
@@ -4084,7 +4104,7 @@ export function runCallArgs(run: { changeset?: string; since?: string | null; la
 /**
  * What a refused call is told about indexing (#1867, #1879, #2538): autoIndex is on by default, but a run and a first-page view index
  * first, so a preview or reject-only call that finds the index stale says why it didn't, and names the call that does, with this call's
- * own changeset, since and layers. (A list or later page is not refused: readsRecordOnly.)
+ * own changeset, since and layers. (A list or later page is not refused: readsRecordOnly; nor is an index stale in only some files: #2603.)
  */
 export function whyNotIndexedFirst(args: CodebaseExtractArgs): string {
   if (args.autoIndex === false) return "autoIndex: false was passed, so this call doesn't index first; drop it and a run indexes first.";
@@ -4177,8 +4197,15 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             signal: context?.signal,
           })
         : null;
-      const { analyzer, freshness, index: indexJudgement } = await requireFreshIndex(projectRoot, codebaseRoot, deps, "codebase_extract", {
+      const {
+        analyzer,
+        freshness,
+        index: indexJudgement,
+        staleFiles,
+      } = await requireFreshIndex(projectRoot, codebaseRoot, deps, "codebase_extract", {
         uncommittedEdits: true,
+        // An index stale in only some source files answers (#2603): what the graph says of those files is held out and named below.
+        perFile: true,
         ...(indexing ? { assessment: indexing.assessment, indexedFirst: indexing.indexedFirst } : { whenRefused: whyNotIndexedFirst(args) }),
         ...(!indexing && readsRecordOnly(args) ? { readsRecord: true } : {}),
       });
@@ -5714,8 +5741,11 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const plannedAt = planForCards ? plannedKeys(await manager.load(planForCards)) : new Map<string, string>();
         // The spec's own "Use X instead when" guidance, for a card whose symbol several files use (#2362); a spec that can't be read leaves the card's usage without alternatives.
         const alternativesOf = await (deps.tier1Spec ? Promise.resolve(deps.tier1Spec) : loadSpecCriteria()).then(alternativesFrom, () => undefined);
-        const planWith = (graph: ExtractionGraph) =>
-          planElements(graph, before, {
+        // The source files the index holds as they were (#2603): a candidate delete or a sketch to check in one of them is held out below, not judged.
+        const staleHeld = new Set(indexJudgement.state === "stale" && !readsRecordOnly(args) ? staleFiles : []);
+        let heldStale: HeldForStaleIndexPlan = { candidateDeletes: [], sketchesToCheck: 0, cardsInStaleFiles: 0 };
+        const planWith = (graph: ExtractionGraph) => {
+          const planned = planElements(graph, before, {
             layers,
             plannedBy: plannedAt,
             ...(alternativesOf ? { alternativesOf } : {}),
@@ -5731,6 +5761,30 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               }
             },
           });
+          if (!staleHeld.size) return planned;
+          const held = holdStaleInPlan(planned, staleHeld);
+          heldStale = held.held;
+          return held.plan;
+        };
+        // The `staleIndex` block of the answer on an index stale in only some files (#2603), worked out when the answer is built (the plan can be planned again).
+        const staleIndexBlock = (): { staleIndex?: NonNullable<ReturnType<typeof staleIndexSection<object>>> } => {
+          if (!staleHeld.size) return {};
+          const { candidateDeletes: heldDeletes, sketchesToCheck: heldSketches, cardsInStaleFiles } = heldStale;
+          const section = staleIndexSection([...staleHeld].sort(), {
+            refresh: refreshIndexCall(args.rootPath),
+            again: "call codebase_extract again",
+            held: {
+              kind: STALE_INDEX_KIND,
+              ...(heldDeletes.length ? { candidateDeletes: { count: heldDeletes.length, first: heldDeletes.slice(0, 10) } } : {}),
+              ...(heldSketches ? { sketchesToCheck: heldSketches } : {}),
+              ...(cardsInStaleFiles ? { cardsInStaleFiles } : {}),
+            },
+            unnamed:
+              "Candidate deletes and sketches to check in those files are held out (held, neither missing nor drift: read the file); " +
+              "their cards stay, read from the index as it was, so check them against the file before deciding. ",
+          });
+          return section ? { staleIndex: section } : {};
+        };
         const planStartedAt = Date.now();
         let plan = planFrom(extraction);
         const planningMs = Date.now() - planStartedAt;
@@ -6753,6 +6807,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           if (items.length) runLists[listName] = items;
         };
         keepList("candidateDeletes", plan.candidateDeletes);
+        keepList("sketchesToCheck", plan.sketchesToCheck);
         keepList("suggestedLinks", suggestedLinks.map((r) => suggestedLinkItem(r, linkConflicts)));
         keepList("deleted", stagedDeletes);
         keepList("retyped", plan.retyped);
@@ -6824,6 +6879,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               changeset: target,
               analyzer,
               index: describeIndex(freshness, indexJudgement),
+              ...staleIndexBlock(),
               scope: {
                 since: since ?? null,
                 ...(changes ? { base: changes.base, changedFiles: changes.changed.size, deletedFiles: changes.deleted.size } : { files: "all" }),
@@ -7342,7 +7398,10 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           ? ` The range also changed ${contentFiles} file(s) extraction reads no card from, in ${contentChanges.length} folder(s): contentChanges counts those ${contentChanges.length} folder(s) (its files counts the ${contentFiles} file(s)), ` +
             "not drift, listed for you to check (list: \"contentChanges\" lists them); a plan for them starts from storeCandidates or the model's elements for those folders."
           : "";
-        const message = baseMessage ? `${baseMessage}${!hasWork ? outsideNote : ""}${contentNote}` : baseMessage;
+        const sketchesNote = plan.sketchesToCheck.length
+          ? ` ${plan.sketchesToCheck.length} test case sketch(es) were not judged because their file still quotes the title though no test the reader found has it: sketchesToCheck lists them for you to check (not deletes, not drift).`
+          : "";
+        const message = baseMessage ? `${baseMessage}${!hasWork ? outsideNote : ""}${sketchesNote}${contentNote}` : baseMessage;
         // The cards left to decide: a since run's untouched symbols are not cards of this run (budget.untouched counts them), so every count of the open cards is this one (#2160, #2226).
         const interpret = interpretBlock(
           shown,
@@ -7406,6 +7465,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             analyzer,
             // The shared judgement: `fresh-with-uncommitted-edits` when the warning above is given.
             index: describeIndex(freshness, indexJudgement),
+            ...staleIndexBlock(),
             scope: {
               since: since ?? null,
               ...(changes ? { base: changes.base, changedFiles: incrementalPlan ? rangeFilesInScope : changes.changed.size, deletedFiles: changes.deleted.size } : { files: "all" }),
@@ -7686,6 +7746,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 "or the file was renamed (file-renamed; replacedBy names the element at the new path). A route the code no longer has may name replacedByRoute (a route that is it with segments added: a suggestion from the path, never a rule) or replacementCandidates (several equally close); move the element's relationships onto its replacement before deleting it. A candidate with movedTo names the cards for its symbol in another file: it probably moved, so update the element (model_update) rather than delete it and add a card's symbol as a second one; acceptDeletes with all leaves it out. Each has its evidence. Read the code, then acceptDeletes (by evidence, files or ids) for the ones that are really gone, " +
                 "or model_delete one. An element that stays and still references a suggested delete blocks it (detail says so). staged.deleted lists the ones you accepted.",
             },
+            ...(plan.sketchesToCheck.length
+              ? { sketchesToCheck: { ...capped(plan.sketchesToCheck, bulk, "sketchesToCheck"), note: SKETCHES_TO_CHECK_NOTE } }
+              : {}),
             ...(plan.leftOutByLayers.length
               ? {
                   outsideLayers: {
@@ -7802,8 +7865,10 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 ? verifyMode
                   ? changesetRef
                     ? nextSteps(changesetRef, recordedPrevious, 0, plan, 0, since, undefined, false, !!namedPlan, stillActive)
-                    : verifyNothingSteps(recordedPrevious!, since!)
-                  : []
+                    : [...verifyNothingSteps(recordedPrevious!, since!), ...(plan.sketchesToCheck.length ? [sketchesToCheckStep(plan.sketchesToCheck.length)] : [])]
+                  : plan.sketchesToCheck.length
+                    ? [sketchesToCheckStep(plan.sketchesToCheck.length)]
+                    : []
                 : withCardHints(
                     changesetRef
                       ? nextSteps(changesetRef, recordedPrevious, cards.pages, plan, changedCards, since, fit.readOn, grouped, !!namedPlan, stillActive)

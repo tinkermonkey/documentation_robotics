@@ -854,10 +854,10 @@ describe("index freshness (bug 11)", () => {
     const h = harness({ committedChanges: async () => ["documentation-robotics/model/manifest.yaml", "src/app.ts"] });
     h.head.value = NEW_HEAD;
 
-    const error = fail(await createCodebaseVerifyHandler(h.deps)({ rootPath }));
-    expect(error.error).toContain("stale");
-    expect(error.error).toContain("src/app.ts");
-    expect(error.suggestions[0]).toContain("wait: 30");
+    // An index stale in only some source files answers (#2603): the files are named, with the call that refreshes it.
+    const answer = ok(await createCodebaseVerifyHandler(h.deps)({ rootPath }));
+    expect(answer.staleIndex).toMatchObject({ total: 1, first: ["src/app.ts"], refresh: `codebase_index ${JSON.stringify({ wait: 30, rootPath })}` });
+    expect(answer.staleIndex.note).toContain("src/app.ts");
 
     const index = ok(await createCodebaseIndexHandler(h.deps)({ rootPath }));
     expect(index.started).toBe(true);

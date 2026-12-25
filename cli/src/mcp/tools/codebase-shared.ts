@@ -822,6 +822,29 @@ export function staleIndexNote(files: readonly string[], options: { refresh: str
   );
 }
 
+/** Stale files named in an answer's `staleIndex` before the rest are counted. */
+export const STALE_FILES_SHOWN = 10;
+
+/**
+ * The `staleIndex` block of an answer given on an index stale in only some files (#2597, #2603): how many
+ * source files, the first few, what the answer held out because of them (`held`, the tool's own counts),
+ * the exact call that refreshes the index, and what to do after. Undefined when no file is stale.
+ */
+export function staleIndexSection<H extends object>(
+  files: readonly string[],
+  options: { refresh: string; again: string; held?: H; touched?: readonly string[]; unnamed?: string }
+): { refresh: string; total: number; first: string[]; held?: H; note: string } | undefined {
+  if (files.length === 0) return undefined;
+  const { held, ...noteOptions } = options;
+  return {
+    refresh: options.refresh,
+    total: files.length,
+    first: [...files].slice(0, STALE_FILES_SHOWN),
+    ...(held ? { held } : {}),
+    note: staleIndexNote(files, noteOptions),
+  };
+}
+
 /** How an agent waits for an index run: a blocking call, not a tight polling loop. */
 export const WAIT_FOR_INDEX = "Call codebase_index with status: true and wait: 30 until job.state is done";
 
