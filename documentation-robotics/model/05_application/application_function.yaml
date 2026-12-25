@@ -20524,6 +20524,23 @@ application.applicationfunction.list-mappings:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.list-page-limit:
+  id: 73916bff-d1f8-4219-b333-5cb8098ae904
+  path: application.applicationfunction.list-page-limit
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: listPageLimit
+  description: "A list read's page size (#2595): limit takes a whole number of 1 or more, as every list tool's does; limit: 0 (count only) stays a batch report's, so a list read refuses it with the range and the call that works, never a page whose next call repeats its offset."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: listPageLimit
+  metadata:
+    created_at: 2026-12-25T01:57:00.380Z
+    updated_at: 2026-12-25T01:57:00.380Z
+    version: 1
 application.applicationfunction.list-page-page-of:
   id: 2b8281ca-2301-4c1e-ac9e-72a4137692dd
   path: application.applicationfunction.list-page-page-of
@@ -30512,6 +30529,23 @@ application.applicationfunction.relationship-not-in-declared-spec:
   metadata:
     created_at: 2026-11-25T16:42:35.476Z
     updated_at: 2026-11-25T16:42:35.476Z
+    version: 1
+application.applicationfunction.relationship-ref-of:
+  id: c7eb9bba-2019-4a91-a291-65337ff17a4f
+  path: application.applicationfunction.relationship-ref-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: relationshipRefOf
+  description: A reject item's relationship read as the key suggestedLinks hands out (source::predicate::target) or as {source, predicate, target} (#2596); a string that is no key is a problem naming both forms.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: relationshipRefOf
+  metadata:
+    created_at: 2026-12-25T01:57:00.380Z
+    updated_at: 2026-12-25T01:57:00.380Z
     version: 1
 application.applicationfunction.relationship-rule-for:
   id: 6ffdcf98-aade-49bf-aaa9-c740997db641

@@ -224,3 +224,26 @@ export function hintFailures(call: string, text: string, suffix = ""): ContractF
   }
   return failures;
 }
+
+/** The arguments of a call as one comparable string: the same set of arguments, `offset: 0` being the start either way. */
+function argumentsKey(args: Record<string, unknown>): string {
+  const entries = Object.entries(args).filter(([key, value]) => value !== undefined && !(key === "offset" && value === 0));
+  return JSON.stringify(entries.sort(([a], [b]) => a.localeCompare(b)));
+}
+
+/**
+ * The hints in one answer that send the same call again (#2595): a hint to the tool that answered, whose arguments laid over the call's own
+ * change nothing, is a next-page call that repeats its offset (a `limit: 0` page holds nothing, so the page after it starts where it did) and
+ * reads the same page forever. `sent` is the call's arguments as the tool received them.
+ */
+export function repeatFailures(call: string, sent: Record<string, unknown>, text: string): ContractFailure[] {
+  const tool = call.split(" ")[0];
+  const failures: ContractFailure[] = [];
+  for (const hint of hintsIn(text)) {
+    if (hint.tool !== tool) continue;
+    const args = Object.fromEntries(Object.entries(hint.args).filter(([, value]) => typeof value !== "symbol"));
+    if (argumentsKey({ ...sent, ...args }) !== argumentsKey(sent)) continue;
+    failures.push({ key: `hints ${tool}`, detail: `${call} at ${hint.at}: ${hint.tool} repeats the call that gave it (${JSON.stringify(sent).slice(0, 200)}), so it never moves on: ${JSON.stringify(hint.text)}` });
+  }
+  return failures;
+}

@@ -2908,6 +2908,37 @@ describe("codebase_extract: rejecting relationships and files (#1095, #1097)", (
     expect(ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], changeset: "as-built-2", rootPath })).staged.relationships).toBe(1);
   }, SLOW);
 
+  it("takes a relationship as the source::predicate::target key the tool hands out, as it takes the object (#2596)", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], rootPath }));
+    expect(await relationshipIds(first.changeset.id)).toContain(WRONG_KEY);
+
+    // The key as a suggested link carries it is read as the object is: preview records nothing, the real call records, unstages and keys it alike.
+    const preview = ok(await handler({ reject: [{ relationship: WRONG_KEY, reason: "the code never calls it" }], preview: true, rootPath }));
+    expect(JSON.stringify(preview)).toContain("would-record");
+    expect(existsSync(decisionsFile())).toBe(false);
+    const rejected = ok(await handler({ reject: [{ relationship: WRONG_KEY, reason: "the code never calls it" }], verbose: true, rootPath }));
+    expect(rejected.unstagedRelationships.items).toEqual([WRONG_KEY]);
+    expect(rejected.notRelationships.recorded.items).toEqual([{ ...WRONG, how: "rejected" }]);
+    expect(await relationshipIds(first.changeset.id)).not.toContain(WRONG_KEY);
+    // The key the record lists is the key clearRejected takes back, and the one reject takes.
+    const listed = ok(await handler({ list: "notRelationships", rootPath })).items.map((i: any) => i.key);
+    expect(listed).toEqual([WRONG_KEY]);
+    expect(ok(await handler({ clearRejected: listed, rootPath })).notRelationships).toMatchObject({ total: 0, cleared: 1 });
+
+    // A string that is no key is a problem of its item that names both forms; the other items still apply.
+    for (const bad of ["accesses", `${HANDLER}::accesses`, `${HANDLER}::accesses::${SCHEMA}::more`, `${HANDLER}::::${SCHEMA}`]) {
+      const refused = fail(await handler({ reject: [{ relationship: bad, reason: "x" }], rootPath }));
+      expect(refused.error, bad).toContain("source::predicate::target");
+      expect(refused.error, bad).toContain("{source, predicate, target}");
+    }
+    const mixed = ok(await handler({ reject: [{ relationship: "not-a-key", reason: "x" }, { relationship: WRONG_KEY, reason: "the code never calls it" }], rootPath }));
+    expect(mixed.notRelationships).toMatchObject({ total: 1 });
+    expect(JSON.stringify(mixed)).toContain("source::predicate::target");
+  }, SLOW);
+
   it("rejects a test file's links as a group: files plus predicate (#1412)", async () => {
     await indexed();
     const h = harness();
@@ -5679,6 +5710,87 @@ describe("codebase_extract: suggestedLinks is read by the conditions acceptLinks
     expect(fail(await handler({ list: "impacted", linkFilter: { edge: "CALLS" }, rootPath })).error).toContain('this call has list: "impacted"');
     // all and reason decide, so they are no condition of a read.
     expect(fail(await handler({ list: "suggestedLinks", linkFilter: { all: true } as any, rootPath })).error).toContain("names no condition");
+  }, SLOW);
+});
+
+describe("codebase_extract: a list read moves on, and takes back the keys it hands out (#2595, #2596)", () => {
+  const SLOW = 120_000;
+  const LISTS = ["suggestedLinks", "candidateDeletes", "groups", "notElements", "notRelationships", "planCoverage", "impacted", "storeCandidates"] as const;
+
+  async function stagedChangesets() {
+    clearModelCache();
+    const model = await Model.load(rootPath);
+    return (await new StagingAreaManager(rootPath, model).list()).filter((c) => c.status === "staged");
+  }
+
+  it("refuses limit: 0 on a list read, naming the range, and applies nothing it was sent with", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    ok(await handler({ changeset: "zero-limit", rootPath }));
+    clearModelCache();
+    for (const list of LISTS) {
+      const refused = fail(await handler({ list, limit: 0, rootPath }));
+      expect(refused.error, list).toContain("limit takes a whole number of 1 or more");
+      expect(refused.suggestions.join("\n"), list).toContain(`codebase_extract with list: "${list}"`);
+    }
+    // A decision sent with the list is not applied when the list can't be read: refused first, nothing staged.
+    const before = await stagedChangesets();
+    const refused = fail(await handler({ changeset: "zero-limit", acceptLinks: [{ all: true }], list: "suggestedLinks", limit: 0, rootPath }));
+    expect(refused.error).toContain("limit takes a whole number of 1 or more");
+    clearModelCache();
+    expect(await stagedChangesets()).toEqual(before);
+    expect(ok(await handler({ list: "suggestedLinks", changeset: "zero-limit", rootPath })).total).toBe(3);
+    // limit: 0 stays a batch report's: the counts without the items.
+    const report = ok(await handler({ changeset: "zero-limit", acceptLinks: [{ edge: "TEST_FILE_NAME" }], limit: 0, rootPath }));
+    expect(report.suggested.accepted.links.items[0].matched).toBe(1);
+  }, SLOW);
+
+  it("reads every list to its end: each next-page call moves the offset on and the pages are the whole list", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    ok(await handler({ rootPath }));
+    for (const list of LISTS) {
+      for (const limit of [1, 2, undefined]) {
+        clearModelCache();
+        let offset = 0;
+        let seen = 0;
+        let total = -1;
+        for (let pages = 0; ; pages++) {
+          expect(pages, `${list} limit ${limit}: no end in sight`).toBeLessThan(500);
+          const read = ok(await handler({ list, ...(limit === undefined ? {} : { limit }), offset, rootPath }));
+          total = read.total;
+          const returned = (read.items ?? []).length;
+          seen += returned;
+          if (read.nextOffset === undefined) break;
+          // Something was listed, and the call that reads on names an offset past this page's.
+          expect(returned, `${list} limit ${limit} offset ${offset} lists nothing yet says there is more`).toBeGreaterThan(0);
+          expect(read.nextOffset, `${list} limit ${limit}`).toBe(offset + returned);
+          expect(read.more, list).toContain(`offset: ${read.nextOffset}`);
+          offset = read.nextOffset;
+        }
+        expect(seen, `${list} limit ${limit}`).toBe(total);
+      }
+    }
+  }, SLOW);
+
+  it("hands out keys the calls that take them accept: a suggested link's key reads, accepts, rejects and clears", async () => {
+    await indexed();
+    const handler = createCodebaseExtractHandler(harness().deps);
+    ok(await handler({ changeset: "keys", rootPath }));
+    clearModelCache();
+    const keys: string[] = ok(await handler({ list: "suggestedLinks", changeset: "keys", rootPath })).items.map((l: any) => l.key);
+    expect(keys.length).toBeGreaterThan(0);
+    for (const key of keys) {
+      clearModelCache();
+      // list's own linkFilter, and the acceptLinks item that stages it, read the key as the same link.
+      expect(ok(await handler({ list: "suggestedLinks", linkFilter: { keys: [key] }, changeset: "keys", rootPath })).total, key).toBe(1);
+      // reject takes it, whichever form it is sent in, as a decision about that one link.
+      const rejected = ok(await handler({ reject: [{ relationship: key, reason: "checked in the code" }], changeset: "keys", preview: true, rootPath }));
+      expect(JSON.stringify(rejected), key).toContain("would-record");
+    }
+    clearModelCache();
+    const accepted = ok(await handler({ acceptLinks: [{ keys }], changeset: "keys", rootPath }));
+    expect(accepted.suggested.accepted.links.items[0].matched).toBe(keys.length);
   }, SLOW);
 });
 

@@ -1348,6 +1348,42 @@ testing.testcasesketch.a-handover-that-fails-is-tried-again-after-a-minute-2234-
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+testing.testcasesketch.a-hint-moves-on-and-a-key-an-answer-hands-out-is-taken-back-2595-2596-fails-a-next-page-hint-that-5120e21b:
+  id: 304a4779-cc5d-44ec-b977-e8586d6e7492
+  path: testing.testcasesketch.a-hint-moves-on-and-a-key-an-answer-hands-out-is-taken-back-2595-2596-fails-a-next-page-hint-that-5120e21b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a hint moves on, and a key an answer hands out is taken back (#2595, #2596) > fails a next-page hint that repeats the call that gave it (a limit: 0 page never moves on)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/tool-contract.test.ts
+        symbol: "a hint moves on, and a key an answer hands out is taken back (#2595, #2596) > fails a next-page hint that repeats the call that gave it (a limit: 0 page never moves on)"
+  metadata:
+    created_at: 2026-12-25T02:17:05.884Z
+    updated_at: 2026-12-25T02:17:05.884Z
+    version: 1
+testing.testcasesketch.a-hint-moves-on-and-a-key-an-answer-hands-out-is-taken-back-2595-2596-takes-the-key-codebase-1c2ab007:
+  id: 692d7a04-51d8-4c8a-8b97-ef8977a8f156
+  path: testing.testcasesketch.a-hint-moves-on-and-a-key-an-answer-hands-out-is-taken-back-2595-2596-takes-the-key-codebase-1c2ab007
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a hint moves on, and a key an answer hands out is taken back (#2595, #2596) > takes the key codebase_extract hands out wherever a call takes it back: a reject's relationship, clearRejected, acceptLinks and a linkFilter"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/tool-contract.test.ts
+        symbol: "a hint moves on, and a key an answer hands out is taken back (#2595, #2596) > takes the key codebase_extract hands out wherever a call takes it back: a reject's relationship, clearRejected, acceptLinks and a linkFilter"
+  metadata:
+    created_at: 2026-12-25T02:17:05.884Z
+    updated_at: 2026-12-25T02:17:05.884Z
+    version: 1
 testing.testcasesketch.a-json-file-for-a-large-batch-1217-model-add-stages-a-files-elements-and-relationships-as-it-would-abcca950:
   id: 5973318f-a60a-4484-9df6-9bfacf9ff527
   path: testing.testcasesketch.a-json-file-for-a-large-batch-1217-model-add-stages-a-files-elements-and-relationships-as-it-would-abcca950
@@ -19462,6 +19498,60 @@ testing.testcasesketch.codebase-extract-a-decide-item-whose-attribute-value-is-i
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.codebase-extract-a-list-read-moves-on-and-takes-back-the-keys-it-hands-out-2595-2596-hands-out-keys-e4b0ac16:
+  id: 50dc85df-eefc-4aec-ae68-2abdc545eb51
+  path: testing.testcasesketch.codebase-extract-a-list-read-moves-on-and-takes-back-the-keys-it-hands-out-2595-2596-hands-out-keys-e4b0ac16
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: a list read moves on, and takes back the keys it hands out (#2595, #2596) > hands out keys the calls that take them accept: a suggested link's key reads, accepts, rejects and clears"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract: a list read moves on, and takes back the keys it hands out (#2595, #2596) > hands out keys the calls that take them accept: a suggested link's key reads, accepts, rejects and clears"
+  metadata:
+    created_at: 2026-12-25T02:17:05.884Z
+    updated_at: 2026-12-25T02:17:05.884Z
+    version: 1
+testing.testcasesketch.codebase-extract-a-list-read-moves-on-and-takes-back-the-keys-it-hands-out-2595-2596-reads-every-ed901ed3:
+  id: 4678936f-4ae4-40d4-b4a3-accddb4d6f7f
+  path: testing.testcasesketch.codebase-extract-a-list-read-moves-on-and-takes-back-the-keys-it-hands-out-2595-2596-reads-every-ed901ed3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: a list read moves on, and takes back the keys it hands out (#2595, #2596) > reads every list to its end: each next-page call moves the offset on and the pages are the whole list"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract: a list read moves on, and takes back the keys it hands out (#2595, #2596) > reads every list to its end: each next-page call moves the offset on and the pages are the whole list"
+  metadata:
+    created_at: 2026-12-25T02:17:05.884Z
+    updated_at: 2026-12-25T02:17:05.884Z
+    version: 1
+testing.testcasesketch.codebase-extract-a-list-read-moves-on-and-takes-back-the-keys-it-hands-out-2595-2596-refuses-limit-5529f4c6:
+  id: 573ee0e9-206b-42be-adb4-3ab673626937
+  path: testing.testcasesketch.codebase-extract-a-list-read-moves-on-and-takes-back-the-keys-it-hands-out-2595-2596-refuses-limit-5529f4c6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: a list read moves on, and takes back the keys it hands out (#2595, #2596) > refuses limit: 0 on a list read, naming the range, and applies nothing it was sent with"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract: a list read moves on, and takes back the keys it hands out (#2595, #2596) > refuses limit: 0 on a list read, naming the range, and applies nothing it was sent with"
+  metadata:
+    created_at: 2026-12-25T02:17:05.884Z
+    updated_at: 2026-12-25T02:17:05.884Z
+    version: 1
 testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-1005088b:
   id: 4b2888c4-4868-4d93-add5-68235d92bdaf
   path: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-1005088b
@@ -22161,6 +22251,24 @@ testing.testcasesketch.codebase-extract-rejecting-relationships-and-files-1095-1
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.codebase-extract-rejecting-relationships-and-files-1095-1097-takes-a-relationship-as-the-0b4c5870:
+  id: 728074a6-998a-4a2e-9314-5eeb2ea374d7
+  path: testing.testcasesketch.codebase-extract-rejecting-relationships-and-files-1095-1097-takes-a-relationship-as-the-0b4c5870
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: rejecting relationships and files (#1095, #1097) > takes a relationship as the source::predicate::target key the tool hands out, as it takes the object (#2596)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract: rejecting relationships and files (#1095, #1097) > takes a relationship as the source::predicate::target key the tool hands out, as it takes the object (#2596)"
+  metadata:
+    created_at: 2026-12-25T02:17:05.884Z
+    updated_at: 2026-12-25T02:17:05.884Z
     version: 1
 testing.testcasesketch.codebase-extract-relationships-a-files-other-symbols-count-as-its-element-1162-1181-links-a-helpers-ea7d193d:
   id: 1b390b48-c4d6-4bdd-a101-b5ebd3ee5f8d
