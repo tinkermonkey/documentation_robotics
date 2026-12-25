@@ -23602,6 +23602,24 @@ testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-verify-mode-a-run-w
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.codebase-extract-says-an-accept-deletes-item-naming-a-delete-held-for-a-stale-file-is-held-not-that-ec3adf8d:
+  id: 0ec73c44-1cd9-4736-ac0b-20e60e4cddeb
+  path: testing.testcasesketch.codebase-extract-says-an-accept-deletes-item-naming-a-delete-held-for-a-stale-file-is-held-not-that-ec3adf8d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract > says an acceptDeletes item naming a delete held for a stale file is held, not that there was nothing to accept (#2603)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: codebase_extract > says an acceptDeletes item naming a delete held for a stale file is held, not that there was nothing to accept (#2603)
+  metadata:
+    created_at: 2026-12-25T10:43:45.162Z
+    updated_at: 2026-12-25T10:43:45.162Z
+    version: 1
 testing.testcasesketch.codebase-extract-shared-helpers-and-relationship-rules-a-call-that-decides-answers-compactly-counts-5020475c:
   id: 866aa066-1de0-421d-9928-2e462b7f2e62
   path: testing.testcasesketch.codebase-extract-shared-helpers-and-relationship-rules-a-call-that-decides-answers-compactly-counts-5020475c
@@ -45883,6 +45901,24 @@ testing.testcasesketch.hold-stale-files-holds-a-tests-link-whose-test-case-is-he
     created_at: 2026-12-25T10:23:08.082Z
     updated_at: 2026-12-25T10:23:08.082Z
     version: 1
+testing.testcasesketch.hold-stale-files-zeroes-the-inferred-to-check-count-when-every-inferred-link-is-held:
+  id: 945978f2-be76-48fd-bc23-aaa2afed53dd
+  path: testing.testcasesketch.hold-stale-files-zeroes-the-inferred-to-check-count-when-every-inferred-link-is-held
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: holdStaleFiles > zeroes the inferred-to-check count when every inferred link is held
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-stale-index.test.ts
+        symbol: holdStaleFiles > zeroes the inferred-to-check count when every inferred link is held
+  metadata:
+    created_at: 2026-12-25T10:43:45.162Z
+    updated_at: 2026-12-25T10:43:45.162Z
+    version: 1
 testing.testcasesketch.id-rules-against-this-repositorys-model-adding-any-elements-name-again-finds-that-element-whatever-1a089413:
   id: af3433e6-5823-4a57-8591-7e64656eec18
   path: testing.testcasesketch.id-rules-against-this-repositorys-model-adding-any-elements-name-again-finds-that-element-whatever-1a089413
@@ -46674,6 +46710,24 @@ testing.testcasesketch.index-freshness-bug-11-lists-the-uncommitted-files-the-in
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.index-freshness-bug-11-names-the-files-edited-since-the-index-when-it-is-also-stale-in-commits-so-a-fc816673:
+  id: 6eab8a65-4ccf-4d98-bb7e-7f798f03e9e1
+  path: testing.testcasesketch.index-freshness-bug-11-names-the-files-edited-since-the-index-when-it-is-also-stale-in-commits-so-a-fc816673
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: index freshness (bug 11) > names the files edited since the index when it is also stale in commits, so a per-file answer holds them out too (#2603)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tools.test.ts
+        symbol: index freshness (bug 11) > names the files edited since the index when it is also stale in commits, so a per-file answer holds them out too (#2603)
+  metadata:
+    created_at: 2026-12-25T10:43:45.162Z
+    updated_at: 2026-12-25T10:43:45.162Z
     version: 1
 testing.testcasesketch.index-freshness-bug-11-re-indexes-uncommitted-source-edits-newer-than-the-index-forcing-the-child-4c86d0c7:
   id: 033cdd91-dc4e-42d6-a2c2-5973ba86fb4f

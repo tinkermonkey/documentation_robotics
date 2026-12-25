@@ -1,0 +1,15 @@
+id: changeset-1798195415754-6dlseu1l3
+name: stale-index-review-fixes
+description: |-
+  Review fixes to the stale-index answer (#2603): `judgeIndex` reads uncommitted edits on a stale index too, the held inferred count reads 0, and an `acceptDeletes` item naming a held delete is told it is held. Adds the three test sketches that cover them. No new function or schema.
+
+  **In scope:** three `testing.testcasesketch` elements.
+
+  **Done when:** the as-built record of the fixes (`as-built-stale-index-2`) is accounted for and the plan is landed.
+created: 2026-12-25T10:43:35.826Z
+modified: 2026-12-25T10:44:11.965Z
+status: committed
+baseSnapshot: v2:sha256:12226107f3f0a8affc2ef52878ac0b7c6399f6ef909b1b5229a1647812ea1d77
+origin:
+  kind: plan
+purpose: plan

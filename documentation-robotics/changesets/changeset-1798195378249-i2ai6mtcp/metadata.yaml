@@ -1,0 +1,12 @@
+id: changeset-1798195378249-i2ai6mtcp
+name: as-built-stale-index-2
+description: "As-built record of the review fixes to #2600 / #2603 (uncommitted edits held with stale files, inferred count, acceptDeletes message). Never landed."
+created: 2026-12-25T10:42:58.307Z
+status: staged
+baseSnapshot: v2:sha256:12226107f3f0a8affc2ef52878ac0b7c6399f6ef909b1b5229a1647812ea1d77
+origin:
+  kind: extract
+purpose: verification
+scope:
+  since: origin/main
+  codeCommit: ea62d226f5dd2684e1497557cd07ca4a45a3f7d2

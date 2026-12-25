@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798195378249-i2ai6mtcp",
+  "changesetName": "as-built-stale-index-2",
+  "gitHead": "ea62d226f5dd2684e1497557cd07ca4a45a3f7d2",
+  "since": "origin/main",
+  "base": "383600091ebcf04b869b76870f4f5d46f2a2674f",
+  "layers": null,
+  "writtenAt": "2026-12-25T10:43:31.442Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.codebase-extract-says-an-accept-deletes-item-naming-a-delete-held-for-a-stale-file-is-held-not-that-ec3adf8d",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract > says an acceptDeletes item naming a delete held for a stale file is held, not that there was nothing to accept (#2603)",
+      "name": "codebase_extract > says an acceptDeletes item naming a delete held for a stale file is held, not that there was nothing to accept (#2603)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.index-freshness-bug-11-names-the-files-edited-since-the-index-when-it-is-also-stale-in-commits-so-a-fc816673",
+      "file": "cli/tests/unit/mcp/codebase-tools.test.ts",
+      "symbol": "index freshness (bug 11) > names the files edited since the index when it is also stale in commits, so a per-file answer holds them out too (#2603)",
+      "name": "index freshness (bug 11) > names the files edited since the index when it is also stale in commits, so a per-file answer holds them out too (#2603)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.hold-stale-files-zeroes-the-inferred-to-check-count-when-every-inferred-link-is-held",
+      "file": "cli/tests/unit/mcp/codebase-verify-stale-index.test.ts",
+      "symbol": "holdStaleFiles > zeroes the inferred-to-check count when every inferred link is held",
+      "name": "holdStaleFiles > zeroes the inferred-to-check count when every inferred link is held",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.hold-stale-files::accesses::data-model.objectschema.types-verify-report",
+    "application.applicationfunction.hold-stale-files::depends-on::application.applicationfunction.api-layer-report",
+    "application.applicationfunction.hold-stale-in-plan::accesses::data-model.objectschema.candidate-delete",
+    "application.applicationfunction.hold-stale-in-plan::accesses::data-model.objectschema.element-plan",
+    "application.applicationfunction.plan-elements::accesses::data-model.objectschema.sketch-to-check",
+    "testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-answers-holds-the-entries-in-stale-files-out-154de5d5::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-compares-everything-as-before-when-no-file-is-9127579f::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-still-refuses-an-index-stale-as-a-whole-no-git-2b8aec11::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-with-no-index-2603-refuses-and-names-the-call-that-makes-the-index::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.hold-stale-files-changes-nothing-when-no-file-is-stale-and-does-not-change-its-input::tests::application.applicationfunction.hold-stale-files",
+    "testing.testcasesketch.hold-stale-files-holds-a-tests-link-whose-test-case-is-held-and-drops-the-note-for-a-list-it-empties::tests::application.applicationfunction.hold-stale-files",
+    "testing.testcasesketch.hold-stale-files-zeroes-the-inferred-to-check-count-when-every-inferred-link-is-held::tests::application.applicationfunction.hold-stale-files",
+    "testing.testcasesketch.index-freshness-bug-11-names-the-files-edited-since-the-index-when-it-is-also-stale-in-commits-so-a-fc816673::tests::application.applicationfunction.judge-index",
+    "testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-sketch-whose-title-the-file-still-quotes-that-no-read-fdbe6e89::tests::application.applicationfunction.plan-elements"
+  ],
+  "suggestedDeletes": []
+}
