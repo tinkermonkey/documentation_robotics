@@ -281,23 +281,23 @@ export function normalizeToolArguments(
 const WRAPPER_NAMES = new Set(["properties", "props", "fields", "values", "data"]);
 
 /**
- * " (did you mean 'x' (its shape) for 'y'?)", or "" when no key has a likely match. A key that wraps
+ * "did you mean 'x' (its shape) for 'y'?", or undefined when no key has a likely match. A key that wraps
  * the fields of an element (`properties: {description}`) says they are top-level instead; a key
  * that is another tool's argument says which calls take it.
  */
-function hintFor(accepted: string[], unknown: string[], toolName?: string, shape?: ZodRawShape): string {
+function hintText(accepted: string[], unknown: string[], toolName?: string, shape?: ZodRawShape): string | undefined {
   const wrapper = unknown.find((key) => WRAPPER_NAMES.has(key) && accepted.includes("description") && accepted.includes("attributes"));
   if (wrapper) {
     return (
-      ` ('${wrapper}' is not a field: name, description, type and the source fields (sourceFile, sourceSymbol, ...) ` +
-      "are top-level arguments, and the element's attributes go in 'attributes' (all of them) or 'attributePatch' (some))"
+      `'${wrapper}' is not a field: name, description, type and the source fields (sourceFile, sourceSymbol, ...) ` +
+      "are top-level arguments, and the element's attributes go in 'attributes' (all of them) or 'attributePatch' (some)"
     );
   }
   const formOf = toolName ? ARGUMENT_HINTS[toolName] : undefined;
   const form = unknown.find((key) => formOf?.[key]);
-  if (form) return ` ('${form}' is not an argument of its own: ${formOf![form]})`;
+  if (form) return `'${form}' is not an argument of its own: ${formOf![form]}`;
   const other = toolName ? OTHER_TOOLS_ARGUMENTS[toolName] : undefined;
-  if (other && unknown.some((key) => other.keys.includes(key))) return ` (${other.hint})`;
+  if (other && unknown.some((key) => other.keys.includes(key))) return other.hint;
   const hints = unknown
     .map((key) => {
       const meant = synonymTarget(toolName, key, accepted) ?? meantName(key, accepted);
@@ -305,7 +305,13 @@ function hintFor(accepted: string[], unknown: string[], toolName?: string, shape
       return shape?.[meant] ? `'${meant}' (${describeShape(shape[meant] as z.ZodType)}) for '${key}'` : `'${meant}' for '${key}'`;
     })
     .filter((hint): hint is string => hint !== undefined);
-  return hints.length > 0 ? ` (did you mean ${hints.join(", ")}?)` : "";
+  return hints.length > 0 ? `did you mean ${hints.join(", ")}?` : undefined;
+}
+
+/** hintText as the parenthesis a refusal's sentence carries, or "". */
+function hintFor(accepted: string[], unknown: string[], toolName?: string, shape?: ZodRawShape): string {
+  const text = hintText(accepted, unknown, toolName, shape);
+  return text ? ` (${text})` : "";
 }
 
 /**
@@ -315,6 +321,148 @@ function hintFor(accepted: string[], unknown: string[], toolName?: string, shape
  */
 export function unknownArgumentsMessage(toolName: string, accepted: string[], unknown: string[], shape?: ZodRawShape): string {
   return `${toolName} doesn't take ${unknown.map((key) => `'${key}'`).join(", ")}${hintFor(accepted, unknown, toolName, shape)}. It takes: ${accepted.join(", ")}.`;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// The refusal of a refused call, in the shared error shape (#2590)
+
+/** What a refused call is answered with: the sentence, and the suggestions (`error` and `suggestions` of every error result). */
+export interface ArgumentRefusal {
+  message: string;
+  suggestions: string[];
+}
+
+/** The issues said in the sentence; the rest are counted. */
+const MAX_ISSUES_SAID = 5;
+
+/** `elements[2].name` for the path [`elements`, 2, `name`]. */
+function pathText(path: readonly PropertyKey[]): string {
+  return path.reduce<string>((text, part) => (typeof part === "number" ? `${text}[${part}]` : text ? `${text}.${String(part)}` : String(part)), "");
+}
+
+type SchemaDef = { type: string; innerType?: z.ZodType; element?: z.ZodType; options?: z.ZodType[]; shape?: Record<string, z.ZodType> };
+
+/** The schemas `schema` holds at `part` of a path: a list's item, a key of an object, through optionals and every form of a union. */
+function schemasAtStep(schema: z.ZodType, part: PropertyKey): z.ZodType[] {
+  const def = schema._zod.def as SchemaDef;
+  switch (def.type) {
+    case "optional":
+    case "default":
+    case "nullable":
+    case "readonly":
+      return schemasAtStep(def.innerType!, part);
+    case "array":
+      return typeof part === "number" ? [def.element!] : [];
+    case "union":
+      return def.options!.flatMap((option) => schemasAtStep(option, part));
+    case "object":
+      return typeof part === "string" && def.shape && Object.hasOwn(def.shape, part) ? [def.shape[part]] : [];
+    default:
+      return [];
+  }
+}
+
+/** The schemas at `path` inside a tool's arguments (none when the path leads nowhere the schema knows). */
+function schemasAt(shape: ZodRawShape, path: readonly PropertyKey[]): z.ZodType[] {
+  if (path.length === 0 || typeof path[0] !== "string" || !Object.hasOwn(shape, path[0])) return [];
+  let found: z.ZodType[] = [shape[path[0]] as z.ZodType];
+  for (const part of path.slice(1)) found = found.flatMap((schema) => schemasAtStep(schema, part));
+  return found;
+}
+
+/** The objects a schema is, or its optionals and unions hold: what a refused key inside it was sent to. */
+function objectShapesIn(schema: z.ZodType): Array<Record<string, z.ZodType>> {
+  const def = schema._zod.def as SchemaDef;
+  switch (def.type) {
+    case "optional":
+    case "default":
+    case "nullable":
+    case "readonly":
+      return objectShapesIn(def.innerType!);
+    case "union":
+      return def.options!.flatMap(objectShapesIn);
+    case "object":
+      return def.shape ? [def.shape] : [];
+    default:
+      return [];
+  }
+}
+
+/** The argument names of a tool, those it can't be called without marked. */
+function acceptedWithRequired(shape: ZodRawShape): string {
+  return Object.entries(shape)
+    .map(([name, schema]) => (z.safeParse(schema as z.ZodType, undefined).success ? name : `${name} (required)`))
+    .join(", ");
+}
+
+/** A zod issue's own message without its generic opening ("Invalid input: expected string, received number" → "expected string, received number"). */
+function plainMessage(message: string): string {
+  return message.replace(/^Invalid (?:input|option): /, "").replace(/\.$/, "");
+}
+
+/** Whether a schema's own message already says which argument it is about (or which tool). */
+function namesArgument(message: string, key: string, toolName: string): boolean {
+  return message.startsWith(toolName) || new RegExp(`(^|[^\\w])${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^\\w]|$)`).test(message);
+}
+
+/**
+ * The refusal of a call whose arguments failed the tool's schema, from the (finalized) issues zod
+ * found: every kind of refusal, not only an argument the tool doesn't take (a wrong type, a missing
+ * required argument, a key a list item doesn't take). The sentence says what was wrong where; the
+ * suggestions carry the nearest match for a key that isn't the tool's, what the argument refused
+ * takes, and every argument the tool takes (those it can't be called without marked).
+ */
+export function argumentRefusal(toolName: string, shape: ZodRawShape, issues: readonly z.core.$ZodIssue[]): ArgumentRefusal {
+  // What the call has that the tool doesn't take comes first: it is the likeliest cause of the others.
+  const found = expandedIssues(issues, []).sort((a, b) => Number(b.code === "unrecognized_keys") - Number(a.code === "unrecognized_keys"));
+  const sentences: string[] = [];
+  const nearest: string[] = [];
+  const shapes: string[] = [];
+  found.forEach((issue, index) => {
+    const said = index < MAX_ISSUES_SAID;
+    const where = pathText(issue.path);
+    const last = typeof issue.path[issue.path.length - 1] === "string" ? String(issue.path[issue.path.length - 1]) : where;
+    if (issue.code === "unrecognized_keys") {
+      if (said) sentences.push(issue.message);
+      // The keys of the object they were sent to: the tool's own arguments at the top level, else the item's.
+      const objects = issue.path.length === 0 ? [shape as Record<string, z.ZodType>] : schemasAt(shape, issue.path).flatMap(objectShapesIn);
+      const keys = objects[0] ? Object.keys(objects[0]) : [];
+      const hint = keys.length > 0 ? hintText(keys, issue.keys, issue.path.length === 0 ? toolName : undefined, objects[0]) : undefined;
+      if (hint) nearest.push(hint.charAt(0).toUpperCase() + hint.slice(1));
+      if (said && issue.path.length > 0 && keys.length > 0) shapes.push(`${where} takes: ${keys.join(", ")}`);
+      return;
+    }
+    const message = plainMessage(issue.message);
+    const missing = issue.code === "invalid_type" && message.endsWith("received undefined");
+    const describe = schemasAt(shape, issue.path)[0];
+    if (said) {
+      if (missing && where) sentences.push(`${toolName} needs '${where}'.`);
+      else if (missing) sentences.push(`${toolName} was called without its arguments.`);
+      else if (where && describe && issue.code === "invalid_union" && message === "Invalid input") sentences.push(`${toolName}: '${where}' can't take that value. It takes ${describeShape(describe)}.`);
+      else if (!where) sentences.push(message.startsWith(toolName) ? `${message}.` : `${toolName}: ${message}.`);
+      // A schema's own message that names the argument already says where it was.
+      else sentences.push(namesArgument(message, last, toolName) ? `${message}.` : `${toolName}: '${where}': ${message}.`);
+      if (where && describe) shapes.push(missing ? `Send '${where}' as ${describeShape(describe)}` : `'${where}' takes ${describeShape(describe)}`);
+    }
+  });
+  if (found.length > MAX_ISSUES_SAID) sentences.push(`And ${found.length - MAX_ISSUES_SAID} more.`);
+  const suggestions = [...nearest, `${toolName} takes: ${acceptedWithRequired(shape)}`, ...shapes];
+  return { message: sentences.join(" "), suggestions: [...new Set(suggestions)] };
+}
+
+/**
+ * The issues of a refusal with every union that said only "Invalid input" replaced by what its
+ * closest form refused (the form whose first issue is deepest in the value), at the union's place.
+ */
+function expandedIssues(issues: readonly z.core.$ZodIssue[], prefix: readonly PropertyKey[]): z.core.$ZodIssue[] {
+  return issues.flatMap((issue) => {
+    const path = [...prefix, ...issue.path];
+    if (issue.code !== "invalid_union" || issue.message !== "Invalid input" || !issue.errors?.length) return [{ ...issue, path } as z.core.$ZodIssue];
+    const closest = issue.errors.reduce((best, errors) => ((errors[0]?.path.length ?? 0) > (best[0]?.path.length ?? 0) ? errors : best));
+    // A form that failed inside the value is the one the caller meant; when every form failed on the value itself (a path
+    // sent where a list or a flag goes), no form is closer than another and the union is said as it is.
+    return (closest[0]?.path.length ?? 0) > 0 ? expandedIssues(closest, path) : [{ ...issue, path } as z.core.$ZodIssue];
+  });
 }
 
 /**

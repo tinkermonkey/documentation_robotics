@@ -1,0 +1,12 @@
+id: changeset-1798165946517-8qsxw7r9w
+name: extract-2590-review-fix-origin
+description: "As-built record of the #2590 review fix (union arguments sent the wrong kind of value), since origin/main"
+created: 2026-12-25T02:32:26.587Z
+status: staged
+baseSnapshot: v2:sha256:c63e5e5d8388bc19ce15ddc6f32b8b3194b6b125e54bce57dd2d60d588374468
+origin:
+  kind: extract
+purpose: verification
+scope:
+  since: origin/main
+  codeCommit: ea3b37495aee8c63cc8579d28fcc5d8b7b391d74

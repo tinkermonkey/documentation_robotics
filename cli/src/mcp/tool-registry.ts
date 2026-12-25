@@ -42,7 +42,7 @@ import { z, type ZodRawShape } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { RequestId } from "@modelcontextprotocol/sdk/types.js";
 import { isTelemetryEnabled, startActiveSpan } from "../telemetry/index.js";
-import { ARGUMENT_NOTES, ARGUMENT_NOTES_KEY, normalizeToolArguments, unknownArgumentsMessage } from "./strict-schema.js";
+import { ARGUMENT_NOTES, ARGUMENT_NOTES_KEY, argumentRefusal, normalizeToolArguments, unknownArgumentsMessage, type ArgumentRefusal } from "./strict-schema.js";
 import {
   annotationCreateTool,
   annotationDeleteTool,
@@ -90,6 +90,7 @@ import { projectListTool } from "./tools/index.js";
 import { codebaseExtractTool, tier1StatusTool } from "./tools/index.js";
 import { gapAcceptTool, gapReopenTool } from "./tools/index.js";
 import { errorResult, loadModel, rootPathSchema } from "./tools/shared.js";
+import { CLIError, ErrorCategory } from "../utils/errors.js";
 import { changesetOnlyRefusal } from "./changeset-only.js";
 import { CHAT_PROJECT_ROOT_ENV, chatToolRefusal } from "../coding-agents/chat-guard.js";
 import { DR_MCP_CHANGESET_TOOLS, DR_MCP_READ_TOOLS } from "../coding-agents/drbot-mcp.js";
@@ -173,6 +174,11 @@ export function registeredToolNames(): string[] {
 
 export { unknownArgumentsMessage };
 
+/** A tool's arguments and the optional rootPath every tool takes. */
+function withRootPath(shape: ZodRawShape): ZodRawShape {
+  return "rootPath" in shape ? shape : { ...shape, rootPath: rootPathSchema };
+}
+
 /**
  * The schema a tool is registered with: its arguments plus the optional rootPath every tool takes,
  * strict, so tools/list says no other argument is accepted and a call with one is refused with
@@ -184,7 +190,7 @@ export { unknownArgumentsMessage };
  * strict object of the canonical names: nothing is renamed.
  */
 export function registeredInputSchema(toolName: string, shape: ZodRawShape) {
-  const full: ZodRawShape = "rootPath" in shape ? shape : { ...shape, rootPath: rootPathSchema };
+  const full = withRootPath(shape);
   const accepted = Object.keys(full);
   const schema = z.strictObject(full, {
     error: (issue) =>
@@ -193,7 +199,8 @@ export function registeredInputSchema(toolName: string, shape: ZodRawShape) {
   const run = schema._zod.run;
   schema._zod.run = (payload, ctx) => {
     const { args, notes } = normalizeToolArguments(toolName, payload.value, accepted, full);
-    payload.value = readStringBooleans(full, args);
+    // A call with no `arguments` at all is a call with none: a tool that needs none answers it, one that needs some names them.
+    payload.value = readStringBooleans(full, args === undefined ? {} : args);
     const noted = (result: typeof payload) => {
       if (notes.length > 0 && result.value !== null && typeof result.value === "object") {
         Object.defineProperty(result.value, ARGUMENT_NOTES, { value: notes, enumerable: false });
@@ -204,6 +211,56 @@ export function registeredInputSchema(toolName: string, shape: ZodRawShape) {
     return result instanceof Promise ? result.then(noted) : noted(result);
   };
   return schema;
+}
+
+/** Where deferredInputSchema leaves the refusal of a call on the arguments it hands the tool callback. */
+const INPUT_REFUSAL = Symbol.for("dr.mcp.inputRefusal");
+
+/**
+ * The schema the server registers a tool with (#2590): registeredInputSchema, whose failed parse is
+ * not a failure to the SDK. The SDK answers a call whose arguments fail its schema with its own
+ * `Input validation error` text, outside the tools' shared error shape; here the refusal (what
+ * argumentRefusal makes of the issues: an argument the tool doesn't take, a wrong type, a missing
+ * argument, a bad key inside a list item) rides on the arguments the callback gets, and the callback
+ * answers it through errorResult (inputRefusalOf). tools/list is unchanged: the JSON schema is the
+ * strict one, and registeredInputSchema itself still fails, for the tests and callers that parse.
+ */
+export function deferredInputSchema(toolName: string, shape: ZodRawShape) {
+  const schema = registeredInputSchema(toolName, shape);
+  const full = withRootPath(shape);
+  const run = schema._zod.run;
+  schema._zod.run = (payload, ctx) => {
+    const sent = payload.value;
+    const defer = (result: typeof payload) => {
+      if (result.issues.length === 0) return result;
+      const issues = result.issues.map((issue) => z.core.util.finalizeIssue(issue, ctx, z.core.config()));
+      // What the callback still needs of the call: the folder it was for, so the answer names the checkout.
+      const rootPath = isRecord(sent) ? sent.rootPath : undefined;
+      const refused: Record<string | symbol, unknown> = typeof rootPath === "string" ? { rootPath } : {};
+      Object.defineProperty(refused, INPUT_REFUSAL, { value: argumentRefusal(toolName, full, issues), enumerable: false });
+      result.issues = [];
+      result.value = refused;
+      return result;
+    };
+    const result = run(payload, ctx);
+    return result instanceof Promise ? result.then(defer) : defer(result);
+  };
+  return schema;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+/**
+ * The refusal a deferredInputSchema parse left on a call's arguments, as the error the shared error
+ * path answers (`error`, category user, `suggestions`), or undefined when the arguments parsed.
+ */
+export function inputRefusalOf(args: unknown): CLIError | undefined {
+  const refusal = isRecord(args) ? (args as Record<symbol, unknown>)[INPUT_REFUSAL] : undefined;
+  if (!refusal) return undefined;
+  const { message, suggestions } = refusal as ArgumentRefusal;
+  return new CLIError(message, ErrorCategory.USER, suggestions);
 }
 
 /**
@@ -354,7 +411,7 @@ export class McpToolRegistry {
         tool.name,
         {
           description: tool.description,
-          inputSchema: registeredInputSchema(tool.name, tool.inputSchema),
+          inputSchema: deferredInputSchema(tool.name, tool.inputSchema),
           ...(tool._meta ? { _meta: tool._meta } : {}),
         },
         (args: Parameters<typeof tool.handler>[0], extra?: { requestId?: RequestId; signal?: AbortSignal }) => {
@@ -383,7 +440,7 @@ export class McpToolRegistry {
                   env[CHAT_PROJECT_ROOT_ENV]?.trim() || currentProjectRoot().root,
                   { read: DR_MCP_READ_TOOLS, staging: DR_MCP_CHANGESET_TOOLS },
                   env
-                ) ?? (await changesetOnlyRefusal(tool.name, rootPath, loadModel, env));
+                ) ?? inputRefusalOf(args) ?? (await changesetOnlyRefusal(tool.name, rootPath, loadModel, env));
               // A checkout with a model and no code index (a new worktree) starts its index job,
               // without waiting for it (mcp/auto-index.ts). codebase_index does its own.
               if (!refusal && tool.name !== "codebase_index") void autoIndexIfMissing(rootPath);

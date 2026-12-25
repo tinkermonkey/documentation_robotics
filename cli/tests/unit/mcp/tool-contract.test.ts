@@ -20,12 +20,22 @@
  *    (an `elements[]` item, `against`), is refused naming that argument and every argument that
  *    object does take, and one that sends a near-miss of one of them names the one meant.
  *
+ * 5. **Every refusal of input is the shared error shape (#2590).** A call a tool refuses on its input
+ *    (an argument it doesn't take, a wrong type, a missing required argument, a bad key inside one of
+ *    its strict objects) is answered, through a real server, as every other refusal is: an `isError`
+ *    result whose text is `{error, category: "user", suggestions}`, the suggestions carrying every
+ *    argument the tool takes (and the nearest match for a near-miss), never the MCP SDK's
+ *    `Input validation error` text. A call with no `arguments` at all is read as one with none.
+ *
  * A tool that can't pass yet is named in contract/contract-gaps.ts CONTRACT_GAPS with the issue that
  * fixes it; a failure names the tool and the argument or hint.
  */
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { z } from "zod";
-import { registeredInputSchema, registeredTools } from "../../../src/mcp/tool-registry.js";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpToolRegistry, registeredInputSchema, registeredTools } from "../../../src/mcp/tool-registry.js";
 import { ARGUMENT_CONCEPTS, conceptOf, conceptTarget, vocabularyArgumentOf, type VocabularyArgument } from "../../../src/mcp/argument-vocabulary.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { CONTRACT_GAPS, staleGaps, unallowed, type ContractFailure } from "./contract/contract-gaps.js";
@@ -179,6 +189,93 @@ function refusalFailures(): ContractFailure[] {
       }
       named(refusalOf(object.schema, { [STRANGER]: 1 }), object.keys, object.where.slice(tool.name.length + 1));
     }
+  }
+  return failures;
+}
+
+// ------------------------------------------------------------------------------------------------
+// 5. The shape of a refusal (#2590)
+
+/** The args that send STRANGER inside the strict object `where` names (`tool.elements[]`, `tool.against`). */
+function strangerAt(toolName: string, where: string): Record<string, unknown> {
+  let value: unknown = { [STRANGER]: 1 };
+  for (const part of where.slice(toolName.length + 1).split(".").reverse()) {
+    value = part.endsWith("[]") ? { [part.slice(0, -2)]: [value] } : { [part]: value };
+  }
+  return value as Record<string, unknown>;
+}
+
+/** Every tool's refusals of input, through a real server, as the shared error shape. */
+async function refusalShapeFailures(): Promise<ContractFailure[]> {
+  const failures: ContractFailure[] = [];
+  const server = new McpServer({ name: "dr-contract", version: "0.0.0" });
+  new McpToolRegistry().registerAll(server);
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  await server.connect(serverTransport);
+  const client = new Client({ name: "contract", version: "0.0.0" }, { capabilities: {} });
+  await client.connect(clientTransport);
+  try {
+    for (const tool of registeredTools()) {
+      const fail = (detail: string) => failures.push({ key: `shapes ${tool.name}`, detail: `${tool.name}: ${detail}` });
+      const registered = registeredInputSchema(tool.name, tool.inputSchema);
+      const accepted = Object.keys((registered._zod.def as SchemaDef).shape!);
+      /** Sends `args`, checks the answer is the shared error shape, and returns it. */
+      const refused = async (what: string, args: Record<string, unknown> | undefined) => {
+        const result = await client.callTool({ name: tool.name, arguments: args });
+        const text = (result.content as Array<{ type: string; text?: string }>)[0]?.text ?? "";
+        if (!result.isError) return fail(`${what} was not refused: ${text.slice(0, 120)}`);
+        if (/Input validation error|MCP error/.test(text)) return fail(`${what} was answered with the SDK's validation text, not the shared error shape: ${text.slice(0, 160)}`);
+        let body: { error?: unknown; category?: unknown; suggestions?: unknown };
+        try {
+          body = JSON.parse(text);
+        } catch {
+          return fail(`${what} was answered with text that is not the shared error shape (JSON with error, category, suggestions): ${text.slice(0, 160)}`);
+        }
+        if (typeof body.error !== "string" || body.error === "") fail(`${what}: the answer has no error sentence`);
+        if (body.category !== "user") fail(`${what}: the answer's category is ${JSON.stringify(body.category)}, not "user"`);
+        const suggestions = body.suggestions;
+        if (!Array.isArray(suggestions) || suggestions.length === 0 || !suggestions.every((item) => typeof item === "string")) {
+          fail(`${what}: the answer has no suggestions (a list of strings)`);
+        } else if (!suggestions.some((item) => item.startsWith(`${tool.name} takes: `) && accepted.every((name) => item.includes(name)))) {
+          fail(`${what}: the suggestions do not carry every argument the tool takes (${accepted.join(", ")}): ${JSON.stringify(suggestions)}`);
+        }
+        return body as { error: string; suggestions: string[] };
+      };
+
+      const stranger = await refused("an argument it doesn't take", { [STRANGER]: 1 });
+      if (stranger && !stranger.error.includes(STRANGER)) fail(`the error does not name '${STRANGER}': ${stranger.error}`);
+      // A near-miss of one of its own names: the nearest match is a suggestion of its own.
+      const near = accepted.find((name) => name.length >= 5 && !conceptOf(typoOf(name)) && typoOf(name) !== name);
+      if (near) {
+        const typo = await refused(`'${typoOf(near)}'`, { [typoOf(near)]: 1 });
+        if (typo && !typo.suggestions.some((item) => item.startsWith("Did you mean") && item.includes(`'${near}'`))) {
+          fail(`'${typoOf(near)}' was sent for '${near}' and no suggestion says "Did you mean '${near}'": ${JSON.stringify(typo.suggestions)}`);
+        }
+      }
+      // A wrong type: the first argument that refuses an object it can't hold.
+      const wrong = accepted.find((name) => !registered.safeParse({ [name]: { zzWrongType: true } }).success);
+      if (wrong) {
+        const body = await refused(`a wrong type for '${wrong}'`, { [wrong]: { zzWrongType: true } });
+        if (body && !body.error.includes(wrong)) fail(`a wrong type for '${wrong}' was refused without naming it: ${body.error}`);
+      }
+      // A missing required argument, and a call with no arguments at all.
+      const required = accepted.filter((name) => !z.safeParse((registered._zod.def as SchemaDef).shape![name], undefined).success);
+      if (required.length > 0) {
+        const body = await refused(`a call without '${required[0]}'`, {});
+        if (body && !body.error.includes(required[0])) fail(`a call without '${required[0]}' was refused without naming it: ${body.error}`);
+        await refused("a call with no arguments at all", undefined);
+      } else if (!registered.safeParse(undefined).success) {
+        fail("a call with no arguments at all is refused although the tool needs none");
+      }
+      // A key a strict object inside its arguments doesn't take.
+      for (const object of objectsIn(registered, tool.name).slice(1)) {
+        if (!object.strict) continue;
+        const body = await refused(`${object.where.slice(tool.name.length + 1)} sent '${STRANGER}'`, strangerAt(tool.name, object.where));
+        if (body && !body.error.includes(STRANGER)) fail(`${object.where.slice(tool.name.length + 1)} sent '${STRANGER}' and the error does not name it: ${body.error}`);
+      }
+    }
+  } finally {
+    await client.close();
   }
   return failures;
 }
@@ -364,6 +461,12 @@ describe("every dr MCP tool keeps the tool contract (#2460)", () => {
     expect(staleGaps(failures, /^refusals /)).toEqual([]);
   });
 
+  it("answers a refusal of input as the shared error shape, through a real server, for every tool (#2590)", async () => {
+    const failures = await refusalShapeFailures();
+    expect(unallowed(failures)).toEqual([]);
+    expect(staleGaps(failures, /^shapes /)).toEqual([]);
+  }, SLOW);
+
   it("answers every list and sections value a schema offers on an empty model, empty with total 0", () => {
     // Every tool with a list or sections argument is read here.
     const offering = registeredTools()
@@ -381,7 +484,7 @@ describe("every dr MCP tool keeps the tool contract (#2460)", () => {
   });
 
   it("names an issue for every tool it lets off", () => {
-    expect(Object.entries(CONTRACT_GAPS).filter(([key, gap]) => !/^(names|lists|hints|refusals) [a-z_0-9]+( \(large fixture\))?$/.test(key) || !(gap.issue > 0))).toEqual([]);
+    expect(Object.entries(CONTRACT_GAPS).filter(([key, gap]) => !/^(names|lists|hints|refusals|shapes) [a-z_0-9]+( \(large fixture\))?$/.test(key) || !(gap.issue > 0))).toEqual([]);
   });
 });
 
