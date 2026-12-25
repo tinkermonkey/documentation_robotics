@@ -1,0 +1,15 @@
+id: changeset-1798165466586-gl5415zfl
+name: 2595-2596-fix-weak-tests-links
+description: |-
+  Review fix for PR #2601: two `tests` links the plan landed claim more than their tests do. The contract-test sketches exercise the hint contract helper (`repeatFailures`) and the registered input schema, neither of which calls `listPageLimit` or `relationshipRefOf` (the codebase-extract.test.ts sketches already test both end to end). The two links are removed.
+
+  **In scope:** the `tests` links from the two tool-contract.test.ts sketches ("fails a next-page hint that repeats the call that gave it", "takes the key codebase_extract hands out wherever a call takes it back") to `application.applicationfunction.list-page-limit` and `application.applicationfunction.relationship-ref-of`.
+
+  **Done when:** the two links are gone and the other four sketches keep theirs.
+created: 2026-12-25T02:24:26.652Z
+modified: 2026-12-25T02:24:45.935Z
+status: committed
+baseSnapshot: v2:sha256:f492f2a602e014d6b5cf34e340eab282f50bb55129c413ca4c6cfd1295815c38
+origin:
+  kind: plan
+purpose: plan
