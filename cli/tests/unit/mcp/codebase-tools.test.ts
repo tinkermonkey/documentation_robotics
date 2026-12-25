@@ -24,7 +24,7 @@ import {
   VERIFY_PAGE_SIZE,
   VERIFY_SIZE_TARGET,
 } from "../../../src/mcp/tools/codebase-verify.js";
-import { describeIndex, isIndexedSource, judgeIndex, requireFreshIndex, staleSuggestions, type CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
+import { describeIndex, indexStaleFiles, isIndexedSource, judgeIndex, requireFreshIndex, staleSuggestions, type CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { finishIndexJob, readIndexJob, recordIndexJobFill, type SpawnFn } from "../../../src/analyzers/index-job.js";
 import { readSession, writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
 import { VerifyEngine, apiLayerReport, type DiscoveredRoute } from "../../../src/analyzers/verify-engine.js";
@@ -969,6 +969,16 @@ describe("index freshness (bug 11)", () => {
 
     const clean = await judgeIndex({ indexedCommit: HEAD, indexedAt: META.timestamp }, HEAD, { ...probe, editedSince: async () => [], dirtyFiles: async () => [] });
     expect(clean.uncommittedRead).toBeUndefined();
+  });
+
+  it("names the files edited since the index when it is also stale in commits, so a per-file answer holds them out too (#2603)", async () => {
+    const probe = { changedBetween: async () => ["src/a.ts"], editedSince: async () => ["src/b.ts", "src/a.ts"] };
+    const stale = await judgeIndex({ indexedCommit: HEAD, indexedAt: META.timestamp }, "f".repeat(40), probe);
+    expect(stale.state).toBe("stale");
+    expect(stale.committedSince).toEqual(["src/a.ts"]);
+    // src/a.ts is held as committed; src/b.ts is an edit the index hasn't seen.
+    expect(stale.editedSince).toEqual(["src/b.ts"]);
+    expect(indexStaleFiles(stale)).toEqual(["src/a.ts", "src/b.ts"]);
   });
 
   it("is stale when another analyzer version built the index, at the same HEAD", async () => {

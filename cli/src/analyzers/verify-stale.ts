@@ -193,7 +193,9 @@ function holdLayer(layer: LayerVerifyReport, stale: ReadonlySet<string>): { laye
               matched_count: relationships.matched.length,
               gap_count: relationships.in_graph_only.length,
               tests_to_check_count: relationships.tests_to_check.length,
-              ...(relationships.inferred_to_check?.length ? { inferred_to_check_count: relationships.inferred_to_check.length } : {}),
+              ...(sum.relationships!.inferred_to_check_count !== undefined || relationships.inferred_to_check
+                ? { inferred_to_check_count: relationships.inferred_to_check?.length ?? 0 }
+                : {}),
             },
           }
         : {}),

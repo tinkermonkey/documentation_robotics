@@ -693,6 +693,41 @@ describe("codebase_extract", () => {
     }
   });
 
+  it("says an acceptDeletes item naming a delete held for a stale file is held, not that there was nothing to accept (#2603)", async () => {
+    await indexed();
+    for (const [name, file] of [
+      ["Legacy Importer", "src/legacy/Importer.java"],
+      ["Other Importer", "src/other/Importer.java"],
+    ] as const) {
+      await addToBase({
+        layer: "application",
+        type: "applicationcomponent",
+        name,
+        attributes: { type: "internal" },
+        sourceFile: file,
+        sourceSymbol: "Importer",
+        sourceProvenance: "extracted",
+      });
+    }
+    const h = harness();
+    h.head.value = NEW_HEAD;
+    h.deps.committedChanges = async () => ["src/legacy/Importer.java"];
+    const result = ok(
+      await createCodebaseExtractHandler(h.deps)({
+        rootPath,
+        changeset: "whole",
+        autoIndex: false,
+        acceptDeletes: [{ ids: ["application.applicationcomponent.legacy-importer"] }],
+      })
+    );
+    const item = result.suggested.accepted.deletes.items[0];
+    expect(item.matched).toBe(0);
+    expect(item.message).toContain("held, not checked");
+    expect(item.message).toContain("application.applicationcomponent.legacy-importer");
+    expect(item.message).toContain("staleIndex.refresh");
+    expect(item.message).not.toContain("nothing to accept");
+  });
+
   it("refuses an index stale as a whole, or missing, naming the codebase_index call (#2603)", async () => {
     const h = harness();
     const missing = fail(await createCodebaseExtractHandler(h.deps)({ rootPath, preview: true }));

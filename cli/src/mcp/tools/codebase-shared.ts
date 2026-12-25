@@ -624,7 +624,21 @@ export async function judgeIndex(
   committedSince = committedSince.filter((file) => !ignoredCommitted.has(file));
   const ignoredChanges = new Set(ignoredCommitted);
   const ignoredNote = () => (ignoredChanges.size ? { ignoredChanges: [...ignoredChanges].sort() } : {});
+  // Uncommitted edits the index hasn't seen. A stale index answers per file (#2597, #2603), so the files
+  // edited since it was taken are read here too, whichever way it is stale: a caller that holds the stale
+  // files out must hold these out as well, never compare them against the graph as it was.
+  const readEdits = async () => {
+    const at = Date.parse(index.indexedAt);
+    let edited = Number.isNaN(at) ? [] : [...(await probe.editedSince(at))].sort();
+    let dirty = probe.dirtyFiles ? (await probe.dirtyFiles()).filter((f) => !edited.includes(f)) : [];
+    const ignoredNow = await ignore([...edited, ...dirty]);
+    for (const file of ignoredNow) ignoredChanges.add(file);
+    edited = edited.filter((file) => !ignoredNow.has(file) && !committedSince.includes(file));
+    dirty = dirty.filter((file) => !ignoredNow.has(file));
+    return { edited, dirty };
+  };
   if (committedSince.length > 0) {
+    const { edited } = await readEdits();
     const n = committedSince.length;
     return {
       state: "stale",
@@ -632,7 +646,7 @@ export async function judgeIndex(
         `${n} source file${n === 1 ? "" : "s"} changed in commits since it was taken at ` +
         `${short(index.indexedCommit)} (the code is now at ${short(head)}): ${listed(committedSince)}`,
       committedSince,
-      editedSince: [],
+      editedSince: edited,
       ...ignoredNote(),
     };
   }
@@ -640,6 +654,7 @@ export async function judgeIndex(
   for (const file of ignoredRead) ignoredChanges.add(file);
   const changedSinceRead = readThen.changed.filter((file) => !ignoredRead.has(file));
   if (changedSinceRead.length > 0) {
+    const { edited } = await readEdits();
     const n = changedSinceRead.length;
     return {
       state: "stale",
@@ -647,7 +662,7 @@ export async function judgeIndex(
         `${n} source file${n === 1 ? "" : "s"} the index read with uncommitted changes ${n === 1 ? "has" : "have"} none now, ` +
         `and ${n === 1 ? "its" : "their"} content is no longer what it read (reverted, or committed differently): ${listed(changedSinceRead)}`,
       committedSince,
-      editedSince: [],
+      editedSince: edited,
       changedSinceRead,
       ...ignoredNote(),
     };
@@ -657,13 +672,7 @@ export async function judgeIndex(
     if (ignoredChanges.size) moved += ` (.cbmignore leaves out the ones that changed: ${listed([...ignoredChanges].sort())})`;
     if (readAsCommitted.size) moved += "; the index read the committed changes before they were committed";
   }
-  const at = Date.parse(index.indexedAt);
-  let editedSince = Number.isNaN(at) ? [] : [...(await probe.editedSince(at))].sort();
-  let dirty = probe.dirtyFiles ? (await probe.dirtyFiles()).filter((f) => !editedSince.includes(f)) : [];
-  const ignoredNow = await ignore([...editedSince, ...dirty]);
-  for (const file of ignoredNow) ignoredChanges.add(file);
-  editedSince = editedSince.filter((file) => !ignoredNow.has(file));
-  dirty = dirty.filter((file) => !ignoredNow.has(file));
+  const { edited: editedSince, dirty } = await readEdits();
   const uncommittedRead = dirty.length ? { uncommittedRead: dirty } : {};
   if (editedSince.length > 0) {
     const n = editedSince.length;

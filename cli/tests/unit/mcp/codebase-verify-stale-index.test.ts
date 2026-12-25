@@ -210,4 +210,21 @@ describe("holdStaleFiles", () => {
     expect(out.summary.relationships).toMatchObject({ matched_count: 0, tests_to_check_count: 0 });
     expect(rows.find((r) => r.layer === "testing")).toMatchObject({ elements: 1, relationships: 2 });
   });
+
+  it("zeroes the inferred-to-check count when every inferred link is held", () => {
+    const report = analyzerReport();
+    const testing = report.layers![1];
+    testing.relationships = {
+      matched: [],
+      in_graph_only: [],
+      tests_to_check: [],
+      inferred_to_check: [{ source: "testing.testcasesketch.held", predicate: "tests", target: "application.applicationfunction.f", reason: "name only" }],
+    } as any;
+    testing.inferred_to_check_note = "check them";
+    testing.summary.relationships = { matched_count: 0, gap_count: 0, drift_count: 0, tests_to_check_count: 0, inferred_to_check_count: 1 };
+    const out = holdStaleFiles(report, new Set([TEST_B])).report.layers![1];
+    expect(out.relationships.inferred_to_check).toEqual([]);
+    expect(out.inferred_to_check_note).toBeUndefined();
+    expect(out.summary.relationships.inferred_to_check_count).toBe(0);
+  });
 });

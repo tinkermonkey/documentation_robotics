@@ -1212,13 +1212,23 @@ const ID_ONLY_WHY: Record<NonNullable<ReturnType<typeof idOnlyReason>>, string> 
 export function acceptDeletesReport(
   items: readonly AcceptDeleteItem[],
   acceptance: ReturnType<typeof acceptedDeletes>,
-  run: { staged: number; listed: number; rerun: string; shown: number }
+  run: { staged: number; listed: number; rerun: string; shown: number; staleHeld?: readonly { id: string; file: string }[] }
 ): Record<string, unknown> {
   const held = acceptance.heldBack;
   // The call names the ones listed here, so it is complete as written; list: "candidateDeletes" reads the rest.
   const heldIds = held.slice(0, run.shown).map((d) => d.id);
   const takeCall = `call codebase_extract with ${run.rerun ? `${run.rerun}, ` : ""}acceptDeletes: [{ids: ${JSON.stringify(heldIds)}}]`;
   const unmatchedMessage = (i: number): string => {
+    // A suggested delete held out because its file changed since the index was taken (#2603): said so, never "nothing to accept".
+    const item = items[i];
+    const itemFiles = new Set(item.files === undefined ? [] : Array.isArray(item.files) ? item.files : [item.files]);
+    const heldForStale = (run.staleHeld ?? []).filter((d) => item.all || item.ids?.includes(d.id) || itemFiles.has(d.file));
+    if (heldForStale.length) {
+      return (
+        `${heldForStale.length} delete(s) this item names are held, not checked: their files changed since the index was taken, so the index can't say whether the code is gone ` +
+        `(${heldForStale.slice(0, 3).map((d) => d.id).join(", ")}${heldForStale.length > 3 ? ", ..." : ""}). Run staleIndex.refresh, then call again with the same acceptDeletes.`
+      );
+    }
     if (run.listed === 0) return "This run suggests no deletes (candidateDeletes is empty), so there was nothing to accept.";
     const heldHere = held.filter((d) => {
       const one = acceptedDeletes([items[i]], [d]);
@@ -7673,6 +7683,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                                     listed: candidateDeletesListed,
                                     rerun: `${runCallArgs({ changeset: changesetRef?.name ?? name, since, layers })}${args.plan ? `, plan: "${args.plan}"` : ""}`,
                                     shown: fit.compact ? COMPACT_ATTENTION : 20,
+                                    staleHeld: heldStale.candidateDeletes,
                                   }),
                                 }
                               : {}),
