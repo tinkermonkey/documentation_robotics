@@ -24159,6 +24159,36 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.hold-stale-files
+  target: data-model.objectschema.held-for-stale-index
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.hold-stale-files
+  target: motivation.requirement.index-state-is-read-as-it-is
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.hold-stale-in-plan
+  target: data-model.objectschema.held-for-stale-index-plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.hold-stale-in-plan
+  target: data-model.objectschema.sketch-to-check
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.hold-stale-in-plan
+  target: motivation.requirement.index-state-is-read-as-it-is
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.host-of
   target: data-model.objectschema.decision-model
   predicate: accesses
@@ -42840,6 +42870,17 @@
   target: application.applicationservice.create-codebase-query-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.stale-index-section
+  target: application.applicationfunction.stale-index-note
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.stale-index-section
+  target: motivation.requirement.index-state-is-read-as-it-is
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.stale-items-of
   target: application.applicationservice.changeset-verify-handler

@@ -1,0 +1,17 @@
+id: changeset-1798193492071-cmb2ohtor
+name: stale-index-extract-verify
+description: |-
+  codebase_verify and codebase_extract answer on an index stale in only some source files (#2603), as changeset_verify and codebase_query already do (#2602); codebase_extract lists the test sketches it skips because their file still quotes the title (#2600).
+
+  **In scope:** the held-out stale items (kind `staleIndex`) with the exact `codebase_index` call; a `sketchesToCheck` list on the extract answer.
+
+  **Done when:** a partly stale index answers with a `staleIndex` block; a missing or wholly stale index still refuses with the call to run; sketches the extract can't judge are listed, not skipped.
+
+  **My review (brief + impact, 2026-12-25):** all six added elements trace to the requirement "Index state is read as it is"; the impact reaches only that requirement and `staleIndexNote`. The brief's gaps are peer-pattern suggestions (a `depends-on` between functions, a test sketch per function): the tests live in `codebase-verify-stale-index.test.ts`, `codebase-extract.test.ts` and `js-test-cases.test.ts`, which the extract at PR time records. Nothing is hidden or staged for the agent: held items are listed as not checked, in line with the founding rule.
+created: 2026-12-25T10:11:32.242Z
+modified: 2026-12-25T10:23:43.698Z
+status: committed
+baseSnapshot: v2:sha256:a7383aa03a93de345b2ba3dd554dedfafce2c03b9d7da72ceddbe8f21b8d0f56
+origin:
+  kind: plan
+purpose: plan

@@ -19948,6 +19948,24 @@ testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-258
     created_at: 2026-12-24T13:17:43.299Z
     updated_at: 2026-12-24T13:17:43.299Z
     version: 1
+testing.testcasesketch.codebase-extract-answers-on-an-index-stale-in-only-some-files-candidate-deletes-in-them-are-held-c7cfac68:
+  id: b2844a47-d021-48ee-b8f6-8931aae7728c
+  path: testing.testcasesketch.codebase-extract-answers-on-an-index-stale-in-only-some-files-candidate-deletes-in-them-are-held-c7cfac68
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract > answers on an index stale in only some files: candidate deletes in them are held out as not checked, with the call that re-indexes (#2603)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract > answers on an index stale in only some files: candidate deletes in them are held out as not checked, with the call that re-indexes (#2603)"
+  metadata:
+    created_at: 2026-12-25T10:23:08.081Z
+    updated_at: 2026-12-25T10:23:08.081Z
+    version: 1
 testing.testcasesketch.codebase-extract-bootstraps-an-empty-model-into-a-new-changeset-never-the-base-model:
   id: 0ef68a25-7d7d-4d53-a578-2eb08b878f59
   path: testing.testcasesketch.codebase-extract-bootstraps-an-empty-model-into-a-new-changeset-never-the-base-model
@@ -21514,6 +21532,24 @@ testing.testcasesketch.codebase-extract-list-pages-fit-one-answer-1671-holds-as-
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.codebase-extract-lists-a-test-sketch-whose-title-the-file-still-quotes-but-no-read-test-has-instead-1393c7bf:
+  id: fa2b90c2-bc5d-4507-82ec-014a5631d002
+  path: testing.testcasesketch.codebase-extract-lists-a-test-sketch-whose-title-the-file-still-quotes-but-no-read-test-has-instead-1393c7bf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract > lists a test sketch whose title the file still quotes but no read test has, instead of skipping it silently (#2600)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: codebase_extract > lists a test sketch whose title the file still quotes but no read test has, instead of skipping it silently (#2600)
+  metadata:
+    created_at: 2026-12-25T10:23:08.081Z
+    updated_at: 2026-12-25T10:23:08.081Z
+    version: 1
 testing.testcasesketch.codebase-extract-lists-an-element-whose-symbol-the-file-no-longer-has-but-not-one-whose-name-is-b431949c:
   id: 81c96c1c-03c4-47fd-b2be-86090102b033
   path: testing.testcasesketch.codebase-extract-lists-an-element-whose-symbol-the-file-no-longer-has-but-not-one-whose-name-is-b431949c
@@ -21927,6 +21963,24 @@ testing.testcasesketch.codebase-extract-records-the-merge-base-of-a-since-run-so
   metadata:
     created_at: 2026-12-14T23:37:47.727Z
     updated_at: 2026-12-14T23:37:47.727Z
+    version: 1
+testing.testcasesketch.codebase-extract-refuses-an-index-stale-as-a-whole-or-missing-naming-the-codebase-index-call-2603:
+  id: e872d45f-44b8-4429-8bc3-57edfbe27834
+  path: testing.testcasesketch.codebase-extract-refuses-an-index-stale-as-a-whole-or-missing-naming-the-codebase-index-call-2603
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract > refuses an index stale as a whole, or missing, naming the codebase_index call (#2603)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: codebase_extract > refuses an index stale as a whole, or missing, naming the codebase_index call (#2603)
+  metadata:
+    created_at: 2026-12-25T10:23:08.081Z
+    updated_at: 2026-12-25T10:23:08.081Z
     version: 1
 testing.testcasesketch.codebase-extract-reject-keep-and-the-files-path-pr-1453-review-a-files-reject-leaves-out-the-cards-250b9934:
   id: 1969a402-b7a0-4f87-b785-58f410cab515
@@ -26608,6 +26662,60 @@ testing.testcasesketch.codebase-verify-lists-layers-it-cant-verify:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-answers-holds-the-entries-in-stale-files-out-154de5d5:
+  id: 872a41d0-379a-4e8e-99ab-8c3acfd872cb
+  path: testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-answers-holds-the-entries-in-stale-files-out-154de5d5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify on an index stale in some files (#2603) > answers, holds the entries in stale files out of the comparison, and lists the model's elements in them as not checked
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-stale-index.test.ts
+        symbol: codebase_verify on an index stale in some files (#2603) > answers, holds the entries in stale files out of the comparison, and lists the model's elements in them as not checked
+  metadata:
+    created_at: 2026-12-25T10:23:08.081Z
+    updated_at: 2026-12-25T10:23:08.081Z
+    version: 1
+testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-compares-everything-as-before-when-no-file-is-9127579f:
+  id: f9bf8071-7d4a-452a-8ca0-40427709fda3
+  path: testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-compares-everything-as-before-when-no-file-is-9127579f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_verify on an index stale in some files (#2603) > compares everything as before when no file is stale: no staleIndex block, drift still reported"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-stale-index.test.ts
+        symbol: "codebase_verify on an index stale in some files (#2603) > compares everything as before when no file is stale: no staleIndex block, drift still reported"
+  metadata:
+    created_at: 2026-12-25T10:23:08.081Z
+    updated_at: 2026-12-25T10:23:08.081Z
+    version: 1
+testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-still-refuses-an-index-stale-as-a-whole-no-git-2b8aec11:
+  id: b097b4da-03d7-495f-8832-77758afb5815
+  path: testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-still-refuses-an-index-stale-as-a-whole-no-git-2b8aec11
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify on an index stale in some files (#2603) > still refuses an index stale as a whole (no git HEAD), naming the call that re-indexes
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-stale-index.test.ts
+        symbol: codebase_verify on an index stale in some files (#2603) > still refuses an index stale as a whole (no git HEAD), naming the call that re-indexes
+  metadata:
+    created_at: 2026-12-25T10:23:08.082Z
+    updated_at: 2026-12-25T10:23:08.082Z
+    version: 1
 testing.testcasesketch.codebase-verify-pages-a-long-list-of-routes-true-totals-the-call-for-the-rest-and-every-route-aaa65e63:
   id: 4a82b122-6291-4bd2-94c5-36b27ada2283
   path: testing.testcasesketch.codebase-verify-pages-a-long-list-of-routes-true-totals-the-call-for-the-rest-and-every-route-aaa65e63
@@ -27057,6 +27165,24 @@ testing.testcasesketch.codebase-verify-sizes-the-default-page-to-the-size-target
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.codebase-verify-with-no-index-2603-refuses-and-names-the-call-that-makes-the-index:
+  id: f9b191bb-9cb2-4adc-a10f-1c45e45e605f
+  path: testing.testcasesketch.codebase-verify-with-no-index-2603-refuses-and-names-the-call-that-makes-the-index
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify with no index (#2603) > refuses, and names the call that makes the index
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-stale-index.test.ts
+        symbol: codebase_verify with no index (#2603) > refuses, and names the call that makes the index
+  metadata:
+    created_at: 2026-12-25T10:23:08.082Z
+    updated_at: 2026-12-25T10:23:08.082Z
     version: 1
 testing.testcasesketch.codebase-verify-wording-d6-leaves-out-the-no-routes-note-when-the-code-has-routes:
   id: 9b43e86d-9628-4121-9a77-b4164fe58c73
@@ -45720,6 +45846,42 @@ testing.testcasesketch.helpers-reads-a-branchs-changes-since-its-merge-base-with
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.hold-stale-files-changes-nothing-when-no-file-is-stale-and-does-not-change-its-input:
+  id: 5074632a-41cf-4214-9f65-179db2c728e8
+  path: testing.testcasesketch.hold-stale-files-changes-nothing-when-no-file-is-stale-and-does-not-change-its-input
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: holdStaleFiles > changes nothing when no file is stale, and does not change its input
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-stale-index.test.ts
+        symbol: holdStaleFiles > changes nothing when no file is stale, and does not change its input
+  metadata:
+    created_at: 2026-12-25T10:23:08.082Z
+    updated_at: 2026-12-25T10:23:08.082Z
+    version: 1
+testing.testcasesketch.hold-stale-files-holds-a-tests-link-whose-test-case-is-held-and-drops-the-note-for-a-list-it-empties:
+  id: 60adff85-1e5e-4017-957d-f1940529b36b
+  path: testing.testcasesketch.hold-stale-files-holds-a-tests-link-whose-test-case-is-held-and-drops-the-note-for-a-list-it-empties
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: holdStaleFiles > holds a tests link whose test case is held, and drops the note for a list it empties
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-stale-index.test.ts
+        symbol: holdStaleFiles > holds a tests link whose test case is held, and drops the note for a list it empties
+  metadata:
+    created_at: 2026-12-25T10:23:08.082Z
+    updated_at: 2026-12-25T10:23:08.082Z
     version: 1
 testing.testcasesketch.id-rules-against-this-repositorys-model-adding-any-elements-name-again-finds-that-element-whatever-1a089413:
   id: af3433e6-5823-4a57-8591-7e64656eec18

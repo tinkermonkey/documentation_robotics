@@ -17577,6 +17577,40 @@ application.applicationfunction.hint-of:
     created_at: 2026-11-20T15:08:20.627Z
     updated_at: 2026-11-20T15:08:20.627Z
     version: 1
+application.applicationfunction.hold-stale-files:
+  id: c1a50d3d-0dee-473a-8b27-31f72700a271
+  path: application.applicationfunction.hold-stale-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: holdStaleFiles
+  description: "codebase_verify on an index stale in only some files (#2603): takes every entry in a stale file out of the analyzer's report, lists the model's elements among them as not checked (kind staleIndex), and works the layers' statuses and counts out again over the rest. Pure; nothing is decided."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/verify-stale.ts
+        symbol: holdStaleFiles
+  metadata:
+    created_at: 2026-12-25T10:11:54.857Z
+    updated_at: 2026-12-25T10:11:54.857Z
+    version: 1
+application.applicationfunction.hold-stale-in-plan:
+  id: e4b2dd16-8911-4de7-b290-e49b1a62d487
+  path: application.applicationfunction.hold-stale-in-plan
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: holdStaleInPlan
+  description: "codebase_extract on an index stale in only some files (#2603): holds the candidate deletes and sketches to check in a stale file out of the plan, as not checked, and counts the cards that stay from the index as it was. Nothing is staged or deleted."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extract-stale.ts
+        symbol: holdStaleInPlan
+  metadata:
+    created_at: 2026-12-25T10:11:54.857Z
+    updated_at: 2026-12-25T10:11:54.857Z
+    version: 1
 application.applicationfunction.holds-for-warming:
   id: d4973982-a5b7-4fce-aeaf-7e4744c551d9
   path: application.applicationfunction.holds-for-warming
@@ -37459,6 +37493,23 @@ application.applicationfunction.stale-index-note:
   metadata:
     created_at: 2026-12-25T01:56:27.120Z
     updated_at: 2026-12-25T01:56:27.120Z
+    version: 1
+application.applicationfunction.stale-index-section:
+  id: db525d3f-13c2-45a9-8281-ae31c53d1c7d
+  path: application.applicationfunction.stale-index-section
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: staleIndexSection
+  description: "The staleIndex block of an answer given on an index stale in only some source files (#2597, #2603): how many files, the first few, what the answer held out (the tool's own counts), the exact codebase_index call that refreshes, and what to do after."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-shared.ts
+        symbol: staleIndexSection
+  metadata:
+    created_at: 2026-12-25T10:11:54.857Z
+    updated_at: 2026-12-25T10:11:54.857Z
     version: 1
 application.applicationfunction.stale-items-of:
   id: 9a5de54d-6ad1-4afe-b866-f5d539e6534b
