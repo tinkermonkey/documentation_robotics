@@ -14837,6 +14837,60 @@ testing.testcasesketch.changeset-verify-against-an-extracted-as-built-changeset-
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.changeset-verify-against-the-code-on-an-index-stale-in-some-files-2597-answers-when-a-plan-file-is-8f4d0328:
+  id: 2fae92a3-f9c1-4006-b9a3-a902aca77ae5
+  path: testing.testcasesketch.changeset-verify-against-the-code-on-an-index-stale-in-some-files-2597-answers-when-a-plan-file-is-8f4d0328
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify against the code, on an index stale in some files (#2597) > answers when a plan file is stale: that item is not checked, with the refresh call, and the rest are looked up"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-stale-index.test.ts
+        symbol: "changeset_verify against the code, on an index stale in some files (#2597) > answers when a plan file is stale: that item is not checked, with the refresh call, and the rest are looked up"
+  metadata:
+    created_at: 2026-12-25T02:16:51.606Z
+    updated_at: 2026-12-25T02:16:51.606Z
+    version: 1
+testing.testcasesketch.changeset-verify-against-the-code-on-an-index-stale-in-some-files-2597-answers-when-the-stale-files-b4a51e31:
+  id: 3d5532c7-aeda-405b-88a7-ea6384356f39
+  path: testing.testcasesketch.changeset-verify-against-the-code-on-an-index-stale-in-some-files-2597-answers-when-the-stale-files-b4a51e31
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify against the code, on an index stale in some files (#2597) > answers when the stale files are none of the plan's: it names them and the refresh call, and looks every item up"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-stale-index.test.ts
+        symbol: "changeset_verify against the code, on an index stale in some files (#2597) > answers when the stale files are none of the plan's: it names them and the refresh call, and looks every item up"
+  metadata:
+    created_at: 2026-12-25T02:16:51.606Z
+    updated_at: 2026-12-25T02:16:51.606Z
+    version: 1
+testing.testcasesketch.changeset-verify-against-the-code-on-an-index-stale-in-some-files-2597-still-refuses-an-index-that-c7ac38f3:
+  id: 06cabef3-7540-4023-8a89-27f23678fd14
+  path: testing.testcasesketch.changeset-verify-against-the-code-on-an-index-stale-in-some-files-2597-still-refuses-an-index-that-c7ac38f3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify against the code, on an index stale in some files (#2597) > still refuses an index that is stale as a whole (no git HEAD), naming the call that re-indexes
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-stale-index.test.ts
+        symbol: changeset_verify against the code, on an index stale in some files (#2597) > still refuses an index that is stale as a whole (no git HEAD), naming the call that re-indexes
+  metadata:
+    created_at: 2026-12-25T02:16:51.606Z
+    updated_at: 2026-12-25T02:16:51.606Z
+    version: 1
 testing.testcasesketch.changeset-verify-against-the-code-reads-every-location-the-bases-too-2159-finds-a-links-call-f94de6d6:
   id: 09eb6419-d68e-435a-862e-ca48f1d746aa
   path: testing.testcasesketch.changeset-verify-against-the-code-reads-every-location-the-bases-too-2159-finds-a-links-call-f94de6d6
@@ -15088,6 +15142,24 @@ testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant
   metadata:
     created_at: 2026-12-23T15:31:10.363Z
     updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changeset-verify-against-the-code-with-no-index-2597-refuses-and-names-the-exact-call-that-makes-e3ed864a:
+  id: bd076b6b-4675-417f-b81e-75266adae666
+  path: testing.testcasesketch.changeset-verify-against-the-code-with-no-index-2597-refuses-and-names-the-exact-call-that-makes-e3ed864a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify against the code, with no index (#2597) > refuses, and names the exact call that makes the index
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-stale-index.test.ts
+        symbol: changeset_verify against the code, with no index (#2597) > refuses, and names the exact call that makes the index
+  metadata:
+    created_at: 2026-12-25T02:16:51.606Z
+    updated_at: 2026-12-25T02:16:51.606Z
     version: 1
 testing.testcasesketch.changeset-verify-and-changeset-adopt-source-references-argument-names-1158-accepts-the-older-names-7af98589:
   id: 6596c515-832d-4c59-aa35-c73e8000fe5c
@@ -25869,6 +25941,42 @@ testing.testcasesketch.codebase-query-is-registered:
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.codebase-query-on-an-index-stale-in-some-files-2597-answers-with-a-warning-that-names-the-stale-bd108a33:
+  id: d4adf0bf-8c7d-4146-aada-4a9813761348
+  path: testing.testcasesketch.codebase-query-on-an-index-stale-in-some-files-2597-answers-with-a-warning-that-names-the-stale-bd108a33
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_query on an index stale in some files (#2597) > answers with a warning that names the stale files and the refresh call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-stale-index.test.ts
+        symbol: codebase_query on an index stale in some files (#2597) > answers with a warning that names the stale files and the refresh call
+  metadata:
+    created_at: 2026-12-25T02:16:51.606Z
+    updated_at: 2026-12-25T02:16:51.606Z
+    version: 1
+testing.testcasesketch.codebase-query-on-an-index-stale-in-some-files-2597-still-refuses-an-index-stale-as-a-whole-and-a-72ab047c:
+  id: 8030c337-6038-414b-a45e-905e15282e5b
+  path: testing.testcasesketch.codebase-query-on-an-index-stale-in-some-files-2597-still-refuses-an-index-stale-as-a-whole-and-a-72ab047c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_query on an index stale in some files (#2597) > still refuses an index stale as a whole, and a missing one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-stale-index.test.ts
+        symbol: codebase_query on an index stale in some files (#2597) > still refuses an index stale as a whole, and a missing one
+  metadata:
+    created_at: 2026-12-25T02:16:51.606Z
+    updated_at: 2026-12-25T02:16:51.606Z
     version: 1
 testing.testcasesketch.codebase-query-pages-a-long-result-true-total-next-offset-and-the-pages-together-are-the-whole-list:
   id: 4b589bd4-7eb3-4fb4-a0d3-e210f2ba54c0
@@ -81689,6 +81797,78 @@ testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-210
   metadata:
     created_at: 2026-12-21T18:42:39.419Z
     updated_at: 2026-12-21T18:42:39.419Z
+    version: 1
+testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-leaves-a-stale-file-the-plan-doesnt-name-e903c734:
+  id: 841231ea-46c9-4e6f-9271-1fabd9aac8b1
+  path: testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-leaves-a-stale-file-the-plan-doesnt-name-e903c734
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: verifyAgainstCode with files the index holds stale (#2597) > leaves a stale file the plan doesn't name out of the answer, and only names it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: verifyAgainstCode with files the index holds stale (#2597) > leaves a stale file the plan doesn't name out of the answer, and only names it
+  metadata:
+    created_at: 2026-12-25T02:16:51.605Z
+    updated_at: 2026-12-25T02:16:51.605Z
+    version: 1
+testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-lists-the-plans-items-in-a-stale-file-as-70ebdbc4:
+  id: 2fa5dc89-b89d-4e02-9352-210935670be1
+  path: testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-lists-the-plans-items-in-a-stale-file-as-70ebdbc4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: verifyAgainstCode with files the index holds stale (#2597) > lists the plan's items in a stale file as not checked, with the refresh call, and never reads them as absent or none
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: verifyAgainstCode with files the index holds stale (#2597) > lists the plan's items in a stale file as not checked, with the refresh call, and never reads them as absent or none
+  metadata:
+    created_at: 2026-12-25T02:16:51.605Z
+    updated_at: 2026-12-25T02:16:51.605Z
+    version: 1
+testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-looks-an-element-with-a-location-in-a-64d82ee2:
+  id: be3273c7-02b9-47db-95a6-ff9580c81a4c
+  path: testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-looks-an-element-with-a-location-in-a-64d82ee2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: verifyAgainstCode with files the index holds stale (#2597) > looks an element with a location in a current file up there, and reads a miss as not checked when another location is stale
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: verifyAgainstCode with files the index holds stale (#2597) > looks an element with a location in a current file up there, and reads a miss as not checked when another location is stale
+  metadata:
+    created_at: 2026-12-25T02:16:51.605Z
+    updated_at: 2026-12-25T02:16:51.605Z
+    version: 1
+testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-reads-the-plan-as-before-when-no-file-is-d5d13838:
+  id: 8fbcedd4-1acd-4733-8192-527a04547034
+  path: testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-reads-the-plan-as-before-when-no-file-is-d5d13838
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: verifyAgainstCode with files the index holds stale (#2597) > reads the plan as before when no file is stale
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: verifyAgainstCode with files the index holds stale (#2597) > reads the plan as before when no file is stale
+  metadata:
+    created_at: 2026-12-25T02:16:51.606Z
+    updated_at: 2026-12-25T02:16:51.606Z
     version: 1
 testing.testcasesketch.verify-against-code-with-test-sketches-1684-checks-a-tests-link-against-the-calls-the-case-makes-f3dc02db:
   id: c2309b75-5f42-42fe-a393-5cd26d21b636

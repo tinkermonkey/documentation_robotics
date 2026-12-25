@@ -1,0 +1,2 @@
+- {"sequence":6,"removedAt":27,"change":{"type":"relationship-add","elementId":"application.applicationfunction.verify-against-code::depends-on::application.applicationfunction.stale-index-note","layerName":"application","after":{"source":"application.applicationfunction.verify-against-code","target":"application.applicationfunction.stale-index-note","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-25T01:56:32.593Z"}}
+#

@@ -1,0 +1,10 @@
+id: changeset-1798163777012-wh83zha4w
+name: 2597-verify-code-stale-files
+description: "#2597: changeset_verify against {code: true} answers when files outside the plan are stale in the index; plan items in stale files come back unverifiable with the refresh call; only a missing index (or one that isn't usable as a whole) refuses. codebase_query answers with a stale-files warning too."
+created: 2026-12-25T01:56:17.116Z
+modified: 2026-12-25T02:18:12.416Z
+status: committed
+baseSnapshot: v2:sha256:e72be33bdc3c981f16019ea94c898259b6f68aa370b74acd8bceac4c2a1c4959
+origin:
+  kind: plan
+purpose: plan

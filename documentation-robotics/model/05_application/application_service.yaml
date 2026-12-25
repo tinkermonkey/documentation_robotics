@@ -1065,6 +1065,7 @@ application.applicationservice.create-codebase-query-handler:
   type: applicationservice
   layer_id: application
   name: createCodebaseQueryHandler
+  description: "codebase_query: asks the code graph (a view or a cypher query). An index stale only in some source files still answers, with a warning that names them and the codebase_index call that refreshes (#2597); an index with no code, or stale as a whole, refuses."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1074,8 +1075,8 @@ application.applicationservice.create-codebase-query-handler:
         symbol: createCodebaseQueryHandler
   metadata:
     created_at: 2026-12-03T17:32:01.104Z
-    updated_at: 2026-12-03T17:32:01.104Z
-    version: 1
+    updated_at: 2026-12-25T02:18:04.720Z
+    version: 2
 application.applicationservice.create-codebase-verify-handler:
   id: b426909f-6098-4be9-b953-1094464247c9
   path: application.applicationservice.create-codebase-verify-handler

@@ -1,0 +1,14 @@
+id: changeset-1798164889904-w618pi3ke
+name: 2597-as-built
+description: "As-built record of the #2597 build: changeset_verify against {code: true} answers on an index stale in some files; verifies the plan 2597-verify-code-stale-files."
+created: 2026-12-25T02:14:49.966Z
+modified: 2026-12-25T02:18:12.474Z
+status: recorded
+baseSnapshot: v2:sha256:e72be33bdc3c981f16019ea94c898259b6f68aa370b74acd8bceac4c2a1c4959
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798163777012-wh83zha4w
+scope:
+  since: 628f26847c6dd8b938ffb7c6bc35d979290e564e
+  codeCommit: 8075d83ff6f892246d070846841ab98bf1022aee

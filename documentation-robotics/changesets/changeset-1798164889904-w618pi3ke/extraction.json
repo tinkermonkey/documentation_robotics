@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798164889904-w618pi3ke",
+  "changesetName": "2597-as-built",
+  "gitHead": "8075d83ff6f892246d070846841ab98bf1022aee",
+  "since": "628f26847c6dd8b938ffb7c6bc35d979290e564e",
+  "base": "628f26847c6dd8b938ffb7c6bc35d979290e564e",
+  "layers": null,
+  "writtenAt": "2026-12-25T02:16:14.661Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.stale-index-report",
+      "file": "cli/src/core/code-evidence.ts",
+      "symbol": "StaleIndexReport",
+      "name": "StaleIndexReport",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.stale-items-of",
+      "file": "cli/src/core/code-evidence.ts",
+      "symbol": "staleItemsOf",
+      "name": "staleItemsOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.index-stale-files",
+      "file": "cli/src/mcp/tools/codebase-shared.ts",
+      "symbol": "indexStaleFiles",
+      "name": "indexStaleFiles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.refresh-index-call",
+      "file": "cli/src/mcp/tools/codebase-shared.ts",
+      "symbol": "refreshIndexCall",
+      "name": "refreshIndexCall",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.stale-index-note",
+      "file": "cli/src/mcp/tools/codebase-shared.ts",
+      "symbol": "staleIndexNote",
+      "name": "staleIndexNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-leaves-a-stale-file-the-plan-doesnt-name-e903c734",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "verifyAgainstCode with files the index holds stale (#2597) > leaves a stale file the plan doesn't name out of the answer, and only names it",
+      "name": "verifyAgainstCode with files the index holds stale (#2597) > leaves a stale file the plan doesn't name out of the answer, and only names it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-lists-the-plans-items-in-a-stale-file-as-70ebdbc4",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "verifyAgainstCode with files the index holds stale (#2597) > lists the plan's items in a stale file as not checked, with the refresh call, and never reads them as absent or none",
+      "name": "verifyAgainstCode with files the index holds stale (#2597) > lists the plan's items in a stale file as not checked, with the refresh call, and never reads them as absent or none",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-looks-an-element-with-a-location-in-a-64d82ee2",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "verifyAgainstCode with files the index holds stale (#2597) > looks an element with a location in a current file up there, and reads a miss as not checked when another location is stale",
+      "name": "verifyAgainstCode with files the index holds stale (#2597) > looks an element with a location in a current file up there, and reads a miss as not checked when another location is stale",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-reads-the-plan-as-before-when-no-file-is-d5d13838",
+      "file": "cli/tests/unit/core/changeset-verify.test.ts",
+      "symbol": "verifyAgainstCode with files the index holds stale (#2597) > reads the plan as before when no file is stale",
+      "name": "verifyAgainstCode with files the index holds stale (#2597) > reads the plan as before when no file is stale",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-on-an-index-stale-in-some-files-2597-answers-when-a-plan-file-is-8f4d0328",
+      "file": "cli/tests/unit/mcp/changeset-verify-stale-index.test.ts",
+      "symbol": "changeset_verify against the code, on an index stale in some files (#2597) > answers when a plan file is stale: that item is not checked, with the refresh call, and the rest are looked up",
+      "name": "changeset_verify against the code, on an index stale in some files (#2597) > answers when a plan file is stale: that item is not checked, with the refresh call, and the rest are looked up",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-on-an-index-stale-in-some-files-2597-answers-when-the-stale-files-b4a51e31",
+      "file": "cli/tests/unit/mcp/changeset-verify-stale-index.test.ts",
+      "symbol": "changeset_verify against the code, on an index stale in some files (#2597) > answers when the stale files are none of the plan's: it names them and the refresh call, and looks every item up",
+      "name": "changeset_verify against the code, on an index stale in some files (#2597) > answers when the stale files are none of the plan's: it names them and the refresh call, and looks every item up",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-on-an-index-stale-in-some-files-2597-still-refuses-an-index-that-c7ac38f3",
+      "file": "cli/tests/unit/mcp/changeset-verify-stale-index.test.ts",
+      "symbol": "changeset_verify against the code, on an index stale in some files (#2597) > still refuses an index that is stale as a whole (no git HEAD), naming the call that re-indexes",
+      "name": "changeset_verify against the code, on an index stale in some files (#2597) > still refuses an index that is stale as a whole (no git HEAD), naming the call that re-indexes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-with-no-index-2597-refuses-and-names-the-exact-call-that-makes-e3ed864a",
+      "file": "cli/tests/unit/mcp/changeset-verify-stale-index.test.ts",
+      "symbol": "changeset_verify against the code, with no index (#2597) > refuses, and names the exact call that makes the index",
+      "name": "changeset_verify against the code, with no index (#2597) > refuses, and names the exact call that makes the index",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-query-on-an-index-stale-in-some-files-2597-answers-with-a-warning-that-names-the-stale-bd108a33",
+      "file": "cli/tests/unit/mcp/changeset-verify-stale-index.test.ts",
+      "symbol": "codebase_query on an index stale in some files (#2597) > answers with a warning that names the stale files and the refresh call",
+      "name": "codebase_query on an index stale in some files (#2597) > answers with a warning that names the stale files and the refresh call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-query-on-an-index-stale-in-some-files-2597-still-refuses-an-index-stale-as-a-whole-and-a-72ab047c",
+      "file": "cli/tests/unit/mcp/changeset-verify-stale-index.test.ts",
+      "symbol": "codebase_query on an index stale in some files (#2597) > still refuses an index stale as a whole, and a missing one",
+      "name": "codebase_query on an index stale in some files (#2597) > still refuses an index stale as a whole, and a missing one",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.index-stale-files::accesses::data-model.objectschema.index-judgement",
+    "application.applicationfunction.narrow-code-evidence::depends-on::application.applicationfunction.stale-items-of",
+    "application.applicationfunction.require-fresh-index::depends-on::application.applicationfunction.index-stale-files",
+    "application.applicationfunction.stale-items-of::accesses::data-model.objectschema.code-evidence-report",
+    "application.applicationfunction.verify-against-code::depends-on::application.applicationfunction.stale-items-of",
+    "testing.testcasesketch.codebase-query-on-an-index-stale-in-some-files-2597-answers-with-a-warning-that-names-the-stale-bd108a33::tests::application.applicationservice.create-codebase-query-handler",
+    "testing.testcasesketch.codebase-query-on-an-index-stale-in-some-files-2597-still-refuses-an-index-stale-as-a-whole-and-a-72ab047c::tests::application.applicationservice.create-codebase-query-handler",
+    "testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-leaves-a-stale-file-the-plan-doesnt-name-e903c734::tests::application.applicationfunction.verify-against-code",
+    "testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-lists-the-plans-items-in-a-stale-file-as-70ebdbc4::tests::application.applicationfunction.verify-against-code",
+    "testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-looks-an-element-with-a-location-in-a-64d82ee2::tests::application.applicationfunction.verify-against-code",
+    "testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-reads-the-plan-as-before-when-no-file-is-d5d13838::tests::application.applicationfunction.verify-against-code"
+  ],
+  "suggestedDeletes": []
+}

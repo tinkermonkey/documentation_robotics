@@ -17969,6 +17969,23 @@ application.applicationfunction.index-probe:
     created_at: 2026-11-20T15:06:30.044Z
     updated_at: 2026-11-20T15:06:30.044Z
     version: 1
+application.applicationfunction.index-stale-files:
+  id: 1b19021e-b084-4e7e-9f7f-209545267819
+  path: application.applicationfunction.index-stale-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: indexStaleFiles
+  description: The source files an index does not hold as they are now (changed in commits since it was taken, read uncommitted and since changed, or edited uncommitted since), for a tool that answers by file to leave those files out and name them (#2597).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-shared.ts
+        symbol: indexStaleFiles
+  metadata:
+    created_at: 2026-12-25T01:56:27.119Z
+    updated_at: 2026-12-25T01:56:27.119Z
+    version: 1
 application.applicationfunction.index-untrusted:
   id: 1880045b-12a9-4545-821e-3547555731cc
   path: application.applicationfunction.index-untrusted
@@ -29633,6 +29650,23 @@ application.applicationfunction.reference-validator-validate-model:
     created_at: 2026-11-20T15:04:09.766Z
     updated_at: 2026-11-20T15:04:09.766Z
     version: 1
+application.applicationfunction.refresh-index-call:
+  id: 0591e73f-824c-4fe7-9da9-8ec944f99196
+  path: application.applicationfunction.refresh-index-call
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: refreshIndexCall
+  description: "The call that brings a stale index up to date: codebase_index re-indexes a stale index without force."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-shared.ts
+        symbol: refreshIndexCall
+  metadata:
+    created_at: 2026-12-25T02:16:51.605Z
+    updated_at: 2026-12-25T02:16:51.605Z
+    version: 1
 application.applicationfunction.refusal:
   id: 2afa293a-ff72-41cc-a55d-750d0bbefb22
   path: application.applicationfunction.refusal
@@ -31198,7 +31232,7 @@ application.applicationfunction.require-fresh-index:
   type: applicationfunction
   layer_id: application
   name: requireFreshIndex
-  description: The analyzer and its index, when the index is usable
+  description: "The analyzer and its index, when the index is usable: not stale by the rule (judgeIndex), with no index run in flight. Otherwise a CLIError that points at codebase_index. With perFile, an index stale only in named source files is usable: the stale files come back for the caller to leave out and say (#2597); an index stale as a whole (no HEAD, no code, another analyzer) still refuses."
   source_reference:
     provenance: extracted
     locations:
@@ -31206,8 +31240,8 @@ application.applicationfunction.require-fresh-index:
         symbol: requireFreshIndex
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-11-20T15:06:30.044Z
-    version: 1
+    updated_at: 2026-12-25T02:18:04.720Z
+    version: 2
 application.applicationfunction.required-attributes-for:
   id: cb02dcd3-f6fa-47f9-acc0-c32add977939
   path: application.applicationfunction.required-attributes-for
@@ -37324,6 +37358,40 @@ application.applicationfunction.stale-cross-repo-targets:
     created_at: 2026-11-20T15:04:09.981Z
     updated_at: 2026-11-20T15:04:09.981Z
     version: 1
+application.applicationfunction.stale-index-note:
+  id: 1c53c2d2-4313-42ca-ba04-781f4d260e12
+  path: application.applicationfunction.stale-index-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: staleIndexNote
+  description: Says what a stale index leaves unconfirmed (the stale files, those the question touches apart from the rest) and the exact codebase_index call that refreshes it.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-shared.ts
+        symbol: staleIndexNote
+  metadata:
+    created_at: 2026-12-25T01:56:27.120Z
+    updated_at: 2026-12-25T01:56:27.120Z
+    version: 1
+application.applicationfunction.stale-items-of:
+  id: 9a5de54d-6ad1-4afe-b866-f5d539e6534b
+  path: application.applicationfunction.stale-items-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: staleItemsOf
+  description: The items not checked for a stale index, with the call that refreshes it, for the interpret block; undefined when there are none.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-evidence.ts
+        symbol: staleItemsOf
+  metadata:
+    created_at: 2026-12-25T02:16:51.605Z
+    updated_at: 2026-12-25T02:16:51.605Z
+    version: 1
 application.applicationfunction.stale-kept-notice:
   id: 2936318b-aead-4595-9873-63f287bba373
   path: application.applicationfunction.stale-kept-notice
@@ -40515,7 +40583,7 @@ application.applicationfunction.verify-against-code:
   type: applicationfunction
   layer_id: application
   name: verifyAgainstCode
-  description: "Reads a plan against the code graph (changeset_verify against: {code: true}): looks up each planned element's symbol in its file, then by name elsewhere, and each link's call path. A test sketch is looked up by its test file and title among the test cases read from the file, and a link with a sketch at an end is not checked. An element with a source file but no symbol, or a symbol in a file the graph holds no code for (YAML, workflow files), is listed per file in toRead as not checked, with the instruction to read it element by element; one with no file is in noSourceFile. That is never drift or missing (#1965)."
+  description: "Reads a plan against the code graph (changeset_verify against: {code: true}): looks up each planned element's symbol in its file, then by name elsewhere, and each link as a call path. An element or link with a symbol in a file the index holds stale (staleFiles) is not looked up and is listed not checked with kind staleIndex (#2597): a stale index is what the tool can't confirm, never missing."
   source_reference:
     provenance: extracted
     locations:
@@ -40523,8 +40591,8 @@ application.applicationfunction.verify-against-code:
         symbol: verifyAgainstCode
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-01T21:03:01.111Z
-    version: 1
+    updated_at: 2026-12-25T02:18:04.720Z
+    version: 2
 application.applicationfunction.verify-backup-integrity:
   id: c0109f7e-895e-47ff-a8f9-6ce6361f8ef7
   path: application.applicationfunction.verify-backup-integrity
