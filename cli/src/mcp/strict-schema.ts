@@ -438,6 +438,7 @@ export function argumentRefusal(toolName: string, shape: ZodRawShape, issues: re
     if (said) {
       if (missing && where) sentences.push(`${toolName} needs '${where}'.`);
       else if (missing) sentences.push(`${toolName} was called without its arguments.`);
+      else if (where && describe && issue.code === "invalid_union" && message === "Invalid input") sentences.push(`${toolName}: '${where}' can't take that value. It takes ${describeShape(describe)}.`);
       else if (!where) sentences.push(message.startsWith(toolName) ? `${message}.` : `${toolName}: ${message}.`);
       // A schema's own message that names the argument already says where it was.
       else sentences.push(namesArgument(message, last, toolName) ? `${message}.` : `${toolName}: '${where}': ${message}.`);
@@ -458,7 +459,9 @@ function expandedIssues(issues: readonly z.core.$ZodIssue[], prefix: readonly Pr
     const path = [...prefix, ...issue.path];
     if (issue.code !== "invalid_union" || issue.message !== "Invalid input" || !issue.errors?.length) return [{ ...issue, path } as z.core.$ZodIssue];
     const closest = issue.errors.reduce((best, errors) => ((errors[0]?.path.length ?? 0) > (best[0]?.path.length ?? 0) ? errors : best));
-    return closest.length > 0 ? expandedIssues(closest, path) : [{ ...issue, path } as z.core.$ZodIssue];
+    // A form that failed inside the value is the one the caller meant; when every form failed on the value itself (a path
+    // sent where a list or a flag goes), no form is closer than another and the union is said as it is.
+    return (closest[0]?.path.length ?? 0) > 0 ? expandedIssues(closest, path) : [{ ...issue, path } as z.core.$ZodIssue];
   });
 }
 

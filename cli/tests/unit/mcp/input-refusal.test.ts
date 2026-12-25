@@ -35,6 +35,16 @@ async function refusal(name: string, args?: Record<string, unknown>) {
 }
 
 describe("a refused call is the shared error shape (#2590)", () => {
+  it("a union argument sent the wrong kind of value says what it takes, not one form's refusal", async () => {
+    const body = await refusal("codebase_index", { crossRepo: "/other/repo" });
+    expect(body.error).toContain("'crossRepo' can't take that value");
+    expect(body.error).not.toContain("expected false");
+    expect(body.error).toContain("list");
+    const merge = await refusal("changeset_merge", { acceptPairings: 12345 });
+    expect(merge.error).not.toContain("expected true.");
+    expect(merge.error).toContain("'acceptPairings' can't take that value");
+  });
+
   it("an argument the tool doesn't take names it, the nearest match and what the tool takes", async () => {
     const body = await refusal("changeset_create", { name: "a", intnt: "x" });
     expect(body.category).toBe("user");
