@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798164197293-698v890qw",
+  "changesetName": "extract-628f268..7f8ac43",
+  "gitHead": "7f8ac436bcca5d7eefccd52d13a4de6b0aafa366",
+  "since": "main",
+  "base": "628f26847c6dd8b938ffb7c6bc35d979290e564e",
+  "layers": null,
+  "writtenAt": "2026-12-25T02:05:24.186Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.parse-js-test-calls-a-call-as-the-callback-needs-a-written-title-test-skipcond-reason-is-no-test",
+      "file": "cli/tests/unit/analyzers/js-test-cases.test.ts",
+      "symbol": "parseJsTestCalls > a call as the callback needs a written title: test.skip(cond, reason()) is no test",
+      "name": "parseJsTestCalls > a call as the callback needs a written title: test.skip(cond, reason()) is no test",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.parse-js-test-calls-reads-a-test-whose-callback-is-a-call-a-literal-wrapasync-wrapnamed-fn-and-a-35b38798",
+      "file": "cli/tests/unit/analyzers/js-test-cases.test.ts",
+      "symbol": "parseJsTestCalls > reads a test whose callback is a call: a literal, wrap(async () => ...), wrap(namedFn) and a nested describe",
+      "name": "parseJsTestCalls > reads a test whose callback is a call: a literal, wrap(async () => ...), wrap(namedFn) and a nested describe",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-sketch-whose-title-the-file-still-quotes-that-no-read-fdbe6e89",
+      "file": "cli/tests/unit/analyzers/js-test-cases.test.ts",
+      "symbol": "test cases through extraction and the plan > a sketch whose title the file still quotes, that no read test names, is not called missing (#2592)",
+      "name": "test cases through extraction and the plan > a sketch whose title the file still quotes, that no read test names, is not called missing (#2592)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-test-whose-callback-is-a-call-is-a-case-and-its-sketch-dd24399f",
+      "file": "cli/tests/unit/analyzers/js-test-cases.test.ts",
+      "symbol": "test cases through extraction and the plan > a test whose callback is a call is a case, and its sketch is not a candidate delete (#2592)",
+      "name": "test cases through extraction and the plan > a test whose callback is a call is a case, and its sketch is not a candidate delete (#2592)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.title-still-quoted",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "titleStillQuoted",
+      "name": "titleStillQuoted",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
