@@ -10925,6 +10925,44 @@ data-model.objectschema.held-element:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+data-model.objectschema.held-for-stale-index:
+  id: 5ad0fa1a-7b30-4199-9b41-c6fc37fabc4c
+  path: data-model.objectschema.held-for-stale-index
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: HeldForStaleIndex
+  description: "What codebase_verify leaves out of one layer's lists because their files are stale: model elements listed as not checked, entries in the code only, and held tests links."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/verify-stale.ts
+        symbol: HeldForStaleIndex
+  metadata:
+    created_at: 2026-12-25T10:11:54.857Z
+    updated_at: 2026-12-25T10:11:54.857Z
+    version: 1
+data-model.objectschema.held-for-stale-index-plan:
+  id: c530e10b-e31b-4710-93c1-bbdbfb3feb04
+  path: data-model.objectschema.held-for-stale-index-plan
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: HeldForStaleIndexPlan
+  description: "What codebase_extract holds out of its plan, or flags, because files are stale: candidate deletes, sketches to check, and cards kept from the index as it was."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extract-stale.ts
+        symbol: HeldForStaleIndexPlan
+  metadata:
+    created_at: 2026-12-25T10:11:54.857Z
+    updated_at: 2026-12-25T10:11:54.857Z
+    version: 1
 data-model.objectschema.held-out-corpus:
   id: c1d38e8b-713b-4f38-bf5a-285ff8092fe5
   path: data-model.objectschema.held-out-corpus
@@ -20450,6 +20488,25 @@ data-model.objectschema.sketch-ref:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.sketch-to-check:
+  id: dd9ac274-a1e9-4277-988e-c382b6471a8d
+  path: data-model.objectschema.sketch-to-check
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SketchToCheck
+  description: "A test case sketch codebase_extract did not judge because its file still quotes the title though no test the reader found has it (#2600): listed for the agent to check in the file, never a candidate delete."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: SketchToCheck
+  metadata:
+    created_at: 2026-12-25T10:11:54.857Z
+    updated_at: 2026-12-25T10:11:54.857Z
     version: 1
 data-model.objectschema.skipped:
   id: b052d6c1-cbd5-4bca-b6db-ccfb11e3a543

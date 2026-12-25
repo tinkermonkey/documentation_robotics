@@ -57,9 +57,12 @@ import {
   analyzerNotFoundError,
   canonicalRoots,
   defaultCodebaseToolDeps,
+  refreshIndexCall,
   requireFreshIndex,
+  staleIndexSection,
   type CodebaseToolDeps,
 } from "./codebase-shared.js";
+import { holdStaleFiles } from "../../analyzers/verify-stale.js";
 
 /**
  * Entries returned per list by default. A page size and a size target (four layers of findings in
@@ -589,9 +592,13 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
         });
       }
 
-      const { analyzer, index } = await requireFreshIndex(projectRoot, codebaseRoot, deps, "codebase_verify", {
+      // An index stale only in some source files still answers (#2603): what the graph holds of those files is left out of the comparison and listed as not checked.
+      const { analyzer, index, staleFiles } = await requireFreshIndex(projectRoot, codebaseRoot, deps, "codebase_verify", {
         uncommittedEdits: true,
+        perFile: true,
       });
+      const refresh = refreshIndexCall(args.rootPath);
+      const heldFiles = index.state === "stale" ? staleFiles : [];
 
       const backend = await deps.getAnalyzer(analyzer);
       if (!backend) throw analyzerNotFoundError(analyzer);
@@ -600,10 +607,17 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
       const changes = args.since ? await (deps.codeChanges ?? codeChangesSince)(codebaseRoot, args.since) : undefined;
       const staleBase = changes ? sinceWarning(changes) : undefined;
 
-      const report = await backend.verify(projectRoot, {
+      const verified = await backend.verify(projectRoot, {
         layers: verifiable,
         changesetAware: true,
         codebaseRoot,
+      });
+      const { report, held: staleHeld } = holdStaleFiles(verified, new Set(heldFiles));
+      const staleIndex = staleIndexSection(heldFiles, {
+        refresh,
+        again: "call codebase_verify again",
+        held: staleHeld,
+        unnamed: "What each layer held out of its lists because of them is counted under held, and the model's elements among it are listed as not checked: nothing in those files is counted as missing or as drift. ",
       });
       // The layers the analyzer couldn't check (its check failed) and the ones no check exists for.
       const notVerifiedAll = [...(report.layers_not_verified ?? []), ...notVerified];
@@ -739,6 +753,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
           ...(apiDelete ? { model_delete: apiDelete } : {}),
           ...(apiReject ? { reject_call: apiReject } : {}),
           ...(hints.length > 0 ? { hints } : {}),
+          ...(staleIndex ? { staleIndex } : {}),
           ...(scope.active ? verifyScopeBlocks(
                 scope,
                 `codebase_verify ${JSON.stringify({
@@ -761,7 +776,11 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
           ...(notVerifiedAll.length > 0 ? { layers_not_verified: notVerifiedAll } : {}),
           scope: VERIFY_SCOPE,
           // Counted over every list, not this page: the totals the layers' own statuses hold.
-          interpret: codebaseVerifyInterpret({ layers, buckets: report.buckets }),
+          interpret: codebaseVerifyInterpret({
+            layers,
+            buckets: report.buckets,
+            ...(staleIndex ? { stale: { files: staleIndex.total, items: staleHeld.reduce((n, h) => n + h.elements + h.codeOnly, 0) } } : {}),
+          }),
           ...(apiVerified && routesInCode === 0 ? { note: NO_ROUTES_NOTE } : {}),
           ...(index.state === "fresh-with-uncommitted-edits"
             ? { warning: `This report may miss uncommitted edits: ${index.reason}. Call codebase_index with wait: 30 to re-index them.` }
@@ -861,8 +880,8 @@ export const codebaseVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "codebase_extract recorded as not elements (reject) are left out of in_graph_only and listed under ignored; rejections " +
     "says where those decisions were read from, how many, and how many each layer applied (they are local to a checkout). " +
     "The project's kept rules (documentation-robotics/extraction-rules.yaml) are applied as codebase_extract applies them: what a rule " +
-    "says is not an element is listed under ignored with the rule, and rules says how many rules were read and applied. It doesn't check other layers. Needs a fresh index: if there is none, " +
-    "a run is in flight, or source files changed since, it says so; run codebase_index first. Read-only.",
+    "says is not an element is listed under ignored with the rule, and rules says how many rules were read and applied. It doesn't check other layers. Needs an index: with none, while a run is in flight, or when the index is stale as a whole (no git HEAD, another analyzer's), it says so and names the codebase_index call. " +
+    "An index stale in only some source files still answers: what the graph holds of those files is left out of the comparison (staleIndex names them and counts what each layer held out), the model's elements in them are listed under not_checked (kind staleIndex, never missing or drift) with the exact codebase_index call that refreshes it, and everything else is compared as always. Read-only.",
   inputSchema,
   handler: codebaseVerifyHandler,
 };

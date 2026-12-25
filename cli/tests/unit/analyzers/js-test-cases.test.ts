@@ -653,6 +653,16 @@ describe("test cases through extraction and the plan", () => {
     const plan = planElements(extraction, model, { fileExists: () => true, fileText: () => text });
     // The quoted title is left for the agent to check; a title the file never writes, and a second of a repeated title the file has once, are gone.
     expect(plan.candidateDeletes.map((d) => d.symbol).sort()).toEqual(["a title nobody writes", "repeated #2"]);
+    // ... and it is listed, not skipped silently (#2600): the sketch, its file and title, why, and what to read. Not a candidate delete.
+    expect(plan.sketchesToCheck).toHaveLength(1);
+    expect(plan.sketchesToCheck[0]).toMatchObject({
+      id: "testing.testcasesketch.a-title-only-a-custom-function-names",
+      file: TEST_FILE,
+      symbol: "a title only a custom function names",
+      why: "title-still-quoted",
+    });
+    expect(plan.sketchesToCheck[0].detail).toContain("still quotes the title");
+    expect(plan.candidateDeletes.map((d) => d.id)).not.toContain(plan.sketchesToCheck[0].id);
   });
 
   it("review: caps a long test title's id with a stable hash, and keeps the full title as name and symbol", async () => {

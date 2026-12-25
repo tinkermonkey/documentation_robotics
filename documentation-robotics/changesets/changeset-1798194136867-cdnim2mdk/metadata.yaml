@@ -1,0 +1,14 @@
+id: changeset-1798194136867-cdnim2mdk
+name: as-built-stale-index
+description: "As-built record of the #2600 / #2603 build, verifying the plan stale-index-extract-verify. Never landed."
+created: 2026-12-25T10:22:16.933Z
+modified: 2026-12-25T10:23:43.736Z
+status: recorded
+baseSnapshot: v2:sha256:a7383aa03a93de345b2ba3dd554dedfafce2c03b9d7da72ceddbe8f21b8d0f56
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798193492071-cmb2ohtor
+scope:
+  since: origin/main
+  codeCommit: 9b2af991d98758206c16858a68810b74412bf7ec

@@ -189,6 +189,8 @@ interface VerifyBuckets {
 export interface CodebaseVerifyInterpretInput {
   layers?: Array<{ layer: string; status: string; buckets: VerifyBuckets }>;
   buckets?: VerifyBuckets;
+  /** The index is stale in some source files (#2603): what was held out of the comparison for them, and the call that refreshes it. */
+  stale?: { files: number; items: number };
 }
 
 /** codebase_verify's block: the code and the model compared, each difference a place to read, none a drift ruling. */
@@ -234,6 +236,11 @@ export function codebaseVerifyInterpret(report: CodebaseVerifyInterpretInput = {
       },
     ],
     start: [
+      ...(report.stale
+        ? [
+            `The index is stale in ${report.stale.files} source file(s): ${report.stale.items} item(s) in them were held out of the comparison (kind staleIndex; staleIndex.held counts them, each layer's not_checked lists the model's elements). They are neither missing nor drift: the graph can't say what is there now. Call staleIndex.refresh, then codebase_verify again, or read the files.`,
+          ]
+        : []),
       "Read status first, then each layer's not_checked: a layer that was not checked is not in step.",
       "Read suggestionDrift: symbols whose suggestion moved between the last two full classify runs are leads, and not_checked says why it could not compare (it never means no drift). Read the code before you act on either.",
       "Take suggested_to_check and in_graph_only: read the code for each entry. Model it (model_add, or codebase_extract and decide), or record it as not an element, as your own decision.",

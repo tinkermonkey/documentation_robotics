@@ -657,6 +657,89 @@ describe("codebase_extract", () => {
     ]);
   });
 
+  it("answers on an index stale in only some files: candidate deletes in them are held out as not checked, with the call that re-indexes (#2603)", async () => {
+    await indexed();
+    for (const [name, file] of [
+      ["Legacy Importer", "src/legacy/Importer.java"],
+      ["Other Importer", "src/other/Importer.java"],
+    ] as const) {
+      await addToBase({
+        layer: "application",
+        type: "applicationcomponent",
+        name,
+        attributes: { type: "internal" },
+        sourceFile: file,
+        sourceSymbol: "Importer",
+        sourceProvenance: "extracted",
+      });
+    }
+    const h = harness();
+    h.head.value = NEW_HEAD;
+    // A commit since the index changed one of the two files the elements name: the graph holds it as it was.
+    h.deps.committedChanges = async () => ["src/legacy/Importer.java"];
+    for (const args of [{ changeset: "whole", autoIndex: false }, { changeset: "whole", preview: true }]) {
+      const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, ...args }));
+      expect(result.staleIndex).toMatchObject({
+        refresh: `codebase_index ${JSON.stringify({ wait: 30, rootPath })}`,
+        total: 1,
+        first: ["src/legacy/Importer.java"],
+        held: { kind: "staleIndex", candidateDeletes: { count: 1, first: [{ id: "application.applicationcomponent.legacy-importer", file: "src/legacy/Importer.java" }] } },
+      });
+      expect(result.staleIndex.note).toContain("src/legacy/Importer.java");
+      expect(result.index.state).toBe("stale");
+      // The element in a file the index is current for is still judged; the held one is neither a candidate delete nor missing.
+      if (args.preview) expect(result.candidateDeletes).toBe(1);
+      else expect(result.candidateDeletes.items.map((d: any) => d.id)).toEqual(["application.applicationcomponent.other-importer"]);
+    }
+  });
+
+  it("says an acceptDeletes item naming a delete held for a stale file is held, not that there was nothing to accept (#2603)", async () => {
+    await indexed();
+    for (const [name, file] of [
+      ["Legacy Importer", "src/legacy/Importer.java"],
+      ["Other Importer", "src/other/Importer.java"],
+    ] as const) {
+      await addToBase({
+        layer: "application",
+        type: "applicationcomponent",
+        name,
+        attributes: { type: "internal" },
+        sourceFile: file,
+        sourceSymbol: "Importer",
+        sourceProvenance: "extracted",
+      });
+    }
+    const h = harness();
+    h.head.value = NEW_HEAD;
+    h.deps.committedChanges = async () => ["src/legacy/Importer.java"];
+    const result = ok(
+      await createCodebaseExtractHandler(h.deps)({
+        rootPath,
+        changeset: "whole",
+        autoIndex: false,
+        acceptDeletes: [{ ids: ["application.applicationcomponent.legacy-importer"] }],
+      })
+    );
+    const item = result.suggested.accepted.deletes.items[0];
+    expect(item.matched).toBe(0);
+    expect(item.message).toContain("held, not checked");
+    expect(item.message).toContain("application.applicationcomponent.legacy-importer");
+    expect(item.message).toContain("staleIndex.refresh");
+    expect(item.message).not.toContain("nothing to accept");
+  });
+
+  it("refuses an index stale as a whole, or missing, naming the codebase_index call (#2603)", async () => {
+    const h = harness();
+    const missing = fail(await createCodebaseExtractHandler(h.deps)({ rootPath, preview: true }));
+    expect(missing.error).toBe("The code is not indexed");
+    await indexed();
+    h.head.value = NEW_HEAD;
+    h.deps.committedChanges = async () => null; // git can't compare the two commits: nothing says which files
+    const stale = fail(await createCodebaseExtractHandler(h.deps)({ rootPath, preview: true }));
+    expect(stale.error).toContain("The index is stale");
+    expect(stale.suggestions[0]).toContain("codebase_index");
+  });
+
   it("lists an element whose symbol the file no longer has, but not one whose name is still in the file", async () => {
     await indexed();
     await mkdir(join(rootPath, "src", "owner"), { recursive: true });
@@ -679,6 +762,41 @@ describe("codebase_extract", () => {
     expect(result.candidateDeletes.items).toEqual([
       expect.objectContaining({ id: "application.dataobject.owner-pets", evidence: "symbol-missing", symbol: "listPets" }),
     ]);
+  });
+
+  it("lists a test sketch whose title the file still quotes but no read test has, instead of skipping it silently (#2600)", async () => {
+    await indexed();
+    const file = "src/test/quoted.test.ts";
+    await mkdir(join(rootPath, "src", "test"), { recursive: true });
+    // `scenario(...)` is a runner's own test function: the reader doesn't know it, so it reads no case for it.
+    await writeFile(join(rootPath, file), ['it("read as a test", () => {});', 'scenario("a title only a custom function names", () => {});', ""].join("\n"));
+    for (const symbol of ["read as a test", "a title only a custom function names", "a title nobody writes"]) {
+      await addToBase({ layer: "testing", type: "testcasesketch", name: symbol, attributes: { status: "automated" }, sourceFile: file, sourceSymbol: symbol, sourceProvenance: "extracted" });
+    }
+    const h = harness();
+    h.project.modules = [{ file, qualified_name: `${P}.src.test.quoted`, is_test: true }];
+    // The cbm backend reads test files from the source root (the fake backend passes none).
+    const fake = (await h.deps.getAnalyzer("cbm"))!;
+    const reading = { ...fake, extract: async (root: string, options: any) => fake.extract!(root, { ...options, sourceRoot: rootPath }) } as unknown as AnalyzerBackend;
+    const handler = createCodebaseExtractHandler({ ...h.deps, getAnalyzer: async () => reading });
+    const result = ok(await handler({ rootPath }));
+    // The quoted title is listed for the agent to check, with why; it is not a candidate delete, which keeps the one the file never writes.
+    expect(result.candidateDeletes.items.filter((d: any) => d.layer === "testing").map((d: any) => d.symbol)).toEqual(["a title nobody writes"]);
+    expect(result.sketchesToCheck.total).toBe(1);
+    expect(result.sketchesToCheck.items).toEqual([
+      expect.objectContaining({
+        id: "testing.testcasesketch.a-title-only-a-custom-function-names",
+        file,
+        symbol: "a title only a custom function names",
+        why: "title-still-quoted",
+      }),
+    ]);
+    expect(result.sketchesToCheck.note).toContain("Not candidate deletes and not drift");
+    expect(result.next.join(" ")).toContain("Check sketchesToCheck");
+    // A later read reaches it by name.
+    const listed = ok(await handler({ rootPath, list: "sketchesToCheck" }));
+    expect(listed).toMatchObject({ list: "sketchesToCheck", total: 1 });
+    expect(listed.items[0]).toMatchObject({ file, symbol: "a title only a custom function names" });
   });
 
   it("returns the undecided cards paged, and later pages from the last run", async () => {

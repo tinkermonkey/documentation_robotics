@@ -257,6 +257,21 @@ export interface CandidateDelete {
 }
 
 /**
+ * A test case sketch the plan did not judge, though no test the reader found has its title: the file still quotes the title
+ * as a string, so the reader probably missed the test (a callback shape it doesn't know) rather than the test being gone (#2592).
+ * Listed for the agent to check in the file (#2600): not a candidate delete, never counted as missing or as drift.
+ */
+export interface SketchToCheck {
+  id: string;
+  layer: string;
+  type: string;
+  file: string;
+  symbol: string;
+  why: "title-still-quoted";
+  detail: string;
+}
+
+/**
  * An existing element that names a card's symbol, with the same type, in a file where the symbol no longer is (a candidate
  * delete): the symbol probably moved, and the card is that element as built, not a second one (#2260). Evidence for the
  * agent, never a match: nothing is updated, deleted or hidden until the agent decides.
@@ -428,6 +443,11 @@ export interface ElementPlan {
   retyped: Retyped[];
   undecided: UndecidedCard[];
   candidateDeletes: CandidateDelete[];
+  /**
+   * Test case sketches the run did not judge because their file still quotes the title though no test the reader found has it
+   * (#2600): to check in the file, never candidate deletes.
+   */
+  sketchesToCheck: SketchToCheck[];
   /**
    * A `since` run only: the model's elements sourced to files the range didn't change. The run
    * judges no code outside the range, so these are not candidate deletes (and not in step): drift
@@ -1106,6 +1126,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     retyped: [],
     undecided: [],
     candidateDeletes: [],
+    sketchesToCheck: [],
     outsideRange: 0,
     elementOf: new Map(),
     descriptions: {},
@@ -1139,7 +1160,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   // The candidate deletes before the adds are known, for a rule's add to check against (matching is settled before the cards are made).
   let early: CandidateDelete[] | undefined;
   const goneEarly = () =>
-    (early ??= candidateDeletes(extraction, index, new Set([...matchOf.values()].map((e) => e.id)), [], options, layers, { count: 0 }).filter((d) => d.symbol));
+    (early ??= candidateDeletes(extraction, index, new Set([...matchOf.values()].map((e) => e.id)), [], options, layers, { count: 0, toCheck: [] }).filter((d) => d.symbol));
   const env = containerEnv(extraction.symbols);
   /** Adds of infrastructure symbols, by their merge key (`layer.type|label|name`), so the same name merges into one. */
   const mergedAdds = new Map<string, PlannedElement>();
@@ -1597,9 +1618,10 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     plan.elementOf.set(s.qualifiedName, id);
   }
 
-  const outside = { count: 0 };
+  const outside = { count: 0, toCheck: [] as SketchToCheck[] };
   plan.candidateDeletes = candidateDeletes(extraction, index, matched, plan.adds, options, layers, outside);
   plan.outsideRange = outside.count;
+  plan.sketchesToCheck = outside.toCheck;
   const factsByCard = new Map(extraction.symbols.map((x) => [x.card.id, x.facts] as const));
   plan.undecided = renamedFromEvidence(movedFromEvidence(plan.undecided, plan.candidateDeletes), plan.candidateDeletes).map((card) => {
     if (card.kind === "group" || card.kind === "decision-record" || card.kind === "unhandled-route") return card;
@@ -2061,7 +2083,7 @@ function candidateDeletes(
   adds: PlannedElement[],
   options: PlanOptions,
   layers: Set<string> | null,
-  outside: { count: number }
+  outside: { count: number; toCheck: SketchToCheck[] }
 ): CandidateDelete[] {
   const routes = new Set(extraction.routes.map(routeKey).filter((k): k is string => !!k));
   const fileSymbols = new Map(Object.entries(extraction.fileSymbols).map(([f, s]) => [f, new Set(s)]));
@@ -2095,7 +2117,17 @@ function candidateDeletes(
     // extracted element's, as a hand-written symbol may be prose that names no title.
     const titled = e.layer === "testing" && e.sourceReference?.provenance === "extracted" ? testFiles : undefined;
     for (const loc of locations) {
-      const verdict = judgeLocation(loc, options, fileSymbols, routes, addAt, titled, suiteTitles, e, replacements);
+      const verdict = judgeLocation(loc, options, fileSymbols, routes, addAt, titled, suiteTitles, e, replacements, (symbol) =>
+        outside.toCheck.push({
+          id: e.id,
+          layer: e.layer,
+          type: e.type,
+          file: loc.file,
+          symbol,
+          why: "title-still-quoted",
+          detail: `${loc.file} still quotes the title of ${symbol} as a string, but no test the reader found has it (a callback shape it doesn't know?): not judged, so not a candidate delete. Read the file: if the test is there, nothing to change; if it is gone, model_delete ${e.id}.`,
+        })
+      );
       if (verdict) gone ??= verdict;
       else present = true;
     }
@@ -2153,7 +2185,9 @@ function judgeLocation(
   titledFiles?: Set<string>,
   suiteTitles?: Map<string, Set<string>>,
   element?: GraphElement,
-  replacements?: (oldRoute: string, ownId: string) => Partial<CandidateDelete>
+  replacements?: (oldRoute: string, ownId: string) => Partial<CandidateDelete>,
+  /** Called with the symbol of a test sketch left unjudged because its file still quotes the title (#2600). */
+  titleQuoted?: (symbol: string) => void
 ): Omit<CandidateDelete, "id" | "layer" | "type"> | null {
   const base = { file: loc.file, ...(loc.symbol ? { symbol: loc.symbol } : {}) };
   const changes = options.changes;
@@ -2204,7 +2238,10 @@ function judgeLocation(
     // The file still quotes the title, and no test it reads has it: a test the reader couldn't make a
     // case of (a callback it doesn't know the shape of) is not a test that is gone. Not judged: the
     // title is there for the agent to check (#2592).
-    if (titleStillQuoted(options.fileText?.(loc.file), loc.symbol, fileSymbols.get(loc.file))) return null;
+    if (titleStillQuoted(options.fileText?.(loc.file), loc.symbol, fileSymbols.get(loc.file))) {
+      titleQuoted?.(loc.symbol);
+      return null;
+    }
     return { ...base, evidence: "symbol-missing", detail: `${loc.file} has no test titled ${loc.symbol}` };
   }
   const symbols = fileSymbols.get(loc.file);

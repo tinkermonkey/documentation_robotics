@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798194136867-cdnim2mdk",
+  "changesetName": "as-built-stale-index",
+  "gitHead": "9b2af991d98758206c16858a68810b74412bf7ec",
+  "since": "origin/main",
+  "base": "383600091ebcf04b869b76870f4f5d46f2a2674f",
+  "layers": null,
+  "writtenAt": "2026-12-25T10:22:50.327Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.held-for-stale-index-plan",
+      "file": "cli/src/analyzers/extract-stale.ts",
+      "symbol": "HeldForStaleIndexPlan",
+      "name": "HeldForStaleIndexPlan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.sketch-to-check",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "SketchToCheck",
+      "name": "SketchToCheck",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.held-for-stale-index",
+      "file": "cli/src/analyzers/verify-stale.ts",
+      "symbol": "HeldForStaleIndex",
+      "name": "HeldForStaleIndex",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.hold-stale-in-plan",
+      "file": "cli/src/analyzers/extract-stale.ts",
+      "symbol": "holdStaleInPlan",
+      "name": "holdStaleInPlan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.hold-stale-files",
+      "file": "cli/src/analyzers/verify-stale.ts",
+      "symbol": "holdStaleFiles",
+      "name": "holdStaleFiles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.stale-index-section",
+      "file": "cli/src/mcp/tools/codebase-shared.ts",
+      "symbol": "staleIndexSection",
+      "name": "staleIndexSection",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-answers-on-an-index-stale-in-only-some-files-candidate-deletes-in-them-are-held-c7cfac68",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract > answers on an index stale in only some files: candidate deletes in them are held out as not checked, with the call that re-indexes (#2603)",
+      "name": "codebase_extract > answers on an index stale in only some files: candidate deletes in them are held out as not checked, with the call that re-indexes (#2603)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-lists-a-test-sketch-whose-title-the-file-still-quotes-but-no-read-test-has-instead-1393c7bf",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract > lists a test sketch whose title the file still quotes but no read test has, instead of skipping it silently (#2600)",
+      "name": "codebase_extract > lists a test sketch whose title the file still quotes but no read test has, instead of skipping it silently (#2600)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-refuses-an-index-stale-as-a-whole-or-missing-naming-the-codebase-index-call-2603",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract > refuses an index stale as a whole, or missing, naming the codebase_index call (#2603)",
+      "name": "codebase_extract > refuses an index stale as a whole, or missing, naming the codebase_index call (#2603)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-answers-holds-the-entries-in-stale-files-out-154de5d5",
+      "file": "cli/tests/unit/mcp/codebase-verify-stale-index.test.ts",
+      "symbol": "codebase_verify on an index stale in some files (#2603) > answers, holds the entries in stale files out of the comparison, and lists the model's elements in them as not checked",
+      "name": "codebase_verify on an index stale in some files (#2603) > answers, holds the entries in stale files out of the comparison, and lists the model's elements in them as not checked",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-compares-everything-as-before-when-no-file-is-9127579f",
+      "file": "cli/tests/unit/mcp/codebase-verify-stale-index.test.ts",
+      "symbol": "codebase_verify on an index stale in some files (#2603) > compares everything as before when no file is stale: no staleIndex block, drift still reported",
+      "name": "codebase_verify on an index stale in some files (#2603) > compares everything as before when no file is stale: no staleIndex block, drift still reported",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-still-refuses-an-index-stale-as-a-whole-no-git-2b8aec11",
+      "file": "cli/tests/unit/mcp/codebase-verify-stale-index.test.ts",
+      "symbol": "codebase_verify on an index stale in some files (#2603) > still refuses an index stale as a whole (no git HEAD), naming the call that re-indexes",
+      "name": "codebase_verify on an index stale in some files (#2603) > still refuses an index stale as a whole (no git HEAD), naming the call that re-indexes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-with-no-index-2603-refuses-and-names-the-call-that-makes-the-index",
+      "file": "cli/tests/unit/mcp/codebase-verify-stale-index.test.ts",
+      "symbol": "codebase_verify with no index (#2603) > refuses, and names the call that makes the index",
+      "name": "codebase_verify with no index (#2603) > refuses, and names the call that makes the index",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.hold-stale-files-changes-nothing-when-no-file-is-stale-and-does-not-change-its-input",
+      "file": "cli/tests/unit/mcp/codebase-verify-stale-index.test.ts",
+      "symbol": "holdStaleFiles > changes nothing when no file is stale, and does not change its input",
+      "name": "holdStaleFiles > changes nothing when no file is stale, and does not change its input",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.hold-stale-files-holds-a-tests-link-whose-test-case-is-held-and-drops-the-note-for-a-list-it-empties",
+      "file": "cli/tests/unit/mcp/codebase-verify-stale-index.test.ts",
+      "symbol": "holdStaleFiles > holds a tests link whose test case is held, and drops the note for a list it empties",
+      "name": "holdStaleFiles > holds a tests link whose test case is held, and drops the note for a list it empties",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.hold-stale-files::accesses::data-model.objectschema.held-for-stale-index",
+    "application.applicationfunction.hold-stale-files::accesses::data-model.objectschema.types-verify-report",
+    "application.applicationfunction.hold-stale-files::depends-on::application.applicationfunction.api-layer-report",
+    "application.applicationfunction.hold-stale-in-plan::accesses::data-model.objectschema.candidate-delete",
+    "application.applicationfunction.hold-stale-in-plan::accesses::data-model.objectschema.element-plan",
+    "application.applicationfunction.hold-stale-in-plan::accesses::data-model.objectschema.held-for-stale-index-plan",
+    "application.applicationfunction.hold-stale-in-plan::accesses::data-model.objectschema.sketch-to-check",
+    "application.applicationfunction.plan-elements::accesses::data-model.objectschema.sketch-to-check",
+    "application.applicationfunction.stale-index-section::depends-on::application.applicationfunction.stale-index-note",
+    "testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-answers-holds-the-entries-in-stale-files-out-154de5d5::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-compares-everything-as-before-when-no-file-is-9127579f::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-still-refuses-an-index-stale-as-a-whole-no-git-2b8aec11::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-with-no-index-2603-refuses-and-names-the-call-that-makes-the-index::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.hold-stale-files-changes-nothing-when-no-file-is-stale-and-does-not-change-its-input::tests::application.applicationfunction.hold-stale-files",
+    "testing.testcasesketch.hold-stale-files-holds-a-tests-link-whose-test-case-is-held-and-drops-the-note-for-a-list-it-empties::tests::application.applicationfunction.hold-stale-files",
+    "testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-sketch-whose-title-the-file-still-quotes-that-no-read-fdbe6e89::tests::application.applicationfunction.plan-elements"
+  ],
+  "suggestedDeletes": []
+}
