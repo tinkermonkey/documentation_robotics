@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798193803443-y9j9ngbps",
+  "changesetName": "extract-3836000..c3f8083",
+  "gitHead": "c3f8083f4a6a2bf6a87157e4caa2639d36018e4f",
+  "since": "origin/main",
+  "base": "383600091ebcf04b869b76870f4f5d46f2a2674f",
+  "layers": null,
+  "writtenAt": "2026-12-25T10:17:27.018Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.symbol-lines-in",
+      "file": "cli/src/analyzers/call-path.ts",
+      "symbol": "symbolLinesIn",
+      "name": "Symbol Lines In",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.cbm-analyzer-symbol-lines",
+      "file": "cli/src/analyzers/cbm-analyzer.ts",
+      "symbol": "CbmAnalyzer.symbolLines",
+      "name": "CBM Analyzer Symbol Lines",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.place-changed-file-leads",
+      "file": "cli/src/core/changed-file-leads.ts",
+      "symbol": "placeChangedFileLeads",
+      "name": "Place Changed File Leads",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.symbol-lines-in-2605-reads-each-files-symbols-with-their-lines-once-numeric-strings-included-and-ab5332af",
+      "file": "cli/tests/unit/analyzers/call-path.test.ts",
+      "symbol": "symbolLinesIn (#2605) > reads each file's symbols with their lines once, numeric strings included, and maps a file the graph lacks to an empty list",
+      "name": "symbolLinesIn (#2605) > reads each file's symbols with their lines once, numeric strings included, and maps a file the graph lacks to an empty list",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.place-changed-file-leads-2605-counts-a-deletion-after-a-symbols-last-line-as-the-containers-change-38e7bf83",
+      "file": "cli/tests/unit/core/changed-file-leads.test.ts",
+      "symbol": "placeChangedFileLeads (#2605) > counts a deletion after a symbol's last line as the container's change, not the symbol's",
+      "name": "placeChangedFileLeads (#2605) > counts a deletion after a symbol's last line as the container's change, not the symbol's",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.place-changed-file-leads-2605-keeps-the-strongest-reading-across-an-elements-locations-and-a-symbol-8b161f30",
+      "file": "cli/tests/unit/core/changed-file-leads.test.ts",
+      "symbol": "placeChangedFileLeads (#2605) > keeps the strongest reading across an element's locations, and a symbol with no lines is unplaced, never unchanged",
+      "name": "placeChangedFileLeads (#2605) > keeps the strongest reading across an element's locations, and a symbol with no lines is unplaced, never unchanged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.place-changed-file-leads-2605-leaves-a-symbol-unplaced-when-the-lines-or-the-diff-are-missing",
+      "file": "cli/tests/unit/core/changed-file-leads.test.ts",
+      "symbol": "placeChangedFileLeads (#2605) > leaves a symbol unplaced when the lines or the diff are missing",
+      "name": "placeChangedFileLeads (#2605) > leaves a symbol unplaced when the lines or the diff are missing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.place-changed-file-leads-2605-reads-each-element-by-its-own-symbol-changed-first-unplaced-next-a0bed716",
+      "file": "cli/tests/unit/core/changed-file-leads.test.ts",
+      "symbol": "placeChangedFileLeads (#2605) > reads each element by its own symbol: changed first, unplaced next, unchanged last, then by id",
+      "name": "placeChangedFileLeads (#2605) > reads each element by its own symbol: changed first, unplaced next, unchanged last, then by id",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.symbols-named-matches-the-last-word-of-the-symbol-and-narrows-by-the-whole-symbol-when-several-1a3d4f1a",
+      "file": "cli/tests/unit/core/changed-file-leads.test.ts",
+      "symbol": "symbolsNamed > matches the last word of the symbol and narrows by the whole symbol when several share it",
+      "name": "symbolsNamed > matches the last word of the symbol and narrows by the whole symbol when several share it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-90e62ac3",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2605: onChangedFiles reads each lead against the lines the range changed > leaves every lead with a symbol unplaced, and says why, when the graph's lines can't be read",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2605: onChangedFiles reads each lead against the lines the range changed > leaves every lead with a symbol unplaced, and says why, when the graph's lines can't be read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-1ccf114e",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2605: onChangedFiles reads each lead against the lines the range changed > pages the leads in the section: a page, and the exact call for the next",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2605: onChangedFiles reads each lead against the lines the range changed > pages the leads in the section: a page, and the exact call for the next",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-7197e7c6",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2605: onChangedFiles reads each lead against the lines the range changed > puts the elements whose symbol holds a changed line, or that name the whole file, first, and counts the rest",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2605: onChangedFiles reads each lead against the lines the range changed > puts the elements whose symbol holds a changed line, or that name the whole file, first, and counts the rest",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.verify-changeset-in-model::depends-on::application.applicationfunction.element-locations",
+    "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-a-record-named-as-both-the-changeset-and-d33c89b9::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-a-record-named-as-the-plan-beside-a-plan-named-1dbc75b2::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-against-names-the-as-built-record-and-changeset-9ad6e941::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-against-the-base-with-the-as-built-record-7999a897::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-an-active-as-built-record-whose-plan-cant-be-7e0f3816::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-an-active-plan-other-than-the-one-the-record-32faf585::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-with-nothing-active-against-alone-reads-the-130fc6c3::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-1ccf114e::tests::application.applicationfunction.compact-verify-report",
+    "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-1ccf114e::tests::application.applicationfunction.verify-changeset-in-model",
+    "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-7197e7c6::tests::application.applicationfunction.compact-verify-report",
+    "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-7197e7c6::tests::application.applicationfunction.verify-changeset-in-model",
+    "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-90e62ac3::tests::application.applicationfunction.verify-changeset-in-model"
+  ],
+  "suggestedDeletes": []
+}

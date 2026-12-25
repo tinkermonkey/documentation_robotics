@@ -1,0 +1,10 @@
+id: changeset-1798192812929-djl8yi8vz
+name: 2605-onchangedfiles-leads-in-changed-lines
+description: "#2605: changeset_verify's onChangedFiles lists leads by the lines the range changed, not by file. An element whose source symbol sits in changed lines (or can't be placed) comes first; elements in a changed file whose symbol the range left alone are counted and listed on request (sections: [onChangedFiles], paged). The code graph gives each symbol's lines; git's hunks give the changed ones. A lead is still never drift or missing."
+created: 2026-12-25T10:00:12.993Z
+modified: 2026-12-25T10:18:29.742Z
+status: committed
+baseSnapshot: v2:sha256:a7383aa03a93de345b2ba3dd554dedfafce2c03b9d7da72ceddbe8f21b8d0f56
+origin:
+  kind: plan
+purpose: plan

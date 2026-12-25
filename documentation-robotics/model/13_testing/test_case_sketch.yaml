@@ -16171,6 +16171,60 @@ testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2488-with-
     created_at: 2026-12-23T12:05:34.644Z
     updated_at: 2026-12-23T12:05:34.644Z
     version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-1ccf114e:
+  id: 267f8a69-3395-425a-8f4f-8023b23b33ae
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-1ccf114e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2605: onChangedFiles reads each lead against the lines the range changed > pages the leads in the section: a page, and the exact call for the next"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2605: onChangedFiles reads each lead against the lines the range changed > pages the leads in the section: a page, and the exact call for the next"
+  metadata:
+    created_at: 2026-12-25T10:17:34.377Z
+    updated_at: 2026-12-25T10:17:34.377Z
+    version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-7197e7c6:
+  id: a7b8e08f-a74c-4f6f-9fdb-e8acb3349ac1
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-7197e7c6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2605: onChangedFiles reads each lead against the lines the range changed > puts the elements whose symbol holds a changed line, or that name the whole file, first, and counts the rest"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2605: onChangedFiles reads each lead against the lines the range changed > puts the elements whose symbol holds a changed line, or that name the whole file, first, and counts the rest"
+  metadata:
+    created_at: 2026-12-25T10:17:34.377Z
+    updated_at: 2026-12-25T10:17:34.377Z
+    version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-90e62ac3:
+  id: 349b8905-e7f3-40d3-baf6-3202137d4d3b
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-90e62ac3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2605: onChangedFiles reads each lead against the lines the range changed > leaves every lead with a symbol unplaced, and says why, when the graph's lines can't be read"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2605: onChangedFiles reads each lead against the lines the range changed > leaves every lead with a symbol unplaced, and says why, when the graph's lines can't be read"
+  metadata:
+    created_at: 2026-12-25T10:17:34.377Z
+    updated_at: 2026-12-25T10:17:34.377Z
+    version: 1
 testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-an-add-declared-extracted-with-its-own-file-and-7395cbe6:
   id: afcf96b6-85c4-4f5f-be96-b67d38b3ccc3
   path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-an-add-declared-extracted-with-its-own-file-and-7395cbe6
@@ -58905,6 +58959,78 @@ testing.testcasesketch.pick-project-root-with-a-registry-the-first-root-inside-a
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.place-changed-file-leads-2605-counts-a-deletion-after-a-symbols-last-line-as-the-containers-change-38e7bf83:
+  id: e0a4468c-539e-4759-9f0f-296ffe795f01
+  path: testing.testcasesketch.place-changed-file-leads-2605-counts-a-deletion-after-a-symbols-last-line-as-the-containers-change-38e7bf83
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: placeChangedFileLeads (#2605) > counts a deletion after a symbol's last line as the container's change, not the symbol's
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changed-file-leads.test.ts
+        symbol: placeChangedFileLeads (#2605) > counts a deletion after a symbol's last line as the container's change, not the symbol's
+  metadata:
+    created_at: 2026-12-25T10:17:34.377Z
+    updated_at: 2026-12-25T10:17:34.377Z
+    version: 1
+testing.testcasesketch.place-changed-file-leads-2605-keeps-the-strongest-reading-across-an-elements-locations-and-a-symbol-8b161f30:
+  id: 3f35cfdb-cbb8-4f0f-bf64-f3f08574d390
+  path: testing.testcasesketch.place-changed-file-leads-2605-keeps-the-strongest-reading-across-an-elements-locations-and-a-symbol-8b161f30
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: placeChangedFileLeads (#2605) > keeps the strongest reading across an element's locations, and a symbol with no lines is unplaced, never unchanged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changed-file-leads.test.ts
+        symbol: placeChangedFileLeads (#2605) > keeps the strongest reading across an element's locations, and a symbol with no lines is unplaced, never unchanged
+  metadata:
+    created_at: 2026-12-25T10:17:34.377Z
+    updated_at: 2026-12-25T10:17:34.377Z
+    version: 1
+testing.testcasesketch.place-changed-file-leads-2605-leaves-a-symbol-unplaced-when-the-lines-or-the-diff-are-missing:
+  id: 8bf85d93-a671-4e7a-8577-abbae76fd302
+  path: testing.testcasesketch.place-changed-file-leads-2605-leaves-a-symbol-unplaced-when-the-lines-or-the-diff-are-missing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: placeChangedFileLeads (#2605) > leaves a symbol unplaced when the lines or the diff are missing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changed-file-leads.test.ts
+        symbol: placeChangedFileLeads (#2605) > leaves a symbol unplaced when the lines or the diff are missing
+  metadata:
+    created_at: 2026-12-25T10:17:34.377Z
+    updated_at: 2026-12-25T10:17:34.377Z
+    version: 1
+testing.testcasesketch.place-changed-file-leads-2605-reads-each-element-by-its-own-symbol-changed-first-unplaced-next-a0bed716:
+  id: 03a97d38-3e86-411e-8aa4-77559e0c792c
+  path: testing.testcasesketch.place-changed-file-leads-2605-reads-each-element-by-its-own-symbol-changed-first-unplaced-next-a0bed716
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "placeChangedFileLeads (#2605) > reads each element by its own symbol: changed first, unplaced next, unchanged last, then by id"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changed-file-leads.test.ts
+        symbol: "placeChangedFileLeads (#2605) > reads each element by its own symbol: changed first, unplaced next, unchanged last, then by id"
+  metadata:
+    created_at: 2026-12-25T10:17:34.377Z
+    updated_at: 2026-12-25T10:17:34.377Z
+    version: 1
 testing.testcasesketch.placements-and-environments-accepts-a-placement-rule-and-environments-and-conforms-when-the-spec-24a279bc:
   id: 469eb34d-c530-4ccf-acac-4792dc04a759
   path: testing.testcasesketch.placements-and-environments-accepts-a-placement-rule-and-environments-and-conforms-when-the-spec-24a279bc
@@ -74293,6 +74419,42 @@ testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-stil
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.symbol-lines-in-2605-reads-each-files-symbols-with-their-lines-once-numeric-strings-included-and-ab5332af:
+  id: dcd63b55-54be-4feb-80fa-edb4aca429fd
+  path: testing.testcasesketch.symbol-lines-in-2605-reads-each-files-symbols-with-their-lines-once-numeric-strings-included-and-ab5332af
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: symbolLinesIn (#2605) > reads each file's symbols with their lines once, numeric strings included, and maps a file the graph lacks to an empty list
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-path.test.ts
+        symbol: symbolLinesIn (#2605) > reads each file's symbols with their lines once, numeric strings included, and maps a file the graph lacks to an empty list
+  metadata:
+    created_at: 2026-12-25T10:17:34.377Z
+    updated_at: 2026-12-25T10:17:34.377Z
+    version: 1
+testing.testcasesketch.symbols-named-matches-the-last-word-of-the-symbol-and-narrows-by-the-whole-symbol-when-several-1a3d4f1a:
+  id: 79638b76-fd80-4b9d-8520-bd9cecb7043b
+  path: testing.testcasesketch.symbols-named-matches-the-last-word-of-the-symbol-and-narrows-by-the-whole-symbol-when-several-1a3d4f1a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: symbolsNamed > matches the last word of the symbol and narrows by the whole symbol when several share it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changed-file-leads.test.ts
+        symbol: symbolsNamed > matches the last word of the symbol and narrows by the whole symbol when several share it
+  metadata:
+    created_at: 2026-12-25T10:17:34.377Z
+    updated_at: 2026-12-25T10:17:34.377Z
     version: 1
 testing.testcasesketch.take-built-on-an-unplanned-delete-1979-is-a-ready-model-delete-for-an-element-the-as-built-df753f34:
   id: fb8d70f5-0ebc-4c19-8772-e9f6684406c0

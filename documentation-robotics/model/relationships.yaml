@@ -1690,6 +1690,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.cbm-analyzer
+  target: application.applicationfunction.cbm-analyzer-symbol-lines
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.cbm-analyzer
   target: application.applicationfunction.cbm-analyzer-verify
   predicate: assigned-to
   layer: application
@@ -12688,6 +12693,17 @@
   category: structural
 - source: application.applicationfunction.cbm-analyzer-status
   target: application.applicationfunction.read-index-meta
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-symbol-lines
+  target: data-model.objectschema.analyzer-codebase-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-symbol-lines
+  target: application.applicationfunction.symbol-lines-in
   predicate: depends-on
   layer: application
   category: structural
@@ -31637,6 +31653,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.place-changed-file-leads
+  target: application.applicationservice.changeset-verify-command
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.plan-as-built-refusal
   target: data-model.schemadefinition.error-category
   predicate: accesses
@@ -44019,6 +44040,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.symbol-lines-in
+  target: data-model.objectschema.card-graph
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.symbol-spellings
   target: application.applicationfunction.parse-route-name
   predicate: depends-on
@@ -46124,6 +46151,11 @@
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
   target: application.applicationfunction.moved-candidates-for
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.place-changed-file-leads
   predicate: depends-on
   layer: application
   category: structural
@@ -91831,6 +91863,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.place-changed-file-leads-2605-counts-a-deletion-after-a-symbols-last-line-as-the-containers-change-38e7bf83
+  target: application.applicationfunction.place-changed-file-leads
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.place-changed-file-leads-2605-keeps-the-strongest-reading-across-an-elements-locations-and-a-symbol-8b161f30
+  target: application.applicationfunction.place-changed-file-leads
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.place-changed-file-leads-2605-leaves-a-symbol-unplaced-when-the-lines-or-the-diff-are-missing
+  target: application.applicationfunction.place-changed-file-leads
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.place-changed-file-leads-2605-reads-each-element-by-its-own-symbol-changed-first-unplaced-next-a0bed716
+  target: application.applicationfunction.place-changed-file-leads
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.placements-and-environments-lets-a-type-without-the-attribute-sit-beside-one-that-has-it-a-device-3dac8a29
   target: application.applicationfunction.check-mapping-conformance
   predicate: tests
@@ -100755,6 +100811,18 @@
   category: structural
 - source: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-still-reports-it-missing-when-the-build-has-no-5f12b8bc
   target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.symbol-lines-in-2605-reads-each-files-symbols-with-their-lines-once-numeric-strings-included-and-ab5332af
+  target: application.applicationfunction.symbol-lines-in
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.symbols-named-matches-the-last-word-of-the-symbol-and-narrows-by-the-whole-symbol-when-several-1a3d4f1a
+  target: application.applicationcomponent.cbm-analyzer
   predicate: tests
   layer: testing
   targetLayer: application
