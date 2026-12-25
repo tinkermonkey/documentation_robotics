@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798164875294-apfjmmx02",
+  "changesetName": "extract-628f268..0551106",
+  "gitHead": "0551106467c257bd9d7e561846330ce8afc15dbb",
+  "since": "main",
+  "base": "628f26847c6dd8b938ffb7c6bc35d979290e564e",
+  "layers": null,
+  "writtenAt": "2026-12-25T02:15:34.693Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.list-page-limit",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "listPageLimit",
+      "name": "listPageLimit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.relationship-ref-of",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "relationshipRefOf",
+      "name": "relationshipRefOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-a-list-read-moves-on-and-takes-back-the-keys-it-hands-out-2595-2596-hands-out-keys-e4b0ac16",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract: a list read moves on, and takes back the keys it hands out (#2595, #2596) > hands out keys the calls that take them accept: a suggested link's key reads, accepts, rejects and clears",
+      "name": "codebase_extract: a list read moves on, and takes back the keys it hands out (#2595, #2596) > hands out keys the calls that take them accept: a suggested link's key reads, accepts, rejects and clears",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-a-list-read-moves-on-and-takes-back-the-keys-it-hands-out-2595-2596-reads-every-ed901ed3",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract: a list read moves on, and takes back the keys it hands out (#2595, #2596) > reads every list to its end: each next-page call moves the offset on and the pages are the whole list",
+      "name": "codebase_extract: a list read moves on, and takes back the keys it hands out (#2595, #2596) > reads every list to its end: each next-page call moves the offset on and the pages are the whole list",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-a-list-read-moves-on-and-takes-back-the-keys-it-hands-out-2595-2596-refuses-limit-5529f4c6",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract: a list read moves on, and takes back the keys it hands out (#2595, #2596) > refuses limit: 0 on a list read, naming the range, and applies nothing it was sent with",
+      "name": "codebase_extract: a list read moves on, and takes back the keys it hands out (#2595, #2596) > refuses limit: 0 on a list read, naming the range, and applies nothing it was sent with",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-rejecting-relationships-and-files-1095-1097-takes-a-relationship-as-the-0b4c5870",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract: rejecting relationships and files (#1095, #1097) > takes a relationship as the source::predicate::target key the tool hands out, as it takes the object (#2596)",
+      "name": "codebase_extract: rejecting relationships and files (#1095, #1097) > takes a relationship as the source::predicate::target key the tool hands out, as it takes the object (#2596)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-hint-moves-on-and-a-key-an-answer-hands-out-is-taken-back-2595-2596-fails-a-next-page-hint-that-5120e21b",
+      "file": "cli/tests/unit/mcp/tool-contract.test.ts",
+      "symbol": "a hint moves on, and a key an answer hands out is taken back (#2595, #2596) > fails a next-page hint that repeats the call that gave it (a limit: 0 page never moves on)",
+      "name": "a hint moves on, and a key an answer hands out is taken back (#2595, #2596) > fails a next-page hint that repeats the call that gave it (a limit: 0 page never moves on)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-hint-moves-on-and-a-key-an-answer-hands-out-is-taken-back-2595-2596-takes-the-key-codebase-1c2ab007",
+      "file": "cli/tests/unit/mcp/tool-contract.test.ts",
+      "symbol": "a hint moves on, and a key an answer hands out is taken back (#2595, #2596) > takes the key codebase_extract hands out wherever a call takes it back: a reject's relationship, clearRejected, acceptLinks and a linkFilter",
+      "name": "a hint moves on, and a key an answer hands out is taken back (#2595, #2596) > takes the key codebase_extract hands out wherever a call takes it back: a reject's relationship, clearRejected, acceptLinks and a linkFilter",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.list-page-limit::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.relationship-ref-of::accesses::data-model.objectschema.codebase-extract-relationship-ref",
+    "application.applicationfunction.with-list-after-decision::accesses::data-model.objectschema.mcp-tool-context"
+  ],
+  "suggestedDeletes": []
+}

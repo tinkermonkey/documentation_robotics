@@ -26489,6 +26489,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.list-page-limit
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.list-page-page-of
   target: data-model.objectschema.list-page
   predicate: accesses
@@ -35777,6 +35782,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.relationship-ref-of
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.relationship-rule-for
   target: data-model.objectschema.compiled-rule
@@ -55222,6 +55232,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-hint-moves-on-and-a-key-an-answer-hands-out-is-taken-back-2595-2596-fails-a-next-page-hint-that-5120e21b
+  target: application.applicationfunction.list-page-limit
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-hint-moves-on-and-a-key-an-answer-hands-out-is-taken-back-2595-2596-takes-the-key-codebase-1c2ab007
+  target: application.applicationfunction.relationship-ref-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-json-file-for-a-large-batch-1217-model-add-stages-a-files-elements-and-relationships-as-it-would-abcca950
   target: application.applicationservice.changeset-create-handler
   predicate: tests
@@ -67588,6 +67610,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-a-list-read-moves-on-and-takes-back-the-keys-it-hands-out-2595-2596-hands-out-keys-e4b0ac16
+  target: application.applicationfunction.relationship-ref-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-a-list-read-moves-on-and-takes-back-the-keys-it-hands-out-2595-2596-reads-every-ed901ed3
+  target: application.applicationfunction.list-page-limit
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-a-list-read-moves-on-and-takes-back-the-keys-it-hands-out-2595-2596-refuses-limit-5529f4c6
+  target: application.applicationfunction.list-page-limit
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-a-re-run-into-a-large-changeset-narrows-inside-its-range-and-a-timeout-says-how-to-1005088b
   target: application.applicationfunction.clear-model-cache
   predicate: tests
@@ -70506,6 +70546,12 @@
   category: structural
 - source: testing.testcasesketch.codebase-extract-rejecting-relationships-and-files-1095-1097-suggests-cbmignore-for-the-few-folders-8a2ebd61
   target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-rejecting-relationships-and-files-1095-1097-takes-a-relationship-as-the-0b4c5870
+  target: application.applicationfunction.relationship-ref-of
   predicate: tests
   layer: testing
   targetLayer: application
