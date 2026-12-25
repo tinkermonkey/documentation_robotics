@@ -94,6 +94,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A test whose callback is a call is read as a test case (#2592):** `it(title, wrap(fn))` and `test(title, withFixture(async () => ...))`, with a written title, now read as cases like `it(title, async () => ...)`: `codebase_extract`, `codebase_tests` and `codebase_verify` give them the same title, file and line, so a fixture or retry wrapper no longer turns every sketch of the file into a `symbol-missing` candidate delete. A sketch whose title the file still quotes as a string but that no read test names (a runner's own test function the reader doesn't know) is no longer a candidate delete: it is not judged, left for you to check in the file.
+
 - **`acceptDeletes` never stages nothing without saying why (#2588):** `acceptDeletes: {all: true}` (or an evidence kind, or files) still leaves out a suggested delete that is probably a rename or a move (`renamedTo`, `movedTo`, or an element the plan updates), which only its id takes, but the answer now says so: each item that matched nothing has a `message` naming why, and `heldBack` lists the deletes left out, why each, and the exact `acceptDeletes: [{ids: [...]}]` call. A shape `acceptDeletes` or `acceptLinks` doesn't take (`{all: false}`, `true`) is refused with the forms it takes and an example call, instead of "Invalid input".
 
 - **A narrowed `codebase_extract` re-run stays narrowed after re-scoping to the decision records (#2565):** the re-scope reset the changes to the whole range, dropping the narrowed file set and the detect_changes seeds; it now keeps them.

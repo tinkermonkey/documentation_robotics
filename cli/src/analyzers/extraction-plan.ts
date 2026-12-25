@@ -921,6 +921,19 @@ function hasSymbol(spellings: Set<string> | undefined, symbol: string): boolean 
   return !!spellings && spellings.has(symbol);
 }
 
+/**
+ * Whether a test file still quotes a sketch's title (the last part of `suite > case`) as a string, though no
+ * test the reader found has it. A repeated title's `#2` is read against its first (`#1`): when the file's
+ * tests have that title, the numbered one is a test that is gone, not one the reader missed.
+ */
+function titleStillQuoted(text: string | null | undefined, symbol: string, titles: Set<string> | undefined): boolean {
+  if (!text) return false;
+  const base = symbol.replace(/ #\d+$/, "");
+  if (hasSymbol(titles, base)) return false;
+  const title = (base.split(/\s*>\s*/).filter(Boolean).pop() ?? base).trim();
+  return !!title && ['"', "'", "`"].some((q) => text.includes(`${q}${title}${q}`));
+}
+
 // ---------------------------------------------------------------------------
 // Elements
 // ---------------------------------------------------------------------------
@@ -2188,6 +2201,10 @@ function judgeLocation(
   // test title in a test file whose titles were all read.
   if (!/^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$/.test(loc.symbol)) {
     if (!titledFiles?.has(loc.file) || hasSymbol(fileSymbols.get(loc.file), loc.symbol)) return null;
+    // The file still quotes the title, and no test it reads has it: a test the reader couldn't make a
+    // case of (a callback it doesn't know the shape of) is not a test that is gone. Not judged: the
+    // title is there for the agent to check (#2592).
+    if (titleStillQuoted(options.fileText?.(loc.file), loc.symbol, fileSymbols.get(loc.file))) return null;
     return { ...base, evidence: "symbol-missing", detail: `${loc.file} has no test titled ${loc.symbol}` };
   }
   const symbols = fileSymbols.get(loc.file);

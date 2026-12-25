@@ -57665,6 +57665,25 @@ testing.testcasesketch.parse-agent-frontmatter-tools-returns-null-without-frontm
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.parse-js-test-calls-a-call-as-the-callback-needs-a-written-title-test-skipcond-reason-is-no-test:
+  id: 2e3d5071-a144-453b-a44e-886e1972e658
+  path: testing.testcasesketch.parse-js-test-calls-a-call-as-the-callback-needs-a-written-title-test-skipcond-reason-is-no-test
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "parseJsTestCalls > a call as the callback needs a written title: test.skip(cond, reason()) is no test"
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: "parseJsTestCalls > a call as the callback needs a written title: test.skip(cond, reason()) is no test"
+  metadata:
+    created_at: 2026-12-25T01:57:39.565Z
+    updated_at: 2026-12-25T01:57:39.565Z
+    version: 1
 testing.testcasesketch.parse-js-test-calls-leaves-out-hooks-to-dos-calls-without-a-callback-and-helpers-that-arent-test-4ec33a65:
   id: 849acf4f-e8a8-4133-83cf-28fb7cfc48bd
   path: testing.testcasesketch.parse-js-test-calls-leaves-out-hooks-to-dos-calls-without-a-callback-and-helpers-that-arent-test-4ec33a65
@@ -57682,6 +57701,25 @@ testing.testcasesketch.parse-js-test-calls-leaves-out-hooks-to-dos-calls-without
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.parse-js-test-calls-reads-a-test-whose-callback-is-a-call-a-literal-wrapasync-wrapnamed-fn-and-a-35b38798:
+  id: fe599883-da5a-4632-885f-b86c88bdf35a
+  path: testing.testcasesketch.parse-js-test-calls-reads-a-test-whose-callback-is-a-call-a-literal-wrapasync-wrapnamed-fn-and-a-35b38798
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "parseJsTestCalls > reads a test whose callback is a call: a literal, wrap(async () => ...), wrap(namedFn) and a nested describe"
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: "parseJsTestCalls > reads a test whose callback is a call: a literal, wrap(async () => ...), wrap(namedFn) and a nested describe"
+  metadata:
+    created_at: 2026-12-25T01:57:39.565Z
+    updated_at: 2026-12-25T01:57:39.565Z
     version: 1
 testing.testcasesketch.parse-js-test-calls-reads-jsx-components-rendered-in-a-case-and-java-script-files:
   id: 49b1a5be-11de-41f7-9ffb-c6573ce9b7d3
@@ -74075,6 +74113,44 @@ testing.testcasesketch.take-built-on-an-unplanned-element-1714-is-a-model-add-th
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-sketch-whose-title-the-file-still-quotes-that-no-read-fdbe6e89:
+  id: 9773f100-cd25-4139-b75e-c99cbf3fad9f
+  path: testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-sketch-whose-title-the-file-still-quotes-that-no-read-fdbe6e89
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test cases through extraction and the plan > a sketch whose title the file still quotes, that no read test names, is not called missing (#2592)
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: test cases through extraction and the plan > a sketch whose title the file still quotes, that no read test names, is not called missing (#2592)
+  metadata:
+    created_at: 2026-12-25T01:57:39.565Z
+    updated_at: 2026-12-25T01:57:39.565Z
+    version: 1
+testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-test-whose-callback-is-a-call-is-a-case-and-its-sketch-dd24399f:
+  id: 5ddb6ea0-8fd4-48c5-9e84-2b1a842daba7
+  path: testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-test-whose-callback-is-a-call-is-a-case-and-its-sketch-dd24399f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test cases through extraction and the plan > a test whose callback is a call is a case, and its sketch is not a candidate delete (#2592)
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: test cases through extraction and the plan > a test whose callback is a call is a case, and its sketch is not a candidate delete (#2592)
+  metadata:
+    created_at: 2026-12-25T01:57:39.565Z
+    updated_at: 2026-12-25T01:57:39.565Z
     version: 1
 testing.testcasesketch.test-cases-through-extraction-and-the-plan-classify-filters-test-cards-by-label-file-pattern-bbff4948:
   id: 736a9d2d-0fc0-418d-9794-b7fe16c0aedf
