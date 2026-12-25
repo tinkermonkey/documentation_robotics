@@ -301,6 +301,9 @@ interface StagedDelete {
 /** Layers that hold intent, not code: a planned element there has no declaration for extraction to find. */
 const INTENT_LAYERS: ReadonlySet<string> = new Set(["motivation", "business", "product"]);
 
+/** The two forms a reject's relationship takes, for its description and the refusal of a shape that is neither (#2596). */
+const RELATIONSHIP_FORMS = 'the key "source::predicate::target" (as a suggested link\'s key) or {source, predicate, target}';
+
 const rejectItemSchema = strictItem("A reject[] item", {
         card: z
           .string()
@@ -316,13 +319,30 @@ const rejectItemSchema = strictItem("A reject[] item", {
           .describe(
             "A file, a folder or a glob relative to the codebase root (docs/**, scripts/, src/test-pages/**/*.tsx): every undecided card of the last run in matching files."
           ),
-        relationship: strictItem("A reject[] item's relationship", {
-          source: z.string().min(1).describe("The source element id."),
-          predicate: z.string().min(1).describe("The predicate, e.g. depends-on."),
-          target: z.string().min(1).describe("The target element id."),
-        })
+        relationship: z
+          .union(
+            [
+              strictItem("A reject[] item's relationship", {
+                source: z.string().min(1).describe("The source element id."),
+                predicate: z.string().min(1).describe("The predicate, e.g. depends-on."),
+                target: z.string().min(1).describe("The target element id."),
+              }),
+              z.string().min(1),
+            ],
+            {
+              // Every refusal names both forms: an object with a key it doesn't take says which, and then the key form too (#2596).
+              error: (issue) => {
+                if (issue.code !== "invalid_union") return undefined;
+                const unknownKeys = (issue.errors ?? []).flat().find((e) => e.code === "unrecognized_keys" && e.message);
+                if (unknownKeys) return `${unknownKeys.message} A relationship is ${RELATIONSHIP_FORMS}.`;
+                return `'reject[].relationship' is not one of its forms: pass ${RELATIONSHIP_FORMS}. Got ${JSON.stringify(issue.input)}.`;
+              },
+            }
+          )
           .optional()
-          .describe("A relationship extraction staged (or would stage) that the code doesn't have."),
+          .describe(
+            `A relationship extraction staged (or would stage) that the code doesn't have: ${RELATIONSHIP_FORMS}. The key is the one a suggested link, a recorded not-a-relationship decision and clearRejected carry.`
+          ),
         predicate: z
           .string()
           .min(1)
@@ -545,7 +565,7 @@ const inputSchema = {
         "staged from it. files: every undecided card in matching files (a path or glob from the codebase root; * stays in one folder, so use **/*.md for any depth), " +
         "instead of one call per card; a card whose symbol an element now names is left out and counted (modelled), as is one except names. " +
         "With decide in the same call, decide is applied first and files covers only the cards it leaves undecided; a card a decide item names is decide's. " +
-        "relationship: {source, predicate, target} of a wrong relationship. Recorded for the project until cleared, so " +
+        "relationship: {source, predicate, target}, or its key \"source::predicate::target\" as a suggested link carries it, of a wrong relationship. Recorded for the project until cleared, so " +
         "later runs leave them out; what is still staged for them in the changeset is unstaged (an element with its relationships). " +
         "An item that names nothing (a pattern no card is in, an unknown card) is listed in reject.attention and the others are still recorded; " +
         "the call is refused only when no item applies. A call with only reject or clearRejected records and runs nothing. " +
@@ -706,8 +726,8 @@ const inputSchema = {
     ),
   rule: z.string().min(1).optional().describe("With list: \"ruleDecided\": the project rule whose decisions to list."),
   limit: countLimitArgument(
-      "With list, or for a run's groups: how many items a page holds (default 50 groups, 100 for other lists). For reject and decide: how many of " +
-        "the items that need attention come back in full (default 50); the rest are never dropped, each is listed by position under its reason."
+      "With list, or for a run's groups: how many items a page holds, 1 or more (default 50 groups, 100 for other lists; a page also ends at about 15 KB, and a list read refuses 0). " +
+        "For reject and decide: how many of the items that need attention come back in full (default 50, 0 for the counts alone); the rest are never dropped, each is listed by position under its reason."
     ),
   offset: z.number().int().min(0).optional().describe("With list (or a run's groups): where the page starts (default 0)."),
   groupDepth: z
@@ -1135,6 +1155,22 @@ export function itemsWithinBudget(items: readonly unknown[], offset: number, lim
     held++;
   }
   return held;
+}
+
+/**
+ * A list read's page size (#2595): `limit` takes a whole number of 1 or more, as every list tool's does. `limit: 0` (count the items, list
+ * none) belongs to the report of a decide, reject or accept batch; on a list read it holds nothing and the next page starts where this one
+ * did, so it is refused, with the range and the call that works, before anything else is read or changed.
+ */
+export function listPageLimit(limit: number | undefined, defaultLimit: number, list: string): number {
+  if (limit === 0) {
+    throw new CLIError(`limit takes a whole number of 1 or more on a list read (list: "${list}"); a page of 0 items never moves on`, ErrorCategory.USER, [
+      `Leave limit out for the default (${defaultLimit}; a page ends at about ${RESPONSE_BUDGET_BYTES / 1024} KB if the items are heavy), or pass limit: <count> from 1`,
+      `Call codebase_extract with list: "${list}" to read the first page`,
+      "limit: 0 (the counts of a report, no items listed) is for the report of a decide, reject, acceptLinks or acceptDeletes call",
+    ]);
+  }
+  return limit ?? defaultLimit;
 }
 
 /**
@@ -2461,7 +2497,7 @@ function suggestionSteps(s: {
       `${s.links} relationship(s) are suggested (suggested.links; ${by}), none staged: each rests on a CBM edge, with its call sites and resolution confidence. ` +
         "Start with the confident ones (confidence 0.9 and over, or the same predicate between the same kinds of element), skim a sample against the code, " +
         `then accept in bulk as your own decision: ${s.rerun} and acceptLinks: [{edge: "CALLS", minConfidence: 0.9}] (also predicate, files, source, target, keys, all: true). ` +
-        "A call is how the code runs, not what the architecture relates: a suggestion you judge wrong goes in reject: [{relationship: {source, predicate, target}, reason}]."
+        "A call is how the code runs, not what the architecture relates: a suggestion you judge wrong goes in reject: [{relationship: {source, predicate, target}, reason}] (or relationship: \"source::predicate::target\", the key a suggested link carries)."
     );
   }
   if (s.deletes) {
@@ -3559,6 +3595,16 @@ interface RejectProblem {
   message: string;
 }
 
+/**
+ * A reject item's relationship (#2596): the object, or the key `source::predicate::target` that a suggested link, a recorded decision and
+ * clearRejected carry. A string that is not three parts of that form is no relationship (undefined): the item is a problem naming both forms.
+ */
+export function relationshipRefOf(given: string | RelationshipRef): RelationshipRef | undefined {
+  if (typeof given !== "string") return given;
+  const [source, predicate, target, ...rest] = given.split("::").map((part) => part.trim());
+  return source && predicate && target && !rest.length ? { source, predicate, target } : undefined;
+}
+
 /** A reject's items by what they name; an item that doesn't name exactly one of card, files and relationship is a problem. */
 function splitRejects(items: RejectItem[]) {
   const cards: Array<{ card: string; reason: string; index: number }> = [];
@@ -3605,7 +3651,18 @@ function splitRejects(items: RejectItem[]) {
       });
     } else if (item.card !== undefined) cards.push({ card: item.card, reason: item.reason, index });
     else if (item.files !== undefined) files.push({ files: item.files, reason: item.reason, index, ...(item.except ? { except: item.except } : {}), ...(item.untouched ? { untouched: true } : {}) });
-    else relationships.push({ relationship: item.relationship!, reason: item.reason, index });
+    else {
+      const relationship = relationshipRefOf(item.relationship!);
+      if (relationship) relationships.push({ relationship, reason: item.reason, index });
+      else {
+        problems.push({
+          index,
+          item: `relationship: ${JSON.stringify(item.relationship)}`,
+          status: "malformed",
+          message: `is not a relationship: give ${RELATIONSHIP_FORMS}`,
+        });
+      }
+    }
   });
   return { cards, files, relationships, groups, problems };
 }
@@ -4048,6 +4105,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       const acceptDeletes = normalizeAcceptDeletes(rawArgs.acceptDeletes);
       const { acceptLinks: _links, acceptDeletes: _deletes, ...rest } = rawArgs;
       const args: CodebaseExtractArgs = { ...rest, ...(acceptLinks ? { acceptLinks } : {}), ...(acceptDeletes ? { acceptDeletes } : {}) };
+      // A list read's page size is wrong input whatever else the call does: refused first (#2595).
+      if (args.list !== undefined) listPageLimit(args.limit, MAX_LISTED, args.list);
       const startedAt = Date.now();
       const deadline = startedAt + (deps.budgetMs ?? DEFAULT_BUDGET_MS);
       /** What the run got through, with the time it was in when it did: said when the budget runs out. */
@@ -4080,7 +4139,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       }
       if ((args.list === "notElements" || args.list === "notRelationships") && !args.reject?.length && !args.decide?.length && args.clearRejected === undefined && !args.file) {
         const decisions = await readDecisions(projectRoot);
-        const limit = args.limit ?? MAX_LISTED;
+        const limit = listPageLimit(args.limit, MAX_LISTED, args.list);
         const items: unknown[] =
           args.list === "notElements"
             ? Object.entries(decisions.notElements).map(([key, d]) => ({ key, symbol: d.symbol, file: d.file, how: d.how, reason: d.reason }))
@@ -5141,7 +5200,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           };
           const filtered = args.view && Object.keys(args.view).length ? { view: args.view } : {};
           if (args.list !== undefined) {
-            const limit = args.limit ?? (args.list === "groups" ? DEFAULT_GROUPS : MAX_LISTED);
+            const limit = listPageLimit(args.limit, args.list === "groups" ? DEFAULT_GROUPS : MAX_LISTED, args.list);
             const offset = args.offset ?? 0;
             const storedLists: Record<string, unknown[]> = {
               ...(stored.lists ?? {}),
@@ -6150,7 +6209,16 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           // The held items with more symbols than this answer lists, and the call that reads on (#2028).
           const heldMore = [...heldItems].flatMap(([index, h]) =>
             h.symbols.length > offset + limit
-              ? [{ index, total: h.symbols.length, next: `Call codebase_extract with the same arguments and offset: ${offset + limit} (limit: ${limit}) for the next held symbols of item ${index}.` }]
+              ? [
+                  {
+                    index,
+                    total: h.symbols.length,
+                    // limit: 0 lists none: the call that lists them names a page size, so reading on always moves on (#2595).
+                    next: limit
+                      ? `Call codebase_extract with the same arguments and offset: ${offset + limit} (limit: ${limit}) for the next held symbols of item ${index}.`
+                      : `Call codebase_extract with the same arguments and offset: ${offset}, limit: ${DEFAULT_HELD_SYMBOLS} for the held symbols of item ${index}.`,
+                  },
+                ]
               : []
           );
           // Reject items of the call that name a card, a relationship or an element were recorded before the decide could be held; a files item waits for the decide.
@@ -6507,7 +6575,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               allGroups,
               Math.min(groupLimit, listLimit ?? groupLimit),
               args.offset ?? 0,
-              (next) => `Call codebase_extract with list: "groups"${args.groupDepth ? `, groupDepth: ${groupDepth}` : ""}, limit: ${groupLimit} and offset: ${next} for the next groups.`
+              (next) => `Call codebase_extract with list: "groups"${args.groupDepth ? `, groupDepth: ${groupDepth}` : ""}, limit: ${groupLimit || DEFAULT_GROUPS} and offset: ${next} for the next groups.`
             ),
             depth: groupDepth,
           },
@@ -7807,6 +7875,8 @@ function withListAfterDecision(run: (args: RawCodebaseExtractArgs, context?: Mcp
     }
     if (rawArgs.list === undefined || typeof rawArgs.list !== "string" || !decides || rawArgs.preview || rawArgs.view !== undefined) return run(rawArgs, context);
     const { list, limit, offset, rule, linkFilter, groupBy, groupDepth, ...runArgs } = rawArgs;
+    // The decisions are not applied when the list they would read after is asked for in a page of none (#2595).
+    if (limit === 0) return run(rawArgs, context);
     const made = await run(runArgs, context);
     if (made.isError) return made;
     let answer: Record<string, unknown>;
@@ -7868,7 +7938,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "unstaged; or files (a path or glob) for every undecided card in them, except what an element or the plan names, what this extraction already staged (decided cards are not undecided: reject its element id to unstage one), what except lists, and, " +
     "with decide in the call, what decide decided; in a since run files covers the cards the range changed (the ones listed), and the symbols it did not touch only with untouched: true on the item. keep: true writes a reject as a rule instead of this checkout's record (not for a files item that left out " +
     "planned or decided cards, a decision record or a card with no file: those are recorded, and notKept says why). A wrong relationship goes in reject as " +
-    "relationship: {source, predicate, target}, or a file's links of one predicate as a group in files + predicate (a test file's tests links). Kept until clearRejected in this worktree, later runs leave them out. An element " +
+    "relationship: {source, predicate, target} or its key \"source::predicate::target\" (the key of a suggested link), or a file's links of one predicate as a group in files + predicate (a test file's tests links). Kept until clearRejected in this worktree, later runs leave them out. An element " +
     "or relationship it staged that you unstage from a changeset is also left out, while that changeset is staged and " +
     "after it lands; discarding it forgets that. reject and decide items can come from a JSON file (file); their results are counts and the items " +
     "that need attention (verbose: true for every item). sharedHelpers lists functions that realize more services than sharedBy: decide their relationship none if they are shared helpers. " +

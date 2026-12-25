@@ -1,0 +1,15 @@
+id: changeset-1798163812317-wyqa7gzxj
+name: 2595-2596-extract-paging-reject-key
+description: |-
+  #2595: a `codebase_extract` list read refuses `limit: 0` (a page size of 0 never moves on), and every next-page call a list path builds moves the offset forward. #2596: `reject[].relationship` takes the `source::predicate::target` key the extract hands out as well as `{source, predicate, target}`, and its refusal names both. The hint contract also walks the pages to the end and checks that the keys the extract hands out are taken back by the calls that take them.
+
+  **In scope:** `cli/src/mcp/tools/codebase-extract.ts` (list read limit check, relationship key reading), `cli/tests/unit/mcp/` (page walk, key round trip).
+
+  **Done when:** a list read with `limit: 0` is refused naming the range; a page walk reaches the end; `reject: [{relationship: "<key>", reason}]` is accepted and a bad shape's refusal names the key and the object forms.
+created: 2026-12-25T01:56:52.369Z
+modified: 2026-12-25T02:17:58.473Z
+status: committed
+baseSnapshot: v2:sha256:e72be33bdc3c981f16019ea94c898259b6f68aa370b74acd8bceac4c2a1c4959
+origin:
+  kind: plan
+purpose: plan

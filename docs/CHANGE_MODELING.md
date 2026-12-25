@@ -818,7 +818,7 @@ repeat (each file's `sameFile` elements, a rule's suggestion fields, a hint) sai
    glob relative to the codebase root (`docs/**`, `scripts/`): every undecided card of the last run
    in matching files is recorded, as if each were named; an element the extraction already staged for
    a card in those files is decided, so it stays staged and the item counts it (`staged`; reject its
-   element id to unstage one); a pattern that matches no card is refused and nothing is recorded. `relationship: {source, predicate, target}` records a relationship that
+   element id to unstage one); a pattern that matches no card is refused and nothing is recorded. `relationship: {source, predicate, target}`, or its key `"source::predicate::target"` as a suggested link carries it, records a relationship that
    is not in the code (one the changeset stages or staged, or one the model has) under
    `notRelationships` in the same file; one still staged in the extraction changeset is unstaged
    (`unstagedRelationships`), and one the base model has stays (`relationshipsInModel`). A

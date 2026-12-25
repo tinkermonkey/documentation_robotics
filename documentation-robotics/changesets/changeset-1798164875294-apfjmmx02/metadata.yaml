@@ -1,0 +1,14 @@
+id: changeset-1798164875294-apfjmmx02
+name: extract-628f268..0551106
+description: "As-built record of the #2595 and #2596 build (a list read refuses limit: 0; reject takes a relationship key): the plan against the code since main."
+created: 2026-12-25T02:14:35.349Z
+modified: 2026-12-25T02:17:58.856Z
+status: recorded
+baseSnapshot: v2:sha256:e72be33bdc3c981f16019ea94c898259b6f68aa370b74acd8bceac4c2a1c4959
+origin:
+  kind: plan
+purpose: verification
+verifies: changeset-1798163812317-wyqa7gzxj
+scope:
+  since: main
+  codeCommit: 0551106467c257bd9d7e561846330ce8afc15dbb

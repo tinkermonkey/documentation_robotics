@@ -30,7 +30,7 @@ import { ARGUMENT_CONCEPTS, conceptOf, conceptTarget, vocabularyArgumentOf, type
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { CONTRACT_GAPS, staleGaps, unallowed, type ContractFailure } from "./contract/contract-gaps.js";
 import { emptyCode, emptyFixture, type EmptyFixture } from "./contract/empty-fixture.js";
-import { hintFailures, hintProblem, hintsIn } from "./contract/hints.js";
+import { hintFailures, hintProblem, hintsIn, repeatFailures } from "./contract/hints.js";
 import { CONTRACT_CALLS, callName, contractHandlers, initFolder, parsedArguments, type CallState } from "./contract/tool-calls.js";
 
 const SLOW = 120_000;
@@ -264,6 +264,7 @@ beforeAll(async () => {
     if (problem) listFailures.push({ key: `lists ${listCall.tool}`, detail: `${name}: ${problem}` });
     hintsRead += hintsIn(text).length;
     hintFails.push(...hintFailures(name, text));
+    hintFails.push(...repeatFailures(name, { ...listCall.args, rootPath: root, [listCall.argument]: listCall.argument === "list" ? listCall.value : [listCall.value] }, text));
   };
   const listsOf = (tool: string, args: Record<string, unknown>, otherForm?: Record<string, unknown>): ListCall[] =>
     (["list", "sections"] as const).flatMap((argument) =>
@@ -280,6 +281,7 @@ beforeAll(async () => {
     const name = `codebase_extract list: ${listCall.value} (no run yet)`;
     hintsRead += hintsIn(text).length;
     hintFails.push(...hintFailures(name, text));
+    hintFails.push(...repeatFailures(name, { ...args, rootPath: root, list: listCall.value }, text));
     if (isError) {
       if (!/codebase_extract with [^"]*since:/.test(text) || !/codebase_extract with no page, view or list/.test(text))
         listFailures.push({ key: "lists codebase_extract", detail: `${name}: an error that does not name the codebase_extract calls that make a run: ${text.slice(0, 300)}` });
@@ -425,5 +427,45 @@ describe("the hint reader finds the calls an answer names (#2460)", () => {
     const [ready] = hintsIn(JSON.stringify({ takeBuilt: { tool: "changeset_create", args: {} } }));
     expect(ready.pointer).toBe(false);
     expect(hintProblem(ready)).toContain("name");
+  });
+});
+
+describe("a hint moves on, and a key an answer hands out is taken back (#2595, #2596)", () => {
+  it("fails a next-page hint that repeats the call that gave it (a limit: 0 page never moves on)", () => {
+    const sent = { list: "suggestedLinks", limit: 0, rootPath: "/p" };
+    const loop = 'Call codebase_extract with list: "suggestedLinks", limit: 0 and offset: 0 for the next ones.';
+    const failures = repeatFailures("codebase_extract list: suggestedLinks", sent, JSON.stringify({ more: loop }));
+    expect(failures.map((failure) => failure.key)).toEqual(["hints codebase_extract"]);
+    expect(failures[0].detail).toContain("repeats the call that gave it");
+    // A hint that moves the offset, or names a page size that lists, is a call that works; so is a hint to another tool.
+    const moves = ['Call codebase_extract with list: "suggestedLinks", limit: 1 and offset: 1 for the next ones.', "codebase_extract with the same arguments and offset: 2", 'project_status with list: "stagedChangesets"'];
+    for (const hint of moves) expect(repeatFailures("codebase_extract list: suggestedLinks", { ...sent, limit: 1 }, JSON.stringify({ more: hint })), hint).toEqual([]);
+    expect(repeatFailures("codebase_extract list: suggestedLinks", { list: "suggestedLinks", limit: 1, offset: 0, rootPath: "/p" }, JSON.stringify({ more: moves[0] }))).toEqual([]);
+    expect(repeatFailures("codebase_extract list: suggestedLinks", { list: "suggestedLinks", limit: 1, offset: 1, rootPath: "/p" }, JSON.stringify({ more: moves[0] }))).toHaveLength(1);
+  });
+
+  it("takes the key codebase_extract hands out wherever a call takes it back: a reject's relationship, clearRejected, acceptLinks and a linkFilter", () => {
+    const tool = tools.get("codebase_extract")!;
+    const schema = registeredInputSchema(tool.name, tool.inputSchema);
+    const key = "application.applicationfunction.a::depends-on::application.applicationfunction.b";
+    const object = { source: "application.applicationfunction.a", predicate: "depends-on", target: "application.applicationfunction.b" };
+    const takes = (args: Record<string, unknown>) => schema.safeParse(args);
+    for (const args of [
+      { reject: [{ relationship: key, reason: "not in the code" }] },
+      { reject: [{ relationship: object, reason: "not in the code" }] },
+      { clearRejected: [key] },
+      { acceptLinks: [{ keys: [key] }] },
+      { acceptLinks: key },
+      { list: "suggestedLinks", linkFilter: { keys: [key] } },
+    ])
+      expect(takes(args).success, JSON.stringify(args)).toBe(true);
+    // A shape that is neither names both forms the relationship takes.
+    for (const relationship of [7, { source: "a" }, ["a", "depends-on", "b"], { source: "a", predicate: "depends-on", target: "b", files: "x" }]) {
+      const refused = takes({ reject: [{ relationship, reason: "x" }] });
+      expect(refused.success, JSON.stringify(relationship)).toBe(false);
+      const message = refused.error!.issues.map((issue) => issue.message).join("; ");
+      expect(message, JSON.stringify(relationship)).toContain("source::predicate::target");
+      expect(message, JSON.stringify(relationship)).toContain("{source, predicate, target}");
+    }
   });
 });
