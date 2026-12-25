@@ -25750,7 +25750,7 @@ application.applicationfunction.parse-js-test-calls:
   type: applicationfunction
   layer_id: application
   name: parseJsTestCalls
-  description: Every suite and case call in a test file, in source order.
+  description: "Every suite and case call in a test file, in source order. A case's callback is a function literal, a reference to one, or a call that wraps one (`wrap(fn)`, `withFixture(async () => ...)`): the call counts as a test case after a written title, so a fixture or retry wrapper doesn't hide it."
   source_reference:
     provenance: extracted
     locations:
@@ -25758,8 +25758,8 @@ application.applicationfunction.parse-js-test-calls:
         symbol: parseJsTestCalls
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-11-20T15:06:35.166Z
-    version: 1
+    updated_at: 2026-12-25T02:06:19.704Z
+    version: 2
 application.applicationfunction.parse-json-object-option:
   id: ad93e4c2-e15e-4ee3-85ea-c05dc8113487
   path: application.applicationfunction.parse-json-object-option
@@ -39285,6 +39285,23 @@ application.applicationfunction.tier1status:
   metadata:
     created_at: 2026-11-20T15:04:09.981Z
     updated_at: 2026-11-20T15:04:09.981Z
+    version: 1
+application.applicationfunction.title-still-quoted:
+  id: 744c5389-4cd7-40e6-8819-4a20574083cf
+  path: application.applicationfunction.title-still-quoted
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: titleStillQuoted
+  description: Whether a test file still quotes a sketch's title (the last part of `suite > case`) as a string, though no test the reader found has it.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: titleStillQuoted
+  metadata:
+    created_at: 2026-12-25T02:05:47.307Z
+    updated_at: 2026-12-25T02:05:47.307Z
     version: 1
 application.applicationfunction.to-answer:
   id: d52444a1-9da5-448a-ba4c-d3d3bbe29ad0

@@ -91156,6 +91156,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.parse-js-test-calls-a-call-as-the-callback-needs-a-written-title-test-skipcond-reason-is-no-test
+  target: application.applicationfunction.parse-js-test-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.parse-js-test-calls-leaves-out-hooks-to-dos-calls-without-a-callback-and-helpers-that-arent-test-4ec33a65
   target: application.applicationfunction.load-type-script
   predicate: tests
@@ -91163,6 +91169,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.parse-js-test-calls-leaves-out-hooks-to-dos-calls-without-a-callback-and-helpers-that-arent-test-4ec33a65
+  target: application.applicationfunction.parse-js-test-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.parse-js-test-calls-reads-a-test-whose-callback-is-a-call-a-literal-wrapasync-wrapnamed-fn-and-a-35b38798
   target: application.applicationfunction.parse-js-test-calls
   predicate: tests
   layer: testing
@@ -100614,6 +100626,18 @@
   category: structural
 - source: testing.testcasesketch.take-built-on-an-unplanned-element-1714-is-a-model-add-that-passes-model-adds-input-validation-and-9445d434
   target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-sketch-whose-title-the-file-still-quotes-that-no-read-fdbe6e89
+  target: application.applicationfunction.title-still-quoted
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-test-whose-callback-is-a-call-is-a-case-and-its-sketch-dd24399f
+  target: application.applicationfunction.plan-elements
   predicate: tests
   layer: testing
   targetLayer: application
