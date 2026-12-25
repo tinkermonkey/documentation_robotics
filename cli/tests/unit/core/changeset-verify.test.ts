@@ -43,7 +43,7 @@ function changeset(name: string, changes: Change[]): Changeset {
 
 function addEl(
   id: string,
-  extra: { name?: string; description?: string; attributes?: Record<string, unknown>; file?: string; symbol?: string } = {}
+  extra: { name?: string; description?: string; attributes?: Record<string, unknown>; file?: string; symbol?: string; locations?: Array<{ file: string; symbol?: string }> } = {}
 ): Change {
   const [layer, type, ...rest] = id.split(".");
   return {
@@ -58,9 +58,11 @@ function addEl(
       name: extra.name ?? rest.join("."),
       ...(extra.description ? { description: extra.description } : {}),
       attributes: extra.attributes ?? {},
-      ...(extra.file
-        ? { source_reference: { provenance: "extracted", locations: [{ file: extra.file, ...(extra.symbol ? { symbol: extra.symbol } : {}) }] } }
-        : {}),
+      ...(extra.locations
+        ? { source_reference: { provenance: "extracted", locations: extra.locations } }
+        : extra.file
+          ? { source_reference: { provenance: "extracted", locations: [{ file: extra.file, ...(extra.symbol ? { symbol: extra.symbol } : {}) }] } }
+          : {}),
     },
   };
 }
@@ -1580,5 +1582,63 @@ describe("what extraction can't see goes to the agent, not into missing (#1757, 
     const report = verifyChangeset(plan, await asBuilt([addEl(FN)]), { dependencyElements: new Map([[SVC, "house-local"]]) });
     expect(report.relationships.missing).toHaveLength(0);
     expect(report.relationships.unverifiable[0].reason).toContain("house-local");
+  });
+});
+
+describe("verifyAgainstCode with files the index holds stale (#2597)", () => {
+  const A = "application.applicationfunction.in-stale-file";
+  const B = "application.applicationfunction.in-current-file";
+  const C = "application.applicationfunction.in-both";
+  const REFRESH = 'codebase_index {"wait":30}';
+  const stale = (...files: string[]) => ({ files: new Set(files), refresh: REFRESH, note: (touched: string[]) => `note: ${touched.join(",")}` });
+  const found = async (sites: Array<{ file: string; symbol: string }>) => sites.map((s) => ({ exact: { file: s.file, symbol: s.symbol, line: 1 }, elsewhere: [] }));
+  const absent = async (sites: Array<{ file: string; symbol: string }>) => sites.map(() => ({ exact: null, elsewhere: [] }));
+  const plan = () =>
+    planFromChangeset(
+      changeset("stale-plan", [
+        addEl(A, { file: "src/stale.ts", symbol: "inStale" }),
+        addEl(B, { file: "src/current.ts", symbol: "inCurrent" }),
+        addRel(A, "depends-on", B),
+      ])
+    );
+
+  it("leaves a stale file the plan doesn't name out of the answer, and only names it", async () => {
+    const asked: string[] = [];
+    const report = await verifyAgainstCode(plan(), { symbols: async (s) => (asked.push(...s.map((x) => x.file)), found(s)), paths: async (p) => p.map(() => null) }, { stale: stale("src/unrelated.ts", "src/other.ts") });
+    expect(report.summary.elements).toEqual({ found: 2, elsewhere: 0, absent: 0, notChecked: 0 });
+    expect(report.summary.relationships).toMatchObject({ none: 1, notChecked: 0 });
+    expect(report.staleIndex).toMatchObject({ refresh: REFRESH, total: 2, inPlan: { total: 0, first: [] }, outsidePlan: { total: 2, first: ["src/other.ts", "src/unrelated.ts"] } });
+  });
+
+  it("lists the plan's items in a stale file as not checked, with the refresh call, and never reads them as absent or none", async () => {
+    const asked: string[] = [];
+    const report = await verifyAgainstCode(plan(), { symbols: async (s) => (asked.push(...s.map((x) => x.file)), absent(s)), paths: async (p) => p.map(() => null) }, { stale: stale("src/stale.ts", "src/other.ts") });
+    // The stale file's symbol is never asked of the graph; the current file's is, and is absent there.
+    expect(asked).toEqual(["src/current.ts"]);
+    expect(report.summary.elements).toEqual({ found: 0, elsewhere: 0, absent: 1, notChecked: 1 });
+    expect(report.elementsNotChecked).toEqual([expect.objectContaining({ planned: A, kind: "staleIndex", files: ["src/stale.ts"], reason: expect.stringContaining(REFRESH) })]);
+    // The link has an end only in a stale file: not looked up as a call path.
+    expect(report.relationships).toEqual([]);
+    expect(report.relationshipsNotChecked).toEqual([expect.objectContaining({ kind: "staleIndex", reason: expect.stringContaining(REFRESH) })]);
+    expect(report.staleIndex).toMatchObject({ total: 2, inPlan: { total: 1, first: ["src/stale.ts"] }, outsidePlan: { total: 1, first: ["src/other.ts"] }, note: "note: src/stale.ts" });
+    // Not a file the graph holds no symbols for: it is not in toRead, and the interpret block says to refresh.
+    expect(report.toRead).toBeUndefined();
+    expect(report.interpret.start.join(" ")).toContain(REFRESH);
+    expect(report.interpret.start.join(" ")).toContain("neither missing nor drift");
+  });
+
+  it("looks an element with a location in a current file up there, and reads a miss as not checked when another location is stale", async () => {
+    const two = planFromChangeset(changeset("two", [addEl(C, { locations: [{ file: "src/stale.ts", symbol: "inBoth" }, { file: "src/current.ts", symbol: "inBoth" }] })]));
+    const hit = await verifyAgainstCode(two, { symbols: found, paths: async () => [] }, { stale: stale("src/stale.ts") });
+    expect(hit.elements).toEqual([expect.objectContaining({ planned: C, found: "found", site: { file: "src/current.ts", symbol: "inBoth" } })]);
+    const miss = await verifyAgainstCode(two, { symbols: absent, paths: async () => [] }, { stale: stale("src/stale.ts") });
+    expect(miss.elements).toEqual([]);
+    expect(miss.elementsNotChecked).toEqual([expect.objectContaining({ planned: C, kind: "staleIndex", files: ["src/stale.ts"] })]);
+  });
+
+  it("reads the plan as before when no file is stale", async () => {
+    const report = await verifyAgainstCode(plan(), { symbols: found, paths: async (p) => p.map(() => null) });
+    expect(report.staleIndex).toBeUndefined();
+    expect(report.summary.elements).toMatchObject({ found: 2, notChecked: 0 });
   });
 });

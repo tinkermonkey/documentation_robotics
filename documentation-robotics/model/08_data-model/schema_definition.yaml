@@ -705,7 +705,7 @@ data-model.schemadefinition.element-not-checked-kind:
   type: schemadefinition
   layer_id: data-model
   name: ElementNotCheckedKind
-  description: "Why the code graph could not check a planned element: no source file, no symbol, a configuration file, or a test title or file it could not read."
+  description: "Why the code graph could not check a planned element: no source file, no symbol, a configuration file, a test title or file it could not read, or a source file the index holds stale (staleIndex, #2597)."
   attributes:
     title: ElementNotCheckedKind
     type: string
@@ -716,8 +716,8 @@ data-model.schemadefinition.element-not-checked-kind:
         symbol: ElementNotCheckedKind
   metadata:
     created_at: 2026-12-23T03:08:26.483Z
-    updated_at: 2026-12-23T03:08:26.483Z
-    version: 1
+    updated_at: 2026-12-25T02:18:04.720Z
+    version: 2
 data-model.schemadefinition.error-category:
   id: 81f1746a-4fd9-4c65-8473-4b0f9e117966
   path: data-model.schemadefinition.error-category
@@ -1087,7 +1087,7 @@ data-model.schemadefinition.link-not-checked-kind:
   type: schemadefinition
   layer_id: data-model
   name: LinkNotCheckedKind
-  description: "Why the code graph could not look up a planned link: a test case at an end, no symbol at an end, not a call, or a hook."
+  description: "Why the code graph could not look up a planned link: a test case at an end, no symbol at an end, not a call, a hook, or an end in a source file the index holds stale (staleIndex, #2597)."
   attributes:
     title: LinkNotCheckedKind
     type: string
@@ -1098,8 +1098,8 @@ data-model.schemadefinition.link-not-checked-kind:
         symbol: LinkNotCheckedKind
   metadata:
     created_at: 2026-12-23T03:08:26.483Z
-    updated_at: 2026-12-23T03:08:26.483Z
-    version: 1
+    updated_at: 2026-12-25T02:18:04.720Z
+    version: 2
 data-model.schemadefinition.match-kind:
   id: c579f1c3-8d50-4842-8cf7-f64885ffc3f2
   path: data-model.schemadefinition.match-kind

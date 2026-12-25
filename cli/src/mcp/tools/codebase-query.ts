@@ -27,7 +27,7 @@ import { ArchitectureRequest, LOUVAIN_ASPECT, SYSTEM_STRUCTURE_ASPECT } from "..
 import { TEST_CASE_LABEL, TEST_SUITE_LABEL } from "../../analyzers/cards/test-cases.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
-import { analyzerNotFoundError, canonicalRoots, defaultCodebaseToolDeps, requireFreshIndex, type CodebaseToolDeps } from "./codebase-shared.js";
+import { analyzerNotFoundError, canonicalRoots, defaultCodebaseToolDeps, refreshIndexCall, requireFreshIndex, staleIndexNote, type CodebaseToolDeps } from "./codebase-shared.js";
 
 /** Entries returned by default. A page size, never a cut-off: `page` gives the true total and the next offset. */
 export const QUERY_PAGE_SIZE = 200;
@@ -194,13 +194,20 @@ export function createCodebaseQueryHandler(deps: CodebaseToolDeps = defaultCodeb
       }
       const model = await loadModel(args.rootPath);
       const { projectRoot, codebaseRoot } = await canonicalRoots(model);
-      const { analyzer, index } = await requireFreshIndex(projectRoot, codebaseRoot, deps, "codebase_query", { uncommittedEdits: true });
+      // An index stale only in some source files still answers (#2597): a query names no files, so the answer says which files it may be behind on.
+      const { analyzer, index, staleFiles } = await requireFreshIndex(projectRoot, codebaseRoot, deps, "codebase_query", { uncommittedEdits: true, perFile: true });
       const backend = await deps.getAnalyzer(analyzer);
       if (!backend) throw analyzerNotFoundError(analyzer);
       const warning =
         index.state === "fresh-with-uncommitted-edits"
           ? `This answer may miss uncommitted edits: ${index.reason}. Call codebase_index with wait: 30 to re-index them.`
-          : undefined;
+          : index.state === "stale"
+            ? `This answer is of the code as the index read it. ${staleIndexNote(staleFiles, {
+                refresh: refreshIndexCall(args.rootPath),
+                again: "ask again",
+                unnamed: "Rows from these files may be out of date, and files added since are missing. ",
+              })}`
+            : undefined;
       const paging = { limit: args.limit, offset: args.offset };
 
       if (args.cypher !== undefined) {
@@ -313,7 +320,7 @@ export const codebaseQueryTool: McpToolDefinition<typeof inputSchema> = {
     "callers: MATCH (a)-[:CALLS]->(b) WHERE b.name = 'x' RETURN a.qualified_name AS caller, a.file_path AS file). " +
     "view: schema (the labels and edge types the graph holds, with counts: start here when unsure what to ask), components (component candidates) or clusters (call-graph communities). " +
     `${CARD_ONLY_LABELS.join(" and ")} are extraction's card labels, not graph labels: the graph holds the test files (${TEST_FILES_QUERY}), and extraction reads the cases from them. ` +
-    "Needs a fresh index (codebase_index). Lists are pages with the true total (page.total) and the next offset, never cut off. " +
+    "Needs an index (codebase_index): one stale in some source files still answers, with a warning that names them and the call that refreshes it; no index, or one stale as a whole, refuses. Lists are pages with the true total (page.total) and the next offset, never cut off. " +
     "What the graph shows is evidence to check against the code, not a verdict; read-only.",
   inputSchema,
   handler: codebaseQueryHandler,

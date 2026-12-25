@@ -24429,6 +24429,11 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.index-stale-files
+  target: application.applicationservice.changeset-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.index-untrusted
   target: data-model.objectschema.index-meta
   predicate: accesses
@@ -29678,6 +29683,11 @@
   category: structural
 - source: application.applicationfunction.narrow-code-evidence
   target: application.applicationfunction.filter-keeper
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.narrow-code-evidence
+  target: application.applicationfunction.stale-items-of
   predicate: depends-on
   layer: application
   category: structural
@@ -34978,6 +34988,11 @@
   predicate: accesses
   layer: application
   category: structural
+- source: application.applicationfunction.refresh-index-call
+  target: application.applicationservice.changeset-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.refusal
   target: data-model.objectschema.experiment-entry
   predicate: accesses
@@ -36492,6 +36507,11 @@
   category: structural
 - source: application.applicationfunction.require-fresh-index
   target: application.applicationfunction.assess-selected-index
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.require-fresh-index
+  target: application.applicationfunction.index-stale-files
   predicate: depends-on
   layer: application
   category: structural
@@ -42752,6 +42772,31 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.stale-index-note
+  target: application.applicationfunction.index-stale-files
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.stale-index-note
+  target: application.applicationfunction.refresh-index-call
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.stale-index-note
+  target: application.applicationservice.changeset-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.stale-index-note
+  target: application.applicationservice.create-codebase-query-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.stale-items-of
+  target: application.applicationservice.changeset-verify-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.stale-kept-notice
   target: application.applicationfunction.describe-running-code-drift
@@ -64024,6 +64069,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.changeset-verify-against-the-code-on-an-index-stale-in-some-files-2597-answers-when-a-plan-file-is-8f4d0328
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-against-the-code-on-an-index-stale-in-some-files-2597-answers-when-the-stale-files-b4a51e31
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-against-the-code-on-an-index-stale-in-some-files-2597-still-refuses-an-index-that-c7ac38f3
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.changeset-verify-against-the-code-reads-every-location-the-bases-too-2159-finds-a-links-call-f94de6d6
   target: application.applicationfunction.verify-against-code
   predicate: tests
@@ -64164,6 +64227,12 @@
   category: structural
 - source: testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-narrows-by-ids-and-layers-2beabc54
   target: application.applicationfunction.verify-against-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-against-the-code-with-no-index-2597-refuses-and-names-the-exact-call-that-makes-e3ed864a
+  target: application.applicationservice.changeset-verify-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -74561,6 +74630,18 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.codebase-query-is-registered
+  target: application.applicationservice.create-codebase-query-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-query-on-an-index-stale-in-some-files-2597-answers-with-a-warning-that-names-the-stale-bd108a33
+  target: application.applicationservice.create-codebase-query-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-query-on-an-index-stale-in-some-files-2597-still-refuses-an-index-stale-as-a-whole-and-a-72ab047c
   target: application.applicationservice.create-codebase-query-handler
   predicate: tests
   layer: testing
@@ -104609,6 +104690,30 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.verify-against-code-for-links-the-code-graph-cant-see-2102-still-probes-a-link-only-a-call-suggests-c2a7f8dd
+  target: application.applicationfunction.verify-against-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-leaves-a-stale-file-the-plan-doesnt-name-e903c734
+  target: application.applicationfunction.verify-against-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-lists-the-plans-items-in-a-stale-file-as-70ebdbc4
+  target: application.applicationfunction.verify-against-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-looks-an-element-with-a-location-in-a-64d82ee2
+  target: application.applicationfunction.verify-against-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-reads-the-plan-as-before-when-no-file-is-d5d13838
   target: application.applicationfunction.verify-against-code
   predicate: tests
   layer: testing

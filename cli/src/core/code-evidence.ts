@@ -45,9 +45,9 @@ export interface CodeProbe {
 }
 
 /** Why a planned element can't be looked up in the code graph: the reasons the compact answer groups the unchecked by (#2458). */
-export type ElementNotCheckedKind = "noSourceFile" | "noSymbol" | "configFile" | "testTitleMissing" | "testFileNotRead";
+export type ElementNotCheckedKind = "noSourceFile" | "noSymbol" | "configFile" | "testTitleMissing" | "testFileNotRead" | "staleIndex";
 /** Why a planned link can't be looked up as a call path. */
-export type LinkNotCheckedKind = "testCase" | "noSymbolEnd" | "notACall" | "hook";
+export type LinkNotCheckedKind = "testCase" | "noSymbolEnd" | "notACall" | "hook" | "staleIndex";
 
 export interface CodeElementEvidence {
   planned: string;
@@ -92,9 +92,31 @@ export interface CodeEvidenceReport {
     relationships: { direct: number; throughCalls: number; none: number; notChecked: number };
   };
   note: string;
+  /**
+   * Set when the index holds source files as they were, not as they are (#2597). Items whose symbol is in such a file are not looked
+   * up: they are in the not-checked lists with kind `staleIndex`, never counted as missing. Stale files the plan doesn't name change
+   * nothing about the answer and are only named here, with the call that refreshes the index.
+   */
+  staleIndex?: StaleIndexReport;
   /** What the lookups are, that the judgement is the agent's, and how to start (verify-interpret.ts). */
   interpret: VerifyInterpret;
 }
+
+/** The stale files of an index, as the plan meets them: the ones its items name apart from the rest, and the call that refreshes. */
+export interface StaleIndexReport {
+  /** The call that re-indexes: after it, this call reads the files as they are now. */
+  refresh: string;
+  /** Stale source files in all. */
+  total: number;
+  /** The stale files the plan's elements and links name: what the index says of items in them is not confirmed. */
+  inPlan: { total: number; first: string[] };
+  /** The stale files no item of the plan names: they don't change this answer. */
+  outsidePlan: { total: number; first: string[] };
+  note: string;
+}
+
+/** Files named in a stale-index report before the rest are counted. */
+const STALE_FILES_SHOWN = 10;
 
 export const CODE_EVIDENCE_NOTE =
   "This is what the code shows for the plan, not a verdict: the plan is read against the code graph as it is now, so a plan that has " +
@@ -145,6 +167,12 @@ export interface CodeEvidenceOptions {
    * looked up as a call path, so it is not checked rather than read as reach `none`.
    */
   coverage?: Pick<ExtractionCoverage, "relationship"> | null;
+  /**
+   * The source files the index holds as they were, not as they are, and the call that refreshes it (#2597). A symbol in one of them is
+   * not looked up in the graph (it may have moved or gone since): the item is not checked, with the call, never absent. Files the plan
+   * doesn't name only show in the report's `staleIndex`.
+   */
+  stale?: { files: ReadonlySet<string>; refresh: string; note: (touched: string[]) => string };
 }
 
 /** A React hook's name: the code graph holds no call edges to these symbols (seen on context-studio, #2102). */
@@ -152,17 +180,34 @@ const HOOK_SYMBOL = /^use[A-Z0-9]/;
 const JS_FILE = /\.[cm]?[jt]sx?$/;
 const isHookSite = (s: CodeSite) => HOOK_SYMBOL.test(s.symbol.split(".").pop() ?? "") && JS_FILE.test(s.file);
 
+/** The items not checked for a stale index, with the call that refreshes it, for the interpret block; undefined when there are none. */
+export function staleItemsOf(report: Pick<CodeEvidenceReport, "elementsNotChecked" | "relationshipsNotChecked" | "staleIndex">): { items: number; refresh: string } | undefined {
+  const items = report.elementsNotChecked.filter((n) => n.kind === "staleIndex").length + report.relationshipsNotChecked.filter((n) => n.kind === "staleIndex").length;
+  return items > 0 && report.staleIndex ? { items, refresh: report.staleIndex.refresh } : undefined;
+}
+
 /** Reads the plan against the code graph. Every location of an element is tried, not only the first (#2159), with its base's. */
 export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: CodeEvidenceOptions = {}): Promise<CodeEvidenceReport> {
   const byId = new Map(plan.elements.map((e) => [e.id, e]));
   /** Every location of an element that names a symbol, as the one matcher reads them. */
-  const sitesOf = (id: string): CodeSite[] => {
+  const allSitesOf = (id: string): CodeSite[] => {
     const own = byId.get(id);
     const base = options.lookup?.(id);
     return elementLocations(own ?? base, { base: own ? base : undefined })
       .filter((l) => l.symbol)
       .map((l) => ({ file: l.file, symbol: l.symbol! }));
   };
+  // A symbol in a file the index holds stale isn't looked up (#2597): it may have moved or gone since the index read it, and the graph
+  // can't say. The sites in current files are looked up as always; what is left of an element with none is not checked.
+  const stale = options.stale;
+  const isStale = (s: CodeSite) => !!stale?.files.has(s.file);
+  const staleSitesOf = (id: string): CodeSite[] => (stale ? allSitesOf(id).filter(isStale) : []);
+  const sitesOf = (id: string): CodeSite[] => (stale ? allSitesOf(id).filter((s) => !isStale(s)) : allSitesOf(id));
+  const staleFilesOf = (id: string): string[] => [...new Set(staleSitesOf(id).map((s) => s.file))];
+  const staleReason = (files: string[]) =>
+    `${files.join(", ")} ${files.length === 1 ? "is" : "are"} stale in the index (changed since it was taken), so the graph can't say what is there now: call ${stale!.refresh} to re-index and call changeset_verify again, or read the file`;
+  /** Stale files the plan's items name (found or not): what the index says of the items in them is not confirmed. */
+  const touchedStale = new Set<string>();
   const report: CodeEvidenceReport = {
     against: { kind: "code", label: "the code as it is now" },
     planned: { label: plan.label, elements: plan.elements.length, relationships: plan.relationships.length },
@@ -178,8 +223,18 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
   const lookups: Array<{ element: PlannedElementChange; sites: CodeSite[] }> = [];
   const sketches: Array<{ element: PlannedElementChange; sites: CodeSite[] }> = [];
   const sketchFile = new Map<string, string>();
+  /** Elements with a site in a stale file, and the files: one that isn't found at a current site is not checked, never absent. */
+  const staleOfElement = new Map<string, string[]>();
   for (const element of plan.elements) {
     const sites = sitesOf(element.id);
+    const staleFiles = staleFilesOf(element.id);
+    staleFiles.forEach((f) => touchedStale.add(f));
+    if (staleFiles.length) staleOfElement.set(element.id, staleFiles);
+    if (sites.length === 0 && staleFiles.length) {
+      report.elementsNotChecked.push({ planned: element.id, op: element.op, kind: "staleIndex", reason: staleReason(staleFiles), files: staleFiles });
+      report.summary.elements.notChecked++;
+      continue;
+    }
     // A JS/TS test file's cases are read from its text (the graph has no node for an it() call); any other
     // test sketch (a pytest function or method) is a symbol the graph holds, looked up like any element (#2103).
     const jsSites = sites.filter((s) => JS_TEST_FILE.test(s.file));
@@ -226,6 +281,11 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
         files: [site.file],
       });
       report.summary.elements.notChecked++;
+    } else if (staleOfElement.has(element.id)) {
+      // Not at the current sites, but another of its sites is in a stale file: it may be there, so it is not absent or moved.
+      const files = staleOfElement.get(element.id)!;
+      report.elementsNotChecked.push({ planned: element.id, op: element.op, kind: "staleIndex", reason: `not found at its other locations; ${staleReason(files)}`, files });
+      report.summary.elements.notChecked++;
     } else if (hit && hit.elsewhere.length > 0) {
       report.elements.push({ planned: element.id, op: element.op, site, found: "elsewhere", candidates: hit.elsewhere });
       report.summary.elements.elsewhere++;
@@ -255,6 +315,12 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
       report.summary.elements.found++;
       continue;
     }
+    if (staleOfElement.has(element.id)) {
+      const files = staleOfElement.get(element.id)!;
+      report.elementsNotChecked.push({ planned: element.id, op: element.op, kind: "staleIndex", reason: `no test case with this title in its current files; ${staleReason(files)}`, files });
+      report.summary.elements.notChecked++;
+      continue;
+    }
     const site = sites[0];
     const read = titles[site.file];
     report.summary.elements.notChecked++;
@@ -276,11 +342,24 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
   const endOf = (id: string) => byId.get(id) ?? options.lookup?.(id);
   const testFiles = [...new Set(plan.relationships.flatMap((r) => [r.source, r.target].filter((id) => isTestSketch(endOf(id))).flatMap((id) => sitesOf(id).map((s) => s.file))))];
   const testCalls = testFiles.length && probe.testCalls ? await probe.testCalls(testFiles) : [];
-  const pairs: Array<{ rel: Plan["relationships"][number]; tries: Array<{ from: CodeSite; to: CodeSite }> }> = [];
+  const pairs: Array<{ rel: Plan["relationships"][number]; tries: Array<{ from: CodeSite; to: CodeSite }>; staleEnds: string[] }> = [];
   for (const rel of plan.relationships) {
     // Every location of each end, as the matcher reads them (the base's for an update, the model's for an end the plan doesn't change, #2159).
     const fromSites = sitesOf(rel.source).slice(0, MAX_LINK_SITES);
     const toSites = sitesOf(rel.target).slice(0, MAX_LINK_SITES);
+    // An end whose symbols are all in stale files: the graph can't be asked for a call path from or to it.
+    const staleEnds = [rel.source, rel.target].filter((id) => staleSitesOf(id).length > 0);
+    staleEnds.forEach((id) => staleFilesOf(id).forEach((f) => touchedStale.add(f)));
+    const noLiveEnd = [rel.source, rel.target].filter((id) => sitesOf(id).length === 0 && staleSitesOf(id).length > 0);
+    if (noLiveEnd.length) {
+      report.relationshipsNotChecked.push({
+        planned: { source: rel.source, predicate: rel.predicate, target: rel.target, op: rel.op },
+        kind: "staleIndex",
+        reason: `${noLiveEnd.join(" and ")} ${noLiveEnd.length > 1 ? "have" : "has"} its symbols only in files the index holds stale (${[...new Set(noLiveEnd.flatMap(staleFilesOf))].join(", ")}), so no call path from or to ${noLiveEnd.length > 1 ? "them" : "it"} can be looked up: call ${stale!.refresh} to re-index and call changeset_verify again, or read the code for the link`,
+      });
+      report.summary.relationships.notChecked++;
+      continue;
+    }
     const from = fromSites[0];
     const to = toSites[0];
     const sketch = [rel.source, rel.target].filter((id) => isTestSketch(endOf(id)));
@@ -306,7 +385,7 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
         reason: `${seen.reason}, so a call path can't show it either way (a render or a reference is not a call): read the code for the link`,
       });
       report.summary.relationships.notChecked++;
-    } else if (from && to) pairs.push({ rel, tries: fromSites.flatMap((f) => toSites.map((t) => ({ from: f, to: t }))) });
+    } else if (from && to) pairs.push({ rel, tries: fromSites.flatMap((f) => toSites.map((t) => ({ from: f, to: t }))), staleEnds });
     else {
       const lacking = [!from ? rel.source : "", !to ? rel.target : ""].filter(Boolean);
       report.relationshipsNotChecked.push({
@@ -323,7 +402,7 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
   const again = pairs.map((p, i) => (firstTry[i]?.length === 2 ? [] : p.tries.slice(1)));
   const otherTries = again.some((t) => t.length) ? await probe.paths(again.flat()) : [];
   let next = 0;
-  pairs.forEach(({ rel }, i) => {
+  pairs.forEach(({ rel, staleEnds }, i) => {
     // The shortest path any pair of the ends' locations gives.
     const found = [firstTry[i], ...otherTries.slice(next, (next += again[i].length))].filter((p): p is string[] => !!p && p.length > 1);
     const path = found.sort((a, b) => a.length - b.length)[0] ?? null;
@@ -340,6 +419,14 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
         reason: `no call path was found, but ${hookEnd.join(" and ")} ${hookEnd.length > 1 ? "are" : "is"} a hook (use…), and the code graph holds no call edges to hook symbols (an analyzer gap), so the absence says nothing: read the code for the call`,
       });
       report.summary.relationships.notChecked++;
+    } else if (staleEnds.length) {
+      // No path between the current sites, but an end has another symbol in a stale file the walk never read: the absence says nothing.
+      report.relationshipsNotChecked.push({
+        planned,
+        kind: "staleIndex",
+        reason: `no call path was found between the symbols in current files, but ${staleEnds.join(" and ")} ${staleEnds.length > 1 ? "have" : "has"} others in files the index holds stale (${[...new Set(staleEnds.flatMap(staleFilesOf))].join(", ")}): call ${stale!.refresh} to re-index and call changeset_verify again, or read the code for the call`,
+      });
+      report.summary.relationships.notChecked++;
     } else {
       report.relationships.push({ planned, reach: "none" });
       report.summary.relationships.none++;
@@ -349,12 +436,26 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
   const byFile = new Map<string, string[]>();
   const noFile: string[] = [];
   for (const n of report.elementsNotChecked) {
+    // A stale-index item has its own reason and call: it is not a file the graph holds no symbols for.
+    if (n.kind === "staleIndex") continue;
     const files = n.files ?? [sketchFile.get(n.planned)].filter((f): f is string => !!f);
     if (files.length === 0) noFile.push(n.planned);
     for (const f of files) byFile.set(f, [...(byFile.get(f) ?? []), n.planned]);
   }
   if (byFile.size) report.toRead = [...byFile].map(([file, elements]) => ({ file, elements }));
   if (noFile.length) report.noSourceFile = noFile;
-  report.interpret = codeEvidenceInterpret({ ...report, toRead: report.toRead, noSourceFile: report.noSourceFile });
+  if (stale && stale.files.size) {
+    const all = [...stale.files].sort();
+    const inPlan = all.filter((f) => touchedStale.has(f));
+    const outside = all.filter((f) => !touchedStale.has(f));
+    report.staleIndex = {
+      refresh: stale.refresh,
+      total: all.length,
+      inPlan: { total: inPlan.length, first: inPlan.slice(0, STALE_FILES_SHOWN) },
+      outsidePlan: { total: outside.length, first: outside.slice(0, STALE_FILES_SHOWN) },
+      note: stale.note(inPlan),
+    };
+  }
+  report.interpret = codeEvidenceInterpret({ ...report, toRead: report.toRead, noSourceFile: report.noSourceFile, stale: staleItemsOf(report) });
   return report;
 }

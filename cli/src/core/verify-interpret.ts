@@ -118,6 +118,8 @@ export interface CodeEvidenceInterpretInput {
   /** The not-checked elements by file to read, and the ids that name no file (#1965). */
   toRead?: Array<{ file: string; elements: string[] }>;
   noSourceFile?: string[];
+  /** Items not checked because their symbols are in files the index holds stale, and the call that refreshes it (#2597). */
+  stale?: { items: number; refresh: string };
 }
 
 /** changeset_verify against the code graph: evidence per planned element and link, never a verdict. */
@@ -125,7 +127,14 @@ export function codeEvidenceInterpret(report: CodeEvidenceInterpretInput): Verif
   const e = report.summary.elements;
   const r = report.summary.relationships;
   const looked = e.found + e.elsewhere + e.absent + r.direct + r.throughCalls + r.none;
-  const unchecked = e.notChecked + r.notChecked;
+  const staleItems = report.stale?.items ?? 0;
+  const unchecked = e.notChecked + r.notChecked - staleItems;
+  // Items in files the index holds stale: the graph is behind the code, so they wait for a re-index (or a read), never missing.
+  const staleStart = staleItems > 0
+    ? [
+        `${staleItems} item${staleItems === 1 ? " is" : "s are"} in source files the index holds stale (kind staleIndex): the graph can't say what is there now, so ${staleItems === 1 ? "it is" : "they are"} not checked, which is neither missing nor drift. Call ${report.stale!.refresh} to re-index, then call changeset_verify again to look ${staleItems === 1 ? "it" : "them"} up, or read the files.`,
+      ]
+    : [];
   // A plan the graph read none of (configuration files, workflow files, Ansible): the whole check is a read.
   const readStart =
     unchecked > 0
@@ -156,7 +165,7 @@ export function codeEvidenceInterpret(report: CodeEvidenceInterpretInput): Verif
       },
       {
         what: "not checked",
-        from: "planned items the graph cannot be asked about, so they are neither found nor absent: no source file and symbol, a source file with no symbol (a workflow, Ansible or other configuration file), a test sketch whose title is not among the test cases read from its file (a test case is not a graph node), and links with a test sketch at an end",
+        from: "planned items the graph cannot be asked about, so they are neither found nor absent: no source file and symbol, a source file with no symbol (a workflow, Ansible or other configuration file), a source file the index holds stale (changed since it was indexed), a test sketch whose title is not among the test cases read from its file (a test case is not a graph node), and links with a test sketch at an end",
         count: e.notChecked + r.notChecked,
       },
     ],
@@ -164,6 +173,7 @@ export function codeEvidenceInterpret(report: CodeEvidenceInterpretInput): Verif
       "Read each elsewhere and absent element in the code: was the symbol moved, renamed or never built, or is the plan's source reference wrong?",
       "Read each throughCalls path and each none link: is the relationship real in the code, or only incidental calls, or not about calls at all?",
       "Check the not-checked items in the code yourself; a tool that cannot see them does not count them as missing.",
+      ...staleStart,
       ...readStart,
     ],
   };
