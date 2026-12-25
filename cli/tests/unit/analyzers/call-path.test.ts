@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { findCallPath, findSymbol } from "../../../src/analyzers/call-path.js";
+import { findCallPath, findSymbol, symbolLinesIn } from "../../../src/analyzers/call-path.js";
 import type { CardGraph } from "../../../src/analyzers/cards/types.js";
 
 interface N {
@@ -199,5 +199,24 @@ describe("findCallPath to any symbol of a file (#2479)", () => {
     const g = graph(nodes, [["p.shared", "p.concept"]]);
     expect(await findCallPath(g, from, to, { toAnyInFile: true })).toBeNull();
     expect(await findCallPath(g, { file: to.file, symbol: "sharedArgument" }, to, { toAnyInFile: true })).toBeNull();
+  });
+});
+
+describe("symbolLinesIn (#2605)", () => {
+  it("reads each file's symbols with their lines once, numeric strings included, and maps a file the graph lacks to an empty list", async () => {
+    const g = graph(
+      [
+        { qn: "p.a.f", file: "src/a.ts", name: "f", start: "3" as unknown as number, end: "9" as unknown as number },
+        { qn: "p.a.g", file: "src/a.ts", name: "g" },
+      ],
+      []
+    );
+    const lines = await symbolLinesIn(g, ["src/a.ts", "src/b.ts", "src/a.ts"]);
+    expect([...lines.keys()]).toEqual(["src/a.ts", "src/b.ts"]);
+    expect(lines.get("src/a.ts")).toEqual([
+      { qualifiedName: "p.a.f", name: "f", start: 3, end: 9 },
+      { qualifiedName: "p.a.g", name: "g", start: null, end: null },
+    ]);
+    expect(lines.get("src/b.ts")).toEqual([]);
   });
 });

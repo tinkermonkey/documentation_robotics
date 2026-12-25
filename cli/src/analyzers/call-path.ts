@@ -250,3 +250,40 @@ export async function findSymbol(graph: CardGraph, at: CodeSymbol, options: Find
   if (await fileHoldsNoCode(graph, at.file)) hit.fileHoldsNoCode = true;
   return hit;
 }
+
+/** A symbol the code graph holds in a file, with its lines (null when the graph has none). */
+export interface SymbolLines {
+  qualifiedName: string;
+  name: string;
+  start: number | null;
+  end: number | null;
+}
+
+/**
+ * The symbols of each file with their lines, from the code graph (#2605): how an element's source symbol
+ * is placed against the lines a range changed. A file the graph has no node for maps to an empty list.
+ * Read-only; each file is read once per graph.
+ */
+export async function symbolLinesIn(graph: CardGraph, files: readonly string[]): Promise<Map<string, SymbolLines[]>> {
+  const out = new Map<string, SymbolLines[]>();
+  for (const file of new Set(files)) {
+    out.set(
+      file,
+      (await nodesInFile(graph, file)).map((n) => ({ qualifiedName: n.qualifiedName, name: n.name, start: n.start, end: n.end }))
+    );
+  }
+  return out;
+}
+
+/**
+ * The graph symbols a model element's source symbol (`name`, `Class.method`, `Class#method`) stands for: those
+ * with its last word as their name, narrowed to the ones whose qualified name ends with the whole symbol when
+ * that leaves some. Empty when the file holds none of that name.
+ */
+export function symbolsNamed(symbols: readonly SymbolLines[], symbol: string): SymbolLines[] {
+  const named = symbols.filter((s) => s.name === simpleName(symbol));
+  if (named.length < 2 || /\s/.test(symbol)) return named;
+  const whole = symbol.split(/[.#:/]/).filter(Boolean).join(".");
+  const exact = named.filter((s) => s.qualifiedName === whole || s.qualifiedName.endsWith(`.${whole}`));
+  return exact.length > 0 ? exact : named;
+}

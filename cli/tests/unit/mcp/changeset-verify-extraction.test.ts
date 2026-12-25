@@ -25,7 +25,7 @@ import { formatVerifyReport } from "../../../src/commands/changeset-verify.js";
 import { loadExtractionCoverage } from "../../../src/core/extraction-observability.js";
 import { changesetCommitHandler } from "../../../src/mcp/tools/changeset-commit.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
-import { asBuiltWarning } from "../../../src/core/changeset-verify.js";
+import { asBuiltWarning, compactVerifyReport, verifyChangesetInModel, type CompactVerifyReport, type VerifySectionsReport } from "../../../src/core/changeset-verify.js";
 
 function parse(result: any): any {
   return JSON.parse(result.content[0].text);
@@ -909,11 +909,106 @@ describe("changeset_verify fix wave 3 (FINDINGS-ROUND2.md)", () => {
     await writeExtractionRecord(id, { cards: CARDS });
     await manager.declarePurpose("range-as-built", { purpose: "verification", verifies: plan.id, scope: { since: "HEAD" } });
     const report = await ok(await changesetVerifyHandler({ changeset: "graph-degree-plan", against: { changeset: "range-as-built" }, rootPath }));
-    expect(report.onChangedFiles.first).toEqual([{ id: "application.applicationfunction.orthogonal-layout", files: ["src/utils/layout.ts"] }]);
+    // A file new in the range changed whole, so its element is a changed lead (#2605).
+    expect(report.onChangedFiles).toMatchObject({ total: 1, changed: 1, unplaced: 0, unchanged: 0 });
+    expect(report.onChangedFiles.first).toEqual([{ id: "application.applicationfunction.orthogonal-layout", files: ["src/utils/layout.ts"], reading: "changed" }]);
     expect(report.notes.join(" ")).toContain("leads to check, not drift and not missing");
     // #2389: a changed file no element references is a lead too.
     expect(report.unreferencedChangedFiles.first).toEqual(["src/utils/orphan.ts"]);
     expect(report.notes.join(" ")).toContain("named by no element's source reference");
+  });
+
+  describe("#2605: onChangedFiles reads each lead against the lines the range changed", () => {
+    const LAYOUT = "src/utils/layout.ts";
+    const BASE_TEXT = ["export function layout() {", "  return 1;", "}", "", "export function other() {", "  return 2;", "}", ""].join("\n");
+    /** The graph's symbols for the file at those lines, as the analyzer's symbolLines gives them. */
+    const symbols = new Map([
+      [
+        LAYOUT,
+        [
+          { qualifiedName: "p.src.utils.layout.layout", name: "layout", start: 1, end: 3 },
+          { qualifiedName: "p.src.utils.layout.other", name: "other", start: 5, end: 7 },
+        ],
+      ],
+    ]);
+
+    /** A committed file with four elements sourced to it, then an edit inside `layout` only; the plan and as-built are staged as the #2175 test does. */
+    async function rangeOverEdit() {
+      await stageShapedPlan();
+      await ok(await changesetCreateHandler({ name: "untouched-elements", rootPath }));
+      await add({ layer: "application", type: "applicationfunction", name: "layout-fn", description: "Lays out.", sourceFile: LAYOUT, sourceSymbol: "layout", sourceProvenance: "manual" });
+      await add({ layer: "application", type: "applicationfunction", name: "other-fn", description: "Other.", sourceFile: LAYOUT, sourceSymbol: "other", sourceProvenance: "manual" });
+      await add({ layer: "application", type: "applicationfunction", name: "layout-module", description: "The module.", sourceFile: LAYOUT, sourceProvenance: "manual" });
+      await add({ layer: "application", type: "applicationfunction", name: "gone-fn", description: "Not in the graph.", sourceFile: LAYOUT, sourceSymbol: "gone", sourceProvenance: "manual" });
+      await ok(await changesetCommitHandler({ changeset: "untouched-elements", rootPath }));
+      await mkdir(join(rootPath, "src", "utils"), { recursive: true });
+      await writeFile(join(rootPath, LAYOUT), BASE_TEXT);
+      const git = (...args: string[]) => Bun.spawnSync(["git", ...args], { cwd: rootPath, stdout: "pipe", stderr: "pipe" });
+      git("init", "-q");
+      git("-c", "user.email=t@t", "-c", "user.name=t", "add", "-A");
+      git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "base");
+      // The edit: line 2, inside layout.
+      await writeFile(join(rootPath, LAYOUT), BASE_TEXT.replace("return 1;", "return 11;"));
+      const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+      const plan = (await manager.load("graph-degree-plan"))!;
+      const id = await createAsBuilt("range-as-built");
+      await writeExtractionRecord(id, { cards: CARDS });
+      await manager.declarePurpose("range-as-built", { purpose: "verification", verifies: plan.id, scope: { since: "HEAD" } });
+      const model = await Model.load(rootPath);
+      const verifyManager = new StagingAreaManager(model.rootPath, model);
+      return { model, planned: (await verifyManager.load("graph-degree-plan"))!, asBuilt: (await verifyManager.load("range-as-built"))! };
+    }
+
+    it("puts the elements whose symbol holds a changed line, or that name the whole file, first, and counts the rest", async () => {
+      const { model, planned, asBuilt } = await rangeOverEdit();
+      const report = await verifyChangesetInModel(model, { planned, against: { changeset: asBuilt }, symbolLines: async () => symbols });
+      expect(report.onChangedFiles!.map((l) => [l.id.split(".").pop(), l.reading])).toEqual([
+        ["layout-fn", "changed"],
+        ["layout-module", "changed"],
+        ["gone-fn", "unplaced"],
+        ["other-fn", "unchanged"],
+      ]);
+      expect(report.onChangedFiles![0].symbols).toEqual(["layout"]);
+      const compact = compactVerifyReport(report, { callArgs: { changeset: "graph-degree-plan", against: { changeset: "range-as-built" } } }) as CompactVerifyReport;
+      expect(compact.onChangedFiles).toMatchObject({ total: 4, changed: 2, unplaced: 1, unchanged: 1 });
+      // The unchanged one is not in the header's first, and the exact call lists every one.
+      expect(compact.onChangedFiles!.first.map((l) => l.reading)).toEqual(["changed", "changed", "unplaced"]);
+      expect(compact.onChangedFiles!.next).toBe('changeset_verify {"changeset":"graph-degree-plan","against":{"changeset":"range-as-built"},"sections":["onChangedFiles"]}');
+      const section = compactVerifyReport(report, { sections: ["onChangedFiles"], callArgs: {} }) as VerifySectionsReport;
+      expect(section.changedFileLeads!.leads).toHaveLength(4);
+      expect(section.changedFileLeads!.leads.at(-1)).toMatchObject({ reading: "unchanged" });
+      expect(section.page.totals.onChangedFiles).toBe(4);
+      expect(report.notes.join(" ")).toContain("2 changed, 1 unplaced, 1 unchanged");
+    });
+
+    it("leaves every lead with a symbol unplaced, and says why, when the graph's lines can't be read", async () => {
+      const { model, planned, asBuilt } = await rangeOverEdit();
+      const report = await verifyChangesetInModel(model, {
+        planned,
+        against: { changeset: asBuilt },
+        symbolLines: async () => {
+          throw new Error("The index is stale: HEAD moved");
+        },
+      });
+      expect(report.onChangedFiles!.map((l) => [l.id.split(".").pop(), l.reading])).toEqual([
+        ["layout-module", "changed"],
+        ["gone-fn", "unplaced"],
+        ["layout-fn", "unplaced"],
+        ["other-fn", "unplaced"],
+      ]);
+      const notes = report.notes.join(" ");
+      expect(notes).toContain("symbol lines could not be read (The index is stale: HEAD moved)");
+      expect(notes).toContain("each is unplaced");
+    });
+
+    it("pages the leads in the section: a page, and the exact call for the next", async () => {
+      const { model, planned, asBuilt } = await rangeOverEdit();
+      const report = await verifyChangesetInModel(model, { planned, against: { changeset: asBuilt }, symbolLines: async () => symbols });
+      const page = compactVerifyReport(report, { sections: ["onChangedFiles"], limit: 3, callArgs: { changeset: "graph-degree-plan", sections: ["onChangedFiles"], limit: 3 } }) as VerifySectionsReport;
+      expect(page.changedFileLeads!.leads).toHaveLength(3);
+      expect(page.page.nextOffset).toBe(3);
+      expect(page.more).toContain('changeset_verify {"changeset":"graph-degree-plan","sections":["onChangedFiles"],"limit":3,"offset":3}');
+    });
   });
 
   it("#2170: a small as-built record against a big plan says the rest is unbuilt and names the scoped call", async () => {

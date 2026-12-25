@@ -1,0 +1,90 @@
+/**
+ * Leads for changeset_verify's `onChangedFiles` (#2175, #2605): the model elements sourced to a file the
+ * as-built range changed, placed against the lines git says changed.
+ *
+ * A file is too coarse to read a PR with: one edit to a 7,500-line source file would make every element sourced
+ * to it a lead. Each element is read by its own source symbol instead, with the symbol's lines from the code
+ * graph:
+ *
+ * - `changed`: a changed line falls inside a symbol the element names, or the element names the whole file (no
+ *   symbol) or the file is new in the range.
+ * - `unplaced`: the tool can't say (the graph has none of the symbol's name, or no lines for it, or there is no
+ *   usable index or git diff), so the file is the grain and the agent reads the code.
+ * - `unchanged`: every symbol the element names in changed files sits outside the changed lines.
+ *
+ * Evidence only, for the agent to read. Nothing is dropped: `unchanged` leads are counted and paged in their own
+ * section, and an element whose behaviour moved through a helper it calls is still the agent's call to make.
+ */
+
+import { changedInRange, type LineRanges } from "../analyzers/code-changes.js";
+import { symbolsNamed, type SymbolLines } from "../analyzers/call-path.js";
+
+/** How a lead stands against the lines the range changed. */
+export type LeadReading = "changed" | "unplaced" | "unchanged";
+
+/** A model element sourced to a changed file. */
+export interface ChangedFileLead {
+  id: string;
+  /** The changed files it is sourced to. */
+  files: string[];
+  reading: LeadReading;
+  /** For `changed`: the symbols it names whose lines the range touched (none when the whole file is new). */
+  symbols?: string[];
+}
+
+/** An element and what its source references name. */
+export interface LeadCandidate {
+  id: string;
+  locations: ReadonlyArray<{ file: string; symbol?: string }>;
+}
+
+/** Read the order: what changed first, what can't be placed next, what the range left alone last; then by id. */
+const ORDER: Record<LeadReading, number> = { changed: 0, unplaced: 1, unchanged: 2 };
+
+/**
+ * Every candidate sourced to a changed file, read against the changed lines. `hunks` is git's lines per file and
+ * `lines` the graph's symbols per file; either may be missing, and then what needs it is `unplaced`.
+ */
+export function placeChangedFileLeads(
+  candidates: Iterable<LeadCandidate>,
+  changedFiles: ReadonlySet<string>,
+  hunks: ReadonlyMap<string, LineRanges> | undefined,
+  lines: ReadonlyMap<string, readonly SymbolLines[]> | undefined
+): ChangedFileLead[] {
+  const leads: ChangedFileLead[] = [];
+  for (const candidate of candidates) {
+    const inChanged = candidate.locations.filter((l) => changedFiles.has(l.file));
+    if (inChanged.length === 0) continue;
+    let reading: LeadReading = "unchanged";
+    const touched: string[] = [];
+    for (const location of inChanged) {
+      const where = readLocation(location, hunks?.get(location.file), lines?.get(location.file));
+      if (where.reading === "changed") touched.push(...where.symbols);
+      if (ORDER[where.reading] < ORDER[reading]) reading = where.reading;
+    }
+    leads.push({
+      id: candidate.id,
+      files: [...new Set(inChanged.map((l) => l.file))],
+      reading,
+      ...(reading === "changed" && touched.length > 0 ? { symbols: [...new Set(touched)] } : {}),
+    });
+  }
+  return leads.sort((a, b) => ORDER[a.reading] - ORDER[b.reading] || a.id.localeCompare(b.id));
+}
+
+function readLocation(
+  location: { file: string; symbol?: string },
+  ranges: LineRanges | undefined,
+  symbols: readonly SymbolLines[] | undefined
+): { reading: LeadReading; symbols: string[] } {
+  // A file new in the range changed whole, and an element sourced to a whole file (no symbol) is changed by any edit to it.
+  if (ranges === "all" || !location.symbol) return { reading: "changed", symbols: [] };
+  // No lines from git (binary, or the diff failed) or from the graph: the file is the only grain.
+  if (!ranges || !symbols) return { reading: "unplaced", symbols: [] };
+  const named = symbolsNamed(symbols, location.symbol);
+  // The graph has no such symbol, or no lines for it: it can't be placed, never unchanged.
+  if (named.length === 0 || named.some((s) => s.start === null)) return { reading: "unplaced", symbols: [] };
+  return named.some((s) => changedInRange(ranges, s.start, s.end))
+    ? { reading: "changed", symbols: [location.symbol] }
+    : { reading: "unchanged", symbols: [] };
+}

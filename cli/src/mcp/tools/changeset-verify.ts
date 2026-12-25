@@ -12,6 +12,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { Changeset } from "../../core/changeset.js";
 import {
   type CallPathFinder,
+  type SymbolLinesFinder,
   compactVerifyReport,
   fromGraphElement,
   planFromModel,
@@ -193,6 +194,8 @@ export async function runVerify(
   args: VerifyComparisonArgs,
   extra: {
     callPaths?: CallPathFinder;
+    /** Reads the symbols' lines in the code graph, to place a lead against the lines the range changed (#2605). */
+    symbolLines?: SymbolLinesFinder;
     /** The caller is changeset_verify, which can read the plan against the code, so its refusal offers that (#1965). */
     offerCode?: boolean;
   } = {}
@@ -310,6 +313,7 @@ export async function runVerify(
     against: asBuilt ? { changeset: asBuilt } : { base: true, extracted: against!.extracted === true },
     matchBySource: args.matchBySource,
     ...(extra.callPaths ? { callPaths: extra.callPaths } : {}),
+    ...(extra.symbolLines ? { symbolLines: extra.symbolLines } : {}),
   });
   if (defaultedPlan) report.notes.unshift(defaultedPlan);
   return { model, manager, planned, ...(plannedName ? { plannedName } : {}), ...(asBuilt ? { asBuilt } : {}), report };
@@ -397,6 +401,24 @@ async function codeGraphCallPaths(rootPath: string | undefined, deps: CodebaseTo
     const backend = selected ? await deps.getAnalyzer(selected) : undefined;
     if (!backend?.callPaths) throw new Error("no code analyzer that reads call paths is installed");
     return backend.callPaths(projectRoot, pairs, { codebaseRoot });
+  };
+}
+
+/**
+ * Reads the symbols' lines in the project's code graph (#2605), to place the leads sourced to a changed file against
+ * the lines the range changed. Throws when the index can't be trusted for it (stale as a whole, a run in flight, no
+ * analyzer): the lines come from the index, so an index older than the files would place a lead on the wrong lines.
+ * Files the index doesn't hold as they are now are left out, so their leads stay unplaced.
+ */
+async function codeGraphSymbolLines(rootPath: string | undefined, deps: CodebaseToolDeps = defaultCodebaseToolDeps): Promise<SymbolLinesFinder> {
+  return async (files) => {
+    const model = await loadModel(rootPath);
+    const { projectRoot, codebaseRoot } = await canonicalRoots(model);
+    const { analyzer, staleFiles } = await requireFreshIndex(projectRoot, codebaseRoot, deps, "changeset_verify", { uncommittedEdits: true, perFile: true });
+    const backend = await deps.getAnalyzer(analyzer);
+    if (!backend?.symbolLines) throw new Error("no code analyzer that reads symbol lines is installed");
+    const stale = new Set(staleFiles);
+    return backend.symbolLines(projectRoot, files.filter((f) => !stale.has(f)), { codebaseRoot });
   };
 }
 
@@ -539,6 +561,7 @@ export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise
     const defaulted = args.against === undefined ? await defaultAgainst(args) : undefined;
     const { report, model, planned } = await runVerify(defaulted ? { ...args, against: defaulted.against } : args, {
       callPaths: await codeGraphCallPaths(args.rootPath),
+      symbolLines: await codeGraphSymbolLines(args.rootPath),
       offerCode: true,
     });
     if (defaulted?.note) report.notes.unshift(defaulted.note);
@@ -604,7 +627,9 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "counted and grouped by why in notChecked (the files to read once per group, the first ids, never missing), with sections [\"elementsNotChecked\"], [\"relationshipsNotChecked\"] and [\"toRead\"] listing every one " +
     "(sections elements, relationships too; detail: \"full\" with sections whole, alone the whole report); ids, layers and milestone narrow it as they do an as-built comparison. Then set the source references you confirmed with changeset_adopt_source_references and references, with no against. " +
     "against always names the as-built record and changeset the plan: with no changeset named and the as-built changeset active, the plan is the one that record verifies (a record whose plan can't be found, or one named as its own plan or as the plan, is refused with the call that fixes it). Against the base, a committed plan is compared with itself: low confidence. A small as-built record against a big plan says so and names the ids call that counts only the part built. " +
-    "onChangedFiles lists model elements sourced to files the as-built range changed that neither the plan nor the as-built record touches: leads to check in the code, never drift or missing. unreferencedChangedFiles lists files the range changed that no element references: leads too. " +
+    "onChangedFiles lists model elements sourced to files the as-built range changed that neither the plan nor the as-built record touches, read against the lines the range changed (needs the code indexed): " +
+    "changed (a symbol the element names holds a changed line, or it names the whole file) and unplaced (its symbol can't be placed) first, the header showing the first few with counts and the call for the rest, " +
+    "unchanged (the file changed, the element's symbols didn't) last; sections: [\"onChangedFiles\"] lists them all, a page at a time. Leads to check in the code, never drift or missing. unreferencedChangedFiles lists files the range changed that no element references: leads too (sections: [\"unreferencedChangedFiles\"] lists them all). " +
     "Reads the model fresh from disk, so a commit made outside MCP is seen. Read-only.",
   inputSchema,
   handler: changesetVerifyHandler,
