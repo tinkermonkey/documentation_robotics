@@ -17,8 +17,10 @@
  * - titles: string literals, template literals (a substitution is kept as written: `loads ${name}`)
  *   and any other expression as written (`describe(Model.name, ...)`).
  *
- * A call counts only with a callback (a function, or a reference to one) after its title: `it.todo`
- * and a helper that happens to be called `test` don't. Hooks (`beforeEach`, `afterAll`) are not
+ * A call counts only with a callback after its title: a function, a reference to one, or a call
+ * that wraps one (`it(title, wrap(fn))`, `test(title, withFixture(async () => ...))`: a fixture,
+ * retry or timeout helper is how many suites write a test). `it.todo` and a helper that happens to
+ * be called `test` don't count. Hooks (`beforeEach`, `afterAll`) are not
  * test cases; the names they call are not any case's.
  */
 import type * as TS from "typescript";
@@ -176,11 +178,13 @@ export function parseJsTestCalls(ts: typeof TS, fileName: string, text: string):
       const kind = chain ? kindOf(chain) : null;
       const [titleArg, ...rest] = node.arguments;
       // The callback: the first argument after the title that is a function, or (when none is) a
-      // reference to one. Vitest and Playwright allow an options object before it. A reference
-      // counts only after a written title: Playwright's `test.skip(condition, reason)` is no test.
+      // reference to one, or a call that wraps one. Vitest and Playwright allow an options object
+      // before it. A reference or a call counts only after a written title: Playwright's
+      // `test.skip(condition, reason)` is no test, and nor is `test.skip(isCI(), reason())`.
       const fn = rest.find((a) => isFunctionLike(ts, a));
       const literalTitle = !!titleArg && (ts.isStringLiteralLike(titleArg) || ts.isTemplateExpression(titleArg));
-      const callback = fn ?? (literalTitle ? rest.find((a) => ts.isIdentifier(a) || ts.isPropertyAccessExpression(a)) : undefined);
+      const callback =
+        fn ?? (literalTitle ? rest.find((a) => ts.isIdentifier(a) || ts.isPropertyAccessExpression(a) || ts.isCallExpression(a)) : undefined);
       if (chain && kind && titleArg && callback) {
         const title = titleOf(ts, titleArg, sf);
         out.push({
@@ -190,7 +194,8 @@ export function parseJsTestCalls(ts: typeof TS, fileName: string, text: string):
           suites,
           startLine: line(node.getStart(sf)),
           endLine: line(node.getEnd()),
-          calls: fn ? callsUnder(ts, fn.body) : [],
+          // A wrapping call's own name counts (`wrap`, a helper in the file whose calls are followed), and so does what its function literal calls.
+          calls: fn ? callsUnder(ts, fn.body) : callback && ts.isCallExpression(callback) ? callsUnder(ts, callback) : [],
           parameterized: chain.modifiers.includes("each"),
           skipped: SKIP_FNS.has(chain.base) || chain.modifiers.some((m) => SKIP_MODIFIERS.has(m)),
         });

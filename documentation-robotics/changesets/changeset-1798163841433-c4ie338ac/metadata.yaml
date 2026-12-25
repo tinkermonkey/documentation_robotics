@@ -1,0 +1,15 @@
+id: changeset-1798163841433-c4ie338ac
+name: 2592-extract-wrapped-test-callbacks
+description: |-
+  #2592: a test whose callback is a call (`it(title, wrap(fn))`, `test(title, withFixture(async () => ...))`) is read as a test case, so `codebase_extract`, `codebase_tests` and `codebase_verify` give it the same title, file and line as a plain literal; a modelled sketch whose title its file still quotes but no read test names is never called missing for it.
+
+  **In scope:** `application.applicationfunction.parse-js-test-calls` (reads a call callback), the plan's judgement of a test sketch's location (`cli/src/analyzers/extraction-plan.ts`), and the tests that cover a literal callback, `wrap(async () => ...)`, `wrap(namedFn)` and nested `describe`.
+
+  **Done when:** those forms read as test cases in all three tools, and `npm run test:unit` passes.
+created: 2026-12-25T01:57:21.491Z
+modified: 2026-12-25T02:06:26.974Z
+status: committed
+baseSnapshot: v2:sha256:e72be33bdc3c981f16019ea94c898259b6f68aa370b74acd8bceac4c2a1c4959
+origin:
+  kind: plan
+purpose: plan
