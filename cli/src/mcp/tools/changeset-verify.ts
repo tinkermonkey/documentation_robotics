@@ -26,7 +26,7 @@ import type { CodeEvidenceReport } from "../../core/code-evidence.js";
 import type { Model } from "../../core/model.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
-import { canonicalRoots, defaultCodebaseToolDeps, requireFreshIndex, type CodebaseToolDeps } from "./codebase-shared.js";
+import { canonicalRoots, defaultCodebaseToolDeps, refreshIndexCall, requireFreshIndex, staleIndexNote, type CodebaseToolDeps } from "./codebase-shared.js";
 import { findCallPath, findSymbol } from "../../analyzers/call-path.js";
 import { cardId } from "../../analyzers/cards/build.js";
 import { collectJsTestCases } from "../../analyzers/cards/test-cases.js";
@@ -420,7 +420,9 @@ async function readCodeEvidence(args: ChangesetVerifyArgs, deps: CodebaseToolDep
   const plan = await planFromModel(model, planned);
   const milestone = await milestoneFilter(model, planned, args.milestone);
   const { projectRoot, codebaseRoot } = await canonicalRoots(model);
-  const { analyzer } = await requireFreshIndex(projectRoot, codebaseRoot, deps, "changeset_verify", { uncommittedEdits: true });
+  // An index stale only in some source files still answers (#2597): the plan's items in those files come back not checked, with the call that refreshes the index; the rest are looked up as always.
+  const { analyzer, staleFiles } = await requireFreshIndex(projectRoot, codebaseRoot, deps, "changeset_verify", { uncommittedEdits: true, perFile: true });
+  const refresh = refreshIndexCall(args.rootPath);
   const backend = await deps.getAnalyzer(analyzer);
   if (!backend?.withCodeGraph) throw new CLIError(`The ${analyzer} analyzer can't be read for call paths`, ErrorCategory.USER);
   // The element as the plan leaves it: an update's base locations, and a link's end the plan doesn't change (#2351).
@@ -450,7 +452,13 @@ async function readCodeEvidence(args: ChangesetVerifyArgs, deps: CodebaseToolDep
           for (const { from, to } of pairs) out.push(await findCallPath(graph, from, to));
           return out;
         },
-      }, { lookup, coverage }),
+      }, {
+        lookup,
+        coverage,
+        ...(staleFiles.length
+          ? { stale: { files: new Set(staleFiles), refresh, note: (touched: string[]) => staleIndexNote(staleFiles, { refresh, again: "call changeset_verify again", touched }) } }
+          : {}),
+      }),
     { codebaseRoot }
   );
   return { report, milestone };
@@ -586,7 +594,7 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "The report compares two records; it is not the check. Verify means the as-built accounts for every change in the diff, settled by reading the code: " +
     "say what you checked, added or corrected, and could not settle. " +
     "With against: {code: true} there is nothing to compare with an as-built changeset: the plan is read against the code graph as it is now " +
-    "(needs the code indexed), so a plan that already landed can be checked. The result is evidence, never a ruling: per planned element whether " +
+    "(needs the code indexed; an index stale in some source files still answers: items whose symbols are in those files come back not checked, kind staleIndex, with the exact codebase_index call that refreshes it, and stale files the plan doesn't name are only named in staleIndex; only a missing index, or one stale as a whole, refuses), so a plan that already landed can be checked. The result is evidence, never a ruling: per planned element whether " +
     "its symbol is in the code (in its file, or elsewhere: it may have moved), per link whether the code calls from one end to the other " +
     "(directly, or through other symbols, with the path); you read it and decide. A test sketch is looked up by its test file and title among the test cases read " +
     "from the file (found, or listed as not checked: a title it can't match is for you to check, never absent), and a link with a test sketch at an end is not checked. " +

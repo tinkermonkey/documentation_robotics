@@ -16,7 +16,7 @@
  */
 
 import { filterKeeper, shownFilter, VERIFY_LIST_LIMIT, VERIFY_SECTION_PAGE_SIZE, type VerifyFilter } from "./changeset-verify.js";
-import type { CodeEvidenceReport, CodeElementEvidence, CodeLinkEvidence, ElementNotCheckedKind, LinkNotCheckedKind } from "./code-evidence.js";
+import { staleItemsOf, type CodeEvidenceReport, type CodeElementEvidence, type CodeLinkEvidence, type ElementNotCheckedKind, type LinkNotCheckedKind } from "./code-evidence.js";
 import { PagedLists, type MultiListPage } from "./list-page.js";
 import { nextPageCall } from "./paging.js";
 import { codeEvidenceInterpret } from "./verify-interpret.js";
@@ -37,6 +37,7 @@ const ELEMENT_KIND_TEXT: Record<ElementNotCheckedKind, string> = {
   testTitleMissing:
     "the test file was read and none of its test cases has this title (a title built at run time, a renamed test and a deleted one all read this way): read the file; renamedTo, in sections [\"elementsNotChecked\"], names the titles a rename may have gone to",
   testFileNotRead: "the file was not read for test titles (only JS/TS test files the analyzer indexed are), so the test can't be looked up: read the file",
+  staleIndex: "the source file changed after the index was taken, so the graph can't say what is there now: call the refresh in staleIndex, then changeset_verify again, or read the file (never read as missing)",
 };
 
 const LINK_KIND_TEXT: Record<LinkNotCheckedKind, string> = {
@@ -44,6 +45,7 @@ const LINK_KIND_TEXT: Record<LinkNotCheckedKind, string> = {
   noSymbolEnd: "an end has no symbol the code graph can look up (no source file, a file with no symbol, or a file the graph holds no code for): read the code or files behind each end for the link",
   notACall: "the link is not a call the graph can show either way (a render or a reference is not a call)",
   hook: "no call path was found, but an end is a hook (use…), and the code graph holds no call edges to hook symbols (an analyzer gap), so the absence says nothing: read the code for the call",
+  staleIndex: "an end's symbols are in source files the index holds stale (changed since it was taken), so no call path can be trusted: call the refresh in staleIndex, then changeset_verify again, or read the code for the link",
 };
 
 /** What narrowed a report: the filter and what the numbers cover. */
@@ -101,7 +103,7 @@ export function narrowCodeEvidence(report: CodeEvidenceReport, filter: VerifyFil
   return {
     ...rest,
     // The interpret block counts what the answer holds: the slice's, not the whole plan's.
-    interpret: codeEvidenceInterpret({ summary: narrowedSummary, toRead, noSourceFile }),
+    interpret: codeEvidenceInterpret({ summary: narrowedSummary, toRead, noSourceFile, stale: staleItemsOf({ elementsNotChecked, relationshipsNotChecked, staleIndex: report.staleIndex }) }),
     elements,
     elementsNotChecked,
     relationships,
@@ -151,6 +153,8 @@ export interface CompactCodeEvidence {
   summary: CodeEvidenceReport["summary"];
   subset?: CodeEvidenceSubset;
   wholePlan?: NarrowedCodeEvidence["wholePlan"];
+  /** Set when the index holds files as they were: the files the plan names (its items there are not checked) and the call that refreshes. */
+  staleIndex?: CodeEvidenceReport["staleIndex"];
   /** Elements the graph looked up as lines, those that need a read (elsewhere, absent) first. */
   elements: string[];
   /** Links the graph looked up as lines, those with no call path first. */
@@ -171,6 +175,7 @@ export interface CodeEvidenceSectionsReport {
   summary: CodeEvidenceReport["summary"];
   subset?: CodeEvidenceSubset;
   wholePlan?: NarrowedCodeEvidence["wholePlan"];
+  staleIndex?: CodeEvidenceReport["staleIndex"];
   sections: CodeEvidenceSection[];
   elements?: CodeElementEvidence[];
   elementsNotChecked?: CodeEvidenceReport["elementsNotChecked"];
@@ -255,6 +260,7 @@ export function compactCodeEvidence(whole: CodeEvidenceReport, options: CompactC
     planned: report.planned,
     summary: report.summary,
     ...(report.subset ? { subset: report.subset, wholePlan: report.wholePlan } : {}),
+    ...(report.staleIndex ? { staleIndex: report.staleIndex } : {}),
   };
 
   if (sections) {

@@ -789,6 +789,39 @@ export function staleSuggestions(judgement: Pick<IndexJudgement, "analyzerMismat
   ];
 }
 
+/**
+ * The source files the index does not hold as they are now, by the rule (judgeIndex): changed in commits since it was
+ * taken, read uncommitted and since changed, or edited uncommitted since. A tool that answers by file leaves these out
+ * and names them (#2597). Empty for an index that is stale as a whole (no HEAD, no code, another analyzer): that
+ * names no files, and the tools refuse it.
+ */
+export function indexStaleFiles(judgement: Pick<IndexJudgement, "committedSince" | "editedSince" | "changedSinceRead">): string[] {
+  return [...new Set([...judgement.committedSince, ...(judgement.changedSinceRead ?? []), ...judgement.editedSince])].sort();
+}
+
+/** The call that brings a stale index up to date: codebase_index re-indexes a stale index without force. */
+export function refreshIndexCall(rootPath?: string): string {
+  return `codebase_index ${JSON.stringify({ wait: 30, ...(rootPath ? { rootPath } : {}) })}`;
+}
+
+/**
+ * What a stale index leaves unconfirmed, for a tool that answered anyway: how many source files it holds out of date
+ * (the first few named), what that means for the answer, and the exact call that refreshes it, then `again`.
+ * `touched` are the stale files the question itself names: the answer says nothing sure of those; `unnamed` is said instead when
+ * the question names none (a question that names no files, like a graph query, says what it may miss).
+ */
+export function staleIndexNote(files: readonly string[], options: { refresh: string; again: string; touched?: readonly string[]; unnamed?: string }): string {
+  const n = files.length;
+  const touched = options.touched ?? [];
+  return (
+    `The index is stale in ${n} source file${n === 1 ? "" : "s"} (changed since it was taken): ${listed([...files])}. ` +
+    (touched.length
+      ? `${touched.length} of them ${touched.length === 1 ? "is" : "are"} named by this question (${listed([...touched])}): what the index says of ${touched.length === 1 ? "it" : "them"} is not confirmed, so ${touched.length === 1 ? "it is" : "they are"} listed to check, not counted as missing. `
+      : (options.unnamed ?? "None of them is named by this question, so the answer holds for the files it names. ")) +
+    `Call ${options.refresh} to re-index, then ${options.again}.`
+  );
+}
+
 /** How an agent waits for an index run: a blocking call, not a tight polling loop. */
 export const WAIT_FOR_INDEX = "Call codebase_index with status: true and wait: 30 until job.state is done";
 
@@ -819,11 +852,19 @@ export async function requireFreshIndex(
      * reads no graph. The returned judgement keeps state "stale", for the caller to say so with the call that reads the code as it is now.
      */
     readsRecord?: boolean;
+    /**
+     * The call answers by file (#2597): an index stale only in named source files (commits since it changed them, or they changed after it
+     * read them) doesn't refuse it. The stale files come back in `staleFiles` for the caller to leave out and name, and the judgement keeps
+     * state "stale". An index stale as a whole (no HEAD, no code, another analyzer's, git can't compare) names no files and still refuses.
+     */
+    perFile?: boolean;
   } = {}
 ): Promise<{
   analyzer: string;
   freshness: Extract<IndexFreshness, { indexed: true }> & { currentGitHead: string };
   index: IndexJudgement;
+  /** The source files the index doesn't hold as they are now (see indexStaleFiles); empty when the index is fresh. */
+  staleFiles: string[];
 }> {
   const reindex = `Call codebase_index with wait: 30 (then with status: true and wait: 30 until job.state is done), then call ${tool} again`;
   // Why this call didn't index first, when the tool says (a view, page or list reads a record; autoIndex: false).
@@ -839,7 +880,9 @@ export async function requireFreshIndex(
   if (!analyzer || !freshness.indexed || !judgement) {
     throw new CLIError("The code is not indexed", ErrorCategory.USER, [reindex, ...refusedBecause]);
   }
-  const readsStale = options.readsRecord === true && judgement.state === "stale" && freshness.currentGitHead !== null;
+  const staleInFiles = judgement.committedSince.length > 0 || (judgement.changedSinceRead?.length ?? 0) > 0;
+  const readsStale =
+    judgement.state === "stale" && freshness.currentGitHead !== null && (options.readsRecord === true || (options.perFile === true && staleInFiles));
   if (!readsStale && (judgement.state === "stale" || freshness.currentGitHead === null)) {
     const why = freshness.currentGitHead === null ? `the code's git HEAD can't be read in ${codebaseRoot}` : judgement.reason;
     throw new CLIError(`The index is stale: ${why}`, ErrorCategory.USER, [...staleSuggestions(judgement, reindex), ...refusedBecause]);
@@ -849,5 +892,6 @@ export async function requireFreshIndex(
     // `fresh` by the rule, not by HEAD equality, for callers that describe it (describeIndex).
     freshness: { ...freshness, fresh: !readsStale } as Extract<IndexFreshness, { indexed: true }> & { currentGitHead: string },
     index: options.indexedFirst ? { ...judgement, indexedFirst: options.indexedFirst } : judgement,
+    staleFiles: indexStaleFiles(judgement),
   };
 }

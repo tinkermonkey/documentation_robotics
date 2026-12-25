@@ -5058,6 +5058,7 @@ data-model.objectschema.code-evidence-options:
   type: objectschema
   layer_id: data-model
   name: CodeEvidenceOptions
+  description: "Options of the plan-against-code read: the element lookup, the extraction coverage, and staleFiles (with the call that refreshes them): the source files the index holds stale, whose items are listed not checked, never looked up (#2597)."
   attributes:
     type: object
   source_reference:
@@ -5067,8 +5068,8 @@ data-model.objectschema.code-evidence-options:
         symbol: CodeEvidenceOptions
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-22T21:07:45.183Z
-    version: 1
+    updated_at: 2026-12-25T02:18:04.720Z
+    version: 2
 data-model.objectschema.code-evidence-report:
   id: 2cc7f6a9-33e2-4979-b3a1-bc1cd0087e81
   path: data-model.objectschema.code-evidence-report
@@ -21417,6 +21418,25 @@ data-model.objectschema.stale-cross-repo-target:
   metadata:
     created_at: 2026-11-20T15:05:16.826Z
     updated_at: 2026-11-20T15:05:16.826Z
+    version: 1
+data-model.objectschema.stale-index-report:
+  id: e5948ec2-e989-4c98-91ac-14f557e0c821
+  path: data-model.objectschema.stale-index-report
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: StaleIndexReport
+  description: "The stale files of an index, as the plan meets them: the ones its items name apart from the rest, and the call that refreshes."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-evidence.ts
+        symbol: StaleIndexReport
+  metadata:
+    created_at: 2026-12-25T02:16:51.605Z
+    updated_at: 2026-12-25T02:16:51.605Z
     version: 1
 data-model.objectschema.start-central-server:
   id: ea92f709-ca7a-4f15-8d00-0efc1a240440
