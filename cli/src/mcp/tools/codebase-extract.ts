@@ -7108,8 +7108,15 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const carrySource = incrementalRecord ?? storedBefore;
         // The lists a narrower pass records: an incremental re-run merges this pass's items with the earlier run's for the files it didn't read again;
         // a narrower pass of the same run keeps the run's lists, this pass's replacing a list it has.
-        const carriedLists = (): Record<string, unknown[]> =>
-          incrementalPlan ? mergeRunLists(carrySource?.lists, runLists, new Set(incrementalPlan.files)) : { ...carrySource?.lists, ...runLists };
+        const carriedLists = (): Record<string, unknown[]> => {
+          const merged = incrementalPlan ? mergeRunLists(carrySource?.lists, runLists, new Set(incrementalPlan.files)) : { ...carrySource?.lists, ...runLists };
+          // What a stale index holds out is this pass's own (#2609): which files are stale changes between runs, so an earlier run's held items are never carried.
+          for (const held of ["heldDeletes", "heldSketches"] as const) {
+            if (runLists[held]) merged[held] = runLists[held];
+            else delete merged[held];
+          }
+          return merged;
+        };
         const wantedFiles = narrowing ? [...narrowing.files] : null;
         const decidedKeys = new Set([...liveKeys, ...notElementKeys, ...Object.keys(decisions.notElements), ...adds.map((a) => decisionKey(a.symbol.card.file_path, sourceSymbolOf(a.symbol)))]);
         // What a since run's cards were read with (#2565): a later run of the range compares it before carrying them.

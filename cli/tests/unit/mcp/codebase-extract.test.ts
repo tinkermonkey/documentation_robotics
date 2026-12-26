@@ -20,6 +20,7 @@ import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { originLabel } from "../../../src/core/changeset.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
 import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 import { modelDeleteHandler } from "../../../src/mcp/tools/model-delete.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
@@ -730,6 +731,50 @@ describe("codebase_extract", () => {
     }
     expect(everyId).toEqual(Array.from({ length: 12 }, (_, i) => `application.applicationcomponent.legacy-importer-${String(i).padStart(2, "0")}`));
     expect(rest.items[0]).toMatchObject({ layer: "application", type: "applicationcomponent", file: files[10], symbol: "Importer" });
+  });
+
+  it("lists the sketches held for a stale file, once each with the locations held, and says the call that lists them (#2609)", async () => {
+    await indexed();
+    const stale = "src/test/quoted.test.ts";
+    const current = "src/test/current.test.ts";
+    await mkdir(join(rootPath, "src", "test"), { recursive: true });
+    const text = ['scenario("a title only a custom function names", () => {});', ""].join("\n");
+    await writeFile(join(rootPath, stale), text);
+    await writeFile(join(rootPath, current), text);
+    const symbol = "a title only a custom function names";
+    // One sketch with a location in each file: the stale one is held, the current one stays listed, and the sketch is one entry in each.
+    ok(
+      await modelAddHandler({
+        rootPath,
+        layer: "testing",
+        type: "testcasesketch",
+        name: symbol,
+        attributes: { status: "automated" },
+        sourceFile: stale,
+        sourceSymbol: symbol,
+        sourceProvenance: "extracted",
+      } as any)
+    );
+    clearModelCache();
+    ok(await modelUpdateHandler({ rootPath, id: "testing.testcasesketch.a-title-only-a-custom-function-names", addSourceLocation: { file: current, symbol } } as any));
+    clearModelCache();
+    const h = harness();
+    h.head.value = NEW_HEAD;
+    h.deps.committedChanges = async () => [stale];
+    h.project.modules = [
+      { file: stale, qualified_name: `${P}.src.test.quoted`, is_test: true },
+      { file: current, qualified_name: `${P}.src.test.current`, is_test: true },
+    ];
+    const fake = (await h.deps.getAnalyzer("cbm"))!;
+    const reading = { ...fake, extract: async (root: string, options: any) => fake.extract!(root, { ...options, sourceRoot: rootPath }) } as unknown as AnalyzerBackend;
+    const handler = createCodebaseExtractHandler({ ...h.deps, getAnalyzer: async () => reading });
+    const result = ok(await handler({ rootPath, changeset: "whole", autoIndex: false }));
+    expect(result.sketchesToCheck.items).toEqual([expect.objectContaining({ locations: [{ file: current, symbol }] })]);
+    expect(result.staleIndex.held.sketchesToCheck).toMatchObject({ count: 1, first: [{ locations: [{ file: stale, symbol }] }] });
+    const listed = ok(await handler({ rootPath, changeset: "whole", list: "heldSketches" }));
+    expect(listed).toMatchObject({ list: "heldSketches", total: 1 });
+    expect(listed.items[0]).toMatchObject({ id: "testing.testcasesketch.a-title-only-a-custom-function-names", why: "title-still-quoted", locations: [{ file: stale, symbol }] });
+    expect(listed.items[0].detail).toContain(stale);
   });
 
   it("answers a since run and a verify-mode run on a partly stale index, holding the stale file's deletes out (#2609)", async () => {
