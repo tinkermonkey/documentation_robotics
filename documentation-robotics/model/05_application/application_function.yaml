@@ -29319,7 +29319,7 @@ application.applicationfunction.read-shown:
   type: applicationfunction
   layer_id: application
   name: readShown
-  description: Reads the cards the agent's last codebase_extract answer listed, for the run it is deciding in. After a later commit it keeps the cards whose files that commit did not change (filesChangedBetween) and returns none when git cannot compare (#2028).
+  description: "Reads the record of the cards the answers of the run have listed to the agent (kept across the run's re-runs, #2617), for the run it is deciding in. After a later commit it keeps the cards whose files that commit did not change (filesChangedBetween) and returns none when git cannot compare (#2028)."
   source_reference:
     provenance: extracted
     locations:
@@ -29327,8 +29327,8 @@ application.applicationfunction.read-shown:
         symbol: readShown
   metadata:
     created_at: 2026-12-13T16:10:52.078Z
-    updated_at: 2026-12-13T16:10:52.078Z
-    version: 1
+    updated_at: 2026-12-26T18:15:47.994Z
+    version: 2
 application.applicationfunction.read-snapshots:
   id: 64b50bd5-3df7-42df-a6f5-baff8d4e3aa1
   path: application.applicationfunction.read-snapshots

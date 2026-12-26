@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798308877495-wkjlgyi5l",
+  "changesetName": "as-built-2617-2618-review-fixes",
+  "gitHead": "ea977de6e5fc3b6bf3f0ecf0296ea920c8648e79",
+  "since": "c8692d57",
+  "base": "c8692d57b2d5e0653caaa1e3d07179c4709aa1a6",
+  "layers": null,
+  "writtenAt": "2026-12-26T18:15:12.156Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-a-grouped-re-run-after-one-page-26997028",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "a re-run keeps the record of the cards the caller was shown (#2617) > a grouped re-run after one page was read keeps that page in view: a sweep is held for the unread page only (#2617)",
+      "name": "a re-run keeps the record of the cards the caller was shown (#2617) > a grouped re-run after one page was read keeps that page in view: a sweep is held for the unread page only (#2617)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-a-re-run-that-lists-some-cards-d54bf799"
+  ],
+  "suggestedLinks": [
+    "testing.testcasesketch.a-bulk-decide-is-held-only-for-cards-no-answer-of-the-run-listed-and-says-the-rule-and-the-call-448cb86e::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-a-grouped-re-run-after-one-page-26997028::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-30f4138a::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-7458a9d2::tests::application.applicationservice.create-codebase-extract-handler"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-a-re-run-that-lists-some-cards-d54bf799"
+  ]
+}
