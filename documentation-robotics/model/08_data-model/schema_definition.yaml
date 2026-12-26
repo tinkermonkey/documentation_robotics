@@ -1080,6 +1080,26 @@ data-model.schemadefinition.layer-verify-status:
     created_at: 2026-11-20T18:09:54.576Z
     updated_at: 2026-11-20T18:09:54.576Z
     version: 1
+data-model.schemadefinition.lead-reading:
+  id: e7e8e976-3244-4b9e-aedf-b0b5947fca8b
+  path: data-model.schemadefinition.lead-reading
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: LeadReading
+  description: How a lead stands against the lines the range changed.
+  attributes:
+    title: LeadReading
+    type: string
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changed-file-leads.ts
+        symbol: LeadReading
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 data-model.schemadefinition.link-not-checked-kind:
   id: 85548e20-9519-4df5-baf7-2c2f3931900a
   path: data-model.schemadefinition.link-not-checked-kind

@@ -1067,6 +1067,25 @@ data-model.objectschema.apply-rules-context:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.argument-refusal:
+  id: 9d00404d-f48b-4159-ba05-0c8373c78a10
+  path: data-model.objectschema.argument-refusal
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ArgumentRefusal
+  description: "What a refused call is answered with: the sentence, and the suggestions (`error` and `suggestions` of every error result)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/strict-schema.ts
+        symbol: ArgumentRefusal
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 data-model.objectschema.arm-card:
   id: f55b12c3-84d6-4ce1-941f-32d4fa529640
   path: data-model.objectschema.arm-card
@@ -2290,6 +2309,25 @@ data-model.objectschema.bundle-rule:
     created_at: 2026-12-03T19:20:54.682Z
     updated_at: 2026-12-03T19:20:54.682Z
     version: 1
+data-model.objectschema.byte-page:
+  id: b2899f9e-e698-43f0-971c-b6613ec25471
+  path: data-model.objectschema.byte-page
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: BytePage
+  description: "A page sized by bytes: the page, and whether the byte budget cut it shorter than `limit` or the list allowed."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/paging.ts
+        symbol: BytePage
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 data-model.objectschema.cache-cache-entry:
   id: 9db12e52-d6f6-4679-8560-0be602d1a173
   path: data-model.objectschema.cache-cache-entry
@@ -3327,6 +3365,25 @@ data-model.objectschema.change-summary-entry:
   metadata:
     created_at: 2026-11-20T15:08:11.170Z
     updated_at: 2026-11-20T15:08:11.170Z
+    version: 1
+data-model.objectschema.changed-file-lead:
+  id: 61d990c0-c749-4a6c-9a94-887646838d30
+  path: data-model.objectschema.changed-file-lead
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ChangedFileLead
+  description: A model element sourced to a changed file.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changed-file-leads.ts
+        symbol: ChangedFileLead
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
     version: 1
 data-model.objectschema.changed-source-file:
   id: c0f7261a-0b76-45a0-940b-f5ad7c3e83bc
@@ -6628,6 +6685,25 @@ data-model.objectschema.coverage-metrics:
     created_at: 2026-11-20T15:06:29.380Z
     updated_at: 2026-11-20T15:06:29.380Z
     version: 1
+data-model.objectschema.covered-by-verified-plans:
+  id: 74c0042b-333d-4a13-9981-83471a0bf527
+  path: data-model.objectschema.covered-by-verified-plans
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CoveredByVerifiedPlans
+  description: "What verified, landed plans cover, said apart from the drift (#2025, #2447): listed for the agent to check, never hidden."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: CoveredByVerifiedPlans
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 data-model.objectschema.create-decision-model-options:
   id: 40ca6c38-a704-4812-a18b-9ca800c78fa7
   path: data-model.objectschema.create-decision-model-options
@@ -8226,6 +8302,25 @@ data-model.objectschema.drconfig:
   metadata:
     created_at: 2026-11-20T15:07:38.103Z
     updated_at: 2026-11-20T15:07:38.103Z
+    version: 1
+data-model.objectschema.drift-commit:
+  id: af3bceeb-658d-4fbd-8dc2-d6ba35658410
+  path: data-model.objectschema.drift-commit
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DriftCommit
+  description: "A commit since the baseline and the files it changed (a merge: against its first parent)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: DriftCommit
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
     version: 1
 data-model.objectschema.drift-detail:
   id: a31cdcc5-5c4b-4750-b64c-644917f780ed
@@ -11392,6 +11487,44 @@ data-model.objectschema.importer:
     created_at: 2026-11-20T15:05:14.135Z
     updated_at: 2026-11-20T15:05:14.135Z
     version: 1
+data-model.objectschema.incremental-basis:
+  id: 7fa5b19f-0b73-486a-a6e3-851992f2ba0e
+  path: data-model.objectschema.incremental-basis
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: IncrementalBasis
+  description: "What a run's cards depend on beyond its files' code: recorded with the run, compared by a later one."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-incremental.ts
+        symbol: IncrementalBasis
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
+data-model.objectschema.incremental-plan:
+  id: c73e6ed2-5ac7-4b4c-9d2b-bfd65e12a70a
+  path: data-model.objectschema.incremental-plan
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: IncrementalPlan
+  description: The files an incremental run reads again, and the run it carries the other cards from.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-incremental.ts
+        symbol: IncrementalPlan
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 data-model.objectschema.index-assessment:
   id: 7b1ac24f-c15b-49a1-b64f-d61456b2d40f
   path: data-model.objectschema.index-assessment
@@ -12323,6 +12456,25 @@ data-model.objectschema.landed-part:
     created_at: 2026-12-15T17:41:08.427Z
     updated_at: 2026-12-15T17:41:08.427Z
     version: 1
+data-model.objectschema.landed-plan:
+  id: f45afbe3-e817-4fea-9714-efd340073aee
+  path: data-model.objectschema.landed-plan
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LandedPlan
+  description: A plan landed on this branch and the as-built verification record kept for it, when there is one.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: LandedPlan
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 data-model.objectschema.landed-source:
   id: c85daad8-ee26-42ec-bd56-e45565500a67
   path: data-model.objectschema.landed-source
@@ -12845,6 +12997,25 @@ data-model.objectschema.layer-verify-result:
     created_at: 2026-11-20T15:05:52.456Z
     updated_at: 2026-11-20T15:05:52.456Z
     version: 1
+data-model.objectschema.lead-candidate:
+  id: f7989c46-8ef9-412e-86a0-13e45ce46fb9
+  path: data-model.objectschema.lead-candidate
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LeadCandidate
+  description: An element and what its source references name.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changed-file-leads.ts
+        symbol: LeadCandidate
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 data-model.objectschema.left-out-by-layers:
   id: 431f57f3-7334-4cf7-8ce9-8b2ca2a67278
   path: data-model.objectschema.left-out-by-layers
@@ -13069,6 +13240,25 @@ data-model.objectschema.list-running-viewers-deps:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+data-model.objectschema.list-scope-count:
+  id: 3228df8d-3132-4c54-944a-b78ad85147a5
+  path: data-model.objectschema.list-scope-count
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ListScopeCount
+  description: One list's counts under the scope. `whole` is its length before the scope; the others appear only when that part of the scope was asked.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/verify-scope.ts
+        symbol: ListScopeCount
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
     version: 1
 data-model.objectschema.list-sections:
   id: f7e4fced-b3dc-4af3-ba1c-d9725a7c37fd
@@ -15511,6 +15701,25 @@ data-model.objectschema.offered-symbol:
     created_at: 2026-11-20T15:08:11.171Z
     updated_at: 2026-11-20T15:08:11.171Z
     version: 1
+data-model.objectschema.on-changed-files-header:
+  id: 8e2e95ee-cb75-4045-bcc5-0b2940a694b2
+  path: data-model.objectschema.on-changed-files-header
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: OnChangedFilesHeader
+  description: The leads sourced to changed files, counted by how they stand against the changed lines, the first few to read, and the call for the rest (#2605).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: OnChangedFilesHeader
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 data-model.objectschema.open-apicomponents:
   id: 13c240b0-a435-4d0a-b045-2a6cdd58f9da
   path: data-model.objectschema.open-apicomponents
@@ -16265,6 +16474,25 @@ data-model.objectschema.plan-candidate:
     created_at: 2026-12-23T15:29:28.838Z
     updated_at: 2026-12-23T15:29:28.838Z
     version: 1
+data-model.objectschema.plan-coverage:
+  id: f65bd64d-0bb5-496c-aa9c-9f00541374f2
+  path: data-model.objectschema.plan-coverage
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PlanCoverage
+  description: "A changed file a verified, landed plan covers (#2025, #2447): the plan, and what the agent should check of it."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: PlanCoverage
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 data-model.objectschema.plan-coverage-item:
   id: cde36e3f-a2d3-43f9-adcb-ba07ea4a83f9
   path: data-model.objectschema.plan-coverage-item
@@ -16301,6 +16529,25 @@ data-model.objectschema.plan-options:
   metadata:
     created_at: 2026-11-20T15:05:52.455Z
     updated_at: 2026-11-20T15:05:52.455Z
+    version: 1
+data-model.objectschema.plan-reach:
+  id: 5b3cefe1-5c18-4c6c-baf6-684195a87c7c
+  path: data-model.objectschema.plan-reach
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PlanReach
+  description: "What a plan says of a file: its record names it, or its landing point brought it in, and what changed it since each."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: PlanReach
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
     version: 1
 data-model.objectschema.plan-relationships-options:
   id: b0a562ab-693c-4ffb-b46e-d8dca6ca6c60
@@ -16702,6 +16949,25 @@ data-model.objectschema.prettier-ignore-result:
   metadata:
     created_at: 2026-11-20T15:04:08.351Z
     updated_at: 2026-11-20T15:04:08.351Z
+    version: 1
+data-model.objectschema.prior-run:
+  id: 78783df3-b7cf-4dec-b0a1-7f5445886f49
+  path: data-model.objectschema.prior-run
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PriorRun
+  description: What an incremental run needs of an earlier run's record (codebase-extract.ts StoredCards).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-incremental.ts
+        symbol: PriorRun
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
     version: 1
 data-model.objectschema.probe-expectation:
   id: 9e491558-e68c-4c63-a8b0-08b993289b2c
@@ -20188,6 +20454,25 @@ data-model.objectschema.set-up-options:
     created_at: 2026-12-13T14:02:34.389Z
     updated_at: 2026-12-13T14:02:34.389Z
     version: 1
+data-model.objectschema.shared-card-fields:
+  id: e8136b2c-aeb1-4748-8e16-cc301878a6ea
+  path: data-model.objectschema.shared-card-fields
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SharedCardFields
+  description: The page-level lists sharedCardFields states once, each keyed by what the cards keep to name it.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: SharedCardFields
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 data-model.objectschema.shared-helper-group:
   id: a676cc28-0ac6-4d36-a4f6-963208c0010f
   path: data-model.objectschema.shared-helper-group
@@ -22347,6 +22632,25 @@ data-model.objectschema.symbol-card:
     created_at: 2026-11-20T15:04:42.137Z
     updated_at: 2026-11-20T15:04:42.137Z
     version: 1
+data-model.objectschema.symbol-lines:
+  id: c03a805d-8fc5-4a16-9ed8-b547f9843139
+  path: data-model.objectschema.symbol-lines
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SymbolLines
+  description: A symbol the code graph holds in a file, with its lines (null when the graph has none).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/call-path.ts
+        symbol: SymbolLines
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 data-model.objectschema.sync-options:
   id: 3a7bf65e-4b09-4844-bf76-1cce26083dfe
   path: data-model.objectschema.sync-options
@@ -22568,6 +22872,25 @@ data-model.objectschema.test-file-read:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.test-file-row:
+  id: 19647fcc-39e9-4317-a10c-f8d0cda2a4c4
+  path: data-model.objectschema.test-file-row
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TestFileRow
+  description: One test file's row of the testing layer's findings (#2449).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: TestFileRow
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
     version: 1
 data-model.objectschema.test-link-evidence:
   id: 104368a2-eaaa-4bf0-bb04-95c8354a055c
@@ -24659,6 +24982,25 @@ data-model.objectschema.verify-scope:
     created_at: 2026-12-23T16:59:07.716Z
     updated_at: 2026-12-23T16:59:07.716Z
     version: 1
+data-model.objectschema.verify-scope-options:
+  id: 94ded276-c117-4eba-82b9-ea1c0fb94ca9
+  path: data-model.objectschema.verify-scope-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: VerifyScopeOptions
+  description: What the call asked, with the range already read (analyzers/code-changes.ts codeChangesSince).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/verify-scope.ts
+        symbol: VerifyScopeOptions
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 data-model.objectschema.verify-sections-report:
   id: 9a9f9e58-f8fa-412b-95d3-09140fe8eabe
   path: data-model.objectschema.verify-sections-report
@@ -25073,6 +25415,25 @@ data-model.objectschema.weak-call-pair:
   metadata:
     created_at: 2026-11-26T18:49:51.719Z
     updated_at: 2026-11-26T18:49:51.719Z
+    version: 1
+data-model.objectschema.whole-read:
+  id: 59800b23-ac9b-447f-b668-1200d4541688
+  path: data-model.objectschema.whole-read
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: WholeRead
+  description: "An earlier run of the range that could not stand in, and why: the run reads the whole range."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-incremental.ts
+        symbol: WholeRead
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
     version: 1
 data-model.objectschema.wire-routing:
   id: ccc852b0-22c3-4171-b44b-076755ded8e6

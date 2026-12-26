@@ -6230,6 +6230,23 @@ application.applicationfunction.check-plan-accepted-gaps:
     created_at: 2026-11-20T15:06:32.643Z
     updated_at: 2026-11-20T15:06:32.643Z
     version: 1
+application.applicationfunction.check-plugin-agents:
+  id: 8f4dfc3f-d0d1-4498-ae36-b9147726e418
+  path: application.applicationfunction.check-plugin-agents
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: checkPluginAgents
+  description: "What has drifted: copies that differ from their sources, stray files, plugin.json's list."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/plugin-agents.ts
+        symbol: checkPluginAgents
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 application.applicationfunction.check-shape:
   id: 50b27065-842e-432c-8595-22e16f37b8ba
   path: application.applicationfunction.check-shape
@@ -7560,6 +7577,23 @@ application.applicationfunction.code-matcher-match:
   metadata:
     created_at: 2026-12-21T15:04:51.018Z
     updated_at: 2026-12-21T15:04:51.018Z
+    version: 1
+application.applicationfunction.codebase-extract-incremental-route-reach:
+  id: 1d046df6-284d-4842-8407-1ac2e8d0ce6d
+  path: application.applicationfunction.codebase-extract-incremental-route-reach
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: codebase-extract-incremental routeReach
+  description: Which routes with no file of their own the range's files reach, as `route <- file` lines, sorted (#2565), or why they couldn't be read.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-incremental.ts
+        symbol: routeReach
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
     version: 1
 application.applicationfunction.codebase-verify-interpret:
   id: 0ce1c7ee-20bd-4b49-921f-415af4c4b034
@@ -10149,6 +10183,40 @@ application.applicationfunction.decide-mcp-serving:
     created_at: 2026-12-15T12:40:26.427Z
     updated_at: 2026-12-15T12:40:26.427Z
     version: 1
+application.applicationfunction.decided-by-file:
+  id: 1b915b8b-2e71-423d-ab8d-0dc1c25173b7
+  path: application.applicationfunction.decided-by-file
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: decidedByFile
+  description: The decided symbols of each range file, as a run records them for the next one (IncrementalBasis.decided).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-incremental.ts
+        symbol: decidedByFile
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
+application.applicationfunction.decided-cards-changed:
+  id: 3dfbd190-cf1e-4932-a87d-e71c65c17cf1
+  path: application.applicationfunction.decided-cards-changed
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: decidedCardsChanged
+  description: The decided cards of `run` (out of the pile, staged, or not an element) whose files are in `changed` (the extension's new commits).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: decidedCardsChanged
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 application.applicationfunction.decision-is-current:
   id: 2407deb1-668e-4b50-bad8-53563a003a6f
   path: application.applicationfunction.decision-is-current
@@ -12502,6 +12570,25 @@ application.applicationfunction.drift-lines:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.drift-log-args:
+  id: a01a4079-13d4-4680-92bc-6d79a7477cb8
+  path: application.applicationfunction.drift-log-args
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: driftLogArgs
+  description: The git log arguments that list the commits since `from` with the files each changed, as parseDriftLog reads them. The commits are the ones `git rev-list --count from..head -- <paths>` counts; a merge lists its first-parent diff.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: driftLogArgs
+      - file: scripts/dr-model-check.mjs
+        symbol: driftLogArgs
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 application.applicationfunction.drift-status:
   id: 154f68b8-c998-470d-98d9-facbb8e298e1
   path: application.applicationfunction.drift-status
@@ -13775,6 +13862,23 @@ application.applicationfunction.export-manager-register:
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
     updated_at: 2026-11-20T15:05:20.101Z
+    version: 1
+application.applicationfunction.export-target:
+  id: 77a25c25-6c0c-43cf-8f5e-6d929e60c510
+  path: application.applicationfunction.export-target
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: exportTarget
+  description: "`out` names a file under the project root: a path outside it, or one in the model or git folders, is refused."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/model-export.ts
+        symbol: exportTarget
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
     version: 1
 application.applicationfunction.exported-elsewhere:
   id: dead02ca-aabd-4412-a184-dc6a6f13a4e1
@@ -16454,6 +16558,23 @@ application.applicationfunction.generate-uuid:
     created_at: 2026-11-20T15:08:14.665Z
     updated_at: 2026-11-20T15:08:14.665Z
     version: 1
+application.applicationfunction.generated-file-kind:
+  id: 0309f63e-8a4e-4801-a1b2-50331c313174
+  path: application.applicationfunction.generated-file-kind
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: generatedFileKind
+  description: The kind of generated file a changed path is (snapshot, changelog-fragment, lockfile), or undefined.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: generatedFileKind
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 application.applicationfunction.get-active-span:
   id: 68fbd7ef-575b-4fad-9e82-36a189665c24
   path: application.applicationfunction.get-active-span
@@ -18613,6 +18734,23 @@ application.applicationfunction.is-ancestor:
     created_at: 2026-12-23T15:29:28.838Z
     updated_at: 2026-12-23T15:29:28.838Z
     version: 1
+application.applicationfunction.is-ancestor-commit:
+  id: 5ed9a1e5-46af-4a8e-b161-835e50ccf58a
+  path: application.applicationfunction.is-ancestor-commit
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isAncestorCommit
+  description: Whether `ancestor` is an ancestor of (or is) `commit` in the repository at `dir`.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-incremental.ts
+        symbol: isAncestorCommit
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 application.applicationfunction.is-broken-pipe:
   id: 35900ca4-5710-49eb-95bd-29e5317fc958
   path: application.applicationfunction.is-broken-pipe
@@ -19103,6 +19241,23 @@ application.applicationfunction.is-permission-denial:
   metadata:
     created_at: 2026-11-20T16:51:24.207Z
     updated_at: 2026-11-20T16:51:24.207Z
+    version: 1
+application.applicationfunction.is-plan-purpose:
+  id: c4b5aa37-084a-4917-b599-ddd3299c252d
+  path: application.applicationfunction.is-plan-purpose
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isPlanPurpose
+  description: Whether a changeset of this purpose is a plan whose empty state the note describes.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/empty-plan.ts
+        symbol: isPlanPurpose
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
     version: 1
 application.applicationfunction.is-port-free:
   id: 595967db-d7d0-4bcb-a65a-d7ece45660fb
@@ -19997,6 +20152,25 @@ application.applicationfunction.landing-for:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.landing-log-args:
+  id: e0417f79-8cdb-4c43-b18b-412474978a70
+  path: application.applicationfunction.landing-log-args
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: landingLogArgs
+  description: "The git log arguments that list the commits on `head`'s first-parent history since `from` that wrote a record's metadata, for firstLanded: a merge is listed by its diff against its first parent (what it brought into the line), and the side branch's own commits, and a copy of the record a later branch carries, are not on that line."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: landingLogArgs
+      - file: scripts/dr-model-check.mjs
+        symbol: landingLogArgs
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
     version: 1
 application.applicationfunction.landing-merges:
   id: 8d2a22e3-4bf7-4e36-b14b-cf8b8a4e0363
@@ -22129,6 +22303,23 @@ application.applicationfunction.merge-model-file:
   metadata:
     created_at: 2026-12-15T20:07:37.306Z
     updated_at: 2026-12-15T20:07:37.306Z
+    version: 1
+application.applicationfunction.merge-run-lists:
+  id: 58f0931d-5710-47e9-92cb-6e4eff3e0cab
+  path: application.applicationfunction.merge-run-lists
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: mergeRunLists
+  description: "An incremental re-run's lists (#2565): this pass's items, and the earlier run's items it didn't read again. An earlier item is dropped when it names a file this pass read again, or is the same item as one of this pass's (this pass's wins)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-incremental.ts
+        symbol: mergeRunLists
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
     version: 1
 application.applicationfunction.merge-staged-update:
   id: f60b5de9-db38-4d51-b85d-0dcd36781574
@@ -25756,10 +25947,12 @@ application.applicationfunction.pair-test-sketches-by-title:
         symbol: matchPlannedElements
       - file: cli/src/core/changeset-matching.ts
         symbol: groupSuiteSketches
+      - file: cli/src/core/changeset-matching.ts
+        symbol: sharedTitles
   metadata:
     created_at: 2026-12-21T19:58:23.582Z
-    updated_at: 2026-12-21T19:58:23.582Z
-    version: 1
+    updated_at: 2026-12-26T23:30:32.175Z
+    version: 2
 application.applicationfunction.pair-verdicts:
   id: 6e4fc2b6-b3dd-483c-b064-6285d4bed0c2
   path: application.applicationfunction.pair-verdicts
@@ -25861,6 +26054,25 @@ application.applicationfunction.parse-decision:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.parse-drift-log:
+  id: 346d505f-8192-4cfb-9f57-93797df0a752
+  path: application.applicationfunction.parse-drift-log
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: parseDriftLog
+  description: driftLogArgs' output as commits, each with its files.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: parseDriftLog
+      - file: scripts/dr-model-check.mjs
+        symbol: parseDriftLog
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
     version: 1
 application.applicationfunction.parse-element-id:
   id: e75c3a4c-58a6-4f9c-9cb9-e73c4c8d468b
@@ -26576,6 +26788,25 @@ application.applicationfunction.plan-covered-files:
     created_at: 2026-12-23T16:59:35.947Z
     updated_at: 2026-12-23T16:59:35.947Z
     version: 1
+application.applicationfunction.plan-covers:
+  id: c7fc86cd-9d7f-4ad4-8381-03b0787ebab0
+  path: application.applicationfunction.plan-covers
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: planCovers
+  description: "Whether a plan covers a changed file: the record names it or its landing point brought it in, and it is unchanged since the landing point or since the code the record read."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: planCovers
+      - file: scripts/dr-model-check.mjs
+        symbol: planCovers
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 application.applicationfunction.plan-cross-model-references:
   id: b044ab91-a8f9-4075-97d9-da51b9c16fd1
   path: application.applicationfunction.plan-cross-model-references
@@ -26957,6 +27188,23 @@ application.applicationfunction.plant-umlexporter-export:
   metadata:
     created_at: 2026-11-20T15:05:54.214Z
     updated_at: 2026-11-20T15:05:54.214Z
+    version: 1
+application.applicationfunction.plugin-paths:
+  id: 55952679-cf28-4daf-937f-e7feb15cb645
+  path: application.applicationfunction.plugin-paths
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pluginPaths
+  description: Paths under a repo root.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/plugin-agents.ts
+        symbol: pluginPaths
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
     version: 1
 application.applicationfunction.pointer-path:
   id: 8c5fc602-8329-4bdf-9130-aa44095ee9e9
@@ -27552,6 +27800,23 @@ application.applicationfunction.project-list:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.project-registration-refused:
+  id: e0d9eab5-f8fb-413f-9749-5cbe55feaa95
+  path: application.applicationfunction.project-registration-refused
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ProjectRegistrationRefused
+  description: "The farm can't take this folder (not a git working tree, an old farm file): the caller can name another folder, unlike a failed write."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/project-registry.ts
+        symbol: ProjectRegistrationRefused
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
     version: 1
 application.applicationfunction.project-registry-checkouts:
   id: 5a50e62b-82b7-4d7c-82d5-9fccb6e192ed
@@ -29568,6 +29833,25 @@ application.applicationfunction.reconcile-call:
   metadata:
     created_at: 2026-12-14T15:35:40.405Z
     updated_at: 2026-12-14T15:35:40.405Z
+    version: 1
+application.applicationfunction.reconciled-through:
+  id: 8d5cf9ff-7e3c-454e-8baf-7a094c2589ed
+  path: application.applicationfunction.reconciled-through
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: reconciledThrough
+  description: "Whether a commit counts for a drifted file: not when a plan that reached the file landed at or after it (#2447)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: reconciledThrough
+      - file: scripts/dr-model-check.mjs
+        symbol: reconciledThrough
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
     version: 1
 application.applicationfunction.reconciliation-hash-files:
   id: 46a37d28-5b19-411f-bf09-22d43ba6835b
@@ -32950,6 +33234,23 @@ application.applicationfunction.run-calibration:
     created_at: 2026-12-13T15:25:08.022Z
     updated_at: 2026-12-13T15:25:08.022Z
     version: 1
+application.applicationfunction.run-call-args:
+  id: 68cf84c1-94d3-4244-a41f-67450a848765
+  path: application.applicationfunction.run-call-args
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: runCallArgs
+  description: "The arguments of the run call that reads the code as it is now (#2538): the run's changeset, since and layers, written as a call takes them."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: runCallArgs
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 application.applicationfunction.run-changeset-analysis:
   id: b8783f16-1088-41b9-9d05-c84af44bc2da
   path: application.applicationfunction.run-changeset-analysis
@@ -33902,6 +34203,23 @@ application.applicationfunction.scratch-dir-for:
     created_at: 2026-12-14T15:36:17.942Z
     updated_at: 2026-12-14T15:36:17.942Z
     version: 1
+application.applicationfunction.search-label:
+  id: cee98f9c-5d3c-43d8-97a8-5453b13e0395
+  path: application.applicationfunction.search-label
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: searchLabel
+  description: Every node of a label an extraction reads (#2565).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/extract.ts
+        symbol: searchLabel
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
 application.applicationfunction.section-includer:
   id: c9214d51-cdb7-415e-b17e-47dbb8281d07
   path: application.applicationfunction.section-includer
@@ -34663,6 +34981,23 @@ application.applicationfunction.shared-card-fields:
   metadata:
     created_at: 2026-12-23T18:10:41.631Z
     updated_at: 2026-12-23T18:10:41.631Z
+    version: 1
+application.applicationfunction.shared-edge-read:
+  id: 34e71dcc-54d5-489e-b209-de635561caca
+  path: application.applicationfunction.shared-edge-read
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sharedEdgeRead
+  description: "The columns a whole-graph edge read asks for, when one shared read of its type answers it: the type is read whole by several readers, and every column asked for is one that read takes. Null otherwise (the query runs as it is)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/graph.ts
+        symbol: sharedEdgeRead
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
     version: 1
 application.applicationfunction.shared-helper-groups:
   id: e04edb55-242e-4a06-8c12-6f339eb6e2f5
@@ -41119,6 +41454,40 @@ application.applicationfunction.verify-scope-blocks:
   metadata:
     created_at: 2026-12-23T16:58:58.902Z
     updated_at: 2026-12-23T16:58:58.902Z
+    version: 1
+application.applicationfunction.verify-scope-files-of-id:
+  id: 85c14bdc-889a-4076-8d9c-bf00264b11b5
+  path: application.applicationfunction.verify-scope-files-of-id
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: VerifyScope.filesOfId
+  description: The files an element id is sourced to, when the model says.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/verify-scope.ts
+        symbol: VerifyScope.filesOfId
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
+application.applicationfunction.verify-scope-files-of-link:
+  id: f8c8e5c2-d154-4ca4-b534-ba21509ab4fe
+  path: application.applicationfunction.verify-scope-files-of-link
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: VerifyScope.filesOfLink
+  description: "The files of a link: its two ends'."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/verify-scope.ts
+        symbol: VerifyScope.filesOfLink
+  metadata:
+    created_at: 2026-12-26T23:24:00.220Z
+    updated_at: 2026-12-26T23:24:00.220Z
     version: 1
 application.applicationfunction.verify-sections:
   id: 23ad2cac-8d55-425c-8e10-a0859968ae54
