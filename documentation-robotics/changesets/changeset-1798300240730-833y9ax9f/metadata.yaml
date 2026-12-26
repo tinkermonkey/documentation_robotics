@@ -1,0 +1,10 @@
+id: changeset-1798300240730-833y9ax9f
+name: 2612-2614-extract-since-size-and-held-decide
+description: "#2612: a compact codebase_extract answer on a since run stays within the 15 KB budget: what the range changed in full, every other section (unchanged.*, storeCandidates, repeated notes, repeated decide warnings) said once with counts and the exact list/section call that reaches all of it; size-budget tests cover a realistic since run and its decide answer. #2614: a bulk decide held only for a real reason: cards a cut page left out are still cards of the run the caller was told about; a held answer names the rule it applied and the exact confirm call."
+created: 2026-12-26T15:50:40.808Z
+modified: 2026-12-26T16:24:59.180Z
+status: committed
+baseSnapshot: v2:sha256:2afc00482f9e3444381fb1c785c6347e986c79c2587903de5c99d201f2414814
+origin:
+  kind: plan
+purpose: plan

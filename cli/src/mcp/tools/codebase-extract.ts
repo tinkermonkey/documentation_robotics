@@ -1514,15 +1514,26 @@ function fitCards(
 ): Record<string, unknown> {
   const budget = options.full ? FULL_BUDGET_BYTES : RESPONSE_BUDGET_BYTES;
   const fits = (result: Record<string, unknown>) => Buffer.byteLength(compactJson(result), "utf-8") <= budget;
+  // A response that fits, or that fits once its heaviest sections are folded to their counts and the call that lists them (#2612): that comes before a list is shortened or a card cut.
+  // `light`: only the folds that keep every item, shorter, so a list the agent checks isn't emptied while the bulk lists are still at their limit.
+  const fitted = (result: Record<string, unknown>, light = false): Record<string, unknown> | undefined => {
+    if (fits(result)) return result;
+    const folded = foldForSize(result, budget, { light, full: options.full });
+    return fits(folded) ? folded : undefined;
+  };
   const compact = cards.map((c) => cardAt(c, "compact"));
   let last: { draw: typeof render; lists: PageFit } = { draw: render, lists: {} };
-  const smallest = (): Record<string, unknown> =>
-    last.draw(compact.slice(0, 1), {
+  const smallest = (): Record<string, unknown> => {
+    const smallestFit: PageFit = {
       ...last.lists,
+      // The smallest answer shows no list items at all: a list's items are a sample, the card is what is asked for.
+      listLimit: 0,
       ...(cards.length ? { detail: "compact", note: PAGE_NOTES.compact } : {}),
       ...(cards.length > 1 ? { shown: 1, readOn: cutInstruction(p, 1, prefix) } : {}),
-      overBudget: true,
-    });
+    };
+    const folded = foldForSize(last.draw(compact.slice(0, 1), smallestFit), budget, { full: options.full });
+    return fits(folded) ? folded : foldForSize(last.draw(compact.slice(0, 1), { ...smallestFit, overBudget: true }), budget, { full: options.full });
+  };
   const plain: typeof render = (items, fit) => withoutReadingNotes(render(items, fit));
   const levels = options.full ? [render] : [render, plain];
   for (const [level, draw] of levels.entries()) {
@@ -1530,7 +1541,7 @@ function fitCards(
     let lists: PageFit | undefined;
     for (const limit of LIST_LIMITS) {
       const candidate: PageFit = limit < MAX_LISTED ? { listLimit: limit } : {};
-      if (fits(draw([], candidate))) {
+      if (fitted(draw([], candidate), true)) {
         lists = candidate;
         break;
       }
@@ -1541,23 +1552,25 @@ function fitCards(
       continue;
     }
     last = { draw, lists };
-    let result: Record<string, unknown>;
+    let result: Record<string, unknown> | undefined;
     if (!options.compact) {
-      result = draw(cards, lists);
-      if (fits(result)) return result;
+      result = fitted(draw(cards, lists));
+      if (result) return result;
     }
     for (const detail of options.compact ? (["compact"] as const) : (["shortened", "compact"] as const)) {
-      result = draw(
-        cards.map((c) => cardAt(c, detail)),
-        { ...lists, detail, note: PAGE_NOTES[detail] }
+      result = fitted(
+        draw(
+          cards.map((c) => cardAt(c, detail)),
+          { ...lists, detail, note: PAGE_NOTES[detail] }
+        )
       );
-      if (fits(result)) return result;
+      if (result) return result;
     }
     // Cards are cut only once the notes are out too.
     if (!lastLevel) continue;
     for (let shown = compact.length - 1; shown >= 1; shown--) {
-      result = draw(compact.slice(0, shown), { ...lists, detail: "compact", note: PAGE_NOTES.compact, shown, readOn: cutInstruction(p, shown, prefix) });
-      if (fits(result)) return result;
+      result = fitted(draw(compact.slice(0, shown), { ...lists, detail: "compact", note: PAGE_NOTES.compact, shown, readOn: cutInstruction(p, shown, prefix) }));
+      if (result) return result;
     }
   }
   return smallest();
@@ -1623,7 +1636,15 @@ function firstLines(lines: string[], what: string): string[] {
  */
 export function compactRangeRead(read: RangeCoverage): Record<string, unknown> {
   // The lists the coverage holds are already capped (its own LIST_CAP): the total is the whole count.
-  const some = <T>(list: { total: number; files: T[]; note?: string }, what: string) => ({
+  return {
+    ...(read.noGraphNodes ? { noGraphNodes: someFiles(read.noGraphNodes, "files with no graph nodes") } : {}),
+    ...(read.notCode ? { notCode: someFiles(read.notCode, "files that are not code") } : {}),
+  };
+}
+
+/** A file list's first COMPACT_ATTENTION files, its total whole and the call for the rest: what a compact answer, or one folded to its budget, keeps of it. */
+function someFiles<T>(list: { total: number; files: T[]; note?: string }, what: string): Record<string, unknown> {
+  return {
     total: list.total,
     files: list.files.slice(0, COMPACT_ATTENTION),
     // The note says what the flags on a file mean (cbmignored, modelElements): it stays with the list a compact answer keeps.
@@ -1631,10 +1652,6 @@ export function compactRangeRead(read: RangeCoverage): Record<string, unknown> {
     ...(list.total > COMPACT_ATTENTION
       ? { filesNotListed: list.total - COMPACT_ATTENTION, more: `${list.total - COMPACT_ATTENTION} more ${what}: detail: "full" lists the first ${list.files.length}.` }
       : {}),
-  });
-  return {
-    ...(read.noGraphNodes ? { noGraphNodes: some(read.noGraphNodes, "files with no graph nodes") } : {}),
-    ...(read.notCode ? { notCode: some(read.notCode, "files that are not code") } : {}),
   };
 }
 
@@ -1717,6 +1734,179 @@ function compactRun(answer: Record<string, unknown>, total: number, pages: numbe
         : "No card is left undecided.",
     },
   });
+}
+
+/**
+ * A compact answer held to the compact budget (#2612): folded to its counts and list calls when a range is large enough to push it over, and
+ * said so when even that is not enough (overBudget), as a page of cards says it.
+ */
+function foldedCompact(answer: Record<string, unknown>): Record<string, unknown> {
+  const folded = foldForSize(answer, RESPONSE_BUDGET_BYTES);
+  return Buffer.byteLength(compactJson(folded), "utf-8") <= RESPONSE_BUDGET_BYTES
+    ? folded
+    : { ...folded, overBudget: `Even folded, this compact answer is over about ${RESPONSE_BUDGET_BYTES / 1024} KB: read a section at a time with list or view.` };
+}
+
+/** A rendered list section (`capped`'s shape) as the size fold reads it. */
+type RenderedList = { total?: number; items?: unknown[]; more?: string } & Record<string, unknown>;
+
+const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+
+/** What a section folded for size says: the exact call that lists it whole, never a bare count (#2612). */
+function foldedMore(name: RunListName, total: number, what: string): string {
+  return `${what} ${listAllCall(name, total)}`;
+}
+
+/**
+ * A content-change folder with only its counts: the folder, what changed in it and how many files and tests name it. The files and the
+ * code that names each are `list: "contentChanges"` (#2612).
+ */
+function slimContentChange(item: unknown): unknown {
+  if (!isObject(item)) return item;
+  const { sample: _sample, referencedBy, ...rest } = item;
+  const by = isObject(referencedBy) ? { total: referencedBy.total, tests: referencedBy.tests } : undefined;
+  return { ...rest, ...(by ? { referencedBy: by } : {}) };
+}
+
+/**
+ * Accepted gaps the code contradicts, each reason said once: the decisions that share a reason, who decided it, when and in which changeset
+ * list their elements under it, so a reason a dozen elements share is read once (#2612). `list: "contradictedGaps"` still lists each gap whole.
+ */
+function groupGapsByReason(items: unknown[]): unknown[] | undefined {
+  const groups = new Map<string, { reason: unknown; decidedBy: unknown; decidedAt: unknown; changeset: unknown; gaps: unknown[] }>();
+  for (const item of items) {
+    if (!isObject(item)) return undefined;
+    const { reason, decidedBy, decidedAt, changeset, ...gap } = item;
+    const key = JSON.stringify([reason, decidedBy, decidedAt, changeset]);
+    (groups.get(key) ?? groups.set(key, { reason, decidedBy, decidedAt, changeset, gaps: [] }).get(key)!).gaps.push(gap);
+  }
+  // Grouping pays only where a decision covers several gaps.
+  if (groups.size === items.length) return undefined;
+  return [...groups.values()].map(({ gaps, ...decision }) => ({ ...decision, count: gaps.length, gaps }));
+}
+
+/**
+ * One fold of an answer over its size budget (#2612): what to shorten, in the order that costs the agent least. Each step keeps every total and
+ * says the exact call that lists what it shortened; a step that finds nothing to shorten answers undefined and the next one is tried.
+ */
+const SIZE_FOLDS: Array<{
+  name: string;
+  /** Keeps every item of what it folds, only shorter: the folds tried before any list is shortened. */
+  light?: true;
+  /** Points at what it folded with a call detail: "full" answers: not for an answer that already is one. */
+  notInFull?: true;
+  fold: (answer: Record<string, unknown>) => Record<string, unknown> | undefined;
+}> = [
+  {
+    // The folders a range's data files changed in, with their counts: the sample file names and the code naming each are one list call away.
+    name: "contentChanges (counts per folder)",
+    light: true,
+    fold: (answer) => {
+      const section = answer.contentChanges as RenderedList | undefined;
+      if (!section?.items?.some((i) => isObject(i) && ("sample" in i || (isObject(i.referencedBy) && "files" in i.referencedBy)))) return undefined;
+      return {
+        ...answer,
+        contentChanges: {
+          ...section,
+          items: section.items.map(slimContentChange),
+          slimmed: `Each folder shows its counts: list: "contentChanges" lists its files and the code that names them.`,
+        },
+      };
+    },
+  },
+  {
+    // The accepted gaps the code contradicts: a reason shared by several is said once, with the elements it covers.
+    name: "acceptedGaps (each reason once)",
+    light: true,
+    fold: (answer) => {
+      const gaps = (answer.acceptedGaps as { contradicted?: RenderedList } | undefined)?.contradicted;
+      const grouped = gaps?.items && !("reasons" in gaps) ? groupGapsByReason(gaps.items) : undefined;
+      if (!grouped || !gaps) return undefined;
+      const { items: _items, ...rest } = gaps;
+      return {
+        ...answer,
+        acceptedGaps: {
+          ...(answer.acceptedGaps as Record<string, unknown>),
+          contradicted: { ...rest, reasons: grouped, grouped: `Each decision (reason, who, when, in which changeset) is said once with the gaps it covers: list: "contradictedGaps" lists each gap whole.` },
+        },
+      };
+    },
+  },
+  {
+    // The changed files no card was read from: every count whole, the first ten files of each kind.
+    name: "scope.notRead (first files)",
+    notInFull: true,
+    fold: (answer) => {
+      const scope = answer.scope as { notRead?: Record<string, { total: number; files: unknown[]; note?: string }> } | undefined;
+      const notRead = scope?.notRead;
+      if (!notRead || !Object.values(notRead).some((list) => isObject(list) && Array.isArray(list.files) && list.files.length > COMPACT_ATTENTION)) return undefined;
+      const short = (name: "noGraphNodes" | "notCode", what: string) => (notRead[name] ? { [name]: someFiles(notRead[name], what) } : {});
+      return { ...answer, scope: { ...scope, notRead: { ...notRead, ...short("noGraphNodes", "files with no graph nodes"), ...short("notCode", "files that are not code") } } };
+    },
+  },
+  {
+    name: "contentChanges (total and call)",
+    fold: (answer) => {
+      const section = answer.contentChanges as RenderedList | undefined;
+      if (!section?.items?.length) return undefined;
+      const { items: _items, returned: _returned, nextOffset: _next, offset: _offset, slimmed: _slimmed, ...rest } = section;
+      return { ...answer, contentChanges: { ...rest, returned: 0, items: [], more: foldedMore("contentChanges", section.total ?? section.items.length, "Folders the range changed data files in:") } };
+    },
+  },
+  {
+    name: "acceptedGaps (total and call)",
+    fold: (answer) => {
+      const gaps = (answer.acceptedGaps as { contradicted?: RenderedList } | undefined)?.contradicted;
+      if (!gaps || (!gaps.items?.length && !(Array.isArray(gaps.reasons) && gaps.reasons.length))) return undefined;
+      const { items: _items, reasons: _reasons, grouped: _grouped, returned: _returned, nextOffset: _next, offset: _offset, ...rest } = gaps;
+      const total = typeof gaps.total === "number" ? gaps.total : (gaps.items?.length ?? 0);
+      return {
+        ...answer,
+        acceptedGaps: { ...(answer.acceptedGaps as Record<string, unknown>), contradicted: { ...rest, returned: 0, items: [], more: foldedMore("contradictedGaps", total, "Accepted gaps the code contradicts, to ask the user about:") } },
+      };
+    },
+  },
+  {
+    // The reading guide of a run: its first lines, which say how to start, and the rest one detail: "full" call away. The last fold, for an answer nothing else brings under.
+    name: "interpret.start (first lines)",
+    notInFull: true,
+    fold: (answer) => {
+      const interpret = answer.interpret as { start?: unknown[] } | undefined;
+      if (!interpret?.start || interpret.start.length <= INTERPRET_START_KEPT) return undefined;
+      const { start } = interpret;
+      return {
+        ...answer,
+        interpret: {
+          ...interpret,
+          start: [...start.slice(0, INTERPRET_START_KEPT), `${start.length - INTERPRET_START_KEPT} more line(s) of how to read the cards: call codebase_extract with the same since and changeset, no decide, and detail: "full" to list them.`],
+        },
+      };
+    },
+  },
+];
+
+/** The lines of a run's reading guide (interpret.start) an answer folded to its budget keeps. */
+const INTERPRET_START_KEPT = 3;
+
+/**
+ * The answer within its byte budget, by shortening its heaviest sections to their counts and the exact call that lists them (#2612), one fold
+ * at a time in SIZE_FOLDS order until it fits: the cards and what was decided stay whole, and what was shortened is named (foldedForSize). An
+ * answer that fits is returned as it is; one the folds can't bring under the budget is returned folded as far as they go.
+ */
+export function foldForSize(answer: Record<string, unknown>, budget: number, only: { light?: boolean; full?: boolean } = {}): Record<string, unknown> {
+  const fits = (a: Record<string, unknown>) => Buffer.byteLength(compactJson(a), "utf-8") <= budget;
+  if (fits(answer)) return answer;
+  let current = answer;
+  const folded: string[] = [];
+  for (const { name, fold, light, notInFull } of SIZE_FOLDS) {
+    if ((only.light && !light) || (only.full && notInFull)) continue;
+    const next = fold(current);
+    if (!next) continue;
+    current = next;
+    folded.push(name);
+    if (fits({ ...current, foldedForSize: folded })) break;
+  }
+  return folded.length ? { ...current, foldedForSize: folded } : current;
 }
 
 /** Files an incremental re-run's answer names (#2565); the rest are counted. */
@@ -5334,7 +5524,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const readFolded = foldedForReading(inLayout, stored.since ?? undefined, graph.elements.values());
           const p = page(readFolded.cards, pageNumber, effectivePageSize);
           const viewArg = viewCallArgs(args);
-          // The cards this page lists are in the agent's view: a decide item covering only those needs no confirm (#1941).
+          // The cards this page lists are in the agent's view: a decide item covering only those needs no confirm (#1941). The whole page: one cut for size
+          // says which cards it left out and the call that reads them (fitCards), so they are cards of the page the agent was told about, not held for it (#2614).
           // Not for cards of a run the code has moved on from (stale): they are read, not offered to decide.
           if (!previewRead && !stale) await writeShown(projectRoot, runName, head, listedCards(p.items), true, codebaseRoot);
           return jsonResult(
@@ -6178,7 +6369,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                     "To take them now, run without since, or decide the cards with view: {changed: false}.",
                 }
               : {}),
-            ...(beyond.length ? { beyondView: beyond.length } : {}),
+            ...(beyond.length ? { beyondView: beyond.length, inView: Math.max((ruleCovered.get(r.name)?.size ?? 0) - beyond.length, 0) } : {}),
             matched: matchedNow,
             ...(report?.updated ? { updated: report.updated } : {}),
             staged: report?.staged ?? 0,
@@ -6312,7 +6503,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               changeset: changeset ? { id: changeset.id, name: changeset.name } : null,
               held: {
                 items: heldList.length,
-                message: heldMessage(heldList),
+                message: heldMessage(heldList, shownIds.size),
               },
               // limit and offset page the held symbols, not the report: the report keeps its own default page (#2028).
               decide: batchReport(results as DecideResult[], { verbose: args.verbose, written: ["would-apply", "would-keep"] }),
@@ -7835,7 +8026,21 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ? {
                   testLinks: {
                     ...(planned.inferredTests ? { inferredFromFileName: planned.inferredTests } : {}),
-                    ...(planned.sharedTestHelpers.length ? { sharedHelpers: { total: planned.sharedTestHelpers.length, listed: fit.compact ? [] : planned.sharedTestHelpers.slice(0, 20), ...(fit.compact ? { more: listAllCall("sharedTestHelpers", planned.sharedTestHelpers.length) } : {}) } } : {}),
+                    ...(planned.sharedTestHelpers.length
+                      ? (() => {
+                          // Shortened with the other lists (bulk): 20 at most, none in a compact answer or a shortened one (#2612); what is not listed says the call that lists it.
+                          const listed = fit.compact ? 0 : Math.min(bulk ?? 20, 20);
+                          return {
+                            sharedHelpers: {
+                              total: planned.sharedTestHelpers.length,
+                              listed: planned.sharedTestHelpers.slice(0, listed),
+                              ...(listed < planned.sharedTestHelpers.length
+                                ? { more: listed ? listCall("sharedTestHelpers", listed) : listAllCall("sharedTestHelpers", planned.sharedTestHelpers.length) }
+                                : {}),
+                            },
+                          };
+                        })()
+                      : {}),
                     unwired: {
                       cases: planned.unwiredTests.reduce((n, f) => n + f.cases, 0),
                       files: capped(planned.unwiredTests, Math.min(bulk ?? 20, 20), "unwiredTests"),
@@ -7935,12 +8140,13 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           };
         };
         // The cards this answer lists are the ones in the agent's view (#1941): a grouped or compact answer lists none, and leaves what an earlier answer listed.
+        // The whole page, as above: a page fitCards cuts for size is recorded with the cards it left out (#2614).
         if (!preview && (!compactAnswer || viewAfterRun)) {
           await writeShown(projectRoot, changeset?.name ?? name, head, grouped ? [] : listedCards(cards.items), false, codebaseRoot);
         }
         return jsonResult(
           compactAnswer
-            ? compactRun(renderAnswer([], { compact: true }), cards.total, cards.pages)
+            ? foldedCompact(compactRun(renderAnswer([], { compact: true }), cards.total, cards.pages))
             : fitCards(grouped ? [] : cards.items, cards, renderAnswer, viewArg, { full: args.detail === "full" }),
           { compact: true }
         );
