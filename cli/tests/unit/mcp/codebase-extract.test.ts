@@ -6130,12 +6130,18 @@ describe("codebase_extract: a read with no changeset names the other records (#2
     expect(run.contentChanges.files).toBe(3);
     // The message leads with the same count as the total, then the files.
     expect(run.message).toContain("in 2 folder(s) (3 file(s) in all)");
-    expect(run.message).toContain("contentChanges.total counts those 2 folder(s) (unit: \"folders\"), its files counts the 3 file(s)");
+    expect(run.message).toContain("contentChanges.total counts the folders (unit: \"folders\"), its files the files");
     // The list read says the same: its total is folders, files beside it.
     const listed = ok(await createCodebaseExtractHandler(h.deps)({ list: "contentChanges", rootPath }));
     expect(listed.total).toBe(2);
     expect(listed.unit).toBe("folders");
     expect(listed.files).toBe(3);
+    // A page of the list keeps both counts of the whole: the total is not the page's length.
+    const paged = ok(await createCodebaseExtractHandler(h.deps)({ list: "contentChanges", limit: 1, offset: 1, rootPath }));
+    expect(paged.items).toHaveLength(1);
+    expect(paged.total).toBe(2);
+    expect(paged.unit).toBe("folders");
+    expect(paged.files).toBe(3);
   }, SLOW);
 });
 

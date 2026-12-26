@@ -597,9 +597,9 @@ const inputSchema = {
     .literal(true)
     .optional()
     .describe(
-      "Apply decide items that reach beyond the cards you were shown. A where item that covers cards your last answer did not list (a folder, a label, a visibility, a suggestion rule: " +
+      "Apply decide items that reach beyond the cards you were shown. A where item that covers cards no answer of this run listed to you (a folder, a label, a visibility, a suggestion rule: " +
         "any sweep) is held: nothing is applied, and the answer gives each item's count and the symbols it covers (limit and offset page them). Check them, narrow the item or send the same call with " +
-        "confirm: true. An item that covers only cards listed in your last answer, and one `card`, applies as sent. A typed item whose cards a none item of the same call takes is held the same way."
+        "confirm: true. An item that covers only cards an answer of this run listed, and one `card`, applies as sent (a re-run keeps what you were shown). A typed item whose cards a none item of the same call takes is held the same way."
     ),
   clusters: z
     .boolean()
@@ -669,7 +669,7 @@ const inputSchema = {
         "through the rule is still taken by the rule. On a card item, name is the staged element's name (its id is that name kebab-cased); attributes also go with as: suggestion, for each card's suggested type. " +
         "A card item stages an 'ambiguous' card (its name matches an element another symbol took) as its own element. " +
         "With preview: true nothing is written and each item's count " +
-        "and a sample come back, which is the step to review before applying. A where item that covers cards your last answer did not list is held until you send it with confirm: true (it answers with the count and the symbols); " +
+        "and a sample come back, which is the step to review before applying. A where item that covers cards no answer of this run listed to you is held until you send it with confirm: true (it answers with the count and the symbols); " +
         "on a where item, name is the rule's name, never the name of an element it stages (name an element with a card item). keep: true also writes the item to " +
         `documentation-robotics/${PROJECT_RULES_FILE}, so later runs and other checkouts apply it (and retires the recorded rejections it covers). ` +
         "With view, the answer is that view's first page (page for another) of the cards left once the items apply. The result (decide) gives counts and the items that need attention."
@@ -1025,8 +1025,9 @@ const PENDING_FILE = "pending.json";
 const LAST_RUN_FILE = "last-run.json";
 
 /**
- * The cards the last answer listed one by one: what a decide item may cover without `confirm` (#1941). The answer that groups a
- * pile, or answers compactly, lists none, so an agent that has only read groups confirms what it sweeps.
+ * The cards the answers of a run listed one by one, kept across its re-runs: what a decide item may cover without `confirm` (#1941, #2617).
+ * The answer that groups a pile, or answers compactly, lists none and leaves the record as it was, so an agent that has only read
+ * groups confirms what it sweeps, and one that read a page keeps it.
  */
 const SHOWN_FILE = "shown.json";
 
@@ -1039,8 +1040,10 @@ interface ShownCards {
 }
 
 /**
- * The cards the last answer listed. After a commit since (the agent committed between the run and its decide), the cards in files
+ * The cards the answers of this run listed. After a commit since (the agent committed between the run and its decide), the cards in files
  * that commit did not change are still what the agent saw; those in changed files, or any card when git can't say, are not.
+ * The record is keyed by the run's name and head: a changeset discarded and made again under one name at one head is the same run to it, and the cards
+ * were read from the same code, so what the agent saw then is still what it saw.
  */
 export async function readShown(projectRoot: string, changesetName: string, gitHead: string, codebaseRoot?: string): Promise<Set<string>> {
   const record = await readJson<ShownCards>(path.join(extractDir(projectRoot), SHOWN_FILE));
@@ -6353,7 +6356,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             });
             continue;
           }
-          // A where item that covers cards the last answer did not list, or a typed one a none item of this call takes cards from, is held (#1941, #1977).
+          // A where item that covers cards no answer of this run listed, or a typed one a none item of this call takes cards from, is held (#1941, #1977).
           const beyond = r.where ? cardsBeyondView(ruleCovered.get(r.name) ?? [], shownIds) : [];
           if (!shadowedBy && beyond.length) heldItems.set(d.index, { why: "beyond-view", symbols: beyond.map((id) => symbolOfCard.get(id) ?? id).sort() });
           const stagedHere = new Set(plan.byRule.get(r.name)?.staged ?? []);
@@ -7629,8 +7632,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const contentFiles = contentChangeFiles(contentChanges);
         // The message counts what contentChanges.total counts, folders, and says so; the files in them are the second number (#2618).
         const contentNote = contentChanges.length
-          ? ` The range also changed files extraction reads no card from, in ${contentChanges.length} folder(s) (${contentFiles} file(s) in all): contentChanges.total counts those ${contentChanges.length} folder(s) (unit: "folders"), ` +
-            `its files counts the ${contentFiles} file(s), ` +
+          ? ` The range also changed files extraction reads no card from, in ${contentChanges.length} folder(s) (${contentFiles} file(s) in all): contentChanges.total counts the folders (unit: "folders"), its files the files, ` +
             "not drift, listed for you to check (list: \"contentChanges\" lists them); a plan for them starts from storeCandidates or the model's elements for those folders."
           : "";
         const sketchesNote = plan.sketchesToCheck.length

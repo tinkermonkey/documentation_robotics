@@ -388,8 +388,8 @@ Landing the as-built changeset is the human's call, after you have read the diff
 ## A change that only edits content
 
 A change that edits no code (a fixture, a sample project, data files) still has a plan. Run
-`codebase_extract` with `since`: `contentChanges` lists the files it changed, by folder, with the code and
-tests that name each folder, and `storeCandidates` offers the folders that code names as files it uses, each
+`codebase_extract` with `since`: `contentChanges` lists the files it changed, by folder (its `total` counts the folders,
+its `files` the files in them), with the code and tests that name each folder, and `storeCandidates` offers the folders that code names as files it uses, each
 with a suggested FILE_STORE `database` and a `collection` per kind of file. These are evidence, not drift,
 and nothing is staged: read the code that names the folder, then `model_add` the database and collections
 you agree with and link the tests and scripts that access them, so `changeset_impact` shows what the change

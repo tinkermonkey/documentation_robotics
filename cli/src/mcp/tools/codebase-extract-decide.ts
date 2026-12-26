@@ -149,7 +149,7 @@ export interface DecideResult extends BatchItemResult {
   tier0Overridden?: number;
   /** A kept none item: recorded rejections it covers, removed from decisions.json because the rule now holds them. */
   retired?: number;
-  /** A where item: how many of the cards it covers your last answer did not list (#1941). */
+  /** A where item: how many of the cards it covers no answer of this run listed to you (#1941, #2617). */
   beyondView?: number;
   /** A where item that covers cards beyond your view: how many of the cards it covers are in your view, so beyondView and inView are the whole of what it covers (#2614). */
   inView?: number;
@@ -194,7 +194,7 @@ export function heldMessage(held: ReadonlyArray<{ index: number; why: "beyond-vi
   const beyond = held.filter((h) => h.why === "beyond-view").map((h) => h.index);
   const shadowed = held.filter((h) => h.why === "shadowed").map((h) => h.index);
   const parts = [
-    ...(beyond.length ? [`item(s) ${beyond.join(", ")} cover cards your last answer did not list`] : []),
+    ...(beyond.length ? [`item(s) ${beyond.join(", ")} cover cards no answer of this run listed to you`] : []),
     ...(shadowed.length ? [`item(s) ${shadowed.join(", ")} cover cards that a none item of this call takes first (a none item applies ahead of every typed item, whatever the order)`] : []),
   ];
   const view = beyond.length
