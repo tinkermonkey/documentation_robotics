@@ -562,9 +562,16 @@ describe("project_status over MCP", () => {
     const refused = await callTool(state, "project_status", { offset: 3 });
     expect(refused.isError).toBe(true);
 
-    // It opens every session: the whole answer stays small.
+    // It opens every session: the compact answer (the default) stays small. `status` above is the full one (detail: "full"), which
+    // carries codeDrift.rule and is not the answer that opens a session: measuring it was how the compact size went unwatched (#2620).
     // The temp folder's absolute path appears in the answer; a macOS one (/private/var/folders/...) is long, so measure without it.
-    expect(JSON.stringify(status).split(testDir).join("").length).toBeLessThan(5000);
+    const compact = await callTool(state, "project_status", {});
+    expect(compact.isError).toBe(false);
+    expect(compact.body.codeDrift.rule).toBeUndefined();
+    expect(status.codeDrift.rule).toBeDefined();
+    // Where the rule is: the compact answer says which call returns it.
+    expect(compact.body.more).toContain('sections: ["codeDrift"]');
+    expect(JSON.stringify(compact.body).split(testDir).join("").length).toBeLessThan(5000);
     expectCleanStdout(state);
   }, 120000);
 });

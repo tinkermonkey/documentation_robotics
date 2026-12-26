@@ -62212,6 +62212,24 @@ testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-land
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.project-status-in-a-git-repository-answers-a-drifted-repository-compact-in-a-small-answer-that-d20db2d7:
+  id: f0963fd6-1e2c-45bf-aea0-2b409d5e360f
+  path: testing.testcasesketch.project-status-in-a-git-repository-answers-a-drifted-repository-compact-in-a-small-answer-that-d20db2d7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > in a git repository > answers a drifted repository compact in a small answer that leaves codeDrift.rule out and names the call that has it (#2620)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > in a git repository > answers a drifted repository compact in a small answer that leaves codeDrift.rule out and names the call that has it (#2620)
+  metadata:
+    created_at: 2026-12-26T21:11:12.694Z
+    updated_at: 2026-12-26T21:11:12.694Z
+    version: 1
 testing.testcasesketch.project-status-in-a-git-repository-counts-a-changed-file-as-referenced-when-the-active-changeset-c4e8ff8d:
   id: 2c389142-eafa-4bca-bc27-0e7abb363c0a
   path: testing.testcasesketch.project-status-in-a-git-repository-counts-a-changed-file-as-referenced-when-the-active-changeset-c4e8ff8d
