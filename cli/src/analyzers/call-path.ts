@@ -282,6 +282,7 @@ export async function symbolLinesIn(graph: CardGraph, files: readonly string[]):
  */
 export function symbolsNamed(symbols: readonly SymbolLines[], symbol: string): SymbolLines[] {
   // A symbol with that whole name (a test case's title path, which may hold a dot or a slash) is the one named (#2607).
+  // A helper and a test sharing a name both match: the reading leans to `changed`, never hides a change.
   const byName = symbols.filter((s) => s.name === symbol);
   if (byName.length > 0) return byName;
   const named = symbols.filter((s) => s.name === simpleName(symbol));

@@ -100,4 +100,9 @@ describe("symbolsNamed for a whole name (#2607)", () => {
     expect(symbolsNamed(symbols, "api/v1.x").map((s) => s.qualifiedName)).toEqual(["m::api/v1.x"]);
     expect(symbolsNamed(symbols, "Svc.x").map((s) => s.qualifiedName)).toEqual(["p.x"]);
   });
+
+  it("keeps both a helper and a test of the same name, so a change to either is not hidden", () => {
+    const symbols = [sym("p.parse", "parse", 1, 5), sym("m::parse", "parse", 10, 12)];
+    expect(symbolsNamed(symbols, "parse").map((s) => s.qualifiedName)).toEqual(["p.parse", "m::parse"]);
+  });
 });

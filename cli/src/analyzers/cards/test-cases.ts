@@ -386,6 +386,8 @@ export async function collectJsTestCases(
         rows.push({ type: "HTTP_CALLS", callerQn: aq, callerLabel: str(al) ?? "", callerFile: af, calleeQn: bq, calleeLabel: str(bl) ?? "", calleeName: str(bn) ?? bq, calleeFile: str(bf) ?? "", callee: str(url), line: num(line), strategy: null });
       }
     }
+    // The imports only gate the edges: a read with no edge types (testCaseLinesIn) asks the graph for none of them.
+    if (options.edgeTypes.size === 0) continue;
     for (const [af, bf] of await graph.rows(`MATCH (a)-[r:IMPORTS]->(b) WHERE a.file_path IN ${list} RETURN a.file_path, b.file_path`)) {
       if (typeof af !== "string" || typeof bf !== "string" || !bf) continue;
       (imports.get(af) ?? imports.set(af, new Set()).get(af)!).add(bf);

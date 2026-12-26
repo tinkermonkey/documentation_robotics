@@ -2510,7 +2510,13 @@ export class CbmAnalyzer implements AnalyzerBackend {
       projectRoot,
       async (graph) => {
         const lines = await symbolLinesIn(graph, files);
-        for (const [file, cases] of await testCaseLinesIn(graph, files, options?.codebaseRoot ?? projectRoot)) lines.set(file, [...(lines.get(file) ?? []), ...cases]);
+        // The test reader is a second source: if it fails, the graph's own lines still place everything but the test-case sketches,
+        // which read `unplaced` (never dropped), and the failure is said (#2607).
+        try {
+          for (const [file, cases] of await testCaseLinesIn(graph, files, options?.codebaseRoot ?? projectRoot)) lines.set(file, [...(lines.get(file) ?? []), ...cases]);
+        } catch (error) {
+          handleWarning("The test cases' lines could not be read, so a test-case sketch in a changed file reads unplaced", [error instanceof Error ? error.message : String(error)]);
+        }
         return lines;
       },
       options
