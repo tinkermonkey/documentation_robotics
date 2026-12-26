@@ -529,7 +529,10 @@ export async function collectServer(ctx: StatusContext): Promise<ServerSection> 
   const bridgeCli = ctx.bridge !== undefined ? (ctx.bridge ?? undefined) : currentMcpSession().bridge;
   const section = bridgeInstalledNewer(await collectServerSection(ctx), bridgeCli);
   const bridge = collectBridge(bridgeCli, section.version);
-  return { ...section, serving: servingInfo(), ...(bridge ? { bridge } : {}) } as ServerSection;
+  // In process, the package folder is the one `comparedWith` already names: said once.
+  const { packageRoot, ...serving } = servingInfo();
+  const folder = packageRoot !== undefined && packageRoot !== section.comparedWith ? { packageRoot } : {};
+  return { ...section, serving: { ...serving, ...folder }, ...(bridge ? { bridge } : {}) } as ServerSection;
 }
 
 /**
@@ -2784,7 +2787,13 @@ export function shortenSections<S extends Partial<ListSections>>(sections: S, ro
     if (landedSince) landedSince = { ...landedSince, changesets: cut("landedSince", landedSince.changesets, pages, more, unlisted) };
 
     // The compact answer keeps the counts of what a verified plan covers and drops its first names and the rule's prose: full has them.
+    // codeDrift.rule is 700 bytes the agent reads once: sections: ["codeDrift"] and detail: "full" have it (#2620).
     const { rule: _rule, coveredByVerifiedPlans: covered, ...kept } = drift;
+    // reconciledBy.codeCommit is countedFrom.sha when the count starts at the landing's code: said once.
+    if (kept.reconciledBy?.codeCommit !== undefined && kept.reconciledBy.codeCommit === kept.countedFrom?.sha) {
+      const { codeCommit: _codeCommit, ...landing } = kept.reconciledBy;
+      kept.reconciledBy = landing;
+    }
     const body = compact ? kept : drift;
     out.codeDrift = {
       ...body,
@@ -2892,8 +2901,7 @@ export async function collectCheckout(ctx: StatusContext): Promise<CheckoutSecti
     return {
       status: "unregistered",
       reason:
-        `No project in the farm at ${farm.root} owns ${where}, so this repository is not registered. project_status registers nothing: ` +
-        `the register call below does.`,
+        `No project in the farm owns ${where}, so it is not registered. project_status registers nothing: the register call below does.`,
       farm,
       ...(preview
         ? {
@@ -2902,7 +2910,7 @@ export async function collectCheckout(ctx: StatusContext): Promise<CheckoutSecti
               ...(preview.name ? { name: preview.name } : {}),
               ...(preview.renamedFrom ? { renamedFrom: preview.renamedFrom } : {}),
               call: preview.call,
-              alsoRegisteredBy: `review_open with rootPath ${where} (it also starts the central DR process, which dr farm add does not)`,
+              alsoRegisteredBy: `review_open with rootPath ${where} (it also starts the central DR process)`,
               ...(preview.nested ? { nested: { ...preview.nested, note: `Its repository sits ${nestedNote(preview.nested)}` } } : {}),
             },
           }

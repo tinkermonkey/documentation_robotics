@@ -1,0 +1,10 @@
+id: changeset-1798319467487-wg8bk0aqj
+name: status-compact-size-guard
+description: "#2620: project_status's compact answer is held to its size in a unit test (a drifted repository's compact answer is under 4000 bytes and leaves codeDrift.rule out) and in the MCP integration test; the prose both answers repeat is shorter. The only model effect is the unit test's sketch."
+created: 2026-12-26T21:11:07.546Z
+modified: 2026-12-26T21:12:15.253Z
+status: committed
+baseSnapshot: v2:sha256:a33f7c253b3dbc556d7e591fe924b8f9e4675270fb2803668e37d21e4ab9eda5
+origin:
+  kind: plan
+purpose: plan

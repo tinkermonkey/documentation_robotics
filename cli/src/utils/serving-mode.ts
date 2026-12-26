@@ -170,7 +170,7 @@ export interface ServingInfo {
   mode: "in-process" | "central" | "cli";
   /** Why, and what changes it, in a sentence. */
   summary: string;
-  /** In process: the package folder this binary runs from. */
+  /** In process: the package folder this binary runs from (project_status leaves it out when server.comparedWith names the same folder). */
   packageRoot?: string;
 }
 
@@ -238,7 +238,7 @@ export function servingInfo(): ServingInfo {
         (serving.decision.reason === "override-in-process"
           ? `${MCP_IN_PROCESS_ENV}=1 asked for it.`
           : `started from a binary other than the installed dr (${MCP_IN_PROCESS_ENV}=0 bridges).`) +
-        " Its viewer tools (review_open, viewer_link) start or register nothing on the shared DR process when this build is newer than it.",
+        " Its viewer tools start or register nothing on the shared DR process when this build is newer.",
     };
   }
   return {
