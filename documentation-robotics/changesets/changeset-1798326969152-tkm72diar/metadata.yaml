@@ -1,0 +1,10 @@
+id: changeset-1798326969152-tkm72diar
+name: extract-e648ad4..3fe0850
+description: "Reconcile DR's own model with the code on main since e648ad4, before CLI 0.24.0 ships (issue #2626): add the elements verified plans left out of the model."
+created: 2026-12-26T23:16:09.202Z
+modified: 2026-12-26T23:30:39.463Z
+status: committed
+baseSnapshot: v2:sha256:2ac640670d7af13d33c70fd1069f248ea87cfaadaee2e5511fcfc3ca5eb83662
+origin:
+  kind: extract
+purpose: reconcile

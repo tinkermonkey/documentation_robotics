@@ -1,0 +1,925 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798326969152-tkm72diar",
+  "changesetName": "extract-e648ad4..3fe0850",
+  "gitHead": "3fe0850aa4912b32129e8faf79e50f2820df823d",
+  "since": "e648ad4",
+  "base": "e648ad4a5a05641c1de6ebd50cdd2f479f5566d0",
+  "layers": null,
+  "writtenAt": "2026-12-26T23:28:25.167Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.dr-mcp-model-tools-and-resources-model-export-writes-the-export-from-the-shared-export-handlers-to-d779c8d6",
+      "file": "cli/tests/integration/mcp-server.test.ts",
+      "symbol": "dr mcp model tools and resources > model_export writes the export, from the shared export handlers, to a file and says where (#2539)",
+      "name": "dr mcp model tools and resources > model_export writes the export, from the shared export handlers, to a file and says where (#2539)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-a-compact-answer-keeps-both-totals-whole-d341cfcb",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "the changed files a since run read no cards from (#2199) > a compact answer keeps both totals whole, lists the first ten files with the files the model names first, and keeps the note on the flags (#2520)",
+      "name": "the changed files a since run read no cards from (#2199) > a compact answer keeps both totals whole, lists the first ten files with the files the model names first, and keeps the note on the flags (#2520)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-route-candidates-only-the-lines-a-range-changed-2521-a-deletion-marker-next-to-a-registration-634199ff",
+      "file": "cli/tests/unit/analyzers/route-candidates.test.ts",
+      "symbol": "findRouteCandidates: only the lines a range changed (#2521) > a deletion marker next to a registration does not make it a changed line",
+      "name": "findRouteCandidates: only the lines a range changed (#2521) > a deletion marker next to a registration does not make it a changed line",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-route-candidates-only-the-lines-a-range-changed-2521-a-run-with-no-range-reads-every-file-and-c855b354",
+      "file": "cli/tests/unit/analyzers/route-candidates.test.ts",
+      "symbol": "findRouteCandidates: only the lines a range changed (#2521) > a run with no range reads every file and says nothing of lines",
+      "name": "findRouteCandidates: only the lines a range changed (#2521) > a run with no range reads every file and says nothing of lines",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-route-candidates-only-the-lines-a-range-changed-2521-lists-a-registration-on-a-changed-line-0c6b846d",
+      "file": "cli/tests/unit/analyzers/route-candidates.test.ts",
+      "symbol": "findRouteCandidates: only the lines a range changed (#2521) > lists a registration on a changed line, and counts the ones the changed file holds on lines it did not change",
+      "name": "findRouteCandidates: only the lines a range changed (#2521) > lists a registration on a changed line, and counts the ones the changed file holds on lines it did not change",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-route-candidates-only-the-lines-a-range-changed-2521-lists-every-registration-of-a-file-the-823b8333",
+      "file": "cli/tests/unit/analyzers/route-candidates.test.ts",
+      "symbol": "findRouteCandidates: only the lines a range changed (#2521) > lists every registration of a file the range created, and none of a file with no changed lines",
+      "name": "findRouteCandidates: only the lines a range changed (#2521) > lists every registration of a file the range created, and none of a file with no changed lines",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-route-candidates-only-the-lines-a-range-changed-2521-says-the-changed-lines-were-not-read-when-91337f3a",
+      "file": "cli/tests/unit/analyzers/route-candidates.test.ts",
+      "symbol": "findRouteCandidates: only the lines a range changed (#2521) > says the changed lines were not read when a range comes without them, and lists the whole file",
+      "name": "findRouteCandidates: only the lines a range changed (#2521) > says the changed lines were not read when a range comes without them, and lists the whole file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-builds-the-same-git-commands-and-reads-388eefcf",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > builds the same git commands and reads their output alike (#2447)",
+      "name": "one drift rule for project_status and the CI check (#2352) > builds the same git commands and reads their output alike (#2447)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-finds-the-same-landing-and-covers-the-same-62e616a2",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > finds the same landing and covers the same files when a plan lands on a side branch (#2447)",
+      "name": "one drift rule for project_status and the CI check (#2352) > finds the same landing and covers the same files when a plan lands on a side branch (#2447)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.page-within-bytes-holds-as-many-items-as-fit-the-budget-with-where-the-next-page-starts",
+      "file": "cli/tests/unit/core/paging.test.ts",
+      "symbol": "pageWithinBytes > holds as many items as fit the budget, with where the next page starts",
+      "name": "pageWithinBytes > holds as many items as fit the budget, with where the next page starts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.page-within-bytes-holds-at-least-one-item-however-heavy-so-reading-on-always-moves-on",
+      "file": "cli/tests/unit/core/paging.test.ts",
+      "symbol": "pageWithinBytes > holds at least one item, however heavy, so reading on always moves on",
+      "name": "pageWithinBytes > holds at least one item, however heavy, so reading on always moves on",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.page-within-bytes-is-the-whole-list-not-byte-limited-when-it-fits-the-budget",
+      "file": "cli/tests/unit/core/paging.test.ts",
+      "symbol": "pageWithinBytes > is the whole list, not byte-limited, when it fits the budget",
+      "name": "pageWithinBytes > is the whole list, not byte-limited, when it fits the budget",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.page-within-bytes-pages-every-item-once-and-an-offset-past-the-end-is-an-empty-last-page",
+      "file": "cli/tests/unit/core/paging.test.ts",
+      "symbol": "pageWithinBytes > pages every item once, and an offset past the end is an empty last page",
+      "name": "pageWithinBytes > pages every item once, and an offset past the end is an empty last page",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.page-within-bytes-refuses-an-offset-that-is-not-a-whole-number-of-at-least-0",
+      "file": "cli/tests/unit/core/paging.test.ts",
+      "symbol": "pageWithinBytes > refuses an offset that is not a whole number of at least 0",
+      "name": "pageWithinBytes > refuses an offset that is not a whole number of at least 0",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.page-within-bytes-takes-a-limit-the-caller-gave-as-given-whatever-it-weighs",
+      "file": "cli/tests/unit/core/paging.test.ts",
+      "symbol": "pageWithinBytes > takes a limit the caller gave as given, whatever it weighs",
+      "name": "pageWithinBytes > takes a limit the caller gave as given, whatever it weighs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-overlaps-1209-says-nothing-overlaps-when-nothing-does-and-pages-with-true-totals",
+      "file": "cli/tests/unit/mcp/changeset-overlaps-depends-on.test.ts",
+      "symbol": "changeset_overlaps (#1209) > says nothing overlaps when nothing does, and pages with true totals",
+      "name": "changeset_overlaps (#1209) > says nothing overlaps when nothing does, and pages with true totals",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-overlaps-sizes-its-answer-2540-counts-the-plan-pairs-it-leaves-out-and-says-so-when-the-57eaf9a9",
+      "file": "cli/tests/unit/mcp/changeset-overlaps-size.test.ts",
+      "symbol": "changeset_overlaps sizes its answer (#2540) > counts the plan pairs it leaves out, and says so when the plans around the overlaps take most of the budget",
+      "name": "changeset_overlaps sizes its answer (#2540) > counts the plan pairs it leaves out, and says so when the plans around the overlaps take most of the budget",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-overlaps-sizes-its-answer-2540-keeps-a-plan-that-depends-on-another-in-the-list-though-08aa71b1",
+      "file": "cli/tests/unit/mcp/changeset-overlaps-size.test.ts",
+      "symbol": "changeset_overlaps sizes its answer (#2540) > keeps a plan that depends on another in the list, though they stage different things",
+      "name": "changeset_overlaps sizes its answer (#2540) > keeps a plan that depends on another in the list, though they stage different things",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-overlaps-sizes-its-answer-2540-lists-the-plans-a-caller-names-whatever-they-overlap",
+      "file": "cli/tests/unit/mcp/changeset-overlaps-size.test.ts",
+      "symbol": "changeset_overlaps sizes its answer (#2540) > lists the plans a caller names, whatever they overlap",
+      "name": "changeset_overlaps sizes its answer (#2540) > lists the plans a caller names, whatever they overlap",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-overlaps-sizes-its-answer-2540-lists-the-plans-that-overlap-counts-the-ones-that-do-not-ddd0a0f2",
+      "file": "cli/tests/unit/mcp/changeset-overlaps-size.test.ts",
+      "symbol": "changeset_overlaps sizes its answer (#2540) > lists the plans that overlap, counts the ones that do not and names the calls that list them",
+      "name": "changeset_overlaps sizes its answer (#2540) > lists the plans that overlap, counts the ones that do not and names the calls that list them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-overlaps-sizes-its-answer-2540-pages-the-overlaps-by-bytes-each-page-within-the-compact-dbc89d85",
+      "file": "cli/tests/unit/mcp/changeset-overlaps-size.test.ts",
+      "symbol": "changeset_overlaps sizes its answer (#2540) > pages the overlaps by bytes, each page within the compact budget with the exact call for the next",
+      "name": "changeset_overlaps sizes its answer (#2540) > pages the overlaps by bytes, each page within the compact budget with the exact call for the next",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-overlaps-sizes-its-answer-2540-says-plans-that-overlap-nothing-land-in-any-order-when-c6d4262d",
+      "file": "cli/tests/unit/mcp/changeset-overlaps-size.test.ts",
+      "symbol": "changeset_overlaps sizes its answer (#2540) > says plans that overlap nothing land in any order, when none overlap",
+      "name": "changeset_overlaps sizes its answer (#2540) > says plans that overlap nothing land in any order, when none overlap",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-range-that-changed-many-documents-e60bcf3e",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "compact answers stay within their size budget (#2235, #2370, #2406) > a range that changed many documents: the count is whole, the files are the first ten, detail full lists more (#2520)",
+      "name": "compact answers stay within their size budget (#2235, #2370, #2406) > a range that changed many documents: the count is whole, the files are the first ten, detail full lists more (#2520)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-lists-only-the-route-lines-the-range-changed-counts-the-changed-files-other-71ff4a67",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract > lists only the route lines the range changed, counts the changed file's other registrations, and says when the changed lines were not read (#2521)",
+      "name": "codebase_extract > lists only the route lines the range changed, counts the changed file's other registrations, and says when the changed lines were not read (#2521)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-a-view-that-gives-an-intent-under-another-name-says-the-call-df403ac7",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract round-2 fixes (wave 3) > a view that gives an intent under another name says the call that makes it: the waiting run's name with the intent, or a run under its own (#2509)",
+      "name": "codebase_extract round-2 fixes (wave 3) > a view that gives an intent under another name says the call that makes it: the waiting run's name with the intent, or a run under its own (#2509)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-purpose-of-a-since-run-by-rule-1370-does-not-take-an-active-reconcile-for-the-50ab0c31",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract: the purpose of a since run by rule (#1370) > does not take an active reconcile for the plan a since run verifies (#2525)",
+      "name": "codebase_extract: the purpose of a since run by rule (#1370) > does not take an active reconcile for the plan a since run verifies (#2525)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-purpose-of-a-since-run-by-rule-1370-extends-a-reconcile-to-the-current-head-3eb8444f",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract: the purpose of a since run by rule (#1370) > extends a reconcile to the current head when a since run starts inside its range, and lists the decided cards the new commits changed (#2525)",
+      "name": "codebase_extract: the purpose of a since run by rule (#1370) > extends a reconcile to the current head when a since run starts inside its range, and lists the decided cards the new commits changed (#2525)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-purpose-of-a-since-run-by-rule-1370-moves-a-verification-records-code-commit-a9eae4e5",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract: the purpose of a since run by rule (#1370) > moves a verification record's codeCommit to the head a re-run read (#2551)",
+      "name": "codebase_extract: the purpose of a since run by rule (#1370) > moves a verification record's codeCommit to the head a re-run read (#2551)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.extends-reconcile-run-a-since-inside-a-reconciles-range-extends-it-2525-takes-a-commit-from-where-37375924",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "extendsReconcileRun: a since inside a reconcile's range extends it (#2525) > takes a commit from where the run started up to the head it read, and nothing else",
+      "name": "extendsReconcileRun: a since inside a reconcile's range extends it (#2525) > takes a commit from where the run started up to the head it read, and nothing else",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-a-bad-key-inside-a-list-item-names-the-item-the-keys-df848cf5",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a refused call is the shared error shape (#2590) > a bad key inside a list item names the item, the keys it takes and the nearest match",
+      "name": "a refused call is the shared error shape (#2590) > a bad key inside a list item names the item, the keys it takes and the nearest match",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-a-missing-required-argument-says-it-is-needed-and-a-1910125e",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a refused call is the shared error shape (#2590) > a missing required argument says it is needed, and a call with no arguments is read as one with none",
+      "name": "a refused call is the shared error shape (#2590) > a missing required argument says it is needed, and a call with no arguments is read as one with none",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-a-union-argument-sent-the-wrong-kind-of-value-says-e8da4d56",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a refused call is the shared error shape (#2590) > a union argument sent the wrong kind of value says what it takes, not one form's refusal",
+      "name": "a refused call is the shared error shape (#2590) > a union argument sent the wrong kind of value says what it takes, not one form's refusal",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-a-union-that-fails-says-what-its-closest-form-refused-adddf126",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a refused call is the shared error shape (#2590) > a union that fails says what its closest form refused, not 'Invalid input'",
+      "name": "a refused call is the shared error shape (#2590) > a union that fails says what its closest form refused, not 'Invalid input'",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-a-wrong-type-names-the-argument-and-what-it-takes",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a refused call is the shared error shape (#2590) > a wrong type names the argument and what it takes",
+      "name": "a refused call is the shared error shape (#2590) > a wrong type names the argument and what it takes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-an-argument-the-tool-doesnt-take-names-it-the-nearest-c381e18b",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a refused call is the shared error shape (#2590) > an argument the tool doesn't take names it, the nearest match and what the tool takes",
+      "name": "a refused call is the shared error shape (#2590) > an argument the tool doesn't take names it, the nearest match and what the tool takes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-an-unknown-argument-is-said-first-with-the-others-05a0f575",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a refused call is the shared error shape (#2590) > an unknown argument is said first, with the others counted past five",
+      "name": "a refused call is the shared error shape (#2590) > an unknown argument is said first, with the others counted past five",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-registered-input-schema-still-fails-to-parse-and-d68b8ea3",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a refused call is the shared error shape (#2590) > registeredInputSchema still fails to parse, and deferredInputSchema carries the refusal instead",
+      "name": "a refused call is the shared error shape (#2590) > registeredInputSchema still fails to parse, and deferredInputSchema carries the refusal instead",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.mcp-model-tools-model-export-reads-the-export-a-page-at-a-time-through-the-call-each-page-naming-f32727c7",
+      "file": "cli/tests/unit/mcp/model-tools.test.ts",
+      "symbol": "MCP model tools > model_export > reads the export a page at a time through the call, each page naming the next, and the pages are the file",
+      "name": "MCP model tools > model_export > reads the export a page at a time through the call, each page naming the next, and the pages are the file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.mcp-model-tools-model-export-refuses-an-out-outside-the-project-or-in-the-model-or-git-and-writes-7964c787",
+      "file": "cli/tests/unit/mcp/model-tools.test.ts",
+      "symbol": "MCP model tools > model_export > refuses an out outside the project, or in the model or .git, and writes nothing there",
+      "name": "MCP model tools > model_export > refuses an out outside the project, or in the model or .git, and writes nothing there",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.mcp-model-tools-model-export-writes-the-export-to-a-file-under-dr-exports-and-answers-with-its-path-e99a89c6",
+      "file": "cli/tests/unit/mcp/model-tools.test.ts",
+      "symbol": "MCP model tools > model_export > writes the export to a file under .dr/exports and answers with its path, size and outline (#2539)",
+      "name": "MCP model tools > model_export > writes the export to a file under .dr/exports and answers with its path, size and outline (#2539)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.mcp-model-tools-model-export-writes-to-the-file-out-names-and-one-file-per-format-and-layer-c93c873c",
+      "file": "cli/tests/unit/mcp/model-tools.test.ts",
+      "symbol": "MCP model tools > model_export > writes to the file out names, and one file per format and layer selection",
+      "name": "MCP model tools > model_export > writes to the file out names, and one file per format and layer selection",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.mcp-model-tools-model-list-sizes-a-compact-page-by-bytes-long-descriptions-make-a-shorter-page-934c365a",
+      "file": "cli/tests/unit/mcp/model-tools.test.ts",
+      "symbol": "MCP model tools > model_list > sizes a compact page by bytes: long descriptions make a shorter page, short ones a longer one, and the pages are every element once (#2543)",
+      "name": "MCP model tools > model_list > sizes a compact page by bytes: long descriptions make a shorter page, short ones a longer one, and the pages are every element once (#2543)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-5c6966d7",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > counts a commit that changed a file no plan covers, and not one that changed only docs (#2447)",
+      "name": "project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > counts a commit that changed a file no plan covers, and not one that changed only docs (#2447)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-49e202f8",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > covers a file from the commit the plan landed in, after a review fix changed it, and marks it for checking (#2447)",
+      "name": "project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > covers a file from the commit the plan landed in, after a review fix changed it, and marks it for checking (#2447)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2520-changeset-creates-answer-stays-small-however-many-plans-the-other-checkouts-hold-counts-the-68532bac",
+      "file": "cli/tests/unit/mcp/sibling-plans-as-they-are.test.ts",
+      "symbol": "#2520: changeset_create's answer stays small however many plans the other checkouts hold > counts the plans of five other checkouts, lists none that does not match, and weighs under 2 KB",
+      "name": "#2520: changeset_create's answer stays small however many plans the other checkouts hold > counts the plans of five other checkouts, lists none that does not match, and weighs under 2 KB",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-hint-reader-finds-the-calls-an-answer-names-2460-fails-a-hint-that-names-an-argument-its-tool-cb357150",
+      "file": "cli/tests/unit/mcp/tool-contract.test.ts",
+      "symbol": "the hint reader finds the calls an answer names (#2460) > fails a hint that names an argument its tool doesn't take, or a value it refuses, naming both",
+      "name": "the hint reader finds the calls an answer names (#2460) > fails a hint that names an argument its tool doesn't take, or a value it refuses, naming both",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-hint-reader-finds-the-calls-an-answer-names-2460-lets-a-step-that-points-at-a-tool-leave-out-f222bea4",
+      "file": "cli/tests/unit/mcp/tool-contract.test.ts",
+      "symbol": "the hint reader finds the calls an answer names (#2460) > lets a step that points at a tool leave out what the agent supplies, but a ready call must parse whole (#2576)",
+      "name": "the hint reader finds the calls an answer names (#2460) > lets a step that points at a tool leave out what the agent supplies, but a ready call must parse whole (#2576)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-hint-reader-finds-the-calls-an-answer-names-2460-reads-a-call-object-a-call-in-prose-and-a-call-19987729",
+      "file": "cli/tests/unit/mcp/tool-contract.test.ts",
+      "symbol": "the hint reader finds the calls an answer names (#2460) > reads a call object, a call in prose and a call written as an object",
+      "name": "the hint reader finds the calls an answer names (#2460) > reads a call object, a call in prose and a call written as an object",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.every-tools-answer-stays-within-its-size-budget-on-a-large-fixture-model-2461-answers-every-call-a01142df",
+      "file": "cli/tests/unit/mcp/tool-size-budget.test.ts",
+      "symbol": "every tool's answer stays within its size budget on a large fixture model (#2461) > answers every call without an error",
+      "name": "every tool's answer stays within its size budget on a large fixture model (#2461) > answers every call without an error",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.every-tools-answer-stays-within-its-size-budget-on-a-large-fixture-model-2461-calls-every-b5d67520",
+      "file": "cli/tests/unit/mcp/tool-size-budget.test.ts",
+      "symbol": "every tool's answer stays within its size budget on a large fixture model (#2461) > calls every registered tool, or says why not",
+      "name": "every tool's answer stays within its size budget on a large fixture model (#2461) > calls every registered tool, or says why not",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.every-tools-answer-stays-within-its-size-budget-on-a-large-fixture-model-2461-gives-only-hints-30897cfa",
+      "file": "cli/tests/unit/mcp/tool-size-budget.test.ts",
+      "symbol": "every tool's answer stays within its size budget on a large fixture model (#2461) > gives only hints their tool accepts, on the large fixture (#2460)",
+      "name": "every tool's answer stays within its size budget on a large fixture model (#2461) > gives only hints their tool accepts, on the large fixture (#2460)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.every-tools-answer-stays-within-its-size-budget-on-a-large-fixture-model-2461-lists-only-calls-that-eeca672f",
+      "file": "cli/tests/unit/mcp/tool-size-budget.test.ts",
+      "symbol": "every tool's answer stays within its size budget on a large fixture model (#2461) > lists only calls that are still over budget in OVER_BUDGET",
+      "name": "every tool's answer stays within its size budget on a large fixture model (#2461) > lists only calls that are still over budget in OVER_BUDGET",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.every-tools-answer-stays-within-its-size-budget-on-a-large-fixture-model-2461-says-how-to-read-on-d3c0c779",
+      "file": "cli/tests/unit/mcp/tool-size-budget.test.ts",
+      "symbol": "every tool's answer stays within its size budget on a large fixture model (#2461) > says how to read on wherever it cuts a list",
+      "name": "every tool's answer stays within its size budget on a large fixture model (#2461) > says how to read on wherever it cuts a list",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-verified-plan-landed-by-a-merge-reconciles-the-files-its-pr-brought-in-a-later-change-still-1d47435a",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "a verified plan landed by a merge reconciles the files its PR brought in; a later change still counts (#2447)",
+      "name": "a verified plan landed by a merge reconciles the files its PR brought in; a later change still counts (#2447)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.every-dr-mcp-tool-keeps-the-tool-contract-2460-answers-a-refusal-of-input-as-the-shared-error-shape-c6cdc5bf",
+      "file": "cli/tests/unit/mcp/tool-contract.test.ts",
+      "symbol": "every dr MCP tool keeps the tool contract (#2460) > answers a refusal of input as the shared error shape, through a real server, for every tool (#2590)",
+      "name": "every dr MCP tool keeps the tool contract (#2460) > answers a refusal of input as the shared error shape, through a real server, for every tool (#2590)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.every-dr-mcp-tool-keeps-the-tool-contract-2460-answers-every-list-and-sections-value-a-schema-418c9d58",
+      "file": "cli/tests/unit/mcp/tool-contract.test.ts",
+      "symbol": "every dr MCP tool keeps the tool contract (#2460) > answers every list and sections value a schema offers on an empty model, empty with total 0",
+      "name": "every dr MCP tool keeps the tool contract (#2460) > answers every list and sections value a schema offers on an empty model, empty with total 0",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.every-dr-mcp-tool-keeps-the-tool-contract-2460-gives-only-hints-their-tool-accepts-refusals-102e55f2",
+      "file": "cli/tests/unit/mcp/tool-contract.test.ts",
+      "symbol": "every dr MCP tool keeps the tool contract (#2460) > gives only hints their tool accepts, refusals included, on the empty model",
+      "name": "every dr MCP tool keeps the tool contract (#2460) > gives only hints their tool accepts, refusals included, on the empty model",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.every-dr-mcp-tool-keeps-the-tool-contract-2460-names-only-tool-local-meanings-of-shared-names-that-a24e2797",
+      "file": "cli/tests/unit/mcp/tool-contract.test.ts",
+      "symbol": "every dr MCP tool keeps the tool contract (#2460) > names only tool-local meanings of shared names that the tools still take",
+      "name": "every dr MCP tool keeps the tool contract (#2460) > names only tool-local meanings of shared names that the tools still take",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.every-dr-mcp-tool-keeps-the-tool-contract-2460-takes-the-shared-argument-for-each-concept-it-takes-2ec7fba2",
+      "file": "cli/tests/unit/mcp/tool-contract.test.ts",
+      "symbol": "every dr MCP tool keeps the tool contract (#2460) > takes the shared argument for each concept it takes, and reads the concept's other names",
+      "name": "every dr MCP tool keeps the tool contract (#2460) > takes the shared argument for each concept it takes, and reads the concept's other names",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.symbol-lines",
+      "file": "cli/src/analyzers/call-path.ts",
+      "symbol": "SymbolLines",
+      "name": "SymbolLines",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.list-scope-count",
+      "file": "cli/src/analyzers/verify-scope.ts",
+      "symbol": "ListScopeCount",
+      "name": "ListScopeCount",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.verify-scope-options",
+      "file": "cli/src/analyzers/verify-scope.ts",
+      "symbol": "VerifyScopeOptions",
+      "name": "VerifyScopeOptions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.changed-file-lead",
+      "file": "cli/src/core/changed-file-leads.ts",
+      "symbol": "ChangedFileLead",
+      "name": "ChangedFileLead",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.lead-candidate",
+      "file": "cli/src/core/changed-file-leads.ts",
+      "symbol": "LeadCandidate",
+      "name": "LeadCandidate",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.schemadefinition.lead-reading",
+      "file": "cli/src/core/changed-file-leads.ts",
+      "symbol": "LeadReading",
+      "name": "LeadReading",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.on-changed-files-header",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "OnChangedFilesHeader",
+      "name": "OnChangedFilesHeader",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.drift-commit",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "DriftCommit",
+      "name": "DriftCommit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.plan-reach",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "PlanReach",
+      "name": "PlanReach",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.byte-page",
+      "file": "cli/src/core/paging.ts",
+      "symbol": "BytePage",
+      "name": "BytePage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.argument-refusal",
+      "file": "cli/src/mcp/strict-schema.ts",
+      "symbol": "ArgumentRefusal",
+      "name": "ArgumentRefusal",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.incremental-basis",
+      "file": "cli/src/mcp/tools/codebase-extract-incremental.ts",
+      "symbol": "IncrementalBasis",
+      "name": "IncrementalBasis",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.incremental-plan",
+      "file": "cli/src/mcp/tools/codebase-extract-incremental.ts",
+      "symbol": "IncrementalPlan",
+      "name": "IncrementalPlan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.prior-run",
+      "file": "cli/src/mcp/tools/codebase-extract-incremental.ts",
+      "symbol": "PriorRun",
+      "name": "PriorRun",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.whole-read",
+      "file": "cli/src/mcp/tools/codebase-extract-incremental.ts",
+      "symbol": "WholeRead",
+      "name": "WholeRead",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.shared-card-fields",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "SharedCardFields",
+      "name": "SharedCardFields",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.test-file-row",
+      "file": "cli/src/mcp/tools/codebase-verify.ts",
+      "symbol": "TestFileRow",
+      "name": "TestFileRow",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.covered-by-verified-plans",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "CoveredByVerifiedPlans",
+      "name": "CoveredByVerifiedPlans",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.landed-plan",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "LandedPlan",
+      "name": "LandedPlan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.plan-coverage",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "PlanCoverage",
+      "name": "PlanCoverage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.search-label",
+      "file": "cli/src/analyzers/cards/extract.ts",
+      "symbol": "searchLabel",
+      "name": "searchLabel",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.shared-edge-read",
+      "file": "cli/src/analyzers/cards/graph.ts",
+      "symbol": "sharedEdgeRead",
+      "name": "sharedEdgeRead",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.verify-scope-files-of-id",
+      "file": "cli/src/analyzers/verify-scope.ts",
+      "symbol": "VerifyScope.filesOfId",
+      "name": "VerifyScope.filesOfId",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.verify-scope-files-of-link",
+      "file": "cli/src/analyzers/verify-scope.ts",
+      "symbol": "VerifyScope.filesOfLink",
+      "name": "VerifyScope.filesOfLink",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.drift-log-args",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "driftLogArgs",
+      "name": "driftLogArgs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.landing-log-args",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "landingLogArgs",
+      "name": "landingLogArgs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.parse-drift-log",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "parseDriftLog",
+      "name": "parseDriftLog",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.plan-covers",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "planCovers",
+      "name": "planCovers",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.reconciled-through",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "reconciledThrough",
+      "name": "reconciledThrough",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-plan-purpose",
+      "file": "cli/src/core/empty-plan.ts",
+      "symbol": "isPlanPurpose",
+      "name": "isPlanPurpose",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.project-registration-refused",
+      "file": "cli/src/core/project-registry.ts",
+      "symbol": "ProjectRegistrationRefused",
+      "name": "ProjectRegistrationRefused",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.decided-by-file",
+      "file": "cli/src/mcp/tools/codebase-extract-incremental.ts",
+      "symbol": "decidedByFile",
+      "name": "decidedByFile",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-ancestor-commit",
+      "file": "cli/src/mcp/tools/codebase-extract-incremental.ts",
+      "symbol": "isAncestorCommit",
+      "name": "isAncestorCommit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.merge-run-lists",
+      "file": "cli/src/mcp/tools/codebase-extract-incremental.ts",
+      "symbol": "mergeRunLists",
+      "name": "mergeRunLists",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.codebase-extract-incremental-route-reach",
+      "file": "cli/src/mcp/tools/codebase-extract-incremental.ts",
+      "symbol": "routeReach",
+      "name": "codebase-extract-incremental routeReach",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.decided-cards-changed",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "decidedCardsChanged",
+      "name": "decidedCardsChanged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.run-call-args",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "runCallArgs",
+      "name": "runCallArgs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.export-target",
+      "file": "cli/src/mcp/tools/model-export.ts",
+      "symbol": "exportTarget",
+      "name": "exportTarget",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.generated-file-kind",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "generatedFileKind",
+      "name": "generatedFileKind",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.check-plugin-agents",
+      "file": "scripts/plugin-agents.ts",
+      "symbol": "checkPluginAgents",
+      "name": "checkPluginAgents",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.plugin-paths",
+      "file": "scripts/plugin-agents.ts",
+      "symbol": "pluginPaths",
+      "name": "pluginPaths",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.dr-mcp-model-tools-and-resources-model-export-produces-markdown-content-via-the-shared-export-b80052d4",
+    "testing.testcasesketch.mcp-model-tools-model-export-exports-markdown-content-via-the-shared-export-handlers"
+  ],
+  "suggestedLinks": [
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.changeset-adopt-unplanned-handler",
+    "application.applicationfunction.json-result::realizes::application.applicationservice.changeset-adopt-unplanned-handler",
+    "application.applicationfunction.page-of::realizes::application.applicationservice.changeset-overlaps-handler",
+    "application.applicationfunction.reload-model::realizes::application.applicationservice.changeset-adopt-unplanned-handler",
+    "application.applicationfunction.run-tool::realizes::application.applicationservice.changeset-adopt-unplanned-handler"
+  ],
+  "suggestedDeletes": []
+}
