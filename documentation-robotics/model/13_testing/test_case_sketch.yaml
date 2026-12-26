@@ -448,6 +448,24 @@ testing.testcasesketch.a-bootstrap-codebase-extract-staged-is-stamped-on-every-l
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.a-bulk-decide-is-held-only-for-cards-no-answer-of-the-run-listed-and-says-the-rule-and-the-call-448cb86e:
+  id: 7864457b-0af1-409b-a09a-4c67ec7fb110
+  path: testing.testcasesketch.a-bulk-decide-is-held-only-for-cards-no-answer-of-the-run-listed-and-says-the-rule-and-the-call-448cb86e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a bulk decide is held only for cards no answer of the run listed, and says the rule and the call that applies it (#2614) > the cards a page cut for size left out are in the view: only the cards of pages nobody read are held"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: "a bulk decide is held only for cards no answer of the run listed, and says the rule and the call that applies it (#2614) > the cards a page cut for size left out are in the view: only the cards of pages nobody read are held"
+  metadata:
+    created_at: 2026-12-26T16:24:28.484Z
+    updated_at: 2026-12-26T16:24:28.484Z
+    version: 1
 testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-is-a-name-only-match-not-a8e68869:
   id: 0f346818-fa70-42b6-90ae-3ae378cffe67
   path: testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-is-a-name-only-match-not-a8e68869
@@ -2788,6 +2806,60 @@ testing.testcasesketch.a-session-that-cant-be-ended-on-the-process-it-left-2234-
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-30f4138a:
+  id: 6c9b5336-f5b8-4111-9d99-2230ff769c36
+  path: testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-30f4138a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a since run over a large range stays within 15 KB, folding what is over to counts and the exact call (#2612) > a default-detail since run over the same range, and its decide, fit 15 KB
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: a since run over a large range stays within 15 KB, folding what is over to counts and the exact call (#2612) > a default-detail since run over the same range, and its decide, fit 15 KB
+  metadata:
+    created_at: 2026-12-26T16:24:28.484Z
+    updated_at: 2026-12-26T16:24:28.484Z
+    version: 1
+testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-7458a9d2:
+  id: 3a1d24c1-2b33-48c4-a603-2797f8fe0ac4
+  path: testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-7458a9d2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a since run over a large range stays within 15 KB, folding what is over to counts and the exact call (#2612) > a compact since run over many data folders and documents fits 15 KB: the folders as counts, the call that lists their files"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: "a since run over a large range stays within 15 KB, folding what is over to counts and the exact call (#2612) > a compact since run over many data folders and documents fits 15 KB: the folders as counts, the call that lists their files"
+  metadata:
+    created_at: 2026-12-26T16:24:28.484Z
+    updated_at: 2026-12-26T16:24:28.484Z
+    version: 1
+testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-9b561993:
+  id: 92219a93-e1f3-46ad-a49e-53350822c913
+  path: testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-9b561993
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a since run over a large range stays within 15 KB, folding what is over to counts and the exact call (#2612) > folds the heaviest sections one at a time, each to its counts and the call that lists it, and leaves a fitting answer alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: a since run over a large range stays within 15 KB, folding what is over to counts and the exact call (#2612) > folds the heaviest sections one at a time, each to its counts and the call that lists it, and leaves a fitting answer alone
+  metadata:
+    created_at: 2026-12-26T16:24:28.484Z
+    updated_at: 2026-12-26T16:24:28.484Z
     version: 1
 testing.testcasesketch.a-staged-add-and-delete-of-one-element-2278-does-not-name-a-pair-a-changeset-it-depends-on-staged-07d1f51c:
   id: ebf1b6a6-2289-49d1-b084-45253ae12996

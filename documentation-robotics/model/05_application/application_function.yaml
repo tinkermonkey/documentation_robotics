@@ -15606,6 +15606,23 @@ application.applicationfunction.flush-telemetry:
     created_at: 2026-11-20T15:07:40.543Z
     updated_at: 2026-11-20T15:07:40.543Z
     version: 1
+application.applicationfunction.fold-for-size:
+  id: 3652e723-529c-4783-a563-6882e522012b
+  path: application.applicationfunction.fold-for-size
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: foldForSize
+  description: Folds the heaviest sections of a codebase_extract answer to their counts and the exact call that lists them, one at a time in a fixed order, until the answer fits its budget (#2612). Totals stay whole; the answer names what it folded in foldedForSize. An answer that already fits comes back as it was.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: foldForSize
+  metadata:
+    created_at: 2026-12-26T16:11:33.594Z
+    updated_at: 2026-12-26T16:11:33.594Z
+    version: 1
 application.applicationfunction.fold-helper-cards:
   id: 39eb5592-f227-46d9-8ba6-930ff3f5c6a6
   path: application.applicationfunction.fold-helper-cards
@@ -15673,6 +15690,23 @@ application.applicationfunction.fold-stream-line:
   metadata:
     created_at: 2026-12-14T15:36:17.942Z
     updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.folded-compact:
+  id: c14f19af-a16e-4561-9add-4af9c27c76a6
+  path: application.applicationfunction.folded-compact
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: foldedCompact
+  description: The compact answer of a run, folded to the 15 KB budget by foldForSize; says overBudget when even the folded answer does not fit (#2612).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: foldedCompact
+  metadata:
+    created_at: 2026-12-26T16:11:33.595Z
+    updated_at: 2026-12-26T16:11:33.595Z
     version: 1
 application.applicationfunction.folded-for-reading:
   id: 169162a5-1182-4363-8625-2f68df9b2513
@@ -17148,6 +17182,23 @@ application.applicationfunction.group-content-changes:
     created_at: 2026-12-03T17:29:19.819Z
     updated_at: 2026-12-03T17:29:19.819Z
     version: 1
+application.applicationfunction.group-gaps-by-reason:
+  id: a309e161-e30b-4fb4-8705-8a1c99ba0c3e
+  path: application.applicationfunction.group-gaps-by-reason
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: groupGapsByReason
+  description: Groups the contradicted accepted gaps of a run by their reason, who decided and when, so each long reason is said once with a count and its gaps (#2612). Returns nothing when no reason repeats.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: groupGapsByReason
+  metadata:
+    created_at: 2026-12-26T16:11:33.595Z
+    updated_at: 2026-12-26T16:11:33.595Z
+    version: 1
 application.applicationfunction.group-not-checked:
   id: 127fccfa-6be0-4b7f-a123-9aa5bea6403b
   path: application.applicationfunction.group-not-checked
@@ -17533,7 +17584,7 @@ application.applicationfunction.held-message:
   type: applicationfunction
   layer_id: application
   name: heldMessage
-  description: "The answer's words for a decide call held for confirm: which items cover cards beyond the agent's view or cards a none item of the call takes (#1941, #1977)."
+  description: "The answer's words for a decide call held for confirm: which items cover cards beyond the agent's view or cards a none item of the call takes (#1941, #1977). It names the rule that put the item in view or out of it (a page cut for size counts whole), how many cards the earlier answers listed, and the call that confirms (#2614)."
   source_reference:
     provenance: extracted
     locations:
@@ -17541,8 +17592,8 @@ application.applicationfunction.held-message:
         symbol: heldMessage
   metadata:
     created_at: 2026-12-13T16:10:52.078Z
-    updated_at: 2026-12-13T16:10:52.078Z
-    version: 1
+    updated_at: 2026-12-26T16:24:52.526Z
+    version: 2
 application.applicationfunction.held-out-bands-of:
   id: f53d9faa-579b-4f8a-9f2b-bdf0ae81b02d
   path: application.applicationfunction.held-out-bands-of
@@ -35041,6 +35092,23 @@ application.applicationfunction.skipped-cross-repo-run:
     created_at: 2026-11-20T15:04:09.981Z
     updated_at: 2026-11-20T15:04:09.981Z
     version: 1
+application.applicationfunction.slim-content-change:
+  id: 54e53bb4-09be-4b20-8b09-ce956a6c2ab5
+  path: application.applicationfunction.slim-content-change
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: slimContentChange
+  description: A content-change folder entry without its sample files and the files that read it, keeping the totals and the tests that read it; the list call reaches the rest (#2612).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: slimContentChange
+  metadata:
+    created_at: 2026-12-26T16:11:33.595Z
+    updated_at: 2026-12-26T16:11:33.595Z
+    version: 1
 application.applicationfunction.slug-reads-as-route:
   id: 467a9172-7455-4ee5-bf40-b98d775774bd
   path: application.applicationfunction.slug-reads-as-route
@@ -35260,6 +35328,23 @@ application.applicationfunction.snapshot-storage-save:
   metadata:
     created_at: 2026-11-20T15:05:58.731Z
     updated_at: 2026-11-20T15:05:58.731Z
+    version: 1
+application.applicationfunction.some-files:
+  id: 1f4aa46d-bccc-4486-a3f8-c9720bf5fe21
+  path: application.applicationfunction.some-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: someFiles
+  description: A list of files as its total, the first few, the note that says what they are and the call that lists the rest, shared by the compact range read and the size folds (#2612).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: someFiles
+  metadata:
+    created_at: 2026-12-26T16:11:33.595Z
+    updated_at: 2026-12-26T16:11:33.595Z
     version: 1
 application.applicationfunction.sort-relationships:
   id: d7b1b10f-3cea-469b-934d-8aade4e15339

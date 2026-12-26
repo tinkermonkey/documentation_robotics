@@ -1,0 +1,14 @@
+id: changeset-1798302189404-epknrzanm
+name: 2612-2614-as-built
+description: As-built record of the since-size folds and the held-decide message.
+created: 2026-12-26T16:23:09.474Z
+modified: 2026-12-26T16:24:59.228Z
+status: recorded
+baseSnapshot: v2:sha256:2afc00482f9e3444381fb1c785c6347e986c79c2587903de5c99d201f2414814
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798300240730-833y9ax9f
+scope:
+  since: main
+  codeCommit: d1a47a4855b212144caf4fd23ef220564de33278

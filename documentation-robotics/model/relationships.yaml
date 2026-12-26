@@ -22518,6 +22518,26 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.fold-for-size
+  target: application.applicationfunction.group-gaps-by-reason
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fold-for-size
+  target: application.applicationfunction.slim-content-change
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fold-for-size
+  target: application.applicationfunction.some-files
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fold-for-size
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.fold-helper-cards
   target: data-model.objectschema.undecided-card
   predicate: accesses
@@ -22563,6 +22583,16 @@
 - source: application.applicationfunction.fold-stream-line
   target: application.applicationfunction.session-init
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.folded-compact
+  target: application.applicationfunction.fold-for-size
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.folded-compact
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.folded-for-reading
@@ -23673,6 +23703,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.group-content-changes
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.group-gaps-by-reason
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
@@ -40139,6 +40174,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.slim-content-change
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.snapshot-of
   target: data-model.objectschema.snapshot-meta
   predicate: accesses
@@ -40254,6 +40294,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.some-files
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.sort-undecided
   target: data-model.objectschema.undecided-card
@@ -55113,6 +55158,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-bulk-decide-is-held-only-for-cards-no-answer-of-the-run-listed-and-says-the-rule-and-the-call-448cb86e
+  target: application.applicationfunction.held-message
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-is-a-name-only-match-not-a8e68869
   target: application.applicationfunction.plan-relationships
   predicate: tests
@@ -56033,6 +56084,24 @@
   category: structural
 - source: testing.testcasesketch.a-session-that-cant-be-ended-on-the-process-it-left-2234-is-logged-and-the-handover-still-completes
   target: application.applicationcomponent.mcp-stdio-bridge
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-30f4138a
+  target: application.applicationfunction.fold-for-size
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-7458a9d2
+  target: application.applicationfunction.folded-compact
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-9b561993
+  target: application.applicationfunction.fold-for-size
   predicate: tests
   layer: testing
   targetLayer: application

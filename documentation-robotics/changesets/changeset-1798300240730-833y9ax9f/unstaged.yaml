@@ -1,0 +1,2 @@
+- {"sequence":11,"removedAt":16,"change":{"type":"relationship-add","elementId":"application.applicationfunction.compact-run::depends-on::application.applicationfunction.folded-compact","layerName":"application","after":{"source":"application.applicationfunction.compact-run","target":"application.applicationfunction.folded-compact","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-26T16:11:33.609Z"}}
+#

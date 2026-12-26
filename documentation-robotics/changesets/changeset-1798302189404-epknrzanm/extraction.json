@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798302189404-epknrzanm",
+  "changesetName": "2612-2614-as-built",
+  "gitHead": "d1a47a4855b212144caf4fd23ef220564de33278",
+  "since": "main",
+  "base": "09194203bff8750dbddf862560a8db16a9d67d5f",
+  "layers": null,
+  "writtenAt": "2026-12-26T16:23:52.820Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.folded-compact",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "foldedCompact",
+      "name": "foldedCompact",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.fold-for-size",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "foldForSize",
+      "name": "foldForSize",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.group-gaps-by-reason",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "groupGapsByReason",
+      "name": "groupGapsByReason",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.slim-content-change",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "slimContentChange",
+      "name": "slimContentChange",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.some-files",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "someFiles",
+      "name": "someFiles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-bulk-decide-is-held-only-for-cards-no-answer-of-the-run-listed-and-says-the-rule-and-the-call-448cb86e",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "a bulk decide is held only for cards no answer of the run listed, and says the rule and the call that applies it (#2614) > the cards a page cut for size left out are in the view: only the cards of pages nobody read are held",
+      "name": "a bulk decide is held only for cards no answer of the run listed, and says the rule and the call that applies it (#2614) > the cards a page cut for size left out are in the view: only the cards of pages nobody read are held",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-7458a9d2",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "a since run over a large range stays within 15 KB, folding what is over to counts and the exact call (#2612) > a compact since run over many data folders and documents fits 15 KB: the folders as counts, the call that lists their files",
+      "name": "a since run over a large range stays within 15 KB, folding what is over to counts and the exact call (#2612) > a compact since run over many data folders and documents fits 15 KB: the folders as counts, the call that lists their files",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-30f4138a",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "a since run over a large range stays within 15 KB, folding what is over to counts and the exact call (#2612) > a default-detail since run over the same range, and its decide, fit 15 KB",
+      "name": "a since run over a large range stays within 15 KB, folding what is over to counts and the exact call (#2612) > a default-detail since run over the same range, and its decide, fit 15 KB",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-9b561993",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "a since run over a large range stays within 15 KB, folding what is over to counts and the exact call (#2612) > folds the heaviest sections one at a time, each to its counts and the call that lists it, and leaves a fitting answer alone",
+      "name": "a since run over a large range stays within 15 KB, folding what is over to counts and the exact call (#2612) > folds the heaviest sections one at a time, each to its counts and the call that lists it, and leaves a fitting answer alone",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.compact-range-read::accesses::data-model.objectschema.range-coverage",
+    "application.applicationfunction.compact-range-read::depends-on::application.applicationfunction.some-files",
+    "application.applicationfunction.folded-compact::depends-on::application.applicationfunction.compact-json",
+    "application.applicationfunction.folded-compact::depends-on::application.applicationfunction.fold-for-size",
+    "testing.testcasesketch.a-bulk-decide-is-held-only-for-cards-no-answer-of-the-run-listed-and-says-the-rule-and-the-call-448cb86e::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-30f4138a::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-7458a9d2::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-9b561993::tests::application.applicationfunction.fold-for-size"
+  ],
+  "suggestedDeletes": []
+}
