@@ -1,0 +1,10 @@
+id: changeset-1798294462383-4ib8mknhv
+name: 2609-stale-extract-leftovers
+description: "Extract on a partly stale index: every held delete and held sketch reachable by an exact list call, each sketch listed once with its locations, direct tests for holdStaleInPlan and stale since/verify extracts (#2609)."
+created: 2026-12-26T14:14:22.446Z
+modified: 2026-12-26T14:29:53.601Z
+status: committed
+baseSnapshot: v2:sha256:9facee535ba90b840119c1e4514ce731aa31ffcce95f05356a88ebac4cc5a3ea
+origin:
+  kind: plan
+purpose: plan

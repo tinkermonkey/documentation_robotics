@@ -383,6 +383,8 @@ const RUN_LISTS = [
   "groups",
   "candidateDeletes",
   "sketchesToCheck",
+  "heldDeletes",
+  "heldSketches",
   "deleted",
   "updated",
   "retyped",
@@ -1226,7 +1228,7 @@ export function acceptDeletesReport(
     if (heldForStale.length) {
       return (
         `${heldForStale.length} delete(s) this item names are held, not checked: their files changed since the index was taken, so the index can't say whether the code is gone ` +
-        `(${heldForStale.slice(0, 3).map((d) => d.id).join(", ")}${heldForStale.length > 3 ? ", ..." : ""}). Run staleIndex.refresh, then call again with the same acceptDeletes.`
+        `(${heldForStale.slice(0, 3).map((d) => d.id).join(", ")}${heldForStale.length > 3 ? `, ... (list: "heldDeletes" lists every held delete)` : ""}). Run staleIndex.refresh, then call again with the same acceptDeletes.`
       );
     }
     if (run.listed === 0) return "This run suggests no deletes (candidateDeletes is empty), so there was nothing to accept.";
@@ -1280,6 +1282,9 @@ function listCall(name: RunListName, nextOffset: number): string {
 function listAllCall(name: RunListName, total: number): string {
   return `None of the ${total} are listed here: list: "${name}" lists them (nothing is extracted or staged).`;
 }
+
+/** How many of the items an index stale in some files held out an answer's `staleIndex` names before the call that lists the rest (#2609). */
+const HELD_SHOWN = 10;
 
 /** What a run says about the test sketches it did not judge because their file still quotes the title (#2600). */
 const SKETCHES_TO_CHECK_NOTE =
@@ -5753,7 +5758,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const alternativesOf = await (deps.tier1Spec ? Promise.resolve(deps.tier1Spec) : loadSpecCriteria()).then(alternativesFrom, () => undefined);
         // The source files the index holds as they were (#2603): a candidate delete or a sketch to check in one of them is held out below, not judged.
         const staleHeld = new Set(indexJudgement.state === "stale" && !readsRecordOnly(args) ? staleFiles : []);
-        let heldStale: HeldForStaleIndexPlan = { candidateDeletes: [], sketchesToCheck: 0, cardsInStaleFiles: 0 };
+        let heldStale: HeldForStaleIndexPlan = { candidateDeletes: [], sketchesToCheck: [], cardsInStaleFiles: 0 };
         const planWith = (graph: ExtractionGraph) => {
           const planned = planElements(graph, before, {
             layers,
@@ -5780,17 +5785,23 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const staleIndexBlock = (): { staleIndex?: NonNullable<ReturnType<typeof staleIndexSection<object>>> } => {
           if (!staleHeld.size) return {};
           const { candidateDeletes: heldDeletes, sketchesToCheck: heldSketches, cardsInStaleFiles } = heldStale;
+          // What is held is counted and its first few named; every one is listed by the run's list (#2609), the call in `more` when some are not here.
+          const heldBlock = <T>(items: T[], first: (item: T) => unknown, name: RunListName) => ({
+            count: items.length,
+            first: items.slice(0, HELD_SHOWN).map(first),
+            ...(items.length > HELD_SHOWN ? { more: listCall(name, HELD_SHOWN) } : {}),
+          });
           const section = staleIndexSection([...staleHeld].sort(), {
             refresh: refreshIndexCall(args.rootPath),
             again: "call codebase_extract again",
             held: {
               kind: STALE_INDEX_KIND,
-              ...(heldDeletes.length ? { candidateDeletes: { count: heldDeletes.length, first: heldDeletes.slice(0, 10) } } : {}),
-              ...(heldSketches ? { sketchesToCheck: heldSketches } : {}),
+              ...(heldDeletes.length ? { candidateDeletes: heldBlock(heldDeletes, ({ id, file }) => ({ id, file }), "heldDeletes") } : {}),
+              ...(heldSketches.length ? { sketchesToCheck: heldBlock(heldSketches, ({ id, locations }) => ({ id, locations }), "heldSketches") } : {}),
               ...(cardsInStaleFiles ? { cardsInStaleFiles } : {}),
             },
             unnamed:
-              "Candidate deletes and sketches to check in those files are held out (held, neither missing nor drift: read the file); " +
+              "Candidate deletes and sketches to check in those files are held out (held, neither missing nor drift: read the file; list: \"heldDeletes\" and list: \"heldSketches\" list every one); " +
               "their cards stay, read from the index as it was, so check them against the file before deciding. ",
           });
           return section ? { staleIndex: section } : {};
@@ -6818,6 +6829,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         };
         keepList("candidateDeletes", plan.candidateDeletes);
         keepList("sketchesToCheck", plan.sketchesToCheck);
+        keepList("heldDeletes", heldStale.candidateDeletes);
+        keepList("heldSketches", heldStale.sketchesToCheck);
         keepList("suggestedLinks", suggestedLinks.map((r) => suggestedLinkItem(r, linkConflicts)));
         keepList("deleted", stagedDeletes);
         keepList("retyped", plan.retyped);
@@ -7095,8 +7108,15 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const carrySource = incrementalRecord ?? storedBefore;
         // The lists a narrower pass records: an incremental re-run merges this pass's items with the earlier run's for the files it didn't read again;
         // a narrower pass of the same run keeps the run's lists, this pass's replacing a list it has.
-        const carriedLists = (): Record<string, unknown[]> =>
-          incrementalPlan ? mergeRunLists(carrySource?.lists, runLists, new Set(incrementalPlan.files)) : { ...carrySource?.lists, ...runLists };
+        const carriedLists = (): Record<string, unknown[]> => {
+          const merged = incrementalPlan ? mergeRunLists(carrySource?.lists, runLists, new Set(incrementalPlan.files)) : { ...carrySource?.lists, ...runLists };
+          // What a stale index holds out is this pass's own (#2609): which files are stale changes between runs, so an earlier run's held items are never carried.
+          for (const held of ["heldDeletes", "heldSketches"] as const) {
+            if (runLists[held]) merged[held] = runLists[held];
+            else delete merged[held];
+          }
+          return merged;
+        };
         const wantedFiles = narrowing ? [...narrowing.files] : null;
         const decidedKeys = new Set([...liveKeys, ...notElementKeys, ...Object.keys(decisions.notElements), ...adds.map((a) => decisionKey(a.symbol.card.file_path, sourceSymbolOf(a.symbol)))]);
         // What a since run's cards were read with (#2565): a later run of the range compares it before carrying them.

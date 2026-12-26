@@ -265,10 +265,18 @@ export interface SketchToCheck {
   id: string;
   layer: string;
   type: string;
-  file: string;
-  symbol: string;
+  /** Every source location of the sketch whose file quotes the title: the sketch is listed once, with all of them (#2609). */
+  locations: Array<{ file: string; symbol: string }>;
   why: "title-still-quoted";
   detail: string;
+}
+
+/** What to read for a sketch left unjudged, once for the sketch whatever its number of locations (#2609). */
+export function sketchToCheckDetail(id: string, locations: ReadonlyArray<{ file: string; symbol: string }>): string {
+  const advice = `Read the file${locations.length === 1 ? "" : "s"}: if the test is there, nothing to change; if it is gone, model_delete ${id}.`;
+  return locations.length === 1
+    ? `${locations[0].file} still quotes the title of ${locations[0].symbol} as a string, but no test the reader found has it (a callback shape it doesn't know?): not judged, so not a candidate delete. ${advice}`
+    : `${locations.length} files still quote the title of this sketch as a string (${locations.map((l) => l.file).join(", ")}), but no test the reader found has it (a callback shape it doesn't know?): not judged, so not a candidate delete. ${advice}`;
 }
 
 /**
@@ -2113,24 +2121,19 @@ function candidateDeletes(
     if (!locations.length) continue;
     let gone: Omit<CandidateDelete, "id" | "layer" | "type"> | null = null;
     let present = false;
+    const quoted: Array<{ file: string; symbol: string }> = [];
     // A test element's title in a JS/TS test file whose every suite and case was read; only an
     // extracted element's, as a hand-written symbol may be prose that names no title.
     const titled = e.layer === "testing" && e.sourceReference?.provenance === "extracted" ? testFiles : undefined;
     for (const loc of locations) {
-      const verdict = judgeLocation(loc, options, fileSymbols, routes, addAt, titled, suiteTitles, e, replacements, (symbol) =>
-        outside.toCheck.push({
-          id: e.id,
-          layer: e.layer,
-          type: e.type,
-          file: loc.file,
-          symbol,
-          why: "title-still-quoted",
-          detail: `${loc.file} still quotes the title of ${symbol} as a string, but no test the reader found has it (a callback shape it doesn't know?): not judged, so not a candidate delete. Read the file: if the test is there, nothing to change; if it is gone, model_delete ${e.id}.`,
-        })
-      );
+      const verdict = judgeLocation(loc, options, fileSymbols, routes, addAt, titled, suiteTitles, e, replacements, (symbol) => {
+          if (!quoted.some((q) => q.file === loc.file && q.symbol === symbol)) quoted.push({ file: loc.file, symbol });
+        });
       if (verdict) gone ??= verdict;
       else present = true;
     }
+    // One entry per sketch, with every location that quotes its title (#2609), not one per location.
+    if (quoted.length) outside.toCheck.push({ id: e.id, layer: e.layer, type: e.type, locations: quoted, why: "title-still-quoted", detail: sketchToCheckDetail(e.id, quoted) });
     if (gone && !present) out.push({ id: e.id, layer: e.layer, type: e.type, ...gone });
     // With a range, code in files it didn't touch is not judged: counted, so the run says so.
     else if (options.changes && locations.every((l) => !options.changes!.changed.has(l.file) && !options.changes!.deleted.has(l.file))) outside.count++;

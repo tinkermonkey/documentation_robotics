@@ -715,12 +715,75 @@ describe("test cases through extraction and the plan", () => {
     expect(plan.sketchesToCheck).toHaveLength(1);
     expect(plan.sketchesToCheck[0]).toMatchObject({
       id: "testing.testcasesketch.a-title-only-a-custom-function-names",
-      file: TEST_FILE,
-      symbol: "a title only a custom function names",
+      locations: [{ file: TEST_FILE, symbol: "a title only a custom function names" }],
       why: "title-still-quoted",
     });
     expect(plan.sketchesToCheck[0].detail).toContain("still quotes the title");
     expect(plan.candidateDeletes.map((d) => d.id)).not.toContain(plan.sketchesToCheck[0].id);
+  });
+
+  it("a sketch with several locations that quote the title is listed once, with its locations (#2609)", async () => {
+    const { graph } = fixtureGraph();
+    const root = fixtureRoot();
+    const text = ['scenario("a title only a custom function names", () => {});', ""].join("\n");
+    writeFileSync(join(root, TEST_FILE), text);
+    const extraction = await collectExtraction(graph, CONFIG, "cbm", { sourceRoot: root, checkFiles: [TEST_FILE] });
+    const symbol = "a title only a custom function names";
+    const id = "testing.testcasesketch.a-title-only-a-custom-function-names";
+    const element = {
+      id,
+      layer: "testing",
+      type: "testcasesketch",
+      name: symbol,
+      status: "active",
+      attributes: {},
+      // The same title twice in one file, and once more: three locations, two of them the same place.
+      sourceReference: {
+        provenance: "extracted",
+        locations: [
+          { file: TEST_FILE, symbol },
+          { file: TEST_FILE, symbol },
+        ],
+      },
+    };
+    const model = { elements: new Map([[id, element]]), getRelationship: () => undefined } as any;
+    const plan = planElements(extraction, model, { fileExists: () => true, fileText: () => text });
+    expect(plan.sketchesToCheck).toHaveLength(1);
+    expect(plan.sketchesToCheck[0]).toMatchObject({ id, locations: [{ file: TEST_FILE, symbol }] });
+  });
+
+  it("a sketch quoted in two files is one entry naming both, and not a candidate delete (#2609)", async () => {
+    const { graph } = fixtureGraph();
+    const root = fixtureRoot();
+    const text = ['scenario("a title only a custom function names", () => {});', ""].join("\n");
+    writeFileSync(join(root, TEST_FILE), text);
+    const extraction = await collectExtraction(graph, CONFIG, "cbm", { sourceRoot: root, checkFiles: [TEST_FILE] });
+    const symbol = "a title only a custom function names";
+    const id = "testing.testcasesketch.a-title-only-a-custom-function-names";
+    const other = "src/other/quoted.test.ts";
+    const element = {
+      id,
+      layer: "testing",
+      type: "testcasesketch",
+      name: symbol,
+      status: "active",
+      attributes: {},
+      sourceReference: {
+        provenance: "extracted",
+        locations: [
+          { file: TEST_FILE, symbol },
+          { file: other, symbol },
+        ],
+      },
+    };
+    const model = { elements: new Map([[id, element]]), getRelationship: () => undefined } as any;
+    // Both files quote the title and neither has a test with it. The second is a test file the reader read too.
+    const twice = { ...extraction, testFiles: [...(extraction.testFiles ?? []), other], testCaseTitles: { ...(extraction.testCaseTitles ?? {}), [other]: [] } };
+    const plan = planElements(twice, model, { fileExists: () => true, fileText: () => text });
+    expect(plan.sketchesToCheck).toHaveLength(1);
+    expect(plan.sketchesToCheck[0].locations.map((l) => l.file).sort()).toEqual([other, TEST_FILE].sort());
+    expect(plan.sketchesToCheck[0].detail).toContain("2 files still quote the title");
+    expect(plan.candidateDeletes.map((d) => d.id)).not.toContain(id);
   });
 
   it("review: caps a long test title's id with a stable hash, and keeps the full title as name and symbol", async () => {

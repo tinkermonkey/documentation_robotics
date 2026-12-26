@@ -24200,6 +24200,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.hold-stale-in-plan
+  target: application.applicationfunction.sketch-to-check-detail
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.hold-stale-in-plan
   target: motivation.requirement.index-state-is-read-as-it-is
   predicate: satisfies
   layer: application
@@ -40100,6 +40105,12 @@
   target: application.applicationservice.project-status-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.sketch-to-check-detail
+  target: data-model.objectschema.sketch-to-check
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.skipped-block
   target: data-model.objectschema.tier1block
@@ -68072,6 +68083,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-answers-a-since-run-and-a-verify-mode-run-on-a-partly-stale-index-holding-the-3df11112
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-a-list-read-holds-as-many-items-as-keep-295f0eb7
   target: application.applicationfunction.list-within-budget
   predicate: tests
@@ -70160,6 +70177,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-lists-every-held-delete-the-first-ten-in-stale-index-the-rest-one-list-call-away-7a99ae32
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-lists-nothing-is-shortened-without-its-total-and-the-call-for-the-rest-pages-4a418b2d
   target: application.applicationfunction.clear-model-cache
   predicate: tests
@@ -70174,6 +70197,12 @@
   category: structural
 - source: testing.testcasesketch.codebase-extract-lists-nothing-is-shortened-without-its-total-and-the-call-for-the-rest-pages-4a418b2d
   target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-lists-the-sketches-held-for-a-stale-file-once-each-with-the-locations-held-and-620928a0
+  target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -84694,6 +84723,36 @@
   category: structural
 - source: testing.testcasesketch.helpers-reads-a-branchs-changes-since-its-merge-base-with-a-ref-relative-to-the-codebase-root
   target: application.applicationfunction.source-edits-since
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.hold-stale-in-plan-counts-the-cards-in-stale-files-open-ones-and-adds-and-keeps-them-in-the-plan
+  target: application.applicationfunction.hold-stale-in-plan
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.hold-stale-in-plan-holds-a-sketch-whose-every-location-is-stale-and-keeps-one-with-a-location-in-a-acf13ec9
+  target: application.applicationfunction.hold-stale-in-plan
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.hold-stale-in-plan-holds-every-candidate-delete-in-a-stale-file-out-of-the-plan-and-keeps-each-37f07f6e
+  target: application.applicationfunction.hold-stale-in-plan
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.hold-stale-in-plan-leaves-a-delete-with-no-symbol-without-one-and-never-changes-its-input
+  target: application.applicationfunction.hold-stale-in-plan
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.hold-stale-in-plan-returns-the-plan-as-it-was-with-nothing-held-when-no-file-is-stale
+  target: application.applicationfunction.hold-stale-in-plan
   predicate: tests
   layer: testing
   targetLayer: application
@@ -100892,8 +100951,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-sketch-quoted-in-two-files-is-one-entry-naming-both-cab2f370
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-sketch-whose-title-the-file-still-quotes-that-no-read-fdbe6e89
   target: application.applicationfunction.title-still-quoted
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-sketch-with-several-locations-that-quote-the-title-is-ce363cd9
+  target: application.applicationfunction.plan-elements
   predicate: tests
   layer: testing
   targetLayer: application
