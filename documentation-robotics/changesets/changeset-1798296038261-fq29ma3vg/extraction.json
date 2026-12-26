@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798296038261-fq29ma3vg",
+  "changesetName": "extract-main..c7b7082-fix",
+  "gitHead": "c7b708278b69cd062236af20e27b5693ca7cde98",
+  "since": "main",
+  "base": "a7ed08914440857e8ca7798e8d1398c3e11c25d4",
+  "layers": null,
+  "writtenAt": "2026-12-26T14:42:08.899Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.codebase-extract-lists-the-sketches-held-for-a-stale-file-once-each-with-the-locations-held-and-620928a0",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract > lists the sketches held for a stale file, once each with the locations held, and says the call that lists them (#2609)",
+      "name": "codebase_extract > lists the sketches held for a stale file, once each with the locations held, and says the call that lists them (#2609)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.hold-stale-in-plan::accesses::data-model.objectschema.candidate-delete",
+    "application.applicationfunction.hold-stale-in-plan::accesses::data-model.objectschema.element-plan",
+    "application.applicationfunction.plan-elements::accesses::data-model.objectschema.sketch-to-check"
+  ],
+  "suggestedDeletes": []
+}

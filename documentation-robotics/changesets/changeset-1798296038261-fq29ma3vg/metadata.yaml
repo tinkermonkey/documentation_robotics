@@ -1,0 +1,14 @@
+id: changeset-1798296038261-fq29ma3vg
+name: extract-main..c7b7082-fix
+description: "As-built record of the #2609 review fix."
+created: 2026-12-26T14:40:38.331Z
+modified: 2026-12-26T14:43:05.612Z
+status: recorded
+baseSnapshot: v2:sha256:50c92b301e0a8025b01d6af8a7b947c67eed2418eff2a9d46e95b17196350a3f
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798296000240-0xo98nc6a
+scope:
+  since: main
+  codeCommit: c7b708278b69cd062236af20e27b5693ca7cde98

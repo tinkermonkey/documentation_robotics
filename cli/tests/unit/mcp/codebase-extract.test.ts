@@ -20,6 +20,7 @@ import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { originLabel } from "../../../src/core/changeset.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
 import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 import { modelDeleteHandler } from "../../../src/mcp/tools/model-delete.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
@@ -693,6 +694,139 @@ describe("codebase_extract", () => {
     }
   });
 
+  it("lists every held delete: the first ten in staleIndex, the rest one list call away, in pages (#2609)", async () => {
+    await indexed();
+    const files = Array.from({ length: 12 }, (_, i) => `src/legacy/Importer${String(i).padStart(2, "0")}.java`);
+    for (const [i, file] of files.entries()) {
+      await addToBase({
+        layer: "application",
+        type: "applicationcomponent",
+        name: `Legacy Importer ${String(i).padStart(2, "0")}`,
+        attributes: { type: "internal" },
+        sourceFile: file,
+        sourceSymbol: "Importer",
+        sourceProvenance: "extracted",
+      });
+    }
+    const h = harness();
+    h.head.value = NEW_HEAD;
+    h.deps.committedChanges = async () => files;
+    const handler = createCodebaseExtractHandler(h.deps);
+    const result = ok(await handler({ rootPath, changeset: "whole", autoIndex: false }));
+    const held = result.staleIndex.held.candidateDeletes;
+    expect(held.count).toBe(12);
+    expect(held.first).toHaveLength(10);
+    expect(held.more).toContain('list: "heldDeletes"');
+    expect(held.more).toContain("offset: 10");
+    // None is a candidate delete, and the answer never counts them as missing.
+    expect(result.candidateDeletes.items).toEqual([]);
+    // The call in `more` reads the rest, and the list pages from the start through all twelve.
+    const rest = ok(await handler({ rootPath, changeset: "whole", list: "heldDeletes", offset: 10 }));
+    expect(rest).toMatchObject({ list: "heldDeletes", total: 12, returned: 2 });
+    const everyId: string[] = [];
+    for (let offset = 0; offset < 12; offset += 5) {
+      const page = ok(await handler({ rootPath, changeset: "whole", list: "heldDeletes", limit: 5, offset }));
+      expect(page.total).toBe(12);
+      everyId.push(...page.items.map((d: any) => d.id));
+    }
+    expect(everyId).toEqual(Array.from({ length: 12 }, (_, i) => `application.applicationcomponent.legacy-importer-${String(i).padStart(2, "0")}`));
+    expect(rest.items[0]).toMatchObject({ layer: "application", type: "applicationcomponent", file: files[10], symbol: "Importer" });
+  });
+
+  it("lists the sketches held for a stale file, once each with the locations held, and says the call that lists them (#2609)", async () => {
+    await indexed();
+    const stale = "src/test/quoted.test.ts";
+    const current = "src/test/current.test.ts";
+    await mkdir(join(rootPath, "src", "test"), { recursive: true });
+    const text = ['scenario("a title only a custom function names", () => {});', ""].join("\n");
+    await writeFile(join(rootPath, stale), text);
+    await writeFile(join(rootPath, current), text);
+    const symbol = "a title only a custom function names";
+    // One sketch with a location in each file: the stale one is held, the current one stays listed, and the sketch is one entry in each.
+    ok(
+      await modelAddHandler({
+        rootPath,
+        layer: "testing",
+        type: "testcasesketch",
+        name: symbol,
+        attributes: { status: "automated" },
+        sourceFile: stale,
+        sourceSymbol: symbol,
+        sourceProvenance: "extracted",
+      } as any)
+    );
+    clearModelCache();
+    ok(await modelUpdateHandler({ rootPath, id: "testing.testcasesketch.a-title-only-a-custom-function-names", addSourceLocation: { file: current, symbol } } as any));
+    clearModelCache();
+    const h = harness();
+    h.head.value = NEW_HEAD;
+    h.deps.committedChanges = async () => [stale];
+    h.project.modules = [
+      { file: stale, qualified_name: `${P}.src.test.quoted`, is_test: true },
+      { file: current, qualified_name: `${P}.src.test.current`, is_test: true },
+    ];
+    const fake = (await h.deps.getAnalyzer("cbm"))!;
+    const reading = { ...fake, extract: async (root: string, options: any) => fake.extract!(root, { ...options, sourceRoot: rootPath }) } as unknown as AnalyzerBackend;
+    const handler = createCodebaseExtractHandler({ ...h.deps, getAnalyzer: async () => reading });
+    const result = ok(await handler({ rootPath, changeset: "whole", autoIndex: false }));
+    expect(result.sketchesToCheck.items).toEqual([expect.objectContaining({ locations: [{ file: current, symbol }] })]);
+    expect(result.staleIndex.held.sketchesToCheck).toMatchObject({ count: 1, first: [{ locations: [{ file: stale, symbol }] }] });
+    const listed = ok(await handler({ rootPath, changeset: "whole", list: "heldSketches" }));
+    expect(listed).toMatchObject({ list: "heldSketches", total: 1 });
+    expect(listed.items[0]).toMatchObject({ id: "testing.testcasesketch.a-title-only-a-custom-function-names", why: "title-still-quoted", locations: [{ file: stale, symbol }] });
+    expect(listed.items[0].detail).toContain(stale);
+  });
+
+  it("answers a since run and a verify-mode run on a partly stale index, holding the stale file's deletes out (#2609)", async () => {
+    await indexed();
+    for (const [name, file] of [
+      ["Legacy Importer", "src/legacy/Importer.java"],
+      ["Other Importer", "src/other/Importer.java"],
+    ] as const) {
+      await addToBase({
+        layer: "application",
+        type: "applicationcomponent",
+        name,
+        attributes: { type: "internal" },
+        sourceFile: file,
+        sourceSymbol: "Importer",
+        sourceProvenance: "extracted",
+      });
+    }
+    const h = harness();
+    h.head.value = NEW_HEAD;
+    h.deps.committedChanges = async () => ["src/legacy/Importer.java"];
+    // The range deleted both files: without the stale index the run would offer both elements for deletion.
+    h.changes.value = {
+      base: "abc1234def",
+      changed: new Set(["src/empty.ts"]),
+      deleted: new Map([
+        ["src/legacy/Importer.java", null],
+        ["src/other/Importer.java", null],
+      ]),
+    };
+    const handler = createCodebaseExtractHandler(h.deps);
+    const since = ok(await handler({ rootPath, since: "main", autoIndex: false }));
+    expect(since.staleIndex).toMatchObject({
+      total: 1,
+      first: ["src/legacy/Importer.java"],
+      held: { kind: "staleIndex", candidateDeletes: { count: 1, first: [{ id: "application.applicationcomponent.legacy-importer", file: "src/legacy/Importer.java" }] } },
+    });
+    expect(since.candidateDeletes.items.map((d: any) => d.id)).toEqual(["application.applicationcomponent.other-importer"]);
+    expect(ok(await handler({ rootPath, since: "main", list: "heldDeletes" })).items.map((d: any) => d.id)).toEqual(["application.applicationcomponent.legacy-importer"]);
+
+    // Verify mode: with a plan active, a since run makes no as-built changeset; the stale block and the held list still come with it.
+    const plan = ok(await changesetCreateHandler({ name: "importer-plan", rootPath }));
+    const verify = ok(await handler({ rootPath, since: "main", autoIndex: false }));
+    expect(verify.changeset).toBeNull();
+    expect(verify.staleIndex.held.candidateDeletes).toMatchObject({ count: 1, first: [{ id: "application.applicationcomponent.legacy-importer" }] });
+    expect(verify.candidateDeletes.items.map((d: any) => d.id)).toEqual(["application.applicationcomponent.other-importer"]);
+    expect(verify.index.state).toBe("stale");
+    // The plan stays the active changeset: holding deletes out stages and deletes nothing.
+    clearModelCache();
+    expect(await new StagingAreaManager(rootPath, await Model.load(rootPath)).getActiveId()).toBe(plan.id);
+  });
+
   it("says an acceptDeletes item naming a delete held for a stale file is held, not that there was nothing to accept (#2603)", async () => {
     await indexed();
     for (const [name, file] of [
@@ -786,8 +920,7 @@ describe("codebase_extract", () => {
     expect(result.sketchesToCheck.items).toEqual([
       expect.objectContaining({
         id: "testing.testcasesketch.a-title-only-a-custom-function-names",
-        file,
-        symbol: "a title only a custom function names",
+        locations: [{ file, symbol: "a title only a custom function names" }],
         why: "title-still-quoted",
       }),
     ]);
@@ -796,7 +929,7 @@ describe("codebase_extract", () => {
     // A later read reaches it by name.
     const listed = ok(await handler({ rootPath, list: "sketchesToCheck" }));
     expect(listed).toMatchObject({ list: "sketchesToCheck", total: 1 });
-    expect(listed.items[0]).toMatchObject({ file, symbol: "a title only a custom function names" });
+    expect(listed.items[0]).toMatchObject({ locations: [{ file, symbol: "a title only a custom function names" }] });
   });
 
   it("returns the undecided cards paged, and later pages from the last run", async () => {

@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798295323227-jdsf1uxxr",
+  "changesetName": "extract-a7ed089..b801093",
+  "gitHead": "b8010933dcf9bcef322b51d9acc247bd63e04777",
+  "since": "main",
+  "base": "a7ed08914440857e8ca7798e8d1398c3e11c25d4",
+  "layers": null,
+  "writtenAt": "2026-12-26T14:28:45.329Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.sketch-to-check-detail",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "sketchToCheckDetail",
+      "name": "sketchToCheckDetail",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.hold-stale-in-plan-counts-the-cards-in-stale-files-open-ones-and-adds-and-keeps-them-in-the-plan",
+      "file": "cli/tests/unit/analyzers/extract-stale.test.ts",
+      "symbol": "holdStaleInPlan > counts the cards in stale files, open ones and adds, and keeps them in the plan",
+      "name": "holdStaleInPlan > counts the cards in stale files, open ones and adds, and keeps them in the plan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.hold-stale-in-plan-holds-a-sketch-whose-every-location-is-stale-and-keeps-one-with-a-location-in-a-acf13ec9",
+      "file": "cli/tests/unit/analyzers/extract-stale.test.ts",
+      "symbol": "holdStaleInPlan > holds a sketch whose every location is stale, and keeps one with a location in a current file, listing the stale location held",
+      "name": "holdStaleInPlan > holds a sketch whose every location is stale, and keeps one with a location in a current file, listing the stale location held",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.hold-stale-in-plan-holds-every-candidate-delete-in-a-stale-file-out-of-the-plan-and-keeps-each-37f07f6e",
+      "file": "cli/tests/unit/analyzers/extract-stale.test.ts",
+      "symbol": "holdStaleInPlan > holds every candidate delete in a stale file out of the plan and keeps each whole, in the plan's order",
+      "name": "holdStaleInPlan > holds every candidate delete in a stale file out of the plan and keeps each whole, in the plan's order",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.hold-stale-in-plan-leaves-a-delete-with-no-symbol-without-one-and-never-changes-its-input",
+      "file": "cli/tests/unit/analyzers/extract-stale.test.ts",
+      "symbol": "holdStaleInPlan > leaves a delete with no symbol without one, and never changes its input",
+      "name": "holdStaleInPlan > leaves a delete with no symbol without one, and never changes its input",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.hold-stale-in-plan-returns-the-plan-as-it-was-with-nothing-held-when-no-file-is-stale",
+      "file": "cli/tests/unit/analyzers/extract-stale.test.ts",
+      "symbol": "holdStaleInPlan > returns the plan as it was, with nothing held, when no file is stale",
+      "name": "holdStaleInPlan > returns the plan as it was, with nothing held, when no file is stale",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-sketch-quoted-in-two-files-is-one-entry-naming-both-cab2f370",
+      "file": "cli/tests/unit/analyzers/js-test-cases.test.ts",
+      "symbol": "test cases through extraction and the plan > a sketch quoted in two files is one entry naming both, and not a candidate delete (#2609)",
+      "name": "test cases through extraction and the plan > a sketch quoted in two files is one entry naming both, and not a candidate delete (#2609)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-sketch-with-several-locations-that-quote-the-title-is-ce363cd9",
+      "file": "cli/tests/unit/analyzers/js-test-cases.test.ts",
+      "symbol": "test cases through extraction and the plan > a sketch with several locations that quote the title is listed once, with its locations (#2609)",
+      "name": "test cases through extraction and the plan > a sketch with several locations that quote the title is listed once, with its locations (#2609)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-answers-a-since-run-and-a-verify-mode-run-on-a-partly-stale-index-holding-the-3df11112",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract > answers a since run and a verify-mode run on a partly stale index, holding the stale file's deletes out (#2609)",
+      "name": "codebase_extract > answers a since run and a verify-mode run on a partly stale index, holding the stale file's deletes out (#2609)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-lists-every-held-delete-the-first-ten-in-stale-index-the-rest-one-list-call-away-7a99ae32",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract > lists every held delete: the first ten in staleIndex, the rest one list call away, in pages (#2609)",
+      "name": "codebase_extract > lists every held delete: the first ten in staleIndex, the rest one list call away, in pages (#2609)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.hold-stale-in-plan::accesses::data-model.objectschema.candidate-delete",
+    "application.applicationfunction.hold-stale-in-plan::accesses::data-model.objectschema.element-plan",
+    "application.applicationfunction.hold-stale-in-plan::depends-on::application.applicationfunction.sketch-to-check-detail",
+    "application.applicationfunction.plan-elements::accesses::data-model.objectschema.sketch-to-check",
+    "testing.testcasesketch.hold-stale-in-plan-counts-the-cards-in-stale-files-open-ones-and-adds-and-keeps-them-in-the-plan::tests::application.applicationfunction.hold-stale-in-plan",
+    "testing.testcasesketch.hold-stale-in-plan-holds-a-sketch-whose-every-location-is-stale-and-keeps-one-with-a-location-in-a-acf13ec9::tests::application.applicationfunction.hold-stale-in-plan",
+    "testing.testcasesketch.hold-stale-in-plan-holds-every-candidate-delete-in-a-stale-file-out-of-the-plan-and-keeps-each-37f07f6e::tests::application.applicationfunction.hold-stale-in-plan",
+    "testing.testcasesketch.hold-stale-in-plan-leaves-a-delete-with-no-symbol-without-one-and-never-changes-its-input::tests::application.applicationfunction.hold-stale-in-plan",
+    "testing.testcasesketch.hold-stale-in-plan-returns-the-plan-as-it-was-with-nothing-held-when-no-file-is-stale::tests::application.applicationfunction.hold-stale-in-plan"
+  ],
+  "suggestedDeletes": []
+}

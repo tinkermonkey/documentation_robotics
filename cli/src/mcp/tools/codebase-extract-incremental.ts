@@ -177,6 +177,7 @@ function touches(item: unknown, reread: ReadonlySet<string>): boolean {
   if (!item || typeof item !== "object") return false;
   const o = item as Record<string, unknown>;
   if (FILE_FIELDS.some((f) => typeof o[f] === "string" && reread.has(o[f] as string))) return true;
+  if (Array.isArray(o.locations) && o.locations.some((l) => !!l && typeof l === "object" && reread.has((l as { file?: string }).file ?? ""))) return true;
   return Array.isArray(o.files) && o.files.some((f) => typeof f === "string" && reread.has(f));
 }
 

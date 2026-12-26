@@ -19948,6 +19948,24 @@ testing.testcasesketch.codebase-extract-an-incremental-since-re-run-2565-records
     created_at: 2026-12-24T03:09:29.192Z
     updated_at: 2026-12-24T03:09:29.192Z
     version: 1
+testing.testcasesketch.codebase-extract-answers-a-since-run-and-a-verify-mode-run-on-a-partly-stale-index-holding-the-3df11112:
+  id: ddd381f5-060a-4d13-942f-3796d0f5d1d9
+  path: testing.testcasesketch.codebase-extract-answers-a-since-run-and-a-verify-mode-run-on-a-partly-stale-index-holding-the-3df11112
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract > answers a since run and a verify-mode run on a partly stale index, holding the stale file's deletes out (#2609)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: codebase_extract > answers a since run and a verify-mode run on a partly stale index, holding the stale file's deletes out (#2609)
+  metadata:
+    created_at: 2026-12-26T14:29:02.986Z
+    updated_at: 2026-12-26T14:29:02.986Z
+    version: 1
 testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-a-list-read-holds-as-many-items-as-keep-295f0eb7:
   id: c4911376-de3c-4f54-a818-bc352dbb867d
   path: testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-a-list-read-holds-as-many-items-as-keep-295f0eb7
@@ -21784,6 +21802,24 @@ testing.testcasesketch.codebase-extract-lists-changed-non-source-files-and-the-f
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
     version: 1
+testing.testcasesketch.codebase-extract-lists-every-held-delete-the-first-ten-in-stale-index-the-rest-one-list-call-away-7a99ae32:
+  id: ba5de882-561c-4dfc-bdc0-987f0aee5d29
+  path: testing.testcasesketch.codebase-extract-lists-every-held-delete-the-first-ten-in-stale-index-the-rest-one-list-call-away-7a99ae32
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract > lists every held delete: the first ten in staleIndex, the rest one list call away, in pages (#2609)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract > lists every held delete: the first ten in staleIndex, the rest one list call away, in pages (#2609)"
+  metadata:
+    created_at: 2026-12-26T14:29:02.986Z
+    updated_at: 2026-12-26T14:29:02.986Z
+    version: 1
 testing.testcasesketch.codebase-extract-lists-nothing-is-shortened-without-its-total-and-the-call-for-the-rest-pages-4a418b2d:
   id: 92860d67-525a-4d7f-af89-95945bd01e3d
   path: testing.testcasesketch.codebase-extract-lists-nothing-is-shortened-without-its-total-and-the-call-for-the-rest-pages-4a418b2d
@@ -21819,6 +21855,24 @@ testing.testcasesketch.codebase-extract-lists-route-registrations-no-route-card-
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.codebase-extract-lists-the-sketches-held-for-a-stale-file-once-each-with-the-locations-held-and-620928a0:
+  id: 3f2dbfa5-ebc4-4b20-a82c-cfad834507d8
+  path: testing.testcasesketch.codebase-extract-lists-the-sketches-held-for-a-stale-file-once-each-with-the-locations-held-and-620928a0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract > lists the sketches held for a stale file, once each with the locations held, and says the call that lists them (#2609)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: codebase_extract > lists the sketches held for a stale file, once each with the locations held, and says the call that lists them (#2609)
+  metadata:
+    created_at: 2026-12-26T14:42:28.639Z
+    updated_at: 2026-12-26T14:42:28.639Z
     version: 1
 testing.testcasesketch.codebase-extract-never-overwrites-a-description-someone-wrote-and-fills-an-empty-one:
   id: 9abe2684-3695-4e87-863c-1712bd1b876e
@@ -45972,6 +46026,96 @@ testing.testcasesketch.hold-stale-files-zeroes-the-inferred-to-check-count-when-
   metadata:
     created_at: 2026-12-25T10:43:45.162Z
     updated_at: 2026-12-25T10:43:45.162Z
+    version: 1
+testing.testcasesketch.hold-stale-in-plan-counts-the-cards-in-stale-files-open-ones-and-adds-and-keeps-them-in-the-plan:
+  id: a863a915-eb10-4223-890a-48510f8bc0b6
+  path: testing.testcasesketch.hold-stale-in-plan-counts-the-cards-in-stale-files-open-ones-and-adds-and-keeps-them-in-the-plan
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: holdStaleInPlan > counts the cards in stale files, open ones and adds, and keeps them in the plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/extract-stale.test.ts
+        symbol: holdStaleInPlan > counts the cards in stale files, open ones and adds, and keeps them in the plan
+  metadata:
+    created_at: 2026-12-26T14:29:02.986Z
+    updated_at: 2026-12-26T14:29:02.986Z
+    version: 1
+testing.testcasesketch.hold-stale-in-plan-holds-a-sketch-whose-every-location-is-stale-and-keeps-one-with-a-location-in-a-acf13ec9:
+  id: e865bae4-8707-4787-8149-1029f4c1c712
+  path: testing.testcasesketch.hold-stale-in-plan-holds-a-sketch-whose-every-location-is-stale-and-keeps-one-with-a-location-in-a-acf13ec9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: holdStaleInPlan > holds a sketch whose every location is stale, and keeps one with a location in a current file, listing the stale location held
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/extract-stale.test.ts
+        symbol: holdStaleInPlan > holds a sketch whose every location is stale, and keeps one with a location in a current file, listing the stale location held
+  metadata:
+    created_at: 2026-12-26T14:29:02.986Z
+    updated_at: 2026-12-26T14:29:02.986Z
+    version: 1
+testing.testcasesketch.hold-stale-in-plan-holds-every-candidate-delete-in-a-stale-file-out-of-the-plan-and-keeps-each-37f07f6e:
+  id: cc2647b7-1e7f-4f29-8c97-aac4efe616d3
+  path: testing.testcasesketch.hold-stale-in-plan-holds-every-candidate-delete-in-a-stale-file-out-of-the-plan-and-keeps-each-37f07f6e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: holdStaleInPlan > holds every candidate delete in a stale file out of the plan and keeps each whole, in the plan's order
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/extract-stale.test.ts
+        symbol: holdStaleInPlan > holds every candidate delete in a stale file out of the plan and keeps each whole, in the plan's order
+  metadata:
+    created_at: 2026-12-26T14:29:02.986Z
+    updated_at: 2026-12-26T14:29:02.986Z
+    version: 1
+testing.testcasesketch.hold-stale-in-plan-leaves-a-delete-with-no-symbol-without-one-and-never-changes-its-input:
+  id: e28bedbe-b9c7-42b5-aee7-a3526d079774
+  path: testing.testcasesketch.hold-stale-in-plan-leaves-a-delete-with-no-symbol-without-one-and-never-changes-its-input
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: holdStaleInPlan > leaves a delete with no symbol without one, and never changes its input
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/extract-stale.test.ts
+        symbol: holdStaleInPlan > leaves a delete with no symbol without one, and never changes its input
+  metadata:
+    created_at: 2026-12-26T14:29:02.986Z
+    updated_at: 2026-12-26T14:29:02.986Z
+    version: 1
+testing.testcasesketch.hold-stale-in-plan-returns-the-plan-as-it-was-with-nothing-held-when-no-file-is-stale:
+  id: 5d637e78-3e30-4f28-bc07-dc2b58687120
+  path: testing.testcasesketch.hold-stale-in-plan-returns-the-plan-as-it-was-with-nothing-held-when-no-file-is-stale
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: holdStaleInPlan > returns the plan as it was, with nothing held, when no file is stale
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/extract-stale.test.ts
+        symbol: holdStaleInPlan > returns the plan as it was, with nothing held, when no file is stale
+  metadata:
+    created_at: 2026-12-26T14:29:02.986Z
+    updated_at: 2026-12-26T14:29:02.986Z
     version: 1
 testing.testcasesketch.id-rules-against-this-repositorys-model-adding-any-elements-name-again-finds-that-element-whatever-1a089413:
   id: af3433e6-5823-4a57-8591-7e64656eec18
@@ -74708,6 +74852,24 @@ testing.testcasesketch.take-built-on-an-unplanned-element-1714-is-a-model-add-th
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-sketch-quoted-in-two-files-is-one-entry-naming-both-cab2f370:
+  id: 94ed8d27-60ca-4421-a98e-fa7339dc41a8
+  path: testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-sketch-quoted-in-two-files-is-one-entry-naming-both-cab2f370
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test cases through extraction and the plan > a sketch quoted in two files is one entry naming both, and not a candidate delete (#2609)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: test cases through extraction and the plan > a sketch quoted in two files is one entry naming both, and not a candidate delete (#2609)
+  metadata:
+    created_at: 2026-12-26T14:29:02.986Z
+    updated_at: 2026-12-26T14:29:02.986Z
+    version: 1
 testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-sketch-whose-title-the-file-still-quotes-that-no-read-fdbe6e89:
   id: 9773f100-cd25-4139-b75e-c99cbf3fad9f
   path: testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-sketch-whose-title-the-file-still-quotes-that-no-read-fdbe6e89
@@ -74726,6 +74888,24 @@ testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-sketch-whose
   metadata:
     created_at: 2026-12-25T01:57:39.565Z
     updated_at: 2026-12-25T01:57:39.565Z
+    version: 1
+testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-sketch-with-several-locations-that-quote-the-title-is-ce363cd9:
+  id: 129ccd1f-55d7-4be1-827b-a2e763f6b408
+  path: testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-sketch-with-several-locations-that-quote-the-title-is-ce363cd9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test cases through extraction and the plan > a sketch with several locations that quote the title is listed once, with its locations (#2609)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: test cases through extraction and the plan > a sketch with several locations that quote the title is listed once, with its locations (#2609)
+  metadata:
+    created_at: 2026-12-26T14:29:02.986Z
+    updated_at: 2026-12-26T14:29:02.986Z
     version: 1
 testing.testcasesketch.test-cases-through-extraction-and-the-plan-a-test-whose-callback-is-a-call-is-a-case-and-its-sketch-dd24399f:
   id: 5ddb6ea0-8fd4-48c5-9e84-2b1a842daba7

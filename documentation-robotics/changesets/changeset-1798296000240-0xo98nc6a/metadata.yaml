@@ -1,0 +1,10 @@
+id: changeset-1798296000240-0xo98nc6a
+name: 2609-review-fixes
+description: "Review fix for #2609: a run never carries an earlier run's held lists, and a handler test for list heldSketches. Adds one test sketch."
+created: 2026-12-26T14:40:00.327Z
+modified: 2026-12-26T14:43:05.567Z
+status: committed
+baseSnapshot: v2:sha256:50c92b301e0a8025b01d6af8a7b947c67eed2418eff2a9d46e95b17196350a3f
+origin:
+  kind: plan
+purpose: plan
