@@ -10951,7 +10951,7 @@ data-model.objectschema.held-for-stale-index-plan:
   type: objectschema
   layer_id: data-model
   name: HeldForStaleIndexPlan
-  description: "What codebase_extract holds out of its plan, or flags, because files are stale: candidate deletes, sketches to check, and cards kept from the index as it was."
+  description: "What codebase_extract holds out of its plan, or flags, because files are stale: every candidate delete and every sketch location to check held in a stale file, each listed in full (the heldDeletes and heldSketches run lists, paged), and the cards kept from the index as it was (#2609)."
   attributes:
     type: object
   source_reference:
@@ -10961,8 +10961,8 @@ data-model.objectschema.held-for-stale-index-plan:
         symbol: HeldForStaleIndexPlan
   metadata:
     created_at: 2026-12-25T10:11:54.857Z
-    updated_at: 2026-12-25T10:11:54.857Z
-    version: 1
+    updated_at: 2026-12-26T14:29:46.585Z
+    version: 2
 data-model.objectschema.held-out-corpus:
   id: c1d38e8b-713b-4f38-bf5a-285ff8092fe5
   path: data-model.objectschema.held-out-corpus
@@ -20496,7 +20496,7 @@ data-model.objectschema.sketch-to-check:
   type: objectschema
   layer_id: data-model
   name: SketchToCheck
-  description: "A test case sketch codebase_extract did not judge because its file still quotes the title though no test the reader found has it (#2600): listed for the agent to check in the file, never a candidate delete."
+  description: "A test case sketch codebase_extract did not judge because its file still quotes the title though no test the reader found has it (#2600): listed once for the agent to check, with every source location whose file quotes the title (#2609); never a candidate delete."
   attributes:
     type: object
   source_reference:
@@ -20506,8 +20506,8 @@ data-model.objectschema.sketch-to-check:
         symbol: SketchToCheck
   metadata:
     created_at: 2026-12-25T10:11:54.857Z
-    updated_at: 2026-12-25T10:11:54.857Z
-    version: 1
+    updated_at: 2026-12-26T14:29:46.585Z
+    version: 2
 data-model.objectschema.skipped:
   id: b052d6c1-cbd5-4bca-b6db-ccfb11e3a543
   path: data-model.objectschema.skipped

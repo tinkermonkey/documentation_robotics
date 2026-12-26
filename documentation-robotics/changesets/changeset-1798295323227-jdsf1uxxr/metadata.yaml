@@ -1,0 +1,14 @@
+id: changeset-1798295323227-jdsf1uxxr
+name: extract-a7ed089..b801093
+description: "As-built record of #2609 (stale-extract leftovers): heldDeletes/heldSketches run lists, sketchesToCheck with locations, and the direct tests."
+created: 2026-12-26T14:28:43.281Z
+modified: 2026-12-26T14:29:53.647Z
+status: recorded
+baseSnapshot: v2:sha256:9facee535ba90b840119c1e4514ce731aa31ffcce95f05356a88ebac4cc5a3ea
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798294462383-4ib8mknhv
+scope:
+  since: main
+  codeCommit: b8010933dcf9bcef322b51d9acc247bd63e04777

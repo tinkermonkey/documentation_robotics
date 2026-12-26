@@ -17618,7 +17618,7 @@ application.applicationfunction.hold-stale-in-plan:
   type: applicationfunction
   layer_id: application
   name: holdStaleInPlan
-  description: "codebase_extract on an index stale in only some files (#2603): holds the candidate deletes and sketches to check in a stale file out of the plan, as not checked, and counts the cards that stay from the index as it was. Nothing is staged or deleted."
+  description: "codebase_extract on an index stale in only some files (#2603, #2609): holds the candidate deletes and the sketch locations to check in a stale file out of the plan, as not checked and each kept whole for a list; a sketch with a location left in a current file stays in the plan with that location. Nothing is decided or counted as missing."
   source_reference:
     provenance: extracted
     locations:
@@ -17626,8 +17626,8 @@ application.applicationfunction.hold-stale-in-plan:
         symbol: holdStaleInPlan
   metadata:
     created_at: 2026-12-25T10:11:54.857Z
-    updated_at: 2026-12-25T10:11:54.857Z
-    version: 1
+    updated_at: 2026-12-26T14:29:46.585Z
+    version: 2
 application.applicationfunction.holds-for-warming:
   id: d4973982-a5b7-4fce-aeaf-7e4744c551d9
   path: application.applicationfunction.holds-for-warming
@@ -34973,6 +34973,23 @@ application.applicationfunction.since-warning:
     created_at: 2026-12-23T17:35:29.050Z
     updated_at: 2026-12-23T18:40:36.778Z
     version: 2
+application.applicationfunction.sketch-to-check-detail:
+  id: 6db6431f-104b-40e2-8653-17dda29e65ac
+  path: application.applicationfunction.sketch-to-check-detail
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sketchToCheckDetail
+  description: What to read for a sketch left unjudged, once for the sketch whatever its number of locations (#2609).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: sketchToCheckDetail
+  metadata:
+    created_at: 2026-12-26T14:29:02.986Z
+    updated_at: 2026-12-26T14:29:02.986Z
+    version: 1
 application.applicationfunction.skill-body:
   id: 4fceee87-5d1b-4a20-93ef-8056bc9236ac
   path: application.applicationfunction.skill-body
