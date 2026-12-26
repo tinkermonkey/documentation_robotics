@@ -914,7 +914,8 @@ describe("changeset_verify fix wave 3 (FINDINGS-ROUND2.md)", () => {
     expect(report.onChangedFiles.first).toEqual([{ id: "application.applicationfunction.orthogonal-layout", files: ["src/utils/layout.ts"], reading: "changed" }]);
     expect(report.notes.join(" ")).toContain("leads to check, not drift and not missing");
     // #2389: a changed file no element references is a lead too.
-    expect(report.unreferencedChangedFiles.first).toEqual(["src/utils/orphan.ts"]);
+    expect(report.unreferencedChangedFiles).toMatchObject({ total: 1, new: 1, changed: 0 });
+    expect(report.unreferencedChangedFiles.first).toEqual([{ file: "src/utils/orphan.ts", reading: "new" }]);
     expect(report.notes.join(" ")).toContain("named by no element's source reference");
   });
 
@@ -981,6 +982,28 @@ describe("changeset_verify fix wave 3 (FINDINGS-ROUND2.md)", () => {
       expect(report.notes.join(" ")).toContain("2 changed, 1 unplaced, 1 unchanged");
     });
 
+    it("#2613: an added document reads new and an edited one changed, though git places no lines for either, and the text report lists both", async () => {
+      const { model, planned, asBuilt } = await rangeOverEdit();
+      const git = (...args: string[]) => Bun.spawnSync(["git", ...args], { cwd: rootPath, stdout: "pipe", stderr: "pipe" });
+      await mkdir(join(rootPath, "docs"), { recursive: true });
+      await writeFile(join(rootPath, "docs/new.md"), "# New\n");
+      await writeFile(join(rootPath, "README.md"), "# Base\n");
+      git("add", "README.md");
+      git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "readme");
+      // Added in the index, so git lists it as an add; its extension is outside the lines git is asked for.
+      git("add", "docs/new.md");
+      await writeFile(join(rootPath, "README.md"), "# Edited\n");
+      const report = await verifyChangesetInModel(model, { planned, against: { changeset: asBuilt }, symbolLines: async () => symbols });
+      expect(report.unreferencedChangedFiles).toEqual([
+        { file: "docs/new.md", reading: "new" },
+        { file: "README.md", reading: "changed" },
+      ]);
+      const text = formatVerifyReport(report);
+      expect(text).toContain("docs/new.md [new]");
+      expect(text).toContain("README.md [changed]");
+      expect(text).toContain("[changed] src/utils/layout.ts");
+    });
+
     it("leaves every lead with a symbol unplaced, and says why, when the graph's lines can't be read", async () => {
       const { model, planned, asBuilt } = await rangeOverEdit();
       const report = await verifyChangesetInModel(model, {
@@ -999,6 +1022,36 @@ describe("changeset_verify fix wave 3 (FINDINGS-ROUND2.md)", () => {
       const notes = report.notes.join(" ");
       expect(notes).toContain("symbol lines could not be read (The index is stale: HEAD moved)");
       expect(notes).toContain("each is unplaced");
+    });
+
+    it("#2613: the compact header lists leads by reading and stays within the compact budget however many there are", async () => {
+      const { model, planned, asBuilt } = await rangeOverEdit();
+      const report = await verifyChangesetInModel(model, { planned, against: { changeset: asBuilt }, symbolLines: async () => symbols });
+      const long = "packages/some/deeply/nested/folder/with/a/long/path/";
+      // 400 leads in the worst order for the header (unchanged first by id), and 300 unreferenced files (docs first by path).
+      report.onChangedFiles = [
+        ...Array.from({ length: 200 }, (_, i) => ({ id: `application.applicationfunction.a-unchanged-${i}`, files: [`${long}f${i}.ts`], reading: "unchanged" as const })),
+        ...Array.from({ length: 100 }, (_, i) => ({ id: `application.applicationfunction.b-unplaced-${i}`, files: [`${long}u${i}.ts`], reading: "unplaced" as const })),
+        ...Array.from({ length: 100 }, (_, i) => ({ id: `application.applicationfunction.c-changed-${i}`, files: [`${long}c${i}.ts`], reading: "changed" as const, symbols: [`symbol${i}`] })),
+      ].sort((a, b) => ["changed", "unplaced", "unchanged"].indexOf(a.reading) - ["changed", "unplaced", "unchanged"].indexOf(b.reading));
+      report.unreferencedChangedFiles = [
+        ...Array.from({ length: 20 }, (_, i) => ({ file: `${long}new${i}.ts`, reading: "new" as const })),
+        ...Array.from({ length: 280 }, (_, i) => ({ file: `${long}docs${i}.md`, reading: "changed" as const, lines: i })),
+      ];
+      const compact = compactVerifyReport(report, { callArgs: { changeset: "graph-degree-plan", against: { changeset: "range-as-built" } } }) as CompactVerifyReport;
+      expect(compact.onChangedFiles).toMatchObject({ total: 400, changed: 100, unplaced: 100, unchanged: 200 });
+      // The first leads are the ones to read, each with its reading, changed ahead of unplaced; the exact call lists the rest.
+      expect(compact.onChangedFiles!.first).toHaveLength(10);
+      expect(compact.onChangedFiles!.first.every((l) => l.reading === "changed")).toBe(true);
+      expect(compact.onChangedFiles!.next).toContain('"sections":["onChangedFiles"]');
+      expect(compact.unreferencedChangedFiles).toMatchObject({ total: 300, new: 20, changed: 280 });
+      expect(compact.unreferencedChangedFiles!.first).toHaveLength(20);
+      expect(compact.unreferencedChangedFiles!.first.every((f) => f.reading === "new")).toBe(true);
+      expect(compact.unreferencedChangedFiles!.next).toContain('"sections":["unreferencedChangedFiles"]');
+      expect(Buffer.byteLength(JSON.stringify(compact), "utf-8")).toBeLessThan(15 * 1024);
+      const section = compactVerifyReport(report, { sections: ["unreferencedChangedFiles"], callArgs: {} }) as VerifySectionsReport;
+      expect(section.unreferencedFiles!.files[0]).toEqual({ file: `${long}new0.ts`, reading: "new" });
+      expect(Buffer.byteLength(JSON.stringify(section), "utf-8")).toBeLessThan(40 * 1024);
     });
 
     it("pages the leads in the section: a page, and the exact call for the next", async () => {

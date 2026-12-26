@@ -23803,6 +23803,25 @@ data-model.objectschema.unreadable-entry:
     created_at: 2026-12-13T16:17:38.024Z
     updated_at: 2026-12-13T16:17:38.024Z
     version: 1
+data-model.objectschema.unreferenced-changed-files-header:
+  id: 4096dd3b-8e24-4acf-96ac-3fc2181741d3
+  path: data-model.objectschema.unreferenced-changed-files-header
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: UnreferencedChangedFilesHeader
+  description: "The compact header's view of unreferencedChangedFiles: the total, the counts per reading (new, changed), the first twenty leads new first, and the exact call that lists them all when more are not shown (#2613)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: UnreferencedChangedFilesHeader
+  metadata:
+    created_at: 2026-12-26T16:04:48.136Z
+    updated_at: 2026-12-26T16:04:48.136Z
+    version: 1
 data-model.objectschema.unreferenced-changes:
   id: 85e9019e-ed1e-4eea-ab82-b8ebafb03121
   path: data-model.objectschema.unreferenced-changes
@@ -23859,6 +23878,25 @@ data-model.objectschema.unreferenced-file:
   metadata:
     created_at: 2026-11-20T16:49:54.902Z
     updated_at: 2026-11-20T16:49:54.902Z
+    version: 1
+data-model.objectschema.unreferenced-file-lead:
+  id: 01daf372-1773-4371-8d8b-3654460b87d9
+  path: data-model.objectschema.unreferenced-file-lead
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: UnreferencedFileLead
+  description: "A file the as-built range changed that no element references, with its reading: new (added whole), changed (edited, with the changed line count for source files, where git places lines) or unplaced (git can't say which). One entry of unreferencedChangedFiles in the full report, the header and the section (#2613)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changed-file-leads.ts
+        symbol: UnreferencedFileLead
+  metadata:
+    created_at: 2026-12-26T16:04:48.136Z
+    updated_at: 2026-12-26T16:04:48.136Z
     version: 1
 data-model.objectschema.unreferenced-planned-add:
   id: 1525380d-4532-4f0d-a90a-fe05b3be836d

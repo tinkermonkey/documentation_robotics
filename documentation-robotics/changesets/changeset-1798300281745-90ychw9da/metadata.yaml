@@ -1,0 +1,15 @@
+id: changeset-1798300281745-90ychw9da
+name: verify-unreferenced-files-reading
+description: |-
+  #2613: changeset_verify's compact header lists each lead with its reading, in reading order. onChangedFiles already does (#2605); unreferencedChangedFiles listed bare paths, alphabetical, so a new source file sat among docs and changelogs.
+
+  **In scope:** a new `placeUnreferencedFiles` in `cli/src/core/changed-file-leads.ts` reads each changed file no element references as `new` (added whole in the range) or `changed` (edited, with the changed line count), new first; `headerOf` and the unreferencedChangedFiles section list those; the header's size is held by a test.
+
+  **Done when:** the compact answer's unreferencedChangedFiles.first and its section carry `{file, reading, lines?}` in reading order, the full report does too, and a test holds the compact header under the 15 KB budget with many leads.
+created: 2026-12-26T15:51:21.831Z
+modified: 2026-12-26T16:34:05.237Z
+status: committed
+baseSnapshot: v2:sha256:2afc00482f9e3444381fb1c785c6347e986c79c2587903de5c99d201f2414814
+origin:
+  kind: plan
+purpose: plan

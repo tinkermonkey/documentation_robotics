@@ -1,0 +1,14 @@
+id: changeset-1798301043093-sazfteh3r
+name: as-built-2613
+description: "As-built record of #2613: placeUnreferencedFiles and the compact unreferencedChangedFiles reading, verifying the plan verify-unreferenced-files-reading."
+created: 2026-12-26T16:04:03.157Z
+modified: 2026-12-26T16:34:05.519Z
+status: recorded
+baseSnapshot: v2:sha256:2afc00482f9e3444381fb1c785c6347e986c79c2587903de5c99d201f2414814
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798300281745-90ychw9da
+scope:
+  since: origin/main
+  codeCommit: 213d806af467c7ebc76cdde4c5994380926acfa3

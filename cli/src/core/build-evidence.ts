@@ -410,6 +410,11 @@ export interface BuildFiles {
   changed: Set<string>;
   /** The lines git says each changed file changed (new side; "all" for a file new in the range), when git gave them (#2605). */
   hunks?: Map<string, LineRanges>;
+  /**
+   * Whether the range added a file whole (#2613): true when it did not exist at the range's base (a rename's new path is not an add), false when it did,
+   * undefined when git can't say. Read from git's own record of the base, so a file the line ranges leave out (a document, a data file) is placed too.
+   */
+  addedInRange?: (file: string) => boolean | undefined;
   /** Set when the range's files could not be listed, or more changed than are read. */
   note?: string;
 }
@@ -431,11 +436,20 @@ export async function readBuildFiles(codebaseRoot: string, since: string | undef
   for (const f of extraFiles) want(f);
   const changed = new Set<string>();
   let hunks: Map<string, LineRanges> | undefined;
+  let addedInRange: BuildFiles["addedInRange"];
   let note: string | undefined;
   if (since) {
     try {
       const changes = await codeChangesSince(codebaseRoot, since);
       if (changes.hunks && !changes.hunksError) hunks = changes.hunks;
+      const renamedTo = new Set([...changes.deleted.values()].filter((to): to is string => !!to));
+      const { fileAtBase } = changes;
+      addedInRange = (file) => {
+        if (changes.hunks?.get(file) === "all") return true;
+        if (renamedTo.has(file)) return false;
+        const atBase = fileAtBase?.(file);
+        return atBase === undefined ? undefined : atBase === null;
+      };
       for (const f of [...changes.changed].sort()) {
         want(f);
         changed.add(f.replace(/\\/g, "/").replace(/^\.\//, ""));
@@ -472,5 +486,5 @@ export async function readBuildFiles(codebaseRoot: string, since: string | undef
     const large = `${tooLarge.length} file(s) over ${BUILD_FILE_MAX_BYTES / 1024} KB were not searched for planned elements extraction can't see: ${tooLarge.join(", ")}.`;
     note = note ? `${note} ${large}` : large;
   }
-  return { files, changed, ...(hunks ? { hunks } : {}), ...(note ? { note } : {}) };
+  return { files, changed, ...(hunks ? { hunks } : {}), ...(addedInRange ? { addedInRange } : {}), ...(note ? { note } : {}) };
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { placeChangedFileLeads } from "../../../src/core/changed-file-leads.js";
+import { placeChangedFileLeads, placeUnreferencedFiles } from "../../../src/core/changed-file-leads.js";
 import { symbolsNamed, type SymbolLines } from "../../../src/analyzers/call-path.js";
 import type { LineRanges } from "../../../src/analyzers/code-changes.js";
 
@@ -59,6 +59,42 @@ describe("placeChangedFileLeads (#2605)", () => {
   it("counts a deletion after a symbol's last line as the container's change, not the symbol's", () => {
     const after = new Map<string, LineRanges>([["a.ts", [[10, 10, true]]]]);
     expect(placeChangedFileLeads([{ id: "x.big", locations: [{ file: "a.ts", symbol: "big" }] }], changed, after, lines)[0].reading).toBe("unchanged");
+  });
+});
+
+describe("placeUnreferencedFiles (#2613)", () => {
+  it("reads a file added whole as new, an edited one as changed with its lines, and lists new first, then by path", () => {
+    const hunks = new Map<string, LineRanges>([
+      ["docs/a.md", [[1, 3], [10, 10]]],
+      ["src/fresh.ts", "all"],
+      ["CHANGELOG.md", [[5, 5, true]]],
+    ]);
+    // git says logo.png existed at the base, so it changed, though it has no lines (a binary)
+    const added = (file: string) => file !== "logo.png" && file !== "docs/a.md" && file !== "CHANGELOG.md" ? undefined : false;
+    expect(placeUnreferencedFiles(["docs/a.md", "src/fresh.ts", "CHANGELOG.md", "logo.png"], hunks, added)).toEqual([
+      { file: "src/fresh.ts", reading: "new" },
+      { file: "CHANGELOG.md", reading: "changed", lines: 0 },
+      { file: "docs/a.md", reading: "changed", lines: 4 },
+      { file: "logo.png", reading: "changed" },
+    ]);
+  });
+
+  it("reads a new document or data file as new though git places no lines for it, and an existing one as changed without a count", () => {
+    const addedInRange = (file: string) => file === "docs/new.md" || file === "config/new.json";
+    expect(placeUnreferencedFiles(["docs/old.md", "docs/new.md", "config/new.json"], new Map(), addedInRange)).toEqual([
+      { file: "config/new.json", reading: "new" },
+      { file: "docs/new.md", reading: "new" },
+      { file: "docs/old.md", reading: "changed" },
+    ]);
+  });
+
+  it("reads a file git can say nothing about as unplaced, never as changed by default", () => {
+    expect(placeUnreferencedFiles(["b.ts", "a.ts"], undefined)).toEqual([
+      { file: "a.ts", reading: "unplaced" },
+      { file: "b.ts", reading: "unplaced" },
+    ]);
+    // Git's lines still say a file existed at the base even when its base can't be read
+    expect(placeUnreferencedFiles(["c.ts"], new Map<string, LineRanges>([["c.ts", [[2, 3]]]]), () => undefined)).toEqual([{ file: "c.ts", reading: "changed", lines: 2 }]);
   });
 });
 
