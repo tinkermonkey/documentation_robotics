@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798307727243-jcob1088f",
+  "changesetName": "as-built-2617-2618",
+  "gitHead": "9624419c67ce0bc76e8d9b3734c4e5d88230b9e9",
+  "since": "c8692d57",
+  "base": "c8692d57b2d5e0653caaa1e3d07179c4709aa1a6",
+  "layers": null,
+  "writtenAt": "2026-12-26T17:56:02.306Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.content-change-files",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "contentChangeFiles",
+      "name": "contentChangeFiles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.content-changes-unit",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "contentChangesUnit",
+      "name": "contentChangesUnit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-cards-the-agent-was-shown-outlive-a-commit-that-leaves-their-files-alone-and-writes-are-not-60f3a63f",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "the cards the agent was shown outlive a commit that leaves their files alone, and writes are not lost (#2028) > a write that lists no card keeps the run's record, a commit since drops only the cards of changed files, and another run starts its own (#2617)",
+      "name": "the cards the agent was shown outlive a commit that leaves their files alone, and writes are not lost (#2028) > a write that lists no card keeps the run's record, a commit since drops only the cards of changed files, and another run starts its own (#2617)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-a-re-run-that-lists-some-cards-d54bf799",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "a re-run keeps the record of the cards the caller was shown (#2617) > a re-run that lists some cards adds them to the ones an earlier answer listed, and a hold still names the cards nobody listed",
+      "name": "a re-run keeps the record of the cards the caller was shown (#2617) > a re-run that lists some cards adds them to the ones an earlier answer listed, and a hold still names the cards nobody listed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-shown-cards-a-grouped-re-run-then-3993638d",
+      "file": "cli/tests/unit/mcp/codebase-extract-compact-size.test.ts",
+      "symbol": "a re-run keeps the record of the cards the caller was shown (#2617) > shown cards, a grouped re-run, then a bulk decide: not held for the cards the caller saw",
+      "name": "a re-run keeps the record of the cards the caller was shown (#2617) > shown cards, a grouped re-run, then a bulk decide: not held for the cards the caller saw",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other-records-2483-and-counts-say-one-number-f2432f81"
+  ],
+  "suggestedLinks": [
+    "testing.testcasesketch.a-bulk-decide-is-held-only-for-cards-no-answer-of-the-run-listed-and-says-the-rule-and-the-call-448cb86e::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-30f4138a::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-7458a9d2::tests::application.applicationservice.create-codebase-extract-handler"
+  ],
+  "suggestedDeletes": []
+}
