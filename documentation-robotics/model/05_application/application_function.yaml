@@ -4474,7 +4474,7 @@ application.applicationfunction.cbm-analyzer-symbol-lines:
   type: applicationfunction
   layer_id: application
   name: CBM Analyzer Symbol Lines
-  description: "The symbols the code graph holds in each of some files, with their lines (changeset_verify, #2605). Read-only; a file the graph has no node for maps to an empty list."
+  description: "The symbols the code graph holds in each of some files, with their lines (changeset_verify, #2605), and the lines of each test case the test-case reader finds in them: a test-case sketch is sourced to its test's title, which the graph has no node for (#2607). If the test reader fails, the graph's own lines are kept and a warning says the sketches read unplaced. Read-only; a file the graph has no node for maps to an empty list."
   source_reference:
     provenance: extracted
     locations:
@@ -4482,8 +4482,8 @@ application.applicationfunction.cbm-analyzer-symbol-lines:
         symbol: CbmAnalyzer.symbolLines
   metadata:
     created_at: 2026-12-25T10:17:34.377Z
-    updated_at: 2026-12-25T10:17:34.377Z
-    version: 1
+    updated_at: 2026-12-26T14:52:41.895Z
+    version: 2
 application.applicationfunction.cbm-analyzer-verify:
   id: 21a70efe-93b4-4947-9be4-d48eb10dc42e
   path: application.applicationfunction.cbm-analyzer-verify
@@ -26396,7 +26396,7 @@ application.applicationfunction.place-changed-file-leads:
   type: applicationfunction
   layer_id: application
   name: placeChangedFileLeads
-  description: "Places each model element sourced to a file the build's range changed against the lines git says changed: its symbol's lines (from the code graph) touch a changed line (changed), it can't be placed (no symbol, none in the graph, no index: unplaced) or the range left its lines alone (unchanged). Leads for the agent to read in the code, never drift and never missing; changed and unplaced come first and unchanged are counted and paged (#2605)."
+  description: "Places each model element sourced to a file the build's range changed against the lines git says changed: its symbol's lines (from the code graph, or for a test-case sketch from the test reader, #2607) touch a changed line (changed), it can't be placed (no symbol, none in the graph or the test reader, no index: unplaced) or the range left its lines alone (unchanged). Leads for the agent to read in the code, never drift and never missing; changed and unplaced come first and unchanged are counted and paged (#2605)."
   source_reference:
     provenance: extracted
     locations:
@@ -26404,8 +26404,8 @@ application.applicationfunction.place-changed-file-leads:
         symbol: placeChangedFileLeads
   metadata:
     created_at: 2026-12-25T10:00:20.401Z
-    updated_at: 2026-12-25T10:00:20.401Z
-    version: 1
+    updated_at: 2026-12-26T14:52:41.916Z
+    version: 2
 application.applicationfunction.placement-of:
   id: fff19839-9af4-481b-8442-168c090359d0
   path: application.applicationfunction.placement-of
@@ -38901,6 +38901,23 @@ application.applicationfunction.symbol-spellings:
     created_at: 2026-11-20T15:06:35.166Z
     updated_at: 2026-11-20T15:06:35.166Z
     version: 1
+application.applicationfunction.symbols-named:
+  id: 2c7e6644-b785-4b76-887c-246b2178dffd
+  path: application.applicationfunction.symbols-named
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: symbolsNamed
+  description: "The graph symbols a model element's source symbol stands for: one whose name is the whole symbol first (a test case's title path), else those with its last word as their name, narrowed by the whole symbol (#2605, #2607)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/call-path.ts
+        symbol: symbolsNamed
+  metadata:
+    created_at: 2026-12-26T14:33:21.074Z
+    updated_at: 2026-12-26T14:33:21.074Z
+    version: 1
 application.applicationfunction.symlink-on-path:
   id: 531264f8-f91d-40c3-94fc-78102a5fb661
   path: application.applicationfunction.symlink-on-path
@@ -39001,6 +39018,23 @@ application.applicationfunction.telemetry-middleware:
   metadata:
     created_at: 2026-11-20T15:07:06.101Z
     updated_at: 2026-11-20T15:07:06.101Z
+    version: 1
+application.applicationfunction.test-case-lines-in:
+  id: 9c9c6955-2419-4ae3-b6a6-3e9b3a2d1ffb
+  path: application.applicationfunction.test-case-lines-in
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: testCaseLinesIn
+  description: "Reads the lines of each test case in some test files (the existing test-case reader, no second parse), as the symbols a testing.testcasesketch is sourced to by its title: how a sketch is placed against the lines a range changed (#2607). A test the reader can't find has no entry, so its sketch stays unplaced."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/test-cases.ts
+        symbol: testCaseLinesIn
+  metadata:
+    created_at: 2026-12-26T14:14:04.003Z
+    updated_at: 2026-12-26T14:14:04.003Z
     version: 1
 application.applicationfunction.test-file-summary:
   id: c9aa1228-10b0-4c46-98b0-f6eaf5dd1e24

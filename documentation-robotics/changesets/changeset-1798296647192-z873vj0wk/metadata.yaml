@@ -1,0 +1,14 @@
+id: changeset-1798296647192-z873vj0wk
+name: 2607-as-built-final
+description: "As-built record for 2607-sketch-lines-in-changed-lines (#2607), after the review fixes: a verification record, never landed."
+created: 2026-12-26T14:50:47.269Z
+modified: 2026-12-26T14:52:48.072Z
+status: recorded
+baseSnapshot: v2:sha256:1c484417e1f3a63a5a68d59208789930f45243946e0bd4e69df7884d64589fa6
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798294438164-u94eanr8j
+scope:
+  since: 5923456d912c090d505260d5c460e82d17c52ca6
+  codeCommit: f09750a18b7b413f42db4f2879672d3f271edb27

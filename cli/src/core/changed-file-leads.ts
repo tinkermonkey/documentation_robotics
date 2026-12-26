@@ -4,11 +4,11 @@
  *
  * A file is too coarse to read a PR with: one edit to a 7,500-line source file would make every element sourced
  * to it a lead. Each element is read by its own source symbol instead, with the symbol's lines from the code
- * graph:
+ * graph (and, for a test-case sketch, whose symbol is its test's title, the lines the test reader finds, #2607):
  *
  * - `changed`: a changed line falls inside a symbol the element names, or the element names the whole file (no
  *   symbol) or the file is new in the range.
- * - `unplaced`: the tool can't say (the graph has none of the symbol's name, or no lines for it, or there is no
+ * - `unplaced`: the tool can't say (the graph and the test reader have none of the symbol's name, or no lines for it, or there is no
  *   usable index or git diff), so the file is the grain and the agent reads the code.
  * - `unchanged`: every symbol the element names in changed files sits outside the changed lines.
  *

@@ -32,6 +32,7 @@
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import type { SymbolLines } from "../call-path.js";
 import type { Tier0Outcome } from "../tier0-rules.js";
 import { SOURCE_EXT, VENDOR_EXCLUDE } from "./build.js";
 import type { ExtractedEdge, ExtractedSymbol } from "./extract.js";
@@ -286,6 +287,24 @@ function callKey(callee: string): string {
 const TEST_SUPPORT = /(^|[/.])(testing|test-?utils?|test-?helpers?|__mocks__|mocks?|__fixtures__|fixtures?)(\/|\.[cm]?[jt]sx?$)/;
 
 /**
+ * The lines of each test case in some test files, for placing a `testing.testcasesketch` against the lines a range
+ * changed (#2607). A sketch is sourced to its test file with the test's title path as its symbol, and the code graph
+ * holds no node by that name, so the reader that makes the cards (cases only, no edges: nothing is parsed twice)
+ * gives the symbol, in the shape the graph's own symbols have. A file with no test the reader finds maps to nothing,
+ * so a sketch it can't find stays unplaced.
+ */
+export async function testCaseLinesIn(graph: CardGraph, files: readonly string[], sourceRoot: string): Promise<Map<string, SymbolLines[]>> {
+  const out = new Map<string, SymbolLines[]>();
+  const read = await collectJsTestCases(graph, (qn) => qn, { sourceRoot, files: new Set(files), edgeTypes: new Set() });
+  for (const { qualifiedName, card } of read.symbols) {
+    const file = card.file_path;
+    if (card.label !== TEST_CASE_LABEL || !file) continue;
+    (out.get(file) ?? out.set(file, []).get(file)!).push({ qualifiedName, name: card.name, start: card.start_line, end: card.end_line });
+  }
+  return out;
+}
+
+/**
  * Read every JS/TS test file in scope: a card per suite and case, and the CALLS and HTTP_CALLS
  * edges from each case into production code.
  */
@@ -367,6 +386,8 @@ export async function collectJsTestCases(
         rows.push({ type: "HTTP_CALLS", callerQn: aq, callerLabel: str(al) ?? "", callerFile: af, calleeQn: bq, calleeLabel: str(bl) ?? "", calleeName: str(bn) ?? bq, calleeFile: str(bf) ?? "", callee: str(url), line: num(line), strategy: null });
       }
     }
+    // The imports only gate the edges: a read with no edge types (testCaseLinesIn) asks the graph for none of them.
+    if (options.edgeTypes.size === 0) continue;
     for (const [af, bf] of await graph.rows(`MATCH (a)-[r:IMPORTS]->(b) WHERE a.file_path IN ${list} RETURN a.file_path, b.file_path`)) {
       if (typeof af !== "string" || typeof bf !== "string" || !bf) continue;
       (imports.get(af) ?? imports.set(af, new Set()).get(af)!).add(bf);

@@ -8,7 +8,8 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join, resolve } from "path";
 import { loadTypeScript, parseJsTestCalls } from "@/analyzers/cards/js-tests";
-import { TEST_CASE_RULE, TEST_SUITE_RULE, collectJsTestCases, isJsTestFile, quotesUrl } from "@/analyzers/cards/test-cases";
+import { TEST_CASE_RULE, TEST_SUITE_RULE, collectJsTestCases, isJsTestFile, quotesUrl, testCaseLinesIn } from "@/analyzers/cards/test-cases";
+import { CbmAnalyzer } from "@/analyzers/cbm-analyzer";
 import { classifyTier0 } from "@/analyzers/cards/classify";
 import { collectExtraction, extractionConfigFrom, type ExtractionGraph } from "@/analyzers/cards/extract";
 import type { CardGraph } from "@/analyzers/cards/types";
@@ -439,6 +440,63 @@ describe("collectJsTestCases", () => {
     const callsOnly = await collectJsTestCases(graph, (qn) => qn, { sourceRoot: fixtureRoot(), edgeTypes: new Set(["CALLS"]) });
     expect(callsOnly.edges.every((e) => e.type === "CALLS")).toBe(true);
     expect(queries.some((q) => q.includes("HTTP_CALLS"))).toBe(false);
+  });
+});
+
+describe("testCaseLinesIn (#2607)", () => {
+  it("gives each case's lines under its title path, cases only, for the test files asked for", async () => {
+    const { graph } = fixtureGraph();
+    const lines = await testCaseLinesIn(graph, [TEST_FILE, "src/core/loader.ts"], fixtureRoot());
+    expect([...lines.keys()]).toEqual([TEST_FILE]);
+    const cases = lines.get(TEST_FILE)!;
+    expect(cases).toHaveLength(9);
+    expect(cases[0]).toEqual({ qualifiedName: `${MODULE}::ModelLoader > loads every layer`, name: "ModelLoader > loads every layer", start: 25, end: 28 });
+    // A describe block is no sketch: its title is not among them.
+    expect(cases.map((c) => c.name)).not.toContain("ModelLoader");
+    expect(cases.map((c) => c.name)).toContain("Playwright suite > logs in");
+  });
+
+  it("names a repeated title as the sketch's symbol does, and reads nothing for a file not asked for", async () => {
+    const { graph } = fixtureGraph();
+    const root = fixtureRoot();
+    writeFileSync(join(root, TEST_FILE), 'it("works", () => {});\nit("works", () => {});\n');
+    const lines = await testCaseLinesIn(graph, [TEST_FILE], root);
+    expect(lines.get(TEST_FILE)!.map((c) => [c.name, c.start, c.end])).toEqual([["works", 1, 1], ["works #2", 2, 2]]);
+    expect((await testCaseLinesIn(graph, ["src/other.test.ts"], root)).size).toBe(0);
+  });
+
+  it("asks the graph for no edges and no imports: only what the test cases' lines need", async () => {
+    const { graph, queries } = fixtureGraph();
+    await testCaseLinesIn(graph, [TEST_FILE], fixtureRoot());
+    expect(queries.filter((q) => /CALLS|IMPORTS/.test(q))).toEqual([]);
+  });
+
+  it("CbmAnalyzer.symbolLines keeps the graph's own lines when the test reader fails, and says so", async () => {
+    const failing: CardGraph = {
+      project: P,
+      async search() {
+        return [];
+      },
+      async rows(cypher) {
+        if (cypher.includes("(m:Module)")) throw new Error("module query timed out");
+        return [[`${P}.src.core.loader.load`, "src/core/loader.ts", "load", 3, 9]];
+      },
+      async snippet() {
+        return null;
+      },
+    };
+    const analyzer = Object.create(CbmAnalyzer.prototype) as CbmAnalyzer;
+    (analyzer as any).withCodeGraph = async (_root: string, read: (g: CardGraph) => Promise<unknown>) => read(failing);
+    const warned: string[] = [];
+    const original = console.warn;
+    console.warn = (...args: unknown[]) => void warned.push(args.join(" "));
+    try {
+      const lines = await analyzer.symbolLines("/repo", ["src/core/loader.ts"]);
+      expect(lines.get("src/core/loader.ts")).toEqual([{ qualifiedName: `${P}.src.core.loader.load`, name: "load", start: 3, end: 9 }]);
+    } finally {
+      console.warn = original;
+    }
+    expect(warned.join("\n")).toContain("module query timed out");
   });
 });
 

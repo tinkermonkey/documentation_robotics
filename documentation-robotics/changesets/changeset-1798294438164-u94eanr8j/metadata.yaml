@@ -1,0 +1,17 @@
+id: changeset-1798294438164-u94eanr8j
+name: 2607-sketch-lines-in-changed-lines
+description: |-
+  Place a `testing.testcasesketch` in `changeset_verify`'s `onChangedFiles` by the lines of its test case, so a sketch whose test the range left alone reads `unchanged` and one whose test it touched reads `changed` (#2607, follow-up to #2605/#2606).
+
+  **In scope:** `application.applicationfunction.cbm-analyzer-symbol-lines` (the analyzer's `symbolLines` also returns each test case's lines, read by the existing test-case reader; if that reader fails the graph's own lines stay and a warning says the sketches read unplaced), a new `application.applicationfunction.test-case-lines-in` beside the reader in `cli/src/analyzers/cards/test-cases.ts`, and `application.applicationfunction.symbols-named` taking a whole-title match first. A sketch the reader can't find stays `unplaced` (never dropped, never drift).
+
+  **Done when:** a sketch in a changed test file reads changed/unchanged by its test's lines, unit tests prove it, and the contract and size tests stay green.
+
+  **Review (by the building session and an independent reviewer, no human reviewer):** the plan reuses `collectJsTestCases` (no second parse), adds one function and its tests, and reaches `cbm-analyzer` only through `symbolLines`. `changeset_impact` from the new function reaches the reader, `CardGraph` and the analyzer: nothing else depends on it. The review fixed three things in the code: a failing test reader no longer loses the graph's lines, the reader skips its imports query when asked for no edges, and a helper and a test of one name are kept together (a change to either is never hidden). Verified against the as-built record `2607-as-built-final`: all matched, none missing, none unplanned. The one indirect link (`place-changed-file-leads` to `symbols-named` through `readLocation`) was read in the code and is the real dependency.
+created: 2026-12-26T14:13:58.230Z
+modified: 2026-12-26T14:52:48.028Z
+status: committed
+baseSnapshot: v2:sha256:9facee535ba90b840119c1e4514ce731aa31ffcce95f05356a88ebac4cc5a3ea
+origin:
+  kind: plan
+purpose: plan
