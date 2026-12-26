@@ -982,6 +982,28 @@ describe("changeset_verify fix wave 3 (FINDINGS-ROUND2.md)", () => {
       expect(report.notes.join(" ")).toContain("2 changed, 1 unplaced, 1 unchanged");
     });
 
+    it("#2613: an added document reads new and an edited one changed, though git places no lines for either, and the text report lists both", async () => {
+      const { model, planned, asBuilt } = await rangeOverEdit();
+      const git = (...args: string[]) => Bun.spawnSync(["git", ...args], { cwd: rootPath, stdout: "pipe", stderr: "pipe" });
+      await mkdir(join(rootPath, "docs"), { recursive: true });
+      await writeFile(join(rootPath, "docs/new.md"), "# New\n");
+      await writeFile(join(rootPath, "README.md"), "# Base\n");
+      git("add", "README.md");
+      git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "readme");
+      // Added in the index, so git lists it as an add; its extension is outside the lines git is asked for.
+      git("add", "docs/new.md");
+      await writeFile(join(rootPath, "README.md"), "# Edited\n");
+      const report = await verifyChangesetInModel(model, { planned, against: { changeset: asBuilt }, symbolLines: async () => symbols });
+      expect(report.unreferencedChangedFiles).toEqual([
+        { file: "docs/new.md", reading: "new" },
+        { file: "README.md", reading: "changed" },
+      ]);
+      const text = formatVerifyReport(report);
+      expect(text).toContain("docs/new.md [new]");
+      expect(text).toContain("README.md [changed]");
+      expect(text).toContain("[changed] src/utils/layout.ts");
+    });
+
     it("leaves every lead with a symbol unplaced, and says why, when the graph's lines can't be read", async () => {
       const { model, planned, asBuilt } = await rangeOverEdit();
       const report = await verifyChangesetInModel(model, {

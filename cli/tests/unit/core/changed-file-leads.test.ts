@@ -69,20 +69,32 @@ describe("placeUnreferencedFiles (#2613)", () => {
       ["src/fresh.ts", "all"],
       ["CHANGELOG.md", [[5, 5, true]]],
     ]);
-    expect(placeUnreferencedFiles(["docs/a.md", "src/fresh.ts", "CHANGELOG.md", "logo.png"], hunks)).toEqual([
+    // git says logo.png existed at the base, so it changed, though it has no lines (a binary)
+    const added = (file: string) => file !== "logo.png" && file !== "docs/a.md" && file !== "CHANGELOG.md" ? undefined : false;
+    expect(placeUnreferencedFiles(["docs/a.md", "src/fresh.ts", "CHANGELOG.md", "logo.png"], hunks, added)).toEqual([
       { file: "src/fresh.ts", reading: "new" },
       { file: "CHANGELOG.md", reading: "changed", lines: 0 },
       { file: "docs/a.md", reading: "changed", lines: 4 },
-      // git gave no lines for it (binary): changed, with no count to give
       { file: "logo.png", reading: "changed" },
     ]);
   });
 
-  it("reads every file as changed, with no count, when git gave no lines", () => {
-    expect(placeUnreferencedFiles(["b.ts", "a.ts"], undefined)).toEqual([
-      { file: "a.ts", reading: "changed" },
-      { file: "b.ts", reading: "changed" },
+  it("reads a new document or data file as new though git places no lines for it, and an existing one as changed without a count", () => {
+    const addedInRange = (file: string) => file === "docs/new.md" || file === "config/new.json";
+    expect(placeUnreferencedFiles(["docs/old.md", "docs/new.md", "config/new.json"], new Map(), addedInRange)).toEqual([
+      { file: "config/new.json", reading: "new" },
+      { file: "docs/new.md", reading: "new" },
+      { file: "docs/old.md", reading: "changed" },
     ]);
+  });
+
+  it("reads a file git can say nothing about as unplaced, never as changed by default", () => {
+    expect(placeUnreferencedFiles(["b.ts", "a.ts"], undefined)).toEqual([
+      { file: "a.ts", reading: "unplaced" },
+      { file: "b.ts", reading: "unplaced" },
+    ]);
+    // Git's lines still say a file existed at the base even when its base can't be read
+    expect(placeUnreferencedFiles(["c.ts"], new Map<string, LineRanges>([["c.ts", [[2, 3]]]]), () => undefined)).toEqual([{ file: "c.ts", reading: "changed", lines: 2 }]);
   });
 });
 

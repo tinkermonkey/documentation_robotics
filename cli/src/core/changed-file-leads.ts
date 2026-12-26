@@ -90,30 +90,46 @@ function readLocation(
 }
 
 /** How a changed file no element references stands in the range (#2613). */
-export type UnreferencedReading = "new" | "changed";
+export type UnreferencedReading = "new" | "changed" | "unplaced";
 
 /** A file the range changed that no model element's source reference names. */
 export interface UnreferencedFileLead {
   file: string;
-  /** `new`: added whole in the range, so nothing in the model can describe it yet. `changed`: an existing file the range edited. */
+  /**
+   * `new`: added whole in the range, so nothing in the model can describe it yet. `changed`: an existing file the range edited.
+   * `unplaced`: git could not say whether the file existed at the range's base, so the tool can't tell new from changed.
+   */
   reading: UnreferencedReading;
-  /** For `changed`: how many lines of the new side the range touched (0 when it only deleted), absent when git gave no lines (a binary file). */
+  /**
+   * For `changed`: how many lines of the new side the range touched (0 when it only deleted). Counted only where git placed lines,
+   * which it does for source files: absent for a document, a data file or a binary, whose edits git reports as changed without lines.
+   */
   lines?: number;
 }
 
 /**
  * Reads each changed file no element references (#2613), as `placeChangedFileLeads` reads an element: by what git says
  * changed. New files come first, so a new source file is not buried among the docs and changelogs an alphabetical list
- * puts ahead of it; then by path. Evidence only: nothing is dropped, and whether the model should describe a file is the
- * agent's call.
+ * puts ahead of it; then by path. Whether a file is new comes from git's record of the range's base (`addedInRange`), so a
+ * new document or data file reads new too, though git places no lines for it; the lines (`hunks`) only count what changed.
+ * A file git can't say anything about reads `unplaced`, never changed by default. Evidence only: nothing is dropped, and
+ * whether the model should describe a file is the agent's call.
  */
-export function placeUnreferencedFiles(files: Iterable<string>, hunks: ReadonlyMap<string, LineRanges> | undefined): UnreferencedFileLead[] {
+export function placeUnreferencedFiles(
+  files: Iterable<string>,
+  hunks: ReadonlyMap<string, LineRanges> | undefined,
+  addedInRange?: (file: string) => boolean | undefined
+): UnreferencedFileLead[] {
   const leads: UnreferencedFileLead[] = [];
   for (const file of files) {
     const ranges = hunks?.get(file);
-    if (ranges === "all") leads.push({ file, reading: "new" });
-    else leads.push({ file, reading: "changed", ...(ranges ? { lines: ranges.reduce((n, [a, b, deletion]) => n + (deletion ? 0 : b - a + 1), 0) } : {}) });
+    const added = ranges === "all" ? true : addedInRange?.(file);
+    if (added) leads.push({ file, reading: "new" });
+    else if (added === false || ranges) {
+      const lines = ranges && ranges !== "all" ? ranges.reduce((n, [a, b, deletion]) => n + (deletion ? 0 : b - a + 1), 0) : undefined;
+      leads.push({ file, reading: "changed", ...(lines === undefined ? {} : { lines }) });
+    } else leads.push({ file, reading: "unplaced" });
   }
-  const rank = (l: UnreferencedFileLead) => (l.reading === "new" ? 0 : 1);
+  const rank = (l: UnreferencedFileLead) => (l.reading === "new" ? 0 : l.reading === "unplaced" ? 1 : 2);
   return leads.sort((a, b) => rank(a) - rank(b) || a.file.localeCompare(b.file));
 }

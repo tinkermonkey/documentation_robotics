@@ -13,6 +13,8 @@ import {
   confidenceOf,
   movedCandidateText,
   TESTS_LINKS_TO_CHECK_NOTE,
+  ON_CHANGED_FILES_NOTE,
+  UNREFERENCED_CHANGED_FILES_NOTE,
   verifyChangesetInModel,
   type VerifyReport,
 } from "../core/changeset-verify.js";
@@ -319,6 +321,20 @@ export function formatVerifyReport(report: VerifyReport): string {
     "Matched relationships",
     report.relationships.matched.map((m) => `${ansis.green("✓")} ${rel(m.built)} (${m.op})${probable(m)}`)
   );
+
+  const toRead = (report.onChangedFiles ?? []).filter((l) => l.reading !== "unchanged");
+  section(
+    "Elements sourced to changed files, to read (changed, then unplaced)",
+    toRead.map((l) => `${ansis.yellow("?")} ${l.id} [${l.reading}] ${l.files.join(", ")}${l.symbols?.length ? ` (${l.symbols.join(", ")})` : ""}`)
+  );
+  if (toRead.length > 0) lines.push("", ansis.dim(ON_CHANGED_FILES_NOTE));
+  section(
+    "Changed files no element references (new, then unplaced, then changed)",
+    (report.unreferencedChangedFiles ?? []).map(
+      (l) => `${ansis.yellow("?")} ${l.file} [${l.reading}${l.lines !== undefined ? `, ${l.lines} line(s)` : ""}]`
+    )
+  );
+  if (report.unreferencedChangedFiles?.length) lines.push("", ansis.dim(UNREFERENCED_CHANGED_FILES_NOTE));
 
   if (report.descriptionOnly) {
     const d = report.descriptionOnly;

@@ -47,6 +47,7 @@ import { recordBehind, recordBehindText, type RecordBehind, type RecordRead } fr
 import { decisionKey } from "../analyzers/extraction-plan.js";
 import {
   readBuildFiles,
+  type BuildFiles,
   registeredByName,
   declaredSymbol,
   sourceCandidates,
@@ -1103,6 +1104,8 @@ export interface UnreferencedChangedFilesHeader {
   total: number;
   new: number;
   changed: number;
+  /** Files git could not say new or changed for; they are yours to read, listed after the new ones. */
+  unplaced: number;
   first: UnreferencedFileLead[];
   /** The call that lists them all, when more are not shown. */
   next?: string;
@@ -1152,7 +1155,8 @@ export const ON_CHANGED_FILES_NOTE =
 /** What reading unreferencedChangedFiles means (#2389). */
 export const UNREFERENCED_CHANGED_FILES_NOTE =
   "Files the as-built range changed that no element's source reference names: leads to read, never drift and never missing. Decide for each whether the model should describe it. " +
-  "reading says how each stands in the range: new (added whole, so nothing in the model can describe it yet, listed first) or changed (an existing file the range edited; lines counts the new-side lines it touched, 0 when it only deleted).";
+  "reading says how each stands in the range: new (added whole, so nothing in the model can describe it yet, listed first), unplaced (git could not say whether it existed at the base: new or changed is yours to check) " +
+  "or changed (an existing file the range edited; lines counts the new-side lines it touched, 0 when it only deleted, and is given for source files only: git places no lines for a document or a data file).";
 
 /** What checking a planned link with a call path between its ends means (#1464). */
 export const CALL_PATHS_TO_CHECK_NOTE =
@@ -1368,11 +1372,12 @@ function onChangedFilesHeader(leads: ChangedFileLead[], callArgs: Record<string,
 }
 
 function unreferencedFilesHeader(leads: UnreferencedFileLead[], callArgs: Record<string, unknown> | undefined): UnreferencedChangedFilesHeader {
-  const added = leads.filter((l) => l.reading === "new").length;
+  const count = (reading: UnreferencedFileLead["reading"]) => leads.filter((l) => l.reading === reading).length;
   return {
     total: leads.length,
-    new: added,
-    changed: leads.length - added,
+    new: count("new"),
+    changed: count("changed"),
+    unplaced: count("unplaced"),
     first: leads.slice(0, UNREFERENCED_FILES_SHOWN),
     ...(leads.length > UNREFERENCED_FILES_SHOWN ? { next: sectionCall("unreferencedChangedFiles", callArgs) } : {}),
   };
@@ -3209,6 +3214,8 @@ export async function verifyChangesetInModel(
   let changedBuildFiles = new Set<string>();
   /** The lines git says each of them changed, when it gave them (#2605). */
   let changedBuildHunks: Map<string, LineRanges> | undefined;
+  /** Whether git says the range added a file whole (#2613). */
+  let addedInRange: BuildFiles["addedInRange"];
   /** Why the build's files were not all searched, when they were not. */
   let unsearched: string | undefined;
   /** Planned elements reported unverifiable only because a file's text may register them by name. */
@@ -3226,6 +3233,7 @@ export async function verifyChangesetInModel(
     buildFiles = read.files;
     changedBuildFiles = read.changed;
     changedBuildHunks = read.hunks;
+    addedInRange = read.addedInRange;
     if (read.note) {
       notes.push(read.note);
       unsearched = read.note;
@@ -3440,7 +3448,8 @@ export async function verifyChangesetInModel(
     const referenced = new Set([...plan.elements, ...built.elements].flatMap((e) => sourceFiles(e)));
     const unreferenced = placeUnreferencedFiles(
       [...changedBuildFiles].filter((f) => !referenced.has(f) && !f.startsWith("documentation-robotics/")),
-      changedBuildHunks
+      changedBuildHunks,
+      addedInRange
     );
     if (unreferenced.length > 0) {
       report.unreferencedChangedFiles = unreferenced;
