@@ -6113,7 +6113,7 @@ describe("codebase_extract: a read with no changeset names the other records (#2
     expect(full.cards.note).toContain("tier0");
   }, SLOW);
 
-  it("contentChanges counts the folders it lists, says how many files they hold, and the message says both (#2226)", async () => {
+  it("contentChanges.total and the message count the same thing, folders, and say so; the files in them are counted beside (#2226, #2618)", async () => {
     await indexed();
     const h = harness();
     const files: Record<string, string> = {
@@ -6125,11 +6125,17 @@ describe("codebase_extract: a read with no changeset names the other records (#2
     h.changes.value = { base: "abc123", changed: new Set(Object.keys(files)), deleted: new Map() };
     const run = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", detail: "compact", rootPath }));
     expect(run.contentChanges.total).toBe(run.contentChanges.items.length);
-    expect(run.contentChanges.files).toBe(3);
     expect(run.contentChanges.total).toBe(2);
-    expect(run.message).toContain("3 file(s)");
-    expect(run.message).toContain("2 folder(s)");
-    expect(run.message).toContain("contentChanges counts those 2 folder(s) (its files counts the 3 file(s))");
+    expect(run.contentChanges.unit).toBe("folders");
+    expect(run.contentChanges.files).toBe(3);
+    // The message leads with the same count as the total, then the files.
+    expect(run.message).toContain("in 2 folder(s) (3 file(s) in all)");
+    expect(run.message).toContain("contentChanges.total counts those 2 folder(s) (unit: \"folders\"), its files counts the 3 file(s)");
+    // The list read says the same: its total is folders, files beside it.
+    const listed = ok(await createCodebaseExtractHandler(h.deps)({ list: "contentChanges", rootPath }));
+    expect(listed.total).toBe(2);
+    expect(listed.unit).toBe("folders");
+    expect(listed.files).toBe(3);
   }, SLOW);
 });
 

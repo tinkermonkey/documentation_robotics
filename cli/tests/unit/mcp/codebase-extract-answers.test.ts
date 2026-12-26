@@ -300,7 +300,7 @@ describe("the cards the agent was shown outlive a commit that leaves their files
     git(rootPath, "add", "a.ts", "b.ts");
     git(rootPath, "commit", "-qm", "one");
     const first = git(rootPath, "rev-parse", "HEAD");
-    await writeShown(rootPath, "run", first, [{ cardId: "card-a", file: "a.ts" }, { cardId: "card-b", file: "b.ts" }], false, rootPath);
+    await writeShown(rootPath, "run", first, [{ cardId: "card-a", file: "a.ts" }, { cardId: "card-b", file: "b.ts" }], rootPath);
     expect([...(await readShown(rootPath, "run", first, rootPath))].sort()).toEqual(["card-a", "card-b"]);
 
     await writeFile(join(rootPath, "b.ts"), "export const b = 2;\n");
@@ -323,7 +323,7 @@ describe("the cards the agent was shown outlive a commit that leaves their files
     git(rootPath, "add", ".");
     git(rootPath, "commit", "-qm", "one");
     const first = git(rootPath, "rev-parse", "HEAD");
-    await writeShown(rootPath, "run", first, [{ cardId: "card-a", file: "src/a.ts" }, { cardId: "card-b", file: "src/b.ts" }], false, sub);
+    await writeShown(rootPath, "run", first, [{ cardId: "card-a", file: "src/a.ts" }, { cardId: "card-b", file: "src/b.ts" }], sub);
     await writeFile(join(sub, "src", "a.ts"), "export const a = 2;\n");
     git(rootPath, "commit", "-qam", "two");
     const second = git(rootPath, "rev-parse", "HEAD");
@@ -331,9 +331,36 @@ describe("the cards the agent was shown outlive a commit that leaves their files
     expect([...(await readShown(rootPath, "run", second, sub))]).toEqual(["card-b"]);
   });
 
+  it("a write that lists no card keeps the run's record, a commit since drops only the cards of changed files, and another run starts its own (#2617)", async () => {
+    git(rootPath, "init", "-q");
+    git(rootPath, "config", "user.email", "t@example.test");
+    git(rootPath, "config", "user.name", "t");
+    await writeFile(join(rootPath, "a.ts"), "export const a = 1;\n");
+    await writeFile(join(rootPath, "b.ts"), "export const b = 1;\n");
+    git(rootPath, "add", "a.ts", "b.ts");
+    git(rootPath, "commit", "-qm", "one");
+    const first = git(rootPath, "rev-parse", "HEAD");
+    await writeShown(rootPath, "run", first, [{ cardId: "card-a", file: "a.ts" }, { cardId: "card-b", file: "b.ts" }], rootPath);
+    // A grouped re-run at the same head lists nothing: what was shown stays shown.
+    await writeShown(rootPath, "run", first, [], rootPath);
+    expect([...(await readShown(rootPath, "run", first, rootPath))].sort()).toEqual(["card-a", "card-b"]);
+    // A re-run after a commit that changed b.ts lists nothing: card-a is still shown at the new head, card-b is not.
+    await writeFile(join(rootPath, "b.ts"), "export const b = 2;\n");
+    git(rootPath, "commit", "-qam", "two");
+    const second = git(rootPath, "rev-parse", "HEAD");
+    await writeShown(rootPath, "run", second, [], rootPath);
+    expect([...(await readShown(rootPath, "run", second, rootPath))]).toEqual(["card-a"]);
+    // A re-run that lists a card adds it; a run of another name starts a record of its own.
+    await writeShown(rootPath, "run", second, [{ cardId: "card-c", file: "b.ts" }], rootPath);
+    expect([...(await readShown(rootPath, "run", second, rootPath))].sort()).toEqual(["card-a", "card-c"]);
+    await writeShown(rootPath, "other", second, [{ cardId: "card-z", file: "a.ts" }], rootPath);
+    expect([...(await readShown(rootPath, "other", second, rootPath))]).toEqual(["card-z"]);
+    expect((await readShown(rootPath, "run", second, rootPath)).size).toBe(0);
+  });
+
   it("concurrent writes add to one record without losing each other's cards", async () => {
-    await writeShown(rootPath, "run", "head", [], false);
-    await Promise.all(Array.from({ length: 12 }, (_, i) => writeShown(rootPath, "run", "head", [{ cardId: `c${i}`, file: `f${i}.ts` }], true)));
+    await writeShown(rootPath, "run", "head", []);
+    await Promise.all(Array.from({ length: 12 }, (_, i) => writeShown(rootPath, "run", "head", [{ cardId: `c${i}`, file: `f${i}.ts` }])));
     expect((await readShown(rootPath, "run", "head")).size).toBe(12);
   });
 });

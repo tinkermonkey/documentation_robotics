@@ -906,6 +906,47 @@ describe("a bulk decide is held only for cards no answer of the run listed, and 
   );
 });
 
+describe("a re-run keeps the record of the cards the caller was shown (#2617)", () => {
+  it(
+    "shown cards, a grouped re-run, then a bulk decide: not held for the cards the caller saw",
+    async () => {
+      const { h } = await busy(0);
+      const handler = createCodebaseExtractHandler(h.deps);
+      ok(await handler({ since: "main", rootPath, changeset: "extract-busy", intent: "busy range" }));
+      // Read every card, one page at a time: all are in view.
+      ok(await handler({ since: "main", rootPath, changeset: "extract-busy", view: {}, pageSize: 40 }));
+      ok(await handler({ since: "main", rootPath, changeset: "extract-busy", view: {}, pageSize: 40, page: 2 }));
+      // A re-run of the grouped run lists no card (it is grouped): it must not forget what was read.
+      const rerun = ok(await handler({ since: "main", rootPath, changeset: "extract-busy" }));
+      expect(rerun.undecided.items ?? []).toHaveLength(0);
+      const sweep = [{ where: { files: "src/scripts/" }, as: "none", reason: "scripts" }];
+      const applied = ok(await handler({ since: "main", rootPath, changeset: "extract-busy", decide: sweep, verbose: true }));
+      expect(applied.held).toBeUndefined();
+      expect(applied.decide.results[0]).toMatchObject({ status: "applied" });
+    },
+    SLOW
+  );
+
+  it(
+    "a re-run that lists some cards adds them to the ones an earlier answer listed, and a hold still names the cards nobody listed",
+    async () => {
+      const { h } = await busy(0);
+      const handler = createCodebaseExtractHandler(h.deps);
+      ok(await handler({ since: "main", rootPath, changeset: "extract-busy", intent: "busy range" }));
+      ok(await handler({ since: "main", rootPath, changeset: "extract-busy", view: {}, pageSize: 40 }));
+      // A grouped re-run, then a narrower page-1 read of other cards: page 1 stays in view beside it.
+      ok(await handler({ since: "main", rootPath, changeset: "extract-busy" }));
+      ok(await handler({ since: "main", rootPath, changeset: "extract-busy", view: {}, pageSize: 40 }));
+      const sweep = [{ where: { files: "src/scripts/" }, as: "none", reason: "scripts" }];
+      const held = ok(await handler({ since: "main", rootPath, changeset: "extract-busy", decide: sweep }));
+      // Page 2 was never read, so the sweep is still held, for those cards only.
+      expect(held.decide.attention[0]).toMatchObject({ status: "held", hold: "beyond-view" });
+      expect(held.decide.attention[0].inView).toBeGreaterThan(0);
+    },
+    SLOW
+  );
+});
+
 describe("sharedCardFields moves a value to the page only when every card that names it has it (#2542)", () => {
   const sf = [{ id: "application.applicationfunction.e", type: "application.applicationfunction", symbols: ["e"] }];
   it("a card in the file with no sameFile keeps the file's list off the page", () => {
