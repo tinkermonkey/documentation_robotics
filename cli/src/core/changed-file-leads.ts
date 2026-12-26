@@ -88,3 +88,32 @@ function readLocation(
     ? { reading: "changed", symbols: [location.symbol] }
     : { reading: "unchanged", symbols: [] };
 }
+
+/** How a changed file no element references stands in the range (#2613). */
+export type UnreferencedReading = "new" | "changed";
+
+/** A file the range changed that no model element's source reference names. */
+export interface UnreferencedFileLead {
+  file: string;
+  /** `new`: added whole in the range, so nothing in the model can describe it yet. `changed`: an existing file the range edited. */
+  reading: UnreferencedReading;
+  /** For `changed`: how many lines of the new side the range touched (0 when it only deleted), absent when git gave no lines (a binary file). */
+  lines?: number;
+}
+
+/**
+ * Reads each changed file no element references (#2613), as `placeChangedFileLeads` reads an element: by what git says
+ * changed. New files come first, so a new source file is not buried among the docs and changelogs an alphabetical list
+ * puts ahead of it; then by path. Evidence only: nothing is dropped, and whether the model should describe a file is the
+ * agent's call.
+ */
+export function placeUnreferencedFiles(files: Iterable<string>, hunks: ReadonlyMap<string, LineRanges> | undefined): UnreferencedFileLead[] {
+  const leads: UnreferencedFileLead[] = [];
+  for (const file of files) {
+    const ranges = hunks?.get(file);
+    if (ranges === "all") leads.push({ file, reading: "new" });
+    else leads.push({ file, reading: "changed", ...(ranges ? { lines: ranges.reduce((n, [a, b, deletion]) => n + (deletion ? 0 : b - a + 1), 0) } : {}) });
+  }
+  const rank = (l: UnreferencedFileLead) => (l.reading === "new" ? 0 : 1);
+  return leads.sort((a, b) => rank(a) - rank(b) || a.file.localeCompare(b.file));
+}

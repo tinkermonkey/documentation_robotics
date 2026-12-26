@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { placeChangedFileLeads } from "../../../src/core/changed-file-leads.js";
+import { placeChangedFileLeads, placeUnreferencedFiles } from "../../../src/core/changed-file-leads.js";
 import { symbolsNamed, type SymbolLines } from "../../../src/analyzers/call-path.js";
 import type { LineRanges } from "../../../src/analyzers/code-changes.js";
 
@@ -59,6 +59,30 @@ describe("placeChangedFileLeads (#2605)", () => {
   it("counts a deletion after a symbol's last line as the container's change, not the symbol's", () => {
     const after = new Map<string, LineRanges>([["a.ts", [[10, 10, true]]]]);
     expect(placeChangedFileLeads([{ id: "x.big", locations: [{ file: "a.ts", symbol: "big" }] }], changed, after, lines)[0].reading).toBe("unchanged");
+  });
+});
+
+describe("placeUnreferencedFiles (#2613)", () => {
+  it("reads a file added whole as new, an edited one as changed with its lines, and lists new first, then by path", () => {
+    const hunks = new Map<string, LineRanges>([
+      ["docs/a.md", [[1, 3], [10, 10]]],
+      ["src/fresh.ts", "all"],
+      ["CHANGELOG.md", [[5, 5, true]]],
+    ]);
+    expect(placeUnreferencedFiles(["docs/a.md", "src/fresh.ts", "CHANGELOG.md", "logo.png"], hunks)).toEqual([
+      { file: "src/fresh.ts", reading: "new" },
+      { file: "CHANGELOG.md", reading: "changed", lines: 0 },
+      { file: "docs/a.md", reading: "changed", lines: 4 },
+      // git gave no lines for it (binary): changed, with no count to give
+      { file: "logo.png", reading: "changed" },
+    ]);
+  });
+
+  it("reads every file as changed, with no count, when git gave no lines", () => {
+    expect(placeUnreferencedFiles(["b.ts", "a.ts"], undefined)).toEqual([
+      { file: "a.ts", reading: "changed" },
+      { file: "b.ts", reading: "changed" },
+    ]);
   });
 });
 

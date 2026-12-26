@@ -60,7 +60,7 @@ import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { loadDependencyChain } from "./changeset-dependencies.js";
 import { PagedLists, type MultiListPage } from "./list-page.js";
 import { nextPageCall } from "./paging.js";
-import { placeChangedFileLeads, type ChangedFileLead } from "./changed-file-leads.js";
+import { placeChangedFileLeads, placeUnreferencedFiles, type ChangedFileLead, type UnreferencedFileLead } from "./changed-file-leads.js";
 import { elementLocations } from "./code-matcher.js";
 import type { LineRanges } from "../analyzers/code-changes.js";
 import type { SymbolLines } from "../analyzers/call-path.js";
@@ -847,9 +847,9 @@ export interface VerifyReport {
   /**
    * Files the build's range changed that no model element (the plan's, the as-built record's or the base's) names in a
    * source reference (#2389): leads to check, since the model may have something to say about them or nothing to.
-   * Never drift and never counted missing.
+   * Never drift and never counted missing. Each is read as new or changed, new first (#2613).
    */
-  unreferencedChangedFiles?: string[];
+  unreferencedChangedFiles?: UnreferencedFileLead[];
   /** For a plan that changes only descriptions: what could be checked (#1383). */
   descriptionOnly?: DescriptionOnlyCheck;
   /**
@@ -1095,6 +1095,19 @@ export interface OnChangedFilesHeader {
 /** Leads shown in the header; the section lists them all. */
 export const ON_CHANGED_FILES_SHOWN = 10;
 
+/** Unreferenced files shown in the header; the section lists them all. */
+export const UNREFERENCED_FILES_SHOWN = 20;
+
+/** The header's view of unreferencedChangedFiles (#2613): the counts per reading and the first files, new ones first. */
+export interface UnreferencedChangedFilesHeader {
+  total: number;
+  new: number;
+  changed: number;
+  first: UnreferencedFileLead[];
+  /** The call that lists them all, when more are not shown. */
+  next?: string;
+}
+
 /** The header every compact form starts with: what was compared, the counts and how far the evidence goes. */
 export interface VerifyHeader {
   plannedChangeset?: { id: string; name: string };
@@ -1109,7 +1122,7 @@ export interface VerifyHeader {
   /** Elements sourced to files the range changed that the plan and the as-built record leave alone (#2175). */
   onChangedFiles?: OnChangedFilesHeader;
   /** Files the range changed that no element references (#2389): leads to check, not drift. */
-  unreferencedChangedFiles?: { total: number; first: string[]; /** The call that lists them all, when more are not shown. */ next?: string };
+  unreferencedChangedFiles?: UnreferencedChangedFilesHeader;
   /** Plan changes only descriptions: what was checked (the per-element detail is in detail: "full"). */
   descriptionOnly?: Omit<DescriptionOnlyCheck, "elements" | "withoutSourceReference"> & { withoutSourceReference: number };
   /** With ids or layers: the summary above is over this subset; wholePlan has the whole plan's. */
@@ -1138,7 +1151,8 @@ export const ON_CHANGED_FILES_NOTE =
 
 /** What reading unreferencedChangedFiles means (#2389). */
 export const UNREFERENCED_CHANGED_FILES_NOTE =
-  "Files the as-built range changed that no element's source reference names: leads to read, never drift and never missing. Decide for each whether the model should describe it.";
+  "Files the as-built range changed that no element's source reference names: leads to read, never drift and never missing. Decide for each whether the model should describe it. " +
+  "reading says how each stands in the range: new (added whole, so nothing in the model can describe it yet, listed first) or changed (an existing file the range edited; lines counts the new-side lines it touched, 0 when it only deleted).";
 
 /** What checking a planned link with a call path between its ends means (#1464). */
 export const CALL_PATHS_TO_CHECK_NOTE =
@@ -1230,7 +1244,7 @@ export interface VerifySectionsReport extends VerifyHeader {
   /** Every model element sourced to a changed file, changed ones first (see VerifyReport.onChangedFiles), a page of them. */
   changedFileLeads?: { note: string; leads: ChangedFileLead[] };
   /** Every file the range changed that no element references, a page of them (the header counts them). */
-  unreferencedFiles?: { note: string; files: string[] };
+  unreferencedFiles?: { note: string; files: UnreferencedFileLead[] };
   notes?: string[];
   /** The page this result holds of its lists (`unplanned.elements`, ...): see CompactVerifyReport.page. */
   page: MultiListPage;
@@ -1353,6 +1367,17 @@ function onChangedFilesHeader(leads: ChangedFileLead[], callArgs: Record<string,
   };
 }
 
+function unreferencedFilesHeader(leads: UnreferencedFileLead[], callArgs: Record<string, unknown> | undefined): UnreferencedChangedFilesHeader {
+  const added = leads.filter((l) => l.reading === "new").length;
+  return {
+    total: leads.length,
+    new: added,
+    changed: leads.length - added,
+    first: leads.slice(0, UNREFERENCED_FILES_SHOWN),
+    ...(leads.length > UNREFERENCED_FILES_SHOWN ? { next: sectionCall("unreferencedChangedFiles", callArgs) } : {}),
+  };
+}
+
 function headerOf(
   report: VerifyReport & { plannedChangeset?: { id: string; name: string } },
   callArgs?: Record<string, unknown>
@@ -1366,15 +1391,7 @@ function headerOf(
     summary: report.summary,
     ...(report.alreadyInBase ? { alreadyInBase: report.alreadyInBase } : {}),
     ...(report.onChangedFiles?.length ? { onChangedFiles: onChangedFilesHeader(report.onChangedFiles, callArgs) } : {}),
-    ...(report.unreferencedChangedFiles?.length
-      ? {
-          unreferencedChangedFiles: {
-            total: report.unreferencedChangedFiles.length,
-            first: report.unreferencedChangedFiles.slice(0, 20),
-            ...(report.unreferencedChangedFiles.length > 20 ? { next: sectionCall("unreferencedChangedFiles", callArgs) } : {}),
-          },
-        }
-      : {}),
+    ...(report.unreferencedChangedFiles?.length ? { unreferencedChangedFiles: unreferencedFilesHeader(report.unreferencedChangedFiles, callArgs) } : {}),
     ...(report.descriptionOnly
       ? {
           descriptionOnly: {
@@ -3421,12 +3438,15 @@ export async function verifyChangesetInModel(
   // Files the build changed that no element references at all (#2175's second case, #2389): leads, not drift.
   if ("changeset" in options.against && changedBuildFiles.size > 0) {
     const referenced = new Set([...plan.elements, ...built.elements].flatMap((e) => sourceFiles(e)));
-    const unreferenced = [...changedBuildFiles].filter((f) => !referenced.has(f) && !f.startsWith("documentation-robotics/")).sort();
+    const unreferenced = placeUnreferencedFiles(
+      [...changedBuildFiles].filter((f) => !referenced.has(f) && !f.startsWith("documentation-robotics/")),
+      changedBuildHunks
+    );
     if (unreferenced.length > 0) {
       report.unreferencedChangedFiles = unreferenced;
       report.notes.push(
         `${unreferenced.length} file(s) the build changed (since ${options.against.changeset.scope?.since ?? "its base"}) are named by no element's source reference ` +
-          `(${firstIds(unreferenced)}): read each and decide whether the model should describe it. They are leads to check, not drift and not missing (unreferencedChangedFiles).`
+          `(${firstIds(unreferenced.map((l) => l.file))}; ${unreferenced.filter((l) => l.reading === "new").length} new, listed first): read each and decide whether the model should describe it. They are leads to check, not drift and not missing (unreferencedChangedFiles).`
       );
     }
   }
