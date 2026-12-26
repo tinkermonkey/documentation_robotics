@@ -962,9 +962,11 @@ missing index, or one stale as a whole (no git HEAD, another analyzer's), refuse
 
 `codebase_verify` and a `codebase_extract` that does not index first (a preview, `autoIndex: false`) answer the same way
 (#2603): what sits in a stale file comes back under `staleIndex` and, in verify, as `not_checked` (neither in step nor
-drifted); in extract, candidate deletes and test sketches in those files are held out and counted, and their cards stay
-for you to read. Nothing is staged, rejected or deleted for it. A test sketch the extract can't judge because its file
-still quotes the title is listed in `sketchesToCheck` (#2600), not skipped.
+drifted); in extract, candidate deletes and test sketches in those files are held out, counted, and their first few named
+(`staleIndex.held`), and every one is listed by `list: "heldDeletes"` and `list: "heldSketches"` (paged: `limit`, `offset`),
+and their cards stay for you to read. Nothing is staged, rejected or deleted for it. A test sketch the extract can't judge because its file
+still quotes the title is listed in `sketchesToCheck` (#2600), not skipped: once, with each location (`locations`) whose
+file quotes the title.
 
 The code form answers compactly by default, so a plan that is mostly beyond the graph's sight (configuration,
 Ansible, workflow files) still fits one result: elements and links come back as one line each, and what the
