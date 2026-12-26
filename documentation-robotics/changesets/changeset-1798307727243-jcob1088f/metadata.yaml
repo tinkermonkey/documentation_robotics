@@ -1,0 +1,14 @@
+id: changeset-1798307727243-jcob1088f
+name: as-built-2617-2618
+description: "As-built record of the #2617/#2618 build: the plan 2617-2618-shown-record-and-content-changes-count against the code since main. Never landed."
+created: 2026-12-26T17:55:27.336Z
+modified: 2026-12-26T17:57:28.942Z
+status: recorded
+baseSnapshot: v2:sha256:7d5267730a8f539a279e8df15adc20147161832c6f5a3eff49f60208eda8eaf6
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798307010143-k59lz8mtx
+scope:
+  since: c8692d57
+  codeCommit: 9624419c67ce0bc76e8d9b3734c4e5d88230b9e9

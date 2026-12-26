@@ -597,9 +597,9 @@ const inputSchema = {
     .literal(true)
     .optional()
     .describe(
-      "Apply decide items that reach beyond the cards you were shown. A where item that covers cards your last answer did not list (a folder, a label, a visibility, a suggestion rule: " +
+      "Apply decide items that reach beyond the cards you were shown. A where item that covers cards no answer of this run listed to you (a folder, a label, a visibility, a suggestion rule: " +
         "any sweep) is held: nothing is applied, and the answer gives each item's count and the symbols it covers (limit and offset page them). Check them, narrow the item or send the same call with " +
-        "confirm: true. An item that covers only cards listed in your last answer, and one `card`, applies as sent. A typed item whose cards a none item of the same call takes is held the same way."
+        "confirm: true. An item that covers only cards an answer of this run listed, and one `card`, applies as sent (a re-run keeps what you were shown). A typed item whose cards a none item of the same call takes is held the same way."
     ),
   clusters: z
     .boolean()
@@ -669,7 +669,7 @@ const inputSchema = {
         "through the rule is still taken by the rule. On a card item, name is the staged element's name (its id is that name kebab-cased); attributes also go with as: suggestion, for each card's suggested type. " +
         "A card item stages an 'ambiguous' card (its name matches an element another symbol took) as its own element. " +
         "With preview: true nothing is written and each item's count " +
-        "and a sample come back, which is the step to review before applying. A where item that covers cards your last answer did not list is held until you send it with confirm: true (it answers with the count and the symbols); " +
+        "and a sample come back, which is the step to review before applying. A where item that covers cards no answer of this run listed to you is held until you send it with confirm: true (it answers with the count and the symbols); " +
         "on a where item, name is the rule's name, never the name of an element it stages (name an element with a card item). keep: true also writes the item to " +
         `documentation-robotics/${PROJECT_RULES_FILE}, so later runs and other checkouts apply it (and retires the recorded rejections it covers). ` +
         "With view, the answer is that view's first page (page for another) of the cards left once the items apply. The result (decide) gives counts and the items that need attention."
@@ -1025,8 +1025,9 @@ const PENDING_FILE = "pending.json";
 const LAST_RUN_FILE = "last-run.json";
 
 /**
- * The cards the last answer listed one by one: what a decide item may cover without `confirm` (#1941). The answer that groups a
- * pile, or answers compactly, lists none, so an agent that has only read groups confirms what it sweeps.
+ * The cards the answers of a run listed one by one, kept across its re-runs: what a decide item may cover without `confirm` (#1941, #2617).
+ * The answer that groups a pile, or answers compactly, lists none and leaves the record as it was, so an agent that has only read
+ * groups confirms what it sweeps, and one that read a page keeps it.
  */
 const SHOWN_FILE = "shown.json";
 
@@ -1039,8 +1040,10 @@ interface ShownCards {
 }
 
 /**
- * The cards the last answer listed. After a commit since (the agent committed between the run and its decide), the cards in files
+ * The cards the answers of this run listed. After a commit since (the agent committed between the run and its decide), the cards in files
  * that commit did not change are still what the agent saw; those in changed files, or any card when git can't say, are not.
+ * The record is keyed by the run's name and head: a changeset discarded and made again under one name at one head is the same run to it, and the cards
+ * were read from the same code, so what the agent saw then is still what it saw.
  */
 export async function readShown(projectRoot: string, changesetName: string, gitHead: string, codebaseRoot?: string): Promise<Set<string>> {
   const record = await readJson<ShownCards>(path.join(extractDir(projectRoot), SHOWN_FILE));
@@ -1064,22 +1067,23 @@ export function listedCards<T extends { cardId: string; file?: string | null; me
 }
 
 /**
- * Records the cards an answer listed: it replaces the record when `add` is false (a run's answer), else adds to the same run's. Under a
- * lock, so two calls of one project (the server answers several at once) don't lose each other's cards (#2028).
+ * Records the cards an answer listed, added to the ones the same run's earlier answers listed (a card in a file a later commit changed is
+ * dropped, as readShown says). It never replaces them (#2617): an answer that lists none (a grouped run, a re-run, a narrower pass) leaves
+ * what the caller was shown in view, so a bulk decide is held only for cards no answer listed. A different run name starts a record of its own.
+ * Under a lock, so two calls of one project (the server answers several at once) don't lose each other's cards (#2028).
  */
 export async function writeShown(
   projectRoot: string,
   changesetName: string,
   gitHead: string,
   cards: ReadonlyArray<{ cardId: string; file?: string | null }>,
-  add: boolean,
   codebaseRoot?: string
 ): Promise<void> {
   const file = path.join(extractDir(projectRoot), SHOWN_FILE);
   await mkdir(extractDir(projectRoot), { recursive: true });
   await new FileLock(file).withLock(async () => {
-    const before = add ? await readShown(projectRoot, changesetName, gitHead, codebaseRoot) : new Set<string>();
-    const previous = add ? await readJson<ShownCards>(file) : undefined;
+    const before = await readShown(projectRoot, changesetName, gitHead, codebaseRoot);
+    const previous = await readJson<ShownCards>(file);
     const files: Record<string, string> = {};
     for (const id of before) if (previous?.files?.[id] !== undefined) files[id] = previous.files[id];
     for (const c of cards) if (c.file) files[c.cardId] = c.file;
@@ -1296,6 +1300,16 @@ const CONTENT_CHANGES_NOTE =
   "Files this range changed that extraction reads no card from (fixtures, sample projects, data files), grouped by folder. They are not drift and nothing was staged for them: " +
   "check them against the model. A folder that is a store candidate says which code names it (referencedBy) and how many of those are tests; a plan for a content-only change can " +
   "model_update the folder's collection (or model_add it from storeCandidates) and let changeset_impact show what depends on it.";
+
+/** The files a list of content-change folders holds: what `contentChanges.files` counts beside its `total` of folders (#2618). */
+function contentChangeFiles(groups: ReadonlyArray<{ changed: number; deleted: number }>): number {
+  return groups.reduce((n, g) => n + g.changed + g.deleted, 0);
+}
+
+/** What says which thing contentChanges counts: its total is folders, its files the files in them (#2618). */
+function contentChangesUnit(files: number): { unit: "folders"; files: number } {
+  return { unit: "folders", files };
+}
 
 /** What a run says about route registrations static analysis has no card for (#1722, #1492). */
 const ROUTE_CANDIDATES_NOTE =
@@ -5484,6 +5498,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                   : {}),
                 ...filtered,
                 ...(args.list === "groups" ? { cards: cards.length, ...(untouched ? { untouched } : {}) } : {}),
+                ...(args.list === "contentChanges" ? contentChangesUnit(contentChangeFiles(items as ContentChangeGroup[])) : {}),
                 ...(linksInRecord
                   ? {
                       // The true totals of what this read lists, by group, so a large set can be read by the group that matters (#2476).
@@ -5527,7 +5542,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           // The cards this page lists are in the agent's view: a decide item covering only those needs no confirm (#1941). The whole page: one cut for size
           // says which cards it left out and the call that reads them (fitCards), so they are cards of the page the agent was told about, not held for it (#2614).
           // Not for cards of a run the code has moved on from (stale): they are read, not offered to decide.
-          if (!previewRead && !stale) await writeShown(projectRoot, runName, head, listedCards(p.items), true, codebaseRoot);
+          if (!previewRead && !stale) await writeShown(projectRoot, runName, head, listedCards(p.items), codebaseRoot);
           return jsonResult(
             asPreviewReads(previewRead, fitCards(p.items, p, (items, fit) => ({
               ...readHeader,
@@ -6341,7 +6356,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             });
             continue;
           }
-          // A where item that covers cards the last answer did not list, or a typed one a none item of this call takes cards from, is held (#1941, #1977).
+          // A where item that covers cards no answer of this run listed, or a typed one a none item of this call takes cards from, is held (#1941, #1977).
           const beyond = r.where ? cardsBeyondView(ruleCovered.get(r.name) ?? [], shownIds) : [];
           if (!shadowedBy && beyond.length) heldItems.set(d.index, { why: "beyond-view", symbols: beyond.map((id) => symbolOfCard.get(id) ?? id).sort() });
           const stagedHere = new Set(plan.byRule.get(r.name)?.staged ?? []);
@@ -7614,9 +7629,10 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               `${changedCards ? ` (${changedCards} changed in the range)` : ""} and ${plan.candidateDeletes.length} candidate delete(s) are left for you to decide; ` +
               `to stage any, call codebase_extract with ${runCallArgs({ changeset: name, since })} and intent: "<what this extraction is for>": it makes the changeset and keeps these cards for it. A plan you already have goes in plan, with since, never in changeset (next says how).`
             : undefined;
-        const contentFiles = contentChanges.reduce((n, g) => n + g.changed + g.deleted, 0);
+        const contentFiles = contentChangeFiles(contentChanges);
+        // The message counts what contentChanges.total counts, folders, and says so; the files in them are the second number (#2618).
         const contentNote = contentChanges.length
-          ? ` The range also changed ${contentFiles} file(s) extraction reads no card from, in ${contentChanges.length} folder(s): contentChanges counts those ${contentChanges.length} folder(s) (its files counts the ${contentFiles} file(s)), ` +
+          ? ` The range also changed files extraction reads no card from, in ${contentChanges.length} folder(s) (${contentFiles} file(s) in all): contentChanges.total counts the folders (unit: "folders"), its files the files, ` +
             "not drift, listed for you to check (list: \"contentChanges\" lists them); a plan for them starts from storeCandidates or the model's elements for those folders."
           : "";
         const sketchesNote = plan.sketchesToCheck.length
@@ -7716,8 +7732,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                   contentChanges: {
                     // Listed for the agent to check, not a bulk suggestion: a compact answer keeps them (#2433), and one held to the budget says the call that lists them.
                     ...capped(contentChanges, fit.compact ? COMPACT_CONTENT_CHANGES : fit.listLimit, "contentChanges"),
-                    // total counts the folders the list holds; files counts what changed in them, the unit the message gave before (#2226).
-                    files: contentFiles,
+                    // total counts the folders the list holds (unit says so); files counts what changed in them (#2226, #2618).
+                    ...contentChangesUnit(contentFiles),
                     note: CONTENT_CHANGES_NOTE,
                   },
                 }
@@ -8142,7 +8158,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // The cards this answer lists are the ones in the agent's view (#1941): a grouped or compact answer lists none, and leaves what an earlier answer listed.
         // The whole page, as above: a page fitCards cuts for size is recorded with the cards it left out (#2614).
         if (!preview && (!compactAnswer || viewAfterRun)) {
-          await writeShown(projectRoot, changeset?.name ?? name, head, grouped ? [] : listedCards(cards.items), false, codebaseRoot);
+          await writeShown(projectRoot, changeset?.name ?? name, head, grouped ? [] : listedCards(cards.items), codebaseRoot);
         }
         return jsonResult(
           compactAnswer

@@ -1,0 +1,14 @@
+id: changeset-1798308877495-wkjlgyi5l
+name: as-built-2617-2618-review-fixes
+description: "As-built record of the review fixes for PR #2619."
+created: 2026-12-26T18:14:37.565Z
+modified: 2026-12-26T18:15:55.347Z
+status: recorded
+baseSnapshot: v2:sha256:59b8ef5b786ba8c61b6b9d2a7688a7536e8cf71ad4d161124bc8b435e262017d
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798308817806-s4m3lf9ui
+scope:
+  since: c8692d57
+  codeCommit: ea977de6e5fc3b6bf3f0ecf0296ea920c8648e79

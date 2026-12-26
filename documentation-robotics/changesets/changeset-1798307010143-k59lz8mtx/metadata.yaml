@@ -1,0 +1,19 @@
+id: changeset-1798307010143-k59lz8mtx
+name: 2617-2618-shown-record-and-content-changes-count
+description: |-
+  Two fixes to `codebase_extract` (milestone 0.24.0).
+
+  #2617: a re-run of a grouped run replaced the record of the cards the caller was shown with `[]`, so a bulk `decide` could be held for cards the caller saw. `writeShown` now always merges into the record of the same run (cards in files a later commit changed are still dropped), so a hold happens only for cards no answer listed.
+
+  #2618: `contentChanges.total` counted folders while the message counted files. Both lead with folders (the list's unit) and the section says `unit: "folders"` with `files` beside it.
+
+  **In scope:** `application.applicationfunction.write-shown`, `application.applicationfunction.read-shown` (descriptions only); no new element, no spec change.
+
+  **Done when:** a test shows cards, a grouped re-run, then a bulk `decide` not held; a test pins that the total and the message count the same unit and say which; unit suite and the tool-contract and size-budget tests green.
+created: 2026-12-26T17:43:30.204Z
+modified: 2026-12-26T17:57:28.901Z
+status: committed
+baseSnapshot: v2:sha256:7d5267730a8f539a279e8df15adc20147161832c6f5a3eff49f60208eda8eaf6
+origin:
+  kind: plan
+purpose: plan

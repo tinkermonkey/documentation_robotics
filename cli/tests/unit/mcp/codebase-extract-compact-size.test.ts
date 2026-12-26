@@ -752,6 +752,8 @@ describe("a since run over a large range stays within 15 KB, folding what is ove
       open: { cards: 3 },
       contentChanges: {
         total: 20,
+        unit: "folders",
+        files: 40,
         returned: 20,
         items: Array.from({ length: 20 }, (_, i) => ({
           folder: `fixtures/set${i}`,
@@ -782,6 +784,8 @@ describe("a since run over a large range stays within 15 KB, folding what is ove
     expect(items).toHaveLength(20);
     expect(items[0]).toEqual({ folder: "fixtures/set0", changed: 2, deleted: 0, kinds: { json: 2 }, referencedBy: { total: 1, tests: 1 } });
     expect((first.contentChanges as any).slimmed).toContain('list: "contentChanges"');
+    // The folded section still says what its total counts (#2618).
+    expect(first.contentChanges).toMatchObject({ total: 20, unit: "folders", files: 40 });
     // A reason several gaps share is said once, with who decided it and the gaps it covers.
     const second = foldForSize(answer, bytesOf(first) - 1);
     expect(second.foldedForSize).toEqual(["contentChanges (counts per folder)", "acceptedGaps (each reason once)"]);
@@ -794,7 +798,7 @@ describe("a since run over a large range stays within 15 KB, folding what is ove
     expect((second.acceptedGaps as any).contradicted.total).toBe(12);
     // Folded far enough, every list is its total and the exact call that reads it: nothing hidden, nothing dropped.
     const tiny = foldForSize(answer, 1500);
-    expect((tiny.contentChanges as any)).toMatchObject({ total: 20, items: [] });
+    expect((tiny.contentChanges as any)).toMatchObject({ total: 20, unit: "folders", files: 40, items: [] });
     expect((tiny.contentChanges as any).more).toContain('list: "contentChanges"');
     expect((tiny.acceptedGaps as any).contradicted).toMatchObject({ total: 12, items: [] });
     expect((tiny.acceptedGaps as any).contradicted.more).toContain('list: "contradictedGaps"');
@@ -836,6 +840,8 @@ describe("a since run over a large range stays within 15 KB, folding what is ove
       expect(run.overBudget).toBeUndefined();
       // Every count whole, whatever was folded.
       expect(run.contentChanges.total).toBeGreaterThanOrEqual(60);
+      expect(run.contentChanges).toMatchObject({ unit: "folders" });
+      expect(run.contentChanges.files).toBeGreaterThanOrEqual(run.contentChanges.total);
       expect(run.scope.notRead.notCode.total).toBeGreaterThanOrEqual(150);
       expect(run.open.cards).toBeGreaterThan(0);
       // What was folded says the exact call that reaches all of it, and that call does.
@@ -901,6 +907,52 @@ describe("a bulk decide is held only for cards no answer of the run listed, and 
       const applied = ok(await handler({ since: "main", rootPath, changeset: "extract-busy", decide: sweep, verbose: true }));
       expect(applied.held).toBeUndefined();
       expect(applied.decide.results[0]).toMatchObject({ status: "applied" });
+    },
+    SLOW
+  );
+});
+
+describe("a re-run keeps the record of the cards the caller was shown (#2617)", () => {
+  it(
+    "shown cards, a grouped re-run, then a bulk decide: not held for the cards the caller saw",
+    async () => {
+      const { h } = await busy(0);
+      const handler = createCodebaseExtractHandler(h.deps);
+      ok(await handler({ since: "main", rootPath, changeset: "extract-busy", intent: "busy range" }));
+      // Read every card, one page at a time: all are in view.
+      ok(await handler({ since: "main", rootPath, changeset: "extract-busy", view: {}, pageSize: 40 }));
+      ok(await handler({ since: "main", rootPath, changeset: "extract-busy", view: {}, pageSize: 40, page: 2 }));
+      // A re-run of the grouped run lists no card (it is grouped): it must not forget what was read.
+      const rerun = ok(await handler({ since: "main", rootPath, changeset: "extract-busy" }));
+      expect(rerun.undecided.total).toBeGreaterThan(0);
+      expect(rerun.undecided.items ?? []).toHaveLength(0);
+      const sweep = [{ where: { files: "src/scripts/" }, as: "none", reason: "scripts" }];
+      const applied = ok(await handler({ since: "main", rootPath, changeset: "extract-busy", decide: sweep, verbose: true }));
+      expect(applied.held).toBeUndefined();
+      expect(applied.decide.results[0]).toMatchObject({ status: "applied" });
+    },
+    SLOW
+  );
+
+  it(
+    "a grouped re-run after one page was read keeps that page in view: a sweep is held for the unread page only (#2617)",
+    async () => {
+      const { h } = await busy(0);
+      const handler = createCodebaseExtractHandler(h.deps);
+      ok(await handler({ since: "main", rootPath, changeset: "extract-busy", intent: "busy range" }));
+      const page = ok(await handler({ since: "main", rootPath, changeset: "extract-busy", view: {}, pageSize: 40 }));
+      const read = page.undecided.items.length;
+      expect(read).toBeGreaterThan(0);
+      // A grouped re-run lists no card, and must not drop the page that was read.
+      ok(await handler({ since: "main", rootPath, changeset: "extract-busy" }));
+      const sweep = [{ where: { files: "src/" }, as: "none", reason: "everything" }];
+      const held = ok(await handler({ since: "main", rootPath, changeset: "extract-busy", decide: sweep }));
+      const item = held.decide.attention[0];
+      expect(item).toMatchObject({ status: "held", hold: "beyond-view" });
+      // Page 2 was never read, so it is held; the cards of page 1 stay in view (before the fix every card was held, inView 0).
+      expect(item.inView).toBeGreaterThanOrEqual(read);
+      expect(item.beyondView).toBeGreaterThan(0);
+      expect(item.beyondView + item.inView).toBe(item.matched);
     },
     SLOW
   );

@@ -2321,6 +2321,42 @@ testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-sa
     created_at: 2026-12-23T14:57:16.580Z
     updated_at: 2026-12-23T14:57:16.580Z
     version: 1
+testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-a-grouped-re-run-after-one-page-26997028:
+  id: 1e8e34b6-067d-4127-bc06-96c1b42bea99
+  path: testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-a-grouped-re-run-after-one-page-26997028
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a re-run keeps the record of the cards the caller was shown (#2617) > a grouped re-run after one page was read keeps that page in view: a sweep is held for the unread page only (#2617)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: "a re-run keeps the record of the cards the caller was shown (#2617) > a grouped re-run after one page was read keeps that page in view: a sweep is held for the unread page only (#2617)"
+  metadata:
+    created_at: 2026-12-26T17:56:35.408Z
+    updated_at: 2026-12-26T18:13:54.959Z
+    version: 1
+testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-shown-cards-a-grouped-re-run-then-3993638d:
+  id: 96992ac5-1a43-4b1c-b93c-0f37f2bbd71e
+  path: testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-shown-cards-a-grouped-re-run-then-3993638d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a re-run keeps the record of the cards the caller was shown (#2617) > shown cards, a grouped re-run, then a bulk decide: not held for the cards the caller saw"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-compact-size.test.ts
+        symbol: "a re-run keeps the record of the cards the caller was shown (#2617) > shown cards, a grouped re-run, then a bulk decide: not held for the cards the caller saw"
+  metadata:
+    created_at: 2026-12-26T17:56:35.408Z
+    updated_at: 2026-12-26T17:56:35.408Z
+    version: 1
 testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-the-base-does-not-count:
   id: 15918c74-d46e-40c0-8c63-c7738f8bfb7d
   path: testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-the-base-does-not-count
@@ -19912,24 +19948,6 @@ testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other
     created_at: 2026-12-23T02:47:29.560Z
     updated_at: 2026-12-23T02:47:29.560Z
     version: 1
-testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other-records-2483-and-counts-say-one-number-f2432f81:
-  id: e29b353e-ca16-43a5-af8e-b773153f52d4
-  path: testing.testcasesketch.codebase-extract-a-read-with-no-changeset-names-the-other-records-2483-and-counts-say-one-number-f2432f81
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: "codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226) > contentChanges counts the folders it lists, says how many files they hold, and the message says both (#2226)"
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/codebase-extract.test.ts
-        symbol: "codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226) > contentChanges counts the folders it lists, says how many files they hold, and the message says both (#2226)"
-  metadata:
-    created_at: 2026-12-23T02:47:29.559Z
-    updated_at: 2026-12-23T02:47:29.559Z
-    version: 1
 testing.testcasesketch.codebase-extract-accept-links-one-parent-per-target-2047-and-the-items-it-takes-2252-a-parent-this-eaf26adb:
   id: 04b950cf-9ec1-4032-8c11-99327193192b
   path: testing.testcasesketch.codebase-extract-accept-links-one-parent-per-target-2047-and-the-items-it-takes-2252-a-parent-this-eaf26adb
@@ -28860,6 +28878,24 @@ testing.testcasesketch.confirmations-d4-project-init-asks-the-agent-to-confirm-t
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.content-changes-total-and-the-message-count-the-same-thing-folders-and-say-so-the-files-in-them-are-11ff5b3c:
+  id: 19c0767a-b4f4-47cb-9341-e25415b635bf
+  path: testing.testcasesketch.content-changes-total-and-the-message-count-the-same-thing-folders-and-say-so-the-files-in-them-are-11ff5b3c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "contentChanges.total and the message count the same thing, folders, and say so; the files in them are counted beside (#2226, #2618)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract: a read with no changeset names the other records (#2483), and counts say one number and one unit (#2160, #2226) > contentChanges.total and the message count the same thing, folders, and say so; the files in them are counted beside (#2226, #2618)"
+  metadata:
+    created_at: 2026-12-23T02:47:29.559Z
+    updated_at: 2026-12-26T18:13:55.052Z
+    version: 2
 testing.testcasesketch.context-eviction-sketch:
   id: 25bb2f46-df4c-4688-ae8f-e6485b8bab87
   path: testing.testcasesketch.context-eviction-sketch
@@ -76455,6 +76491,24 @@ testing.testcasesketch.the-cards-the-agent-was-shown-outlive-a-commit-that-leave
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.the-cards-the-agent-was-shown-outlive-a-commit-that-leaves-their-files-alone-and-writes-are-not-60f3a63f:
+  id: 6e8f5ac1-f94a-492d-9401-6b436291b71b
+  path: testing.testcasesketch.the-cards-the-agent-was-shown-outlive-a-commit-that-leaves-their-files-alone-and-writes-are-not-60f3a63f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the cards the agent was shown outlive a commit that leaves their files alone, and writes are not lost (#2028) > a write that lists no card keeps the run's record, a commit since drops only the cards of changed files, and another run starts its own (#2617)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-answers.test.ts
+        symbol: the cards the agent was shown outlive a commit that leaves their files alone, and writes are not lost (#2028) > a write that lists no card keeps the run's record, a commit since drops only the cards of changed files, and another run starts its own (#2617)
+  metadata:
+    created_at: 2026-12-26T17:56:35.408Z
+    updated_at: 2026-12-26T17:56:35.408Z
     version: 1
 testing.testcasesketch.the-cards-the-agent-was-shown-outlive-a-commit-that-leaves-their-files-alone-and-writes-are-not-dbe66727:
   id: 722b4c7c-05ec-42a9-a465-a7a2d45c4b0b
