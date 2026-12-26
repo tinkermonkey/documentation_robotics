@@ -26406,6 +26406,23 @@ application.applicationfunction.place-changed-file-leads:
     created_at: 2026-12-25T10:00:20.401Z
     updated_at: 2026-12-26T14:52:41.916Z
     version: 2
+application.applicationfunction.place-unreferenced-files:
+  id: 7a83cf43-2cfe-4039-ad39-1bc3e04813a9
+  path: application.applicationfunction.place-unreferenced-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: placeUnreferencedFiles
+  description: "Reads each file the as-built range changed that no element references (unreferencedChangedFiles): new (git's record of the base says it was added whole, so a new document or data file is new too), changed (an existing file the range edited, with the changed line count for source files, where git places lines) or unplaced (git can't say which). New files come first, then unplaced, then changed, each by path, so a new source file is not buried among docs. A lead for the agent to read, never drift and never missing (#2613)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changed-file-leads.ts
+        symbol: placeUnreferencedFiles
+  metadata:
+    created_at: 2026-12-26T15:51:29.055Z
+    updated_at: 2026-12-26T15:51:29.055Z
+    version: 1
 application.applicationfunction.placement-of:
   id: fff19839-9af4-481b-8442-168c090359d0
   path: application.applicationfunction.placement-of

@@ -24119,6 +24119,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.header-of
+  target: data-model.objectschema.unreferenced-changed-files-header
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.header-of
   target: data-model.objectschema.verify-header
   predicate: accesses
   layer: application
@@ -31704,6 +31710,17 @@
   layer: application
   category: structural
 - source: application.applicationfunction.place-changed-file-leads
+  target: application.applicationservice.changeset-verify-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.place-unreferenced-files
+  target: data-model.objectschema.unreferenced-file-lead
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.place-unreferenced-files
   target: application.applicationservice.changeset-verify-command
   predicate: realizes
   layer: application
@@ -46234,6 +46251,11 @@
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
   target: application.applicationfunction.place-changed-file-leads
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.place-unreferenced-files
   predicate: depends-on
   layer: application
   category: structural
@@ -65669,6 +65691,18 @@
   category: structural
 - source: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2418-a-landed-plan-against-its-recorded-as-built-113df766
   target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-68562669
+  target: application.applicationfunction.verify-changeset-in-model
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-8869ee57
+  target: application.applicationfunction.verify-changeset-in-model
   predicate: tests
   layer: testing
   targetLayer: application
@@ -92021,6 +92055,24 @@
   category: structural
 - source: testing.testcasesketch.place-changed-file-leads-for-a-test-case-sketch-2607-reads-a-sketch-by-its-tests-lines-changed-when-e848d812
   target: application.applicationfunction.place-changed-file-leads
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.place-unreferenced-files-2613-reads-a-file-added-whole-as-new-an-edited-one-as-changed-with-its-2674ea49
+  target: application.applicationfunction.place-unreferenced-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.place-unreferenced-files-2613-reads-a-file-git-can-say-nothing-about-as-unplaced-never-as-changed-384f7e74
+  target: application.applicationfunction.place-unreferenced-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.place-unreferenced-files-2613-reads-a-new-document-or-data-file-as-new-though-git-places-no-lines-76a76ffc
+  target: application.applicationfunction.place-unreferenced-files
   predicate: tests
   layer: testing
   targetLayer: application

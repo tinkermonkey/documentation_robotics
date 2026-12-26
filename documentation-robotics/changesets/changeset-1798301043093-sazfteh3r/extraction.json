@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798301043093-sazfteh3r",
+  "changesetName": "as-built-2613",
+  "gitHead": "731359fbca8e1b7ebdd7bb5f1f7aa6c1eef37cad",
+  "since": "origin/main",
+  "base": "09194203bff8750dbddf862560a8db16a9d67d5f",
+  "layers": null,
+  "writtenAt": "2026-12-26T16:32:45.984Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.place-unreferenced-files-2613-reads-a-file-added-whole-as-new-an-edited-one-as-changed-with-its-2674ea49",
+      "file": "cli/tests/unit/core/changed-file-leads.test.ts",
+      "symbol": "placeUnreferencedFiles (#2613) > reads a file added whole as new, an edited one as changed with its lines, and lists new first, then by path",
+      "name": "placeUnreferencedFiles (#2613) > reads a file added whole as new, an edited one as changed with its lines, and lists new first, then by path",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.place-unreferenced-files-2613-reads-every-file-as-changed-with-no-count-when-git-gave-no-lines",
+      "file": "cli/tests/unit/core/changed-file-leads.test.ts",
+      "symbol": "placeUnreferencedFiles (#2613) > reads every file as changed, with no count, when git gave no lines",
+      "name": "placeUnreferencedFiles (#2613) > reads every file as changed, with no count, when git gave no lines",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-68562669",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2605: onChangedFiles reads each lead against the lines the range changed > #2613: the compact header lists leads by reading and stays within the compact budget however many there are",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2605: onChangedFiles reads each lead against the lines the range changed > #2613: the compact header lists leads by reading and stays within the compact budget however many there are",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.place-unreferenced-files",
+      "file": "cli/src/core/changed-file-leads.ts",
+      "symbol": "placeUnreferencedFiles",
+      "name": "placeUnreferencedFiles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.unreferenced-file-lead",
+      "file": "cli/src/core/changed-file-leads.ts",
+      "symbol": "UnreferencedFileLead",
+      "name": "UnreferencedFileLead",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.unreferenced-changed-files-header",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "UnreferencedChangedFilesHeader",
+      "name": "UnreferencedChangedFilesHeader",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.place-unreferenced-files-2613-reads-a-file-git-can-say-nothing-about-as-unplaced-never-as-changed-384f7e74",
+      "file": "cli/tests/unit/core/changed-file-leads.test.ts",
+      "symbol": "placeUnreferencedFiles (#2613) > reads a file git can say nothing about as unplaced, never as changed by default",
+      "name": "placeUnreferencedFiles (#2613) > reads a file git can say nothing about as unplaced, never as changed by default",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.place-unreferenced-files-2613-reads-a-new-document-or-data-file-as-new-though-git-places-no-lines-76a76ffc",
+      "file": "cli/tests/unit/core/changed-file-leads.test.ts",
+      "symbol": "placeUnreferencedFiles (#2613) > reads a new document or data file as new though git places no lines for it, and an existing one as changed without a count",
+      "name": "placeUnreferencedFiles (#2613) > reads a new document or data file as new though git places no lines for it, and an existing one as changed without a count",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-8869ee57",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2605: onChangedFiles reads each lead against the lines the range changed > #2613: an added document reads new and an edited one changed, though git places no lines for either, and the text report lists both",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2605: onChangedFiles reads each lead against the lines the range changed > #2613: an added document reads new and an edited one changed, though git places no lines for either, and the text report lists both",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.place-unreferenced-files-2613-reads-every-file-as-changed-with-no-count-when-git-gave-no-lines"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.verify-changeset-in-model::accesses::data-model.objectschema.build-files",
+    "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-8869ee57::tests::application.applicationfunction.changeset-verify-format-verify-report",
+    "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2605-on-changed-files-reads-each-lead-against-the-8869ee57::tests::application.applicationfunction.verify-changeset-in-model",
+    "testing.testcasesketch.place-unreferenced-files-2613-reads-a-file-git-can-say-nothing-about-as-unplaced-never-as-changed-384f7e74::tests::application.applicationfunction.place-unreferenced-files",
+    "testing.testcasesketch.place-unreferenced-files-2613-reads-a-new-document-or-data-file-as-new-though-git-places-no-lines-76a76ffc::tests::application.applicationfunction.place-unreferenced-files"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.place-unreferenced-files-2613-reads-every-file-as-changed-with-no-count-when-git-gave-no-lines"
+  ]
+}
