@@ -154,7 +154,8 @@ to it:
 | `upgrade-record` | `dr upgrade`, `project_upgrade` with `apply`, when the migration drops relationships                           | Never lands. It lists the relationships a spec migration dropped; the user restores what still applies by hand, then discards it.                                                       |
 
 - With `since` and no plan active, `codebase_extract` picks the purpose by rule: a `since` that is
-  the manifest's `reconciled` code commit (`project_status` `codeDrift.reconciledBy.codeCommit`)
+  the manifest's `reconciled` code commit (`project_status` `codeDrift.reconciledBy.codeCommit`, or
+  `codeDrift.countedFrom.sha` when that is the same commit, as it is in the compact answer)
   makes a `reconcile`, any other `since` a `verification` record. The result's `purposeNote` says
   which, and for a verification record which plan it verifies (the one staged plan) or that it
   found none. An explicit `purpose: "reconcile"` or `"verification"` overrides the rule, with or
@@ -529,7 +530,8 @@ says how to ask for the other.
 - `codeDrift`: the commit drift is counted from (`countedFrom`), the commits since that changed
   code, and the files changed since that elements reference as source files, committed or not
   (`referencedFilesChanged`, the first of them in `changedSourceFiles` with `detail: "full"`). `countedFrom` is the code
-  commit the last as-built landing's extraction read (`reconciledBy.codeCommit`) when the
+  commit the last as-built landing's extraction read (`reconciledBy.codeCommit`, which the
+  compact answer leaves out when it is the same commit) when the
   repository has it, so code that merged between the extraction and the model's own commit
   (`modelCommit`) counts; `rule` (with `detail: "full"`) says which rule applies in a sentence. Changed files that no
   element references can't show as drift: `unreferenced` counts them, the source files and the new
