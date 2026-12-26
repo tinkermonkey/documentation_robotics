@@ -70201,6 +70201,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-lists-the-sketches-held-for-a-stale-file-once-each-with-the-locations-held-and-620928a0
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-never-overwrites-a-description-someone-wrote-and-fills-an-empty-one
   target: application.applicationfunction.clear-model-cache
   predicate: tests

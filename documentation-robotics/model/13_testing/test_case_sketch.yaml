@@ -21856,6 +21856,24 @@ testing.testcasesketch.codebase-extract-lists-route-registrations-no-route-card-
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.codebase-extract-lists-the-sketches-held-for-a-stale-file-once-each-with-the-locations-held-and-620928a0:
+  id: 3f2dbfa5-ebc4-4b20-a82c-cfad834507d8
+  path: testing.testcasesketch.codebase-extract-lists-the-sketches-held-for-a-stale-file-once-each-with-the-locations-held-and-620928a0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract > lists the sketches held for a stale file, once each with the locations held, and says the call that lists them (#2609)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: codebase_extract > lists the sketches held for a stale file, once each with the locations held, and says the call that lists them (#2609)
+  metadata:
+    created_at: 2026-12-26T14:42:28.639Z
+    updated_at: 2026-12-26T14:42:28.639Z
+    version: 1
 testing.testcasesketch.codebase-extract-never-overwrites-a-description-someone-wrote-and-fills-an-empty-one:
   id: 9abe2684-3695-4e87-863c-1712bd1b876e
   path: testing.testcasesketch.codebase-extract-never-overwrites-a-description-someone-wrote-and-fills-an-empty-one
