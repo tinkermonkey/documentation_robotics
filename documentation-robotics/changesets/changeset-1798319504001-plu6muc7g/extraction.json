@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798319504001-plu6muc7g",
+  "changesetName": "extract-57c022e..3405d8b",
+  "gitHead": "3405d8b82103676f649a9cebf46455fb6116aa00",
+  "since": "main",
+  "base": "57c022e961e3394b16a61d2bf262afaf13736b6f",
+  "layers": null,
+  "writtenAt": "2026-12-26T21:11:45.978Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-answers-a-drifted-repository-compact-in-a-small-answer-that-d20db2d7",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > answers a drifted repository compact in a small answer that leaves codeDrift.rule out and names the call that has it (#2620)",
+      "name": "project_status > in a git repository > answers a drifted repository compact in a small answer that leaves codeDrift.rule out and names the call that has it (#2620)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.collect-spec-versions::depends-on::application.applicationfunction.collect-server"
+  ],
+  "suggestedDeletes": []
+}
