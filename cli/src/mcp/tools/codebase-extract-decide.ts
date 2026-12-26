@@ -151,7 +151,7 @@ export interface DecideResult extends BatchItemResult {
   retired?: number;
   /** A where item: how many of the cards it covers your last answer did not list (#1941). */
   beyondView?: number;
-  /** A where item that is held: how many of the cards it covers are in your view, so beyondView and inView are the whole of what it covers (#2614). */
+  /** A where item that covers cards beyond your view: how many of the cards it covers are in your view, so beyondView and inView are the whole of what it covers (#2614). */
   inView?: number;
   /** A held item: the symbols it covers beyond your view, a page of them (file#symbol). */
   symbols?: string[];
@@ -201,7 +201,7 @@ export function heldMessage(held: ReadonlyArray<{ index: number; why: "beyond-vi
     ? ` ${IN_VIEW_RULE} ${viewed ? `The answers you read since this run listed ${viewed} card(s).` : "No answer of this run listed a card since it was made."}`
     : "";
   return (
-    `Nothing was applied: ${parts.join("; ")}.${view} Each held item says how many cards it covers beyond your view and which symbols (offset and limit page them): read them, narrow the item, ` +
+    `Nothing was applied: ${parts.join("; ")}.${view} ${beyond.length ? "Each item held for cards beyond your view says how many it covers there and which symbols (offset and limit page them): read them, narrow the item, " : "Read the items, narrow them, "}` +
     "or call codebase_extract again with the same arguments and confirm: true to apply every item as sent."
   );
 }

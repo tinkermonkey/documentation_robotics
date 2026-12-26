@@ -754,7 +754,12 @@ repeat (each file's `sameFile` elements, a rule's suggestion fields, a hint) sai
 [#2542](https://github.com/tinkermonkey/documentation_robotics/issues/2542)). An answer that would pass it first leaves its reading notes out
    (`notesLeftOut` says so). When the other lists alone (candidate deletes, updates,
    `retyped`, recorded decisions) would still pass it, they list fewer items, and `listsShortened` says
-   so (each `total` keeps the full count). Then a page that would be larger has its cards shortened
+   so (each `total` keeps the full count). A run whose evidence sections are still over (a range of many
+   data folders and documents) folds them one at a time, in a fixed order, to their counts and the `list:`
+   call that reads all of it: `contentChanges` to counts per folder, `acceptedGaps.contradicted` to each
+   reason once, `scope.notRead` to its first files, then those lists to their totals and `interpret.start` to its first
+   lines (`foldedForSize` names each; nothing is dropped,
+   [#2612](https://github.com/tinkermonkey/documentation_robotics/issues/2612)). Then a page that would be larger has its cards shortened
    (`undecided.detail: "shortened"`, then `"compact"`, with a note), and as a last resort is cut
    short: `undecided.cut`, `next` and the next steps all give the paging call that continues right
    after the cut. A response that can't fit even so says `overBudget`. `page: 2` and on read the run's cards without extracting again

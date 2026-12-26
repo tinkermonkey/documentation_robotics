@@ -1515,9 +1515,10 @@ function fitCards(
   const budget = options.full ? FULL_BUDGET_BYTES : RESPONSE_BUDGET_BYTES;
   const fits = (result: Record<string, unknown>) => Buffer.byteLength(compactJson(result), "utf-8") <= budget;
   // A response that fits, or that fits once its heaviest sections are folded to their counts and the call that lists them (#2612): that comes before a list is shortened or a card cut.
-  const fitted = (result: Record<string, unknown>): Record<string, unknown> | undefined => {
+  // `light`: only the folds that keep every item, shorter, so a list the agent checks isn't emptied while the bulk lists are still at their limit.
+  const fitted = (result: Record<string, unknown>, light = false): Record<string, unknown> | undefined => {
     if (fits(result)) return result;
-    const folded = foldForSize(result, budget);
+    const folded = foldForSize(result, budget, { light, full: options.full });
     return fits(folded) ? folded : undefined;
   };
   const compact = cards.map((c) => cardAt(c, "compact"));
@@ -1530,8 +1531,8 @@ function fitCards(
       ...(cards.length ? { detail: "compact", note: PAGE_NOTES.compact } : {}),
       ...(cards.length > 1 ? { shown: 1, readOn: cutInstruction(p, 1, prefix) } : {}),
     };
-    const folded = foldForSize(last.draw(compact.slice(0, 1), smallestFit), budget);
-    return fits(folded) ? folded : foldForSize(last.draw(compact.slice(0, 1), { ...smallestFit, overBudget: true }), budget);
+    const folded = foldForSize(last.draw(compact.slice(0, 1), smallestFit), budget, { full: options.full });
+    return fits(folded) ? folded : foldForSize(last.draw(compact.slice(0, 1), { ...smallestFit, overBudget: true }), budget, { full: options.full });
   };
   const plain: typeof render = (items, fit) => withoutReadingNotes(render(items, fit));
   const levels = options.full ? [render] : [render, plain];
@@ -1540,7 +1541,7 @@ function fitCards(
     let lists: PageFit | undefined;
     for (const limit of LIST_LIMITS) {
       const candidate: PageFit = limit < MAX_LISTED ? { listLimit: limit } : {};
-      if (fitted(draw([], candidate))) {
+      if (fitted(draw([], candidate), true)) {
         lists = candidate;
         break;
       }
@@ -1788,10 +1789,18 @@ function groupGapsByReason(items: unknown[]): unknown[] | undefined {
  * One fold of an answer over its size budget (#2612): what to shorten, in the order that costs the agent least. Each step keeps every total and
  * says the exact call that lists what it shortened; a step that finds nothing to shorten answers undefined and the next one is tried.
  */
-const SIZE_FOLDS: Array<{ name: string; fold: (answer: Record<string, unknown>) => Record<string, unknown> | undefined }> = [
+const SIZE_FOLDS: Array<{
+  name: string;
+  /** Keeps every item of what it folds, only shorter: the folds tried before any list is shortened. */
+  light?: true;
+  /** Points at what it folded with a call detail: "full" answers: not for an answer that already is one. */
+  notInFull?: true;
+  fold: (answer: Record<string, unknown>) => Record<string, unknown> | undefined;
+}> = [
   {
     // The folders a range's data files changed in, with their counts: the sample file names and the code naming each are one list call away.
     name: "contentChanges (counts per folder)",
+    light: true,
     fold: (answer) => {
       const section = answer.contentChanges as RenderedList | undefined;
       if (!section?.items?.some((i) => isObject(i) && ("sample" in i || (isObject(i.referencedBy) && "files" in i.referencedBy)))) return undefined;
@@ -1808,6 +1817,7 @@ const SIZE_FOLDS: Array<{ name: string; fold: (answer: Record<string, unknown>) 
   {
     // The accepted gaps the code contradicts: a reason shared by several is said once, with the elements it covers.
     name: "acceptedGaps (each reason once)",
+    light: true,
     fold: (answer) => {
       const gaps = (answer.acceptedGaps as { contradicted?: RenderedList } | undefined)?.contradicted;
       const grouped = gaps?.items && !("reasons" in gaps) ? groupGapsByReason(gaps.items) : undefined;
@@ -1825,6 +1835,7 @@ const SIZE_FOLDS: Array<{ name: string; fold: (answer: Record<string, unknown>) 
   {
     // The changed files no card was read from: every count whole, the first ten files of each kind.
     name: "scope.notRead (first files)",
+    notInFull: true,
     fold: (answer) => {
       const scope = answer.scope as { notRead?: Record<string, { total: number; files: unknown[]; note?: string }> } | undefined;
       const notRead = scope?.notRead;
@@ -1838,7 +1849,8 @@ const SIZE_FOLDS: Array<{ name: string; fold: (answer: Record<string, unknown>) 
     fold: (answer) => {
       const section = answer.contentChanges as RenderedList | undefined;
       if (!section?.items?.length) return undefined;
-      return { ...answer, contentChanges: { ...section, items: [], more: foldedMore("contentChanges", section.total ?? section.items.length, "Folders the range changed data files in:") } };
+      const { items: _items, returned: _returned, nextOffset: _next, offset: _offset, slimmed: _slimmed, ...rest } = section;
+      return { ...answer, contentChanges: { ...rest, returned: 0, items: [], more: foldedMore("contentChanges", section.total ?? section.items.length, "Folders the range changed data files in:") } };
     },
   },
   {
@@ -1846,17 +1858,18 @@ const SIZE_FOLDS: Array<{ name: string; fold: (answer: Record<string, unknown>) 
     fold: (answer) => {
       const gaps = (answer.acceptedGaps as { contradicted?: RenderedList } | undefined)?.contradicted;
       if (!gaps || (!gaps.items?.length && !(Array.isArray(gaps.reasons) && gaps.reasons.length))) return undefined;
-      const { items: _items, reasons: _reasons, grouped: _grouped, ...rest } = gaps;
+      const { items: _items, reasons: _reasons, grouped: _grouped, returned: _returned, nextOffset: _next, offset: _offset, ...rest } = gaps;
       const total = typeof gaps.total === "number" ? gaps.total : (gaps.items?.length ?? 0);
       return {
         ...answer,
-        acceptedGaps: { ...(answer.acceptedGaps as Record<string, unknown>), contradicted: { ...rest, items: [], more: foldedMore("contradictedGaps", total, "Accepted gaps the code contradicts, to ask the user about:") } },
+        acceptedGaps: { ...(answer.acceptedGaps as Record<string, unknown>), contradicted: { ...rest, returned: 0, items: [], more: foldedMore("contradictedGaps", total, "Accepted gaps the code contradicts, to ask the user about:") } },
       };
     },
   },
   {
     // The reading guide of a run: its first lines, which say how to start, and the rest one detail: "full" call away. The last fold, for an answer nothing else brings under.
     name: "interpret.start (first lines)",
+    notInFull: true,
     fold: (answer) => {
       const interpret = answer.interpret as { start?: unknown[] } | undefined;
       if (!interpret?.start || interpret.start.length <= INTERPRET_START_KEPT) return undefined;
@@ -1865,7 +1878,7 @@ const SIZE_FOLDS: Array<{ name: string; fold: (answer: Record<string, unknown>) 
         ...answer,
         interpret: {
           ...interpret,
-          start: [...start.slice(0, INTERPRET_START_KEPT), `${start.length - INTERPRET_START_KEPT} more line(s) of how to read the cards: call codebase_extract again with the same arguments and detail: "full" to list them.`],
+          start: [...start.slice(0, INTERPRET_START_KEPT), `${start.length - INTERPRET_START_KEPT} more line(s) of how to read the cards: call codebase_extract with the same since and changeset, no decide, and detail: "full" to list them.`],
         },
       };
     },
@@ -1880,12 +1893,13 @@ const INTERPRET_START_KEPT = 3;
  * at a time in SIZE_FOLDS order until it fits: the cards and what was decided stay whole, and what was shortened is named (foldedForSize). An
  * answer that fits is returned as it is; one the folds can't bring under the budget is returned folded as far as they go.
  */
-export function foldForSize(answer: Record<string, unknown>, budget: number): Record<string, unknown> {
+export function foldForSize(answer: Record<string, unknown>, budget: number, only: { light?: boolean; full?: boolean } = {}): Record<string, unknown> {
   const fits = (a: Record<string, unknown>) => Buffer.byteLength(compactJson(a), "utf-8") <= budget;
   if (fits(answer)) return answer;
   let current = answer;
   const folded: string[] = [];
-  for (const { name, fold } of SIZE_FOLDS) {
+  for (const { name, fold, light, notInFull } of SIZE_FOLDS) {
+    if ((only.light && !light) || (only.full && notInFull)) continue;
     const next = fold(current);
     if (!next) continue;
     current = next;

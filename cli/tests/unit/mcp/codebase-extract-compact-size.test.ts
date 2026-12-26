@@ -802,6 +802,28 @@ describe("a since run over a large range stays within 15 KB, folding what is ove
     const notCode = (tiny.scope as any).notRead.notCode;
     expect(notCode).toMatchObject({ total: 60, filesNotListed: 50 });
     expect(notCode.files).toHaveLength(10);
+    // A list folded to its total carries no page keys of the list it was (nothing says it holds items or has a next page), nor the words of an earlier fold.
+    expect((tiny.contentChanges as any)).toMatchObject({ returned: 0 });
+    expect((tiny.contentChanges as any).slimmed).toBeUndefined();
+    expect((tiny.contentChanges as any).nextOffset).toBeUndefined();
+    expect((tiny.acceptedGaps as any).contradicted.reasons).toBeUndefined();
+    expect((tiny.acceptedGaps as any).contradicted.grouped).toBeUndefined();
+    // The last fold keeps the reading guide's first lines and says the call that has the rest; every fold is whole in what it counts.
+    const guided: Record<string, unknown> = { ...answer, interpret: { start: Array.from({ length: 8 }, (_, i) => `step ${i}`) } };
+    const last = foldForSize(guided, 300);
+    expect((last.interpret as any).start).toHaveLength(4);
+    expect((last.interpret as any).start[3]).toContain('detail: "full"');
+    expect(last.foldedForSize).toContain("interpret.start (first lines)");
+    // Light folds keep every item of what they fold, only shorter: no list is emptied, no files dropped, no reading guide cut.
+    const light = foldForSize(guided, 300, { light: true });
+    expect(light.foldedForSize).toEqual(["contentChanges (counts per folder)", "acceptedGaps (each reason once)"]);
+    expect((light.contentChanges as any).items).toHaveLength(20);
+    expect((light.interpret as any).start).toHaveLength(8);
+    // An answer that already is the full one is not sent to detail: "full" for what a fold left out.
+    const full = foldForSize(guided, 300, { full: true });
+    expect(full.foldedForSize).not.toContain("scope.notRead (first files)");
+    expect(full.foldedForSize).not.toContain("interpret.start (first lines)");
+    expect((full.scope as any).notRead.notCode.files).toHaveLength(40);
   });
 
   it(
