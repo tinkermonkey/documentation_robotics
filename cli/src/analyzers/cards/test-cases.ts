@@ -32,6 +32,7 @@
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import type { SymbolLines } from "../call-path.js";
 import type { Tier0Outcome } from "../tier0-rules.js";
 import { SOURCE_EXT, VENDOR_EXCLUDE } from "./build.js";
 import type { ExtractedEdge, ExtractedSymbol } from "./extract.js";
@@ -284,6 +285,24 @@ function callKey(callee: string): string {
  * `foo.testing.ts`, mocks and fixtures. Calls into them are not tests of production code.
  */
 const TEST_SUPPORT = /(^|[/.])(testing|test-?utils?|test-?helpers?|__mocks__|mocks?|__fixtures__|fixtures?)(\/|\.[cm]?[jt]sx?$)/;
+
+/**
+ * The lines of each test case in some test files, for placing a `testing.testcasesketch` against the lines a range
+ * changed (#2607). A sketch is sourced to its test file with the test's title path as its symbol, and the code graph
+ * holds no node by that name, so the reader that makes the cards (cases only, no edges: nothing is parsed twice)
+ * gives the symbol, in the shape the graph's own symbols have. A file with no test the reader finds maps to nothing,
+ * so a sketch it can't find stays unplaced.
+ */
+export async function testCaseLinesIn(graph: CardGraph, files: readonly string[], sourceRoot: string): Promise<Map<string, SymbolLines[]>> {
+  const out = new Map<string, SymbolLines[]>();
+  const read = await collectJsTestCases(graph, (qn) => qn, { sourceRoot, files: new Set(files), edgeTypes: new Set() });
+  for (const { qualifiedName, card } of read.symbols) {
+    const file = card.file_path;
+    if (card.label !== TEST_CASE_LABEL || !file) continue;
+    (out.get(file) ?? out.set(file, []).get(file)!).push({ qualifiedName, name: card.name, start: card.start_line, end: card.end_line });
+  }
+  return out;
+}
 
 /**
  * Read every JS/TS test file in scope: a card per suite and case, and the CALLS and HTTP_CALLS

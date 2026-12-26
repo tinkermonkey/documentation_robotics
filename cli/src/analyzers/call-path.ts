@@ -281,6 +281,9 @@ export async function symbolLinesIn(graph: CardGraph, files: readonly string[]):
  * that leaves some. Empty when the file holds none of that name.
  */
 export function symbolsNamed(symbols: readonly SymbolLines[], symbol: string): SymbolLines[] {
+  // A symbol with that whole name (a test case's title path, which may hold a dot or a slash) is the one named (#2607).
+  const byName = symbols.filter((s) => s.name === symbol);
+  if (byName.length > 0) return byName;
   const named = symbols.filter((s) => s.name === simpleName(symbol));
   if (named.length < 2 || /\s/.test(symbol)) return named;
   const whole = symbol.split(/[.#:/]/).filter(Boolean).join(".");

@@ -8,7 +8,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join, resolve } from "path";
 import { loadTypeScript, parseJsTestCalls } from "@/analyzers/cards/js-tests";
-import { TEST_CASE_RULE, TEST_SUITE_RULE, collectJsTestCases, isJsTestFile, quotesUrl } from "@/analyzers/cards/test-cases";
+import { TEST_CASE_RULE, TEST_SUITE_RULE, collectJsTestCases, isJsTestFile, quotesUrl, testCaseLinesIn } from "@/analyzers/cards/test-cases";
 import { classifyTier0 } from "@/analyzers/cards/classify";
 import { collectExtraction, extractionConfigFrom, type ExtractionGraph } from "@/analyzers/cards/extract";
 import type { CardGraph } from "@/analyzers/cards/types";
@@ -439,6 +439,29 @@ describe("collectJsTestCases", () => {
     const callsOnly = await collectJsTestCases(graph, (qn) => qn, { sourceRoot: fixtureRoot(), edgeTypes: new Set(["CALLS"]) });
     expect(callsOnly.edges.every((e) => e.type === "CALLS")).toBe(true);
     expect(queries.some((q) => q.includes("HTTP_CALLS"))).toBe(false);
+  });
+});
+
+describe("testCaseLinesIn (#2607)", () => {
+  it("gives each case's lines under its title path, cases only, for the test files asked for", async () => {
+    const { graph } = fixtureGraph();
+    const lines = await testCaseLinesIn(graph, [TEST_FILE, "src/core/loader.ts"], fixtureRoot());
+    expect([...lines.keys()]).toEqual([TEST_FILE]);
+    const cases = lines.get(TEST_FILE)!;
+    expect(cases).toHaveLength(9);
+    expect(cases[0]).toEqual({ qualifiedName: `${MODULE}::ModelLoader > loads every layer`, name: "ModelLoader > loads every layer", start: 25, end: 28 });
+    // A describe block is no sketch: its title is not among them.
+    expect(cases.map((c) => c.name)).not.toContain("ModelLoader");
+    expect(cases.map((c) => c.name)).toContain("Playwright suite > logs in");
+  });
+
+  it("names a repeated title as the sketch's symbol does, and reads nothing for a file not asked for", async () => {
+    const { graph } = fixtureGraph();
+    const root = fixtureRoot();
+    writeFileSync(join(root, TEST_FILE), 'it("works", () => {});\nit("works", () => {});\n');
+    const lines = await testCaseLinesIn(graph, [TEST_FILE], root);
+    expect(lines.get(TEST_FILE)!.map((c) => [c.name, c.start, c.end])).toEqual([["works", 1, 1], ["works #2", 2, 2]]);
+    expect((await testCaseLinesIn(graph, ["src/other.test.ts"], root)).size).toBe(0);
   });
 });
 

@@ -72,3 +72,32 @@ describe("symbolsNamed", () => {
     expect(symbolsNamed(symbols, "nothing")).toEqual([]);
   });
 });
+
+describe("placeChangedFileLeads for a test-case sketch (#2607)", () => {
+  const file = "tests/a.test.ts";
+  const hunks = new Map<string, LineRanges>([[file, [[12, 12]]]]);
+  // The test reader's lines for the file's cases, beside the graph's own symbols.
+  const lines = new Map([
+    [file, [sym("p.a.helper", "helper", 1, 4), sym("m::Suite > touched", "Suite > touched", 10, 14), sym("m::Suite > left alone", "Suite > left alone", 15, 20), sym("m::v1.2 > dotted", "v1.2 > dotted", 21, 25)]],
+  ]);
+  const sketch = (id: string, symbol: string) => ({ id, locations: [{ file, symbol }] });
+
+  it("reads a sketch by its test's lines: changed when the range touched the test, unchanged when it left it alone", () => {
+    const leads = placeChangedFileLeads([sketch("t.touched", "Suite > touched"), sketch("t.alone", "Suite > left alone"), sketch("t.dotted", "v1.2 > dotted")], new Set([file]), hunks, lines);
+    expect(leads.map((l) => [l.id, l.reading])).toEqual([["t.touched", "changed"], ["t.alone", "unchanged"], ["t.dotted", "unchanged"]]);
+    expect(leads[0].symbols).toEqual(["Suite > touched"]);
+  });
+
+  it("leaves a sketch the reader can't find unplaced, never unchanged", () => {
+    const leads = placeChangedFileLeads([sketch("t.gone", "Suite > renamed away")], new Set([file]), hunks, lines);
+    expect(leads.map((l) => [l.id, l.reading])).toEqual([["t.gone", "unplaced"]]);
+  });
+});
+
+describe("symbolsNamed for a whole name (#2607)", () => {
+  it("takes the symbol whose name is the whole symbol before splitting it on dots and slashes", () => {
+    const symbols = [sym("m::api/v1.x", "api/v1.x", 1, 2), sym("p.x", "x", 3, 4)];
+    expect(symbolsNamed(symbols, "api/v1.x").map((s) => s.qualifiedName)).toEqual(["m::api/v1.x"]);
+    expect(symbolsNamed(symbols, "Svc.x").map((s) => s.qualifiedName)).toEqual(["p.x"]);
+  });
+});
