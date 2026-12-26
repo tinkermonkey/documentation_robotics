@@ -98,10 +98,13 @@ Any diff means a generated file was stale. List the files.
 ```bash
 npm run build:spec:validate
 npm run check:skill-relationships
-(cd cli && bun scripts/generate-relationship-migration.ts --check)
-(cd cli && bun scripts/generate-spec-catalog-history.ts --check)
-(cd cli && bun scripts/generate-spec-catalog-history.ts --release-check)
+(cd cli && npx bun scripts/generate-relationship-migration.ts --check)
+(cd cli && npx bun scripts/generate-spec-catalog-history.ts --check)
+(cd cli && npx bun scripts/generate-spec-catalog-history.ts --release-check)
 ```
+
+`bun` lives in `cli/node_modules/.bin`, not on the shell's PATH, so these run it as `npx bun` (CLAUDE.md:
+a direct `bun` needs `export PATH="$PWD/node_modules/.bin:$PATH"` in `cli/` first).
 
 `--release-check` fails when the catalog in `spec/dist` differs from the one tagged
 `spec-v<spec/VERSION>`. That means the spec changed since it was released under that version, so

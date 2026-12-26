@@ -40,6 +40,9 @@ import { modelValidateHandler } from "../../../src/mcp/tools/model-validate.js";
 
 const SERVICE = "application.applicationservice.checkout";
 
+/** What the compact answer for a drifted repository may weigh (#2620): about 15% over what it measures, so a lengthened sentence fails here before the release gate does. */
+const COMPACT_DRIFT_BYTES = 4000;
+
 // Follows tranche 2 (#1200, drift warns and never refuses): a drifted changeset lands once the
 // person confirms, with the overlaps shown; only an unattended `dr changeset commit` needs --force.
 const DRIFTED_LANDING = "allowed-with-warning";
@@ -1003,6 +1006,27 @@ describe("project_status", () => {
       expect(data.codeDrift.modelUncommitted).toBe(false);
     });
 
+    it("answers a drifted repository compact in a small answer that leaves codeDrift.rule out and names the call that has it (#2620)", async () => {
+      await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 2;\n");
+      git(rootPath, "commit", "-q", "-am", "change the code");
+
+      const compact = await ok(await projectStatusHandler({ rootPath }));
+      const full = await status(rootPath);
+
+      expect(compact.codeDrift.status).toBe("drift");
+      expect(compact.codeDrift.rule).toBeUndefined();
+      expect(full.codeDrift.rule).toContain("drift is counted from");
+      expect(compact.more).toContain('sections: ["codeDrift"]');
+      // The call it names returns the rule.
+      const only = await ok(await projectStatusHandler({ rootPath, sections: ["codeDrift"] }));
+      expect(only.codeDrift.rule).toBe(full.codeDrift.rule);
+      // It opens every session: the integration test over MCP (mcp-project-tools.test.ts) holds 5000 bytes with an unregistered
+      // checkout and a long path; this one runs in the unit suite, which CI and the release gate both run, with room to grow.
+      // Measured without the temp folder's path, which a macOS one makes long (as the integration test does).
+      const bytes = (answer: unknown) => JSON.stringify(answer).split(rootPath).join("").length;
+      expect(bytes(compact)).toBeLessThan(COMPACT_DRIFT_BYTES);
+    });
+
     it("counts a renamed source file as changed under its old path", async () => {
       git(rootPath, "mv", "src/checkout.ts", "src/checkout-flow.ts");
       git(rootPath, "commit", "-q", "-m", "rename");
@@ -1895,7 +1919,7 @@ describe("project_status", () => {
         expect(data.codeDrift.commitsSince).toBe(1);
         expect(data.codeDrift.note).toBeUndefined();
         expect(data.nextStep.summary).toContain('Landed plans don\'t reconcile it, verified or not: 1 landed since ("add-refunds") and the baseline did not move.');
-        expect(data.nextStep.summary).toContain("read the diff and the code against the reconcile changeset it makes, then land it when the user asks");
+        expect(data.nextStep.summary).toContain("read the diff and the code against the reconcile changeset it makes, and land it when the user asks");
         expect(data.nextStep.summary).toContain("Don't make it with changeset_create: that makes a plan, which does not clear this");
       });
     });
