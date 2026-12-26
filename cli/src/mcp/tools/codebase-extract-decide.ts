@@ -151,6 +151,8 @@ export interface DecideResult extends BatchItemResult {
   retired?: number;
   /** A where item: how many of the cards it covers your last answer did not list (#1941). */
   beyondView?: number;
+  /** A where item that is held: how many of the cards it covers are in your view, so beyondView and inView are the whole of what it covers (#2614). */
+  inView?: number;
   /** A held item: the symbols it covers beyond your view, a page of them (file#symbol). */
   symbols?: string[];
 }
@@ -177,16 +179,30 @@ export function cardsBeyondView(covered: Iterable<string>, shown: ReadonlySet<st
   return [...covered].filter((id) => !shown.has(id));
 }
 
-/** The answer's words for a call held for confirm (#1941, #1977). */
-export function heldMessage(held: ReadonlyArray<{ index: number; why: "beyond-view" | "shadowed" }>): string {
+/**
+ * What counts as in the agent's view, said in a held answer so it names the rule it applied (#2614): a card is in view when an answer the
+ * agent got listed it, one by one. A page the agent read lists its cards (a page cut for size included: the cut says which cards it left
+ * out and how to read them, and they are cards of the page the agent was told about), and a group lists its members; a grouped or compact
+ * answer, and a page nobody read, list none.
+ */
+export const IN_VIEW_RULE =
+  "A card is in your view when an answer you read listed it: a card of a page you read (a page cut for size counts whole, it says which cards it left out), a member of a group it listed, or one you name with card. " +
+  "A grouped or compact answer, and a page you did not read, list none.";
+
+/** The answer's words for a call held for confirm (#1941, #1977, #2614): what it applied, how many cards your view holds, and the exact call that applies it. */
+export function heldMessage(held: ReadonlyArray<{ index: number; why: "beyond-view" | "shadowed" }>, viewed?: number): string {
   const beyond = held.filter((h) => h.why === "beyond-view").map((h) => h.index);
   const shadowed = held.filter((h) => h.why === "shadowed").map((h) => h.index);
   const parts = [
     ...(beyond.length ? [`item(s) ${beyond.join(", ")} cover cards your last answer did not list`] : []),
     ...(shadowed.length ? [`item(s) ${shadowed.join(", ")} cover cards that a none item of this call takes first (a none item applies ahead of every typed item, whatever the order)`] : []),
   ];
+  const view = beyond.length
+    ? ` ${IN_VIEW_RULE} ${viewed ? `The answers you read since this run listed ${viewed} card(s).` : "No answer of this run listed a card since it was made."}`
+    : "";
   return (
-    `Nothing was applied: ${parts.join("; ")}. Each held item says how many cards and which symbols (offset and limit page them): read them, narrow the item, or send the same call with confirm: true to apply every item as sent.`
+    `Nothing was applied: ${parts.join("; ")}.${view} Each held item says how many cards it covers beyond your view and which symbols (offset and limit page them): read them, narrow the item, ` +
+    "or call codebase_extract again with the same arguments and confirm: true to apply every item as sent."
   );
 }
 

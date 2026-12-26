@@ -8,9 +8,9 @@ import { mkdir, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
-import { clearModelCache } from "../../../src/mcp/tools/shared.js";
+import { clearModelCache, compactJson } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
-import { createCodebaseExtractHandler, sharedCardFields } from "../../../src/mcp/tools/codebase-extract.js";
+import { createCodebaseExtractHandler, foldForSize, sharedCardFields } from "../../../src/mcp/tools/codebase-extract.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import {
   writeIndexMeta,
@@ -705,6 +705,180 @@ describe("compact answers stay within their size budget (#2235, #2370, #2406)", 
       expect(run.changeset).toBeNull();
       expect(run.message).toMatch(/call codebase_extract with changeset: "[^"]+", since: "main" and intent: "/);
       expect(run.next[0]).toMatch(/call codebase_extract again with changeset: "[^"]+", since: "main" and intent: "/);
+    },
+    SLOW
+  );
+});
+
+/** What every answer of a codebase_extract call may weigh: the one 15 KB budget of the 0.24.0 contract (#2589, #2612). */
+const BUDGET_BYTES = 15 * 1024;
+
+/** A busy range as a real PR leaves it: documents and data folders the range changed, and the pile of function cards. */
+async function bigRange(folders: number, docs: number) {
+  const { h, callers } = await busy(0);
+  const changed: string[] = [];
+  // Data folders as a real repository's fixtures: several files with long names, each folder read by a few tests.
+  for (let i = 0; i < folders; i++) {
+    for (let f = 0; f < 6; f++) {
+      const file = `fixtures/recorded-responses/analyzer-collection-${i}/response-for-case-${f}.layer.json`;
+      h.files[file] = "{}";
+      changed.push(file);
+    }
+    for (let r = 0; r < 4; r++)
+      h.files[`tests/unit/readers/collection-${i}-reader-${r}.test.ts`] = `readFileSync("fixtures/recorded-responses/analyzer-collection-${i}/response-for-case-0.layer.json")`;
+  }
+  for (let i = 0; i < docs; i++) changed.push(`docs/notes/guide-${String(i).padStart(3, "0")}.md`);
+  h.changes.value = { ...h.changes.value!, changed: new Set([...h.changes.value!.changed, ...changed]) };
+  return { h, callers };
+}
+
+describe("a since run over a large range stays within 15 KB, folding what is over to counts and the exact call (#2612)", () => {
+  /** A decision about a contradicted accepted gap, as a run renders it. */
+  const gap = (i: number, reason: string) => ({
+    element: `application.applicationfunction.loader-${i}`,
+    direction: "outgoing",
+    predicate: "depends-on",
+    otherType: "application.applicationfunction",
+    reason,
+    decidedBy: "agent",
+    decidedAt: "2026-12-22T21:54:07.490Z",
+    changeset: "changeset-1797974739906-vaatu75py",
+    evidence: { source: `application.applicationfunction.loader-${i}`, predicate: "depends-on", target: `application.applicationfunction.helper-${i}`, edge: "CALLS" }
+  });
+
+  it("folds the heaviest sections one at a time, each to its counts and the call that lists it, and leaves a fitting answer alone", () => {
+    const reason = "The loader reads sibling plans through ProjectRegistry.siblingChangeset and StagedChangesetStorage; those are not modelled as separate functions, so there is no function for it to depend on.";
+    const answer: Record<string, unknown> = {
+      open: { cards: 3 },
+      contentChanges: {
+        total: 20,
+        returned: 20,
+        items: Array.from({ length: 20 }, (_, i) => ({
+          folder: `fixtures/set${i}`,
+          changed: 2,
+          deleted: 0,
+          kinds: { json: 2 },
+          sample: [`fixtures/set${i}/a.layer.json`, `fixtures/set${i}/b.layer.json`],
+          referencedBy: { files: [`tests/set${i}.test.ts`], total: 1, tests: 1 }
+        }))
+      },
+      acceptedGaps: {
+        contradicted: { total: 12, returned: 12, items: Array.from({ length: 12 }, (_, i) => gap(i, reason)) },
+        note: "Not staged: ask the user which."
+      },
+      scope: {
+        since: "main",
+        notRead: { notCode: { total: 60, files: Array.from({ length: 40 }, (_, i) => `docs/notes/guide-${i}.md`) } }
+      }
+    };
+    expect(foldForSize(answer, 1_000_000)).toBe(answer);
+
+    const bytesOf = (a: Record<string, unknown>) => Buffer.byteLength(compactJson(a), "utf-8");
+    const whole = bytesOf(answer);
+    // Each fold is tried only while the answer is over: a budget just under the whole answer takes the first fold and no more.
+    const first = foldForSize(answer, whole - 1);
+    expect(first.foldedForSize).toEqual(["contentChanges (counts per folder)"]);
+    const items = (first.contentChanges as any).items;
+    expect(items).toHaveLength(20);
+    expect(items[0]).toEqual({ folder: "fixtures/set0", changed: 2, deleted: 0, kinds: { json: 2 }, referencedBy: { total: 1, tests: 1 } });
+    expect((first.contentChanges as any).slimmed).toContain('list: "contentChanges"');
+    // A reason several gaps share is said once, with who decided it and the gaps it covers.
+    const second = foldForSize(answer, bytesOf(first) - 1);
+    expect(second.foldedForSize).toEqual(["contentChanges (counts per folder)", "acceptedGaps (each reason once)"]);
+    const reasons = (second.acceptedGaps as any).contradicted.reasons;
+    expect(reasons).toHaveLength(1);
+    expect(reasons[0]).toMatchObject({ reason, decidedBy: "agent", count: 12 });
+    expect(reasons[0].gaps).toHaveLength(12);
+    expect(JSON.stringify(second).split("siblingChangeset").length - 1).toBe(1);
+    expect((second.acceptedGaps as any).contradicted.items).toBeUndefined();
+    expect((second.acceptedGaps as any).contradicted.total).toBe(12);
+    // Folded far enough, every list is its total and the exact call that reads it: nothing hidden, nothing dropped.
+    const tiny = foldForSize(answer, 1500);
+    expect((tiny.contentChanges as any)).toMatchObject({ total: 20, items: [] });
+    expect((tiny.contentChanges as any).more).toContain('list: "contentChanges"');
+    expect((tiny.acceptedGaps as any).contradicted).toMatchObject({ total: 12, items: [] });
+    expect((tiny.acceptedGaps as any).contradicted.more).toContain('list: "contradictedGaps"');
+    expect((tiny.acceptedGaps as any).note).toBe("Not staged: ask the user which.");
+    const notCode = (tiny.scope as any).notRead.notCode;
+    expect(notCode).toMatchObject({ total: 60, filesNotListed: 50 });
+    expect(notCode.files).toHaveLength(10);
+  });
+
+  it(
+    "a compact since run over many data folders and documents fits 15 KB: the folders as counts, the call that lists their files",
+    async () => {
+      const { h } = await bigRange(60, 150);
+      const handler = createCodebaseExtractHandler(h.deps);
+      const compact = await handler({ since: "main", rootPath, changeset: "extract-big", intent: "big range", detail: "compact" });
+      const run = within(compact, BUDGET_BYTES);
+      expect(run.overBudget).toBeUndefined();
+      // Every count whole, whatever was folded.
+      expect(run.contentChanges.total).toBeGreaterThanOrEqual(60);
+      expect(run.scope.notRead.notCode.total).toBeGreaterThanOrEqual(150);
+      expect(run.open.cards).toBeGreaterThan(0);
+      // What was folded says the exact call that reaches all of it, and that call does.
+      expect(run.foldedForSize.length).toBeGreaterThan(0);
+      const listed = ok(await handler({ since: "main", rootPath, changeset: "extract-big", list: "contentChanges", limit: 100 }));
+      expect(listed.total).toBe(run.contentChanges.total);
+      expect(listed.items[0].sample.length).toBeGreaterThan(0);
+    },
+    SLOW
+  );
+
+  it(
+    "a default-detail since run over the same range, and its decide, fit 15 KB",
+    async () => {
+      const { h } = await bigRange(60, 150);
+      const handler = createCodebaseExtractHandler(h.deps);
+      const plain = within(await handler({ since: "main", rootPath, changeset: "extract-big", intent: "big range" }), BUDGET_BYTES);
+      expect(plain.overBudget).toBeUndefined();
+      expect(plain.scope.notRead.notCode.total).toBeGreaterThanOrEqual(150);
+      const decided = within(
+        await handler({
+          since: "main",
+          rootPath,
+          changeset: "extract-big",
+          confirm: true,
+          decide: [{ where: { files: "src/scripts/caller" }, as: "none", reason: "scripts" }]
+        }),
+        BUDGET_BYTES
+      );
+      expect(decided.overBudget).toBeUndefined();
+      expect(decided.decide).toBeDefined();
+    },
+    SLOW
+  );
+});
+
+describe("a bulk decide is held only for cards no answer of the run listed, and says the rule and the call that applies it (#2614)", () => {
+  it(
+    "the cards a page cut for size left out are in the view: only the cards of pages nobody read are held",
+    async () => {
+      const { h } = await busy(0);
+      const handler = createCodebaseExtractHandler(h.deps);
+      ok(await handler({ since: "main", rootPath, changeset: "extract-busy", intent: "busy range" }));
+      // 60 of the 68 cards on one page: it is cut for size, to its first cards, and says how to read on.
+      const page = ok(await handler({ since: "main", rootPath, changeset: "extract-busy", view: {}, pageSize: 60 }));
+      expect(page.undecided.cut).toBeDefined();
+      expect(page.undecided.items.length).toBeLessThan(60);
+      const sweep = [{ where: { files: "src/scripts/" }, as: "none", reason: "scripts" }];
+      const held = ok(await handler({ since: "main", rootPath, changeset: "extract-busy", decide: sweep }));
+      const item = held.decide.attention[0];
+      // Only the cards of page 2, which nobody read, are held. Those of the page, the ones its cut left out among them, are in view: more than the page listed.
+      expect(item).toMatchObject({ index: 0, status: "held", hold: "beyond-view" });
+      expect(item.beyondView).toBeGreaterThan(0);
+      expect(item.beyondView + item.inView).toBe(item.matched);
+      expect(item.inView).toBeGreaterThan(page.undecided.items.length);
+      expect(item.symbols).toHaveLength(item.beyondView);
+      // The held answer names the rule it applied and the exact call that applies the item.
+      expect(held.held.message).toContain("A card is in your view when an answer you read listed it");
+      expect(held.held.message).toContain("a page cut for size counts whole");
+      expect(held.held.message).toContain("call codebase_extract again with the same arguments and confirm: true");
+      // Reading the rest (page 2 of the same page size) puts every card in view: the same item applies as sent.
+      ok(await handler({ since: "main", rootPath, changeset: "extract-busy", view: {}, pageSize: 60, page: 2 }));
+      const applied = ok(await handler({ since: "main", rootPath, changeset: "extract-busy", decide: sweep, verbose: true }));
+      expect(applied.held).toBeUndefined();
+      expect(applied.decide.results[0]).toMatchObject({ status: "applied" });
     },
     SLOW
   );

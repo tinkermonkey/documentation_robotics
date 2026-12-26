@@ -412,6 +412,25 @@ export const CONTRACT_CALLS: ContractCall[] = [
       view: {}
     })
   },
+  // A bulk decide over the since run's cards (#2612): its answer is held to the same budget.
+  {
+    tool: "codebase_extract",
+    label: "decide",
+    writes: true,
+    args: ({ root }) => ({
+      rootPath: root,
+      since: "main",
+      changeset: "contract-as-built",
+      confirm: true,
+      decide: [
+        {
+          where: { files: "src/functions/" },
+          as: "none",
+          reason: "The contract fixture's helpers are not modelled."
+        }
+      ]
+    })
+  },
   {
     tool: "changeset_verify",
     args: ({ root }) => ({
@@ -529,10 +548,30 @@ export interface CodeFixture {
   head?: string;
 }
 
+/**
+ * What a real range carries beside the code (#2612): documents and data folders, each folder with
+ * several long-named files. The 20 code files alone read in budget; these are what pushed a real
+ * since answer past 15 KB.
+ */
+function sinceDocsAndData(): string[] {
+  const docs = Array.from(
+    { length: 120 },
+    (_, i) => `docs/notes/guide-${String(i).padStart(3, "0")}.md`
+  );
+  const data = Array.from({ length: 40 }, (_, i) =>
+    Array.from(
+      { length: 6 },
+      (_, f) =>
+        `fixtures/recorded-responses/analyzer-collection-${i}/response-for-case-${f}.layer.json`
+    )
+  ).flat();
+  return [...docs, ...data];
+}
+
 export function codebaseDeps(code: CodeFixture = {}): CodebaseToolDeps {
   const graph = code.graph ?? fixtureCodeGraph();
   const routes = code.routes ?? fixtureRoutes();
-  const changed = code.changed ?? sinceFiles();
+  const changed = code.changed ?? [...sinceFiles(), ...sinceDocsAndData()];
   const backend = {
     name: "cbm",
     displayName: "codebase-memory-mcp",
