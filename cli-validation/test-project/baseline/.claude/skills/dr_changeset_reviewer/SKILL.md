@@ -26,7 +26,8 @@ Use the dr MCP tools (in Claude Code `mcp__plugin_dr_dr__<tool>` from the `dr` p
   purpose and changes
 - `changeset_brief`: the review's main read. Compact by default: counts by layer, the layers it
   reaches, gaps, intent trace, unwired connections, drift and each changed element with its
-  connections. `sections: ["changes"]` gives each element's attributes and changed fields;
+  connections. `sections: ["changes"]` gives each element's attributes and changed fields, a page of
+  about 15 KB at a time when the plan is big (each answer names the exact call for the next);
   `sections: ["unwired"]` with `unwiredLayers` lists the expected links that are missing
 - `changeset_impact`: the existing elements the change reaches (what it can break or must update)
 - `changeset_overlaps`: other staged changesets that touch the same elements
