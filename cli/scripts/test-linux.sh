@@ -16,7 +16,9 @@
 #
 # Environment it mirrors from the release workflow:
 #   - Node: the release workflow's `node-version` (read from release.yml), image node:<v>-bookworm
-#   - Bun: `latest`, as the workflow's `bun-version`. Pin one with BUN_VERSION=1.3.4.
+#   - Bun: the lockfile's, as on the runner: npm scripts run cli/node_modules/.bin/bun, and the
+#     workflows install no other (#2631). The global bun@$BUN_VERSION (default `latest`, from
+#     the npm registry) only runs the `bun` mode's direct `bun test`. Pin one with BUN_VERSION=1.4.5.
 #   - codebase-memory-mcp: the version the workflow installs (read from release.yml)
 #   - npm ci at the repo root, npm install in cli/, npm run build:ci, then the suite, with CI=true and GITHUB_ACTIONS=true (which
 #     turn colour on, as on the runner) and no TTY

@@ -21,13 +21,9 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v1
-        with:
-          bun-version: latest
-
       - name: Generate documentation
-        run: bun run scripts/generate-layer-reports.ts
+        # Bun from the npm registry at the version cli/package-lock.json pins, not bun.sh (#2631)
+        run: npx --yes bun@1.4.5 run scripts/generate-layer-reports.ts
 
       - name: Check for changes
         run: |

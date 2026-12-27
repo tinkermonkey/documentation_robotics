@@ -20,11 +20,6 @@ jobs:
             cli/package-lock.json
             cli-validation/test-suite/package-lock.json
 
-      - name: Install Bun
-        uses: oven-sh/setup-bun@v1
-        with:
-          bun-version: latest
-
       - name: Build TypeScript CLI
         working-directory: ./cli
         run: |
