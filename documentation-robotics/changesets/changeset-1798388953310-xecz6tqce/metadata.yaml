@@ -1,0 +1,17 @@
+id: changeset-1798388953310-xecz6tqce
+name: house-milestones-2026-12-27-0-24-0-reached
+description: |-
+  Mirror House's milestone change into the model: **0.24.0 — One tool contract** was reached on 2026-12-27 with all five criteria met (CLI 0.24.0 published).
+
+  **In scope:**
+  - `product.milestone.n-0-24-0-one-tool-contract`: status active → completed; documentation records the reach date and the criteria.
+  - `product.milestone.n-0-24-0-one-tool-contract` precedes `product.milestone.n-0-25-0-every-change-lands-intact` (in House, 0.25.0 waited for 0.24.0; that link was missing here).
+
+  **Done when:** the element reads completed and the precedes link is in the model.
+created: 2026-12-27T16:29:13.366Z
+modified: 2026-12-27T16:29:40.912Z
+status: committed
+baseSnapshot: v2:sha256:d31bb2ec36a46289839eda9edd46d1a343f32133fa22e0bea5506b033c94e48b
+origin:
+  kind: plan
+purpose: plan

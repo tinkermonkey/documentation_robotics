@@ -53910,6 +53910,11 @@
   layer: product
   category: structural
 - source: product.milestone.n-0-24-0-one-tool-contract
+  target: product.milestone.n-0-25-0-every-change-lands-intact
+  predicate: precedes
+  layer: product
+  category: structural
+- source: product.milestone.n-0-24-0-one-tool-contract
   target: motivation.requirement.index-state-is-read-as-it-is
   predicate: satisfies
   layer: product
