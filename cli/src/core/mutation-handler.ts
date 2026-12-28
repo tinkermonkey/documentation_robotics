@@ -345,7 +345,7 @@ export class MutationHandler {
     ) as StagedChange | undefined;
     if (!folded?.before || !folded.after) return;
     const { before, rebased } = await this.rebase(folded.before, earlier, folded.after, restated);
-    if (rebased.length === 0) return;
+    if (before === folded.before) return;
     const { sequenceNumber: _sequence, ...change } = folded;
     await this.stagingManager.restage(changesetId, elementId, { ...change, before, timestamp: new Date().toISOString() });
     this.rebasedFields = rebased;

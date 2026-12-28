@@ -522,7 +522,7 @@ export async function updateElement(
     sourceReference: !!(
       args.sourceFile ||
       args.clearSourceReference ||
-      (args.sourceProvenance && !locationChange && !currentSource?.locations?.length)
+      (source.options.sourceProvenance && !currentSource?.locations?.length)
     ),
   });
   const settles = restUnchanged && (await mutationHandler.restatedConflicts(element, restated, options.writeTarget)).length > 0;

@@ -479,7 +479,7 @@ export async function updateCommand(id: string, options: UpdateOptions): Promise
         sourceReference: !!(
           options.sourceFile ||
           options.clearSourceReference ||
-          (options.sourceProvenance && !locationChange && !currentSource?.locations?.length)
+          (source.options.sourceProvenance && !currentSource?.locations?.length)
         ),
       }),
     });

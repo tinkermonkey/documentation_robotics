@@ -218,7 +218,9 @@ export function resolvedWarning(resolved: ReadonlyArray<RebasedField>): string {
  * refuse: its value may have been written without seeing the base's.
  *
  * `earlier` is what the staged update left before this call, `after` what it leaves now, `base` the
- * element's `toJSON()` in the base now.
+ * element's `toJSON()` in the base now. A conflicting field sent as the base has it takes the new
+ * `before` too, so a later value for it is read against that; `rebased` lists only the fields whose
+ * value lands over the base's.
  */
 export function rebaseRestated(
   before: Record<string, unknown>,
@@ -230,14 +232,15 @@ export function rebaseRestated(
   const { conflicts } = mergeStagedUpdate(before, earlier, canonicalStagedSnapshot(earlier).data, base);
   const baseFields = fieldsOf(base);
   const sent = fieldsOf(after);
-  const rebased = conflicts
-    .filter((field) => restated(field) && !sameField(baseFields.get(field), sent.get(field)))
+  const settled = conflicts.filter(restated);
+  const rebased = settled
+    .filter((field) => !sameField(baseFields.get(field), sent.get(field)))
     .map((field) => ({ field, base: baseFields.get(field) ?? null }));
-  if (rebased.length === 0) return { before, rebased };
+  if (settled.length === 0) return { before, rebased };
 
   const next: Record<string, unknown> = { ...before };
   const attributes: Record<string, unknown> = isPlainObject(before.attributes) ? { ...before.attributes } : {};
-  for (const { field } of rebased) {
+  for (const field of settled) {
     if (field.startsWith(ATTRIBUTE_PREFIX)) {
       const key = field.slice(ATTRIBUTE_PREFIX.length);
       if (baseFields.has(field)) attributes[key] = baseFields.get(field);

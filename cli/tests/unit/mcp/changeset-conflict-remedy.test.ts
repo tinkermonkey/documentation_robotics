@@ -197,4 +197,22 @@ describe("settling a field both the plan and the base changed (#2711)", () => {
     await ok("changeset_commit", { changeset: "plan-source" });
     expect(await sourceFiles()).toBeUndefined();
   });
+
+  it("does not settle a source reference on a provenance that was ignored for want of a file", async () => {
+    await divergeSource({ clearSourceReference: true });
+    const sent = await ok("model_update", { id: THING, attributePatch: { status: "developing" }, sourceProvenance: "extracted" });
+    expect(sent.resolvedConflicts).toBeUndefined();
+    const refused = await call("changeset_commit_preview", { changeset: "plan-source" });
+    expect(refused.content[0].text).toContain("'source_reference'");
+  });
+
+  it("reads a later value against the base's once the base's value was sent", async () => {
+    const taken = await ok("model_update", { id: THING, description: "base text" });
+    expect(taken.resolvedConflicts).toBeUndefined();
+    await ok("model_update", { id: THING, description: "plan text after all" });
+    await ok("changeset_commit", { changeset: "plan" });
+    const landed = await baseThing();
+    expect(landed.description).toBe("plan text after all");
+    expect(landed.attributes).toMatchObject({ status: "developing", priority: "low" });
+  });
 });
