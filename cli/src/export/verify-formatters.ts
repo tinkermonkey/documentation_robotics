@@ -187,6 +187,7 @@ const NOT_CHECKED_IDS_SHOWN = 20;
 /** A layer's status as the reports print it. */
 const STATUS_LABEL: Record<NonNullable<VerifyReport["layers"]>[number]["status"], string> = {
   in_step: "In step",
+  partial: "Partial",
   drifted: "Drifted",
   not_checked: "Not checked",
 };
@@ -523,7 +524,7 @@ function formatLayersText(lines: string[], report: VerifyReport): void {
     lines.push(ansis.bold.blue(`Layer: ${layer.layer}`));
     lines.push(ansis.dim("─".repeat(60)));
     lines.push(ansis.dim(layer.checks));
-    // Checked and in step, checked and drifted, or not checked: never left to be read off the counts.
+    // In step, partial, drifted or not checked: never left to be read off the counts.
     const paint = layer.status === "in_step" ? ansis.green : layer.status === "drifted" ? ansis.red : ansis.yellow;
     lines.push(`${paint(STATUS_LABEL[layer.status])}: ${statusSentence(layer)}`);
     for (const group of layer.not_checked ?? []) {

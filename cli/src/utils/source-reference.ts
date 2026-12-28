@@ -14,8 +14,10 @@ export interface SourceReferenceOptions {
   sourceRepoRemote?: string;
   sourceRepoCommit?: string;
   /**
-   * Set only by {@link resolveSourceReferenceOptions} for a symbol sent without a file: the
-   * element's locations with the symbol added. {@link buildSourceReference} uses them as they are.
+   * Set only by {@link resolveSourceReferenceOptions}, when the locations are not just the file and
+   * symbol sent: a symbol sent without a file (the element's locations with it added), or a file the
+   * element already references sent without a symbol (that file's locations).
+   * {@link buildSourceReference} uses them as they are.
    */
   settledLocations?: SourceLocation[];
 }
@@ -79,34 +81,57 @@ function symbolOnExistingFile(
       ]
     );
   }
-  if (files.length > 1) {
+  const symbol = options.sourceSymbol!;
+  const current = existing?.locations ?? [];
+  // A symbol the element already has is where it is, however many files there are.
+  const held = current.find((location) => location.symbol === symbol);
+  if (files.length > 1 && !held) {
+    const locations = current.map((l) => (l.symbol ? `${l.file}#${l.symbol}` : l.file)).join(", ");
+    const add = surface === "mcp" ? 'addSourceLocation: {file: "<file>", symbol: "' + symbol + '"}' : `--add-source-location <file>:${symbol}`;
     throw new CLIError(
-      `${name("sourceSymbol")} alone is ambiguous: this element has ${files.length} source files (${files.join(", ")})`,
+      `${name("sourceSymbol")} alone is ambiguous: this element has ${files.length} source files (${locations})`,
       1,
-      [`Send ${name("sourceFile")} with it to say which file holds the symbol`]
+      [`Send ${add} to add it beside them, or ${name("sourceFile")} with it to replace them with that one file`]
     );
   }
 
-  const file = files[0];
-  const symbol = options.sourceSymbol!;
-  const current = existing?.locations ?? [];
+  const file = held?.file ?? files[0];
   const settledLocations: SourceLocation[] =
     current.length === 1 && !current[0].symbol
       ? [{ ...current[0], symbol }]
-      : current.some((location) => location.symbol === symbol)
+      : held
         ? current.map((location) => ({ ...location }))
         : [...current.map((location) => ({ ...location })), { file, symbol }];
 
-  const repository = existing?.repository;
-  const keepRepository =
-    !options.sourceRepoRemote && !options.sourceRepoCommit && !!repository?.url && !!repository?.commit;
   return {
     ...options,
+    ...keptRepository(options, existing),
     sourceFile: file,
     settledLocations,
     sourceProvenance: options.sourceProvenance ?? existing?.provenance ?? DEFAULT_PROVENANCE,
-    ...(keepRepository ? { sourceRepoRemote: repository!.url, sourceRepoCommit: repository!.commit } : {}),
   };
+}
+
+/** The element's repository context, for a call that keeps its file and names no other. */
+function keptRepository(
+  options: SourceReferenceOptions,
+  existing?: SourceReference
+): Pick<SourceReferenceOptions, "sourceRepoRemote" | "sourceRepoCommit"> {
+  const repository = existing?.repository;
+  if (options.sourceRepoRemote || options.sourceRepoCommit || !repository?.url || !repository?.commit) return {};
+  return { sourceRepoRemote: repository.url, sourceRepoCommit: repository.commit };
+}
+
+/**
+ * A file the element already references keeps what the element says about it (#2567): the
+ * repository context, and its symbols when the call sends none. Its other files are replaced.
+ */
+function keepSymbolsOfFile(options: SourceReferenceOptions, existing?: SourceReference): SourceReferenceOptions {
+  if (!options.sourceFile || options.settledLocations) return options;
+  const locations = (existing?.locations ?? []).filter((location) => location.file === options.sourceFile);
+  if (locations.length === 0) return options;
+  const kept = { ...options, ...keptRepository(options, existing) };
+  return options.sourceSymbol ? kept : { ...kept, settledLocations: locations.map((l) => ({ ...l })) };
 }
 
 /**
@@ -159,6 +184,8 @@ export function resolveSourceReferenceOptions(
   if (options.sourceSymbol && !options.sourceFile) {
     options = symbolOnExistingFile(options, surface, existing);
   }
+
+  options = keepSymbolsOfFile(options, existing);
 
   // Validate commit SHA format if provided
   if (options.sourceRepoCommit && !/^[0-9a-f]{40}$/.test(options.sourceRepoCommit)) {

@@ -4,8 +4,8 @@
  * SQL tables, infrastructure and test cases against the data-store, technology and testing layers
  * (analyzers/layer-verify.ts). A model element sourced to a file the analyzer didn't index is
  * reported as not indexed, not as drift. `status` leads the result: each layer is in step,
- * drifted or not checked (analyzers/verify-status.ts), and a layer that compared nothing is
- * never reported as in step. The same report as `dr analyzer verify --json`, through
+ * partial, drifted or not checked (analyzers/verify-status.ts), and a layer with anything left
+ * uncompared is never reported as in step. The same report as `dr analyzer verify --json`, through
  * the analyzer's verify(), except for the default layers: this tool checks every layer with a
  * check, while `dr analyzer verify` without --layer checks only the API layer. Read-only.
  *
@@ -163,9 +163,9 @@ export const VERIFY_SCOPE =
   "routes an OpenAPI file declares against the operations sourced to that file), SQL tables against data-store collections, " +
   "compose services, Kubernetes objects, images and launched programs against technology elements (a Kubernetes Secret as a " +
   "configuration artifact; system software sourced to a dependency manifest against what the manifest lists), and test cases " +
-  "and their tests relationships against the testing layer. status gives each layer's result first: in_step (compared, nothing " +
-  "differs), drifted (the buckets say what) or not_checked (nothing could be compared; not_checked under the layer says why and " +
-  "what would make it checkable). A layer that was not checked is not in step. The model's tests links the code graph can't confirm are listed under the testing layer's relationships.tests_to_check, each with its reason: not drift, no gap_accept, and they don't count against status; check each in the code (tests_to_check_note says how). The tests links it shows only by inference (the test file's name, or calls through a symbol a decision rejected) are listed under relationships.inferred_to_check: not drift and not counted against status (inferred_to_check_note says how). A layer's suggested_to_check_groups counts the symbols a Tier 0 rule or the node mapping suggests are elements the model has none for, grouped by rule and suggested type with a sample of each group (suggested_to_check_total is the whole count; codebase_extract has a card for each symbol): a suggestion is not a decision, so it is never a gap or drift and doesn't count against status; read the code and decide. not_indexed is a parse gap, not drift. It says " +
+  "and their tests relationships against the testing layer. status gives each layer's result first: in_step (all compared, " +
+  "nothing differs), partial (no difference, but not all compared), drifted (the buckets say what) or not_checked (nothing could be compared; not_checked under the layer says why and " +
+  "what would make it checkable). A partial or unchecked layer is not in step. The model's tests links the code graph can't confirm are listed under the testing layer's relationships.tests_to_check, each with its reason: not drift, no gap_accept, and they don't count against status; check each in the code (tests_to_check_note says how). The tests links it shows only by inference (the test file's name, or calls through a symbol a decision rejected) are listed under relationships.inferred_to_check: not drift and not counted against status (inferred_to_check_note says how). A layer's suggested_to_check_groups counts the symbols a Tier 0 rule or the node mapping suggests are elements the model has none for, grouped by rule and suggested type with a sample of each group (suggested_to_check_total is the whole count; codebase_extract has a card for each symbol): a suggestion is not a decision, so it is never a gap or drift and doesn't count against status; read the code and decide. not_indexed is a parse gap, not drift. It says " +
   "nothing about the other layers, or about elements of other types in these.";
 
 /** Said when the code serves no routes the analyzer can read: a library's operations are not drift. */
@@ -297,6 +297,43 @@ export function testFileTable(layer: LayerVerifyReport): TestFileRow[] | undefin
 /** A row as the answer lists it: a count that is zero is left out, absent means none. */
 const compactRow = (r: TestFileRow): Partial<TestFileRow> => Object.fromEntries(Object.entries(r).filter(([k, v]) => k === "file" || v !== 0));
 
+/**
+ * The one ready call for a test file with suggested test cases (#2471): codebase_extract takes that
+ * file's suggestions as test case sketches, as the agent's decision. Offered on the file's row and
+ * never sent. tests_to_check has no call and no "checked" mark: that list stays until the model changes.
+ * `only` names the tests the call may take, where the file has suggestions an ignore rule covers:
+ * codebase_extract doesn't read .dr-verify-ignore.yaml, so the file alone would take those too.
+ */
+export function testFileCall(row: TestFileRow, rootPath?: string, only?: readonly string[]) {
+  if (!row.suggested_to_check || row.file === NO_FILE) return undefined;
+  return {
+    tool: "codebase_extract",
+    arguments: {
+      layers: ["testing"],
+      decide: [
+        {
+          where: { file: row.file, suggestedAs: "testing.testcasesketch", ...(only ? { name: `^(?:${only.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})$` } : {}) },
+          as: "suggestion",
+          reason: "<why these are test cases to model>",
+        },
+      ],
+      ...(rootPath ? { rootPath } : {}),
+    },
+  };
+}
+
+/**
+ * What the table says of itself, once. The calls are on the rows only when sections names test_files
+ * (as the consumed-APIs findings are): a call per row in every answer took the other lists' room.
+ */
+const TEST_FILES_NOTE =
+  "Per test file, most left to read first, a zero count left out; counts over the lists above, which stay whole. Evidence, not a decision. ";
+const TEST_FILE_CALLS_ELSEWHERE = 'sections: ["test_files"] adds a ready call per file with suggestions.';
+const TEST_FILE_CALLS_NOTE =
+  "call takes that file's suggestions as test case sketches, as your decision: nothing is sent for you. Write its reason and send it; " +
+  "cards no codebase_extract answer has listed to you are held and named, so read them, then send it again with confirm: true " +
+  '(as: "none" records them as not elements instead). tests_to_check has no call: it stays until the model changes.';
+
 /** What the test-file table counts over every file: the summary answer keeps this, not the rows. */
 export function testFileSummary(rows: readonly TestFileRow[]) {
   const open = (r: TestFileRow) => r.in_model_only + r.in_graph_only + r.suggested_to_check + r.tests_to_check + r.inferred_to_check + r.links_in_graph_only > 0;
@@ -344,7 +381,7 @@ export function layerTotals(layers: readonly LayerVerifyReport[], api?: VerifySu
 }
 
 /** One layer's report with each list a page; `page.totals` holds every list's true length. */
-type PagedLayer = Omit<LayerVerifyReport, "buckets"> & { buckets: Record<string, unknown> } & { page: MultiListPage; model_delete?: ReturnType<typeof modelDeleteCallFor>; test_files?: ReturnType<typeof testFileSummary> & { groups: Array<Partial<TestFileRow>>; note: string } };
+type PagedLayer = Omit<LayerVerifyReport, "buckets"> & { buckets: Record<string, unknown> } & { page: MultiListPage; model_delete?: ReturnType<typeof modelDeleteCallFor>; test_files?: ReturnType<typeof testFileSummary> & { groups: Array<Partial<TestFileRow> & { call?: ReturnType<typeof testFileCall> }>; note: string } };
 
 /**
  * A layer's report with every list a page of it: its buckets, the ids of its not-checked groups
@@ -356,7 +393,9 @@ export function pageLayerReport(
   layer: LayerVerifyReport,
   args: PageArgs,
   include?: (name: string) => boolean,
-  scope?: VerifyScope
+  scope?: VerifyScope,
+  /** The caller's rootPath, carried by the ready calls so they reach the same checkout. */
+  rootPath?: string
 ): { layer: PagedLayer; pager: PagedLists } {
   const pager = new PagedLists(args, VERIFY_PAGE_SIZE, include);
   // A list under `files` and `since` (analyzers/verify-scope.ts): narrowed, its in-range entries marked and first, the rest counted.
@@ -399,11 +438,20 @@ export function pageLayerReport(
       }
     : undefined;
   const fileRows = testFileTable(layer);
+  const withCalls = include?.("test_files") === true;
+  // A file with suggestions an ignore rule covers: its call names the tests it takes.
+  const namesToTake = (file: string): string[] | undefined =>
+    layer.buckets.ignored?.some((e) => e.suggestion && e.files[0] === file)
+      ? (layer.buckets.suggested_to_check ?? []).filter((e) => e.files[0] === file).map((e) => e.name)
+      : undefined;
   const testFiles = fileRows
     ? {
         ...testFileSummary(fileRows),
-        groups: pager.list("test_files", scope ? scope.list(`${layer.layer}.test_files`, fileRows, (r) => [r.file]) : fileRows).map(compactRow),
-        note: "Per test file, most left to read first, a zero count left out; counts over the lists above, which stay whole. Evidence, not a decision.",
+        groups: pager.list("test_files", scope ? scope.list(`${layer.layer}.test_files`, fileRows, (r) => [r.file]) : fileRows).map((r) => {
+          const call = withCalls ? testFileCall(r, rootPath, namesToTake(r.file)) : undefined;
+          return { ...compactRow(r), ...(call ? { call } : {}) };
+        }),
+        note: TEST_FILES_NOTE + (withCalls ? TEST_FILE_CALLS_NOTE : TEST_FILE_CALLS_ELSEWHERE),
       }
     : undefined;
   return {
@@ -643,13 +691,13 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
       });
       const suggestionDrift = await suggestionDriftFor(projectRoot, analyzer, args.limit ? { limit: args.limit } : {});
       const apiVerified = verifiable.includes("api") && !failed.has("api");
-      // Each layer's result first: in step, drifted, or not checked. A layer whose check failed,
+      // Each layer's result first: in step, partial, drifted, or not checked. A layer whose check failed,
       // or that has no check, was not checked.
       // A backend that returns only the API buckets still gets the API layer's status.
       const layers = report.layers ?? (apiVerified ? [apiLayerReport(report)] : []);
       // Every list is a page (limit, offset); what is not whole is named, with the call for the rest.
       const pageAt = (pageArgs: PageArgs) => {
-        const paged = layers.map((l) => pageLayerReport(l, pageArgs, include, scope));
+        const paged = layers.map((l) => pageLayerReport(l, pageArgs, include, scope, args.rootPath));
         const top = new PagedLists(pageArgs, VERIFY_PAGE_SIZE, include);
         // The top-level buckets are the API layer's lists, on the same page.
         const route = <T extends { source_file: string }>(name: string, list: T[]): T[] => (scope.active ? scope.list(`api.${name}`, list, (e) => [e.source_file]) : list);
@@ -867,9 +915,9 @@ export const codebaseVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "Every answer carries `interpret`: what each list is, where it came from (a symbol a Tier 0 rule suggests is an element is under suggested_to_check, with suggested_by naming the rule: never a gap or drift), that the judgement is yours, and how to start. " +
     "consumedApis (when present) counts where the model leaves an API the code calls unlinked: a client the model lacks, a client element that reaches no operation or external component, an operation of an API description the code holds that nothing reaches: leads, never drift. It carries the counts and the call that lists them; sections: [\"consumedApis\"] lists the findings grouped per element (named by dotted id), each with what to check, paged with limit and offset. It is read only when layers includes api (or sections names it). sections: [...] gives entries for only the lists named (the others stay counted in page.totals): one list at the limit you ask for. since (a git ref) and files (paths or globs) read one PR's drift in one call: since marks (in_range: true) the entries, links and test-file rows in files the range changed or deleted, lists them first and counts the rest per list under range (detail: compact, the default with since, lists only the in-range ones; full lists the others after them), and files narrows every list to matching files and counts what it left out under filter; statuses, coverage and summary stay over everything, and nothing is decided for you. A since that names a local branch behind its upstream says so in sinceWarning, with the since to pass. suggestionDrift compares what the cascade suggested for each symbol at the last two full `dr analyzer classify` runs (state: compared, with the symbols whose suggestion moved, new and gone, and basis: what differs besides the code), or not_checked with why: a lead to read in the code, never drift or a gap, and not_checked never means no drift. "+
     "The comparison is evidence, not a verdict: you read the code behind what it lists, and what it can't see or confirm is yours to check, never counted as drift. " +
-    "The top-level summary is the sum of the verified layers' own summaries (each layer's is under layers). The testing layer carries test_files: one row per test file with how many of its tests the model ties to a sketch and what is left to read there (sections: [\"test_files\"] lists the rows; the summary answer keeps their counts). " +
+    "The top-level summary is the sum of the verified layers' own summaries (each layer's is under layers). The testing layer carries test_files: one row per test file with how many of its tests the model ties to a sketch and what is left to read there (sections: [\"test_files\"] lists the rows; the summary answer keeps their counts). With sections: [\"test_files\"] a row with suggested tests also carries call, the codebase_extract call that takes that file's suggestions as sketches: yours to send or not. " +
     "reject_call (with routes in the code only) is the codebase_extract reject call for the routes on the page, each named file#METHOD /path: write each reason, drop the routes you model, send it. A route in a test file is listed like any other: nothing leaves the list until you record it. " +
-    "Read status first: each layer is in_step (compared, nothing differs), drifted, or not_checked (nothing could be " +
+    "Read status first: each layer is in_step (every element compared, nothing differs), partial (nothing differs among what was compared, but some elements were not, however many: never read that as in step), drifted, or not_checked (nothing could be " +
     "compared: never read that as in step), with its coverage (model elements, how many were checked). Each layer under " +
     "layers has buckets: matched, in_graph_only (in the code, not the model), suggested_to_check (when a rule suggests a symbol is an element the model lacks), in_model_only (in the model, not found in the " +
     "code: read the code to confirm it is drift, each with its reason) and not_indexed (a parse gap, not drift), a not_checked list by reason with what " +

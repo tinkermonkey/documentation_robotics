@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798471334176-jcv2ceuhc",
+  "changesetName": "extract-dd115d8..3d76e40",
+  "gitHead": "8210990a85da6b91cb3b425f99a947c15ebd8dac",
+  "since": "origin/main",
+  "base": "ff08b2515bec0da9cf50318d6b3db6248d988aab",
+  "layers": null,
+  "writtenAt": "2026-12-28T17:59:49.216Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.a-partly-checked-layer-2633-is-in-step-only-when-every-element-was-compared-and-leaves-drifted-and-58c51541",
+      "file": "cli/tests/unit/analyzers/verify-status.test.ts",
+      "symbol": "a partly checked layer (#2633) > is in step only when every element was compared, and leaves drifted and not_checked as they were",
+      "name": "a partly checked layer (#2633) > is in step only when every element was compared, and leaves drifted and not_checked as they were",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-partly-checked-layer-2633-is-partial-on-one-unchecked-element-with-no-threshold-a-parse-gap-34444e5d",
+      "file": "cli/tests/unit/analyzers/verify-status.test.ts",
+      "symbol": "a partly checked layer (#2633) > is partial on one unchecked element, with no threshold, a parse gap included",
+      "name": "a partly checked layer (#2633) > is partial on one unchecked element, with no threshold, a parse gap included",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-partly-checked-layer-2633-is-partial-when-code-entries-were-held-out-of-the-comparison-though-4759eff2",
+      "file": "cli/tests/unit/analyzers/verify-status.test.ts",
+      "symbol": "a partly checked layer (#2633) > is partial when code entries were held out of the comparison, though every element was compared",
+      "name": "a partly checked layer (#2633) > is partial when code entries were held out of the comparison, though every element was compared",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-partly-checked-layer-2633-is-partial-not-in-step-when-1-of-144-elements-was-compared-and-nothing-1504b8b4",
+      "file": "cli/tests/unit/analyzers/verify-status.test.ts",
+      "symbol": "a partly checked layer (#2633) > is partial, not in step, when 1 of 144 elements was compared and nothing differs",
+      "name": "a partly checked layer (#2633) > is partial, not in step, when 1 of 144 elements was compared and nothing differs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-partly-checked-layer-2633-prints-as-partial-in-the-text-and-markdown-reports",
+      "file": "cli/tests/unit/analyzers/verify-status.test.ts",
+      "symbol": "a partly checked layer (#2633) > prints as Partial in the text and markdown reports",
+      "name": "a partly checked layer (#2633) > prints as Partial in the text and markdown reports",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-partly-checked-layer-2633-stays-partial-saying-what-an-ignore-rule-covers",
+      "file": "cli/tests/unit/analyzers/verify-status.test.ts",
+      "symbol": "a partly checked layer (#2633) > stays partial, saying what an ignore rule covers",
+      "name": "a partly checked layer (#2633) > stays partial, saying what an ignore rule covers",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-test-files-ready-call-2471-is-offered-only-for-a-file-with-suggested-test-cases-never-for-tests-91ed0f23",
+      "file": "cli/tests/unit/mcp/codebase-verify-test-file-call.test.ts",
+      "symbol": "a test file's ready call (#2471) > is offered only for a file with suggested test cases, never for tests_to_check alone",
+      "name": "a test file's ready call (#2471) > is offered only for a file with suggested test cases, never for tests_to_check alone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-test-files-ready-call-2471-stages-that-files-sketches-once-the-agent-has-seen-what-it-covers-and-19a6e60d",
+      "file": "cli/tests/unit/mcp/codebase-verify-test-file-call.test.ts",
+      "symbol": "a test file's ready call (#2471) > stages that file's sketches once the agent has seen what it covers, and nothing before",
+      "name": "a test file's ready call (#2471) > stages that file's sketches once the agent has seen what it covers, and nothing before",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-leaves-the-calls-out-of-an-answer-that-does-not-ask-4286a711",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "the testing layer's findings per test file (#2449) > leaves the calls out of an answer that does not ask for test_files, and says how to get them (#2471)",
+      "name": "the testing layer's findings per test file (#2449) > leaves the calls out of an answer that does not ask for test_files, and says how to get them (#2471)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.test-file-call",
+      "file": "cli/src/mcp/tools/codebase-verify.ts",
+      "symbol": "testFileCall",
+      "name": "testFileCall",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.hold-stale-files-reads-partial-for-the-s-layer-when-only-a-code-entry-is-held-out",
+      "file": "cli/tests/unit/mcp/codebase-verify-stale-index.test.ts",
+      "symbol": "holdStaleFiles > reads partial for the %s layer when only a code entry is held out",
+      "name": "holdStaleFiles > reads partial for the %s layer when only a code entry is held out",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-test-files-ready-call-2471-takes-only-the-listed-tests-where-an-ignore-rule-covers-others-of-the-e02a689b",
+      "file": "cli/tests/unit/mcp/codebase-verify-test-file-call.test.ts",
+      "symbol": "a test file's ready call (#2471) > takes only the listed tests where an ignore rule covers others of the file",
+      "name": "a test file's ready call (#2471) > takes only the listed tests where an ignore rule covers others of the file",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-in-step-only-for-what-886e7d0d",
+    "testing.testcasesketch.server-instructions-says-which-layers-codebase-verify-checks-and-that-a-layer-it-could-not-check-is-bae9ccd8"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

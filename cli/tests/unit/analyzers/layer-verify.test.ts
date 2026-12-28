@@ -556,12 +556,12 @@ describe("layer status: checked and in step, checked and drifted, or not checked
     expect(dataStore.not_checked).toBeUndefined();
   });
 
-  it("says in step only for what it compared, and counts the rest as not checked", async () => {
+  it("says partial, not in step, when only some elements were compared, and counts the rest as not checked (#2633)", async () => {
     await add("data-store", "collection", "owners", { collectionType: "TABLE" }, "db/h2/schema.sql", "owners");
     await add("data-store", "collection", "pets", { collectionType: "TABLE" }, "src/Pet.java", "Pet");
     const [dataStore] = await verify(["data-store"]);
-    expect(dataStore.status).toBe("in_step");
-    expect(dataStore.status_text).toContain("Checked 1 of the model's 2 data-store collections: in step");
+    expect(dataStore.status).toBe("partial");
+    expect(dataStore.status_text).toContain("Checked 1 of the model's 2 data-store collections: partial, no differences in what was compared.");
     expect(dataStore.status_text).toContain("1 of the model's 2 data-store collections could not be checked");
     expect(dataStore.coverage).toEqual({ model_elements: 2, checked: 1, not_checked: 1, code_entries: 1 });
   });

@@ -1,0 +1,20 @@
+id: changeset-1798469963039-j54zfvqye
+name: 2442-edits-keep-the-rest
+description: |-
+  An edit keeps what it does not change (#2442, #2563, #2567).
+
+  **In scope:**
+  - `model_update` takes `descriptionPatch`: replace one passage of a description, or append to it, without resending the whole text.
+  - A rename undone in the same plan restores the element: no delete plus add, same stored id.
+  - A `sourceFile` update on a file the element already references keeps that file's symbols; a lost symbol is warned about.
+
+  **Done when:** each has a test that fails without it, and the tool's own description says the new behaviour.
+
+  Capping `model_show` on a hub element already shipped in 0.24.0 (`maxConnections`), so it needs no model change.
+created: 2026-12-28T14:59:23.100Z
+modified: 2026-12-28T15:59:01.435Z
+status: committed
+baseSnapshot: v2:sha256:f2c0cafe5aed3680c35b50419368b8be208a62bdf551020c4c201d45eb407a92
+origin:
+  kind: plan
+purpose: plan

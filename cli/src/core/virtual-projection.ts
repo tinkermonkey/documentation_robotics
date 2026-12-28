@@ -35,6 +35,17 @@ function stagedAcceptedGaps(
   return existing;
 }
 
+/** What an update's `before` snapshot had that its `after` leaves out (an element's `toJSON` omits empties). */
+function removedFields(before: Record<string, unknown> | undefined, after: Record<string, unknown>) {
+  const gone = (field: string) => !!before?.[field] && after[field] === undefined;
+  const kept = (after.attributes ?? {}) as Record<string, unknown>;
+  return {
+    description: gone("description"),
+    acceptedGaps: gone("accepted_gaps"),
+    attributes: Object.keys((before?.attributes ?? {}) as Record<string, unknown>).filter((key) => !(key in kept)),
+  };
+}
+
 /**
  * Projected model with isProjection flag to prevent accidental saves.
  * This marker interface ensures that projected models are recognized as temporary
@@ -340,6 +351,10 @@ export class VirtualProjectionEngine {
                 ...existing.attributes,
                 ...afterAttributes,
               };
+              // The snapshot is the whole element: what `before` had and it leaves out, the update
+              // removed. The merge above would otherwise keep the base's (#2442).
+              const removed = removedFields(change.before, change.after);
+              for (const key of removed.attributes) delete mergedAttributes[key];
 
               const updatedElement = new ElementClass({
                 id: existing.id,
@@ -351,7 +366,9 @@ export class VirtualProjectionEngine {
                 description:
                   typeof change.after.description === "string"
                     ? change.after.description
-                    : existing.description,
+                    : removed.description
+                      ? undefined
+                      : existing.description,
                 attributes: mergedAttributes,
                 references: Array.isArray(change.after.references)
                   ? change.after.references
@@ -364,7 +381,9 @@ export class VirtualProjectionEngine {
                   const staged = readStagedSourceReference(change.after);
                   return staged.present ? staged.value : existing.source_reference;
                 })(),
-                accepted_gaps: stagedAcceptedGaps(change.after, existing.accepted_gaps),
+                accepted_gaps: removed.acceptedGaps
+                  ? undefined
+                  : stagedAcceptedGaps(change.after, existing.accepted_gaps),
                 metadata: existing.metadata,
               });
 
