@@ -12,6 +12,7 @@
 
 import { z } from "zod";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { countStagedChanges } from "../../core/changeset-summary.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { resolveOrigin } from "../../core/changeset-review.js";
 import { emptyPlanNote, isPlanPurpose } from "../../core/empty-plan.js";
@@ -108,6 +109,7 @@ export const changesetCreateTool: McpToolDefinition<typeof createInputSchema> = 
     "Arguments: name (required), intent (or description), activate (default true), dependsOn and rootPath. It takes no purpose: " +
     "a plan's purpose is set when it is made, except that a changeset codebase_extract is waiting to make (the run staged nothing) takes the run's purpose.",
   inputSchema: createInputSchema,
+  writes: () => true,
   handler: changesetCreateHandler,
 };
 
@@ -146,7 +148,7 @@ export async function changesetActivateHandler(args: ChangesetActivateArgs): Pro
       id: changeset.id,
       name: changeset.name,
       active: true,
-      changes: changeset.changes.length,
+      changes: countStagedChanges(changeset.changes).total,
       ...(previouslyActive && previouslyActive !== changeset.id ? { deactivated: previouslyActive } : {}),
     });
   });
@@ -158,6 +160,7 @@ export const changesetActivateTool: McpToolDefinition<typeof activateInputSchema
     "Make an existing staged changeset the active one, so mutations stage into it. An upgrade record (the " +
     "relationships a spec migration dropped) is refused: it never lands, so nothing may be staged into it.",
   inputSchema: activateInputSchema,
+  writes: () => true,
   handler: changesetActivateHandler,
 };
 
@@ -203,5 +206,6 @@ export const changesetDeactivateTool: McpToolDefinition<typeof deactivateInputSc
     "After the active changeset was landed, writes are refused until a changeset is activated or created, or this " +
     "is called: then they write the base model.",
   inputSchema: deactivateInputSchema,
+  writes: () => true,
   handler: changesetDeactivateHandler,
 };

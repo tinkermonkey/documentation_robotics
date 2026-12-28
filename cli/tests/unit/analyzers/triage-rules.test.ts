@@ -76,9 +76,23 @@ describe("visibility read from the declaration", () => {
     const closure = card("Function", "onRow", "src/a.ts", "    const onRow = (r) => {", 45, 47);
     const otherFile = card("Function", "inner", "src/b.ts", "function inner() {", 5, 8);
     const nested = nestedCards([outer, inner, sibling, method, closure, otherFile]);
-    expect([...nested].map((c) => c.name).sort()).toEqual(["inner", "onRow"]);
+    expect([...nested.keys()].map((c) => c.name).sort()).toEqual(["inner", "onRow"]);
     expect(nested.has(otherFile)).toBe(false);
-    expect(cardFacts([outer, inner]).get(inner)).toEqual({ visibility: "local", nested: true });
+    expect(cardFacts([outer, inner]).get(inner)).toEqual({ visibility: "local", nested: true, nestedIn: ["outer"] });
+  });
+
+  it("#2233: names what encloses a nested function, innermost first, a method with its class", () => {
+    const method = { ...card("Method", "load", "src/a.ts", "  load() {", 1, 40), parent_class: "src.a.Repo" };
+    const each = card("Function", "each", "src/a.ts", "    const each = (r) => {", 5, 30);
+    const key = card("Function", "key", "src/a.ts", "      function key() {", 8, 10);
+    expect(cardFacts([method, each, key]).get(key)?.nestedIn).toEqual(["each", "Repo.load"]);
+  });
+
+  it("#2233: names the exported variable whose declaration holds a function, without calling it nested", () => {
+    const board = card("Variable", "Board", "src/Board.tsx", "export const Board = forwardRef((props, ref) => {", 1, 40);
+    const note = card("Function", "note", "src/Board.tsx", "  function note() {", 8, 10);
+    expect(cardFacts([board, note]).get(note)).toEqual({ visibility: "local", nestedIn: ["Board"] });
+    expect(nestedCards([board, note]).size).toBe(0);
   });
 });
 

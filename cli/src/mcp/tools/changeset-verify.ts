@@ -668,5 +668,10 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "Reads the model fresh from disk, so a commit made outside MCP is seen. It changes no element. It notes what a staged plan was compared with and found in the plan's folder (last-verify.yaml, commit it with the plan), which its landing reads: a plan with no verify on record lands with a warning (a read-only chat notes nothing). " +
     "An as-built record that names no plan is tied to this one when something of the plan is in it.",
   inputSchema,
+  // It notes the verify in the plan's folder (core/verify-note.ts), except against a base with no landed extraction.
+  writes: (args) => {
+    const against = normalizeAgainst(args.against);
+    return against?.code === true || against?.base !== true || against.extracted === true;
+  },
   handler: changesetVerifyHandler,
 };

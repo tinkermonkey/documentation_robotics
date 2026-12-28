@@ -252,5 +252,6 @@ export const modelListTool: McpToolDefinition<typeof inputSchema> = {
     "everything that matches. model_show reads one element with its relationships; model_search finds " +
     "elements by name, id or source file.",
   inputSchema,
+  writes: () => false,
   handler: modelListHandler,
 };

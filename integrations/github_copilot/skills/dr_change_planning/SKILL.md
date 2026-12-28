@@ -27,6 +27,11 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
   `integrations/claude_code/docs/MCP_SERVER.md`). The
   tool names below are the server's own; Copilot may show them with a server prefix. If the tools
   are missing, tell the user to register the server and stop. Don't fall back to prose.
+- Working in a git worktree, or as a subagent in one of your own: pass its absolute path as `rootPath` on
+  every `dr` call. The server can't see where a subagent works, only the folders its session gave it. When
+  those are in different checkouts, a call that writes, stages or indexes without `rootPath` is refused and
+  a read says in `note` or `warning` which checkout it read; when they agree on a checkout that isn't yours, nothing
+  warns you.
 - Staging writes files under `documentation-robotics/changesets/`.
 - If the project has no model yet, propose a name and confirm it with the human before
   `project_init`. Then ask whether to bootstrap the model from the code now or let it grow with
@@ -153,7 +158,11 @@ A changeset is for a change to the model; a change to behavior only, which leave
    (`updates: [...]`), and so do `model_delete` (`ids: [...]`) and `relationship_delete`
    (`relationships: [{source, target, predicate?}]`): use them to move or remove several links or
    elements in one call. To put a product workflow step between two others, send it to `model_add`
-   with `after` (or `before`): it rewires the `flows-to` links and renumbers `sequence` for you. For
+   with `after` (or `before`): it rewires the `flows-to` links and renumbers `sequence` for you. A
+   hand-off a neighbouring step's accepted gap says it doesn't have is left out, and
+   `inserted.flowsTo.skipped` gives the calls that would add it. A name too long for an id is stored
+   under a cut one: a `model_add` list gives it in `shortenedIds`, and an id argument holding the
+   untruncated id is read as that one. For
    a planned element with no code yet, send no source fields. Pass `sourceFile` and `sourceSymbol`
    (with `sourceProvenance: "manual"`) only when you know where the code goes. On `model_update`,
    `sourceFile` replaces the element's locations (a file it already has keeps its symbols);

@@ -411,5 +411,6 @@ export const codebaseTestsTool: McpToolDefinition<typeof inputSchema> = {
     "cluster: key opens one cluster's members. acceptClusters / acceptLinks stage what you accept, as your own decision (a coverage target composing its sketches and covering the element; tests links). " +
     "Lists are pages with true totals (page.totals), never cut off. Suggestions with their evidence, not verdicts; JavaScript and TypeScript test files only (others are counted in notRead).",
   inputSchema,
+  writes: (args) => !!args.acceptClusters?.length || !!args.acceptLinks?.length,
   handler: codebaseTestsHandler,
 };

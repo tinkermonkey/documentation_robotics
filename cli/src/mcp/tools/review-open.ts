@@ -239,5 +239,6 @@ export const reviewOpenTool: McpToolDefinition<typeof inputSchema> = {
     "process; when newer it does neither and says to open the viewer from the installed dr, or to set " +
     "DR_MCP_IN_PROCESS=0; restart is refused there.",
   inputSchema,
+  writes: () => false,
   handler: (args) => reviewOpenHandler(args),
 };

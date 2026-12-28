@@ -57,14 +57,15 @@ function fakeGraph(overrides: Partial<{ handles: boolean }> = {}): CardGraph & {
     [`${P}.src.test.java.owner.OwnerTests`]: "class OwnerTests {",
   };
   const rows: Array<[RegExp, unknown[][]]> = [
-    [/CALLS\]->\(b\) WHERE a\.file_path ENDS WITH/, [
-      ["src/ui/ResultTile.tsx", `${P}.src.ui.ImageTile`, "src/ui/ImageTile.tsx", `${P}.src.ui.ResultTile`],
-      ["src/ui/BaseBand.tsx", `${P}.src.ui.ImageTile`, "src/ui/ImageTile.tsx", `${P}.src.ui.BaseBand`],
-      ["src/ui/BaseBand.ts", `${P}.src.ui.ImageTile`, "src/ui/ImageTile.tsx", `${P}.src.ui.helper`],
+    [/CALLS\]->\(b\) RETURN a\.file_path, b\.qualified_name/, [
+      ["src/ui/ResultTile.tsx", `${P}.src.ui.ImageTile`, "src/ui/ImageTile.tsx", `${P}.src.ui.ResultTile`, "lsp_ts_jsx_import"],
+      ["src/ui/BaseBand.tsx", `${P}.src.ui.ImageTile`, "src/ui/ImageTile.tsx", `${P}.src.ui.BaseBand`, "lsp_ts_jsx_import"],
+      ["src/ui/BaseBand.ts", `${P}.src.ui.ImageTile`, "src/ui/ImageTile.tsx", `${P}.src.ui.helper`, "lsp_ts_import"],
+      ["src/ui/Gallery.tsx", `${P}.src.ui.ImageTile`, "src/ui/ImageTile.tsx", `${P}.src.ui.Gallery`, "unique_name"],
     ]],
     [/CALLS\]->/, [[`${OWNER}.showOwner`, `${P}.src.main.java.owner.OwnerRepository.findById`]]],
     [/IMPORTS\]->\(b\) RETURN a\.file_path, b\.qualified_name/, [[FILE, `${P}.src.main.java.owner.Owner`, "src/main/java/owner/Owner.java"]]],
-    [/IMPORTS\]->\(b\) RETURN a\.file_path, b\.file_path/, [["src/main/java/other/A.java", FILE], ["src/main/java/other/B.java", FILE], [FILE, FILE]]],
+    [/IMPORTS\]->\(b\) RETURN a\.file_path, b\.file_path/, [["src/main/java/other/A.java", FILE], ["src/main/java/other/B.java", FILE], [FILE, FILE], ["src/main/java/other/A.java", "src/main/java/owner/Owner.java"]]],
     [/HANDLES\]->/, handles ? [[`${OWNER}.showOwner`, "__route__GET__/owners/{}"]] : []],
     [/-\[r\]->\(x:Route\)/, [[`${OWNER}.showOwner`, FILE, "__route__GET__/owners/{}"]]],
     [/MATCH \(a:Function\)/, []],
@@ -174,6 +175,33 @@ describe("edge and facts indexes", () => {
     const facts = factsFor(idx, `${P}.src.ui.ImageTile`, "src/ui/ImageTile.tsx");
     expect(facts.usage_files).toBe(2);
     expect(facts.used_by?.map((u) => u.file).sort()).toEqual(["src/ui/BaseBand.tsx", "src/ui/ResultTile.tsx"]);
+    // A JSX element matched by its name alone is not counted: it is kept apart (#2430).
+    expect(facts.name_only_files).toBe(1);
+    expect(facts.name_only_by?.map((u) => u.file)).toEqual(["src/ui/Gallery.tsx"]);
+  });
+
+  it("#2430: a USAGE edge counts as use only when an import or a resolved call ties it to the definition", async () => {
+    const def = "src/util/dom.ts";
+    const symbol = `${P}.src.util.dom.setup`;
+    const graph = {
+      ...fakeGraph(),
+      async rows(cypher: string) {
+        if (/USAGE/.test(cypher)) {
+          return ["src/a.ts", "src/b.ts", "src/barrel-user.ts", "src/caller.ts", "tests/one.test.ts", "tests/two.test.ts"].map((f) => [f, symbol, def, `${P}.${f}.run`]);
+        }
+        if (/IMPORTS/.test(cypher) && /b\.file_path$/.test(cypher)) {
+          return [["src/a.ts", def], ["src/b.ts", def], ["src/barrel-user.ts", "src"], ["src/index.ts", "src/util"], ["src/util/index.ts", def], ["tests/one.test.ts", "tests/helpers.ts"]];
+        }
+        // caller.ts has no import edge, but a call from it was resolved to the definition.
+        if (/CALLS/.test(cypher)) return [["src/caller.ts", symbol, def, `${P}.src.caller.run`, "lsp_ts_method"], ["tests/two.test.ts", symbol, def, `${P}.tests.two.run`, "suffix_match"]];
+        return [];
+      },
+    };
+    const facts = factsFor(await buildFactsIndex(graph), symbol, def);
+    expect(facts.used_by?.map((u) => u.file)).toEqual(["src/a.ts", "src/b.ts", "src/barrel-user.ts", "src/caller.ts"]);
+    expect(facts.usage_files).toBe(4);
+    expect(facts.name_only_files).toBe(2);
+    expect(facts.name_only_by?.map((u) => u.file)).toEqual(["tests/one.test.ts", "tests/two.test.ts"]);
   });
 
   it("decoratorName strips the @, arguments and comments", () => {

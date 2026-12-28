@@ -45,6 +45,7 @@ import { Model } from "../../core/model.js";
 import { conflictsOfOverlaps, LandingConflictError, mergeSummary, type LandingMerge } from "../../core/landing-merge.js";
 import { AnnotationStore } from "../../core/annotation-store.js";
 import type { Changeset } from "../../core/changeset.js";
+import { countStagedChanges, type StagedCounts } from "../../core/changeset-summary.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import {
   describeDrift,
@@ -117,15 +118,13 @@ const OPERATION_LABELS: Record<string, string> = {
   "relationship-delete": "relationship deletes",
 };
 
-/** Counts by operation and the layers touched, in a stable order. */
-export function summarizeChangeset(changeset: Changeset): { byOperation: Record<string, number>; layers: string[] } {
-  const byOperation: Record<string, number> = {};
+/** Counts of distinct elements and links by operation, and the layers touched, in a stable order. */
+export function summarizeChangeset(changeset: Changeset): StagedCounts & { layers: string[] } {
   const layers = new Set<string>();
   for (const change of changeset.changes) {
-    byOperation[change.type] = (byOperation[change.type] ?? 0) + 1;
     if (change.layerName) layers.add(change.layerName);
   }
-  return { byOperation, layers: [...layers].sort() };
+  return { ...countStagedChanges(changeset.changes), layers: [...layers].sort() };
 }
 
 /** How the landing summary shows the overlaps: every kind, and how many of the overlaps it names. */
@@ -309,7 +308,9 @@ export function landingSummaryText(
   annotations: Array<{ id: string; elementId: string }> = [],
   verified?: Awaited<ReturnType<typeof verifiedWith>>
 ): string {
-  const { byOperation, layers } = summarizeChangeset(changeset);
+  const { byOperation, total, stagedEntries, layers } = summarizeChangeset(changeset);
+  const stacked =
+    stagedEntries > total ? `; ${stagedEntries} staged entries, the last one of each element taking effect` : "";
   const counts = Object.entries(byOperation)
     .map(([type, n]) => `${n} ${OPERATION_LABELS[type] ?? type}`)
     .join(", ");
@@ -318,7 +319,7 @@ export function landingSummaryText(
     "",
     ...warnings.flatMap((warning) => [warning, ""]),
     `Intent: ${changeset.description?.trim() || "(no description)"}`,
-    emptyLine ? `Changes: ${emptyLine}` : `Changes: ${changeset.changes.length} (${counts})`,
+    emptyLine ? `Changes: ${emptyLine}` : `Changes: ${total} (${counts}${stacked})`,
     `Layers: ${layers.join(", ") || "none"}`,
     ...(verified
       ? [`Last verify: against ${verified.against} on ${verified.at.slice(0, 10)}: built ${verified.built}, missing ${verified.missing}, unverifiable ${verified.unverifiable}.`]
@@ -707,7 +708,7 @@ export async function landOne(
   if (replaceError) {
     warnings.push(`The changeset landed, but its earlier landing records could not be removed (${replaceError}): remove them from documentation-robotics/model/landings/ by hand.`);
   }
-  const { byOperation, layers } = summarizeChangeset(current);
+  const { byOperation, total, stagedEntries, layers } = summarizeChangeset(current);
   const verified = await verifiedWith(rootPath, changeset.id!);
   if (reloadError) {
     warnings.push(`The changeset landed, but the server's cached model could not be reloaded (${reloadError}); model_reload re-reads it.`);
@@ -739,7 +740,9 @@ export async function landOne(
     status: "committed",
     intent: changeset.description?.trim() || undefined,
     ...(verified ? { verifiedWith: verified } : {}),
-    changes: current.changes.length,
+    changes: total,
+    // An older version stacked updates of one element: `committed` counts each entry it applied.
+    ...(stagedEntries > total ? { stagedEntries } : {}),
     byOperation,
     layers,
     committed: result.committed,
@@ -956,6 +959,7 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
     "stays staged with the rest. Staged links between the part and an element it does not take cross the boundary: " +
     "the landing refuses and lists them unless crossing says \"include\" (far ends land too) or \"leave\" (links stay staged).",
   inputSchema,
+  writes: () => true,
   handler: changesetCommitHandler,
 };
 
@@ -1031,5 +1035,6 @@ export const changesetCommitPreviewTool: McpToolDefinition<typeof previewInputSc
     "of the plan: what lands and what stays staged, and the staged links that cross the boundary (listed; the landing " +
     "refuses them unless crossing is \"include\" or \"leave\"), checked as the part's own landing.",
   inputSchema: previewInputSchema,
+  writes: () => false,
   handler: changesetCommitPreviewHandler,
 };

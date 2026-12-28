@@ -32,6 +32,23 @@ application.applicationfunction.accept-deletes-report:
     created_at: 2026-12-24T13:10:47.472Z
     updated_at: 2026-12-24T13:10:47.472Z
     version: 1
+application.applicationfunction.accept-shortened-ids:
+  id: 461c2f2f-0810-4fd6-86c0-08eeadc001a4
+  path: application.applicationfunction.accept-shortened-ids
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: acceptShortenedIds
+  description: Reads the untruncated id of a long name, in any argument of an MCP call that names elements, as the stored id, when the model or a changeset the call reads holds that element and nothing holds the untruncated one; the answer's argumentNotes say so.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/shortened-ids.ts
+        symbol: acceptShortenedIds
+  metadata:
+    created_at: 2026-12-28T17:34:09.122Z
+    updated_at: 2026-12-28T17:34:09.122Z
+    version: 1
 application.applicationfunction.accepted-deletes:
   id: 7dfb886d-fa10-42d7-8c96-02479d4298f1
   path: application.applicationfunction.accepted-deletes
@@ -2307,7 +2324,7 @@ application.applicationfunction.auto-index-if-missing:
   type: applicationfunction
   layer_id: application
   name: autoIndexIfMissing
-  description: On an MCP tool call in a checkout that has a DR model but no code index (a new git worktree), starts the background codebase_index job once, without blocking. Skips when DR_AUTO_INDEX is off, an index exists, a run is in flight or the last run failed; a failed start is logged and recorded so project_status shows it.
+  description: On an MCP tool call in a checkout that has a DR model but no code index (a new git worktree), starts the background codebase_index job once, without blocking. Skips when DR_AUTO_INDEX is off, an index exists, a run is in flight or the last run failed; a failed start is logged and recorded so project_status shows it. The dispatch does not call it when the session's folders disagree about the checkout (#2341).
   source_reference:
     provenance: extracted
     locations:
@@ -2315,7 +2332,8 @@ application.applicationfunction.auto-index-if-missing:
         symbol: autoIndexIfMissing
   metadata:
     created_at: 2026-12-12T19:07:54.513Z
-    updated_at: 2026-12-12T19:07:54.513Z
+    updated_at: 2026-12-28T18:15:28.493Z
+    version: 2
 application.applicationfunction.backend-settings:
   id: a2876813-f2a8-48cf-adef-8104a88a1fe8
   path: application.applicationfunction.backend-settings
@@ -3227,6 +3245,7 @@ application.applicationfunction.build-facts-index:
   type: applicationfunction
   layer_id: application
   name: buildFactsIndex
+  description: "Structural facts for Tier 0 and cards: decorators, importers, method counts, and the other files that use each symbol, split into those the graph ties to that definition (fileReach, or a type- or scope-resolved call) and those that match by name alone (#2430)."
   source_reference:
     provenance: extracted
     locations:
@@ -3234,8 +3253,8 @@ application.applicationfunction.build-facts-index:
         symbol: buildFactsIndex
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-11-20T15:06:35.166Z
-    version: 1
+    updated_at: 2026-12-28T20:04:10.351Z
+    version: 2
 application.applicationfunction.build-judge-prompt:
   id: 8f8a88d8-9a1d-4e1b-8438-4c8a68d1234e
   path: application.applicationfunction.build-judge-prompt
@@ -3987,7 +4006,7 @@ application.applicationfunction.card-facts:
   type: applicationfunction
   layer_id: application
   name: cardFacts
-  description: "Reads what a rule or a group needs to know about a card from its declaration: visibility (exported, local, public, private, protected), whether it is nested in another function, and the element its class or file already has."
+  description: "Reads what a rule or a group needs to know about a card from its declaration: visibility (exported, local, public, private, protected), whether it is nested in another function, and what it is declared inside."
   source_reference:
     provenance: extracted
     locations:
@@ -3995,8 +4014,8 @@ application.applicationfunction.card-facts:
         symbol: cardFacts
   metadata:
     created_at: 2026-11-20T16:56:25.763Z
-    updated_at: 2026-11-20T16:56:25.763Z
-    version: 1
+    updated_at: 2026-12-28T20:04:10.366Z
+    version: 2
 application.applicationfunction.card-id:
   id: 5e06cef0-c036-43e5-9ced-3d665eea0dc6
   path: application.applicationfunction.card-id
@@ -5275,7 +5294,7 @@ application.applicationfunction.changeset-commit-summarize-changeset:
   type: applicationfunction
   layer_id: application
   name: changeset-commit summarizeChangeset
-  description: Counts by operation and the layers touched, in a stable order.
+  description: "Counts by operation, each element and link once however many entries it has staged (countStagedChanges, #2319), and the layers touched, in a stable order."
   source_reference:
     provenance: extracted
     locations:
@@ -5283,8 +5302,8 @@ application.applicationfunction.changeset-commit-summarize-changeset:
         symbol: summarizeChangeset
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-11-20T15:06:30.044Z
-    version: 1
+    updated_at: 2026-12-28T19:39:21.237Z
+    version: 2
 application.applicationfunction.changeset-exporter-export:
   id: e376a70d-d195-441d-a355-5f40f2414a1a
   path: application.applicationfunction.changeset-exporter-export
@@ -5716,7 +5735,7 @@ application.applicationfunction.changeset-show-view:
   type: applicationfunction
   layer_id: application
   name: changesetShowView
-  description: "One changeset as changeset_show answers it: its head, purpose and review, counts over all its changes per operation and per layer, and a page of the changes (narrowed by layers, types, operations and sourceFile) as lines, objects, whole changes or just element ids. changeset_show and dr changeset show --json both return it."
+  description: "One changeset as changeset_show answers it: its head, purpose and review, the revision changeset_brief also reports, counts of the distinct elements and links it changes per operation and per layer, and a page of the staged changes (narrowed by layers, types, operations and sourceFile) as lines, objects, whole changes or just element ids. changeset_show and dr changeset show --json both return it."
   source_reference:
     provenance: manual
     locations:
@@ -5724,8 +5743,8 @@ application.applicationfunction.changeset-show-view:
         symbol: changesetShowView
   metadata:
     created_at: 2026-11-25T17:31:11.426Z
-    updated_at: 2026-11-25T17:31:11.426Z
-    version: 1
+    updated_at: 2026-12-28T19:39:21.218Z
+    version: 2
 application.applicationfunction.changeset-status:
   id: 21c53317-0a56-49b1-a21e-08b860381564
   path: application.applicationfunction.changeset-status
@@ -5750,7 +5769,7 @@ application.applicationfunction.changeset-summary-summarize-changeset:
   type: applicationfunction
   layer_id: application
   name: changeset-summary summarizeChangeset
-  description: Counts by operation for changeset_show, with the distinct elements the updates name beside the raw update count, so a changeset staged with repeat updates reports what changeset_brief reports (#2053).
+  description: "The totals and one-line entries of a changeset's staged changes: totals count distinct elements and links, and say the number of staged entries when an older version stacked several on one element."
   source_reference:
     provenance: extracted
     locations:
@@ -5758,8 +5777,8 @@ application.applicationfunction.changeset-summary-summarize-changeset:
         symbol: summarizeChangeset
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-11-20T15:07:43.622Z
-    version: 1
+    updated_at: 2026-12-28T19:39:21.218Z
+    version: 2
 application.applicationfunction.changeset-validator-validate-changeset:
   id: 45fecf9f-fc74-4495-873f-56f234e09a36
   path: application.applicationfunction.changeset-validator-validate-changeset
@@ -7684,6 +7703,23 @@ application.applicationfunction.codebase-verify-interpret:
     created_at: 2026-12-01T21:03:01.111Z
     updated_at: 2026-12-01T21:03:01.111Z
     version: 1
+application.applicationfunction.collapse-stacked-updates:
+  id: 1fc542c5-3b6e-47d0-9fa9-fea18a6d1afe
+  path: application.applicationfunction.collapse-stacked-updates
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: collapseStackedUpdates
+  description: "Before a new update is folded in, makes the several staged updates an older version stacked on one element into one: the first one's before, the last one's after."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: collapseStackedUpdates
+  metadata:
+    created_at: 2026-12-28T17:34:09.122Z
+    updated_at: 2026-12-28T17:34:09.122Z
+    version: 1
 application.applicationfunction.collect-bridge:
   id: 3126f123-1479-4e0c-8446-f2e457cd32d0
   path: application.applicationfunction.collect-bridge
@@ -9424,6 +9460,23 @@ application.applicationfunction.count-predictions:
   metadata:
     created_at: 2026-12-13T14:02:34.389Z
     updated_at: 2026-12-13T14:02:34.389Z
+    version: 1
+application.applicationfunction.count-staged-changes:
+  id: 51b33f2a-36f1-47b9-a9c3-db50ab70c4d1
+  path: application.applicationfunction.count-staged-changes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: countStagedChanges
+  description: Counts a changeset's changes by distinct element and link, each under what the plan does to it in the end, beside the number of staged entries.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-summary.ts
+        symbol: countStagedChanges
+  metadata:
+    created_at: 2026-12-28T17:34:09.122Z
+    updated_at: 2026-12-28T17:34:09.122Z
     version: 1
 application.applicationfunction.count-test-sketch-connections:
   id: 9ed3fdc7-7856-4295-b156-9cdf3c89cf95
@@ -11727,6 +11780,23 @@ application.applicationfunction.directory-components:
   metadata:
     created_at: 2026-12-04T19:08:23.394Z
     updated_at: 2026-12-04T19:08:23.394Z
+    version: 1
+application.applicationfunction.disagreement-note:
+  id: 6cda7f48-88fd-436c-972b-7b17b1e30df1
+  path: application.applicationfunction.disagreement-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: disagreementNote
+  description: "The note on a read that names no rootPath in a session whose folders disagree: the checkout it read, and that a write needs rootPath."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: disagreementNote
+  metadata:
+    created_at: 2026-12-28T16:23:56.400Z
+    updated_at: 2026-12-28T16:23:56.400Z
     version: 1
 application.applicationfunction.discover-checkouts:
   id: c52d27cd-c754-476b-96a4-c85602e4620e
@@ -14947,6 +15017,23 @@ application.applicationfunction.file-lock-with-lock:
     created_at: 2026-11-20T15:08:14.665Z
     updated_at: 2026-11-20T15:08:14.665Z
     version: 1
+application.applicationfunction.file-reach:
+  id: 68e334e2-b59f-48c0-99fb-6def207a7502
+  path: application.applicationfunction.file-reach
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fileReach
+  description: "Whether the graph's imports tie a use in one file to a definition in another: the same file; the file imports it, directly, through index files, or by a folder (a JS or TS folder with an index passes on only what the index imports); the two share a Go, C# or JVM package (across JVM source sets); or, in C# and the JVM, the file imports another file of the definer's package. An import that ends at a stylesheet also reaches the code file of the same name. File-level evidence, used to leave out uses that only share a name (#2430)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/call-evidence.ts
+        symbol: fileReach
+  metadata:
+    created_at: 2026-12-28T18:21:41.765Z
+    updated_at: 2026-12-28T18:21:41.765Z
+    version: 1
 application.applicationfunction.files-argument:
   id: 403e9432-1b5f-4dcd-a637-ef46108e4eae
   path: application.applicationfunction.files-argument
@@ -15919,7 +16006,7 @@ application.applicationfunction.fold-helper-cards:
   type: applicationfunction
   layer_id: application
   name: foldHelperCards
-  description: 'In a since run (#1910), folds the cards of private helpers/methods and of tests of an element the model already holds into one card per element, "N helpers/tests of X changed" (kind: group), whose members are the full cards with their evidence. A reading aid: nothing is hidden, staged or decided, and each member is still opened, decided or rejected by its own cardId. A symbol that fits no element, or more than one, keeps its own card.'
+  description: 'In a since run (#1910), folds the cards of private helpers/methods and of tests of an element the model already holds into one card per element, "N helpers/tests of X changed" (kind: group), whose members are the full cards with their evidence. A function declared inside another function or inside an exported variable''s declaration goes only under the element of what encloses it (by its symbol, or the element the enclosing card names), else under the file''s whole-file element when the file has no other (#2233). The file fallbacks and tests count only an element''s primary source location: an element that cites a file through a secondary location takes a helper only when that location names the symbol or class enclosing it, and never a test. A reading aid: nothing is hidden, staged or decided, and each member is still opened, decided or rejected by its own cardId. A symbol that fits no element, or more than one, keeps its own card.'
   source_reference:
     provenance: manual
     locations:
@@ -15927,8 +16014,8 @@ application.applicationfunction.fold-helper-cards:
         symbol: foldHelperCards
   metadata:
     created_at: 2026-12-10T16:53:01.485Z
-    updated_at: 2026-12-10T16:53:01.485Z
-    version: 1
+    updated_at: 2026-12-28T20:04:10.350Z
+    version: 2
 application.applicationfunction.fold-into-snapshot:
   id: b9847a36-479e-4884-b36f-a9b2edf9d4b3
   path: application.applicationfunction.fold-into-snapshot
@@ -15953,7 +16040,7 @@ application.applicationfunction.fold-into-staged-update:
   type: applicationfunction
   layer_id: application
   name: foldIntoStagedUpdate
-  description: Inside the changeset's write lock, rewrite the element's one staged update when another update of it arrives (its before kept, the new update's changed fields folded into its after), so one element is one staged update whichever caller staged it (#2238).
+  description: Inside the changeset's write lock, rewrite the element's one staged update when another update of it arrives (its before kept, the new update's changed fields folded into its after), so one element is one staged update whichever caller staged it (#2238); several updates an older version stacked on the element are folded into one first (#2319).
   source_reference:
     provenance: manual
     locations:
@@ -15961,8 +16048,8 @@ application.applicationfunction.fold-into-staged-update:
         symbol: foldIntoStagedUpdate
   metadata:
     created_at: 2026-12-15T12:39:30.545Z
-    updated_at: 2026-12-15T12:39:30.545Z
-    version: 1
+    updated_at: 2026-12-28T19:39:21.218Z
+    version: 2
 application.applicationfunction.fold-stream-line:
   id: cac0627f-abc0-4583-8f97-b9eee2b1becc
   path: application.applicationfunction.fold-stream-line
@@ -17115,6 +17202,23 @@ application.applicationfunction.git:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.git-checkout-top:
+  id: fddf9c14-194b-4779-a2a7-05e2471980ca
+  path: application.applicationfunction.git-checkout-top
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: gitCheckoutTop
+  description: The top of the git checkout a folder is in (the folder itself or the nearest one above it holding .git, a folder or a linked worktree's file), or null for a folder that is gone or in no checkout.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: gitCheckoutTop
+  metadata:
+    created_at: 2026-12-28T16:23:56.400Z
+    updated_at: 2026-12-28T16:23:56.400Z
     version: 1
 application.applicationfunction.git-commit-time:
   id: 2f86ac2b-ff08-4e0e-af42-c339ea09dd00
@@ -18596,7 +18700,7 @@ application.applicationfunction.insert-workflow-step:
   type: applicationfunction
   layer_id: application
   name: insertWorkflowStep
-  description: "model_add's after/before for a product.workflowstep: checks the step and every link it needs first (planRelationshipBatch), then in a changeset stages the step, the renumbered sequences, the replaced hand-offs and the new links in one write; in the model writes them in turn (#1396)."
+  description: "model_add's after/before for a product.workflowstep: checks the step and every link it needs first (planRelationshipBatch), then in a changeset stages the step, the renumbered sequences, the replaced hand-offs and the new links in one write; in the model writes them in turn (#1396). A hand-off that would contradict a neighbouring step's accepted gap is left out, with the calls that would add it (#2343)."
   source_reference:
     provenance: extracted
     locations:
@@ -18604,8 +18708,8 @@ application.applicationfunction.insert-workflow-step:
         symbol: insertWorkflowStep
   metadata:
     created_at: 2026-11-25T16:10:59.333Z
-    updated_at: 2026-11-25T16:10:59.333Z
-    version: 1
+    updated_at: 2026-12-28T19:39:21.218Z
+    version: 2
 application.applicationfunction.inspect-clone:
   id: b330787d-952b-4653-94a1-9012e75a159a
   path: application.applicationfunction.inspect-clone
@@ -21010,6 +21114,23 @@ application.applicationfunction.link-touches-range:
     created_at: 2026-12-04T20:37:01.034Z
     updated_at: 2026-12-04T20:37:01.034Z
     version: 1
+application.applicationfunction.links-against-accepted-gaps:
+  id: ac5155db-77c5-4458-8d54-93d53003d44f
+  path: application.applicationfunction.links-against-accepted-gaps
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: linksAgainstAcceptedGaps
+  description: Of the flows-to links a workflow step placement would add, those that would contradict a step's accepted gap that nothing contradicts yet; they are not staged, and the answer gives the calls that would add them.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/workflow-step-insert.ts
+        symbol: linksAgainstAcceptedGaps
+  metadata:
+    created_at: 2026-12-28T17:34:09.122Z
+    updated_at: 2026-12-28T17:34:09.122Z
+    version: 1
 application.applicationfunction.list-all-call:
   id: ec33d0f3-757f-473c-9193-03e08cd6335c
   path: application.applicationfunction.list-all-call
@@ -22327,6 +22448,23 @@ application.applicationfunction.mcp-session-registration-note:
     created_at: 2026-12-28T15:22:08.044Z
     updated_at: 2026-12-28T15:22:08.044Z
     version: 1
+application.applicationfunction.mcp-session-root-checkout-disagreement:
+  id: fe88ff5f-09ca-4f33-96fc-9ae4d3c11b93
+  path: application.applicationfunction.mcp-session-root-checkout-disagreement
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: McpSessionRoot.checkoutDisagreement
+  description: "Whether the folders the session knows (the client's roots, the folder the server was started in, the checkout served) disagree about the checkout, with the checkouts it knows and why: roots in several checkouts, roots and start folder in different ones, or no roots and a start folder outside the checkout served. A folder counts when it is in a checkout that holds a model or belongs to a farm project. Undefined when they agree, when the session is pinned (DR_MCP_ROOT_PATH), or when the served root is gone."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: McpSessionRoot.checkoutDisagreement
+  metadata:
+    created_at: 2026-12-28T16:23:56.400Z
+    updated_at: 2026-12-28T16:23:56.400Z
+    version: 1
 application.applicationfunction.mcp-session-root-checkouts-under:
   id: fc829920-f73d-4c54-ba7f-f6fe1cf37ee0
   path: application.applicationfunction.mcp-session-root-checkouts-under
@@ -22436,7 +22574,7 @@ application.applicationfunction.mcp-tool-registry-register-all:
   type: applicationfunction
   layer_id: application
   name: McpToolRegistry registerAll
-  description: Registers every model tool onto the given MCP server instance. Its dispatch refuses a call before the tool runs (the chat's limits, a bad input, a rootPath that is not an existing folder, changeset-only writes) and names the checkout on the result.
+  description: Registers every model tool onto the given MCP server instance. Its dispatch refuses a call before the tool runs (the chat's limits, a bad input, a rootPath that is not an existing folder, a write with no rootPath when the session's folders disagree about the checkout, changeset-only writes), reads the untruncated id of a long name as the stored id (#2248) and names the checkout on the result. A read whose folders disagree is noted and starts no automatic index.
   source_reference:
     provenance: extracted
     locations:
@@ -22444,8 +22582,8 @@ application.applicationfunction.mcp-tool-registry-register-all:
         symbol: McpToolRegistry.registerAll
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-12-28T16:02:02.630Z
-    version: 2
+    updated_at: 2026-12-28T19:39:21.250Z
+    version: 4
 application.applicationfunction.measure-drift:
   id: 1deab455-0e3b-44ad-a809-22af50a3d955
   path: application.applicationfunction.measure-drift
@@ -24136,7 +24274,7 @@ application.applicationfunction.mutation-handler-execute-update:
   type: applicationfunction
   layer_id: application
   name: MutationHandler executeUpdate
-  description: "Execute mutation for update operation: stage it (folding a repeat into the changeset's add or update of the element), or with no changeset active write the base and stamp metadata.updated_at and version (#2238)."
+  description: "Execute mutation for update operation: stage it (folding a repeat into the changeset's add or update of the element, and several updates of it an older version stacked into one, #2319), or with no changeset active write the base and stamp metadata.updated_at and version (#2238)."
   source_reference:
     provenance: extracted
     locations:
@@ -24144,8 +24282,8 @@ application.applicationfunction.mutation-handler-execute-update:
         symbol: MutationHandler.executeUpdate
   metadata:
     created_at: 2026-11-20T15:04:10.839Z
-    updated_at: 2026-11-20T15:04:10.839Z
-    version: 1
+    updated_at: 2026-12-28T19:39:21.237Z
+    version: 2
 application.applicationfunction.mutation-handler-set-element:
   id: f3a0d450-9d69-46cd-a8ec-28ce8f918684
   path: application.applicationfunction.mutation-handler-set-element
@@ -24493,7 +24631,7 @@ application.applicationfunction.nearest-checkouts:
   type: applicationfunction
   layer_id: application
   name: nearestCheckouts
-  description: "The few registered checkouts worth naming in a no-model refusal: those containing the working directory first, then those sharing most of its path, at most three. Never the whole registry (#1925)."
+  description: "The few registered checkouts worth naming in a refusal (no model at the root, or folders that disagree about the checkout): those containing the working directory first, then those sharing most of its path, at most three. Never the whole registry (#1925)."
   source_reference:
     provenance: manual
     locations:
@@ -24501,8 +24639,8 @@ application.applicationfunction.nearest-checkouts:
         symbol: nearestCheckouts
   metadata:
     created_at: 2026-12-12T12:38:22.193Z
-    updated_at: 2026-12-12T12:38:22.193Z
-    version: 1
+    updated_at: 2026-12-28T18:15:28.493Z
+    version: 2
 application.applicationfunction.nearest-predicate:
   id: ae10e08a-773c-4457-889b-09a502765ec1
   path: application.applicationfunction.nearest-predicate
@@ -24595,7 +24733,7 @@ application.applicationfunction.nested-cards:
   type: applicationfunction
   layer_id: application
   name: nestedCards
-  description: "The cards declared inside another function or method of their file: a function whose lines lie within another function's or method's lines. Returned as a set of the cards themselves."
+  description: "The cards declared inside another function or method of their file: a function whose lines lie within another function's or method's lines. Returns each with what encloses it, innermost first, so its card can say what it is nested in. A caller can name other labels that hold a function, such as an exported variable's declaration."
   source_reference:
     provenance: extracted
     locations:
@@ -24603,8 +24741,8 @@ application.applicationfunction.nested-cards:
         symbol: nestedCards
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T20:04:10.350Z
+    version: 2
 application.applicationfunction.nested-note:
   id: 1d392954-dd76-4d0b-91c6-8b0c07e00392
   path: application.applicationfunction.nested-note
@@ -27554,7 +27692,7 @@ application.applicationfunction.plan-relationships:
   type: applicationfunction
   layer_id: application
   name: planRelationships
-  description: "The relationships the edge mapping gives the mapped CBM edges between two elements, at least one of them a symbol in scope. An edge onto a member (field or method) of a class the caller's file never refers to, resolved by name only (WRITES, USAGE, unique_name or suffix_match calls), is a name collision: it is listed in weakCallPairs for the agent to check, not staged. A symbol with no element of its own counts as the element of its class or module, or of an element sourced to its whole file, never as another function or class that shares the file; a call to a symbol no element names is listed in unmodelledCalls for the agent to decide, and a suggested link's evidence names each end it rolled up and to what."
+  description: "The relationships the edge mapping gives the mapped CBM edges between two elements, at least one of them a symbol in scope. An edge onto a member (field or method) of a class the caller's file never refers to, resolved by name only (WRITES, USAGE, unique_name or suffix_match calls), is a name collision: it is listed in weakCallPairs for the agent to check, not staged. A symbol with no element of its own counts as the element of its class or module, or of an element sourced to its whole file, never as another function or class that shares the file; a call to a symbol no element names is listed in unmodelledCalls for the agent to decide, with how many of the calls only a name matched and builtins left out, and a suggested link's evidence names each end it rolled up and to what."
   source_reference:
     provenance: extracted
     locations:
@@ -27562,8 +27700,8 @@ application.applicationfunction.plan-relationships:
         symbol: planRelationships
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-11-20T15:04:45.123Z
-    version: 1
+    updated_at: 2026-12-28T20:04:10.366Z
+    version: 2
 application.applicationfunction.plan-to-proposal-document:
   id: 5ac4bdb9-aee1-4f62-b4b9-0a65a9d26708
   path: application.applicationfunction.plan-to-proposal-document
@@ -27841,7 +27979,7 @@ application.applicationfunction.prepare-element:
   type: applicationfunction
   layer_id: application
   name: prepareElement
-  description: Validates one element and builds it; throws a CLIError saying what is wrong. An id sent beside the name is accepted only when it is the id the name derives; any other is refused naming the derived id (#2333).
+  description: Validates one element and builds it; throws a CLIError saying what is wrong. An id sent beside the name is accepted only when it is the id the name derives, or that id uncut for a name too long for one (#2248); any other is refused naming the derived id (#2333).
   source_reference:
     provenance: extracted
     locations:
@@ -27849,8 +27987,8 @@ application.applicationfunction.prepare-element:
         symbol: prepareElement
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-23T11:51:31.384Z
-    version: 2
+    updated_at: 2026-12-28T19:39:21.237Z
+    version: 3
 application.applicationfunction.prepare-landing:
   id: 982b66ed-a1bb-4e74-bba1-26a139f43098
   path: application.applicationfunction.prepare-landing
@@ -29231,7 +29369,7 @@ application.applicationfunction.read-batch-file:
   type: applicationfunction
   layer_id: application
   name: readBatchFile
-  description: Reads a batch file and returns its lists, validated with the tool's own item schemas; a null-valued key (of the file's list items) is absent, as it is in a call.
+  description: Reads a batch file and returns its lists, validated with the tool's own item schemas; a null-valued key (of the file's list items) is absent, as it is in a call, and the untruncated id of a long name is read as the stored id (#2248).
   source_reference:
     provenance: extracted
     locations:
@@ -29239,8 +29377,8 @@ application.applicationfunction.read-batch-file:
         symbol: readBatchFile
   metadata:
     created_at: 2026-11-20T16:36:37.954Z
-    updated_at: 2026-11-20T16:36:37.954Z
-    version: 1
+    updated_at: 2026-12-28T19:39:21.237Z
+    version: 2
 application.applicationfunction.read-body:
   id: a4169923-51ae-4e8f-bb05-4bd70a0ddedb
   path: application.applicationfunction.read-body
@@ -33013,6 +33151,23 @@ application.applicationfunction.resolve-tier1mode:
     created_at: 2026-11-20T15:08:20.627Z
     updated_at: 2026-11-20T15:08:20.627Z
     version: 1
+application.applicationfunction.resolved-to-definition:
+  id: 033c06e5-c603-40f2-bdf9-96d3b4861b92
+  path: application.applicationfunction.resolved-to-definition
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: resolvedToDefinition
+  description: Whether a call's resolution strategy says which definition it reaches (types, imports or scope), not only that a name matched (#2430).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/call-evidence.ts
+        symbol: resolvedToDefinition
+  metadata:
+    created_at: 2026-12-28T18:55:36.586Z
+    updated_at: 2026-12-28T18:55:36.586Z
+    version: 1
 application.applicationfunction.response-parser-parse-element-recommendations:
   id: a79bb95d-fbcd-47cb-b485-92a56c18ff22
   path: application.applicationfunction.response-parser-parse-element-recommendations
@@ -33256,7 +33411,7 @@ application.applicationfunction.review-revision:
   type: applicationfunction
   layer_id: application
   name: reviewRevision
-  description: The changeset's revision as the review API names it
+  description: "The number the viewer's review API calls a changeset's revision: the next sequence number, one past the revision the dr tools report, stamped on a reviewer's verdict."
   source_reference:
     provenance: extracted
     locations:
@@ -33264,8 +33419,8 @@ application.applicationfunction.review-revision:
         symbol: reviewRevision
   metadata:
     created_at: 2026-11-20T15:07:43.619Z
-    updated_at: 2026-11-20T15:07:43.619Z
-    version: 1
+    updated_at: 2026-12-28T19:39:21.218Z
+    version: 2
 application.applicationfunction.review-step:
   id: 244cd0e7-b590-4697-9835-48451edca8f5
   path: application.applicationfunction.review-step
@@ -34078,6 +34233,27 @@ application.applicationfunction.run-probes:
   metadata:
     created_at: 2026-11-20T15:04:09.981Z
     updated_at: 2026-11-20T15:04:09.981Z
+    version: 1
+application.applicationfunction.run-test-blocks:
+  id: c57a5894-951f-47ff-a351-809b8d16ad6e
+  path: application.applicationfunction.run-test-blocks
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: runTestBlocks
+  description: "The runner of the CLI's test blocks (scripts/test-blocks.mjs), the one list that npm run test:unit, npm test and the CI matrix read: runs one unit block or the whole set, each path given to bun as a path, lists the unit block names for the matrix, and stops every command, naming it, on a test file under tests/ that no block runs (the benchmarks and fixtures apart) or a block entry with no test file behind it, so a new test folder is never skipped in silence."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/test-blocks.mjs
+        symbol: main
+      - file: cli/scripts/test-blocks.mjs
+        symbol: coverageProblems
+      - file: cli/scripts/test-blocks.mjs
+        symbol: blockArgs
+  metadata:
+    created_at: 2026-12-28T19:35:07.108Z
+    updated_at: 2026-12-28T19:35:07.108Z
     version: 1
 application.applicationfunction.run-tool:
   id: ec57a56d-d233-4ab1-9822-2a8e47c5eab4
@@ -35829,6 +36005,23 @@ application.applicationfunction.shorten-sections:
     created_at: 2026-11-20T16:49:54.901Z
     updated_at: 2026-12-23T14:32:52.971Z
     version: 2
+application.applicationfunction.shortened-element-id:
+  id: 9b2baf31-b843-4ca8-b6ab-6692ad95b342
+  path: application.applicationfunction.shortened-element-id
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: shortenedElementId
+  description: "The id a too-long id is stored as: layer.type.slug with a slug over the limit, cut as deriveElementId cuts it; undefined for any other string."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/utils/id-generator.ts
+        symbol: shortenedElementId
+  metadata:
+    created_at: 2026-12-28T17:34:09.122Z
+    updated_at: 2026-12-28T17:34:09.122Z
+    version: 1
 application.applicationfunction.show-command:
   id: 12eb1d1d-af74-4d9d-962d-9c17b12ee2e8
   path: application.applicationfunction.show-command
@@ -41137,6 +41330,23 @@ application.applicationfunction.uncommitted-version-bump:
     created_at: 2026-12-28T18:38:23.952Z
     updated_at: 2026-12-28T18:38:23.952Z
     version: 1
+application.applicationfunction.unconfirmed-use-of:
+  id: fb447fa2-3aeb-4ff4-a048-6f20827f8835
+  path: application.applicationfunction.unconfirmed-use-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unconfirmedUseOf
+  description: "The card evidence for a symbol that would read as shared only if name matches counted (fewer than two files tied to this definition, two or more with the name-only ones): how many files are name-only, a sample of who, and why they don't count. It is not asked for a nested, local or private declaration. It says the graph can't tell; it decides nothing."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/shared-use.ts
+        symbol: unconfirmedUseOf
+  metadata:
+    created_at: 2026-12-28T18:21:41.766Z
+    updated_at: 2026-12-28T18:21:41.766Z
+    version: 1
 application.applicationfunction.undecided-section:
   id: f28306df-6edc-4210-8522-72587d283edf
   path: application.applicationfunction.undecided-section
@@ -41272,6 +41482,23 @@ application.applicationfunction.unlanded-dependencies:
   metadata:
     created_at: 2026-11-28T13:33:42.094Z
     updated_at: 2026-11-28T13:33:42.094Z
+    version: 1
+application.applicationfunction.unnamed-checkout-refusal:
+  id: 339dd2b5-f49a-497b-98f3-935399ea83be
+  path: application.applicationfunction.unnamed-checkout-refusal
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unnamedCheckoutRefusal
+  description: "The refusal of a call that writes and names no rootPath in a session whose folders disagree: says nothing was written, and gives each known checkout as the rootPath to pass on this and every later write, without saying which is right."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: unnamedCheckoutRefusal
+  metadata:
+    created_at: 2026-12-28T16:23:56.400Z
+    updated_at: 2026-12-28T16:23:56.400Z
     version: 1
 application.applicationfunction.unreferenced-elements:
   id: 5ba33dfc-85d7-499c-9d76-6787503c76a6

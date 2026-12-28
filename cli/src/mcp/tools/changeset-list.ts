@@ -10,6 +10,7 @@
 
 import { z } from "zod";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { countStagedChanges } from "../../core/changeset-summary.js";
 import type { Changeset } from "../../core/changeset.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { allowedActions, type ChangesetAction, type ChangesetPurpose } from "../../core/changeset-purpose.js";
@@ -82,7 +83,7 @@ export async function changesetListHandler(args: ChangesetListArgs): Promise<Cal
         name: changeset.name,
         status: changeset.status,
         created: changeset.created,
-        changes_count: changeset.changes.length,
+        changes_count: countStagedChanges(changeset.changes).total,
         purpose,
         ...(verifies ? { verifies } : {}),
         ...(stale ? { stale: true as const } : {}),
@@ -139,5 +140,6 @@ export const changesetListTool: McpToolDefinition<typeof inputSchema> = {
     "discard): a verification record or an upgrade record is never committed. " +
     `${CHANGESET_LIST_LIMIT} a page (limit, offset): page.total is the true count and more names the next call.`,
   inputSchema,
+  writes: () => false,
   handler: changesetListHandler,
 };

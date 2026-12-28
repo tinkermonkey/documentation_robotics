@@ -3999,7 +3999,7 @@ data-model.objectschema.changeset-summary:
   type: objectschema
   layer_id: data-model
   name: ChangesetSummary
-  description: "changeset_show's summary: staged changes by operation, with totals that gain updatedElements, the distinct elements the updates name, beside the raw update count (#2053)."
+  description: "changeset_show's summary: staged changes by operation, with totals that count each element and link once (`stagedEntries` beside them when the changeset has stacked several on one, #2319) and updatedElements, which equals update (#2053)."
   attributes:
     type: object
   source_reference:
@@ -4009,8 +4009,8 @@ data-model.objectschema.changeset-summary:
         symbol: ChangesetSummary
   metadata:
     created_at: 2026-11-20T15:08:11.170Z
-    updated_at: 2026-11-20T15:08:11.170Z
-    version: 1
+    updated_at: 2026-12-28T19:39:21.237Z
+    version: 2
 data-model.objectschema.changeset-unstage-args:
   id: 06f14f76-b2b4-47ed-80a4-1d34e34935be
   path: data-model.objectschema.changeset-unstage-args
@@ -4531,6 +4531,25 @@ data-model.objectschema.checkout-context-pool-options:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+data-model.objectschema.checkout-disagreement:
+  id: 715b48d6-648f-46c0-9402-c0655992c838
+  path: data-model.objectschema.checkout-disagreement
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CheckoutDisagreement
+  description: "What a session knows when its folders disagree about the checkout: the one served, the others its folders are in (none when the server was started in no checkout), and why, as a sentence."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: CheckoutDisagreement
+  metadata:
+    created_at: 2026-12-28T16:23:56.401Z
+    updated_at: 2026-12-28T16:23:56.401Z
     version: 1
 data-model.objectschema.checkout-ref:
   id: d76626b1-f519-4255-bc92-fa469b0667a7
@@ -12404,6 +12423,25 @@ data-model.objectschema.kind-row:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.known-checkout:
+  id: 7dfdc59b-20c2-40fe-b9b9-bfcf7a868026
+  path: data-model.objectschema.known-checkout
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: KnownCheckout
+  description: "A checkout a session knows of (one of its folders is in it, it is the default served, or it is under the folder the server started in): the rootPath that names it, where the session has it from and, when the registry knows it, what it is."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: KnownCheckout
+  metadata:
+    created_at: 2026-12-28T16:52:00.096Z
+    updated_at: 2026-12-28T16:52:00.096Z
+    version: 1
 data-model.objectschema.label-decision:
   id: 6c043de6-0431-4036-8c3c-4cabf5b0ad7d
   path: data-model.objectschema.label-decision
@@ -14142,6 +14180,7 @@ data-model.objectschema.mcp-tool-definition:
   type: objectschema
   layer_id: data-model
   name: McpToolDefinition
+  description: "One MCP tool: its name, description, input schema and handler, and `writes`, which says for a call's arguments whether it writes, stages or indexes in the checkout it runs in. The dispatch reads it to refuse a write that names no rootPath when the session's folders disagree about the checkout."
   attributes:
     type: object
   source_reference:
@@ -14151,8 +14190,8 @@ data-model.objectschema.mcp-tool-definition:
         symbol: McpToolDefinition
   metadata:
     created_at: 2026-11-20T15:06:23.131Z
-    updated_at: 2026-11-20T15:06:23.131Z
-    version: 1
+    updated_at: 2026-12-28T18:15:28.477Z
+    version: 2
 data-model.objectschema.mention-row:
   id: 3bbb5377-25b9-4e16-ab03-f7dcaeaf077b
   path: data-model.objectschema.mention-row
@@ -21900,6 +21939,25 @@ data-model.objectschema.staged-changeset-data:
     created_at: 2026-11-20T15:04:08.350Z
     updated_at: 2026-11-20T15:04:08.350Z
     version: 1
+data-model.objectschema.staged-counts:
+  id: 9cc15376-fe13-48aa-b481-2df13b7f72cc
+  path: data-model.objectschema.staged-counts
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: StagedCounts
+  description: "What a changeset changes, counted once each: one per element and per link, however many entries it has staged. A changeset staged by an older version can hold several updates of one element; the last one takes effect, so it is one update here (#2319)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-summary.ts
+        symbol: StagedCounts
+  metadata:
+    created_at: 2026-12-28T17:58:39.153Z
+    updated_at: 2026-12-28T17:58:39.153Z
+    version: 1
 data-model.objectschema.staged-earlier:
   id: a55d6abc-b614-4741-8587-1112002e1dd0
   path: data-model.objectschema.staged-earlier
@@ -24103,7 +24161,7 @@ data-model.objectschema.triage-facts:
   type: objectschema
   layer_id: data-model
   name: TriageFacts
-  description: "What is read from a card's declaration for project rules and triage groups: its visibility (exported, local, public, private, protected) and whether it is nested in another function."
+  description: "What is read from a card's declaration for project rules and triage groups: its visibility (exported, local, public, private, protected), whether it is nested in another function, and what it is declared inside (functions, methods or an exported variable)."
   attributes:
     type: object
   source_reference:
@@ -24113,8 +24171,8 @@ data-model.objectschema.triage-facts:
         symbol: TriageFacts
   metadata:
     created_at: 2026-11-20T18:20:29.385Z
-    updated_at: 2026-11-20T18:20:29.385Z
-    version: 1
+    updated_at: 2026-12-28T20:04:10.351Z
+    version: 2
 data-model.objectschema.triage-group:
   id: 6c061ce1-c95a-4834-8cf1-7e5da40f8ee0
   path: data-model.objectschema.triage-group
@@ -24323,6 +24381,25 @@ data-model.objectschema.unanchored-trace:
     created_at: 2026-11-20T15:07:38.103Z
     updated_at: 2026-11-20T15:07:38.103Z
     version: 1
+data-model.objectschema.unconfirmed-use:
+  id: e02d3b0d-96e8-4f47-9591-2c106765bed7
+  path: data-model.objectschema.unconfirmed-use
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: UnconfirmedUse
+  description: "A card's name-only uses: how many files, a sample of who, and why they don't count as shared use."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/shared-use.ts
+        symbol: UnconfirmedUse
+  metadata:
+    created_at: 2026-12-28T18:21:41.766Z
+    updated_at: 2026-12-28T18:21:41.766Z
+    version: 1
 data-model.objectschema.undecided-card:
   id: 3f6a3109-968e-4255-abb2-72f4cd256148
   path: data-model.objectschema.undecided-card
@@ -24402,7 +24479,7 @@ data-model.objectschema.unmodelled-call:
   type: objectschema
   layer_id: data-model
   name: UnmodelledCall
-  description: A call to code no element names (callee, file, how many calls, the elements that make them), listed for the agent to decide what to model instead of rolled up to an element that only shares the callee's file.
+  description: A call to code no element names (callee, file, how many calls, how many of them the index matched by name alone, the elements that make them), listed for the agent to decide what to model instead of rolled up to an element that only shares the callee's file.
   attributes:
     type: object
   source_reference:
@@ -24412,8 +24489,8 @@ data-model.objectschema.unmodelled-call:
         symbol: UnmodelledCall
   metadata:
     created_at: 2026-12-13T19:09:38.909Z
-    updated_at: 2026-12-13T19:09:38.909Z
-    version: 1
+    updated_at: 2026-12-28T20:04:10.351Z
+    version: 2
 data-model.objectschema.unplanned-element:
   id: d72961a7-744a-437c-8e61-b1c847d6c181
   path: data-model.objectschema.unplanned-element

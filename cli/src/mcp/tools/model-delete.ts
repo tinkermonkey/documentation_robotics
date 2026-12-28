@@ -323,5 +323,6 @@ export const modelDeleteTool: McpToolDefinition<typeof inputSchema> = {
     "cascadedDeletes counts the dependent elements cascade deleted, not relationships: a deleted element's relationships go with it. " +
     BATCH_RESULT_DESCRIPTION,
   inputSchema,
+  writes: (args) => args.dryRun !== true,
   handler: modelDeleteHandler,
 };

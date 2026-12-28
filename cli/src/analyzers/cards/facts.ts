@@ -1,6 +1,7 @@
 /**
  * Tier-0 structural facts: decorators and a few reuse counts, from one graph query per fact.
  */
+import { fileReach, resolvedToDefinition } from "../call-evidence.js";
 import { MAX_USED_BY, type CardFacts, type CardGraph } from "./types.js";
 
 /** `@field_validator("X", mode="before")` -> `field_validator`; `@router.get('/')` -> `router.get`. */
@@ -27,10 +28,14 @@ export interface FactsIndex {
   importers: Map<string, Set<string>>;
   /** full qualified name -> DEFINES_METHOD count */
   methods: Map<string, number>;
-  /** full qualified name -> other files with USAGE edges into it */
+  /** full qualified name -> other files that use it: a USAGE edge (or a JSX call) the graph ties to this definition (#2430) */
   usage: Map<string, Set<string>>;
-  /** full qualified name -> the first symbol of each other file that uses it (#2362) */
+  /** full qualified name -> the first symbol of each of those files (#2362) */
   usedBy: Map<string, Array<{ file: string; symbol: string }>>;
+  /** full qualified name -> other files that use the name with nothing tying them to this definition (#2430) */
+  namesakes: Map<string, Set<string>>;
+  /** full qualified name -> the first symbol of each of those files */
+  namedBy: Map<string, Array<{ file: string; symbol: string }>>;
 }
 
 export async function buildFactsIndex(graph: CardGraph): Promise<FactsIndex> {
@@ -48,45 +53,57 @@ export async function buildFactsIndex(graph: CardGraph): Promise<FactsIndex> {
   for (const [a] of await graph.rows("MATCH (a)-[r:DEFINES_METHOD]->(m) RETURN a.qualified_name, m.qualified_name")) {
     if (typeof a === "string") methods.set(a, (methods.get(a) ?? 0) + 1);
   }
-  const usage = new Map<string, Set<string>>();
+  // Who uses each symbol. A USAGE edge is the graph matching a name, so a use counts only when something ties it to that
+  // definition (#2430): the file imports it or shares its package, or a call from the file into it was resolved through types or
+  // imports. The rest is kept apart, as uses the graph can't tell from a namesake's.
+  const files = (await graph.rows("MATCH (f:File) RETURN f.file_path")).map((r) => r[0]).filter((f): f is string => typeof f === "string");
+  const reaches = fileReach([...importers].flatMap(([to, froms]) => [...froms].map((from) => [from, to] as const)), files);
   // A JSX element (`<ImageTile/>`) is a CALLS edge in the graph, not a USAGE edge (#2425): a call from a JSX file into a symbol a JSX file defines is a use too.
   const JSX_FILE = /\.[jt]sx$/;
-  const uses: Array<[afile: string, b: string, bfile: string, a?: string]> = [];
-  for (const [afile, b, bfile] of await graph.rows("MATCH (a)-[r:USAGE]->(b) RETURN a.file_path, b.qualified_name, b.file_path")) {
-    if (typeof afile !== "string" || typeof b !== "string" || afile === bfile) continue;
-    uses.push([afile, b, bfile as string]);
+  type Use = { afile: string; b: string; bfile: string; a: string | null };
+  const uses: Use[] = [];
+  const use = (afile: unknown, b: unknown, bfile: unknown, a: unknown): Use | null =>
+    typeof afile !== "string" || typeof b !== "string" || typeof bfile !== "string" || afile === bfile ? null : { afile, b, bfile, a: typeof a === "string" ? a : null };
+  const useKey = (file: string, symbol: string) => `${file}\n${symbol}`;
+  for (const [afile, b, bfile, a] of await graph.rows("MATCH (a)-[r:USAGE]->(b) RETURN a.file_path, b.qualified_name, b.file_path, a.qualified_name")) {
+    const u = use(afile, b, bfile, a);
+    if (u) uses.push(u);
   }
+  /** `file, symbol` pairs a call resolved through types or imports ties. */
+  const resolved = new Set<string>();
   try {
-    for (const [afile, b, bfile] of await graph.rows("MATCH (a)-[r:CALLS]->(b) WHERE a.file_path ENDS WITH 'sx' AND b.file_path ENDS WITH 'sx' RETURN a.file_path, b.qualified_name, b.file_path")) {
-      if (typeof afile !== "string" || typeof b !== "string" || typeof bfile !== "string" || afile === bfile || !JSX_FILE.test(afile) || !JSX_FILE.test(bfile)) continue;
-      uses.push([afile, b, bfile]);
+    for (const [afile, b, bfile, a, strategy] of await graph.rows("MATCH (a)-[r:CALLS]->(b) RETURN a.file_path, b.qualified_name, b.file_path, a.qualified_name, r.strategy")) {
+      const u = use(afile, b, bfile, a);
+      if (!u) continue;
+      if (typeof strategy === "string" && resolvedToDefinition(strategy)) resolved.add(useKey(u.afile, u.b));
+      if (JSX_FILE.test(u.afile) && JSX_FILE.test(u.bfile)) uses.push(u);
     }
   } catch {
-    // Best effort: a graph that can't answer leaves the USAGE count.
+    // Best effort: a graph that can't answer leaves the USAGE uses, tied by imports alone.
   }
-  for (const [afile, b] of uses) {
-    if (!usage.has(b)) usage.set(b, new Set());
-    usage.get(b)!.add(afile);
-  }
-  // Who uses a symbol several files use (#2362): only for symbols that are shared. Best effort: a graph that can't answer leaves the card with its count.
+  const usage = new Map<string, Set<string>>();
+  const namesakes = new Map<string, Set<string>>();
   const usedBy = new Map<string, Array<{ file: string; symbol: string }>>();
-  if ([...usage.values()].some((files) => files.size >= 2)) {
-    try {
-      for (const [afile, b, bfile, a] of await graph.rows("MATCH (a)-[r:USAGE]->(b) RETURN a.file_path, b.qualified_name, b.file_path, a.qualified_name")) {
-        if (typeof afile !== "string" || typeof b !== "string" || typeof a !== "string" || afile === bfile || (usage.get(b)?.size ?? 0) < 2) continue;
-        const list = usedBy.get(b) ?? usedBy.set(b, []).get(b)!;
-        if (list.length < MAX_USED_BY && !list.some((u) => u.file === afile)) list.push({ file: afile, symbol: a });
-      }
-      for (const [afile, b, bfile, a] of await graph.rows("MATCH (a)-[r:CALLS]->(b) WHERE a.file_path ENDS WITH 'sx' AND b.file_path ENDS WITH 'sx' RETURN a.file_path, b.qualified_name, b.file_path, a.qualified_name")) {
-        if (typeof afile !== "string" || typeof b !== "string" || typeof a !== "string" || typeof bfile !== "string" || afile === bfile || !JSX_FILE.test(afile) || !JSX_FILE.test(bfile) || (usage.get(b)?.size ?? 0) < 2) continue;
-        const list = usedBy.get(b) ?? usedBy.set(b, []).get(b)!;
-        if (list.length < MAX_USED_BY && !list.some((u) => u.file === afile)) list.push({ file: afile, symbol: a });
-      }
-    } catch {
-      usedBy.clear();
-    }
+  const namedBy = new Map<string, Array<{ file: string; symbol: string }>>();
+  for (const { afile, b, bfile, a } of uses) {
+    const tied = resolved.has(useKey(afile, b)) || reaches(afile, bfile);
+    const files = tied ? usage : namesakes;
+    (files.get(b) ?? files.set(b, new Set()).get(b)!).add(afile);
+    if (a === null) continue;
+    const by = tied ? usedBy : namedBy;
+    const list = by.get(b) ?? by.set(b, []).get(b)!;
+    if (list.length < MAX_USED_BY && !list.some((u) => u.file === afile)) list.push({ file: afile, symbol: a });
   }
-  return { decorators, importers, methods, usage, usedBy };
+  // A file with one tied use of a symbol uses it: its other edges onto it are the same use.
+  for (const [b, files] of namesakes) {
+    for (const file of usage.get(b) ?? []) files.delete(file);
+    const list = namedBy.get(b)?.filter((u) => files.has(u.file));
+    if (list) namedBy.set(b, list);
+  }
+  // Who is listed only matters for a symbol several files may use (#2362): the others keep their counts.
+  for (const [b] of usedBy) if (usage.get(b)!.size < 2) usedBy.delete(b);
+  for (const [b] of namedBy) if ((usage.get(b)?.size ?? 0) + namesakes.get(b)!.size < 2) namedBy.delete(b);
+  return { decorators, importers, methods, usage, usedBy, namesakes, namedBy };
 }
 
 /** Facts for one symbol, by its full (project-prefixed) qualified name and file. */
@@ -99,5 +116,8 @@ export function factsFor(idx: FactsIndex, fullQualifiedName: string, filePath: s
     methods: idx.methods.get(fullQualifiedName) ?? 0,
     usage_files: idx.usage.get(fullQualifiedName)?.size ?? 0,
     ...(idx.usedBy.get(fullQualifiedName)?.length ? { used_by: idx.usedBy.get(fullQualifiedName)! } : {}),
+    ...(idx.namesakes.get(fullQualifiedName)?.size
+      ? { name_only_files: idx.namesakes.get(fullQualifiedName)!.size, name_only_by: idx.namedBy.get(fullQualifiedName) ?? [] }
+      : {}),
   };
 }
