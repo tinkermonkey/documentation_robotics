@@ -36,7 +36,8 @@ A changeset is for a change to the model; a change to behavior only, which leave
    lists: `model_add` `elements: [...]` (with `relationships` among them) and `relationship_add`
    `relationships: [...]`; invalid items are skipped and reported. A planned element with no code
    yet gets no source fields. `model_update` with
-   `attributePatch` to change one attribute; `changeset_unstage` to back out (`source` or `target`
+   `attributePatch` to change one attribute and `descriptionPatch` to change part of a description;
+   `changeset_unstage` to back out (`source` or `target`
    alone drops every staged connection at that end; `changes: [...]` drops several in one call).
 4. **Pressure-test**: `changeset_brief` (compact; `detail: "full"` only when you need everything)
    and `changeset_impact`. Answer each gap by staging what is

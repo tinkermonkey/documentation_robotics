@@ -123,14 +123,15 @@ function keptRepository(
 }
 
 /**
- * A file the element already references, sent without a symbol, keeps what the element says about
- * that file (#2567): its symbols and the repository context. Its other files are replaced.
+ * A file the element already references keeps what the element says about it (#2567): the
+ * repository context, and its symbols when the call sends none. Its other files are replaced.
  */
 function keepSymbolsOfFile(options: SourceReferenceOptions, existing?: SourceReference): SourceReferenceOptions {
-  if (!options.sourceFile || options.sourceSymbol || options.settledLocations) return options;
+  if (!options.sourceFile || options.settledLocations) return options;
   const locations = (existing?.locations ?? []).filter((location) => location.file === options.sourceFile);
   if (locations.length === 0) return options;
-  return { ...options, ...keptRepository(options, existing), settledLocations: locations.map((l) => ({ ...l })) };
+  const kept = { ...options, ...keptRepository(options, existing) };
+  return options.sourceSymbol ? kept : { ...kept, settledLocations: locations.map((l) => ({ ...l })) };
 }
 
 /**

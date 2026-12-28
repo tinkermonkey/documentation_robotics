@@ -135,10 +135,13 @@ export async function renameElementId(model: Model, layerName: string, element: 
     const removals: string[] = staged.filter((c) => !c.type.startsWith("relationship-") && ids.has(c.elementId)).map((c) => c.elementId);
     const baseLayer = await model.getBaseLayer(layerName);
     const baseElement = baseLayer?.getElement(oldId);
-    // The id being taken is one this changeset deleted: take the delete back.
-    const deletedTarget = staged.some((c) => c.type === "delete" && c.elementId === newId) ? baseLayer?.getElement(newId) : undefined;
+    // The id being taken is one this changeset deleted, by any of its ids: take the delete back.
+    const target = baseLayer?.getElement(newId);
+    const targetIds = new Set(target ? elementIdentifiers(target, newId) : []);
+    const deletion = staged.find((c) => c.type === "delete" && targetIds.has(c.elementId));
+    const deletedTarget = deletion ? target : undefined;
     restored = !!deletedTarget;
-    if (deletedTarget) removals.push(newId);
+    if (deletion) removals.push(deletion.elementId);
     const changes: Array<Omit<StagedChange, "sequenceNumber">> = [];
     if (baseElement) {
       changes.push({ type: "delete", elementId: oldId, layerName, before: baseElement.toJSON() as unknown as Record<string, unknown> });

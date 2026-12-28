@@ -194,6 +194,15 @@ describe("model_update and source locations (#1260)", () => {
     });
   });
 
+  it("keeps the repository when the element's own file and symbol are sent again", async () => {
+    await inEachMode(async (rootPath) => {
+      const repository = { sourceRepoRemote: "https://example.com/r.git", sourceRepoCommit: "a".repeat(40) };
+      await modelUpdateHandler({ id: ID, sourceFile: "src/orders.ts", ...repository, rootPath });
+      const same = parse(await modelUpdateHandler({ id: ID, sourceFile: "src/orders.ts", sourceSymbol: "loadOrders", rootPath }));
+      expect(same.status).toBe("unchanged");
+    });
+  });
+
   it("takes sourceSymbol alone when the element already has it, and says how to add one among several files", async () => {
     await inEachMode(async (rootPath) => {
       await modelUpdateHandler({ id: ID, addSourceLocation: { file: "src/b.ts", symbol: "b" }, rootPath });

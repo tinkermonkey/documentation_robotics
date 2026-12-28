@@ -13,6 +13,7 @@ import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
 import { modelShowHandler } from "../../../src/mcp/tools/model-show.js";
+import { modelDeleteHandler } from "../../../src/mcp/tools/model-delete.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 
@@ -123,6 +124,23 @@ describe("model_update: a rename undone in the same plan (#2563)", () => {
     expect(element.getSourceReference()).toBeUndefined();
     expect(landed.getElementById(NEW)).toBeUndefined();
     expect(landed.relationships.find(OLD, GOAL, "realizes")).toHaveLength(1);
+  });
+
+  it("carries nothing of a deleted element whose id another element takes", async () => {
+    await addBase();
+    parse(await modelAddHandler({ layer: "application", type: "applicationservice", name: "bare", attributes: { serviceType: "batch" }, rootPath } as any));
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    // By its stored id: the delete is taken back however it was named.
+    parse(await modelDeleteHandler({ id: await storedId(OLD), rootPath } as any));
+    const taken = parse(await modelUpdateHandler({ id: "application.applicationservice.bare", newId: OLD, rootPath } as any));
+    expect(taken).toMatchObject({ id: OLD, restored: true });
+    parse(await modelUpdateHandler({ id: OLD, name: "Checkout", rootPath } as any));
+    expect(parse(await modelShowHandler({ id: OLD, rootPath } as any)).element.description).toBeFalsy();
+
+    const element = (await land()).getElementById(OLD)!;
+    expect(element.description).toBeFalsy();
+    expect(element.attributes).toEqual({ serviceType: "batch" });
+    expect(element.getSourceReference()).toBeUndefined();
   });
 
   it("restores after a chain of renames, keeping relationships added and removed on the way", async () => {

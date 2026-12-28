@@ -7,6 +7,7 @@ import { mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
+import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
@@ -70,6 +71,26 @@ describe("model_update descriptionPatch (#2442)", () => {
     parse(await update({ descriptionPatch: [{ oldText: "twice", newText: "once" }] }));
     parse(await update({ descriptionPatch: [{ oldText: "Retries once", newText: "Never retries" }] }));
     expect(await description()).toStartWith("Lays out the shell. Never retries.");
+  });
+
+  it("keeps what an update removed out of the plan, through a second edit and the landing", async () => {
+    parse(await update({ attributePatch: { documentation: "old notes" } }));
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    parse(await update({ description: "", attributePatch: { documentation: null } }));
+    expect(await description()).toBeFalsy();
+    parse(await update({ name: "Shell" }));
+    expect(await description()).toBeFalsy();
+    parse(await update({ descriptionPatch: [{ append: "New." }] }));
+    expect(await description()).toBe("New.");
+    parse(await update({ description: "" }));
+
+    const model = await Model.load(rootPath, { lazyLoad: false });
+    const manager = new StagingAreaManager(rootPath, model);
+    await manager.commit(model, (await manager.getActive())!.id!, { validate: true });
+    clearModelCache();
+    const element = (await Model.load(rootPath, { lazyLoad: false })).getElementById(ID)!;
+    expect(element.description).toBeFalsy();
+    expect(element.attributes).toEqual({ serviceType: "synchronous" });
   });
 
   it("refuses the whole update when one edit cannot apply, saying why", async () => {

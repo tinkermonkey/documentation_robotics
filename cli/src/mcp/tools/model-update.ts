@@ -71,8 +71,9 @@ const updateFields = {
     .optional()
     .describe(
       "Changes part of the description (as the active changeset leaves it) without sending the rest: edits applied " +
-        "in order, each {oldText, newText} (oldText must occur exactly once) or {append}. An edit that cannot apply " +
-        "refuses the whole update. Cannot be combined with description."
+        "in order, each {oldText, newText} (oldText must occur exactly once) or {append}. An edit already applied " +
+        "(an append the text ends with, or a newText holding its oldText that is there) is skipped; any other edit " +
+        "that cannot apply refuses the whole update. Cannot be combined with description."
     ),
   type: z.string().optional().describe("New element type within the current layer."),
   newId: z
@@ -651,7 +652,7 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
     layer: layerName,
     changedFields: [...(renamed ? ["id"] : []), ...mutationHandler.getChangedFields()],
     // The changeset adds this element: the update was folded into that add (no separate change).
-    ...(mutationHandler.wasFoldedIntoAdd() ? { foldedIntoAdd: true as const } : {}),
+    ...(mutationHandler.wasFoldedIntoAdd() && !renamed?.restored ? { foldedIntoAdd: true as const } : {}),
     // The changeset already updates this element: the update was folded into that one (#2053).
     ...(mutationHandler.wasFoldedIntoUpdate() ? { foldedIntoUpdate: true as const } : {}),
     ...(attributesDropped.length > 0
