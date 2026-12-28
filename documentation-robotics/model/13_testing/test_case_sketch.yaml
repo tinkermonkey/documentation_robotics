@@ -2291,6 +2291,60 @@ testing.testcasesketch.a-location-the-code-no-longer-holds-2440-with-only-the-pl
     created_at: 2026-12-28T15:39:49.879Z
     updated_at: 2026-12-28T15:39:49.879Z
     version: 1
+testing.testcasesketch.a-location-the-plans-own-update-removes-2685-counts-a-location-a-later-update-put-back-as-the-plans-7e0500c4:
+  id: 2784488b-4dcd-4580-bbae-21c4c445dfb3
+  path: testing.testcasesketch.a-location-the-plans-own-update-removes-2685-counts-a-location-a-later-update-put-back-as-the-plans-7e0500c4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the plan's own update removes (#2685) > counts a location a later update put back as the plan's, not removed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a location the plan's own update removes (#2685) > counts a location a later update put back as the plan's, not removed
+  metadata:
+    created_at: 2026-12-28T18:56:03.700Z
+    updated_at: 2026-12-28T18:56:03.700Z
+    version: 1
+testing.testcasesketch.a-location-the-plans-own-update-removes-2685-is-not-offered-back:
+  id: 515a5f66-90ff-4dfd-973f-8f5c53f9c034
+  path: testing.testcasesketch.a-location-the-plans-own-update-removes-2685-is-not-offered-back
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the plan's own update removes (#2685) > is not offered back
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a location the plan's own update removes (#2685) > is not offered back
+  metadata:
+    created_at: 2026-12-28T18:56:03.700Z
+    updated_at: 2026-12-28T18:56:03.700Z
+    version: 1
+testing.testcasesketch.a-location-the-plans-own-update-removes-2685-leaves-the-other-locations-the-plan-lacks-on-offer:
+  id: 2df317d2-1bf3-4ff0-a3dc-6b4dd0f958ce
+  path: testing.testcasesketch.a-location-the-plans-own-update-removes-2685-leaves-the-other-locations-the-plan-lacks-on-offer
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the plan's own update removes (#2685) > leaves the other locations the plan lacks on offer
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a location the plan's own update removes (#2685) > leaves the other locations the plan lacks on offer
+  metadata:
+    created_at: 2026-12-28T18:56:03.700Z
+    updated_at: 2026-12-28T18:56:03.700Z
+    version: 1
 testing.testcasesketch.a-manifest-that-lacks-a-spec-version-or-cant-be-read-fails-and-says-so:
   id: 323bca37-44e6-4370-89a8-90153bf1a4ec
   path: testing.testcasesketch.a-manifest-that-lacks-a-spec-version-or-cant-be-read-fails-and-says-so
@@ -2812,6 +2866,186 @@ testing.testcasesketch.a-plan-that-changes-only-descriptions-1383-is-recognised-
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-does-not-excuse-code-that-is-gone:
+  id: 1c5a5c27-4029-4441-9f96-7bde3f4c5f88
+  path: testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-does-not-excuse-code-that-is-gone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned add whose card a recorded rejection stopped (#2684) > does not excuse code that is gone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned add whose card a recorded rejection stopped (#2684) > does not excuse code that is gone
+  metadata:
+    created_at: 2026-12-28T18:56:03.700Z
+    updated_at: 2026-12-28T18:56:03.700Z
+    version: 1
+testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-does-not-say-a-symbol-the-range-removed-e8c99979:
+  id: 648c2311-865f-47e1-af00-f9c42eceb2f7
+  path: testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-does-not-say-a-symbol-the-range-removed-e8c99979
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned add whose card a recorded rejection stopped (#2684) > does not say a symbol the range removed is declared
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned add whose card a recorded rejection stopped (#2684) > does not say a symbol the range removed is declared
+  metadata:
+    created_at: 2026-12-28T19:41:25.910Z
+    updated_at: 2026-12-28T19:41:25.910Z
+    version: 1
+testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-finds-what-stopped-a-card-a-decision-by-da86a8b2:
+  id: e00a24f6-6c58-43a7-a3e2-f7295dce75b0
+  path: testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-finds-what-stopped-a-card-a-decision-by-da86a8b2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a planned add whose card a recorded rejection stopped (#2684) > finds what stopped a card: a decision (by member name too) or a rule; not a dropped unstage"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: "a planned add whose card a recorded rejection stopped (#2684) > finds what stopped a card: a decision (by member name too) or a rule; not a dropped unstage"
+  metadata:
+    created_at: 2026-12-28T18:56:03.700Z
+    updated_at: 2026-12-28T18:56:03.700Z
+    version: 1
+testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-is-what-plan-coverage-says-of-a-planned-473ecabc:
+  id: cab7964b-cb8c-4b38-acd9-1f4df4ee41ba
+  path: testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-is-what-plan-coverage-says-of-a-planned-473ecabc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned add whose card a recorded rejection stopped (#2684) > is what planCoverage says of a planned symbol with no card
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned add whose card a recorded rejection stopped (#2684) > is what planCoverage says of a planned symbol with no card
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-names-the-rejection-the-changeset-and-14a2fc6f:
+  id: 49a13a84-e032-4492-bb8d-b0eb1dc4b860
+  path: testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-names-the-rejection-the-changeset-and-14a2fc6f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned add whose card a recorded rejection stopped (#2684) > names the rejection, the changeset and clearRejected, never 'unchanged in the range'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned add whose card a recorded rejection stopped (#2684) > names the rejection, the changeset and clearRejected, never 'unchanged in the range'
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-only-says-may-have-of-a-members-424aa2ba:
+  id: dfd32ed7-31eb-425d-8744-14a0fd880d94
+  path: testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-only-says-may-have-of-a-members-424aa2ba
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned add whose card a recorded rejection stopped (#2684) > only says 'may have' of a member's rejection when the plan names the bare name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned add whose card a recorded rejection stopped (#2684) > only says 'may have' of a member's rejection when the plan names the bare name
+  metadata:
+    created_at: 2026-12-28T19:41:25.910Z
+    updated_at: 2026-12-28T19:41:25.910Z
+    version: 1
+testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-says-unchanged-only-of-a-file-the-range-53dd4e63:
+  id: e01451cf-6708-4e9e-8ff1-e7f7568d94a4
+  path: testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-says-unchanged-only-of-a-file-the-range-53dd4e63
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned add whose card a recorded rejection stopped (#2684) > says 'unchanged' only of a file the range left alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned add whose card a recorded rejection stopped (#2684) > says 'unchanged' only of a file the range left alone
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-is-listed-to-check-with-the-file-to-f5bd7d17:
+  id: dd7f7767-88b8-4f9f-a13b-214084bbfd24
+  path: testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-is-listed-to-check-with-the-file-to-f5bd7d17
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned relationship delete the built side still has (#2400) > is listed to check, with the file to read, and counted as neither missing nor not done
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned relationship delete the built side still has (#2400) > is listed to check, with the file to read, and counted as neither missing nor not done
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-is-not-done-when-the-as-built-record-8702b44a:
+  id: fc16568b-17bd-425c-8654-0dfed873757f
+  path: testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-is-not-done-when-the-as-built-record-8702b44a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned relationship delete the built side still has (#2400) > is not done when the as-built record stages the link again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned relationship delete the built side still has (#2400) > is not done when the as-built record stages the link again
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-says-so-when-the-code-graph-still-joins-dadbf269:
+  id: 1a92e51e-db91-44b5-87d6-e4575531f6ea
+  path: testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-says-so-when-the-code-graph-still-joins-dadbf269
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned relationship delete the built side still has (#2400) > says so when the code graph still joins the ends
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned relationship delete the built side still has (#2400) > says so when the code graph still joins the ends
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
     version: 1
 testing.testcasesketch.a-plugin-json-change-beyond-its-version-a-new-file-or-a-file-that-isnt-json-counts-as-a-change-2285:
   id: 732756ce-5c7c-4ad7-96e8-b6dbeeb2af39
@@ -4452,6 +4686,186 @@ testing.testcasesketch.a-symbol-beside-an-element-of-its-type-in-one-file-2089-2
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-does-not-call-absent-a-java-script-name-that-is-only-in-b17ea928:
+  id: 676bac7e-6e8f-4376-9aba-bf0b7b3f6942
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-does-not-call-absent-a-java-script-name-that-is-only-in-b17ea928
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > does not call absent a JavaScript name that is only in what reads as a comment
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > does not call absent a JavaScript name that is only in what reads as a comment
+  metadata:
+    created_at: 2026-12-28T19:52:43.712Z
+    updated_at: 2026-12-28T19:52:43.712Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-does-not-take-a-routes-path-segment-for-the-route-which-73696c13:
+  id: b50e4935-fef8-4b9e-8206-bee83479ab8a
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-does-not-take-a-routes-path-segment-for-the-route-which-73696c13
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > does not take a route's path segment for the route, which may be another method's
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > does not take a route's path segment for the route, which may be another method's
+  metadata:
+    created_at: 2026-12-28T19:41:25.910Z
+    updated_at: 2026-12-28T19:52:40.808Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-finds-c-declarations-with-a-two-word-type-or-an-f746aac3:
+  id: 2ceeb2a7-9f9d-4722-ace4-acb0b0c59c89
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-finds-c-declarations-with-a-two-word-type-or-an-f746aac3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > finds C declarations with a two-word type or an attribute before the name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > finds C declarations with a two-word type or an attribute before the name
+  metadata:
+    created_at: 2026-12-28T19:41:25.910Z
+    updated_at: 2026-12-28T19:41:25.910Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-is-elsewhere-when-the-file-only-mentions-it-and-the-d5a08f7f:
+  id: f54124f2-12bb-4451-813d-d85fe0fc97a9
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-is-elsewhere-when-the-file-only-mentions-it-and-the-d5a08f7f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > is elsewhere when the file only mentions it and the graph has the name in another file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > is elsewhere when the file only mentions it and the graph has the name in another file
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-is-found-as-text-against-an-as-built-record-when-it-is-a-0b83bde6:
+  id: 8339efc5-367d-4b35-8688-2ea91001b15e
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-is-found-as-text-against-an-as-built-record-when-it-is-a-0b83bde6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > is found as text against an as-built record when it is a C declaration
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > is found as text against an as-built record when it is a C declaration
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-is-not-checked-when-its-file-names-it-and-absent-only-3dfb23b7:
+  id: bcca552b-eaab-4d37-9c3a-703826081b55
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-is-not-checked-when-its-file-names-it-and-absent-only-3dfb23b7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > is not checked when its file names it, and absent only when the file was read and lacks it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > is not checked when its file names it, and absent only when the file was read and lacks it
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-leaves-a-link-from-or-to-it-not-checked-never-no-path:
+  id: d21d6916-f41c-4985-bdc4-695cb29de881
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-leaves-a-link-from-or-to-it-not-checked-never-no-path
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > leaves a link from or to it not checked, never 'no path'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > leaves a link from or to it not checked, never 'no path'
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-reads-the-file-declares-names-lacks-or-gone-comments-3229ddff:
+  id: 00234a62-684c-4a02-bf2b-c68e05ee80f2
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-reads-the-file-declares-names-lacks-or-gone-comments-3229ddff
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a symbol the code graph does not hold (#2371) > reads the file: declares, names, lacks or gone, comments aside"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: "a symbol the code graph does not hold (#2371) > reads the file: declares, names, lacks or gone, comments aside"
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-still-finds-a-declaration-after-a-regex-literal-or-jsx-134b3a9d:
+  id: ce7f2c3b-53af-4a8d-842e-1177eff61ccb
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-still-finds-a-declaration-after-a-regex-literal-or-jsx-134b3a9d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > still finds a declaration after a regex literal, or JSX text, that holds '/*'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > still finds a declaration after a regex literal, or JSX text, that holds '/*'
+  metadata:
+    created_at: 2026-12-28T19:41:25.910Z
+    updated_at: 2026-12-28T19:41:25.910Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-still-reads-no-path-between-two-symbols-the-graph-holds:
+  id: e7dffbef-d9da-457b-96ca-2cbeccee0de4
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-still-reads-no-path-between-two-symbols-the-graph-holds
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > still reads 'no path' between two symbols the graph holds
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > still reads 'no path' between two symbols the graph holds
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
     version: 1
 testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-does-not-compare-a-card-that-has-63aeb4e7:
   id: ddbe4952-6be8-4831-a466-29f97254d034
@@ -16502,6 +16916,24 @@ testing.testcasesketch.changeset-verify-against-an-extracted-as-built-changeset-
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.changeset-verify-against-an-extracted-as-built-changeset-d1-names-the-recorded-rejection-that-kept-19e667d8:
+  id: cecc6381-f6f7-44f6-a45f-cc6245d1f018
+  path: testing.testcasesketch.changeset-verify-against-an-extracted-as-built-changeset-d1-names-the-recorded-rejection-that-kept-19e667d8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify against an extracted as-built changeset (D1) > names the recorded rejection that kept a planned symbol out of the as-built side (#2684)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: changeset_verify against an extracted as-built changeset (D1) > names the recorded rejection that kept a planned symbol out of the as-built side (#2684)
+  metadata:
+    created_at: 2026-12-28T19:41:25.910Z
+    updated_at: 2026-12-28T19:41:25.910Z
+    version: 1
 testing.testcasesketch.changeset-verify-against-an-extracted-as-built-changeset-d1-reports-what-extraction-cant-see-as-3e11efc0:
   id: 2adb69d0-95bb-47b6-9660-7600676f7c63
   path: testing.testcasesketch.changeset-verify-against-an-extracted-as-built-changeset-d1-reports-what-extraction-cant-see-as-3e11efc0
@@ -21306,6 +21738,24 @@ testing.testcasesketch.codebase-extract-a-decide-item-whose-attribute-value-is-i
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-says-in-plan-coverage-when-a-66d8492b:
+  id: 8e8f643e-15ee-422c-8fd0-24e43361f6ad
+  path: testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-says-in-plan-coverage-when-a-66d8492b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: a decision is planned from the saved run (#2670) > says in planCoverage when a recorded rejection stopped a planned symbol's card (#2684)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision is planned from the saved run (#2670) > says in planCoverage when a recorded rejection stopped a planned symbol's card (#2684)"
+  metadata:
+    created_at: 2026-12-28T19:41:25.910Z
+    updated_at: 2026-12-28T19:41:25.910Z
     version: 1
 testing.testcasesketch.codebase-extract-a-list-read-moves-on-and-takes-back-the-keys-it-hands-out-2595-2596-hands-out-keys-e4b0ac16:
   id: 50dc85df-eefc-4aec-ae68-2abdc545eb51
@@ -84916,6 +85366,24 @@ testing.testcasesketch.unreferenced-planned-adds-with-updates-2070-lists-an-upda
   metadata:
     created_at: 2026-12-21T18:58:38.406Z
     updated_at: 2026-12-21T18:58:38.406Z
+    version: 1
+testing.testcasesketch.unverifiable-classification-classifies-a-planned-add-whose-code-existed-before-the-range-1371:
+  id: 267c605f-681c-4708-8918-2d1083475782
+  path: testing.testcasesketch.unverifiable-classification-classifies-a-planned-add-whose-code-existed-before-the-range-1371
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: unverifiable classification > classifies a planned add whose code existed before the range (#1371)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/unverifiable-classification.test.ts
+        symbol: unverifiable classification > classifies a planned add whose code existed before the range (#1371)
+  metadata:
+    created_at: 2026-12-28T19:41:25.910Z
+    updated_at: 2026-12-28T19:41:25.910Z
     version: 1
 testing.testcasesketch.unverifiable-classification-does-not-take-a-chained-call-for-a-header-and-finds-a-header-with-24a87268:
   id: e94f0117-e49d-4632-b924-b237e9594160
