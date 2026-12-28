@@ -40,9 +40,10 @@ export interface Tier0Target {
 export type Tier0Action =
   /**
    * `attributes`: what the agent gave for the element, on a decision a project rule or a decide
-   * item made (codebase_extract decide); a Tier-0 rule never sets it.
+   * item made (codebase_extract decide); a Tier-0 rule never sets it, nor `name`, `description` and
+   * `element` (the element of the plan or the model the item says the symbol is), which only a decision on one card has.
    */
-  | { kind: "decide"; layer: string; type: string; attributes?: Record<string, unknown>; name?: string }
+  | { kind: "decide"; layer: string; type: string; attributes?: Record<string, unknown>; name?: string; description?: string; element?: { id: string; name: string } }
   | { kind: "reject" }
   | { kind: "narrow"; candidates: Tier0Target[] };
 

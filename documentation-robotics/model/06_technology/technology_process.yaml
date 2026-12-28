@@ -1,0 +1,19 @@
+technology.technologyprocess.cli-release:
+  id: f7889369-df43-4d3a-8b82-93c8f16dd768
+  path: technology.technologyprocess.cli-release
+  spec_node_id: technology.technologyprocess
+  type: technologyprocess
+  layer_id: technology
+  name: CLI release
+  description: "The release workflow a cli-v* tag runs: the gate stops on a tag that does not name the cli/package.json version, builds, packs the npm tarball, install-tests it, runs npm test and uploads it; the release job builds nothing, downloads it, checks its sha256 against the gate's, publishes it to npm with provenance and attaches its dist files to a GitHub release."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: .github/workflows/release.yml
+        symbol: release-cli
+      - file: .github/workflows/release.yml
+        symbol: test-cli
+  metadata:
+    created_at: 2026-12-28T20:55:16.348Z
+    updated_at: 2026-12-28T20:55:16.348Z
+    version: 1

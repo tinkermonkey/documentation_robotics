@@ -1,13 +1,17 @@
 /**
  * Why a planned element changeset_verify couldn't pair with a built one is unverifiable, not
- * missing (#1371, #1374, #1351, #1319).
+ * missing (#1371, #1374, #1351, #1319, #2684).
  *
- * "Missing" means the code isn't there. Four cases leave an unpaired planned element that the
+ * "Missing" means the code isn't there. These cases leave an unpaired planned element that the
  * tools can't judge either way, so they go on the unverifiable list with a reason, for the agent
  * to check by reading the code. None is counted in the summary categories:
  *
+ * - `rejected-card`: a planned add whose symbol a recorded rejection (or a `none` rule) keeps off
+ *   the cards, so extraction staged nothing for it whatever the range did (#2684);
  * - `exists-unchanged`: a planned add whose source reference names a file and symbol the code
- *   declares. The code is there; the range didn't change it, so extraction staged no card (#1371);
+ *   declares, in a file the range left alone, so extraction staged no card (#1371);
+ * - `existed-before`: the same in a file the range did change: the symbol was declared before the
+ *   range, and whether the range changed it is not known (#2684);
  * - `no-source-reference`: a planned delete of an element with no source reference. Extraction
  *   can't tell whether it still exists (#1374);
  * - `file-collection`: a planned data-store collection that is not a table: extraction reads
@@ -23,8 +27,11 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { codeChangesSince } from "../analyzers/code-changes.js";
+import { rejectionIsCertain, rejectionRemedy, rejectionStopped, rejectionText, type RejectionLookup } from "../analyzers/recorded-rejections.js";
 import type { SourceReference } from "../types/source-reference.js";
-import { findSymbolDeclaration } from "./symbol-declaration.js";
+import { withoutComments } from "./build-evidence.js";
+import { findSymbolDeclaration, isCFamily } from "./symbol-declaration.js";
+import { readSymbolInFile } from "./symbol-in-file.js";
 
 /** A planned element, as far as the classification reads it. */
 export interface UnseenCandidate {
@@ -36,7 +43,7 @@ export interface UnseenCandidate {
   sourceReference?: SourceReference;
 }
 
-export type UnseenKind = "exists-unchanged" | "no-source-reference" | "file-collection" | "unindexed-language";
+export type UnseenKind = "rejected-card" | "exists-unchanged" | "existed-before" | "no-source-reference" | "file-collection" | "unindexed-language";
 
 export interface UnseenClassification {
   kind: UnseenKind;
@@ -99,15 +106,18 @@ function codeLines(text: string): string {
  * Whether `text` declares `symbol` (its last dotted segment): after a declaration keyword, with a
  * modifier, or as a method or function header (the parameters, which may run over several lines, then `{`). A call,
  * an assignment, a mention in a comment doesn't count; for a dotted symbol the owner must appear too.
+ * `file` says which language: a C file's typed declarations count too.
  */
-export function declaresSymbol(text: string, symbol: string): boolean {
+export function declaresSymbol(text: string, symbol: string, file = ""): boolean {
   const parts = symbol.split(/[.#:]/).filter(Boolean);
   const name = parts.pop();
   if (!name || !/^[\w$]+$/.test(name)) return false;
-  const code = codeLines(text);
+  // codeLines drops `#` lines, which in C are the macros.
+  const cFamily = isCFamily(file);
+  const code = cFamily ? withoutComments(file, text) : codeLines(text);
   const owner = parts.pop();
   if (owner && !new RegExp(`\\b${escapeRegExp(owner)}\\b`).test(code)) return false;
-  return findSymbolDeclaration(code, name) !== null;
+  return findSymbolDeclaration(code, name, { cFamily }) !== null;
 }
 
 async function readInside(root: string, file: string): Promise<string | undefined> {
@@ -128,7 +138,7 @@ async function readInside(root: string, file: string): Promise<string | undefine
  */
 export async function classifyUnseenElements(
   plan: UnseenCandidate[],
-  context: { codebaseRoot: string; since?: string; builtIds: ReadonlySet<string> }
+  context: { codebaseRoot: string; since?: string; builtIds: ReadonlySet<string>; /** The recorded rejections, asked by file and symbol. */ rejectionOf?: RejectionLookup }
 ): Promise<UnseenResult> {
   const byId = new Map<string, UnseenClassification>();
   const unindexed = new Set<string>();
@@ -147,12 +157,30 @@ export async function classifyUnseenElements(
     if (!texts.has(file)) texts.set(file, await readInside(context.codebaseRoot, file));
     return texts.get(file);
   };
-  /** Whether the symbol was declared in the file before the range, or the range left the file alone. */
-  const unchangedInRange = (file: string, symbol: string, text: string): boolean => {
-    if (!changes) return false;
-    if (!changes.changed.has(file)) return declaresSymbol(text, symbol);
+  /**
+   * Whether the code had the symbol before the range: `untouched` when the range left its file
+   * alone, `touched` when the file changed too, which says nothing of the symbol itself.
+   */
+  const declaredBefore = (file: string, symbol: string, text: string): "untouched" | "touched" | null => {
+    if (!changes) return null;
+    if (!changes.changed.has(file)) return declaresSymbol(text, symbol, file) ? "untouched" : null;
     const before = changes.fileAtBase?.(file);
-    return typeof before === "string" && declaresSymbol(before, symbol);
+    return typeof before === "string" && declaresSymbol(before, symbol, file) && declaresSymbol(text, symbol, file) ? "touched" : null;
+  };
+  /** A rejection that keeps a location's symbol off the cards, while the file still names it: code that is gone stays missing. */
+  const rejected = async (locations: Array<{ file: string; symbol?: string }>): Promise<UnseenClassification | null> => {
+    for (const l of locations) {
+      const rejection = l.symbol ? context.rejectionOf?.(l.file, l.symbol) : undefined;
+      const read = rejection ? readSymbolInFile(context.codebaseRoot, l.file, l.symbol!) : undefined;
+      if (!rejection || read?.state !== "names" || read.inComment) continue;
+      return {
+        kind: "rejected-card",
+        reason:
+          `${rejectionStopped(rejection)} its card: ${rejectionText(rejection)}, ${rejectionIsCertain(rejection) ? "so" : "which may be why"} extraction staged nothing for it, whether or not the range changed it. ` +
+          `Read the code: if it is this element, ${rejectionRemedy(rejection)}; if it is not an element, drop it from the plan`,
+      };
+    }
+    return null;
   };
 
   for (const element of plan) {
@@ -185,20 +213,36 @@ export async function classifyUnseenElements(
       continue;
     }
 
-    // A planned add that was not built. The code is there only when the range left the symbol
-    // alone: one it wrote that extraction staged no card for is a failure to see, not code that existed.
+    // A planned add that was not built. A recorded rejection is why, when there is one. Otherwise the
+    // code is there only when it was there before the range: one the range wrote that extraction staged
+    // no card for is a failure to see, not code that existed.
+    const stopped = await rejected(locations);
+    if (stopped) {
+      byId.set(element.id, stopped);
+      continue;
+    }
     for (const l of locations) {
       if (!l.symbol) continue;
       const text = await textOf(l.file);
-      if (text !== undefined && unchangedInRange(l.file, l.symbol, text)) {
-        byId.set(element.id, {
-          kind: "exists-unchanged",
-          reason:
-            `exists, unchanged in the range: ${l.file} declares ${l.symbol}, and it did before the range, so extraction staged no ` +
-            "card for it. The code is there: check that the element describes it",
-        });
-        break;
-      }
+      const before = text === undefined ? null : declaredBefore(l.file, l.symbol, text);
+      if (!before) continue;
+      byId.set(
+        element.id,
+        before === "untouched"
+          ? {
+              kind: "exists-unchanged",
+              reason:
+                `exists, unchanged in the range: ${l.file} declares ${l.symbol} and the range left the file alone, so extraction staged no ` +
+                "card for it. The code is there: check that the element describes it",
+            }
+          : {
+              kind: "existed-before",
+              reason:
+                `exists from before the range: ${l.file} declares ${l.symbol}, and did before the range. The range changed the file, which says nothing ` +
+                "of whether it changed the symbol, and the as-built record has no element for it: check in the code that the element describes it",
+            }
+      );
+      break;
     }
     if (byId.has(element.id)) continue;
 

@@ -4883,6 +4883,11 @@ paths:
                             type: integer
                           deletionsNotDone:
                             type: integer
+                          deletionsToCheck:
+                            type: integer
+                            description:
+                              Planned relationship deletes of links the built side still has, to
+                              check in the code
                           unverifiable:
                             type: integer
                         required:
@@ -4912,6 +4917,11 @@ paths:
                             type: integer
                           deletionsNotDone:
                             type: integer
+                          deletionsToCheck:
+                            type: integer
+                            description:
+                              Planned relationship deletes of links the built side still has, to
+                              check in the code
                           unverifiable:
                             type: integer
                         required:
@@ -5342,6 +5352,51 @@ paths:
                             - planned
                             - built
                           additionalProperties: {}
+                      deletionsToCheck:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            planned:
+                              type: object
+                              properties:
+                                source:
+                                  type: string
+                                  description: Source element id
+                                predicate:
+                                  type: string
+                                target:
+                                  type: string
+                                  description: Target element id
+                              required:
+                                - source
+                                - predicate
+                                - target
+                            built:
+                              type: object
+                              properties:
+                                source:
+                                  type: string
+                                  description: Source element id
+                                predicate:
+                                  type: string
+                                target:
+                                  type: string
+                                  description: Target element id
+                              required:
+                                - source
+                                - predicate
+                                - target
+                            reason:
+                              type: string
+                          required:
+                            - planned
+                            - built
+                            - reason
+                          additionalProperties: {}
+                        description:
+                          'Planned relationship deletes of links the built side still has:
+                          not "not done", to check in the files named'
                     required:
                       - matched
                       - divergent

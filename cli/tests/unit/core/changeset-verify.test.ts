@@ -22,6 +22,9 @@ import {
   sourceReferenceGaps,
 } from "../../../src/core/changeset-verify.js";
 
+/** A fake graph's files say nothing of a symbol it lacks. */
+const lacks = () => ({ state: "lacks" as const });
+
 /** An empty base model: enough for ChangesetGraph.build. */
 const emptyModel = {
   getLayerNames: () => [],
@@ -1251,6 +1254,7 @@ describe("verifyAgainstCode (#1465)", () => {
 
   it("reports, per planned element and link, what the code shows, without a verdict", async () => {
     const report = await verifyAgainstCode(plan(), {
+      inFile: lacks,
       symbols: async (sites) =>
         sites.map((s) =>
           s.symbol === "movedAway"
@@ -1271,6 +1275,7 @@ describe("verifyAgainstCode (#1465)", () => {
 
   it("calls a one-call path direct", async () => {
     const report = await verifyAgainstCode(plan(), {
+      inFile: lacks,
       symbols: async (sites) => sites.map((s) => ({ exact: { file: s.file, symbol: s.symbol, line: null }, elsewhere: [] })),
       paths: async (pairs) => pairs.map((p) => [`${p.from.file}#${p.from.symbol}`, `${p.to.file}#${p.to.symbol}`]),
     });
@@ -1303,7 +1308,7 @@ describe("verifyAgainstCode for links the code graph can't see (#2102)", () => {
       relationship: (_s: unknown, predicate: string) =>
         predicate === "composes" ? { observable: false, reason: "the cbm edge mapping turns no code edge into ux.view composes ux.subview" } : { observable: true },
     };
-    const report = await verifyAgainstCode(plan(), { symbols: found, paths: none }, { coverage: coverage as never });
+    const report = await verifyAgainstCode(plan(), { inFile: lacks, symbols: found, paths: none }, { coverage: coverage as never });
     expect(report.relationshipsNotChecked.filter((n) => n.planned.predicate === "composes")).toEqual([
       expect.objectContaining({ planned: expect.objectContaining({ source: VIEW, target: SUB }), reason: expect.stringContaining("turns no code edge") }),
     ]);
@@ -1314,14 +1319,14 @@ describe("verifyAgainstCode for links the code graph can't see (#2102)", () => {
   it("still probes a link only a call suggests, and reads a found path as evidence", async () => {
     const coverage = { relationship: () => ({ observable: false, inferredFromCall: true, reason: "a guess from a call" }) };
     const report = await verifyAgainstCode(plan(), {
-      symbols: found,
+      inFile: lacks, symbols: found,
       paths: async (pairs) => pairs.map((p) => [`${p.from.file}#${p.from.symbol}`, `${p.to.file}#${p.to.symbol}`]),
     }, { coverage: coverage as never });
     expect(report.summary.relationships).toMatchObject({ direct: 2, none: 0, notChecked: 0 });
   });
 
   it("marks a link to a hook not checked when no call path is found, since the graph holds no calls to hooks", async () => {
-    const report = await verifyAgainstCode(plan(), { symbols: found, paths: none });
+    const report = await verifyAgainstCode(plan(), { inFile: lacks, symbols: found, paths: none });
     const hook = report.relationshipsNotChecked.find((n) => n.planned.target === HOOK);
     expect(hook?.reason).toContain("hook");
     expect(report.relationships.find((r) => r.planned.target === HOOK)).toBeUndefined();
@@ -1331,7 +1336,7 @@ describe("verifyAgainstCode for links the code graph can't see (#2102)", () => {
 
   it("keeps a hook link's call path when one is found", async () => {
     const report = await verifyAgainstCode(plan(), {
-      symbols: found,
+      inFile: lacks, symbols: found,
       paths: async (pairs) => pairs.map((p) => [`${p.from.file}#${p.from.symbol}`, `${p.to.file}#${p.to.symbol}`]),
     });
     expect(report.relationships.find((r) => r.planned.target === HOOK)).toMatchObject({ reach: "direct" });
@@ -1353,6 +1358,7 @@ describe("verifyAgainstCode for a change the code graph can't read (#1965)", () 
       ])
     );
   const probe = {
+    inFile: lacks,
     symbols: async () => [],
     paths: async () => [],
   };
@@ -1381,6 +1387,7 @@ describe("verifyAgainstCode for a change the code graph can't read (#1965)", () 
   it("does not call a symbol absent from a file the graph holds no code for (a workflow's job)", async () => {
     const withSymbol = planFromChangeset(changeset("job-plan", [addEl(WORKFLOW, { file: ".github/workflows/deploy.yml", symbol: "deploy" })]));
     const report = await verifyAgainstCode(withSymbol, {
+      inFile: lacks,
       symbols: async () => [{ exact: null, elsewhere: [], fileHoldsNoCode: true }],
       paths: async () => [],
     });
@@ -1398,6 +1405,7 @@ describe("verifyAgainstCode for a change the code graph can't read (#1965)", () 
   it("says nothing about reading files when everything was looked up", async () => {
     const found = planFromChangeset(changeset("code-plan", [addEl("application.applicationfunction.a", { file: "src/a.ts", symbol: "a" })]));
     const report = await verifyAgainstCode(found, {
+      inFile: lacks,
       symbols: async (sites) => sites.map((s) => ({ exact: { file: s.file, symbol: s.symbol, line: 1 }, elsewhere: [] })),
       paths: async () => [],
     });
@@ -1427,6 +1435,7 @@ describe("verifyAgainstCode with test sketches (#1684)", () => {
   it("looks a sketch up by file and title among the cases read, never as a symbol", async () => {
     const looked: string[] = [];
     const report = await verifyAgainstCode(plan(), {
+      inFile: lacks,
       symbols: async (sites) => {
         looked.push(...sites.map((s) => s.symbol));
         return sites.map((s) => ({ exact: { file: s.file, symbol: s.symbol, line: 1 }, elsewhere: [] }));
@@ -1450,6 +1459,7 @@ describe("verifyAgainstCode with test sketches (#1684)", () => {
 
   it("checks a tests link against the calls the case makes, with the line (#2398)", async () => {
     const probe = (calls: Array<{ file: string; title: string; callee: string; calleeQn: string; calleeFile: string | null; line: number | null; by: "byName" | "byLine" | "byFile" }>) => ({
+      inFile: lacks,
       symbols: async (sites: Array<{ file: string; symbol: string }>) => sites.map((s) => ({ exact: { file: s.file, symbol: s.symbol, line: 1 }, elsewhere: [] })),
       paths: async (pairs: unknown[]) => pairs.map(() => ["a", "b"]),
       testTitles: async () => ({ [FILE]: { cases: ["plugin > reads hooks.json"], suites: ["plugin"] } }),
@@ -1469,6 +1479,7 @@ describe("verifyAgainstCode with test sketches (#1684)", () => {
 
   it("offers the titles no sketch names as a renamed test's candidates (#2375)", async () => {
     const probe = (cases: string[]) => ({
+      inFile: lacks,
       symbols: async (sites: Array<{ file: string; symbol: string }>) => sites.map((s) => ({ exact: { file: s.file, symbol: s.symbol, line: 1 }, elsewhere: [] })),
       paths: async (pairs: unknown[]) => pairs.map(() => ["a", "b"]),
       testTitles: async () => ({ [FILE]: { cases, suites: [] as string[] } }),
@@ -1490,6 +1501,7 @@ describe("verifyAgainstCode with test sketches (#1684)", () => {
 
   it("lists every sketch as not checked when the analyzer can't read test titles", async () => {
     const report = await verifyAgainstCode(plan(), {
+      inFile: lacks,
       symbols: async (sites) => sites.map((s) => ({ exact: { file: s.file, symbol: s.symbol, line: 1 }, elsewhere: [] })),
       paths: async (pairs) => pairs.map(() => null),
     });
@@ -1604,7 +1616,7 @@ describe("verifyAgainstCode with files the index holds stale (#2597)", () => {
 
   it("leaves a stale file the plan doesn't name out of the answer, and only names it", async () => {
     const asked: string[] = [];
-    const report = await verifyAgainstCode(plan(), { symbols: async (s) => (asked.push(...s.map((x) => x.file)), found(s)), paths: async (p) => p.map(() => null) }, { stale: stale("src/unrelated.ts", "src/other.ts") });
+    const report = await verifyAgainstCode(plan(), { inFile: lacks, symbols: async (s) => (asked.push(...s.map((x) => x.file)), found(s)), paths: async (p) => p.map(() => null) }, { stale: stale("src/unrelated.ts", "src/other.ts") });
     expect(report.summary.elements).toEqual({ found: 2, elsewhere: 0, absent: 0, notChecked: 0 });
     expect(report.summary.relationships).toMatchObject({ none: 1, notChecked: 0 });
     expect(report.staleIndex).toMatchObject({ refresh: REFRESH, total: 2, inPlan: { total: 0, first: [] }, outsidePlan: { total: 2, first: ["src/other.ts", "src/unrelated.ts"] } });
@@ -1612,7 +1624,7 @@ describe("verifyAgainstCode with files the index holds stale (#2597)", () => {
 
   it("lists the plan's items in a stale file as not checked, with the refresh call, and never reads them as absent or none", async () => {
     const asked: string[] = [];
-    const report = await verifyAgainstCode(plan(), { symbols: async (s) => (asked.push(...s.map((x) => x.file)), absent(s)), paths: async (p) => p.map(() => null) }, { stale: stale("src/stale.ts", "src/other.ts") });
+    const report = await verifyAgainstCode(plan(), { inFile: lacks, symbols: async (s) => (asked.push(...s.map((x) => x.file)), absent(s)), paths: async (p) => p.map(() => null) }, { stale: stale("src/stale.ts", "src/other.ts") });
     // The stale file's symbol is never asked of the graph; the current file's is, and is absent there.
     expect(asked).toEqual(["src/current.ts"]);
     expect(report.summary.elements).toEqual({ found: 0, elsewhere: 0, absent: 1, notChecked: 1 });
@@ -1629,15 +1641,15 @@ describe("verifyAgainstCode with files the index holds stale (#2597)", () => {
 
   it("looks an element with a location in a current file up there, and reads a miss as not checked when another location is stale", async () => {
     const two = planFromChangeset(changeset("two", [addEl(C, { locations: [{ file: "src/stale.ts", symbol: "inBoth" }, { file: "src/current.ts", symbol: "inBoth" }] })]));
-    const hit = await verifyAgainstCode(two, { symbols: found, paths: async () => [] }, { stale: stale("src/stale.ts") });
+    const hit = await verifyAgainstCode(two, { inFile: lacks, symbols: found, paths: async () => [] }, { stale: stale("src/stale.ts") });
     expect(hit.elements).toEqual([expect.objectContaining({ planned: C, found: "found", site: { file: "src/current.ts", symbol: "inBoth" } })]);
-    const miss = await verifyAgainstCode(two, { symbols: absent, paths: async () => [] }, { stale: stale("src/stale.ts") });
+    const miss = await verifyAgainstCode(two, { inFile: lacks, symbols: absent, paths: async () => [] }, { stale: stale("src/stale.ts") });
     expect(miss.elements).toEqual([]);
     expect(miss.elementsNotChecked).toEqual([expect.objectContaining({ planned: C, kind: "staleIndex", files: ["src/stale.ts"] })]);
   });
 
   it("reads the plan as before when no file is stale", async () => {
-    const report = await verifyAgainstCode(plan(), { symbols: found, paths: async (p) => p.map(() => null) });
+    const report = await verifyAgainstCode(plan(), { inFile: lacks, symbols: found, paths: async (p) => p.map(() => null) });
     expect(report.staleIndex).toBeUndefined();
     expect(report.summary.elements).toMatchObject({ found: 2, notChecked: 0 });
   });

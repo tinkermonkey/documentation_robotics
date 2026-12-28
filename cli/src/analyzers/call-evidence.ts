@@ -92,6 +92,99 @@ function importReaches(imported: string, calleeFile: string): boolean {
   return dir === "" || calleeFile.startsWith(`${dir}/`);
 }
 
+/** Resolved through types or imports: the analyzer says which definition, not only that a name matched. */
+export const SCOPE_RESOLVED = /^(lsp|import_map|same_module)/;
+
+/** Whether a call was resolved to its definition: {@link SCOPE_RESOLVED}, or C#'s typed resolutions (`cs_static_typed`). */
+export function resolvedToDefinition(strategy: string): boolean {
+  return SCOPE_RESOLVED.test(strategy) || /^cs_\w*typed(?!_unindexed)/.test(strategy);
+}
+
+/** Whether the code graph ties a use in `userFile` to a definition in `definerFile`. */
+export type FileReach = (userFile: string, definerFile: string) => boolean;
+
+/** Files that stand for their directory, and pass on what they import. */
+const INDEX_FILE = /(^|\/)(index\.[cm]?[jt]sx?|__init__\.py|mod\.rs)$/;
+/** Languages whose files of one package or namespace folder name each other with no import. */
+const PACKAGE_FILE: ReadonlyArray<RegExp> = [/\.go$/, /\.(java|kt|kts|scala)$/, /\.cs$/];
+/** Languages whose imports name a package or namespace, which the analyzer resolves to one of its files, not always the definer. */
+const IMPORTS_A_PACKAGE = /\.(java|kt|kts|scala|cs)$/;
+
+/** JS and TS files, whose folder imports go through the folder's index file when it has one. */
+const JS_FILE = /\.[cm]?[jt]sx?$/i;
+/**
+ * The analyzer names a module by its path without the extension, so `Button.tsx` and `Button.css` are one to it and an
+ * import of the component can end at the stylesheet: such an import also reaches the code file of the same name.
+ */
+const ASSET_FILE = /\.(css|scss|sass|less|json|svg|md|html|ya?ml)$/i;
+const CODE_EXTENSIONS = [".ts", ".tsx", ".js", ".jsx", ".mts", ".mjs", ".cts", ".cjs"];
+
+function modulesAt(path: string): string[] {
+  return ASSET_FILE.test(path) ? [path, ...CODE_EXTENSIONS.map((x) => path.replace(ASSET_FILE, x))] : [path];
+}
+
+function directoryOf(file: string): string {
+  return file.slice(0, Math.max(0, file.lastIndexOf("/")));
+}
+
+/** A file's package folder. A JVM source set is left out: `src/test/java/a` and `src/main/java/a` are one package. */
+function packageOf(file: string): string {
+  return directoryOf(file).replace(/(^|\/)src\/[^/]+\/(java|kotlin|scala)(?=\/|$)/, "$1src");
+}
+
+/**
+ * The files each file's names can come from, read from the IMPORTS edges (`[importing file, imported
+ * path]`, a path being a file or a folder): the file it imports, a file directly in a folder it
+ * imports (in JS and TS, one with no index file), what an index file or a folder's index passes on,
+ * and, in Go, C# and the JVM languages, a file of its own package or of a package it imports a file of.
+ * A name another file uses without any of these may be another symbol's (#2430). Evidence only: an
+ * import the analyzer did not resolve reads as no reach. `files` are the graph's files: an index file
+ * that imports nothing still stands for its folder. It is asked once per edge, so what each imported
+ * path brings in is walked once and kept.
+ */
+export function fileReach(imports: Iterable<readonly [from: string, to: string]>, files: Iterable<string> = []): FileReach {
+  const imported = new Map<string, Set<string>>();
+  for (const [from, to] of imports) {
+    const targets = imported.get(from) ?? imported.set(from, new Set()).get(from)!;
+    for (const target of modulesAt(to)) targets.add(target);
+  }
+  const indexOf = new Map<string, Set<string>>();
+  for (const list of [files, imported.keys()]) {
+    for (const file of list) {
+      if (!INDEX_FILE.test(file)) continue;
+      const dir = directoryOf(file);
+      (indexOf.get(dir) ?? indexOf.set(dir, new Set()).get(dir)!).add(file);
+    }
+  }
+  /** What importing one path brings in: the path, and what it passes on if it is an index file or a folder with one. */
+  const brought = new Map<string, { paths: Set<string>; packages: Set<string> }>();
+  const bringsIn = (target: string) => {
+    let found = brought.get(target);
+    if (found) return found;
+    const paths = new Set([target]);
+    // A set visits what is added while it is walked, and takes each path once: that ends index files that import each other.
+    for (const path of paths) {
+      if (INDEX_FILE.test(path)) for (const next of imported.get(path) ?? []) paths.add(next);
+      for (const next of indexOf.get(path) ?? []) paths.add(next);
+    }
+    found = { paths, packages: new Set([...paths].filter((p) => IMPORTS_A_PACKAGE.test(p)).map(packageOf)) };
+    brought.set(target, found);
+    return found;
+  };
+  return (userFile, definerFile) => {
+    if (userFile === definerFile) return true;
+    if (PACKAGE_FILE.some((l) => l.test(userFile) && l.test(definerFile)) && packageOf(userFile) === packageOf(definerFile)) return true;
+    const definerDir = directoryOf(definerFile);
+    const throughFolder = !(JS_FILE.test(definerFile) && indexOf.has(definerDir));
+    const definerPackage = IMPORTS_A_PACKAGE.test(definerFile) ? packageOf(definerFile) : null;
+    for (const to of imported.get(userFile) ?? []) {
+      const { paths, packages } = bringsIn(to);
+      if (paths.has(definerFile) || (throughFolder && paths.has(definerDir)) || (definerPackage !== null && packages.has(definerPackage))) return true;
+    }
+    return false;
+  };
+}
+
 /** The bare name a callee expression imports by: `writeFile` for `writeFile`, none for `a.b`. */
 export function bareCallee(callee: string | undefined): string | null {
   return callee && /^[\w$]+$/.test(callee) ? callee : null;

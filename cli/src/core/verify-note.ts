@@ -61,7 +61,7 @@ export function countsOfReport(summary: VerifyReport["summary"]): VerifyCounts {
   for (const c of [summary.elements, summary.relationships]) {
     counts.built += c.matched; // the probable ones among them
     counts.missing += c.missing + c.deletionsNotDone;
-    counts.unverifiable += c.unverifiable + (c.testsToCheck ?? 0) + (c.suggestedToCheck ?? 0) + (c.callPathsToCheck ?? 0);
+    counts.unverifiable += c.unverifiable + (c.testsToCheck ?? 0) + (c.suggestedToCheck ?? 0) + (c.callPathsToCheck ?? 0) + (c.deletionsToCheck ?? 0);
   }
   return counts;
 }

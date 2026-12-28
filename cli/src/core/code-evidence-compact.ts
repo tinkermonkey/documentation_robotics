@@ -33,6 +33,8 @@ const FILES_PER_GROUP = 8;
 const ELEMENT_KIND_TEXT: Record<ElementNotCheckedKind, string> = {
   noSourceFile: "no source file and symbol to look for: read the code or files behind each element for what it says (an intent element has no file: check its links and what it says instead)",
   noSymbol: "the source reference names a file but no symbol, and the code graph is asked for symbols: read the file for what the element says",
+  notIndexed: "the index holds no such symbol, but the file names it (the graph does not record every declaration, a file-level constant say), so it can't be called absent: read the file; sections [\"elementsNotChecked\"] gives each one's line",
+  fileNotRead: "the index holds no such symbol and the file could not be read for it: read the file",
   configFile: "the code graph holds no code symbols for the file (a workflow or other configuration file), so the symbol can't be looked up there: read the file for what the element says",
   testTitleMissing:
     "the test file was read and none of its test cases has this title (a title built at run time, a renamed test and a deleted one all read this way): read the file; renamedTo, in sections [\"elementsNotChecked\"], names the titles a rename may have gone to",
@@ -43,6 +45,7 @@ const ELEMENT_KIND_TEXT: Record<ElementNotCheckedKind, string> = {
 const LINK_KIND_TEXT: Record<LinkNotCheckedKind, string> = {
   testCase: "an end is a test case, which the code graph holds no node for, so no call path from it can be looked up: read the test for the call",
   noSymbolEnd: "an end has no symbol the code graph can look up (no source file, a file with no symbol, or a file the graph holds no code for): read the code or files behind each end for the link",
+  notIndexed: "the index holds no symbol for an end whose file names it, so a call path can't show the link either way: read the code for the link",
   notACall: "the link is not a call the graph can show either way (a render or a reference is not a call)",
   hook: "no call path was found, but an end is a hook (use…), and the code graph holds no call edges to hook symbols (an analyzer gap), so the absence says nothing: read the code for the call",
   staleIndex: "an end's symbols are in source files the index holds stale (changed since it was taken), so no call path can be trusted: call the refresh in staleIndex, then changeset_verify again, or read the code for the link",

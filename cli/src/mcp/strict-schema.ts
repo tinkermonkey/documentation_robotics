@@ -471,12 +471,16 @@ function expandedIssues(issues: readonly z.core.$ZodIssue[], prefix: readonly Pr
  * A strict object inside a tool's arguments (an `elements[]` item, `against`): a key it doesn't
  * take is refused, naming where it was (`what`), the likely match, and the keys it does take.
  */
-export function strictItem<T extends ZodRawShape>(what: string, shape: T) {
+export function strictItem<T extends ZodRawShape>(what: string, shape: T, /** Arguments of the call itself, which an item doesn't take: the refusal says where they go. */ ofTheCall: readonly string[] = []) {
   const accepted = Object.keys(shape);
+  const placed = (keys: readonly string[]) => {
+    const misplaced = keys.filter((key) => ofTheCall.includes(key));
+    return misplaced.length ? ` (${misplaced.map((key) => `'${key}'`).join(", ")} ${misplaced.length === 1 ? "is an argument" : "are arguments"} of the call itself: send ${misplaced.length === 1 ? "it" : "them"} beside the list, not inside an item)` : null;
+  };
   return z.strictObject(shape, {
     error: (issue) =>
       issue.code === "unrecognized_keys"
-        ? `${what} doesn't take ${issue.keys.map((key) => `'${key}'`).join(", ")}${hintFor(accepted, issue.keys, undefined, shape)}. It takes: ${accepted.join(", ")}.`
+        ? `${what} doesn't take ${issue.keys.map((key) => `'${key}'`).join(", ")}${placed(issue.keys) ?? hintFor(accepted, issue.keys, undefined, shape)}. It takes: ${accepted.join(", ")}.`
         : undefined,
   });
 }

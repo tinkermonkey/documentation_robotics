@@ -148,7 +148,10 @@ describe("codebase_extract: a decision is planned from the saved run (#2670)", (
     const decide = [{ where: { files: "src/owner/**" }, as: "suggestion", reason: "agreed" }];
     ok(await run({ since: "base" }));
     const saved = ok(await run({ since: "base", preview: true, confirm: true, decide }, readsNothing()));
+    // The run is gone; what the agent was shown is not (an item's beyondView is counted from it).
+    const seen = await readFile(join(root, ".dr", "analyzers", "extract", "shown.json"), "utf-8");
     await rm(join(root, ".dr", "analyzers", "extract"), { recursive: true });
+    await code(join(".dr", "analyzers", "extract", "shown.json"), seen);
     const read = ok(await run({ since: "base", preview: true, confirm: true, decide }));
     expect(read.scope.savedRun).toBeUndefined();
     const comparable = ({ durationMs: _d, scope, next: _n, index: _i, ...rest }: any) => ({ ...rest, scope: { ...scope, savedRun: undefined, range: undefined } });
@@ -165,6 +168,17 @@ describe("codebase_extract: a decision is planned from the saved run (#2670)", (
     const again = ok(await run({ changeset: "as-built", reject: [{ card: cardOf(answer, "Owner").cardId, reason: "not modelled" }], decide: [{ where: { files: SERVICE_FILE, label: "Class" }, as: "application.applicationservice", reason: "a service" }] }, readsNothing()));
     expect(again.staged.adds).toBe(0);
     expect(cardOf(again, "Owner")).toBeUndefined();
+  }, SLOW);
+
+  it("says in planCoverage when a recorded rejection stopped a planned symbol's card (#2684)", async () => {
+    ok(await changesetCreateHandler({ name: "the-plan", rootPath: root } as any));
+    ok(await modelAddHandler({ layer: "application", type: "applicationcomponent", name: "helpers", attributes: { type: "internal" }, sourceFile: HELPERS_FILE, sourceSymbol: "Helpers", sourceProvenance: "manual", rootPath: root } as any));
+    const args = { since: "base", plan: "the-plan", changeset: "as-built" };
+    const first = ok(await run(args));
+    ok(await run({ ...args, reject: [{ card: cardOf(first, "Helpers").cardId, reason: "a utility" }] }, readsNothing()));
+    const after = ok(await run(args));
+    expect(JSON.stringify(after.planCoverage)).toContain("a recorded rejection stopped it");
+    expect(after.planCoverage.rejectionsUnread).toBeUndefined();
   }, SLOW);
 
   it("reads a plan changed since the run fresh", async () => {
@@ -222,10 +236,8 @@ describe("codebase_extract: a decision on a file that changed since the run wait
     commit("service");
     const answer = ok(await run({ changeset: "as-built", decide: both(first), reject: [{ card: cardOf(first, "Helpers").cardId, reason: "a utility" }] }, readsNothing()));
     expect(answer.staged.adds).toBe(1);
-    expect(answer.waiting.decisions).toEqual([
-      { in: "decide", index: 0, cards: [`${SERVICE_FILE}#OwnerService`], files: [SERVICE_FILE] },
-      { in: "decide", index: 2, cards: [`${SERVICE_FILE}#OwnerService`], files: [SERVICE_FILE] },
-    ]);
+    // The group covers the card too, and leaves it to the item that names it (#2660): only that one waits.
+    expect(answer.waiting.decisions).toEqual([{ in: "decide", index: 0, cards: [`${SERVICE_FILE}#OwnerService`], files: [SERVICE_FILE] }]);
     expect(answer.waiting.next).toContain('changeset: "as-built"');
     expect(answer.waiting.next).not.toContain("codebase_index");
     expect(cardOf(answer, "OwnerService")).toBeDefined();

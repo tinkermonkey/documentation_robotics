@@ -1,0 +1,14 @@
+id: changeset-1798485043711-uth795ady
+name: review-2708
+description: "Independent review record for PR #2708 (Unseen code isn't called absent): what the code built since origin/main, read by the reviewer. Never landed."
+created: 2026-12-28T19:10:43.767Z
+modified: 2026-12-28T20:44:03.221Z
+status: recorded
+baseSnapshot: v2:sha256:9fdab9342b4a5b75fbdeeecce5899122ad25d4d009d91911405e35165834b437
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798481457926-s8f0rks9i
+scope:
+  since: origin/main
+  codeCommit: c12f574e80b6a81776fb7312cd691167e7bb4dc8

@@ -14,6 +14,7 @@ import { StagingAreaManager } from "../core/staging-area.js";
 import {
   confidenceOf,
   movedCandidateText,
+  DELETIONS_TO_CHECK_NOTE,
   TESTS_LINKS_TO_CHECK_NOTE,
   ON_CHANGED_FILES_NOTE,
   UNREFERENCED_CHANGED_FILES_NOTE,
@@ -232,7 +233,8 @@ export function formatVerifyReport(report: VerifyReport): string {
   lines.push(
     ansis.dim(
       `Relationships: ${r.planned} planned, ${r.matched} matched (${r.divergent} with differences), ${r.missing} missing` +
-        `${unverifiable(r.unverifiable)}, ${r.unplanned} unplanned, ${r.deletionsNotDone} deletions not done (${r.probable} probable)`
+        `${unverifiable(r.unverifiable)}, ${r.unplanned} unplanned, ${r.deletionsNotDone} deletions not done` +
+        `${r.deletionsToCheck ? `, ${r.deletionsToCheck} deletions to check` : ""} (${r.probable} probable)`
     )
   );
   const share = report.extraction?.asBuilt;
@@ -330,6 +332,11 @@ export function formatVerifyReport(report: VerifyReport): string {
         d.fields.map((f) => `\n      ${f.field}: planned ${value(f.planned)}, built ${value(f.built)}`).join("")
     )
   );
+  section(
+    "Planned relationship deletions to check (not 'not done')",
+    (report.relationships.deletionsToCheck ?? []).map((m) => `${ansis.yellow("?")} ${rel(m.planned)}: ${m.reason}`)
+  );
+  if (report.relationships.deletionsToCheck?.length) lines.push("", ansis.dim(DELETIONS_TO_CHECK_NOTE));
   section(
     "Planned relationship deletions that still exist",
     report.relationships.deletionsNotDone.map((d) => `${ansis.red("!")} ${rel(d.built)}`)

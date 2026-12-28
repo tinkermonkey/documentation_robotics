@@ -1336,7 +1336,7 @@ application.applicationfunction.apply-call-paths:
   type: applicationfunction
   layer_id: application
   name: applyCallPaths
-  description: "Moves a planned link the build has no direct link for, whose ends are matched to elements naming code, from missing to callPathsToCheck with the call path between them (#1464), and works the summary and counts out again. For a depends-on whose target element stands for a module (sourced to a whole file, or to one symbol of it), a call that reaches any other symbol of the target's file is listed too, with toFile and the other elements that name the reached symbol (#2479): never counted as built, and no other predicate is looked at past the named symbol. Evidence only; the agent reads the path."
+  description: "Moves a planned link the build has no direct link for, whose ends are matched to elements naming code, from missing to callPathsToCheck with the call path between them (#1464), and works the summary and counts out again. For a depends-on whose target element stands for a module (sourced to a whole file, or to one symbol of it), a call that reaches any other symbol of the target's file is listed too, with toFile and the other elements that name the reached symbol (#2479): never counted as built, and no other predicate is looked at past the named symbol. A planned relationship delete listed to check says in its reason which call path still joins its ends (#2400). Evidence only; the agent reads the path."
   source_reference:
     provenance: extracted
     locations:
@@ -1344,8 +1344,8 @@ application.applicationfunction.apply-call-paths:
         symbol: applyCallPaths
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-23T03:10:23.624Z
-    version: 3
+    updated_at: 2026-12-28T20:43:55.682Z
+    version: 4
 application.applicationfunction.apply-catalog-migrations:
   id: 79baa7a7-ce27-4073-8409-473694f1d2c8
   path: application.applicationfunction.apply-catalog-migrations
@@ -1378,6 +1378,23 @@ application.applicationfunction.apply-copilot-permissions:
   metadata:
     created_at: 2026-11-20T15:05:58.731Z
     updated_at: 2026-11-20T15:05:58.731Z
+    version: 1
+application.applicationfunction.apply-decisions:
+  id: 505b1441-d641-4ee1-98f2-4f889fbbf852
+  path: application.applicationfunction.apply-decisions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: applyDecisions
+  description: "Applies a call's decisions, with the project's kept rules, to what a run read, and holds each rule that reaches cards no answer listed: the held rule decides nothing, its cards stay open, and every other decision applies (#2552). Rules are matched on the cards as they were read, and a card an item names is left to that item, a refused one included."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-apply.ts
+        symbol: applyDecisions
+  metadata:
+    created_at: 2026-12-28T19:24:42.463Z
+    updated_at: 2026-12-28T19:24:42.463Z
     version: 1
 application.applicationfunction.apply-description-patch:
   id: d9a4e348-ad87-4785-93fe-8e16f488e447
@@ -1420,7 +1437,7 @@ application.applicationfunction.apply-project-rules:
   type: applicationfunction
   layer_id: application
   name: applyProjectRules
-  description: "Applies a project's rules to the extracted symbols before cards are made: a rule that says none first (a symbol Tier 0 decided as an element only with overrideTier0; otherwise held for Tier 0 and counted), then Tier 0, then a rule that names a type, with its attributes, for what Tier 0 left open. In a since run, every item of the call that decides symbols (a typed item, a none item whatever it names: files, a label, a visibility) covers only the symbols the range changed and counts the rest as untouched (#1930, #2183); only a none rule kept in the rules file is a standing rule that still covers every symbol. Planned from a saved run, an item of the call leaves the symbols of a file changed since waiting, and reports them; a none rule kept in the rules file still covers them (#2670). A rule's visibility condition takes none for a card with no visibility (#2182). Reports what each rule decided, overrode and held."
+  description: "Sets each symbol's outcome from the decisions that cover it, before cards are made: resolveDecisions says which decision wins, none or typed (#2660). In a since run, every item of the call that decides symbols covers only the symbols the range changed and counts the rest as untouched (#1930, #2183); only a none rule kept in the rules file still covers every symbol. Planned from a saved run, an item of the call leaves the symbols of a file changed since waiting, and counts them (#2670). A rule's visibility condition takes none for a card with no visibility (#2182). A label's default type is taken only by a rule that asks for it (#1581), and counted as skipped otherwise. Reports what each rule decided, overrode and skipped."
   source_reference:
     provenance: extracted
     locations:
@@ -1428,8 +1445,8 @@ application.applicationfunction.apply-project-rules:
         symbol: applyProjectRules
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-12-28T18:30:44.124Z
-    version: 2
+    updated_at: 2026-12-28T21:28:18.941Z
+    version: 3
 application.applicationfunction.apply-recovery:
   id: ceb0101b-f57a-40dc-9edc-a98e7c85b119
   path: application.applicationfunction.apply-recovery
@@ -2889,12 +2906,12 @@ application.applicationfunction.beside-warning:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
         symbol: besideWarning
   metadata:
     created_at: 2026-12-24T13:10:47.473Z
-    updated_at: 2026-12-24T13:10:47.473Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 application.applicationfunction.binary-version:
   id: 6f885df3-bfb6-4230-b586-34cbf822476d
   path: application.applicationfunction.binary-version
@@ -3245,6 +3262,7 @@ application.applicationfunction.build-facts-index:
   type: applicationfunction
   layer_id: application
   name: buildFactsIndex
+  description: "Structural facts for Tier 0 and cards: decorators, importers, method counts, and the other files that use each symbol, split into those the graph ties to that definition (fileReach, or a type- or scope-resolved call) and those that match by name alone (#2430)."
   source_reference:
     provenance: extracted
     locations:
@@ -3252,8 +3270,8 @@ application.applicationfunction.build-facts-index:
         symbol: buildFactsIndex
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-11-20T15:06:35.166Z
-    version: 1
+    updated_at: 2026-12-28T20:04:10.351Z
+    version: 2
 application.applicationfunction.build-judge-prompt:
   id: 8f8a88d8-9a1d-4e1b-8438-4c8a68d1234e
   path: application.applicationfunction.build-judge-prompt
@@ -4005,7 +4023,7 @@ application.applicationfunction.card-facts:
   type: applicationfunction
   layer_id: application
   name: cardFacts
-  description: "Reads what a rule or a group needs to know about a card from its declaration: visibility (exported, local, public, private, protected), whether it is nested in another function, and the element its class or file already has."
+  description: "Reads what a rule or a group needs to know about a card from its declaration: visibility (exported, local, public, private, protected), whether it is nested in another function, and what it is declared inside."
   source_reference:
     provenance: extracted
     locations:
@@ -4013,8 +4031,8 @@ application.applicationfunction.card-facts:
         symbol: cardFacts
   metadata:
     created_at: 2026-11-20T16:56:25.763Z
-    updated_at: 2026-11-20T16:56:25.763Z
-    version: 1
+    updated_at: 2026-12-28T20:04:10.366Z
+    version: 2
 application.applicationfunction.card-id:
   id: 5e06cef0-c036-43e5-9ced-3d665eea0dc6
   path: application.applicationfunction.card-id
@@ -4149,6 +4167,23 @@ application.applicationfunction.cards-beyond-view:
   metadata:
     created_at: 2026-12-13T16:10:52.078Z
     updated_at: 2026-12-13T16:10:52.078Z
+    version: 1
+application.applicationfunction.cards-to-reject:
+  id: 4e0a4c82-bade-4479-a216-e8ef767f3033
+  path: application.applicationfunction.cards-to-reject
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: cardsToReject
+  description: "Resolves the reject items of a call to what they name: the run's cards, the symbols extraction staged and the changeset's own elements first, then, for file#symbol, a symbol no run showed (#2378). That one is not recorded when an element names it (the answer gives the ids) or its file is missing. For the rest it says whether the file has the symbol, so the handler records it, with a warning and no kept rule when the file does not have the text. A bare symbol no card has is refused, and the refusal says to name it as file#symbol."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: cardsToReject
+  metadata:
+    created_at: 2026-12-28T14:52:58.077Z
+    updated_at: 2026-12-28T14:52:58.077Z
     version: 1
 application.applicationfunction.cascade-drops:
   id: 11c6beb6-2658-4a03-82ff-f10e5bde2b6b
@@ -7117,7 +7152,7 @@ application.applicationfunction.classify-unseen-elements:
   type: applicationfunction
   layer_id: application
   name: classifyUnseenElements
-  description: "Classifies planned elements verify couldn't pair with a built one: code exists but unchanged in the range, delete with no source reference, file-backed data-store collection, file in a language the index doesn't read. Each becomes unverifiable with a reason, never missing."
+  description: "Classifies planned elements verify couldn't pair with a built one: a symbol a recorded rejection stopped the card of, code that exists already (unchanged only when the range left its file alone), a delete with no source reference, a file-backed collection, or a language the index does not read."
   source_reference:
     provenance: manual
     locations:
@@ -7125,8 +7160,8 @@ application.applicationfunction.classify-unseen-elements:
         symbol: classifyUnseenElements
   metadata:
     created_at: 2026-11-26T18:41:36.439Z
-    updated_at: 2026-11-26T18:41:36.439Z
-    version: 1
+    updated_at: 2026-12-28T20:43:55.654Z
+    version: 2
 application.applicationfunction.claude-code-agent-is-available:
   id: 4aab55b2-c397-4cf2-872e-1c5003e6df64
   path: application.applicationfunction.claude-code-agent-is-available
@@ -10341,6 +10376,23 @@ application.applicationfunction.decide-mcp-serving:
     created_at: 2026-12-15T12:40:26.427Z
     updated_at: 2026-12-15T12:40:26.427Z
     version: 1
+application.applicationfunction.decide-results-of:
+  id: d8f8ab50-fa32-4ff2-821e-cbdad32cd842
+  path: application.applicationfunction.decide-results-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: decideResultsOf
+  description: "How each decide item of a call fared, from the plan its rules and card decisions made: what it staged, recorded, left waiting or skipped and why, what attributes it needs, and which items are held (#2660). A type that lacks a required attribute is refused in a preview and in the call alike. A held or refused item says nothing of where its rule is saved: it is not."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
+        symbol: decideResultsOf
+  metadata:
+    created_at: 2026-12-28T19:24:42.463Z
+    updated_at: 2026-12-28T19:24:42.463Z
+    version: 1
 application.applicationfunction.decided-by-file:
   id: 1b915b8b-2e71-423d-ab8d-0dc1c25173b7
   path: application.applicationfunction.decided-by-file
@@ -10426,6 +10478,23 @@ application.applicationfunction.decision-of:
     created_at: 2026-11-20T15:08:20.626Z
     updated_at: 2026-11-20T15:08:20.626Z
     version: 1
+application.applicationfunction.decision-target:
+  id: 25317ba9-4274-4793-9c3f-9d4fd4e4a840
+  path: application.applicationfunction.decision-target
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: decisionTarget
+  description: "The live element with an id a decide item names: the model's (with what the extraction changeset stages), else the plan's (#2660)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-target.ts
+        symbol: decisionTarget
+  metadata:
+    created_at: 2026-12-28T20:09:17.042Z
+    updated_at: 2026-12-28T20:09:17.042Z
+    version: 1
 application.applicationfunction.decisions-file-path:
   id: 5bd2ffc7-6dbd-4ee3-ad16-216517a851fd
   path: application.applicationfunction.decisions-file-path
@@ -10494,6 +10563,23 @@ application.applicationfunction.declared-env-value:
     created_at: 2026-11-20T15:04:09.982Z
     updated_at: 2026-11-20T15:04:09.982Z
     version: 1
+application.applicationfunction.declared-symbol:
+  id: 03dd4049-26ca-4339-b78d-557c4fc706ba
+  path: application.applicationfunction.declared-symbol
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: declaredSymbol
+  description: The location of a planned element's own source reference (file and symbol) whose symbol the file's text names as a whole word outside comments, when one does.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/build-evidence.ts
+        symbol: declaredSymbol
+  metadata:
+    created_at: 2026-12-28T19:28:57.082Z
+    updated_at: 2026-12-28T19:28:57.082Z
+    version: 1
 application.applicationfunction.declared-targets:
   id: 67ad81f2-3845-469b-a481-6760c22843f7
   path: application.applicationfunction.declared-targets
@@ -10518,7 +10604,7 @@ application.applicationfunction.declares-symbol:
   type: applicationfunction
   layer_id: application
   name: declaresSymbol
-  description: "Whether text declares a symbol: after a declaration keyword, with a modifier, or as a method or function header whose parameters may run over several lines. Asks the shared detector, findSymbolDeclaration."
+  description: "Whether text declares a symbol: after a declaration keyword, with a modifier, as a method or function header whose parameters may run over several lines, or, for a C-family file, as a typed declaration or #define. Asks the shared detector, findSymbolDeclaration."
   source_reference:
     provenance: extracted
     locations:
@@ -10526,8 +10612,8 @@ application.applicationfunction.declares-symbol:
         symbol: declaresSymbol
   metadata:
     created_at: 2026-12-14T23:37:28.043Z
-    updated_at: 2026-12-14T23:37:28.043Z
-    version: 1
+    updated_at: 2026-12-28T20:43:55.676Z
+    version: 2
 application.applicationfunction.decode-session-env:
   id: cae32df0-376d-4ed9-b32d-f8e7b40c6f44
   path: application.applicationfunction.decode-session-env
@@ -15016,6 +15102,23 @@ application.applicationfunction.file-lock-with-lock:
     created_at: 2026-11-20T15:08:14.665Z
     updated_at: 2026-11-20T15:08:14.665Z
     version: 1
+application.applicationfunction.file-reach:
+  id: 68e334e2-b59f-48c0-99fb-6def207a7502
+  path: application.applicationfunction.file-reach
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fileReach
+  description: "Whether the graph's imports tie a use in one file to a definition in another: the same file; the file imports it, directly, through index files, or by a folder (a JS or TS folder with an index passes on only what the index imports); the two share a Go, C# or JVM package (across JVM source sets); or, in C# and the JVM, the file imports another file of the definer's package. An import that ends at a stylesheet also reaches the code file of the same name. File-level evidence, used to leave out uses that only share a name (#2430)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/call-evidence.ts
+        symbol: fileReach
+  metadata:
+    created_at: 2026-12-28T18:21:41.765Z
+    updated_at: 2026-12-28T18:21:41.765Z
+    version: 1
 application.applicationfunction.files-argument:
   id: 403e9432-1b5f-4dcd-a637-ef46108e4eae
   path: application.applicationfunction.files-argument
@@ -15700,7 +15803,7 @@ application.applicationfunction.find-symbol-declaration:
   type: applicationfunction
   layer_id: application
   name: findSymbolDeclaration
-  description: The one detector for whether code declares a symbol (a keyword and the name, a modified member, a member whose parameter list runs over several lines), shared by descriptionOnly's declaredSymbol and the unverifiable classification's declaresSymbol.
+  description: "The one detector for whether code declares a symbol (a keyword and the name, a modified member, a member whose parameter list runs over several lines, and in a C-family file a typed declaration, a function definition or a #define), shared by descriptionOnly's declaredSymbol, the unverifiable classification's declaresSymbol and the read of a file for a symbol the code graph does not hold."
   source_reference:
     provenance: extracted
     locations:
@@ -15708,8 +15811,8 @@ application.applicationfunction.find-symbol-declaration:
         symbol: findSymbolDeclaration
   metadata:
     created_at: 2026-12-14T23:07:22.269Z
-    updated_at: 2026-12-14T23:07:22.269Z
-    version: 1
+    updated_at: 2026-12-28T20:43:55.676Z
+    version: 2
 application.applicationfunction.find-test-call:
   id: 98c53a19-2e3c-48da-9d13-2e74caab04e4
   path: application.applicationfunction.find-test-call
@@ -15988,7 +16091,7 @@ application.applicationfunction.fold-helper-cards:
   type: applicationfunction
   layer_id: application
   name: foldHelperCards
-  description: 'In a since run (#1910), folds the cards of private helpers/methods and of tests of an element the model already holds into one card per element, "N helpers/tests of X changed" (kind: group), whose members are the full cards with their evidence. A reading aid: nothing is hidden, staged or decided, and each member is still opened, decided or rejected by its own cardId. A symbol that fits no element, or more than one, keeps its own card.'
+  description: 'In a since run (#1910), folds the cards of private helpers/methods and of tests of an element the model already holds into one card per element, "N helpers/tests of X changed" (kind: group), whose members are the full cards with their evidence. A function declared inside another function or inside an exported variable''s declaration goes only under the element of what encloses it (by its symbol, or the element the enclosing card names), else under the file''s whole-file element when the file has no other (#2233). The file fallbacks and tests count only an element''s primary source location: an element that cites a file through a secondary location takes a helper only when that location names the symbol or class enclosing it, and never a test. A reading aid: nothing is hidden, staged or decided, and each member is still opened, decided or rejected by its own cardId. A symbol that fits no element, or more than one, keeps its own card.'
   source_reference:
     provenance: manual
     locations:
@@ -15996,8 +16099,8 @@ application.applicationfunction.fold-helper-cards:
         symbol: foldHelperCards
   metadata:
     created_at: 2026-12-10T16:53:01.485Z
-    updated_at: 2026-12-10T16:53:01.485Z
-    version: 1
+    updated_at: 2026-12-28T20:04:10.350Z
+    version: 2
 application.applicationfunction.fold-into-snapshot:
   id: b9847a36-479e-4884-b36f-a9b2edf9d4b3
   path: application.applicationfunction.fold-into-snapshot
@@ -17993,7 +18096,7 @@ application.applicationfunction.held-message:
   type: applicationfunction
   layer_id: application
   name: heldMessage
-  description: "The answer's words for a decide call held for confirm: which items cover cards beyond the agent's view or cards a none item of the call takes (#1941, #1977). It names the rule that put the item in view or out of it (a page cut for size counts whole), how many cards the earlier answers listed, and the call that confirms (#2614)."
+  description: "The answer's words for the decisions held for confirm: which items cover cards beyond the agent's view (#1941). It says whether the call's other decisions applied or nothing was (#2660), names the rule that put the item in view or out of it (a page cut for size counts whole), how many cards the earlier answers listed, and the call that confirms (#2614)."
   source_reference:
     provenance: extracted
     locations:
@@ -18001,8 +18104,8 @@ application.applicationfunction.held-message:
         symbol: heldMessage
   metadata:
     created_at: 2026-12-13T16:10:52.078Z
-    updated_at: 2026-12-26T16:24:52.526Z
-    version: 2
+    updated_at: 2026-12-28T21:28:18.936Z
+    version: 3
 application.applicationfunction.held-out-bands-of:
   id: f53d9faa-579b-4f8a-9f2b-bdf0ae81b02d
   path: application.applicationfunction.held-out-bands-of
@@ -18036,6 +18139,23 @@ application.applicationfunction.held-out-verdict:
   metadata:
     created_at: 2026-11-20T15:07:11.556Z
     updated_at: 2026-11-20T15:07:11.556Z
+    version: 1
+application.applicationfunction.held-section:
+  id: 66e9d0a6-9010-49ef-8daf-d73076a2bcdd
+  path: application.applicationfunction.held-section
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: heldSection
+  description: "The part of an answer about its held items: what waits and why, and the call that lists more of the symbols of one with more than were listed (#2028)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
+        symbol: heldSection
+  metadata:
+    created_at: 2026-12-28T20:09:17.043Z
+    updated_at: 2026-12-28T20:09:17.043Z
     version: 1
 application.applicationfunction.hint-of:
   id: 1f60478f-c95b-48cf-8fd7-e3096de15f80
@@ -20228,6 +20348,23 @@ application.applicationfunction.keep-requested-layers:
     created_at: 2026-11-20T15:06:32.643Z
     updated_at: 2026-11-20T15:06:32.643Z
     version: 1
+application.applicationfunction.kept-rule-conflicts:
+  id: d6a0a753-f06c-483a-9672-13d2d3a4b52a
+  path: application.applicationfunction.kept-rule-conflicts
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: keptRuleConflicts
+  description: Warns of the open cards the project's kept rules leave open because they disagree and neither is narrower, naming the rules and the first cards (#2660).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
+        symbol: keptRuleConflicts
+  metadata:
+    created_at: 2026-12-28T20:09:17.043Z
+    updated_at: 2026-12-28T20:09:17.043Z
+    version: 1
 application.applicationfunction.kind-rows:
   id: 36f85555-6766-45b6-9339-075e049ed2b8
   path: application.applicationfunction.kind-rows
@@ -20926,6 +21063,23 @@ application.applicationfunction.ledger-usd:
   metadata:
     created_at: 2026-12-14T15:36:17.942Z
     updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.left-out-of-range:
+  id: 3db497bd-caa3-4c95-ac9b-3e0a55e58ce7
+  path: application.applicationfunction.left-out-of-range
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: leftOutOfRange
+  description: Counts the symbols a range changed that earlier decisions left out as not elements, so a run with no cards says why (#2378).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: leftOutOfRange
+  metadata:
+    created_at: 2026-12-28T20:09:17.043Z
+    updated_at: 2026-12-28T20:09:17.043Z
     version: 1
 application.applicationfunction.legacy-active-marker-path:
   id: ed7bcaad-5909-4144-b399-18e77f426d13
@@ -24447,12 +24601,12 @@ application.applicationfunction.names-label-default:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/analyzers/project-rules.ts
+      - file: cli/src/analyzers/decision-rules.ts
         symbol: namesLabelDefault
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-01T21:03:01.112Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 application.applicationfunction.names-share-an-id:
   id: 8ad42ae3-8bdb-41c6-9710-daf5cf91c88f
   path: application.applicationfunction.names-share-an-id
@@ -24715,7 +24869,7 @@ application.applicationfunction.nested-cards:
   type: applicationfunction
   layer_id: application
   name: nestedCards
-  description: "The cards declared inside another function or method of their file: a function whose lines lie within another function's or method's lines. Returned as a set of the cards themselves."
+  description: "The cards declared inside another function or method of their file: a function whose lines lie within another function's or method's lines. Returns each with what encloses it, innermost first, so its card can say what it is nested in. A caller can name other labels that hold a function, such as an exported variable's declaration."
   source_reference:
     provenance: extracted
     locations:
@@ -24723,8 +24877,8 @@ application.applicationfunction.nested-cards:
         symbol: nestedCards
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T20:04:10.350Z
+    version: 2
 application.applicationfunction.nested-note:
   id: 1d392954-dd76-4d0b-91c6-8b0c07e00392
   path: application.applicationfunction.nested-note
@@ -25619,12 +25773,12 @@ application.applicationfunction.not-relationship-items:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
         symbol: notRelationshipItems
   metadata:
     created_at: 2026-12-23T03:04:29.697Z
-    updated_at: 2026-12-23T03:04:29.697Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 application.applicationfunction.note-verify:
   id: 72f13568-4dff-4d24-97b3-372014e280c6
   path: application.applicationfunction.note-verify
@@ -27307,7 +27461,7 @@ application.applicationfunction.plan-coverage:
   type: applicationfunction
   layer_id: application
   name: planCoverage
-  description: "In a verify run, lists each element the plan adds or updates that code can show: paired with the as-built side by the matcher changeset_verify uses (id, name, source file and symbol), or with the cards that could be it (in its files, named for it, or changed in the range with the planned type among their candidates). An updates-only plan still gets its list; an empty one says why."
+  description: "In a verify run, lists each element the plan adds or updates that code can show: paired with the as-built side by the matcher changeset_verify uses (id, name, source file and symbol), or with the cards that could be it (in its files, named for it, or changed in the range with the planned type among their candidates). An updates-only plan still gets its list; an empty one says why. A planned symbol whose card a recorded rejection or none rule stopped says so, with how to bring the card back (#2684)."
   source_reference:
     provenance: extracted
     locations:
@@ -27315,8 +27469,8 @@ application.applicationfunction.plan-coverage:
         symbol: planCoverage
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-12-21T18:09:49.971Z
-    version: 2
+    updated_at: 2026-12-28T20:43:55.682Z
+    version: 3
 application.applicationfunction.plan-covered-files:
   id: cbd8af61-5a4e-42d4-a7cc-a279e15addf2
   path: application.applicationfunction.plan-covered-files
@@ -27391,7 +27545,7 @@ application.applicationfunction.plan-decisions:
   type: applicationfunction
   layer_id: application
   name: compileDecide
-  description: "Checks the decide items and turns them into rules: a where or relationship item becomes a compiled rule, and a card item is resolved to the one card it names (by cardId, symbol or file#symbol, among the last run's cards and then this run's symbols) with its decision. An item that can't apply as sent (none or several of where, card and relationship; a card no card or several match; keep on a card item; a type that is not one) comes back as a problem, and the other items still apply. What each rule covers, with a count and a sample, is reported after planning (ruleReport)."
+  description: "Checks the decide items and turns them into rules: a where or relationship item becomes a compiled rule, and a card item is resolved to the one card it names (by cardId, symbol or file#symbol, among the last run's cards and then this run's symbols) with its decision. A card item can carry a description, and name the element the card is: one the plan or the model has (its type is then the element's), refused for a sketch that already stands for a separate test and for a card another element names (#2660). An item that can't apply as sent (none or several of where, card and relationship; a card no card or several match, or an earlier item decides; keep on a card item; a type that is not one, or not the named element's; an element nothing has; a name another item has, a kept rule has without keep, or one that starts with decide-card-, which card items are planned under) comes back as a problem with its reason, and the other items still apply. The names sent are taken before any is derived, so an unnamed item never holds the name a later one gives. The cards a refused item names are given back, so no group decides them. What each rule covers, with a count and a sample, is reported after planning (ruleReport)."
   source_reference:
     provenance: manual
     locations:
@@ -27399,8 +27553,8 @@ application.applicationfunction.plan-decisions:
         symbol: compileDecide
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-11-20T16:56:25.765Z
-    version: 1
+    updated_at: 2026-12-28T21:28:18.936Z
+    version: 2
 application.applicationfunction.plan-drop-record:
   id: b56ca006-9a0f-4dfe-8113-f4816a54097f
   path: application.applicationfunction.plan-drop-record
@@ -27425,7 +27579,7 @@ application.applicationfunction.plan-elements:
   type: applicationfunction
   layer_id: application
   name: planElements
-  description: Plan the element changes. Planned from a saved run, an element whose file the run doesn't hold is listed as unjudged, never as a candidate delete (#2670).
+  description: "Plan the element changes. Planned from a saved run, an element whose file the run doesn't hold is listed as unjudged, never as a candidate delete (#2670). A card whose decide item names an element is planned as that element, a route's too: never matched to one of a like name or to the one that names its handler, and two cards that name one element are two locations of it (#2660)."
   source_reference:
     provenance: extracted
     locations:
@@ -27433,8 +27587,8 @@ application.applicationfunction.plan-elements:
         symbol: planElements
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-12-28T18:30:44.134Z
-    version: 2
+    updated_at: 2026-12-28T21:28:19.046Z
+    version: 3
 application.applicationfunction.plan-fetch:
   id: a6ef9427-c5a7-4638-af4a-6b6a35f0ae02
   path: application.applicationfunction.plan-fetch
@@ -27476,7 +27630,7 @@ application.applicationfunction.plan-from-changeset:
   type: applicationfunction
   layer_id: application
   name: planFromChangeset
-  description: The net changes of a changeset, replayed in sequence order. An update whose snapshot says nothing about the source reference keeps the element's, as landing it does (#2335).
+  description: The net changes of a changeset, replayed in sequence order. An update whose snapshot says nothing about the source reference keeps the element's, as landing it does (#2335). It keeps the source locations an update removes (removedLocations), so they are not offered back (#2685).
   source_reference:
     provenance: extracted
     locations:
@@ -27484,8 +27638,8 @@ application.applicationfunction.plan-from-changeset:
         symbol: planFromChangeset
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-12-28T17:15:35.245Z
-    version: 2
+    updated_at: 2026-12-28T20:43:55.682Z
+    version: 3
 application.applicationfunction.plan-from-model:
   id: 8dda2026-1dd9-408c-9705-55c511ac3922
   path: application.applicationfunction.plan-from-model
@@ -27674,7 +27828,7 @@ application.applicationfunction.plan-relationships:
   type: applicationfunction
   layer_id: application
   name: planRelationships
-  description: "The relationships the edge mapping gives the mapped CBM edges between two elements, at least one of them a symbol in scope. An edge onto a member (field or method) of a class the caller's file never refers to, resolved by name only (WRITES, USAGE, unique_name or suffix_match calls), is a name collision: it is listed in weakCallPairs for the agent to check, not staged. A symbol with no element of its own counts as the element of its class or module, or of an element sourced to its whole file, never as another function or class that shares the file; a call to a symbol no element names is listed in unmodelledCalls for the agent to decide, and a suggested link's evidence names each end it rolled up and to what."
+  description: "The relationships the edge mapping gives the mapped CBM edges between two elements, at least one of them a symbol in scope. An edge onto a member (field or method) of a class the caller's file never refers to, resolved by name only (WRITES, USAGE, unique_name or suffix_match calls), is a name collision: it is listed in weakCallPairs for the agent to check, not staged. A symbol with no element of its own counts as the element of its class or module, or of an element sourced to its whole file, never as another function or class that shares the file; a call to a symbol no element names is listed in unmodelledCalls for the agent to decide, with how many of the calls only a name matched and builtins left out, and a suggested link's evidence names each end it rolled up and to what."
   source_reference:
     provenance: extracted
     locations:
@@ -27682,8 +27836,8 @@ application.applicationfunction.plan-relationships:
         symbol: planRelationships
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-11-20T15:04:45.123Z
-    version: 1
+    updated_at: 2026-12-28T20:04:10.366Z
+    version: 2
 application.applicationfunction.plan-to-proposal-document:
   id: 5ac4bdb9-aee1-4f62-b4b9-0a65a9d26708
   path: application.applicationfunction.plan-to-proposal-document
@@ -29175,6 +29329,23 @@ application.applicationfunction.range-coverage:
     created_at: 2026-12-21T20:10:02.068Z
     updated_at: 2026-12-28T15:40:32.514Z
     version: 3
+application.applicationfunction.range-left-out:
+  id: c67bd21e-2f62-4cc8-8bff-093a07893441
+  path: application.applicationfunction.range-left-out
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rangeLeftOut
+  description: "Refuses a decision that names no since and would leave the range its as-built record was made with: the last run read a range and its changeset is not active or not made yet, or this worktree has no record of the changeset's run (#2675)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: rangeLeftOut
+  metadata:
+    created_at: 2026-12-28T19:24:42.463Z
+    updated_at: 2026-12-28T19:24:42.463Z
+    version: 1
 application.applicationfunction.range-read-counts:
   id: b9f9922b-b6d7-4a0a-83d0-8c7461fd80d3
   path: application.applicationfunction.range-read-counts
@@ -30257,6 +30428,23 @@ application.applicationfunction.read-status:
     created_at: 2026-11-20T15:04:45.124Z
     updated_at: 2026-11-20T15:04:45.124Z
     version: 1
+application.applicationfunction.read-symbol-in-file:
+  id: 488ba9ef-71f9-40c8-bce4-2f9ca0ef338d
+  path: application.applicationfunction.read-symbol-in-file
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readSymbolInFile
+  description: "Reads a source file for a symbol the code graph does not hold: the file names it (and whether it declares it, at which line), was read and lacks it, is gone, or could not be read. A comment is not a mention, except that in JavaScript and TypeScript, where the two are not told apart for sure, a name only in what reads as a comment is said to be so, not lacking. A route is looked for by its last fixed path segment, which it says is not necessarily that method's route. Only a read or gone file is evidence of absence."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/symbol-in-file.ts
+        symbol: readSymbolInFile
+  metadata:
+    created_at: 2026-12-28T18:11:01.216Z
+    updated_at: 2026-12-28T18:11:01.216Z
+    version: 1
 application.applicationfunction.read-tier1file:
   id: d0ca7edd-0f90-4a30-9194-0a5cbcc218bd
   path: application.applicationfunction.read-tier1file
@@ -30765,6 +30953,23 @@ application.applicationfunction.recorded-purpose:
   metadata:
     created_at: 2026-11-26T14:41:00.489Z
     updated_at: 2026-11-26T14:41:00.489Z
+application.applicationfunction.recorded-rejections:
+  id: 005951c9-0078-41c2-819c-247c891a3637
+  path: application.applicationfunction.recorded-rejections
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: recordedRejections
+  description: "What stops the card of a file's symbol: a recorded not-an-element decision (the changeset that recorded it, cleared with clearRejected) or a project rule that says none, with the kept rules that give the symbol a type, or may, since one of them may decide the card instead (#2660). Asked by changeset_verify and codebase_extract's planCoverage before either says a symbol has no card or is unchanged."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/recorded-rejections.ts
+        symbol: recordedRejections
+  metadata:
+    created_at: 2026-12-28T18:11:01.217Z
+    updated_at: 2026-12-28T21:28:19.047Z
+    version: 2
 application.applicationfunction.redacted-env:
   id: 909a10bf-d468-457c-b751-3b9255e98a92
   path: application.applicationfunction.redacted-env
@@ -31128,6 +31333,74 @@ application.applicationfunction.reject-routes-call-for:
     created_at: 2026-12-23T15:28:24.499Z
     updated_at: 2026-12-23T15:28:24.499Z
     version: 1
+application.applicationfunction.rejection-is-certain:
+  id: 49a39579-2efd-42dc-92b8-0e1b56af18ae
+  path: application.applicationfunction.rejection-is-certain
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rejectionIsCertain
+  description: "Whether the rejection is what stopped the card: not when it is on a member of the name asked for, nor when another kept rule may decide it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/recorded-rejections.ts
+        symbol: rejectionIsCertain
+  metadata:
+    created_at: 2026-12-28T21:24:34.591Z
+    updated_at: 2026-12-28T21:24:34.591Z
+    version: 1
+application.applicationfunction.rejection-remedy:
+  id: 559d1bb6-7304-44b0-aaa6-81461a39732b
+  path: application.applicationfunction.rejection-remedy
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rejectionRemedy
+  description: "What to do about the rejection: the call, or the edit, that brings the card back; when another kept rule may decide the card, to model the element with model_add or leave only one of the rules covering it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/recorded-rejections.ts
+        symbol: rejectionRemedy
+  metadata:
+    created_at: 2026-12-28T19:28:57.082Z
+    updated_at: 2026-12-28T21:28:19.047Z
+    version: 2
+application.applicationfunction.rejection-stopped:
+  id: c5578988-1961-4aab-9b53-fba38a26e994
+  path: application.applicationfunction.rejection-stopped
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rejectionStopped
+  description: "How sure an answer can be that a recorded rejection stopped a planned symbol's card: it only may have when the decision is matched by a member's name alone, or when another kept rule may give the symbol a type (rejectionIsCertain)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/recorded-rejections.ts
+        symbol: rejectionStopped
+  metadata:
+    created_at: 2026-12-28T19:41:59.136Z
+    updated_at: 2026-12-28T21:28:19.047Z
+    version: 2
+application.applicationfunction.rejection-text:
+  id: cf7c4c91-5566-4e31-9d21-5a8feb25d775
+  path: application.applicationfunction.rejection-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rejectionText
+  description: "What stopped the card, as a clause: the rule or the decision with its reason, the bare name the plan gave when it was matched by a member's, and the kept rules that may give the symbol a type, with how the run chooses between them."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/recorded-rejections.ts
+        symbol: rejectionText
+  metadata:
+    created_at: 2026-12-28T19:28:57.082Z
+    updated_at: 2026-12-28T21:28:19.047Z
+    version: 2
 application.applicationfunction.rejections-applied:
   id: 50e99874-3424-4e27-9eaf-38944fc302d3
   path: application.applicationfunction.rejections-applied
@@ -31637,14 +31910,14 @@ application.applicationfunction.relationship-ref-of:
   name: relationshipRefOf
   description: A reject item's relationship read as the key suggestedLinks hands out (source::predicate::target) or as {source, predicate, target} (#2596); a string that is no key is a problem naming both forms.
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
         symbol: relationshipRefOf
   metadata:
     created_at: 2026-12-25T01:57:00.380Z
-    updated_at: 2026-12-25T01:57:00.380Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 application.applicationfunction.relationship-rule-for:
   id: 6ffdcf98-aade-49bf-aaa9-c740997db641
   path: application.applicationfunction.relationship-rule-for
@@ -32827,6 +33100,23 @@ application.applicationfunction.resolve-commit:
     created_at: 2026-11-26T14:41:00.489Z
     updated_at: 2026-11-26T14:41:00.489Z
     version: 1
+application.applicationfunction.resolve-decisions:
+  id: e29408b7-5b1a-4018-a234-39379dc84ebd
+  path: application.applicationfunction.resolve-decisions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: resolveDecisions
+  description: Says which decision each card gets (#2660). A decision that names the card wins. Among groups, the one whose cards are a strict subset of every other disagreeing group's wins, whether it says none or a type, kept in the rules file or sent in the call. Groups that agree are no conflict. When two that disagree only partly overlap, or cover the same cards in one call, the card stays open and both are named; over a kept rule with the same cards, the call's decision wins. Cards are counted over the run's range, decided or not, so an earlier decision does not change which group is narrower; two kept rules are compared over every card the run read, as they stand beyond any range. A group with nothing to decide for a card (no suggestion to take) does not contend for it.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/decision-rules.ts
+        symbol: resolveDecisions
+  metadata:
+    created_at: 2026-12-28T14:52:58.077Z
+    updated_at: 2026-12-28T14:52:58.077Z
+    version: 1
 application.applicationfunction.resolve-depends-on:
   id: 6a02271b-88ce-4bd6-9431-b1a84dea7575
   path: application.applicationfunction.resolve-depends-on
@@ -33132,6 +33422,23 @@ application.applicationfunction.resolve-tier1mode:
   metadata:
     created_at: 2026-11-20T15:08:20.627Z
     updated_at: 2026-11-20T15:08:20.627Z
+    version: 1
+application.applicationfunction.resolved-to-definition:
+  id: 033c06e5-c603-40f2-bdf9-96d3b4861b92
+  path: application.applicationfunction.resolved-to-definition
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: resolvedToDefinition
+  description: Whether a call's resolution strategy says which definition it reaches (types, imports or scope), not only that a name matched (#2430).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/call-evidence.ts
+        symbol: resolvedToDefinition
+  metadata:
+    created_at: 2026-12-28T18:55:36.586Z
+    updated_at: 2026-12-28T18:55:36.586Z
     version: 1
 application.applicationfunction.response-parser-parse-element-recommendations:
   id: a79bb95d-fbcd-47cb-b485-92a56c18ff22
@@ -33817,7 +34124,7 @@ application.applicationfunction.rule-report:
   type: applicationfunction
   layer_id: application
   name: ruleReport
-  description: "A rule's part of a plan as a report line: every rule gets one, one that decided nothing included (with 0s)."
+  description: "What a decision's rule did in a plan, as a report line: matched, staged, recorded, updated and untouched, with a sample. Every decision gets one, one that decided nothing included (with 0s). What it matched and did not decide is on its result (decideResultsOf, #2660)."
   source_reference:
     provenance: extracted
     locations:
@@ -33825,8 +34132,8 @@ application.applicationfunction.rule-report:
         symbol: ruleReport
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T21:28:18.936Z
+    version: 2
 application.applicationfunction.rule-warnings:
   id: 0a15a31d-bd21-483d-8153-a4b08370dac0
   path: application.applicationfunction.rule-warnings
@@ -34199,6 +34506,27 @@ application.applicationfunction.run-probes:
     created_at: 2026-11-20T15:04:09.981Z
     updated_at: 2026-11-20T15:04:09.981Z
     version: 1
+application.applicationfunction.run-test-blocks:
+  id: c57a5894-951f-47ff-a351-809b8d16ad6e
+  path: application.applicationfunction.run-test-blocks
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: runTestBlocks
+  description: "The runner of the CLI's test blocks (scripts/test-blocks.mjs), the one list that npm run test:unit, npm test and the CI matrix read: runs one unit block or the whole set, each path given to bun as a path, lists the unit block names for the matrix, and stops every command, naming it, on a test file under tests/ that no block runs (the benchmarks and fixtures apart) or a block entry with no test file behind it, so a new test folder is never skipped in silence."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/scripts/test-blocks.mjs
+        symbol: main
+      - file: cli/scripts/test-blocks.mjs
+        symbol: coverageProblems
+      - file: cli/scripts/test-blocks.mjs
+        symbol: blockArgs
+  metadata:
+    created_at: 2026-12-28T19:35:07.108Z
+    updated_at: 2026-12-28T19:35:07.108Z
+    version: 1
 application.applicationfunction.run-tool:
   id: ec57a56d-d233-4ab1-9822-2a8e47c5eab4
   path: application.applicationfunction.run-tool
@@ -34567,7 +34895,7 @@ application.applicationfunction.save-project-rule:
   type: applicationfunction
   layer_id: application
   name: saveProjectRule
-  description: Writes a kept rule to documentation-robotics/extraction-rules.yaml with its reason, when it was decided and in which changeset.
+  description: "Writes a kept rule to documentation-robotics/extraction-rules.yaml with its reason, when it was decided and in which changeset, in place of the one of the same name. A rule the file already holds under another name is not written twice: the answer names the one that holds it, and the rule being replaced goes either way. Rules the same call goes on to replace don't count as holding it (#2660)."
   source_reference:
     provenance: extracted
     locations:
@@ -34575,8 +34903,8 @@ application.applicationfunction.save-project-rule:
         symbol: saveProjectRule
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-11-20T16:56:25.765Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.046Z
+    version: 2
 application.applicationfunction.save-run:
   id: b07d5e42-740e-40bf-8ae9-8c527aced962
   path: application.applicationfunction.save-run
@@ -35033,6 +35361,23 @@ application.applicationfunction.semantic-validator-validate-model:
   metadata:
     created_at: 2026-11-20T15:04:09.767Z
     updated_at: 2026-11-20T15:04:09.767Z
+    version: 1
+application.applicationfunction.separate-tests:
+  id: 5f57bcb6-c219-499b-b287-0a0e33ef26f9
+  path: application.applicationfunction.separate-tests
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: separateTests
+  description: "The other live tests a test case sketch already stands for, when a card would add its test to it: those its locations name, each case of a describe block it names included. None for a parameterized test, which is one symbol. A location whose test is gone stands for nothing (#2417)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-target.ts
+        symbol: separateTests
+  metadata:
+    created_at: 2026-12-28T19:24:42.462Z
+    updated_at: 2026-12-28T19:24:42.462Z
     version: 1
 application.applicationfunction.separates-from-rest:
   id: 867dd8f7-28aa-4be0-9baf-29d10a0901aa
@@ -35771,14 +36116,14 @@ application.applicationfunction.shared-symbol-owners:
   name: Shared symbol owners
   description: Names the other live elements that reference a symbol, so rejecting a staged element by id unstages it without recording the symbol as not an element.
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
         symbol: otherOwnersOfSymbol
   metadata:
     created_at: 2026-11-27T17:03:03.566Z
-    updated_at: 2026-11-27T17:03:03.566Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 application.applicationfunction.shared-use-of:
   id: 56f386fc-d43e-47cf-befd-3e5067ec9f84
   path: application.applicationfunction.shared-use-of
@@ -36645,7 +36990,7 @@ application.applicationfunction.source-reference-gaps:
   type: applicationfunction
   layer_id: application
   name: sourceReferenceGaps
-  description: Matched plan elements (adds and updates, divergent ones too) whose as-built match has source locations the plan's element lacks
+  description: Matched plan elements (adds and updates, divergent ones too) whose as-built match has source locations the plan's element lacks, leaving out the locations the plan's own update removes.
   source_reference:
     provenance: extracted
     locations:
@@ -36653,8 +36998,8 @@ application.applicationfunction.source-reference-gaps:
         symbol: sourceReferenceGaps
   metadata:
     created_at: 2026-11-20T15:07:43.623Z
-    updated_at: 2026-11-20T15:07:43.623Z
-    version: 1
+    updated_at: 2026-12-28T20:43:55.654Z
+    version: 2
 application.applicationfunction.source-symbol-of:
   id: 84d2a91d-b35d-43ce-92a3-d0083a44c60b
   path: application.applicationfunction.source-symbol-of
@@ -38026,11 +38371,12 @@ application.applicationfunction.staged-extracted-cards:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
         symbol: stagedExtractedCards
   metadata:
     created_at: 2026-12-03T15:26:14.126Z
-    updated_at: 2026-12-03T15:26:14.126Z
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 application.applicationfunction.staged-referenced-source-files:
   id: 78d097cb-a562-41d1-ac62-61fe9c594a8d
   path: application.applicationfunction.staged-referenced-source-files
@@ -41274,6 +41620,23 @@ application.applicationfunction.uncommitted-version-bump:
     created_at: 2026-12-28T18:38:23.952Z
     updated_at: 2026-12-28T18:38:23.952Z
     version: 1
+application.applicationfunction.unconfirmed-use-of:
+  id: fb447fa2-3aeb-4ff4-a048-6f20827f8835
+  path: application.applicationfunction.unconfirmed-use-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unconfirmedUseOf
+  description: "The card evidence for a symbol that would read as shared only if name matches counted (fewer than two files tied to this definition, two or more with the name-only ones): how many files are name-only, a sample of who, and why they don't count. It is not asked for a nested, local or private declaration. It says the graph can't tell; it decides nothing."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/shared-use.ts
+        symbol: unconfirmedUseOf
+  metadata:
+    created_at: 2026-12-28T18:21:41.766Z
+    updated_at: 2026-12-28T18:21:41.766Z
+    version: 1
 application.applicationfunction.undecided-section:
   id: f28306df-6edc-4210-8522-72587d283edf
   path: application.applicationfunction.undecided-section
@@ -42182,7 +42545,7 @@ application.applicationfunction.verify-against-code:
   type: applicationfunction
   layer_id: application
   name: verifyAgainstCode
-  description: "Reads a plan against the code graph (changeset_verify against: {code: true}): looks up each planned element's symbol in its file, then by name elsewhere, and each link as a call path. An element or link with a symbol in a file the index holds stale (staleFiles) is not looked up and is listed not checked with kind staleIndex (#2597): a stale index is what the tool can't confirm, never missing."
+  description: "Reads a plan against the code graph (changeset_verify against: {code: true}): looks up each planned element's symbol in its file, then by name elsewhere, and each planned link's ends for a call path. A symbol the graph does not hold while its file names it is not checked (notIndexed), never absent, and so is a link with such an end; absent is for a file that was read and lacks it, or is gone."
   source_reference:
     provenance: extracted
     locations:
@@ -42190,8 +42553,8 @@ application.applicationfunction.verify-against-code:
         symbol: verifyAgainstCode
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-25T02:18:04.720Z
-    version: 2
+    updated_at: 2026-12-28T20:43:55.654Z
+    version: 3
 application.applicationfunction.verify-backup-integrity:
   id: c0109f7e-895e-47ff-a8f9-6ce6361f8ef7
   path: application.applicationfunction.verify-backup-integrity
@@ -42216,7 +42579,7 @@ application.applicationfunction.verify-changeset:
   type: applicationfunction
   layer_id: application
   name: verifyChangeset
-  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence and never a verdict. An unplanned element carries a ready takeBuilt (a model_add and a relationship_add per link to the plan or the model), and an unplanned delete a ready model_delete (#1979). A link the build added between an unplanned element and a known one is offered once, on the element's takeBuilt; the unplanned relationship says which element carries it (takeBuiltWith)."
+  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence. A planned relationship delete the built side still has is listed to check (deletionsToCheck), since extraction stages no relationship deletes; it is not done only when the as-built record stages the link again."
   source_reference:
     provenance: extracted
     locations:
@@ -42224,8 +42587,8 @@ application.applicationfunction.verify-changeset:
         symbol: verifyChangeset
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-12-23T12:19:26.687Z
-    version: 3
+    updated_at: 2026-12-28T20:43:55.654Z
+    version: 4
 application.applicationfunction.verify-changeset-in-model:
   id: 1f106bef-ac4c-4717-8a66-72a73a85d796
   path: application.applicationfunction.verify-changeset-in-model
@@ -43128,6 +43491,23 @@ application.applicationfunction.weak-call-keys:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.what-was-recorded:
+  id: 8fae9eee-c058-4ab0-a893-4b359f3bb24c
+  path: application.applicationfunction.what-was-recorded
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: whatWasRecorded
+  description: "What the call's items leave behind for later runs, what each covers and how to undo it (#2305): a none item is recorded for this worktree symbol by symbol, and a kept item is a rule in the project's file. It says whether the call changed that file, by a kept decide or reject item."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
+        symbol: whatWasRecorded
+  metadata:
+    created_at: 2026-12-28T20:09:17.043Z
+    updated_at: 2026-12-28T20:09:17.043Z
+    version: 1
 application.applicationfunction.when-model-writes-settled:
   id: 18bbc914-ac5f-4ae4-bec0-40db0ac35782
   path: application.applicationfunction.when-model-writes-settled
@@ -43287,7 +43667,7 @@ application.applicationfunction.with-card-decisions:
   type: applicationfunction
   layer_id: application
   name: withCardDecisions
-  description: The extraction with card decisions in place of those symbols' outcome, planned like a Tier-0 decision.
+  description: "The extraction with card decisions in place of those symbols' outcome, planned like a Tier-0 decision. A decision that names an element carries it: planning stages a planned element under its own id, name and type with the card's source reference, and adds the card's location to one the model has; one with a description stages it (#2660)."
   source_reference:
     provenance: extracted
     locations:
@@ -43295,8 +43675,8 @@ application.applicationfunction.with-card-decisions:
         symbol: withCardDecisions
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T21:28:18.936Z
+    version: 2
 application.applicationfunction.with-cli-commands:
   id: 14a66c4b-d24e-4374-818b-68f63841445d
   path: application.applicationfunction.with-cli-commands
@@ -43661,7 +44041,7 @@ application.applicationfunction.without-comments:
   type: applicationfunction
   layer_id: application
   name: withoutComments
-  description: 'The text with its comments blanked (same length, line breaks kept), so a name in a comment (`// see register("x")`, `/* name: "x" *\/`, `# name="x"`) is never read as code.'
+  description: 'The text with its comments blanked (same length, line breaks kept), so a name in a comment (`// see register("x")`, `/* name: "x" *\/`, `# name="x"`) is never read as code. A JavaScript regex literal is kept where what comes before it shows it is one, and so is a `/*` nothing closes.'
   source_reference:
     provenance: extracted
     locations:
@@ -43669,8 +44049,8 @@ application.applicationfunction.without-comments:
         symbol: withoutComments
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T20:43:55.694Z
+    version: 2
 application.applicationfunction.without-merge-rule-writes:
   id: 9c03238a-acf3-47de-9913-94497e9008ce
   path: application.applicationfunction.without-merge-rule-writes
@@ -43849,13 +44229,14 @@ application.applicationfunction.write-cards-record:
   name: writeCardsRecord
   description: Write a changeset's extraction record under .dr/ and the summary of it beside the changeset.
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-records.ts
         symbol: writeCardsRecord
   metadata:
     created_at: 2026-12-03T19:31:37.685Z
-    updated_at: 2026-12-03T19:31:37.685Z
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 application.applicationfunction.write-cross-repo-config:
   id: 9af6c935-5d88-44aa-9bcc-535274b43f40
   path: application.applicationfunction.write-cross-repo-config

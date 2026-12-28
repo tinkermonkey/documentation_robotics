@@ -491,7 +491,7 @@ cli/
 
 ## Making a Release
 
-See `/cli/NPM_PUBLISHING_SETUP.md` for npm publishing setup.
+[RELEASE_PROCESS.md](../RELEASE_PROCESS.md) says how a release is tagged and published.
 
 Use the `/dr-release-prep` command for proper release preparation.
 

@@ -95,6 +95,23 @@ motivation.requirement.a-decision-about-tracked-files-is-the-users:
     created_at: 2026-11-20T18:10:01.964Z
     updated_at: 2026-11-20T18:10:01.964Z
     version: 1
+motivation.requirement.a-decision-does-what-it-says:
+  id: b33e89a5-dc81-4618-8c0d-5b3f860bca7e
+  path: motivation.requirement.a-decision-does-what-it-says
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A decision does what it says
+  description: A decision that names a card beats one that describes a group, and the narrower of two groups wins, none or typed. Cards two groups share only in part stay open and are listed. A reject that names one symbol as file#symbol is recorded whether or not the range touched it, unless an element names it, its file is missing, or its file changed since the run was read; the since range limits only groups. The answer gives, for each decision, what it matched, decided and skipped, and why.
+  attributes:
+    requirementType: functional
+    priority: high
+    obligation: must
+    documentation: "#2660 (#2305, #2534, #2628, #2629). Narrower is judged by the cards each group covers in the run, not by how many conditions it states. Nothing an agent decided is dropped silently."
+  metadata:
+    created_at: 2026-12-28T14:52:58.073Z
+    updated_at: 2026-12-28T14:52:58.073Z
+    version: 1
 motivation.requirement.a-decision-on-a-changed-file-waits:
   id: a8f7a662-745c-47f0-bb3b-0a5e61068faa
   path: motivation.requirement.a-decision-on-a-changed-file-waits
@@ -380,6 +397,21 @@ motivation.requirement.a-refused-landing-says-why:
   metadata:
     created_at: 2026-11-17T20:42:52.468Z
     updated_at: 2026-11-17T20:42:52.468Z
+    version: 1
+motivation.requirement.a-release-publishes-the-package-its-gate-tested:
+  id: e3072320-0614-4ab5-98d1-c1ebada9d4b1
+  path: motivation.requirement.a-release-publishes-the-package-its-gate-tested
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A release publishes the package its gate tested
+  description: The CLI package on npm is the file the release gate packed, install-tested and ran the test suite beside, never a second build of the same commit. The release stops before publishing when the tag does not name the version in cli/package.json, or when the file's checksum differs from the one the gate recorded or none was recorded. The GitHub release attaches files from that same package (#2641).
+  attributes:
+    priority: high
+    requirementType: quality
+  metadata:
+    created_at: 2026-12-28T20:55:16.348Z
+    updated_at: 2026-12-28T20:55:16.348Z
     version: 1
 motivation.requirement.a-released-model-is-on-the-releases-versions:
   id: e297d211-dbcd-4bbe-9bc1-00a7892928e5
@@ -897,6 +929,23 @@ motivation.requirement.one-install-per-machine:
     created_at: 2026-11-09T22:04:38.084Z
     updated_at: 2026-11-09T22:04:38.084Z
     version: 1
+motivation.requirement.one-sketch-stands-for-several-tests-only-in-a-parameterized-family:
+  id: 5017e550-30a8-456c-b2de-723c604efa15
+  path: motivation.requirement.one-sketch-stands-for-several-tests-only-in-a-parameterized-family
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: One sketch stands for several tests only in a parameterized family
+  description: A test case sketch stands for one test. A parameterized test (one it.each, or one case in a loop) is written once and runs over many rows, so it is one test with one sketch. A card's test is added to an existing sketch only when no other live test is on it; every other test keeps its own sketch, grouped under its coverage target.
+  attributes:
+    requirementType: functional
+    priority: high
+    obligation: must
+    documentation: "#2417. The test becomes one more source location of the sketch, so the model itself says the sketch stands for it, in every checkout. A describe block, .each or not, holds separate tests. The testing layer skill says the same."
+  metadata:
+    created_at: 2026-12-28T14:52:58.073Z
+    updated_at: 2026-12-28T14:52:58.073Z
+    version: 1
 motivation.requirement.only-an-overlapping-base-change-blocks-a-landing:
   id: 1214a779-73a8-463e-95cf-8ce4681faf4a
   path: motivation.requirement.only-an-overlapping-base-change-blocks-a-landing
@@ -912,6 +961,23 @@ motivation.requirement.only-an-overlapping-base-change-blocks-a-landing:
   metadata:
     created_at: 2026-11-18T20:52:36.711Z
     updated_at: 2026-11-18T20:52:36.711Z
+    version: 1
+motivation.requirement.only-the-overreaching-decision-is-held:
+  id: 68d6e1a4-f6ae-4f0b-8253-0e51b060c40c
+  path: motivation.requirement.only-the-overreaching-decision-is-held
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Only the overreaching decision is held
+  description: "A group that reaches cards no answer listed is held for confirmation with its count and symbols. Only that decision is held: the others in the call, rejects included, apply."
+  attributes:
+    requirementType: functional
+    priority: high
+    obligation: must
+    documentation: "#2660 (#2552). A held group still counts when working out which group wins a card, so no other group takes a card the held one would win; such a card stays open and says so."
+  metadata:
+    created_at: 2026-12-28T14:52:58.073Z
+    updated_at: 2026-12-28T14:52:58.073Z
     version: 1
 motivation.requirement.parallel-part-landings-merge-cleanly:
   id: 5278b00d-f14e-46cf-91c7-ae646a87f399
