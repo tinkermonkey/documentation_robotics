@@ -572,7 +572,7 @@ function afterSettle(confirmed: ConfirmedAdoptionResult["confirmed"], replaced: 
 /** What to do about the locations listed under `stale`. */
 export function staleText(count: number): string {
   return (
-    `${count} source location(s) on the plan are not in the current code (stale): read where the element's code is now and set it with references ` +
+    `${count} source location(s) on the plan are not confirmed in the current code (stale, each with why): read where the element's code is now and set it with references ` +
     "(a location whose file is gone is then replaced), and remove a dead one with its call (model_update stages into the active changeset, so changeset_activate the plan first)."
   );
 }
