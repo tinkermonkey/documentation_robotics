@@ -7988,6 +7988,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         };
         // Verify mode: which planned elements the as-built side has, and which cards could be the others.
         let coverage: PlanCoverageItem[] = [];
+        let rejectionsUnread: string[] = [];
         if (since && recordedPrevious) {
           const planChangeset = await manager.load(recordedPrevious.id);
           // The plan's adds that code can show, paired with the as-built side by the matcher
@@ -8028,7 +8029,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const matching = matchPlannedElements(matchPlan, built);
           const rank = { candidates: 0, none: 1, staged: 2 } as const;
           // A planned symbol with no card may be one a recorded rejection stopped, which the answer says (#2684).
-          const { rejectionOf } = await recordedRejections(projectRoot, await manager.listMetadata(), decisions.notElements);
+          const { rejectionOf, errors } = await recordedRejections(projectRoot, await manager.listMetadata(), decisions.notElements);
+          rejectionsUnread = errors;
           coverage = planCoverage(plannedRefs, matching.pairs, undecided, {
             // Updates this run stages, and ones an earlier call or model_update already staged (before holds them as updated).
             staged: new Set([...plan.updates.map((u) => u.id), ...plannedUpdates.filter((u) => before.elements.get(u.id)?.status === "updated").map((u) => u.id)]),
@@ -8709,6 +8711,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   planCoverage: {
                     plan: recordedPrevious!.name,
                     ...coverageCounts,
+                    ...(rejectionsUnread.length ? { rejectionsUnread } : {}),
                     items: fit.compact
                       ? compactCoverage(coverage.filter((c) => c.status !== "staged"))
                       : capped(
