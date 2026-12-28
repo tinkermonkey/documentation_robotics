@@ -7,7 +7,7 @@
  * the project's rules and the recorded rejections are read fresh by every call.
  *
  * Saved runs live in `.dr/analyzers/extract/runs/`, which git ignores: they hold source text, uncommitted code included.
- * A file is named by its content and never rewritten; the records that name it (a changeset's, the waiting cards', the
+ * A file is named by its content, so no run replaces another; the records that name it (a changeset's, the waiting cards', the
  * last run's, the last preview's) are what makes it current. There is no migration: a run this DR can't read is read again.
  */
 import { createHash } from "node:crypto";
@@ -77,6 +77,8 @@ export interface SavedRun<Detection = unknown, Scans = unknown> {
   uncommitted: Record<string, string | null>;
   /** The files with uncommitted changes when the run read the code, each with its content's hash (null when gone); null when git couldn't say. */
   dirty: Record<string, string | null> | null;
+  /** The files edited or committed while the run read the code: which text the graph had is not known, so they always count as changed. */
+  editedDuringRead: string[];
 }
 
 const runsDir = (projectRoot: string) => path.join(projectRoot, ".dr", "analyzers", "extract", "runs");
@@ -249,7 +251,7 @@ async function sameContent(codebaseRoot: string, file: string, run: Pick<SavedRu
  * read as it was (edited after the index was taken) is one too. `error` when git can't say, so the run can't be planned from.
  */
 export async function changedSinceRun(
-  run: Pick<SavedRun, "head" | "files" | "dirty" | "index">,
+  run: Pick<SavedRun, "head" | "files" | "dirty" | "index" | "editedDuringRead">,
   now: {
     codebaseRoot: string;
     head: string | null;
@@ -267,7 +269,7 @@ export async function changedSinceRun(
   }
   if (!now.dirty || !run.dirty) return { error: "git couldn't list the files with uncommitted changes" };
   for (const f of [...Object.keys(now.dirty), ...Object.keys(run.dirty)]) suspects.add(f);
-  const changed = new Set<string>([...run.index.judgement.editedSince, ...run.index.staleFiles]);
+  const changed = new Set<string>([...run.index.judgement.editedSince, ...run.index.staleFiles, ...run.editedDuringRead]);
   for (const f of [...committed, ...suspects]) if (!changed.has(f) && !(await sameContent(now.codebaseRoot, f, run))) changed.add(f);
   return { changed, uncommitted: new Set([...changed].filter((f) => !committed.has(f))) };
 }

@@ -12,6 +12,7 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
@@ -146,7 +147,7 @@ describe("codebase_extract: a decision is planned from the saved run (#2670)", (
     const decide = [{ where: { files: "src/owner/**" }, as: "suggestion", reason: "agreed" }];
     ok(await run({ since: "base" }));
     const saved = ok(await run({ since: "base", preview: true, confirm: true, decide }, readsNothing()));
-    await rm(runsDir(), { recursive: true });
+    await rm(join(root, ".dr", "analyzers", "extract"), { recursive: true });
     const read = ok(await run({ since: "base", preview: true, confirm: true, decide }));
     expect(read.scope.savedRun).toBeUndefined();
     const comparable = ({ durationMs: _d, scope, next: _n, index: _i, ...rest }: any) => ({ ...rest, scope: { ...scope, savedRun: undefined, range: undefined } });
@@ -163,6 +164,20 @@ describe("codebase_extract: a decision is planned from the saved run (#2670)", (
     const again = ok(await run({ changeset: "as-built", reject: [{ card: cardOf(answer, "Owner").cardId, reason: "not modelled" }], decide: [{ where: { files: SERVICE_FILE, label: "Class" }, as: "application.applicationservice", reason: "a service" }] }, readsNothing()));
     expect(again.staged.adds).toBe(0);
     expect(cardOf(again, "Owner")).toBeUndefined();
+  }, SLOW);
+
+  it("reads a plan changed since the run fresh", async () => {
+    ok(await changesetCreateHandler({ name: "the-plan", rootPath: root } as any));
+    const planned = (name: string, sourceFile: string) => modelAddHandler({ layer: "application", type: "applicationcomponent", name, attributes: { type: "internal" }, sourceFile, sourceSymbol: name, sourceProvenance: "manual", rootPath: root } as any);
+    ok(await planned("Owner", OWNER_FILE));
+    const args = { since: "base", plan: "the-plan", changeset: "as-built" };
+    const first = ok(await run({ ...args, decide: [{ where: { symbol: "testShowOwner" }, as: "testing.testcase", reason: "a test" }] }));
+    expect(first.planCoverage.total).toBe(1);
+    expect(cardOf(first, "Helpers").planned).toBeUndefined();
+    ok(await planned("Helpers", HELPERS_FILE));
+    const second = ok(await run({ ...args, decide: [{ where: { symbol: "format" }, as: "none", reason: "a utility" }] }, readsNothing()));
+    expect(second.planCoverage.total).toBe(2);
+    expect(cardOf(second, "Helpers").planned).toBeDefined();
   }, SLOW);
 
   it("asks for a new run when the changeset's run is missing or of another version, and stages nothing", async () => {
@@ -246,6 +261,140 @@ describe("codebase_extract: a decision on a file that changed since the run wait
   }, SLOW);
 });
 
+describe("codebase_extract: every item of a call waits when its code changed (#2670)", () => {
+  const entity = { where: { symbol: "^Owner$" }, as: "data-model.objectschema", reason: "an entity" };
+  const service = { as: "application.applicationservice", reason: "a service" };
+  const start = async () => ok(await run({ since: "base", changeset: "as-built", purpose: "reconcile", decide: [entity] }));
+  const waitingOn = (list: string, symbol: string, file: string) => [{ in: list, index: 0, cards: [`${file}#${symbol}`], files: [file] }];
+
+  it("a changed file whose name isn't ASCII", async () => {
+    const cafe = "src/owner/Caf\u00e9 bar.java";
+    project.nodes.push({ label: "Class", name: "Cafe", qualified_name: "proj.src.owner.Cafe.Cafe", file_path: cafe, start_line: 1, end_line: 9, source: "public class Cafe {\n}" } as any);
+    await code(cafe, "// one\n");
+    commit("cafe");
+    await index();
+    const first = await start();
+    await code(cafe, "// two\n");
+    commit("cafe again");
+    const answer = ok(await run({ changeset: "as-built", decide: [{ card: cardOf(first, "Cafe").cardId, ...service }] }, readsNothing()));
+    expect(answer.staged.adds).toBe(0);
+    expect(answer.waiting.decisions).toEqual(waitingOn("decide", "Cafe", cafe));
+    // And the next run reads it again.
+    await index();
+    reads.length = 0;
+    ok(await run({ since: "base", changeset: "as-built" }));
+    expect([...reads[0]!]).toEqual([cafe]);
+  }, SLOW);
+
+  it("a file edited while the run read the code, though it is as it was left", async () => {
+    const editing = backend(async (options) => {
+      const graph = await collectExtraction(fakeGraph(project), CONFIG, "cbm", options);
+      await code(SERVICE_FILE, "// edited while it ran\n");
+      return graph;
+    });
+    const first = ok(await run({ since: "base", changeset: "as-built", purpose: "reconcile", decide: [entity] }, editing));
+    const answer = ok(await run({ changeset: "as-built", decide: [{ card: cardOf(first, "OwnerService").cardId, ...service }] }, readsNothing()));
+    expect(answer.staged.adds).toBe(0);
+    expect(answer.waiting.decisions).toEqual(waitingOn("decide", "OwnerService", SERVICE_FILE));
+  }, SLOW);
+
+  it("a decision that names no changeset, on the cards a run left waiting", async () => {
+    const first = ok(await run({ since: "base" }));
+    await changeService();
+    commit("service");
+    await index();
+    const answer = ok(await run({ since: "base", decide: [{ card: cardOf(first, "OwnerService").cardId, ...service }] }, readsNothing()));
+    expect(answer.staged.adds).toBe(0);
+    expect(answer.waiting.decisions).toEqual(waitingOn("decide", "OwnerService", SERVICE_FILE));
+  }, SLOW);
+
+  it("an accepted delete", async () => {
+    clearModelCache();
+    ok(await modelAddHandler({ layer: "application", type: "applicationfunction", name: "Gone", attributes: {}, sourceFile: HELPERS_FILE, sourceSymbol: "gone", sourceProvenance: "extracted", rootPath: root } as any));
+    const first = await start();
+    expect(first.candidateDeletes.total).toBe(1);
+    const acceptDeletes = [{ all: true }];
+    expect(ok(await run({ changeset: "as-built", acceptDeletes, preview: true }, readsNothing())).waiting).toBeUndefined();
+    await code(HELPERS_FILE, "// it is back\n");
+    commit("helpers");
+    const answer = ok(await run({ changeset: "as-built", acceptDeletes }, readsNothing()));
+    expect(answer.waiting.decisions).toHaveLength(1);
+    expect(answer.waiting.decisions[0]).toMatchObject({ in: "acceptDeletes", files: [HELPERS_FILE] });
+    expect(answer.staged.deletes ?? 0).toBe(0);
+  }, SLOW);
+
+  it("says which elements it could not judge: those whose file the run did not read", async () => {
+    // A run of the whole codebase asks for the symbols of the files the model names, so not of one an element names since.
+    ok(await run({ changeset: "as-built", decide: [entity] }));
+    clearModelCache();
+    ok(await modelAddHandler({ layer: "application", type: "applicationfunction", name: "Elsewhere", attributes: {}, sourceFile: "README.md", sourceSymbol: "elsewhere", sourceProvenance: "extracted", rootPath: root } as any));
+    const answer = ok(await run({ changeset: "as-built", decide: [{ where: { symbol: "^Helpers$" }, as: "none", reason: "a utility" }] }, readsNothing()));
+    expect(JSON.stringify(answer.candidateDeletes ?? {})).not.toContain("elsewhere");
+    expect(JSON.stringify(answer.unjudged)).toContain("application.applicationfunction.elsewhere");
+  }, SLOW);
+
+  it("a reject by files, alone and beside a decision", async () => {
+    await start();
+    await changeService();
+    commit("service");
+    const reject = [{ files: SERVICE_FILE, reason: "not modelled" }];
+    for (const decide of [undefined, [{ where: { symbol: "^Helpers$" }, as: "none", reason: "a utility" }]]) {
+      const answer = ok(await run({ changeset: "as-built", reject, ...(decide ? { decide } : {}) }, readsNothing()));
+      const waiting = answer.waiting.decisions.filter((d: any) => d.in === "reject");
+      expect(waiting).toHaveLength(1);
+      expect(waiting[0].files).toEqual([SERVICE_FILE]);
+      expect(waiting[0].cards).toContain(`${SERVICE_FILE}#OwnerService`);
+      expect(JSON.stringify(answer.reject)).toContain('"status":"waiting"');
+      // Only what the decision beside it said is recorded.
+      const recorded = await readFile(join(root, ".dr", "analyzers", "extract", "decisions.json"), "utf-8").catch(() => "");
+      expect(recorded).not.toContain(SERVICE_FILE);
+    }
+  }, SLOW);
+
+  it("a decision by where on an element the model has, with an update suggested or not", async () => {
+    clearModelCache();
+    ok(await modelAddHandler({ layer: "application", type: "applicationservice", name: "OwnerService", description: "", attributes: { serviceType: "synchronous" }, sourceFile: SERVICE_FILE, sourceSymbol: "OwnerService", sourceProvenance: "extracted", rootPath: root } as any));
+    node("OwnerService").docstring = "Owner service handles owners.";
+    await start();
+    await code(SERVICE_FILE, "// changed\n");
+    commit("service");
+    for (const item of [{ as: "suggestion", reason: "agreed" }, { as: "none", reason: "not modelled" }]) {
+      const answer = ok(await run({ changeset: "as-built", preview: true, decide: [{ where: { symbol: "^OwnerService$" }, ...item }] }, readsNothing()));
+      expect(answer.waiting.decisions).toEqual(waitingOn("decide", "OwnerService", SERVICE_FILE));
+      expect(JSON.stringify(answer.decide)).not.toContain("no-match");
+    }
+  }, SLOW);
+
+  it("a reject whose run is lost records nothing, and asks for a new run", async () => {
+    const first = await start();
+    await rm(runsDir(), { recursive: true });
+    const reject = [{ card: cardOf(first, "OwnerService").cardId, reason: "not modelled" }];
+    const answer = refused(await run({ changeset: "as-built", reject }, readsNothing()));
+    expect(answer.error).toContain("Nothing was staged or recorded");
+  }, SLOW);
+
+  it("refuses a decision whose run another call replaced while it waited for the lock", async () => {
+    const first = await start();
+    await changeService();
+    commit("service");
+    await index();
+    let entered!: () => void;
+    const inside = new Promise<void>((r) => (entered = r));
+    const slow = backend(async (options) => {
+      entered();
+      await new Promise((r) => setTimeout(r, 1500));
+      return collectExtraction(fakeGraph(project), CONFIG, "cbm", options);
+    });
+    const reading = run({ since: "base", changeset: "as-built" }, slow);
+    await inside;
+    const deciding = run({ changeset: "as-built", decide: [{ card: cardOf(first, "OwnerController").cardId, as: "application.applicationinterface", reason: "a controller" }] }, readsNothing());
+    ok(await reading);
+    expect(refused(await deciding).error).toContain("another codebase_extract call replaced the run");
+    const id = JSON.parse(JSON.stringify(ok(await run({ changeset: "as-built", page: 1 })))).changeset.id;
+    expect((await record(`${id}.json`)).gitHead).toBe(git("rev-parse", "HEAD"));
+  }, SLOW);
+});
+
 describe("codebase_extract: a run after a commit is merged with the saved one (#2670)", () => {
   it("reads only the changed file and gives the cards of a full read, whatever else changed", async () => {
     // A call from a file that isn't read again into the one that is, and an edge the commit adds to an unchanged symbol.
@@ -313,6 +462,46 @@ describe("codebase_extract: a run after a commit is merged with the saved one (#
     expect(mergedRecord.lists).toEqual(wholeRecord.lists);
     expect(merged.candidateDeletes).toEqual(whole.candidateDeletes);
     expect(merged.suggested).toEqual(whole.suggested);
+  }, SLOW);
+
+  it("reads the whole range when .cbmignore changed, also after a decision planned from the saved run", async () => {
+    const hidden = project.nodes.filter((n) => n.file_path === HELPERS_FILE);
+    await code(".cbmignore", "src/util\n");
+    commit("ignore");
+    await index();
+    project.nodes = project.nodes.filter((n) => n.file_path !== HELPERS_FILE);
+    const first = ok(await run({ since: "base", changeset: "as-built", purpose: "reconcile", decide: [{ where: { symbol: "^Owner$" }, as: "data-model.objectschema", reason: "an entity" }] }));
+    expect(cardOf(first, "Helpers")).toBeUndefined();
+    await code(".cbmignore", "\n");
+    commit("read them");
+    await index();
+    project.nodes.push(...hidden);
+    ok(await run({ changeset: "as-built", decide: [{ card: cardOf(first, "OwnerController").cardId, as: "application.applicationinterface", reason: "a controller" }] }, readsNothing()));
+    const answer = ok(await run({ since: "base", changeset: "as-built" }));
+    expect(cardOf(answer, "Helpers")).toBeDefined();
+  }, SLOW);
+
+  it("reads a file again whose uncommitted edit, which the run read, was undone", async () => {
+    await code(SERVICE_FILE, "// draft\n");
+    await index();
+    const docstring = node("OwnerService").docstring;
+    node("OwnerService").docstring = "A draft.";
+    ok(await run({ since: "base" }));
+    git("checkout", "--", SERVICE_FILE);
+    node("OwnerService").docstring = docstring;
+    await changeService();
+    await code(SERVICE_FILE, `// ${SERVICE_FILE}\n`);
+    await code(HELPERS_FILE, "// committed\n");
+    commit("helpers");
+    await index();
+    reads.length = 0;
+    const merged = ok(await run({ since: "base" }));
+    expect(reads[0]!.has(SERVICE_FILE)).toBe(true);
+    const mergedRecord = await record("pending.json");
+    await rm(join(root, ".dr", "analyzers", "extract"), { recursive: true });
+    ok(await run({ since: "base" }));
+    expect(shown(mergedRecord.cards)).toEqual(shown((await record("pending.json")).cards));
+    expect(merged.undecided.total).toBe(mergedRecord.cards.length);
   }, SLOW);
 
   it("reads the whole range when the saved run is gone", async () => {

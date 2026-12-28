@@ -5,7 +5,7 @@ description: |-
 
   **In scope**
 
-  1. **Planned from a saved run** (#2670): `product.feature.decisions-from-a-saved-run`. A run saves the code graph, the changed lines and the file facts (`data-model.objectschema.saved-run`, `data-model.objectschema.file-facts`). Decisions, accepted links and previews are planned from it by `application.applicationfunction.plan-from-run`, without reading code. After a commit only the changed files are read and merged in (`application.applicationfunction.merge-run`); when in doubt, the whole range is read. A decision on a file that changed waits and says so; the others apply. The rules file, the plan, the model and recorded rejections are read fresh on every call. Reading and planning each get a span (`apm.span.codebase-extract-read`, `apm.span.codebase-extract-plan`).
+  1. **Planned from a saved run** (#2670): `product.feature.decisions-from-a-saved-run`. A run saves the code graph, the changed lines and the file facts (`data-model.objectschema.saved-run`, `data-model.objectschema.file-facts`). `application.applicationfunction.saved-run-for` finds the run a decision, an accepted link, a reject or a preview is planned from, without reading code. After a commit only the changed files are read and merged in (`application.applicationfunction.incremental-rerun`, `application.applicationfunction.collect-extraction`); when in doubt, the whole range is read. A decision on a file that changed waits and says so; the others apply. The rules file, the plan, the model and recorded rejections are read fresh on every call. Reading and planning each get a span (`apm.span.codebase-extract-read`, `apm.span.codebase-extract-plan`).
   2. **One set of rules** (#2660): `product.feature.one-set-of-decision-rules`. A card beats a group, the narrower group wins, and a partial overlap stays open and is listed. A group that reaches unseen cards is held with its count and symbols, and only that decision is held. The answer says matched, decided, skipped and why. A decision can carry a description, name the planned element it builds, or say an existing sketch covers the card (one parameterized family only). A `reject` that names one symbol works outside the `since` range too; the range limits only groups (#2378).
   3. **Kept with the changeset** (#2653): `product.feature.decisions-kept-with-their-changeset`. A changed card comes back as "check again", and a staged item whose symbol is gone is dropped. Extraction never replaces an active plan; with nothing active, a bootstrap or a reconcile still becomes active.
 
@@ -14,11 +14,7 @@ description: |-
   **Order of the builds**
 
   1. #2632, first and alone.
-  2. #2670. It starts by measuring, on DR's own model, the size of the saved run and the time of one decision, recorded on the issue. **If a decision still takes more than about 10 seconds, the saved run is not built**, only points 2 and 3. Then take out of this plan:
-     - what point 1 adds: its feature and three requirements, and the functions, schemas, collection, spans and test sketches that serve only them;
-     - its updates to `application.applicationfunction.incremental-rerun`, `application.applicationfunction.merge-run-lists` and `data-model.objectschema.incremental-basis`, and the saved run named in `data-model.objectschema.stored-cards`.
-
-     Points 2 and 3 need none of it.
+  2. #2670. The measurement on the issue settled that the saved run is built: a decision over a range of DR's own model takes 2 to 3 seconds from it, against 18 to 24.
   3. #2660.
   4. #2653, with #2431 (reading on after a page is cut).
 
@@ -28,7 +24,7 @@ description: |-
 
   **Not in scope**: splitting `codebase_extract` into several tools, the size of each answer (#2534, third point), and how the spec says one application process starts another (#2671).
 
-  **Done when** the four builds are merged in that order, or #2632, #2660 and #2653 if the measurement says so, and every requirement that stays in this plan has a passing test.
+  **Done when** the four builds are merged in that order, and every requirement in this plan has a passing test.
 created: 2026-12-28T14:51:26.855Z
 status: staged
 baseSnapshot: v2:sha256:f2c0cafe5aed3680c35b50419368b8be208a62bdf551020c4c201d45eb407a92

@@ -628,12 +628,12 @@ names the commit that run read.
 
 - **What is read fresh on every call:** the rules file, the plan, the model and the recorded rejections.
 - **What waits.** A decision on a file whose content changed since the run (by a commit or an uncommitted
-  edit) is not applied: `waiting` names the item, its cards and files, and the call that reads them. The
+  edit, or by one made while the run was reading) is not applied: `waiting` names the item, its cards and files, and the call that reads them. The
   call's other decisions apply. Code changed and changed back does not wait.
 - **What the run did not read.** An element whose file the saved run does not hold is listed in `unjudged`:
   neither missing nor drift.
-- **When there is no run to use** (it was removed, or read by another version of DR or the analyzer), a decision
-  is refused, nothing is staged, and the error gives the call that reads the code again. A first call that
+- **When there is no run to use** (it was removed, or read by another version of DR or the analyzer), or another
+  call replaced it while this one waited its turn, a decision or a rejected card is refused, nothing is staged, and the error gives the call that reads the code again. A first call that
   decides is the run itself, and `acceptTier1` reads the code. Outside a git checkout nothing can say what
   changed, so every call reads the code.
 - **What is stored.** `.dr/analyzers/extract/runs/<hash>.json.gz`, one file per run: the symbols, edges and card
@@ -662,7 +662,7 @@ reads again only the files the commits since the earlier run of that range chang
 uncommitted then or now, or with a decision undone since), takes the other files' symbols from what that
 run saved, and plans the whole range again, so its cards are what a full read gives;
 `scope.incremental` says which files it read, and `scope.incremental.wholeRead` why a run read the
-whole range instead (a different analyzer or DR version, a rewritten history, no saved run)
+whole range instead (a different analyzer or DR version, a changed `.cbmignore`, a rewritten history, no saved run)
 ([#2565](https://github.com/tinkermonkey/documentation_robotics/issues/2565),
 [#2670](https://github.com/tinkermonkey/documentation_robotics/issues/2670)). After a new commit a later
 page or a list still reads that record, and its `stale` block names the exact run call (the run's
