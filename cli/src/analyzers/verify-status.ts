@@ -1,10 +1,11 @@
 /**
- * What a layer's check says about itself (codebase_verify): checked and in step, checked and
- * drifted, or not checked, with how much of the layer it covered.
+ * What a layer's check says about itself (codebase_verify): in step, partial, drifted or not
+ * checked, with how much of the layer it covered.
  *
- * A check that compared nothing used to read like a clean one: every bucket empty and a count or
- * two in the summary. `not_checked` is its own status here, and is never folded into `in_step`:
- * a layer is in step only when at least one of its elements was compared and nothing differs.
+ * A check that compared nothing, or 1 element of 144, used to read like a clean one. Both have
+ * their own status here, and are never folded into `in_step`: a layer is in step only when every
+ * one of its elements was compared, at least one, and nothing differs. `partial` is nothing
+ * differing among what was compared with anything left over, with no percentage threshold (#2633).
  */
 import type { LayerVerifyCoverage, LayerVerifyStatus, NotCheckedGroup } from "./types.js";
 
@@ -53,6 +54,8 @@ export interface LayerFindings {
   notChecked: number;
   /** Model-only entries an ignore rule covers: compared, and deliberately not drift. */
   ignoredInModel?: number;
+  /** Code entries left out of the comparison (their files are stale in the index): they have no model element to count as not checked. */
+  heldCodeEntries?: number;
   /** Relationships in the code only or the model only (the testing layer's `tests`). */
   relationshipDifferences?: number;
   /** `tests` links the code graph can't confirm: for the agent to check, never counted as differences (#1413). */
@@ -117,17 +120,19 @@ export function layerStatus(
     return { status: "drifted", status_text: `${text}${unchecked}${checkLinks}${checkInferred}${checkSuggested}`, coverage };
   }
   if (checked > 0) {
+    const partial = notChecked > 0 || (findings.heldCodeEntries ?? 0) > 0;
+    const agreement = partial ? "no differences in what was compared" : "in step with the code";
     // An element in the model only that an ignore rule covers was compared and did not match: the
-    // layer is in step only by that rule, and the sentence says so.
+    // layer agrees only by that rule, and the sentence says so.
     const byRule =
       ignored === 0
-        ? "in step with the code."
+        ? `${agreement}.`
         : findings.matched === 0
           ? `none matched the code; all ${count(ignored)} are in the model only and covered by an ignore rule, so nothing counts as drift.`
-          : `in step with the code, apart from ${count(ignored)} in the model only that an ignore rule covers.`;
+          : `${agreement}, apart from ${count(ignored)} in the model only that an ignore rule covers.`;
     return {
-      status: "in_step",
-      status_text: `Checked ${count(checked)} of the model's ${count(coverage.model_elements)} ${nouns.model}: ${byRule}${unchecked}${checkLinks}${checkInferred}${checkSuggested}`,
+      status: partial ? "partial" : "in_step",
+      status_text: `Checked ${count(checked)} of the model's ${count(coverage.model_elements)} ${nouns.model}: ${partial ? "partial, " : ""}${byRule}${unchecked}${checkLinks}${checkInferred}${checkSuggested}`,
       coverage,
     };
   }

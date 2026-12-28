@@ -27,7 +27,11 @@
  * Only what differs from the model is staged (src/analyzers/extraction-plan.ts): existing elements
  * are matched by source file and symbol; a changed match is an update, no match is an add, and an
  * element whose code is gone is listed as a candidate delete, never staged. Re-running on unchanged
- * code stages nothing. `since` limits the run to files changed since a git ref, which is how the
+ * code stages nothing.
+ *
+ * A run saves what it read (codebase-extract-run.ts, #2670), and a call that decides, accepts, rejects or previews is planned
+ * from that: it reads no code, only the model, the plan, the rules and the recorded decisions, as they are now. What it
+ * decides on a file that changed since the run waits, and the rest applies. `since` limits the run to files changed since a git ref, which is how the
  * verify workflow extracts a branch's build for changeset_verify.
  *
  * It runs inline: on this repository (4,800 cards, 25,000 mapped edges) a run takes a few seconds.
@@ -93,19 +97,35 @@ import {
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { accountForRangeFiles, cbmIgnored, rangeCoverage, rangeReadCounts, type RangeCoverage, type RangeFile, type RangeFileList } from "../../analyzers/range-coverage.js";
 import { codeChangesSince, inDirs, scopeChanges, sinceWarning, type CodeChangesResult } from "../../analyzers/code-changes.js";
-import { INFRA_FILE, SOURCE_EXT, VENDOR_EXCLUDE } from "../../analyzers/cards/build.js";
+import { CARD_VERSION, INFRA_FILE, SOURCE_EXT, VENDOR_EXCLUDE } from "../../analyzers/cards/build.js";
 import { findContentFolders, groupContentChanges, scanWrittenDirectories, type CodeSite, type ContentChangeGroup, type ContentFolderCandidate, type StoreCandidate } from "../../analyzers/cards/store-candidates.js";
 import { readCodebaseFiles } from "../../analyzers/codebase-files.js";
 import { findRouteCandidates, type RouteCandidate } from "../../analyzers/cards/route-candidates.js";
 import { findApiClientCandidates, type ApiClientCandidate } from "../../analyzers/cards/api-client-candidates.js";
 import { elementLocations, routeKey } from "../../core/code-matcher.js";
 import { rangeSize as gitRangeSize, type RangeSize } from "../../analyzers/range-size.js";
-import { ExtractionTimeoutError, type ExtractionGraph } from "../../analyzers/cards/extract.js";
+import { ExtractionTimeoutError, type ExtractedSymbol, type ExtractionGraph } from "../../analyzers/cards/extract.js";
+import type { GraphNode } from "../../analyzers/cards/types.js";
+import { currentGitHead, readIndexFreshness } from "../../analyzers/active-analyzer.js";
+import { endSpan, setSpanAttribute, startActiveSpan, startSpan } from "../../telemetry/index.js";
 import type { DocEvidence } from "../../analyzers/cards/docs.js";
 import type { AnalyzerBackend } from "../../analyzers/base-analyzer.js";
 import { getCliVersion } from "../../analyzers/version.js";
 import type { DetectedChanges, ImpactedSymbol } from "../../analyzers/types.js";
 import { detectChangesInBackground, detectJobStatus, detectionFallbackNotice, type DetectJob } from "./codebase-extract-detect.js";
+import {
+  changedSinceRun,
+  changesOf,
+  FileReader,
+  filesHeldBy,
+  graphOfFiles,
+  loadRun,
+  packGraph,
+  pruneRuns,
+  SAVED_RUN_FORMAT,
+  saveRun,
+  type SavedRun,
+} from "./codebase-extract-run.js";
 import { decidedByFile, incrementalRerun, isAncestorCommit, mergeRunLists, ROUTE_EDGE_FILES, routeReach, type IncrementalBasis, type IncrementalPlan, type WholeRead } from "./codebase-extract-incremental.js";
 import type { ClusterReport } from "../../analyzers/cards/clusters.js";
 import {
@@ -250,6 +270,7 @@ import {
   cardRuleName,
   withCardDecisions,
   type CardRef,
+  type DecideItem,
   type DecideResult,
   type RuleReport,
   type RuleSaved,
@@ -264,9 +285,11 @@ import {
   canonicalRoots,
   defaultCodebaseToolDeps,
   describeIndex,
+  isIndexedSource,
   refreshIndexCall,
   requireFreshIndex,
   staleIndexSection,
+  uncommittedFileHashes,
   type CodebaseToolDeps,
 } from "./codebase-shared.js";
 import { indexFirst, indexFirstDeadline } from "./codebase-index.js";
@@ -385,6 +408,7 @@ const RUN_LISTS = [
   "sketchesToCheck",
   "heldDeletes",
   "heldSketches",
+  "unjudged",
   "deleted",
   "updated",
   "retyped",
@@ -621,7 +645,7 @@ const inputSchema = {
     .optional()
     .describe(
       "Default true: when the code is not indexed, the index is stale or an index run is in flight, a run indexes first (within this call's time budget) " +
-        "and says so in index.indexedFirst. false refuses instead, pointing at codebase_index (an index stale in only some source files answers, with those files held out: staleIndex). A preview, page, list or reject-only call never indexes; a view call on a stale index does, and re-runs, so its cards are never read at an older commit."
+        "and says so in index.indexedFirst. false refuses instead, pointing at codebase_index (an index stale in only some source files answers, with those files held out: staleIndex). A preview, page, list or reject-only call never indexes, nor does a decision planned from a saved run; a view call on a stale index does, and re-runs, so its cards are never read at an older commit."
     ),
   acceptTier1: z
     .literal(true)
@@ -841,6 +865,8 @@ export function normalizeAcceptDeletes(value: RawCodebaseExtractArgs["acceptDele
  * from, and the changeset that was active before the first run.
  */
 interface StoredCards {
+  /** The saved run (codebase-extract-run.ts) its cards came from: what a decision is planned from, without reading the code again (#2670). */
+  run?: string;
   changesetId: string;
   changesetName: string;
   gitHead: string;
@@ -1938,11 +1964,11 @@ const INCREMENTAL_FILES_SHOWN = 20;
 const INCREMENTAL_FILES_COMPACT = 5;
 
 /**
- * What an incremental since re-run says it did (#2565): the earlier run it carried cards from, the files it read again and why,
- * and how many cards it carried. A card of a file it read again is of this commit; a carried card was read at the earlier
- * run's commit, and its file is unchanged since.
+ * What an incremental since re-run says it did (#2565, #2670): the earlier run it took the unchanged files from, the files it
+ * read again and why, and how many of the cards are of files it didn't read again. The whole range is planned again, so the
+ * cards are what a full read gives.
  */
-function incrementalBlock(plan: IncrementalPlan, filesRead: number, carried: number, suggestedElsewhere: number, compact: boolean): Record<string, unknown> {
+function incrementalBlock(plan: IncrementalPlan, filesRead: number, carried: number, compact: boolean): Record<string, unknown> {
   const shown = compact ? INCREMENTAL_FILES_COMPACT : INCREMENTAL_FILES_SHOWN;
   const from = plan.prior.gitHead.slice(0, 7);
   return {
@@ -1955,13 +1981,10 @@ function incrementalBlock(plan: IncrementalPlan, filesRead: number, carried: num
       read: filesRead,
     },
     carriedCards: carried,
-    ...(suggestedElsewhere ? { suggestedLinksCarried: suggestedElsewhere } : {}),
     note:
-      `An incremental re-run: an earlier run of this range was read at ${from}, so only the files changed since (by the commits, uncommitted then or now, or with a decision undone since) were read again, ` +
-      `and their cards are of this commit (read counts those in the range's code). The earlier run's ${carried} undecided card(s) of the other files are carried, as read at ${from}: those files are unchanged since. ` +
-      "Counts of what was read (budget, tier0, suggested, impacted) are this pass's; the cards, plan coverage and the record are the whole range's. " +
-      "The evidence lists that gather calls across files (unmodelledCalls, weakCalls) keep the earlier run's items for files not read again, so a callee's callers there can lag a whole read by the calls the changed files make or resolve differently: read the code behind one before relying on its count. " +
-        "A carried card is the card as the earlier run read it: its code is unchanged, but evidence it holds from other files (callers, reach, sameFile, sharedUse, docs) was read then; which plan element names it (planned) is read now.",
+      `An incremental re-run: an earlier run of this range was read at ${from}, so only the files changed since (by the commits, uncommitted then or now, or with a decision undone since) were read again ` +
+      `(read counts those in the range's code). The symbols of the other files come from that run, and the whole range was planned again with the model, the rules and the calls between files as they are now: ` +
+      `the cards and every count are what a full read gives. carriedCards: the ${carried} undecided card(s) of the files not read again.`,
   };
 }
 
@@ -2767,8 +2790,8 @@ function helpersStep(h: SharedHelpers): string {
 /** The files that differ between two commits of `dir`, as paths from `dir` (it may be a folder of the repository), or undefined when git can't say. */
 export function filesChangedBetween(dir: string, from: string, to: string): string[] | undefined {
   try {
-    const r = spawnSync("git", ["diff", "--name-only", "--relative", "--no-renames", from, to], { cwd: dir, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
-    return r.status === 0 ? r.stdout.split("\n").map((l) => l.trim()).filter(Boolean) : undefined;
+    const r = spawnSync("git", ["-c", "core.quotepath=false", "diff", "--name-only", "-z", "--relative", "--no-renames", from, to], { cwd: dir, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
+    return r.status === 0 ? r.stdout.split("\0").filter(Boolean) : undefined;
   } catch {
     return undefined;
   }
@@ -3259,6 +3282,7 @@ async function keepPendingAsRecord(projectRoot: string, manager: StagingAreaMana
     ...(waiting.base ? { base: waiting.base } : {}),
     layers: waiting.layers ?? null,
     baseModified: waiting.baseModified,
+    ...(waiting.run ? { run: waiting.run } : {}),
     previousActive: waiting.previousActive,
     ...(waiting.purpose ? { purpose: waiting.purpose } : {}),
     ...(waiting.verifies ? { verifies: waiting.verifies } : {}),
@@ -3842,7 +3866,7 @@ interface RejectProblem {
   index: number;
   /** What the item named, as sent (`files: docs/**`). */
   item: string;
-  status: "malformed" | "no-match" | "unknown" | "ambiguous" | "decided";
+  status: "malformed" | "no-match" | "unknown" | "ambiguous" | "decided" | "waiting";
   message: string;
 }
 
@@ -3921,8 +3945,8 @@ function splitRejects(items: RejectItem[]) {
 /** A `files` reject item: the pattern, and the cards it must leave out (`except`). */
 type FilesRef = { files: string; reason: string; index: number; except?: string[]; untouched?: boolean };
 
-/** Why a files reject leaves a card out: an element names it, the plan names it, this call's decide items decided it, or except names it. */
-type FilesSkip = "modelled" | "planned" | "decided" | "staged" | "excepted" | "untouched";
+/** Why a files reject leaves a card out: an element names it, the plan names it, this call's decide items decided it, except names it, or its file changed since the run (#2670). */
+type FilesSkip = "modelled" | "planned" | "decided" | "staged" | "excepted" | "untouched" | "waiting";
 type FilesSkipped = Partial<Record<FilesSkip, number>>;
 
 /**
@@ -3951,7 +3975,9 @@ function filesReject(
    * when it names no such element (#1994): the entry is satisfied, and every card of that code is left out.
    */
   elementCode: (entry: string) => string[] | null = () => null
-): { refs: Array<{ card: string; reason: string; index: number }>; problems: RejectProblem[]; skipped: Map<number, FilesSkipped> } {
+): { refs: Array<{ card: string; reason: string; index: number }>; problems: RejectProblem[]; skipped: Map<number, FilesSkipped>; waiting: Map<number, UndecidedCard[]> } {
+  /** Per item, the cards it left out because their files changed since the run was read (#2670). */
+  const waiting = new Map<number, UndecidedCard[]>();
   const out = new Map<string, { reason: string; index: number }>();
   const problems: RejectProblem[] = [];
   const skipped = new Map<number, FilesSkipped>();
@@ -3998,11 +4024,13 @@ function filesReject(
           ? "untouched"
           : skip(c);
       if (why) counts[why] = (counts[why] ?? 0) + 1;
+      if (why === "waiting") waiting.set(ref.index, [...(waiting.get(ref.index) ?? []), c]);
+      else if (why) continue;
       else if (!out.has(c.cardId)) out.set(c.cardId, { reason: ref.reason, index: ref.index });
     }
     if (Object.keys(counts).length) skipped.set(ref.index, counts);
   }
-  return { refs: [...out].map(([card, { reason, index }]) => ({ card, reason, index })), problems, skipped };
+  return { refs: [...out].map(([card, { reason, index }]) => ({ card, reason, index })), problems, skipped, waiting };
 }
 
 /** A "not an element" decision for one symbol, as every path that records one writes it. */
@@ -4295,7 +4323,7 @@ function rangeStep(r: RangeReport, since: string): string {
 /**
  * Whether a call indexes first (#1347), the one place that decides it: a run does, and so does a
  * first-page view (#1867, #1879: its cards are never read at an older commit; on a fresh index it
- * starts nothing and reads the record), unless autoIndex is false. A preview never does, since it
+ * starts nothing and reads the record), unless autoIndex is false. A call planned from a saved run reads no index and never asks this (#2670). A preview never does, since it
  * changes nothing and an index run writes .dr/ (and may write .cbmignore); a later page or a list
  * reads the last run's record read-only; a call that only rejects or clears decisions records them.
  * A preview or reject-only call is refused on an index stale as a whole (or missing) and answers on one stale in only some files (#2603); a list or later page reads the record (readsRecordOnly, #2538). A batch file may hold decide items, so a call with
@@ -4345,8 +4373,246 @@ export function whyNotIndexedFirst(args: CodebaseExtractArgs): string {
     `A ${reads} call never indexes first (autoIndex applies to runs and to a view on page 1). ` +
     `To index and read the cards in one go: call codebase_extract with ${own ? `${own}, ` : ""}view: {}, which indexes first and re-runs` +
     `${own ? "" : " (name the run's changeset, since and layers when it had them)"}; ` +
-    "after a commit, a since re-run reads again only the files the commits since the last run of its range changed, and carries that run's cards for the rest. Then repeat this call."
+    "after a commit, a since re-run reads again only the files the commits since the last run of its range changed, and takes the rest from what that run saved. Then repeat this call."
   );
+}
+
+/** The lists a run reads from the code itself, beside the graph: what a saved run keeps so a decision doesn't scan the code again. */
+interface RangeScans {
+  storeCandidates: StoreCandidate[];
+  contentFolders: ContentFolderCandidate[];
+  storeReadError?: string;
+  storeUnreadable: number;
+  storeNotReached: number;
+  unplacedWrites: CodeSite[];
+  routeCandidates: RouteCandidate[];
+  routeCandidatesByFile: Array<{ file: string; candidates: number }>;
+  routesNotRead: number;
+  routesOutsideChangedLines: number;
+  routesChangedLinesUnread: boolean;
+  apiClientCandidates: ApiClientCandidate[];
+  apiClientsNotRead: number;
+}
+
+const NO_SCANS: Readonly<RangeScans> = Object.freeze({
+  storeCandidates: [],
+  contentFolders: [],
+  storeUnreadable: 0,
+  storeNotReached: 0,
+  unplacedWrites: [],
+  routeCandidates: [],
+  routeCandidatesByFile: [],
+  routesNotRead: 0,
+  routesOutsideChangedLines: 0,
+  routesChangedLinesUnread: false,
+  apiClientCandidates: [],
+  apiClientsNotRead: 0,
+});
+
+/** The scans that belong to a run's layers: a run saved for more layers holds more than a call for fewer asks for. */
+function scansForLayers(scans: RangeScans, layers: readonly string[] | undefined): RangeScans {
+  const has = (...wanted: string[]) => !layers || wanted.some((l) => layers.includes(l));
+  const { storeReadError, storeCandidates, contentFolders, storeUnreadable, storeNotReached, unplacedWrites, apiClientCandidates, apiClientsNotRead, ...routes } = scans;
+  return {
+    ...NO_SCANS,
+    ...(storeReadError ? { storeReadError } : {}),
+    ...(has("data-store") ? { storeCandidates, contentFolders, storeUnreadable, storeNotReached, unplacedWrites } : {}),
+    ...(has("api") ? routes : {}),
+    ...(has("api", "application") ? { apiClientCandidates, apiClientsNotRead } : {}),
+  };
+}
+
+type ExtractRun = SavedRun<ChangeDetection, RangeScans>;
+
+/** The saved run a call plans from, and what changed since it was read. */
+interface PlannedFrom {
+  name: string;
+  run: ExtractRun;
+  /** The files whose content is no longer what the run read: decisions on them wait. */
+  changed: ReadonlySet<string>;
+  /** Of those, the ones no commit since changed: a new index has to see them before a run can read them. */
+  uncommitted: ReadonlySet<string>;
+  /** The record that named the run, when the call is about it: looked at again under the lock, since another call may have replaced it. */
+  record?: { file: string; run: string };
+}
+
+/**
+ * The files whose content changed while a run read the code: edited, or committed. Null when commits were made and git can't
+ * list what they changed: the run is not saved. With no list of uncommitted files none is known to be edited, and
+ * changedSinceRun counts the files whose text the run doesn't hold as changed.
+ */
+function editedWhileRead(
+  before: Record<string, string | null> | null,
+  after: Record<string, string | null> | null,
+  headBefore: string,
+  headAfter: string | null,
+  changedBetween: (from: string, to: string) => string[] | undefined
+): string[] | null {
+  const committed = headAfter === headBefore ? [] : headAfter ? changedBetween(headBefore, headAfter) : undefined;
+  if (!committed) return null;
+  const edited = !before || !after ? [] : [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((f) => savedRunSees(f) && before[f] !== after[f]);
+  return [...new Set([...committed, ...edited])].sort();
+}
+
+const withoutFileAtBase = ({ fileAtBase: _asked, ...changes }: CodeChangesResult) => changes;
+
+/** Whether a file is one whose uncommitted changes a saved run records: code, infrastructure and decision records. */
+const savedRunSees = (file: string) => isIndexedSource(file) || INFRA_FILE.test(file) || /\.mdx?$/i.test(file);
+
+/** The index a saved run was read from, in the shape {@link requireFreshIndex} answers with. */
+function readAsSaved(run: ExtractRun) {
+  return { analyzer: run.index.analyzer, freshness: run.index.freshness, index: run.index.judgement, staleFiles: run.index.staleFiles };
+}
+
+/** Which files are no longer what a saved run read, at this commit and with the uncommitted edits there are now. */
+async function changedSinceSaved(run: ExtractRun, codebaseRoot: string, head: string | null, deps: CodebaseToolDeps) {
+  return changedSinceRun(run, {
+    codebaseRoot,
+    head,
+    changedBetween: (from, to) => (deps.filesChanged ?? filesChangedBetween)(codebaseRoot, from, to),
+    dirty: await uncommittedFileHashes(codebaseRoot, (f) => savedRunSees(f) || f in run.files),
+  });
+}
+
+/**
+ * The saved run a call plans from (#2670), or null when the call reads the code: a plain run, a call that names another
+ * range than its changeset's run, or one with no run before it (it is the run then).
+ *
+ * A call that decides, accepts or only rejects plans from its changeset's run, whatever has been committed since: what
+ * changed since then waits. With no changeset named, and for a preview, a run of the same range at this commit stands in.
+ * Outside a git checkout nothing can say what changed since a run, so every call reads the code there.
+ * When the changeset names a run that can't be loaded, a decision asks for a new one rather than reading the code itself:
+ * its cards would no longer be the ones the agent decided on.
+ */
+async function savedRunFor(call: {
+  args: CodebaseExtractArgs;
+  decideItems: readonly DecideItem[];
+  rejectItems: readonly RejectItem[];
+  acceptsInRun: boolean;
+  projectRoot: string;
+  codebaseRoot: string;
+  manager: StagingAreaManager;
+  deps: CodebaseToolDeps;
+}): Promise<PlannedFrom | null> {
+  const { args, projectRoot, codebaseRoot, manager, deps } = call;
+  const decides = call.decideItems.length > 0 || call.acceptsInRun;
+  const reads = args.list !== undefined || (args.view !== undefined && !decides) || (args.page !== undefined && args.page > 1 && args.view === undefined);
+  if (reads || args.acceptTier1) return null;
+  const rejectsOnly = !decides && (call.rejectItems.length > 0 || args.clearRejected !== undefined);
+  if (!decides && !rejectsOnly && args.preview !== true) return null;
+  if (!(await uncommittedFileHashes(codebaseRoot, () => false))) return null;
+
+  const dir = extractDir(projectRoot);
+  const headNow = (deps.gitHead ?? currentGitHead)(codebaseRoot);
+  const waiting = await readJson<StoredCards>(path.join(dir, PENDING_FILE));
+  const activeId = await manager.getActiveId();
+  const active = activeId ? await manager.load(activeId) : null;
+  const activeRecord = active?.status === "staged" ? await readJson<StoredCards>(cardsPath(projectRoot, active.id!)) : null;
+  const sameSince = (record: StoredCards) => (args.since ?? null) === (record.since ?? null);
+
+  /** The staged extractions with a run at this commit, as the handler looks for one when the call names none. */
+  const atThisCommit = async () => {
+    const found: Array<{ name: string; record: StoredCards }> = [];
+    for (const c of await runsAt(projectRoot, manager, headNow ?? "")) {
+      const record = await readJson<StoredCards>(cardsPath(projectRoot, c.id!));
+      if (record) found.push({ name: c.name, record });
+    }
+    return found.sort((a, b) => b.record.createdAt.localeCompare(a.record.createdAt));
+  };
+
+  // The run of the changeset the call is about.
+  let own: StoredCards | null = null;
+  const waitingRun = waiting?.pending ? waiting : null;
+  if (args.changeset) {
+    const named = await manager.load(args.changeset);
+    if (named && named.status !== "staged") return null;
+    own = named ? await readJson<StoredCards>(cardsPath(projectRoot, named.id!)) : null;
+    if (!own && waiting?.pending && waiting.changesetName === (named?.name ?? args.changeset)) own = waiting;
+  } else if (rejectsOnly) {
+    // The active extraction, else the only one at this commit; the waiting cards when they are later.
+    const runs = activeRecord ? [] : await atThisCommit();
+    const extraction = activeRecord ?? (runs.length === 1 ? runs[0].record : null);
+    own = extraction && waitingRun && extraction.createdAt < waitingRun.createdAt ? waitingRun : (extraction ?? waitingRun);
+  } else if (decides) {
+    // Only a decide item stages into the active as-built record when the call names no changeset (#1907).
+    if (call.decideItems.length && active && activeRecord && active.id !== namedPlanId(args.plan, active) && sameSince(activeRecord)) own = activeRecord;
+    // Else it goes to the changeset named for its range, when a run at this commit made it.
+    else own = (await atThisCommit()).find((r) => r.name.startsWith("extract-") && sameSince(r.record))?.record ?? (waitingRun && sameSince(waitingRun) ? waitingRun : null);
+  }
+
+  const analyzerNow = async (run: ExtractRun) => {
+    const now = await readIndexFreshness(projectRoot, run.index.analyzer, codebaseRoot, deps.gitHead);
+    return now.indexed ? `${run.index.analyzer}@${now.meta.analyzer_version ?? "?"}` : undefined;
+  };
+  const load = async (name: string | undefined): Promise<PlannedFrom | { missing: string } | null> => {
+    const loaded = await loadRun<ChangeDetection, RangeScans>(projectRoot, name);
+    if ("missing" in loaded) return loaded;
+    const { run } = loaded;
+    // Read where git couldn't list uncommitted changes (a folder that isn't a git checkout): nothing says what changed since, so the code is read.
+    if (!run.dirty) return null;
+    const indexedWith = await analyzerNow(run);
+    if (indexedWith && indexedWith !== run.analyzer) return { missing: `it was read from an index of ${run.analyzer}, and the index is now of ${indexedWith}` };
+    // Cluster evidence is on the cards only when the run asked for it.
+    if (args.clusters && !run.clusters) return null;
+    const since = await changedSinceSaved(run, codebaseRoot, headNow, deps);
+    return "error" in since ? { missing: since.error } : { name: name!, run, ...since };
+  };
+
+  if (own) {
+    if (args.since !== undefined && !sameSince(own)) {
+      // Another name for the same range (origin/main for a main that was not behind it) is the same run; another range is read.
+      const asked = own.base ? await (deps.codeChanges ?? codeChangesSince)(codebaseRoot, args.since).catch(() => null) : null;
+      if (!asked || asked.base !== own.base) return null;
+    }
+    // It names no run when an earlier DR made it, when it read only part of its range at a newer commit, or when saving failed: the
+    // call reads the code, as it did before runs were saved.
+    if (!own.run) return null;
+    const from = await load(own.run);
+    if (from === null) return null;
+    if (!("missing" in from)) {
+      if (args.preview === true && !decides && !rejectsOnly && (from.run.head !== headNow || from.changed.size)) return null;
+      return { ...from, record: { file: own === waiting ? path.join(dir, PENDING_FILE) : cardsPath(projectRoot, own.changesetId), run: own.run } };
+    }
+    // A rejected relationship, or a cleared rejection, is about no card: it needs no run.
+    if (!decides && !call.rejectItems.some((i) => i.card !== undefined || i.files !== undefined)) return null;
+    throw new CLIError(`Nothing was staged or recorded: a decision is planned from the run it was made on, and the run of '${own.changesetName}' can't be used: ${from.missing}`, ErrorCategory.USER, [
+      `Call codebase_extract with ${runCallArgs({ changeset: own.changesetName, since: own.since, layers: own.layers })} to read the code again, then send the decision again`,
+    ]);
+  }
+  if (rejectsOnly) return null;
+  // No run of its own: the latest run of the same range at this commit, when nothing changed since.
+  const others = [activeRecord, waiting, await readJson<StoredCards>(path.join(dir, LAST_RUN_FILE)), await readJson<StoredCards>(path.join(dir, PREVIEW_FILE))]
+    .filter((c): c is StoredCards => !!c?.run && c.gitHead === headNow && sameSince(c))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  for (const other of others) {
+    const from = await load(other.run);
+    if (from && !("missing" in from) && !from.changed.size) return from;
+  }
+  return null;
+}
+
+/** A decision of the call that waits: its files changed since the run was read, so what it decided on may no longer be the code (#2670). */
+interface WaitingDecision {
+  /** Which list of the call it is in, and its place there. */
+  in: "decide" | "acceptLinks" | "acceptDeletes" | "reject";
+  index: number;
+  /** The cards (or links, or elements) of the item that wait; the item's others apply. */
+  cards: string[];
+  files: string[];
+}
+
+/** How many cards and files each waiting decision names in the answer; the rest are counted. */
+const WAITING_SHOWN = 10;
+
+/** The waiting decisions, one entry per item of the call. */
+function byItem(waiting: readonly WaitingDecision[]): WaitingDecision[] {
+  const items = new Map<string, WaitingDecision>();
+  for (const w of waiting) {
+    const key = `${w.in} ${w.index}`;
+    const had = items.get(key);
+    items.set(key, had ? { ...had, cards: [...new Set([...had.cards, ...w.cards])], files: [...new Set([...had.files, ...w.files])].sort() } : w);
+  }
+  return [...items.values()];
 }
 
 export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
@@ -4419,34 +4685,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         return jsonResult(detectStatusAnswer(job, cached), { compact: true });
       }
 
-      // A run builds a missing or stale index first, within its budget (#1347); other calls refuse as before.
-      const indexing = indexesFirst(args)
-        ? await indexFirst({ projectRoot, codebaseRoot }, deps, {
-            tool: "codebase_extract",
-            deadline: indexFirstDeadline(startedAt, deadline),
-            uncommittedEdits: true,
-            signal: context?.signal,
-          })
-        : null;
-      const {
-        analyzer,
-        freshness,
-        index: indexJudgement,
-        staleFiles,
-      } = await requireFreshIndex(projectRoot, codebaseRoot, deps, "codebase_extract", {
-        uncommittedEdits: true,
-        // An index stale in only some source files answers (#2603): what the graph says of those files is held out and named below.
-        perFile: true,
-        ...(indexing ? { assessment: indexing.assessment, indexedFirst: indexing.indexedFirst } : { whenRefused: whyNotIndexedFirst(args) }),
-        ...(!indexing && readsRecordOnly(args) ? { readsRecord: true } : {}),
-      });
-      const head = freshness.currentGitHead;
-
       const manager = new StagingAreaManager(model.rootPath, model);
-      const pageSize = args.pageSize ?? DEFAULT_PAGE_SIZE;
-      // The page size asked for is the page size: a page too large for the response budget is cut, and says how to read on.
-      const effectivePageSize = pageSize;
-      const baseModified = model.manifest.modified;
       // reject and decide items, inline or from a file (batch-file.ts: one JSON object holding the lists).
       let rejectItems: RejectItem[] = args.reject ?? [];
       let decideItems = args.decide ?? [];
@@ -4465,6 +4704,41 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       }
       // decide, acceptLinks or acceptDeletes with view is a run that answers with that view's page of the cards left (#1350, #1739).
       const acceptsInRun = !!(args.acceptLinks?.length || args.acceptDeletes?.length);
+      // A decision, an accepted suggestion or a preview is planned from what the run read (#2670): no index is needed and no code is read.
+      const saved = await savedRunFor({ args, decideItems, rejectItems, acceptsInRun, projectRoot, codebaseRoot, manager, deps });
+
+      // The uncommitted files before the index is judged: one edited (or committed) from here until the graph is read is marked in the saved
+      // run, so decisions on it wait (#2670).
+      const dirtyBefore = saved ? null : await uncommittedFileHashes(codebaseRoot, savedRunSees);
+
+      // A run builds a missing or stale index first, within its budget (#1347); other calls refuse as before.
+      const indexing = !saved && indexesFirst(args)
+        ? await indexFirst({ projectRoot, codebaseRoot }, deps, {
+            tool: "codebase_extract",
+            deadline: indexFirstDeadline(startedAt, deadline),
+            uncommittedEdits: true,
+            signal: context?.signal,
+          })
+        : null;
+      const {
+        analyzer,
+        freshness,
+        index: indexJudgement,
+        staleFiles,
+      } = saved ? readAsSaved(saved.run) : await requireFreshIndex(projectRoot, codebaseRoot, deps, "codebase_extract", {
+        uncommittedEdits: true,
+        // An index stale in only some source files answers (#2603): what the graph says of those files is held out and named below.
+        perFile: true,
+        ...(indexing ? { assessment: indexing.assessment, indexedFirst: indexing.indexedFirst } : { whenRefused: whyNotIndexedFirst(args) }),
+        ...(!indexing && readsRecordOnly(args) ? { readsRecord: true } : {}),
+      });
+      // Planning from a saved run is planning at the commit it was read at, whatever HEAD is now.
+      const head = saved ? saved.run.head : freshness.currentGitHead;
+
+      const pageSize = args.pageSize ?? DEFAULT_PAGE_SIZE;
+      // The page size asked for is the page size: a page too large for the response budget is cut, and says how to read on.
+      const effectivePageSize = pageSize;
+      const baseModified = model.manifest.modified;
       // A view that had to index first re-runs too (#1867, #1879): its cards are of this commit's run, not an older one.
       const viewAfterRun = (decideItems.length > 0 || acceptsInRun || indexing?.indexedFirst != null) && args.view !== undefined && args.list === undefined;
       // A view or a list reads the last run's record, as a later page does: nothing is extracted or staged.
@@ -4485,8 +4759,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       // preview with page, view or list reads the last preview's record.
       const previewRead = preview && paging;
       // acceptTier1 is a run: it stages Tier 1's accept band, so it needs Tier 1 and a run to stage in.
-      let acceptTier1 = args.acceptTier1 === true;
-if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false)) {
+      const acceptTier1 = args.acceptTier1 === true;
+      if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false)) {
         throw new CLIError("acceptTier1 stages Tier 1's accept band in a run; it can't be combined with page, reject, clearRejected, preview or tier1: false", ErrorCategory.USER, [
           "Call codebase_extract with acceptTier1: true and the run's own arguments (changeset, or since and layers)",
         ]);
@@ -4710,7 +4984,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
       }
       // The scope: every file, or the files changed since a ref (a run, or a default name to find).
       let changes: CodeChangesResult | null = null;
-      if (since && (!(paging || decisionsOnly) || (!changeset && !stored))) changes = await (deps.codeChanges ?? codeChangesSince)(codebaseRoot, since);
+      if (since && (!(paging || decisionsOnly) || (!changeset && !stored))) changes = saved ? changesOf(saved.run) : await (deps.codeChanges ?? codeChangesSince)(codebaseRoot, since);
 
       if (!changeset && !args.changeset && !stored?.pending) {
         // A whole-codebase run and a `since` run at the same commit are different changesets. A
@@ -4750,8 +5024,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
       // A preview refuses too, so it says so before anything is converted. An empty changeset that says as-built, or one a run made, is the as-built side.
       if (changeset && !stored && !(await isAsBuiltRecord(projectRoot, changeset))) throw planAsBuiltRefusal(changeset, since);
 
-      const backend = paging || decisionsOnly ? null : await deps.getAnalyzer(analyzer);
-      if (!paging && !decisionsOnly) {
+      const backend = paging || decisionsOnly || saved ? null : await deps.getAnalyzer(analyzer);
+      if (!paging && !decisionsOnly && !saved) {
         if (!backend) throw analyzerNotFoundError(analyzer);
         if (!backend.extract) {
           throw new CLIError(`The ${analyzer} analyzer can't extract (it has no Tier-0 rules)`, ErrorCategory.USER);
@@ -4793,6 +5067,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
       // The project's write lock (shared.ts), taken before the check that the model didn't move and
       // held through staging and activation, so no other tool's write lands in between.
       let releaseWriteLock: (() => void) | undefined;
+      let planSpan: ReturnType<typeof startSpan> = null;
       try {
         // Decisions, read under the lock: drop inferred ones whose changeset is gone, then what
         // this call clears, then what it rejects. A preview changes nothing, a stale pending file included.
@@ -4801,6 +5076,15 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           if (again?.pending && again.gitHead !== head) {
             await keepPendingAsRecord(projectRoot, manager, again);
             await rm(path.join(extractDir(projectRoot), PENDING_FILE), { force: true });
+          }
+        }
+        if (saved?.record && !preview) {
+          const now = await readJson<StoredCards>(saved.record.file);
+          // Another decision on the same run writes the record again and names the same run: nothing was read, so this one still stands.
+          if (now?.run !== saved.record.run) {
+            throw new CLIError("Nothing was staged or recorded: while this call waited, another codebase_extract call read the code again or moved these cards into their changeset", ErrorCategory.USER, [
+              "Send the decision again: it is planned from the run as it is now. Read its cards first if that call read the code",
+            ]);
           }
         }
         const decisions = await readDecisions(projectRoot);
@@ -4829,6 +5113,59 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         if (!paging && !preview && (await pruneOrphanedRelationshipDecisions(decisions, await loadModel(args.rootPath), () => manager.list(), landedIds))) {
           pruned = true;
         }
+        /** Whether a file's content is no longer what the saved run this call plans from read (#2670). */
+        const hasChanged = (file: string | null | undefined): boolean => !!file && !!saved?.changed.has(normFile(file));
+        const waitingDecisions: WaitingDecision[] = [];
+        const rejectWaits = (c: { file: string | null }) => hasChanged(c.file);
+        /** Notes the cards files items left waiting, and answers with the items that had no other card. */
+        const filesWait = (inFiles: ReturnType<typeof filesReject>): RejectProblem[] =>
+          [...inFiles.waiting].flatMap(([index, cards]) => {
+            const files = [...new Set(cards.map((c) => normFile(c.file)!))].sort();
+            waitingDecisions.push({ in: "reject", index, cards: cards.map((c) => `${c.file}#${c.symbol}`), files });
+            if (inFiles.refs.some((r) => r.index === index)) return [];
+            return [{ index, item: `files: ${rejectItems[index]?.files}`, status: "waiting" as const, message: `${cards.length} card(s) in ${files.length} file(s) that changed since their run was read: nothing recorded for them` }];
+          });
+        /** The `waiting` block of an answer: the call's decisions on code that changed since the run, and the calls that read it. */
+        const waitingSection = (): Record<string, unknown> => {
+          if (!saved || !waitingDecisions.length) return {};
+          const files = [...new Set(waitingDecisions.flatMap((w) => w.files))].sort();
+          const again = `codebase_extract with ${runCallArgs({ changeset: changeset?.name ?? stored?.changesetName ?? name, since, layers: recordLayers })}`;
+          return {
+            waiting: {
+              cards: new Set(waitingDecisions.flatMap((w) => w.cards)).size,
+              // One entry per item of the call, its cards and files shortened with a count.
+              decisions: byItem(waitingDecisions).map(({ in: list, index, cards, files: of }) => ({
+                in: list,
+                index,
+                cards: cards.slice(0, WAITING_SHOWN),
+                ...(cards.length > WAITING_SHOWN ? { cardsNotListed: cards.length - WAITING_SHOWN } : {}),
+                files: of.slice(0, WAITING_SHOWN),
+                ...(of.length > WAITING_SHOWN ? { filesNotListed: of.length - WAITING_SHOWN } : {}),
+              })),
+              note:
+                `${files.length} file(s) changed since the run this call plans from was read (at ${head.slice(0, 7)}), so nothing was decided for the cards in them: what you read may no longer be the code. ` +
+                "Every other decision of the call was handled as sent.",
+              next: `${files.some((f) => saved.uncommitted.has(f)) ? `${refreshIndexCall(args.rootPath)}, then ` : ""}${again} to read the changed files, read their cards, then send those decisions again.`,
+            },
+          };
+        };
+        /** Which run a call was planned from, when it read no code itself. */
+        const savedRunScope = () =>
+          saved
+            ? {
+                savedRun: {
+                  commit: head.slice(0, 7),
+                  changedSince: saved.changed.size,
+                  note:
+                    "Planned from what that run read: no code was read again. The model, the plan, the rules and the recorded rejections are as they are now." +
+                    (saved.changed.size ? " changedSince counts the files whose code is no longer what it read: codebase_extract without decisions reads them." : ""),
+                },
+              }
+            : {};
+        const unjudgedSection = (p: Pick<ElementPlan, "unjudged">, limit: number | undefined) =>
+          p.unjudged.length
+            ? { unjudged: { ...capped(p.unjudged, limit, "unjudged"), note: "Elements not judged: the run this call was planned from did not read their files, so whether their code is still there is not known. Neither missing nor drift: codebase_extract without decisions reads them, or read the file." } }
+            : {};
         const recordedNow: Array<{ symbol: string; file: string | null; how: NotElementDecision["how"] }> = [];
         const recordedRelationshipsNow: Array<RelationshipRef & { how: NotRelationshipDecision["how"] }> = [];
         let cleared = 0;
@@ -4979,6 +5316,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const inFiles = filesReject([...(stored?.cards ?? []), ...stagedInFiles], filesNow, changesetLabel, (c) =>
             stagedElementCards.has(c.cardId)
               ? "staged"
+              : rejectWaits(c)
+              ? "waiting"
               : c.planned
                 ? "planned"
                 : modelled?.has(decisionKey(normFile(c.file), c.symbol))
@@ -4989,6 +5328,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           elementCodeResolver
           );
           for (const [index, counts] of inFiles.skipped) skippedPerItem.set(index, counts);
+          const filesWaiting = filesWait(inFiles);
           // A card a decide item of this call names is decide's: the reject item says so and records nothing.
           const decideKeys = new Set<string>();
           for (const d of decideItems) {
@@ -5002,6 +5342,16 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ? cardsToReject(stored, changesetRejectables(extractionChangeset, graph), changesetLabel, cardRefs)
             : { found: [], problems: [] };
           const decidedHere: RejectProblem[] = [];
+          // A card (or an element's code) that changed since the run was read waits (#2670); the call's other rejects apply.
+          const waitingHere: RejectProblem[] = [];
+          fromCards.found = fromCards.found.filter((f) => {
+            if (!hasChanged(f.file)) return true;
+            waitingDecisions.push({ in: "reject", index: f.index, cards: [`${f.file}#${f.symbol}`], files: [normFile(f.file)!] });
+            if (!waitingHere.some((p) => p.index === f.index)) {
+              waitingHere.push({ index: f.index, item: `card: ${f.symbol}`, status: "waiting", message: `${f.file} changed since the run the card is from was read: nothing recorded for it` });
+            }
+            return false;
+          });
           if (decideKeys.size) {
             const decidedItems = new Set(rejects.cards.filter((c) => decideKeys.has(c.card)).map((c) => c.index));
             fromCards.found = fromCards.found.filter((f) => {
@@ -5019,9 +5369,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           }
           // An item that names nothing is reported and the rest are recorded (#1213); a call in
           // which no item applies is refused, as a mistyped single reject was before.
-          rejectProblems.push(...rejects.problems, ...fromRelationships.problems, ...inFiles.problems, ...fromCards.problems, ...decidedHere);
+          rejectProblems.push(...rejects.problems, ...fromRelationships.problems, ...inFiles.problems, ...fromCards.problems, ...decidedHere, ...waitingHere, ...filesWaiting);
           rejectProblems.sort((a, b) => a.index - b.index);
-          if (rejectProblems.length && !fromRelationships.found.length && !fromCards.found.length && !deferredFiles.length && !decidedHere.length) {
+          if (rejectProblems.length && !fromRelationships.found.length && !fromCards.found.length && !deferredFiles.length && !decidedHere.length && !waitingHere.length && !filesWaiting.length) {
             throw new CLIError(
               `Can't reject: ${rejectProblems.map((p) => `${p.item} (${p.message})`).join("; ")}. Nothing was recorded`,
               ErrorCategory.USER,
@@ -5244,7 +5594,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const rejectSection = () => {
           const results = rejectItems.map((_, index) => rejectItemResult(index));
           const recordedLocally = !preview && results.some((r) => r.status === "recorded" || r.recordedLocally);
-          const skippedModelled = results.reduce((n, r) => n + (r.modelled ?? 0) + (r.planned ?? 0) + (r.decided ?? 0) + (r.staged ?? 0) + (r.untouched ?? 0), 0);
+          const skippedModelled = results.reduce((n, r) => n + (r.modelled ?? 0) + (r.planned ?? 0) + (r.decided ?? 0) + (r.staged ?? 0) + (r.untouched ?? 0) + (r.waiting ?? 0), 0);
           return {
             ...(rejectItems.length
               ? {
@@ -5255,7 +5605,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                       ? {
                           leftOut:
                             `${skippedModelled} card(s) in the files named were left out, counted per item: modelled (an element names the symbol now), ` +
-                            "planned (an element of the plan names it: stage it as the plan's type), decided (this call's decide items decided it), staged (an element this extraction already staged for it: reject its id or its card to unstage it) or untouched (a symbol a since run's range did not touch: " +
+                            "planned (an element of the plan names it: stage it as the plan's type), waiting (its file changed since the run was read), decided (this call's decide items decided it), staged (an element this extraction already staged for it: reject its id or its card to unstage it) or untouched (a symbol a since run's range did not touch: " +
                             "files covers the cards the range changed; add untouched: true to the item to record those too).",
                         }
                       : {}),
@@ -5326,6 +5676,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ...notRelationshipsResult(onDisk, 0, preview ? [] : recordedRelationshipsNow, preview ? 0 : clearedRelationships, MAX_LISTED, args.verbose),
               ...(preview && (cleared || clearedRelationships) ? { wouldClear: { elements: cleared, relationships: clearedRelationships } } : {}),
               ...rejectSection(),
+              ...waitingSection(),
               message: preview
                 ? `Preview: nothing was recorded, cleared, kept or unstaged. ${applied} of ${rejectItems.length} reject item(s) would apply` +
                   `${cleared || clearedRelationships ? `, and ${cleared + clearedRelationships} decision(s) would be cleared` : ""}.`
@@ -5335,7 +5686,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                       ...(unstagedRels.length ? [`${unstagedRels.length} relationship(s)`] : []),
                     ].join(" and ")} it had staged; nothing was extracted.`
                   : rejectProblems.length
-                    ? `Recorded ${applied} of ${rejectItems.length} reject item(s); ${problemAt.size} named nothing (reject.attention). Nothing was extracted or staged.`
+                    ? `Recorded ${applied} of ${rejectItems.length} reject item(s); ${problemAt.size} ${waitingDecisions.length ? "waited or named nothing" : "named nothing"} (reject.attention). Nothing was extracted or staged.`
                     : "Recorded; nothing was extracted or staged.",
               next: preview
                 ? ["To record them, call codebase_extract with the same arguments and no preview."]
@@ -5689,12 +6040,18 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // said which files they are.
         let rangeChanges: CodeChangesResult | null = null;
         let inCodeScope: ((file: string) => boolean) | null = null;
+        /** Git's account of the range as it was read, before it is cut to code: what a saved run keeps. */
+        const changesRead = changes;
         if (changes) {
           const drDirs = [path.join(projectRoot, "documentation-robotics"), path.join(projectRoot, ".dr")]
             .map((d) => path.relative(codebaseRoot, d).split(path.sep).join("/"))
             .filter((d) => d && !d.startsWith(".."));
           rangeChanges = scopeChanges(changes, (f) => !inDirs(f, drDirs));
-          inCodeScope = (f) => ((SOURCE_EXT.test(f) || INFRA_FILE.test(f)) && !VENDOR_EXCLUDE.test(f)) || referenced.has(f);
+          const readBySaved = saved?.run.readFiles ? new Set(saved.run.readFiles) : null;
+          const ofRange = changes.changed;
+          // From a saved run, the changed files in scope are the ones it read: an element added since names no file into it.
+          inCodeScope = (f) =>
+            readBySaved && ofRange.has(f) ? readBySaved.has(f) : ((SOURCE_EXT.test(f) || INFRA_FILE.test(f)) && !VENDOR_EXCLUDE.test(f)) || referenced.has(f);
           changes = scopeChanges(rangeChanges, inCodeScope);
         }
         // A narrower re-run (files, forAdded): inside the run's range, never beyond it.
@@ -5720,10 +6077,10 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           );
         }
         // An incremental since re-run (#2565): an earlier run of this range, read at an ancestor of HEAD, stands in for the files
-        // the commits since left alone; only the others are read again, and the earlier run's cards are carried for the rest.
+        // the commits since left alone: only the others are read again, and the whole range is planned again (#2670).
         // A run that decides, rejects, accepts, narrows itself, previews, asks for clusters or Tier 1's band reads the whole range, as before.
-        // Everything that shapes a card besides its file's code: the project's rules, Tier 1, DR's own version (its card builder,
-        // Tier 0 rules and mappings) and the .cbmignore that decides which files the graph has.
+        // What shapes the symbols read besides their files' code: DR's own version (its card builder, Tier 0 rules and mappings) and
+        // the .cbmignore that decides which files the graph has. The project's rules and Tier 1 are planning's, read fresh.
         const cbmignoreText = (() => {
           try {
             return readFileSync(path.join(codebaseRoot, ".cbmignore"), "utf-8");
@@ -5732,7 +6089,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           }
         })();
         const basisReadWith = createHash("sha1")
-          .update(JSON.stringify({ rules: fileRules, tier1: tier1Session?.state ?? "off", tier1Arg: args.tier1 ?? null, dr: await getCliVersion(), cbmignore: cbmignoreText }))
+          .update(JSON.stringify({ dr: await getCliVersion(), cbmignore: cbmignoreText }))
           .digest("hex")
           .slice(0, 16);
         const basisAnalyzer = `${analyzer}@${freshness.meta?.analyzer_version ?? "?"}`;
@@ -5744,11 +6101,12 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           );
         let routesNow: { reach: string[] } | { error: string } | null = null;
         let incrementalPlan: IncrementalPlan | null = null;
-        let incrementalRecord: StoredCards | null = null;
+        /** What an incremental re-run takes from the earlier run: the files it doesn't read again, and their symbols. */
+        let carriedNodes: { files: Set<string>; nodes: GraphNode[] } | null = null;
         let wholeRead: WholeRead | null = null;
         const mayRunIncrementally =
-          !!since && !!changes && !narrowing && !preview && !decideItems.length && !rejectItems.length && args.clearRejected === undefined &&
-          !acceptsInRun && !acceptTier1 && !args.clusters && !extension;
+          !saved && !!since && !!changes && !narrowing && !preview && !decideItems.length && !rejectItems.length && args.clearRejected === undefined &&
+          !acceptsInRun && !acceptTier1 && !args.clusters;
         if (mayRunIncrementally) {
           const candidates: StoredCards[] = [];
           if (holdsRun) candidates.push(stored!);
@@ -5776,20 +6134,26 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             changedBetween: (from, to) => (deps.filesChanged ?? filesChangedBetween)(codebaseRoot, from, to),
             isAncestor: (a, b) => (deps.isAncestor ?? isAncestorCommit)(codebaseRoot, a, b),
           });
-          if (found && "files" in found && tier1Session?.state === "ready") {
-            wholeRead = { prior: found.prior, reason: "Tier 1 is on, and its hints for the files the commits left alone may have changed since the earlier run" };
-          }
-          if (found && "files" in found && !wholeRead) {
-            incrementalPlan = found;
-            incrementalRecord = found.prior as StoredCards;
-            narrowing = { files: new Set(found.files), by: ["incremental"] };
+          if (found && "files" in found) {
+            // The files the commits left alone are taken from what the earlier run read, and the whole range is planned again.
+            const earlier = await loadRun<ChangeDetection, RangeScans>(projectRoot, (found.prior as StoredCards).run, basisAnalyzer);
+            if ("run" in earlier && earlier.run.readWith === basisReadWith && earlier.run.graph.nodes) {
+              // A file the earlier run's index was behind on was not read as it was, whatever the commits since did.
+              const again = new Set([...found.files, ...earlier.run.index.staleFiles, ...earlier.run.editedDuringRead]);
+              const read = new Set(earlier.run.readFiles ?? []);
+              const files = new Set([...changes!.changed].filter((f) => read.has(f) && !again.has(f)));
+              carriedNodes = { files, nodes: earlier.run.graph.nodes.filter((n) => files.has(n.file_path)) };
+              incrementalPlan = found;
+            } else {
+              wholeRead = { prior: found.prior, reason: "missing" in earlier ? `the earlier run can't be used: ${earlier.missing}` : earlier.run.readWith !== basisReadWith ? "the codebase's .cbmignore changed since the earlier run read the code" : "the earlier run's symbols were not saved" };
+            }
           } else if (found && !("files" in found)) {
             wholeRead = found;
           }
         }
         let exactFiles: Set<string> | null = null;
-        if (narrowing?.files.size || incrementalPlan) {
-          const wanted = [...narrowing!.files];
+        if (narrowing?.files.size) {
+          const wanted = [...narrowing.files];
           if (changes) changes = scopeChanges(changes, (f) => fileMatches(f, wanted));
           else {
             const patterns = wanted.filter((f) => /[*?[\]{}]/.test(f) || f.endsWith("/"));
@@ -5806,7 +6170,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         ranStages.push(`reading the changes (${Math.round((Date.now() - startedAt) / 1000)} s in)`);
         // detect_changes gets at most half of what is left of the budget; a range too large for it is read from its changed lines.
         const resumeCall = `codebase_extract with ${JSON.stringify(Object.fromEntries(Object.entries(rawArgs).filter(([, v]) => v !== undefined && v !== false)))}`;
-        const detected = changes
+        const detected = saved
+          ? saved.run.detection
+          : changes
           ? await detectChangedSymbols(backend!, projectRoot, codebaseRoot, since!, changes, edited, Math.max(0, Math.floor((deadline - Date.now()) / 2)), {
               head,
               indexVersion: `${freshness.meta?.timestamp ?? ""}@${freshness.meta?.analyzer_version ?? ""}`,
@@ -5846,17 +6212,37 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         if (Date.now() > deadline) {
           throw budgetError({ seconds: Math.round((deadline - startedAt) / 1000), gotThrough: `before reading the symbols (${ranStages.join("; ")})`, scope: scopeText(), changeset: changeset?.name ?? args.changeset, rerun: holdsRun, since, layers, runLayers: recordLayers, used: { forAdded: args.forAdded === true, files: !!args.files?.length }, ...detectKeptOf(detection) });
         }
+        const saves = !saved && !narrowing;
+        /** The files this run searches the graph for; an incremental one takes the others' symbols from the earlier run. */
+        const searched = changes ? new Set([...changes.changed].filter((f) => !carriedNodes?.files.has(f))) : exactFiles;
         let extraction: ExtractionGraph;
         try {
-          extraction = await backend!.extract!(projectRoot, {
-            codebaseRoot,
-            ...(changes ? { files: changes.changed } : exactFiles ? { files: exactFiles } : {}),
-            checkFiles: [...checkFiles],
-            deadline,
-            // A preview counts what would be staged; cluster evidence is never staged, so it isn't asked for.
-            ...(args.clusters && !preview ? { clusters: true } : {}),
-            ...(crossRepo ? { crossModel: true } : {}),
-          });
+          if (saved) extraction = narrowing?.files.size ? graphOfFiles(saved.run.graph, [...narrowing.files]) : saved.run.graph;
+          else {
+            extraction = await startActiveSpan(
+              "codebase_extract.read",
+              async (span) => {
+                const read = await backend!.extract!(projectRoot, {
+                  codebaseRoot,
+                  ...(searched ? { files: searched } : {}),
+                  ...(carriedNodes ? { carried: carriedNodes } : {}),
+                  checkFiles: [...checkFiles],
+                  deadline,
+                  // A preview counts what would be staged; cluster evidence is never staged, so it isn't asked for.
+                  ...(args.clusters && !preview ? { clusters: true } : {}),
+                  ...(crossRepo ? { crossModel: true } : {}),
+                });
+                setSpanAttribute(span, "extract.symbols", read.symbols.length);
+                return read;
+              },
+              {
+                "extract.read": incrementalPlan ? "merged" : narrowing ? "narrowed" : "whole",
+                ...(wholeRead ? { "extract.read.reason": wholeRead.reason } : {}),
+                "extract.files": searched?.size ?? -1,
+                "extract.files.carried": carriedNodes?.files.size ?? 0,
+              }
+            );
+          }
         } catch (error) {
           if (error instanceof ExtractionTimeoutError) {
             throw budgetError({
@@ -5880,12 +6266,35 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const recordFiles = new Set(extraction.decisions.map((r) => r.file));
           const keep = inCodeScope;
           if ([...rangeChanges.changed].some((f) => recordFiles.has(f) && !keep(f))) {
-            // A narrower or incremental pass stays inside the files it read (#2565), and keeps what detect_changes said of them.
-            const wanted = narrowing?.files.size || incrementalPlan ? [...narrowing!.files] : null;
+            // A narrower pass stays inside the files it read (#2565), and keeps what detect_changes said of them.
+            const wanted = narrowing?.files.size ? [...narrowing.files] : null;
             const scoped = scopeChanges(rangeChanges, (f) => (keep(f) || recordFiles.has(f)) && (!wanted || fileMatches(f, wanted)));
             changes = changes?.seeds ? { ...scoped, seeds: changes.seeds, lineRuleFiles: changes.lineRuleFiles } : scoped;
           }
         }
+
+        // What this run read, to be saved for the decisions on it (#2670). A pass over some of the range's files saves none: it is
+        // no run of the range. The graph is taken now, before planning marks it.
+        const savedGraph = saves ? packGraph(extraction) : null;
+        const reader = new FileReader(codebaseRoot, (file) => readFileSync(file, "utf-8"));
+        const baseFiles: Record<string, { text?: string | null }> = {};
+        if (saves) {
+          if (changes) reader.hold(changes.changed);
+          else for (const f of new Set([...checkFiles, ...referenced, ...extraction.symbols.flatMap((s) => (s.card.label === "Route" && s.card.file_path ? [s.card.file_path] : []))])) reader.text(f);
+          if (changes?.fileAtBase) {
+            const ask = changes.fileAtBase;
+            changes = {
+              ...changes,
+              fileAtBase: (file) => {
+                const text = ask(file);
+                baseFiles[file] = text === undefined ? {} : { text };
+                return text;
+              },
+            };
+          }
+        }
+        const dirtyNow = saves ? await uncommittedFileHashes(codebaseRoot, (f) => savedRunSees(f) || f in reader.files) : null;
+        const editedDuringRead = saves ? editedWhileRead(dirtyBefore, dirtyNow, head, (deps.gitHead ?? currentGitHead)(codebaseRoot), (from, to) => (deps.filesChanged ?? filesChangedBetween)(codebaseRoot, from, to)) : null;
 
         const descriptionsFile = path.join(extractDir(projectRoot), DESCRIPTIONS_FILE);
         const extractedDescriptions = (await readJson<Record<string, string>>(descriptionsFile)) ?? {};
@@ -5911,6 +6320,18 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           new Set(fileRules.map((r) => r.rule.name)),
           runCards
         );
+        // A decision on a card whose file changed since the run was read waits (#2670); the call's other decisions apply.
+        for (const [cardId, d] of [...decided.byCard]) {
+          if (!hasChanged(d.card.file)) continue;
+          decided.byCard.delete(cardId);
+          waitingDecisions.push({ in: "decide", index: d.index, cards: [`${d.card.file}#${d.card.symbol}`], files: [normFile(d.card.file)!] });
+          decided.problems.push({
+            index: d.index,
+            status: "waiting",
+            as: d.decision.kind === "type" ? `${d.decision.layer}.${d.decision.type}` : d.decision.kind,
+            reason: `${d.card.symbol} waits: ${d.card.file} changed since the run it is a card of was read`,
+          });
+        }
         const rules: CompiledRule[] = [...decided.rules.map((r) => r.compiled), ...fileRules];
         // A member's owner for ownerType: the element the model (or this changeset) has for its class.
         const ownerTypeOf = ownerTypeResolver(before, extraction.project);
@@ -5921,6 +6342,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         let ruleOverrode = new Map<string, { decided: number; rejected: number; types?: Record<string, number> }>();
         let ruleShadowed = new Map<string, { by: string; count: number }>();
         let ruleOverrodeNone = new Map<string, { by: string; cards: string[] }>();
+        let ruleWaiting = new Map<string, ExtractedSymbol[]>();
         /** The cards each project rule decided in this plan (a rule's name to card ids). */
         let ruleCovered = new Map<string, Set<string>>();
         const planFrom = (graph: ExtractionGraph) => {
@@ -5930,7 +6352,9 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             callRules: new Set(decided.rules.map((r) => r.compiled.rule.name)),
             ownerTypeOf,
             ...(rangeChanged ? { changed: (s) => symbolChangedInRange(s, rangeChanged.hunks, rangeChanged) } : {}),
+            ...(saved?.changed.size ? { waits: (s) => hasChanged(s.card.file_path) } : {}),
           });
+          ruleWaiting = applied.waiting;
           ruleUntouched = applied.untouched;
           ruleOverrode = applied.overrode;
           ruleShadowed = applied.shadowed;
@@ -5965,14 +6389,16 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             changes,
             extractedDescriptions,
             notElements: notElementKeys,
-            fileExists: (file) => existsSync(path.join(codebaseRoot, file)),
-            fileText: (file) => {
-              try {
-                return readFileSync(path.join(codebaseRoot, file), "utf-8");
-              } catch {
-                return null;
-              }
-            },
+            ...(saved
+              ? {
+                  fileExists: (file) => (saved.run.files[file]?.text ?? null) !== null,
+                  fileText: (file) => saved.run.files[file]?.text ?? null,
+                  holdsFile: filesHeldBy(saved.run),
+                }
+              : {
+                  fileExists: (file) => existsSync(path.join(codebaseRoot, file)),
+                  fileText: (file) => reader.text(file),
+                }),
           });
           if (!staleHeld.size) return planned;
           const held = holdStaleInPlan(planned, staleHeld);
@@ -6005,6 +6431,11 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           return section ? { staleIndex: section } : {};
         };
         const planStartedAt = Date.now();
+        planSpan = startSpan("codebase_extract.plan", {
+          "extract.from": saved ? "saved-run" : "read",
+          "extract.decisions": decideItems.length + (args.acceptLinks?.length ?? 0) + (args.acceptDeletes?.length ?? 0) + rejectItems.length,
+          "extract.files.changed_since": saved?.changed.size ?? 0,
+        });
         let plan = planFrom(extraction);
         const planningMs = Date.now() - planStartedAt;
 
@@ -6126,13 +6557,14 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ...[...decided.byCard.values()].map((d) => d.rule),
             ]);
             const inFiles = filesReject(undecided, deferredFiles, changeset?.name ?? name, (c) =>
-              decided.byCard.has(c.cardId) || (c.rule && callRules.has(c.rule)) ? "decided" : c.planned ? "planned" : null,
+              decided.byCard.has(c.cardId) || (c.rule && callRules.has(c.rule)) ? "decided" : rejectWaits(c) ? "waiting" : c.planned ? "planned" : null,
               (entry) => [...decided.byCard.values()].some((d) => d.card.cardId === entry || namesCode(d.card, entry)),
               (c) => !!rangeChanged && !c.changedInRange,
               elementCodeResolver
             );
             for (const p of inFiles.problems) problemAt.set(p.index, { ...p, message: `${p.message} once this call's decide items applied` });
             for (const [index, counts] of inFiles.skipped) skippedPerItem.set(index, counts);
+            for (const p of filesWait(inFiles)) problemAt.set(p.index, p);
             const byId = new Map(undecided.map((c) => [c.cardId, c] as const));
             deferredTaken = inFiles.refs.map((r) => ({ card: byId.get(r.card)!, reason: r.reason, index: r.index }));
             for (const r of inFiles.refs) rejectedPerItem.set(r.index, (rejectedPerItem.get(r.index) ?? 0) + 1);
@@ -6150,24 +6582,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             plan.tally.recorded += taken.size;
           }
         }
-        // An incremental re-run (#2565) carries the earlier run's cards of the files it didn't read again: their code is as it was
-        // read then. Cards decided since (an element names the symbol, or a recorded decision) are not carried.
-        let carriedForward = 0;
-        if (incrementalPlan && incrementalRecord) {
-          const reread = new Set(incrementalPlan.files);
-          const fresh = new Set(undecided.map((c) => c.cardId));
-          const decidedNowKeys = new Set([...liveKeys, ...notElementKeys, ...Object.keys(decisions.notElements), ...adds.map((a) => decisionKey(a.symbol.card.file_path, sourceSymbolOf(a.symbol)))]);
-          const carried = incrementalRecord.cards
-            .filter((c) => !!c.file && !reread.has(c.file) && !fresh.has(c.cardId) && !decidedNowKeys.has(decisionKey(c.file, c.symbol)))
-            // Which plan element names a card is the plan's now, not the earlier run's.
-            .map(({ planned: _wasPlanned, ...c }) => {
-              const planned = plannedAt.get(decisionKey(normFile(c.file), c.symbol));
-              return planned ? { ...c, planned } : c;
-            });
-          carriedForward = carried.length;
-          // In the order a whole read gives (Tier 1 is never on for an incremental run, so there are no hints to keep first).
-          undecided = sortUndecided([...undecided, ...carried]);
-        }
+        // The cards of the files an incremental re-run (#2565) took from the earlier run: planned again here, from the graph as it is now.
+        const carriedForward = carriedNodes ? undecided.filter((c) => !!c.file && carriedNodes!.files.has(c.file)).length : 0;
         // A since run's pile is what the range changed. Symbols it did not touch in the same files
         // are counted and kept in the record (view: {changed: false} lists them), not listed.
         const rangeOnly = !!rangeChanged;
@@ -6175,19 +6591,19 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const untouchedCards = undecided.length - shown.length;
         // A narrower re-run (files, forAdded, fewer layers) read part of the run's range: the run's cards it did
         // not read, and nobody has decided, stay in the pile; the pile is not cut to what this pass saw.
-        const narrowedRun = (holdsRun && (!!narrowing || !sameLayers(recordLayers ?? null, layers ?? null))) || !!incrementalPlan;
-        // The record a narrower pass carries from: the run it narrows, or for an incremental re-run the earlier run it read at another commit (#2565).
-        const carrySource = incrementalRecord ?? storedBefore;
+        const narrowedRun = holdsRun && (!!narrowing || !sameLayers(recordLayers ?? null, layers ?? null));
+        // The record a narrower pass carries from: the run it narrows.
+        const carrySource = storedBefore;
         // The one account of the range's files (#2632): each changed or deleted file once, read or not and why. The scope of the answer,
         // its message and the rangeFiles list all come from it.
+        const cbmignoredFiles = new Set<string>();
         const accountOfRange = (): RangeFile[] | null => {
           if (!changes || !rangeChanges) return null;
           // A pass inside a run's range (#2565) speaks only for the files it read: the run it stands on speaks for the others, with the cards still
-          // open. A run of another commit speaks for none, unless it is the one an incremental re-run found still good for them.
-          const earlierRun = narrowedRun && (incrementalPlan || carrySource?.gitHead === head) ? carrySource : null;
+          // open. A run of another commit speaks for none.
+          const earlierRun = narrowedRun && carrySource?.gitHead === head ? carrySource : null;
           const openNow = new Map(shown.map((c) => [c.cardId, c] as const));
-          // An incremental re-run's cards hold the carried ones already.
-          for (const c of incrementalPlan || !earlierRun ? [] : earlierRun.cards) {
+          for (const c of earlierRun?.cards ?? []) {
             if (openNow.has(c.cardId) || (narrowing && changes.changed.has(c.file ?? "")) || (rangeOnly && !c.changedInRange)) continue;
             const key = decisionKey(c.file, c.symbol);
             if (!liveKeys.has(key) && !notElementKeys.has(key) && !decisions.notElements[key]) openNow.set(c.cardId, c);
@@ -6210,7 +6626,12 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             isCode: inCodeScope ?? (() => false),
             isVendored: (f) => VENDOR_EXCLUDE.test(f),
             stale: new Set([...staleHeld, ...edited]),
-            cbmignored: (files) => cbmIgnored(codebaseRoot, files),
+            cbmignored: (files) => {
+              if (saved) return new Set(files.filter((f) => saved.run.cbmignored.includes(f)));
+              const ignored = cbmIgnored(codebaseRoot, files);
+              for (const f of ignored) cbmignoredFiles.add(f);
+              return ignored;
+            },
             earlier: earlierRun?.lists?.rangeFiles as RangeFile[] | undefined,
           });
         };
@@ -6311,6 +6732,26 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // The links are suggestions with their evidence (#1492): the agent accepts them, in bulk if it
         // likes, as its own decision, and only those are staged.
         const acceptance = acceptedLinks(args.acceptLinks ?? [], suggestedAll);
+        // A link whose code changed since the run was read, at either end, waits (#2670): it stays a suggestion.
+        const codeOf = (id: string) => [
+          ...(before.getElement(id)?.sourceReference?.locations ?? []).map((l) => l.file),
+          ...adds.filter((a) => a.id === id).map((a) => a.symbol.card.file_path),
+        ];
+        const changedFilesOf = (files: Array<string | null | undefined>) => [...new Set(files.filter(hasChanged).map((f) => normFile(f!)))].sort();
+        const linkWaitsOn = new Map(
+          (saved?.changed.size ? acceptance.accepted : []).flatMap((r) => {
+            const files = changedFilesOf([...linkFiles(r), ...codeOf(r.source), ...codeOf(r.target)]);
+            return files.length ? [[linkKey(r), files] as const] : [];
+          })
+        );
+        if (linkWaitsOn.size) {
+          const waitingLinks = acceptance.accepted.filter((r) => linkWaitsOn.has(linkKey(r)));
+          acceptance.accepted = acceptance.accepted.filter((r) => !linkWaitsOn.has(linkKey(r)));
+          (args.acceptLinks ?? []).forEach((item, index) => {
+            const cards = acceptedLinks([item], waitingLinks).accepted.map(linkKey);
+            if (cards.length) waitingDecisions.push({ in: "acceptLinks", index, cards, files: [...new Set(cards.flatMap((k) => linkWaitsOn.get(k)!))].sort() });
+          });
+        }
         // A link that would be a second parent the catalog allows no second of (one-to-many: a target takes one) is not staged: it stays a
         // suggestion with the parent it has on its card, for the agent to decide (#2047). Nothing is rejected for it.
         const linkConflicts = suggestedLinkConflicts(
@@ -6321,7 +6762,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         );
         // A holder this same call deletes (acceptDeletes: a symbol that moved) is only held, not gone: the delete may be blocked, so
         // the link stays a suggestion and its card says to accept it again once the delete is staged.
-        const deletingIds = new Set(acceptedDeletes(args.acceptDeletes ?? [], plan.candidateDeletes).accepted.map((d) => d.id));
+        const deleteWaitsOn = (d: { id: string; file: string }) => (saved?.changed.size ? changedFilesOf([d.file, ...codeOf(d.id)]) : []);
+        const deletingIds = new Set(acceptedDeletes(args.acceptDeletes ?? [], plan.candidateDeletes).accepted.filter((d) => !deleteWaitsOn(d).length).map((d) => d.id));
         for (const [k, c] of linkConflicts) {
           if (!deletingIds.has(c.holder.source) && !deletingIds.has(c.holder.target)) continue;
           linkConflicts.set(k, {
@@ -6367,12 +6809,34 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           const attrs = requiredAttributesFor([as]);
           return Object.keys(attrs).length ? { requiredAttributes: attrs } : {};
         };
+        const updatable = new Set(plan.suggestedUpdates.map((u) => decisionKey(u.symbol.card.file_path ?? null, sourceSymbolOf(u.symbol))));
         for (const d of decided.rules) {
           const r = d.compiled.rule;
           const found = ruleReports.find((x) => x.rule === r.name);
           const report = found && reportedSomething(found) ? found : undefined;
           const needs = needsAttributesByRule.get(r.name) ?? 0;
           const retired = retiredByRule.get(r.name)?.length ?? 0;
+          // The open cards it covers whose files changed since the run was read: they wait, and its others apply (#2670).
+          // A symbol an element names waits when the run had an update to suggest for it, or when the item covers nothing else.
+          const waitingOf = (counts: (key: string) => boolean) => (ruleWaiting.get(r.name) ?? []).flatMap((x) => {
+            const key = decisionKey(x.card.file_path ?? null, sourceSymbolOf(x));
+            return notElementKeys.has(key) || !counts(key) ? [] : [{ card: `${x.card.file_path}#${sourceSymbolOf(x)}`, file: normFile(x.card.file_path)! }];
+          });
+          let waitingCards = waitingOf((key) => !liveKeys.has(key) || updatable.has(key));
+          if (!waitingCards.length && !report && !needs && !retired) waitingCards = waitingOf(() => true);
+          if (waitingCards.length) waitingDecisions.push({ in: "decide", index: d.index, cards: waitingCards.map((w) => w.card), files: [...new Set(waitingCards.map((w) => w.file))].sort() });
+          if (!report && !needs && !retired && waitingCards.length) {
+            decideResults.push({
+              index: d.index,
+              status: "waiting",
+              rule: r.name,
+              as: r.as,
+              waiting: waitingCards.length,
+              reason: `${waitingCards.length} card(s) it covers wait: their files changed since the run they are cards of was read`,
+              ...(d.keep ? { kept: !preview } : {}),
+            });
+            continue;
+          }
           // A none item applies ahead of every typed item, whatever the order sent (#1741): say so when it took cards a typed item covers.
           const shadow = ruleShadowed.get(r.name);
           const shadowNote = shadow
@@ -6439,6 +6903,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(report?.updated ? { updated: report.updated } : {}),
             staged: report?.staged ?? 0,
             notElements: report?.notElements ?? 0,
+            ...(waitingCards.length ? { waiting: waitingCards.length } : {}),
             ...(report?.relationships ? { relationships: report.relationships } : {}),
             ...(report?.untouched ? { untouched: report.untouched } : {}),
             ...(found?.overrodeTier0?.decided ? { tier0Overridden: found.overrodeTier0.decided } : {}),
@@ -6640,6 +7105,14 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           }
         }
         const deleteAcceptance = acceptedDeletes(args.acceptDeletes ?? [], plan.candidateDeletes);
+        const deletesWaiting = deleteAcceptance.accepted.filter((d) => deleteWaitsOn(d).length);
+        if (deletesWaiting.length) {
+          deleteAcceptance.accepted = deleteAcceptance.accepted.filter((d) => !deletesWaiting.includes(d));
+          (args.acceptDeletes ?? []).forEach((item, index) => {
+            const hit = acceptedDeletes([item], deletesWaiting).accepted;
+            if (hit.length) waitingDecisions.push({ in: "acceptDeletes", index, cards: hit.map((d) => d.id), files: [...new Set(hit.flatMap(deleteWaitsOn))].sort() });
+          });
+        }
         const candidateDeletesListed = plan.candidateDeletes.length;
         if (deleteAcceptance.accepted.length) {
           const tracker = dependencyTracker(model);
@@ -6863,15 +7336,17 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // How far a since range reaches (git can't say: just the counts), and the few folders that
         // hold most of the cards when no element names a file in them.
         let range: RangeReport | null = null;
+        let rangeSizeRead: RangeSize | null = null;
         if (since && changes) {
           let size: RangeSize | null = null;
           try {
             // Narrower ranges cost a git diff each: only for a long range, or a preview.
             const wantSteps = (commits: number) => !!preview || commits > LONG_RANGE_COMMITS || shown.length > LONG_RANGE_CARDS;
-            size = (deps.rangeSize ?? gitRangeSize)(codebaseRoot, changes.base, wantSteps);
+            size = saved ? saved.run.rangeSize : (deps.rangeSize ?? gitRangeSize)(codebaseRoot, changes.base, wantSteps);
           } catch {
             size = null;
           }
+          rangeSizeRead = size;
           range = describeRange(size, changes.changed.size, shown);
         }
         const namedFiles = new Set(referenced);
@@ -7006,34 +7481,22 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
 
         // Files the range changed that no card reads (fixtures, data files) and the folders code names
         // as files it uses: listed for the agent to check, never drift and never staged (#1196).
-        let storeCandidates: StoreCandidate[] = [];
-        let contentChanges: ContentChangeGroup[] = [];
-        let storeReadError: string | undefined;
-        let storeUnreadable = 0;
-        let storeNotReached = 0;
-        let contentFolders: ContentFolderCandidate[] = [];
-        let routeCandidates: RouteCandidate[] = [];
-        let routeCandidatesByFile: Array<{ file: string; candidates: number }> = [];
-        let routesNotRead = 0;
-        let routesOutsideChangedLines = 0;
-        let routesChangedLinesUnread = false;
-        let apiClientCandidates: ApiClientCandidate[] = [];
-        let apiClientsNotRead = 0;
-        let unplacedWrites: CodeSite[] = [];
-        // An incremental re-run reads the range's whole file list here, as a whole read does: these lists are the range's, not the files' (#2565).
-        if ((!narrowing || incrementalPlan) && !exactFiles && Date.now() < deadline) {
+        // Read for the record's layers too: the saved run answers the calls after this one, whatever layers they ask for.
+        const scanLayers = layers && recordLayers ? [...new Set([...layers, ...recordLayers])] : undefined;
+        const readScans = (): RangeScans => {
+          const scans: RangeScans = { ...NO_SCANS };
           const sources = (deps.codebaseFiles ?? readCodebaseFiles)(codebaseRoot);
-          storeReadError = sources.error;
-          if (!layers || layers.includes("data-store")) {
+          if (sources.error) scans.storeReadError = sources.error;
+          if (!scanLayers || scanLayers.includes("data-store")) {
             const found = findContentFolders(sources, rangeChanges?.changed, deadline);
             const written = scanWrittenDirectories(sources, rangeChanges?.changed, deadline);
-            contentFolders = found.candidates;
-            storeCandidates = [...found.candidates, ...written.candidates];
-            unplacedWrites = written.unplaced;
-            storeUnreadable = found.unreadable.length;
-            storeNotReached = Math.max(found.notReached, written.notReached);
+            scans.contentFolders = found.candidates;
+            scans.storeCandidates = [...found.candidates, ...written.candidates];
+            scans.unplacedWrites = written.unplaced;
+            scans.storeUnreadable = found.unreadable.length;
+            scans.storeNotReached = Math.max(found.notReached, written.notReached);
           }
-          if (!layers || layers.includes("api")) {
+          if (!scanLayers || scanLayers.includes("api")) {
             // Only the routes the code serves: a route it calls (unhandled) must not hide a registration of the same verb and path (#2062).
             // Read from every route in the graph, not only this run's cards: a since run's cards cover only routes in its range.
             const graphRoutes = extraction.graphRoutes ?? [];
@@ -7052,21 +7515,40 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             );
             // Only the lines the range changed (#2521); without them (git couldn't give the hunks) each changed file is listed whole, and says so.
             const found = findRouteCandidates(sources, rangeChanges?.changed, routeCards, reachedFrom, rangeChanges && !rangeChanges.hunksError ? rangeChanges.hunks : undefined);
-            routeCandidates = found.candidates;
-            routeCandidatesByFile = found.byFile;
-            routesNotRead = found.notRead.length;
-            routesOutsideChangedLines = found.outsideChangedLines ?? 0;
-            routesChangedLinesUnread = !!found.changedLinesUnread;
+            scans.routeCandidates = found.candidates;
+            scans.routeCandidatesByFile = found.byFile;
+            scans.routesNotRead = found.notRead.length;
+            scans.routesOutsideChangedLines = found.outsideChangedLines ?? 0;
+            scans.routesChangedLinesUnread = !!found.changedLinesUnread;
           }
-          if (!layers || layers.includes("api") || layers.includes("application")) {
+          if (!scanLayers || scanLayers.includes("api") || scanLayers.includes("application")) {
             const found = findApiClientCandidates(sources, rangeChanges?.changed);
-            apiClientCandidates = found.candidates;
-            apiClientsNotRead = found.notRead.length;
+            scans.apiClientCandidates = found.candidates;
+            scans.apiClientsNotRead = found.notRead.length;
           }
-          if (rangeChanges && inCodeScope) {
-            const notRead = (f: string) => !inCodeScope!(f);
-            contentChanges = groupContentChanges([...rangeChanges.changed].filter(notRead), [...rangeChanges.deleted.keys()].filter(notRead), contentFolders);
-          }
+          return scans;
+        };
+        // A pass over some of the range's files lists none of these: they are the range's, and stay in its record.
+        const scansRead = narrowing || exactFiles ? null : saved ? saved.run.scans : Date.now() < deadline ? readScans() : null;
+        const {
+          storeCandidates,
+          contentFolders,
+          storeReadError,
+          storeUnreadable,
+          storeNotReached,
+          unplacedWrites,
+          routeCandidates,
+          routeCandidatesByFile,
+          routesNotRead,
+          routesOutsideChangedLines,
+          routesChangedLinesUnread,
+          apiClientCandidates,
+          apiClientsNotRead,
+        } = scansRead ? scansForLayers(scansRead, layers) : NO_SCANS;
+        let contentChanges: ContentChangeGroup[] = [];
+        if (scansRead && rangeChanges && inCodeScope) {
+          const notRead = (f: string) => !inCodeScope!(f);
+          contentChanges = groupContentChanges([...rangeChanges.changed].filter(notRead), [...rangeChanges.deleted.keys()].filter(notRead), contentFolders);
         }
         // The run's lists in full, so one the response shortens is reachable with list: <name>.
         const updatedList = stagedUpdates.map((u) => ({ id: u.id, fields: Object.keys(u.fields) }));
@@ -7085,6 +7567,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         };
         keepList("candidateDeletes", plan.candidateDeletes);
         keepList("sketchesToCheck", plan.sketchesToCheck);
+        keepList("unjudged", plan.unjudged);
         keepList("heldDeletes", heldStale.candidateDeletes);
         keepList("heldSketches", heldStale.sketchesToCheck);
         keepList("suggestedLinks", suggestedLinks.map((r) => suggestedLinkItem(r, linkConflicts)));
@@ -7117,6 +7600,68 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(relationshipsByRule.get(r.rule.name) ?? []).map((key) => ({ relationship: key })),
           ]);
         }
+        // The files with uncommitted changes the run read: those the index saw and those it didn't.
+        // Files the index read are hashed; files edited after the index was taken were not read, so they are marked
+        // never to settle: committing them must not move the reconciled commit past code the model lacks.
+        const uncommittedAsRead = async (): Promise<Record<string, string | null>> => {
+          const readFiles = (indexJudgement.uncommittedRead ?? []).filter((f) => !indexJudgement.editedSince.includes(f)).sort();
+          return {
+            ...(readFiles.length ? await hashFiles(codebaseRoot, readFiles) : {}),
+            ...Object.fromEntries(indexJudgement.editedSince.map((f) => [f, UNREAD_EDIT])),
+          };
+        };
+        // The routes are read once a since run needs them, to compare with an earlier run's or to record for a later one.
+        const routesRecorded = saved?.run.routes ? { reach: saved.run.routes } : saves && since && rangeChanges && changes ? (routesNow ?? (await readRoutesNow())) : null;
+        // What the run read, saved before any record names it (#2670). A run that can't save it says so. A pass over part of the range saves
+        // none: the record keeps its earlier run while that is still what the pass read, and names none after, so decisions read the code.
+        const stillRead = async (name: string): Promise<boolean> => {
+          const earlier = await loadRun<ChangeDetection, RangeScans>(projectRoot, name);
+          if ("missing" in earlier) return false;
+          const since = await changedSinceSaved(earlier.run, codebaseRoot, head, deps);
+          return !("error" in since) && ![...since.changed].some((f) => !narrowing?.files.size || fileMatches(f, [...narrowing.files]));
+        };
+        const earlierRun = narrowing && holdsRun && storedBefore?.gitHead === head ? storedBefore.run : undefined;
+        let runName = saved?.name ?? (earlierRun && (await stillRead(earlierRun)) ? earlierRun : undefined);
+        let runNotSaved: string | undefined;
+        if (saves && savedGraph !== null && !heldForWarming && editedDuringRead) {
+          try {
+            const kept = await saveRun(
+              projectRoot,
+              {
+                format: SAVED_RUN_FORMAT,
+                dr: await getCliVersion(),
+                cardVersion: CARD_VERSION,
+                analyzer: basisAnalyzer,
+                readWith: basisReadWith,
+                head,
+                since: since ?? null,
+                base: rangeChanges?.base ?? null,
+                index: { analyzer, freshness, judgement: indexJudgement, staleFiles },
+                readFiles: changes ? [...changes.changed] : null,
+                checkedFiles: [...checkFiles],
+                clusters: !!args.clusters && !preview,
+                changes: changesRead ? withoutFileAtBase(changesRead) : null,
+                detection,
+                files: reader.files,
+                baseFiles,
+                scans: scansRead,
+                ...(routesRecorded && "reach" in routesRecorded ? { routes: routesRecorded.reach } : {}),
+                rangeSize: rangeSizeRead,
+                cbmignored: [...cbmignoredFiles],
+                uncommitted: await uncommittedAsRead(),
+                dirty: dirtyNow,
+                editedDuringRead,
+              },
+              savedGraph
+            );
+            runName = kept.name;
+            setSpanAttribute(planSpan, "extract.saved.bytes", kept.bytes);
+          } catch (error) {
+            runNotSaved = `What this run read could not be saved (${error instanceof Error ? error.message : String(error)}), so a decision on it reads the code again.`;
+          }
+        } else if (saves && !heldForWarming && !editedDuringRead) {
+          runNotSaved = "What this run read was not saved: commits were made while it read the code, and git couldn't list what they changed. A decision on it reads the code again.";
+        }
         // A preview, and a run held while the index job fills Tier 1's cache (warming), stage and
         // record nothing: they say what a run would do.
         if (preview || heldForWarming) {
@@ -7132,6 +7677,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               layers: layers ?? null,
               baseModified,
               createdAt: now,
+              ...(runName ? { run: runName } : {}),
               cards: undecided,
               // Cards this preview's card items decided, so a run that applies them still finds them.
               ...(decided.byCard.size ? { earlierCards: [...decided.byCard.values()].map((d) => d.card) } : {}),
@@ -7139,6 +7685,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ...(Object.keys(runLists).length ? { lists: runLists } : {}),
             };
             await writeFile(path.join(extractDir(projectRoot), PREVIEW_FILE), JSON.stringify(record), "utf-8");
+            await pruneRuns(projectRoot);
           }
           const would =
             `A run with these arguments would stage ${summary.adds} add(s), ${summary.updates} update(s)${summary.deletes ? `, ${summary.deletes} delete(s)` : ""} ` +
@@ -7156,6 +7703,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                       `than it could ask in its time, so nothing was sent to Tier 1 and nothing was staged (tier1.notice). ${would}`,
                   }),
               ...(heldForWarming && tier1Block ? { tier1: tier1Block } : {}),
+              ...waitingSection(),
+              ...(runNotSaved ? { runNotSaved } : {}),
               changeset: target,
               analyzer,
               index: describeIndex(freshness, indexJudgement),
@@ -7165,6 +7714,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                 ...(rangeRead ? rangeScope(args.detail === "compact" ? "compact" : "full") : { files: "all" }),
                 ...(detection ? { changedSymbols: describeDetection(detection) } : {}),
                 layers: layers ?? "all",
+                ...savedRunScope(),
               },
               ...(detection?.method === "detect_changes"
                 ? {
@@ -7357,10 +7907,11 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // Cards earlier runs returned that this one doesn't (the agent modelled them), so reject
         // can still name them.
         const nowCards = new Set(undecided.map((c) => c.cardId));
-        // The lists a narrower pass records: an incremental re-run merges this pass's items with the earlier run's for the files it didn't read again;
-        // a narrower pass of the same run keeps the run's lists, this pass's replacing a list it has.
+        // The lists a narrower pass records: the run's, with what this pass read in place of what it read again.
         const carriedLists = (): Record<string, unknown[]> => {
-          const merged = incrementalPlan ? mergeRunLists(carrySource?.lists, runLists, new Set(incrementalPlan.files)) : { ...carrySource?.lists, ...runLists };
+          // A pass over some files replaces what it read again and keeps the rest; one over fewer layers replaces the lists it has.
+          const merged = narrowing ? mergeRunLists(carrySource?.lists, runLists, changes?.changed ?? exactFiles ?? new Set()) : { ...carrySource?.lists, ...runLists };
+          if (merged.suggestedLinks) merged.suggestedLinks = (merged.suggestedLinks as Array<{ key: string }>).filter((l) => !acceptedKeys.has(l.key) && !decisions.notRelationships[l.key]);
           // What a stale index holds out is this pass's own (#2609): which files are stale changes between runs, so an earlier run's held items are never carried.
           for (const held of ["heldDeletes", "heldSketches"] as const) {
             if (runLists[held]) merged[held] = runLists[held];
@@ -7375,15 +7926,13 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // What a since run's cards were read with (#2565): a later run of the range compares it before carrying them.
         // Only a run that read with no narrowing of its own: a run that narrowed itself (files, forAdded, fewer layers) read part
         // of the range, held or not, so its cards stand for the range only through the run it narrowed, at this commit.
-        const selfNarrowed = !incrementalPlan && (!!narrowing || (holdsRun && !sameLayers(recordLayers ?? null, layers ?? null)));
-        // An incremental pass read the routes before it narrowed; a whole read reads them now, over the range it read.
-        const routesRecorded = since && rangeChanges && changes && !preview && !selfNarrowed ? routesNow ?? (await readRoutesNow()) : null;
+        const selfNarrowed = !!narrowing || (holdsRun && !sameLayers(recordLayers ?? null, layers ?? null));
         const runBasis: IncrementalBasis | undefined = !since || !rangeChanges
           ? undefined
           : selfNarrowed
             ? // Its cards outside the narrowing were read at the earlier run's commit: they stand for this one only if that is this commit.
               holdsRun && storedBefore?.gitHead === head ? storedBefore?.basis : undefined
-            : { analyzer: basisAnalyzer, readWith: basisReadWith, decided: decidedByFile(rangeChanges.changed, decidedKeys), ...(routesRecorded && "reach" in routesRecorded ? { routes: routesRecorded.reach } : {}) };
+            : { analyzer: basisAnalyzer, readWith: saved?.run.readWith ?? basisReadWith, decided: decidedByFile(rangeChanges.changed, decidedKeys), ...(routesRecorded && "reach" in routesRecorded ? { routes: routesRecorded.reach } : {}) };
         const carriedCards = narrowedRun ? (carrySource?.cards ?? []).filter((c) => !nowCards.has(c.cardId) && !decidedKeys.has(decisionKey(c.file, c.symbol)) && !(wantedFiles && c.file && fileMatches(c.file, wantedFiles))) : [];
         const carried = new Set(carriedCards.map((c) => c.cardId));
         // An extended reconcile (#2525): the decided cards whose files the new commits changed are listed with their decision,
@@ -7492,14 +8041,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         keepList("planCoverage", coverage);
         const pendingPath = path.join(extractDir(projectRoot), PENDING_FILE);
         const lastRunPath = path.join(extractDir(projectRoot), LAST_RUN_FILE);
-        // The files with uncommitted changes the run read: those the index saw and those it didn't.
-        // Files the index read are hashed; files edited after the index was taken were not read, so they are marked
-        // never to settle: committing them must not move the reconciled commit past code the model lacks.
-        const readFiles = (indexJudgement.uncommittedRead ?? []).filter((f) => !indexJudgement.editedSince.includes(f)).sort();
-        const uncommittedHashes = {
-          ...(readFiles.length ? await hashFiles(codebaseRoot, readFiles) : {}),
-          ...Object.fromEntries(indexJudgement.editedSince.map((f) => [f, UNREAD_EDIT])),
-        };
+        const uncommittedHashes = saved ? saved.run.uncommitted : await uncommittedAsRead();
         const uncommittedRecord: Pick<StoredCards, "uncommitted"> = Object.keys(uncommittedHashes).length ? { uncommitted: uncommittedHashes } : {};
         // The record of the last run is this run's: an earlier run's empty record goes.
         await rm(lastRunPath, { force: true });
@@ -7526,6 +8068,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(since && changes?.base ? { base: changes.base } : {}),
             layers: recordLayers ?? null,
             baseModified,
+            ...(runName ? { run: runName } : {}),
             ...(runBasis ? { basis: runBasis } : {}),
             previousActive: recordedPrevious,
             ...(namedPlan ? { planNamed: true } : {}),
@@ -7554,6 +8097,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(since && changes?.base ? { base: changes.base } : {}),
             layers: recordLayers ?? null,
             baseModified,
+            ...(runName ? { run: runName } : {}),
             ...(runBasis ? { basis: runBasis } : {}),
             previousActive,
             ...(namedPlan ? { planNamed: true } : {}),
@@ -7565,7 +8109,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(earlierCards.size ? { earlierCards: [...earlierCards.values()] } : {}),
             ...accumulated,
             ...(rangeOnly ? { rangeOnly: true } : {}),
-            ...(Object.keys(runLists).length || incrementalPlan ? { lists: incrementalPlan ? carriedLists() : runLists } : {}),
+            ...(Object.keys(runLists).length ? { lists: runLists } : {}),
             pending: true,
           };
           // Another run's waiting cards, whose changeset the agent may have created: it stays extraction's.
@@ -7583,6 +8127,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(since && changes?.base ? { base: changes.base } : {}),
             layers: recordLayers ?? null,
             baseModified,
+            ...(runName ? { run: runName } : {}),
             ...(runBasis ? { basis: runBasis } : {}),
             previousActive,
             ...(namedPlan ? { planNamed: true } : {}),
@@ -7593,12 +8138,16 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             staged: [],
             ...(rangeOnly ? { rangeOnly: true } : {}),
             // The lists the run held that are not suggestions to decide (impacted elements, plan coverage, calls): a list read answers them, not an empty total.
-            ...(Object.keys(runLists).length || incrementalPlan ? { lists: incrementalPlan ? carriedLists() : runLists } : {}),
+            ...(Object.keys(runLists).length ? { lists: runLists } : {}),
             pending: true,
           };
           await writeFile(lastRunPath, JSON.stringify(empty), "utf-8");
         }
         await pruneCardFiles(projectRoot, manager);
+        await pruneRuns(projectRoot);
+        setSpanAttribute(planSpan, "extract.staged", adds.length + plan.updates.length);
+        setSpanAttribute(planSpan, "extract.waiting", waitingDecisions.length);
+        setSpanAttribute(planSpan, "extract.cards", undecided.length);
         // A real run supersedes the last preview: its store (cards and lists, about 2 MB on a large codebase) goes.
         await rm(path.join(extractDir(projectRoot), PREVIEW_FILE), { force: true });
 
@@ -7657,7 +8206,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               "(unchanged.outsideLayers, each with why in outsideLayers: none was kept or dropped on a guess, check them), so it says nothing about the rest of the model. A run without layers shows them (a changeset keeps its run's layers, so name another one if this run has one)."
             : "";
         // What this pass read, so its message claims nothing about code it did not (#2632): a run that read no symbol compared nothing.
-        const filesCompared = rangeFiles?.filter((f) => (f.status === "carded" || f.status === "read") && (!!incrementalPlan || changes!.changed.has(f.file))).length ?? 0;
+        const filesCompared = rangeFiles?.filter((f) => (f.status === "carded" || f.status === "read") && changes!.changed.has(f.file)).length ?? 0;
         const nothingRead = !budgetSection.budget.symbols && !filesCompared;
         const filesNotRead = rangeReadCount?.notRead ?? 0;
         const notReadNote = filesNotRead
@@ -7732,6 +8281,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(namedPlan ? { stillActive } : {}),
             ...(extension ? { extended: extendedAnswer(extension, changedDecided) } : {}),
             ...(message ? { message } : {}),
+            ...waitingSection(),
+            ...(runNotSaved ? { runNotSaved } : {}),
             // No changeset yet (nothing staged): say how the purpose gets onto one, since changeset_create takes no purpose argument (#1731).
             ...(purposeDecision
               ? {
@@ -7771,12 +8322,13 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ...(rangeRead ? rangeScope(!compactAnswer ? "full" : actingCall ? "counts" : "compact") : { files: "all" }),
               ...(detection ? { changedSymbols: describeDetection(detection) } : {}),
               layers: layers ?? "all",
+              ...savedRunScope(),
               ...(incrementalPlan
-                ? { incremental: incrementalBlock(incrementalPlan, changes?.changed.size ?? 0, carriedForward, suggestedElsewhere, compactAnswer) }
+                ? { incremental: incrementalBlock(incrementalPlan, searched?.size ?? 0, carriedForward, compactAnswer) }
                 : wholeRead
                   ? { incremental: { wholeRead: wholeRead.reason, earlierRun: { commit: wholeRead.prior.gitHead.slice(0, 7), changeset: wholeRead.prior.changesetName } } }
                   : {}),
-              ...(narrowedRun && !incrementalPlan
+              ...(narrowedRun
                 ? {
                     narrowed: {
                       ...(narrowing ? { by: narrowing.by, files: narrowing.files.size, filesRead: changes ? changes.changed.size : (exactFiles?.size ?? 0), note: "files is what was asked for; filesRead is what was read (a file outside the run's range is not read)." } : {}),
@@ -8049,6 +8601,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(plan.sketchesToCheck.length
               ? { sketchesToCheck: { ...capped(plan.sketchesToCheck, bulk, "sketchesToCheck"), note: SKETCHES_TO_CHECK_NOTE } }
               : {}),
+            ...unjudgedSection(plan, bulk),
             ...(plan.leftOutByLayers.length
               ? {
                   outsideLayers: {
@@ -8230,6 +8783,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           { compact: true }
         );
       } finally {
+        endSpan(planSpan);
         releaseWriteLock?.();
         await lock.release().catch(() => undefined);
       }
@@ -8304,6 +8858,8 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "Read cards with view (a filter; {} for all) and page; read any shortened list in full with list, limit and offset. Every list gives its true total " +
     "and, when shortened, the call for the rest. " +
     "Stages only what you decided and what differs from the model (matched by source file and symbol): new symbols are cards with a suggestion, and what the code says about an element the model has is a suggested update (suggestedUpdates), neither staged until you decide. " +
+    "A run saves what it read, in this checkout's git-ignored .dr/ (source text of the files it read included): a later call that decides, accepts, rejects or previews is planned from it and reads no code (scope.savedRun). " +
+    "What it decides on a file that changed since that run waits, listed in waiting with the call that reads the file, and the call's other decisions apply; unjudged lists elements whose files that run did not read. " +
     "Relationships (from calls and other CBM edges, and tests links inferred from a test file's name) and deletions are suggestions: suggested.links lists each relationship with its evidence (the edge, call sites, resolution confidence) and candidateDeletes each element whose code is gone (file-deleted, symbol-missing, ...), and nothing is staged for either until you accept it, in bulk, with acceptLinks (by edge, predicate, files, source, target, minConfidence, keys or all) or acceptDeletes (by evidence, files, ids or all), as your own decision (origin agent); list: \"suggestedLinks\" with linkFilter reads them by the same conditions. since (a git ref) limits it to " +
     "files changed since then, for verifying a branch (read the diff and the code too: a change no card shows is yours to find and stage): its cards are the symbols the range changed, and the symbols it did not touch are counted " +
     "(undecided.untouched; view: {changed: false} lists them). With a plan active before a since run, or named with plan (a staged changeset's id or name; the active changeset is then left alone, the as-built changeset is not made active and verifies that plan), planCoverage pairs the plan's elements with the as-built side as changeset_verify does (id, name, source file and symbol; a probable pairing says why) and lists those with " +
@@ -8340,5 +8896,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "a run with more uncached cards than it could ask returns warming: true and stages nothing (wait for the fill, or tier1: false). " +
     "Staged adds and relationships carry origin (agent, or tier1 for an accepted Tier-1 answer; a rule's adds are the agent's, with the rule's name).",
   inputSchema,
+  // A run records its cards, and a first page may index first (indexesFirst); a preview, a page of the record and a status poll leave only scratch records under .dr/.
+  writes: (args) => args.status !== true && args.preview !== true && !readsRecordOnly(args as CodebaseExtractArgs),
   handler: codebaseExtractHandler,
 };

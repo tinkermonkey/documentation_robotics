@@ -959,6 +959,7 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
     "stays staged with the rest. Staged links between the part and an element it does not take cross the boundary: " +
     "the landing refuses and lists them unless crossing says \"include\" (far ends land too) or \"leave\" (links stay staged).",
   inputSchema,
+  writes: () => true,
   handler: changesetCommitHandler,
 };
 
@@ -1034,5 +1035,6 @@ export const changesetCommitPreviewTool: McpToolDefinition<typeof previewInputSc
     "of the plan: what lands and what stays staged, and the staged links that cross the boundary (listed; the landing " +
     "refuses them unless crossing is \"include\" or \"leave\"), checked as the part's own landing.",
   inputSchema: previewInputSchema,
+  writes: () => false,
   handler: changesetCommitPreviewHandler,
 };

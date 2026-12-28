@@ -26,6 +26,60 @@ apm.span.checkout-context-evict:
     created_at: 2026-11-21T17:21:40.996Z
     updated_at: 2026-11-21T17:21:40.996Z
     version: 1
+apm.span.codebase-extract-plan:
+  id: d045b97d-b259-4099-afbd-e6767800397c
+  path: apm.span.codebase-extract-plan
+  spec_node_id: apm.span
+  type: span
+  layer_id: apm
+  name: codebase_extract.plan
+  description: "The part of a codebase_extract call that plans and stages (#2670), inside the call's mcp.tool.codebase_extract span: whether it planned from a saved run, the decisions sent, the files changed since the run and, when the call saved a run, its size; and, when the call is not a preview, the decisions waiting, what was staged and the cards left. Its duration beside the call's says where a slow decision spent its time."
+  attributes:
+    spanKind: INTERNAL
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: codebase_extract.plan
+  accepted_gaps:
+    - direction: outgoing
+      predicate: monitors
+      other_spec_node_id: application.applicationcomponent
+      reason: codebase_extract's handler is modelled as an application service, and the span monitors that. No component stands for it.
+      decided_by: agent
+      decided_at: 2026-12-28T14:57:14.440Z
+      changeset: changeset-1798469486803-l67rc437m
+  metadata:
+    created_at: 2026-12-28T14:55:42.059Z
+    updated_at: 2026-12-28T14:55:42.059Z
+    version: 1
+apm.span.codebase-extract-read:
+  id: e3fae18e-3451-488f-a38f-31a23fee11f5
+  path: apm.span.codebase-extract-read
+  spec_node_id: apm.span
+  type: span
+  layer_id: apm
+  name: codebase_extract.read
+  description: "The part of a codebase_extract call that reads the code graph (#2670), inside the call's mcp.tool.codebase_extract span: whether the range was read whole, narrowed or merged and the reason, the files read and carried, and symbols. A call planned from a saved run has no such span, which is how a decision that read code is found."
+  attributes:
+    spanKind: INTERNAL
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: codebase_extract.read
+  accepted_gaps:
+    - direction: outgoing
+      predicate: monitors
+      other_spec_node_id: application.applicationcomponent
+      reason: codebase_extract's handler is modelled as an application service, and the span monitors that. No component stands for it.
+      decided_by: agent
+      decided_at: 2026-12-28T14:57:11.132Z
+      changeset: changeset-1798469486803-l67rc437m
+  metadata:
+    created_at: 2026-12-28T14:55:42.059Z
+    updated_at: 2026-12-28T14:55:42.059Z
+    version: 1
 apm.span.drbot-turn:
   id: 16247b7d-88e9-44bb-8310-9718b5233571
   path: apm.span.drbot-turn

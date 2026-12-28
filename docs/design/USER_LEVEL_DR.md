@@ -89,14 +89,14 @@ already use.
 A **checkout** is addressed as project plus checkout, the `CheckoutRef`
 (`data-model.objectschema.checkout-ref`), everywhere:
 
-| Interface  | How a checkout is named                                                                                                                                                                       |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MCP        | `rootPath` still works and resolves through the registry. New optional `project` and `checkout` arguments name it directly _(recommendation)_. Every result carries `project` and `checkout`. |
-| Viewer URL | `/#/p/<project>/c/<checkout>/...` (route and token in the fragment), e.g. `/#/p/documentation-robotics/c/main/changesets/<id>`                                                                |
-| API        | `/api/projects/{project}/checkouts/{checkout}/...`                                                                                                                                            |
-| CLI        | `dr visualize [path]` resolves a path. `--project <name> [--checkout <key>]` names one.                                                                                                       |
-| Farm       | Checkouts are not written to `farm.yaml`; they are discovered (section 4).                                                                                                                    |
-| WebSocket  | `FeedSubscription {action, project, checkout}` frames; every event carries its `CheckoutRef`.                                                                                                 |
+| Interface  | How a checkout is named                                                                                                                                                                                                                                     |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MCP        | `rootPath` still works and resolves through the registry; a write needs it when the session's folders disagree (#2341). New optional `project` and `checkout` arguments name it directly _(recommendation)_. Every result carries `project` and `checkout`. |
+| Viewer URL | `/#/p/<project>/c/<checkout>/...` (route and token in the fragment), e.g. `/#/p/documentation-robotics/c/main/changesets/<id>`                                                                                                                              |
+| API        | `/api/projects/{project}/checkouts/{checkout}/...`                                                                                                                                                                                                          |
+| CLI        | `dr visualize [path]` resolves a path. `--project <name> [--checkout <key>]` names one.                                                                                                                                                                     |
+| Farm       | Checkouts are not written to `farm.yaml`; they are discovered (section 4).                                                                                                                                                                                  |
+| WebSocket  | `FeedSubscription {action, project, checkout}` frames; every event carries its `CheckoutRef`.                                                                                                                                                               |
 
 ## 4. Discovery and lifecycle (point 3)
 

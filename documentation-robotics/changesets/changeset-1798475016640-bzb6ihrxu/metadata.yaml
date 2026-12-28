@@ -1,0 +1,19 @@
+id: changeset-1798475016640-bzb6ihrxu
+name: writes-name-their-checkout-2341
+description: |-
+  A dr MCP call that writes, stages or indexes and names no `rootPath` is refused when the session's folders disagree about the checkout, and the refusal names the `rootPath` values to choose from (#2341). Reads still answer, with a note saying which checkout they read. A session whose folders agree works as before.
+
+  **In scope:**
+
+  - `application.applicationcomponent.mcp-session-root`: compares the client's roots, the folder the server was started in and the checkout it serves
+  - `data-model.objectschema.mcp-tool-definition`: each tool says whether a call writes, the one source the dispatch reads
+  - `application.applicationfunction.mcp-tool-registry-register-all`: refuses the write, notes the read, and starts no automatic index in a checkout the session can't be sure of
+
+  **Done when:** a write with no `rootPath` is refused where the client's roots and the server's folder are in different checkouts, where the roots are in several, and where the server's folder is in none and the default checkout would be used; the same calls run with a `rootPath`; and sessions whose folders agree get no refusal.
+created: 2026-12-28T16:23:36.697Z
+modified: 2026-12-28T18:15:39.319Z
+status: committed
+baseSnapshot: v2:sha256:afc1717c7901d5b8be94cb6d150803cb6f69cbec34a1c96babd7c343f1f10308
+origin:
+  kind: plan
+purpose: plan

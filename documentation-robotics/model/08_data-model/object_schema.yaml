@@ -1000,7 +1000,7 @@ data-model.objectschema.applied-rules:
   type: objectschema
   layer_id: data-model
   name: AppliedRules
-  description: "What applying the rules found, beside the outcomes it set: symbols a typed rule covers that the range didn't touch."
+  description: "What applying the rules found, beside the outcomes it set: symbols a typed rule covers that the range didn't touch, and symbols an item of the call covers whose file changed since the saved run, which wait (#2670)."
   attributes:
     type: object
   source_reference:
@@ -1010,8 +1010,8 @@ data-model.objectschema.applied-rules:
         symbol: AppliedRules
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T18:30:44.134Z
+    version: 2
 data-model.objectschema.apply-migrations-result:
   id: d861e00c-0194-4036-af79-d0b0ae7efd0c
   path: data-model.objectschema.apply-migrations-result
@@ -4532,6 +4532,25 @@ data-model.objectschema.checkout-context-pool-options:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.checkout-disagreement:
+  id: 715b48d6-648f-46c0-9402-c0655992c838
+  path: data-model.objectschema.checkout-disagreement
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CheckoutDisagreement
+  description: "What a session knows when its folders disagree about the checkout: the one served, the others its folders are in (none when the server was started in no checkout), and why, as a sentence."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: CheckoutDisagreement
+  metadata:
+    created_at: 2026-12-28T16:23:56.401Z
+    updated_at: 2026-12-28T16:23:56.401Z
+    version: 1
 data-model.objectschema.checkout-ref:
   id: d76626b1-f519-4255-bc92-fa469b0667a7
   path: data-model.objectschema.checkout-ref
@@ -7082,7 +7101,7 @@ data-model.objectschema.decide-result:
   type: objectschema
   layer_id: data-model
   name: DecideResult
-  description: "How one decide item fared (the batch result shape of batch-result.ts). saved says where its rule lives: rules-file, this-run, or would-save for a kept item in a preview (#2028)."
+  description: "How one decide item fared (the batch result shape of batch-result.ts), waiting when its cards are in files changed since the saved run (#2670). saved says where its rule lives: rules-file, this-run, or would-save for a kept item in a preview (#2028)."
   attributes:
     type: object
   source_reference:
@@ -7092,8 +7111,8 @@ data-model.objectschema.decide-result:
         symbol: DecideResult
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T18:30:44.124Z
+    version: 2
 data-model.objectschema.decision:
   id: a53bb7c4-3ef2-48e3-ba60-1e1a8fd11fe6
   path: data-model.objectschema.decision
@@ -10314,6 +10333,30 @@ data-model.objectschema.file-element-mapping:
     created_at: 2026-11-20T15:04:08.351Z
     updated_at: 2026-11-20T15:04:08.351Z
     version: 1
+data-model.objectschema.file-facts:
+  id: 84dee401-16ee-4e34-883a-b2fa673e77c0
+  path: data-model.objectschema.file-facts
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: FileFacts
+  description: "One file as a saved run read it (#2670): its text, or null when it was not there. Held for the files of the run's range (for a whole-codebase run, the files elements name and the ones routes are in). The text is a copy of the checkout's own code, uncommitted code included, so it stays in the checkout's .dr/, which git ignores."
+  attributes:
+    type: object
+    required:
+      - text
+    properties:
+      text:
+        type: string
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-run.ts
+        symbol: FileFacts
+  metadata:
+    created_at: 2026-12-28T14:52:58.077Z
+    updated_at: 2026-12-28T14:52:58.077Z
+    version: 1
 data-model.objectschema.file-kinds:
   id: 592a3dd7-d599-4076-a6e9-cfbedb308a3b
   path: data-model.objectschema.file-kinds
@@ -11513,7 +11556,7 @@ data-model.objectschema.incremental-basis:
   type: objectschema
   layer_id: data-model
   name: IncrementalBasis
-  description: "What a run's cards depend on beyond its files' code: recorded with the run, compared by a later one. The files the graph had no nodes in are in the run's account of its range (the rangeFiles list), not here (#2632)."
+  description: "What a run was read with beyond its files' code: the analyzer, a hash of DR's version and .cbmignore, the routes the range reaches and the decisions then recorded per file, so a file with one undone since is read again. Not the rules or Tier 1, which planning reads fresh (#2670). The files the graph had no nodes in are in the run's account of its range (the rangeFiles list), not here (#2632)."
   attributes:
     type: object
   source_reference:
@@ -11523,8 +11566,8 @@ data-model.objectschema.incremental-basis:
         symbol: IncrementalBasis
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
-    updated_at: 2026-12-28T15:40:32.514Z
-    version: 2
+    updated_at: 2026-12-28T18:30:44.134Z
+    version: 3
 data-model.objectschema.incremental-plan:
   id: c73e6ed2-5ac7-4b4c-9d2b-bfd65e12a70a
   path: data-model.objectschema.incremental-plan
@@ -12379,6 +12422,25 @@ data-model.objectschema.kind-row:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+data-model.objectschema.known-checkout:
+  id: 7dfdc59b-20c2-40fe-b9b9-bfcf7a868026
+  path: data-model.objectschema.known-checkout
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: KnownCheckout
+  description: "A checkout a session knows of (one of its folders is in it, it is the default served, or it is under the folder the server started in): the rootPath that names it, where the session has it from and, when the registry knows it, what it is."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: KnownCheckout
+  metadata:
+    created_at: 2026-12-28T16:52:00.096Z
+    updated_at: 2026-12-28T16:52:00.096Z
     version: 1
 data-model.objectschema.label-decision:
   id: 6c043de6-0431-4036-8c3c-4cabf5b0ad7d
@@ -14118,6 +14180,7 @@ data-model.objectschema.mcp-tool-definition:
   type: objectschema
   layer_id: data-model
   name: McpToolDefinition
+  description: "One MCP tool: its name, description, input schema and handler, and `writes`, which says for a call's arguments whether it writes, stages or indexes in the checkout it runs in. The dispatch reads it to refuse a write that names no rootPath when the session's folders disagree about the checkout."
   attributes:
     type: object
   source_reference:
@@ -14127,8 +14190,8 @@ data-model.objectschema.mcp-tool-definition:
         symbol: McpToolDefinition
   metadata:
     created_at: 2026-11-20T15:06:23.131Z
-    updated_at: 2026-11-20T15:06:23.131Z
-    version: 1
+    updated_at: 2026-12-28T18:15:28.477Z
+    version: 2
 data-model.objectschema.mention-row:
   id: 3bbb5377-25b9-4e16-ab03-f7dcaeaf077b
   path: data-model.objectschema.mention-row
@@ -14533,6 +14596,25 @@ data-model.objectschema.model-export-args:
   metadata:
     created_at: 2026-11-20T15:05:47.924Z
     updated_at: 2026-11-20T15:05:47.924Z
+    version: 1
+data-model.objectschema.model-index:
+  id: 946bbb97-d16f-4fcf-b7dd-90fc5f6a2f53
+  path: data-model.objectschema.model-index
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ModelIndex
+  description: "What the drift rule asks of the model: its element ids, and the ids at each source location (file and symbol)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: ModelIndex
+  metadata:
+    created_at: 2026-12-28T17:32:40.598Z
+    updated_at: 2026-12-28T17:32:40.598Z
     version: 1
 data-model.objectschema.model-info-args:
   id: a4b7e4e0-e369-4003-b9e6-6d550898a219
@@ -16506,12 +16588,12 @@ data-model.objectschema.plan-coverage:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/project-status-collectors.ts
+      - file: cli/src/core/drift-rule.ts
         symbol: PlanCoverage
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
-    updated_at: 2026-12-26T23:24:00.220Z
-    version: 1
+    updated_at: 2026-12-28T18:43:04.579Z
+    version: 2
 data-model.objectschema.plan-coverage-item:
   id: cde36e3f-a2d3-43f9-adcb-ba07ea4a83f9
   path: data-model.objectschema.plan-coverage-item
@@ -16567,6 +16649,25 @@ data-model.objectschema.plan-reach:
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
     updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
+data-model.objectschema.plan-record:
+  id: d269778a-cec3-4fd5-a3c2-285d43428685
+  path: data-model.objectschema.plan-record
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PlanRecord
+  description: "A plan's kept as-built record as the drift rule reads it: the plan and the record's name, the code it read, where it landed, the files it names and the elements it adds and deletes, with their locations."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: PlanRecord
+  metadata:
+    created_at: 2026-12-28T17:32:40.598Z
+    updated_at: 2026-12-28T17:32:40.598Z
     version: 1
 data-model.objectschema.plan-relationships-options:
   id: b0a562ab-693c-4ffb-b46e-d8dca6ca6c60
@@ -18067,6 +18168,82 @@ data-model.objectschema.recorded-decisions:
   metadata:
     created_at: 2026-11-20T18:09:54.576Z
     updated_at: 2026-11-20T18:09:54.576Z
+    version: 1
+data-model.objectschema.recorded-element:
+  id: 6c767f96-4702-4ffe-9e05-ec507f1765a8
+  path: data-model.objectschema.recorded-element
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RecordedElement
+  description: "An element with the places in the code it names (files from the repository's top): what an as-built record adds, and what the model index is built from."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: RecordedElement
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
+data-model.objectschema.recorded-not-in-model:
+  id: a0d1f707-f6cb-4481-ab82-84b22293ca2a
+  path: data-model.objectschema.recorded-not-in-model
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RecordedNotInModel
+  description: "An element a plan's as-built record adds on a file that never reached the model (#2623), for the agent to read: its id, the file, the plan and the record. symbolNotFound says the file's text no longer has its symbol, historyNotRead that git could not say whether the model had it; one marked either way is listed and doesn't hold back the file's credit."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: RecordedNotInModel
+  metadata:
+    created_at: 2026-12-28T17:32:40.598Z
+    updated_at: 2026-12-28T17:32:40.598Z
+    version: 1
+data-model.objectschema.recorded-not-in-model-section:
+  id: b358a752-ed30-478e-b7bc-6e670b0b0fba
+  path: data-model.objectschema.recorded-not-in-model-section
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RecordedNotInModelSection
+  description: "codeDrift.recordedNotInModel in project_status (#2623): how many recorded elements the model lacks, on how many files, how many of those files count as drift for it, and the first ones; the recordedNotInModel list pages them all."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: RecordedNotInModelSection
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
+data-model.objectschema.records-coverage:
+  id: ef0d2597-d567-4842-8f56-489ea2d9c39f
+  path: data-model.objectschema.records-coverage
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RecordsCoverage
+  description: "What the kept as-built records cover of the changed files: the covered files, each with its plan and what to check of it; the files a plan reached but no longer covers, with their landing points; and the recorded elements not in the model (#2623)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: RecordsCoverage
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
     version: 1
 data-model.objectschema.reference:
   id: 97fdc6d8-d6e8-47ff-9462-3c31a32ae89d
@@ -19970,6 +20147,98 @@ data-model.objectschema.same-file-element:
   metadata:
     created_at: 2026-12-21T18:02:11.275Z
     updated_at: 2026-12-21T18:02:11.275Z
+    version: 1
+data-model.objectschema.saved-run:
+  id: 635f97b2-217f-44e6-bda9-6e6911e92340
+  path: data-model.objectschema.saved-run
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SavedRun
+  description: "What a codebase_extract run read (#2670): the range (since, base and head commit), what it was read with (DR, card and analyzer version, .cbmignore), the index's state, the code graph, the changed lines, the text of the files, the lists it scanned files for (store, route and client candidates), the uncommitted files' hashes and the files edited while it read. since, base, readFiles, changes, detection, scans, rangeSize and dirty are null when the run had none. It holds no decision, rule outcome or Tier 1 answer: those are read fresh."
+  attributes:
+    type: object
+    required:
+      - format
+      - dr
+      - cardVersion
+      - analyzer
+      - readWith
+      - head
+      - since
+      - base
+      - index
+      - readFiles
+      - checkedFiles
+      - graph
+      - clusters
+      - changes
+      - detection
+      - files
+      - baseFiles
+      - scans
+      - rangeSize
+      - cbmignored
+      - uncommitted
+      - dirty
+      - editedDuringRead
+    properties:
+      dr:
+        type: string
+      analyzer:
+        type: string
+      readWith:
+        type: string
+      head:
+        type: string
+      since:
+        type: string
+      base:
+        type: string
+      format:
+        type: integer
+      cardVersion:
+        type: integer
+      readFiles:
+        type: array
+      checkedFiles:
+        type: array
+      routes:
+        type: array
+      cbmignored:
+        type: array
+      editedDuringRead:
+        type: array
+      index:
+        type: object
+      graph:
+        type: object
+      changes:
+        type: object
+      detection:
+        type: object
+      files:
+        type: object
+      baseFiles:
+        type: object
+      scans:
+        type: object
+      rangeSize:
+        type: object
+      uncommitted:
+        type: object
+      dirty:
+        type: object
+      clusters:
+        type: boolean
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-run.ts
+        symbol: SavedRun
+  metadata:
+    created_at: 2026-12-28T14:52:58.075Z
+    updated_at: 2026-12-28T14:52:58.075Z
     version: 1
 data-model.objectschema.schema-completeness-issue:
   id: 0ef041be-8129-49c4-9d50-663160f8a2de
@@ -22421,7 +22690,7 @@ data-model.objectschema.stored-cards:
   type: objectschema
   layer_id: data-model
   name: StoredCards
-  description: The last run on a changeset
+  description: "The last run on a changeset: its range, plan, purpose, cards and what it staged, and the saved run a decision on it is planned from. It names none when saving failed, or when a pass over some files read code the saved run doesn't hold; a decision then reads the code (#2670)."
   attributes:
     type: object
   source_reference:
@@ -22431,8 +22700,8 @@ data-model.objectschema.stored-cards:
         symbol: StoredCards
   metadata:
     created_at: 2026-11-20T15:05:47.923Z
-    updated_at: 2026-11-20T15:05:47.923Z
-    version: 1
+    updated_at: 2026-12-28T18:30:44.123Z
+    version: 2
 data-model.objectschema.structure-component:
   id: facc47ab-fb7f-4f73-afcd-97327b95cfe9
   path: data-model.objectschema.structure-component
@@ -24130,6 +24399,41 @@ data-model.objectschema.unfilled-required:
     created_at: 2026-11-20T15:04:41.103Z
     updated_at: 2026-11-20T15:04:41.103Z
     version: 1
+data-model.objectschema.unjudged-element:
+  id: 3b651932-17c0-4f89-a299-ee8604b0a383
+  path: data-model.objectschema.unjudged-element
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: UnjudgedElement
+  description: "An element whose code a call planned from a saved run could not judge, because the run did not read its file (#2670): neither missing nor drift, listed for the agent to check."
+  attributes:
+    type: object
+    required:
+      - id
+      - layer
+      - type
+      - file
+    properties:
+      id:
+        type: string
+      layer:
+        type: string
+      type:
+        type: string
+      file:
+        type: string
+      symbol:
+        type: string
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: UnjudgedElement
+  metadata:
+    created_at: 2026-12-28T17:24:25.248Z
+    updated_at: 2026-12-28T17:24:25.248Z
+    version: 1
 data-model.objectschema.unmodelled-call:
   id: 675dfecd-b8ec-49e8-abb2-3f18e8dd1b47
   path: data-model.objectschema.unmodelled-call
@@ -25511,6 +25815,39 @@ data-model.objectschema.visualize-options:
   metadata:
     created_at: 2026-11-20T15:07:38.103Z
     updated_at: 2026-11-20T15:07:38.103Z
+    version: 1
+data-model.objectschema.waiting-decision:
+  id: e3ae6a87-804a-490c-8044-93e1faec1cf0
+  path: data-model.objectschema.waiting-decision
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: WaitingDecision
+  description: "An item of a codebase_extract call that waits for its files to be read again (#2670): which list of the call it is in and its place there, and the cards and files it waits for. The answer gives the next call once for all of them."
+  attributes:
+    type: object
+    required:
+      - in
+      - index
+      - cards
+      - files
+    properties:
+      in:
+        type: string
+      index:
+        type: integer
+      cards:
+        type: array
+      files:
+        type: array
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: WaitingDecision
+  metadata:
+    created_at: 2026-12-28T14:52:58.077Z
+    updated_at: 2026-12-28T14:52:58.077Z
     version: 1
 data-model.objectschema.weak-call-pair:
   id: 20c6dd78-6254-4a2b-b9b8-179ca3f02cb7

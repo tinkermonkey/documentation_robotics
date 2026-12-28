@@ -210,9 +210,9 @@ describe("SERVER_INSTRUCTIONS", () => {
     expect(reviewOpenTool.description).toContain("never send them to the CLI");
   });
 
-  it("says which layers codebase_verify checks, and that a layer it could not check is not in step", () => {
+  it("says which layers codebase_verify checks, and that a layer it could not check whole is not in step", () => {
     expect(SERVER_INSTRUCTIONS).toContain("codebase_verify checks api, data-store, technology and testing");
-    expect(SERVER_INSTRUCTIONS).toContain("(not_checked: neither in step nor drifted)");
+    expect(SERVER_INSTRUCTIONS).toContain("(partial or not_checked is not in step)");
     expect(SERVER_INSTRUCTIONS).not.toContain("checks only the API layer");
   });
 

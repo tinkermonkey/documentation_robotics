@@ -349,5 +349,6 @@ export const changesetAdoptSourceReferencesTool: McpToolDefinition<typeof inputS
     "every item in full. With milestone, only the elements scheduled for it and what the plan has that realizes, serves or composes " +
     "them are copied to, read and listed; the rest stay as they are (references go to the elements they name).",
   inputSchema,
+  writes: () => true,
   handler: changesetAdoptSourceReferencesHandler,
 };

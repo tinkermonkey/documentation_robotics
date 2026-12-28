@@ -520,6 +520,150 @@ testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-
     created_at: 2026-12-23T15:31:10.363Z
     updated_at: 2026-12-23T15:31:10.363Z
     version: 1
+testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-clients-roots-are-in-two-00982818:
+  id: e3948ad5-75e7-4629-93c3-39e674b57670
+  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-clients-roots-are-in-two-00982818
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call that writes and names no rootPath (#2341) > is refused when the client's roots are in two checkouts
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: a call that writes and names no rootPath (#2341) > is refused when the client's roots are in two checkouts
+  metadata:
+    created_at: 2026-12-28T16:23:56.401Z
+    updated_at: 2026-12-28T16:23:56.401Z
+    version: 1
+testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-roots-name-the-main-worktree-and-7d6fe50a:
+  id: 6b44bb6a-379a-4dfb-8a53-c2a9fdedc7b6
+  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-roots-name-the-main-worktree-and-7d6fe50a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call that writes and names no rootPath (#2341) > is refused when the roots name the main worktree and the server started in a linked one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: a call that writes and names no rootPath (#2341) > is refused when the roots name the main worktree and the server started in a linked one
+  metadata:
+    created_at: 2026-12-28T16:46:32.711Z
+    updated_at: 2026-12-28T16:46:32.711Z
+    version: 1
+testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-above-the-7fbaa7d1:
+  id: ba6bbc6e-b181-4f32-8cd1-fd1d6253213f
+  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-above-the-7fbaa7d1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call that writes and names no rootPath (#2341) > is refused when the server started above the repositories or in an unregistered one and would serve the default checkout
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: a call that writes and names no rootPath (#2341) > is refused when the server started above the repositories or in an unregistered one and would serve the default checkout
+  metadata:
+    created_at: 2026-12-28T16:23:56.401Z
+    updated_at: 2026-12-28T16:23:56.401Z
+    version: 1
+testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-in-the-main-2cb23e5f:
+  id: c5ca0768-e72b-4081-bafc-030d9b077547
+  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-in-the-main-2cb23e5f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call that writes and names no rootPath (#2341) > is refused when the server started in the main worktree and the roots name a linked one, and one retry with rootPath runs
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: a call that writes and names no rootPath (#2341) > is refused when the server started in the main worktree and the roots name a linked one, and one retry with rootPath runs
+  metadata:
+    created_at: 2026-12-28T16:23:56.401Z
+    updated_at: 2026-12-28T16:23:56.401Z
+    version: 1
+testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-leaves-reads-answering-with-a-note-naming-the-027f379a:
+  id: 2a662275-bfb5-4ff1-8d28-2fdb74ce3d55
+  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-leaves-reads-answering-with-a-note-naming-the-027f379a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call that writes and names no rootPath (#2341) > leaves reads answering, with a note naming the checkout they read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: a call that writes and names no rootPath (#2341) > leaves reads answering, with a note naming the checkout they read
+  metadata:
+    created_at: 2026-12-28T16:24:05.358Z
+    updated_at: 2026-12-28T16:24:05.358Z
+    version: 1
+testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-names-the-folder-that-holds-the-model-when-it-sits-cc9ca29f:
+  id: f655f8b4-6b10-4c5f-b5fb-235e3e4838bf
+  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-names-the-folder-that-holds-the-model-when-it-sits-cc9ca29f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call that writes and names no rootPath (#2341) > names the folder that holds the model when it sits below the top of the checkout
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: a call that writes and names no rootPath (#2341) > names the folder that holds the model when it sits below the top of the checkout
+  metadata:
+    created_at: 2026-12-28T17:11:56.837Z
+    updated_at: 2026-12-28T17:11:56.837Z
+    version: 1
+testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-fc01777c:
+  id: bc68776a-da68-4972-b7b9-3663313813df
+  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-fc01777c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call that writes and names no rootPath (#2341) > runs with no refusal and no note when the session's folders agree
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: a call that writes and names no rootPath (#2341) > runs with no refusal and no note when the session's folders agree
+  metadata:
+    created_at: 2026-12-28T16:23:56.401Z
+    updated_at: 2026-12-28T16:23:56.401Z
+    version: 1
+testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-starts-no-automatic-index-from-a-read-when-the-3905a8eb:
+  id: 91b9a6f1-547a-48f3-83c2-708fc10a3308
+  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-starts-no-automatic-index-from-a-read-when-the-3905a8eb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call that writes and names no rootPath (#2341) > starts no automatic index from a read when the folders disagree
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: a call that writes and names no rootPath (#2341) > starts no automatic index from a read when the folders disagree
+  metadata:
+    created_at: 2026-12-28T16:23:56.401Z
+    updated_at: 2026-12-28T16:23:56.401Z
+    version: 1
 testing.testcasesketch.a-call-the-index-resolved-into-another-language-1642-suggests-nothing-for-a-type-script-call-that-10eb164b:
   id: 3975a828-e550-451d-ae1b-2eae97ac5781
   path: testing.testcasesketch.a-call-the-index-resolved-into-another-language-1642-suggests-nothing-for-a-type-script-call-that-10eb164b
@@ -1132,6 +1276,48 @@ testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify
     created_at: 2026-12-23T14:54:53.295Z
     updated_at: 2026-12-23T16:57:27.182Z
     version: 2
+testing.testcasesketch.a-decision-on-a-changed-file-waits-and-the-others-apply:
+  id: d029b083-cf4d-4075-9d12-b453f616cd9b
+  path: testing.testcasesketch.a-decision-on-a-changed-file-waits-and-the-others-apply
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A decision on a changed file waits and the others apply
+  description: "A commit, an uncommitted edit or an edit made while the run read the code: decisions, links, deletes and rejects on those files wait, naming the file and the next call, and the call's others apply. After a pass over an edited file, its folder or a glob, a decision on it applies."
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision on a file that changed since the run waits (#2670) > waits after a commit, says which, and applies the call's others"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision on a file that changed since the run waits (#2670) > waits on an uncommitted edit, asking for a new index, and not once it is undone"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision on a file that changed since the run waits (#2670) > waits with a link whose end changed"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > a changed file whose name isn't ASCII"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > a file edited while the run read the code, though it is as it was left"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > a decision that names no changeset, on the cards a run left waiting"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > an accepted delete"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > a reject by files, alone and beside a decision"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > a decision by where on an element the model has, with an update suggested or not"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > a file edited after the index was checked and before the graph was read"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > a call that names no changeset, when the as-built it belongs to is not active"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > applies a decision on an edited file a pass over it has read: %s"
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T14:52:58.078Z
+    version: 1
 testing.testcasesketch.a-description-only-plan-is-not-a-build-to-compare-2228-the-interpret-block-says-so-first:
   id: 06aab9d2-43f9-4a5b-853d-166d72a9868e
   path: testing.testcasesketch.a-description-only-plan-is-not-a-build-to-compare-2228-the-interpret-block-says-so-first
@@ -2141,6 +2327,34 @@ testing.testcasesketch.a-member-of-a-class-the-callers-file-never-refers-to-pyth
     created_at: 2026-11-26T18:49:51.720Z
     updated_at: 2026-11-26T18:49:51.720Z
     version: 1
+testing.testcasesketch.a-merged-run-gives-the-same-cards-as-a-full-read:
+  id: fbaf2136-8fe7-4dc7-bee3-bb29c9a97c2f
+  path: testing.testcasesketch.a-merged-run-gives-the-same-cards-as-a-full-read
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A merged run gives the same cards as a full read
+  description: "Commits that edit, add, delete and rename files, and one whose new class an unchanged file's call resolves to: merged cards, links and candidate deletes equal a full read's. With the saved run gone, the whole range is read with the reason."
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a run after a commit is merged with the saved one (#2670) > gives the cards of a full read after a commit that adds, deletes and renames files"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a run after a commit is merged with the saved one (#2670) > reads only the changed file and gives the cards of a full read, whatever else changed"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a run after a commit is merged with the saved one (#2670) > reads the whole range when the saved run is gone"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a run after a commit is merged with the saved one (#2670) > reads the whole range when .cbmignore changed, also after a decision planned from the saved run"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a run after a commit is merged with the saved one (#2670) > reads a file again whose uncommitted edit, which the run read, was undone"
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T14:52:58.078Z
+    version: 1
 testing.testcasesketch.a-missing-changeset-is-refused-before-the-model-is-read-1743-a-changeset-that-exists-still-loads-6a9f4db6:
   id: dc3b3965-48c8-4278-b6ac-9dc13da513d0
   path: testing.testcasesketch.a-missing-changeset-is-refused-before-the-model-is-read-1743-a-changeset-that-exists-still-loads-6a9f4db6
@@ -2176,6 +2390,32 @@ testing.testcasesketch.a-missing-changeset-is-refused-before-the-model-is-read-1
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.a-missing-or-older-saved-run-asks-for-a-new-run:
+  id: 35082aa9-ef17-4d23-b66c-4d23c46548bb
+  path: testing.testcasesketch.a-missing-or-older-saved-run-asks-for-a-new-run
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A missing or older saved run asks for a new run
+  description: A deleted, truncated or other-version file is answered with the call to make, and no code is read; so is a reject whose run is lost, and a decision whose run another call replaced while it waited for the lock. A decision whose record names no run (a pass over some files at a newer commit, or an earlier DR) reads the code and applies.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision is planned from the saved run (#2670) > asks for a new run when the changeset's run is missing or of another version, and stages nothing"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > a reject whose run is lost records nothing, and asks for a new run"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > refuses a decision whose run another call replaced while it waited for the lock"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > reads the code for a decision whose record names no run: a pass over some files at a newer commit, or an earlier DR"
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T14:52:58.078Z
     version: 1
 testing.testcasesketch.a-model-behind-the-spec-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229:
   id: e92d8f85-6b35-4b11-9128-bf246c8c49ed
@@ -2230,6 +2470,114 @@ testing.testcasesketch.a-paired-tests-call-never-decides-on-fewer-than-six-disco
   metadata:
     created_at: 2026-12-13T16:17:38.024Z
     updated_at: 2026-12-13T16:17:38.024Z
+    version: 1
+testing.testcasesketch.a-partly-checked-layer-2633-is-in-step-only-when-every-element-was-compared-and-leaves-drifted-and-58c51541:
+  id: 5e8a2825-4b39-49a7-bf54-587203bbf8f0
+  path: testing.testcasesketch.a-partly-checked-layer-2633-is-in-step-only-when-every-element-was-compared-and-leaves-drifted-and-58c51541
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a partly checked layer (#2633) > is in step only when every element was compared, and leaves drifted and not_checked as they were
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/verify-status.test.ts
+        symbol: a partly checked layer (#2633) > is in step only when every element was compared, and leaves drifted and not_checked as they were
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
+testing.testcasesketch.a-partly-checked-layer-2633-is-partial-not-in-step-when-1-of-144-elements-was-compared-and-nothing-1504b8b4:
+  id: 615e5d31-aca5-404a-bb6f-a89b39e5f050
+  path: testing.testcasesketch.a-partly-checked-layer-2633-is-partial-not-in-step-when-1-of-144-elements-was-compared-and-nothing-1504b8b4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a partly checked layer (#2633) > is partial, not in step, when 1 of 144 elements was compared and nothing differs
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/verify-status.test.ts
+        symbol: a partly checked layer (#2633) > is partial, not in step, when 1 of 144 elements was compared and nothing differs
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
+testing.testcasesketch.a-partly-checked-layer-2633-is-partial-on-one-unchecked-element-with-no-threshold-a-parse-gap-34444e5d:
+  id: 426566ff-6a4e-4328-b31f-b2b1f0a4a338
+  path: testing.testcasesketch.a-partly-checked-layer-2633-is-partial-on-one-unchecked-element-with-no-threshold-a-parse-gap-34444e5d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a partly checked layer (#2633) > is partial on one unchecked element, with no threshold, a parse gap included
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/verify-status.test.ts
+        symbol: a partly checked layer (#2633) > is partial on one unchecked element, with no threshold, a parse gap included
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
+testing.testcasesketch.a-partly-checked-layer-2633-is-partial-when-code-entries-were-held-out-of-the-comparison-though-4759eff2:
+  id: 16162ca4-487c-4a38-8626-40f2817c885d
+  path: testing.testcasesketch.a-partly-checked-layer-2633-is-partial-when-code-entries-were-held-out-of-the-comparison-though-4759eff2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a partly checked layer (#2633) > is partial when code entries were held out of the comparison, though every element was compared
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/verify-status.test.ts
+        symbol: a partly checked layer (#2633) > is partial when code entries were held out of the comparison, though every element was compared
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
+testing.testcasesketch.a-partly-checked-layer-2633-prints-as-partial-in-the-text-and-markdown-reports:
+  id: e771bf7b-952c-4f40-9d24-426908cd8131
+  path: testing.testcasesketch.a-partly-checked-layer-2633-prints-as-partial-in-the-text-and-markdown-reports
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a partly checked layer (#2633) > prints as Partial in the text and markdown reports
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/verify-status.test.ts
+        symbol: a partly checked layer (#2633) > prints as Partial in the text and markdown reports
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
+testing.testcasesketch.a-partly-checked-layer-2633-stays-partial-saying-what-an-ignore-rule-covers:
+  id: 5aefcd88-fbc4-4ad3-9ef7-bf91b931b29d
+  path: testing.testcasesketch.a-partly-checked-layer-2633-stays-partial-saying-what-an-ignore-rule-covers
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a partly checked layer (#2633) > stays partial, saying what an ignore rule covers
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/verify-status.test.ts
+        symbol: a partly checked layer (#2633) > stays partial, saying what an ignore rule covers
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
     version: 1
 testing.testcasesketch.a-plan-applied-before-its-build-1307-does-not-match-a-planned-add-with-itself-in-the-base-it-is-5f690dbb:
   id: 8d3be6cb-fd18-4d71-8616-0e37414ed6cf
@@ -2519,6 +2867,24 @@ testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.a-records-changes-are-read-in-both-forms-with-their-symbols-and-quoting-2623:
+  id: b7bf471c-13c1-4cf9-aa0c-1a8d56efa44b
+  path: testing.testcasesketch.a-records-changes-are-read-in-both-forms-with-their-symbols-and-quoting-2623
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a record's changes are read in both forms, with their symbols and quoting (#2623)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.test.mjs
+        symbol: a record's changes are read in both forms, with their symbols and quoting (#2623)
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
 testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-a-bad-key-inside-a-list-item-names-the-item-the-keys-df848cf5:
   id: fe900af0-d83e-4d49-8957-5d9e6ca52a37
   path: testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-a-bad-key-inside-a-list-item-names-the-item-the-keys-df848cf5
@@ -2680,6 +3046,24 @@ testing.testcasesketch.a-release-pr-with-the-plugin-bump-and-another-source-edit
   metadata:
     created_at: 2026-12-23T13:29:55.941Z
     updated_at: 2026-12-23T13:29:55.941Z
+    version: 1
+testing.testcasesketch.a-releases-version-bump-adds-no-drift-not-the-file-and-not-a-commit-of-a-file-that-also-changed-c9d87fa6:
+  id: a6cf399b-cb66-4c29-b102-55bee5d80e37
+  path: testing.testcasesketch.a-releases-version-bump-adds-no-drift-not-the-file-and-not-a-commit-of-a-file-that-also-changed-c9d87fa6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a release's version bump adds no drift: not the file, and not a commit of a file that also changed otherwise (#2624)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.test.mjs
+        symbol: "a release's version bump adds no drift: not the file, and not a commit of a file that also changed otherwise (#2624)"
+  metadata:
+    created_at: 2026-12-28T18:38:23.954Z
+    updated_at: 2026-12-28T18:38:23.954Z
     version: 1
 testing.testcasesketch.a-renamed-file-in-same-file-evidence-2391-reads-an-element-that-names-the-files-old-path-at-its-new-c189c581:
   id: 4cf1a12f-6f71-4ec3-9406-059b7e4cf7a4
@@ -3185,6 +3569,26 @@ testing.testcasesketch.a-save-removes-or-replaces-only-files-whose-every-entry-t
     created_at: 2026-12-15T17:55:02.937Z
     updated_at: 2026-12-15T17:55:02.937Z
     version: 1
+testing.testcasesketch.a-saved-run-no-record-names-is-removed-after-an-hour:
+  id: a18f89af-2aa4-4cbf-ae9e-cbee16ea5f0a
+  path: testing.testcasesketch.a-saved-run-no-record-names-is-removed-after-an-hour
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A saved run no record names is removed after an hour
+  description: A run replaced by a later one stays while it is young, and is removed by the next run once it is over an hour old; the run a record names stays.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: saved runs on disk (#2670) > removes a run no record names, once it is an hour old
+  metadata:
+    created_at: 2026-12-28T17:24:25.249Z
+    updated_at: 2026-12-28T17:24:25.249Z
+    version: 1
 testing.testcasesketch.a-session-claude-code-already-has-resumes-when-an-earlier-failed-send-left-the-session-file-on-disk:
   id: 3c77c8eb-fc52-4a86-aa3d-cbb1a6bbae4f
   path: testing.testcasesketch.a-session-claude-code-already-has-resumes-when-an-earlier-failed-send-left-the-session-file-on-disk
@@ -3598,6 +4002,24 @@ testing.testcasesketch.a-staged-relationship-that-names-an-end-by-an-id-only-the
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.a-stamp-at-the-commit-a-branch-left-main-at-reads-like-any-other-and-counts-the-branchs-own-commits-d7c34587:
+  id: 52a6d706-d90f-4c33-9844-da0dc3bd28bf
+  path: testing.testcasesketch.a-stamp-at-the-commit-a-branch-left-main-at-reads-like-any-other-and-counts-the-branchs-own-commits-d7c34587
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a stamp at the commit a branch left main at reads like any other, and counts the branch's own commits (#2079)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.test.mjs
+        symbol: a stamp at the commit a branch left main at reads like any other, and counts the branch's own commits (#2079)
+  metadata:
+    created_at: 2026-12-28T18:38:23.954Z
+    updated_at: 2026-12-28T18:38:23.954Z
     version: 1
 testing.testcasesketch.a-subsets-counts-1346-a-slice-carries-the-whole-plans-notes-which-may-concern-its-items-review:
   id: f025e189-e6cc-4c47-92de-d9d1f0959fd5
@@ -4102,6 +4524,60 @@ testing.testcasesketch.a-test-file-renamed-in-the-range-2107-pairs-the-sketch-wi
   metadata:
     created_at: 2026-12-21T15:59:49.164Z
     updated_at: 2026-12-21T15:59:49.164Z
+    version: 1
+testing.testcasesketch.a-test-files-ready-call-2471-is-offered-only-for-a-file-with-suggested-test-cases-never-for-tests-91ed0f23:
+  id: 726d30d7-f425-48a5-a735-623778daf182
+  path: testing.testcasesketch.a-test-files-ready-call-2471-is-offered-only-for-a-file-with-suggested-test-cases-never-for-tests-91ed0f23
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test file's ready call (#2471) > is offered only for a file with suggested test cases, never for tests_to_check alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-test-file-call.test.ts
+        symbol: a test file's ready call (#2471) > is offered only for a file with suggested test cases, never for tests_to_check alone
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
+testing.testcasesketch.a-test-files-ready-call-2471-stages-that-files-sketches-once-the-agent-has-seen-what-it-covers-and-19a6e60d:
+  id: d801062f-e036-41ec-b87b-b224135c96fa
+  path: testing.testcasesketch.a-test-files-ready-call-2471-stages-that-files-sketches-once-the-agent-has-seen-what-it-covers-and-19a6e60d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test file's ready call (#2471) > stages that file's sketches once the agent has seen what it covers, and nothing before
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-test-file-call.test.ts
+        symbol: a test file's ready call (#2471) > stages that file's sketches once the agent has seen what it covers, and nothing before
+  metadata:
+    created_at: 2026-12-28T15:26:45.429Z
+    updated_at: 2026-12-28T15:26:45.429Z
+    version: 1
+testing.testcasesketch.a-test-files-ready-call-2471-takes-only-the-listed-tests-where-an-ignore-rule-covers-others-of-the-e02a689b:
+  id: ecb4c588-1f9e-4f7d-a649-d9ab991dfa18
+  path: testing.testcasesketch.a-test-files-ready-call-2471-takes-only-the-listed-tests-where-an-ignore-rule-covers-others-of-the-e02a689b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test file's ready call (#2471) > takes only the listed tests where an ignore rule covers others of the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-test-file-call.test.ts
+        symbol: a test file's ready call (#2471) > takes only the listed tests where an ignore rule covers others of the file
+  metadata:
+    created_at: 2026-12-28T16:07:48.120Z
+    updated_at: 2026-12-28T16:07:48.120Z
     version: 1
 testing.testcasesketch.a-test-sketchs-links-rest-on-its-own-cases-calls-1642-gives-the-sketch-no-link-from-another-cases-25646b56:
   id: 96a751b7-0edc-4d2a-9812-a0c19a9e7c5d
@@ -5272,6 +5748,26 @@ testing.testcasesketch.an-element-claims-every-symbol-its-locations-name-2156-le
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.an-element-whose-file-the-saved-run-did-not-read-is-unjudged:
+  id: fe966c67-2c0b-45fb-8a4d-70fb317bee95
+  path: testing.testcasesketch.an-element-whose-file-the-saved-run-did-not-read-is-unjudged
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: An element whose file the saved run did not read is unjudged
+  description: An element added to the model since a whole-codebase run, naming a file that run did not ask about, is listed in unjudged and is no candidate delete.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > says which elements it could not judge: those whose file the run did not read"
+  metadata:
+    created_at: 2026-12-28T17:24:25.249Z
+    updated_at: 2026-12-28T17:24:25.249Z
     version: 1
 testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-brief-says-the-plan-stages-no-model-change-in-f450d791:
   id: b9b2bd76-eee6-49b2-9aa9-eab288eb28ab
@@ -31193,6 +31689,32 @@ testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-preview-
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.decision-link-and-preview-are-planned-without-reading-code:
+  id: 92121981-2535-44c7-a193-eda3c281812d
+  path: testing.testcasesketch.decision-link-and-preview-are-planned-without-reading-code
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Decision link and preview are planned without reading code
+  description: After a run, a decide, an acceptLinks, a reject and a preview are answered with an analyzer and file reader that throw when called.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision is planned from the saved run (#2670) > plans a decision, an accepted link, a reject and a preview without reading code"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision is planned from the saved run (#2670) > accepts a link from the saved run and stages it"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision is planned from the saved run (#2670) > answers a decision as a call that reads the code would"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > applies decisions sent at once on the same run"
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T14:52:58.078Z
+    version: 1
 testing.testcasesketch.decisions-kept-per-worktree-2104-keeps-the-checkouts-own-file-outside-git:
   id: 71b37d78-8c72-4be9-a460-c46b154cdeb4
   path: testing.testcasesketch.decisions-kept-per-worktree-2104-keeps-the-checkouts-own-file-outside-git
@@ -47626,6 +48148,24 @@ testing.testcasesketch.hold-stale-files-holds-a-tests-link-whose-test-case-is-he
     created_at: 2026-12-25T10:23:08.082Z
     updated_at: 2026-12-25T10:23:08.082Z
     version: 1
+testing.testcasesketch.hold-stale-files-reads-partial-for-the-s-layer-when-only-a-code-entry-is-held-out:
+  id: ef5548f1-ba19-4fe3-8c97-5d869dbb1b11
+  path: testing.testcasesketch.hold-stale-files-reads-partial-for-the-s-layer-when-only-a-code-entry-is-held-out
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: holdStaleFiles > reads partial for the %s layer when only a code entry is held out
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-stale-index.test.ts
+        symbol: holdStaleFiles > reads partial for the %s layer when only a code entry is held out
+  metadata:
+    created_at: 2026-12-28T16:07:48.120Z
+    updated_at: 2026-12-28T16:07:48.120Z
+    version: 1
 testing.testcasesketch.hold-stale-files-zeroes-the-inferred-to-check-count-when-every-inferred-link-is-held:
   id: 945978f2-be76-48fd-bc23-aaa2afed53dd
   path: testing.testcasesketch.hold-stale-files-zeroes-the-inferred-to-check-count-when-every-inferred-link-is-held
@@ -51183,24 +51723,6 @@ testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-n
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-in-step-only-for-what-886e7d0d:
-  id: 94df86be-69a1-44ec-8bdc-41bbdfe93b4e
-  path: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-in-step-only-for-what-886e7d0d
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: "layer status: checked and in step, checked and drifted, or not checked (#1180) > says in step only for what it compared, and counts the rest as not checked"
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/analyzers/layer-verify.test.ts
-        symbol: "layer status: checked and in step, checked and drifted, or not checked (#1180) > says in step only for what it compared, and counts the rest as not checked"
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
 testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-no-create-table-was-6ad64798:
   id: 17823b0e-630e-44fe-a823-af1cc68c8a5f
   path: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-no-create-table-was-6ad64798
@@ -51255,6 +51777,24 @@ testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-n
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-partial-not-in-step-df7b993c:
+  id: 94612bab-87e0-40c4-ae15-330c05d78f06
+  path: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-partial-not-in-step-df7b993c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "layer status: checked and in step, checked and drifted, or not checked (#1180) > says partial, not in step, when only some elements were compared, and counts the rest as not checked (#2633)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/layer-verify.test.ts
+        symbol: "layer status: checked and in step, checked and drifted, or not checked (#1180) > says partial, not in step, when only some elements were compared, and counts the rest as not checked (#2633)"
+  metadata:
+    created_at: 2026-11-24T21:39:56.349Z
+    updated_at: 2026-12-28T18:13:48.070Z
+    version: 2
 testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-the-technology-layer-425dfba8:
   id: 3cf61521-bc65-4d83-82c6-88f076efa590
   path: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-the-technology-layer-425dfba8
@@ -54242,6 +54782,24 @@ testing.testcasesketch.mcp-on-the-central-process-refuses-a-session-whose-workin
   metadata:
     created_at: 2026-12-28T15:59:59.404Z
     updated_at: 2026-12-28T15:59:59.404Z
+    version: 1
+testing.testcasesketch.mcp-on-the-central-process-refuses-a-write-with-no-root-path-when-the-roots-name-a-worktree-and-the-b01f0613:
+  id: b07743c5-5036-4366-b9e2-1a316bcd37ad
+  path: testing.testcasesketch.mcp-on-the-central-process-refuses-a-write-with-no-root-path-when-the-roots-name-a-worktree-and-the-b01f0613
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: MCP on the central process > refuses a write with no rootPath when the roots name a worktree and the bridge started in main, and runs it with one (#2341)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/central-mcp.test.ts
+        symbol: MCP on the central process > refuses a write with no rootPath when the roots name a worktree and the bridge started in main, and runs it with one (#2341)
+  metadata:
+    created_at: 2026-12-28T16:59:45.871Z
+    updated_at: 2026-12-28T16:59:45.871Z
     version: 1
 testing.testcasesketch.mcp-on-the-central-process-registers-the-repository-of-a-root-no-project-owns:
   id: b39215e3-6665-4da7-8970-c593c2e3c4f6
@@ -59822,23 +60380,23 @@ testing.testcasesketch.normalize-tool-arguments-reads-path-as-id-with-a-note-nam
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
-testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-builds-the-same-git-commands-and-reads-388eefcf:
-  id: 511f7c0f-da05-4cc8-b4ac-75c4bfc7efe9
-  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-builds-the-same-git-commands-and-reads-388eefcf
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-doesnt-credit-a-file-with-a-recorded-666336cf:
+  id: 1c4eea8d-ba00-4868-9de2-803b980352f2
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-doesnt-credit-a-file-with-a-recorded-666336cf
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: one drift rule for project_status and the CI check (#2352) > builds the same git commands and reads their output alike (#2447)
+  name: one drift rule for project_status and the CI check (#2352) > doesn't credit a file with a recorded element that never reached the model, and lists it the same way (#2623)
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/drift-rule.test.ts
-        symbol: one drift rule for project_status and the CI check (#2352) > builds the same git commands and reads their output alike (#2447)
+        symbol: one drift rule for project_status and the CI check (#2352) > doesn't credit a file with a recorded element that never reached the model, and lists it the same way (#2623)
   metadata:
-    created_at: 2026-12-26T23:20:01.661Z
-    updated_at: 2026-12-26T23:20:01.661Z
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
     version: 1
 testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-finds-the-same-landing-and-covers-the-same-62e616a2:
   id: ed22eb49-9151-49d4-98ad-9fc233740b7c
@@ -59858,6 +60416,42 @@ testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-f
     created_at: 2026-12-26T23:20:01.661Z
     updated_at: 2026-12-26T23:20:01.661Z
     version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-an-element-a-merge-lost-and-not-one-a-920aff54:
+  id: 9a850a59-4fca-47e0-85f1-27e05ce0b5d3
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-an-element-a-merge-lost-and-not-one-a-920aff54
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > lists an element a merge lost, and not one a commit took out of the model again (#2623)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > lists an element a merge lost, and not one a commit took out of the model again (#2623)
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-the-commits-with-their-files-and-db93f802:
+  id: ee89d0fd-7056-4599-920c-f4af32b0a672
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-the-commits-with-their-files-and-db93f802
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > lists the commits with their files, and counts by file and commit (#2447)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > lists the commits with their files, and counts by file and commit (#2447)
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
 testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-picks-the-same-baseline-and-gives-the-same-d624bc65:
   id: a8d42e02-3a0b-40ac-9208-07846a875647
   path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-picks-the-same-baseline-and-gives-the-same-d624bc65
@@ -59876,23 +60470,41 @@ testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-p
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
-testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-reads-a-stamps-commits-and-orders-the-c2ec977d:
-  id: de123789-b8ef-4ad7-88b5-d4803389e2b2
-  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-reads-a-stamps-commits-and-orders-the-c2ec977d
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-reads-a-stamps-commits-and-orders-the-4c751202:
+  id: 8a661aad-a6fe-4c8b-8297-d273386a9d0d
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-reads-a-stamps-commits-and-orders-the-4c751202
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: one drift rule for project_status and the CI check (#2352) > reads a stamp's commits and orders the baseline candidates alike
+  name: one drift rule for project_status and the CI check (#2352) > reads a stamp's commits, and orders the baseline candidates
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/drift-rule.test.ts
-        symbol: one drift rule for project_status and the CI check (#2352) > reads a stamp's commits and orders the baseline candidates alike
+        symbol: one drift rule for project_status and the CI check (#2352) > reads a stamp's commits, and orders the baseline candidates
   metadata:
-    created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-22T21:07:45.183Z
+    created_at: 2026-12-28T18:38:23.954Z
+    updated_at: 2026-12-28T18:38:23.954Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-takes-only-the-version-bumps-out-of-the-eab60a02:
+  id: bf052c4d-47b0-4c9c-9786-46877987d1ac
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-takes-only-the-version-bumps-out-of-the-eab60a02
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > takes only the version bumps out of the commits, without reading every manifest change (#2624)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > takes only the version bumps out of the commits, without reading every manifest change (#2624)
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
     version: 1
 testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-uses-the-same-commit-limit-and-project-c70b0a0c:
   id: a15ccb5c-6ed2-413d-9b17-41903721ba3c
@@ -59911,6 +60523,78 @@ testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-u
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-3ab51b8a:
+  id: 63b447fa-14de-48d9-b7fd-6aaa4d577cc6
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-3ab51b8a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > looks for the symbol as a whole word, and a test by its title
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > looks for the symbol as a whole word, and a test by its title
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-8f3b5470:
+  id: ba7706a3-5dba-4ba3-9ec3-d5492a0b899d
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-8f3b5470
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > reads another element at the same source as a rename only when the record doesn't add both
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > reads another element at the same source as a rename only when the record doesn't add both
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-97e70663:
+  id: 65bad18e-51dc-4c22-ac40-131b68ab5084
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-97e70663
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > reads source locations from YAML as it is written: quoted, folded, in either order"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: "one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > reads source locations from YAML as it is written: quoted, folded, in either order"
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-df0624a0:
+  id: 8e2cb10f-54d8-4961-8875-a28da515254e
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-df0624a0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > takes one a landed record deletes as reached, and doesn't hold a file back when git can't say
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > takes one a landed record deletes as reached, and doesn't hold a file back when git can't say
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
     version: 1
 testing.testcasesketch.one-entry-per-line-still-reads-a-file-written-in-block-style:
   id: 30136fba-b867-4f64-b0a3-1e27e1b6c337
@@ -64171,6 +64855,24 @@ testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-land
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-32f38fd2:
+  id: 8b449237-e29e-46ff-9f9d-0628926c18aa
+  path: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-32f38fd2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > leaves a version-only bump of a manifest out of the drift, committed or not (#2624)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > leaves a version-only bump of a manifest out of the drift, committed or not (#2624)
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
 testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-3f4ae446:
   id: bf610996-0707-4fbd-8adf-05fbcf6a796d
   path: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-3f4ae446
@@ -64224,6 +64926,24 @@ testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-land
   metadata:
     created_at: 2026-12-26T23:20:01.661Z
     updated_at: 2026-12-26T23:20:01.661Z
+    version: 1
+testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-dba4e8dc:
+  id: 88c26a01-0308-4dcd-bf8f-b0fc81979520
+  path: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-dba4e8dc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > counts a file whose recorded element never reached the model, and lists the element (#2623)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > counts a file whose recorded element never reached the model, and lists the element (#2623)
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
     version: 1
 testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-counts-drift-from-the-code-the-f0bb7ab6:
   id: e7887ef3-d6f4-469d-b3f1-c7b7e00f87e1
@@ -72451,6 +73171,28 @@ testing.testcasesketch.rule-3-forbidden-stays-forbidden-one-plain-dr-command-not
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.rules-plan-model-and-rejections-are-read-fresh:
+  id: c6845aab-073d-4837-aee2-4b2519352815
+  path: testing.testcasesketch.rules-plan-model-and-rejections-are-read-fresh
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Rules plan model and rejections are read fresh
+  description: Changing each between two calls changes the plan made from the same saved run.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision is planned from the saved run (#2670) > reads the rules file, the plan, the model and the recorded rejections fresh"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision is planned from the saved run (#2670) > reads a plan changed since the run fresh"
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T14:52:58.078Z
+    version: 1
 testing.testcasesketch.run-as-cli-answers-a-missing-model-with-the-clis-suggestions-over-the-cli-and-the-mcp-ones-over-mcp:
   id: 4ed34aff-72c7-4091-8544-aa99be5dab77
   path: testing.testcasesketch.run-as-cli-answers-a-missing-model-with-the-clis-suggestions-over-the-cli-and-the-mcp-ones-over-mcp
@@ -73941,24 +74683,24 @@ testing.testcasesketch.server-instructions-says-extraction-only-suggests-and-the
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
-testing.testcasesketch.server-instructions-says-which-layers-codebase-verify-checks-and-that-a-layer-it-could-not-check-is-bae9ccd8:
-  id: d19c5ebf-7d57-4b71-b2ed-49b510bdb3a3
-  path: testing.testcasesketch.server-instructions-says-which-layers-codebase-verify-checks-and-that-a-layer-it-could-not-check-is-bae9ccd8
+testing.testcasesketch.server-instructions-says-which-layers-codebase-verify-checks-and-that-a-layer-it-could-not-check-259fcc16:
+  id: 3736ac42-14a0-4413-8462-6ec9fe2ceee7
+  path: testing.testcasesketch.server-instructions-says-which-layers-codebase-verify-checks-and-that-a-layer-it-could-not-check-259fcc16
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: SERVER_INSTRUCTIONS > says which layers codebase_verify checks, and that a layer it could not check is not in step
+  name: SERVER_INSTRUCTIONS > says which layers codebase_verify checks, and that a layer it could not check whole is not in step
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/server-instructions.test.ts
-        symbol: SERVER_INSTRUCTIONS > says which layers codebase_verify checks, and that a layer it could not check is not in step
+        symbol: SERVER_INSTRUCTIONS > says which layers codebase_verify checks, and that a layer it could not check whole is not in step
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
+    updated_at: 2026-12-28T18:13:50.693Z
+    version: 2
 testing.testcasesketch.server-instructions-sends-the-agent-to-the-interpret-block-first-for-extract-and-both-verifies-1580:
   id: 46e9cdd4-0a03-4f0b-92ca-21628e0c2d94
   path: testing.testcasesketch.server-instructions-sends-the-agent-to-the-interpret-block-first-for-extract-and-both-verifies-1580
@@ -80305,6 +81047,24 @@ testing.testcasesketch.the-dr-mcp-bridge-after-an-upgrade-2181-stays-when-ensure
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+testing.testcasesketch.the-drift-text-names-the-elements-to-read-and-stays-short-2623:
+  id: f0a04bca-f897-48bd-8b91-19c140d475b2
+  path: testing.testcasesketch.the-drift-text-names-the-elements-to-read-and-stays-short-2623
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the drift text names the elements to read and stays short (#2623)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.test.mjs
+        symbol: the drift text names the elements to read and stays short (#2623)
+  metadata:
+    created_at: 2026-12-28T18:38:23.954Z
+    updated_at: 2026-12-28T18:38:23.954Z
+    version: 1
 testing.testcasesketch.the-extraction-summary-committed-with-a-changeset-carries-what-the-run-read-commit-since-merge-base-404d4816:
   id: ec73220b-af40-4956-928e-af6338193d9e
   path: testing.testcasesketch.the-extraction-summary-committed-with-a-changeset-carries-what-the-run-read-commit-since-merge-base-404d4816
@@ -81960,6 +82720,24 @@ testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-keeps-the-
   metadata:
     created_at: 2026-12-23T15:53:50.583Z
     updated_at: 2026-12-23T15:53:50.583Z
+    version: 1
+testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-leaves-the-calls-out-of-an-answer-that-does-not-ask-4286a711:
+  id: 170b5ca5-b8fa-451a-963d-a10d312df5fc
+  path: testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-leaves-the-calls-out-of-an-answer-that-does-not-ask-4286a711
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the testing layer's findings per test file (#2449) > leaves the calls out of an answer that does not ask for test_files, and says how to get them (#2471)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: the testing layer's findings per test file (#2449) > leaves the calls out of an answer that does not ask for test_files, and says how to get them (#2471)
+  metadata:
+    created_at: 2026-12-28T15:26:45.429Z
+    updated_at: 2026-12-28T15:26:45.429Z
     version: 1
 testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-lists-the-rows-with-sections-test-files-paged-with-e93faacd:
   id: f1d7ed9e-f4aa-49ea-a31c-fce9bd984f7d
@@ -92746,6 +93524,42 @@ testing.testcasesketch.what-could-not-be-checked-is-said-never-left-to-read-as-n
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.what-each-tool-says-it-writes-2341-agrees-with-the-tools-dr-bot-may-only-read-with-and-tells-the-5b4ef74b:
+  id: fb87cc66-c1b4-4e64-8ed1-bfe69830eccd
+  path: testing.testcasesketch.what-each-tool-says-it-writes-2341-agrees-with-the-tools-dr-bot-may-only-read-with-and-tells-the-5b4ef74b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what each tool says it writes (#2341) > agrees with the tools DrBot may only read with, and tells the calls of a tool that does both apart
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: what each tool says it writes (#2341) > agrees with the tools DrBot may only read with, and tells the calls of a tool that does both apart
+  metadata:
+    created_at: 2026-12-28T16:23:56.401Z
+    updated_at: 2026-12-28T16:23:56.401Z
+    version: 1
+testing.testcasesketch.what-each-tool-says-it-writes-2341-is-said-by-every-tool:
+  id: 0a21e85e-fec7-46eb-93b3-9d59e1ace818
+  path: testing.testcasesketch.what-each-tool-says-it-writes-2341-is-said-by-every-tool
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what each tool says it writes (#2341) > is said by every tool
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: what each tool says it writes (#2341) > is said by every tool
+  metadata:
+    created_at: 2026-12-28T17:11:56.838Z
+    updated_at: 2026-12-28T17:11:56.838Z
     version: 1
 testing.testcasesketch.what-extraction-can-see-of-a-link-between-two-built-elements-2076-sees-a-call-between-functions-and-941079f3:
   id: 06c30dfc-63b3-4ad5-8277-df6b281e86c7

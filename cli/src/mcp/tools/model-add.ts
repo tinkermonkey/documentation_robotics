@@ -933,5 +933,6 @@ export const modelAddTool: McpToolDefinition<typeof inputSchema> = {
     "prefix, a name longer than 100 characters cut with a hash), with a count and sample ids. Invalid items are " +
     "skipped; the rest are still staged. A product.workflowstep can be placed with after or before (single form).",
   inputSchema,
+  writes: () => true,
   handler: modelAddHandler,
 };

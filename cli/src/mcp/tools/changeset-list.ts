@@ -140,5 +140,6 @@ export const changesetListTool: McpToolDefinition<typeof inputSchema> = {
     "discard): a verification record or an upgrade record is never committed. " +
     `${CHANGESET_LIST_LIMIT} a page (limit, offset): page.total is the true count and more names the next call.`,
   inputSchema,
+  writes: () => false,
   handler: changesetListHandler,
 };

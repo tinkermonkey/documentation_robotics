@@ -210,5 +210,6 @@ export const viewerLinkTool: McpToolDefinition<typeof inputSchema> = {
     "shared process; when newer it registers and starts nothing and says to open the viewer from the installed dr, or " +
     "to set DR_MCP_IN_PROCESS=0; restart is refused there.",
   inputSchema,
+  writes: () => false,
   handler: (args) => viewerLinkHandler(args),
 };

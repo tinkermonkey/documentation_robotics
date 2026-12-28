@@ -498,6 +498,11 @@ export interface ApplyRulesContext {
    * Absent for a whole-codebase run.
    */
   changed?: (s: ExtractedSymbol) => boolean;
+  /**
+   * Whether a symbol waits to be read again, because its file changed since the saved run it comes from (#2670): only a
+   * none rule the project keeps still covers it, and the call's rules that would decide it are counted in {@link AppliedRules.waiting}.
+   */
+  waits?: (s: ExtractedSymbol) => boolean;
 }
 
 /** What applying the rules found, beside the outcomes it set: symbols a typed rule covers that the range didn't touch. */
@@ -505,6 +510,8 @@ export interface AppliedRules {
   extraction: ExtractionGraph;
   /** Per rule: symbols it matched that a typed rule left alone because the range didn't change them. */
   untouched: Map<string, number>;
+  /** Per rule of the call: the symbols it matched that wait to be read again ({@link ApplyRulesContext.waits}). */
+  waiting: Map<string, ExtractedSymbol[]>;
   /**
    * Per rule: symbols Tier 0 (or the node mapping) had suggested an element of another type, or
    * not an element, that the rule decided differently; `types` counts the suggested elements by
@@ -565,10 +572,11 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
   // Typed rules and as: suggestion rules, in the order given (the call's items first, then the file's).
   const decidingRules = symbolRules.filter((r) => r.decision.kind === "type" || r.decision.kind === "suggestion");
   const untouched = new Map<string, number>();
+  const waiting = new Map<string, ExtractedSymbol[]>();
   const overrode = new Map<string, { decided: number; rejected: number; types?: Record<string, number> }>();
   const shadowed = new Map<string, { by: string; count: number }>();
   const overrodeNone = new Map<string, { by: string; cards: string[] }>();
-  if (!symbolRules.length) return { extraction, untouched, overrode, shadowed, overrodeNone };
+  if (!symbolRules.length) return { extraction, untouched, waiting, overrode, shadowed, overrodeNone };
   const inCall = (r: CompiledRule) => !!context.callRules?.has(r.rule.name);
   const namesFiles = (r: CompiledRule) => r.rule.where?.files !== undefined || r.rule.where?.file !== undefined;
   const noteOverrode = (by: CompiledRule, to: string, s: ExtractedSymbol) => {
@@ -585,6 +593,16 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
       const to = context.cardRules?.get(s.card.id);
       if (kept && to) noteOverrode(kept, to, s);
       return s;
+    }
+    if (context.waits?.(s)) {
+      // A kept none rule is standing, whatever the file says now: it still leaves the symbol out, and only an item that names files asks past it.
+      const kept = noneRules.find((r) => !inCall(r) && r.matches(subject));
+      for (const r of symbolRules) {
+        if (!inCall(r) || !r.matches(subject) || (context.changed && !context.changed(s))) continue;
+        if (kept && !(r.decision.kind === "type" && namesFiles(r))) continue;
+        waiting.set(r.rule.name, [...(waiting.get(r.rule.name) ?? []), s]);
+      }
+      return kept ? { ...s, tier0: { kind: "reject", rule: asRule(kept.rule.name), confidence: "high" } satisfies Tier0Outcome } : s;
     }
     // Any none rule, ahead of every typed rule. What Tier 0 or the node mapping suggested is only a
     // suggestion (#1492): the rule is the agent's decision and always applies; the run counts what it overrode.
@@ -683,7 +701,7 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
       } satisfies Tier0Outcome,
     };
   });
-  return { extraction: { ...extraction, symbols }, untouched, overrode, shadowed, overrodeNone };
+  return { extraction: { ...extraction, symbols }, untouched, waiting, overrode, shadowed, overrodeNone };
 }
 
 /** The first relationship rule that covers a relationship, when one does. */

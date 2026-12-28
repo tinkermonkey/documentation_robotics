@@ -49,5 +49,6 @@ export const modelReloadTool: McpToolDefinition<typeof inputSchema> = {
   name: "model_reload",
   description: "Force a full reload of the architecture model from disk and report a summary of its current state.",
   inputSchema,
+  writes: () => false,
   handler: modelReloadHandler,
 };

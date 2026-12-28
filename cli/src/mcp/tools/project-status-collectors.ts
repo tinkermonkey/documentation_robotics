@@ -66,15 +66,26 @@ import { baseRefWarning } from "../../analyzers/code-changes.js";
 import { baseRef, extractionOrigin, readReconciledStamp } from "../../core/reconciliation.js";
 import { STALE_NEXT_STEP, staleStagedChangeset, type GitReader, type StaleStaged } from "../../core/stale-changesets.js";
 import {
+  countDriftCommits,
+  coveredByRecords,
   driftBaselineCandidates,
-  driftCommits,
   driftLogArgs,
-  landingLogArgs,
+  filesNotCredited,
   firstLanded,
-  reconciledThrough,
+  indexModel,
+  isVersionedManifest,
+  landingLogArgs,
+  onlyVersionDiffers,
   parseDriftLog,
-  planCovers,
+  versionOnlyFiles,
+  withoutVersionBumps,
   type DriftCommit,
+  type DriftGit,
+  type ModelIndex,
+  type PlanCoverage,
+  type PlanRecord,
+  type RecordedNotInModel,
+  type RecordsCoverage,
 } from "../../core/drift-rule.js";
 import { filesMatcher, loadProjectRules } from "../../analyzers/project-rules.js";
 import { allowedActions, purposeOf, isRecordPurpose, type ChangesetAction, type ChangesetPurpose } from "../../core/changeset-purpose.js";
@@ -1362,6 +1373,8 @@ export const LIST_DEFAULTS = {
   siblingPlans: 10,
   /** The notes on what could not be read in other checkouts: every one, in the full answer (each is one grouped sentence). */
   siblingPlansNotRead: Infinity,
+  /** Elements landed plans' as-built records add that are not in the model (#2623). */
+  recordedNotInModel: 10,
 } as const;
 
 /** The lists `project_status` pages with `list`, `limit` and `offset`. */
@@ -1376,6 +1389,7 @@ export const STATUS_LISTS = [
   "otherCheckouts",
   "siblingPlans",
   "siblingPlansNotRead",
+  "recordedNotInModel",
 ] as const;
 export type StatusList = (typeof STATUS_LISTS)[number];
 
@@ -1620,6 +1634,13 @@ export type CodeDriftSection =
        */
       coveredByVerifiedPlans?: CoveredByVerifiedPlans;
       /**
+       * Elements that landed plans' as-built records add and the model doesn't have (#2623): evidence for the agent to
+       * read. A file with one whose code it still holds is not covered by any plan. Absent when there are none.
+       */
+      recordedNotInModel?: RecordedNotInModelSection;
+      /** Manifests (package.json, plugin.json) whose change only moves their version (#2624): not drift. Absent when none. */
+      versionOnly?: { files: number; first?: string[] };
+      /**
        * On a branch that left its base after the count starts (#2379): how much of the drift is the
        * branch's own, which its PR can clear (codebase_extract since the base, verified, landed), and how
        * much came before the base, which only a reconcile on the base branch clears. Absent on the base
@@ -1761,7 +1782,9 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
     const moves =
       "Only landing a bootstrap or reconcile changeset (one codebase_extract makes) moves it; a landed plan does not, verified or not. " +
       "The files a verified, landed plan's kept as-built record names or its landing brought in, unchanged since the plan landed (or since the code the record read), are not counted, " +
-      "and neither is a commit that changed only such files or files drift doesn't read (docs, config, generated files): coveredByVerifiedPlans lists them for you to check (#2447).";
+      "unless an element the record adds on the file never reached the model while its symbol is in the file (recordedNotInModel lists those, #2623), " +
+      "and neither is a commit that changed only such files or files drift doesn't read (docs, config, generated files): coveredByVerifiedPlans lists them for you to check (#2447). " +
+      "A package.json or plugin.json change that only moves its version is not counted (versionOnly).";
     // The one drift rule (core/drift-rule.ts, shared with the CI check): count from the commit the extraction
     // read when this repository has it, else from the commit the stamp names for CI (#2079, #2352).
     // A manifest value goes to git as a revision only when it looks like a commit id.
@@ -1836,12 +1859,26 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
 
   const referenced = referencedSourceFiles(model, prefix);
   const outsideDr = (file: string) => !file.startsWith(`${drDir}/`);
-  const changedEntries = parseNameStatus(diffResult.stdout).filter((entry) => outsideDr(entry.file));
-  const uncommitted = parseNameStatus(uncommittedResult.stdout).filter((entry) => outsideDr(entry.file));
+  const driftGit = driftGitAt(ctx.git, repo.top);
+  // A manifest that only moved its version (a release) is not drift, committed or not (#2624): said apart, in versionOnly.
+  const allChanged = parseNameStatus(diffResult.stdout).filter((entry) => outsideDr(entry.file));
+  const versionOnly = await versionOnlyFiles(driftGit, from, "HEAD", allChanged.map((entry) => entry.file));
+  const changedEntries = allChanged.filter((entry) => !versionOnly.has(entry.file));
+  const uncommitted: NameStatusEntry[] = [];
+  for (const entry of parseNameStatus(uncommittedResult.stdout).filter((e) => outsideDr(e.file))) {
+    if (!(await uncommittedVersionBump(driftGit, repo.top, entry.file))) {
+      uncommitted.push(entry);
+      versionOnly.delete(entry.file); // counted, so not said to be out of the count too
+    } else if (!changedEntries.some((changed) => changed.file === entry.file)) versionOnly.add(entry.file);
+  }
 
   const matchedAll = matchReferenced(changedEntries, referenced);
   // A file a verified, landed plan covers, unchanged since it landed or since the code its record read, is not drift (#2025, #2447).
-  const { covered: verified, reached } = await verifiedPlanCoverage(ctx.git, repo.top, projectRoot, prefix, from, changedEntries.map((entry) => entry.file));
+  const {
+    covered: verified,
+    reached,
+    recordedNotInModel,
+  } = await verifiedPlanCoverage(ctx.git, repo.top, projectRoot, prefix, from, changedEntries.map((entry) => entry.file), modelIndex(model, prefix));
   const matched = matchedAll.filter((entry) => !verified.has(entry.file));
   const matchedUncommitted = matchReferenced(uncommitted, referenced);
   // Files a kept `as: none` rule decides whole are not unreferenced: the project decided they hold no
@@ -1907,9 +1944,8 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
     // A file only the active changeset references is still drift: the count stays on the committed model (#2524).
     ...stagedOnly.filter((entry) => !verified.has(entry.file)).map((entry) => entry.file),
   ]);
-  const allCommits = parseDriftLog(countResult.stdout);
-  const reconciledFor = reconciledThrough(reached, await commitsThrough(ctx.git, repo.top, from, reached));
-  const countedCommits = driftCommits(allCommits, (file, commit) => counted.has(file) && !reconciledFor(file, commit));
+  const allCommits = await withoutVersionBumps(driftGit, parseDriftLog(countResult.stdout), from, "HEAD");
+  const countedCommits = await countDriftCommits(driftGit, allCommits, counted, reached, from);
   const commitsSince = countedCommits.length;
   const coveredCommits = allCommits.length - commitsSince;
   const deletedReferenced = [...matched, ...matchedUncommitted].filter((entry) => entry.deleted).length;
@@ -1934,12 +1970,23 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
     ...(lastModelCommit.sha !== sha ? { lastModelCommit } : {}),
     ...(baselineNote ? { note: baselineNote } : {}),
     commitsSince,
-    filesChangedSince: changedEntries.length,
+    filesChangedSince: allChanged.length,
     referencedFilesChanged: matched.length,
     ...(deletedReferenced > 0 ? { referencedFilesDeleted: deletedReferenced } : {}),
     changedSourceFiles: matched,
     ...(unreferenced ? { unreferenced } : {}),
     ...(verified.size > 0 || coveredCommits > 0 ? { coveredByVerifiedPlans: coveredByPlans(verified, coveredCommits) } : {}),
+    ...(recordedNotInModel.length > 0
+      ? {
+          recordedNotInModel: {
+            elements: new Set(recordedNotInModel.map((entry) => entry.id)).size,
+            files: new Set(recordedNotInModel.map((entry) => entry.file)).size,
+            filesNotCredited: filesNotCredited(recordedNotInModel).size,
+            all: recordedNotInModel,
+          },
+        }
+      : {}),
+    ...(versionOnly.size > 0 ? { versionOnly: { files: versionOnly.size, first: [...versionOnly].slice(0, 5) } } : {}),
     ...(branch ? { branch } : {}),
     referencedFilesUncommitted: matchedUncommitted.length,
     uncommittedSourceFiles: matchedUncommitted,
@@ -2195,6 +2242,17 @@ export interface CoveredByVerifiedPlans {
   first?: Array<{ file: string; plan: string; changedAfterRead?: true; rangeOnly?: true }>;
 }
 
+/** The elements landed plans' as-built records add and the model doesn't have (#2623). */
+export interface RecordedNotInModelSection {
+  elements: number;
+  files: number;
+  /** The files among them that count as drift for it: the element's symbol is still in the file. */
+  filesNotCredited: number;
+  /** Every one, before the answer is shortened. */
+  all?: RecordedNotInModel[];
+  first?: RecordedNotInModel[];
+}
+
 /** coveredByVerifiedPlans from the covered files and the commits not counted. */
 function coveredByPlans(covered: Map<string, PlanCoverage>, commits: number): CoveredByVerifiedPlans {
   const entries = [...covered];
@@ -2221,22 +2279,43 @@ function coveredByPlans(covered: Map<string, PlanCoverage>, commits: number): Co
   };
 }
 
-/** A changed file a verified, landed plan covers (#2025, #2447): the plan, and what the agent should check of it. */
-export interface PlanCoverage {
-  plan: string;
-  /** The file changed after the code the record read, before the plan landed (a review fix, a merge): covered, for the agent to check. */
-  changedAfterRead: boolean;
-  /** The plan's range changed it but its record names no element on it: the elements sourced there are leads to check. */
-  rangeOnly: boolean;
+/** drift-rule.ts's git over this tool's runner. */
+function driftGitAt(git: GitRunner, top: string): DriftGit {
+  return async (args) => {
+    const result = await git(args, top);
+    return result.ok ? result.stdout : undefined;
+  };
+}
+
+/** Whether a manifest's uncommitted edit only moves its version (#2624). */
+async function uncommittedVersionBump(git: DriftGit, top: string, file: string): Promise<boolean> {
+  if (!isVersionedManifest(file)) return false;
+  const now = await readFile(path.join(top, file)).catch(() => undefined);
+  return onlyVersionDiffers(await git(["show", `HEAD:${file}`]), now);
+}
+
+/** Where an element's source reference points, as files from the repository's top. */
+function sourceLocations(reference: unknown, prefix: string): Array<{ file: string; symbol?: string }> {
+  const locations = (reference as { locations?: Array<{ file?: unknown; symbol?: unknown }> } | undefined)?.locations ?? [];
+  return locations.flatMap((location) => {
+    if (typeof location?.file !== "string") return [];
+    const relative = location.file.replace(/\\/g, "/").replace(/^\.\//, "");
+    if (!relative) return [];
+    return [{ file: prefix ? path.posix.join(prefix, relative) : relative, ...(typeof location.symbol === "string" ? { symbol: location.symbol } : {}) }];
+  });
+}
+
+/** The model's ids and source locations, as the drift rule asks for them (#2623). */
+export function modelIndex(model: Model, prefix: string): ModelIndex {
+  const elements = [...model.layers.values()].flatMap((layer) => layer.listElements());
+  return indexModel(elements.map((element) => ({ id: element.path, locations: sourceLocations(element.getSourceReference(), prefix) })));
 }
 
 /**
- * The changed files verified, landed plans reconcile (the decision "what counts as reconciled", core/drift-rule.ts):
- * for each kept verification record (`recorded`, committed with its plan), the files it names in a source reference and
- * the files its landing point brought in, unchanged since that point or since the code the record read (planCovers).
- * Only records whose landing is since `from` can cover a file changed since then, but a record whose landing isn't found
- * still covers what it names, unchanged since the code it read. `covered`: file to coverage; `reached`: a file a plan
- * reached but no longer covers, to the landing points that reconciled it through (reconciledThrough). Empty when git can't say.
+ * The changed files verified, landed plans reconcile, and the elements their records add that never reached the model
+ * (core/drift-rule.ts coveredByRecords): the kept verification records (`recorded`, committed with their plan) as this
+ * project's changesets hold them. A record whose landing isn't found still covers what it names, unchanged since the
+ * code it read. Empty when git or the changesets can't say.
  */
 export async function verifiedPlanCoverage(
   git: GitRunner,
@@ -2244,67 +2323,44 @@ export async function verifiedPlanCoverage(
   projectRoot: string,
   prefix: string,
   from: string,
-  files: string[]
-): Promise<{ covered: Map<string, PlanCoverage>; reached: Map<string, string[]> }> {
-  const covered = new Map<string, PlanCoverage>();
-  const reached = new Map<string, string[]>();
-  const result = { covered, reached };
-  if (files.length === 0) return result;
+  files: string[],
+  model: ModelIndex
+): Promise<RecordsCoverage> {
   let changesets: Changeset[];
   try {
     changesets = (await new StagedChangesetStorage(projectRoot).listWithProblems()).changesets;
   } catch {
-    return result;
+    return { covered: new Map(), reached: new Map(), recordedNotInModel: [] };
   }
-  const wanted = new Set(files);
-  const records = changesets.filter((c) => c.status === "recorded" && c.purpose === "verification" && c.scope?.codeCommit && COMMIT_ID.test(c.scope.codeCommit));
-  if (records.length === 0) return result;
-  const changesetsDir = path.relative(top, path.join(projectRoot, "documentation-robotics", "changesets")).split(path.sep).join("/");
+  const kept = changesets.filter((c) => c.status === "recorded" && c.purpose === "verification" && c.scope?.codeCommit && COMMIT_ID.test(c.scope.codeCommit));
+  const driftGit = driftGitAt(git, top);
+  const drDir = path.relative(top, path.join(projectRoot, "documentation-robotics")).split(path.sep).join("/");
   // Each record's landing since the count's start: where its metadata first reached HEAD's first-parent line (#2566).
-  const landings = await git(landingLogArgs(from, "HEAD", [`${changesetsDir}/*/metadata.yaml`]), top);
-  const landingOf = landings.ok ? firstLanded(parseDriftLog(landings.stdout)) : new Map<string, string>();
-  const filesOf = async (args: string[]): Promise<Set<string> | undefined> => {
-    const result = await git(args, top);
-    return result.ok ? new Set(splitZ(result.stdout)) : undefined; // a commit that is not here: nothing is known
-  };
-  for (const record of records) {
+  const landings = kept.length > 0 ? await driftGit(landingLogArgs(from, "HEAD", [`${drDir}/changesets/*/metadata.yaml`])) : undefined;
+  const landingOf = firstLanded(parseDriftLog(landings ?? ""));
+  const records = kept.map((record): PlanRecord => {
     const named = new Set<string>();
+    const adds: PlanRecord["adds"] = [];
+    const deletes: string[] = [];
     for (const change of record.changes) {
-      for (const state of [change.before, change.after]) {
-        const reference = (state as { source_reference?: { locations?: Array<{ file?: unknown }> } } | undefined)?.source_reference;
-        for (const location of reference?.locations ?? []) {
-          if (typeof location?.file !== "string") continue;
-          const relative = location.file.replace(/\\/g, "/").replace(/^\.\//, "");
-          named.add(prefix ? path.posix.join(prefix, relative) : relative);
-        }
-      }
+      const [before, after] = [change.before, change.after].map((state) =>
+        sourceLocations((state as { source_reference?: unknown } | undefined)?.source_reference, prefix)
+      );
+      for (const { file } of [...before, ...after]) named.add(file);
+      if (change.type === "add") adds.push({ id: change.elementId, locations: after });
+      if (change.type === "delete") deletes.push(change.elementId);
     }
-    const point = landingOf.get(`${changesetsDir}/${record.id}/metadata.yaml`);
-    const range = point ? await filesOf(["diff", "--name-only", "--no-renames", "-z", `${point}^`, point]) : undefined;
-    const candidates = [...wanted].filter((file) => !covered.has(file) && (named.has(file) || range?.has(file)));
-    if (candidates.length === 0) continue;
-    const since = (commit: string | undefined) =>
-      commit ? filesOf(["diff", "--name-only", "--no-renames", "-z", commit, "HEAD", "--", ...candidates]) : Promise.resolve(undefined);
-    const [sinceRead, sinceLanding] = await Promise.all([since(record.scope!.codeCommit!), since(point)]);
-    const plan = changesets.find((c) => c.id === record.verifies)?.name ?? record.verifies ?? record.name;
-    for (const file of candidates) {
-      const covers = planCovers(file, { named, range, sinceRead, sinceLanding });
-      if (covers) covered.set(file, { plan, ...covers });
-      else if (point) reached.set(file, [...(reached.get(file) ?? []), point]);
-    }
-  }
-  for (const file of covered.keys()) reached.delete(file);
-  return result;
-}
-
-/** For each landing point in `reached`, the commits since `from` it contains (core/drift-rule.ts reconciledThrough). */
-async function commitsThrough(git: GitRunner, top: string, from: string, reached: Map<string, string[]>): Promise<Map<string, Set<string>>> {
-  const through = new Map<string, Set<string>>();
-  for (const point of new Set([...reached.values()].flat())) {
-    const result = await git(["rev-list", `${from}..${point}`], top);
-    if (result.ok) through.set(point, new Set(result.stdout.split("\n").filter(Boolean)));
-  }
-  return through;
+    return {
+      name: record.name,
+      plan: changesets.find((c) => c.id === record.verifies)?.name ?? record.verifies ?? record.name,
+      codeCommit: record.scope!.codeCommit!,
+      landing: landingOf.get(`${drDir}/changesets/${record.id}/metadata.yaml`),
+      named,
+      adds,
+      deletes,
+    };
+  });
+  return coveredByRecords(driftGit, records, files, model, { modelDir: `${drDir}/model`, from, head: "HEAD" });
 }
 
 /**
@@ -2632,6 +2688,7 @@ export function statusListItems(list: StatusList, s: Partial<ListSections>): { i
   if (list === "changedSourceFiles") return { items: drift.changedSourceFiles };
   if (list === "uncommittedSourceFiles") return { items: drift.uncommittedSourceFiles };
   if (list === "unreferencedFiles") return { items: drift.unreferenced?.all ?? [] };
+  if (list === "recordedNotInModel") return { items: drift.recordedNotInModel?.all ?? [] };
   return { items: drift.landedSince?.changesets ?? [] };
 }
 
@@ -2786,6 +2843,13 @@ export function shortenSections<S extends Partial<ListSections>>(sections: S, ro
     let landedSince = drift.landedSince;
     if (landedSince) landedSince = { ...landedSince, changesets: cut("landedSince", landedSince.changesets, pages, more, unlisted) };
 
+    let recordedNotInModel = drift.recordedNotInModel;
+    if (recordedNotInModel) {
+      const { all = [], ...counts } = recordedNotInModel;
+      const first = cut("recordedNotInModel", all, pages, more, unlisted);
+      recordedNotInModel = { ...counts, ...(first.length > 0 ? { first } : {}) };
+    }
+
     // The compact answer keeps the counts of what a verified plan covers and drops its first names and the rule's prose: full has them.
     // codeDrift.rule is 700 bytes the agent reads once: sections: ["codeDrift"] and detail: "full" have it (#2620).
     const { rule: _rule, coveredByVerifiedPlans: covered, ...kept } = drift;
@@ -2812,6 +2876,8 @@ export function shortenSections<S extends Partial<ListSections>>(sections: S, ro
       uncommittedSourceFiles,
       ...(unreferenced ? { unreferenced } : {}),
       ...(landedSince ? { landedSince } : {}),
+      ...(recordedNotInModel ? { recordedNotInModel } : {}),
+      ...(compact && drift.versionOnly ? { versionOnly: { files: drift.versionOnly.files } } : {}),
       ...(more.length > 0 || unlisted.length > 0 ? { truncated: true, ...said(pages, more, unlisted) } : {}),
     };
   }

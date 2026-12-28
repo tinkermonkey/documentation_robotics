@@ -65,5 +65,6 @@ export const modelInfoTool: McpToolDefinition<typeof inputSchema> = {
   name: "model_info",
   description: "Get model metadata and a summary of layers (or a single layer's element type breakdown).",
   inputSchema,
+  writes: () => false,
   handler: modelInfoHandler,
 };

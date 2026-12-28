@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798477337936-ye76wff2a",
+  "changesetName": "as-built-2670-saved-run",
+  "gitHead": "e7fc4357b3ce25f43fc398b76da04eba8b73d8ac",
+  "since": "origin/main",
+  "base": "68bc9c0989240f6d0e964d36d742faa4484172ce",
+  "layers": null,
+  "writtenAt": "2026-12-28T17:39:44.697Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.changed-since-run",
+      "file": "cli/src/mcp/tools/codebase-extract-run.ts",
+      "symbol": "changedSinceRun",
+      "name": "changedSinceRun",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.load-run",
+      "file": "cli/src/mcp/tools/codebase-extract-run.ts",
+      "symbol": "loadRun",
+      "name": "loadRun",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.save-run",
+      "file": "cli/src/mcp/tools/codebase-extract-run.ts",
+      "symbol": "saveRun",
+      "name": "saveRun",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.saved-run-for",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "savedRunFor",
+      "name": "savedRunFor",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.file-facts",
+      "file": "cli/src/mcp/tools/codebase-extract-run.ts",
+      "symbol": "FileFacts",
+      "name": "FileFacts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.saved-run",
+      "file": "cli/src/mcp/tools/codebase-extract-run.ts",
+      "symbol": "SavedRun",
+      "name": "SavedRun",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.waiting-decision",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "WaitingDecision",
+      "name": "WaitingDecision",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.unjudged-element",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "UnjudgedElement",
+      "name": "UnjudgedElement",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.prune-runs",
+      "file": "cli/src/mcp/tools/codebase-extract-run.ts",
+      "symbol": "pruneRuns",
+      "name": "pruneRuns",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.apply-project-rules::accesses::data-model.objectschema.extracted-symbol",
+    "application.applicationfunction.changed-since-run::accesses::data-model.objectschema.saved-run",
+    "application.applicationfunction.load-run::accesses::data-model.objectschema.saved-run",
+    "application.applicationfunction.load-run::depends-on::application.applicationfunction.spec-version-get-cli-version",
+    "application.applicationfunction.plan-elements::accesses::data-model.objectschema.unjudged-element",
+    "application.applicationfunction.save-run::accesses::data-model.objectschema.saved-run",
+    "application.applicationfunction.saved-run-for::accesses::data-model.objectschema.codebase-extract-args",
+    "application.applicationfunction.saved-run-for::accesses::data-model.objectschema.codebase-tool-deps",
+    "application.applicationfunction.saved-run-for::accesses::data-model.objectschema.decide-item",
+    "application.applicationfunction.saved-run-for::accesses::data-model.objectschema.reject-item",
+    "application.applicationfunction.saved-run-for::accesses::data-model.objectschema.stored-cards",
+    "application.applicationfunction.saved-run-for::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.saved-run-for::depends-on::application.applicationfunction.run-call-args",
+    "application.applicationfunction.saved-run-for::depends-on::application.applicationfunction.staging-area-manager-load",
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for"
+  ],
+  "suggestedDeletes": []
+}

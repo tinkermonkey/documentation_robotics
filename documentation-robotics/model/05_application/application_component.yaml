@@ -928,7 +928,7 @@ application.applicationcomponent.dr-model-check:
   type: applicationcomponent
   layer_id: application
   name: DR model check
-  description: "scripts/dr-model-check.mjs: the pull-request gate and the drift measure for this repo's own DR model (#1983). `check` (called by the dr-model-check workflow) fails a PR that changes model-relevant source (CONFIG.SOURCE_PATHS, less a version-only change to a CONFIG.VERSION_ONLY_FILES file such as the plugin's plugin.json, so a release PR passes) with no documentation-robotics/ change and no recorded zero-card extract, when it changes more than CONFIG.MAX_PR_SOURCE_FILES of them or drift passes CONFIG.MAX_DRIFT_COMMITS; its failure says how to clear a suggested card (decide it, run the extract again, record the run that reads 0). A PR that changes the model passes, and carries a drift note and a warning annotation when drift (read at the PR head) is over the threshold. `drift` measures commits and files touching those paths since the code commit the model's last as-built landing read (the reconciled.code_commit stamp), which the weekly reconcile workflow uses. Git-based and deterministic; a problem measuring warns and passes."
+  description: "scripts/dr-model-check.mjs: the pull-request gate and the drift measure for this repo's own DR model (#1983). `check` (called by the dr-model-check workflow) fails a PR that changes model-relevant source (CONFIG.SOURCE_PATHS, less a package.json or plugin.json that only moved its version, so a release PR passes) with no documentation-robotics/ change and no recorded zero-card extract, when it changes more than CONFIG.MAX_PR_SOURCE_FILES of them or drift passes CONFIG.MAX_DRIFT_COMMITS; its failure says how to clear a suggested card (decide it, run the extract again, record the run that reads 0). A PR that changes the model passes, and carries a drift note and a warning annotation when drift (read at the PR head) is over the threshold. `drift` measures commits and files touching those paths since the code commit the model's last as-built landing read (the reconciled.code_commit stamp), which the weekly reconcile workflow uses, and lists the elements landed plans' records add that the model lacks (#2623). The drift rule itself is imported from cli/src/core/drift-rule.ts, shared with project_status; the script keeps what it reads at a git ref. Git-based and deterministic; a problem measuring warns and passes."
   attributes:
     type: runnable-unit
   source_reference:
@@ -938,8 +938,8 @@ application.applicationcomponent.dr-model-check:
         symbol: runCheck
   metadata:
     created_at: 2026-12-14T15:40:16.538Z
-    updated_at: 2026-12-23T13:30:29.201Z
-    version: 2
+    updated_at: 2026-12-28T18:43:04.579Z
+    version: 3
 application.applicationcomponent.dr-names:
   id: 252c11cf-adf3-43e2-bd0b-6c18cf882480
   path: application.applicationcomponent.dr-names
@@ -1324,7 +1324,7 @@ application.applicationcomponent.mcp-session-root:
   type: applicationcomponent
   layer_id: application
   name: McpSessionRoot
-  description: "Which directory and checkout an MCP session serves: a pinned root (DR_MCP_ROOT_PATH) wins, else the client's roots, else the fallback; resolved through the project registry. A client root that holds no model but contains the checkout the session's working directory is in resolves to that checkout (#1925)."
+  description: "Which directory and checkout an MCP session serves: a pinned root (DR_MCP_ROOT_PATH) wins, else the client's roots, else the fallback; resolved through the project registry. A client root that holds no model but contains the checkout the session's working directory is in resolves to that checkout (#1925). It also says when the session's folders disagree about the checkout (#2341), so the dispatch can refuse a write that names none."
   attributes:
     type: internal
   source_reference:
@@ -1334,8 +1334,8 @@ application.applicationcomponent.mcp-session-root:
         symbol: McpSessionRoot
   metadata:
     created_at: 2026-11-24T21:43:21.601Z
-    updated_at: 2026-11-24T21:43:21.601Z
-    version: 1
+    updated_at: 2026-12-28T18:15:28.493Z
+    version: 2
 application.applicationcomponent.mcp-stdio-bridge:
   id: 52f4d23b-c35e-4534-af59-0d45fbb6f173
   path: application.applicationcomponent.mcp-stdio-bridge

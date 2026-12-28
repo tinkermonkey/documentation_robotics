@@ -230,6 +230,7 @@ export const changesetUpdateTool: McpToolDefinition<typeof updateInputSchema> = 
     "moved.page has the true totals). Staged changes are untouched. A landed plan is a fixed record and is refused: fixes after it go in a new plan (changeset_create). Defaults to the active changeset. " +
     "It edits the changeset, not its staged elements: to change a staged element, changeset_activate the changeset and model_update the element.",
   inputSchema: updateInputSchema,
+  writes: (args) => args.rebaseline !== "preview" || args.name !== undefined || args.intent !== undefined || args.description !== undefined || args.dependsOn !== undefined,
   handler: changesetUpdateHandler,
 };
 
@@ -611,6 +612,7 @@ export const changesetUnstageTool: McpToolDefinition<typeof unstageInputSchema> 
     'lists it one line per change (the first 25 of the whole call, the rest counted); detail: "full" lists each ' +
     "removed change as an object. Use changeset_show to see what is staged.",
   inputSchema: unstageInputSchema,
+  writes: () => true,
   handler: changesetUnstageHandler,
 };
 
@@ -695,5 +697,6 @@ export const changesetDiscardTool: McpToolDefinition<typeof discardInputSchema> 
     "requires confirm: true. A verification record kept after its plan landed (status recorded) is discarded the same way. The base model is not touched. To undo part of a plan use changeset_unstage; to pause " +
     "it use changeset_deactivate.",
   inputSchema: discardInputSchema,
+  writes: () => true,
   handler: changesetDiscardHandler,
 };

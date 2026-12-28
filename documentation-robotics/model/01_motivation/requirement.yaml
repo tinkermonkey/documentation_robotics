@@ -95,6 +95,48 @@ motivation.requirement.a-decision-about-tracked-files-is-the-users:
     created_at: 2026-11-20T18:10:01.964Z
     updated_at: 2026-11-20T18:10:01.964Z
     version: 1
+motivation.requirement.a-decision-on-a-changed-file-waits:
+  id: a8f7a662-745c-47f0-bb3b-0a5e61068faa
+  path: motivation.requirement.a-decision-on-a-changed-file-waits
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A decision on a changed file waits
+  description: "A decision on a card whose file changed since the saved run is not applied: it waits, and the answer names the file and the call that reads it. The other decisions of the call apply."
+  attributes:
+    requirementType: functional
+    priority: high
+    obligation: must
+    documentation: "#2670. A group waits only for its cards in changed files, a link for a changed file at either end. Changed means the file's content is no longer what the run read, by a commit or an uncommitted edit: code changed and changed back doesn't wait. A file edited while the run read the code, or that its index was behind on, always waits, since which text the run read is not known. A rejected relationship doesn't wait, since it is a decision about the model's link."
+  metadata:
+    created_at: 2026-12-28T14:52:58.073Z
+    updated_at: 2026-12-28T14:52:58.073Z
+    version: 1
+motivation.requirement.a-decision-reads-no-code:
+  id: c3c68ab1-ec45-4429-9a1d-6070bee9824a
+  path: motivation.requirement.a-decision-reads-no-code
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A decision reads no code
+  description: "Once a run is saved, a decision, an accepted link, a reject and a preview are planned from it: no graph query and no source file is read to plan them. The one look at the checkout is whether a file changed: git's list, and the content of the files it names, compared with what the run read. A plain preview after a change, and a decision whose record names no saved run, read the code. Measured on DR's own model (#2670), a decision over a range takes 2 to 3 seconds instead of 18 to 24."
+  attributes:
+    requirementType: non-functional
+    priority: high
+    obligation: must
+    documentation: "#2670. Measured first, on DR's own model, and recorded on the issue: 2 to 3 seconds from a saved run against 18 to 24 for a range, 10 to 12 against 30 to 34 for the whole codebase. Asking git which files changed is not reading code. Verified by a test that plans a decision, an accepted link, a reject and a preview with an analyzer and a code reader that fail when called."
+  accepted_gaps:
+    - direction: outgoing
+      predicate: realizes
+      other_spec_node_id: motivation.principle
+      reason: It is about the time a decision takes, so it realizes the goal that the model stays as built. No principle here is about speed.
+      decided_by: agent
+      decided_at: 2026-12-28T14:55:48.470Z
+      changeset: changeset-1798469486803-l67rc437m
+  metadata:
+    created_at: 2026-12-28T14:52:58.072Z
+    updated_at: 2026-12-28T14:52:58.072Z
+    version: 1
 motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process:
   id: b7c3216d-b6fa-4f80-adbc-f5c98c13e4a7
   path: motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process
@@ -177,6 +219,23 @@ motivation.requirement.a-long-lived-dr-process-never-writes-the-model-with-code-
     created_at: 2026-11-25T16:09:06.759Z
     updated_at: 2026-11-25T16:09:06.759Z
     version: 1
+motivation.requirement.a-merged-run-gives-the-cards-of-a-full-read:
+  id: 774ec8b0-a923-454c-a1f7-eccf445a60da
+  path: motivation.requirement.a-merged-run-gives-the-cards-of-a-full-read
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A merged run gives the cards of a full read
+  description: After a new commit a since run searches the graph for only the changed files, takes the other files' symbols from the saved run and plans the whole range again, and its cards are the ones a full read of the range gives. When that is in doubt, the whole range is read and the answer says why.
+  attributes:
+    requirementType: functional
+    priority: high
+    obligation: must
+    documentation: "#2670, on what #2565 made. Verified by comparing the merged run's cards with a full read's after commits that change, add, delete and rename files and that add a symbol an unchanged file's calls could resolve to."
+  metadata:
+    created_at: 2026-12-28T14:52:58.073Z
+    updated_at: 2026-12-28T14:52:58.073Z
+    version: 1
 motivation.requirement.a-migration-records-what-it-drops:
   id: ee6ddf29-29f2-492c-93c5-db3723f4aacc
   path: motivation.requirement.a-migration-records-what-it-drops
@@ -239,6 +298,21 @@ motivation.requirement.a-paged-code-graph-read-comes-from-one-index:
   metadata:
     created_at: 2026-12-13T20:38:20.889Z
     updated_at: 2026-12-13T20:38:20.889Z
+    version: 1
+motivation.requirement.a-plan-is-credited-only-for-what-reached-the-model:
+  id: a65a1b7f-c0b3-4a03-aaf4-ecc9d3f32a53
+  path: motivation.requirement.a-plan-is-credited-only-for-what-reached-the-model
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A plan is credited only for what reached the model
+  description: Drift credits a file to a verified, landed plan only when every element the plan's as-built record adds on it reached the model (#2623). An element is accounted for when the model has it, a landed record deletes it, a commit took it out of the model again, or another element that is new at its source location since the baseline stands for it (a rename or a merge of two). One that isn't, such as one a merge lost, holds the file's credit back while its symbol is still in the file. It is listed either way for the agent to read, also when its symbol is not found or git could not say, and neither of those holds the credit back. The commits the landing reconciled stay out of the count. A file the plan read and found nothing to add on stays credited.
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-12-28T17:32:40.598Z
+    updated_at: 2026-12-28T17:32:40.598Z
     version: 1
 motivation.requirement.a-pr-is-gated-only-on-drift-it-can-clear:
   id: 0a3ed57c-29a5-42d1-82f1-4514abdd6150
@@ -399,6 +473,21 @@ motivation.requirement.a-spec-mapping-names-only-what-the-spec-defines:
     created_at: 2026-12-03T15:15:51.577Z
     updated_at: 2026-12-03T15:15:51.577Z
     version: 1
+motivation.requirement.a-write-never-picks-between-disagreeing-folders:
+  id: 39079379-6c61-4f18-a2e1-b590a480964f
+  path: motivation.requirement.a-write-never-picks-between-disagreeing-folders
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A write never picks between disagreeing folders
+  description: When the folders a session gives disagree about the checkout, a call that writes, stages or indexes names its rootPath or is refused; a read answers and says which checkout it read. A session whose folders agree needs no rootPath.
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-12-28T16:23:56.400Z
+    updated_at: 2026-12-28T16:23:56.400Z
+    version: 1
 motivation.requirement.accepted-gaps-are-recorded-with-a-reason:
   id: 4c129e17-3920-42f8-a2a8-0155f847151f
   path: motivation.requirement.accepted-gaps-are-recorded-with-a-reason
@@ -531,14 +620,14 @@ motivation.requirement.drift-counts-only-what-is-unreconciled:
   type: requirement
   layer_id: motivation
   name: Drift counts only what is unreconciled
-  description: Code drift (project_status's codeDrift and the PR model check) counts only what no reconcile and no verified, landed plan accounts for (#2447). A file a verified, landed plan's kept as-built record names is covered from the commit the plan landed in, so later review-fix and merge commits on its branch don't put it back. The commit count counts only commits that changed a file drift still counts. Covered files are listed for the agent to check, never hidden.
+  description: Code drift (project_status's codeDrift and the PR model check) counts only what no reconcile and no verified, landed plan accounts for (#2447). A file a verified, landed plan's kept as-built record names or its landing brought in is covered from the commit the plan landed in, unless an element the record adds on it never reached the model (#2623). A change that only moves a package or plugin manifest's version is not drift (#2624). The commit count counts only commits that changed a file drift still counts. Covered files are listed for the agent to check, never hidden.
   attributes:
     requirementType: functional
     priority: high
   metadata:
     created_at: 2026-12-23T16:59:35.945Z
-    updated_at: 2026-12-23T16:59:35.945Z
-    version: 1
+    updated_at: 2026-12-28T18:43:04.489Z
+    version: 2
 motivation.requirement.drift-is-known-before-landing:
   id: 6d3aed99-7cba-451a-8a2d-11515b661066
   path: motivation.requirement.drift-is-known-before-landing
@@ -909,12 +998,12 @@ motivation.requirement.verification-says-what-it-could-not-check:
   type: requirement
   layer_id: motivation
   name: Verification says what it could not check
-  description: "codebase_verify and changeset_verify never report an unchecked element as in step, drifted or missing. Each layer states one of three things: checked and in step, checked and drifted (with what), or not checked (with why and what would make it checkable). A list is never cut: it is a page with its true total."
+  description: "codebase_verify and changeset_verify never report an unchecked element as in step, drifted or missing. Each layer states one of four things: checked whole and in step, partly checked with no differences (partial), checked and drifted (with what), or not checked (with why and what would make it checkable). A list is never cut: it is a page with its true total."
   attributes:
     requirementType: functional
     priority: high
-    documentation: "Acceptance (issues 1180, 1226, 1159): a layer that compared nothing reads not_checked, never in_step; an operation sourced to a file the check can't read is not counted as lacking a source reference; a planned element extraction can't produce is unverifiable with its reason, and a clean match never rests on text evidence alone; recorded rejections are reported with how many were read and applied; every list gives its true total and the call for the rest."
+    documentation: "Acceptance (issues 1180, 1226, 1159, 2633): a layer that compared nothing reads not_checked, never in_step; a layer that compared only some of its elements and found no difference reads partial, never in_step, with no percentage threshold; an operation sourced to a file the check can't read is not counted as lacking a source reference; a planned element extraction can't produce is unverifiable with its reason, and a clean match never rests on text evidence alone; recorded rejections are reported with how many were read and applied; every list gives its true total and the call for the rest."
   metadata:
     created_at: 2026-11-20T18:09:28.129Z
-    updated_at: 2026-11-20T18:09:28.129Z
-    version: 1
+    updated_at: 2026-12-28T18:00:36.768Z
+    version: 2
