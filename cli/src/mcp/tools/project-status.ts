@@ -679,6 +679,19 @@ function pickNextStep(s: Sections, root: string, task?: StatusTask): NextStep {
         args: { sections: ["drift"] },
       };
     }
+    // Built already: extraction leaves the plan active, so the as-built record of it is what says so (#2472).
+    const activeId = changesets.active.id;
+    const built = changesets.staged.find((entry) => entry.asBuilt && entry.changes.total > 0 && (entry.verifies ?? entry.previousActive?.id) === activeId);
+    if (built) {
+      return {
+        summary:
+          `${intro} "${built.name}" is staged as the as-built side of it: read the diff against that one, then compare them with changeset_verify. ` +
+          "If the code moved since it was read, run codebase_extract with the same since first: its decisions stand.",
+        tool: "changeset_verify",
+        args: { changeset: activeId, against: { changeset: built.id } },
+        also: { summary: "Read the plan's brief with changeset_brief to pick it up.", tool: "changeset_brief", args: {} },
+      };
+    }
     return {
       summary: `${intro}${drift ? ` ${changesetDriftSentence(drift)}` : ""} Read its brief with changeset_brief to pick up the plan.`,
       tool: "changeset_brief",

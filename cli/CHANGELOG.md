@@ -23,6 +23,16 @@ Edits keep what they don't change.
 
 ### Changed
 
+- **Decisions stay with their as-built changeset (#2454, #2653):** a later `codebase_extract` run made a new as-built changeset for each commit, and the decisions of the one before had to be sent again. With no `changeset` named, a run now goes on with the staged as-built record of the same range and plan, at whatever commit it was read, and says so in `changesetChosen`. Its decisions stand, and `carried` says what became of the others:
+  - A decided card whose code changed comes back first, with `checkAgain`: what was decided, and why. It stays staged until you decide it again. Moving or re-indenting code is no change. This includes cards decided `none`, and elements added by hand.
+  - A renamed test's sketch follows the test, with its relationships, when the body is the same and only one new test fits. The same holds for any staged element whose symbol was renamed.
+  - A staged item whose symbol is gone is unstaged; one the run can't be sure of is listed under `carried.toCheck` and kept.
+  - New cards are offered: no earlier decision is applied to them. `extended.changedDecided` is gone; those cards are check-again cards.
+  - The warning that a verification record is behind the branch gives the whole call that brings it up to date (#2388).
+
+- **A run never replaces the active changeset (#2472):** a `since` run made its as-built record the active changeset, so a `model_update` meant for the plan went into the record. A plan that is active now stays active, named with `plan` or not. Only a bootstrap or a reconcile becomes active, and only when nothing is. In the answer, `plan` (what the run is compared with) replaces `previousActive`, and `stillActive` names the active changeset whenever the as-built one is not it. `project_status` sends an active plan that has a staged as-built record to `changeset_verify`.
+  - **After upgrading:** `model_add` and the other writes no longer reach the as-built changeset after a run while a plan is active. Decide cards with `decide`, or call `changeset_activate` with the as-built changeset before adding to it by hand. Run an open extraction again before deciding on its cards: what a saved run holds has changed. Decisions made before the upgrade stand; those on files that changed since are listed once in `carried.cantTell`.
+
 - **A call that writes is refused when the session's folders disagree about the checkout and it names no `rootPath` (#2341):** the write used to land in whichever checkout the server served, with the note coming after. The folders disagree when the client's roots are in more than one checkout, when the roots and the folder the server started in are in different ones, or when a client gives no roots and the server started outside the checkout it would serve. The refusal lists the `rootPath` of each checkout the session knows. Reads still answer and say which checkout they read, and start no automatic index. Some clients start the server in a project's main worktree while their roots name a linked one: worktree sessions there must now pass `rootPath` on every call that writes, stages or indexes. A subagent in a worktree of its own is not caught when its coordinator's folders agree.
 
 - **Drift credits a plan only for what reached the model (#2623):** a verified, landed plan took every file its landing merge brought in out of the drift, also when its own as-built record added elements on a file that never reached the model. Such a file now counts as drift while the element's symbol is in it, in `project_status` and, for the paths it counts, in the CI check; the commits the landing reconciled stay out. An element a later commit took out of the model again, or that the model has under another id for the same file and symbol, did reach it, and a file the plan read and found nothing to add on stays credited. `codeDrift.recordedNotInModel` counts the elements and `list: "recordedNotInModel"` names each with its file, plan and record (`symbolNotFound` when the file no longer has the symbol: listed, and the file stays credited); `scripts/dr-model-check.mjs drift` lists them too. Records of any age are read the same way.
@@ -46,6 +56,16 @@ Edits keep what they don't change.
 - **Every pull request against `main` runs the whole unit suite (#2702):** CI ran only the smoke tests, so a pull request could merge green and leave a unit test failing on `main`. Each block of `npm run test:unit` now runs in a job of its own, on pull requests and pushes to `main`, and `Unit Tests` is green only when all of them are. The blocks are defined once, in `scripts/test-blocks.mjs`, and a test file under `tests/` that none of them runs now stops the run (the benchmarks and test fixtures apart). 37 files that neither `test:unit` nor `npm test` ran (the ones directly in `tests/unit`, and `analysis/`, `generation/`, `generators/`, `reports/`, `spec/`) run again, in both and in the release gate; one of them still expected a relationship the spec had renamed.
 
 ### Fixed
+
+- **A verification run that stages nothing leaves no changeset folder (#2284):** with `intent` it made an empty record in the tracked tree. The decision that stages first makes the record now; `intent` still makes a bootstrap or a reconcile.
+
+- **Decisions sent at the same time all end up in the extraction record (#2692):** each call read the record before the others had written it, and the last one wrote over what they had recorded, so `changeset_verify` took their elements for hand-added ones. Calls take turns now, and one that waited reads the state again.
+
+- **Reading on after a page cut for size repeats and skips no card (#2431):** the answer gave a page number computed for a smaller page size, which could repeat cards, or skip some when followed with the size asked for. It now gives the `offset` of the first card not shown, which `view` takes, with the same `pageSize`.
+
+- **A verification record takes the plan a later run names (#2667):** when an earlier run at the same commit knew no plan, `plan` was ignored and the note said there was none to verify.
+
+- **The next steps of a verify no longer say that landing the as-built first needs `force` (#2731):** the plan's adds of the same elements would be skipped, so its descriptions would not apply.
 
 - **A decision without `since` no longer covers the whole repository after a run that read a range (#2675):** with the as-built changeset not active, its cards still waiting, or its run's record gone from the worktree, such a call staged and recorded every match in the code. It is refused, naming the arguments to pass.
 

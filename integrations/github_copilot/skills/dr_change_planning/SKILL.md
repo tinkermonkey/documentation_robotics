@@ -255,21 +255,21 @@ A changeset is for a change to the model; a change to behavior only, which leave
    hidden from git, so there is nothing to commit; if the result reports `ignoreFile.missing`, the
    developer's own `.cbmignore` lacks those lines: ask them to add them. Then `codebase_extract` with
    `since` set to the branch the work started from (e.g. `main`) and `changeset: "<name>-as-built"`. It
-   returns cards for the changed code, with their evidence and suggestions, and leaves `<name>-as-built`
-   active (if it has nothing to open one on, `changeset_create` with the name it gives).
+   returns cards for the changed code, with their evidence and suggestions. The plan stays active: the first
+   decision that stages something makes `<name>-as-built`, and later decisions, reruns and pages find it.
 
    _Read._ Read the diff (`git diff <since>...HEAD`) and the code it touches, not only the cards. The
    as-built changeset is your reading of what was built, made from the cards and the code. Never copy plan
    elements into it, and name each element after its card (the code's symbol), not the plan's element;
    don't add what the code doesn't show (tests, intent) to make the comparison match.
    - Decide the cards. Accept the suggestions you agree with in bulk (`decide` with `as: "suggestion"`),
-     `model_add` the other cards that are model elements (`sourceFile` and `sourceSymbol` from the card,
-     `sourceProvenance: "extracted"`), and ask the developer about the cards you can't place, in one short
+     and place the other cards that are model elements with `decide` too (`as`, `name`, `attributes`), and ask the developer about the cards you can't place, in one short
      list.
    - Fill what extraction couldn't see. Go through the diff for changes no card covers (an entry point
      made of top-level statements, a file-based route, a configuration or build file, a constant that holds
      a schema) and stage what the code shows with `model_add`, with `sourceFile` and, where there is one,
-     `sourceSymbol` (`sourceProvenance: "manual"`).
+     `sourceSymbol` (`sourceProvenance: "manual"`). `model_add` stages into the active changeset, which is
+     the plan: `changeset_activate` the as-built changeset first, and the plan again when you are done.
    - Stage at the plan's granularity: one element for each planned element, with the symbols of its file as
      its locations, not one symbol picked to stand for the file. One code file can back several elements in
      different layers (an application component and a UX sub-view), and staging one doesn't cover the
@@ -286,9 +286,12 @@ A changeset is for a change to the model; a change to behavior only, which leave
    - Elements whose code is gone are `candidateDeletes`, suggested with their evidence (a deleted file, a
      symbol gone from a file that had it): confirm in the code (a moved or renamed file is not a deletion),
      then `acceptDeletes` (by `evidence`, `files`, `ids`) or `model_delete`.
+   - After a later commit (a review fix, a merge), call `codebase_extract` again with the same `since`. Your
+     decisions stand and need not be sent again. A card whose code changed since you decided it comes back
+     first, with `checkAgain`: read it and decide it again. `carried` names the test sketches that followed a
+     renamed test, the staged items dropped because their symbol is gone, and those to check yourself.
 
-   _Compare._ Pass `plan: "<plan id or name>"` to compare with a plan without activating it: the active
-   changeset is left alone. Then `changeset_verify` with `changeset: <name>` and
+   _Compare._ The run is compared with the active plan; `plan: "<plan id or name>"` names another. Then `changeset_verify` with `changeset: <name>` and
    `against: {"changeset": "<name>-as-built"}`. It returns a compact report: counts and a `confidence`;
    missing, divergent and probable matches one line each; unverifiable items one line per reason;
    unplanned changes counted per type; and `sourceReferences`. `sections: [...]` returns only some
@@ -325,8 +328,7 @@ A changeset is for a change to the model; a change to behavior only, which leave
    copy one (a product feature extraction can't see, say), with `candidates`, the build's files that name
    it: for each one the build has code for, confirm the file in the code and pass
    `{id, sourceFile, sourceSymbol}` in `references` to `changeset_adopt_source_references`.
-   `changeset_activate` the plan again afterwards (the extract result's `previousActive`; not needed when
-   you passed `plan`).
+   If you activated the as-built changeset to add to it, `changeset_activate` the plan again first.
 
    _Code the extractor can't read._ A change to Ansible, GitHub workflow files or other configuration
    gives `codebase_extract` no cards, so there is no as-built changeset to verify against or to adopt from.

@@ -121,17 +121,26 @@ export function recordBehind(
 
 const short = (sha: string) => sha.slice(0, 7);
 
-/** The note or warning for a record that is behind: both commits, what to run, and that the choice is the agent's. */
+/**
+ * The note or warning for a record that is behind: both commits, the one call that brings it up to date (`rerun`: the as-built
+ * changeset it stages into and the plan it is compared with), and that the choice is the agent's.
+ */
 export function recordBehindText(
   behind: RecordBehind,
-  subject = "This as-built record"
+  subject = "This as-built record",
+  rerun: { changeset?: string; plan?: string } = {}
 ): string {
   const { read, head, base } = behind;
   const then = `${short(read.gitHead)}${read.since ? ` since ${read.since}${read.base ? ` (base ${short(read.base)})` : ""}` : ""}`;
   const now = `${short(head)}${read.since && base ? ` (base ${short(base)})` : ""}`;
+  const args = [
+    ...(rerun.changeset ? [`changeset: "${rerun.changeset}"`] : []),
+    ...(read.since ? [`since: "${read.since}"`] : []),
+    ...(rerun.plan && read.since ? [`plan: "${rerun.plan}"`] : [])
+  ].join(", ");
   return (
     `${subject} was read at ${then}; the branch is now at ${now}. What it staged and the cards it lists describe the code as it was then: ` +
-    `run codebase_extract again${read.since ? ` with since: "${read.since}"` : ""} to read the branch as it is, or check the code behind it yourself. ` +
+    `run codebase_extract again${args ? ` with ${args}` : ""} to read the branch as it is (its decisions stand; a card whose code changed since asks again), or check the code behind it yourself. ` +
     "Nothing here is held or changed for that."
   );
 }

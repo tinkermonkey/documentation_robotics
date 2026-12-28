@@ -22,6 +22,7 @@ import type { SourceReference } from "../types/source-reference.js";
 import { MAX_ID_SLUG, deriveElementId, elementUnderEarlierId, toKebabCase } from "../utils/id-generator.js";
 import { callEdgeVerdict, resolvedToDefinition, SCOPE_RESOLVED } from "./call-evidence.js";
 import { changedInRange } from "./code-changes.js";
+import type { CodeHashes } from "./cards/code-hash.js";
 import type { DocEvidence } from "./cards/docs.js";
 import { NOT_PROJECT_RECORD, planDecisionRecords, type RetiredDecision } from "./decision-records.js";
 import type { ImpactedSymbol } from "./types.js";
@@ -319,8 +320,20 @@ export interface Retyped {
  */
 export type UndecidedKind = "needs-attributes" | "ambiguous" | "suggested" | "narrowed" | "no-rule" | "unhandled-route" | "decision-record" | "group";
 
+/** What an earlier run's decision on a symbol was, for a card whose code changed since. */
+export interface CheckAgain {
+  /** The element staged for it, or "none" for a symbol recorded as not an element. */
+  decided: string;
+  /** Why it was decided so, when the decision says. */
+  reason?: string;
+}
+
 export interface UndecidedCard {
   cardId: string;
+  /** What the symbol's code hashed to when the card was made, for the decision on it to keep. Never shown. */
+  code?: CodeHashes;
+  /** Decided before, and its code changed since: what was decided. The decision stands until another replaces it. */
+  checkAgain?: CheckAgain;
   kind: UndecidedKind;
   label: string;
   /** The value for model_add's sourceSymbol. */
@@ -513,7 +526,7 @@ export type TallyBucket =
 /** What one project rule decided in a plan. */
 export interface RuleDecided {
   /** Symbols the rule said are not elements. */
-  none: Array<{ symbol: string; file: string | null; label: string }>;
+  none: Array<{ symbol: string; file: string | null; label: string; code?: CodeHashes }>;
   /** Elements the rule adds (their ids). */
   staged: string[];
   /** Elements the model already has that the rule's decision updates (their ids). */
@@ -548,6 +561,11 @@ export interface PlanOptions {
    * decision is neither staged nor carded; one that has an element is matched as usual.
    */
   notElements?: ReadonlySet<string>;
+  /**
+   * Symbols decided in an earlier run whose code changed since, by {@link decisionKey}, with what was decided (#2454).
+   * Each is a card again, first in the list, whether or not an element stands for it; a decision of this call settles it.
+   */
+  checkAgain?: ReadonlyMap<string, CheckAgain>;
   /**
    * With a plan named or active before a `since` run: the code the plan's elements name, by {@link decisionKey}, with the
    * element's id (#2190). A symbol the plan names that the model's element of the decided type can be, is that element's
@@ -1012,6 +1030,7 @@ function sortCards(cards: UndecidedCard[]): UndecidedCard[] {
   };
   return cards.sort(
     (a, b) =>
+      (a.checkAgain ? 0 : 1) - (b.checkAgain ? 0 : 1) ||
       (a.changedInRange ? 0 : 1) - (b.changedInRange ? 0 : 1) ||
       bandRank(a) - bandRank(b) ||
       KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) ||
@@ -1080,6 +1099,7 @@ function cardOf(
   const changed = symbolChangedInRange(s, hunks, seeds);
   return {
     cardId: card.id,
+    ...(s.code ? { code: s.code } : {}),
     kind,
     label: card.label,
     symbol: sourceSymbolOf(s),
@@ -1394,9 +1414,22 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     }
 
     if (match) {
-      tally("modelled");
       matched.add(match.id);
       plan.elementOf.set(s.qualifiedName, match.id);
+      // Decided before and changed since: a card until a decision of the agent's says the element's type again.
+      const again = options.checkAgain?.get(decisionKey(file, symbol));
+      const settled = tier0?.kind === "decide" && tier0.layer === match.layer && tier0.type === match.type;
+      const asks = !!again && !settled && inLayers(match.layer, layers);
+      tally(asks ? "open" : "modelled");
+      if (asks) {
+        const own = `${match.layer}.${match.type}`;
+        plan.undecided.push(
+          cardFor(s, suggestion ? "suggested" : "no-rule", `It is staged as ${match.id} (${own}).`, {
+            candidates: [own],
+            ...(suggestion ? { rule: suggestion.rule, suggestion } : {}),
+          })
+        );
+      }
       // What the code says about an element the model has is staged only when the agent decided the symbol;
       // otherwise it is a suggested update (#1492).
       const staged = !!tier0 || !!s.acceptedUpdate;
@@ -1562,7 +1595,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     if (tier0.kind === "reject") {
       plan.rejected++;
       if (isProjectRule(tier0.rule)) {
-        ruleDecided(tier0.rule).none.push({ symbol, file, label: card.label });
+        ruleDecided(tier0.rule).none.push({ symbol, file, label: card.label, ...(s.code ? { code: s.code } : {}) });
         tally("ruleNone");
       } else tally("suggested");
       continue;
@@ -1717,8 +1750,22 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   // Files that read like decision records CBM made no record of: listed to check, never carded.
   const candidates = (extraction.decisionCandidates ?? []).filter((c) => !NOT_PROJECT_RECORD.test(c.file));
   if (candidates.length) plan.decisionCandidates = candidates;
+  if (options.checkAgain?.size) {
+    plan.undecided = plan.undecided.map((card) => {
+      const again = options.checkAgain!.get(decisionKey(card.file, card.symbol));
+      return again ? { ...card, checkAgain: again, reason: `${checkAgainNote(again)} ${card.reason}` } : card;
+    });
+  }
   plan.undecided = sortCards(plan.undecided);
   return plan;
+}
+
+/** What a check-again card says first: what was decided, and what a new decision does. */
+function checkAgainNote(again: CheckAgain): string {
+  const why = again.reason ? ` ("${again.reason}")` : "";
+  return again.decided === "none"
+    ? `Check again: you recorded this symbol as not an element${why}, and its code changed since. Read the code: decide none again if it still isn't one, or give its type.`
+    : `Check again: ${again.decided} was staged for this symbol${why}, and its code changed since. Read the code: give the same type if it still is that, another type or none if it isn't. The element stays staged until you do.`;
 }
 
 /**

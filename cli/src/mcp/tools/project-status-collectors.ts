@@ -811,7 +811,7 @@ export interface ChangesetEntry {
    * catch-up), not a plan.
    */
   asBuilt?: true;
-  /** For an as-built changeset, the changeset that was active when extraction started it. */
+  /** For an as-built changeset, the plan its run was compared with. */
   previousActive?: { id: string; name: string };
   /**
    * Set when it looks left behind (#2452): staged long ago, committed where the base holds it (or on no

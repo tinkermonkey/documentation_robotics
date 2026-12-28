@@ -159,14 +159,14 @@ describe("SERVER_INSTRUCTIONS", () => {
     expect(SERVER_INSTRUCTIONS).not.toContain('sections: ["layers"]');
     expect(SERVER_INSTRUCTIONS).not.toContain('unwired: "summary"');
     expect(SERVER_INSTRUCTIONS).toContain("never written by hand");
-    expect(SERVER_INSTRUCTIONS).toContain("unverifiable items and notes need no plan edit");
+    expect(SERVER_INSTRUCTIONS).toContain("Unverifiable items need no plan edit");
     expect(SERVER_INSTRUCTIONS).toContain("answer with annotation_reply");
   });
 
   it("verifies only after the build is committed, and lands the plan, not the as-built (round 2)", () => {
     expect(SERVER_INSTRUCTIONS).toContain("Don't extract or verify during the build");
     expect(SERVER_INSTRUCTIONS).toContain("Verify as its own step, once the build's code is committed to git");
-    expect(SERVER_INSTRUCTIONS).toContain("changeset_activate the plan (previousActive) before editing it");
+    expect(SERVER_INSTRUCTIONS).toContain("The plan stays active: changeset_activate the as-built to model_add into it, then the plan again");
     expect(SERVER_INSTRUCTIONS).toContain("never written by hand or copied from the plan");
     expect(SERVER_INSTRUCTIONS).toContain("the as-built changeset is a record, never landed");
     expect(SERVER_INSTRUCTIONS).toContain("Ask the user about cards you can't place, in one short list");
@@ -185,7 +185,7 @@ describe("SERVER_INSTRUCTIONS", () => {
     expect(skill).toContain("`acceptLinks`");
     expect(skill).toContain("`acceptDeletes`");
     const extract = registeredTools().find((tool) => tool.name === "codebase_extract")!;
-    expect(extract.description).toContain("when intent is given");
+    expect(extract.description).toContain("is also created by intent");
   });
 
   it("says extraction only suggests and the agent interprets, for model the code and for verify (#1463, #1492)", () => {

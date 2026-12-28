@@ -112,7 +112,7 @@ export async function changesetAdoptSourceReferencesHandler(
       ...(milestone ? { only: milestone.elements } : {}),
       sameChangesetHint: plannedName
         ? 'Pass the plan as "changeset" and the as-built changeset as "against.changeset"'
-        : 'Pass the plan as "changeset": the active changeset is the as-built one codebase_extract left active',
+        : 'Pass the plan as "changeset": the active changeset is the as-built one',
     });
     if (result.written.copied + result.written.fromReferences > 0 || result.replaced) await reloadModel(args.rootPath);
     return jsonResult(adoptionResult(result, { limit: args.limit, verbose: args.detail === "full", references: flattenReferences(args.references)?.length ?? 0 }));

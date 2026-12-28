@@ -1,0 +1,436 @@
+/**
+ * Decisions stay with their as-built changeset (#2653): a later run keeps them, asks again about code that changed (#2454), never
+ * replaces the active plan (#2472), leaves no empty record (#2284), and calls sent together all count (#2692). In a real git repository.
+ */
+
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { execFileSync } from "node:child_process";
+import { mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { Model } from "../../../src/core/model.js";
+import { StagingAreaManager } from "../../../src/core/staging-area.js";
+import { readDecisionsText } from "../../../src/core/extraction-decisions.js";
+import { clearModelCache } from "../../../src/mcp/tools/shared.js";
+import { createCodebaseExtractHandler, cutInstruction } from "../../../src/mcp/tools/codebase-extract.js";
+import { changesetActivateHandler, changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
+import { changesetUnstageHandler } from "../../../src/mcp/tools/changeset-editing.js";
+import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
+import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
+import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
+import { collectExtraction } from "../../../src/analyzers/cards/extract.js";
+import type { CardGraph } from "../../../src/analyzers/cards/types.js";
+import { CONFIG, CONTROLLER_FILE, HELPERS_FILE, OWNER_FILE, SERVICE_FILE, TEST_FILE, fakeGraph, springProject, type FakeProject } from "../../helpers/fake-cbm-graph.js";
+
+const FILES = [CONTROLLER_FILE, OWNER_FILE, SERVICE_FILE, HELPERS_FILE, TEST_FILE];
+const SLOW = 60_000;
+const SKETCH = "testing.testcasesketch.owner-tests-test-show-owner";
+const SCHEMA = "data-model.objectschema.owner";
+
+let root: string;
+let project: FakeProject;
+/** Whether extraction reads sources from disk (it() calls are read there), in place of the project's own. */
+let readsDisk = false;
+
+const git = (...args: string[]) => execFileSync("git", ["-C", root, "-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { encoding: "utf-8" }).trim();
+const analyzer = {
+  name: "cbm",
+  detect: async () => ({ installed: true, binary_path: "/bin/cbm" }),
+  extract: async (_root: string, options: any) => collectExtraction(fakeGraph(project), CONFIG, "cbm", { ...options, ...(readsDisk ? { sourceRoot: root } : {}) }),
+  withCodeGraph: async (_root: string, ask: (graph: CardGraph) => Promise<unknown>) => ask(fakeGraph(project)),
+} as unknown as AnalyzerBackend;
+const deps = { getAnalyzer: async () => analyzer, discover: async () => ({ found: [], selected: "cbm" }), isAlive: () => true } as unknown as CodebaseToolDeps;
+
+function ok(result: any): any {
+  if (result.isError) throw new Error(result.content[0].text);
+  return JSON.parse(result.content[0].text);
+}
+const run = async (args: Record<string, unknown> = {}) => (clearModelCache(), ok(await createCodebaseExtractHandler(deps)({ rootPath: root, detail: "full", confirm: true, since: "base", ...args } as any)));
+
+const code = async (file: string, text: string) => {
+  await mkdir(dirname(join(root, file)), { recursive: true });
+  await writeFile(join(root, file), text);
+};
+const node = (name: string) => project.nodes.find((n) => n.name === name)! as any;
+/** Writes each file as its symbols' sources, commits and indexes: a build's next commit. */
+async function commitCode(message = "next"): Promise<void> {
+  for (const f of new Set([...FILES, ...project.nodes.map((n) => n.file_path).filter(Boolean)])) {
+    const held = project.nodes.filter((n) => n.file_path === f);
+    if (held.length) await code(f, `// ${f}\n${held.map((n) => (n as any).source).join("\n")}\n`);
+    else await rm(join(root, f), { force: true });
+  }
+  git("add", "-A");
+  git("commit", "-qm", message, "--allow-empty");
+  await writeIndexMeta({ git_head: git("rev-parse", "HEAD"), timestamp: new Date(Date.now() + 1000).toISOString(), node_count: 9, edge_count: 2 } as any, root, "cbm");
+}
+const cardOf = (answer: any, symbol: string) => answer.undecided.items.flatMap((c: any) => [c, ...(c.members ?? [])]).find((c: any) => c.symbol === symbol);
+const manager = async () => (clearModelCache(), new StagingAreaManager(root, await Model.load(root)));
+const activeName = async () => (await (await manager()).getActive())?.name ?? null;
+const changesets = async () => (await (await manager()).list()).map((c) => c.name).sort();
+const stagedIds = async (name: string) => ((await (await manager()).load(name))!.changes as any[]).map((c) => c.elementId);
+const record = async (id: string) => JSON.parse(await readFile(join(root, ".dr", "analyzers", "extract", `${id}.json`), "utf-8"));
+
+async function plan(name = "the-plan"): Promise<string> {
+  const made = ok(await changesetCreateHandler({ name, rootPath: root } as any));
+  ok(await modelAddHandler({ layer: "application", type: "applicationcomponent", name: "Planned Helpers", attributes: { type: "internal" }, rootPath: root } as any));
+  return made.id;
+}
+
+const ENTITY = { card: "Owner", as: "data-model.objectschema", reason: "an entity" };
+const TEST = { card: "OwnerTests.testShowOwner", as: "testing.testcasesketch", attributes: { status: "draft" }, reason: "a test" };
+const NONE = { card: "Helpers.format", as: "none", reason: "a utility" };
+const DECIDED = [ENTITY, TEST, NONE];
+
+beforeEach(async () => {
+  clearModelCache();
+  root = await realpath(await mkdtemp(join(tmpdir(), "dr-carry-")));
+  project = springProject();
+  readsDisk = false;
+  git("init", "-q", "-b", "main");
+  await writeFile(join(root, ".gitignore"), ".dr/\n");
+  await Model.init(root, { name: "Carry Test Model", version: "0.1.0" });
+  await writeSession({ active_analyzer: "cbm", selected_at: new Date().toISOString() }, root);
+  git("add", "-A");
+  git("commit", "-qm", "base");
+  git("tag", "base");
+  await commitCode("code");
+});
+
+afterEach(async () => {
+  clearModelCache();
+  await rm(root, { recursive: true, force: true });
+});
+
+describe("the active plan and empty runs (#2472, #2284)", () => {
+  it("leaves the plan active and makes no changeset for a run that stages nothing, with intent too", async () => {
+    await plan();
+    const first = await run({ intent: "check the build" });
+    expect(first.changeset).toBeNull();
+    expect(first.stillActive.name).toBe("the-plan");
+    expect(first.next[0]).toContain("'the-plan' is still active");
+    expect(await changesets()).toEqual(["the-plan"]);
+    expect((await readdir(join(root, "documentation-robotics", "changesets"))).filter((f) => f.startsWith("changeset-"))).toHaveLength(1);
+
+    const decided = await run({ decide: DECIDED });
+    expect(decided.changeset).toMatchObject({ created: true, active: false, purpose: "verification" });
+    expect(await activeName()).toBe("the-plan");
+  }, SLOW);
+
+  it("makes no verification changeset active when nothing was, and a reconcile active only then", async () => {
+    expect((await run({ decide: [ENTITY] })).changeset.active).toBe(false);
+    expect(await activeName()).toBeNull();
+    const reconcile = await run({ changeset: "catch-up", purpose: "reconcile", decide: [ENTITY] });
+    expect(reconcile.changeset.active).toBe(true);
+    expect(await activeName()).toBe("catch-up");
+  }, SLOW);
+
+  it("compares with the plan an active as-built record verifies, not with the record", async () => {
+    await plan();
+    const first = await run({ decide: [ENTITY] });
+    ok(await changesetActivateHandler({ changeset: first.changeset.id, rootPath: root } as any));
+    const again = await run({ decide: [NONE] });
+    expect(again.changeset).toMatchObject({ id: first.changeset.id, active: true });
+    expect(again.plan.name).toBe("the-plan");
+  }, SLOW);
+
+  it("names the plan in a record whose waiting run knew none (#2667)", async () => {
+    expect((await run()).purposeNote).toContain("found no staged plan");
+    const id = await plan();
+    const named = await run({ plan: "the-plan" });
+    expect(named.purposeNote).toContain("the-plan");
+    const decided = await run({ plan: "the-plan", decide: [ENTITY] });
+    expect((await (await manager()).load(decided.changeset.id))!.verifies).toBe(id);
+  }, SLOW);
+
+  it("gives a staged record that found no plan the one named later (#2667)", async () => {
+    const first = await run({ decide: [ENTITY] });
+    expect((await (await manager()).load(first.changeset.id))!.verifies).toBeUndefined();
+    const id = await plan();
+    const again = await run();
+    expect(again.changeset.id).toBe(first.changeset.id);
+    expect((await (await manager()).load(first.changeset.id))!.verifies).toBe(id);
+  }, SLOW);
+});
+
+describe("decisions through later runs (#2454)", () => {
+  it("go on into the same as-built changeset after a commit, without being sent again", async () => {
+    await plan();
+    const first = await run({ decide: DECIDED });
+    // The symbols move and one is reformatted: no change to any of them.
+    for (const n of project.nodes as any[]) (n.start_line += 40), (n.end_line += 40);
+    node("Owner").source = "@Entity\n\n    public class Owner extends Person {\n    }";
+    await commitCode();
+    const again = await run();
+    expect(again.changeset).toMatchObject({ id: first.changeset.id, created: false });
+    expect(again.changesetChosen).toContain(first.changeset.name);
+    expect(again.carried).toBeUndefined();
+    for (const s of ["Owner", "OwnerTests.testShowOwner", "Helpers.format"]) expect(cardOf(again, s)).toBeUndefined();
+    expect(cardOf(again, "OwnerService")).toBeDefined();
+    expect(await stagedIds(first.changeset.id)).toEqual(expect.arrayContaining([SCHEMA, SKETCH]));
+    expect((await record(first.changeset.id)).gitHead).toBe(git("rev-parse", "HEAD"));
+  }, SLOW);
+
+  it("ask again about a card whose code changed, past the lines a card shows, until it is decided", async () => {
+    await plan();
+    const long = (last: string) => `@Entity\npublic class Owner extends Person {\n${Array.from({ length: 200 }, (_, i) => `  int f${i};`).join("\n")}\n  ${last}\n}`;
+    node("Owner").source = long("int a;");
+    await commitCode();
+    const first = await run({ decide: DECIDED });
+    node("Owner").source = long("int b;");
+    node("format").source = "static String format(String s) {\n  return s;\n}";
+    await commitCode();
+    const again = await run();
+    expect(again.carried.checkAgain.total).toBe(2);
+    expect(again.undecided.items.slice(0, 2).map((c: any) => [c.symbol, c.checkAgain.decided]).sort()).toEqual([["Helpers.format", "none"], ["Owner", SCHEMA]]);
+    // The element stays staged, and a further run or page still asks.
+    expect(await stagedIds(first.changeset.id)).toContain(SCHEMA);
+    expect((await run()).carried.checkAgain.total).toBe(2);
+    expect(cardOf(await run({ view: {} }), "Owner").checkAgain.decided).toBe(SCHEMA);
+
+    // Decided the same: the element is kept. Decided as something else: it is staged.
+    const same = await run({ decide: [ENTITY, { card: "Helpers.format", as: "application.applicationfunction", reason: "a function now" }] });
+    expect(same.carried?.checkAgain).toBeUndefined();
+    expect(await stagedIds(first.changeset.id)).toEqual(expect.arrayContaining([SCHEMA, "application.applicationfunction.helpers-format"]));
+    const settled = await run();
+    expect(settled.carried).toBeUndefined();
+    expect(cardOf(settled, "Owner")).toBeUndefined();
+    expect(cardOf(settled, "Helpers.format")).toBeUndefined();
+  }, SLOW);
+
+  it("replace the staged element when a check-again card is decided as something else", async () => {
+    const first = await run({ decide: [ENTITY] });
+    node("Owner").source += "\n// more";
+    await commitCode();
+    await run();
+    const none = await run({ decide: [{ card: "Owner", as: "none", reason: "no longer one" }] });
+    expect(none.carried.replaced.items).toMatchObject([{ id: SCHEMA, by: "none" }]);
+    expect(await stagedIds(first.changeset.id)).not.toContain(SCHEMA);
+    expect(cardOf(await run(), "Owner")).toBeUndefined();
+  }, SLOW);
+
+  it("reject answers a check-again card, and it stays answered", async () => {
+    await run({ decide: DECIDED });
+    node("format").source += "\n// more";
+    await commitCode();
+    const card = cardOf(await run(), "Helpers.format");
+    expect(card.checkAgain.decided).toBe("none");
+    await run({ since: undefined, reject: [{ card: card.cardId, reason: "still a utility" }] });
+    expect(cardOf(await run(), "Helpers.format")).toBeUndefined();
+  }, SLOW);
+
+  it("a cleared rejection is an open card, not a check-again one", async () => {
+    await run({ decide: DECIDED });
+    node("format").source += "\n// more";
+    await commitCode();
+    await run({ since: undefined, clearRejected: true });
+    const card = cardOf(await run(), "Helpers.format");
+    expect(card).toBeDefined();
+    expect(card.checkAgain).toBeUndefined();
+  }, SLOW);
+
+  it("asks about a model_add element whose code changed too", async () => {
+    const first = await run({ decide: [ENTITY] });
+    ok(await changesetActivateHandler({ changeset: first.changeset.id, rootPath: root } as any));
+    ok(await modelAddHandler({ layer: "application", type: "applicationservice", name: "Owner Service", attributes: { serviceType: "synchronous" }, sourceFile: SERVICE_FILE, sourceSymbol: "OwnerService", sourceProvenance: "extracted", rootPath: root } as any));
+    await run();
+    node("OwnerService").source = "@Service\npublic class OwnerService {\n  void audit() {}\n}";
+    await commitCode();
+    expect(cardOf(await run(), "OwnerService").checkAgain.decided).toBe("application.applicationservice.owner-service");
+  }, SLOW);
+
+  it("offer a new card, and never apply a decision to it", async () => {
+    await run({ decide: [{ where: { files: HELPERS_FILE }, as: "none", reason: "utilities" }] });
+    project.nodes.push({ ...node("format"), name: "trim", qualified_name: node("format").qualified_name.replace("format", "trim"), source: "static String trim(String s) {\n  return s.trim();\n}" });
+    await commitCode();
+    const again = await run();
+    expect(cardOf(again, "Helpers.trim")).toBeDefined();
+    expect(cardOf(again, "Helpers.format")).toBeUndefined();
+  }, SLOW);
+
+  it("list a decision kept without its code's hash once, and compare from then on", async () => {
+    const first = await run({ decide: [ENTITY] });
+    const file = join(root, ".dr", "analyzers", "extract", `${first.changeset.id}.json`);
+    const stored = JSON.parse(await readFile(file, "utf-8"));
+    for (const s of stored.staged) delete s.code;
+    await writeFile(file, JSON.stringify(stored));
+    node("Owner").source += "\n// one";
+    await commitCode();
+    const again = await run();
+    expect(again.carried.cantTell.items).toMatchObject([{ symbol: "Owner", decided: SCHEMA }]);
+    expect((await run()).carried).toBeUndefined();
+    node("Owner").source += "\n// two";
+    await commitCode();
+    expect(cardOf(await run(), "Owner").checkAgain.decided).toBe(SCHEMA);
+  }, SLOW);
+});
+
+describe("staged items whose symbol is gone or renamed (#2454)", () => {
+  const rename = (from: string, to: string, body?: string) => {
+    const n = node(from);
+    n.qualified_name = n.qualified_name.replace(from, to);
+    n.source = (body ?? n.source).replaceAll(from, to);
+    n.name = to;
+  };
+
+  it("a renamed test's sketch follows the test", async () => {
+    const first = await run({ decide: DECIDED });
+    rename("testShowOwner", "testShowsOwner");
+    await commitCode();
+    const again = await run();
+    expect(again.carried.renamed.items).toMatchObject([{ from: { id: SKETCH }, to: { symbol: "OwnerTests.testShowsOwner" } }]);
+    const ids = await stagedIds(first.changeset.id);
+    expect(ids).toContain("testing.testcasesketch.owner-tests-test-shows-owner");
+    expect(ids).not.toContain(SKETCH);
+    expect(cardOf(again, "OwnerTests.testShowsOwner")).toBeUndefined();
+    expect((await run()).carried).toBeUndefined();
+  }, SLOW);
+
+  it("follows a TypeScript test through a new title and a new describe", async () => {
+    const file = "tests/plan.test.ts";
+    const text = (suite: string, title: string) => `describe("${suite}", () => {\n  it("${title}", () => {\n    expect(plan(1)).toBe(2);\n  });\n});\n`;
+    readsDisk = true;
+    (project as any).modules = [{ file, qualified_name: "p.tests.plan", is_test: true }];
+    await code(file, text("plan", "adds one"));
+    await commitCode();
+    const cards = await run();
+    const card = cards.undecided.items.flatMap((c: any) => [c, ...(c.members ?? [])]).find((c: any) => c.file === file && c.label === "TestCase");
+    const first = await run({ decide: [{ card: card.cardId, as: "testing.testcasesketch", attributes: { status: "automated" }, reason: "a test" }] });
+    for (const [suite, title] of [["plan", "adds a step"], ["planning", "adds a step"]]) {
+      await code(file, text(suite, title));
+      await commitCode();
+      const again = await run();
+      expect(again.carried.renamed.items.map((r: any) => r.to.symbol)).toEqual([expect.stringContaining(title)]);
+      expect(again.carried.dropped).toBeUndefined();
+      const adds = ((await (await manager()).load(first.changeset.id))!.changes as any[]).filter((c) => c.type === "add");
+      expect(adds).toHaveLength(1);
+      expect(JSON.stringify(adds[0].after)).toContain(suite);
+    }
+  }, SLOW);
+
+  it("a test renamed and edited is dropped, and its code is a new card", async () => {
+    const first = await run({ decide: DECIDED });
+    rename("testShowOwner", "testListsOwners", "@Test\nvoid testShowOwner() {\n  list();\n}");
+    await commitCode();
+    const again = await run();
+    expect(again.carried.dropped.items).toMatchObject([{ id: SKETCH }]);
+    expect(await stagedIds(first.changeset.id)).not.toContain(SKETCH);
+    expect(cardOf(again, "OwnerTests.testListsOwners")).toBeDefined();
+  }, SLOW);
+
+  it("follows neither of two new tests with the same body", async () => {
+    const first = await run({ decide: DECIDED });
+    rename("testShowOwner", "testOne");
+    project.nodes.push({ ...node("testOne"), name: "testTwo", qualified_name: node("testOne").qualified_name.replace("testOne", "testTwo"), source: node("testOne").source.replace("testOne", "testTwo") });
+    await commitCode();
+    const again = await run();
+    expect(again.carried.renamed).toBeUndefined();
+    expect(await stagedIds(first.changeset.id)).not.toContain(SKETCH);
+    expect(cardOf(again, "OwnerTests.testOne")).toBeDefined();
+    expect(cardOf(again, "OwnerTests.testTwo")).toBeDefined();
+  }, SLOW);
+
+  it("drops an element whose file is deleted, and offers the symbol again when it comes back", async () => {
+    const first = await run({ decide: DECIDED });
+    const owner = node("Owner");
+    project.nodes = project.nodes.filter((n) => n !== owner);
+    project.edges = project.edges.filter((e) => e.to !== owner.qualified_name);
+    await commitCode();
+    const gone = await run();
+    expect(gone.carried.dropped.items).toMatchObject([{ id: SCHEMA }]);
+    expect(await stagedIds(first.changeset.id)).not.toContain(SCHEMA);
+    project.nodes.push(owner);
+    await commitCode();
+    expect(cardOf(await run(), "Owner")).toBeDefined();
+  }, SLOW);
+
+  it("lists, and keeps, one the file still names or the agent added by hand", async () => {
+    const first = await run({ decide: [ENTITY] });
+    ok(await changesetActivateHandler({ changeset: first.changeset.id, rootPath: root } as any));
+    ok(await modelAddHandler({ layer: "application", type: "applicationservice", name: "Owner Service", attributes: { serviceType: "synchronous" }, sourceFile: SERVICE_FILE, sourceSymbol: "OwnerService", sourceProvenance: "extracted", rootPath: root } as any));
+    await run();
+    project.nodes = project.nodes.filter((n) => n.name !== "Owner" && n.name !== "OwnerService");
+    project.nodes.push({ ...node("Helpers"), name: "Pet", qualified_name: "t.Pet", file_path: OWNER_FILE, source: "// was Owner\nclass Pet {}" }, { ...node("Helpers"), name: "Vet", qualified_name: "t.Vet", file_path: SERVICE_FILE, source: "class Vet {}" });
+    project.edges = [];
+    await commitCode();
+    const again = await run();
+    expect(again.carried.toCheck.items.map((c: any) => c.id).sort()).toEqual(["application.applicationservice.owner-service", SCHEMA]);
+    expect(await stagedIds(first.changeset.id)).toEqual(expect.arrayContaining([SCHEMA, "application.applicationservice.owner-service"]));
+  }, SLOW);
+
+  it("a decision, a preview and a run narrowed to some layers drop nothing", async () => {
+    const first = await run({ decide: DECIDED });
+    project.nodes = project.nodes.filter((n) => n.name !== "testShowOwner");
+    project.nodes.push({ ...node("Helpers"), name: "Other", qualified_name: "t.Other", file_path: TEST_FILE, source: "class Other {}" });
+    await commitCode();
+    expect((await run({ preview: true })).carried.dropped.items).toMatchObject([{ id: SKETCH }]);
+    expect(await stagedIds(first.changeset.id)).toContain(SKETCH);
+    await run({ changeset: first.changeset.name, layers: ["data-model"] });
+    expect(await stagedIds(first.changeset.id)).toContain(SKETCH);
+    expect((await run()).carried.dropped.total).toBe(1);
+  }, SLOW);
+
+  it("an element the agent unstaged is not staged again", async () => {
+    const first = await run({ decide: DECIDED });
+    ok(await changesetUnstageHandler({ changesetId: first.changeset.id, elementId: SCHEMA, rootPath: root } as any));
+    await commitCode();
+    await run();
+    expect(await stagedIds(first.changeset.id)).not.toContain(SCHEMA);
+  }, SLOW);
+});
+
+describe("decisions sent at the same time (#2692)", () => {
+  it("are all staged and all in the record", async () => {
+    await plan();
+    await run();
+    clearModelCache();
+    const handler = createCodebaseExtractHandler(deps);
+    const items = [ENTITY, { card: "OwnerService", as: "application.applicationservice", reason: "a service" }, { card: "OwnerController", as: "application.applicationinterface", reason: "a controller" }, NONE];
+    const answers = (await Promise.all(items.map((d) => handler({ rootPath: root, since: "base", confirm: true, decide: [d] } as any)))).map(ok);
+    // The "none" stages nothing, so it names no changeset when it goes first.
+    const ids = new Set(answers.map((a) => a.changeset?.id).filter(Boolean));
+    expect(ids.size).toBe(1);
+    const [id] = ids;
+    const expected = ["application.applicationinterface.owner-controller", "application.applicationservice.owner-service", SCHEMA];
+    expect((await record(id)).staged.map((s: any) => s.id).sort()).toEqual(expected);
+    expect((await stagedIds(id)).filter((e) => !e.includes("::")).sort()).toEqual(expected);
+    const decisions = JSON.parse((await readDecisionsText(root)).text!);
+    expect(Object.keys(decisions.notElements)).toEqual([`${HELPERS_FILE}#Helpers.format`]);
+    expect(await changesets()).toHaveLength(2);
+  }, SLOW);
+});
+
+describe("reading on after a page cut for size (#2431)", () => {
+  it("starts at the first card not shown, at every size", () => {
+    for (const pageSize of [1, 7, 30]) {
+      for (let page = 1; page <= 3; page++) {
+        for (let shown = 1; shown <= pageSize; shown++) {
+          expect(cutInstruction({ page, pageSize }, shown)).toBe(`call codebase_extract with view: {}, offset: ${(page - 1) * pageSize + shown} and pageSize: ${pageSize}`);
+        }
+      }
+    }
+    expect(cutInstruction({ page: 1, pageSize: 30, offset: 13 }, 4, 'view: {"kind":"unmapped"}, ')).toBe('call codebase_extract with view: {"kind":"unmapped"}, offset: 17 and pageSize: 30');
+  });
+
+  it("following the calls reads every card once", async () => {
+    const long = "x".repeat(900);
+    for (let i = 0; i < 90; i++) {
+      project.nodes.push({ label: "Function", name: `fn${i}`, qualified_name: `p.big.fn${i}${long}`, file_path: `src/big/${"d".repeat(120)}${i % 9}.ts`, start_line: i * 10 + 1, end_line: i * 10 + 9, docstring: `${i} ${long}`, source: `function fn${i}() {}` } as any);
+    }
+    await commitCode();
+    const total = (await run()).undecided.total;
+    const seen: string[] = [];
+    let args: Record<string, unknown> | undefined = { view: {}, pageSize: 50 };
+    let calls = 0;
+    while (args && calls++ < 40) {
+      clearModelCache();
+      const page: any = ok(await createCodebaseExtractHandler(deps)({ rootPath: root, ...args } as any));
+      seen.push(...page.undecided.items.map((c: any) => c.cardId));
+      const next = /view: \{\}, (page|offset): (\d+)(?: and pageSize: (\d+))?/.exec(page.next ?? "");
+      args = next ? { view: {}, pageSize: 50, [next[1]]: Number(next[2]) } : undefined;
+    }
+    expect(calls).toBeGreaterThan(2);
+    expect(seen).toHaveLength(total);
+    expect(new Set(seen).size).toBe(total);
+  }, SLOW);
+});

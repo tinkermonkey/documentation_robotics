@@ -75,6 +75,8 @@ describe("recordBehind", () => {
       base
     });
     const text = recordBehindText(behind!);
+    // The one ready call, when the caller knows the changeset and the plan (#2454).
+    expect(recordBehindText(behind!, "It", { changeset: "as-built", plan: "the-plan" })).toContain('run codebase_extract again with changeset: "as-built", since: "main", plan: "the-plan" to read');
     expect(text).toContain(
       `was read at ${read.slice(0, 7)} since main (base ${base.slice(0, 7)})`
     );

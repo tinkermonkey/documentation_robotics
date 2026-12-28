@@ -99,6 +99,8 @@ export interface CodebaseToolDeps {
   pollIntervalMs?: number;
   /** codebase_extract's time budget in milliseconds (default 100 s). */
   budgetMs?: number;
+  /** How long codebase_extract waits for another call to finish, in milliseconds (default 30 s for a decision, 2 s for a run). */
+  waitMs?: number;
   /**
    * How Tier 1 is opened for codebase_extract and tier1_status (default: `tier1.json` and
    * `process.env`, the registry's adapter over `fetch`). Tests pass a fake model (`createModel`),
