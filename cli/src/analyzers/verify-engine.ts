@@ -623,7 +623,7 @@ export class VerifyEngine {
  * operations whose file the analyzer didn't index, and those it could not check, with the layer's
  * status. Elements are named by their dotted id when the model gives one.
  */
-export function apiLayerReport(report: VerifyReport): LayerVerifyReport {
+export function apiLayerReport(report: VerifyReport, heldCodeEntries = 0): LayerVerifyReport {
   const { buckets, summary } = report;
   const op = (e: { id: string; source_file: string; source_symbol: string; path?: string; name?: string; reason?: string }) => ({
     id: e.path ?? e.id,
@@ -644,6 +644,7 @@ export function apiLayerReport(report: VerifyReport): LayerVerifyReport {
       notIndexed: buckets.not_indexed?.length ?? 0,
       notChecked: notCheckedCount,
       ignoredInModel: ignoredElements,
+      heldCodeEntries,
     },
     API_NOUNS
   );

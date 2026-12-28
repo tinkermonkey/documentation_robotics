@@ -144,7 +144,8 @@ describe("codebase_verify on an index stale in some files (#2603)", () => {
     expect(testing.buckets.matched.map((e: any) => e.id)).toEqual(["testing.testcasesketch.kept"]);
     expect(testing.buckets.in_model_only).toEqual([]);
     expect(testing.not_checked).toEqual([expect.objectContaining({ count: 1, ids: ["testing.testcasesketch.held"] })]);
-    expect(testing.status).toBe("in_step");
+    // One element was held out, so the layer was only partly checked (#2633).
+    expect(testing.status).toBe("partial");
 
     // The totals are over what was compared; the interpret block says what to do about the rest.
     expect(answer.summary).toMatchObject({ matched_count: 2, gap_count: 1, drift_count: 0 });

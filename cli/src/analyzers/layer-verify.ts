@@ -29,8 +29,8 @@
  *
  * Elements that can't be checked (no source file, a location of another kind, a type extraction
  * doesn't produce there) are listed under `not_checked`, grouped by why, with what would make each
- * group checkable. Each layer's report leads with its status (verify-status.ts): in step, drifted,
- * or not checked; a layer that compared nothing is never in step. Recorded "not an element" and "not a
+ * group checkable. Each layer's report leads with its status (verify-status.ts): in step, partial,
+ * drifted or not checked; a layer with anything left uncompared is never in step. Recorded "not an element" and "not a
  * relationship" decisions (codebase_extract's decisions.json) hold here too: a symbol decided not
  * to be an element is not in the code only, nor is a relationship decided not to be one. So do the
  * project's kept rules (documentation-robotics/extraction-rules.yaml, #1414), applied as

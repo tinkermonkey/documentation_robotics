@@ -97,7 +97,7 @@ export function holdStaleFiles(report: VerifyReport, stale: ReadonlySet<string>)
 
   const layers = report.layers?.map((layer) => {
     if (layer.layer === "api") {
-      const api = apiLayerReport(holdingApi);
+      const api = apiLayerReport(holdingApi, heldApi.codeOnly);
       return apiHeld ? { ...api, status_text: `${api.status_text} ${staleSentence(heldApi.elements.length + heldApi.codeOnly, apiGroup?.count ?? 0)}` } : api;
     }
     const { layer: held1, row } = holdLayer(layer, stale);
@@ -153,6 +153,7 @@ function holdLayer(layer: LayerVerifyReport, stale: ReadonlySet<string>): { laye
       notIndexed: notIndexed.kept.length,
       notChecked: notCheckedBefore + (group?.count ?? 0),
       ignoredInModel,
+      heldCodeEntries: codeOnly,
       suggestedToCheck: suggested.kept.length,
       ...(relationships
         ? {

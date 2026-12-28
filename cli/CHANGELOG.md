@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`codebase_verify` has a new layer status, `partial`: an answer agents and scripts read changes (#2633):** a layer where nothing differed among what was compared read `in_step` however little that was (1 of 144 technology elements). It now reads `partial` when any element was not checked or not indexed, or a code entry was held out for a stale index, with no percentage threshold; `in_step` means every element was compared. `drifted` is as it was, `not_checked` still means nothing was compared, and the coverage counts stay in the answer. The text and markdown reports of `dr analyzer verify` print it as "Partial", and the interpret block, tool description, server instructions and `dr_verify` skill say what it means. A script that took anything but `drifted` or `not_checked` for a pass should test for `in_step`.
+
+### Added
+
+- **A test file's row in `codebase_verify`'s testing layer carries one ready call for its suggested test cases (#2471):** hundreds of `suggested_to_check` entries came with no bulk path. Read with `sections: ["test_files"]`, a `test_files` row with any now has `call`, a `codebase_extract` `decide` call that takes that file's suggestions as test case sketches, as the agent's own decision. It is offered and never sent, and cards no answer has listed are held until `confirm: true`. `tests_to_check` has no call and no "checked" mark: the list stays until the model changes.
+
 ## [0.24.0] - 2026-12-26
 
 One tool contract: the dr MCP tools take the same names for the same things (`changeset`, `id`, `base`, `detail`, `sections`, `limit`), every list answers (empty if need be), every hint or next step is a call its tool accepts, and every answer stays within a 15 KB compact budget, folding what is over to counts and the exact call that pages the rest. A contract test and a size-budget test hold every tool to this, and neither has exceptions left. A tool refuses only when it isn't ready or the input is wrong, and then in one error shape that says what to do; `codebase_verify`, `codebase_extract`, `changeset_verify` and `codebase_query` answer on an index that is stale in only some files, holding those files out as not checked. `project_status` and the drift check read the index, sibling plans and changesets as they are. **Upgrading:** `project_status` drops the deprecated `spec.cli` (read `spec.bundledSpec`, and `server.version` for the CLI's own); `project_status` and `model_trace` answer compact by default (pass `detail: "full"` or `sections` for more); `changeset_verify`'s `unreferencedChangedFiles` entries are objects (`{file, reading}`), not strings.
