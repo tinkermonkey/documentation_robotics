@@ -7521,6 +7521,25 @@ data-model.objectschema.describe-item:
     created_at: 2026-11-20T15:05:47.923Z
     updated_at: 2026-11-20T15:05:47.923Z
     version: 1
+data-model.objectschema.description-edit:
+  id: 93df0c57-e9e5-4691-bafd-f597773230d7
+  path: data-model.objectschema.description-edit
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DescriptionEdit
+  description: "One edit of model_update's descriptionPatch: replace oldText (which occurs exactly once) with newText, or append text at the end."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/description-patch.ts
+        symbol: DescriptionEdit
+  metadata:
+    created_at: 2026-12-28T15:58:12.462Z
+    updated_at: 2026-12-28T15:58:12.462Z
+    version: 1
 data-model.objectschema.description-only-check:
   id: 65a19553-8016-4d9d-a7bd-3f330505a905
   path: data-model.objectschema.description-only-check
@@ -14945,7 +14964,7 @@ data-model.objectschema.model-update-args:
   type: objectschema
   layer_id: data-model
   name: ModelUpdateArgs
-  description: "model_update's arguments, with renameId: a boolean that, with name, renames the element to the id the new name derives (refused beside newId, or without name) (#2052)."
+  description: "model_update's arguments, with renameId: a boolean that, with name, renames the element to the id the new name derives (refused beside newId, or without name) (#2052), and descriptionPatch: a list of edits ({oldText, newText} or {append}) to the description."
   attributes:
     type: object
   source_reference:
@@ -14955,8 +14974,8 @@ data-model.objectschema.model-update-args:
         symbol: ModelUpdateArgs
   metadata:
     created_at: 2026-11-20T15:05:47.924Z
-    updated_at: 2026-11-20T15:05:47.924Z
-    version: 1
+    updated_at: 2026-12-28T15:58:52.260Z
+    version: 2
 data-model.objectschema.model-upgrade-options:
   id: d61e893c-498b-42aa-a168-f01466113e48
   path: data-model.objectschema.model-upgrade-options

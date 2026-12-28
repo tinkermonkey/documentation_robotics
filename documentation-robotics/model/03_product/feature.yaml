@@ -1015,7 +1015,7 @@ product.feature.stage-element-changes:
   type: feature
   layer_id: product
   name: Stage element changes
-  description: "MCP: model_add, model_update (attributePatch), model_delete; stage into the active changeset. model_add, model_update and model_delete take a list, inline or in a JSON file, and answer summary first: counts, then the items that need attention grouped by cause (one entry per cause with its true count, items listed up to limit), and, from model_add, id-derivation notes once each with a count and sample ids. A re-sent element that matches what is there is unchanged, not refused, so a batch can be retried. model_add places a product workflow step after or before another, rewiring flows-to and renumbering sequence. model_update gives a hand-set source file 'manual' and adds or removes one source location with addSourceLocation / removeSourceLocation. A write aimed at a changeset that landed or is landing fails naming it, never falling through to the base model. CLI: dr add/update/delete."
+  description: "MCP: model_add, model_update (attributePatch, descriptionPatch), model_delete; stage into the active changeset. model_add, model_update and model_delete take a list, inline or in a JSON file, and answer summary first: counts, then the items that need attention grouped by cause (one entry per cause with its true count, items listed up to limit), and, from model_add, id-derivation notes once each with a count and sample ids. A re-sent element that matches what is there is unchanged, not refused, so a batch can be retried. model_add places a product workflow step after or before another, rewiring flows-to and renumbering sequence. model_update gives a hand-set source file 'manual' and adds or removes one source location with addSourceLocation / removeSourceLocation. An edit keeps what it does not change: descriptionPatch edits part of a description, a sourceFile the element already references keeps its symbols, and a rename undone in the same plan leaves no delete and add. A write aimed at a changeset that landed or is landing fails naming it, never falling through to the base model. CLI: dr add/update/delete."
   attributes:
     priority: critical
     status: delivered
@@ -1026,8 +1026,8 @@ product.feature.stage-element-changes:
       - file: cli/src/mcp/tools/model-update.ts
   metadata:
     created_at: 2026-11-09T21:54:57.057Z
-    updated_at: 2026-11-09T21:54:57.057Z
-    version: 1
+    updated_at: 2026-12-28T15:58:52.260Z
+    version: 2
 product.feature.stage-relationship-changes:
   id: a5c62b62-6de7-4435-b545-73944e15a9e7
   path: product.feature.stage-relationship-changes
