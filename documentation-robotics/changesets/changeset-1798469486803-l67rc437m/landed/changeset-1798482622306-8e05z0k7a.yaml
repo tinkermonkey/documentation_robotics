@@ -1,0 +1,259 @@
+changeset: decisions-work-from-a-saved-run-landed-98de25fa
+id: changeset-1798482622306-8e05z0k7a
+at: 2026-12-28T18:31:03.047Z
+selection: 34 element ids
+elements:
+  - apm.span.codebase-extract-plan
+  - apm.span.codebase-extract-read
+  - application.applicationfunction.apply-project-rules
+  - application.applicationfunction.changed-since-run
+  - application.applicationfunction.collect-extraction
+  - application.applicationfunction.incremental-rerun
+  - application.applicationfunction.load-run
+  - application.applicationfunction.merge-run-lists
+  - application.applicationfunction.plan-elements
+  - application.applicationfunction.prune-runs
+  - application.applicationfunction.save-run
+  - application.applicationfunction.saved-run-for
+  - application.applicationfunction.why-not-indexed-first
+  - application.applicationservice.create-codebase-extract-handler
+  - data-model.objectschema.applied-rules
+  - data-model.objectschema.decide-result
+  - data-model.objectschema.file-facts
+  - data-model.objectschema.incremental-basis
+  - data-model.objectschema.saved-run
+  - data-model.objectschema.stored-cards
+  - data-model.objectschema.unjudged-element
+  - data-model.objectschema.waiting-decision
+  - data-store.collection.saved-extraction-runs
+  - motivation.requirement.a-decision-on-a-changed-file-waits
+  - motivation.requirement.a-decision-reads-no-code
+  - motivation.requirement.a-merged-run-gives-the-cards-of-a-full-read
+  - product.feature.decisions-from-a-saved-run
+  - testing.testcasesketch.a-decision-on-a-changed-file-waits-and-the-others-apply
+  - testing.testcasesketch.a-merged-run-gives-the-same-cards-as-a-full-read
+  - testing.testcasesketch.a-missing-or-older-saved-run-asks-for-a-new-run
+  - testing.testcasesketch.a-saved-run-no-record-names-is-removed-after-an-hour
+  - testing.testcasesketch.an-element-whose-file-the-saved-run-did-not-read-is-unjudged
+  - testing.testcasesketch.decision-link-and-preview-are-planned-without-reading-code
+  - testing.testcasesketch.rules-plan-model-and-rejections-are-read-fresh
+relationships: 74
+leftStaged: 14
+revision: 448
+changes:
+  - sequence: 1
+    hash: a5c3dac4346f79d3
+  - sequence: 2
+    hash: fed073c8f33c8f64
+  - sequence: 3
+    hash: 06b53982087c8416
+  - sequence: 10
+    hash: 48181204c38f891f
+  - sequence: 14
+    hash: 220a3d20c4c86dd2
+  - sequence: 15
+    hash: b8416baacf5c54df
+  - sequence: 19
+    hash: b7f648a9b3e118df
+  - sequence: 20
+    hash: 18c9e255dda2304e
+  - sequence: 22
+    hash: 3c51037532de0dcc
+  - sequence: 23
+    hash: 076b5a32f98267f2
+  - sequence: 35
+    hash: bb4c7d26e16adf15
+  - sequence: 36
+    hash: 4a8ee46ee9c69196
+  - sequence: 37
+    hash: b2640c707c29f8fa
+  - sequence: 38
+    hash: c4119ffcab4a7f2e
+  - sequence: 39
+    hash: fb255123eded6c3d
+  - sequence: 52
+    hash: f176e43dc8593694
+  - sequence: 53
+    hash: c40f2c804eb4c3d3
+  - sequence: 54
+    hash: f6b2adb6ca0ef065
+  - sequence: 55
+    hash: 9fc033d1801bf5e1
+  - sequence: 72
+    hash: 61a7faceed521ec7
+  - sequence: 73
+    hash: 3e4ee66bf20e7f1b
+  - sequence: 74
+    hash: 3a9343a3035cc3da
+  - sequence: 75
+    hash: 7eaad26ff2beec7b
+  - sequence: 76
+    hash: 81bf693cf046d9c2
+  - sequence: 77
+    hash: 85156b6c7f6861ec
+  - sequence: 78
+    hash: 1c99dcacda1290bc
+  - sequence: 79
+    hash: b2f251f277bab47f
+  - sequence: 80
+    hash: c44c1b59572306cc
+  - sequence: 81
+    hash: 4f0f365a48e42b2e
+  - sequence: 110
+    hash: 0b02eb41ccce4763
+  - sequence: 111
+    hash: 4e05d9ba24f802b1
+  - sequence: 112
+    hash: fb75a5fccc3a740b
+  - sequence: 113
+    hash: f3a70a15959049eb
+  - sequence: 114
+    hash: 7799147d04c16dc7
+  - sequence: 115
+    hash: 1a4bee5fd402c851
+  - sequence: 116
+    hash: ca0955e6084c7cf0
+  - sequence: 141
+    hash: c5f9707a5b50e736
+  - sequence: 142
+    hash: 524eda466e30bd5a
+  - sequence: 143
+    hash: 70c0571ed47b31e0
+  - sequence: 144
+    hash: 0adc82d2c21fdcc2
+  - sequence: 145
+    hash: cee4a4ccab6de6b5
+  - sequence: 147
+    hash: b5a135a50a9e840a
+  - sequence: 151
+    hash: 45604dad94dcb056
+  - sequence: 165
+    hash: 2f13ddd238bd45bd
+  - sequence: 195
+    hash: 3a804578ade7812c
+  - sequence: 196
+    hash: 873d017eb814fd8e
+  - sequence: 197
+    hash: 2176e02c20991fda
+  - sequence: 199
+    hash: 6f4cb4ee29d8d569
+  - sequence: 200
+    hash: cad31ac4c048c46b
+  - sequence: 201
+    hash: 883e28d5482867a7
+  - sequence: 202
+    hash: 1298bf41d0cb5084
+  - sequence: 205
+    hash: 2deb0fb987d62ba7
+  - sequence: 206
+    hash: b163d863cf820a97
+  - sequence: 208
+    hash: 36a471968961b8fd
+  - sequence: 238
+    hash: bdde846c64d357a4
+  - sequence: 240
+    hash: 37e1b452c2682db4
+  - sequence: 241
+    hash: 0f699aeb15912670
+  - sequence: 247
+    hash: 40cf66f544e5f062
+  - sequence: 258
+    hash: 1f71b406f2c7b506
+  - sequence: 262
+    hash: 7372f2a9bb4162f4
+  - sequence: 266
+    hash: c90d873cf2963478
+  - sequence: 278
+    hash: 3aa9bb3bf6f3debe
+  - sequence: 294
+    hash: 7b09c093886ade5e
+  - sequence: 295
+    hash: df50044faf2b128b
+  - sequence: 296
+    hash: 5a60e81c443361e5
+  - sequence: 297
+    hash: c0d22fa09758d77a
+  - sequence: 299
+    hash: d2e6822cd0331d6a
+  - sequence: 300
+    hash: 54078b78e894dd65
+  - sequence: 301
+    hash: abccedc1f9adf542
+  - sequence: 340
+    hash: eccbe6c7dca19ac4
+  - sequence: 341
+    hash: 325c6a709ea0f44e
+  - sequence: 342
+    hash: df8707e851a9cbd4
+  - sequence: 343
+    hash: 63aaa01e6bc0c289
+  - sequence: 345
+    hash: d5464f64e65f2d15
+  - sequence: 346
+    hash: b1610592bcebd340
+  - sequence: 349
+    hash: 616ee8e2f89382a8
+  - sequence: 350
+    hash: 7eb3c20a5c64f9da
+  - sequence: 351
+    hash: 72f6a60e2d1b8e27
+  - sequence: 352
+    hash: 97d17ed2ce9269ab
+  - sequence: 353
+    hash: 08f24f96a80aef09
+  - sequence: 354
+    hash: 0c2cb23b7bbcbe27
+  - sequence: 362
+    hash: e4569ceda50ab309
+  - sequence: 366
+    hash: 9677006bc5964e91
+  - sequence: 367
+    hash: 0aa6cafd8e94bcfc
+  - sequence: 368
+    hash: 2bf5bca99d960b91
+  - sequence: 369
+    hash: 688057f5e9cdce78
+  - sequence: 370
+    hash: c4ff32f89e5482b8
+  - sequence: 373
+    hash: 7bde99701cee6e3c
+  - sequence: 375
+    hash: 2cf93f9f1a5cf90f
+  - sequence: 388
+    hash: a1a35fdca29db631
+  - sequence: 390
+    hash: 86973d18db7c6d88
+  - sequence: 401
+    hash: bf290b93e70a495e
+  - sequence: 417
+    hash: 12af8938e2f6b9bd
+  - sequence: 418
+    hash: e731450b5b8d0664
+  - sequence: 419
+    hash: 31689c4d909bd071
+  - sequence: 420
+    hash: 7427036305ec1d5a
+  - sequence: 421
+    hash: fc96ed693f6acfeb
+  - sequence: 422
+    hash: a18a102108b816df
+  - sequence: 423
+    hash: 145dab3222de8a96
+  - sequence: 424
+    hash: 5f4612b765cbc754
+  - sequence: 425
+    hash: 3990d10d2eac4828
+  - sequence: 426
+    hash: a2c8e1e404795eff
+  - sequence: 427
+    hash: 38df4e82771160d0
+  - sequence: 428
+    hash: 955b672bfb042428
+  - sequence: 429
+    hash: 7982df00a7f59e72
+  - sequence: 430
+    hash: f7f050f6bf25b571
+  - sequence: 431
+    hash: 9a1cf1e55b462b73
+  - sequence: 432
+    hash: 5f0aeefab754be71

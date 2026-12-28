@@ -75,6 +75,33 @@ data-store.collection.legacy-viewer-records:
     created_at: 2026-11-21T17:14:10.902Z
     updated_at: 2026-11-21T17:14:10.902Z
     version: 1
+data-store.collection.saved-extraction-runs:
+  id: 9484bdc8-72d4-4ae6-84aa-0a4cab8e3637
+  path: data-store.collection.saved-extraction-runs
+  spec_node_id: data-store.collection
+  type: collection
+  layer_id: data-store
+  name: Saved extraction runs
+  description: ".dr/analyzers/extract/runs/ in a checkout: one gzipped JSON file per saved run, named by a hash of its content, with source text and card excerpts (uncommitted code included). Not in git, per checkout, removed when no extraction record names it and it is an hour old."
+  attributes:
+    collectionType: COLLECTION
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-run.ts
+        symbol: runsDir
+  accepted_gaps:
+    - direction: incoming
+      predicate: accesses
+      other_spec_node_id: application.applicationcomponent
+      reason: Only codebase_extract's own functions (saveRun, loadRun) read and write it. The viewer's CheckoutContext, which accesses the other collections, never does.
+      decided_by: agent
+      decided_at: 2026-12-28T14:55:50.684Z
+      changeset: changeset-1798469486803-l67rc437m
+  metadata:
+    created_at: 2026-12-28T14:52:58.077Z
+    updated_at: 2026-12-28T14:52:58.077Z
+    version: 1
 data-store.collection.server-record:
   id: 59ed0dfb-e609-475e-8679-201bd3346c41
   path: data-store.collection.server-record

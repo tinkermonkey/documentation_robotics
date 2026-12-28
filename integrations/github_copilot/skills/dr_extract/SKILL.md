@@ -35,7 +35,7 @@ counted as missing or as drift, and never accepted away.
   load them with ToolSearch (`select:mcp__plugin_dr_dr__project_status`) before deciding they are
   missing. If there are none, say so first, once, and stop. In Claude Code the `dr` plugin is not
   installed for this user, or `dr` is not on `PATH`: `npm install -g @documentation-robotics/cli
-  codebase-memory-mcp`, then `claude plugin marketplace add tinkermonkey/documentation_robotics` and
+codebase-memory-mcp`, then `claude plugin marketplace add tinkermonkey/documentation_robotics` and
   `claude plugin install dr@documentation-robotics --scope user` (or `dr claude install --plugin-only`),
   then a new session, since plugins load at session start (`integrations/claude_code/docs/MCP_SERVER.md`).
   In other clients, `dr copilot install`. Don't fall back to `dr add` or prose.
@@ -80,7 +80,9 @@ code that is gone) and update those elements with `model_update`.
 
 ## 4. Decide every card
 
-Read the code behind the cards, then:
+Read the code behind the cards, then decide. A decision is planned from what the run saved, so it is quick and
+reads no code. When a file changed since the run, the decisions on it wait (`waiting` in the answer): make the
+call it names, read those cards again, and send the decisions again. The call's other decisions have applied.
 
 - **Accept the suggestions you agree with, in bulk**: `decide` with `as: "suggestion"` and a
   `where` that covers them. Tier 1's accept band is likewise a suggestion; `acceptTier1: true` is

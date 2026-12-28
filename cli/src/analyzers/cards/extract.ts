@@ -108,6 +108,13 @@ export interface ExtractOptions {
   sourceRoot?: string;
   /** Only symbols in these files (paths relative to the codebase root); every file when absent. */
   files?: ReadonlySet<string>;
+  /**
+   * With `files`: more files whose symbols an earlier read of the same graph's analyzer already found
+   * ({@link ExtractionGraph.nodes}), unchanged since (#2670). They are not searched for again, and are
+   * in scope like `files`: their cards, edges and facts are built from the graph as it is now, so the
+   * result is what a read of all the files gives.
+   */
+  carried?: { files: ReadonlySet<string>; nodes: readonly GraphNode[] };
   /** CBM labels to extract (default: the card labels plus every label a rule names). */
   labels?: string[];
   /**
@@ -308,6 +315,11 @@ export interface ExtractionGraph {
   graphRoutes?: Array<{ qualifiedName: string; served: boolean; files: string[] }>;
   summary: { cards: number; decided: number; rejected: number; narrowed: number; undecided: number; no_source: number };
   /**
+   * With a file scope: the graph's own rows for the symbols found by searching the scope's files, for a later
+   * read of the same range to carry ({@link ExtractOptions.carried}). Not the labels every read searches whole.
+   */
+  nodes?: GraphNode[];
+  /**
    * JavaScript and TypeScript test files whose suites and cases were read from their text
    * (cards/test-cases.ts): a test-case symbol a file in this list doesn't have is gone.
    */
@@ -459,6 +471,18 @@ function readUnder(root: string, file: string): string | null {
 /** At most this many files are searched file by file (#2565); a larger scope searches the project once. */
 export const FILE_BY_FILE_SEARCH = 25;
 
+/** A label whose symbols may have no file of their own: every read searches the project for it, whatever its files. */
+function searchedWhole(label: string): boolean {
+  return label === "Route" || label === "EnvVar" || INFRA_LABELS.has(label);
+}
+
+/** The order of a scoped read's symbols: by file and place in it, so it does not depend on how they were searched for. */
+function byPlace(a: GraphNode, b: GraphNode): number {
+  const line = (n: GraphNode) => (typeof n.start_line === "number" ? n.start_line : 0);
+  const text = (x: string, y: string) => (x < y ? -1 : x > y ? 1 : 0);
+  return text(a.file_path ?? "", b.file_path ?? "") || line(a) - line(b) || text(a.qualified_name, b.qualified_name);
+}
+
 /**
  * Every node of a label an extraction reads (#2565). With a small file scope (a narrowed or incremental re-run),
  * a label whose cards need a file of their own is searched file by file, which is much faster on a large project
@@ -468,8 +492,7 @@ export const FILE_BY_FILE_SEARCH = 25;
  */
 export async function searchLabel(graph: CardGraph, label: string, files: ReadonlySet<string> | undefined): Promise<GraphNode[]> {
   const fields = CARD_FIELDS[label] ?? [];
-  const fileless = label === "Route" || label === "EnvVar" || INFRA_LABELS.has(label);
-  if (!files || fileless || files.size > FILE_BY_FILE_SEARCH || [...files].some((f) => !f || /[*?[\]{}]/.test(f))) {
+  if (!files || searchedWhole(label) || files.size > FILE_BY_FILE_SEARCH || [...files].some((f) => !f || /[*?[\]{}]/.test(f))) {
     return graph.search(label, undefined, fields);
   }
   const nodes: GraphNode[] = [];
@@ -488,6 +511,9 @@ export async function collectExtraction(
   const checkDeadline = (stage: string) => {
     if (options.deadline !== undefined && Date.now() > options.deadline) throw new ExtractionTimeoutError(stage);
   };
+  // The files in scope: the ones to search, and the ones whose symbols an earlier read found (#2670).
+  const scope: ReadonlySet<string> | undefined =
+    options.files && options.carried ? new Set([...options.files, ...options.carried.files]) : options.files;
   const labels = options.labels?.length
     ? options.labels
     : [...new Set([...defaultLabels(config.rules), ...Object.keys(config.labelDecisions)])];
@@ -507,10 +533,14 @@ export async function collectExtraction(
   const routes = new Set<string>();
   const routeNodes: GraphNode[] = [];
   const nodes: GraphNode[] = [];
+  const scopeNodes: GraphNode[] = [];
   const seen = new Set<string>();
   for (const label of labels) {
     checkDeadline(`reading the ${label} symbols`);
-    for (const node of await withStoredNames(graph, label, await searchLabel(graph, label, options.files))) {
+    const carried = searchedWhole(label) ? [] : (options.carried?.nodes ?? []).filter((n) => n.label === label);
+    const found = [...(await withStoredNames(graph, label, await searchLabel(graph, label, options.files))), ...carried];
+    if (scope && !searchedWhole(label)) found.sort(byPlace);
+    for (const node of found) {
       if (label === "Route") {
         for (const s of symbolSpellings(node.qualified_name, node.name, graph.project)) routes.add(s);
         routeNodes.push(node);
@@ -519,9 +549,10 @@ export async function collectExtraction(
       // A Java or C# constructor is named after its class: like `constructor`, not an element.
       if (label === "Method" && node.qualified_name.split(".").slice(-2, -1)[0] === node.name) continue;
       // A route often has no file of its own (it takes its handler's); keep it until its card says.
-      if (options.files && node.file_path && !options.files.has(node.file_path)) continue;
+      if (scope && node.file_path && !scope.has(node.file_path)) continue;
       seen.add(node.qualified_name);
       nodes.push(node);
+      if (scope && !searchedWhole(label)) scopeNodes.push(node);
     }
   }
 
@@ -556,8 +587,8 @@ export async function collectExtraction(
   checkDeadline("reading the graph");
   // With a file scope, a route with no file of its own is built (its handler resolved, its source
   // read) only when its handler, or something that reaches it, is in a scoped file.
-  if (options.files) {
-    const files = options.files;
+  if (scope) {
+    const files = scope;
     const inFiles = (qns: string[] | undefined) => (qns ?? []).some((qn) => files.has(edgeIndex.qnFile.get(qn) ?? ""));
     for (let i = nodes.length - 1; i >= 0; i--) {
       const n = nodes[i];
@@ -606,7 +637,7 @@ export async function collectExtraction(
     const card = await builder.build(node);
     options.onProgress?.(++done, nodes.length);
     if (!isDeclaredVariable(card)) continue;
-    if (options.files && !(card.file_path && options.files.has(card.file_path))) continue;
+    if (scope && !(card.file_path && scope.has(card.file_path))) continue;
     built.push({ node, card, facts: factsFor(factsIndex, node.qualified_name, card.file_path) });
   }
   const earlySourceRoot = options.sourceRoot ? path.resolve(options.sourceRoot) : null;
@@ -692,7 +723,7 @@ export async function collectExtraction(
       // An analyzer that can't list its files gives no hand-routed routes: said, not swallowed.
       handRoutesError = error instanceof Error ? error.message : String(error);
     }
-    const hand = collectHandRoutes(options.files ? files.filter((f) => options.files!.has(f)) : files, textOf);
+    const hand = collectHandRoutes(scope ? files.filter((f) => scope!.has(f)) : files, textOf);
     handPartial.push(...hand.partialFiles);
     const have = new Set(served.map((r) => `${r.method} ${normRoutePath(r.path)}`));
     for (const r of hand.routes) {
@@ -797,7 +828,7 @@ export async function collectExtraction(
       const from = { qualifiedName: aq, name: str(an) ?? aq, file: str(af) };
       const to = { qualifiedName: bq, name: str(bn) ?? bq, file: str(bf) };
       const touches =
-        !options.files ||
+        !scope ||
         inScope.has(aq) ||
         inScope.has(bq) ||
         (fileJoined && ((from.file !== null && scopeFiles.has(from.file)) || (to.file !== null && scopeFiles.has(to.file))));
@@ -833,7 +864,7 @@ export async function collectExtraction(
     checkDeadline("reading test files");
     testCases = await collectJsTestCases(graph, (qn) => cardId(graph.project, qn), {
       sourceRoot: options.sourceRoot,
-      files: options.files,
+      files: scope,
       edgeTypes: mappedEdges,
     });
     for (const s of testCases.symbols) {
@@ -882,7 +913,7 @@ export async function collectExtraction(
       for (const [aq, af, an, al, bq, bn, tp, tf, tfile, url, transport] of rows) {
         if (typeof aq !== "string" || typeof bq !== "string" || !str(tp)) continue;
         const file = str(af);
-        if (options.files && !(file && options.files.has(file))) continue;
+        if (scope && !(file && scope.has(file))) continue;
         crossEdges.push({
           type,
           from: { qualifiedName: aq, name: str(an) ?? aq, file, label: str(al) },
@@ -940,6 +971,7 @@ export async function collectExtraction(
     ...(decisionCandidates.length ? { decisionCandidates } : {}),
     ...(docsError ? { docsError } : {}),
     summary,
+    ...(scope ? { nodes: scopeNodes } : {}),
     ...(handPartial.length ? { handRoutesPartial: handPartial } : {}),
     ...(handRoutesError ? { handRoutesError } : {}),
     ...(routeNodes.length

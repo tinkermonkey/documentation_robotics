@@ -1,0 +1,33 @@
+id: changeset-1798469486803-l67rc437m
+name: decisions-work-from-a-saved-run
+description: |-
+  A decision on an extraction card is planned from what the run already read, does what it says, and stays with its as-built changeset through later runs (#2669, for CLI 0.25.0). `codebase_extract` keeps its name and its arguments; a `decide` item gains optional fields.
+
+  **In scope**
+
+  1. **Planned from a saved run** (#2670): `product.feature.decisions-from-a-saved-run`. A run saves the code graph, the changed lines and the file facts (`data-model.objectschema.saved-run`, `data-model.objectschema.file-facts`). `application.applicationfunction.saved-run-for` finds the run a decision, an accepted link, a reject or a preview is planned from, without reading code. After a commit only the changed files are read and merged in (`application.applicationfunction.incremental-rerun`, `application.applicationfunction.collect-extraction`); when in doubt, the whole range is read. A decision on a file that changed waits and says so; the others apply. The rules file, the plan, the model and recorded rejections are read fresh on every call. Reading and planning each get a span (`apm.span.codebase-extract-read`, `apm.span.codebase-extract-plan`).
+  2. **One set of rules** (#2660): `product.feature.one-set-of-decision-rules`. A card beats a group, the narrower group wins, and a partial overlap stays open and is listed. A group that reaches unseen cards is held with its count and symbols, and only that decision is held. The answer says matched, decided, skipped and why. A decision can carry a description, name the planned element it builds, or say an existing sketch covers the card (one parameterized family only). A `reject` that names one symbol works outside the `since` range too; the range limits only groups (#2378).
+  3. **Kept with the changeset** (#2653): `product.feature.decisions-kept-with-their-changeset`. A changed card comes back as "check again", and a staged item whose symbol is gone is dropped. Extraction never replaces an active plan; with nothing active, a bootstrap or a reconcile still becomes active.
+
+  Before these, `product.feature.changed-files-accounted-for` (#2632): every changed file is carded or named with the reason.
+
+  **Order of the builds**
+
+  1. #2632, first and alone.
+  2. #2670. The measurement on the issue settled that the saved run is built: a decision over a range of DR's own model takes 2 to 3 seconds from it, against 18 to 24.
+  3. #2660.
+  4. #2653, with #2431 (reading on after a page is cut).
+
+  **Text that changes with the code**: the tool description of `codebase_extract` (`decide`, `reject`, `confirm`, `plan`), the server instructions, `docs/CHANGE_MODELING.md`, and the skills for planning, extraction and the testing layer, for Claude Code and Copilot. They say today that the as-built changeset is left active, and that a none item comes first.
+
+  **Existing tests**: #2670 leaves the extraction tests passing unchanged. #2660 and #2653 change nine on purpose; each of those sketches says how.
+
+  **Not in scope**: splitting `codebase_extract` into several tools, the size of each answer (#2534, third point), and how the spec says one application process starts another (#2671).
+
+  **Done when** the four builds are merged in that order, and every requirement in this plan has a passing test.
+created: 2026-12-28T14:51:26.855Z
+status: staged
+baseSnapshot: v2:sha256:f2c0cafe5aed3680c35b50419368b8be208a62bdf551020c4c201d45eb407a92
+origin:
+  kind: plan
+purpose: plan
