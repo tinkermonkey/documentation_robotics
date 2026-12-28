@@ -110,4 +110,48 @@ describe("settling a field both the plan and the base changed (#2711)", () => {
     expect(invalid.isError).toBe(true);
     expect(await refusal()).toContain("'description'");
   });
+
+  it("leaves the conflict when the description is patched, which would drop the base's text unread", async () => {
+    const patched = await ok("model_update", { id: THING, descriptionPatch: [{ append: " and more" }] });
+    expect(patched.resolvedConflicts).toBeUndefined();
+    expect(await refusal()).toContain("'description'");
+  });
+
+  /** Both sides also change the source reference: the base had src/seed.ts when the second plan began. */
+  async function divergeSource(plan: Record<string, unknown>): Promise<void> {
+    await ok("changeset_deactivate");
+    await ok("changeset_create", { name: "seed", description: "A reference" });
+    await ok("model_update", { id: THING, sourceFile: "src/seed.ts" });
+    await ok("changeset_commit", { changeset: "seed" });
+    await ok("changeset_create", { name: "plan-source", description: "The plan's reference" });
+    await ok("model_update", { id: THING, ...plan });
+    await ok("changeset_deactivate");
+    await ok("changeset_create", { name: "moved", description: "The base's reference moves" });
+    await ok("model_update", { id: THING, sourceFile: "src/base.ts" });
+    await ok("changeset_commit", { changeset: "moved" });
+    await ok("changeset_activate", { changeset: "plan-source" });
+  }
+
+  const sourceFiles = async () => (await baseThing()).getSourceReference()?.locations?.map((l: any) => l.file);
+
+  it("settles a source reference with sourceFile, not with a location added", async () => {
+    await divergeSource({ sourceFile: "src/plan.ts" });
+    const added = await ok("model_update", { id: THING, addSourceLocation: { file: "src/more.ts" } });
+    expect(added.resolvedConflicts).toBeUndefined();
+    const refused = await call("changeset_commit_preview", { changeset: "plan-source" });
+    expect(refused.content[0].text).toContain("'source_reference'");
+
+    const sent = await ok("model_update", { id: THING, sourceFile: "src/plan.ts" });
+    expect(sent.resolvedConflicts.map((r: any) => r.field)).toEqual(["source_reference"]);
+    await ok("changeset_commit", { changeset: "plan-source" });
+    expect(await sourceFiles()).toEqual(["src/plan.ts"]);
+  });
+
+  it("settles a cleared source reference with clearSourceReference sent again", async () => {
+    await divergeSource({ clearSourceReference: true });
+    const sent = await ok("model_update", { id: THING, clearSourceReference: true });
+    expect(sent.resolvedConflicts.map((r: any) => r.field)).toEqual(["source_reference"]);
+    await ok("changeset_commit", { changeset: "plan-source" });
+    expect(await sourceFiles()).toBeUndefined();
+  });
 });

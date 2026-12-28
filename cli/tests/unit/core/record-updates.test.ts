@@ -53,6 +53,24 @@ describe("recordUpdates (#2704)", () => {
     ]);
   });
 
+  it("clears a reference the new one would merge with, so a symbol the build removed goes", () => {
+    const planned = { provenance: "extracted", locations: [{ file: "a.ts", symbol: "oldName" }] };
+    const built = { provenance: "extracted", locations: [{ file: "a.ts" }] };
+    const before = { ...base, source_reference: planned };
+    const change = { ...update({}, 0, before), after: { ...base, source_reference: built } } as StagedChange;
+    const plan = planWith({ sourceReference: planned as GraphElement["sourceReference"], status: "unchanged" });
+    expect(recordUpdates([change], plan, "built").updates[0].items).toEqual([
+      { id: ID, clearSourceReference: true },
+      { id: ID, sourceFile: "a.ts", sourceProvenance: "extracted" },
+    ]);
+  });
+
+  it("offers only the gaps the record changed: one the plan accepted itself is not reopened", () => {
+    const own = { ...gap, predicate: "satisfies", other_spec_node_id: "motivation.requirement", reason: "the plan's" };
+    const { notTaken } = recordUpdates([update({ accepted_gaps: [gap] })], planWith({ acceptedGaps: [own] as GraphElement["acceptedGaps"] }), "built");
+    expect(notTaken[0].calls.map((c) => [c.tool, c.arguments.predicate])).toEqual([["gap_accept", "realizes"]]);
+  });
+
   it("takes nothing the plan already has, and an update that says nothing about the source keeps it", () => {
     const source = { provenance: "extracted", locations: [{ file: "a.ts" }] };
     const before = { ...base, source_reference: source };

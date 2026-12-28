@@ -337,8 +337,9 @@ export function conflictMessage(conflicts: ReadonlyArray<LandingMerge>): string 
     `The base edited ${conflicts.length === 1 ? "an element" : `${conflicts.length} elements`} after the plan changed ` +
     `${conflicts.length === 1 ? "it" : "them"}, and both changed the same field:\n${lines.join("\n")}\n` +
     "Nothing was landed. Read each element as the base has it now (model_show with base: true), then send each named field again " +
-    "(model_update; dr update) with the value that should stand, the plan's own included: a field sent again is read as changed from the " +
-    "base's present value. The fields only one side changed need nothing. A field those calls can't set (accepted_gaps, references) " +
+    "whole (model_update; dr update) with the value that should stand, the plan's own included: a field sent again is read as changed from the " +
+    "base's present value. Whole means description, not descriptionPatch, and for a source reference sourceFile or clearSourceReference " +
+    "(add further locations after). The fields only one side changed need nothing. A field those calls can't set (accepted_gaps, references) " +
     "needs changeset_unstage of the element's change, and the change made again."
   );
 }

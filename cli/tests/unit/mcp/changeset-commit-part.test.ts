@@ -318,6 +318,18 @@ describe("landing part of a plan (#1388)", () => {
     expect(await baseText()).not.toContain("console");
   });
 
+  it("lists the crossing links when the ids are only linked and every link reaches an element the part does not take", async () => {
+    await planLinkingTheBase();
+    const preview = parse(await call("changeset_commit_preview", { changeset: "p2", ids: [S1] }));
+    expect(preview.status).toBe("crossing-links");
+    expect(preview.partial.crossing.count).toBe(1);
+
+    const left = await call("changeset_commit", { changeset: "p2", ids: [S1], crossing: "leave" });
+    expect(left.isError).toBe(true);
+    expect(left.content[0].text).toContain("reaches an element the plan adds");
+    expect(left.content[0].text).not.toContain("leaveStaged");
+  });
+
   it("counts an element the plan deletes and adds again once (#2697)", async () => {
     expect(parse(await call("changeset_commit", { changeset: "roadmap" })).status).toBe("committed");
     await changesetCreateHandler({ name: "p2", description: "Replace the exporter", rootPath });

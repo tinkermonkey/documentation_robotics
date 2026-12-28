@@ -332,6 +332,19 @@ describe("changeset_adopt_unplanned (#2064)", () => {
       expect(again.counts).toMatchObject({ updates: 0, relationshipDeletes: 0, notTaken: 1 });
     });
 
+    it("names an element the build deleted with a call that deletes it", async () => {
+      const C = "application.applicationfunction.base-c";
+      await ok("changeset_deactivate", {});
+      await ok("model_add", { layer: "application", type: "applicationfunction", name: "base-c", description: "c" });
+      await ok("changeset_activate", { changeset: "built" });
+      await ok("model_delete", { id: C });
+
+      const said = await ok("changeset_adopt_unplanned", { changeset: "plan", against: "built", confirm: true });
+      const named = said.notTaken.find((n: any) => n.what === C);
+      for (const { tool, arguments: args } of named.calls) await ok(tool, args);
+      expect(JSON.stringify(await ok("changeset_show", { changeset: "plan" }))).toContain(`delete ${C}`);
+    });
+
     it("counts the updates a filter leaves out", async () => {
       const said = await ok("changeset_adopt_unplanned", { changeset: "plan", against: "built", ids: ["application.applicationfunction.list-orders"] });
       expect(said.counts).toMatchObject({ updates: 0, notTaken: 0, leftOut: { updated: 1 } });

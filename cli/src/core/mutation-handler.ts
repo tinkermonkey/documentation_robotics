@@ -42,6 +42,17 @@ export interface MutationStep {
 }
 
 /**
+ * A cleared reference is `source_reference: null` in a staged snapshot; `next` is the projected
+ * element's, which leaves the key out when there is no reference, and a snapshot that says nothing
+ * keeps the base element's reference at landing. So the clearing carries over.
+ */
+function keepCleared(earlier: Record<string, unknown>, next: Record<string, unknown>): void {
+  if (readStagedSourceReference(earlier).present && !readStagedSourceReference(next).present) {
+    setStagedSourceReference(next, undefined);
+  }
+}
+
+/**
  * Unified mutation executor
  *
  * Single point of mutation execution that:
@@ -125,13 +136,19 @@ export class MutationHandler {
    * The fields `restated` names that the active changeset's staged update of `element` and the base
    * both changed, so sending one again settles it (#2711), even at the value the plan already has.
    */
-  async restatedConflicts(element: Element, restated: (field: string) => boolean): Promise<string[]> {
-    const changeset = await this.stagingManager.getWriteTarget();
+  async restatedConflicts(
+    element: Element,
+    restated: (field: string) => boolean,
+    /** A batch passes one read of the write target, shared by the updates that write nothing. */
+    writeTarget: () => Promise<Changeset | null> = () => this.stagingManager.getWriteTarget()
+  ): Promise<string[]> {
+    const changeset = await writeTarget();
     if (!changeset || changeset.status !== "staged") return [];
-    const first = this.stagedUpdatesToFoldInto(changeset, element)[0];
-    if (!first) return [];
+    const updates = this.stagedUpdatesToFoldInto(changeset, element);
+    if (updates.length === 0) return [];
     const after = element.toJSON() as unknown as Record<string, unknown>;
-    return (await this.rebase(first.before!, after, restated)).rebased.map(({ field }) => field);
+    keepCleared(updates[updates.length - 1].after!, after);
+    return (await this.rebase(updates[0].before!, after, restated)).rebased.map(({ field }) => field);
   }
 
   /** `before` with the restated conflicting fields set to the base's (rebaseRestated). */
@@ -275,15 +292,7 @@ export class MutationHandler {
       const stacked = this.stagedUpdatesToFoldInto(activeChangeset, element);
       const earlier = stacked.length === 1 ? stacked[0] : undefined;
       if (earlier) {
-        // A cleared reference is `source_reference: null` in the earlier snapshot; this one is the
-        // projected element's, which leaves the key out when there is no reference, and a snapshot
-        // that says nothing keeps the base element's reference at landing.
-        if (
-          readStagedSourceReference(earlier.after).present &&
-          !readStagedSourceReference(this.context.after).present
-        ) {
-          setStagedSourceReference(this.context.after, undefined);
-        }
+        keepCleared(earlier.after!, this.context.after);
         const { before, rebased } = await this.rebase(earlier.before!, this.context.after, options.restated);
         await this.stagingManager.restage(activeChangeset.id, earlier.elementId, {
           type: "update",

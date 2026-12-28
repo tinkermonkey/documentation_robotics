@@ -255,10 +255,21 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
       );
     }
   }
-  if (sequences.length === 0) {
-    throw new CLIError(`The part chosen (${how.join(", ")}) takes nothing: leaveStaged keeps every staged change it names`, ErrorCategory.USER, [
-      "Take a link out of leaveStaged, or choose more of the plan",
-    ]);
+  // With crossing links under "refuse", the caller's refusal lists them: they say more than this would.
+  if (sequences.length === 0 && !(policy === "refuse" && crossing.length > 0)) {
+    const [why, ...remedies] =
+      held.size > 0
+        ? ["leaveStaged keeps every staged change it names", "Take a link out of leaveStaged, or choose more of the plan"]
+        : crossing.length > 0
+          ? [
+              "every staged link of the ids given reaches an element the plan adds that the part doesn't take",
+              'crossing: "include" lands the far ends with the part, or add them to ids',
+            ]
+          : [
+              "the staged links of the ids given go with an element the plan deletes and the part doesn't take",
+              "Add the deleted element to ids",
+            ];
+    throw new CLIError(`The part chosen (${how.join(", ")}) takes nothing: ${why}`, ErrorCategory.USER, remedies);
   }
 
   const landing = new Set(sequences);

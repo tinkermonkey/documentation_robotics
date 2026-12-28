@@ -66,12 +66,19 @@ function plannedRecord(element: GraphElement): Record<string, unknown> {
 /** The fields model_update and the gap tools can write: any other field is shown, not taken. */
 const settable = (field: string) => ["name", "type", "description", SOURCE, "accepted_gaps"].includes(field) || field.startsWith("attributes.");
 
-/** The model_update arguments that give an element these source locations. The first item replaces, the rest add. */
-function sourceItems(id: string, reference: SourceReference | undefined): Array<Record<string, unknown> & { id: string }> {
+/** The model_update arguments that give an element these source locations, in place of `current`: the first item replaces, the rest add. */
+function sourceItems(
+  id: string,
+  reference: SourceReference | undefined,
+  current: SourceReference | undefined
+): Array<Record<string, unknown> & { id: string }> {
   const [first, ...more] = reference?.locations ?? [];
   if (!reference || !first) return [{ id, clearSourceReference: true }];
   const { url, commit } = reference.repository ?? {};
   return [
+    // A file the element already references keeps its symbols and repository when sourceFile names it again
+    // (#2567), which would leave a symbol the build removed: clear first.
+    ...(current?.locations?.some((location) => location.file === first.file) ? [{ id, clearSourceReference: true }] : []),
     {
       id,
       sourceFile: first.file,
@@ -86,14 +93,17 @@ function sourceItems(id: string, reference: SourceReference | undefined): Array<
   ];
 }
 
-/** The gap_accept and gap_reopen calls that turn the element's accepted gaps `from` into `to`. */
-function gapCalls(id: string, from: AcceptedGap[], to: AcceptedGap[]): RemedyCall[] {
+/**
+ * The gap_accept and gap_reopen calls for what the record did to the element's accepted gaps (`from`
+ * to `to`) that the plan's (`planned`) don't have yet. A gap only the plan accepted is left alone.
+ */
+function gapCalls(id: string, from: AcceptedGap[], to: AcceptedGap[], planned: AcceptedGap[]): RemedyCall[] {
   const named = (gap: AcceptedGap) => ({ element: id, direction: gap.direction, predicate: gap.predicate, otherType: gap.other_spec_node_id });
-  const had = new Map(from.map((gap) => [acceptedGapKey(gap), gap]));
-  const has = new Set(to.map((gap) => acceptedGapKey(gap)));
+  const byKey = (gaps: AcceptedGap[]) => new Map(gaps.map((gap) => [acceptedGapKey(gap), gap]));
+  const [had, has, held] = [byKey(from), byKey(to), byKey(planned)];
   return [
     ...to
-      .filter((gap) => !sameField(had.get(acceptedGapKey(gap)), gap))
+      .filter((gap) => !sameField(had.get(acceptedGapKey(gap)), gap) && !sameField(held.get(acceptedGapKey(gap)), gap))
       .map((gap) => ({
         tool: "gap_accept",
         arguments: {
@@ -103,7 +113,9 @@ function gapCalls(id: string, from: AcceptedGap[], to: AcceptedGap[]): RemedyCal
           ...(gap.disposition ? { disposition: gap.disposition } : {}),
         },
       })),
-    ...from.filter((gap) => !has.has(acceptedGapKey(gap))).map((gap) => ({ tool: "gap_reopen", arguments: named(gap) })),
+    ...from
+      .filter((gap) => !has.has(acceptedGapKey(gap)) && held.has(acceptedGapKey(gap)))
+      .map((gap) => ({ tool: "gap_reopen", arguments: named(gap) })),
   ];
 }
 
@@ -170,7 +182,7 @@ export function recordUpdates(record: ReadonlyArray<StagedChange>, plan: Changes
     for (const field of differing) {
       const value = built.get(field);
       if (field === "accepted_gaps") {
-        const calls = gapCalls(id, element.acceptedGaps ?? [], readAcceptedGaps(value));
+        const calls = gapCalls(id, readAcceptedGaps(was.get(field)), readAcceptedGaps(value), element.acceptedGaps ?? []);
         if (calls.length > 0) result.notTaken.push({ ...about, what: `${id}: accepted_gaps`, why: "a gap is your decision: send it if you agree", calls });
         continue;
       }
@@ -179,7 +191,7 @@ export function recordUpdates(record: ReadonlyArray<StagedChange>, plan: Changes
         continue;
       }
       const set: Array<Record<string, unknown> & { id: string }> = field === SOURCE
-        ? sourceItems(id, value as SourceReference | undefined)
+        ? sourceItems(id, value as SourceReference | undefined, element.sourceReference)
         : field.startsWith("attributes.")
           ? [{ id, attributePatch: { [field.slice("attributes.".length)]: value ?? null } }]
           : [{ id, [field]: value ?? "" }];

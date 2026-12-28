@@ -328,8 +328,8 @@ export async function changesetAdoptUnplannedHandler(
     // What is not taken and not left out by a filter, each with the call that does.
     const takeDelete = (id: string): NotTaken => ({
       what: id,
-      why: "the build deleted it, and deletes is not set (its links go with it)",
-      calls: [{ tool: "changeset_adopt_unplanned", arguments: { changeset: planned.name, against, deletes: true, ids: [id] } }]
+      why: "the build deleted it, and deletes is not set: check it is gone from the code (its links go with it)",
+      calls: [{ tool: "changeset_adopt_unplanned", arguments: { changeset: planned.name, against, deletes: true, ids: [id], confirm: true } }]
     });
     const notTaken: NotTaken[] = [
       ...recorded.notTaken.filter((n) => picks(args, n, n.file)).map(({ what, why, calls }) => ({ what, why, calls })),

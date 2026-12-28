@@ -340,7 +340,9 @@ supposed to confirm it, and git already shows everything that changed.
   the same field to different values; the refusal names the element and the fields, and neither `force` nor
   a yes lands it: read the element as the base has it (`model_show` with `base: true`), then send each
   named field again (`model_update`, or `dr update`) with the value that should stand, the plan's own
-  included. A field sent again that conflicts is read as changed from the base's present value; the
+  included. Send it whole: `description`, not `descriptionPatch`, and for a source reference
+  `sourceFile` or `clearSourceReference` (a location added or removed, or a symbol or provenance alone,
+  is made on the plan's value and leaves the conflict). A field sent again that conflicts is read as changed from the base's present value; the
   plan's other changes and the base's other edits are untouched, and the answer's `resolvedConflicts`
   holds the base value it now lands over. An update that recorded no `before` has nothing to merge against and lands whole.
   The summary, the brief's `drift.overlapping[].merge` and `project_status` (`landing:

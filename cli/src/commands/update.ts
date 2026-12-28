@@ -468,13 +468,14 @@ export async function updateCommand(id: string, options: UpdateOptions): Promise
       // Update element in layer graph to persist mutations
       layer.updateElement(elem);
     }, {
-      // A field sent again answers a conflict on it in the active changeset (#2711).
+      // A field sent again whole answers a conflict on it in the active changeset (#2711); a location
+      // added or removed, or a symbol or provenance alone, is made on the plan's value and doesn't.
       restated: restatedFields({
         name: !!options.name,
         description: options.description !== undefined,
         type: !!options.type,
         attributes: options.attributes ? "all" : Object.keys(attributePatch ?? {}),
-        sourceReference: !!(source.options.sourceProvenance || locationChange || options.clearSourceReference),
+        sourceReference: !!(options.sourceFile || options.clearSourceReference),
       }),
     });
     const resolved = handler.getRebasedFields();

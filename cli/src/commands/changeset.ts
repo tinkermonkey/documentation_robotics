@@ -373,7 +373,7 @@ export async function landsOverOverlaps(
   const conflicts = conflictsOfOverlaps(overlapping);
   if (conflicts.length > 0) {
     throw new CLIError(`Changeset '${changeset.name}' was not committed. ${conflictMessage(conflicts)}`, ErrorCategory.USER, [
-      `Read each element in the base (dr changeset deactivate, then dr show <id>), then dr changeset activate "${changeset.name}" and send the named fields again (dr update) with the values that should stand`,
+      `Read each element in the base (dr changeset deactivate, then dr show <id>), then dr changeset activate "${changeset.name}" and send the named fields again, whole (dr update), with the values that should stand`,
       "--force does not land a field both sides changed: the plan's value would delete the base's edit",
     ]);
   }
