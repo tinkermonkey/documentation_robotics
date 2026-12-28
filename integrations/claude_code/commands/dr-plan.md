@@ -85,7 +85,7 @@ A changeset is for a change to the model; a change to behavior only, which leave
    they choose to keep it, leave it staged and commit its directory with the plan's directory on
    the same branch and in the same PR; landing the plan moves it to `recorded` (kept, no longer
    staged work, no tool needed; a record that names no plan is tied to the branch's plan when the branch
-   lands only one). `changeset_verify` notes its result in the plan's folder (`last-verify.yaml`, commit it
+   added only one). `changeset_verify` notes its result in the plan's folder (`last-verify.yaml`, commit it
    with the plan): a plan with no verify on record lands with a warning. Never land the verification record. To reconcile code drift, run
    `codebase_extract` with no plan active and `since` set to the commit `project_status` says the
    model was last reconciled with: any other `since` makes a verification record. A bootstrap and a

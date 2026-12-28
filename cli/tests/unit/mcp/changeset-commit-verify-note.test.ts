@@ -18,6 +18,7 @@ import { changesetCommitHandler, changesetCommitPreviewHandler } from "../../../
 import { changesetVerifyHandler } from "../../../src/mcp/tools/changeset-verify.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { branchMayChangeCode } from "../../../src/core/branch-changes.js";
+import { countsOfCodeEvidence, countsOfReport } from "../../../src/core/verify-note.js";
 
 const FUNCTION = "application.applicationfunction.export-orders";
 
@@ -231,6 +232,16 @@ describe("landing a plan says what it was checked against (#2432)", () => {
     expect(branchMayChangeCode(rootPath)).toBe(false);
   });
 
+  // A part is gone after a preview: the calls have to name the plan.
+  it("names the plan, not the part, in the calls for a part of an unverified plan", async () => {
+    await changeset("plan");
+    await writeCode();
+
+    const landed = parse(await changesetCommitHandler({ changeset: "plan", ids: [FUNCTION], rootPath }));
+    expect(warnings(landed)).toContain('changeset_verify {"changeset":"plan"}');
+    expect(warnings(landed)).not.toContain("-landed-");
+  });
+
   it("carries the plan's verify to a part of it", async () => {
     const plan = await changeset("plan");
     await changeset("as-built", { verifies: plan });
@@ -242,6 +253,29 @@ describe("landing a plan says what it was checked against (#2432)", () => {
     expect(warnings(landed)).not.toContain("verify");
     // The counts are the whole plan's, and say so.
     expect(landed.verifiedWith).toMatchObject({ of: "plan" });
+  });
+});
+
+describe("what a verify's counts hold", () => {
+  const category = { planned: 0, matched: 0, probable: 0, missing: 0, divergent: 0, unplanned: 0, deletionsNotDone: 0, unverifiable: 0 };
+
+  it("counts each planned item once, and a deletion not done as missing", () => {
+    expect(
+      countsOfReport({
+        elements: { ...category, matched: 2, probable: 1, deletionsNotDone: 1 },
+        relationships: { ...category, missing: 1, testsToCheck: 2, callPathsToCheck: 1 },
+      })
+    ).toEqual({ built: 2, missing: 2, unverifiable: 3 });
+  });
+
+  it("counts a planned delete the code still has as missing, not built", () => {
+    const element = (op: "add" | "delete", found: "found" | "absent") => ({ planned: "a.b.c", op, site: { file: "a.ts", symbol: "a" }, found });
+    const report = {
+      elements: [element("add", "found"), element("add", "absent"), element("delete", "found"), element("delete", "absent")],
+      relationships: [],
+      summary: { elements: { found: 2, elsewhere: 0, absent: 2, notChecked: 0 }, relationships: { direct: 0, throughCalls: 0, none: 0, notChecked: 1 } },
+    };
+    expect(countsOfCodeEvidence(report as never)).toEqual({ built: 2, missing: 2, unverifiable: 1 });
   });
 });
 
@@ -308,6 +342,37 @@ describe("an as-built record that names no plan (#2625)", () => {
 
     await verify("as-built");
     expect((await metadata(record)).status).toBe("recorded");
+  });
+
+  // Plans staged before the branch: nothing says which of them a record is of.
+  it("is not tied by inference to a plan the base branch already had", async () => {
+    git("checkout", "--quiet", "main");
+    const first = await changeset("plan-a");
+    await changeset("plan-b", undefined, "import-orders");
+    commitAll("two plans");
+    git("checkout", "--quiet", "-b", "later");
+    const record = await changeset("as-built", {}, "import-orders");
+    await writeCode();
+
+    expect((await preview("plan-a")).summary).toContain("names no plan and landing can't tell");
+    await land("plan-a");
+    expect(await metadata(record)).toMatchObject({ status: "staged" });
+    expect((await metadata(record)).verifies).toBeUndefined();
+    expect((await metadata(first)).status).toBe("committed");
+  });
+
+  it("is left alone by a verify of a landed plan it has nothing to do with", async () => {
+    await changeset("plan");
+    await land();
+    commitAll("the plan lands");
+    git("checkout", "--quiet", "main");
+    git("merge", "--quiet", "build");
+    git("checkout", "--quiet", "-b", "later");
+    const record = await changeset("as-built", {}, "import-orders");
+
+    await verify("as-built");
+    expect(await metadata(record)).toMatchObject({ status: "staged" });
+    expect((await metadata(record)).verifies).toBeUndefined();
   });
 
   it("is not tied past another plan whose name reads like a landed part", async () => {

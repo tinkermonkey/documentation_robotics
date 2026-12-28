@@ -57,21 +57,29 @@ export type VerifyNote = {
 } & (VerifyCounts | { failed: true });
 
 export function countsOfReport(summary: VerifyReport["summary"]): VerifyCounts {
-  const { elements: e, relationships: r } = summary;
-  return {
-    built: e.matched + e.probable + r.matched + r.probable,
-    missing: e.missing + r.missing,
-    unverifiable: e.unverifiable + r.unverifiable,
-  };
+  const counts = { built: 0, missing: 0, unverifiable: 0 };
+  for (const c of [summary.elements, summary.relationships]) {
+    counts.built += c.matched; // the probable ones among them
+    counts.missing += c.missing + c.deletionsNotDone;
+    counts.unverifiable += c.unverifiable + (c.testsToCheck ?? 0) + (c.suggestedToCheck ?? 0) + (c.callPathsToCheck ?? 0);
+  }
+  return counts;
 }
 
-export function countsOfCodeEvidence(summary: CodeEvidenceReport["summary"]): VerifyCounts {
-  const { elements: e, relationships: r } = summary;
-  return {
-    built: e.found + e.elsewhere + r.direct + r.throughCalls,
-    missing: e.absent + r.none,
-    unverifiable: e.notChecked + r.notChecked,
-  };
+export function countsOfCodeEvidence(report: CodeEvidenceReport): VerifyCounts {
+  const { elements, relationships } = report.summary;
+  const counts = { built: 0, missing: 0, unverifiable: elements.notChecked + relationships.notChecked };
+  // A planned delete is built when the code no longer has it; the same name elsewhere says neither.
+  for (const e of report.elements) {
+    if (e.op === "delete" && e.found === "elsewhere") counts.unverifiable++;
+    else if ((e.found === "absent") === (e.op === "delete")) counts.built++;
+    else counts.missing++;
+  }
+  for (const r of report.relationships) {
+    if ((r.reach === "none") === (r.planned.op === "delete")) counts.built++;
+    else counts.missing++;
+  }
+  return counts;
 }
 
 /**
@@ -195,7 +203,8 @@ export async function noteVerify(args: {
       });
     } else if (planned.status === "committed" && asBuilt && outcome !== "failed") {
       // The plan landed first: its record is kept now, as the landing would have kept it.
-      const kept = await manager.recordVerificationsOf(planned);
+      // Only the records that name it: a verify infers nothing about the others.
+      const kept = await manager.recordVerificationsOf(planned, { tieUnnamed: false });
       if (kept.length > 0) notes.push(`"${planned.name}" has landed, so ${kept.length} as-built record(s) of it are now kept: commit their folders under documentation-robotics/changesets/.`);
     }
   } catch (error) {
@@ -232,7 +241,9 @@ export async function landingVerifyWarnings(args: {
 
   if (changeset.changes.length === 0 || !branchMayChangeCode(codebaseRoot)) return warnings;
   const note = await readVerifyNote(rootPath, changeset.id!);
-  const name = `"${changeset.name}"`;
+  // A part is verified as its plan: it is gone after a preview, and has nothing to verify after a landing.
+  const planName = (await manager.partOf(changeset.name)) ?? changeset.name;
+  const name = `"${planName}"`;
   let what: string | undefined;
   if (!note) what = `${name} has no verify on record, so nothing says the build matches it.`;
   else if (note === "unreadable") {
@@ -249,8 +260,8 @@ export async function landingVerifyWarnings(args: {
 
   const since = baseRef(codebaseRoot) ?? "<the base branch>";
   warnings.push(
-    `Warning: ${what} Once the code is committed: codebase_extract ${JSON.stringify({ since, plan: changeset.name })}, then ` +
-      `changeset_verify ${JSON.stringify({ changeset: changeset.name })} (for code extraction can't read, against: {"code": true}). ` +
+    `Warning: ${what} Once the code is committed: codebase_extract ${JSON.stringify({ since, plan: planName })}, then ` +
+      `changeset_verify ${JSON.stringify({ changeset: planName })} (for code extraction can't read, against: {"code": true}). ` +
       "This does not hold the landing."
   );
   return warnings;

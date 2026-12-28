@@ -522,19 +522,20 @@ export class StagingAreaManager {
 
   /**
    * The staged as-built records on this branch that name no plan (#2625), and whether landing `plan`
-   * ties them to it: only when it is the one plan the branch lands. Git says what the branch brings
-   * (the changeset folders it adds or changes); when it can't, nothing is tied and nothing named. A
-   * part of a plan leaves the records to its plan.
+   * ties them to it: only when the branch adds it and no other plan is on the branch. A plan the base
+   * branch already had is not tied by inference: its landing may be one of several. Git says what the
+   * branch brings (branchChangesets); when it can't, nothing is tied and nothing named. A part of a
+   * plan leaves the records to its plan.
    */
   async untiedRecords(plan: Changeset): Promise<{ tie: boolean; records: Array<{ id: string; name: string }> }> {
     const records: Array<{ id: string; name: string }> = [];
     const branch = branchChangesets(this.rootPath);
-    if (!branch || (await this.isPart(plan.name))) return { tie: false, records };
+    if (!branch || (await this.partOf(plan.name))) return { tie: false, records };
     let otherPlan = false;
-    for (const id of branch) {
+    for (const id of branch.changed) {
       if (id === plan.id) continue;
       const other = await this.storage.load(id).catch(() => null);
-      if (!other || other.status === "discarded" || (await this.isPart(other.name))) continue;
+      if (!other || other.status === "discarded" || (await this.partOf(other.name))) continue;
       const info = await purposeOf(this.rootPath, other);
       if (info.purpose === "verification") {
         if (other.status === "staged" && !info.verifies) records.push({ id, name: other.name });
@@ -542,13 +543,13 @@ export class StagingAreaManager {
         otherPlan = true;
       }
     }
-    return { tie: !otherPlan, records };
+    return { tie: !otherPlan && branch.added.has(plan.id!), records };
   }
 
-  /** Whether a changeset is a landed part: named as one, of a plan that is there (a plan may be named like a part). */
-  private async isPart(name: string): Promise<boolean> {
+  /** The plan a landed part is of, else null: named as a part, of a plan that is there (a plan may be named like one). */
+  async partOf(name: string): Promise<string | null> {
     const parent = partParentName(name);
-    return parent !== null && (await this.load(parent).catch(() => null)) !== null;
+    return parent !== null && (await this.load(parent).catch(() => null)) !== null ? parent : null;
   }
 
   /** The records a landing of `plan` ties to it: see untiedRecords. */
@@ -579,18 +580,18 @@ export class StagingAreaManager {
 
   /**
    * After a plan lands: moves the staged verification records that name it (`verifies`) to
-   * `recorded`, so they stop showing as staged work. A record of this branch that names no plan is
-   * tied to this one first, when it is the only plan the branch lands (untiedRecords). A record is kept (committed to git with the
+   * `recorded`, so they stop showing as staged work. With `tieUnnamed` (a landing), a record of this
+   * branch that names no plan is tied to this one first, when untiedRecords says to. A record is kept (committed to git with the
    * plan) or discarded; discarding stays an explicit move. Returns the names it moved. A failure
    * is logged, not thrown: the plan has landed, and the record can be discarded by hand.
    * Returns the ids of the records it moved (their folders are what the landing leaves to commit).
    */
-  async recordVerificationsOf(plan: Changeset): Promise<string[]> {
+  async recordVerificationsOf(plan: Changeset, { tieUnnamed = true } = {}): Promise<string[]> {
     const recorded: string[] = [];
     let staged: string[] = [];
     let tied = new Set<string>();
     try {
-      tied = await this.recordsToTie(plan);
+      if (tieUnnamed) tied = await this.recordsToTie(plan);
       // Statuses only (metadata.yaml): no changes.yaml is read, and a lock directory beside a
       // changeset (the landing's own) is not mistaken for a changeset.
       staged = (await this.storage.listStatuses()).filter((e) => e.status === "staged" && e.id !== plan.id).map((e) => e.id);

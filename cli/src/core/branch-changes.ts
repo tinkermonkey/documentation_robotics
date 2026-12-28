@@ -28,12 +28,13 @@ function lines(dir: string, args: string[]): string[] | null {
  * The paths under `dir` (relative to it) that the branch changes, within `pathspecs`. Null when git
  * can't say: not a repository, or no base branch to compare with.
  */
-export function branchChanges(dir: string, pathspecs: readonly string[]): string[] | null {
+export function branchChanges(dir: string, pathspecs: readonly string[], only: "changed" | "added" = "changed"): string[] | null {
   const base = baseRef(dir);
   if (!base) return null;
   const start = lines(dir, ["merge-base", base, "HEAD"])?.[0];
   if (!start) return null;
-  const changed = lines(dir, ["diff", "--name-only", "--no-renames", "--relative", start, "--", ...pathspecs]);
+  const filter = only === "added" ? ["--diff-filter=A"] : [];
+  const changed = lines(dir, ["diff", "--name-only", "--no-renames", ...filter, "--relative", start, "--", ...pathspecs]);
   const untracked = lines(dir, ["ls-files", "--others", "--exclude-standard", "--", ...pathspecs]);
   return changed && untracked ? [...changed, ...untracked] : null;
 }
@@ -51,8 +52,16 @@ export function branchMayChangeCode(codebaseRoot: string): boolean {
   return current !== null && (base === current || base === `origin/${current}`);
 }
 
-/** The ids of the changeset folders the branch adds or changes; null when git can't say. */
-export function branchChangesets(rootPath: string): Set<string> | null {
-  const changed = branchChanges(rootPath, ["documentation-robotics/changesets"]);
-  return changed && new Set(changed.map((file) => file.split("/")[2]).filter(Boolean));
+/**
+ * The changeset folders the branch brings: `changed` has those it adds or changes, `added` those the
+ * base branch did not have where it left it. Null when git can't say.
+ */
+export function branchChangesets(rootPath: string): { changed: Set<string>; added: Set<string> } | null {
+  const folder = ["documentation-robotics/changesets"];
+  const changed = branchChanges(rootPath, folder);
+  const added = branchChanges(rootPath, folder, "added");
+  if (!changed || !added) return null;
+  const ids = (files: string[]) => new Set(files.map((file) => file.split("/")[2]).filter(Boolean));
+  // A folder is new when its metadata.yaml is: a file added to an older one does not make it the branch's.
+  return { changed: ids(changed), added: ids(added.filter((file) => file.endsWith("/metadata.yaml"))) };
 }

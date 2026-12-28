@@ -333,7 +333,7 @@ A changeset is for a change to the model; a change to behavior only, which leave
    with `confirm: true`. To keep it, leave it staged and commit its directory with the plan's directory on
    the same branch and in the same PR. Landing the plan then moves the record to `recorded` (kept, no longer
    staged work; there is no tool for it, and discarding stays your explicit move). A record that names no
-   plan (extracted with no plan active) is tied to the branch's plan when the branch lands only one;
+   plan (extracted with no plan active) is tied to the branch's plan when the branch added only one;
    otherwise the landing names it and the `changeset_verify` call that ties it. The record is never
    landed, so it doesn't reconcile code drift (to reconcile it, see Reconcile below). Until they decide, add
    only the plan's directory when you commit fixes. If an as-built changeset was landed before DR refused

@@ -27,7 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **The warning that an as-built record is behind the branch reads the latest record only (#2572):** after a second extraction at head, a landing still warned about each earlier run. It now judges the plan's latest record, by when its extraction ran.
 
-- **An as-built record that names no plan is no longer left behind by the landing (#2625):** a record extracted with no plan active stayed staged, so it gave the model no drift credit and nothing said so. When the branch adds exactly one plan, landing it ties the record and marks it recorded with it; a `changeset_verify` against the record ties it too, when it finds something of the plan in it. When the branch has more than one plan, the landing names the record and the call that ties it.
+- **An as-built record that names no plan is no longer left behind by the landing (#2625):** a record extracted with no plan active stayed staged, so it gave the model no drift credit and nothing said so. When the branch added exactly one plan, landing it ties the record and marks it recorded with it; a `changeset_verify` against the record ties it too, when it finds something of the plan in it. Otherwise (several plans, or one the base branch already had), the landing names the record and the call that ties it.
 
 ## [0.24.0] - 2026-12-26
 

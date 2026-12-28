@@ -559,7 +559,7 @@ export async function codeEvidenceAnswer(
 ): Promise<ReturnType<typeof fitCodeEvidence> & { notes?: string[] }> {
   const sections = sectionsFor<CodeEvidenceSection>(args.sections, CODE_EVIDENCE_SECTIONS, 'changeset_verify against the code ({"code": true})', `Against an as-built changeset or the base the sections are ${VERIFY_SECTIONS.join(", ")}`);
   const { report, milestone, note } = await readCodeEvidence(args, deps);
-  const notes = await note(countsOfCodeEvidence(report.summary));
+  const notes = await note(countsOfCodeEvidence(report));
   const answer = fitCodeEvidence(report, { detail: args.detail, sections, layers: args.layers, ids: args.ids, milestone, limit: args.limit, offset: args.offset, callArgs: callArgsOf(args) });
   return notes.length > 0 ? { ...answer, notes } : answer;
 }

@@ -290,7 +290,7 @@ export async function verificationRecordBehindWarnings(target: {
     const other = await manager.load(id);
     if (!other) continue;
     // When it was last extracted into, not when its changeset was made: a later run can reuse an earlier record.
-    const readAt = (await readExtractionSummary(rootPath, id))?.writtenAt ?? new Date(other.created).toISOString();
+    const readAt = (await readExtractionSummary(rootPath, id))?.writtenAt ?? new Date(other.created).toJSON() ?? "";
     if (!latest || readAt > latest.readAt) latest = { id, name: other.name, readAt };
   }
   if (!latest) return [];
@@ -950,7 +950,7 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
     "earlier in the same call: otherwise it is refused before anything lands. With several changesets the result also " +
     "says how they overlap each other (changeset_overlaps lists them all). The result gives each changeset's counts and " +
     "layers, the branch it landed on, and filesToCommit: the model files and the changeset folders to commit with " +
-    "the code. changeset_commit_preview is the read-only dry run. A landing says what it was checked against: verifiedWith names what the plan's last verify compared it with, and a plan with no verify on record, whose last one failed or found none of it, or with changes staged since it, lands with a warning naming what to run (never a refusal; none when the branch changes no code). A plan whose latest verification record was read at another commit or base than the branch has now lands with a warning naming both (it holds nothing; extract again if you want the record current). An as-built record that names no plan is tied to the plan and kept with it when the branch lands only that plan; otherwise a warning names it and the call that ties it. To land part of a plan (what is built, the rest " +
+    "the code. changeset_commit_preview is the read-only dry run. A landing says what it was checked against: verifiedWith names what the plan's last verify compared it with, and a plan with no verify on record, whose last one failed or found none of it, or with changes staged since it, lands with a warning naming what to run (never a refusal; none when the branch changes no code). A plan whose latest verification record was read at another commit or base than the branch has now lands with a warning naming both (it holds nothing; extract again if you want the record current). An as-built record that names no plan is tied to the plan and kept with it when the branch added that plan and no other; otherwise a warning names it and the call that ties it. To land part of a plan (what is built, the rest " +
     "still planned), choose the part with ids, milestone (a milestone's elements) and/or withSourceReference " +
     "(the elements tied to code): the part lands as its own committed changeset and stays out of the plan, which " +
     "stays staged with the rest. Staged links between the part and an element it does not take cross the boundary: " +

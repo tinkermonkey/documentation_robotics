@@ -189,11 +189,12 @@ to it:
   reads as it did.
 - **A record that names no plan** (`codebase_extract` with `since` and no plan active) is tied to a
   plan by what the branch adds to `changesets/` since it left the base branch (#2625,
-  `cli/src/core/branch-changes.ts`): landing the branch's only plan writes `verifies` into the record
-  and marks it recorded with the rest; with more than one plan the landing names the record and the
-  call that ties it (`changeset_verify` with that plan and the record), which ties it when it finds
-  something of the plan in it. Outside git nothing is tied by itself, and a record that stays untied
-  stays staged until discarded.
+  `cli/src/core/branch-changes.ts`): landing a plan the branch added, with no other plan on it,
+  writes `verifies` into the record and marks it recorded with the rest. Otherwise (more than one
+  plan, or a plan the base branch already had) the landing names the record and the call that ties
+  it (`changeset_verify` with that plan and the record), which ties it when it finds something of the
+  plan in it. Only a landing infers the tie: a verify ties only the record it was given. Outside git
+  nothing is tied by itself, and a record that stays untied stays staged until discarded.
 - The viewer API reports base drift on the same two endpoints, with no commit attempt (`drift`,
   from `cli/src/core/changeset-drift-status.ts`), so the viewer can show it before Apply. Its
   `state` is `none`, `content-free` (the base changed, as when another changeset lands, but it
