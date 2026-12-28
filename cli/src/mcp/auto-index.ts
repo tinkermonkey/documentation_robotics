@@ -5,6 +5,8 @@
  * extraction and verification can't run until someone calls `codebase_index`. The MCP tool
  * dispatch calls {@link autoIndexIfMissing} on each tool call; the first call in such a checkout
  * starts the background index job (an index takes about 11 s) and goes on: it never waits.
+ * It is not called for a call with no `rootPath` that could mean another checkout (#2341, #2701):
+ * an index is a write. So in a repository with worktrees, a call that names `rootPath` starts it.
  *
  * - One start per checkout per process (the in-process memo), and across processes the job
  *   record's lock in `startIndexJob`: a run in flight is never started twice.

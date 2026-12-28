@@ -28,10 +28,11 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
   tool names below are the server's own; Copilot may show them with a server prefix. If the tools
   are missing, tell the user to register the server and stop. Don't fall back to prose.
 - Working in a git worktree, or as a subagent in one of your own: pass its absolute path as `rootPath` on
-  every `dr` call. The server can't see where a subagent works, only the folders its session gave it. When
-  those are in different checkouts, a call that writes, stages or indexes without `rootPath` is refused and
-  a read says in `note` or `warning` which checkout it read; when they agree on a checkout that isn't yours, nothing
-  warns you.
+  every `dr` call. The server can't see where a subagent works, only the folders its session gave it. In a
+  repository with more than one worktree, or when those folders are in different checkouts, a call that
+  writes, stages or indexes without `rootPath` is refused, listing the checkouts, and a read says in `note` or
+  `warning` which one it read. So pass it from the main checkout too. When they agree on a separate clone that
+  isn't yours, nothing warns you.
 - Staging writes files under `documentation-robotics/changesets/`.
 - If the project has no model yet, propose a name and confirm it with the human before
   `project_init`. Then ask whether to bootstrap the model from the code now or let it grow with
@@ -48,7 +49,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
 - Decide in bulk where you judge it right. When there are more cards than a page they come grouped
   (`undecided.groups`, `byKind`). Accept the suggestions you agree with as your own decision:
   `decide: [{where: {suggestedBy, suggestedAs or confidence, files...}, as: "suggestion", reason}]`
-  (`preview: true` returns each item's count and a sample first, and an item that covers cards you were not shown is held until you send it with `confirm: true`; an acceptance can't be kept). Decide other
+  (`preview: true` returns each item's count and a sample first, and an item that covers cards you were not shown is held, alone, until you send it with `confirm: true`; an acceptance can't be kept). Decide other
   groups the same way with `as: "<layer.type>"` or `as: "none"`. `keep: true` records an item in
   `documentation-robotics/extraction-rules.yaml`, commit that file: a kept rule is your recorded
   interpretation, re-applied on later runs and listed in `interpret` so you re-check it. `ruleWarnings`, at
@@ -57,7 +58,11 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
   the card's `symbol` (`Class.method`), and `where.file` a path exactly, with no folder or glob
   (`app/users/[id]/page.tsx` names only itself; `where.files` takes a path, folder or glob). A typed
   item takes `attributes` for what its type requires
-  and the code can't give. Add `view` to the call to get the cards it leaves. A page of cards states a
+  and the code can't give. When several items cover a card, the one that names it (`card`) wins, then
+  the one whose cards are all among the other's; where two disagree and only partly overlap, or cover the
+  same cards, the shared ones stay open (over a kept rule with the same cards, your item wins). Each result's `skipped`
+  says which cards an item matched and did not decide, and why. For a card the plan has an element for,
+  send `{card, element: "<planned id>", description}` instead of `as`, so the planned element is staged. Add `view` to the call to get the cards it leaves. A page of cards states a
   candidate list several cards share once, in `undecided.candidateLists`, and each such card names
   it in `candidateList` instead of listing `candidates`.
   Read what is left with `view`.

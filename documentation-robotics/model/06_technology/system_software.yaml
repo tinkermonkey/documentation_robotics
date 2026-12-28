@@ -33,13 +33,13 @@ technology.systemsoftware.git:
   type: systemsoftware
   layer_id: technology
   name: Git
-  description: git, which the project registry runs (worktree list, rev-parse --git-common-dir) to discover a project's repository and checkouts.
+  description: git, which the project registry runs (worktree list, rev-parse --git-common-dir) to discover a project's repository and checkouts, and which an MCP session runs (worktree list) to tell whether a call that names no rootPath could mean another worktree.
   attributes:
     softwareType: middleware
   metadata:
     created_at: 2026-11-21T17:14:10.908Z
-    updated_at: 2026-11-21T17:14:10.908Z
-    version: 1
+    updated_at: 2026-12-28T21:42:36.789Z
+    version: 2
 technology.systemsoftware.git-hub-copilot-cli:
   id: 695ba1f0-e1fa-4cff-9f78-74b83d96ae79
   path: technology.systemsoftware.git-hub-copilot-cli

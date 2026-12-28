@@ -1379,6 +1379,23 @@ application.applicationfunction.apply-copilot-permissions:
     created_at: 2026-11-20T15:05:58.731Z
     updated_at: 2026-11-20T15:05:58.731Z
     version: 1
+application.applicationfunction.apply-decisions:
+  id: 505b1441-d641-4ee1-98f2-4f889fbbf852
+  path: application.applicationfunction.apply-decisions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: applyDecisions
+  description: "Applies a call's decisions, with the project's kept rules, to what a run read, and holds each rule that reaches cards no answer listed: the held rule decides nothing, its cards stay open, and every other decision applies (#2552). Rules are matched on the cards as they were read, and a card an item names is left to that item, a refused one included."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-apply.ts
+        symbol: applyDecisions
+  metadata:
+    created_at: 2026-12-28T19:24:42.463Z
+    updated_at: 2026-12-28T19:24:42.463Z
+    version: 1
 application.applicationfunction.apply-description-patch:
   id: d9a4e348-ad87-4785-93fe-8e16f488e447
   path: application.applicationfunction.apply-description-patch
@@ -1420,7 +1437,7 @@ application.applicationfunction.apply-project-rules:
   type: applicationfunction
   layer_id: application
   name: applyProjectRules
-  description: "Applies a project's rules to the extracted symbols before cards are made: a rule that says none first (a symbol Tier 0 decided as an element only with overrideTier0; otherwise held for Tier 0 and counted), then Tier 0, then a rule that names a type, with its attributes, for what Tier 0 left open. In a since run, every item of the call that decides symbols (a typed item, a none item whatever it names: files, a label, a visibility) covers only the symbols the range changed and counts the rest as untouched (#1930, #2183); only a none rule kept in the rules file is a standing rule that still covers every symbol. Planned from a saved run, an item of the call leaves the symbols of a file changed since waiting, and reports them; a none rule kept in the rules file still covers them (#2670). A rule's visibility condition takes none for a card with no visibility (#2182). Reports what each rule decided, overrode and held."
+  description: "Sets each symbol's outcome from the decisions that cover it, before cards are made: resolveDecisions says which decision wins, none or typed (#2660). In a since run, every item of the call that decides symbols covers only the symbols the range changed and counts the rest as untouched (#1930, #2183); only a none rule kept in the rules file still covers every symbol. Planned from a saved run, an item of the call leaves the symbols of a file changed since waiting, and counts them (#2670). A rule's visibility condition takes none for a card with no visibility (#2182). A label's default type is taken only by a rule that asks for it (#1581), and counted as skipped otherwise. Reports what each rule decided, overrode and skipped."
   source_reference:
     provenance: extracted
     locations:
@@ -1428,8 +1445,8 @@ application.applicationfunction.apply-project-rules:
         symbol: applyProjectRules
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-12-28T18:30:44.124Z
-    version: 2
+    updated_at: 2026-12-28T21:28:18.941Z
+    version: 3
 application.applicationfunction.apply-recovery:
   id: ceb0101b-f57a-40dc-9edc-a98e7c85b119
   path: application.applicationfunction.apply-recovery
@@ -2324,7 +2341,7 @@ application.applicationfunction.auto-index-if-missing:
   type: applicationfunction
   layer_id: application
   name: autoIndexIfMissing
-  description: On an MCP tool call in a checkout that has a DR model but no code index (a new git worktree), starts the background codebase_index job once, without blocking. Skips when DR_AUTO_INDEX is off, an index exists, a run is in flight or the last run failed; a failed start is logged and recorded so project_status shows it. The dispatch does not call it when the session's folders disagree about the checkout (#2341).
+  description: "On an MCP tool call in a checkout that has a DR model but no code index (a new git worktree), starts the background codebase_index job once, without blocking. Skips when DR_AUTO_INDEX is off, an index exists, a run is in flight or the last run failed; a failed start is logged and recorded so project_status shows it. The dispatch does not call it for a call with no rootPath that could mean another checkout (the session's folders disagree, #2341, the repository has more than one worktree, #2701, or git can't list its worktrees), so in a repository with more than one worktree it starts from a call that names rootPath or from a pinned session."
   source_reference:
     provenance: extracted
     locations:
@@ -2332,8 +2349,8 @@ application.applicationfunction.auto-index-if-missing:
         symbol: autoIndexIfMissing
   metadata:
     created_at: 2026-12-12T19:07:54.513Z
-    updated_at: 2026-12-28T18:15:28.493Z
-    version: 2
+    updated_at: 2026-12-28T21:42:36.789Z
+    version: 3
 application.applicationfunction.backend-settings:
   id: a2876813-f2a8-48cf-adef-8104a88a1fe8
   path: application.applicationfunction.backend-settings
@@ -2889,12 +2906,12 @@ application.applicationfunction.beside-warning:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
         symbol: besideWarning
   metadata:
     created_at: 2026-12-24T13:10:47.473Z
-    updated_at: 2026-12-24T13:10:47.473Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 application.applicationfunction.binary-version:
   id: 6f885df3-bfb6-4230-b586-34cbf822476d
   path: application.applicationfunction.binary-version
@@ -4150,6 +4167,23 @@ application.applicationfunction.cards-beyond-view:
   metadata:
     created_at: 2026-12-13T16:10:52.078Z
     updated_at: 2026-12-13T16:10:52.078Z
+    version: 1
+application.applicationfunction.cards-to-reject:
+  id: 4e0a4c82-bade-4479-a216-e8ef767f3033
+  path: application.applicationfunction.cards-to-reject
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: cardsToReject
+  description: "Resolves the reject items of a call to what they name: the run's cards, the symbols extraction staged and the changeset's own elements first, then, for file#symbol, a symbol no run showed (#2378). That one is not recorded when an element names it (the answer gives the ids) or its file is missing. For the rest it says whether the file has the symbol, so the handler records it, with a warning and no kept rule when the file does not have the text. A bare symbol no card has is refused, and the refusal says to name it as file#symbol."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: cardsToReject
+  metadata:
+    created_at: 2026-12-28T14:52:58.077Z
+    updated_at: 2026-12-28T14:52:58.077Z
     version: 1
 application.applicationfunction.cascade-drops:
   id: 11c6beb6-2658-4a03-82ff-f10e5bde2b6b
@@ -10342,6 +10376,23 @@ application.applicationfunction.decide-mcp-serving:
     created_at: 2026-12-15T12:40:26.427Z
     updated_at: 2026-12-15T12:40:26.427Z
     version: 1
+application.applicationfunction.decide-results-of:
+  id: d8f8ab50-fa32-4ff2-821e-cbdad32cd842
+  path: application.applicationfunction.decide-results-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: decideResultsOf
+  description: "How each decide item of a call fared, from the plan its rules and card decisions made: what it staged, recorded, left waiting or skipped and why, what attributes it needs, and which items are held (#2660). A type that lacks a required attribute is refused in a preview and in the call alike. A held or refused item says nothing of where its rule is saved: it is not."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
+        symbol: decideResultsOf
+  metadata:
+    created_at: 2026-12-28T19:24:42.463Z
+    updated_at: 2026-12-28T19:24:42.463Z
+    version: 1
 application.applicationfunction.decided-by-file:
   id: 1b915b8b-2e71-423d-ab8d-0dc1c25173b7
   path: application.applicationfunction.decided-by-file
@@ -10426,6 +10477,23 @@ application.applicationfunction.decision-of:
   metadata:
     created_at: 2026-11-20T15:08:20.626Z
     updated_at: 2026-11-20T15:08:20.626Z
+    version: 1
+application.applicationfunction.decision-target:
+  id: 25317ba9-4274-4793-9c3f-9d4fd4e4a840
+  path: application.applicationfunction.decision-target
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: decisionTarget
+  description: "The live element with an id a decide item names: the model's (with what the extraction changeset stages), else the plan's (#2660)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-target.ts
+        symbol: decisionTarget
+  metadata:
+    created_at: 2026-12-28T20:09:17.042Z
+    updated_at: 2026-12-28T20:09:17.042Z
     version: 1
 application.applicationfunction.decisions-file-path:
   id: 5bd2ffc7-6dbd-4ee3-ad16-216517a851fd
@@ -11805,7 +11873,7 @@ application.applicationfunction.disagreement-note:
   type: applicationfunction
   layer_id: application
   name: disagreementNote
-  description: "The note on a read that names no rootPath in a session whose folders disagree: the checkout it read, and that a write needs rootPath."
+  description: "The note on a read that names no rootPath when it could mean another checkout: the checkout it read, why, and that a write needs rootPath."
   source_reference:
     provenance: extracted
     locations:
@@ -11813,8 +11881,8 @@ application.applicationfunction.disagreement-note:
         symbol: disagreementNote
   metadata:
     created_at: 2026-12-28T16:23:56.400Z
-    updated_at: 2026-12-28T16:23:56.400Z
-    version: 1
+    updated_at: 2026-12-28T21:42:36.767Z
+    version: 2
 application.applicationfunction.discover-checkouts:
   id: c52d27cd-c754-476b-96a4-c85602e4620e
   path: application.applicationfunction.discover-checkouts
@@ -18028,7 +18096,7 @@ application.applicationfunction.held-message:
   type: applicationfunction
   layer_id: application
   name: heldMessage
-  description: "The answer's words for a decide call held for confirm: which items cover cards beyond the agent's view or cards a none item of the call takes (#1941, #1977). It names the rule that put the item in view or out of it (a page cut for size counts whole), how many cards the earlier answers listed, and the call that confirms (#2614)."
+  description: "The answer's words for the decisions held for confirm: which items cover cards beyond the agent's view (#1941). It says whether the call's other decisions applied or nothing was (#2660), names the rule that put the item in view or out of it (a page cut for size counts whole), how many cards the earlier answers listed, and the call that confirms (#2614)."
   source_reference:
     provenance: extracted
     locations:
@@ -18036,8 +18104,8 @@ application.applicationfunction.held-message:
         symbol: heldMessage
   metadata:
     created_at: 2026-12-13T16:10:52.078Z
-    updated_at: 2026-12-26T16:24:52.526Z
-    version: 2
+    updated_at: 2026-12-28T21:28:18.936Z
+    version: 3
 application.applicationfunction.held-out-bands-of:
   id: f53d9faa-579b-4f8a-9f2b-bdf0ae81b02d
   path: application.applicationfunction.held-out-bands-of
@@ -18071,6 +18139,23 @@ application.applicationfunction.held-out-verdict:
   metadata:
     created_at: 2026-11-20T15:07:11.556Z
     updated_at: 2026-11-20T15:07:11.556Z
+    version: 1
+application.applicationfunction.held-section:
+  id: 66e9d0a6-9010-49ef-8daf-d73076a2bcdd
+  path: application.applicationfunction.held-section
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: heldSection
+  description: "The part of an answer about its held items: what waits and why, and the call that lists more of the symbols of one with more than were listed (#2028)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
+        symbol: heldSection
+  metadata:
+    created_at: 2026-12-28T20:09:17.043Z
+    updated_at: 2026-12-28T20:09:17.043Z
     version: 1
 application.applicationfunction.hint-of:
   id: 1f60478f-c95b-48cf-8fd7-e3096de15f80
@@ -20263,6 +20348,23 @@ application.applicationfunction.keep-requested-layers:
     created_at: 2026-11-20T15:06:32.643Z
     updated_at: 2026-11-20T15:06:32.643Z
     version: 1
+application.applicationfunction.kept-rule-conflicts:
+  id: d6a0a753-f06c-483a-9672-13d2d3a4b52a
+  path: application.applicationfunction.kept-rule-conflicts
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: keptRuleConflicts
+  description: Warns of the open cards the project's kept rules leave open because they disagree and neither is narrower, naming the rules and the first cards (#2660).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
+        symbol: keptRuleConflicts
+  metadata:
+    created_at: 2026-12-28T20:09:17.043Z
+    updated_at: 2026-12-28T20:09:17.043Z
+    version: 1
 application.applicationfunction.kind-rows:
   id: 36f85555-6766-45b6-9339-075e049ed2b8
   path: application.applicationfunction.kind-rows
@@ -20962,6 +21064,23 @@ application.applicationfunction.ledger-usd:
     created_at: 2026-12-14T15:36:17.942Z
     updated_at: 2026-12-14T15:36:17.942Z
     version: 1
+application.applicationfunction.left-out-of-range:
+  id: 3db497bd-caa3-4c95-ac9b-3e0a55e58ce7
+  path: application.applicationfunction.left-out-of-range
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: leftOutOfRange
+  description: Counts the symbols a range changed that earlier decisions left out as not elements, so a run with no cards says why (#2378).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: leftOutOfRange
+  metadata:
+    created_at: 2026-12-28T20:09:17.043Z
+    updated_at: 2026-12-28T20:09:17.043Z
+    version: 1
 application.applicationfunction.legacy-active-marker-path:
   id: ed7bcaad-5909-4144-b399-18e77f426d13
   path: application.applicationfunction.legacy-active-marker-path
@@ -21351,6 +21470,23 @@ application.applicationfunction.list-within-budget:
   metadata:
     created_at: 2026-12-24T13:10:47.473Z
     updated_at: 2026-12-24T13:10:47.473Z
+    version: 1
+application.applicationfunction.list-worktrees:
+  id: 622009bf-ced2-4d33-9478-3c86a2886690
+  path: application.applicationfunction.list-worktrees
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: listWorktrees
+  description: "The worktrees of the repository a folder is in, as git worktree list --porcelain has them (path, branch, whether bare), uncached: the one reading of that list, for checkout discovery and for the refusal of a write that names no rootPath."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/git-worktrees.ts
+        symbol: listWorktrees
+  metadata:
+    created_at: 2026-12-28T19:50:34.836Z
+    updated_at: 2026-12-28T19:50:34.836Z
     version: 1
 application.applicationfunction.listed-cards:
   id: 0e3b3a66-3f0a-46fa-a51c-590843c9e0d8
@@ -22472,7 +22608,7 @@ application.applicationfunction.mcp-session-root-checkout-disagreement:
   type: applicationfunction
   layer_id: application
   name: McpSessionRoot.checkoutDisagreement
-  description: "Whether the folders the session knows (the client's roots, the folder the server was started in, the checkout served) disagree about the checkout, with the checkouts it knows and why: roots in several checkouts, roots and start folder in different ones, or no roots and a start folder outside the checkout served. A folder counts when it is in a checkout that holds a model or belongs to a farm project. Undefined when they agree, when the session is pinned (DR_MCP_ROOT_PATH), or when the served root is gone."
+  description: "Whether a call that names no rootPath could mean another checkout than the one served, with the checkouts to choose from and why: the client's roots in several checkouts, roots and start folder in different ones, no roots and a start folder outside the checkout served, or a served repository with more than one worktree (a subagent in one of them shares the connection). Lists the repository's worktrees (at most 20, counting the rest) with the rootPath that names each. A client root or start folder is listed when it is in a checkout that holds a model or belongs to a farm project (with no roots, a start folder outside the served checkout counts either way). A linked worktree counts while its folder is still a checkout, with or without a model; the main worktree counts unless the repository is bare. When git can't list the worktrees of the served checkout, it says why and a write is refused. Undefined when the folders agree and git lists one checkout or the served root is not in git, when the session is pinned (DR_MCP_ROOT_PATH), or when the served root is gone."
   source_reference:
     provenance: extracted
     locations:
@@ -22480,8 +22616,8 @@ application.applicationfunction.mcp-session-root-checkout-disagreement:
         symbol: McpSessionRoot.checkoutDisagreement
   metadata:
     created_at: 2026-12-28T16:23:56.400Z
-    updated_at: 2026-12-28T16:23:56.400Z
-    version: 1
+    updated_at: 2026-12-28T21:42:36.767Z
+    version: 2
 application.applicationfunction.mcp-session-root-checkouts-under:
   id: fc829920-f73d-4c54-ba7f-f6fe1cf37ee0
   path: application.applicationfunction.mcp-session-root-checkouts-under
@@ -22591,7 +22727,7 @@ application.applicationfunction.mcp-tool-registry-register-all:
   type: applicationfunction
   layer_id: application
   name: McpToolRegistry registerAll
-  description: Registers every model tool onto the given MCP server instance. Its dispatch refuses a call before the tool runs (the chat's limits, a bad input, a rootPath that is not an existing folder, a write with no rootPath when the session's folders disagree about the checkout, changeset-only writes), reads the untruncated id of a long name as the stored id (#2248) and names the checkout on the result. A read whose folders disagree is noted and starts no automatic index.
+  description: Registers every model tool onto the given MCP server instance. Its dispatch refuses a call before the tool runs (the chat's limits, a bad input, a rootPath that is not an existing folder, a write with no rootPath when the session's folders disagree about the checkout, the repository has more than one worktree or git can't list its worktrees, changeset-only writes), reads the untruncated id of a long name as the stored id (#2248) and names the checkout on the result. A read in that case is noted and starts no automatic index.
   source_reference:
     provenance: extracted
     locations:
@@ -22599,8 +22735,8 @@ application.applicationfunction.mcp-tool-registry-register-all:
         symbol: McpToolRegistry.registerAll
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-12-28T19:39:21.250Z
-    version: 4
+    updated_at: 2026-12-28T21:42:36.789Z
+    version: 5
 application.applicationfunction.measure-drift:
   id: 1deab455-0e3b-44ad-a809-22af50a3d955
   path: application.applicationfunction.measure-drift
@@ -24482,12 +24618,12 @@ application.applicationfunction.names-label-default:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/analyzers/project-rules.ts
+      - file: cli/src/analyzers/decision-rules.ts
         symbol: namesLabelDefault
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-01T21:03:01.112Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 application.applicationfunction.names-share-an-id:
   id: 8ad42ae3-8bdb-41c6-9710-daf5cf91c88f
   path: application.applicationfunction.names-share-an-id
@@ -25654,12 +25790,12 @@ application.applicationfunction.not-relationship-items:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
         symbol: notRelationshipItems
   metadata:
     created_at: 2026-12-23T03:04:29.697Z
-    updated_at: 2026-12-23T03:04:29.697Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 application.applicationfunction.note-verify:
   id: 72f13568-4dff-4d24-97b3-372014e280c6
   path: application.applicationfunction.note-verify
@@ -27426,7 +27562,7 @@ application.applicationfunction.plan-decisions:
   type: applicationfunction
   layer_id: application
   name: compileDecide
-  description: "Checks the decide items and turns them into rules: a where or relationship item becomes a compiled rule, and a card item is resolved to the one card it names (by cardId, symbol or file#symbol, among the last run's cards and then this run's symbols) with its decision. An item that can't apply as sent (none or several of where, card and relationship; a card no card or several match; keep on a card item; a type that is not one) comes back as a problem, and the other items still apply. What each rule covers, with a count and a sample, is reported after planning (ruleReport)."
+  description: "Checks the decide items and turns them into rules: a where or relationship item becomes a compiled rule, and a card item is resolved to the one card it names (by cardId, symbol or file#symbol, among the last run's cards and then this run's symbols) with its decision. A card item can carry a description, and name the element the card is: one the plan or the model has (its type is then the element's), refused for a sketch that already stands for a separate test and for a card another element names (#2660). An item that can't apply as sent (none or several of where, card and relationship; a card no card or several match, or an earlier item decides; keep on a card item; a type that is not one, or not the named element's; an element nothing has; a name another item has, a kept rule has without keep, or one that starts with decide-card-, which card items are planned under) comes back as a problem with its reason, and the other items still apply. The names sent are taken before any is derived, so an unnamed item never holds the name a later one gives. The cards a refused item names are given back, so no group decides them. What each rule covers, with a count and a sample, is reported after planning (ruleReport)."
   source_reference:
     provenance: manual
     locations:
@@ -27434,8 +27570,8 @@ application.applicationfunction.plan-decisions:
         symbol: compileDecide
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-11-20T16:56:25.765Z
-    version: 1
+    updated_at: 2026-12-28T21:28:18.936Z
+    version: 2
 application.applicationfunction.plan-drop-record:
   id: b56ca006-9a0f-4dfe-8113-f4816a54097f
   path: application.applicationfunction.plan-drop-record
@@ -27460,7 +27596,7 @@ application.applicationfunction.plan-elements:
   type: applicationfunction
   layer_id: application
   name: planElements
-  description: Plan the element changes. Planned from a saved run, an element whose file the run doesn't hold is listed as unjudged, never as a candidate delete (#2670).
+  description: "Plan the element changes. Planned from a saved run, an element whose file the run doesn't hold is listed as unjudged, never as a candidate delete (#2670). A card whose decide item names an element is planned as that element, a route's too: never matched to one of a like name or to the one that names its handler, and two cards that name one element are two locations of it (#2660)."
   source_reference:
     provenance: extracted
     locations:
@@ -27468,8 +27604,8 @@ application.applicationfunction.plan-elements:
         symbol: planElements
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-12-28T18:30:44.134Z
-    version: 2
+    updated_at: 2026-12-28T21:28:19.046Z
+    version: 3
 application.applicationfunction.plan-fetch:
   id: a6ef9427-c5a7-4638-af4a-6b6a35f0ae02
   path: application.applicationfunction.plan-fetch
@@ -29210,6 +29346,23 @@ application.applicationfunction.range-coverage:
     created_at: 2026-12-21T20:10:02.068Z
     updated_at: 2026-12-28T15:40:32.514Z
     version: 3
+application.applicationfunction.range-left-out:
+  id: c67bd21e-2f62-4cc8-8bff-093a07893441
+  path: application.applicationfunction.range-left-out
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rangeLeftOut
+  description: "Refuses a decision that names no since and would leave the range its as-built record was made with: the last run read a range and its changeset is not active or not made yet, or this worktree has no record of the changeset's run (#2675)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: rangeLeftOut
+  metadata:
+    created_at: 2026-12-28T19:24:42.463Z
+    updated_at: 2026-12-28T19:24:42.463Z
+    version: 1
 application.applicationfunction.range-read-counts:
   id: b9f9922b-b6d7-4a0a-83d0-8c7461fd80d3
   path: application.applicationfunction.range-read-counts
@@ -30824,7 +30977,7 @@ application.applicationfunction.recorded-rejections:
   type: applicationfunction
   layer_id: application
   name: recordedRejections
-  description: "What stops the card of a file's symbol: a recorded not-an-element decision (the changeset that recorded it, cleared with clearRejected) or a project rule that says none. Asked by changeset_verify and codebase_extract's planCoverage before either says a symbol has no card or is unchanged."
+  description: "What stops the card of a file's symbol: a recorded not-an-element decision (the changeset that recorded it, cleared with clearRejected) or a project rule that says none, with the kept rules that give the symbol a type, or may, since one of them may decide the card instead (#2660). Asked by changeset_verify and codebase_extract's planCoverage before either says a symbol has no card or is unchanged."
   source_reference:
     provenance: manual
     locations:
@@ -30832,8 +30985,8 @@ application.applicationfunction.recorded-rejections:
         symbol: recordedRejections
   metadata:
     created_at: 2026-12-28T18:11:01.217Z
-    updated_at: 2026-12-28T18:11:01.217Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.047Z
+    version: 2
 application.applicationfunction.redacted-env:
   id: 909a10bf-d468-457c-b751-3b9255e98a92
   path: application.applicationfunction.redacted-env
@@ -31197,6 +31350,23 @@ application.applicationfunction.reject-routes-call-for:
     created_at: 2026-12-23T15:28:24.499Z
     updated_at: 2026-12-23T15:28:24.499Z
     version: 1
+application.applicationfunction.rejection-is-certain:
+  id: 49a39579-2efd-42dc-92b8-0e1b56af18ae
+  path: application.applicationfunction.rejection-is-certain
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rejectionIsCertain
+  description: "Whether the rejection is what stopped the card: not when it is on a member of the name asked for, nor when another kept rule may decide it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/recorded-rejections.ts
+        symbol: rejectionIsCertain
+  metadata:
+    created_at: 2026-12-28T21:24:34.591Z
+    updated_at: 2026-12-28T21:24:34.591Z
+    version: 1
 application.applicationfunction.rejection-remedy:
   id: 559d1bb6-7304-44b0-aaa6-81461a39732b
   path: application.applicationfunction.rejection-remedy
@@ -31204,7 +31374,7 @@ application.applicationfunction.rejection-remedy:
   type: applicationfunction
   layer_id: application
   name: rejectionRemedy
-  description: The call, or the edit, that brings the card back.
+  description: "What to do about the rejection: the call, or the edit, that brings the card back; when another kept rule may decide the card, to model the element with model_add or leave only one of the rules covering it."
   source_reference:
     provenance: extracted
     locations:
@@ -31212,8 +31382,8 @@ application.applicationfunction.rejection-remedy:
         symbol: rejectionRemedy
   metadata:
     created_at: 2026-12-28T19:28:57.082Z
-    updated_at: 2026-12-28T19:28:57.082Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.047Z
+    version: 2
 application.applicationfunction.rejection-stopped:
   id: c5578988-1961-4aab-9b53-fba38a26e994
   path: application.applicationfunction.rejection-stopped
@@ -31221,7 +31391,7 @@ application.applicationfunction.rejection-stopped:
   type: applicationfunction
   layer_id: application
   name: rejectionStopped
-  description: "How sure an answer can be that a recorded rejection stopped a planned symbol's card: a decision matched only by a member's name may have stopped it."
+  description: "How sure an answer can be that a recorded rejection stopped a planned symbol's card: it only may have when the decision is matched by a member's name alone, or when another kept rule may give the symbol a type (rejectionIsCertain)."
   source_reference:
     provenance: extracted
     locations:
@@ -31229,8 +31399,8 @@ application.applicationfunction.rejection-stopped:
         symbol: rejectionStopped
   metadata:
     created_at: 2026-12-28T19:41:59.136Z
-    updated_at: 2026-12-28T19:41:59.136Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.047Z
+    version: 2
 application.applicationfunction.rejection-text:
   id: cf7c4c91-5566-4e31-9d21-5a8feb25d775
   path: application.applicationfunction.rejection-text
@@ -31238,7 +31408,7 @@ application.applicationfunction.rejection-text:
   type: applicationfunction
   layer_id: application
   name: rejectionText
-  description: What stopped the card, as a clause.
+  description: "What stopped the card, as a clause: the rule or the decision with its reason, the bare name the plan gave when it was matched by a member's, and the kept rules that may give the symbol a type, with how the run chooses between them."
   source_reference:
     provenance: extracted
     locations:
@@ -31246,8 +31416,8 @@ application.applicationfunction.rejection-text:
         symbol: rejectionText
   metadata:
     created_at: 2026-12-28T19:28:57.082Z
-    updated_at: 2026-12-28T19:28:57.082Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.047Z
+    version: 2
 application.applicationfunction.rejections-applied:
   id: 50e99874-3424-4e27-9eaf-38944fc302d3
   path: application.applicationfunction.rejections-applied
@@ -31757,14 +31927,14 @@ application.applicationfunction.relationship-ref-of:
   name: relationshipRefOf
   description: A reject item's relationship read as the key suggestedLinks hands out (source::predicate::target) or as {source, predicate, target} (#2596); a string that is no key is a problem naming both forms.
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
         symbol: relationshipRefOf
   metadata:
     created_at: 2026-12-25T01:57:00.380Z
-    updated_at: 2026-12-25T01:57:00.380Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 application.applicationfunction.relationship-rule-for:
   id: 6ffdcf98-aade-49bf-aaa9-c740997db641
   path: application.applicationfunction.relationship-rule-for
@@ -32947,6 +33117,23 @@ application.applicationfunction.resolve-commit:
     created_at: 2026-11-26T14:41:00.489Z
     updated_at: 2026-11-26T14:41:00.489Z
     version: 1
+application.applicationfunction.resolve-decisions:
+  id: e29408b7-5b1a-4018-a234-39379dc84ebd
+  path: application.applicationfunction.resolve-decisions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: resolveDecisions
+  description: Says which decision each card gets (#2660). A decision that names the card wins. Among groups, the one whose cards are a strict subset of every other disagreeing group's wins, whether it says none or a type, kept in the rules file or sent in the call. Groups that agree are no conflict. When two that disagree only partly overlap, or cover the same cards in one call, the card stays open and both are named; over a kept rule with the same cards, the call's decision wins. Cards are counted over the run's range, decided or not, so an earlier decision does not change which group is narrower; two kept rules are compared over every card the run read, as they stand beyond any range. A group with nothing to decide for a card (no suggestion to take) does not contend for it.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/decision-rules.ts
+        symbol: resolveDecisions
+  metadata:
+    created_at: 2026-12-28T14:52:58.077Z
+    updated_at: 2026-12-28T14:52:58.077Z
+    version: 1
 application.applicationfunction.resolve-depends-on:
   id: 6a02271b-88ce-4bd6-9431-b1a84dea7575
   path: application.applicationfunction.resolve-depends-on
@@ -33954,7 +34141,7 @@ application.applicationfunction.rule-report:
   type: applicationfunction
   layer_id: application
   name: ruleReport
-  description: "A rule's part of a plan as a report line: every rule gets one, one that decided nothing included (with 0s)."
+  description: "What a decision's rule did in a plan, as a report line: matched, staged, recorded, updated and untouched, with a sample. Every decision gets one, one that decided nothing included (with 0s). What it matched and did not decide is on its result (decideResultsOf, #2660)."
   source_reference:
     provenance: extracted
     locations:
@@ -33962,8 +34149,8 @@ application.applicationfunction.rule-report:
         symbol: ruleReport
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T21:28:18.936Z
+    version: 2
 application.applicationfunction.rule-warnings:
   id: 0a15a31d-bd21-483d-8153-a4b08370dac0
   path: application.applicationfunction.rule-warnings
@@ -34725,7 +34912,7 @@ application.applicationfunction.save-project-rule:
   type: applicationfunction
   layer_id: application
   name: saveProjectRule
-  description: Writes a kept rule to documentation-robotics/extraction-rules.yaml with its reason, when it was decided and in which changeset.
+  description: "Writes a kept rule to documentation-robotics/extraction-rules.yaml with its reason, when it was decided and in which changeset, in place of the one of the same name. A rule the file already holds under another name is not written twice: the answer names the one that holds it, and the rule being replaced goes either way. Rules the same call goes on to replace don't count as holding it (#2660)."
   source_reference:
     provenance: extracted
     locations:
@@ -34733,8 +34920,8 @@ application.applicationfunction.save-project-rule:
         symbol: saveProjectRule
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-11-20T16:56:25.765Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.046Z
+    version: 2
 application.applicationfunction.save-run:
   id: b07d5e42-740e-40bf-8ae9-8c527aced962
   path: application.applicationfunction.save-run
@@ -35191,6 +35378,23 @@ application.applicationfunction.semantic-validator-validate-model:
   metadata:
     created_at: 2026-11-20T15:04:09.767Z
     updated_at: 2026-11-20T15:04:09.767Z
+    version: 1
+application.applicationfunction.separate-tests:
+  id: 5f57bcb6-c219-499b-b287-0a0e33ef26f9
+  path: application.applicationfunction.separate-tests
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: separateTests
+  description: "The other live tests a test case sketch already stands for, when a card would add its test to it: those its locations name, each case of a describe block it names included. None for a parameterized test, which is one symbol. A location whose test is gone stands for nothing (#2417)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-target.ts
+        symbol: separateTests
+  metadata:
+    created_at: 2026-12-28T19:24:42.462Z
+    updated_at: 2026-12-28T19:24:42.462Z
     version: 1
 application.applicationfunction.separates-from-rest:
   id: 867dd8f7-28aa-4be0-9baf-29d10a0901aa
@@ -35929,14 +36133,14 @@ application.applicationfunction.shared-symbol-owners:
   name: Shared symbol owners
   description: Names the other live elements that reference a symbol, so rejecting a staged element by id unstages it without recording the symbol as not an element.
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
         symbol: otherOwnersOfSymbol
   metadata:
     created_at: 2026-11-27T17:03:03.566Z
-    updated_at: 2026-11-27T17:03:03.566Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 application.applicationfunction.shared-use-of:
   id: 56f386fc-d43e-47cf-befd-3e5067ec9f84
   path: application.applicationfunction.shared-use-of
@@ -38184,11 +38388,12 @@ application.applicationfunction.staged-extracted-cards:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
         symbol: stagedExtractedCards
   metadata:
     created_at: 2026-12-03T15:26:14.126Z
-    updated_at: 2026-12-03T15:26:14.126Z
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 application.applicationfunction.staged-referenced-source-files:
   id: 78d097cb-a562-41d1-ac62-61fe9c594a8d
   path: application.applicationfunction.staged-referenced-source-files
@@ -41592,7 +41797,7 @@ application.applicationfunction.unnamed-checkout-refusal:
   type: applicationfunction
   layer_id: application
   name: unnamedCheckoutRefusal
-  description: "The refusal of a call that writes and names no rootPath in a session whose folders disagree: says nothing was written, and gives each known checkout as the rootPath to pass on this and every later write, without saying which is right."
+  description: "The refusal of a call that writes and names no rootPath when it could mean another checkout (the session's folders disagree, the repository has more than one worktree, or git can't list its worktrees): says nothing was written and why, and gives each known checkout, and up to 20 of the repository's other worktrees (counting the rest), as the rootPath to pass on this and every later write, without saying which is right."
   source_reference:
     provenance: extracted
     locations:
@@ -41600,8 +41805,8 @@ application.applicationfunction.unnamed-checkout-refusal:
         symbol: unnamedCheckoutRefusal
   metadata:
     created_at: 2026-12-28T16:23:56.400Z
-    updated_at: 2026-12-28T16:23:56.400Z
-    version: 1
+    updated_at: 2026-12-28T21:42:36.767Z
+    version: 2
 application.applicationfunction.unreferenced-elements:
   id: 5ba33dfc-85d7-499c-9d76-6787503c76a6
   path: application.applicationfunction.unreferenced-elements
@@ -43303,6 +43508,23 @@ application.applicationfunction.weak-call-keys:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.what-was-recorded:
+  id: 8fae9eee-c058-4ab0-a893-4b359f3bb24c
+  path: application.applicationfunction.what-was-recorded
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: whatWasRecorded
+  description: "What the call's items leave behind for later runs, what each covers and how to undo it (#2305): a none item is recorded for this worktree symbol by symbol, and a kept item is a rule in the project's file. It says whether the call changed that file, by a kept decide or reject item."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
+        symbol: whatWasRecorded
+  metadata:
+    created_at: 2026-12-28T20:09:17.043Z
+    updated_at: 2026-12-28T20:09:17.043Z
+    version: 1
 application.applicationfunction.when-model-writes-settled:
   id: 18bbc914-ac5f-4ae4-bec0-40db0ac35782
   path: application.applicationfunction.when-model-writes-settled
@@ -43462,7 +43684,7 @@ application.applicationfunction.with-card-decisions:
   type: applicationfunction
   layer_id: application
   name: withCardDecisions
-  description: The extraction with card decisions in place of those symbols' outcome, planned like a Tier-0 decision.
+  description: "The extraction with card decisions in place of those symbols' outcome, planned like a Tier-0 decision. A decision that names an element carries it: planning stages a planned element under its own id, name and type with the card's source reference, and adds the card's location to one the model has; one with a description stages it (#2660)."
   source_reference:
     provenance: extracted
     locations:
@@ -43470,8 +43692,8 @@ application.applicationfunction.with-card-decisions:
         symbol: withCardDecisions
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T21:28:18.936Z
+    version: 2
 application.applicationfunction.with-cli-commands:
   id: 14a66c4b-d24e-4374-818b-68f63841445d
   path: application.applicationfunction.with-cli-commands
@@ -44024,13 +44246,14 @@ application.applicationfunction.write-cards-record:
   name: writeCardsRecord
   description: Write a changeset's extraction record under .dr/ and the summary of it beside the changeset.
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-records.ts
         symbol: writeCardsRecord
   metadata:
     created_at: 2026-12-03T19:31:37.685Z
-    updated_at: 2026-12-03T19:31:37.685Z
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 application.applicationfunction.write-cross-repo-config:
   id: 9af6c935-5d88-44aa-9bcc-535274b43f40
   path: application.applicationfunction.write-cross-repo-config

@@ -628,23 +628,23 @@ testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-names-the-
     created_at: 2026-12-28T17:11:56.837Z
     updated_at: 2026-12-28T17:11:56.837Z
     version: 1
-testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-fc01777c:
-  id: bc68776a-da68-4972-b7b9-3663313813df
-  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-fc01777c
+testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-aee3ba73:
+  id: 44c4a315-9232-4faf-8f07-19dfcb4f0101
+  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-aee3ba73
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a call that writes and names no rootPath (#2341) > runs with no refusal and no note when the session's folders agree
+  name: a call that writes and names no rootPath (#2341) > runs with no refusal and no note when the session's folders agree on a repository with one checkout
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
-        symbol: a call that writes and names no rootPath (#2341) > runs with no refusal and no note when the session's folders agree
+        symbol: a call that writes and names no rootPath (#2341) > runs with no refusal and no note when the session's folders agree on a repository with one checkout
   metadata:
     created_at: 2026-12-28T16:23:56.401Z
-    updated_at: 2026-12-28T16:23:56.401Z
+    updated_at: 2026-12-28T20:14:34.859Z
     version: 1
 testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-starts-no-automatic-index-from-a-read-when-the-3905a8eb:
   id: 91b9a6f1-547a-48f3-83c2-708fc10a3308
@@ -1096,6 +1096,46 @@ testing.testcasesketch.a-call-to-a-symbol-that-has-an-element-or-that-an-element
     created_at: 2026-12-13T19:46:04.790Z
     updated_at: 2026-12-13T19:46:04.790Z
     version: 1
+testing.testcasesketch.a-card-beats-a-group-and-the-narrower-group-wins:
+  id: 8633cc6f-55d7-4271-9923-3ad710b0a8bd
+  path: testing.testcasesketch.a-card-beats-a-group-and-the-narrower-group-wins
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A card beats a group and the narrower group wins
+  description: None and typed, kept and sent, in either order.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/decision-rules.test.ts
+        symbol: resolveDecisions > gives a card to the narrower of two groups, whichever says none and whatever the order
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T14:52:58.078Z
+    version: 1
+testing.testcasesketch.a-card-decision-stages-the-planned-element-with-its-description:
+  id: 04c2393a-0565-4083-918f-a664be659128
+  path: testing.testcasesketch.a-card-decision-stages-the-planned-element-with-its-description
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A card decision stages the planned element with its description
+  description: "Two cards name one planned element: one add is staged with the plan's id and name, the description given and both source locations."
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: a card item names its element (#2534, #2628, #2417) > stages the plan's element, under its id, with the description given"
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T14:52:58.078Z
+    version: 1
 testing.testcasesketch.a-card-the-plan-names-pairs-with-the-element-the-plan-updates-2190-does-not-retype-a-decided-type-f4700e36:
   id: 83e5340d-897d-491d-8f21-61cd74651d75
   path: testing.testcasesketch.a-card-the-plan-names-pairs-with-the-element-the-plan-updates-2190-does-not-retype-a-decided-type-f4700e36
@@ -1335,6 +1375,26 @@ testing.testcasesketch.a-decision-on-a-changed-file-waits-and-the-others-apply:
   metadata:
     created_at: 2026-12-28T14:52:58.078Z
     updated_at: 2026-12-28T14:52:58.078Z
+    version: 1
+testing.testcasesketch.a-decision-stays-in-the-range-of-its-as-built-record:
+  id: a2fb35e6-f5b4-4959-8ef4-1e714648176a
+  path: testing.testcasesketch.a-decision-stays-in-the-range-of-its-as-built-record
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A decision stays in the range of its as-built record
+  description: After a since run whose changeset is not active, a decision without since is refused naming the arguments, and records nothing; with the changeset named it covers the range alone (#2675).
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: a decision stays in the range of its as-built record (#2675) > refuses a decision without since when the last run read a range and its changeset is not active"
+  metadata:
+    created_at: 2026-12-28T19:24:42.463Z
+    updated_at: 2026-12-28T19:24:42.463Z
     version: 1
 testing.testcasesketch.a-description-only-plan-is-not-a-build-to-compare-2228-the-interpret-block-says-so-first:
   id: 06aab9d2-43f9-4a5b-853d-166d72a9868e
@@ -1659,6 +1719,26 @@ testing.testcasesketch.a-handover-that-fails-is-tried-again-after-a-minute-2234-
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.a-held-group-holds-only-itself:
+  id: b64e67e5-fe46-4ddd-8307-1fbd7d331f90
+  path: testing.testcasesketch.a-held-group-holds-only-itself
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A held group holds only itself
+  description: "Two groups, one over cards the answers listed and one over 30 they did not: the first applies, the second is held with its count and symbols, and applies when sent again with confirm."
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: one set of rules for every decision (#2660) > holds only the item that reaches past the view, and applies the rest (#2552)"
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T14:52:58.078Z
     version: 1
 testing.testcasesketch.a-hint-moves-on-and-a-key-an-answer-hands-out-is-taken-back-2595-2596-fails-a-next-page-hint-that-5120e21b:
   id: 304a4779-cc5d-44ec-b977-e8586d6e7492
@@ -2615,6 +2695,26 @@ testing.testcasesketch.a-model-on-the-releases-spec-passes-whatever-cli-last-wro
     created_at: 2026-12-23T14:44:32.074Z
     updated_at: 2026-12-23T14:44:32.074Z
     version: 1
+testing.testcasesketch.a-named-symbol-outside-the-range-can-be-rejected:
+  id: ed15b51b-4e06-4993-92d5-d0d86df908d5
+  path: testing.testcasesketch.a-named-symbol-outside-the-range-can-be-rejected
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A named symbol outside the range can be rejected
+  description: After a since run, reject of file#symbol for a symbol the range did not touch would be recorded in a preview, is recorded with a note that no run showed it, and clearRejected undoes it (#2378).
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: rejecting code no run showed (#2378) > records a file#symbol outside the range when its file is there, and undoes it"
+  metadata:
+    created_at: 2026-12-28T15:05:37.218Z
+    updated_at: 2026-12-28T15:05:37.218Z
+    version: 1
 testing.testcasesketch.a-paired-tests-call-never-decides-on-fewer-than-six-discordant-items-and-decides-at-p-0-05:
   id: 4e9cae3d-8920-4bc3-a5b5-3781cc4f5b8a
   path: testing.testcasesketch.a-paired-tests-call-never-decides-on-fewer-than-six-discordant-items-and-decides-at-p-0-05
@@ -2867,6 +2967,26 @@ testing.testcasesketch.a-plan-that-changes-only-descriptions-1383-is-recognised-
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-counts-a-rule-on-a-members-full-name-0b02a0f1:
+  id: 2eb55258-fa8b-42f8-8030-4662ebce9c95
+  path: testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-counts-a-rule-on-a-members-full-name-0b02a0f1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned add whose card a recorded rejection stopped (#2684) > counts a rule on a member's full name when the plan names the member alone
+  description: Counts a rule on a member's full name when the plan names the member alone.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned add whose card a recorded rejection stopped (#2684) > counts a rule on a member's full name when the plan names the member alone
+  metadata:
+    created_at: 2026-12-28T21:24:34.592Z
+    updated_at: 2026-12-28T21:24:34.592Z
+    version: 1
 testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-does-not-excuse-code-that-is-gone:
   id: 1c5a5c27-4029-4441-9f96-7bde3f4c5f88
   path: testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-does-not-excuse-code-that-is-gone
@@ -2974,6 +3094,26 @@ testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-268
   metadata:
     created_at: 2026-12-28T19:41:25.910Z
     updated_at: 2026-12-28T19:41:25.910Z
+    version: 1
+testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-only-says-may-have-of-a-none-rule-when-a-ec197b4a:
+  id: 473381f7-a738-410b-9658-1cf513b4ba96
+  path: testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-only-says-may-have-of-a-none-rule-when-a-ec197b4a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned add whose card a recorded rejection stopped (#2684) > only says 'may have' of a none rule when a kept rule that gives a type covers the symbol too, or may
+  description: Only says 'may have' of a none rule when a kept rule that gives a type covers the symbol too, or may.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned add whose card a recorded rejection stopped (#2684) > only says 'may have' of a none rule when a kept rule that gives a type covers the symbol too, or may
+  metadata:
+    created_at: 2026-12-28T21:24:34.592Z
+    updated_at: 2026-12-28T21:24:34.592Z
     version: 1
 testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-says-unchanged-only-of-a-file-the-range-53dd4e63:
   id: e01451cf-6708-4e9e-8ff1-e7f7568d94a4
@@ -3100,6 +3240,26 @@ testing.testcasesketch.a-pr-touching-no-model-relevant-path-is-not-applicable:
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.a-preview-with-no-cards-says-how-many-the-ranges-rejections-hid:
+  id: ef6a763d-14d7-41f5-890a-7281d0e64c1c
+  path: testing.testcasesketch.a-preview-with-no-cards-says-how-many-the-ranges-rejections-hid
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A preview with no cards says how many the range's rejections hid
+  description: A since preview whose changed symbols were all rejected earlier gives 0 cards and the count of the range's symbols left out, split into rejected and unstaged, apart from those outside it (#2378).
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: rejecting code no run showed (#2378) > says how many symbols of the range earlier decisions left out when no card is left"
+  metadata:
+    created_at: 2026-12-28T15:05:37.218Z
+    updated_at: 2026-12-28T15:05:37.218Z
     version: 1
 testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-names-the-tool-bbaf9a00:
   id: 7ec42148-1df0-4a6e-af03-9b1f5c9f8104
@@ -5172,6 +5332,26 @@ testing.testcasesketch.a-test-files-ready-call-2471-takes-only-the-listed-tests-
   metadata:
     created_at: 2026-12-28T16:07:48.120Z
     updated_at: 2026-12-28T16:07:48.120Z
+    version: 1
+testing.testcasesketch.a-test-joins-an-existing-sketch-only-within-one-parameterized-family:
+  id: b2ace772-c748-4640-ace1-63c68a166402
+  path: testing.testcasesketch.a-test-joins-an-existing-sketch-only-within-one-parameterized-family
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A test joins an existing sketch only within one parameterized family
+  description: A card for an it.each case takes the place of a gone test on an existing sketch; a second live test is refused as a separate test, naming the one the sketch stands for.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: a card item names its element (#2534, #2628, #2417) > puts a second test on a sketch only when it is the same parameterized test (#2417)"
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T18:54:49.709Z
     version: 1
 testing.testcasesketch.a-test-sketchs-links-rest-on-its-own-cases-calls-1642-gives-the-sketch-no-link-from-another-cases-25646b56:
   id: 96a751b7-0edc-4d2a-9812-a0c19a9e7c5d
@@ -10952,6 +11132,26 @@ testing.testcasesketch.cardinality-limits-and-suggested-link-conflicts-2047-show
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.cards-two-groups-share-in-part-stay-open-and-are-listed:
+  id: 19b5eba5-f5b4-4826-aa1a-32cc3e0b694c
+  path: testing.testcasesketch.cards-two-groups-share-in-part-stay-open-and-are-listed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Cards two groups share in part stay open and are listed
+  description: Groups that disagree leave the shared card open, listed on both; each still decides the cards only it covers.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: one set of rules for every decision (#2660) > leaves the cards two items share in part open, listed on both"
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T14:52:58.078Z
     version: 1
 testing.testcasesketch.cbm-analyzer-detect-changes-codebase-extract-with-since-gives-start-up-advice-when-the-binary-could-6cef8e01:
   id: c3df1f1f-efcc-48a2-88a4-e413160ccebd
@@ -21721,6 +21921,66 @@ testing.testcasesketch.code-matcher-2351-returns-every-element-of-the-tier-that-
     created_at: 2026-12-21T16:02:12.235Z
     updated_at: 2026-12-21T16:02:12.235Z
     version: 1
+testing.testcasesketch.codebase-extract-a-card-item-names-its-element-2534-2628-2417-adds-the-cards-code-to-an-element-the-7bfadba9:
+  id: a7427581-e237-4122-a0ba-047aa875b6f1
+  path: testing.testcasesketch.codebase-extract-a-card-item-names-its-element-2534-2628-2417-adds-the-cards-code-to-an-element-the-7bfadba9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: a card item names its element (#2534, #2628, #2417) > adds the card's code to an element the model has, and changes nothing else of it"
+  description: Adds the card's code to an element the model has, and changes nothing else of it.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: a card item names its element (#2534, #2628, #2417) > adds the card's code to an element the model has, and changes nothing else of it"
+  metadata:
+    created_at: 2026-12-28T19:44:21.033Z
+    updated_at: 2026-12-28T19:44:21.033Z
+    version: 1
+testing.testcasesketch.codebase-extract-a-card-item-names-its-element-2534-2628-2417-refuses-what-an-item-cant-say-of-its-9aba99fc:
+  id: be53cf9d-5161-460c-9652-42213751de65
+  path: testing.testcasesketch.codebase-extract-a-card-item-names-its-element-2534-2628-2417-refuses-what-an-item-cant-say-of-its-9aba99fc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: a card item names its element (#2534, #2628, #2417) > refuses what an item can't say of its element, each with why"
+  description: Refuses what an item can't say of its element, each with why.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: a card item names its element (#2534, #2628, #2417) > refuses what an item can't say of its element, each with why"
+  metadata:
+    created_at: 2026-12-28T19:44:21.033Z
+    updated_at: 2026-12-28T19:44:21.033Z
+    version: 1
+testing.testcasesketch.codebase-extract-a-card-item-names-its-element-2534-2628-2417-says-when-a-card-the-plan-names-is-b8dc13fd:
+  id: 88f804cf-d754-4125-82a7-089ae8b1bbd2
+  path: testing.testcasesketch.codebase-extract-a-card-item-names-its-element-2534-2628-2417-says-when-a-card-the-plan-names-is-b8dc13fd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: a card item names its element (#2534, #2628, #2417) > says when a card the plan names is staged as another element (#2534)"
+  description: Says when a card the plan names is staged as another element (#2534).
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: a card item names its element (#2534, #2628, #2417) > says when a card the plan names is staged as another element (#2534)"
+  metadata:
+    created_at: 2026-12-28T19:44:21.033Z
+    updated_at: 2026-12-28T19:44:21.033Z
+    version: 1
 testing.testcasesketch.codebase-extract-a-decide-item-whose-attribute-value-is-invalid-says-which-value-and-what-is-7d26d0ce:
   id: 42bea59c-824b-4076-a2ec-b51fa3160bb1
   path: testing.testcasesketch.codebase-extract-a-decide-item-whose-attribute-value-is-invalid-says-which-value-and-what-is-7d26d0ce
@@ -21756,6 +22016,26 @@ testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run
   metadata:
     created_at: 2026-12-28T19:41:25.910Z
     updated_at: 2026-12-28T19:41:25.910Z
+    version: 1
+testing.testcasesketch.codebase-extract-a-decision-stays-in-the-range-of-its-as-built-record-2675-refuses-it-when-the-runs-eb71a7c7:
+  id: 9fe7c4fd-aee3-4fad-bf9a-d12bcb8058b4
+  path: testing.testcasesketch.codebase-extract-a-decision-stays-in-the-range-of-its-as-built-record-2675-refuses-it-when-the-runs-eb71a7c7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: a decision stays in the range of its as-built record (#2675) > refuses it when the run's cards wait for a changeset, and when this worktree has no record of the run"
+  description: Refuses it when the run's cards wait for a changeset, and when this worktree has no record of the run.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: a decision stays in the range of its as-built record (#2675) > refuses it when the run's cards wait for a changeset, and when this worktree has no record of the run"
+  metadata:
+    created_at: 2026-12-28T19:44:21.033Z
+    updated_at: 2026-12-28T19:44:21.033Z
     version: 1
 testing.testcasesketch.codebase-extract-a-list-read-moves-on-and-takes-back-the-keys-it-hands-out-2595-2596-hands-out-keys-e4b0ac16:
   id: 50dc85df-eefc-4aec-ae68-2abdc545eb51
@@ -22639,23 +22919,24 @@ testing.testcasesketch.codebase-extract-decide-and-reject-1896-1867-1877-1870-18
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
-testing.testcasesketch.codebase-extract-decide-and-reject-1896-1867-1877-1870-1861-1907-1896-a-typed-item-that-names-files-09a1e139:
-  id: a9bc817c-e88f-48b4-ae14-6d0a5563816b
-  path: testing.testcasesketch.codebase-extract-decide-and-reject-1896-1867-1877-1870-1861-1907-1896-a-typed-item-that-names-files-09a1e139
+testing.testcasesketch.codebase-extract-decide-and-reject-1896-1867-1877-1870-1861-1907-1896-a-typed-item-beats-a-none-91b80e86:
+  id: eb2e62c5-3c8a-42ea-aad1-b6f390a3faac
+  path: testing.testcasesketch.codebase-extract-decide-and-reject-1896-1867-1877-1870-1861-1907-1896-a-typed-item-beats-a-none-91b80e86
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "codebase_extract decide and reject (#1896, #1867, #1877, #1870, #1861, #1907) > #1896: a typed item that names files beats a none rule kept in the file and lists the cards; a broad where does not"
+  name: "codebase_extract decide and reject (#1896, #1867, #1877, #1870, #1861, #1907) > #1896: a typed item beats a none rule kept in the file that is no narrower and lists the cards; a broader one leaves them to it (#2660)"
+  description: The typed item wins because it is narrower or covers the same cards, not because it names files; a broader one leaves the rule's cards to it (#2660).
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
-        symbol: "codebase_extract decide and reject (#1896, #1867, #1877, #1870, #1861, #1907) > #1896: a typed item that names files beats a none rule kept in the file and lists the cards; a broad where does not"
+        symbol: "codebase_extract decide and reject (#1896, #1867, #1877, #1870, #1861, #1907) > #1896: a typed item beats a none rule kept in the file that is no narrower and lists the cards; a broader one leaves them to it (#2660)"
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
+    updated_at: 2026-12-28T19:43:41.102Z
     version: 1
 testing.testcasesketch.codebase-extract-decide-and-reject-1896-1867-1877-1870-1861-1907-1907-accept-links-takes-a-string-ba6b3e13:
   id: dd88ccf6-00c4-4613-9b68-7f2eabb55c9f
@@ -22692,6 +22973,25 @@ testing.testcasesketch.codebase-extract-decide-and-reject-1896-1867-1877-1870-18
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-a-narrower-typed-item-takes-its-cd2d4d65:
+  id: 3510875b-74bb-4a9c-bba3-58e24026dad8
+  path: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-a-narrower-typed-item-takes-its-cd2d4d65
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract decide applies only what the agent meant (#2027) > a narrower typed item takes its cards from a none item of the same call, with nothing held (#1977, #2660)"
+  description: "An item another item takes cards from is not held: the narrower wins, and cards shared in part stay open (#2660)."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
+        symbol: "codebase_extract decide applies only what the agent meant (#2027) > a narrower typed item takes its cards from a none item of the same call, with nothing held (#1977, #2660)"
+  metadata:
+    created_at: 2026-12-13T16:29:19.096Z
+    updated_at: 2026-12-28T19:43:42.664Z
     version: 1
 testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-accepts-variable-and-channel-as-rule-1007dfa0:
   id: b757f888-445b-4c42-8014-b34a3693d25e
@@ -22765,6 +23065,25 @@ testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant
     created_at: 2026-12-13T16:29:19.096Z
     updated_at: 2026-12-13T16:29:19.096Z
     version: 1
+testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-applies-the-rest-of-a-call-whose-50eede6a:
+  id: ebfdbcd2-44be-4d2e-9be5-fe9d162aa0b8
+  path: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-applies-the-rest-of-a-call-whose-50eede6a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract decide applies only what the agent meant (#2027) > applies the rest of a call whose decide item is held, and says to leave it out of the re-send (#2027 review, #2660)"
+  description: Only the overreaching item is held; the rest of the call, rejects included, applies in the same call (#2660).
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
+        symbol: "codebase_extract decide applies only what the agent meant (#2027) > applies the rest of a call whose decide item is held, and says to leave it out of the re-send (#2027 review, #2660)"
+  metadata:
+    created_at: 2026-12-13T16:46:42.683Z
+    updated_at: 2026-12-28T19:43:43.312Z
+    version: 1
 testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-declares-confirm-in-the-tools-input-9b5be868:
   id: 8da9b5d1-b557-4e25-8a28-4101ab3c2616
   path: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-declares-confirm-in-the-tools-input-9b5be868
@@ -22800,24 +23119,6 @@ testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant
   metadata:
     created_at: 2026-12-13T16:46:42.683Z
     updated_at: 2026-12-13T16:46:42.683Z
-    version: 1
-testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-holds-a-typed-item-a-none-item-of-f925ab95:
-  id: 030525b3-b028-442a-bd71-0727f37f651e
-  path: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-holds-a-typed-item-a-none-item-of-f925ab95
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: codebase_extract decide applies only what the agent meant (#2027) > holds a typed item a none item of the same call takes cards from, and applies both with confirm (#1977)
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
-        symbol: codebase_extract decide applies only what the agent meant (#2027) > holds a typed item a none item of the same call takes cards from, and applies both with confirm (#1977)
-  metadata:
-    created_at: 2026-12-13T16:29:19.096Z
-    updated_at: 2026-12-13T16:29:19.096Z
     version: 1
 testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-holds-a-where-item-that-covers-cards-a24fb427:
   id: 8d9ce6bd-3781-439e-a308-6dcd44c5abfd
@@ -22873,24 +23174,6 @@ testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant
     created_at: 2026-12-13T16:46:42.682Z
     updated_at: 2026-12-13T16:46:42.682Z
     version: 1
-testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-says-what-a-held-call-already-754cde67:
-  id: 0571440a-f835-4406-83b2-0de88098d8bf
-  path: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-says-what-a-held-call-already-754cde67
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: codebase_extract decide applies only what the agent meant (#2027) > says what a held call already recorded, and that a re-send leaves the reject items out (#2027 review)
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
-        symbol: codebase_extract decide applies only what the agent meant (#2027) > says what a held call already recorded, and that a re-send leaves the reject items out (#2027 review)
-  metadata:
-    created_at: 2026-12-13T16:46:42.683Z
-    updated_at: 2026-12-13T16:46:42.683Z
-    version: 1
 testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-says-when-accept-links-min-9a1c24e1:
   id: 38b62db6-ec0f-440f-b971-b23bb899ec61
   path: testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-says-when-accept-links-min-9a1c24e1
@@ -22927,6 +23210,25 @@ testing.testcasesketch.codebase-extract-decide-bulk-decisions-by-a-stated-rule-a
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.codebase-extract-decide-bulk-decisions-by-a-stated-rule-a-narrower-none-item-takes-the-cards-a-5de6f41c:
+  id: 82466903-404b-4316-ad68-459feb640693
+  path: testing.testcasesketch.codebase-extract-decide-bulk-decisions-by-a-stated-rule-a-narrower-none-item-takes-the-cards-a-5de6f41c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract decide: bulk decisions by a stated rule > a narrower none item takes the cards a typed item covers, whatever the order of the items, and the typed item says so (#1741, #2660)"
+  description: The narrower item takes the cards whatever the order, and the other lists them as skipped with the reason (#2660).
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
+        symbol: "codebase_extract decide: bulk decisions by a stated rule > a narrower none item takes the cards a typed item covers, whatever the order of the items, and the typed item says so (#1741, #2660)"
+  metadata:
+    created_at: 2026-12-12T17:04:08.075Z
+    updated_at: 2026-12-28T19:43:41.948Z
+    version: 1
 testing.testcasesketch.codebase-extract-decide-bulk-decisions-by-a-stated-rule-a-typed-rule-sent-in-a-call-never-stages-36138b64:
   id: 49d2ddd4-0703-469a-8ff5-60493dcd47a7
   path: testing.testcasesketch.codebase-extract-decide-bulk-decisions-by-a-stated-rule-a-typed-rule-sent-in-a-call-never-stages-36138b64
@@ -22934,6 +23236,7 @@ testing.testcasesketch.codebase-extract-decide-bulk-decisions-by-a-stated-rule-a
   type: testcasesketch
   layer_id: testing
   name: "codebase_extract decide: bulk decisions by a stated rule > a typed rule sent in a call never stages what a none rule kept in the file excludes"
+  description: "Changes with #2660: a typed decision narrower than a kept none rule wins its cards; a broader one still leaves them to the none rule."
   attributes:
     status: automated
   source_reference:
@@ -22943,8 +23246,8 @@ testing.testcasesketch.codebase-extract-decide-bulk-decisions-by-a-stated-rule-a
         symbol: "codebase_extract decide: bulk decisions by a stated rule > a typed rule sent in a call never stages what a none rule kept in the file excludes"
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
+    updated_at: 2026-12-28T21:28:18.937Z
+    version: 2
 testing.testcasesketch.codebase-extract-decide-bulk-decisions-by-a-stated-rule-applies-items-stages-by-rule-with-the-8e6338cc:
   id: 946884e8-2039-4af3-b8db-a3a2683b08ce
   path: testing.testcasesketch.codebase-extract-decide-bulk-decisions-by-a-stated-rule-applies-items-stages-by-rule-with-the-8e6338cc
@@ -22998,24 +23301,6 @@ testing.testcasesketch.codebase-extract-decide-bulk-decisions-by-a-stated-rule-p
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
-testing.testcasesketch.codebase-extract-decide-bulk-decisions-by-a-stated-rule-says-a-none-item-took-the-cards-a-typed-828beb83:
-  id: d43ff946-5c5e-4b10-9c28-03ef993357a6
-  path: testing.testcasesketch.codebase-extract-decide-bulk-decisions-by-a-stated-rule-says-a-none-item-took-the-cards-a-typed-828beb83
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: "codebase_extract decide: bulk decisions by a stated rule > says a none item took the cards a typed item covers, whatever the order of the items (#1741)"
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
-        symbol: "codebase_extract decide: bulk decisions by a stated rule > says a none item took the cards a typed item covers, whatever the order of the items (#1741)"
-  metadata:
-    created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
     version: 1
 testing.testcasesketch.codebase-extract-decide-bulk-decisions-by-a-stated-rule-takes-reject-and-decide-from-a-file-in-the-c15d3d2c:
   id: e0763cda-a3b1-4582-ab4e-5992e80961f5
@@ -23412,6 +23697,26 @@ testing.testcasesketch.codebase-extract-hides-a-registration-only-behind-a-serve
   metadata:
     created_at: 2026-12-13T19:34:36.015Z
     updated_at: 2026-12-13T19:34:36.015Z
+    version: 1
+testing.testcasesketch.codebase-extract-indexes-first-1347-waits-for-a-run-already-in-flight-instead-of-starting-another:
+  id: c41c0f0f-5591-4930-9a52-4a24c2ad4f92
+  path: testing.testcasesketch.codebase-extract-indexes-first-1347-waits-for-a-run-already-in-flight-instead-of-starting-another
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract indexes first (#1347) > waits for a run already in flight instead of starting another
+  description: Waits for a run already in flight instead of starting another.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-index-first.test.ts
+        symbol: codebase_extract indexes first (#1347) > waits for a run already in flight instead of starting another
+  metadata:
+    created_at: 2026-12-28T21:24:34.592Z
+    updated_at: 2026-12-28T21:24:34.592Z
     version: 1
 testing.testcasesketch.codebase-extract-infrastructure-1081-adds-a-file-that-declares-an-existing-infrastructure-element-0a46e72d:
   id: 3e28933f-d55e-4264-a315-8e4f14543572
@@ -24097,6 +24402,106 @@ testing.testcasesketch.codebase-extract-never-overwrites-a-description-someone-w
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-applies-the-calls-rejects-while-one-39e9de9a:
+  id: 2743dade-85d5-4a89-b8c0-24a8ad54830e
+  path: testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-applies-the-calls-rejects-while-one-39e9de9a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: one set of rules for every decision (#2660) > applies the call's rejects while one decide item is held (#2552)"
+  description: Applies the call's rejects while one decide item is held (#2552).
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: one set of rules for every decision (#2660) > applies the call's rejects while one decide item is held (#2552)"
+  metadata:
+    created_at: 2026-12-28T19:44:21.033Z
+    updated_at: 2026-12-28T19:44:21.033Z
+    version: 1
+testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-leaves-what-an-earlier-call-staged-alone-a08d9ae1:
+  id: 32978e55-2186-49af-a63f-89b4c09f2059
+  path: testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-leaves-what-an-earlier-call-staged-alone-a08d9ae1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: one set of rules for every decision (#2660) > leaves what an earlier call staged alone when a later files item says none (#2534)"
+  description: Leaves what an earlier call staged alone when a later files item says none (#2534).
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: one set of rules for every decision (#2660) > leaves what an earlier call staged alone when a later files item says none (#2534)"
+  metadata:
+    created_at: 2026-12-28T19:44:21.032Z
+    updated_at: 2026-12-28T19:44:21.032Z
+    version: 1
+testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-refuses-an-item-that-lacks-a-required-b1de3699:
+  id: df6a05b4-7432-4249-bc11-ced9ced86f7b
+  path: testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-refuses-an-item-that-lacks-a-required-b1de3699
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: one set of rules for every decision (#2660) > refuses an item that lacks a required attribute in the call as in its preview, and applies the others (#2560)"
+  description: Refuses an item that lacks a required attribute in the call as in its preview, and applies the others (#2560).
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: one set of rules for every decision (#2660) > refuses an item that lacks a required attribute in the call as in its preview, and applies the others (#2560)"
+  metadata:
+    created_at: 2026-12-28T19:44:21.032Z
+    updated_at: 2026-12-28T19:44:21.032Z
+    version: 1
+testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-says-a-call-argument-sent-inside-an-item-70c1c7b5:
+  id: 4fba1e85-48f8-4de3-9bc3-018d59fcd7c8
+  path: testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-says-a-call-argument-sent-inside-an-item-70c1c7b5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: one set of rules for every decision (#2660) > says a call argument sent inside an item belongs beside the list (#2552)"
+  description: Says a call argument sent inside an item belongs beside the list (#2552).
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: one set of rules for every decision (#2660) > says a call argument sent inside an item belongs beside the list (#2552)"
+  metadata:
+    created_at: 2026-12-28T19:44:21.033Z
+    updated_at: 2026-12-28T19:44:21.033Z
+    version: 1
+testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-says-a-recorded-decision-is-recorded-what-7bfcef02:
+  id: c7bea89f-c7aa-4cc4-8df8-6cbf1d81f80a
+  path: testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-says-a-recorded-decision-is-recorded-what-7bfcef02
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: one set of rules for every decision (#2660) > says a recorded decision is recorded, what it covers and how to undo it (#2305)"
+  description: Says a recorded decision is recorded, what it covers and how to undo it (#2305).
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: one set of rules for every decision (#2660) > says a recorded decision is recorded, what it covers and how to undo it (#2305)"
+  metadata:
+    created_at: 2026-12-28T19:44:21.032Z
+    updated_at: 2026-12-28T19:44:21.032Z
+    version: 1
 testing.testcasesketch.codebase-extract-output-and-decide-cli-0-9-0-a-files-reject-leaves-out-cards-an-element-names-now-093c542f:
   id: 74334b67-054e-406e-a64f-f51bdf400f8e
   path: testing.testcasesketch.codebase-extract-output-and-decide-cli-0-9-0-a-files-reject-leaves-out-cards-an-element-names-now-093c542f
@@ -24402,6 +24807,46 @@ testing.testcasesketch.codebase-extract-reject-keep-and-the-files-path-pr-1453-r
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-records-nothing-for-code-an-element-of-the-model-ac3c427c:
+  id: b2a61d14-19a9-44ea-8c0e-cd852d5dcf19
+  path: testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-records-nothing-for-code-an-element-of-the-model-ac3c427c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: rejecting code no run showed (#2378) > records nothing for code an element of the model or of the plan names"
+  description: Records nothing for code an element of the model or of the plan names.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: rejecting code no run showed (#2378) > records nothing for code an element of the model or of the plan names"
+  metadata:
+    created_at: 2026-12-28T19:44:21.033Z
+    updated_at: 2026-12-28T19:44:21.033Z
+    version: 1
+testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-warns-when-the-file-does-not-have-the-symbol-a63c0ab4:
+  id: c2f0666d-758c-45d2-9b17-d9c798e6d884
+  path: testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-warns-when-the-file-does-not-have-the-symbol-a63c0ab4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: rejecting code no run showed (#2378) > warns when the file does not have the symbol, keeps no rule for it, and refuses a file that is not there"
+  description: Warns when the file does not have the symbol, keeps no rule for it, and refuses a file that is not there.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: rejecting code no run showed (#2378) > warns when the file does not have the symbol, keeps no rule for it, and refuses a file that is not there"
+  metadata:
+    created_at: 2026-12-28T19:44:21.033Z
+    updated_at: 2026-12-28T19:44:21.033Z
     version: 1
 testing.testcasesketch.codebase-extract-rejecting-relationships-and-files-1095-1097-1213-a-reject-item-that-names-nothing-5759aff1:
   id: dcee9427-1558-43b0-b15c-8afa7596f118
@@ -27067,6 +27512,386 @@ testing.testcasesketch.codebase-extract-the-purpose-of-a-since-run-by-rule-1370-
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-compares-groups-on-the-cards-as-read-whatever-a-e61278a9:
+  id: 4658e5e7-bb60-4cfc-b524-d0492e5c1a9d
+  path: testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-compares-groups-on-the-cards-as-read-whatever-a-e61278a9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: the rules hold at the edges (#2660) > compares groups on the cards as read, whatever a card item decides"
+  description: Compares groups on the cards as read, whatever a card item decides.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: the rules hold at the edges (#2660) > compares groups on the cards as read, whatever a card item decides"
+  metadata:
+    created_at: 2026-12-28T19:44:21.033Z
+    updated_at: 2026-12-28T19:44:21.033Z
+    version: 1
+testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-keeps-every-rule-when-one-call-swaps-two-kept-6d6ca30c:
+  id: 48571194-b412-47fd-b33a-720c90cdc532
+  path: testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-keeps-every-rule-when-one-call-swaps-two-kept-6d6ca30c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: the rules hold at the edges (#2660) > keeps every rule when one call swaps two kept rules"
+  description: Two kept items that each take the other's rule leave both rules in the file, with their new conditions.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: the rules hold at the edges (#2660) > keeps every rule when one call swaps two kept rules"
+  metadata:
+    created_at: 2026-12-28T20:21:02.138Z
+    updated_at: 2026-12-28T20:21:02.138Z
+    version: 1
+testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-keeps-no-rule-that-lacks-an-attribute-when-it-79250cf8:
+  id: 34a1baa5-7ee0-4202-91d2-151fe234476f
+  path: testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-keeps-no-rule-that-lacks-an-attribute-when-it-79250cf8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: the rules hold at the edges (#2660) > keeps no rule that lacks an attribute when it also matches code outside the range"
+  description: Keeps no rule that lacks an attribute when it also matches code outside the range.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: the rules hold at the edges (#2660) > keeps no rule that lacks an attribute when it also matches code outside the range"
+  metadata:
+    created_at: 2026-12-28T19:44:21.033Z
+    updated_at: 2026-12-28T19:44:21.033Z
+    version: 1
+testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-leaves-a-card-open-when-the-item-that-names-it-is-b68e80b3:
+  id: bd34d929-30d0-4ae5-ae31-e85e4e4a6932
+  path: testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-leaves-a-card-open-when-the-item-that-names-it-is-b68e80b3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: the rules hold at the edges (#2660) > leaves a card open when the item that names it is refused, whatever a group says"
+  description: Leaves a card open when the item that names it is refused, whatever a group says.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: the rules hold at the edges (#2660) > leaves a card open when the item that names it is refused, whatever a group says"
+  metadata:
+    created_at: 2026-12-28T19:44:21.033Z
+    updated_at: 2026-12-28T19:44:21.033Z
+    version: 1
+testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-leaves-every-card-a-refused-item-names-open-22a91cc2:
+  id: 57db3d33-ff86-4cb8-8da5-ec1d9291207d
+  path: testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-leaves-every-card-a-refused-item-names-open-22a91cc2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: the rules hold at the edges (#2660) > leaves every card a refused item names open, whatever refused it, a files reject included"
+  description: Leaves every card a refused item names open, whatever refused it, a files reject included.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: the rules hold at the edges (#2660) > leaves every card a refused item names open, whatever refused it, a files reject included"
+  metadata:
+    created_at: 2026-12-28T20:09:17.043Z
+    updated_at: 2026-12-28T20:09:17.043Z
+    version: 1
+testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-lets-a-kept-item-replace-the-kept-rule-of-its-c0c97bb5:
+  id: ed935edc-c5a0-4720-bf87-b00cb4c85070
+  path: testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-lets-a-kept-item-replace-the-kept-rule-of-its-c0c97bb5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: the rules hold at the edges (#2660) > lets a kept item replace the kept rule of its name in the same run"
+  description: Lets a kept item replace the kept rule of its name in the same run.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: the rules hold at the edges (#2660) > lets a kept item replace the kept rule of its name in the same run"
+  metadata:
+    created_at: 2026-12-28T19:44:21.033Z
+    updated_at: 2026-12-28T19:44:21.033Z
+    version: 1
+testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-lists-a-card-decided-as-none-in-what-was-recorded:
+  id: 7d9998bc-b683-43dc-83db-f4e60ea0027a
+  path: testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-lists-a-card-decided-as-none-in-what-was-recorded
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: the rules hold at the edges (#2660) > lists a card decided as none in what was recorded"
+  description: Lists a card decided as none in what was recorded.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: the rules hold at the edges (#2660) > lists a card decided as none in what was recorded"
+  metadata:
+    created_at: 2026-12-28T19:44:21.033Z
+    updated_at: 2026-12-28T19:44:21.033Z
+    version: 1
+testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-refuses-a-second-item-for-a-card-a-card-items-own-4a8a23e7:
+  id: 11f81734-48df-4802-9bf1-6b3b759f3fe0
+  path: testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-refuses-a-second-item-for-a-card-a-card-items-own-4a8a23e7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: the rules hold at the edges (#2660) > refuses a second item for a card, a card item's own rule name, and lets a sent name go before a derived one"
+  description: Refuses a second item for a card, a card item's own rule name, and lets a sent name go before a derived one.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: the rules hold at the edges (#2660) > refuses a second item for a card, a card item's own rule name, and lets a sent name go before a derived one"
+  metadata:
+    created_at: 2026-12-28T20:09:17.043Z
+    updated_at: 2026-12-28T20:09:17.043Z
+    version: 1
+testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-refuses-a-second-item-with-a-name-the-call-used-2fe997f4:
+  id: b3ee4ecf-f9c0-4c63-9e2f-4ad43ab36891
+  path: testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-refuses-a-second-item-with-a-name-the-call-used-2fe997f4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: the rules hold at the edges (#2660) > refuses a second item with a name the call used, and a kept rule's name without keep"
+  description: Refuses a second item with a name the call used, and a kept rule's name without keep.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: the rules hold at the edges (#2660) > refuses a second item with a name the call used, and a kept rule's name without keep"
+  metadata:
+    created_at: 2026-12-28T19:44:21.033Z
+    updated_at: 2026-12-28T19:44:21.033Z
+    version: 1
+testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-refuses-an-element-for-a-card-another-element-3ea41d77:
+  id: 1983bf3c-17ac-4254-955e-3676bc38c514
+  path: testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-refuses-an-element-for-a-card-another-element-3ea41d77
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: the rules hold at the edges (#2660) > refuses an element for a card another element names, and names that one"
+  description: Refuses an element for a card another element names, and names that one.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: the rules hold at the edges (#2660) > refuses an element for a card another element names, and names that one"
+  metadata:
+    created_at: 2026-12-28T19:44:21.033Z
+    updated_at: 2026-12-28T19:44:21.033Z
+    version: 1
+testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-replaces-a-kept-rule-when-another-already-says-2d6675d7:
+  id: 7f88b949-0f97-4600-a8fa-6356b9861a1d
+  path: testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-replaces-a-kept-rule-when-another-already-says-2d6675d7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: the rules hold at the edges (#2660) > replaces a kept rule when another already says the same: the old one goes, and the answer names the one that holds it"
+  description: "Replaces a kept rule when another already says the same: the old one goes, and the answer names the one that holds it."
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: the rules hold at the edges (#2660) > replaces a kept rule when another already says the same: the old one goes, and the answer names the one that holds it"
+  metadata:
+    created_at: 2026-12-28T20:09:17.043Z
+    updated_at: 2026-12-28T20:09:17.043Z
+    version: 1
+testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-a-cleared-rejection-was-applied-when-every-2ac2ed67:
+  id: 585bd716-9594-4b87-a5d1-7b408e16b216
+  path: testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-a-cleared-rejection-was-applied-when-every-2ac2ed67
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: the rules hold at the edges (#2660) > says a cleared rejection was applied when every decide item is held"
+  description: Says a cleared rejection was applied when every decide item is held.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: the rules hold at the edges (#2660) > says a cleared rejection was applied when every decide item is held"
+  metadata:
+    created_at: 2026-12-28T19:44:21.033Z
+    updated_at: 2026-12-28T19:44:21.033Z
+    version: 1
+testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-a-kept-rule-stood-aside-when-the-item-that-03be20d7:
+  id: 71673141-d52e-47cf-9763-25f26dbcfa9d
+  path: testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-a-kept-rule-stood-aside-when-the-item-that-03be20d7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: the rules hold at the edges (#2660) > says a kept rule stood aside when the item that would replace it is held or refused"
+  description: Says a kept rule stood aside when the item that would replace it is held or refused.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: the rules hold at the edges (#2660) > says a kept rule stood aside when the item that would replace it is held or refused"
+  metadata:
+    created_at: 2026-12-28T20:09:17.043Z
+    updated_at: 2026-12-28T20:09:17.043Z
+    version: 1
+testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-the-rules-file-changed-when-a-kept-reject-b40aaef8:
+  id: 9df9ed57-a0ed-469c-9878-3b745b142814
+  path: testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-the-rules-file-changed-when-a-kept-reject-b40aaef8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: the rules hold at the edges (#2660) > says the rules file changed when a kept reject item of the call wrote it"
+  description: Says the rules file changed when a kept reject item of the call wrote it.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: the rules hold at the edges (#2660) > says the rules file changed when a kept reject item of the call wrote it"
+  metadata:
+    created_at: 2026-12-28T21:24:34.592Z
+    updated_at: 2026-12-28T21:24:34.592Z
+    version: 1
+testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-which-kept-rules-leave-a-card-open:
+  id: 356e8860-6187-4863-bf18-a3f72e525e3a
+  path: testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-which-kept-rules-leave-a-card-open
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: the rules hold at the edges (#2660) > says which kept rules leave a card open"
+  description: Says which kept rules leave a card open.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: the rules hold at the edges (#2660) > says which kept rules leave a card open"
+  metadata:
+    created_at: 2026-12-28T19:44:21.033Z
+    updated_at: 2026-12-28T19:44:21.033Z
+    version: 1
+testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-stages-a-route-as-the-element-its-item-names-not-7c0f0af1:
+  id: 20433fb0-cc0a-4384-b2b1-06f173aef019
+  path: testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-stages-a-route-as-the-element-its-item-names-not-7c0f0af1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: the rules hold at the edges (#2660) > stages a route as the element its item names, not as the one that names its handler"
+  description: A route card whose handler the model names is staged as the planned operation its item names.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: the rules hold at the edges (#2660) > stages a route as the element its item names, not as the one that names its handler"
+  metadata:
+    created_at: 2026-12-28T20:21:02.138Z
+    updated_at: 2026-12-28T20:21:02.138Z
+    version: 1
+testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-stages-no-update-for-a-held-item:
+  id: 0bf49ace-9765-4ada-ad31-c76fa287a598
+  path: testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-stages-no-update-for-a-held-item
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: the rules hold at the edges (#2660) > stages no update for a held item"
+  description: Stages no update for a held item.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: the rules hold at the edges (#2660) > stages no update for a held item"
+  metadata:
+    created_at: 2026-12-28T19:44:21.033Z
+    updated_at: 2026-12-28T19:44:21.033Z
+    version: 1
+testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-stages-the-element-a-card-item-names-not-one-of-a-613e0616:
+  id: 9422ce52-3fec-467a-a9fd-5f276dac57ae
+  path: testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-stages-the-element-a-card-item-names-not-one-of-a-613e0616
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: the rules hold at the edges (#2660) > stages the element a card item names, not one of a like name"
+  description: Stages the element a card item names, not one of a like name.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: the rules hold at the edges (#2660) > stages the element a card item names, not one of a like name"
+  metadata:
+    created_at: 2026-12-28T20:09:17.044Z
+    updated_at: 2026-12-28T20:09:17.044Z
+    version: 1
+testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-writes-a-kept-item-that-matched-nothing-while-ade9477c:
+  id: fb48507f-e587-417a-b91c-00b54f250cad
+  path: testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-writes-a-kept-item-that-matched-nothing-while-ade9477c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: the rules hold at the edges (#2660) > writes a kept item that matched nothing while another is held"
+  description: Writes a kept item that matched nothing while another is held.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: the rules hold at the edges (#2660) > writes a kept item that matched nothing while another is held"
+  metadata:
+    created_at: 2026-12-28T20:09:17.043Z
+    updated_at: 2026-12-28T20:09:17.043Z
+    version: 1
 testing.testcasesketch.codebase-extract-tier-0-suggests-the-agent-decides-1492-a-bootstrap-stages-nothing-the-agent-did-0c3e7243:
   id: 046b53e7-f2e4-43f7-9513-95f51a15ef1c
   path: testing.testcasesketch.codebase-extract-tier-0-suggests-the-agent-decides-1492-a-bootstrap-stages-nothing-the-agent-did-0c3e7243
@@ -27408,6 +28233,26 @@ testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2189-reject-
   metadata:
     created_at: 2026-12-23T15:53:50.584Z
     updated_at: 2026-12-23T15:53:50.584Z
+    version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2281-a-reject-with-no-run-in-this-worktree-records-a-4421f2bf:
+  id: e436ac97-9bdf-4664-a9ad-1a949e36b9e6
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2281-a-reject-with-no-run-in-this-worktree-records-a-4421f2bf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2281: a reject with no run in this worktree records a card named file#symbol and says what to run for any other name"
+  description: With no run in the worktree, a reject of file#symbol whose file is there is recorded, and any other name is refused with the call to run first.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2281: a reject with no run in this worktree records a card named file#symbol and says what to run for any other name"
+  metadata:
+    created_at: 2026-12-28T20:09:17.043Z
+    updated_at: 2026-12-28T20:09:17.043Z
     version: 1
 testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-bug-10-a-page-call-without-since-pages-the-runs-cards-8448ae82:
   id: b6a7ecfd-76e3-47fd-822b-171f5bf30df3
@@ -40473,6 +41318,26 @@ testing.testcasesketch.drs-yaml-layout-1246-round-trips-the-data:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.each-decision-says-matched-decided-and-skipped-with-the-reason:
+  id: 0b87d341-59cf-4542-a56e-871abeb76fcc
+  path: testing.testcasesketch.each-decision-says-matched-decided-and-skipped-with-the-reason
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Each decision says matched decided and skipped with the reason
+  description: "A none group over a file's functions, a narrower typed group and a card: each result says what it matched and decided, and skipped names the cards the others took and why."
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: one set of rules for every decision (#2660) > lets a card beat a group and the narrower group win, and says what each item matched, decided and skipped (#2305, #2560, #2629)"
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T14:52:58.078Z
+    version: 1
 testing.testcasesketch.edge-and-facts-indexes-2425-a-jsx-call-between-tsx-files-counts-as-use-so-a-shared-component-846b35de:
   id: 90b52396-7d21-48df-af3f-5968a8cadcb6
   path: testing.testcasesketch.edge-and-facts-indexes-2425-a-jsx-call-between-tsx-files-counts-as-use-so-a-shared-component-846b35de
@@ -49425,6 +50290,168 @@ testing.testcasesketch.ids-that-differ-only-by-hyphens-names-share-an-id-the-sam
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-answers-a-read-says-which-checkout-it-read-and-8e19cca3:
+  id: 982c773c-1f8e-4d31-8b3c-aa45b0cb8a74
+  path: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-answers-a-read-says-which-checkout-it-read-and-8e19cca3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: in a repository with more than one worktree (#2701) > answers a read, says which checkout it read, and starts no automatic index
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: in a repository with more than one worktree (#2701) > answers a read, says which checkout it read, and starts no automatic index
+  metadata:
+    created_at: 2026-12-28T20:15:17.524Z
+    updated_at: 2026-12-28T20:15:17.524Z
+    version: 1
+testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-counts-a-bare-repositorys-worktrees-not-the-1b653b74:
+  id: ed4e9b40-40c4-47a9-9c87-7a659b18ead9
+  path: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-counts-a-bare-repositorys-worktrees-not-the-1b653b74
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "in a repository with more than one worktree (#2701) > counts a bare repository's worktrees, not the repository: one is one checkout, two are two"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: "in a repository with more than one worktree (#2701) > counts a bare repository's worktrees, not the repository: one is one checkout, two are two"
+  metadata:
+    created_at: 2026-12-28T20:15:17.524Z
+    updated_at: 2026-12-28T20:15:17.524Z
+    version: 1
+testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-is-one-checkout-when-every-linked-worktrees-folder-02a2303b:
+  id: 225f81b9-3fe4-4d40-9416-2fa2ba0b9a80
+  path: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-is-one-checkout-when-every-linked-worktrees-folder-02a2303b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: in a repository with more than one worktree (#2701) > is one checkout when every linked worktree's folder is gone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: in a repository with more than one worktree (#2701) > is one checkout when every linked worktree's folder is gone
+  metadata:
+    created_at: 2026-12-28T20:15:17.524Z
+    updated_at: 2026-12-28T20:15:17.524Z
+    version: 1
+testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-lists-a-worktree-with-no-model-or-a-detached-one-83f40661:
+  id: b0a58e1b-f98e-48b8-bee9-62b274f477e4
+  path: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-lists-a-worktree-with-no-model-or-a-detached-one-83f40661
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: in a repository with more than one worktree (#2701) > lists a worktree with no model or a detached one, and leaves out one whose folder is gone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: in a repository with more than one worktree (#2701) > lists a worktree with no model or a detached one, and leaves out one whose folder is gone
+  metadata:
+    created_at: 2026-12-28T20:15:17.524Z
+    updated_at: 2026-12-28T20:15:17.524Z
+    version: 1
+testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-names-a-bounded-number-of-worktrees-and-counts-the-89f2834a:
+  id: ad6ee1e2-5b81-444e-bb52-f0c4b711160b
+  path: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-names-a-bounded-number-of-worktrees-and-counts-the-89f2834a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: in a repository with more than one worktree (#2701) > names a bounded number of worktrees and counts the rest
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: in a repository with more than one worktree (#2701) > names a bounded number of worktrees and counts the rest
+  metadata:
+    created_at: 2026-12-28T20:15:17.524Z
+    updated_at: 2026-12-28T20:15:17.524Z
+    version: 1
+testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-never-offers-as-root-path-the-git-folder-that-git-6aa9d602:
+  id: f64a64c5-0098-4f9d-887b-c7e1ab8a484f
+  path: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-never-offers-as-root-path-the-git-folder-that-git-6aa9d602
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: in a repository with more than one worktree (#2701) > never offers as rootPath the git folder that git names the main worktree by
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: in a repository with more than one worktree (#2701) > never offers as rootPath the git folder that git names the main worktree by
+  metadata:
+    created_at: 2026-12-28T20:30:49.808Z
+    updated_at: 2026-12-28T20:30:49.808Z
+    version: 1
+testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-never-refuses-a-pinned-session:
+  id: 62e59071-0ca1-489c-9ad1-743aa9e75dd9
+  path: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-never-refuses-a-pinned-session
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: in a repository with more than one worktree (#2701) > never refuses a pinned session
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: in a repository with more than one worktree (#2701) > never refuses a pinned session
+  metadata:
+    created_at: 2026-12-28T20:15:17.524Z
+    updated_at: 2026-12-28T20:15:17.524Z
+    version: 1
+testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-a-write-with-no-root-path-though-the-1f34f602:
+  id: 8ef0d31e-95f7-4b25-ae10-340e52d93634
+  path: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-a-write-with-no-root-path-though-the-1f34f602
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: in a repository with more than one worktree (#2701) > refuses a write with no rootPath though the folders agree, lists the worktrees, and runs it where rootPath says
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: in a repository with more than one worktree (#2701) > refuses a write with no rootPath though the folders agree, lists the worktrees, and runs it where rootPath says
+  metadata:
+    created_at: 2026-12-28T20:15:17.524Z
+    updated_at: 2026-12-28T20:15:17.524Z
+    version: 1
+testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-when-git-cant-list-the-worktrees-saying-70a3e8d6:
+  id: 5b9660d7-79fb-4919-86f0-747130aa1535
+  path: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-when-git-cant-list-the-worktrees-saying-70a3e8d6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: in a repository with more than one worktree (#2701) > refuses when git can't list the worktrees, saying why, and runs with rootPath
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: in a repository with more than one worktree (#2701) > refuses when git can't list the worktrees, saying why, and runs with rootPath
+  metadata:
+    created_at: 2026-12-28T20:15:17.524Z
+    updated_at: 2026-12-28T20:15:17.524Z
     version: 1
 testing.testcasesketch.in-cli-terms-drops-an-argument-hint-that-describes-the-tools-argument-a-command-having-no-such-ce97727e:
   id: 061166dd-1fe1-4d07-beb4-d4a424fb3b54
@@ -64856,23 +65883,24 @@ testing.testcasesketch.project-rules-a-none-item-of-the-call-is-range-scoped-wha
     created_at: 2026-12-14T22:37:13.473Z
     updated_at: 2026-12-14T22:37:13.473Z
     version: 1
-testing.testcasesketch.project-rules-a-typed-item-that-names-files-beats-a-none-rule-kept-in-the-file-and-lists-the-cards-de3471de:
-  id: f1b53d1e-f930-4c2d-9f71-d5761ca55d7e
-  path: testing.testcasesketch.project-rules-a-typed-item-that-names-files-beats-a-none-rule-kept-in-the-file-and-lists-the-cards-de3471de
+testing.testcasesketch.project-rules-a-typed-item-narrower-than-a-none-rule-kept-in-the-file-beats-it-and-lists-the-cards-76064311:
+  id: 8688b90d-8a47-4fe5-a62e-0f8f9a851e00
+  path: testing.testcasesketch.project-rules-a-typed-item-narrower-than-a-none-rule-kept-in-the-file-beats-it-and-lists-the-cards-76064311
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: project rules > a typed item that names files beats a none rule kept in the file, and lists the cards; a broad where does not (#1896)
+  name: "project rules > a typed item narrower than a none rule kept in the file beats it, and lists the cards; one no narrower beats it only over the same cards (#1896, #2660)"
+  description: The typed item wins because it is narrower, not because it names files; a partial overlap leaves the shared cards open (#2660).
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/analyzers/triage-rules.test.ts
-        symbol: project rules > a typed item that names files beats a none rule kept in the file, and lists the cards; a broad where does not (#1896)
+        symbol: "project rules > a typed item narrower than a none rule kept in the file beats it, and lists the cards; one no narrower beats it only over the same cards (#1896, #2660)"
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
+    updated_at: 2026-12-28T19:43:38.936Z
     version: 1
 testing.testcasesketch.project-rules-accepts-visibility-nested-the-value-the-cards-and-by-kind-report-for-a-function-98f4f296:
   id: 61555a02-ac62-4dbd-836e-26197d5d0def
@@ -64909,24 +65937,6 @@ testing.testcasesketch.project-rules-accepts-visibility-none-for-the-cards-that-
   metadata:
     created_at: 2026-12-14T22:37:13.474Z
     updated_at: 2026-12-14T22:37:13.474Z
-    version: 1
-testing.testcasesketch.project-rules-applies-every-none-rule-before-any-typed-rule-whatever-their-order:
-  id: f8ad6d00-4186-43fc-81de-547f11a6c401
-  path: testing.testcasesketch.project-rules-applies-every-none-rule-before-any-typed-rule-whatever-their-order
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: project rules > applies every none rule before any typed rule, whatever their order
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/analyzers/triage-rules.test.ts
-        symbol: project rules > applies every none rule before any typed rule, whatever their order
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
     version: 1
 testing.testcasesketch.project-rules-as-suggestion-with-attributes-gives-them-to-the-suggested-type-and-a-none-suggestion-10dd06c4:
   id: 27da4bfb-234b-48eb-bb95-12ac1c4b1a07
@@ -64982,6 +65992,25 @@ testing.testcasesketch.project-rules-finds-the-relationship-rule-that-covers-a-r
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.project-rules-gives-a-card-to-the-narrower-of-two-rules-none-or-typed-whatever-their-order:
+  id: 069181c4-26ee-466e-89d4-4402f5fda986
+  path: testing.testcasesketch.project-rules-gives-a-card-to-the-narrower-of-two-rules-none-or-typed-whatever-their-order
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project rules > gives a card to the narrower of two rules, none or typed, whatever their order
+  description: The narrower rule takes a card two rules cover, whichever says none and whatever the order (#2660).
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: project rules > gives a card to the narrower of two rules, none or typed, whatever their order
+  metadata:
+    created_at: 2026-11-24T21:39:56.349Z
+    updated_at: 2026-12-28T19:43:38.305Z
+    version: 1
 testing.testcasesketch.project-rules-in-a-since-run-a-none-item-of-the-call-decides-the-cards-the-range-changed-and-leaves-d26f16f4:
   id: 5ed3a39b-16f1-4452-af8a-8abd775581cf
   path: testing.testcasesketch.project-rules-in-a-since-run-a-none-item-of-the-call-decides-the-cards-the-range-changed-and-leaves-d26f16f4
@@ -65017,6 +66046,26 @@ testing.testcasesketch.project-rules-in-a-since-run-a-typed-rule-leaves-symbols-
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.project-rules-keeps-to-the-same-winner-for-a-card-whose-file-changed-since-the-run-a-kept-none-rule-ba01ce29:
+  id: 23bc7640-2d3d-453e-b890-ec25ff6f8905
+  path: testing.testcasesketch.project-rules-keeps-to-the-same-winner-for-a-card-whose-file-changed-since-the-run-a-kept-none-rule-ba01ce29
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "project rules > keeps to the same winner for a card whose file changed since the run: a kept none rule decides it only where it wins (#2660, #2670)"
+  description: "Keeps to the same winner for a card whose file changed since the run: a kept none rule decides it only where it wins (#2660, #2670)."
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: "project rules > keeps to the same winner for a card whose file changed since the run: a kept none rule decides it only where it wins (#2660, #2670)"
+  metadata:
+    created_at: 2026-12-28T19:44:21.033Z
+    updated_at: 2026-12-28T19:44:21.033Z
     version: 1
 testing.testcasesketch.project-rules-leaves-a-card-someone-decided-one-at-a-time-to-that-decision-whatever-the-rules-say:
   id: 390afdbe-00aa-4265-81fb-6e6ce5948cad
@@ -72756,6 +73805,166 @@ testing.testcasesketch.resolve-chat-mode-turns-staging-off-with-read-only:
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.resolve-decisions-counts-a-held-group-in-working-out-who-wins-and-leaves-the-cards-it-would-win-open:
+  id: 6100879b-765e-4d39-b4d5-5dffc7ef89b8
+  path: testing.testcasesketch.resolve-decisions-counts-a-held-group-in-working-out-who-wins-and-leaves-the-cards-it-would-win-open
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: resolveDecisions > counts a held group in working out who wins, and leaves the cards it would win open
+  description: Counts a held group in working out who wins, and leaves the cards it would win open.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/decision-rules.test.ts
+        symbol: resolveDecisions > counts a held group in working out who wins, and leaves the cards it would win open
+  metadata:
+    created_at: 2026-12-28T19:44:21.032Z
+    updated_at: 2026-12-28T19:44:21.032Z
+    version: 1
+testing.testcasesketch.resolve-decisions-covers-only-the-cards-of-the-range-with-an-item-of-the-call-and-says-which-it-left:
+  id: 0bda0f8c-30c4-41c0-8449-ed1e82a852ed
+  path: testing.testcasesketch.resolve-decisions-covers-only-the-cards-of-the-range-with-an-item-of-the-call-and-says-which-it-left
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: resolveDecisions > covers only the cards of the range with an item of the call, and says which it left
+  description: Covers only the cards of the range with an item of the call, and says which it left.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/decision-rules.test.ts
+        symbol: resolveDecisions > covers only the cards of the range with an item of the call, and says which it left
+  metadata:
+    created_at: 2026-12-28T19:44:21.032Z
+    updated_at: 2026-12-28T19:44:21.032Z
+    version: 1
+testing.testcasesketch.resolve-decisions-has-no-conflict-between-groups-that-say-the-same:
+  id: afdefcb4-c16e-4cec-bb20-f022c3f39acb
+  path: testing.testcasesketch.resolve-decisions-has-no-conflict-between-groups-that-say-the-same
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: resolveDecisions > has no conflict between groups that say the same
+  description: Has no conflict between groups that say the same.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/decision-rules.test.ts
+        symbol: resolveDecisions > has no conflict between groups that say the same
+  metadata:
+    created_at: 2026-12-28T19:44:21.032Z
+    updated_at: 2026-12-28T19:44:21.032Z
+    version: 1
+testing.testcasesketch.resolve-decisions-leaves-a-card-decided-by-name-to-that-decision:
+  id: 1c1d11df-803d-4804-a7a1-c48a5489b1f7
+  path: testing.testcasesketch.resolve-decisions-leaves-a-card-decided-by-name-to-that-decision
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: resolveDecisions > leaves a card decided by name to that decision
+  description: Leaves a card decided by name to that decision.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/decision-rules.test.ts
+        symbol: resolveDecisions > leaves a card decided by name to that decision
+  metadata:
+    created_at: 2026-12-28T19:44:21.032Z
+    updated_at: 2026-12-28T19:44:21.032Z
+    version: 1
+testing.testcasesketch.resolve-decisions-leaves-the-cards-two-groups-share-in-part-open-when-they-disagree-and-names-both:
+  id: acb64929-170f-49fe-8d40-d99de5269541
+  path: testing.testcasesketch.resolve-decisions-leaves-the-cards-two-groups-share-in-part-open-when-they-disagree-and-names-both
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: resolveDecisions > leaves the cards two groups share in part open when they disagree, and names both
+  description: Leaves the cards two groups share in part open when they disagree, and names both.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/decision-rules.test.ts
+        symbol: resolveDecisions > leaves the cards two groups share in part open when they disagree, and names both
+  metadata:
+    created_at: 2026-12-28T19:44:21.032Z
+    updated_at: 2026-12-28T19:44:21.032Z
+    version: 1
+testing.testcasesketch.resolve-decisions-needs-a-group-narrower-than-every-one-that-disagrees:
+  id: 7e96cab7-e7c2-4fba-9fce-2cf61db9afd6
+  path: testing.testcasesketch.resolve-decisions-needs-a-group-narrower-than-every-one-that-disagrees
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: resolveDecisions > needs a group narrower than every one that disagrees
+  description: Needs a group narrower than every one that disagrees.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/decision-rules.test.ts
+        symbol: resolveDecisions > needs a group narrower than every one that disagrees
+  metadata:
+    created_at: 2026-12-28T19:44:21.032Z
+    updated_at: 2026-12-28T19:44:21.032Z
+    version: 1
+testing.testcasesketch.resolve-decisions-takes-a-labels-default-type-only-for-a-rule-that-asks-for-it:
+  id: a7d55a29-6b0e-4065-bd51-9eacf35eaba9
+  path: testing.testcasesketch.resolve-decisions-takes-a-labels-default-type-only-for-a-rule-that-asks-for-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: resolveDecisions > takes a label's default type only for a rule that asks for it
+  description: Takes a label's default type only for a rule that asks for it.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/decision-rules.test.ts
+        symbol: resolveDecisions > takes a label's default type only for a rule that asks for it
+  metadata:
+    created_at: 2026-12-28T19:44:21.032Z
+    updated_at: 2026-12-28T19:44:21.032Z
+    version: 1
+testing.testcasesketch.resolve-decisions-takes-the-calls-item-over-a-kept-rule-that-covers-the-same-cards-and-leaves-two-a480e564:
+  id: d7eda671-55bd-41c0-ac2c-593486fcff04
+  path: testing.testcasesketch.resolve-decisions-takes-the-calls-item-over-a-kept-rule-that-covers-the-same-cards-and-leaves-two-a480e564
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: resolveDecisions > takes the call's item over a kept rule that covers the same cards, and leaves two items of one call open
+  description: Takes the call's item over a kept rule that covers the same cards, and leaves two items of one call open.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/decision-rules.test.ts
+        symbol: resolveDecisions > takes the call's item over a kept rule that covers the same cards, and leaves two items of one call open
+  metadata:
+    created_at: 2026-12-28T19:44:21.032Z
+    updated_at: 2026-12-28T19:44:21.032Z
     version: 1
 testing.testcasesketch.resolve-dr-command-falls-back-to-dr-on-path:
   id: 6c16f121-a189-4999-983b-1a6c3c52355f
