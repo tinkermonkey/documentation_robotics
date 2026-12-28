@@ -199,6 +199,26 @@ async function stageExtraction(name = "add-graph-degree-utils-as-built", staged:
 }
 
 describe("changeset_verify against an extracted as-built changeset (D1)", () => {
+  it("names the recorded rejection that kept a planned symbol out of the as-built side (#2684)", async () => {
+    await stagePlan();
+    // An as-built record without the function: the rejection kept its card off.
+    const created = await ok(await changesetCreateHandler({ name: "add-graph-degree-utils-as-built", description: "As-built extraction. Staged by codebase_extract.", rootPath }));
+    await writeExtractionRecord(created.id, { staged: [STAGED[2]] });
+    await add({ layer: "application", type: "dataobject", name: "node-degree", sourceFile: GRAPH_DEGREE, sourceSymbol: "NodeDegree", sourceProvenance: "extracted" });
+    await ok(await changesetDeactivateHandler({ rootPath }));
+    await mkdir(join(rootPath, "src", "utils"), { recursive: true });
+    await writeFile(join(rootPath, GRAPH_DEGREE), "export function computeNodeDegrees() {}\n");
+    await writeFile(
+      join(rootPath, ".dr", "analyzers", "extract", "decisions.json"),
+      JSON.stringify({ version: 1, notElements: { d: { file: GRAPH_DEGREE, symbol: "computeNodeDegrees", reason: "a helper", how: "rejected", changeset: "extract-1" } }, notRelationships: {} })
+    );
+
+    const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "add-graph-degree-utils", against: { changeset: "add-graph-degree-utils-as-built" }, rootPath }));
+    const item = report.elements.unverifiable.find((u: any) => u.planned === FUNCTION);
+    expect(item.reason).toContain("a recorded rejection stopped its card");
+    expect(item.reason).toContain("changeset 'extract-1'");
+  });
+
   it("reports what extraction can't see as unverifiable, and matches on the rest", async () => {
     await stagePlan();
     await stageExtraction();

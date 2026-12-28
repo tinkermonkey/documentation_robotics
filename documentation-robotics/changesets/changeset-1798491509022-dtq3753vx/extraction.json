@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798491509022-dtq3753vx",
+  "changesetName": "extract-cf595f6..1df49e7",
+  "gitHead": "2b2c5f847e51a382b91c858e310272e6f0ba20c3",
+  "since": "origin/main",
+  "base": "59e6c9612b09966948d0352a275b386ed43b72a9",
+  "layers": null,
+  "writtenAt": "2026-12-28T21:08:53.831Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.release-yml-the-cli-release-checks-the-checksum-before-it-publishes",
+      "file": "cli/tests/unit/scripts/release-workflow.test.ts",
+      "symbol": "release.yml: the CLI release > checks the checksum before it publishes",
+      "name": "release.yml: the CLI release > checks the checksum before it publishes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.release-yml-the-cli-release-passes-the-file-the-gate-recorded-and-unpacks-it-for-the-git-hub-release",
+      "file": "cli/tests/unit/scripts/release-workflow.test.ts",
+      "symbol": "release.yml: the CLI release > passes the file the gate recorded, and unpacks it for the GitHub release",
+      "name": "release.yml: the CLI release > passes the file the gate recorded, and unpacks it for the GitHub release",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.release-yml-the-cli-release-publishes-the-file-the-gate-uploaded-and-builds-nothing",
+      "file": "cli/tests/unit/scripts/release-workflow.test.ts",
+      "symbol": "release.yml: the CLI release > publishes the file the gate uploaded, and builds nothing",
+      "name": "release.yml: the CLI release > publishes the file the gate uploaded, and builds nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.release-yml-the-cli-release-stops-on-a-file-that-is-not-the-one-the-gate-recorded-or-with-nothing-56ce628d",
+      "file": "cli/tests/unit/scripts/release-workflow.test.ts",
+      "symbol": "release.yml: the CLI release > stops on a file that is not the one the gate recorded, or with nothing recorded",
+      "name": "release.yml: the CLI release > stops on a file that is not the one the gate recorded, or with nothing recorded",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.release-yml-the-cli-release-stops-the-gate-on-a-tag-that-doesnt-name-the-packages-version",
+      "file": "cli/tests/unit/scripts/release-workflow.test.ts",
+      "symbol": "release.yml: the CLI release > stops the gate on a tag that doesn't name the package's version",
+      "name": "release.yml: the CLI release > stops the gate on a tag that doesn't name the package's version",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.release-yml-the-cli-release-uploads-only-after-the-package-it-packed-was-installed-and-tested",
+      "file": "cli/tests/unit/scripts/release-workflow.test.ts",
+      "symbol": "release.yml: the CLI release > uploads only after the package it packed was installed and tested",
+      "name": "release.yml: the CLI release > uploads only after the package it packed was installed and tested",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

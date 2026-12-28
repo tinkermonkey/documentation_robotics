@@ -27,6 +27,11 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
   `integrations/claude_code/docs/MCP_SERVER.md`). The
   tool names below are the server's own; Copilot may show them with a server prefix. If the tools
   are missing, tell the user to register the server and stop. Don't fall back to prose.
+- Working in a git worktree, or as a subagent in one of your own: pass its absolute path as `rootPath` on
+  every `dr` call. The server can't see where a subagent works, only the folders its session gave it. When
+  those are in different checkouts, a call that writes, stages or indexes without `rootPath` is refused and
+  a read says in `note` or `warning` which checkout it read; when they agree on a checkout that isn't yours, nothing
+  warns you.
 - Staging writes files under `documentation-robotics/changesets/`.
 - If the project has no model yet, propose a name and confirm it with the human before
   `project_init`. Then ask whether to bootstrap the model from the code now or let it grow with
@@ -43,7 +48,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
 - Decide in bulk where you judge it right. When there are more cards than a page they come grouped
   (`undecided.groups`, `byKind`). Accept the suggestions you agree with as your own decision:
   `decide: [{where: {suggestedBy, suggestedAs or confidence, files...}, as: "suggestion", reason}]`
-  (`preview: true` returns each item's count and a sample first, and an item that covers cards you were not shown is held until you send it with `confirm: true`; an acceptance can't be kept). Decide other
+  (`preview: true` returns each item's count and a sample first, and an item that covers cards you were not shown is held, alone, until you send it with `confirm: true`; an acceptance can't be kept). Decide other
   groups the same way with `as: "<layer.type>"` or `as: "none"`. `keep: true` records an item in
   `documentation-robotics/extraction-rules.yaml`, commit that file: a kept rule is your recorded
   interpretation, re-applied on later runs and listed in `interpret` so you re-check it. `ruleWarnings`, at
@@ -52,7 +57,11 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
   the card's `symbol` (`Class.method`), and `where.file` a path exactly, with no folder or glob
   (`app/users/[id]/page.tsx` names only itself; `where.files` takes a path, folder or glob). A typed
   item takes `attributes` for what its type requires
-  and the code can't give. Add `view` to the call to get the cards it leaves. A page of cards states a
+  and the code can't give. When several items cover a card, the one that names it (`card`) wins, then
+  the one whose cards are all among the other's; where two disagree and only partly overlap, or cover the
+  same cards, the shared ones stay open (over a kept rule with the same cards, your item wins). Each result's `skipped`
+  says which cards an item matched and did not decide, and why. For a card the plan has an element for,
+  send `{card, element: "<planned id>", description}` instead of `as`, so the planned element is staged. Add `view` to the call to get the cards it leaves. A page of cards states a
   candidate list several cards share once, in `undecided.candidateLists`, and each such card names
   it in `candidateList` instead of listing `candidates`.
   Read what is left with `view`.
@@ -121,6 +130,13 @@ A changeset is for a change to the model; a change to behavior only, which leave
    requirement or feature it serves (`model_search` in motivation, business, product). If there is
    none, stage one, or ask the human what the change is for.
 
+   If the index can't be made (`codebase_index` answers "No code analyzer is installed"), plan anyway,
+   and say plainly, in the changeset's intent and to the human, that **the plan was made without a code
+   index**: nothing in it was checked against the code, and Verify can't run until there is one. The
+   analyzer is `codebase-memory-mcp` 0.13.0 or later, installed with `npm install -g codebase-memory-mcp`
+   by the user (a global install is theirs to run); once it is on the dr MCP server's PATH (restart the
+   client), `codebase_index` works.
+
 2. **Orient.** `model_search` / `model_show` / `model_trace` for the elements the change touches.
    Inside a changeset these read the plan as it stands (each result carries a change status).
    `model_search` with `excludeLayers: ["testing"]` leaves test sketches out, and with
@@ -149,9 +165,11 @@ A changeset is for a change to the model; a change to behavior only, which leave
    with `after` (or `before`): it rewires the `flows-to` links and renumbers `sequence` for you. For
    a planned element with no code yet, send no source fields. Pass `sourceFile` and `sourceSymbol`
    (with `sourceProvenance: "manual"`) only when you know where the code goes. On `model_update`,
-   `sourceFile` replaces the element's locations; `addSourceLocation` adds one beside them and
-   `removeSourceLocation` removes one.
-   Change one attribute with `model_update` `attributePatch`, not by repeating every attribute. Fix a
+   `sourceFile` replaces the element's locations (a file it already has keeps its symbols);
+   `addSourceLocation` adds one beside them and `removeSourceLocation` removes one.
+   Change one attribute with `model_update` `attributePatch`, not by repeating every attribute, and
+   part of a description with `descriptionPatch` (`{oldText, newText}` or `{append}`), not by sending
+   the whole text again. Fix a
    mistake with `changeset_unstage` (one element, one relationship, or `source` or `target` alone for
    every staged connection at that end), not by staging the reverse. To drop several, send them as
    `changes: [...]`: one call, one write, a result per item.
@@ -275,7 +293,7 @@ A changeset is for a change to the model; a change to behavior only, which leave
    unplanned or divergent item by reading the code: fix it in the code or in the plan, or correct the
    as-built record. `unverifiable` items are the parts of the plan the tools can't see (motivation,
    re-exports, TypeScript tests): they are yours to check by reading the code, never counted as missing or
-   drifted, and never accepted away. `notes` are description-only differences and need no plan edit; never
+   drifted, and never accepted away. Each `unverifiable` reason says what the tools couldn't see; check it like this: for an update of fields extraction doesn't write (an api attribute, a description), open the element's source and confirm the code says what the plan now says; for a link into a plan this one `dependsOn`, confirm in the code that the two ends are joined (a call, an import, a handler); for a link to an intent element (motivation, business), confirm the code realizes it; for an add the base model can't hold, confirm the named symbol exists and does what the element says. A planned relationship delete whose element is deleted too is done once the element is. When an `unverifiable` item lists `candidates` (built elements in the same file, or several that could be it), read that file: a module the plan models as one element is backed by the per-symbol elements in it, a test sketch the plan named for the behaviour may be the extracted one under its suite name; confirm which, then update the plan's element (name, sourceFile, sourceSymbol) so the two pair, or stage what is missing. An as-built element you staged by hand for code no card shows is your reading of the code: confirm it, then `changeset_adopt_source_references` with its planned id in `ids`. Say in the report what you checked and how, never just that it is unverifiable. `notes` are description-only differences and need no plan edit; never
    edit the plan to match extracted placeholder text. A report where every planned item is `unverifiable` means the plan has nothing
    the tools can check: check it yourself and say so, rather than call it a pass or a failure. If the report
    warns that the as-built changeset is thin (most missing relationships have an end with no as-built
@@ -292,7 +310,13 @@ A changeset is for a change to the model; a change to behavior only, which leave
    `against` to stage them into the plan. Without them the landed model can't tie those elements to the
    code, and the next `codebase_extract` offers their symbols again. It copies exact matches only: confirm
    a `probable` one in the code, then pass its planned id in `ids`. A match marked `builtByAgent` is not
-   copied: confirm it in the code and set `sourceFile` and `sourceSymbol` with `model_update`. A reference that no longer resolves in the current code, or whose file changed since the as-built was read while the plan's own reference resolves, is not copied either: it is listed in `skipped` with the reason; check where the code is now, then pass its planned id in `ids` or set the reference yourself. Its
+   copied either way until you confirm it in the code and pass its planned id in `ids`. A reference that no longer resolves in the current code, or whose file changed since the as-built was read while the plan's own reference resolves, is not copied either: it is listed in `skipped` with the reason; check where the code is now, then pass its planned id in `ids` or set the reference yourself.
+   Copies and `references` are added beside what an element already references. The result also reads every
+   source location of the plan's elements in the current code: one whose file is gone is removed when another
+   of the element's resolves (`replaced`), and the rest it does not find or can't see (outside the codebase
+   root, in a named repository; never removed) are listed under `stale` with why, each with a
+   `model_update` call that removes it: read where the code is now, set that with `references`, then make the
+   call with the plan active. Its
    `unreferenced` list names planned adds with no source reference and no as-built match, so nothing can
    copy one (a product feature extraction can't see, say), with `candidates`, the build's files that name
    it: for each one the build has code for, confirm the file in the code and pass
@@ -313,6 +337,12 @@ A changeset is for a change to the model; a change to behavior only, which leave
    no `against` (`sourceFile` alone is fine for a file with no symbol). Don't stage an as-built changeset by hand to
    get a comparison.
 
+   _On record._ `changeset_verify` notes what it compared the plan with, and what it found, in the plan's
+   folder (`last-verify.yaml`): commit that with the plan. The landing reads it. A plan with no verify on
+   record, whose last one failed or found nothing it planned, or that had changes staged after it, still
+   lands when the branch changes code, with a warning that names these steps: verify again after you
+   stage more into the plan.
+
    _Report._ Tell the human what you checked against the diff (the files and changes you read, and how),
    what you added or corrected in the as-built record or the plan, and what you couldn't settle. After
    verify, the plan is what lands (step 8), not the as-built changeset: it is the plan's verification
@@ -320,7 +350,9 @@ A changeset is for a change to the model; a change to behavior only, which leave
    or keep it as a record, and discard it only when they agree. To discard it, call `changeset_discard`
    with `confirm: true`. To keep it, leave it staged and commit its directory with the plan's directory on
    the same branch and in the same PR. Landing the plan then moves the record to `recorded` (kept, no longer
-   staged work; there is no tool for it, and discarding stays your explicit move). The record is never
+   staged work; there is no tool for it, and discarding stays your explicit move). A record that names no
+   plan (extracted with no plan active) is tied to the branch's plan when the branch added only one;
+   otherwise the landing names it and the `changeset_verify` call that ties it. The record is never
    landed, so it doesn't reconcile code drift (to reconcile it, see Reconcile below). Until they decide, add
    only the plan's directory when you commit fixes. If an as-built changeset was landed before DR refused
    it, `against: {"base": true, "extracted": true}` compares the plan with the model, with extraction's
@@ -329,22 +361,42 @@ A changeset is for a change to the model; a change to behavior only, which leave
 8. **Land.** The PR carries the code and the staged plan, and a person approves the plan there, not the
    as-built changeset. Land it with the code that builds it, once you have read the verify evidence against the code and settled it: call `changeset_commit` with its name (`changesets:
 [...]` lands several in order and stops at the first refusal). No dialog and no token:
-   `changeset_commit_preview(changeset=<id>)` is the read-only dry run (it needs `changeset`, the id or name, and previews one at a time), if you want its `summary` first. Drift doesn't
+   `changeset_commit_preview(changeset=<id>)` is the read-only dry run (`changeset`, the id or name, defaults to the active changeset; it previews one at a time, and `changeset_commit` always names the one it lands), if you want its `summary` first. Drift doesn't
    refuse it: the result lists each staged change the base overlapped and what landing did about it, so
    tell them that (`force` is ignored; `changeset_update` with `rebaseline: true` re-baselines a plan
-   Part of a plan can land while the rest stays planned (what is built, say): choose it with `ids`, `milestone`
-   or `withSourceReference` on `changeset_commit_preview` (it lists the staged links that cross the boundary;
-   `crossing: "include"` brings their far ends, `"leave"` keeps those links staged), then call `changeset_commit`
-   with the same arguments. The part lands as its own committed changeset; the plan stays staged with the rest.
    whose base moved). Then commit the result's `filesToCommit`: the model's changed files, the manifest
    and the changeset's folder, with the code on the branch (`project_status` warns when a landed
    changeset's folder is untracked). A validation error refuses it, and so does a changeset-only
    (DrBot) session: there the user lands it in the viewer (`review_open`, then Apply on the changeset).
+   Part of a plan can land while the rest stays planned (what is built, say): choose it with `ids`, `milestone`
+   or `withSourceReference` on `changeset_commit_preview` (it lists the staged links that cross the boundary;
+   `crossing: "include"` brings their far ends, `"leave"` keeps those links staged), then call `changeset_commit`
+   with the same arguments. The part lands as its own committed changeset; the plan stays staged with the rest. It is named
+   `<plan>-landed-<hash of its changes>` and recorded in a file of its own in the plan's folder, so parts
+   of one plan landed on parallel branches merge cleanly. It lands when the elements it needs are in the
+   base, even when a plan it depends on landed only in parts; otherwise it is refused, naming them.
+   After a part lands, the rest reads the base as moved (content-free drift): it needs no re-baseline,
+   which would rewrite the plan's base files on this branch and bring back the merge conflict.
    Never point them to the `dr` CLI. Once the model has an as-built landing
    (a bootstrap, or a keep-as-built changeset from `codebase_extract`), landing the plan doesn't
    reconcile the model with the code: `project_status` keeps counting code drift from that landing.
    A model with none yet counts drift from its last commit, so committing the landed plan resets
    it. `changeset_commit`'s `codeDrift` says which applies.
+
+   **When main moves after the landing.** Another PR's landing into the same model files is
+   normal while several branches build at once. Merge main into the branch locally (GitHub's merge
+   button runs no custom merge driver), and keep the landing commit: don't drop or skip it to get
+   past a conflict, since it carries the plan's folder and landing record. With DR's merge driver
+   (`dr merge-model`, registered in each clone by the first dr write, with a dr 0.22.0 or later on
+   the PATH) the model files merge by element and the landing survives. If the merge stops with
+   conflict markers in model files, `project_status` gives the steps that finish it (register the
+   driver, `git checkout -m -- <files>`, decide what is still marked), and every landing
+   (`changeset_commit`, its preview, the viewer's Apply) refuses until then. After the merge, `changeset_commit_preview` on each plan the branch landed:
+   `already-landed` means nothing more to do; `landed-not-in-base` means `changeset_commit` with
+   `reland: true`, which lands it again and replaces its earlier landing record (commit the
+   removal with the rest of `filesToCommit`).
+
+   A landed plan stays a fixed record. Fixes made after it landed (review fixes, say) go into a new, small plan: `changeset_create`, stage the fixes, verify it, and land it as the PR's last commit. Don't reactivate or edit the landed plan, and don't `reland` it to amend it: `changeset_activate`, `changeset_update`, `changeset_unstage` and staging into a landed plan are refused with this step, and `reland: true` lands a plan again only when its landing is missing from the base after a merge, answering `already-landed` (with this step) when the landing is there.
 
 ## Bootstrap and reconcile
 
@@ -360,9 +412,11 @@ Landing the as-built changeset is the human's call, after you have read the diff
 
 ## A change that only edits content
 
-A change that edits no code (a fixture, a sample project, data files) still has a plan. Run
-`codebase_extract` with `since`: `contentChanges` lists the files it changed, by folder, with the code and
-tests that name each folder, and `storeCandidates` offers the folders that code names as files it uses, each
+A change that edits no code (a fixture, a sample project, data files, an Ansible role) still has a plan. No card
+comes from such files, and that says nothing about whether the model matches them: `scope.notRead` names each one with the
+reason, `list: "rangeFiles"` has every file of the range, and their diffs are yours to read. Run
+`codebase_extract` with `since`: `contentChanges` lists the files it changed, by folder (its `total` counts the folders,
+its `files` the files in them), with the code and tests that name each folder, and `storeCandidates` offers the folders that code names as files it uses, each
 with a suggested FILE_STORE `database` and a `collection` per kind of file. These are evidence, not drift,
 and nothing is staged: read the code that names the folder, then `model_add` the database and collections
 you agree with and link the tests and scripts that access them, so `changeset_impact` shows what the change

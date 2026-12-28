@@ -183,7 +183,7 @@ const initInputSchema = {
     .string()
     .optional()
     .describe(
-      "Absolute path of the folder to create the model in (documentation-robotics/ goes inside it). Defaults to the project the client has open (its MCP roots)."
+      "Absolute path of the folder to create the model in (documentation-robotics/ goes inside it). Defaults to the project the client has open (its MCP roots); a write needs it in a repository with more than one worktree."
     ),
 };
 
@@ -365,7 +365,7 @@ const upgradeInputSchema = {
     .string()
     .optional()
     .describe(
-      "Absolute path to the project root containing documentation-robotics/. Defaults to the project the client has open (its MCP roots)."
+      "Absolute path to the project root containing documentation-robotics/. Defaults to the project the client has open (its MCP roots); a write needs it in a repository with more than one worktree."
     ),
 };
 

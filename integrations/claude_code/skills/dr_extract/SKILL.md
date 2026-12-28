@@ -40,10 +40,11 @@ counted as missing or as drift, and never accepted away.
   then a new session, since plugins load at session start (`integrations/claude_code/docs/MCP_SERVER.md`).
   In other clients, `dr copilot install`. Don't fall back to `dr add` or prose.
 - Working in a git worktree, or as a subagent in one of your own: pass its absolute path as `rootPath` on
-  every `dr` call. The server can't see where a subagent works, only the folders its session gave it. When
-  those are in different checkouts, a call that writes, stages or indexes without `rootPath` is refused and
-  a read says in `note` or `warning` which checkout it read; when they agree on a checkout that isn't yours, nothing
-  warns you.
+  every `dr` call. The server can't see where a subagent works, only the folders its session gave it. In a
+  repository with more than one worktree, or when those folders are in different checkouts, a call that
+  writes, stages or indexes without `rootPath` is refused, listing the checkouts, and a read says in `note` or
+  `warning` which one it read. So pass it from the main checkout too. When they agree on a separate clone that
+  isn't yours, nothing warns you.
 - Every step stages into a changeset and never writes the base model. Staging writes files under
   `documentation-robotics/changesets/`.
 
@@ -79,7 +80,7 @@ A card is a declaration with its evidence: where it is, what it calls and what c
 documentation that mentions it, and a suggestion (with the rule, its confidence and where it came
 from) when something has one. For a large codebase the cards come back grouped by folder; read and
 decide by group with `decide`, using `preview: true` first to see what an item would cover; an item that
-covers cards you were not shown is held until you send it again with `confirm: true`. When
+covers cards you were not shown is held, alone, until you send it again with `confirm: true`. When
 Reconciling, also read what changed under elements the model already has (`candidateDeletes` for
 code that is gone) and update those elements with `model_update`.
 
@@ -94,8 +95,13 @@ call it names, read those cards again, and send the decisions again. The call's 
   your decision to take it after you read it.
 - **Place the rest yourself**: `decide` with `as: "<layer>.<type>"` for a group, `model_add` for a
   single element (`sourceFile`, `sourceSymbol`, `sourceProvenance: "extracted"`), `none` or `reject`
-  (with a reason) for code that is not an element. `spec_type` shows a type's attributes and links, and
+  (with a reason) for code that is not an element. A decision on one `card` takes the element's
+  `description`, and `element` when the card is one the plan or the model already has. `spec_type` shows a type's attributes and links, and
   `undecided.requiredAttributes` what each type a card names requires.
+- **When decisions overlap**, the one that names a card wins, then the one whose cards are all among
+  the other's. Where two disagree and only partly overlap, or cover the same cards, the shared cards stay open
+  (over a kept rule with the same cards, your item wins): decide each with `card`. Read each result's `skipped`: it
+  lists the cards an item matched and did not decide, and why.
 - **Add what no card shows**: an entry point, a file-based route, a configuration file, a framework
   convention. There is no rule for how a framework is read; you read it
   (`sourceProvenance: "manual"`).

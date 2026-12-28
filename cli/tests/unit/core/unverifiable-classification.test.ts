@@ -88,7 +88,7 @@ describe("unverifiable classification", () => {
       [],
       "HEAD"
     );
-    expect(r.byId.get("application.applicationfunction.a")?.kind).toBe("exists-unchanged");
+    expect(r.byId.get("application.applicationfunction.a")?.kind).toBe("existed-before"); // the file changed, so not "unchanged" (#2684)
     for (const id of ["b", "c", "d", "e"]) expect([id, r.byId.has(`application.applicationfunction.${id}`)]).toEqual([id, false]);
   });
 

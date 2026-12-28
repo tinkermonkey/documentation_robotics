@@ -42,6 +42,7 @@ import { z, type ZodRawShape } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { RequestId } from "@modelcontextprotocol/sdk/types.js";
 import { isTelemetryEnabled, startActiveSpan } from "../telemetry/index.js";
+import { acceptShortenedIds, collectingShortenedIdNotes } from "./shortened-ids.js";
 import { ARGUMENT_NOTES, ARGUMENT_NOTES_KEY, argumentRefusal, normalizeToolArguments, unknownArgumentsMessage, type ArgumentRefusal } from "./strict-schema.js";
 import {
   annotationCreateTool,
@@ -457,8 +458,9 @@ export class McpToolRegistry {
                 ) ??
                 inputRefusalOf(args) ??
                 (await rootPathRefusal(rootPath));
-              // With no rootPath in a session whose folders disagree about the checkout, a call that
-              // writes, stages or indexes is refused and a read says which checkout it read (#2341).
+              // With no rootPath, when the call could mean another checkout (the session's folders
+              // disagree, #2341, or the repository has more than one worktree, #2701), a call that
+              // writes, stages or indexes is refused and a read says which checkout it read.
               const disagreement = !unusable && rootPath === undefined ? await currentMcpSession().checkoutDisagreement() : undefined;
               const unnamed = disagreement && tool.writes(args) ? unnamedCheckoutRefusal(tool.name, disagreement) : undefined;
               const refusal = unusable ?? unnamed ?? (await changesetOnlyRefusal(tool.name, rootPath, loadModel, env));
@@ -466,10 +468,15 @@ export class McpToolRegistry {
               // without waiting for it (mcp/auto-index.ts). codebase_index does its own. Never in a
               // checkout the session can't be sure of: an index is a write (#2341).
               if (!refusal && !disagreement && tool.name !== "codebase_index") void autoIndexIfMissing(rootPath);
+              // The untruncated id of a name too long for an id is read as the stored one, in the
+              // arguments here and in a batch file as it is read (#2248).
+              const idNotes = refusal ? [] : await acceptShortenedIds(args, rootPath);
               const handled = refusal
                 ? errorResult(refusal)
-                : await withWritingTool(tool.name, () => tool.handler(args, { server: server.server, requestId: extra?.requestId, signal: extra?.signal }));
-              const noted = withArgumentNotes(handled, argumentNotesOf(args));
+                : await collectingShortenedIdNotes(idNotes, () =>
+                    withWritingTool(tool.name, () => tool.handler(args, { server: server.server, requestId: extra?.requestId, signal: extra?.signal }))
+                  );
+              const noted = withArgumentNotes(handled, [...argumentNotesOf(args), ...idNotes]);
               let result = noted;
               if (session) {
                 let ref = await session.checkoutFor(rootPath);

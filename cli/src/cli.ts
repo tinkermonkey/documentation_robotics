@@ -922,8 +922,9 @@ to it with its token. In Claude Code, install the dr plugin
 
 Each session serves the checkout the client has open (its MCP roots), registering its
 repository in the farm when it isn't there yet; DR_MCP_ROOT_PATH pins it to one checkout.
-When those roots and the folder dr mcp started in are in different checkouts, a call that
-writes must name its checkout with rootPath, and is refused without it.
+In a repository with more than one git worktree, or when those roots and the folder dr mcp
+started in are in different checkouts, a call that writes must name its checkout with
+rootPath, and is refused without it.
 
 HTTP (--http):
 Clients that speak streamable HTTP can use the DR process directly. dr mcp --http finds

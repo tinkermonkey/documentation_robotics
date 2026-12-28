@@ -16,6 +16,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { readActiveMarker } from "./active-changeset-marker.js";
 import { FarmManifest, farmPathFor, resolveFarmPath, type FarmProject } from "./farm-manifest.js";
+import { listWorktrees } from "./git-worktrees.js";
 import type { Changeset } from "./changeset.js";
 import { StagedChangesetStorage, type StatusCounts } from "./staged-changeset-storage.js";
 import {
@@ -151,47 +152,6 @@ async function realOrResolved(p: string): Promise<string> {
   }
 }
 
-/** One record of `git worktree list --porcelain`. */
-interface WorktreeRecord {
-  path: string;
-  head: string;
-  branch: string | null;
-  bare: boolean;
-  locked: boolean;
-  prunable: boolean;
-}
-
-function parseWorktreePorcelain(output: string): WorktreeRecord[] {
-  const records: WorktreeRecord[] = [];
-  let current: WorktreeRecord | null = null;
-  for (const line of output.split("\n")) {
-    if (line.startsWith("worktree ")) {
-      current = {
-        path: line.slice("worktree ".length),
-        head: "",
-        branch: null,
-        bare: false,
-        locked: false,
-        prunable: false,
-      };
-      records.push(current);
-    } else if (!current) {
-      continue;
-    } else if (line.startsWith("HEAD ")) {
-      current.head = line.slice("HEAD ".length);
-    } else if (line.startsWith("branch ")) {
-      current.branch = line.slice("branch ".length).replace(/^refs\/heads\//, "");
-    } else if (line === "bare") {
-      current.bare = true;
-    } else if (line === "locked" || line.startsWith("locked ")) {
-      current.locked = true;
-    } else if (line === "prunable" || line.startsWith("prunable ")) {
-      current.prunable = true;
-    }
-  }
-  return records;
-}
-
 /**
  * The repository `target` is in, from git, or null when it is not in a git working tree (or
  * does not exist). `commonDir` and `mainCheckout` are real paths.
@@ -210,7 +170,7 @@ export async function resolveRepository(target: string): Promise<Repository | nu
     return null;
   }
   const commonDir = await realOrResolved(commonDirOut.trim());
-  const records = parseWorktreePorcelain(await git(cwd, ["worktree", "list", "--porcelain"]));
+  const records = await listWorktrees(cwd);
   const main = records[0];
   if (!main || main.bare) return null;
   const repository: Repository = { commonDir, mainCheckout: await realOrResolved(main.path) };
@@ -303,7 +263,7 @@ async function worktreeSignature(commonDir: string): Promise<string> {
  */
 export async function listCheckouts(repository: Repository): Promise<Checkout[]> {
   const cwd = existsSync(repository.mainCheckout) ? repository.mainCheckout : repository.commonDir;
-  const records = parseWorktreePorcelain(await git(cwd, ["worktree", "list", "--porcelain"]));
+  const records = await listWorktrees(cwd);
   const names = await worktreeNames(repository.commonDir);
   const checkouts: Checkout[] = [];
   for (const [index, record] of records.entries()) {

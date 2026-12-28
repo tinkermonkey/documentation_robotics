@@ -1,5 +1,38 @@
+/**
+ * Which project an MCP session serves when a tool call doesn't name one with `rootPath`
+ * (issue 1279, `docs/design/USER_LEVEL_DR.md` sections 7 and 9).
+ *
+ * Every MCP session has its own {@link McpSessionRoot}. In order of precedence:
+ * 1. DR_MCP_ROOT_PATH, set by a launcher that names the checkout (DrBot) and sent by the
+ *    `dr mcp` bridge to the central process as the session's pinned root.
+ * 2. The client's MCP roots: the folder the editor or agent session has open. The first root
+ *    inside a registered project's checkout wins; else the first root, which the project
+ *    registry then registers.
+ * 3. A fallback: the central process's default checkout, or the server's working directory.
+ *
+ * Nothing here changes the process's working directory: two sessions in two checkouts run in
+ * one process and never see each other's project. Tools read the session's root through
+ * {@link currentProjectRoot}, which finds the session the call runs in from an
+ * `AsyncLocalStorage` the tool dispatch sets ({@link runInMcpSession}). Code outside any session
+ * (direct handler calls in tests) gets the process default session.
+ */
+
+import { AsyncLocalStorage } from "node:async_hooks";
+import { existsSync, realpathSync } from "node:fs";
+import { stat } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { MAIN_CHECKOUT, type CheckoutRef, type ProjectListEntry, type ResolvedCheckout } from "../core/checkout-types.js";
+import { listWorktrees } from "../core/git-worktrees.js";
+import type { RegistrationPreview } from "../core/project-registry.js";
+import { findProjectRoot } from "../utils/project-paths.js";
+import { CLIError, ErrorCategory, getErrorMessage } from "../utils/errors.js";
+
 /** How many checkouts the no-model refusal names: a workspace folder can hold hundreds (#1906, #1925). */
 const MAX_CHECKOUTS_NAMED = 3;
+
+/** How many worktrees the refusal of a write names: a repository can hold any number of leftover ones (#2701). */
+const MAX_WORKTREES_NAMED = 20;
 
 /** True when `inner` is `outer` or inside it. */
 function isWithin(outer: string, inner: string): boolean {
@@ -67,50 +100,117 @@ export async function rootPathRefusal(rootPath: string | undefined): Promise<CLI
   return new CLIError(`rootPath ${rootPath} is not a folder. Nothing was read or written.`, ErrorCategory.USER, [fix]);
 }
 
-/** A checkout one of the session's folders is in. */
+/** A checkout a call with no `rootPath` could mean. */
 export interface KnownCheckout {
   /** The `rootPath` that names it. */
   rootPath: string;
-  /** Where the session has it from, in words that follow the path. */
-  from: string;
-  /** What it is, when the registry knows it ({@link describeCheckout}). */
+  /** Where the session has it from, or what to know about it, in words that follow the path. */
+  from?: string;
+  /** What it is, when the registry or git says ({@link describeCheckout}). */
   is?: string;
 }
 
-/** What a session knows when its folders are not all in one checkout (#2341). */
+/**
+ * What a session knows when a call with no `rootPath` could mean another checkout than the one it
+ * would act on: its folders are not all in one checkout (#2341), or the repository has more than one
+ * worktree (#2701).
+ */
 export interface CheckoutDisagreement {
   /** The checkout a call with no `rootPath` acts on. */
   served: KnownCheckout;
-  /** The others the session's folders are in; empty when the server was started in no checkout at all. */
+  /**
+   * The others the session's folders are in, then the repository's other worktrees; none when the server
+   * was started in no checkout at all.
+   */
   others: KnownCheckout[];
-  /** What disagrees, as a sentence. */
+  /** Why a write is refused, in the words that follow "it names no rootPath, and". */
+  stops: string;
+  /** Why a read's note asks for rootPath, as a sentence. */
   why: string;
+  /** How many of the repository's worktrees `others` leaves out. */
+  unlisted: number;
 }
 
 /**
- * The refusal of a call that writes, stages or indexes without a `rootPath` in a session whose folders
- * disagree about the checkout (#2341). It lists what the session knows and never says which is right: a
- * subagent in a worktree of its own shares its coordinator's connection, so the server can't see where it works.
+ * The refusal of a call that writes, stages or indexes without a `rootPath` when it could mean another
+ * checkout (#2341, #2701). It lists what the session knows and never says which is right: a subagent in
+ * a worktree of its own shares its coordinator's connection, so the server can't see where it works.
  */
 export function unnamedCheckoutRefusal(toolName: string, disagreement: CheckoutDisagreement): CLIError {
   const known = [disagreement.served, ...disagreement.others].map(
-    (checkout) => `rootPath ${checkout.rootPath}: ${checkout.is ? `${checkout.is}, ` : ""}${checkout.from}`
+    (checkout) => `rootPath ${checkout.rootPath}: ${[checkout.is, checkout.from].filter(Boolean).join(", ")}`
   );
+  const { unlisted } = disagreement;
   return new CLIError(
-    `${toolName} was not run and nothing was written: it names no rootPath, and this session's folders disagree about the checkout. ${disagreement.why}`,
+    `${toolName} was not run and nothing was written: it names no rootPath, and ${disagreement.stops}`,
     ErrorCategory.USER,
     [
       "Pass rootPath with the checkout you are working in, on this call and on every later call that writes, stages or indexes",
       ...known,
+      ...(unlisted > 0 ? [`${unlisted} more worktrees of the repository are not listed here: git worktree list shows them all`] : []),
       "If you work in another checkout (a subagent in a worktree of its own), pass the folder that holds documentation-robotics/ there; git rev-parse --show-toplevel prints the top of the checkout",
     ]
   );
 }
 
-/** The note on a call that only reads, in a session whose folders disagree about the checkout (#2341). */
+/** The note on a call that only reads, when it could mean another checkout than the one it read. */
 export function disagreementNote(disagreement: CheckoutDisagreement): string {
   const { served } = disagreement;
   return `Read ${served.rootPath}, ${served.from}. ${disagreement.why} Pass rootPath to choose the checkout; a call that writes needs it.`;
+}
+
+/** One of the worktrees of a repository that has more than one. */
+interface Worktree {
+  path: string;
+  branch: string | null;
+  isMain: boolean;
+}
+
+/**
+ * The worktrees of the repository whose checkout is `top`, when it has more than one; undefined when it
+ * has one; why not, when git can't list them. The main worktree counts unless the repository is bare. A
+ * linked one counts while its folder is a checkout, with or without a DR model: one that was deleted and
+ * is still listed has nobody working in it.
+ */
+async function severalWorktrees(top: string): Promise<{ worktrees: Worktree[] } | { unreadable: string } | undefined> {
+  let records;
+  try {
+    records = await listWorktrees(top);
+  } catch (error) {
+    return { unreadable: getErrorMessage(error).trim() };
+  }
+  const worktrees = records
+    .map((record, index) => ({ ...record, isMain: index === 0 }))
+    .filter((record) => !record.bare && (record.isMain || existsSync(path.join(record.path, ".git"))));
+  return worktrees.length > 1 ? { worktrees } : undefined;
+}
+
+/**
+ * The repository's worktrees that `named` doesn't hold yet, each by the `rootPath` that names it: the
+ * folder in it that matches the served one (a model can sit below the top), else its top.
+ */
+function otherWorktrees(worktrees: readonly Worktree[], top: string, served: string, named: readonly KnownCheckout[]): KnownCheckout[] {
+  const seen = new Set(named.map((checkout) => gitCheckoutTop(checkout.rootPath)));
+  const within = isWithin(top, served) ? path.relative(top, served) : "";
+  const found: KnownCheckout[] = [];
+  for (const worktree of worktrees) {
+    // In a submodule git names the main worktree by its git folder, which is no folder to pass.
+    if (!existsSync(path.join(worktree.path, ".git"))) continue;
+    const at = gitCheckoutTop(worktree.path);
+    if (at === null || seen.has(at)) continue;
+    const rootPath = existsSync(path.join(at, within)) ? path.join(at, within) : at;
+    const name = worktree.isMain ? "the main worktree" : `worktree ${path.basename(at)}`;
+    found.push({
+      rootPath,
+      is: `${name}, ${worktree.branch === null ? "detached" : `branch ${worktree.branch}`}`,
+      ...(holdsModel(rootPath) ? {} : { from: "no DR model there yet" }),
+    });
+  }
+  return found;
+}
+
+function holdsModel(folder: string): boolean {
+  return existsSync(path.join(folder, "documentation-robotics", "model", "manifest.yaml"));
 }
 
 /**
@@ -145,35 +245,6 @@ export function describeCheckout(ref: CheckoutRef, branch: string | null | undef
     ? `the main worktree of ${ref.project}${on}`
     : `worktree ${ref.checkout} of ${ref.project}${on}`;
 }
-
-/**
- * Which project an MCP session serves when a tool call doesn't name one with `rootPath`
- * (issue 1279, `docs/design/USER_LEVEL_DR.md` sections 7 and 9).
- *
- * Every MCP session has its own {@link McpSessionRoot}. In order of precedence:
- * 1. DR_MCP_ROOT_PATH, set by a launcher that names the checkout (DrBot) and sent by the
- *    `dr mcp` bridge to the central process as the session's pinned root.
- * 2. The client's MCP roots: the folder the editor or agent session has open. The first root
- *    inside a registered project's checkout wins; else the first root, which the project
- *    registry then registers.
- * 3. A fallback: the central process's default checkout, or the server's working directory.
- *
- * Nothing here changes the process's working directory: two sessions in two checkouts run in
- * one process and never see each other's project. Tools read the session's root through
- * {@link currentProjectRoot}, which finds the session the call runs in from an
- * `AsyncLocalStorage` the tool dispatch sets ({@link runInMcpSession}). Code outside any session
- * (direct handler calls in tests) gets the process default session.
- */
-
-import { AsyncLocalStorage } from "node:async_hooks";
-import { existsSync, realpathSync } from "node:fs";
-import { stat } from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { MAIN_CHECKOUT, type CheckoutRef, type ProjectListEntry, type ResolvedCheckout } from "../core/checkout-types.js";
-import type { RegistrationPreview } from "../core/project-registry.js";
-import { findProjectRoot } from "../utils/project-paths.js";
-import { CLIError, ErrorCategory, getErrorMessage } from "../utils/errors.js";
 
 export type ProjectRootSource = "env" | "client-roots" | "cwd";
 
@@ -235,7 +306,7 @@ export function registryCheckoutResolver(registry: {
             if (checkout.state !== "present") continue;
             const at = realOrResolved(checkout.path);
             // Only checkouts that hold a model: the ones a caller could pass as rootPath (#1906).
-            if ((at === top || at.startsWith(top + path.sep)) && existsSync(path.join(at, "documentation-robotics", "model", "manifest.yaml"))) {
+            if ((at === top || at.startsWith(top + path.sep)) && holdsModel(at)) {
               found.push(at);
             }
           }
@@ -356,10 +427,12 @@ export class McpSessionRoot {
   }
 
   /**
-   * Whether the folders this session knows are in different checkouts, so a call with no `rootPath` could
-   * act on one the caller doesn't mean (#2341); undefined when they agree. The folders are the client's
+   * Whether a call with no `rootPath` could act on a checkout the caller doesn't mean; undefined when it
+   * can't. It can when the folders this session knows are in different checkouts (#2341): the client's
    * roots, the folder the server was started in, and the root served, which is neither when a session
-   * started outside every known project gets the process's default checkout.
+   * started outside every known project gets the process's default checkout. It can too when the served
+   * checkout's repository has more than one worktree (#2701): a subagent in one of them shares this
+   * connection, and no folder the session knows says so.
    *
    * A pinned session (DR_MCP_ROOT_PATH) never disagrees: its launcher named the checkout. A folder with
    * no model that no farm project owns (a home folder, a submodule) is no evidence against the client's roots.
@@ -389,11 +462,20 @@ export class McpSessionRoot {
     if (cwd && existsSync(cwd) && !(await add(cwd, "where the dr server was started")) && !viaRoots) {
       outside = !(await this.sameCheckout(cwd, root));
     }
-    if (others.length === 0 && !outside) return undefined;
+    const foldersDisagree = others.length > 0 || outside;
+    const top = gitCheckoutTop(root);
+    // Read on every such call, never remembered: a subagent's worktree appears in the middle of a session.
+    const several = top === null ? undefined : await severalWorktrees(top);
+    if (!foldersDisagree && !several) return undefined;
 
+    const startedHere = !!cwd && existsSync(cwd) && (await this.sameCheckout(cwd, root));
     const served: KnownCheckout = {
       ...((await this.checkoutAt(root)) ?? { rootPath: realOrResolved(root) }),
-      from: viaRoots ? "where the client's roots are" : "the DR process's default, which this session did not choose",
+      from: viaRoots
+        ? "where the client's roots are"
+        : startedHere
+          ? "where the dr server was started"
+          : "the DR process's default, which this session did not choose",
     };
     if (outside && cwd) {
       // Started above the repositories: the checkouts under that folder are the likely ones.
@@ -401,12 +483,34 @@ export class McpSessionRoot {
         await add(at, `under ${cwd}, where the dr server was started`);
       }
     }
-    const why = manyRoots
-      ? "The client's roots are in more than one checkout."
-      : viaRoots
-        ? `The client's roots are in ${served.rootPath}, but the dr server was started in ${cwd}.`
-        : `The client named no roots, and the dr server was started in ${cwd}, which is not in ${served.rootPath}.`;
-    return { served, others, why };
+    const worktrees = several && "worktrees" in several && top !== null ? otherWorktrees(several.worktrees, top, served.rootPath, [served, ...others]) : [];
+    const listed = [...others, ...worktrees.slice(0, MAX_WORKTREES_NAMED)];
+    const unlisted = Math.max(0, worktrees.length - MAX_WORKTREES_NAMED);
+    const known = { served, others: listed, unlisted };
+
+    if (foldersDisagree) {
+      const why = manyRoots
+        ? "The client's roots are in more than one checkout."
+        : viaRoots
+          ? `The client's roots are in ${served.rootPath}, but the dr server was started in ${cwd}.`
+          : `The client named no roots, and the dr server was started in ${cwd}, which is not in ${served.rootPath}.`;
+      return { ...known, why, stops: `this session's folders disagree about the checkout. ${why}` };
+    }
+    if (several && "unreadable" in several) {
+      this.log(`git could not list the worktrees of ${served.rootPath}: ${several.unreadable}`);
+      return {
+        ...known,
+        why: "Git could not list its repository's worktrees.",
+        stops: `git could not list the worktrees of ${served.rootPath}, so the server can't tell whether it is the only checkout: ${several.unreadable}`,
+      };
+    }
+    return {
+      ...known,
+      why: "Its repository has more than one worktree.",
+      stops:
+        `the repository of ${served.rootPath} has more than one worktree. The server can't see which one you work in: ` +
+        "a subagent in a worktree of its own shares its coordinator's connection.",
+    };
   }
 
   /**
@@ -528,7 +632,7 @@ export class McpSessionRoot {
     // The project root holding the checkout's model, not the caller's subfolder of it.
     const root = path.dirname(path.dirname(path.resolve(resolved.modelPath)));
     if (!isWithin(realOrResolved(picked.root), realOrResolved(root))) return picked;
-    if (!existsSync(path.join(root, "documentation-robotics", "model", "manifest.yaml"))) return picked;
+    if (!holdsModel(root)) return picked;
     return { root, checkout: resolved };
   }
 

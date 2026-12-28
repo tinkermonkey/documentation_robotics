@@ -6,6 +6,7 @@
  * Nothing here touches the network or starts the code analyzer.
  */
 
+import { countStagedChanges } from "../../core/changeset-summary.js";
 import { unsortedLayerFiles } from "../../core/model-relayout.js";
 import { finishModelMergeSteps, modelMergeConflicts, type ModelMergeConflicts } from "../../core/model-merge-conflicts.js";
 import { acceptedGapInfo } from "../../validators/accepted-gap-info.js";
@@ -1187,9 +1188,8 @@ async function readActiveChangesetId(projectRoot: string): Promise<string | null
 }
 
 function countChanges(changeset: Changeset): ChangesetEntry["changes"] {
-  const counts: ChangesetEntry["changes"] = { total: changeset.changes.length };
-  for (const change of changeset.changes) counts[change.type] = (counts[change.type] ?? 0) + 1;
-  return counts;
+  const { total, byOperation } = countStagedChanges(changeset.changes);
+  return { total, ...byOperation };
 }
 
 // ---------------------------------------------------------------------------------------------

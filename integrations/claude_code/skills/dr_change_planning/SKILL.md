@@ -26,10 +26,11 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
 - You need the `dr` MCP server. Check for its tools first, before planning: they are named
   (`mcp__plugin_dr_dr__<tool>` from the `dr` plugin, `mcp__dr__<tool>` when the server is registered by hand as `dr`). They may be deferred: load them with ToolSearch (`select:mcp__plugin_dr_dr__project_status`) before deciding they are missing. If there are none, the `dr` plugin is not installed for this user, or `dr` is not on `PATH`: say so first, once, and stop. The fix is `npm install -g @documentation-robotics/cli codebase-memory-mcp`, then `claude plugin marketplace add tinkermonkey/documentation_robotics` and `claude plugin install dr@documentation-robotics --scope user` (or `dr claude install --plugin-only`), then a new session, since plugins load at session start (`integrations/claude_code/docs/MCP_SERVER.md`). Don't fall back to prose.
 - Working in a git worktree, or as a subagent in one of your own: pass its absolute path as `rootPath` on
-  every `dr` call. The server can't see where a subagent works, only the folders its session gave it. When
-  those are in different checkouts, a call that writes, stages or indexes without `rootPath` is refused and
-  a read says in `note` or `warning` which checkout it read; when they agree on a checkout that isn't yours, nothing
-  warns you.
+  every `dr` call. The server can't see where a subagent works, only the folders its session gave it. In a
+  repository with more than one worktree, or when those folders are in different checkouts, a call that
+  writes, stages or indexes without `rootPath` is refused, listing the checkouts, and a read says in `note` or
+  `warning` which one it read. So pass it from the main checkout too. When they agree on a separate clone that
+  isn't yours, nothing warns you.
 - Staging writes files under `documentation-robotics/changesets/`. If the session is in plan mode,
   say that the plan will be a changeset and leave plan mode before staging.
 - If the project has no model yet, propose a name and confirm it with the human before
@@ -47,7 +48,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
 - Decide in bulk where you judge it right. When there are more cards than a page they come grouped
   (`undecided.groups`, `byKind`). Accept the suggestions you agree with as your own decision:
   `decide: [{where: {suggestedBy, suggestedAs or confidence, files...}, as: "suggestion", reason}]`
-  (`preview: true` returns each item's count and a sample first, and an item that covers cards you were not shown is held until you send it with `confirm: true`; an acceptance can't be kept). Decide other
+  (`preview: true` returns each item's count and a sample first, and an item that covers cards you were not shown is held, alone, until you send it with `confirm: true`; an acceptance can't be kept). Decide other
   groups the same way with `as: "<layer.type>"` or `as: "none"`. `keep: true` records an item in
   `documentation-robotics/extraction-rules.yaml`, commit that file: a kept rule is your recorded
   interpretation, re-applied on later runs and listed in `interpret` so you re-check it. `ruleWarnings`, at
@@ -56,7 +57,11 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
   the card's `symbol` (`Class.method`), and `where.file` a path exactly, with no folder or glob
   (`app/users/[id]/page.tsx` names only itself; `where.files` takes a path, folder or glob). A typed
   item takes `attributes` for what its type requires
-  and the code can't give. Add `view` to the call to get the cards it leaves. A page of cards states a
+  and the code can't give. When several items cover a card, the one that names it (`card`) wins, then
+  the one whose cards are all among the other's; where two disagree and only partly overlap, or cover the
+  same cards, the shared ones stay open (over a kept rule with the same cards, your item wins). Each result's `skipped`
+  says which cards an item matched and did not decide, and why. For a card the plan has an element for,
+  send `{card, element: "<planned id>", description}` instead of `as`, so the planned element is staged. Add `view` to the call to get the cards it leaves. A page of cards states a
   candidate list several cards share once, in `undecided.candidateLists`, and each such card names
   it in `candidateList` instead of listing `candidates`.
   Read what is left with `view`.
@@ -157,7 +162,11 @@ A changeset is for a change to the model; a change to behavior only, which leave
    (`updates: [...]`), and so do `model_delete` (`ids: [...]`) and `relationship_delete`
    (`relationships: [{source, target, predicate?}]`): use them to move or remove several links or
    elements in one call. To put a product workflow step between two others, send it to `model_add`
-   with `after` (or `before`): it rewires the `flows-to` links and renumbers `sequence` for you. For
+   with `after` (or `before`): it rewires the `flows-to` links and renumbers `sequence` for you. A
+   hand-off a neighbouring step's accepted gap says it doesn't have is left out, and
+   `inserted.flowsTo.skipped` gives the calls that would add it. A name too long for an id is stored
+   under a cut one: a `model_add` list gives it in `shortenedIds`, and an id argument holding the
+   untruncated id is read as that one. For
    a planned element with no code yet, send no source fields. Pass `sourceFile` and `sourceSymbol`
    (with `sourceProvenance: "manual"`) only when you know where the code goes. On `model_update`,
    `sourceFile` replaces the element's locations (a file it already has keeps its symbols);
@@ -288,7 +297,7 @@ A changeset is for a change to the model; a change to behavior only, which leave
    unplanned or divergent item by reading the code: fix it in the code or in the plan, or correct the
    as-built record. `unverifiable` items are the parts of the plan the tools can't see (motivation,
    re-exports, TypeScript tests): they are yours to check by reading the code, never counted as missing or
-   drifted, and never accepted away. Each `unverifiable` reason says what the tools couldn't see; check it like this: for an update of fields extraction doesn't write (an api attribute, a description), open the element's source and confirm the code says what the plan now says; for a link into a plan this one `dependsOn`, confirm in the code that the two ends are joined (a call, an import, a handler); for a link to an intent element (motivation, business), confirm the code realizes it; for an add the base model can't hold, confirm the named symbol exists and does what the element says. A planned relationship delete whose element is deleted too is done once the element is. When an `unverifiable` item lists `candidates` (built elements in the same file, or several that could be it), read that file: a module the plan models as one element is backed by the per-symbol elements in it, a test sketch the plan named for the behaviour may be the extracted one under its suite name; confirm which, then update the plan's element (name, sourceFile, sourceSymbol) so the two pair, or stage what is missing. An as-built element you staged by hand for code no card shows is your reading of the code: confirm it, then `changeset_adopt_source_references` with its planned id in `ids`. Say in the report what you checked and how, never just that it is unverifiable. `notes` are description-only differences and need no plan edit; never
+   drifted, and never accepted away. Each `unverifiable` reason says what the tools couldn't see; check it like this: for an update of fields extraction doesn't write (an api attribute, a description), open the element's source and confirm the code says what the plan now says; for a link into a plan this one `dependsOn`, confirm in the code that the two ends are joined (a call, an import, a handler); for a link to an intent element (motivation, business), confirm the code realizes it; for an add the base model can't hold, confirm the named symbol exists and does what the element says. A planned relationship delete whose element is deleted too is done once the element is. Any other planned relationship delete the built side still has is in `deletionsToCheck`, not "not done": extraction stages no relationship deletes, so read the files it names. If the link is gone from the code, the delete is built and the plan's own delete lands it (stage nothing in the as-built record). When an `unverifiable` item lists `candidates` (built elements in the same file, or several that could be it), read that file: a module the plan models as one element is backed by the per-symbol elements in it, a test sketch the plan named for the behaviour may be the extracted one under its suite name; confirm which, then update the plan's element (name, sourceFile, sourceSymbol) so the two pair, or stage what is missing. An as-built element you staged by hand for code no card shows is your reading of the code: confirm it, then `changeset_adopt_source_references` with its planned id in `ids`. Say in the report what you checked and how, never just that it is unverifiable. `notes` are description-only differences and need no plan edit; never
    edit the plan to match extracted placeholder text. A report where every planned item is `unverifiable` means the plan has nothing
    the tools can check: check it yourself and say so, rather than call it a pass or a failure. If the report
    warns that the as-built changeset is thin (most missing relationships have an end with no as-built

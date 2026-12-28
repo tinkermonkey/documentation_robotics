@@ -1,0 +1,19 @@
+id: changeset-1798481457926-s8f0rks9i
+name: unseen-code-is-not-called-absent
+description: |-
+  changeset_verify says `absent`, `not done`, `unchanged` or `missing` only when the evidence shows it, and otherwise says what the reader has to check (#2371, #2400, #2684, #2685).
+
+  **In scope:**
+  - against the code: a symbol the index does not hold while its file names it is not checked (`notIndexed`), not `absent`; a link with such an end is not checked either
+  - against an as-built record or the base: a planned relationship delete the model still has is listed to check (`deletionsToCheck`); extraction does not start staging relationship deletes
+  - a planned add whose card a recorded rejection stopped names the rejection, the changeset and `clearRejected`; `unchanged in the range` only when the range left the file alone
+  - a source location the plan's own update removes is not offered back
+
+  **Done when:** each of the four cases is covered by a test and the tool text says what each list means.
+created: 2026-12-28T18:10:58.020Z
+modified: 2026-12-28T20:44:03.128Z
+status: committed
+baseSnapshot: v2:sha256:8a91453a71affea9fd9adf76f32c1b1c7173924dfabea2e67b10c8a6ff3de242
+origin:
+  kind: plan
+purpose: plan

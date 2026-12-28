@@ -76,9 +76,23 @@ describe("visibility read from the declaration", () => {
     const closure = card("Function", "onRow", "src/a.ts", "    const onRow = (r) => {", 45, 47);
     const otherFile = card("Function", "inner", "src/b.ts", "function inner() {", 5, 8);
     const nested = nestedCards([outer, inner, sibling, method, closure, otherFile]);
-    expect([...nested].map((c) => c.name).sort()).toEqual(["inner", "onRow"]);
+    expect([...nested.keys()].map((c) => c.name).sort()).toEqual(["inner", "onRow"]);
     expect(nested.has(otherFile)).toBe(false);
-    expect(cardFacts([outer, inner]).get(inner)).toEqual({ visibility: "local", nested: true });
+    expect(cardFacts([outer, inner]).get(inner)).toEqual({ visibility: "local", nested: true, nestedIn: ["outer"] });
+  });
+
+  it("#2233: names what encloses a nested function, innermost first, a method with its class", () => {
+    const method = { ...card("Method", "load", "src/a.ts", "  load() {", 1, 40), parent_class: "src.a.Repo" };
+    const each = card("Function", "each", "src/a.ts", "    const each = (r) => {", 5, 30);
+    const key = card("Function", "key", "src/a.ts", "      function key() {", 8, 10);
+    expect(cardFacts([method, each, key]).get(key)?.nestedIn).toEqual(["each", "Repo.load"]);
+  });
+
+  it("#2233: names the exported variable whose declaration holds a function, without calling it nested", () => {
+    const board = card("Variable", "Board", "src/Board.tsx", "export const Board = forwardRef((props, ref) => {", 1, 40);
+    const note = card("Function", "note", "src/Board.tsx", "  function note() {", 8, 10);
+    expect(cardFacts([board, note]).get(note)).toEqual({ visibility: "local", nestedIn: ["Board"] });
+    expect(nestedCards([board, note]).size).toBe(0);
   });
 });
 
@@ -208,7 +222,7 @@ describe("project rules", () => {
     expect(out[1].tier0).toMatchObject({ kind: "reject", rule: "project:take" });
   });
 
-  it("a typed item that names files beats a none rule kept in the file, and lists the cards; a broad where does not (#1896)", () => {
+  it("a typed item narrower than a none rule kept in the file beats it, and lists the cards; one no narrower beats it only over the same cards (#1896, #2660)", () => {
     const a = symbol("TestCase", "one", "tests/a.test.ts", "it('one')");
     const b = symbol("TestCase", "two", "tests/b.test.ts", "it('two')");
     const kept = compileRule({ name: "test-support", where: { files: "tests/" }, as: "none", reason: "support" });
@@ -220,15 +234,19 @@ describe("project rules", () => {
     expect(named.extraction.symbols.map((s) => s.tier0?.rule)).toEqual(["project:decide-tests", "project:test-support"]);
     expect(named.overrodeNone.get("decide-tests")).toEqual({ by: "test-support", cards: ["tests/a.test.ts#one"] });
 
-    // A where with no files reaches the cards only through the rule's folder: the rule keeps them.
-    const wide = applyProjectRules(graphOf([a, b]), [broad, kept], { callRules });
-    expect(wide.extraction.symbols.map((s) => s.tier0?.rule)).toEqual(["project:test-support", "project:test-support"]);
-    expect(wide.shadowed.get("decide-label")).toEqual({ by: "test-support", count: 2 });
+    // The same cards as the kept rule: the call's decision wins. A broader one leaves them to the rule.
+    const sameCards = applyProjectRules(graphOf([a, b]), [broad, kept], { callRules });
+    expect(sameCards.extraction.symbols.map((s) => s.tier0?.rule)).toEqual(["project:decide-label", "project:decide-label"]);
+    const c = symbol("TestCase", "three", "src/c.test.ts", "it('three')");
+    const wide = applyProjectRules(graphOf([a, b, c]), [broad, kept], { callRules });
+    expect(wide.extraction.symbols.map((s) => s.tier0?.rule)).toEqual(["project:test-support", "project:test-support", "project:decide-label"]);
+    expect(wide.skips.filter((s) => s.rule === "decide-label").map((s) => [s.card, s.reason, s.by])).toEqual([a, b].map((s) => [s.card.id, "narrower-group", ["test-support"]]));
 
-    // A none item of the same call still goes ahead of a typed one.
+    // Two items of one call that disagree over the same card leave it open.
     const none = compileRule({ name: "none-now", where: { files: "tests/a.test.ts" }, as: "none", reason: "no" });
     const same = applyProjectRules(graphOf([a]), [none, byFiles], { callRules: new Set(["none-now", "decide-tests"]) });
-    expect(same.extraction.symbols[0].tier0?.rule).toBe("project:none-now");
+    expect(same.extraction.symbols[0].tier0?.rule).toBeUndefined();
+    expect(same.resolved.get(a.card.id)?.openBetween).toEqual(["none-now", "decide-tests"]);
 
     // A decision on one card beats the kept rule too, and says so.
     const decided = applyProjectRules(graphOf([a]), [kept], { decidedCards: new Set([a.card.id]), cardRules: new Map([[a.card.id, "decide-card-0"]]), callRules: new Set() });
@@ -268,16 +286,30 @@ describe("project rules", () => {
     expect(() => compileRule({ name: "r", where: { symbol: "(" }, as: "none", reason: "x" })).toThrow("where.symbol is not a valid regular expression");
   });
 
-  it("applies every none rule before any typed rule, whatever their order", () => {
+  it("gives a card to the narrower of two rules, none or typed, whatever their order", () => {
     const inFixture = symbol("Function", "seed", "fixtures/seed.ts", "export function seed() {}");
     const inSrc = symbol("Function", "plan", "src/plan.ts", "export function plan() {}");
-    // A typed rule listed above a none rule that also matches: the none rule still wins.
+    // The none rule covers one card and the typed rule both, so the none rule wins its card though it is listed second.
     const rules = compileRules([
       { name: "exported-functions", where: { label: "Function", visibility: "exported" }, as: "application.applicationfunction", reason: "public behaviour" },
       { name: "fixtures", where: { files: "fixtures/**" }, as: "none", reason: "not product code" },
     ]);
     const out = applyProjectRules(graphOf([inFixture, inSrc]), rules).extraction.symbols;
     expect(out.map((s) => (s.tier0 as { rule?: string } | null)?.rule)).toEqual(["project:fixtures", "project:exported-functions"]);
+  });
+
+  it("keeps to the same winner for a card whose file changed since the run: a kept none rule decides it only where it wins (#2660, #2670)", () => {
+    const sub = symbol("Function", "plan", "src/x/plan.ts", "export function plan() {}");
+    const other = symbol("Function", "seed", "src/seed.ts", "export function seed() {}");
+    const rules = compileRules([
+      { name: "wide", where: { files: "src/**" }, as: "none", reason: "x" },
+      { name: "narrow", where: { files: "src/x/**" }, as: "application.applicationfunction", reason: "x" },
+    ]);
+    for (const callRules of [new Set<string>(), new Set(["narrow"])]) {
+      const out = applyProjectRules(graphOf([sub, other]), rules, { callRules, waits: () => true });
+      expect(out.extraction.symbols.map((s) => s.tier0?.rule)).toEqual([sub.tier0?.rule, "project:wide"]);
+      expect(out.waiting.get("narrow")?.length ?? 0).toBe(callRules.size);
+    }
   });
 
   it("leaves a card someone decided one at a time to that decision, whatever the rules say", () => {

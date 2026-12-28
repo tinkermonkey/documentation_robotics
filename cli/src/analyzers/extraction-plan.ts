@@ -20,7 +20,7 @@ import { normalizeName } from "../core/changeset-matching.js";
 import { CodeMatcher, cleanFile, elementLocations, normPath, parseRouteName, renamedTitleCandidates, routeKey, routeKeysWithPrefixes, routerPrefixReader, type CodeMatch, type RenameMap } from "../core/code-matcher.js";
 import type { SourceReference } from "../types/source-reference.js";
 import { MAX_ID_SLUG, deriveElementId, elementUnderEarlierId, toKebabCase } from "../utils/id-generator.js";
-import { callEdgeVerdict } from "./call-evidence.js";
+import { callEdgeVerdict, resolvedToDefinition, SCOPE_RESOLVED } from "./call-evidence.js";
 import { changedInRange } from "./code-changes.js";
 import type { DocEvidence } from "./cards/docs.js";
 import { NOT_PROJECT_RECORD, planDecisionRecords, type RetiredDecision } from "./decision-records.js";
@@ -42,7 +42,7 @@ import { TEST_PATH, describeRouteReach, type RouteReach } from "./cards/routes.j
 import type { ClusterEvidence } from "./cards/clusters.js";
 import type { Tier1Hint } from "./classifier/types.js";
 import type { Visibility } from "./cards/visibility.js";
-import { sharedUseOf, type SharedUse, type TypeAlternative } from "./shared-use.js";
+import { sharedUseOf, unconfirmedUseOf, type SharedUse, type TypeAlternative, type UnconfirmedUse } from "./shared-use.js";
 import { isProjectRule, projectRuleName } from "./project-rules.js";
 import { isAgentDecision, isCardDecision, suggestionFor, type Suggestion } from "./suggestion.js";
 
@@ -355,6 +355,8 @@ export interface UndecidedCard {
   visibility?: Visibility;
   /** Declared inside another function or method. */
   nested?: true;
+  /** What a function is declared inside, innermost first: functions, methods, or a variable's declaration, which does not make it `nested` (#2233). */
+  nestedIn?: string[];
   /** For a member: the element its class is, when it has one. */
   owner?: string;
   /** Elements of the card's type that name its symbol in a file the code no longer has it in: the symbol may have moved (#2260). */
@@ -365,6 +367,8 @@ export interface UndecidedCard {
   suiteModelledBy?: Array<{ id: string; symbols: string[] }>;
   /** The symbol is used from several files: who uses it, the spec's alternatives to the type, and the question of how the spec models a shared one (#2362). Evidence and a question, never a decision. */
   sharedUse?: SharedUse;
+  /** Other files use the symbol's name, and the graph can't tie them to this definition, so they are not shared use (#2430). */
+  unconfirmedUse?: UnconfirmedUse;
   /** Test sketches whose title is gone, that this test (no element names its title) may be renamed from (#2057): candidate deletes whose `renamedTo` names it. */
   renamedFrom?: Array<{ id: string; file: string; symbol: string; why: "near" | "only-unpaired" }>;
   /**
@@ -1090,6 +1094,7 @@ function cardOf(
     ...(s.cluster ? { cluster: s.cluster } : {}),
     ...(s.triage?.visibility ? { visibility: s.triage.visibility } : {}),
     ...(s.triage?.nested ? { nested: true as const } : {}),
+    ...(s.triage?.nestedIn ? { nestedIn: s.triage.nestedIn } : {}),
     ...(s.reach ? { reach: s.reach } : {}),
     candidates: [],
     reason,
@@ -1262,6 +1267,17 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       strongSpellings(s).map((sp) => () => pick(elementsOf(index.matcher.bySymbol(file, sp)), undefined, sole && sp === own))
     );
   }
+  // A card the agent said is an element the model has (decide with element): that element's, unless another already names it.
+  for (const s of symbols) {
+    const named = s.tier0?.kind === "decide" && isCardDecision(s.tier0) ? s.tier0.element : undefined;
+    const element = named && index.byId.get(named.id);
+    if (!element || element.status === "deleted" || matchOf.has(s)) continue;
+    matchOf.set(s, element);
+    ambiguousWith.delete(s);
+    if (!claimed.has(element.id)) claimed.set(element.id, null);
+  }
+  // The agent named the element and the model has none under that id: the card is staged as that one, not taken for an element it is like.
+  const namedElement = (s: ExtractedSymbol) => s.tier0?.kind === "decide" && isCardDecision(s.tier0) && s.tier0.element !== undefined;
   // The element each merge key's symbols matched by their own location, for the same name declared
   // in a file the element doesn't name yet.
   const matchedByKey = new Map<string, GraphElement>();
@@ -1272,6 +1288,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   for (const s of symbols) {
     if (matchOf.has(s) || s.card.label === TEST_SUITE_LABEL) continue;
     const { card } = s;
+    if (namedElement(s)) continue;
     // A suggested type also finds an element of that type and id (matching reads the model, it stages nothing).
     const tier0 = s.tier0?.kind === "decide" ? s.tier0 : null;
     const file = card.file_path;
@@ -1321,7 +1338,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   const bySymbolName = new Map(symbols.map((x) => [x.qualifiedName, x]));
   for (const s of symbols) {
     const route = parseRouteName(s.card.name);
-    if (!route || matchOf.has(s) || !s.handlerQualifiedName) continue;
+    if (!route || matchOf.has(s) || !s.handlerQualifiedName || namedElement(s)) continue;
     const owner = matchOf.get(bySymbolName.get(s.handlerQualifiedName)!);
     if (!owner || owner.layer !== "api" || owner.type !== "operation") continue;
     const method = owner.attributes?.http_method;
@@ -1427,12 +1444,19 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         leaveOut(s, [decided.layer], `its element is ${match.id} and ${decided.rule} gives ${decided.layer}.${decided.type}, in a layer this run does not cover`);
         continue;
       }
-      if (untouchedTest(s) && !movedHere) {
+      const card = tier0?.kind === "decide" && isCardDecision(tier0) ? tier0 : null;
+      if (untouchedTest(s) && !movedHere && !card?.element) {
         plan.unchanged++;
         continue;
       }
-      const fields = changedFields(match, s, symbol, spellings, decided.layer, decided.type, options.extractedDescriptions ?? {}, siblingsOf(env, s), renames);
-      if (staged && typeof fields.description === "string") plan.descriptions[match.id] = fields.description;
+      const changed = changedFields(match, s, symbol, spellings, decided.layer, decided.type, options.extractedDescriptions ?? {}, siblingsOf(env, s), renames);
+      // One more location of an element that names code already: what that code says about the element stands.
+      const fields = card?.element && codeLocations(match).length ? { ...("source_reference" in changed ? { source_reference: changed.source_reference } : {}) } : changed;
+      if (card?.description) {
+        // The agent's words, not the docstring's: they are theirs from now on, so no later run replaces them.
+        if (card.description !== match.description) fields.description = card.description;
+        else delete fields.description;
+      } else if (staged && typeof fields.description === "string") plan.descriptions[match.id] = fields.description;
       const earlier = updates.find((u) => u.id === match.id);
       if (earlier && Object.keys(fields).length) mergeUpdate(earlier, fields);
       else if (Object.keys(fields).length) updates.push({ id: match.id, layer: match.layer, fields, symbol: s });
@@ -1550,8 +1574,8 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       leaveOut(s, [tier0.layer], `${tier0.rule} decides ${tier0.layer}.${tier0.type}, in a layer this run does not cover`);
       continue;
     }
-    // A test case of a changed file that the range didn't change: not this range's to stage.
-    if (untouchedTest(s)) {
+    // A test case of a changed file that the range didn't change: not this range's to stage, unless the agent named its element.
+    if (untouchedTest(s) && !tier0.element) {
       tally("untouched");
       continue;
     }
@@ -1598,7 +1622,8 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       }
     }
     // An infrastructure symbol another symbol of the same name already added: one more location.
-    const mergeAs = mergeKey(s);
+    // So are two symbols the agent said are one element of the plan.
+    const mergeAs = tier0.element ? `element:${tier0.element.id}` : mergeKey(s);
     const mergedInto = mergeAs ? mergedAdds.get(mergeAs) : undefined;
     if (mergedInto) {
       if (file && !mergedInto.sourceReference?.locations?.some((l) => l.file === file && l.symbol === symbol)) {
@@ -1608,17 +1633,23 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         };
       }
       plan.elementOf.set(s.qualifiedName, mergedInto.id);
+      if (tier0.element) {
+        ruleDecided(tier0.rule).staged.push(mergedInto.id);
+        if (tier0.description && !mergedInto.description) mergedInto.description = tier0.description;
+      }
       tally(isAgentDecision(tier0) ? "ruleStaged" : "suggested");
       continue;
     }
     const { facts, defaults, defaulted } = deriveAttributes(tier0.layer, tier0.type, s, siblingsOf(env, s));
     // The name a decide item on this card gave the element (#1867), else the one the code gives.
     const base = tier0.name?.trim() || baseNameOf(s);
-    const name = uniqueName(base, s, tier0.layer, tier0.type, taken);
-    const id = extractedElementId(tier0.layer, tier0.type, name);
+    // An element of the plan keeps the id and the name it has there.
+    const name = tier0.element?.name ?? uniqueName(base, s, tier0.layer, tier0.type, taken);
+    const id = tier0.element?.id ?? extractedElementId(tier0.layer, tier0.type, name);
     taken.add(id);
-    const description = describeDocstring(card.docstring);
-    if (description) plan.descriptions[id] = description;
+    const fromDocstring = tier0.description ? undefined : describeDocstring(card.docstring);
+    if (fromDocstring) plan.descriptions[id] = fromDocstring;
+    const description = tier0.description ?? fromDocstring;
     const add: PlannedElement = {
       id,
       layer: tier0.layer,
@@ -1658,8 +1689,12 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     const withSuite = named.length ? { ...withSame, suiteModelledBy: named } : withSame;
     const facts = factsByCard.get(card.cardId);
     // A function declared inside another can't be named from another file: the USAGE edges onto it are the index matching a name (#2478).
-    const shared = facts && !card.nested ? sharedUseOf(facts, cardTypes(card), options.alternativesOf ?? (() => undefined), project) : undefined;
-    return shared ? { ...withSuite, sharedUse: shared } : withSuite;
+    if (!facts || card.nested) return withSuite;
+    const shared = sharedUseOf(facts, cardTypes(card), options.alternativesOf ?? (() => undefined), project);
+    if (shared) return { ...withSuite, sharedUse: shared };
+    // Nor can another file name a local or private one without importing it, which would have counted above.
+    const unconfirmed = card.visibility === "local" || card.visibility === "private" ? undefined : unconfirmedUseOf(facts, project);
+    return unconfirmed ? { ...withSuite, unconfirmedUse: unconfirmed } : withSuite;
   });
 
   // Decision records: cards for the agent's motivation elements, and the retired ones.
@@ -2401,6 +2436,8 @@ export interface UnmodelledCall {
   file: string;
   /** How many calls the index has to it. */
   calls: number;
+  /** How many of them the index matched by the callee's name alone, with no import of the callee's file that it resolved: they may reach a namesake (#2430). */
+  nameOnlyCalls?: number;
   /** The elements that call it (up to {@link MAX_UNMODELLED_CALLERS}). */
   callers: string[];
   /** How many elements call it. */
@@ -2421,9 +2458,6 @@ export type WeakCallReason = "name-matched" | "member-of-unreferenced-class";
 export interface WeakCallPair extends PlannedRelationship {
   reason: WeakCallReason;
 }
-
-/** Resolution strategies that went through types, imports or the module's own scope, not a name. */
-const SCOPE_RESOLVED = /^(lsp|import_map|same_module)/;
 
 /**
  * The edge a `tests` link has when no call gave it: the test file is named after a source file
@@ -2751,7 +2785,7 @@ export function planRelationships(
     return undefined;
   };
   // Calls to code no element names and none contains: listed, never linked.
-  const unmodelled = new Map<string, { file: string; calls: number; callers: Set<string> }>();
+  const unmodelled = new Map<string, { file: string; calls: number; nameOnlyCalls: number; callers: Set<string> }>();
   const consider = (edge: ExtractedEdge, m: (typeof extraction.config.edgeMappings)[number], ra: Resolved, rb: Resolved, inferred: boolean) => {
     // The index sometimes resolves a call to a same-named symbol in another language (a TypeScript call landing on
     // a Python fixture): no call crosses languages, so it is no evidence (#1642).
@@ -2814,13 +2848,17 @@ export function planRelationships(
     const caller = elements.get(ra.id);
     const file = edge.to.file;
     if (fileJoined || !caller || !file || !CALL_LIKE_EDGES.has(edge.type) || parseRouteName(edge.to.name)) return;
+    // A builtin (`<python-builtins>`) is no code of the project to model.
+    if (file.startsWith("<")) return;
     // A call within one file is the file's own code, and a test's call is the test's business; a call
     // the index matched by name, or across languages, is not evidence of a call at all.
     if (file === edge.from.file || caller.layer === "testing" || weak(edge)) return;
     if (languageFamily(edge.from.file) && languageFamily(file) && languageFamily(edge.from.file) !== languageFamily(file)) return;
     if (layerSet && !layerSet.has(caller.layer)) return;
-    const seen = unmodelled.get(edge.to.qualifiedName) ?? unmodelled.set(edge.to.qualifiedName, { file, calls: 0, callers: new Set() }).get(edge.to.qualifiedName)!;
+    const seen = unmodelled.get(edge.to.qualifiedName) ?? unmodelled.set(edge.to.qualifiedName, { file, calls: 0, nameOnlyCalls: 0, callers: new Set() }).get(edge.to.qualifiedName)!;
     seen.calls++;
+    // Matched by the callee's name alone, from a file the imports don't tie to the callee's: it may be a namesake (#2430).
+    if (nameResolved(edge) && !edge.imported && !resolvedToDefinition(edge.evidence?.strategy ?? "")) seen.nameOnlyCalls++;
     seen.callers.add(ra.id);
   };
   for (const edge of extraction.edges) {
@@ -3060,10 +3098,12 @@ export function planRelationships(
       callee: shortQualifiedName(callee, project),
       file: u.file,
       calls: u.calls,
+      ...(u.nameOnlyCalls ? { nameOnlyCalls: u.nameOnlyCalls } : {}),
       callers: [...u.callers].sort().slice(0, MAX_UNMODELLED_CALLERS),
       callerCount: u.callers.size,
     }))
-    .sort((x, y) => y.calls - x.calls || x.callee.localeCompare(y.callee));
+    // Callees only a name matches come last: the graph can't tell that they are called at all.
+    .sort((x, y) => Number(x.nameOnlyCalls === x.calls) - Number(y.nameOnlyCalls === y.calls) || y.calls - x.calls || x.callee.localeCompare(y.callee));
   return { relationships, alreadyPresent, weakCalls, weakCallPairs, unmodelledCalls, unwiredTests, sharedTestHelpers, inferredTests, ...(options.includePresent ? { present } : {}) };
 }
 

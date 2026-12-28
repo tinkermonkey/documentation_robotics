@@ -1,0 +1,19 @@
+id: changeset-1798479232665-wcv2ct5ni
+name: 2319-staged-edits-counted-once
+description: |-
+  A staged edit reads back as written: one entry per element and one revision in every tool (#2248, #2319, #2323, #2343).
+
+  **In scope:**
+  - The untruncated id of a name too long for an id is read as the stored id by every MCP tool, and `model_add` answers `shortenedIds`, each such name with its id (#2248).
+  - Staged updates an older version stacked are folded on the next update; plan change counts are of distinct elements and links, with `stagedEntries` where there are more (#2319).
+  - `changeset_show` reports the same revision as `changeset_brief` (#2323).
+  - Placing a workflow step does not stage a `flows-to` that would contradict a neighbour's accepted gap, and says how to add it (#2343).
+
+  **Done when:** each issue's scenario is a passing test.
+created: 2026-12-28T17:33:52.761Z
+modified: 2026-12-28T19:39:29.184Z
+status: committed
+baseSnapshot: v2:sha256:ba2114cfe6ee118f3eb75a7e83e3040efa3be0aab639941f1916a27ba0f2c442
+origin:
+  kind: plan
+purpose: plan
