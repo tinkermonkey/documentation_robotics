@@ -1,0 +1,242 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798495713334-js3x3ujvc",
+  "changesetName": "extract-63ee4ce..1a18a21",
+  "gitHead": "c64b3b964ee7a787c3832b9594ab2255df93ecdc",
+  "since": "origin/main",
+  "base": "094aa920f45aae3e549827f28a6392876753de48",
+  "layers": null,
+  "writtenAt": "2026-12-28T22:42:17.304Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.at-base-mark",
+      "file": "cli/src/analyzers/difference-at-base.ts",
+      "symbol": "AtBaseMark",
+      "name": "AtBaseMark",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.difference-at-base",
+      "file": "cli/src/analyzers/difference-at-base.ts",
+      "symbol": "DifferenceAtBase",
+      "name": "DifferenceAtBase",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.difference-at-base-input",
+      "file": "cli/src/analyzers/difference-at-base.ts",
+      "symbol": "DifferenceAtBaseInput",
+      "name": "DifferenceAtBaseInput",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.read-difference-at-base",
+      "file": "cli/src/analyzers/difference-at-base.ts",
+      "symbol": "readDifferenceAtBase",
+      "name": "readDifferenceAtBase",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-s",
+      "file": "cli/tests/unit/analyzers/difference-at-base.test.ts",
+      "symbol": "whether an entry in the code only was there at the base > %s",
+      "name": "whether an entry in the code only was there at the base > %s",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-says-unknown-with-the-reason-for-all-of-eaf7feb0",
+      "file": "cli/tests/unit/analyzers/difference-at-base.test.ts",
+      "symbol": "whether an entry in the code only was there at the base > says unknown, with the reason for all of them, when the base's files can't be read",
+      "name": "whether an entry in the code only was there at the base > says unknown, with the reason for all of them, when the base's files can't be read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-says-why-when-one-file-cant-be-read-and-54cb7813",
+      "file": "cli/tests/unit/analyzers/difference-at-base.test.ts",
+      "symbol": "whether an entry in the code only was there at the base > says why when one file can't be read, and compares no other list",
+      "name": "whether an entry in the code only was there at the base > says why when one file can't be read, and compares no other list",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-link-a-new-test-case-7cbfa4e9",
+      "file": "cli/tests/unit/mcp/codebase-verify-at-base.test.ts",
+      "symbol": "codebase_verify since says whether a difference was there at the base (#2315) > a link: a new test case is absent, an unchanged one in a changed file present, a changed one unknown",
+      "name": "codebase_verify since says whether a difference was there at the base (#2315) > a link: a new test case is absent, an unchanged one in a changed file present, a changed one unknown",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-route-removed-while-96ccbbbb",
+      "file": "cli/tests/unit/mcp/codebase-verify-at-base.test.ts",
+      "symbol": "codebase_verify since says whether a difference was there at the base (#2315) > a route removed while its handler stays is absent: the range took the route away",
+      "name": "codebase_verify since says whether a difference was there at the base (#2315) > a route removed while its handler stays is absent: the range took the route away",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-route-that-moved-from-825e2c68",
+      "file": "cli/tests/unit/mcp/codebase-verify-at-base.test.ts",
+      "symbol": "codebase_verify since says whether a difference was there at the base (#2315) > a route that moved from another file is unknown, naming the file",
+      "name": "codebase_verify since says whether a difference was there at the base (#2315) > a route that moved from another file is unknown, naming the file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-an-element-the-range-8044426a",
+      "file": "cli/tests/unit/mcp/codebase-verify-at-base.test.ts",
+      "symbol": "codebase_verify since says whether a difference was there at the base (#2315) > an element the range removed makes an unchanged route's difference new, and the compact answer lists it",
+      "name": "codebase_verify since says whether a difference was there at the base (#2315) > an element the range removed makes an unchanged route's difference new, and the compact answer lists it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-an-old-route-in-a-266bc32a",
+      "file": "cli/tests/unit/mcp/codebase-verify-at-base.test.ts",
+      "symbol": "codebase_verify since says whether a difference was there at the base (#2315) > an old route in a changed file is present, a new one absent, listed first",
+      "name": "codebase_verify since says whether a difference was there at the base (#2315) > an old route in a changed file is present, a new one absent, listed first",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-stays-inside-the-size-dafdae03",
+      "file": "cli/tests/unit/mcp/codebase-verify-at-base.test.ts",
+      "symbol": "codebase_verify since says whether a difference was there at the base (#2315) > stays inside the size budget with hundreds of marked entries",
+      "name": "codebase_verify since says whether a difference was there at the base (#2315) > stays inside the size budget with hundreds of marked entries",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-with-no-model-at-the-d6d9ee62",
+      "file": "cli/tests/unit/mcp/codebase-verify-at-base.test.ts",
+      "symbol": "codebase_verify since says whether a difference was there at the base (#2315) > with no model at the base it says so once, and still says new code is absent",
+      "name": "codebase_verify since says whether a difference was there at the base (#2315) > with no model at the base it says so once, and still says new code is absent",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-renamed-file-with-the-same-text-does-not-make-what-its-path-gives-present",
+      "file": "cli/tests/unit/analyzers/difference-at-base.test.ts",
+      "symbol": "a renamed file with the same text does not make what its path gives present",
+      "name": "a renamed file with the same text does not make what its path gives present",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-it-refuses-to-call-absent-or-present-s-is-unknown",
+      "file": "cli/tests/unit/analyzers/difference-at-base.test.ts",
+      "symbol": "what it refuses to call absent or present > %s is unknown",
+      "name": "what it refuses to call absent or present > %s is unknown",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-model-change-that-leaves-the-code-as-it-was-is-not-d38c8583",
+      "file": "cli/tests/unit/analyzers/difference-at-base.test.ts",
+      "symbol": "what it refuses to call absent or present > a model change that leaves the code as it was is not called present",
+      "name": "what it refuses to call absent or present > a model change that leaves the code as it was is not called present",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-removed-route-the-reading-cant-follow-is-not-called-f1b2e3e1",
+      "file": "cli/tests/unit/analyzers/difference-at-base.test.ts",
+      "symbol": "what it refuses to call absent or present > a removed route the reading can't follow is not called present",
+      "name": "what it refuses to call absent or present > a removed route the reading can't follow is not called present",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-route-whose-path-a-changed-file-holds-is-not-called-cde98579",
+      "file": "cli/tests/unit/analyzers/difference-at-base.test.ts",
+      "symbol": "what it refuses to call absent or present > a route whose path a changed file holds is not called present, though its own file is unchanged",
+      "name": "what it refuses to call absent or present > a route whose path a changed file holds is not called present, though its own file is unchanged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-test-case-named-as-a-suite-was-is-not-called-present",
+      "file": "cli/tests/unit/analyzers/difference-at-base.test.ts",
+      "symbol": "what it refuses to call absent or present > a test case named as a suite was is not called present",
+      "name": "what it refuses to call absent or present > a test case named as a suite was is not called present",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-it-refuses-to-call-absent-or-present-an-element-that-gains-its-first-location-is-absent-it-was-9fdca46d",
+      "file": "cli/tests/unit/analyzers/difference-at-base.test.ts",
+      "symbol": "what it refuses to call absent or present > an element that gains its first location is absent: it was not compared before",
+      "name": "what it refuses to call absent or present > an element that gains its first location is absent: it was not compared before",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-model-element-naming-68be43ab",
+      "file": "cli/tests/unit/mcp/codebase-verify-at-base.test.ts",
+      "symbol": "codebase_verify since says whether a difference was there at the base (#2315) > a model element naming missing code: present when it did at the base, absent when the range removed the code or added the element",
+      "name": "codebase_verify since says whether a difference was there at the base (#2315) > a model element naming missing code: present when it did at the base, absent when the range removed the code or added the element",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-an-old-route-in-a-8a7ebede",
+      "file": "cli/tests/unit/mcp/codebase-verify-at-base.test.ts",
+      "symbol": "codebase_verify since says whether a difference was there at the base (#2315) > an old route in a renamed file is present",
+      "name": "codebase_verify since says whether a difference was there at the base (#2315) > an old route in a renamed file is present",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-model-element-naming-dcc365db"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.saved-run-for::accesses::data-model.objectschema.codebase-tool-deps",
+    "testing.testcasesketch.codebase-verify-files-narrows-the-lists-and-counts-what-it-left-out-2508-keeps-a-link-when-an-end-4212cc14::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-files-narrows-the-lists-and-counts-what-it-left-out-2508-with-since-too-the-entries-405f0f36::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-reads-a-real-stale-local-main-2268-names-origin-main-when-the-local-main-is-behind-02c3339b::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-review-fixes-2545-summary-true-under-since-says-its-totals-are-the-scoped-lists-and-ea7478d7::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-review-fixes-2545-the-call-that-reads-the-rest-carries-files-sections-and-root-path-c29e9bf3::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-says-when-since-names-a-base-that-is-behind-its-upstream-2268-answers-since-warning-adc72b58::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-detail-full-lists-the-entries-outside-the-61df8910::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-keeps-the-statuses-coverage-and-summary-0f62ef31::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-marks-a-link-when-either-end-is-in-a-809fe80f::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-refuses-a-since-that-is-not-a-commit-with-d4209c1f::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-summary-true-keeps-the-counts-per-list-and-c1dd013f::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-with-a-range-that-touches-nothing-lists-c6b49860::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-files-for-one-folder-6d79be76::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-lists-the-five-files-3e2f958a::tests::application.applicationservice.create-codebase-verify-handler",
+    "testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-the-full-form-of-the-27404f68::tests::application.applicationservice.create-codebase-verify-handler"
+  ],
+  "suggestedDeletes": []
+}
