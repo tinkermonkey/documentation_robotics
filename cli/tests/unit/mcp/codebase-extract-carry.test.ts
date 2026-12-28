@@ -323,6 +323,19 @@ describe("a new decision on a check-again card", () => {
     expect(await stagedIds(id)).not.toContain(SCHEMA);
   }, SLOW);
 
+  it("of the same type takes the attributes it sends, or says why it can't", async () => {
+    const id = await changedSince("testShowOwner", [DECIDED[1]]);
+    const status = async () => ((await (await manager()).load(id))!.changes as any[]).find((c) => c.elementId === SKETCH).after.attributes.status;
+    const bad = await run({ decide: [{ ...DECIDED[1], attributes: { status: "nonsense" } }] });
+    expect(bad.decide.attention[0].status).toBe("invalid-attributes");
+    expect(bad.carried.checkAgain.total).toBe(1);
+    expect(await status()).toBe("draft");
+    const good = await run({ decide: [{ ...DECIDED[1], attributes: { status: "approved" } }] });
+    expect(good.decide.counts).toEqual({ applied: 1 });
+    expect(good.carried?.checkAgain).toBeUndefined();
+    expect(await status()).toBe("approved");
+  }, SLOW);
+
   it("names the links that went with the element it replaces", async () => {
     const first = await run({ decide: [ENTITY, SERVICE] });
     ok(await changesetActivateHandler({ changeset: first.changeset.id, rootPath: root } as any));
@@ -445,6 +458,37 @@ describe("staged items whose symbol is gone or renamed (#2454)", () => {
     stage.mockRestore();
     expect(await record(first.changeset.id)).toEqual(before);
     expect(cardOf(await run(), "Owner").checkAgain.decided).toBe(SCHEMA);
+  }, SLOW);
+
+  it("leaves a followed rename in the record when the write fails after the changeset was saved", async () => {
+    const first = await run({ decide: DECIDED });
+    rename("testShowOwner", "testShowsOwner");
+    await commitCode();
+    const stageMany = StagingAreaManager.prototype.stageMany;
+    const stage = spyOn(StagingAreaManager.prototype, "stageMany").mockImplementationOnce(async function (this: StagingAreaManager, ...args: any[]) {
+      await (stageMany as any).apply(this, args);
+      throw new Error("after the save");
+    });
+    await expect(run()).rejects.toThrow("after the save");
+    stage.mockRestore();
+    await run();
+    expect((await record(first.changeset.id)).staged.map((s: any) => s.symbol)).toContain("OwnerTests.testShowsOwner");
+    expect(Object.keys(JSON.parse((await readDecisionsText(root)).text!).notElements).join(" ")).not.toContain("testShowOwner");
+  }, SLOW);
+
+  it("says nothing of a decision record that is still there", async () => {
+    const file = "docs/adr/0001-use-x.md";
+    const first = await run({ decide: DECIDED });
+    ok(await changesetActivateHandler({ changeset: first.changeset.id, rootPath: root } as any));
+    for (const [id, text] of [["", "# Use X\n\n## Status\nAccepted\n"], ["ADR-0001", "# ADR-0001: Use X\n\n## Status\nAccepted\n"]]) {
+      (project as any).adrs = [{ qualified_name: "p.docs.adr.0001-use-x", file_path: file, adr_id: id, title: "Use X", status: "accepted" }];
+      await commitCode("adr", { [file]: text });
+      await run();
+      const card = (await record(first.changeset.id)).cards.find((c: any) => c.kind === "decision-record");
+      ok(await modelAddHandler({ layer: "motivation", type: "principle", name: `Use X ${id}`, attributes: { category: "architecture" }, sourceFile: file, sourceSymbol: card.symbol, sourceProvenance: "extracted", rootPath: root } as any));
+      expect((await run()).carried?.toCheck).toBeUndefined();
+      ok(await changesetUnstageHandler({ changesetId: first.changeset.id, elementId: `motivation.principle.use-x${id ? `-${id.toLowerCase()}` : ""}`, rootPath: root } as any));
+    }
   }, SLOW);
 
   it("a followed rename is kept when the run is cut off before its record", async () => {

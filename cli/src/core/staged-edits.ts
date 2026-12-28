@@ -68,6 +68,15 @@ export class StagedEdits {
     return { links: [], element: "kept" };
   }
 
+  /** Sets attributes of a staged element, beside the ones it has. */
+  setAttributes(id: string, attributes: Record<string, unknown>): void {
+    const add = this.addOf(id);
+    if (!add) return;
+    const after = structuredClone(add.after) as Record<string, unknown>;
+    after.attributes = { ...(after.attributes as Record<string, unknown> | undefined), ...attributes };
+    this.rewrite(add, after);
+  }
+
   /** Points an element at the new place of its code, under a new id and name when `to` gives them, its links with it. */
   follow(id: string, from: { file: string | null; symbol: string }, to: { file: string; symbol: string; id?: string; name?: string }): void {
     const add = this.addOf(id);

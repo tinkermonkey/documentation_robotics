@@ -2878,7 +2878,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(result.changeset).toBeNull();
     const next = result.next.join(" ");
     expect(next).toContain(`changeset_create and name: "${name}"`);
-    expect(next).toContain("never the plan's element, and never copy plan elements here");
+    expect(next).toContain("never copied from the plan");
     expect(next).toContain("Ask the user about cards you can't place, in one short list");
     expect(next).toContain(`Call codebase_extract again with changeset: "${name}", since: "HEAD" for their relationships`);
     expect(next).toContain(`changeset_verify with changeset: "${plan.id}" and against: {changeset: "${name}"}`);
@@ -2894,7 +2894,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     h.changes.value = { base: "abc1234def", changed: new Set([OWNER_FILE, SERVICE_FILE, HELPERS_FILE]), deleted: new Map(), hunks: allLines(OWNER_FILE, SERVICE_FILE, HELPERS_FILE) };
     const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     const next = result.next.join(" ");
-    expect(next).toContain("never the plan's element, and never copy plan elements here");
+    expect(next).toContain("never copied from the plan");
     expect(next).toContain("Ask the user about cards you can't place, in one short list");
     expect(next).toContain(`changeset_verify with changeset: "${plan.id}" and against: {changeset: "${result.changeset.id}"}`);
     expect(next).toContain("the plan 'owner-page' lands (changeset_commit when the user asks), not this changeset");

@@ -44,6 +44,8 @@ export interface CarryInput {
   inGraph: (file: string, symbol: string) => boolean;
   /** Whether the file's text still has the symbol's name. */
   inText: (file: string, symbol: string) => boolean;
+  /** Whether the file is a document whose decision record is the symbol: no code, so the index has no symbol for it. */
+  isRecord: (file: string, symbol: string) => boolean;
   /** Whether the run looks for staged elements whose code is gone: not one planned from a saved run, or that read part of its range or fewer layers. */
   looksForGone: boolean;
   /** The changeset and the commit its record was last read at, when it has one. */
@@ -178,18 +180,19 @@ function fromCode(st: StagedBySymbol): boolean {
 /** Of the staged items with no card in this run, those whose symbol is gone, and those only the agent can tell. */
 export function goneStagedItems(
   missing: readonly StagedBySymbol[],
-  input: Pick<CarryInput, "fileState" | "inGraph" | "inText">
+  input: Pick<CarryInput, "fileState" | "inGraph" | "inText" | "isRecord">
 ): { gone: StagedBySymbol[]; toCheck: Array<{ staged: StagedBySymbol; why: string }> } {
   const gone: StagedBySymbol[] = [];
   const toCheck: Array<{ staged: StagedBySymbol; why: string }> = [];
   for (const st of missing) {
     const file = normFile(st.file)!;
     const state = input.fileState(file);
-    if (state === "unread" || (state === "read" && input.inGraph(file, st.symbol))) continue;
+    if (state === "unread" || (state !== "missing" && input.isRecord(file, st.symbol)) || (state === "read" && input.inGraph(file, st.symbol))) continue;
     if (state === "outside") {
       if (!input.inText(file, st.symbol)) toCheck.push({ staged: st, why: "the file is no longer among the range's changes, and no longer has its name" });
-    } else if (state === "empty" && (st.label === "Route" || st.label === "EnvVar")) toCheck.push({ staged: st, why: "the index has no symbol in the file, and the code may not spell the name out" });
-    else if (state !== "missing" && input.inText(file, st.symbol)) toCheck.push({ staged: st, why: "the index has no such symbol in the file, and the file still has its name" });
+    } else if (state !== "missing" && input.inText(file, st.symbol)) toCheck.push({ staged: st, why: "the index has no such symbol in the file, and the file still has its name" });
+    // A path can come from a constant, or from the class's part and the method's.
+    else if (state !== "missing" && (st.label === "Route" || st.label === "EnvVar")) toCheck.push({ staged: st, why: "the index has no such symbol in the file, and the code may not spell the name out" });
     else gone.push(st);
   }
   return { gone, toCheck };
@@ -272,15 +275,19 @@ function saysTheSame(tier0: Tier0Outcome, again: CheckAgain, graph: ChangesetGra
 
 /**
  * The run's symbols, with no check-again card decided otherwise by a rule kept earlier: the decision stands until the agent sends another,
- * so the card says what the rule would make of it (`checkAgain.keptRule`) and stays a card.
+ * so the card says what the rule would make of it (`checkAgain.keptRule`) and stays a card. So does a card whose decision was `refused`.
  */
-export function leftToTheAgent(applied: AppliedDecisions, read: ExtractionGraph, carried: CarriedDecisions, callRules: ReadonlySet<string>, graph: ChangesetGraph): AppliedDecisions {
+export function leftToTheAgent(applied: AppliedDecisions, read: ExtractionGraph, carried: CarriedDecisions, callRules: ReadonlySet<string>, graph: ChangesetGraph, refused: ReadonlySet<string>): AppliedDecisions {
   if (!carried.checkAgain.size) return applied;
   const asRead = new Map(read.symbols.map((s) => [s.card.id, s]));
   const left = new Set<string>();
   const symbols = applied.extraction.symbols.map((s) => {
     const t = s.tier0;
     const again = t && t.kind !== "narrow" && isProjectRule(t.rule) && !callRules.has(t.rule) ? carried.checkAgain.get(decisionKey(s.card.file_path, sourceSymbolOf(s))) : undefined;
+    if (refused.has(s.card.id)) {
+      left.add(s.card.id);
+      return asRead.get(s.card.id) ?? s;
+    }
     if (!again || saysTheSame(t!, again, graph)) return s;
     again.keptRule = `${t!.rule.slice(PROJECT_RULE_PREFIX.length)} (${t!.kind === "decide" ? `${t!.layer}.${t!.type}` : "none"})`;
     left.add(s.card.id);
@@ -322,6 +329,7 @@ export function settleCarried(
     const name = t.kind === "decide" ? t.name : undefined;
     const id = same && name && name !== element.name ? extractedElementId(element.layer, element.type, name) : st.id;
     if (same && (id === st.id || !graph.getElement(id))) {
+      if (callRules.has(t.rule) && t.kind === "decide" && t.attributes) edits.setAttributes(st.id, t.attributes);
       const to = { ...st, id, code: s.code, ...(id === st.id ? {} : { name }) };
       if (id !== st.id) {
         edits.follow(st.id, st, { file: st.file!, symbol: st.symbol, id, name });
@@ -345,6 +353,27 @@ export function settleCarried(
     carried.stagedAgain.delete(key);
   }
   return staged.filter((st) => !gone.has(st)).map((st) => settled.get(st) ?? st);
+}
+
+/** The decisions of this call that say a check-again card's type again with attributes it can't have: the card keeps its element as it is. */
+export async function refusedAttributes(
+  carried: CarriedDecisions,
+  decided: readonly ExtractedSymbol[],
+  callRules: ReadonlySet<string>,
+  graph: ChangesetGraph,
+  refused: RefusedAdds
+): Promise<NotReplaced[]> {
+  const again = decided.flatMap((s) => {
+    const t = s.tier0;
+    const key = decisionKey(s.card.file_path, sourceSymbolOf(s));
+    const st = carried.stagedAgain.get(key);
+    if (!st || t?.kind !== "decide" || !t.attributes || !callRules.has(t.rule) || !saysTheSame(t, carried.checkAgain.get(key)!, graph)) return [];
+    const { id, layer, type, name, description, attributes } = graph.getElement(st.id)!;
+    const add: PlannedElement = { id, layer, type, name, ...(description ? { description } : {}), attributes: { ...attributes, ...t.attributes }, symbol: s, rule: t.rule };
+    return [{ key, cardId: s.card.id, rule: t.rule.replace(PROJECT_RULE_PREFIX, ""), add }];
+  });
+  const why = await refused(again.map((a) => a.add));
+  return again.flatMap(({ key, cardId, rule, add }) => (why.has(add.id) ? [{ key, cardId, rule, ...why.get(add.id)! }] : []));
 }
 
 /** Notes the decisions settled so far, with the changeset's edits. The function it answers with puts them back. */
@@ -382,12 +411,15 @@ export interface NotReplaced {
   sent: string[];
 }
 
+/** Why planned adds can't be staged, by id: only those that can't. */
+type RefusedAdds = (adds: PlannedElement[]) => Promise<ReadonlyMap<string, { errors: string[]; sent: string[] }>>;
+
 /** Of the elements this call's decisions replace, the ones whose new decision the plan made nothing of. */
 export async function replacedByNothing(
   done: CarriedEdits,
   symbols: readonly ExtractedSymbol[],
   plan: Pick<ElementPlan, "adds" | "elementOf">,
-  refused: (adds: PlannedElement[]) => Promise<ReadonlyMap<string, { errors: string[]; sent: string[] }>>
+  refused: RefusedAdds
 ): Promise<NotReplaced[]> {
   const keys = new Set(done.replaced.map((r) => decisionKey(r.file, r.symbol)));
   const decided = symbols.flatMap((s) => {

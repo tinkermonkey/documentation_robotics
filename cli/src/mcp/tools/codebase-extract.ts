@@ -339,6 +339,7 @@ import {
   carryDecisions,
   countConfirmed,
   editCarried,
+  refusedAttributes,
   fileNamesSymbol,
   leftToTheAgent,
   markCarried,
@@ -5328,6 +5329,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           },
           inGraph: (file, symbol) => !!extraction.fileSymbols[file]?.includes(symbol) || extraction.routes.includes(symbol),
           inText: (file, symbol) => fileNamesSymbol(codebaseRoot, file, symbol),
+          isRecord: (file, symbol) => !!extraction.decisions?.some((d) => d.file === file && d.id === symbol) || (/\.(mdx?|adoc|rst)$/i.test(file) && path.posix.basename(file).replace(/\.[^.]+$/, "") === symbol),
           looksForGone: !saved && !narrowing && sameLayers(recordLayers ?? null, layers ?? null),
           ...(changeset?.id ? { changesetId: changeset.id } : {}),
           ...(storedBefore?.gitHead ? { recordHead: storedBefore.gitHead } : {}),
@@ -5433,6 +5435,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         };
         /** What the call's decisions and the kept rules did, as last planned. */
         let applied!: AppliedDecisions;
+        /** Decisions that say a check-again card's type again with attributes it can't have. */
+        let refusedSame: NotReplaced[] = [];
         /** The rules this call's own decide items made, beside the ones kept in the project's file. */
         const ofThisCall = new Set([...decided.rules.map((r) => `${PROJECT_RULE_PREFIX}${r.compiled.rule.name}`), ...[...decided.byCard.values()].map((d) => d.rule)]);
         const planFrom = (graph: ExtractionGraph) => {
@@ -5443,7 +5447,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...(saved?.changed.size ? { waits: (s) => hasChanged(s.card.file_path) } : {}),
             ...(holds ? { shown: shownIds } : {}),
           });
-          applied = leftToTheAgent(byRules, graph, carriedDecisions, ofThisCall, before);
+          applied = leftToTheAgent(byRules, graph, carriedDecisions, ofThisCall, before, new Set(refusedSame.map((n) => n.cardId)));
           const planned = planWith(applied.extraction);
           countConfirmed(planned, carriedDone);
           return planned;
@@ -5535,10 +5539,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             named = modelledKeys(before);
             plan = planFrom(extraction);
           };
-          await settle();
+          refusedSame = await refusedAttributes(carriedDecisions, applied.extraction.symbols, ofThisCall, before, refusedAdds);
+          await settle(refusedSame.length ? new Set(refusedSame.map((n) => n.key)) : undefined);
           // A decision that would stage nothing replaces nothing: its card keeps the element it has, and says why.
-          notReplaced = await replacedByNothing(carriedDone, applied.extraction.symbols, plan, refusedAdds);
-          if (notReplaced.length) {
+          const nothing = await replacedByNothing(carriedDone, applied.extraction.symbols, plan, refusedAdds);
+          notReplaced = [...refusedSame, ...nothing];
+          if (nothing.length) {
             putBack();
             await rereadLive();
             await settle(new Set(notReplaced.map((n) => n.key)));
@@ -6791,7 +6797,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             try {
               await manager.stageMany(changeset.id!, write.changes, write.rewrites, write.removals);
             } catch (error) {
-              if (asRead) await writeCardsRecord(projectRoot, changeset.id!, asRead);
+              // Put back only when nothing was written: an error can also come after the changeset was saved.
+              const held = asRead ? await manager.load(changeset.id!).catch(() => null) : null;
+              if (held && write.removals.every((id) => held.changes.some((c) => c.elementId === id))) await writeCardsRecord(projectRoot, changeset.id!, asRead!);
               throw error;
             }
           } catch (error) {

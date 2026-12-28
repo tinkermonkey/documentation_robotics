@@ -25,7 +25,7 @@ describe("codeHashes", () => {
 
 describe("goneStagedItems", () => {
   const judge = (state: string, inGraph = false, inText = false) => {
-    const { gone, toCheck } = goneStagedItems([st("f", "f()")], { fileState: () => state as any, inGraph: () => inGraph, inText: () => inText });
+    const { gone, toCheck } = goneStagedItems([st("f", "f()")], { fileState: () => state as any, inGraph: () => inGraph, inText: () => inText, isRecord: () => false });
     return gone.length ? "gone" : toCheck.length ? "check" : "kept";
   };
   it("says gone only for a missing file, or a file read that has the symbol nowhere", () => {
@@ -40,10 +40,12 @@ describe("goneStagedItems", () => {
     expect(judge("empty", false, true)).toBe("check");
   });
 
-  it("never says a route or a variable is gone from a file the index has nothing of", () => {
+  it("never says a route or a variable is gone while its file is there", () => {
     for (const label of ["Route", "EnvVar"]) {
-      const found = goneStagedItems([st("GET /owners/{id}", "x", { label })], { fileState: () => "empty", inGraph: () => false, inText: () => false });
-      expect([found.gone.length, found.toCheck.length]).toEqual([0, 1]);
+      for (const [state, expected] of [["empty", [0, 1]], ["read", [0, 1]], ["missing", [1, 0]]] as const) {
+        const found = goneStagedItems([st("GET /owners/{id}", "x", { label })], { fileState: () => state, inGraph: () => false, inText: () => false, isRecord: () => false });
+        expect([found.gone.length, found.toCheck.length]).toEqual([...expected]);
+      }
     }
   });
 });
@@ -82,6 +84,7 @@ describe("carryDecisions", () => {
       fileState: read,
       inGraph: () => false,
       inText: () => true,
+      isRecord: () => false,
       looksForGone: true,
       changedSince: () => false,
     });
