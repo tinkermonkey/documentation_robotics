@@ -1,0 +1,13 @@
+id: changeset-1798477091779-8jyfh0nwz
+name: writes-name-their-checkout-2341-as-built
+description: "Verification record of the plan writes-name-their-checkout-2341: what the branch built since origin/main."
+created: 2026-12-28T16:58:11.842Z
+status: staged
+baseSnapshot: v2:sha256:afc1717c7901d5b8be94cb6d150803cb6f69cbec34a1c96babd7c343f1f10308
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798475016640-bzb6ihrxu
+scope:
+  since: origin/main
+  codeCommit: 36409850ceb13351dee8466d732f5189ad325423

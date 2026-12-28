@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798477091779-8jyfh0nwz",
+  "changesetName": "writes-name-their-checkout-2341-as-built",
+  "gitHead": "36409850ceb13351dee8466d732f5189ad325423",
+  "since": "origin/main",
+  "base": "fa9c84f3b989cc68e7fa623154ad9aa296c7640f",
+  "layers": null,
+  "writtenAt": "2026-12-28T17:00:23.200Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.checkout-disagreement",
+      "file": "cli/src/mcp/project-root.ts",
+      "symbol": "CheckoutDisagreement",
+      "name": "CheckoutDisagreement",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.known-checkout",
+      "file": "cli/src/mcp/project-root.ts",
+      "symbol": "KnownCheckout",
+      "name": "KnownCheckout",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.disagreement-note",
+      "file": "cli/src/mcp/project-root.ts",
+      "symbol": "disagreementNote",
+      "name": "disagreementNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.git-checkout-top",
+      "file": "cli/src/mcp/project-root.ts",
+      "symbol": "gitCheckoutTop",
+      "name": "gitCheckoutTop",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.mcp-session-root-checkout-disagreement",
+      "file": "cli/src/mcp/project-root.ts",
+      "symbol": "McpSessionRoot.checkoutDisagreement",
+      "name": "McpSessionRoot.checkoutDisagreement",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.unnamed-checkout-refusal",
+      "file": "cli/src/mcp/project-root.ts",
+      "symbol": "unnamedCheckoutRefusal",
+      "name": "unnamedCheckoutRefusal",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.mcp-on-the-central-process-refuses-a-write-with-no-root-path-when-the-roots-name-a-worktree-and-the-b01f0613",
+      "file": "cli/tests/integration/central-mcp.test.ts",
+      "symbol": "MCP on the central process > refuses a write with no rootPath when the roots name a worktree and the bridge started in main, and runs it with one (#2341)",
+      "name": "MCP on the central process > refuses a write with no rootPath when the roots name a worktree and the bridge started in main, and runs it with one (#2341)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-clients-roots-are-in-two-00982818",
+      "file": "cli/tests/unit/mcp/checkout-disagreement.test.ts",
+      "symbol": "a call that writes and names no rootPath (#2341) > is refused when the client's roots are in two checkouts",
+      "name": "a call that writes and names no rootPath (#2341) > is refused when the client's roots are in two checkouts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-roots-name-the-main-worktree-and-7d6fe50a",
+      "file": "cli/tests/unit/mcp/checkout-disagreement.test.ts",
+      "symbol": "a call that writes and names no rootPath (#2341) > is refused when the roots name the main worktree and the server started in a linked one",
+      "name": "a call that writes and names no rootPath (#2341) > is refused when the roots name the main worktree and the server started in a linked one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-above-the-7fbaa7d1",
+      "file": "cli/tests/unit/mcp/checkout-disagreement.test.ts",
+      "symbol": "a call that writes and names no rootPath (#2341) > is refused when the server started above the repositories or in an unregistered one and would serve the default checkout",
+      "name": "a call that writes and names no rootPath (#2341) > is refused when the server started above the repositories or in an unregistered one and would serve the default checkout",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-in-the-main-2cb23e5f",
+      "file": "cli/tests/unit/mcp/checkout-disagreement.test.ts",
+      "symbol": "a call that writes and names no rootPath (#2341) > is refused when the server started in the main worktree and the roots name a linked one, and one retry with rootPath runs",
+      "name": "a call that writes and names no rootPath (#2341) > is refused when the server started in the main worktree and the roots name a linked one, and one retry with rootPath runs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-leaves-reads-answering-with-a-note-naming-the-027f379a",
+      "file": "cli/tests/unit/mcp/checkout-disagreement.test.ts",
+      "symbol": "a call that writes and names no rootPath (#2341) > leaves reads answering, with a note naming the checkout they read",
+      "name": "a call that writes and names no rootPath (#2341) > leaves reads answering, with a note naming the checkout they read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-fc01777c",
+      "file": "cli/tests/unit/mcp/checkout-disagreement.test.ts",
+      "symbol": "a call that writes and names no rootPath (#2341) > runs with no refusal and no note when the session's folders agree",
+      "name": "a call that writes and names no rootPath (#2341) > runs with no refusal and no note when the session's folders agree",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-starts-no-automatic-index-from-a-read-when-the-3905a8eb",
+      "file": "cli/tests/unit/mcp/checkout-disagreement.test.ts",
+      "symbol": "a call that writes and names no rootPath (#2341) > starts no automatic index from a read when the folders disagree",
+      "name": "a call that writes and names no rootPath (#2341) > starts no automatic index from a read when the folders disagree",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-each-tool-says-it-writes-2341-agrees-with-the-tools-dr-bot-may-only-read-with-and-tells-the-5b4ef74b",
+      "file": "cli/tests/unit/mcp/checkout-disagreement.test.ts",
+      "symbol": "what each tool says it writes (#2341) > agrees with the tools DrBot may only read with, and tells the calls of a tool that does both apart",
+      "name": "what each tool says it writes (#2341) > agrees with the tools DrBot may only read with, and tells the calls of a tool that does both apart",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
