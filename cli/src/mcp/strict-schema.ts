@@ -239,6 +239,8 @@ export function normalizeToolArguments(
 ): { args: unknown; notes: string[] } {
   if (!isPlainObject(args)) return { args, notes: [] };
   const out = withoutNulls(args);
+  // An empty rootPath is none: read as a path, it is the server's own working directory (#2312).
+  if (out.rootPath === "") delete out.rootPath;
   const notes: string[] = [];
   const synonyms = ARGUMENT_SYNONYMS[toolName] ?? {};
   for (const key of Object.keys(out)) {

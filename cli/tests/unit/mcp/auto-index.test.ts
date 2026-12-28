@@ -8,7 +8,7 @@
 
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { EventEmitter } from "node:events";
-import { mkdir, realpath, rm } from "node:fs/promises";
+import { mkdir, readFile, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
@@ -17,6 +17,7 @@ import { McpToolRegistry } from "../../../src/mcp/tool-registry.js";
 import { autoIndexEnabled, autoIndexIfMissing, resetAutoIndexMemo, setAutoIndexDefaults } from "../../../src/mcp/auto-index.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { projectStatus } from "../../../src/mcp/tools/project-status.js";
+import { createCodebaseIndexHandler } from "../../../src/mcp/tools/codebase-index.js";
 import { readIndexJob, type SpawnFn } from "../../../src/analyzers/index-job.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
 import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
@@ -73,6 +74,17 @@ describe("automatic indexing of a checkout with no code index (#1982)", () => {
     const job = await readIndexJob(rootPath, { isAlive: () => true });
     expect(job?.state).toBe("running");
     expect(logs.join("\n")).toContain("started the background index job");
+  });
+
+  it("says what it wrote to .cbmignore, in codebase_index and project_status (#2334)", async () => {
+    expect(await run()).toBe("started");
+    expect(await readFile(join(rootPath, ".cbmignore"), "utf-8")).toContain("/documentation-robotics/");
+
+    const answer = await createCodebaseIndexHandler(deps())({ status: true, rootPath });
+    const text = (answer.content[0] as { text: string }).text;
+    expect(JSON.parse(text).ignoreFile).toMatchObject({ path: join(rootPath, ".cbmignore"), created: true });
+    const status = await projectStatus({ rootPath });
+    expect(status.indexing.ignoreFile).toMatchObject({ added: expect.arrayContaining(["/documentation-robotics/"]) });
   });
 
   it("does nothing when an index exists", async () => {

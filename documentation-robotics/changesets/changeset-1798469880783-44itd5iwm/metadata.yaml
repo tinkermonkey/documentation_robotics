@@ -1,0 +1,9 @@
+id: changeset-1798469880783-44itd5iwm
+name: missing-folders-2312
+description: "Calls reach only the folder they name. A rootPath that does not exist (or is not an absolute folder) is refused, and a named folder is never read as a project outside its git checkout (#2312). The automatic index records what it wrote to .cbmignore so codebase_index and project_status say it (#2334). A worktree of a registered checkout resolves even when it was registered after the shared process started, and an unregistered repository's answers name the command that registers it (#2457). Leaves room for the no-rootPath refusal of #2341."
+created: 2026-12-28T14:58:00.851Z
+status: staged
+baseSnapshot: v2:sha256:f2c0cafe5aed3680c35b50419368b8be208a62bdf551020c4c201d45eb407a92
+origin:
+  kind: plan
+purpose: plan

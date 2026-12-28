@@ -704,6 +704,8 @@ export class ProjectRegistry {
   /** A path to the checkout whose folder contains it, and that checkout's project; null when no project owns it. */
   async resolvePath(target: string): Promise<ResolvedCheckout | null> {
     const full = await realOrResolved(target);
+    // A folder that is gone is in no checkout, even when its path lies under one (#2312).
+    if (!existsSync(full)) return null;
     const repository = await resolveRepository(full);
     let project: FarmProject | undefined;
     if (repository) {

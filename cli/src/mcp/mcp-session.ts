@@ -120,6 +120,15 @@ export class McpSession {
     };
   }
 
+  /**
+   * What a call whose checkout is null can do about it (#2457): the command that registers the folder's
+   * repository, when it is a git repository no farm project owns. Undefined otherwise.
+   */
+  async registrationNote(rootPath: string | undefined): Promise<string | undefined> {
+    const target = rootPath || this.root.get().root;
+    return (await this.resolver?.registrationNote?.(target).catch(() => undefined)) ?? undefined;
+  }
+
   private async namedCheckout(rootPath: string | undefined): Promise<McpResultCheckout | null> {
     if (rootPath !== undefined && rootPath !== "") {
       const resolved = (await this.resolver?.resolve(rootPath, { register: false })) ?? null;

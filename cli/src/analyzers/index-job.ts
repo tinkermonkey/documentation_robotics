@@ -81,6 +81,11 @@ export interface IndexJob {
    * state never changes the record's: a fill that stops, is cancelled or fails leaves the index done.
    */
   tier1?: Tier1Fill;
+  /**
+   * What starting the run did about the codebase's .cbmignore, when there was something to say
+   * (#2334): an automatic run has no result of its own to say it in.
+   */
+  ignoreFile?: Record<string, unknown>;
 }
 
 function analyzersDir(projectRoot: string): string {
@@ -297,6 +302,7 @@ async function readRawIndexJob(projectRoot: string): Promise<IndexJob | null> {
       logPath: typeof parsed.logPath === "string" ? parsed.logPath : indexJobLogPath(projectRoot),
       result: parsed.result ?? null,
       ...(isFill(parsed.tier1) ? { tier1: parsed.tier1 } : {}),
+      ...(parsed.ignoreFile && typeof parsed.ignoreFile === "object" ? { ignoreFile: parsed.ignoreFile } : {}),
     };
   } catch {
     // A half-written or hand-edited record is treated as no record.
@@ -485,6 +491,8 @@ export interface StartIndexJobOptions {
   replaceRunning?: boolean;
   /** False: no Tier-1 cache fill after this run's index (`codebase_index` with `tier1: false`). */
   tier1Fill?: boolean;
+  /** Kept on the run's record (`IndexJob.ignoreFile`). */
+  ignoreFile?: Record<string, unknown>;
   /** Spawns the child (tests). Defaults to node's spawn. */
   spawn?: SpawnFn;
   /** Sends signals (tests). Defaults to `process.kill`. */
@@ -614,6 +622,7 @@ async function startIndexJobLocked(options: StartIndexJobOptions): Promise<Start
     progress: { phase: child.pid ? "starting" : "failed", updatedAt: startedAt },
     logPath,
     result: null,
+    ...(options.ignoreFile ? { ignoreFile: options.ignoreFile } : {}),
   };
   // Written synchronously, right after the spawn: the child takes far longer to boot than this.
   writeIndexJobSync(projectRoot, job);

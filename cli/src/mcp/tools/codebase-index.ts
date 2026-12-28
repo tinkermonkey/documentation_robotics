@@ -246,6 +246,8 @@ export function createCodebaseIndexHandler(deps: CodebaseToolDeps = defaultCodeb
           ...(waited ? { waitedSeconds: Math.round((Date.now() - startedWaiting) / 1000) } : {}),
           index: describeIndex(freshness, judgement),
           next: nextStep(settled, freshness, judgement),
+          // What starting that run did to .cbmignore, so an automatic run's write is said too (#2334).
+          ...(settled?.ignoreFile ? { ignoreFile: settled.ignoreFile } : {}),
           ...(crossRepo || crossRepoWarnings.length
             ? {
                 crossRepo: {
@@ -400,6 +402,7 @@ export async function launchIndexRun(
     force: options.force,
     replaceRunning: options.replaceRunning,
     ...(options.tier1Fill === false ? { tier1Fill: false } : {}),
+    ...(ignoreFile ? { ignoreFile } : {}),
     spawn: deps.spawn,
     kill: deps.kill,
     drCommand: deps.drCommand,
