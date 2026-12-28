@@ -1,0 +1,12 @@
+id: changeset-1798471193440-j3c6wcpmo
+name: as-built-missing-folders-2312
+description: "As-built check of the plan missing-folders-2312 (#2312, #2334, #2457)"
+created: 2026-12-28T15:19:53.546Z
+status: staged
+baseSnapshot: v2:sha256:f2c0cafe5aed3680c35b50419368b8be208a62bdf551020c4c201d45eb407a92
+origin:
+  kind: extract
+purpose: verification
+scope:
+  since: origin/main
+  codeCommit: 236b4335b93c745537f2814f3469f544fd61f3c3

@@ -95,7 +95,7 @@ import { changesetOnlyRefusal } from "./changeset-only.js";
 import { CHAT_PROJECT_ROOT_ENV, chatToolRefusal } from "../coding-agents/chat-guard.js";
 import { DR_MCP_CHANGESET_TOOLS, DR_MCP_READ_TOOLS } from "../coding-agents/drbot-mcp.js";
 import { autoIndexIfMissing } from "./auto-index.js";
-import { currentProjectRoot, runInMcpSession, whenProjectRootSettled } from "./project-root.js";
+import { currentProjectRoot, rootPathRefusal, runInMcpSession, whenProjectRootSettled } from "./project-root.js";
 import { currentWriter, runAsWriter } from "../core/changeset-write-activity.js";
 import type { McpSession } from "./mcp-session.js";
 import { runWithSessionEnv, sessionEnv } from "../core/session-env.js";
@@ -336,7 +336,7 @@ function sessionFields(named: { warning?: string; note?: string }, fields: Recor
  * own; and under `_meta["dr/checkout"]` either way. A checkout the registry doesn't know is named
  * as null.
  */
-export function withResultCheckout(result: CallToolResult, ref: McpResultCheckout | null): CallToolResult {
+export function withResultCheckout(result: CallToolResult, ref: McpResultCheckout | null, unregistered?: string): CallToolResult {
   // The branch beside the checkout key (#1422): `main` names a project's primary folder, not a branch.
   const named: { project: string | null; checkout: string | null; branch?: string | null; warning?: string; note?: string } = {
     project: ref?.project ?? null,
@@ -344,6 +344,7 @@ export function withResultCheckout(result: CallToolResult, ref: McpResultCheckou
     ...(ref === null || ref.branch !== undefined ? { branch: ref?.branch ?? null } : {}),
     ...(ref?.warning ? { warning: ref.warning } : {}),
     ...(ref?.note ? { note: ref.note } : {}),
+    ...(ref === null && unregistered ? { note: unregistered } : {}),
   };
   const meta = { ...(result._meta ?? {}), [RESULT_CHECKOUT_META]: named };
   const content = [...(result.content ?? [])];
@@ -358,10 +359,13 @@ export function withResultCheckout(result: CallToolResult, ref: McpResultCheckou
     }
     if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
       const fields = parsed as Record<string, unknown>;
-      if ("project" in fields || "checkout" in fields) {
+      // A `project` that is an object is the tool's own data (model_stats: the model's name and dates),
+      // not the farm project: that answer still needs its checkout and branch (#2457).
+      if ("checkout" in fields || typeof fields.project === "string" || fields.project === null) {
         merged = true; // The tool names them itself (project_status, project_list).
-        // The warning and note are the session's, not the tool's: they still go first.
-        const extras = sessionFields(named, fields);
+        // The warning and note are the session's, not the tool's: they still go first. A tool that
+        // names the checkout itself says itself how to register it.
+        const extras = sessionFields(ref === null ? {} : named, fields);
         if (extras.length > 0) {
           const rest = first.text.slice(1);
           const empty = Object.keys(fields).length === 0;
@@ -374,7 +378,7 @@ export function withResultCheckout(result: CallToolResult, ref: McpResultCheckou
         }
       } else {
         // Insert the fields after the opening brace, keeping the tool's own layout.
-        const p = JSON.stringify(named.project);
+        const p = "project" in fields ? "" : `"project":${JSON.stringify(named.project)},`;
         const c = JSON.stringify(named.checkout);
         // A tool with a `branch` field of its own keeps it: a second key would shadow it.
         const b = "branch" in named && !("branch" in fields) ? JSON.stringify(named.branch) : undefined;
@@ -382,8 +386,8 @@ export function withResultCheckout(result: CallToolResult, ref: McpResultCheckou
         const rest = first.text.slice(1);
         const empty = Object.keys(fields).length === 0;
         const text = first.text.startsWith("{\n")
-          ? `{\n  "project": ${p},\n  "checkout": ${c},${b !== undefined ? `\n  "branch": ${b},` : ""}${extras.map(([k, v]) => `\n  "${k}": ${v},`).join("")}${rest}`
-          : `{"project":${p},"checkout":${c}${b !== undefined ? `,"branch":${b}` : ""}${extras.map(([k, v]) => `,"${k}":${v}`).join("")}${empty ? "" : ","}${rest}`;
+          ? `{\n${p ? `  ${p.replace(":", ": ")}\n` : ""}  "checkout": ${c},${b !== undefined ? `\n  "branch": ${b},` : ""}${extras.map(([k, v]) => `\n  "${k}": ${v},`).join("")}${rest}`
+          : `{${p}"checkout":${c}${b !== undefined ? `,"branch":${b}` : ""}${extras.map(([k, v]) => `,"${k}":${v}`).join("")}${empty ? "" : ","}${rest}`;
         content[0] = { ...first, text };
         merged = true;
       }
@@ -431,6 +435,8 @@ export class McpToolRegistry {
               // A server the viewer's chat started (DR_CHAT_MODE) refuses, itself, a tool outside
               // the chat's mode and any rootPath but the served project (coding-agents/chat-guard.ts).
               // Changeset-only mode (DR_CHANGESET_ONLY): refuse base-model writes up front.
+              // A rootPath that is not there is refused before anything runs (#2312). Calls with no
+              // rootPath go on: where they act is the session's root.
               const rootPath = (args as { rootPath?: string }).rootPath;
               const env = sessionEnv();
               const refusal =
@@ -440,7 +446,10 @@ export class McpToolRegistry {
                   env[CHAT_PROJECT_ROOT_ENV]?.trim() || currentProjectRoot().root,
                   { read: DR_MCP_READ_TOOLS, staging: DR_MCP_CHANGESET_TOOLS },
                   env
-                ) ?? inputRefusalOf(args) ?? (await changesetOnlyRefusal(tool.name, rootPath, loadModel, env));
+                ) ??
+                inputRefusalOf(args) ??
+                (await rootPathRefusal(rootPath)) ??
+                (await changesetOnlyRefusal(tool.name, rootPath, loadModel, env));
               // A checkout with a model and no code index (a new worktree) starts its index job,
               // without waiting for it (mcp/auto-index.ts). codebase_index does its own.
               if (!refusal && tool.name !== "codebase_index") void autoIndexIfMissing(rootPath);
@@ -448,7 +457,11 @@ export class McpToolRegistry {
                 ? errorResult(refusal)
                 : await withWritingTool(tool.name, () => tool.handler(args, { server: server.server, requestId: extra?.requestId, signal: extra?.signal }));
               const noted = withArgumentNotes(handled, argumentNotesOf(args));
-              const result = session ? withResultCheckout(noted, await session.checkoutFor(rootPath)) : noted;
+              let result = noted;
+              if (session) {
+                const ref = await session.checkoutFor(rootPath);
+                result = withResultCheckout(noted, ref, ref ? undefined : await session.registrationNote(rootPath));
+              }
               if (isTelemetryEnabled && result?.isError) {
                 const firstContent = result.content?.[0];
                 const message =

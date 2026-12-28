@@ -110,6 +110,13 @@ describe("viewerNotes", () => {
 });
 
 describe("selectViewersToStop", () => {
+  it("takes a folder that is gone for itself, never for the project around it (#2312)", async () => {
+    await withFixture(async (fx) => {
+      const gone = join(fx.projectA, ".claude", "worktrees", "removed");
+      expect(await selectViewersToStop(all(fx), { project: gone, cwd: fx.scratch })).toEqual([]);
+    });
+  });
+
   const all = ({ projectA, projectB }: Fixture) => [
     viewer({ projectRoot: projectA, port: 8080, pid: 100 }),
     viewer({ projectRoot: projectA, port: 8084, pid: 200 }),

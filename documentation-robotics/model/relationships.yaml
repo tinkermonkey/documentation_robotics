@@ -4449,6 +4449,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.mcp-session
+  target: application.applicationfunction.mcp-session-registration-note
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.mcp-session
   target: application.applicationcomponent.mcp-session-root
   predicate: uses
   layer: application
@@ -16424,6 +16429,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collect-sibling-plans
+  target: application.applicationfunction.project-registry-preview-registration
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-sibling-plans
   target: application.applicationfunction.resolve-session-checkout
   predicate: depends-on
   layer: application
@@ -22465,6 +22475,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.find-project-root
+  target: motivation.requirement.a-call-reads-only-the-folder-it-names
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.find-relationships-by-endpoints
   target: data-model.objectschema.relationships-relationship
   predicate: accesses
@@ -28069,6 +28085,12 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.mcp-session-registration-note
+  target: data-model.objectschema.session-checkout-resolver
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.mcp-session-root-conflicting-roots
   target: data-model.objectschema.checkout-ref
   predicate: accesses
@@ -28138,7 +28160,17 @@
   layer: application
   category: structural
 - source: application.applicationfunction.mcp-tool-registry-register-all
+  target: application.applicationfunction.mcp-session-registration-note
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
   target: application.applicationfunction.registered-input-schema
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
+  target: application.applicationfunction.root-path-refusal
   predicate: depends-on
   layer: application
   category: structural
@@ -29424,6 +29456,12 @@
   target: application.applicationservice.validate-command
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.model-load
+  target: motivation.requirement.a-call-reads-only-the-folder-it-names
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.model-load-layer
   target: application.dataobject.element
@@ -34162,6 +34200,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.project-registry-resolve-path
+  target: motivation.requirement.a-call-reads-only-the-folder-it-names
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.project-registry-resolve-ref
   target: data-model.objectschema.checkout-ref
   predicate: accesses
@@ -35991,6 +36035,12 @@
   category: structural
 - source: application.applicationfunction.registry-checkout-resolver
   target: data-model.objectschema.project-list-entry
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.registry-checkout-resolver
+  target: data-model.objectschema.registration-preview
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -38178,6 +38228,18 @@
   target: application.applicationfunction.git
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.root-path-refusal
+  target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.root-path-refusal
+  target: motivation.requirement.a-call-reads-only-the-folder-it-names
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.route-answers
   target: application.applicationfunction.route-key
@@ -52204,6 +52266,11 @@
   predicate: influence
   layer: motivation
   category: structural
+- source: motivation.requirement.a-call-reads-only-the-folder-it-names
+  target: motivation.goal.one-dr-per-user
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-changeset-can-be-re-baselined
   target: motivation.outcome.changesets-land-with-the-code
   predicate: realizes
@@ -56808,6 +56875,42 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-in-no-registered-checkout-even-under-ones-folder
+  target: application.applicationfunction.project-registry-resolve-path
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-not-looked-up-outside-its-own-git-checkout-though-a-folder-2e46cc39
+  target: application.applicationfunction.find-project-root
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-refused-by-name-and-nothing-is-read-or-written-in-the-89fc24e3
+  target: application.applicationfunction.mcp-tool-registry-register-all
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-loads-no-model-from-above-a-folder-that-is-not-there
+  target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-reads-an-empty-root-path-as-none
+  target: application.applicationfunction.normalize-tool-arguments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-refuses-a-relative-path-and-a-file-and-takes-a-folder-or-no-179d1280
+  target: application.applicationfunction.root-path-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-route-as-reject-names-it-is-written-filemethod-path-and-read-back-from-either-spelling
   target: application.applicationfunction.parse-route-reference
   predicate: tests
@@ -57602,6 +57705,30 @@
   category: structural
 - source: testing.testcasesketch.a-verified-plan-landed-by-a-merge-reconciles-the-files-its-pr-brought-in-a-later-change-still-1d47435a
   target: application.applicationfunction.plan-covered-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-and-so-does-the-sibling-plan-check
+  target: application.applicationfunction.collect-sibling-plans
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-in-an-unregistered-repository-the-answer-names-the-command-bcda45f1
+  target: application.applicationfunction.registry-checkout-resolver
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-for-a-call-with-no-root-path-once-the-sessions-068750d3
+  target: application.applicationfunction.mcp-session-checkout-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-with-its-project-checkout-and-branch-registered-37e17a63
+  target: application.applicationfunction.registry-checkout-resolver
   predicate: tests
   layer: testing
   targetLayer: application
@@ -59120,6 +59247,18 @@
   category: structural
 - source: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-is-off-with-dr-auto-index0-and-false-off-no
   target: application.applicationfunction.auto-index-if-missing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-says-what-it-wrote-to-cbmignore-in-5ea40cbf
+  target: application.applicationfunction.collect-indexing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-says-what-it-wrote-to-cbmignore-in-5ea40cbf
+  target: application.applicationservice.create-codebase-index-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -90018,6 +90157,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.mcp-on-the-central-process-refuses-a-session-whose-working-directory-is-gone-by-name-never-acting-93906c99
+  target: application.applicationcomponent.central-mcp-endpoint
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.mcp-on-the-central-process-registers-the-repository-of-a-root-no-project-owns
   target: application.applicationfunction.bridge-headers
   predicate: tests
@@ -97838,6 +97983,12 @@
   category: structural
 - source: testing.testcasesketch.registered-input-schema-reads-synonyms-and-nulls-treats-attribute-patch-null-as-absent-for-the-call-32923e08
   target: application.applicationfunction.registered-input-schema
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.registering-at-once-2457-keeps-every-project-though-each-registration-reads-farm-yaml-again
+  target: application.applicationfunction.register-project
   predicate: tests
   layer: testing
   targetLayer: application
