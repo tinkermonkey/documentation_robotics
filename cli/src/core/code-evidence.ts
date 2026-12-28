@@ -193,11 +193,7 @@ export function staleItemsOf(report: Pick<CodeEvidenceReport, "elementsNotChecke
 
 /** What the file's text showed of a symbol, after "the file". A route's path segment is not the route. */
 function shownInFile(read: Extract<SymbolInFile, { state: "names" }>): string {
-  if (read.route) {
-    const only = read.inComment ? " only in what reads as a comment" : "";
-    return `has its path segment "${read.route.segment}"${only} (line ${read.line}), not necessarily for this method`;
-  }
-  if (read.inComment) return `names "${read.inComment}" only in what reads as a comment (line ${read.line})`;
+  if (read.route) return `has its path segment "${read.route.segment}" (line ${read.line}), not necessarily for this method`;
   return `${read.declares ? "declares" : "names"} it (line ${read.line})`;
 }
 

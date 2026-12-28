@@ -9,7 +9,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { testNamesIn, TITLE_SEPARATOR } from "../analyzers/cards/test-cases.js";
-import { withoutComments } from "./build-evidence.js";
+import { docComments, withoutComments } from "./build-evidence.js";
 import { routeKey, testTitleFound } from "./code-matcher.js";
 import { findSymbolDeclaration, isCFamily } from "./symbol-declaration.js";
 
@@ -21,11 +21,6 @@ export type SymbolInFile =
       declares: boolean;
       /** For a route, only its last fixed path segment was found, which may be another method's route. */
       route?: { segment: string };
-      /**
-       * JavaScript and TypeScript: the part of the symbol that only what reads as a comment names (JSX text can read so
-       * too), with `line` there.
-       */
-      inComment?: string;
     }
   /** The file was read and does not name it. */
   | { state: "lacks" }
@@ -58,21 +53,27 @@ export function readSymbolInFile(root: string, file: string, symbol: string): Sy
   }
   const code = COMMENTED_SOURCE.test(file) ? withoutComments(file, text) : text;
   const read = lookFor(file, symbol, code, text);
-  // JavaScript's comments are not told apart for sure (`<p>src/*</p>`), so a name only in what reads as one doesn't show the code lacks it.
-  if (read.state !== "lacks" || !JS_SOURCE.test(file)) return read;
-  const anywhere = lookFor(file, symbol, text, text);
-  if (anywhere.state !== "names") return read;
-  if (anywhere.route) {
-    // Code may write the segment right after an interpolation (`${base}orders`): then that line, not the comment's, is the evidence.
-    const { segment } = anywhere.route;
-    const at = new RegExp(`\\}${escapeRegExp(segment)}(?![\\w-])`).exec(code)?.index;
-    return at === undefined ? { ...anywhere, inComment: segment } : { ...anywhere, line: lineAt(code, at) };
-  }
-  // The part to read for: a member's owner may be the only part in a comment, while the member is in the code.
-  const parts = /\s/.test(symbol) ? [symbol] : symbol.split(/[.#:/]+/).filter(Boolean);
-  const hidden = parts.find((p) => !wholeWord(p).test(code) && wholeWord(p).test(text)) ?? parts.at(-1) ?? symbol;
-  const at = wholeWord(hidden).exec(text)?.index;
-  return { ...anywhere, ...(at === undefined ? {} : { line: lineAt(text, at) }), declares: false, inComment: hidden };
+  return read.state === "lacks" ? (namedInTypeComment(file, symbol, code, text) ?? read) : read;
+}
+
+/**
+ * JavaScript declares types in its doc comments (`@typedef`, `@callback` and their properties), which TypeScript
+ * reads as declarations: a name found in such a comment is not absent. It is named there, for the agent to read:
+ * the comment's text is not parsed for what it declares. A part of the symbol may be in the code instead (the
+ * type in a comment, the member in the code), so long as one is in a type comment.
+ */
+function namedInTypeComment(file: string, symbol: string, code: string, text: string): SymbolInFile | null {
+  const TYPE_TAG = /@(?:typedef|callback)\b/;
+  if (!/\.[cm]?jsx?$/i.test(file) || !TYPE_TAG.test(text)) return null;
+  const comments = docComments(file, text).filter((comment) => TYPE_TAG.test(comment.text));
+  const parts = symbol.split(/[.#:/]+/).filter(Boolean);
+  const inComment = (part: string) => comments.find((comment) => wholeWord(part).test(comment.text));
+  if (!parts.every((part) => IDENTIFIER.test(part) && (inComment(part) || wholeWord(part).test(code)))) return null;
+  // The line is that of the last part a type comment names.
+  const part = [...parts].reverse().find(inComment);
+  if (!part) return null;
+  const comment = inComment(part)!;
+  return { state: "names", line: comment.line + lineAt(comment.text, wholeWord(part).exec(comment.text)!.index) - 1, declares: false };
 }
 
 /** The symbol in `code`, the file's `text` as it is to be searched. */
@@ -88,7 +89,8 @@ function lookFor(file: string, symbol: string, code: string, text: string): Symb
       .filter((s) => s && !/[{}<>:*[\]$]/.test(s))
       .pop();
     if (!segment) return { state: "unread", why: "the route has no fixed path segment to look for in the file's text" };
-    const hit = new RegExp(`[/"'\`]${escapeRegExp(segment)}(?![\\w-])`).exec(code);
+    // After a `/`, a quote, or the `}` that closes an interpolation (`${base}orders`).
+    const hit = new RegExp(`[/"'\`}]${escapeRegExp(segment)}(?![\\w-])`).exec(code);
     if (!hit) return { state: "lacks" };
     return { state: "names", line: lineAt(code, hit.index), declares: false, route: { segment } };
   }
