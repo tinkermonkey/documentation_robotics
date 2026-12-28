@@ -381,16 +381,20 @@ export async function readDifferenceAtBase(input: DifferenceAtBaseInput): Promis
     ];
   };
 
+  /** The base's elements that are gone now, or name something else than they did: what a range's model change can uncover. */
+  const changedElements = baseElements.filter((element) => {
+    const now = elements.get(element.id);
+    return !now || covers(now) !== covers(element);
+  });
+
   /** Whether a base element that is gone or changed covered this code. */
   const covered = (s: Subject): Read => {
     const layer = s.type.split(".")[0];
     const files = new Set([...s.files, ...s.files.flatMap(origins)]);
     const key = s.route && routeKeyOf(s.route.method, s.route.path);
     let unsure = false;
-    for (const element of baseElements) {
+    for (const element of changedElements) {
       if (element.layer !== layer) continue;
-      const now = elements.get(element.id);
-      if (now && covers(now) === covers(element)) continue;
       const located = elementLocations(element).filter((l) => files.has(l.file));
       const names = (symbol: string): boolean =>
         symbol === s.symbol || symbol === s.name || (!!key && routeKey(symbol) === key) || (layer === "testing" && !!s.name && testTitleMatches(symbol, s.name) !== null);
