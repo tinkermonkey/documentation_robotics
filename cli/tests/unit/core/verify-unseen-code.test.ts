@@ -11,7 +11,7 @@ import { join } from "node:path";
 import type { UndecidedCard } from "../../../src/analyzers/cards/types.js";
 import { recordedRejections } from "../../../src/analyzers/recorded-rejections.js";
 import { planCoverage } from "../../../src/analyzers/triage.js";
-import { declaredSymbol } from "../../../src/core/build-evidence.js";
+import { declaredSymbol, withoutComments } from "../../../src/core/build-evidence.js";
 import { Changeset, type Change } from "../../../src/core/changeset.js";
 import {
   applyCallPaths,
@@ -24,6 +24,7 @@ import {
   type BuiltSide,
 } from "../../../src/core/changeset-verify.js";
 import { verifyAgainstCode, type CodeProbe } from "../../../src/core/code-evidence.js";
+import { formatVerifyReport } from "../../../src/commands/changeset-verify.js";
 import { readSymbolInFile } from "../../../src/core/symbol-in-file.js";
 import { classifyUnseenElements } from "../../../src/core/unverifiable-classification.js";
 import { countsOfReport } from "../../../src/core/verify-note.js";
@@ -121,6 +122,36 @@ describe("a symbol the code graph does not hold (#2371)", () => {
     expect(report.toRead).toEqual([{ file: "fw.c", elements: [TABLE] }]);
   });
 
+  it("still finds a declaration after a regex literal, or JSX text, that holds '/*'", async () => {
+    const root = await folder({
+      "ports.ts": 'export const base = (p: string) => p.replace(/\\/*$/, "");\nexport const PORTS = { http: 80 };\nexport const lead = /^\\/*/;\nexport const AFTER = 1;\n',
+      "page.tsx": "export const Page = () => <p>src/*.ts</p>;\nexport const LIMIT = 2;\n",
+    });
+    expect(readSymbolInFile(root, "ports.ts", "PORTS")).toEqual({ state: "names", line: 2, declares: true });
+    expect(readSymbolInFile(root, "ports.ts", "AFTER")).toEqual({ state: "names", line: 4, declares: true });
+    expect(readSymbolInFile(root, "page.tsx", "LIMIT")).toMatchObject({ state: "names", declares: true });
+    // A division and a comment after it are still read as such.
+    expect(withoutComments("a.ts", "const a = b / 2; // gone\nconst c = (d) / e; /* gone */")).not.toContain("gone");
+    expect(withoutComments("a.ts", "return /[/*]/.test(s); // gone")).toContain("/[/*]/.test(s);");
+  });
+
+  it("finds C declarations with a two-word type or an attribute before the name", async () => {
+    const root = await folder({ "a.c": "unsigned long long counter;\nconst uint8_t PROGMEM table[] = { 1 };\n" });
+    expect(readSymbolInFile(root, "a.c", "counter")).toMatchObject({ declares: true });
+    expect(readSymbolInFile(root, "a.c", "table")).toMatchObject({ declares: true });
+  });
+
+  it("does not take a route's path segment for the route, and says which method the file never names", async () => {
+    const root = await folder({ "routes.ts": 'router.get("/users/:id", show);\n' });
+    const plan = planFromChangeset(changeset([addEl(A, "routes.ts", "DELETE /users/{id}"), { type: "delete", elementId: B, layerName: "application", before: snapshot(B, "routes.ts", "PUT /users/{id}") }]));
+    const report = await verifyAgainstCode(plan, probe(root, []));
+    const reason = (id: string) => report.elementsNotChecked.find((n) => n.planned === id)!.reason;
+    expect(report.summary.elements).toMatchObject({ absent: 0, notChecked: 2 });
+    expect(reason(A)).toContain('path segment "users" (line 1), not necessarily for this method and never names DELETE');
+    expect(reason(B)).toContain("whether it is still there");
+    expect(reason(B)).not.toContain("declares it");
+  });
+
   it("is elsewhere when the file only mentions it and the graph has the name in another file", async () => {
     const root = await folder({ "a.ts": 'import { moved } from "./b";\nmoved();\n' });
     const report = await verifyAgainstCode(planFromChangeset(changeset([addEl(A, "a.ts", "moved")])), probe(root, [], { moved: ["b.ts"] }));
@@ -176,6 +207,9 @@ describe("a planned relationship delete the built side still has (#2400)", () =>
     expect(confidenceOf(report).level).not.toBe("high");
     expect(compactVerifyReport(report, {})).toMatchObject({ deletionsToCheck: [expect.stringContaining("depends-on")] });
     expect(narrowVerifyReport(report, { ids: [A] }).summary.relationships).toMatchObject({ planned: 1, deletionsToCheck: 1 });
+    expect(compactVerifyReport(report, { sections: ["deletionsToCheck"] })).toMatchObject({ summary: { relationships: { deletionsToCheck: 1 } }, sections: expect.anything() });
+    expect(JSON.stringify(compactVerifyReport(report, { sections: ["deletionsToCheck"] }))).toContain("Read src/a.ts");
+    expect(formatVerifyReport({ ...report, plannedChangeset: { id: "plan-id", name: "plan" } })).toContain("Read src/a.ts");
   });
 
   it("is not done when the as-built record stages the link again", () => {
@@ -251,6 +285,23 @@ describe("a planned add whose card a recorded rejection stopped (#2684)", () => 
     const { rejectionOf } = await recordedRejections(root, []);
     const out = await classifyUnseenElements([planned(A, "a.ts", "helper")], { codebaseRoot: root, builtIds: new Set(), rejectionOf });
     expect(out.byId.has(A)).toBe(false);
+  });
+
+  it("does not say a symbol the range removed is declared", async () => {
+    const root = await repo();
+    await writeFile(join(root, "a.ts"), "export const other = 1;\n");
+    const out = await classifyUnseenElements([planned(A, "a.ts", "helper")], { codebaseRoot: root, since: "HEAD", builtIds: new Set() });
+    expect(out.byId.has(A)).toBe(false);
+  });
+
+  it("only says 'may have' of a member's rejection when the plan names the bare name", async () => {
+    const root = await repo();
+    const { rejectionOf } = await recordedRejections(root, []);
+    expect(rejectionOf("a.ts", "total")).toMatchObject({ symbol: "Order.total", asked: "total" });
+    expect(rejectionOf("a.ts", "Order.total")!.asked).toBeUndefined();
+    const out = await classifyUnseenElements([planned(A, "a.ts", "total")], { codebaseRoot: root, builtIds: new Set(), rejectionOf });
+    expect(out.byId.get(A)!.reason).toStartWith("a recorded rejection may have stopped its card");
+    expect(out.byId.get(A)!.reason).toContain('the plan names "total" alone');
   });
 
   it("says 'unchanged' only of a file the range left alone", async () => {

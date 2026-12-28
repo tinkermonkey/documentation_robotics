@@ -14,7 +14,8 @@ import { StagingAreaManager } from "../core/staging-area.js";
 import {
   confidenceOf,
   movedCandidateText,
-  DELETIONS_TO_CHECK_NOTE, TESTS_LINKS_TO_CHECK_NOTE,
+  DELETIONS_TO_CHECK_NOTE,
+  TESTS_LINKS_TO_CHECK_NOTE,
   ON_CHANGED_FILES_NOTE,
   UNREFERENCED_CHANGED_FILES_NOTE,
   verifyChangesetInModel,

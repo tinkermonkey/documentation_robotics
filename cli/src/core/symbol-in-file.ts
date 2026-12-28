@@ -15,7 +15,13 @@ import { findSymbolDeclaration, isCFamily } from "./symbol-declaration.js";
 
 export type SymbolInFile =
   /** The file names it: `declares` when one of its lines declares it, not only mentions it. */
-  | { state: "names"; line: number; declares: boolean }
+  | {
+      state: "names";
+      line: number;
+      declares: boolean;
+      /** For a route, only its last fixed path segment was found, which may be another method's route. */
+      route?: { segment: string; method: string; methodNamed: boolean };
+    }
   /** The file was read and does not name it. */
   | { state: "lacks" }
   /** The file is not there. */
@@ -58,7 +64,9 @@ export function readSymbolInFile(root: string, file: string, symbol: string): Sy
       .pop();
     if (!segment) return { state: "unread", why: "the route has no fixed path segment to look for in the file's text" };
     const hit = new RegExp(`[/"'\`]${escapeRegExp(segment)}(?![\\w-])`).exec(code);
-    return hit ? found(hit.index) : { state: "lacks" };
+    if (!hit) return { state: "lacks" };
+    const method = route.slice(0, route.indexOf(" "));
+    return { state: "names", line: lineAt(code, hit.index), declares: false, route: { segment, method, methodNamed: wholeWord(method).test(code.toUpperCase()) } };
   }
 
   // A test's title, or any symbol with spaces: the text as written, or a title the test reader finds.

@@ -213,10 +213,12 @@ function registrationUse(text: string, at: number, length: number): RegisteredBy
 
 /**
  * The text with its comments blanked (same length, line breaks kept), so a name in a comment
- * (`// see register("x")`, `/* name: "x" *\/`, `# name="x"`) is never read as code.
+ * (`// see register("x")`, `/* name: "x" *\/`, `# name="x"`) is never read as code. A JavaScript regex
+ * literal is kept as written (`/\/*$/` opens no comment), and so is a `/*` nothing closes (JSX text).
  */
 export function withoutComments(file: string, text: string): string {
   const hash = /\.(?:py|rb)$/i.test(file);
+  const js = /\.[cm]?[jt]sx?$/i.test(file);
   const blank = (s: string) => s.replace(/[^\n]/g, " ");
   let out = "";
   let i = 0;
@@ -234,9 +236,8 @@ export function withoutComments(file: string, text: string): string {
       const stop = end === -1 ? text.length : end;
       out += blank(text.slice(i, stop));
       i = stop;
-    } else if (!hash && ch === "/" && next === "*") {
-      const end = text.indexOf("*/", i + 2);
-      const stop = end === -1 ? text.length : end + 2;
+    } else if (!hash && ch === "/" && next === "*" && text.indexOf("*/", i + 2) !== -1) {
+      const stop = text.indexOf("*/", i + 2) + 2;
       out += blank(text.slice(i, stop));
       i = stop;
     } else if (hash && ch === "#") {
@@ -245,11 +246,29 @@ export function withoutComments(file: string, text: string): string {
       out += blank(text.slice(i, stop));
       i = stop;
     } else {
-      out += ch;
-      i++;
+      const stop = js && ch === "/" ? regexLiteralEnd(text, i, out) : i + 1;
+      out += text.slice(i, stop);
+      i = stop;
     }
   }
   return out;
+}
+
+/** What a regex literal can follow: an operator, an opening, a separator or one of these keywords, never a value. */
+const BEFORE_REGEX = /(?:^|[(,=:[!&|?{};+\-*%^~>}]|(?<![\w$.])(?:return|typeof|instanceof|case|delete|void|throw|new|in|of|yield|await|else|do))\s*$/;
+
+/** The index after the regex literal that starts at `at`, or after the `/` alone when it divides. `before` is the text up to it. */
+function regexLiteralEnd(text: string, at: number, before: string): number {
+  if (!BEFORE_REGEX.test(before.slice(-200))) return at + 1;
+  let inClass = false;
+  for (let j = at + 1; j < text.length && text[j] !== "\n"; j++) {
+    const c = text[j];
+    if (c === "\\") j++;
+    else if (inClass) inClass = c !== "]";
+    else if (c === "[") inClass = true;
+    else if (c === "/") return j + 1;
+  }
+  return at + 1;
 }
 
 /** A test file, by its path: a registration there is a test's, not the build's. */

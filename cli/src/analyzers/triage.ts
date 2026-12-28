@@ -10,7 +10,7 @@
 import type { UndecidedCard } from "./extraction-plan.js";
 import { visibilityMatches } from "./cards/visibility.js";
 import { filesMatcher } from "./project-rules.js";
-import { rejectionRemedy, rejectionText, type RejectionLookup } from "./recorded-rejections.js";
+import { rejectionRemedy, rejectionStopped, rejectionText, type RejectionLookup } from "./recorded-rejections.js";
 
 // ---------------------------------------------------------------------------
 // Paging
@@ -413,7 +413,7 @@ export function planCoverage(
       // With a symbol on the location only that symbol's card; a file-only location offers the file's cards.
       for (const c of hits) found.set(c.cardId, c);
       const rejection = !hits.length && l.symbol ? rejectionOf?.(l.file, l.symbol) : undefined;
-      if (rejection) stopped = `no card is ${l.file}#${l.symbol}: a recorded rejection stopped it (${rejectionText(rejection)}); if it is this element, ${rejectionRemedy(rejection)}`;
+      if (rejection) stopped = `no card is ${l.file}#${l.symbol}: ${rejectionStopped(rejection)} it (${rejectionText(rejection)}); if it is this element, ${rejectionRemedy(rejection)}`;
       // The plan names a symbol the code doesn't have under that name (a component built by a function, a props type): the
       // file's cards that could be this type are offered, for the agent to read, never paired (#2393).
       if (!hits.length && l.symbol) {

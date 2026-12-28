@@ -38,7 +38,7 @@ export const isCFamily = (file: string): boolean => /\.(?:c|h|cc|cpp|cxx|hpp|hh|
 /** A statement that starts like `type name` and declares nothing. */
 const C_STATEMENTS = "return|else|goto|delete|throw|case|sizeof|new|co_return|co_yield|co_await";
 /** A line's start up to a declared name: qualifiers, a type, then spaces, `*` or `&`. */
-const C_TYPE = `^[ \\t]*(?:(?:static|const|extern|volatile|inline|constexpr|register|unsigned|signed|struct|union|enum|typedef)\\s+)*(?!(?:${C_STATEMENTS})\\b)[A-Za-z_]\\w*(?:::\\w+)*(?:<[^;\\n>]*>)?[ \\t*&]+`;
+const C_TYPE = `^[ \\t]*(?:(?:static|const|extern|volatile|inline|constexpr|register|unsigned|signed|long|short|struct|union|enum|typedef)\\s+)*(?!(?:${C_STATEMENTS})\\b)[A-Za-z_]\\w*(?:::\\w+)*(?:<[^;\\n>]*>)?[ \\t*&]+(?:[A-Z][A-Z0-9_]*[ \\t]+)?`;
 
 /**
  * The index of `name` in its first declaration in `code`, or null when `code` declares none. `name` is

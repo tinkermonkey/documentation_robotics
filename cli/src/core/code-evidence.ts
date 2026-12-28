@@ -191,12 +191,20 @@ export function staleItemsOf(report: Pick<CodeEvidenceReport, "elementsNotChecke
   return items > 0 && report.staleIndex ? { items, refresh: report.staleIndex.refresh } : undefined;
 }
 
+/** What the file's text showed of a symbol, after "the file". A route's path segment is not the route. */
+function shownInFile(read: Extract<SymbolInFile, { state: "names" }>): string {
+  if (!read.route) return `${read.declares ? "declares" : "names"} it (line ${read.line})`;
+  const { segment, method, methodNamed } = read.route;
+  const unnamed = methodNamed || method === "ANY" ? "" : ` and never names ${method}`;
+  return `has its path segment "${segment}" (line ${read.line}), not necessarily for this method${unnamed}`;
+}
+
 /** Why a symbol the graph lacks and its file names is not checked. */
-function notIndexedReason(site: CodeSite, read: SymbolInFile, elsewhere: string[]): string {
-  const at = read.state === "names" ? `${read.declares ? "declares" : "names"} it (line ${read.line})` : "names it";
+function notIndexedReason(site: CodeSite, read: SymbolInFile, elsewhere: string[], op: PlannedElementChange["op"]): string {
+  const at = read.state === "names" ? shownInFile(read) : "names it";
   return (
-    `the index holds no symbol "${site.symbol}" in ${site.file}, but the file ${at}: the graph does not record every declaration, so it is not absent. ` +
-    `Read the file to see whether it is there as the element says${elsewhere.length ? `; the graph has the name in ${elsewhere.join(", ")} too` : ""}`
+    `the index holds no symbol "${site.symbol}" in ${site.file}, but the file ${at}: the graph does not record every declaration, so it can't be called absent. ` +
+    `Read the file to see whether it is ${op === "delete" ? "still there" : "there as the element says"}${elsewhere.length ? `; the graph has the name in ${elsewhere.join(", ")} too` : ""}`
   );
 }
 
@@ -220,7 +228,7 @@ async function unheldEnds(ids: string[], sitesOf: (id: string) => CodeSite[], pr
       out.set(
         id,
         read.state === "names"
-          ? `the index holds no symbol "${site.symbol}" in ${site.file} (${id}), though the file ${read.declares ? "declares" : "names"} it (line ${read.line})`
+          ? `the index holds no symbol "${site.symbol}" in ${site.file} (${id}), though the file ${shownInFile(read)}`
           : `the index holds no symbol "${site.symbol}" in ${site.file} (${id}), and ${read.why}`
       );
       break;
@@ -335,7 +343,7 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
       const named = reads.find((r) => r.read.state === "names" && r.read.declares) ?? (elsewhere.length ? undefined : reads.find((r) => r.read.state === "names"));
       const unread = elsewhere.length ? undefined : reads.find((r) => r.read.state === "unread");
       if (named) {
-        report.elementsNotChecked.push({ planned: element.id, op: element.op, kind: "notIndexed", reason: notIndexedReason(named.site, named.read, elsewhere), files: [named.site.file] });
+        report.elementsNotChecked.push({ planned: element.id, op: element.op, kind: "notIndexed", reason: notIndexedReason(named.site, named.read, elsewhere, element.op), files: [named.site.file] });
         report.summary.elements.notChecked++;
       } else if (elsewhere.length) {
         report.elements.push({ planned: element.id, op: element.op, site, found: "elsewhere", candidates: elsewhere });

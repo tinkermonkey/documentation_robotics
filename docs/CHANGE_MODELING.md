@@ -1011,8 +1011,7 @@ CBM edge, call sites and resolution confidence, and `acceptLinks` stages the one
 deletion that extraction suggested and nobody decided under `suggestedToCheck`, not as missing or
 not done. Extraction stages no relationship deletes, so a planned relationship delete whose link the
 built side still has is listed under `deletionsToCheck`, with the files to read (and the call path, when
-the code graph still joins the ends): it is not done only when the as-built record stages the link
-again (#2400). A planned link with no direct link in the build, whose two ends are matched and name code, is
+the code graph still joins the ends), and is not counted as not done (#2400). A planned link with no direct link in the build, whose two ends are matched and name code, is
 looked up in the code graph too (when an analyzer has indexed the code): if a path of up to five calls
 joins the two symbols (through an inner closure, a private helper, a dynamic import or a method on an
 instance), the link is listed with the path under `callPathsToCheck`, not as missing and not as matched.

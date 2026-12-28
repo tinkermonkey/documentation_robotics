@@ -625,7 +625,7 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "string such as an MCP tool (text evidence: a note names it until you confirm " +
     "it), relationships no code edge maps to; counted in no other category, and never missing or drift: they are yours to check in the code; each with its reason), unplanned (built, not planned), divergent (matched but type, name or attributes differ, with both " +
     "values), and planned deletions that still exist. A planned relationship delete the built side still has is listed to check (deletionsToCheck, with the files to read), " +
-    "not as still existing: extraction stages no relationship deletes; it is 'not done' only when the as-built record stages the link again. A planned add whose card a recorded rejection (or a rule that says none) stopped is unverifiable, " +
+    "not as still existing: extraction stages no relationship deletes. A planned add whose card a recorded rejection (or a rule that says none) stopped is unverifiable, " +
     "naming it, the changeset that recorded it and the clearRejected call. Description differences are notes on a match, not divergence: " +
     "don't edit the plan to match extracted text. By default the result is compact: the counts and confidence; missing, " +
     "divergent and probable matches one line each (confirm probable ones in the code); unverifiable items one line " +

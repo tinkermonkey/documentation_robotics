@@ -33,7 +33,7 @@ const FILES_PER_GROUP = 8;
 const ELEMENT_KIND_TEXT: Record<ElementNotCheckedKind, string> = {
   noSourceFile: "no source file and symbol to look for: read the code or files behind each element for what it says (an intent element has no file: check its links and what it says instead)",
   noSymbol: "the source reference names a file but no symbol, and the code graph is asked for symbols: read the file for what the element says",
-  notIndexed: "the index holds no such symbol, but the file names it (the graph does not record every declaration, a file-level constant say), so it is not absent: read the file; sections [\"elementsNotChecked\"] gives each one's line",
+  notIndexed: "the index holds no such symbol, but the file names it (the graph does not record every declaration, a file-level constant say), so it can't be called absent: read the file; sections [\"elementsNotChecked\"] gives each one's line",
   fileNotRead: "the index holds no such symbol and the file could not be read for it: read the file",
   configFile: "the code graph holds no code symbols for the file (a workflow or other configuration file), so the symbol can't be looked up there: read the file for what the element says",
   testTitleMissing:

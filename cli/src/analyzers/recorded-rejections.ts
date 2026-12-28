@@ -12,6 +12,8 @@ import { loadProjectRules, PROJECT_RULES_FILE, type CompiledRule } from "./proje
 export interface RecordedRejection {
   file: string;
   symbol: string;
+  /** The name asked for, when the decision is on a member of that name (`Invoice.render` for `render`), which may be another symbol. */
+  asked?: string;
   reason: string;
   /** For a decision on one card: the changeset that recorded it. */
   changeset?: string;
@@ -85,6 +87,7 @@ export async function recordedRejections(
         return {
           file,
           symbol: decision.symbol ?? symbol,
+          ...(decision.symbol && decision.symbol !== symbol ? { asked: symbol } : {}),
           reason: decision.reason ?? "",
           ...(decision.changeset ? { changeset: decision.changeset } : {}),
           how: decision.how ?? "rejected",
@@ -96,9 +99,12 @@ export async function recordedRejections(
   };
 }
 
+/** The start of the sentence: certain when the decision is on the symbol asked for, not when it is on a member of that name. */
+export const rejectionStopped = (r: RecordedRejection): string => `a recorded rejection ${r.asked ? "may have stopped" : "stopped"}`;
+
 /** What stopped the card, as a clause. */
 export function rejectionText(r: RecordedRejection): string {
-  const why = r.reason ? ` ("${r.reason}")` : "";
+  const why = `${r.reason ? ` ("${r.reason}")` : ""}${r.asked ? `; the plan names "${r.asked}" alone, so check that it means that member` : ""}`;
   if (r.rule) return `the extraction rule '${r.rule}' (documentation-robotics/${PROJECT_RULES_FILE}) says ${r.file}#${r.symbol} is not an element${why}`;
   return `${r.file}#${r.symbol} was ${r.how === "unstaged" ? "unstaged" : "rejected"} as not an element${r.changeset ? ` by changeset '${r.changeset}'` : ""}${why}`;
 }

@@ -27,7 +27,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { codeChangesSince } from "../analyzers/code-changes.js";
-import { rejectionRemedy, rejectionText, type RejectionLookup } from "../analyzers/recorded-rejections.js";
+import { rejectionRemedy, rejectionStopped, rejectionText, type RejectionLookup } from "../analyzers/recorded-rejections.js";
 import type { SourceReference } from "../types/source-reference.js";
 import { withoutComments } from "./build-evidence.js";
 import { findSymbolDeclaration, isCFamily } from "./symbol-declaration.js";
@@ -165,7 +165,7 @@ export async function classifyUnseenElements(
     if (!changes) return null;
     if (!changes.changed.has(file)) return declaresSymbol(text, symbol, file) ? "untouched" : null;
     const before = changes.fileAtBase?.(file);
-    return typeof before === "string" && declaresSymbol(before, symbol, file) ? "touched" : null;
+    return typeof before === "string" && declaresSymbol(before, symbol, file) && declaresSymbol(text, symbol, file) ? "touched" : null;
   };
   /** A rejection that keeps a location's symbol off the cards, while the file still names it: code that is gone stays missing. */
   const rejected = async (locations: Array<{ file: string; symbol?: string }>): Promise<UnseenClassification | null> => {
@@ -175,7 +175,7 @@ export async function classifyUnseenElements(
       return {
         kind: "rejected-card",
         reason:
-          `a recorded rejection stopped its card: ${rejectionText(rejection)}, so extraction staged nothing for it, whether or not the range changed it. ` +
+          `${rejectionStopped(rejection)} its card: ${rejectionText(rejection)}, so extraction staged nothing for it, whether or not the range changed it. ` +
           `Read the code: if it is this element, ${rejectionRemedy(rejection)}; if it is not an element, drop it from the plan`,
       };
     }
