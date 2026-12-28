@@ -2,7 +2,9 @@
  * CI Smoke Test Manifest
  *
  * Curated list of test files that cover all critical CLI paths.
- * CI runs ONLY these tests. Full suite runs locally via `npm test`.
+ * CI's Build & Smoke Tests job runs these, and its Unit Tests jobs run the whole unit suite
+ * (scripts/test-blocks.mjs), so the integration tests listed here are the only ones CI runs.
+ * The full suite runs locally via `npm test`.
  *
  * Selection criteria:
  * - CLI entry point and every major command group
