@@ -5868,6 +5868,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         waitingDecisions.push(...decisionsThatWait);
         // Rules the file already held under another name: saved, but not by this call.
         const heldAlready = new Map<string, string>();
+        let rulesFileWritten = false;
 
         // A where item that covers more than the agent was shown waits for confirm, and only it (#1941, #2552). With nothing else to apply, the answer says just that.
         const othersApplied = decideResults.some((r) => r.status === "applied" || r.kept) || !!args.acceptLinks?.length || !!args.acceptDeletes?.length || rejectItems.length > problemAt.size || cleared + clearedRelationships > 0;
@@ -6128,6 +6129,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             if (UNAPPLIED.has(status) || (!d.keep && status === "no-match")) continue;
             if (d.keep) {
               const saved = await saveProjectRule(projectRoot, { ...r, decided: { at: now, changeset: decidedIn } }, toKeep);
+              rulesFileWritten ||= !saved.duplicateOf || saved.replaced;
               if (saved.duplicateOf) {
                 heldAlready.set(r.name, saved.duplicateOf);
                 const result = decideResults.find((x) => x.index === d.index);
@@ -6300,7 +6302,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                     writtenNeedsAttention: decisionNeedsAttention,
                   })
                 ),
-                ...(preview || heldForWarming ? {} : whatWasRecorded(decided, decideResults, heldAlready)),
+                ...(preview || heldForWarming ? {} : whatWasRecorded(decided, decideResults, heldAlready, rulesFileWritten)),
               },
             }
           : {};

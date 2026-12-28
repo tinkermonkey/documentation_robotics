@@ -388,7 +388,7 @@ const RECORDED_SHOWN = 10;
  * What the call's items leave behind for later runs, what each covers and how to undo it (#2305): a none item is recorded for this
  * worktree symbol by symbol, and a kept item is a rule in the project's file.
  */
-export function whatWasRecorded(decided: CompiledDecide, results: readonly DecideResult[], /** The kept items whose rule the file held under another name. */ heldAs: ReadonlyMap<string, string> = new Map()): Record<string, unknown> {
+export function whatWasRecorded(decided: CompiledDecide, results: readonly DecideResult[], /** The kept items whose rule the file held under another name. */ heldAs: ReadonlyMap<string, string> = new Map(), /** Whether a kept item changed the file. */ fileWritten = false): Record<string, unknown> {
   const resultAt = new Map(results.map((r) => [r.index, r] as const));
   const rows = decided.rules.flatMap(({ index, compiled }) => {
     const r = resultAt.get(index);
@@ -402,7 +402,6 @@ export function whatWasRecorded(decided: CompiledDecide, results: readonly Decid
   const listed = <T>(items: T[]) => ({ items: items.slice(0, RECORDED_SHOWN), ...(items.length > RECORDED_SHOWN ? { notListed: items.length - RECORDED_SHOWN } : {}) });
   const kept = rows.filter(({ r }) => r.kept);
   const local = rows.filter(({ r }) => r.status === "applied" && ((r.notElements ?? 0) > 0 || (r.relationships ?? 0) > 0));
-  const keptNone = kept.filter(({ r, rule }) => r.as === "none" && !heldAs.has(rule.name)).length;
   const keepsNone = local.filter(({ r }) => r.as === "none").length + cards.length;
   return {
     ...(local.length || cards.length
@@ -418,7 +417,7 @@ export function whatWasRecorded(decided: CompiledDecide, results: readonly Decid
     ...(keepsNone
       ? {
           rulesFile:
-            `${keepsNone} none item(s) were recorded as not elements for this worktree (not in git); ${PROJECT_RULES_FILE} was ${keptNone ? "written for the kept ones only" : "not changed"}. ` +
+            `${keepsNone} none item(s) were recorded as not elements for this worktree (not in git); ${PROJECT_RULES_FILE} was ${fileWritten ? "written for the kept ones only" : "not changed"}. ` +
             "keep: true on a where or relationship item writes it to that file for every later run and checkout.",
         }
       : {}),

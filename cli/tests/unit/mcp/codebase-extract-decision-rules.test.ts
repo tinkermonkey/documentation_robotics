@@ -621,7 +621,8 @@ describe("codebase_extract: the rules hold at the edges (#2660)", () => {
 
   it("replaces a kept rule when another already says the same: the old one goes, and the answer names the one that holds it", async () => {
     await writeFile(RULES(), `version: 1\nrules:\n  - {name: a, where: {files: ${PLAN}}, as: none, reason: x}\n  - {name: b, where: {files: ${REPORT}}, as: none, reason: x}\n`);
-    const run = await decideAll([{ where: { files: REPORT }, as: "none", reason: "x", keep: true, name: "a" }]);
+    const run = await decideAll([{ where: { files: REPORT }, as: "none", reason: "x", keep: true, name: "a" }, { where: { files: "design/**" }, as: "none", reason: "x" }]);
+    expect(run.decide.rulesFile).toContain("written for the kept ones only");
     expect(run.decide.keptRules.items).toEqual([expect.objectContaining({ rule: "b" })]);
     expect(run.rules.savedByThisCall).toBeUndefined();
     const text = await readFile(RULES(), "utf-8");
