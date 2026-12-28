@@ -3585,6 +3585,24 @@ testing.testcasesketch.a-renamed-file-in-same-file-evidence-2391-reads-an-elemen
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+testing.testcasesketch.a-renamed-file-with-the-same-text-does-not-make-what-its-path-gives-present:
+  id: 89ab86d1-3fa6-4a43-9562-d57ec21f478c
+  path: testing.testcasesketch.a-renamed-file-with-the-same-text-does-not-make-what-its-path-gives-present
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a renamed file with the same text does not make what its path gives present
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/difference-at-base.test.ts
+        symbol: a renamed file with the same text does not make what its path gives present
+  metadata:
+    created_at: 2026-12-28T22:43:18.635Z
+    updated_at: 2026-12-28T22:43:18.635Z
+    version: 1
 testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-does-not-fold-an-update-a8a93056:
   id: 7a99f625-121d-4b56-8dbf-22014634c000
   path: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-does-not-fold-an-update-a8a93056
@@ -30792,23 +30810,23 @@ testing.testcasesketch.codebase-verify-says-when-since-names-a-base-that-is-behi
     created_at: 2026-12-23T17:45:05.225Z
     updated_at: 2026-12-23T17:45:05.225Z
     version: 1
-testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-detail-full-lists-the-entries-outside-the-61df8910:
-  id: d893e026-716c-48cc-a322-eb5d64b2a676
-  path: testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-detail-full-lists-the-entries-outside-the-61df8910
+testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-detail-full-lists-the-entries-outside-the-5e3aba23:
+  id: 0d767587-243d-4daa-a247-5a8e639d3666
+  path: testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-detail-full-lists-the-entries-outside-the-5e3aba23
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "codebase_verify since marks what the range touched (#2531) > detail: full lists the entries outside the range after the in-range ones, unmarked"
+  name: "codebase_verify since marks what the range touched (#2531) > detail: full lists the entries outside the range after the in-range ones, without in_range"
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
-        symbol: "codebase_verify since marks what the range touched (#2531) > detail: full lists the entries outside the range after the in-range ones, unmarked"
+        symbol: "codebase_verify since marks what the range touched (#2531) > detail: full lists the entries outside the range after the in-range ones, without in_range"
   metadata:
     created_at: 2026-12-23T17:45:05.225Z
-    updated_at: 2026-12-23T17:45:05.225Z
+    updated_at: 2026-12-28T22:57:44.260Z
     version: 1
 testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-keeps-the-statuses-coverage-and-summary-0f62ef31:
   id: cc59fcb0-f73d-43e8-8004-c17e0e8e2483
@@ -30846,23 +30864,23 @@ testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-m
     created_at: 2026-12-23T17:45:05.226Z
     updated_at: 2026-12-23T17:45:05.226Z
     version: 1
-testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-marks-the-in-range-entries-and-lists-them-ad3f9391:
-  id: 50dc4475-ad40-4ea1-9ad4-b05676116192
-  path: testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-marks-the-in-range-entries-and-lists-them-ad3f9391
+testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-marks-the-in-range-entries-and-lists-them-038324f1:
+  id: 10a11f16-0c89-4481-ba7e-a797646361b0
+  path: testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-marks-the-in-range-entries-and-lists-them-038324f1
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: codebase_verify since marks what the range touched (#2531) > marks the in-range entries and lists them first; compact lists only them and counts the rest
+  name: codebase_verify since marks what the range touched (#2531) > marks the in-range entries and lists them first; compact lists them and counts an old one outside the range
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
-        symbol: codebase_verify since marks what the range touched (#2531) > marks the in-range entries and lists them first; compact lists only them and counts the rest
+        symbol: codebase_verify since marks what the range touched (#2531) > marks the in-range entries and lists them first; compact lists them and counts an old one outside the range
   metadata:
     created_at: 2026-12-23T17:45:05.226Z
-    updated_at: 2026-12-23T17:45:05.226Z
+    updated_at: 2026-12-28T22:57:44.409Z
     version: 1
 testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-refuses-a-since-that-is-not-a-commit-with-d4209c1f:
   id: 32594d2d-95ea-4157-b269-5ea21e0fff00
@@ -30917,6 +30935,168 @@ testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-w
   metadata:
     created_at: 2026-12-23T17:45:05.226Z
     updated_at: 2026-12-23T17:45:05.226Z
+    version: 1
+testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-link-a-new-test-case-7cbfa4e9:
+  id: 7ebfbf71-f38b-4a3d-84e1-35a78f09268c
+  path: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-link-a-new-test-case-7cbfa4e9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_verify since says whether a difference was there at the base (#2315) > a link: a new test case is absent, an unchanged one in a changed file present, a changed one unknown"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-at-base.test.ts
+        symbol: "codebase_verify since says whether a difference was there at the base (#2315) > a link: a new test case is absent, an unchanged one in a changed file present, a changed one unknown"
+  metadata:
+    created_at: 2026-12-28T22:12:31.508Z
+    updated_at: 2026-12-28T22:12:31.508Z
+    version: 1
+testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-model-element-naming-68be43ab:
+  id: 29be1565-cdd9-41ec-9cc5-24b79bea7a2f
+  path: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-model-element-naming-68be43ab
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_verify since says whether a difference was there at the base (#2315) > a model element naming missing code: present when it did at the base, absent when the range removed the code or added the element"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-at-base.test.ts
+        symbol: "codebase_verify since says whether a difference was there at the base (#2315) > a model element naming missing code: present when it did at the base, absent when the range removed the code or added the element"
+  metadata:
+    created_at: 2026-12-28T22:12:31.507Z
+    updated_at: 2026-12-28T22:43:12.709Z
+    version: 1
+testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-route-removed-while-96ccbbbb:
+  id: c1c38689-b9bb-47be-81a8-3889e3e5fb30
+  path: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-route-removed-while-96ccbbbb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_verify since says whether a difference was there at the base (#2315) > a route removed while its handler stays is absent: the range took the route away"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-at-base.test.ts
+        symbol: "codebase_verify since says whether a difference was there at the base (#2315) > a route removed while its handler stays is absent: the range took the route away"
+  metadata:
+    created_at: 2026-12-28T22:12:31.507Z
+    updated_at: 2026-12-28T22:12:31.507Z
+    version: 1
+testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-route-that-moved-from-825e2c68:
+  id: 901c6b7a-6046-4a4d-9c8e-4f8e1bc8bce1
+  path: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-route-that-moved-from-825e2c68
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify since says whether a difference was there at the base (#2315) > a route that moved from another file is unknown, naming the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-at-base.test.ts
+        symbol: codebase_verify since says whether a difference was there at the base (#2315) > a route that moved from another file is unknown, naming the file
+  metadata:
+    created_at: 2026-12-28T22:12:31.508Z
+    updated_at: 2026-12-28T22:12:31.508Z
+    version: 1
+testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-an-element-the-range-8044426a:
+  id: 28eca22e-e95b-4e8f-a045-9990f0a6cb6d
+  path: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-an-element-the-range-8044426a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify since says whether a difference was there at the base (#2315) > an element the range removed makes an unchanged route's difference new, and the compact answer lists it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-at-base.test.ts
+        symbol: codebase_verify since says whether a difference was there at the base (#2315) > an element the range removed makes an unchanged route's difference new, and the compact answer lists it
+  metadata:
+    created_at: 2026-12-28T22:12:31.507Z
+    updated_at: 2026-12-28T22:12:31.507Z
+    version: 1
+testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-an-old-route-in-a-266bc32a:
+  id: 4b8151a3-22f8-4513-bcaa-7320648ec43f
+  path: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-an-old-route-in-a-266bc32a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify since says whether a difference was there at the base (#2315) > an old route in a changed file is present, a new one absent, listed first
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-at-base.test.ts
+        symbol: codebase_verify since says whether a difference was there at the base (#2315) > an old route in a changed file is present, a new one absent, listed first
+  metadata:
+    created_at: 2026-12-28T22:12:31.507Z
+    updated_at: 2026-12-28T22:12:31.507Z
+    version: 1
+testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-an-old-route-in-a-8a7ebede:
+  id: cac26937-3a29-4242-b684-41b319ce3314
+  path: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-an-old-route-in-a-8a7ebede
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify since says whether a difference was there at the base (#2315) > an old route in a renamed file is present
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-at-base.test.ts
+        symbol: codebase_verify since says whether a difference was there at the base (#2315) > an old route in a renamed file is present
+  metadata:
+    created_at: 2026-12-28T22:43:18.635Z
+    updated_at: 2026-12-28T22:43:18.635Z
+    version: 1
+testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-stays-inside-the-size-dafdae03:
+  id: ba85f80c-c5cf-455c-bb88-390d41b05cee
+  path: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-stays-inside-the-size-dafdae03
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify since says whether a difference was there at the base (#2315) > stays inside the size budget with hundreds of marked entries
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-at-base.test.ts
+        symbol: codebase_verify since says whether a difference was there at the base (#2315) > stays inside the size budget with hundreds of marked entries
+  metadata:
+    created_at: 2026-12-28T22:12:31.508Z
+    updated_at: 2026-12-28T22:12:31.508Z
+    version: 1
+testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-with-no-model-at-the-d6d9ee62:
+  id: dc318cb7-1b4c-4e58-8ade-eac41d145708
+  path: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-with-no-model-at-the-d6d9ee62
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify since says whether a difference was there at the base (#2315) > with no model at the base it says so once, and still says new code is absent
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-at-base.test.ts
+        symbol: codebase_verify since says whether a difference was there at the base (#2315) > with no model at the base it says so once, and still says new code is absent
+  metadata:
+    created_at: 2026-12-28T22:12:31.508Z
+    updated_at: 2026-12-28T22:12:31.508Z
     version: 1
 testing.testcasesketch.codebase-verify-sizes-the-default-page-to-the-size-target-at-each-offset-and-the-pages-stay-c5f5d47c:
   id: c7f99102-8412-4fb8-b09d-3a70a4981a7f
@@ -97578,6 +97758,114 @@ testing.testcasesketch.what-extraction-cant-see-goes-to-the-agent-not-into-missi
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-model-change-that-leaves-the-code-as-it-was-is-not-d38c8583:
+  id: 9107432a-65b3-4671-ade7-01717acd3a36
+  path: testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-model-change-that-leaves-the-code-as-it-was-is-not-d38c8583
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what it refuses to call absent or present > a model change that leaves the code as it was is not called present
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/difference-at-base.test.ts
+        symbol: what it refuses to call absent or present > a model change that leaves the code as it was is not called present
+  metadata:
+    created_at: 2026-12-28T22:43:18.635Z
+    updated_at: 2026-12-28T22:43:18.635Z
+    version: 1
+testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-removed-route-the-reading-cant-follow-is-not-called-f1b2e3e1:
+  id: 3677667c-f148-4c54-9b24-6f6088a023c5
+  path: testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-removed-route-the-reading-cant-follow-is-not-called-f1b2e3e1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what it refuses to call absent or present > a removed route the reading can't follow is not called present
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/difference-at-base.test.ts
+        symbol: what it refuses to call absent or present > a removed route the reading can't follow is not called present
+  metadata:
+    created_at: 2026-12-28T22:43:18.635Z
+    updated_at: 2026-12-28T22:43:18.635Z
+    version: 1
+testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-route-whose-path-a-changed-file-holds-is-not-called-cde98579:
+  id: 12fcc0ac-e7fc-463e-b005-4699c420f98f
+  path: testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-route-whose-path-a-changed-file-holds-is-not-called-cde98579
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what it refuses to call absent or present > a route whose path a changed file holds is not called present, though its own file is unchanged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/difference-at-base.test.ts
+        symbol: what it refuses to call absent or present > a route whose path a changed file holds is not called present, though its own file is unchanged
+  metadata:
+    created_at: 2026-12-28T22:43:18.635Z
+    updated_at: 2026-12-28T22:43:18.635Z
+    version: 1
+testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-test-case-named-as-a-suite-was-is-not-called-present:
+  id: b31bc027-cf60-46b6-b456-1b625819d2bd
+  path: testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-test-case-named-as-a-suite-was-is-not-called-present
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what it refuses to call absent or present > a test case named as a suite was is not called present
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/difference-at-base.test.ts
+        symbol: what it refuses to call absent or present > a test case named as a suite was is not called present
+  metadata:
+    created_at: 2026-12-28T22:43:18.635Z
+    updated_at: 2026-12-28T22:43:18.635Z
+    version: 1
+testing.testcasesketch.what-it-refuses-to-call-absent-or-present-an-element-that-gains-its-first-location-is-absent-it-was-9fdca46d:
+  id: 16a7b18f-56bd-4b52-a622-077dd629275b
+  path: testing.testcasesketch.what-it-refuses-to-call-absent-or-present-an-element-that-gains-its-first-location-is-absent-it-was-9fdca46d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "what it refuses to call absent or present > an element that gains its first location is absent: it was not compared before"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/difference-at-base.test.ts
+        symbol: "what it refuses to call absent or present > an element that gains its first location is absent: it was not compared before"
+  metadata:
+    created_at: 2026-12-28T22:43:18.635Z
+    updated_at: 2026-12-28T22:43:18.635Z
+    version: 1
+testing.testcasesketch.what-it-refuses-to-call-absent-or-present-s-is-unknown:
+  id: 1d0bd753-0250-4eac-b764-b4245c081334
+  path: testing.testcasesketch.what-it-refuses-to-call-absent-or-present-s-is-unknown
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what it refuses to call absent or present > %s is unknown
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/difference-at-base.test.ts
+        symbol: what it refuses to call absent or present > %s is unknown
+  metadata:
+    created_at: 2026-12-28T22:43:18.635Z
+    updated_at: 2026-12-28T22:43:18.635Z
+    version: 1
 testing.testcasesketch.what-this-process-serves-as-is-the-central-process-until-it-records-serving-in-process:
   id: b6d5078a-d3cf-4869-a6ab-11d985ef9b95
   path: testing.testcasesketch.what-this-process-serves-as-is-the-central-process-until-it-records-serving-in-process
@@ -97631,6 +97919,60 @@ testing.testcasesketch.what-this-process-serves-as-says-in-process-with-the-serv
   metadata:
     created_at: 2026-12-15T14:42:33.199Z
     updated_at: 2026-12-15T14:42:33.199Z
+    version: 1
+testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-s:
+  id: 5d68e9a9-cf16-4611-bfb4-84defa4949b8
+  path: testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-s
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: whether an entry in the code only was there at the base > %s
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/difference-at-base.test.ts
+        symbol: whether an entry in the code only was there at the base > %s
+  metadata:
+    created_at: 2026-12-28T22:12:31.507Z
+    updated_at: 2026-12-28T22:12:31.507Z
+    version: 1
+testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-says-unknown-with-the-reason-for-all-of-eaf7feb0:
+  id: 1ef27a03-e6b2-4869-8441-40a54a4d16f8
+  path: testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-says-unknown-with-the-reason-for-all-of-eaf7feb0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: whether an entry in the code only was there at the base > says unknown, with the reason for all of them, when the base's files can't be read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/difference-at-base.test.ts
+        symbol: whether an entry in the code only was there at the base > says unknown, with the reason for all of them, when the base's files can't be read
+  metadata:
+    created_at: 2026-12-28T22:12:31.507Z
+    updated_at: 2026-12-28T22:12:31.507Z
+    version: 1
+testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-says-why-when-one-file-cant-be-read-and-54cb7813:
+  id: 904eccd1-5073-4ecc-80ee-cf358ef443dc
+  path: testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-says-why-when-one-file-cant-be-read-and-54cb7813
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: whether an entry in the code only was there at the base > says why when one file can't be read, and compares no other list
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/difference-at-base.test.ts
+        symbol: whether an entry in the code only was there at the base > says why when one file can't be read, and compares no other list
+  metadata:
+    created_at: 2026-12-28T22:12:31.507Z
+    updated_at: 2026-12-28T22:12:31.507Z
     version: 1
 testing.testcasesketch.which-dr-architect-dr-bot-runs-adds-nothing-when-an-installed-copy-will-win:
   id: 482339bd-e502-42af-9ca4-775edc2ed9e1

@@ -36730,6 +36730,96 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: data-model.objectschema.at-base-mark
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: data-model.objectschema.difference-at-base
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: data-model.objectschema.difference-at-base-input
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: data-model.objectschema.matchable-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: data-model.objectschema.model-side
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.call-names
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.element-locations
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.find-symbol-declaration
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.manifest-lists
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.model-side-at-ref
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.parse-js-test-calls
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.route-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.route-keys-with-prefixes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.router-prefixes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.test-title-matches
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.without-comments
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.read-entries
   target: data-model.objectschema.experiment-entry
   predicate: accesses
@@ -41964,6 +42054,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.scope-verify-list
+  target: application.applicationfunction.read-difference-at-base
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.scope-verify-list
   target: application.applicationservice.create-codebase-verify-handler
@@ -54376,6 +54471,16 @@
   predicate: references
   layer: data-model
   category: structural
+- source: data-model.objectschema.difference-at-base
+  target: data-model.objectschema.at-base-mark
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.difference-at-base-input
+  target: data-model.objectschema.code-changes-result
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.dr-bot-session-key
   target: data-model.objectschema.checkout-ref
   predicate: references
@@ -54504,6 +54609,16 @@
 - source: data-model.objectschema.judgment
   target: data-model.objectschema.verdicts-file
   predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.layer-verify-entry
+  target: data-model.objectschema.at-base-mark
+  predicate: specializes
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.layer-verify-relationship
+  target: data-model.objectschema.at-base-mark
+  predicate: specializes
   layer: data-model
   category: structural
 - source: data-model.objectschema.mapped-sequence
@@ -54642,6 +54757,11 @@
   category: structural
 - source: data-model.objectschema.verify-scope
   target: data-model.objectschema.verify-scope-options
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.verify-scope-options
+  target: data-model.objectschema.difference-at-base
   predicate: references
   layer: data-model
   category: structural
@@ -60269,6 +60389,12 @@
   category: structural
 - source: testing.testcasesketch.a-renamed-file-in-same-file-evidence-2391-reads-an-element-that-names-the-files-old-path-at-its-new-c189c581
   target: application.applicationfunction.same-file-elements-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-renamed-file-with-the-same-text-does-not-make-what-its-path-gives-present
+  target: application.applicationfunction.read-difference-at-base
   predicate: tests
   layer: testing
   targetLayer: application
@@ -80979,7 +81105,61 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-marks-the-in-range-entries-and-lists-them-ad3f9391
+- source: testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-marks-the-in-range-entries-and-lists-them-038324f1
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-link-a-new-test-case-7cbfa4e9
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-model-element-naming-68be43ab
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-route-removed-while-96ccbbbb
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-route-that-moved-from-825e2c68
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-an-element-the-range-8044426a
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-an-old-route-in-a-266bc32a
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-an-old-route-in-a-8a7ebede
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-stays-inside-the-size-dafdae03
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-with-no-model-at-the-d6d9ee62
   target: application.applicationservice.create-codebase-verify-handler
   predicate: tests
   layer: testing
@@ -116649,6 +116829,42 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-model-change-that-leaves-the-code-as-it-was-is-not-d38c8583
+  target: application.applicationfunction.read-difference-at-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-removed-route-the-reading-cant-follow-is-not-called-f1b2e3e1
+  target: application.applicationfunction.read-difference-at-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-route-whose-path-a-changed-file-holds-is-not-called-cde98579
+  target: application.applicationfunction.read-difference-at-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-test-case-named-as-a-suite-was-is-not-called-present
+  target: application.applicationfunction.read-difference-at-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-it-refuses-to-call-absent-or-present-an-element-that-gains-its-first-location-is-absent-it-was-9fdca46d
+  target: application.applicationfunction.read-difference-at-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-it-refuses-to-call-absent-or-present-s-is-unknown
+  target: application.applicationfunction.read-difference-at-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.what-this-process-serves-as-is-the-central-process-until-it-records-serving-in-process
   target: application.applicationfunction.serving-mode
   predicate: tests
@@ -116669,6 +116885,24 @@
   category: structural
 - source: testing.testcasesketch.what-this-process-serves-as-says-in-process-with-the-serving-version-the-spec-it-bundles-and-why
   target: application.applicationfunction.serving-mode
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-s
+  target: application.applicationfunction.read-difference-at-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-says-unknown-with-the-reason-for-all-of-eaf7feb0
+  target: application.applicationfunction.read-difference-at-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-says-why-when-one-file-cant-be-read-and-54cb7813
+  target: application.applicationfunction.read-difference-at-base
   predicate: tests
   layer: testing
   targetLayer: application
