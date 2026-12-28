@@ -2,7 +2,8 @@ id: changeset-1798483942392-xexjykdx2
 name: extract-87a2304..38fce13
 description: "As-built record of the build of helpers-sit-with-their-owner (#2233, #2430)."
 created: 2026-12-28T18:52:22.462Z
-status: staged
+modified: 2026-12-28T20:04:18.166Z
+status: recorded
 baseSnapshot: v2:sha256:8a91453a71affea9fd9adf76f32c1b1c7173924dfabea2e67b10c8a6ff3de242
 origin:
   kind: extract
@@ -10,4 +11,4 @@ purpose: verification
 verifies: changeset-1798482092936-2vhg5hbqb
 scope:
   since: origin/main
-  codeCommit: d95504b4c1b9639c2ddc684ae5980651bfacd568
+  codeCommit: ae1a68a2c029322db22aa1b2a261e18bf4658c10

@@ -11390,6 +11390,16 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.build-facts-index
+  target: application.applicationfunction.file-reach
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.build-facts-index
+  target: application.applicationfunction.resolved-to-definition
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.build-judge-prompt
   target: data-model.objectschema.judge-verdict
   predicate: accesses
@@ -16311,6 +16321,11 @@
   category: structural
 - source: application.applicationfunction.collect-extraction
   target: application.applicationfunction.facts-for
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-extraction
+  target: application.applicationfunction.file-reach
   predicate: depends-on
   layer: application
   category: structural
@@ -22526,6 +22541,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.file-reach
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.files-argument
   target: application.applicationfunction.argument-vocabulary
   predicate: depends-on
@@ -23322,6 +23342,18 @@
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.fold-helper-cards
+  target: data-model.objectschema.folded-cards
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.fold-helper-cards
+  target: data-model.objectschema.held-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.fold-helper-cards
   target: data-model.objectschema.undecided-card
@@ -33621,6 +33653,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.plan-elements
+  target: application.applicationfunction.unconfirmed-use-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-elements
   target: application.applicationfunction.unhandled-route-cause
   predicate: depends-on
   layer: application
@@ -38823,6 +38860,11 @@
 - source: application.applicationfunction.resolve-tier1mode
   target: application.applicationfunction.tier1mode-for
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.resolved-to-definition
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.response-parser-parse-element-recommendations
@@ -46974,6 +47016,23 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.unconfirmed-use-of
+  target: data-model.objectschema.card-facts
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.unconfirmed-use-of
+  target: data-model.objectschema.unconfirmed-use
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.unconfirmed-use-of
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.undecided-section
   target: data-model.objectschema.card-page
@@ -57790,6 +57849,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-2430-says-how-many-calls-only-a-name-matches-lists-those-51630fc0
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-counts-the-calls-and-the-elements-that-make-them
   target: application.applicationfunction.plan-relationships
   predicate: tests
@@ -57978,6 +58043,30 @@
   category: structural
 - source: testing.testcasesketch.a-fresh-clone-is-flagged-by-the-upgrade-scan-and-clears-once-registered
   target: application.applicationfunction.scan-outside-model
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-goes-by-the-element-72fd1e40
+  target: application.applicationfunction.fold-helper-cards
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-groups-it-under-the-67ecf1ee
+  target: application.applicationfunction.fold-helper-cards
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-holds-no-helper-or-59d514ab
+  target: application.applicationfunction.fold-helper-cards
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-never-groups-a-4d5aa8d5
+  target: application.applicationfunction.fold-helper-cards
   predicate: tests
   layer: testing
   targetLayer: application
@@ -83536,6 +83625,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.edge-and-facts-indexes-2430-a-usage-edge-counts-as-use-only-when-an-import-or-a-resolved-call-ties-3b50f25b
+  target: application.applicationfunction.build-facts-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.element-locations-2351-gives-a-location-in-a-renamed-file-at-the-new-path-with-where-it-came-from
   target: application.applicationfunction.element-locations
   predicate: tests
@@ -86934,6 +87029,30 @@
   category: structural
 - source: testing.testcasesketch.file-i-o-utilities-atomic-write-should-replace-the-file-rather-than-rewrite-it-in-place
   target: application.applicationfunction.atomic-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-reach-follows-an-imported-file-a-folder-and-what-index-files-pass-on-to-any-depth
+  target: application.applicationfunction.file-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-reach-stops-at-index-files-that-import-each-other
+  target: application.applicationfunction.file-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-reach-takes-a-call-as-resolved-only-when-types-imports-or-scope-resolved-it
+  target: application.applicationfunction.resolved-to-definition
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-reach-ties-files-of-one-package-or-namespace-folder-in-go-c-and-the-jvm-and-an-import-of-ccddbea2
+  target: application.applicationfunction.file-reach
   predicate: tests
   layer: testing
   targetLayer: application
@@ -103516,6 +103635,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.shared-use-on-a-card-2362-2430-says-the-graph-cant-tell-and-claims-no-shared-use-when-other-files-e162fc50
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.shared-use-on-a-card-2362-2430-says-the-graph-cant-tell-and-claims-no-shared-use-when-other-files-e162fc50
+  target: application.applicationfunction.unconfirmed-use-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.shared-use-on-a-card-2362-is-not-claimed-for-a-function-declared-inside-another-the-other-files-295b8397
   target: application.applicationfunction.plan-elements
   predicate: tests
@@ -111174,6 +111305,12 @@
   category: structural
 - source: testing.testcasesketch.viewer-url-url-encodes-names-so-a-name-cant-change-the-route
   target: application.applicationfunction.viewer-url
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.visibility-read-from-the-declaration-2233-names-what-encloses-a-nested-function-innermost-first-a-e911486b
+  target: application.applicationfunction.card-facts
   predicate: tests
   layer: testing
   targetLayer: application
