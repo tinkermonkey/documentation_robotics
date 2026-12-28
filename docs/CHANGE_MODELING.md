@@ -687,7 +687,17 @@ changeset, `since` and `layers`, with `view: {}`) that reads the code as it is n
 or no record they point at that call or `codebase_index`, as does `autoIndex: false`. In a `since` run, the cards for private helpers
 and tests of an element the model already holds are folded into one card per element ("N helpers/tests
 of X changed", `kind: "group"`), whose `members` are the full cards: a reading aid, nothing hidden or
-decided ([#1910](https://github.com/tinkermonkey/documentation_robotics/issues/1910)). Freshness is the shared
+decided ([#1910](https://github.com/tinkermonkey/documentation_robotics/issues/1910)). A function
+declared inside another function, or inside an exported variable's declaration, says so (`nestedIn`)
+and is folded only under the element of what encloses it (or the file's one element with no symbol).
+An element that cites a file through a secondary source location holds a helper of it only when that
+location names what encloses the helper, and never a test
+([#2233](https://github.com/tinkermonkey/documentation_robotics/issues/2233)). A card says `sharedUse`
+only when at least two other files use the symbol and the graph ties each to that definition (an
+import of its file, the same package, or a resolved call; imports tie files, not names). Where name
+matches would make the difference, a card that is not nested, local or private lists them apart as
+`unconfirmedUse` ([#2430](https://github.com/tinkermonkey/documentation_robotics/issues/2430)).
+Freshness is the shared
 rule above. It runs inline, in a few seconds (this
 repository: 4,769 symbols, 25,000 mapped edges, about 8 s), one run per project at a time. A run
 that passes 100 s stops before staging anything and says to narrow it with `layers` or `since`;
