@@ -4,11 +4,13 @@
  */
 
 import { requiredAttributesFor } from "../../utils/required-attributes.js";
+import { type SkipReason } from "../../analyzers/decision-rules.js";
 import { type ExtractedSymbol } from "../../analyzers/cards/extract.js";
 import { decisionKey, sameFileNote, sourceSymbolOf, type ElementPlan } from "../../analyzers/extraction-plan.js";
 import { PROJECT_RULES_FILE, type CompiledRule } from "../../analyzers/project-rules.js";
 import { normFile } from "../../analyzers/triage.js";
-import { ruleNameNote, cardsBeyondView, cardRuleName, type CompiledDecide, type DecideResult, type RuleReport, type RuleSaved } from "./codebase-extract-decide.js";
+import { type AppliedDecisions } from "./codebase-extract-apply.js";
+import { heldMessage, ruleNameNote, cardsBeyondView, cardRuleName, type CompiledDecide, type DecideResult, type RuleReport, type RuleSaved, type SkippedCards } from "./codebase-extract-decide.js";
 
 /**
  * The staged elements that sit beside one of their type in the same file, each set of neighbours said once (#2589): elements
@@ -41,30 +43,101 @@ export interface DecideOutcome {
   needsAttributesByRule: ReadonlyMap<string, number>;
   sentInvalidByRule: ReadonlyMap<string, string[]>;
   retiredByRule: ReadonlyMap<string, string[]>;
-  ruleWaiting: ReadonlyMap<string, ExtractedSymbol[]>;
-  ruleShadowed: ReadonlyMap<string, { by: string; count: number }>;
-  ruleOverrodeNone: ReadonlyMap<string, { by: string; cards: string[] }>;
-  /** The cards each rule decided in the plan. */
-  ruleCovered: ReadonlyMap<string, Set<string>>;
+  /** What the decisions did to the run's symbols: which won each card, which are held, what waits. */
+  applied: AppliedDecisions;
+  /** The cards whose add lacks an attribute its type requires, or gives one the schema refuses. */
+  invalidCards: ReadonlySet<string>;
   symbols: readonly ExtractedSymbol[];
+  /** The code the plan's elements name (`file#symbol`), with the element that names it. */
+  plannedAt: ReadonlyMap<string, string>;
   notElementKeys: ReadonlySet<string>;
   liveKeys: ReadonlySet<string>;
   /** The cards the agent was shown: a where item that covers others is held for confirm (#1941). */
   shownIds: ReadonlySet<string>;
   preview: boolean;
   heldForWarming: boolean;
+  /** Which of a held item's symbols to list. */
+  page: { offset: number; limit: number };
+}
+
+/** How many symbols a skipped entry names; the rest are counted. */
+export const SKIPPED_SHOWN = 20;
+
+/** Skips that need no attention: the card already has its answer, and the item said nothing else about it. */
+export const QUIET_SKIPS: ReadonlySet<SkipReason> = new Set(["modelled", "recorded", "same-decision"]);
+
+/** Whether an applied item is listed for the agent to read: it says something, or skipped cards for a reason worth knowing (#2629). */
+export function decisionNeedsAttention(r: DecideResult): boolean {
+  return !!r.warnings?.length || !!r.notes?.length || !!r.skipped?.some((s) => !QUIET_SKIPS.has(s.reason));
+}
+
+/** What to do about the cards a decision skipped, by why it did. */
+const SKIP_NEXT: Record<Exclude<SkipReason, "waiting" | "held" | "untouched">, string> = {
+  "decided-by-name": "Decided by an item of this call that names the card. Nothing to do.",
+  "narrower-group": "A decision that covers fewer cards took them (by). To decide one otherwise, name it with card.",
+  shared: "They stay open: the decisions in by cover them too, disagree with this one, and neither is narrower. Decide each with card, or narrow one of the items.",
+  "same-decision": "Another decision that says the same took them (by). Nothing to do.",
+  "label-default": "They stay open: their only suggestion is their label's default type, which a sweep takes only when it asks for it (where.suggestedBy: \"^label-default:\"). Read them and decide.",
+  "nothing-to-take": "They stay open: they carry no single suggestion to take. Decide each with a layer.type, or none.",
+  "not-typable": "They stay open: a route nothing in the graph handles takes no type from a rule. Read the code, then name it with card or model_add it.",
+  "needs-attributes": "They stay open as needs-attributes cards. Send the item again with attributes.",
+  "invalid-attributes": "They stay open: the schema refuses an attribute sent. Send the item again with a value it accepts.",
+  modelled: "An element already names the symbol. Change it with model_update.",
+  recorded: "Recorded earlier as not an element. clearRejected takes that back.",
+  "not-staged": "They stay open: an element that may be the same one is on the card. Read the card, then name it with card, as a new element or with element for the one it is.",
+  "outside-layers": "The type is in a layer this run does not cover. Run without layers, or with its layer.",
+};
+
+/** For each rule of the call, the cards it matched and did not decide, grouped by why; cards that wait, are held or are outside the range are counted apart. */
+function skippedByRule(outcome: DecideOutcome): (rule: string) => SkippedCards[] {
+  const { applied, plan, notElementKeys, liveKeys, invalidCards, sentInvalidByRule } = outcome;
+  const symbolOf = new Map(outcome.symbols.map((s) => [s.card.id, s] as const));
+  const addIds = new Set(plan.adds.map((a) => a.id));
+  const openCards = new Set(plan.undecided.map((c) => c.cardId));
+  const candidates = new Map<string, Array<{ card: string; reason: SkipReason | null; by?: string[] }>>();
+  const note = (rule: string, card: string, reason: SkipReason | null, by?: string[]) =>
+    (candidates.get(rule) ?? candidates.set(rule, []).get(rule)!).push({ card, reason, ...(by ? { by } : {}) });
+  for (const s of applied.skips) note(s.rule, s.card, s.reason, s.by);
+  for (const [card, r] of applied.resolved) if (r.wonBy && !r.held) note(r.wonBy, card, null);
+  return (rule) => {
+    const got = plan.byRule.get(rule);
+    const none = new Set((got?.none ?? []).map((n) => decisionKey(n.file, n.symbol)));
+    const waiting = new Set((applied.waiting.get(rule) ?? []).map((s) => s.card.id));
+    const groups = new Map<string, SkippedCards>();
+    for (const c of candidates.get(rule) ?? []) {
+      const s = symbolOf.get(c.card);
+      if (!s || waiting.has(c.card) || c.reason === "untouched" || c.reason === "held") continue;
+      const key = decisionKey(s.card.file_path ?? null, sourceSymbolOf(s));
+      const element = plan.elementOf.get(s.qualifiedName);
+      if (element && got?.updated.includes(element)) continue;
+      let reason = c.reason;
+      if (liveKeys.has(key) || (element && !addIds.has(element))) reason = "modelled";
+      else if (notElementKeys.has(key)) reason = "recorded";
+      else if (reason === null) {
+        if (none.has(key) || element) continue;
+        reason = invalidCards.has(c.card) ? (sentInvalidByRule.get(rule)?.length ? "invalid-attributes" : "needs-attributes") : openCards.has(c.card) ? "not-staged" : "outside-layers";
+      }
+      if (reason === "waiting") continue;
+      const by = reason === c.reason ? (c.by ?? []) : [];
+      const id = `${reason}\0${by.join("\0")}`;
+      const group = groups.get(id) ?? groups.set(id, { reason, count: 0, symbols: [], ...(by.length ? { by } : {}), next: SKIP_NEXT[reason] }).get(id)!;
+      group.count++;
+      if (group.symbols.length < SKIPPED_SHOWN) group.symbols.push(`${s.card.file_path ?? ""}#${sourceSymbolOf(s)}`);
+    }
+    return [...groups.values()].sort((a, b) => Number(QUIET_SKIPS.has(a.reason)) - Number(QUIET_SKIPS.has(b.reason)) || b.count - a.count);
+  };
 }
 
 /** Each item's result, in the call's order, with the decisions that wait and the items held. Says on each rule report where its rule lives. */
 export function decideResultsOf(outcome: DecideOutcome) {
-  const { decided, plan, fileRules, ruleReports, needsAttributesByRule, sentInvalidByRule, retiredByRule, ruleWaiting, ruleShadowed, ruleOverrodeNone, ruleCovered, notElementKeys, liveKeys, shownIds, preview, heldForWarming } = outcome;
+  const { decided, plan, fileRules, ruleReports, needsAttributesByRule, sentInvalidByRule, retiredByRule, applied, notElementKeys, liveKeys, shownIds, preview, heldForWarming, page } = outcome;
   const reportedSomething = (r: RuleReport) => r.notElements + r.staged + (r.updated ?? 0) + (r.relationships ?? 0) + (r.untouched ?? 0) > 0;
   const waitingDecisions: WaitingDecision[] = [];
   const decideResults: DecideResult[] = [...decided.problems];
   const symbolOfCard = new Map(outcome.symbols.map((x) => [x.card.id, `${x.card.file_path ?? ""}#${sourceSymbolOf(x)}`] as const));
-  /** The decide items held: what they cover beyond the agent's view, or what a none item of the call takes from them. */
-  const heldItems = new Map<number, { why: "beyond-view" | "shadowed"; symbols: string[] }>();
-  const callRuleNames = new Set(decided.rules.map((r) => r.compiled.rule.name));
+  /** The decide items held, each with how many symbols it covers beyond the agent's view. */
+  const heldItems = new Map<number, number>();
+  const skippedOf = skippedByRule(outcome);
   // What a type requires, and the item's attributes: what a needs-attributes card lacks (#1380).
   const NEEDS = (n: number, as: string) =>
     `${n} card(s) it covers need attributes the code can't give for ${as}: they are needs-attributes cards, not staged. ` +
@@ -76,13 +149,38 @@ export function decideResultsOf(outcome: DecideOutcome) {
   const updatable = new Set(plan.suggestedUpdates.map((u) => decisionKey(u.symbol.card.file_path ?? null, sourceSymbolOf(u.symbol))));
   for (const d of decided.rules) {
     const r = d.compiled.rule;
+    const skipped = skippedOf(r.name);
+    const beyond = r.where ? cardsBeyondView(applied.covered.get(r.name) ?? [], shownIds) : [];
+    const coverage = beyond.length ? { beyondView: beyond.length, inView: Math.max((applied.covered.get(r.name)?.size ?? 0) - beyond.length, 0) } : {};
+    // A where item that covers cards no answer of this run listed is held, and only it (#1941, #2552).
+    if (applied.held.has(r.name)) {
+      const symbols = beyond.map((id) => symbolOfCard.get(id) ?? id).sort();
+      const listed = symbols.slice(page.offset, page.offset + page.limit);
+      heldItems.set(d.index, symbols.length);
+      decideResults.push({
+        index: d.index,
+        status: "held",
+        hold: "beyond-view",
+        rule: r.name,
+        as: r.as,
+        reason: `covers ${beyond.length} card(s) no answer of this run listed to you: nothing it covers was decided`,
+        ...coverage,
+        matched: applied.covered.get(r.name)?.size ?? 0,
+        staged: 0,
+        notElements: 0,
+        symbols: listed,
+        symbolsPage: { total: symbols.length, offset: page.offset, returned: listed.length },
+        ...(skipped.length ? { skipped } : {}),
+      });
+      continue;
+    }
     const found = ruleReports.find((x) => x.rule === r.name);
     const report = found && reportedSomething(found) ? found : undefined;
     const needs = needsAttributesByRule.get(r.name) ?? 0;
     const retired = retiredByRule.get(r.name)?.length ?? 0;
     // The open cards it covers whose files changed since the run was read: they wait, and its others apply (#2670).
     // A symbol an element names waits when the run had an update to suggest for it, or when the item covers nothing else.
-    const waitingOf = (counts: (key: string) => boolean) => (ruleWaiting.get(r.name) ?? []).flatMap((x) => {
+    const waitingOf = (counts: (key: string) => boolean) => (applied.waiting.get(r.name) ?? []).flatMap((x) => {
       const key = decisionKey(x.card.file_path ?? null, sourceSymbolOf(x));
       return notElementKeys.has(key) || !counts(key) ? [] : [{ card: `${x.card.file_path}#${sourceSymbolOf(x)}`, file: normFile(x.card.file_path)! }];
     });
@@ -101,17 +199,24 @@ export function decideResultsOf(outcome: DecideOutcome) {
       });
       continue;
     }
-    // A none item applies ahead of every typed item, whatever the order sent (#1741): say so when it took cards a typed item covers.
-    const shadow = ruleShadowed.get(r.name);
-    const shadowNote = shadow
-      ? `${shadow.count} card(s) it covers were taken by the none item '${shadow.by}': a none item applies ahead of every typed item, whatever the order. ` +
-        "Narrow the none item (where.files a smaller folder), name the card with `card`, or give the typed item where.files: an item that names files beats a none rule kept in the rules file (not a none item of this call)."
-      : null;
-    // A typed item that names files, or a card item, beat a kept none rule (#1896): list the cards it took from it.
-    const overrodeKept = overrodeNoneNote(ruleOverrodeNone.get(r.name));
-    // A typed item whose cards a none item of this call takes is held, though nothing is left for it to decide (#1977).
-    const shadowedBy = shadow && callRuleNames.has(shadow.by) ? shadow : undefined;
-    if (shadowedBy) heldItems.set(d.index, { why: "shadowed", symbols: [] });
+    // Nothing it covers could be staged: the type needs attributes the code can't give. Refused, in a preview and in the call alike (#2560).
+    if (!report && needs && !retired) {
+      const sent = sentInvalidByRule.get(r.name) ?? [];
+      decideResults.push({
+        index: d.index,
+        status: sent.length ? "invalid-attributes" : "needs-attributes",
+        rule: r.name,
+        as: r.as,
+        reason: sent.length ? `nothing it covers was staged: ${sent.join("; ")}` : "nothing it covers was staged: the type needs attributes the item doesn't give",
+        warnings: [NEEDS(needs, r.as)],
+        ...(skipped.length ? { skipped } : {}),
+        ...required(r.as),
+        ...(d.keep ? { kept: false } : {}),
+      });
+      continue;
+    }
+    // An item that beat a kept none rule lists the cards it took from it (#1896).
+    const overrodeKept = overrodeNoneNote(applied.overrodeNone.get(r.name));
     if (!report && !needs && !retired) {
       decideResults.push({
         index: d.index,
@@ -120,7 +225,10 @@ export function decideResultsOf(outcome: DecideOutcome) {
         as: r.as,
         reason: r.relationship
           ? "covers no relationship this run would stage or has staged"
-          : shadowNote ?? "covers no undecided card and no update to an element the model has",
+          : skipped.some((x) => !QUIET_SKIPS.has(x.reason))
+            ? "decided none of the cards it covers: skipped says why"
+            : "covers no undecided card and no update to an element the model has",
+        ...(skipped.length ? { skipped } : {}),
         // A kept item is a rule, whatever it matched (#2097): the file holds it for the code it covers in later runs.
         ...(d.keep
           ? {
@@ -134,9 +242,6 @@ export function decideResultsOf(outcome: DecideOutcome) {
       });
       continue;
     }
-    // A where item that covers cards no answer of this run listed, or a typed one a none item of this call takes cards from, is held (#1941, #1977).
-    const beyond = r.where ? cardsBeyondView(ruleCovered.get(r.name) ?? [], shownIds) : [];
-    if (!shadowedBy && beyond.length) heldItems.set(d.index, { why: "beyond-view", symbols: beyond.map((id) => symbolOfCard.get(id) ?? id).sort() });
     const stagedHere = new Set(plan.byRule.get(r.name)?.staged ?? []);
     const besideOthers = plan.adds.filter((a) => stagedHere.has(a.id) && a.sameFile?.length);
     const sameFileWarn = besideOthers.length
@@ -162,7 +267,7 @@ export function decideResultsOf(outcome: DecideOutcome) {
               "To take them now, run without since, or decide the cards with view: {changed: false}.",
           }
         : {}),
-      ...(beyond.length ? { beyondView: beyond.length, inView: Math.max((ruleCovered.get(r.name)?.size ?? 0) - beyond.length, 0) } : {}),
+      ...coverage,
       matched: matchedNow,
       ...(report?.updated ? { updated: report.updated } : {}),
       staged: report?.staged ?? 0,
@@ -173,12 +278,12 @@ export function decideResultsOf(outcome: DecideOutcome) {
       ...(found?.overrodeTier0?.decided ? { tier0Overridden: found.overrodeTier0.decided } : {}),
       ...(retired ? { retired } : {}),
       sample: report?.sample ?? [],
-      ...(needs || shadowNote || overrodeKept || nameNote || sameFileWarn
+      ...(skipped.length ? { skipped } : {}),
+      ...(needs || overrodeKept || nameNote || sameFileWarn
         ? {
             warnings: [
               ...(sameFileWarn ? [sameFileWarn] : []),
               ...(needs ? [NEEDS(needs, r.as)] : []),
-              ...(shadowNote ? [shadowNote] : []),
               ...(overrodeKept ? [overrodeKept] : []),
               ...(nameNote ? [nameNote] : []),
             ],
@@ -193,20 +298,24 @@ export function decideResultsOf(outcome: DecideOutcome) {
     const got = plan.byRule.get(cardRuleName(d.index));
     const needs = needsAttributesByRule.get(cardRuleName(d.index)) ?? 0;
     const sentBad = sentInvalidByRule.get(cardRuleName(d.index)) ?? [];
-    const done = (got?.staged.length ?? 0) + (got?.none.length ?? 0);
+    const done = (got?.staged.length ?? 0) + (got?.updated.length ?? 0) + (got?.none.length ?? 0);
+    // Staged beside the element the plan has for the symbol: said, with the item that stages that one (#2534).
+    const inPlan = d.card.planned ?? outcome.plannedAt.get(decisionKey(normFile(d.card.file), d.card.symbol));
+    const planned = inPlan && got?.staged.length && got.staged[0] !== inPlan ? inPlan : undefined;
     // An add beside an element of its type in the same file: said on the result, with the update that would add it there (#2089).
     const sameFileAdd = plan.adds.find((a) => a.id === got?.staged[0] && a.sameFile?.length && a.symbol.card.file_path);
     decideResults.push({
       index: d.index,
       status: done ? (preview ? "would-apply" : "applied") : sentBad.length ? "invalid-attributes" : needs ? "needs-attributes" : "no-match",
       as: d.decision.kind === "type" ? `${d.decision.layer}.${d.decision.type}` : d.decision.kind,
-      ...(got?.staged.length ? { id: got.staged[0], staged: 1 } : {}),
+      ...(got?.staged.length ? { id: got.staged[0], staged: 1 } : got?.updated.length ? { id: got.updated[0], updated: 1 } : {}),
       ...(sameFileAdd ? { sameFile: sameFileAdd.sameFile } : {}),
       ...(got?.none.length ? { notElements: 1 } : {}),
-      ...(done && (ruleOverrodeNone.get(cardRuleName(d.index)) || sameFileAdd)
+      ...(done && (applied.overrodeNone.get(cardRuleName(d.index)) || sameFileAdd || planned)
         ? {
             warnings: [
-              ...(ruleOverrodeNone.get(cardRuleName(d.index)) ? [overrodeNoneNote(ruleOverrodeNone.get(cardRuleName(d.index)))!] : []),
+              ...(applied.overrodeNone.get(cardRuleName(d.index)) ? [overrodeNoneNote(applied.overrodeNone.get(cardRuleName(d.index)))!] : []),
+              ...(planned ? [`the plan's element for ${d.card.symbol} is ${planned}, and this staged another: if it is the planned one, unstage this add and decide the card with element: "${planned}"`] : []),
               ...(sameFileAdd ? [sameFileNote(sourceSymbolOf(sameFileAdd.symbol), sameFileAdd.symbol.card.file_path!, sameFileAdd.sameFile!)] : []),
             ],
           }
@@ -244,13 +353,85 @@ export function decideResultsOf(outcome: DecideOutcome) {
   return { decideResults, heldItems, waitingDecisions };
 }
 
-/** Verify mode, after verify: the plan lands, not the as-built changeset. */
+/** How many recorded rules the answer describes; the rest are counted. */
+const RECORDED_SHOWN = 10;
+
+/**
+ * What the call's items leave behind for later runs, what each covers and how to undo it (#2305): a none item is recorded for this
+ * worktree symbol by symbol, and a kept item is a rule in the project's file.
+ */
+export function whatWasRecorded(decided: CompiledDecide, results: readonly DecideResult[]): Record<string, unknown> {
+  const resultAt = new Map(results.map((r) => [r.index, r] as const));
+  const rows = decided.rules.flatMap(({ index, compiled }) => {
+    const r = resultAt.get(index);
+    return r ? [{ r, rule: compiled.rule }] : [];
+  });
+  const covers = ({ r, rule }: (typeof rows)[number]) => ({ index: r.index, rule: rule.name, covers: rule.where ?? rule.relationship });
+  const listed = <T>(items: T[]) => ({ items: items.slice(0, RECORDED_SHOWN), ...(items.length > RECORDED_SHOWN ? { notListed: items.length - RECORDED_SHOWN } : {}) });
+  const kept = rows.filter(({ r }) => r.status === "kept" || (r.status === "no-match" && r.kept));
+  const local = rows.filter(({ r }) => r.status === "applied" && ((r.notElements ?? 0) > 0 || (r.relationships ?? 0) > 0));
+  const keptNone = kept.filter(({ r }) => r.as === "none").length;
+  const keepsNone = local.filter(({ r }) => r.as === "none").length;
+  return {
+    ...(local.length
+      ? {
+          recorded: {
+            ...listed(local.map((x) => ({ ...covers(x), ...(x.r.notElements ? { symbols: x.r.notElements } : {}), ...(x.r.relationships ? { relationships: x.r.relationships } : {}) }))),
+            // Not notes, which a compact answer leaves out: what a decision leaves behind is said in every answer.
+            lasts: "Each symbol or relationship these items decided against now is recorded for this worktree, and later runs here leave it out; code added later is not covered.",
+            undo: "clearRejected with the file#symbol (or source::predicate::target) to clear, or true for all of them.",
+          },
+        }
+      : {}),
+    ...(keepsNone
+      ? {
+          rulesFile:
+            `${keepsNone} none item(s) were recorded as not elements for this worktree (not in git); ${PROJECT_RULES_FILE} was ${keptNone ? "written for the kept ones only" : "not changed"}. ` +
+            "keep: true on an item writes it to that file for every later run and checkout.",
+        }
+      : {}),
+    ...(kept.length
+      ? {
+          keptRules: {
+            ...listed(kept.map(covers)),
+            lasts: `Written to documentation-robotics/${PROJECT_RULES_FILE}: each rule applies to every symbol it covers, in later runs and other checkouts, code added later included.`,
+            undo: "Remove the rule from that file.",
+          },
+        }
+      : {}),
+  };
+}
+
+/** How many of a held item's symbols an answer lists, unless limit says. */
+export const DEFAULT_HELD_SYMBOLS = 50;
+
+/** The part of an answer about its held items: what waits and why, and the call that lists more of the symbols of one with more than were listed (#2028). */
+export function heldSection(heldItems: ReadonlyMap<number, number>, viewed: number, page: { offset: number; limit: number }, othersApplied: boolean) {
+  if (!heldItems.size) return {};
+  const { offset, limit } = page;
+  const more = [...heldItems].flatMap(([index, total]) =>
+    total > offset + limit
+      ? [
+          {
+            index,
+            total,
+            // limit: 0 lists none: the call that lists them names a page size, so reading on always moves on (#2595).
+            next: limit
+              ? `Call codebase_extract with the same arguments and offset: ${offset + limit} (limit: ${limit}) for the next held symbols of item ${index}.`
+              : `Call codebase_extract with the same arguments and offset: ${offset}, limit: ${DEFAULT_HELD_SYMBOLS} for the held symbols of item ${index}.`,
+          },
+        ]
+      : []
+  );
+  return { held: { items: heldItems.size, message: heldMessage([...heldItems.keys()], viewed, othersApplied) }, ...(more.length ? { heldSymbols: more } : {}) };
+}
+
 /** What a decision that beat a kept none rule says: the cards it took from the rule (#1896), the first few named. */
 export function overrodeNoneNote(o: { by: string; cards: string[] } | undefined): string | null {
   if (!o?.cards.length) return null;
   const shown = o.cards.slice(0, 10).join(", ");
   return (
-    `${o.cards.length} card(s) the kept none rule '${o.by}' covers were decided by this item instead (an explicit decision on named cards or files beats a kept none rule): ${shown}` +
+    `${o.cards.length} card(s) the kept none rule '${o.by}' covers were decided by this item instead (a decision that names a card, or covers fewer cards, wins): ${shown}` +
     `${o.cards.length > 10 ? `, and ${o.cards.length - 10} more` : ""}. The rule still holds every other card it covers.`
   );
 }

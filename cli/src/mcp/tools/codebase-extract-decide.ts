@@ -25,9 +25,11 @@ import {
   type ProjectRule,
 } from "../../analyzers/project-rules.js";
 import { CARD_DECISION_NAME_PREFIX, outcomeOfAccepted, suggestionFor } from "../../analyzers/suggestion.js";
+import type { SkipReason } from "../../analyzers/decision-rules.js";
 import type { Tier0Outcome } from "../../analyzers/tier0-rules.js";
 import { normFile } from "../../analyzers/triage.js";
 import type { BatchItemResult } from "./batch-result.js";
+import type { DecisionTarget } from "./codebase-extract-target.js";
 
 const whereSchema = strictItem("A decide[] item's where", {
   files: z
@@ -75,6 +77,9 @@ const whereSchema = strictItem("A decide[] item's where", {
     .describe("The suggestion's confidence, or a list."),
 });
 
+/** Arguments of codebase_extract that belong beside `decide` and `reject`, never inside one of their items (#2552). */
+export const CALL_ARGUMENTS = ["preview", "confirm", "since", "changeset", "plan", "layers", "intent", "purpose", "detail", "verbose", "limit", "offset", "view", "acceptLinks", "acceptDeletes", "clearRejected"];
+
 export const decideItemSchema = strictItem("A decide[] item", {
   name: z
     .string()
@@ -97,10 +102,21 @@ export const decideItemSchema = strictItem("A decide[] item", {
   })
     .optional()
     .describe("Relationships instead of cards (as: none only): the predicate and a source, a target or both."),
+  element: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      "With card, instead of as: the id of the element the card is, one the plan has (the card stages under the plan's id and name) or one the model has (the card's code becomes one more source location of it). " +
+        "A test sketch takes one test: a case written once and run over many rows (it.each, a loop) is one test, and any other live test keeps a sketch of its own."
+    ),
+  description: z.string().min(1).optional().describe("With card: the element's description, as you read the code. It wins over the docstring."),
   as: z
     .string()
     .min(1)
+    .optional()
     .describe(
+      "Required unless element is given. " +
       "What they are: a layer.type (application.applicationfunction), none (not a model element; not a relationship), or suggestion: take each covered card's own " +
         "suggestion (its type, or none) as your decision. suggestion is for where and card items and can't be kept; pick the cards with where.suggestedBy (the suggesting rule), " +
         "suggestedAs (api.operation, none) and confidence."
@@ -120,9 +136,21 @@ export const decideItemSchema = strictItem("A decide[] item", {
     .boolean()
     .optional()
     .describe("true: also write it to documentation-robotics/extraction-rules.yaml (commit that file), so every later run and checkout applies it."),
-});
+}, CALL_ARGUMENTS);
 
 export type DecideItem = z.infer<typeof decideItemSchema>;
+
+/** The cards a decision covers and did not decide, for one reason. */
+export interface SkippedCards {
+  reason: SkipReason;
+  count: number;
+  /** The first of them, as file#symbol. */
+  symbols: string[];
+  /** The rules that took them, or that share them. */
+  by?: string[];
+  /** What to do about them. */
+  next: string;
+}
 
 /** How one decide item fared (the batch result shape of batch-result.ts). */
 export interface DecideResult extends BatchItemResult {
@@ -155,8 +183,13 @@ export interface DecideResult extends BatchItemResult {
   beyondView?: number;
   /** A where item that covers cards beyond your view: how many of the cards it covers are in your view, so beyondView and inView are the whole of what it covers (#2614). */
   inView?: number;
+  /** The cards it covers and did not decide, grouped by why (#2660). Cards that wait or that the range did not touch have counts of their own. */
+  skipped?: SkippedCards[];
+  /** Why a held item waits for confirm: it covers cards no answer of this run listed. */
+  hold?: "beyond-view";
   /** A held item: the symbols it covers beyond your view, a page of them (file#symbol). */
   symbols?: string[];
+  symbolsPage?: { total: number; offset: number; returned: number };
 }
 
 /**
@@ -191,20 +224,15 @@ export const IN_VIEW_RULE =
   "A card is in your view when an answer you read listed it: a card of a page you read (a page cut for size counts whole, it says which cards it left out), a member of a group it listed, or one you name with card. " +
   "A grouped or compact answer, and a page you did not read, list none.";
 
-/** The answer's words for a call held for confirm (#1941, #1977, #2614): what it applied, how many cards your view holds, and the exact call that applies it. */
-export function heldMessage(held: ReadonlyArray<{ index: number; why: "beyond-view" | "shadowed" }>, viewed?: number): string {
-  const beyond = held.filter((h) => h.why === "beyond-view").map((h) => h.index);
-  const shadowed = held.filter((h) => h.why === "shadowed").map((h) => h.index);
-  const parts = [
-    ...(beyond.length ? [`item(s) ${beyond.join(", ")} cover cards no answer of this run listed to you`] : []),
-    ...(shadowed.length ? [`item(s) ${shadowed.join(", ")} cover cards that a none item of this call takes first (a none item applies ahead of every typed item, whatever the order)`] : []),
-  ];
-  const view = beyond.length
-    ? ` ${IN_VIEW_RULE} ${viewed ? `The answers you read since this run listed ${viewed} card(s).` : "No answer of this run listed a card since it was made."}`
-    : "";
+/** The answer's words for the decide items held for confirm (#1941, #2552, #2614): which wait, whether the call's others applied, and what applies them. */
+export function heldMessage(held: readonly number[], viewed: number, othersApplied: boolean): string {
   return (
-    `Nothing was applied: ${parts.join("; ")}.${view} ${beyond.length ? "Each item held for cards beyond your view says how many it covers there and which symbols (offset and limit page them): read them, narrow the item, " : "Read the items, narrow them, "}` +
-    "or call codebase_extract again with the same arguments and confirm: true to apply every item as sent."
+    `${othersApplied ? "Not applied" : "Nothing was applied"}: item(s) ${held.join(", ")} cover cards no answer of this run listed to you. ${IN_VIEW_RULE} ` +
+    `${viewed ? `The answers you read since this run listed ${viewed} card(s).` : "No answer of this run listed a card since it was made."} ` +
+    "Each held item says how many it covers there and which symbols (offset and limit page them): read them, narrow the item, " +
+    (othersApplied
+      ? "or send it again with confirm: true to apply it as sent. The call's other items applied: leave them out."
+      : "or call codebase_extract again with the same arguments and confirm: true to apply every item as sent.")
   );
 }
 
@@ -214,7 +242,18 @@ export interface CompiledDecide {
   /** Card decisions, by cardId: planned under a rule name of their own ({@link cardRuleName}). */
   byCard: Map<
     string,
-    { index: number; decision: CompiledRule["decision"]; rule: string; reason: string; card: CardRef; attributes?: Record<string, unknown>; name?: string }
+    {
+      index: number;
+      decision: CompiledRule["decision"];
+      rule: string;
+      reason: string;
+      card: CardRef;
+      attributes?: Record<string, unknown>;
+      name?: string;
+      description?: string;
+      /** The element of the plan or the model the item says the card is. */
+      element?: DecisionTarget;
+    }
   >;
   /** Items that can't be applied as sent. */
   problems: DecideResult[];
@@ -249,16 +288,27 @@ export function compileDecide(
   items: readonly DecideItem[],
   cards: readonly CardRef[],
   takenNames: ReadonlySet<string>,
-  runCards: readonly CardRef[] = []
+  runCards: readonly CardRef[] = [],
+  /** The elements an item may name, and the live tests a test sketch already stands for. */
+  targets: { find: (id: string) => DecisionTarget | null; separateTests: (target: DecisionTarget, card: CardRef) => string[] } = { find: () => null, separateTests: () => [] }
 ): CompiledDecide {
   const out: CompiledDecide = { rules: [], byCard: new Map(), problems: [] };
   const taken = new Set(takenNames);
   items.forEach((item, index) => {
     const problem = (status: string, reason: string, suggestions?: string[]) =>
-      out.problems.push({ index, status, reason, ...(suggestions ? { suggestions } : {}), ...(item.name ? { rule: item.name } : {}), as: item.as });
+      out.problems.push({ index, status, reason, ...(suggestions ? { suggestions } : {}), ...(item.name ? { rule: item.name } : {}), ...(item.as ? { as: item.as } : {}) });
     const named = (["where", "card", "relationship"] as const).filter((k) => item[k] !== undefined);
     if (named.length !== 1) {
       problem("invalid", `names ${named.length ? named.join(" and ") : "none of where, card and relationship"}: each item names exactly one of them`);
+      return;
+    }
+    if (item.card === undefined && (item.element !== undefined || item.description !== undefined)) {
+      const sent = [...(item.element !== undefined ? ["element"] : []), ...(item.description !== undefined ? ["description"] : [])].join(" and ");
+      problem("invalid", `${sent} is about one element, and ${named[0]} may cover many: decide each card with card`);
+      return;
+    }
+    if (item.as === undefined && item.element === undefined) {
+      problem("invalid", item.card !== undefined ? "says neither as (a layer.type, none or suggestion) nor element (the id of the element the card is)" : "has no as: a layer.type, none or suggestion");
       return;
     }
     if (item.card !== undefined) {
@@ -280,7 +330,30 @@ export function compileDecide(
         return;
       }
       try {
-        const decision = parseDecision(`card ${ref}`, item.as);
+        const target = item.element !== undefined ? targets.find(item.element) : null;
+        if (item.element !== undefined) {
+          const refused = !target
+            ? `element '${item.element}' is not an element of the model or the plan`
+            : item.as !== undefined && item.as !== `${target.layer}.${target.type}`
+              ? `element ${target.id} is ${target.layer}.${target.type}, not ${item.as}: leave as out, or leave element out to record the card as another element`
+              : item.name !== undefined
+                ? `element ${target.id} has its name: name is for a new element`
+                : null;
+          if (refused) {
+            problem("invalid", `card ${ref}: ${refused}`, target ? undefined : ["model_search finds an element's id; a card the plan names carries it as planned"]);
+            return;
+          }
+          const mates = [...out.byCard.values()].filter((d) => d.element?.id === target!.id && d.card.cardId !== matches[0].cardId).map((d) => ({ file: normFile(d.card.file)!, symbol: d.card.symbol }));
+          const tests = targets.separateTests({ ...target!, locations: [...target!.locations, ...mates] }, matches[0]);
+          if (tests.length) {
+            problem("separate-test", `card ${ref}: ${target!.id} already stands for ${tests.slice(0, 5).join(", ")}${tests.length > 5 ? ` and ${tests.length - 5} more` : ""}, a separate test: a sketch stands for one test (one it.each counts as one)`, [
+              "Give this test a sketch of its own (as: testing.testcasesketch), and link it to the same coverage target",
+            ]);
+            return;
+          }
+        }
+        const decision = target ? { kind: "type" as const, layer: target.layer, type: target.type } : parseDecision(`card ${ref}`, item.as!);
+        if (item.description && decision.kind === "none") throw new Error(`card ${ref}: description is the staged element's, and as: none stages no element; leave description out`);
         if (item.attributes && decision.kind === "none") throw new Error(`card ${ref}: ${attributesNeedTypeMessage(decision)}`);
         // name is the staged element's name: a card decided as not an element (or as its suggestion, which may be none) has no element to name when it is none.
         if (item.name && decision.kind === "none") throw new Error(`card ${ref}: name is the staged element's name, and as: none stages no element; leave name out`);
@@ -292,6 +365,8 @@ export function compileDecide(
           card: matches[0],
           ...(item.attributes ? { attributes: item.attributes } : {}),
           ...(item.name ? { name: item.name } : {}),
+          ...(item.description ? { description: item.description } : {}),
+          ...(target ? { element: target } : {}),
         });
       } catch (error) {
         problem("invalid", error instanceof Error ? error.message : String(error), ["spec_type lists a layer's types"]);
@@ -307,7 +382,7 @@ export function compileDecide(
     const base: Pick<ProjectRule, "where" | "relationship" | "as"> = {
       ...(item.where ? { where: item.where as ProjectRule["where"] } : {}),
       ...(item.relationship ? { relationship: item.relationship } : {}),
-      as: item.as,
+      as: item.as!,
     };
     const name = item.name ?? ruleNameFor(base, taken);
     try {
@@ -344,7 +419,7 @@ export function withCardDecisions(extraction: ExtractionGraph, byCard: CompiledD
         const suggested = suggestionFor(s);
         if (!suggested || suggested.as === "narrow") return s;
         const outcome = outcomeOfAccepted(suggested, d.rule, d.attributes);
-        return { ...s, acceptedFrom: suggested.rule, tier0: outcome.kind === "decide" && d.name ? { ...outcome, name: d.name } : outcome };
+        return { ...s, acceptedFrom: suggested.rule, tier0: outcome.kind === "decide" ? { ...outcome, ...(d.name ? { name: d.name } : {}), ...(d.description ? { description: d.description } : {}) } : outcome };
       }
       const tier0: Tier0Outcome =
         d.decision.kind === "none"
@@ -355,6 +430,8 @@ export function withCardDecisions(extraction: ExtractionGraph, byCard: CompiledD
               type: d.decision.type,
               ...(d.attributes ? { attributes: d.attributes } : {}),
               ...(d.name ? { name: d.name } : {}),
+              ...(d.description ? { description: d.description } : {}),
+              ...(d.element ? { element: { id: d.element.id, name: d.element.name } } : {}),
               rule: d.rule,
               confidence: "high",
             };

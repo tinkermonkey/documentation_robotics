@@ -208,7 +208,7 @@ describe("project rules", () => {
     expect(out[1].tier0).toMatchObject({ kind: "reject", rule: "project:take" });
   });
 
-  it("a typed item that names files beats a none rule kept in the file, and lists the cards; a broad where does not (#1896)", () => {
+  it("a typed item narrower than a none rule kept in the file beats it, and lists the cards; one no narrower beats it only over the same cards (#1896, #2660)", () => {
     const a = symbol("TestCase", "one", "tests/a.test.ts", "it('one')");
     const b = symbol("TestCase", "two", "tests/b.test.ts", "it('two')");
     const kept = compileRule({ name: "test-support", where: { files: "tests/" }, as: "none", reason: "support" });
@@ -220,15 +220,19 @@ describe("project rules", () => {
     expect(named.extraction.symbols.map((s) => s.tier0?.rule)).toEqual(["project:decide-tests", "project:test-support"]);
     expect(named.overrodeNone.get("decide-tests")).toEqual({ by: "test-support", cards: ["tests/a.test.ts#one"] });
 
-    // A where with no files reaches the cards only through the rule's folder: the rule keeps them.
-    const wide = applyProjectRules(graphOf([a, b]), [broad, kept], { callRules });
-    expect(wide.extraction.symbols.map((s) => s.tier0?.rule)).toEqual(["project:test-support", "project:test-support"]);
-    expect(wide.shadowed.get("decide-label")).toEqual({ by: "test-support", count: 2 });
+    // The same cards as the kept rule: the call's decision wins. A broader one leaves them to the rule.
+    const sameCards = applyProjectRules(graphOf([a, b]), [broad, kept], { callRules });
+    expect(sameCards.extraction.symbols.map((s) => s.tier0?.rule)).toEqual(["project:decide-label", "project:decide-label"]);
+    const c = symbol("TestCase", "three", "src/c.test.ts", "it('three')");
+    const wide = applyProjectRules(graphOf([a, b, c]), [broad, kept], { callRules });
+    expect(wide.extraction.symbols.map((s) => s.tier0?.rule)).toEqual(["project:test-support", "project:test-support", "project:decide-label"]);
+    expect(wide.skips.filter((s) => s.rule === "decide-label").map((s) => [s.card, s.reason, s.by])).toEqual([a, b].map((s) => [s.card.id, "narrower-group", ["test-support"]]));
 
-    // A none item of the same call still goes ahead of a typed one.
+    // Two items of one call that disagree over the same card leave it open.
     const none = compileRule({ name: "none-now", where: { files: "tests/a.test.ts" }, as: "none", reason: "no" });
     const same = applyProjectRules(graphOf([a]), [none, byFiles], { callRules: new Set(["none-now", "decide-tests"]) });
-    expect(same.extraction.symbols[0].tier0?.rule).toBe("project:none-now");
+    expect(same.extraction.symbols[0].tier0?.rule).toBeUndefined();
+    expect(same.resolved.get(a.card.id)?.openBetween).toEqual(["none-now", "decide-tests"]);
 
     // A decision on one card beats the kept rule too, and says so.
     const decided = applyProjectRules(graphOf([a]), [kept], { decidedCards: new Set([a.card.id]), cardRules: new Map([[a.card.id, "decide-card-0"]]), callRules: new Set() });

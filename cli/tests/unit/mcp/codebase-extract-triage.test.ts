@@ -411,23 +411,21 @@ describe("codebase_extract decide: bulk decisions by a stated rule", () => {
     expect(staged).toContain("data-model.objectschema.plan-options");
   }, SLOW);
 
-  it("says a none item took the cards a typed item covers, whatever the order of the items (#1741)", async () => {
+  it("a narrower none item takes the cards a typed item covers, whatever the order of the items, and the typed item says so (#1741, #2660)", async () => {
     const handler = createCodebaseExtractHandler(harness().deps);
     ok(await handler({ rootPath }));
-    const run = ok(
-      await handler({
-        confirm: true, decide: [
-          { where: { label: "Interface" }, as: "data-model.objectschema", reason: "the planner's options" },
-          { where: { label: "Interface" }, as: "none", reason: "interfaces are not elements" },
-        ],
-        verbose: true,
-        rootPath,
-      })
-    );
-    expect(run.decide.results[0]).toMatchObject({ status: "no-match" });
-    expect(run.decide.results[0].reason).toContain("taken by the none item");
-    expect(run.decide.results[0].reason).toContain("whatever the order");
-    expect(run.decide.results[1]).toMatchObject({ status: "applied", notElements: 2 });
+    const typed = { name: "types", where: { label: "Interface" }, as: "data-model.objectschema", reason: "the planner's options" };
+    const none = { name: "rows", where: { files: "src/app/report.ts", label: "Interface" }, as: "none", reason: "a view row" };
+    for (const decide of [[typed, none], [none, typed]]) {
+      const run = ok(await handler({ preview: true, confirm: true, decide, verbose: true, rootPath }));
+      const of = (rule: string) => run.decide.results.find((r: any) => r.rule === rule);
+      expect(of("types")).toMatchObject({ status: "would-apply", staged: 1 });
+      expect(of("types").skipped).toEqual([expect.objectContaining({ reason: "narrower-group", count: 1, by: ["rows"], symbols: ["src/app/report.ts#ReportRow"] })]);
+      expect(of("rows")).toMatchObject({ status: "would-apply", notElements: 1 });
+    }
+    // Two items of one call that cover the same cards and disagree decide neither.
+    const same = ok(await handler({ preview: true, confirm: true, decide: [typed, { ...none, where: { label: "Interface" } }], verbose: true, rootPath }));
+    for (const r of same.decide.results) expect(r).toMatchObject({ status: "no-match", skipped: [{ reason: "shared", count: 2 }] });
   }, SLOW);
 
   it("decides one card, and reports an item that cannot be applied without refusing the others", async () => {
@@ -1073,7 +1071,7 @@ describe("codebase_extract output and decide (CLI 0.9.0)", () => {
     const rejected = ok(await handler({ reject: [{ files: "src/app/plan.ts", except: ["applyPlan"], reason: "the planner's helpers" }], verbose: true, rootPath }));
     expect(rejected.reject.results[0]).toMatchObject({ status: "recorded", recorded: 3, modelled: 1, excepted: 1 });
     expect(rejected.reject.leftOut).toContain("1 card(s) in the files named were left out");
-    expect(rejected.reject.local).toContain("every checkout");
+    expect(rejected.reject.local).toContain("this worktree only");
     const keys = Object.keys(JSON.parse(await readFile(decisionsFile(), "utf-8")).notElements).sort();
     expect(keys).toEqual(["src/app/plan.ts#PlanOptions", "src/app/plan.ts#pluralize", "src/app/plan.ts#tally"]);
     // except goes with files, and a kept files item can't carry it.
@@ -1465,12 +1463,15 @@ describe("codebase_extract decide and reject (#1896, #1867, #1877, #1870, #1861,
     await writeFile(projectRulesPath(rootPath), `version: 1\nrules:\n${yaml}`, "utf-8");
   }
 
-  it("#1896: a typed item that names files beats a none rule kept in the file and lists the cards; a broad where does not", async () => {
+  it("#1896: a typed item beats a none rule kept in the file that is no narrower and lists the cards; a broader one leaves them to it (#2660)", async () => {
     await keepRule("  - name: no-interfaces\n    where: { label: Interface }\n    as: none\n    reason: kept\n");
     const handler = handlerOf();
-    const broad = ok(await handler({ preview: true, verbose: true, confirm: true, decide: [{ where: { label: "Interface" }, as: "data-model.objectschema", reason: "x" }], rootPath }));
-    expect(broad.decide.results[0].status).toBe("no-match");
-    expect(broad.decide.results[0].reason).toContain("no-interfaces");
+    // The same cards as the kept rule: the call's decision is the later one, and wins.
+    const same = ok(await handler({ preview: true, verbose: true, confirm: true, decide: [{ where: { label: "Interface" }, as: "data-model.objectschema", reason: "x" }], rootPath }));
+    expect(same.decide.results[0]).toMatchObject({ status: "would-apply", staged: 2 });
+    expect(same.decide.results[0].warnings.join(" ")).toContain("no-interfaces");
+    const broader = ok(await handler({ preview: true, verbose: true, confirm: true, decide: [{ where: { files: "src/app/", label: ["Interface", "Function"], visibility: "exported" }, as: "data-model.objectschema", reason: "x" }], rootPath }));
+    expect(broader.decide.results[0].skipped).toContainEqual(expect.objectContaining({ reason: "narrower-group", count: 2, by: ["no-interfaces"] }));
 
     const run = ok(await handler({ verbose: true, confirm: true, decide: [{ where: { files: "src/app/report.ts", label: "Interface" }, as: "data-model.objectschema", reason: "the row is a concept" }], rootPath }));
     expect(run.decide.results[0]).toMatchObject({ status: "applied", staged: 1 });
@@ -1604,7 +1605,7 @@ describe("codebase_extract decide applies only what the agent meant (#2027)", ()
     expect(one.decide.results[0]).toMatchObject({ status: "applied" });
   }, SLOW);
 
-  it("holds a typed item a none item of the same call takes cards from, and applies both with confirm (#1977)", async () => {
+  it("a narrower typed item takes its cards from a none item of the same call, with nothing held (#1977, #2660)", async () => {
     const handler = createRealCodebaseExtractHandler(harness().deps);
     ok(await handler({ rootPath }));
     ok(await handler({ view: { files: "src/app/plan.ts" }, rootPath }));
@@ -1612,14 +1613,11 @@ describe("codebase_extract decide applies only what the agent meant (#2027)", ()
       { where: { files: "src/app/plan.ts", label: "Function" }, as: "none", reason: "all functions" },
       { where: { files: "src/app/plan.ts", label: "Function", visibility: "exported" }, as: "application.applicationfunction", reason: "public behaviour" },
     ];
-    const held = ok(await handler({ decide: items, rootPath }));
-    expect(held.decide.attention.map((a: any) => [a.index, a.hold])).toContainEqual([1, "shadowed"]);
-    expect(await notElements()).toEqual([]);
-    expect(held.held.message).toContain("none item of this call takes first");
-
-    const applied = ok(await handler({ decide: items, confirm: true, verbose: true, rootPath }));
-    expect(applied.decide.results[1]).toMatchObject({ status: "no-match" });
-    expect(applied.decide.results[1].reason).toContain("taken by the none item");
+    const applied = ok(await handler({ decide: items, verbose: true, rootPath }));
+    expect(applied.held).toBeUndefined();
+    expect(applied.decide.results[1]).toMatchObject({ status: "applied", staged: 2 });
+    expect(applied.decide.results[0].skipped).toEqual([expect.objectContaining({ reason: "narrower-group", count: 2 })]);
+    expect(await notElements()).toEqual(["src/app/plan.ts#pluralize", "src/app/plan.ts#tally"]);
   }, SLOW);
 
   it("declares confirm in the tool's input schema, as a boolean like preview (#2230)", () => {
@@ -1684,6 +1682,8 @@ describe("codebase_extract decide applies only what the agent meant (#2027)", ()
       await handler({
         decide: [{ where: { files: "src/app/report.ts", label: "Function" }, as: "none", reason: "helpers" }],
         reject: [{ files: "src/app/plan.ts", except: ["application.applicationfunction.build-plan"], reason: "helpers" }],
+        since: "main",
+        changeset: "plan-step-as-built",
         confirm: true,
         verbose: true,
         rootPath,
@@ -1704,16 +1704,15 @@ describe("codebase_extract decide applies only what the agent meant (#2027)", ()
     expect(run.decide.results[0]).toMatchObject({ status: "applied" });
   }, SLOW);
 
-  it("says what a held call already recorded, and that a re-send leaves the reject items out (#2027 review)", async () => {
+  it("applies the rest of a call whose decide item is held, and says to leave it out of the re-send (#2027 review, #2660)", async () => {
     const handler = createRealCodebaseExtractHandler(harness().deps);
     ok(await handler({ rootPath }));
     const view = ok(await handler({ view: { files: "src/app/report.ts" }, rootPath }));
     const rowCard = view.undecided.items.find((c: any) => c.symbol === "ReportRow").cardId;
     const held = ok(await handler({ decide: [NOT_PRODUCT], reject: [{ card: rowCard, reason: "a row" }], rootPath }));
     expect(held.held.items).toBe(1);
-    expect(held.reject.recorded).toEqual([0]);
-    expect(held.next[0]).toContain("No decide item was applied");
-    expect(held.next[0]).toContain("leave out the reject items");
+    expect(held.held.message).toContain("The call's other items applied: leave them out");
+    expect(held.reject.counts).toMatchObject({ recorded: 1 });
     expect(await notElements()).toContain("src/app/report.ts#ReportRow");
     // The same decide with confirm: true, without the reject item, applies.
     const applied = ok(await handler({ decide: [NOT_PRODUCT], confirm: true, verbose: true, rootPath }));

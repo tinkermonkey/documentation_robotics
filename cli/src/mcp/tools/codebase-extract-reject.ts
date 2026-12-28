@@ -35,7 +35,8 @@ export const rejectItemSchema = strictItem("A reject[] item", {
           .min(1)
           .optional()
           .describe(
-            "The card's cardId, its symbol (or file#symbol), the id of an element this extraction staged, or a route in the code only that codebase_verify lists, as file#METHOD /path (file:METHOD /path is read as it): a route needs no card."
+            "The card's cardId, its symbol (or file#symbol), the id of an element this extraction staged, or code no run showed as a card (outside the since range, or listed by codebase_verify), as file#symbol (a method as file#Class.method) or, for a route, file#METHOD /path. " +
+              "Code an element names is not recorded (modelled), and a symbol its file's text does not have is recorded with a warning."
           ),
         files: z
           .string()
@@ -120,7 +121,9 @@ export function notElementsResult(
   recorded: Array<{ symbol: string; file: string | null; how: NotElementDecision["how"] }>,
   cleared: number,
   _listLimit = MAX_LISTED,
-  verbose?: boolean
+  verbose?: boolean,
+  /** Of a since run: the symbols its range changed that an earlier decision left out, null when the changed lines aren't known. */
+  inRange: LeftOutOfRange | null = null
 ) {
   const total = Object.keys(decisions.notElements).length;
   if (!total && !skipped && !recorded.length && !cleared) return {};
@@ -128,11 +131,32 @@ export function notElementsResult(
     notElements: {
       total,
       skipped,
+      ...(inRange?.total ? { inRange } : {}),
       ...(recorded.length ? { recorded: recordedSummary(recorded, verbose) } : {}),
       ...(cleared ? { cleared } : {}),
       note: 'Symbols decided not to be elements (rejected, or unstaged after this tool staged them). Runs leave them out; clearRejected forgets them; list: "notElements" lists them.',
     },
   };
+}
+
+/** The symbols a range changed that decisions recorded before this call left out of its cards (#2378). */
+export interface LeftOutOfRange {
+  total: number;
+  rejected: number;
+  unstaged: number;
+}
+
+export function leftOutOfRange(symbols: ReadonlyArray<{ key: string; changed: boolean }>, notElements: DecisionsFile["notElements"]): LeftOutOfRange {
+  const hows = [...new Set(symbols.filter((s) => s.changed && notElements[s.key]).map((s) => s.key))].map((key) => notElements[key].how);
+  const unstaged = hows.filter((how) => how === "unstaged").length;
+  return { total: hows.length, rejected: hows.length - unstaged, unstaged };
+}
+
+/** Said when a range's cards are all decided already, or none is left: why, and how to see them again. */
+export function leftOutNote(left: LeftOutOfRange | null): string {
+  if (!left?.total) return "";
+  const how = [...(left.rejected ? [`${left.rejected} rejected`] : []), ...(left.unstaged ? [`${left.unstaged} unstaged`] : [])].join(", ");
+  return ` ${left.total} symbol(s) the range changed are left out by decisions recorded earlier in this worktree (${how}): list: "notElements" lists them, and clearRejected with a file#symbol makes one a card again.`;
 }
 
 /**
@@ -207,25 +231,68 @@ export function otherOwnersOfSymbol(graph: ChangesetGraph | null, key: string, e
   return owners;
 }
 
+/** One symbol a `reject` names. */
+export interface FoundReject {
+  file: string | null;
+  symbol: string;
+  label?: string;
+  reason: string;
+  index: number;
+  elementId?: string;
+  /** No run showed it as a card: whether its file's text has the symbol (#2378). */
+  outsideCards?: "in-file" | "not-found";
+}
+
+/** What tells whether code no run showed is there, and whose it is (#2378). */
+export interface RejectEvidence {
+  /** The live elements (the model's, the extraction changeset's, the plan's) that name a `file#symbol`. */
+  owners: (key: string) => string[];
+  read: (file: string, symbol: string) => "no-file" | "in-file" | "not-found";
+}
+
+/** `file#symbol`, split at the first `#` (a private method's own `#` stays in the symbol; a test's title may have spaces), or null. */
+export function codeReference(ref: string): { file: string; symbol: string } | null {
+  const hash = ref.indexOf("#");
+  return hash > 0 && hash < ref.length - 1 ? { file: normFile(ref.slice(0, hash))!, symbol: ref.slice(hash + 1) } : null;
+}
+
+/** The elements that name each `file#symbol` in any of these graphs. */
+export function ownersOfSymbols(graphs: readonly ChangesetGraph[]): (key: string) => string[] {
+  const owners = new Map<string, Set<string>>();
+  for (const graph of graphs) {
+    for (const e of graph.elements.values()) {
+      if (e.status === "deleted") continue;
+      for (const l of e.sourceReference?.locations ?? []) {
+        if (!l.symbol) continue;
+        const key = decisionKey(normFile(l.file), l.symbol);
+        (owners.get(key) ?? owners.set(key, new Set()).get(key)!).add(e.id);
+      }
+    }
+  }
+  return (key) => [...(owners.get(key) ?? [])].sort();
+}
+
 /**
  * What a `reject` names, one symbol per entry, and the entries it can't place ({@link RejectProblem}).
  * An entry may be a cardId (of the last run, or an earlier run's card the agent has modelled
  * since), an element id the extraction staged, or a symbol (bare, file#symbol or qualified name)
- * that only one of those has.
+ * that only one of those has. A `file#symbol` none of those has (codebase_verify lists code outside a run's
+ * range) is recorded as named when its file is there and no element names it (#2378).
  */
 export function cardsToReject(
   stored: StoredCards | null,
   fromChangeset: Rejectable[],
   changesetName: string,
-  refs: Array<{ card: string; reason: string; index: number }>
-): { found: Array<{ file: string | null; symbol: string; label?: string; reason: string; index: number; elementId?: string }>; problems: RejectProblem[] } {
+  refs: Array<{ card: string; reason: string; index: number }>,
+  evidence: RejectEvidence
+): { found: FoundReject[]; problems: RejectProblem[] } {
   const known: Rejectable[] = [
     ...(stored?.cards ?? []).map((c) => ({ file: c.file, symbol: c.symbol, label: c.label, cardId: c.cardId, qualifiedName: c.qualifiedName })),
     ...(stored?.earlierCards ?? []).map((c) => ({ file: c.file, symbol: c.symbol, label: c.label, cardId: c.cardId, qualifiedName: c.qualifiedName })),
     ...(stored?.staged ?? []).map((s) => ({ file: s.file, symbol: s.symbol, label: s.label, elementId: s.id })),
     ...fromChangeset,
   ];
-  const found: Array<{ file: string | null; symbol: string; label?: string; reason: string; index: number; elementId?: string }> = [];
+  const found: FoundReject[] = [];
   const problems: RejectProblem[] = [];
   // The same symbol can be known several ways (a card, then the element staged for it).
   const distinctSymbols = (matches: Rejectable[]): Rejectable[] => {
@@ -258,28 +325,34 @@ export function cardsToReject(
         status: "ambiguous",
         message: `names more than one card: ${distinct.map((d) => d.cardId ?? `${d.file ?? ""}#${d.symbol}`).join(", ")}`,
       });
-    } else if (parseRouteReference(ref.card)) {
-      // A route has no card unless a run shows one: codebase_verify lists the routes in the code only, each as file#METHOD /path, and this
-      // records that route as named (#2189). The agent's own decision, as a card named as file#symbol is.
-      const route = parseRouteReference(ref.card)!;
-      found.push({ file: normFile(route.file), symbol: route.symbol, label: "Route", reason: ref.reason, index: ref.index });
-    } else if (noRun) {
-      // No run in this worktree has shown cards: a card named as file#symbol is the agent's own decision, so it is recorded as named.
-      const hash = ref.card.indexOf("#");
-      if (hash > 0 && hash < ref.card.length - 1 && !/\s/.test(ref.card)) {
-        found.push({ file: normFile(ref.card.slice(0, hash)), symbol: ref.card.slice(hash + 1), reason: ref.reason, index: ref.index });
-      } else {
+    } else {
+      const item = `card: ${ref.card}`;
+      // A route has no card unless a run shows one: codebase_verify lists the routes in the code only, each as file#METHOD /path (#2189).
+      const route = parseRouteReference(ref.card);
+      const named = route ? { file: normFile(route.file)!, symbol: route.symbol } : codeReference(ref.card);
+      if (!named) {
         problems.push({
           index: ref.index,
-          item: `card: ${ref.card}`,
+          item,
           status: "unknown",
-          message:
-            `no cards recorded for '${changesetName}' in this worktree to reject from: cards are kept per worktree, so a run in another checkout does not count. ` +
-            "Run codebase_extract with since (the base commit) here first, or name the code as file#symbol.",
+          message: noRun
+            ? `no cards recorded for '${changesetName}' in this worktree to reject from: cards are kept per worktree, so a run in another checkout does not count. ` +
+              "Run codebase_extract with since (the base commit) here first, or name the code as file#symbol."
+            : `not among the cards or staged symbols of '${changesetName}'. Code outside the run is named as file#symbol`,
         });
+        continue;
       }
-    } else {
-      problems.push({ index: ref.index, item: `card: ${ref.card}`, status: "unknown", message: `not among the cards or staged symbols of '${changesetName}'` });
+      const owners = evidence.owners(decisionKey(named.file, named.symbol));
+      if (owners.length) {
+        problems.push({ index: ref.index, item, status: "modelled", message: `${owners.join(", ")} name${owners.length === 1 ? "s" : ""} it: nothing recorded. If it is not an element, model_delete that one (or unstage it) instead` });
+        continue;
+      }
+      const seen = route ? undefined : evidence.read(named.file, named.symbol);
+      if (seen === "no-file") {
+        problems.push({ index: ref.index, item, status: "unknown", message: `not among the cards or staged symbols of '${changesetName}', and there is no file ${named.file} under the codebase root` });
+        continue;
+      }
+      found.push({ ...named, ...(route ? { label: "Route" } : {}), reason: ref.reason, index: ref.index, ...(seen ? { outsideCards: seen } : {}) });
     }
   }
   return { found, problems };
@@ -296,7 +369,7 @@ export interface RejectProblem {
   index: number;
   /** What the item named, as sent (`files: docs/**`). */
   item: string;
-  status: "malformed" | "no-match" | "unknown" | "ambiguous" | "decided" | "waiting";
+  status: "malformed" | "no-match" | "unknown" | "ambiguous" | "decided" | "waiting" | "modelled";
   message: string;
 }
 
@@ -376,7 +449,7 @@ export function splitRejects(items: RejectItem[]) {
 export type FilesRef = { files: string; reason: string; index: number; except?: string[]; untouched?: boolean };
 
 /** Why a files reject leaves a card out: an element names it, the plan names it, this call's decide items decided it, except names it, or its file changed since the run (#2670). */
-export type FilesSkip = "modelled" | "planned" | "decided" | "staged" | "excepted" | "untouched" | "waiting";
+export type FilesSkip = "modelled" | "planned" | "decided" | "staged" | "excepted" | "untouched" | "waiting" | "held";
 
 export type FilesSkipped = Partial<Record<FilesSkip, number>>;
 

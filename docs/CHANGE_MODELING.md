@@ -856,10 +856,30 @@ AI (@cf/cloudflare/clef, account …3f9a)`); `next` tells the agent to relay it.
    communities. Off by default: on the eval corpora they did not improve component assignment
    (docs/EXTRACTION_STRATEGY.md, "Architecture clusters").
 
-   A `decide` item's `none` applies ahead of every typed item of the call. An explicit typed decision
-   beats a suggestion kept as a rule, though: a typed item with `where.files` (or `file`), and an item
-   on one `card`, win over a `none` rule kept in `extraction-rules.yaml` for the cards they name, and
-   the item's result lists those cards; a broad `where` with no files is still taken by the kept rule.
+   When several decisions cover one card, one set of rules says which it gets, whatever the order of the
+   items and whether each says `none` or a type:
+   1. A decision that names the card (`card`) wins over every group.
+   2. Among groups (a `where` item, or a rule kept in `extraction-rules.yaml`), the narrower wins: the one
+      whose cards are a part of the other's. The cards of the run are compared, not the conditions.
+   3. Groups that say the same are no conflict.
+   4. Two groups that disagree and only partly overlap, or cover the same cards, leave the shared cards
+      open. Over a kept rule with the same cards, the call's item wins.
+
+   Each item's result says what it matched and decided, and `skipped` groups the cards it matched and did
+   not decide by reason, with the decision that took them (`by`) and what to do (`next`). An item that
+   reaches cards no answer listed is held for `confirm: true`, alone; the call's other items and its
+   rejects apply. An item that lacks an attribute its type requires is refused in the call as in its
+   preview (`needs-attributes`, with `requiredAttributes`). `recorded` and `keptRules` say what a decision
+   leaves behind for later runs, what it covers and how to undo it.
+
+   A decision stays in the range its run read. One that names no `since` and no `changeset`, after a run
+   that read a range, is refused with the arguments to pass: it would cover the whole repository.
+
+   On a `card` item, `element` names the element the card is, instead of `as`. One the plan has is staged
+   under the plan's id and name; one the model has gains the card's code as another source location. A test
+   case sketch stands for one test: a case written once and run over many rows (`it.each`, a loop) is one
+   test, and any other live test is refused (`separate-test`) and keeps a sketch of its own.
+   `description` is the element's, and wins over the docstring.
    On a `card` item `name` is the staged element's name (its id is that name kebab-cased), `attributes`
    also go with `as: suggestion` (for each card's suggested type), and a card that is `ambiguous`
    (its name matches an element another symbol took) is staged as its own element. With `decide` and
@@ -869,7 +889,11 @@ AI (@cf/cloudflare/clef, account …3f9a)`); `next` tells the agent to relay it.
    `source::predicate::target` key); `changeset_verify`'s `against` takes the as-built changeset's name
    as a string.
 
-   A `reject` item names one of `card`, `files` or `relationship`. `files` is a file, a folder or a
+   A `reject` item names one of `card`, `files` or `relationship`. A `card` may name code no run showed, as
+   `file#symbol` (a method as `file#Class.method`): it is recorded when the file is there and no element
+   names it, with a warning when the file's text does not have the symbol. A file that changed since the
+   run waits. When a `since` run has fewer cards than its range changed, `notElements.inRange` counts the
+   symbols of the range that earlier decisions left out. `files` is a file, a folder or a
    glob relative to the codebase root (`docs/**`, `scripts/`): every undecided card of the last run
    in matching files is recorded, as if each were named; an element the extraction already staged for
    a card in those files is decided, so it stays staged and the item counts it (`staged`; reject its

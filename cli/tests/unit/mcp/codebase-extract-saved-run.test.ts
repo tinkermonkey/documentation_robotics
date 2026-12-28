@@ -148,7 +148,10 @@ describe("codebase_extract: a decision is planned from the saved run (#2670)", (
     const decide = [{ where: { files: "src/owner/**" }, as: "suggestion", reason: "agreed" }];
     ok(await run({ since: "base" }));
     const saved = ok(await run({ since: "base", preview: true, confirm: true, decide }, readsNothing()));
+    // The run is gone; what the agent was shown is not (an item's beyondView is counted from it).
+    const seen = await readFile(join(root, ".dr", "analyzers", "extract", "shown.json"), "utf-8");
     await rm(join(root, ".dr", "analyzers", "extract"), { recursive: true });
+    await code(join(".dr", "analyzers", "extract", "shown.json"), seen);
     const read = ok(await run({ since: "base", preview: true, confirm: true, decide }));
     expect(read.scope.savedRun).toBeUndefined();
     const comparable = ({ durationMs: _d, scope, next: _n, index: _i, ...rest }: any) => ({ ...rest, scope: { ...scope, savedRun: undefined, range: undefined } });
