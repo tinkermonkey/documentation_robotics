@@ -121,8 +121,8 @@ describe("MCP changeset tools", () => {
 
         for (const detail of ["full", "summary"] as const) {
           const data = parse(await changesetShowHandler({ changesetId: changeset.id, detail, rootPath }));
-          // Recording the decision took revision 1, so the changeset is now at 2.
-          expect(data.revision).toBe(2);
+          // Recording the decision took revision 1: the changeset's revision, as every tool reports it (#2323).
+          expect(data.revision).toBe(1);
           expect(data.origin).toEqual({ kind: "chat" });
           expect(data.review).toEqual({
             lastReviewedRevision: 1,

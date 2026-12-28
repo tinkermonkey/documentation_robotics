@@ -27,6 +27,7 @@ import { lstat, readFile, readlink, realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import { z, type ZodRawShape } from "zod";
 import { CLIError, ErrorCategory, getErrorMessage } from "../utils/errors.js";
+import { acceptShortenedIdsInFile } from "./shortened-ids.js";
 import { unknownArgumentsMessage, withoutNulls } from "./strict-schema.js";
 
 /** The largest batch file read. A batch near this size is better sent as several. */
@@ -352,6 +353,8 @@ export async function readBatchFile<Shape extends ZodRawShape>(
       [...byMessage].map(([message, paths]) => `${paths.join(", ")}: ${message}`)
     );
   }
+  // An id the file's author derived from a long name is read as the stored one, as in a call (#2248).
+  await acceptShortenedIdsInFile(checked.data, projectRoot);
   return checked.data as z.infer<z.ZodObject<Shape>>;
 }
 

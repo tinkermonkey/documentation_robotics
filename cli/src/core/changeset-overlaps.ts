@@ -14,6 +14,7 @@
  */
 
 import type { Changeset, StagedChange } from "./changeset.js";
+import { countStagedChanges } from "./changeset-summary.js";
 import { sequenceOf } from "./changeset.js";
 import { contentHash, overlapConsequence, type ElementOverlapReason, type RelationshipOverlapReason } from "./changeset-base-index.js";
 import { elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
@@ -611,7 +612,7 @@ export function computeChangesetOverlaps(changesets: Changeset[], options: Overl
     changesets: changesets.map((c) => ({
       id: c.id,
       name: c.name,
-      changes: c.changes.length,
+      changes: countStagedChanges(c.changes).total,
       ...(c.dependsOn?.length ? { dependsOn: c.dependsOn } : {}),
     })),
     counts: { total: overlaps.length, bySeverity, pairs: pairMap.size },

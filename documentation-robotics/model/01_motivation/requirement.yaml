@@ -473,6 +473,21 @@ motivation.requirement.a-spec-mapping-names-only-what-the-spec-defines:
     created_at: 2026-12-03T15:15:51.577Z
     updated_at: 2026-12-03T15:15:51.577Z
     version: 1
+motivation.requirement.a-staged-edit-reads-back-as-written:
+  id: 427ed88e-f5dc-4214-a4a8-cba9f959477b
+  path: motivation.requirement.a-staged-edit-reads-back-as-written
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A staged edit reads back as written
+  description: A changeset counts each element and link once and takes the next update of an element into its one staged entry, folding any an older version stacked; the MCP tools and dr changeset show report one revision for one state of it; an id an agent derived from a name it sent reaches that element; and placing a workflow step stages no hand-off that contradicts a neighbouring step's accepted gap.
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-12-28T17:34:09.122Z
+    updated_at: 2026-12-28T17:34:09.122Z
+    version: 1
 motivation.requirement.a-write-never-picks-between-disagreeing-folders:
   id: 39079379-6c61-4f18-a2e1-b590a480964f
   path: motivation.requirement.a-write-never-picks-between-disagreeing-folders

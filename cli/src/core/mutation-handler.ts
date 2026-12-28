@@ -142,18 +142,18 @@ export class MutationHandler {
   }
 
   /**
-   * The changeset's one staged update of a base element, when this update repeats it: the earlier
-   * update is rewritten (its `before` kept, the base element's) rather than a second one stacked, so
-   * one element is one staged update (#2053). Null when the element has no staged change, an add (see
-   * {@link stagedAddToFoldInto}), a delete, or several changes already.
+   * The changeset's staged updates of a base element, when this update repeats them: one is rewritten
+   * (its `before` kept, the base element's) rather than a second one stacked, so one element is one
+   * staged update (#2053). Several, stacked by an older version, are folded into one by the storage as
+   * it stages this one (#2319). Empty when the element has no staged change, an add (see
+   * {@link stagedAddToFoldInto}) or a delete.
    */
-  private async stagedUpdateToFoldInto(changeset: Changeset, element: Element): Promise<StagedChange | null> {
+  private stagedUpdatesToFoldInto(changeset: Changeset, element: Element): StagedChange[] {
     const ids = new Set(elementIdentifiers(element, this.context.elementId));
     const own = (changeset.changes as StagedChange[]).filter(
       (c) => !c.type.startsWith("relationship-") && ids.has(c.elementId)
     );
-    if (own.length !== 1 || own[0].type !== "update" || !own[0].before || !own[0].after) return null;
-    return own[0];
+    return own.every((c) => c.type === "update" && c.before && c.after) ? own : [];
   }
 
   /**
@@ -240,7 +240,8 @@ export class MutationHandler {
 
       // An element this changeset already updates: rewrite that update, so the plan names the element once.
       // The element is the projected one, so this update's snapshot already holds the earlier one's.
-      const earlier = await this.stagedUpdateToFoldInto(activeChangeset, element);
+      const stacked = this.stagedUpdatesToFoldInto(activeChangeset, element);
+      const earlier = stacked.length === 1 ? stacked[0] : undefined;
       if (earlier) {
         // A cleared reference is `source_reference: null` in the earlier snapshot; this one is the
         // projected element's, which leaves the key out when there is no reference, and a snapshot
@@ -271,6 +272,7 @@ export class MutationHandler {
         after: this.context.after,
         timestamp: new Date().toISOString(),
       });
+      this.foldedIntoUpdate = stacked.length > 1;
       return;
     }
 

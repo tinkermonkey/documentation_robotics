@@ -157,7 +157,11 @@ A changeset is for a change to the model; a change to behavior only, which leave
    (`updates: [...]`), and so do `model_delete` (`ids: [...]`) and `relationship_delete`
    (`relationships: [{source, target, predicate?}]`): use them to move or remove several links or
    elements in one call. To put a product workflow step between two others, send it to `model_add`
-   with `after` (or `before`): it rewires the `flows-to` links and renumbers `sequence` for you. For
+   with `after` (or `before`): it rewires the `flows-to` links and renumbers `sequence` for you. A
+   hand-off a neighbouring step's accepted gap says it doesn't have is left out, and
+   `inserted.flowsTo.skipped` gives the calls that would add it. A name too long for an id is stored
+   under a cut one: a `model_add` list gives it in `shortenedIds`, and an id argument holding the
+   untruncated id is read as that one. For
    a planned element with no code yet, send no source fields. Pass `sourceFile` and `sourceSymbol`
    (with `sourceProvenance: "manual"`) only when you know where the code goes. On `model_update`,
    `sourceFile` replaces the element's locations (a file it already has keeps its symbols);

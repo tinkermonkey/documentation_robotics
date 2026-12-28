@@ -16,6 +16,7 @@ import { z } from "zod";
 import { elementIdArgument, limitArgument } from "../argument-vocabulary.js";
 import { strictItem } from "../strict-schema.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { countStagedChanges } from "../../core/changeset-summary.js";
 import { DRIFT_LIST_LIMIT, type ChangesetDrift } from "../../core/changeset-base-index.js";
 import { ChangesetGraph, changesetRevision } from "../../core/changeset-graph.js";
 import { Model } from "../../core/model.js";
@@ -213,7 +214,7 @@ export async function changesetUpdateHandler(args: ChangesetUpdateArgs): Promise
       ...(changeset.name !== updated.name ? { previousName: changeset.name } : {}),
       description: updated.description ?? null,
       status: updated.status,
-      changes: updated.changes.length,
+      changes: countStagedChanges(updated.changes).total,
       ...(args.dependsOn !== undefined ? { dependsOn: updated.dependsOn ?? [] } : {}),
       ...(rebaselined ? { rebaselined } : {}),
     });
@@ -486,7 +487,7 @@ export async function changesetUnstageHandler(args: ChangesetUnstageArgs): Promi
       status: "unstaged",
       changeset: changeset.name,
       ...report,
-      remainingChanges: changes.length - removed.length,
+      remainingChanges: countStagedChanges(changes.filter((c) => !keys.has(c.elementId))).total,
       ...(notes.length > 0 || notListed ? { notes: [...notes, ...(notListed ? [notListed] : [])] } : {}),
     });
   });
@@ -591,7 +592,7 @@ async function unstageBatch(
     counts,
     results,
     unstagedChanges: removedCount,
-    remainingChanges: changes.length - removedCount,
+    remainingChanges: countStagedChanges(changes.filter((c) => !claimed.has(c.elementId))).total,
     ...(results.some((r) => r.status === "not-staged")
       ? { suggestions: ['Use "changeset_show" to list the staged changes'] }
       : {}),
@@ -647,7 +648,7 @@ export async function changesetDiscardHandler(args: ChangesetDiscardArgs): Promi
     if (args.confirm !== true) {
       const waiting = await manager.dependentsOf(changeset.id!);
       throw new CLIError(
-        `Discarding '${changeset.name}' deletes its ${changeset.changes.length} staged change(s) permanently` +
+        `Discarding '${changeset.name}' deletes its ${countStagedChanges(changeset.changes).total} staged change(s) permanently` +
           (waiting.length > 0
             ? `, and ${waiting.map((d) => `'${d.name}'`).join(", ")} ${waiting.length === 1 ? "depends" : "depend"} on it (it would lose what this one stages)`
             : ""),
@@ -661,7 +662,7 @@ export async function changesetDiscardHandler(args: ChangesetDiscardArgs): Promi
     }
 
     const wasActive = (await manager.getActiveId()) === changeset.id;
-    const discardedChanges = changeset.changes.length;
+    const discardedChanges = countStagedChanges(changeset.changes).total;
     // Changesets that build on this one lose what it staged (#1292): said, not refused.
     const dependents = await manager.dependentsOf(changeset.id!);
     // Deletes the changeset's folder and clears the active marker if it named it.
