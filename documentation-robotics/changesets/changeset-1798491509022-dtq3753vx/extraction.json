@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798491509022-dtq3753vx",
   "changesetName": "extract-cf595f6..1df49e7",
-  "gitHead": "1df49e78682394dbc2e6d653f214a55ecca701b6",
+  "gitHead": "2b2c5f847e51a382b91c858e310272e6f0ba20c3",
   "since": "origin/main",
-  "base": "cf595f68d8ff2d7462634da22336dbc8892f9c60",
+  "base": "59e6c9612b09966948d0352a275b386ed43b72a9",
   "layers": null,
-  "writtenAt": "2026-12-28T20:59:46.119Z",
+  "writtenAt": "2026-12-28T21:08:53.831Z",
   "staged": [
     {
       "id": "testing.testcasesketch.release-yml-the-cli-release-checks-the-checksum-before-it-publishes",
