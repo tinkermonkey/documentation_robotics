@@ -1,0 +1,13 @@
+id: changeset-1798497780328-d3g5g37pj
+name: extract-094aa92..f3470b2
+description: As-built record of the build that names renamed ids and loose test sketches, to verify its plan
+created: 2026-12-28T22:43:00.406Z
+status: staged
+baseSnapshot: v2:sha256:841937f6a2a70d13f3865e27723c88dc18ae71d6f951fe122c4b72f9c6ce8819
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798496707790-5nj5jb27g
+scope:
+  since: origin/main
+  codeCommit: f3470b253c6e8fc48736549c8466a161ba3a753d

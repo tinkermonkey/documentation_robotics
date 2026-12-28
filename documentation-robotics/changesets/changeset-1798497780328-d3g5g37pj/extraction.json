@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798497780328-d3g5g37pj",
+  "changesetName": "extract-094aa92..f3470b2",
+  "gitHead": "f3470b253c6e8fc48736549c8466a161ba3a753d",
+  "since": "origin/main",
+  "base": "094aa920f45aae3e549827f28a6392876753de48",
+  "layers": null,
+  "writtenAt": "2026-12-28T22:45:22.763Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.landing-plan-warnings",
+      "file": "cli/src/mcp/tools/changeset-commit.ts",
+      "symbol": "landingPlanWarnings",
+      "name": "landing-plan-warnings",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.id-the-name-gives",
+      "file": "cli/src/utils/id-generator.ts",
+      "symbol": "idTheNameGives",
+      "name": "id-the-name-gives",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.uncomposed-sketches",
+      "file": "cli/src/validators/model-warnings.ts",
+      "symbol": "uncomposedSketches",
+      "name": "uncomposed-sketches",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.id-the-name-gives-is-nothing-for-an-id-the-name-gives-or-one-an-earlier-naming-rule-gave-it",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "idTheNameGives > is nothing for an id the name gives, or one an earlier naming rule gave it",
+      "name": "idTheNameGives > is nothing for an id the name gives, or one an earlier naming rule gave it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.id-the-name-gives-is-nothing-when-another-element-holds-that-id-or-the-name-gives-none",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "idTheNameGives > is nothing when another element holds that id, or the name gives none",
+      "name": "idTheNameGives > is nothing when another element holds that id, or the name gives none",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.id-the-name-gives-is-the-id-the-name-gives-when-the-name-has-moved-on",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "idTheNameGives > is the id the name gives when the name has moved on",
+      "name": "idTheNameGives > is the id the name gives when the name has moved on",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-changeset-names-nothing-for-a-rename-that-moves-the-id-or-a-change-that-leaves-an-old-36cb578e",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "landing a changeset > names nothing for a rename that moves the id, or a change that leaves an old name's mismatch alone",
+      "name": "landing a changeset > names nothing for a rename that moves the id, or a change that leaves an old name's mismatch alone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-changeset-names-the-first-five-of-many-and-how-to-list-them",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "landing a changeset > names the first five of many, and how to list them",
+      "name": "landing a changeset > names the first five of many, and how to list them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-changeset-names-the-renamed-element-and-the-loose-sketch-in-the-preview-with-the-fix-in-1e59142c",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "landing a changeset > names the renamed element and the loose sketch in the preview, with the fix in the plan, and lands all the same",
+      "name": "landing a changeset > names the renamed element and the loose sketch in the preview, with the fix in the plan, and lands all the same",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-changeset-previewing-a-part-names-the-plan-and-a-sketch-whose-link-stays-staged",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "landing a changeset > previewing a part names the plan, and a sketch whose link stays staged",
+      "name": "landing a changeset > previewing a part names the plan, and a sketch whose link stays staged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-validate-counts-both-with-the-first-few-and-the-call-that-fixes-each-and-stays-valid",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "model_validate > counts both with the first few and the call that fixes each, and stays valid",
+      "name": "model_validate > counts both with the first few and the call that fixes each, and stays valid",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-validate-dr-validates-text-names-the-first-five-and-says-where-the-rest-are-verbose-names-all",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "model_validate > dr validate's text names the first five and says where the rest are; --verbose names all",
+      "name": "model_validate > dr validate's text names the first five and says where the rest are; --verbose names all",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-validate-lists-each-kind-and-names-the-first-five-of-many",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "model_validate > lists each kind, and names the first five of many",
+      "name": "model_validate > lists each kind, and names the first five of many",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-validate-says-nothing-once-the-id-follows-the-name-and-the-sketch-is-composed",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "model_validate > says nothing once the id follows the name and the sketch is composed",
+      "name": "model_validate > says nothing once the id follows the name and the sketch is composed",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.id-the-name-gives::accesses::data-model.objectschema.existing-elements",
+    "application.applicationfunction.id-the-name-gives::depends-on::application.applicationfunction.derive-element-id",
+    "application.applicationfunction.id-the-name-gives::depends-on::application.applicationfunction.existing-under-earlier-id",
+    "application.applicationfunction.landing-plan-warnings::accesses::data-model.objectschema.landing-target",
+    "application.applicationfunction.landing-plan-warnings::depends-on::application.applicationfunction.changeset-graph-build",
+    "application.applicationfunction.landing-plan-warnings::depends-on::application.applicationfunction.existing-elements-in",
+    "testing.testcasesketch.id-rules-against-this-repositorys-model-adding-any-elements-name-again-finds-that-element-whatever-1a089413::tests::application.applicationfunction.id-the-name-gives"
+  ],
+  "suggestedDeletes": []
+}
