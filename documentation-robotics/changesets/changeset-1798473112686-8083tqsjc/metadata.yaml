@@ -1,0 +1,14 @@
+id: changeset-1798473112686-8083tqsjc
+name: extract-3e4e83a..96f4170
+description: 'As-built record of "Edits keep what they don''t change" (#2442, #2563, #2567): what model_update''s description patch, the rename undo and the kept source symbol built.'
+created: 2026-12-28T15:51:52.768Z
+modified: 2026-12-28T15:59:02.021Z
+status: recorded
+baseSnapshot: v2:sha256:f2c0cafe5aed3680c35b50419368b8be208a62bdf551020c4c201d45eb407a92
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798469963039-j54zfvqye
+scope:
+  since: origin/main
+  codeCommit: 96f4170aa7b4535c698d06ad6cf7fab36b8b0790

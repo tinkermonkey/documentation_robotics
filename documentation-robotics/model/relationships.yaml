@@ -9357,6 +9357,17 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.apply-description-patch
+  target: data-model.objectschema.description-edit
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-description-patch
+  target: application.applicationservice.model-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.apply-judgment
   target: data-model.objectschema.judgment
   predicate: accesses
@@ -37112,6 +37123,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.rename-element-id
+  target: application.applicationfunction.changed-fields
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.rename-element-id
   target: application.applicationfunction.changeset-graph-build
   predicate: depends-on
   layer: application
@@ -37158,6 +37174,11 @@
   category: structural
 - source: application.applicationfunction.rename-element-id
   target: application.applicationfunction.preview-changeset
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.rename-element-id
+  target: application.applicationfunction.set-staged-source-reference
   predicate: depends-on
   layer: application
   category: structural
@@ -46373,6 +46394,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.update-element
+  target: application.applicationfunction.apply-description-patch
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.update-element
   target: application.applicationfunction.build-source-reference
@@ -81876,6 +81902,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-source-file-keeps-32458cfb
+  target: application.applicationfunction.resolve-source-reference-options
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-source-file-still-8b22ee77
   target: application.applicationservice.update-command
   predicate: tests
@@ -92652,8 +92684,44 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-carries-nothing-of-a-deleted-element-whose-id-58b9e830
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-keeps-what-really-changed-as-one-update-which-52b37045
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-leaves-no-change-at-all-and-the-element-keeps-2c72bb9a
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-restores-after-a-chain-of-renames-keeping-18a7904b
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-provenance-of-a-file-the-element-has-when-source-a0059b2d
   target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-repository-when-the-elements-own-file-and-symbol-55889989
+  target: application.applicationfunction.resolve-source-reference-options
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-symbol-when-source-file-names-the-file-the-element-e1d5e1b4
+  target: application.applicationfunction.resolve-source-reference-options
   predicate: tests
   layer: testing
   targetLayer: application
@@ -92672,6 +92740,12 @@
   category: structural
 - source: testing.testcasesketch.model-update-and-source-locations-1260-takes-source-file-and-source-symbol-with-add-source-location-fc492bd8
   target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-and-source-locations-1260-takes-source-symbol-alone-when-the-element-already-has-it-b36dddce
+  target: application.applicationfunction.resolve-source-reference-options
   predicate: tests
   layer: testing
   targetLayer: application
@@ -92696,6 +92770,54 @@
   category: structural
 - source: testing.testcasesketch.model-update-attributes-replaces-them-all-1589-refused-for-a-missing-required-key-it-names-the-605bb492
   target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-description-patch-2442-is-refused-beside-description
+  target: application.applicationfunction.update-element
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-description-patch-2442-keeps-what-an-update-removed-out-of-the-plan-through-a-second-f801fe88
+  target: application.applicationfunction.virtual-projection-engine-project-layer
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-description-patch-2442-patches-the-description-the-plan-already-changed
+  target: application.applicationfunction.apply-description-patch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-description-patch-2442-refuses-the-whole-update-when-one-edit-cannot-apply-saying-why
+  target: application.applicationfunction.apply-description-patch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-description-patch-2442-replaces-passages-and-appends-keeping-the-rest-staged-staged-a13b178e
+  target: application.applicationfunction.apply-description-patch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-description-patch-2442-says-a-replacement-may-have-landed-when-old-text-is-gone-and-defcf788
+  target: application.applicationfunction.apply-description-patch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-description-patch-2442-takes-a-patch-per-item-of-a-list-two-on-one-element-applying-in-ff66d311
+  target: application.applicationfunction.apply-description-patch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-description-patch-2442-writes-nothing-twice-when-sent-again-an-append-or-a-new-text-3485a967
+  target: application.applicationfunction.apply-description-patch
   predicate: tests
   layer: testing
   targetLayer: application

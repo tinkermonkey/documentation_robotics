@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Edits keep what they don't change.
+
+### Added
+
+- **`model_update` takes `descriptionPatch` (#2442):** changing one sentence of a long description meant sending all of it again. `descriptionPatch` is a list of edits, each `{oldText, newText}` or `{append}`, applied in order to the description as the active changeset leaves it, alone or per item of `updates`. An `oldText` that is missing, or occurs more than once, refuses the whole update and writes nothing; an edit whose result is already there is not applied twice. It cannot be combined with `description`.
+
 ### Changed
 
 - **`codebase_extract`'s `scope` counts and names every file of a `since` range (#2632):** `scope.changedFiles` and `scope.deletedFiles` count every file the range changed or deleted (DR's own folders left out), where they counted only the files in extraction's scope. `scope.files` counts them by what became of them, `scope.read` names the files whose symbols were read, and `scope.notRead` has a list per reason: `staleIndex`, `noCardKinds`, `noGraphNodes`, `outsidePass`, `vendored`, `notCode`. A shortened list names the call for the rest, `list: "rangeFiles"`.
@@ -14,6 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A landing says what it was checked against (#2432):** `changeset_verify` (and `dr changeset verify`) leaves a note on the staged plan it verified, `last-verify.yaml` in the plan's folder: what it was compared with and what it judged, and how much of the plan was built, missing or unverifiable, or that it failed. It is written for a verify against an as-built record, against the base with `extracted`, or against the code (not in a read-only chat), and a repeat with the same result at the same commit leaves it alone; commit it with the plan. `changeset_commit`, its preview and `dr changeset commit` / `apply` read it: a plan with no note, one whose last verify failed or found nothing it planned, or one with changes staged since it, lands with a warning that names the calls (`codebase_extract` with `since` and `plan`, then `changeset_verify`). Nothing is refused, and a branch that changes no code (only the model, changesets and Markdown) is not warned. The landing's summary says what the last verify found, and its result carries it as `verifiedWith`. The viewer's Apply carries the warnings in its response. `changeset_verify` is therefore no longer read-only: it writes that note (and no element).
 
 ### Fixed
+
+- **A rename undone in the same plan leaves no delete plus add (#2563):** renaming A to B and back staged a delete of A and an add of A, so the element got a new stored id and the review showed a removal. Renaming to an id the changeset deletes now restores that element (`restored: true`): the delete and the relationship deletes are unstaged, and only what really differs stays, as an update. (The other half of the issue, limiting `model_show` on a hub element, shipped in 0.24.0 as `maxConnections`.)
+
+- **`sourceFile` alone keeps the element's symbol (#2567):** `model_update` and `dr update` with only the file the element already references dropped its `sourceSymbol`. A file the element has now keeps its symbols; other files are still replaced. `sourceSymbol` alone is accepted when the element already holds that symbol, however many files it has, and the refusal among several files now names the locations and says how to add one (`addSourceLocation`).
+
+- **What an update removes stays removed in a changeset (#2442):** a cleared description, an attribute removed with `attributePatch: {key: null}` and cleared accepted gaps read as still there while the changeset was active, and a second edit of the element wrote them back, so they landed. The plan now reads, and lands, the element as the update left it.
 
 - **`codebase_extract` with `since` accounts for every changed file, and claims nothing about code it did not read (#2632):** a changed file in scope only because an element names it (YAML tasks, defaults and templates in an Ansible repository) was in no list when it gave no card, and a run that read no symbol still said the model already says what the code says. Each file of the range is now carded, read, or named with the reason it was not, and the message of a run that read no symbol says nothing was compared with the model.
 

@@ -1924,7 +1924,7 @@ application.applicationservice.model-update-handler:
   type: applicationservice
   layer_id: application
   name: modelUpdateHandler
-  description: "model_update: updates one element or a list; source fields settle against the element's reference, sourceFile/sourceSymbol (the primary reference) together with addSourceLocation or removeSourceLocation (another); a refusal says where a misplaced field belongs (description and sourceFile are top-level, not under properties) and, for an element a refused add never staged, that it was never staged and to model_add it with its attributes."
+  description: "model_update: updates one element or a list; source fields settle against the element's reference, sourceFile/sourceSymbol (the primary reference) together with addSourceLocation or removeSourceLocation (another); descriptionPatch edits part of a description, and cannot be sent with description; a refusal says where a misplaced field belongs (description and sourceFile are top-level, not under properties) and, for an element a refused add never staged, that it was never staged and to model_add it with its attributes."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1934,8 +1934,8 @@ application.applicationservice.model-update-handler:
         symbol: modelUpdateHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-11-20T15:05:59.974Z
-    version: 1
+    updated_at: 2026-12-28T17:25:52.365Z
+    version: 2
 application.applicationservice.model-validate-handler:
   id: 7c10c265-c707-4edc-8243-793f3aa6ed24
   path: application.applicationservice.model-validate-handler
@@ -2483,7 +2483,7 @@ application.applicationservice.update-command:
   type: applicationservice
   layer_id: application
   name: updateCommand
-  description: dr update. --source-file replaces every source location of the element; the repeatable --add-source-location <file>[:symbol] adds one beside the others (#2022).
+  description: dr update. --source-file replaces every source location of the element, except that a file it already references keeps that file's symbols when no --source-symbol is sent (#2567); the repeatable --add-source-location <file>[:symbol] adds one beside the others (#2022).
   attributes:
     serviceType: synchronous
   source_reference:
@@ -2493,8 +2493,8 @@ application.applicationservice.update-command:
         symbol: updateCommand
   metadata:
     created_at: 2026-11-20T15:05:23.845Z
-    updated_at: 2026-11-20T15:05:23.845Z
-    version: 1
+    updated_at: 2026-12-28T17:25:52.365Z
+    version: 2
 application.applicationservice.upgrade-command:
   id: 769498ae-b8f0-473f-851d-09bf90c3a349
   path: application.applicationservice.upgrade-command

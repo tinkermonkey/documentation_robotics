@@ -156,9 +156,11 @@ A changeset is for a change to the model; a change to behavior only, which leave
    with `after` (or `before`): it rewires the `flows-to` links and renumbers `sequence` for you. For
    a planned element with no code yet, send no source fields. Pass `sourceFile` and `sourceSymbol`
    (with `sourceProvenance: "manual"`) only when you know where the code goes. On `model_update`,
-   `sourceFile` replaces the element's locations; `addSourceLocation` adds one beside them and
-   `removeSourceLocation` removes one.
-   Change one attribute with `model_update` `attributePatch`, not by repeating every attribute. Fix a
+   `sourceFile` replaces the element's locations (a file it already has keeps its symbols);
+   `addSourceLocation` adds one beside them and `removeSourceLocation` removes one.
+   Change one attribute with `model_update` `attributePatch`, not by repeating every attribute, and
+   part of a description with `descriptionPatch` (`{oldText, newText}` or `{append}`), not by sending
+   the whole text again. Fix a
    mistake with `changeset_unstage` (one element, one relationship, or `source` or `target` alone for
    every staged connection at that end), not by staging the reverse. To drop several, send them as
    `changes: [...]`: one call, one write, a result per item.

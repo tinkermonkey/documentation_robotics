@@ -13,6 +13,7 @@ import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
 import { modelShowHandler } from "../../../src/mcp/tools/model-show.js";
+import { modelDeleteHandler } from "../../../src/mcp/tools/model-delete.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 
@@ -80,6 +81,77 @@ describe("model_update type change moves the id (#1663)", () => {
     ]);
     const shown = parse(await modelShowHandler({ id: "application.applicationservice.triage", rootPath } as any));
     expect(shown.element.type ?? shown.element.id).toContain("applicationservice");
+  });
+});
+
+describe("model_update: a rename undone in the same plan (#2563)", () => {
+  const storedId = async (id: string) => {
+    clearModelCache();
+    return (await Model.load(rootPath, { lazyLoad: false })).getElementById(id)!.id;
+  };
+  const land = async () => {
+    const model = await Model.load(rootPath, { lazyLoad: false });
+    const manager = new StagingAreaManager(rootPath, model);
+    await manager.commit(model, (await manager.getActive())!.id!, { validate: true });
+    clearModelCache();
+    return Model.load(rootPath, { lazyLoad: false });
+  };
+
+  it("leaves no change at all, and the element keeps its stored id", async () => {
+    await addBase();
+    const before = await storedId(OLD);
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    parse(await modelUpdateHandler({ id: OLD, newId: NEW, rootPath } as any));
+    const back = parse(await modelUpdateHandler({ id: NEW, newId: OLD, rootPath } as any));
+    expect(back).toMatchObject({ status: "staged", id: OLD, restored: true, relationshipsMoved: 1 });
+    expect(await activeChanges()).toEqual([]);
+    const shown = parse(await modelShowHandler({ id: OLD, rootPath } as any));
+    expect(shown.element.id).toBe(before);
+    expect(shown.relationships.outgoing).toMatchObject([{ predicate: "realizes", target: GOAL, status: "unchanged" }]);
+  });
+
+  it("keeps what really changed as one update, which lands on the stored element", async () => {
+    await addBase();
+    const before = await storedId(OLD);
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    parse(await modelUpdateHandler({ id: OLD, name: "Order Checkout", renameId: true, rootPath } as any));
+    parse(await modelUpdateHandler({ id: NEW, newId: OLD, description: "Takes the order twice", clearSourceReference: true, rootPath } as any));
+    expect(await activeChanges()).toEqual([`update ${OLD}`]);
+
+    const landed = await land();
+    const element = landed.getElementById(OLD)!;
+    expect(element).toMatchObject({ id: before, name: "Order Checkout", description: "Takes the order twice" });
+    expect(element.getSourceReference()).toBeUndefined();
+    expect(landed.getElementById(NEW)).toBeUndefined();
+    expect(landed.relationships.find(OLD, GOAL, "realizes")).toHaveLength(1);
+  });
+
+  it("carries nothing of a deleted element whose id another element takes", async () => {
+    await addBase();
+    parse(await modelAddHandler({ layer: "application", type: "applicationservice", name: "bare", attributes: { serviceType: "batch" }, rootPath } as any));
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    // By its stored id: the delete is taken back however it was named.
+    parse(await modelDeleteHandler({ id: await storedId(OLD), rootPath } as any));
+    const taken = parse(await modelUpdateHandler({ id: "application.applicationservice.bare", newId: OLD, rootPath } as any));
+    expect(taken).toMatchObject({ id: OLD, restored: true });
+    parse(await modelUpdateHandler({ id: OLD, name: "Checkout", rootPath } as any));
+    expect(parse(await modelShowHandler({ id: OLD, rootPath } as any)).element.description).toBeFalsy();
+
+    const element = (await land()).getElementById(OLD)!;
+    expect(element.description).toBeFalsy();
+    expect(element.attributes).toEqual({ serviceType: "batch" });
+    expect(element.getSourceReference()).toBeUndefined();
+  });
+
+  it("restores after a chain of renames, keeping relationships added and removed on the way", async () => {
+    await addBase();
+    parse(await modelAddHandler({ layer: "motivation", type: "goal", name: "fewer-errors", attributes: { priority: "low" }, rootPath } as any));
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    parse(await modelUpdateHandler({ id: OLD, newId: NEW, rootPath } as any));
+    parse(await relationshipAddHandler({ source: NEW, predicate: "realizes", target: "motivation.goal.fewer-errors", rootPath } as any));
+    parse(await modelUpdateHandler({ id: NEW, newId: "application.applicationservice.till", rootPath } as any));
+    parse(await modelUpdateHandler({ id: "application.applicationservice.till", newId: OLD, rootPath } as any));
+    expect(await activeChanges()).toEqual([`relationship-add ${OLD}::realizes::motivation.goal.fewer-errors`]);
   });
 });
 
