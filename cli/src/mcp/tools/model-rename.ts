@@ -143,10 +143,8 @@ export async function renameElementId(model: Model, layerName: string, element: 
     restored = !!deletedTarget;
     if (deletion) removals.push(deletion.elementId);
     const changes: Array<Omit<StagedChange, "sequenceNumber">> = [];
-    // An element this changeset didn't add exists once it lands, from the base or a dependency (dependsOn).
-    const ownAdd = staged.some((c) => c.type === "add" && ids.has(c.elementId));
-    if (baseElement || !ownAdd) {
-      changes.push({ type: "delete", elementId: oldId, layerName, before: (baseElement ?? element).toJSON() as unknown as Record<string, unknown> });
+    if (baseElement) {
+      changes.push({ type: "delete", elementId: oldId, layerName, before: baseElement.toJSON() as unknown as Record<string, unknown> });
     }
     const adds: typeof changes = deletedTarget
       ? restoringUpdate(deletedTarget, renamed, layerName)

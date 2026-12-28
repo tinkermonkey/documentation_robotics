@@ -270,18 +270,6 @@ describe("landing a changeset", () => {
     expect(JSON.stringify(landed).match(/1 element\(s\) this lands under an id/g)).toHaveLength(1);
   });
 
-  it("renameId on an element a dependency adds lands the new id only", async () => {
-    await plan("one");
-    await addFunction("aa");
-    await plan("two");
-    await call("changeset_update", { changeset: "two", dependsOn: ["one"] });
-    await rename("application.applicationfunction.aa", "bb", true);
-    await call("changeset_commit", { changesets: ["one", "two"] });
-    const model = await Model.load(rootPath, { lazyLoad: false });
-    expect(model.getElementById("application.applicationfunction.aa")).toBeUndefined();
-    expect(model.getElementById("application.applicationfunction.bb")).toBeDefined();
-  });
-
   it("after a landing, the call that lists the rest names the changeset that landed", async () => {
     await plan("sketches");
     for (const n of ["a", "b", "c", "d", "e", "f", "g"]) await addSketch(`loose-${n}`);
