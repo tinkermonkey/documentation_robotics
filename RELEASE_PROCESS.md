@@ -65,14 +65,25 @@ baseline's `spec_version`). The changelogs and, on a spec bump, the migration en
    git push origin cli-v<cli-version>            # runs the test gate, then publishes to npm
    ```
 
-Pushing a `cli-v*` tag runs [`.github/workflows/release.yml`](.github/workflows/release.yml), which
-runs the full test suite on Linux and a fresh install of the packed package before it publishes. A
-failure there stops the publish.
+Pushing a `cli-v*` tag runs [`.github/workflows/release.yml`](.github/workflows/release.yml). Its
+test gate builds the CLI on Linux, packs the npm tarball, installs that tarball fresh and runs the full
+test suite; a failure there, or a tag that doesn't name the version in `cli/package.json`, stops the
+publish.
+
+The publishing job builds nothing (#2641). It downloads the tarball the gate uploaded, stops if its
+sha256 differs from the one the gate recorded, publishes that file with
+[provenance](https://docs.npmjs.com/generating-provenance-statements)
+(`npm publish <tarball> --provenance`; npm takes a
+[tarball as the package to publish](https://docs.npmjs.com/cli/v11/commands/npm-publish)), and
+attaches the files of its `dist/` to the GitHub release. The `shasum` that
+`npm view @documentation-robotics/cli dist.shasum` reports is therefore that of the tested file, which
+the gate's log prints.
 
 ## After a Release
 
 ```bash
 npm view @documentation-robotics/cli version   # confirm the publish
+npm view @documentation-robotics/cli dist.shasum   # the one the release gate's "Packed tarball" line logs
 npm install -g @documentation-robotics/cli
 dr --version
 ```

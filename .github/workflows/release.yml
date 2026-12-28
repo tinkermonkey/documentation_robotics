@@ -86,8 +86,24 @@ jobs:
     name: Test CLI (Release Gate)
     if: startsWith(github.ref, 'refs/tags/cli-v')
     runs-on: ubuntu-latest
+    # The package this job tests is the one "Release CLI" publishes (#2641). The checksum goes to
+    # that job as an output, apart from the artifact that holds the file, so it can check the two
+    # against each other.
+    outputs:
+      tarball: ${{ steps.package.outputs.tarball }}
+      sha256: ${{ steps.package.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check the tag matches the package version
+        working-directory: ./cli
+        run: |
+          TAG_VERSION=${GITHUB_REF#refs/tags/cli-v}
+          PACKAGE_VERSION=$(node -p "require('./package.json').version")
+          if [ "$PACKAGE_VERSION" != "$TAG_VERSION" ]; then
+            echo "::error::Version mismatch: tag=$TAG_VERSION, cli/package.json=$PACKAGE_VERSION"
+            exit 1
+          fi
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -104,33 +120,49 @@ jobs:
         working-directory: ./cli
         run: npm run build:ci
 
-      - name: Simulate fresh consumer install
+      - name: Pack the package
+        id: package
         working-directory: ./cli
         run: |
           set -euo pipefail
 
-          # Pack exactly what would be published, then install it the way a
-          # real consumer would: `npm install -g`, which only fetches
-          # `dependencies`, never `devDependencies`. This is the check that
-          # would have caught @opentelemetry/api-logs and glob being
-          # misclassified as devDependencies (see #797) - a plain `npm
-          # install` in this repo checkout installs devDependencies too and
-          # would never have surfaced the bug. --omit=dev is redundant here
-          # (npm never installs a target package's own devDependencies) but
-          # documents the intent explicitly.
+          # Pack exactly what will be published: this file, not a later build of the same commit,
+          # is what gets installed below and what "Release CLI" publishes. It is written outside
+          # the checkout, where the test run below can't touch it.
           #
           # --loglevel=warn (not --silent) so a real `npm pack` failure still
           # prints npm's error text instead of leaving a bare, unexplained
           # non-zero exit in the CI log.
-          PACK_FILE=$(npm pack --loglevel=warn | tail -n1)
+          mkdir -p "$RUNNER_TEMP/package"
+          PACK_FILE=$(npm pack --loglevel=warn --pack-destination "$RUNNER_TEMP/package" | tail -n1)
           if [ -z "$PACK_FILE" ]; then
             echo "::error::npm pack produced no output; expected a tarball filename"
             exit 1
           fi
-          echo "Packed tarball: $PACK_FILE"
+          SHA256=$(sha256sum "$RUNNER_TEMP/package/$PACK_FILE" | cut -d' ' -f1)
+          # npm reports the sha1 (`npm view <package>@<version> dist.shasum`): logged to compare.
+          SHASUM=$(sha1sum "$RUNNER_TEMP/package/$PACK_FILE" | cut -d' ' -f1)
+          echo "Packed tarball: $PACK_FILE (sha256 $SHA256, shasum $SHASUM)"
+          echo "tarball=$PACK_FILE" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
 
+      - name: Simulate fresh consumer install
+        env:
+          TARBALL: ${{ steps.package.outputs.tarball }}
+        run: |
+          set -euo pipefail
+
+          # Install the packed tarball the way a real consumer would:
+          # `npm install -g`, which only fetches `dependencies`, never
+          # `devDependencies`. This is the check that would have caught
+          # @opentelemetry/api-logs and glob being misclassified as
+          # devDependencies (see #797) - a plain `npm install` in this repo
+          # checkout installs devDependencies too and would never have
+          # surfaced the bug. --omit=dev is redundant here (npm never installs
+          # a target package's own devDependencies) but documents the intent
+          # explicitly.
           INSTALL_PREFIX=$(mktemp -d)
-          npm install --global --omit=dev --prefix "$INSTALL_PREFIX" "$(pwd)/$PACK_FILE"
+          npm install --global --omit=dev --prefix "$INSTALL_PREFIX" "$RUNNER_TEMP/package/$TARBALL"
 
           # Resolve as a checked assignment, not inline in an echo argument -
           # a failed `command -v` inside an echo's command substitution does
@@ -172,6 +204,15 @@ jobs:
         working-directory: ./cli
         run: npm test
 
+      - name: Upload the tested package
+        uses: actions/upload-artifact@v4
+        with:
+          name: cli-package
+          path: ${{ runner.temp }}/package/${{ steps.package.outputs.tarball }}
+          if-no-files-found: error
+          # "Re-run all jobs" uploads again under the same name.
+          overwrite: true
+
   release-cli:
     name: Release CLI
     needs: [test-cli]
@@ -179,9 +220,9 @@ jobs:
     permissions:
       contents: write
       id-token: write # Required for npm provenance
+    # No checkout and no build: everything this job publishes comes from the package the release
+    # gate packed and tested (#2641).
     steps:
-      - uses: actions/checkout@v4
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -200,24 +241,40 @@ jobs:
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "Releasing CLI v$VERSION"
 
-      - name: Install dependencies
-        working-directory: ./cli
-        run: npm install
+      - name: Download the tested package
+        uses: actions/download-artifact@v4
+        with:
+          name: cli-package
+          path: package
 
-      - name: Build package
-        working-directory: ./cli
-        run: npm run build
+      - name: Verify it is the package the release gate tested
+        env:
+          TARBALL: ${{ needs.test-cli.outputs.tarball }}
+          EXPECTED_SHA256: ${{ needs.test-cli.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TARBALL" ] || [ -z "$EXPECTED_SHA256" ]; then
+            echo "::error::The release gate recorded no tarball name or checksum; publishing nothing"
+            exit 1
+          fi
+          ACTUAL_SHA256=$(sha256sum "package/$TARBALL" | cut -d' ' -f1)
+          if [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then
+            echo "::error::$TARBALL is not the package the release gate tested (sha256 $ACTUAL_SHA256, tested $EXPECTED_SHA256); publishing nothing"
+            exit 1
+          fi
+          echo "$TARBALL matches the release gate's sha256 $ACTUAL_SHA256"
 
-      - name: Generate OpenAPI specification
-        working-directory: ./cli
-        run: npm run generate:openapi
+          # The GitHub release attaches files from the same package.
+          mkdir -p unpacked
+          tar -xzf "package/$TARBALL" -C unpacked
 
       - name: Publish to npm via Trusted Publisher
-        working-directory: ./cli
         env:
           # NPM_TOKEN is only needed for first publish, optional after Trusted Publisher is configured
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --provenance --access public
+          TARBALL: ${{ needs.test-cli.outputs.tarball }}
+        # The leading ./ makes npm read the argument as a file, not a package name.
+        run: npm publish "./package/$TARBALL" --provenance --access public
 
       - name: Create Release
         uses: softprops/action-gh-release@v1
@@ -230,6 +287,6 @@ jobs:
 
             See [CLI CHANGELOG](cli/CHANGELOG.md) for details.
           files: |
-            cli/dist/*
+            unpacked/package/dist/*
           draft: false
           prerelease: false
