@@ -105,6 +105,8 @@ interface Plan {
   stats: ReturnType<typeof suggestTests>["stats"];
   notRead: { sketches: number; files: number; unreadable: number };
   coverageModel?: string;
+  /** The changeset the call named, for the answer to say. */
+  named: { changeset?: string };
 }
 
 interface ClusterTarget {
@@ -226,6 +228,7 @@ async function plan(args: CodebaseTestsArgs): Promise<Plan & { codebaseRoot: str
     ...(models.length === 1 ? { coverageModel: models[0] } : {}),
     codebaseRoot,
     rootPath: args.rootPath,
+    named: args.changeset !== undefined && active ? { changeset: active.name } : {},
   };
 }
 
@@ -331,7 +334,7 @@ export async function codebaseTestsHandler(args: CodebaseTestsArgs): Promise<Cal
         else {
           const result = await modelAddHandler({ elements: [...elements.values()], relationships: [...relationships.values()], changeset: args.changeset, rootPath: args.rootPath });
           staged.clusters = { accepted: clusters.length, coverageTargetsAdded: elements.size, relationshipsStaged: relationships.size, sketchesLeftWhereTheyAre: skipped, result: parsed(result) };
-          if (result.isError) return jsonResult({ isError: true, ...staged }, { compact: true });
+          if (result.isError) return jsonResult({ isError: true, ...p.named, ...staged }, { compact: true });
         }
       }
       if (args.acceptLinks?.length) {
@@ -340,11 +343,11 @@ export async function codebaseTestsHandler(args: CodebaseTestsArgs): Promise<Cal
         else {
           const result = await relationshipAddHandler({ relationships: links.map((l) => ({ source: l.sketch, predicate: "tests", target: l.target })), changeset: args.changeset, rootPath: args.rootPath });
           staged.links = { accepted: links.length, result: parsed(result) };
-          if (result.isError) return jsonResult({ isError: true, ...staged }, { compact: true });
+          if (result.isError) return jsonResult({ isError: true, ...p.named, ...staged }, { compact: true });
         }
       }
       return jsonResult(
-        { ...staged, next: "Call codebase_tests again for what is left; changeset_brief shows the testing layer as the plan now leaves it. Nothing else was staged.", evidence: EVIDENCE },
+        { ...p.named, ...staged, next: "Call codebase_tests again for what is left; changeset_brief shows the testing layer as the plan now leaves it. Nothing else was staged.", evidence: EVIDENCE },
         { compact: true }
       );
     }
@@ -358,6 +361,7 @@ export async function codebaseTestsHandler(args: CodebaseTestsArgs): Promise<Cal
       const members = paged.list("members", c.members);
       return jsonResult(
         {
+          ...p.named,
           cluster: clusterView(c, members),
           accepts: {
             elementAdded: c.target.exists ? undefined : { id: c.target.id, type: "testing.testcoveragetarget", targetType: c.target.targetType },
@@ -380,6 +384,7 @@ export async function codebaseTestsHandler(args: CodebaseTestsArgs): Promise<Cal
     const sketchesInClusters = p.clusters.reduce((n, c) => n + c.members.length, 0);
     return jsonResult(
       {
+        ...p.named,
         sketches: p.stats.sketches,
         summary: {
           clusters: p.clusters.length,

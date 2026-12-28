@@ -279,12 +279,36 @@ export async function resolveWriteChangeset(manager: StagingAreaManager, named: 
 
 /**
  * The model a write works on: the cached one, or, when the call names a changeset, the model as that
- * changeset leaves it (Model.asChangeset). Call it holding the project's write lock.
+ * changeset leaves it (Model.asChangeset). A call that writes holds the project's write lock.
  */
 export async function loadModelFor(target: WriteTarget): Promise<Model> {
   const model = await loadModel(target.rootPath);
   if (target.changeset === undefined) return model;
   return model.asChangeset(await resolveWriteChangeset(new StagingAreaManager(model.rootPath, model), target.changeset));
+}
+
+/** `answer`, naming the changeset the call named when it says none (nothing was staged, or a dry run). */
+export function withNamedChangeset<T extends { changeset?: unknown }>(model: Model, answer: T): T {
+  const named = model.getNamedChangeset();
+  return named && answer.changeset === undefined ? { ...answer, changeset: named.name } : answer;
+}
+
+/** The tools whose writes a ready call can send to a changeset that isn't the active one. */
+const STAGING_TOOLS = new Set(["model_add", "model_update", "model_delete", "relationship_add", "relationship_delete"]);
+
+/** Ready calls that write to `plan` whatever changeset is active when they are sent (#2249). */
+export function callsInto<C extends { tool: string; arguments: Record<string, unknown> }>(plan: { id?: string }, calls: C[]): C[] {
+  return calls.map((call) =>
+    STAGING_TOOLS.has(call.tool) ? { ...call, arguments: { ...call.arguments, changeset: plan.id } } : call
+  );
+}
+
+/** What a call that named its changeset is told: the calls its answer suggests may not repeat the name. */
+export function namedChangesetNote(named: string): string {
+  return (
+    `This call named changeset '${named}': pass changeset: '${named}' on any write it suggests, or that goes to the active changeset. ` +
+    "To read what it stages, use changeset_show or model_trace with it; model_show and model_search read the active one."
+  );
 }
 
 /** The active changeset when it can still accept changes, else null. */

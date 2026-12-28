@@ -267,7 +267,7 @@ export class Model {
   /** ID of the currently active changeset, or null if none is active. Set during load(). */
   private _activeChangesetId: string | null = null;
   /** The changeset a write names, on the view asChangeset() makes for it; null on every other model. */
-  private _namedChangesetId: string | null = null;
+  private _namedChangeset: { id: string; name: string } | null = null;
   /** Layer names that exist only in staged changes (not yet committed to base model). */
   private _stagedLayerNames: Set<string> = new Set();
   /**
@@ -435,7 +435,7 @@ export class Model {
   private committedView(): Model {
     const view = Object.assign(Object.create(Object.getPrototypeOf(this)), this) as Model;
     view._activeChangesetId = null;
-    view._namedChangesetId = null;
+    view._namedChangeset = null;
     view._stagedLayerNames = new Set();
     view.relationships = new Relationships(this.getBaseRelationships());
     view._baseRelationships = null;
@@ -452,14 +452,14 @@ export class Model {
     const view = this.committedView();
     view.layers = new Map(this.layers);
     view.virtualProjectionEngine = undefined;
-    view._namedChangesetId = changeset.id;
+    view._namedChangeset = { id: changeset.id, name: changeset.name };
     await view.projectChangeset(changeset, new StagedChangesetStorage(this.rootPath));
     return view;
   }
 
   /** The changeset a write through this model names (see {@link asChangeset}); null when writes go to the active one. */
-  getNamedChangesetId(): string | null {
-    return this._namedChangesetId;
+  getNamedChangeset(): { id: string; name: string } | null {
+    return this._namedChangeset;
   }
 
   /**

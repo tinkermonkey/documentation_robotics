@@ -106,7 +106,7 @@ export async function relationshipAddHandler(args: RelationshipAddArgs): Promise
       let items = args.relationships;
       if (items === undefined) {
         const model = await loadModelFor(args);
-        const batch = await readBatchFile("relationship_add", args.file!, model.rootPath, { relationships: relationshipsSchema });
+        const batch = await readBatchFile("relationship_add", args.file!, model.rootPath, { relationships: relationshipsSchema }, args.changeset);
         items = batch.relationships ?? [];
       }
       return jsonResult(await addRelationshipBatch(items, args, batchReportOptions(args)), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
@@ -366,7 +366,7 @@ export async function relationshipDeleteHandler(args: RelationshipDeleteArgs): P
       let items = args.relationships;
       if (items === undefined) {
         const model = await loadModelFor(args);
-        const batch = await readBatchFile("relationship_delete", args.file!, model.rootPath, { relationships: deleteItemsSchema });
+        const batch = await readBatchFile("relationship_delete", args.file!, model.rootPath, { relationships: deleteItemsSchema }, args.changeset);
         items = batch.relationships ?? [];
       }
       return jsonResult(await deleteRelationshipBatch(items, args, batchReportOptions(args)), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });

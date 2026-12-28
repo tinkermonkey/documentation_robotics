@@ -40,7 +40,7 @@ import { requiredAttributesLine } from "../../utils/required-attributes.js";
 import { effectiveAttributePatch, resolveAttributeUpdate } from "../../utils/attribute-patch.js";
 import { deriveElementId } from "../../utils/id-generator.js";
 import { checkNewId, renameElementId, type RenameOutcome } from "./model-rename.js";
-import { loadModelFor, writeChangesetSchema } from "./changeset-shared.js";
+import { loadModelFor, withNamedChangeset, writeChangesetSchema } from "./changeset-shared.js";
 import { jsonResult, reloadModel, rootPathSchema, runTool, withProjectWriteLock, type McpToolDefinition } from "./shared.js";
 import {
   BATCH_RESULT_DESCRIPTION,
@@ -246,7 +246,7 @@ export async function modelUpdateHandler(args: ModelUpdateArgs): Promise<CallToo
       }
       const model = await loadModelFor(args);
       const updates =
-        args.updates ?? (await readBatchFile("model_update", args.file!, model.rootPath, { updates: updatesSchema })).updates ?? [];
+        args.updates ?? (await readBatchFile("model_update", args.file!, model.rootPath, { updates: updatesSchema }, args.changeset)).updates ?? [];
       return jsonResult(await updateElementBatch(model, updates, args), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
     }
     if (!args.id) {
@@ -260,7 +260,7 @@ export async function modelUpdateHandler(args: ModelUpdateArgs): Promise<CallToo
     // The update mutated the cached (projected) element in place; reread so the next call projects
     // from what is on disk, staged or written.
     if (outcome.status !== "no-op" && outcome.status !== "unchanged") await reloadModel(args.rootPath);
-    return jsonResult(outcome);
+    return jsonResult(withNamedChangeset(model, outcome));
   }));
 }
 
@@ -310,7 +310,7 @@ type UpdateBatchResult = BatchItemResult & {
  */
 async function updateElementBatch(model: Model, updates: UpdateSpec[], args: ModelUpdateArgs) {
   const results: UpdateBatchResult[] = [];
-  let changeset: string | undefined;
+  let changeset = model.getNamedChangeset()?.name;
   let wrote = false;
   // Reading the plan per update sent again as it is would read it once for each of hundreds (#1296).
   let target: Promise<Changeset | null> | undefined;

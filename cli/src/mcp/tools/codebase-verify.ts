@@ -198,7 +198,7 @@ export function modelDeleteCallFor(entries: Array<{ id: string; path?: string }>
     note:
       "Ready to send once you have read the code and confirmed each of these is gone (in_model_only is evidence: the code has no symbol the element names, or its file is gone, " +
       "which a renamed file or symbol also reads as). Drop the ids of any you find still in the code, or record them with the right source reference instead. Nothing is deleted for you; " +
-      "with a changeset active the deletes stage into it, else activate one first.",
+      "with a changeset active the deletes stage into it, else name one as `changeset`.",
   };
 }
 

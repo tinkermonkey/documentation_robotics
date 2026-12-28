@@ -137,6 +137,51 @@ describe("a write that names its changeset", () => {
     expect(refused.isError).toBe(true);
     expect(refused.text).toContain("the plan 'other' holds it");
     expect(refused.suggestions.join(" ")).toContain('"changeset": "other"');
+    const batch = await ok("model_add", { elements: [{ ...goal("held"), description: "Another" }], changeset: "other" });
+    expect(batch.elements.counts).toEqual({ invalid: 1 });
+    expect(batch.text).toContain('\\"changeset\\": \\"other\\"');
+  });
+
+  it("names the changeset also when nothing was staged, and says how to go on with it", async () => {
+    await ok("model_add", { ...goal("kept"), description: "Same", changeset: "other" });
+    const id = "motivation.goal.kept";
+    const before = await staged("other");
+    for (const [tool, args] of [
+      ["model_update", { id }],
+      ["model_update", { id, description: "Same" }],
+      ["model_update", { updates: [{ id, description: "Same" }] }],
+      ["model_delete", { id, dryRun: true }],
+      ["codebase_tests", {}],
+    ] as const) {
+      const answer = await ok(tool, { ...args, changeset: "other" });
+      expect([tool, answer.changeset]).toEqual([tool, "other"]);
+      expect(answer.argumentNotes.join(" ")).toContain("This call named changeset 'other'");
+      expect((await ok(tool, { ...args, ...(tool === "codebase_tests" ? {} : { id: BASE_GOAL, updates: undefined }) })).argumentNotes).toBeUndefined();
+    }
+    expect(await staged("other")).toEqual(before);
+  });
+
+  it("reads a long id in a batch file as the named changeset's element", async () => {
+    const long = `a goal whose name is far too long to be an id ${"and goes on ".repeat(20)}`.trim();
+    const { id } = await ok("model_add", { ...goal(long), changeset: "other" });
+    const untruncated = `motivation.goal.${long.replaceAll(" ", "-")}`;
+    expect(untruncated).not.toBe(id);
+    await writeFile(join(rootPath, "batch.json"), JSON.stringify({ updates: [{ id: untruncated, description: "From the file" }] }));
+    const answer = await ok("model_update", { file: "batch.json", changeset: "other" });
+    expect(answer.counts).toMatchObject({ staged: 1 });
+    const change = (await manager().load("other"))!.changes.find((c) => c.elementId === id);
+    expect(change!.after!.description).toBe("From the file");
+  });
+
+  it("verify's and adopt's ready calls write to the plan whichever changeset is active", async () => {
+    await ok("changeset_create", { name: "built", intent: "What was built" });
+    await ok("model_add", goal("unplanned"));
+    const report = await ok("changeset_verify", { changeset: "other", against: "built", detail: "full" });
+    const calls = report.elements.unplanned.flatMap((u: any) => u.takeBuilt);
+    expect(calls).toHaveLength(1);
+    for (const { tool, arguments: args } of calls) await ok(tool, args);
+    expect(await staged("other")).toEqual(["add motivation.goal.unplanned"]);
+    expect((await manager().getActive())!.name).toBe("built");
   });
 
   it("places a workflow step in the named changeset", async () => {
@@ -268,5 +313,10 @@ describe("a changeset a write can't go to", () => {
       await storage.save(changeset);
       await refused("closed", state, next, "pass another staged changeset");
     }
+    const record = (await manager().load("closed"))!;
+    record.status = "staged";
+    record.purpose = "upgrade-record";
+    await storage.save(record);
+    await refused("closed", "is an upgrade record");
   });
 });

@@ -423,7 +423,7 @@ export interface StaleLocation {
   planned: string;
   location: SourceLocation;
   why: StaleReason;
-  /** Removes it from the plan: made with the plan active, once the agent has read the code. */
+  /** Removes it from the plan: a call that names the plan, sent once the agent has read the code. */
   call: { tool: "model_update"; arguments: { id: string; removeSourceLocation: SourceLocation; changeset: string } };
 }
 

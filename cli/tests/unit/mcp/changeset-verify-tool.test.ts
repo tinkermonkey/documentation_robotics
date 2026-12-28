@@ -127,7 +127,7 @@ describe("changeset_verify", () => {
         predicate: "depends-on",
         target: VALIDATE,
         change: "present",
-        takeBuilt: [{ field: "relationship", tool: "relationship_add", arguments: { source: FUNCTION, target: VALIDATE, predicate: "depends-on" } }],
+        takeBuilt: [{ field: "relationship", tool: "relationship_add", arguments: { source: FUNCTION, target: VALIDATE, predicate: "depends-on", changeset: expect.stringMatching(/^changeset-/) } }],
       },
     ]);
     expect(report).not.toHaveProperty("verdict");

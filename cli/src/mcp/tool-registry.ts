@@ -91,6 +91,7 @@ import { projectListTool } from "./tools/index.js";
 import { codebaseExtractTool, tier1StatusTool } from "./tools/index.js";
 import { gapAcceptTool, gapReopenTool } from "./tools/index.js";
 import { errorResult, loadModel, rootPathSchema } from "./tools/shared.js";
+import { namedChangesetNote, writeChangesetSchema } from "./tools/changeset-shared.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 import { changesetOnlyRefusal } from "./changeset-only.js";
 import { CHAT_PROJECT_ROOT_ENV, chatToolRefusal } from "../coding-agents/chat-guard.js";
@@ -476,7 +477,9 @@ export class McpToolRegistry {
                 : await collectingShortenedIdNotes(idNotes, () =>
                     withWritingTool(tool.name, () => tool.handler(args, { server: server.server, requestId: extra?.requestId, signal: extra?.signal }))
                   );
-              const noted = withArgumentNotes(handled, [...argumentNotesOf(args), ...idNotes]);
+              const named = (args as { changeset?: string }).changeset;
+              const namedNotes = !refusal && named && tool.inputSchema.changeset === writeChangesetSchema ? [namedChangesetNote(named)] : [];
+              const noted = withArgumentNotes(handled, [...argumentNotesOf(args), ...idNotes, ...namedNotes]);
               let result = noted;
               if (session) {
                 let ref = await session.checkoutFor(rootPath);

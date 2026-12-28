@@ -2256,7 +2256,7 @@ export class StagingAreaManager {
    * @throws ChangesetClosedToWritesError when the active changeset was landed
    */
   async getWriteTarget(): Promise<Changeset | null> {
-    const named = this.model?.getNamedChangesetId?.();
+    const named = this.model?.getNamedChangeset?.()?.id;
     if (named) {
       const changeset = await this.storage.load(named);
       if (!changeset) throw new CLIError(`Changeset ${named} is gone, so nothing was staged into it`, ErrorCategory.NOT_FOUND);

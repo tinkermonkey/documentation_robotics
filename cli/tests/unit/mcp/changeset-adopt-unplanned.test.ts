@@ -313,7 +313,8 @@ describe("changeset_adopt_unplanned (#2064)", () => {
       expect(await planElement(A)).toContain("src/orders/a.ts");
       expect(await planElement(B)).toContain("b as planned");
 
-      // Each named call does what it says.
+      // Each named call does what it says, into the plan, with another changeset active.
+      await ok("changeset_activate", { changeset: "built" });
       for (const { calls } of said.notTaken) {
         for (const { tool, arguments: args } of calls) await ok(tool, args);
       }

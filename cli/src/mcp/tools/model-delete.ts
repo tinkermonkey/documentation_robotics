@@ -22,7 +22,7 @@ import { StagingAreaManager } from "../../core/staging-area.js";
 import { findElementLayer } from "../../utils/element-utils.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { BATCH_FILE_DESCRIPTION, readBatchFile } from "../batch-file.js";
-import { loadModelFor, writeChangesetSchema } from "./changeset-shared.js";
+import { loadModelFor, withNamedChangeset, writeChangesetSchema } from "./changeset-shared.js";
 import { jsonResult, reloadModel, rootPathSchema, runTool, withProjectWriteLock, type McpToolDefinition } from "./shared.js";
 import {
   BATCH_RESULT_DESCRIPTION,
@@ -190,7 +190,7 @@ export async function modelDeleteHandler(args: ModelDeleteArgs): Promise<CallToo
       let ids = args.ids;
       if (ids === undefined) {
         const model = await loadModelFor(args);
-        ids = (await readBatchFile("model_delete", args.file!, model.rootPath, { ids: idsSchema })).ids ?? [];
+        ids = (await readBatchFile("model_delete", args.file!, model.rootPath, { ids: idsSchema }, args.changeset)).ids ?? [];
       }
       return jsonResult(await deleteElementBatch(ids, args), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
     }
@@ -204,7 +204,9 @@ export async function modelDeleteHandler(args: ModelDeleteArgs): Promise<CallToo
     const model = await loadModelFor(args);
     const outcome = await deleteElement(model, args.id, args, dependencyTracker(model));
     if (outcome.status === "dry-run") {
-      return jsonResult({ status: "dry-run", id: outcome.id, layer: outcome.layer, elementsToRemove: outcome.elementsToRemove });
+      return jsonResult(
+        withNamedChangeset(model, { status: "dry-run", changeset: outcome.changeset, id: outcome.id, layer: outcome.layer, elementsToRemove: outcome.elementsToRemove })
+      );
     }
     // The cached model's merged relationships still hold the rows the delete just staged for
     // removal; reload so later reads (model_validate, model_export) see the plan.

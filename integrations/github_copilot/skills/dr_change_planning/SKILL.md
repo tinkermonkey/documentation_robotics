@@ -462,7 +462,7 @@ Tools report odd input and carry on instead of failing. Read the report each tim
 - `project_status` reports a leftover `documentation-robotics/changesets/.active`, the marker from
   before it moved to `.dr/`, as `changesets.legacyMarker`: while git still tracks it, commit its
   deletion. Once `.dr/` has a marker, the old file is never read.
-- `gap_accept` and `gap_reopen` are refused with no active changeset, and `gap_accept` for a triple
+- `gap_accept` and `gap_reopen` are refused with no active changeset and none named, and `gap_accept` for a triple
   the catalog doesn't define or marks required, or a connection the element already has.
 - DrBot has no `review_open` or `viewer_link`: it runs in the viewer, so the human already has the plan in front
   of them. Point them to the changeset in the viewer's Changesets view instead.

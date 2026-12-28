@@ -134,8 +134,9 @@ export async function acceptShortenedIds(
 /** {@link acceptShortenedIds} for what a batch file holds: the notes go to the call that is running. */
 export async function acceptShortenedIdsInFile(
   contents: unknown,
-  rootPath: string | undefined
+  rootPath: string | undefined,
+  changeset?: string
 ): Promise<void> {
-  const notes = await acceptShortenedIds(contents, rootPath);
+  const notes = await acceptShortenedIds(contents, rootPath, changeset === undefined ? [] : [changeset]);
   fileNotes.getStore()?.push(...notes);
 }

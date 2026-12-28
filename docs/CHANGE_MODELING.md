@@ -38,8 +38,8 @@ that writes, stages or indexes needs it when the repository has more than one wo
 folders are in different checkouts, and is refused without it (`writes` on each tool's definition says which calls those are). Mutation tools stage
 into the active changeset when there is one and write the base model when there isn't, the same as
 the CLI. Planning a change therefore always starts with `changeset_create`. In changeset-only mode
-(`DR_CHANGESET_ONLY=true`, or `1`/`yes`/`on`, which DrBot sets unless the viewer is `--read-only`) a write with no active changeset
-is refused with a pointer to `changeset_create`. `project_init` and `project_upgrade` write outside
+(`DR_CHANGESET_ONLY=true`, or `1`/`yes`/`on`, which DrBot sets unless the viewer is `--read-only`) a write with no active changeset,
+that names none, is refused with a pointer to `changeset_create`. `project_init` and `project_upgrade` write outside
 any changeset, so that mode refuses them outright.
 
 **Which changeset is active.** One file names it: `.dr/active-changeset`, the changeset's id. It is
@@ -1553,7 +1553,7 @@ writes itself proves little: a copy of the plan matches by definition.
   can't see is never removed: a path outside the codebase root, or a reference that names a repository.
   Every other location the code does not hold, and those, are listed under `stale` with why and a
   ready `model_update` call that removes it, for the agent to check (#2440);
-  `model_update` stages into the active changeset, so activate the plan first. The plan alone lists
+  the call names the plan as its `changeset`, so the plan need not be active. The plan alone lists
   `stale` and writes nothing.
 
   Its result gives `total` and `counts` over

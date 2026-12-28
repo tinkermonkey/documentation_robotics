@@ -340,7 +340,7 @@ export async function modelAddHandler(args: ModelAddArgs): Promise<CallToolResul
       const batch = await readBatchFile("model_add", args.file, model.rootPath, {
         elements: elementsSchema,
         relationships: relationshipsSchema,
-      });
+      }, args.changeset);
       return jsonResult(await addElementBatch(batch.elements ?? [], batch.relationships ?? [], args, batchReportOptions(args)), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
     }
     if (!args.layer || !args.type || !args.name) {
@@ -686,7 +686,7 @@ async function addElementBatch(
               reason: differs
                 ? `Element ${item.id} already exists, with another ${differs.join(" and ")}`
                 : `Element ${item.id} already exists${otherNameNote(existing.name, spec.name)}`,
-              suggestions: heldBy ? planHoldsSuggestions(heldBy, item.id) : ['Use "model_update" to change it'],
+              suggestions: heldBy ? planHoldsSuggestions(heldBy, item.id, where.changeset !== undefined) : ['Use "model_update" to change it'],
             }
       );
       continue;

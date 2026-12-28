@@ -42,6 +42,7 @@ import {
   type RelationshipDeleteArgs
 } from "./relationship-tools.js";
 import { recordUpdates, type NotTaken } from "../../core/record-updates.js";
+import { callsInto } from "./changeset-shared.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { withSequenceNumbers } from "../../core/changeset.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
@@ -332,16 +333,16 @@ export async function changesetAdoptUnplannedHandler(
       calls: [{ tool: "changeset_adopt_unplanned", arguments: { changeset: planned.name, against, deletes: true, ids: [id], confirm: true } }]
     });
     const notTaken: NotTaken[] = [
-      ...recorded.notTaken.filter((n) => picks(args, n, n.file)).map(({ what, why, calls }) => ({ what, why, calls })),
+      ...recorded.notTaken.filter((n) => picks(args, n, n.file)).map(({ what, why, calls }) => ({ what, why, calls: callsInto(planned, calls) })),
       ...selection.collisions.map(({ item, add }) => ({
         what: item.id,
         why: "its name derives the same id as another element taken: send it under a name of its own",
-        calls: [{ tool: "model_add", arguments: add.arguments }]
+        calls: callsInto(planned, [{ tool: "model_add", arguments: add.arguments }])
       })),
       ...selection.keptRelationshipDeletes.map((link) => ({
         what: `${link.source} --${link.predicate}--> ${link.target}`,
         why: "the build removed the link, and deletes is not set",
-        calls: [{ tool: "relationship_delete", arguments: { ...link } }]
+        calls: callsInto(planned, [{ tool: "relationship_delete", arguments: { ...link } }])
       })),
       ...selection.keptDeletes.map(takeDelete)
     ];
@@ -429,9 +430,8 @@ export async function changesetAdoptUnplannedHandler(
       selection.relationships.length +
       selection.relationshipDeletes.length +
       selection.deletes.length;
-    // Their calls write to the active changeset, which is not the plan until it is activated.
     const notTakenNext = notTaken.length
-      ? ` notTaken lists ${notTaken.length} more, each with the calls that take it; those write to the active changeset, so activate "${planned.name}" first.`
+      ? ` notTaken lists ${notTaken.length} more, each with the calls that take it into "${planned.name}".`
       : "";
     if (!args.confirm || total === 0) {
       return jsonResult(
