@@ -26,7 +26,7 @@ The format is a small JSON dialect of its own, with the curation fields of [SSSO
 - SSSOM (Matentzoglu et al., _Database_ 2022) is the standard for sharing term correspondences, with justification, confidence, author and review recorded. It holds flat class-to-class mappings with no conditions, structure or precedence, so it can't say "a security actor is a person when its type is human" or "an element claimed by several parents goes to their nearest common ancestor".
 - SHACL rules and SPARQL CONSTRUCT can express guards and flips, but need an RDF runtime, and shared containment and depth-limited folds are computations, not patterns.
 
-So the rules are our own, and each carries SSSOM's fields (`justification`, `confidence`, `author`, `reviewer`, `date`, `comment`), plus an optional SKOS `match` on element rules. The decision is recorded in the House gate "Mapping format basis" (2026-11-29).
+So the rules are our own, and each carries SSSOM's fields (`justification`, `confidence`, `author`, `reviewer`, `date`, `comment`), plus an optional SKOS `match` on element rules. This was decided on 2026-11-29.
 
 ## The file
 
