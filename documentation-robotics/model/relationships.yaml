@@ -7861,6 +7861,29 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.account-for-range-files
+  target: data-model.objectschema.range-account-input
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.account-for-range-files
+  target: data-model.objectschema.range-file
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.account-for-range-files
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.account-for-range-files
+  target: motivation.requirement.extraction-accounts-for-every-changed-file
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.accuracy-of
   target: data-model.objectschema.accuracy
   predicate: accesses
@@ -16898,7 +16921,7 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.compact-range-read
-  target: application.applicationfunction.some-files
+  target: application.applicationfunction.short-range-read
   predicate: depends-on
   layer: application
   category: structural
@@ -16906,6 +16929,12 @@
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.compact-range-read
+  target: motivation.requirement.extraction-accounts-for-every-changed-file
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.compact-run
   target: application.applicationfunction.drop-notes
@@ -22795,12 +22824,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.fold-for-size
-  target: application.applicationfunction.slim-content-change
+  target: application.applicationfunction.short-range-read
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.fold-for-size
-  target: application.applicationfunction.some-files
+  target: application.applicationfunction.slim-content-change
   predicate: depends-on
   layer: application
   category: structural
@@ -34647,18 +34676,29 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.range-coverage
-  target: data-model.objectschema.range-coverage-input
+  target: data-model.objectschema.range-file
   predicate: accesses
   layer: application
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.range-coverage
-  target: data-model.objectschema.unread-file
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.range-coverage
+  target: motivation.requirement.extraction-accounts-for-every-changed-file
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.range-read-counts
+  target: data-model.objectschema.range-coverage
   predicate: accesses
   layer: application
   targetLayer: data-model
   category: structural
-- source: application.applicationfunction.range-coverage
+- source: application.applicationfunction.range-read-counts
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
@@ -40572,6 +40612,28 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.short-range-read
+  target: data-model.objectschema.range-coverage
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.short-range-read
+  target: application.applicationfunction.some-files
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.short-range-read
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.short-range-read
+  target: motivation.requirement.extraction-accounts-for-every-changed-file
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.shorten-batch
   target: data-model.objectschema.batch-attention-group
   predicate: accesses
@@ -40905,6 +40967,12 @@
   category: structural
 - source: application.applicationfunction.snapshot-storage-save
   target: data-model.objectschema.snapshot-metadata
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.some-files
+  target: data-model.objectschema.range-file-list
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -49958,6 +50026,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationservice.create-codebase-extract-handler
+  target: product.feature.changed-files-accounted-for
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
+- source: application.applicationservice.create-codebase-extract-handler
   target: product.feature.declared-spec-check
   predicate: realizes
   layer: application
@@ -51922,6 +51996,11 @@
   predicate: specializes
   layer: data-model
   category: structural
+- source: data-model.objectschema.range-coverage
+  target: data-model.objectschema.range-file-list
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.relationship-plan
   target: data-model.objectschema.unmodelled-call
   predicate: references
@@ -52412,6 +52491,16 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.extraction-accounts-for-every-changed-file
+  target: motivation.goal.model-stays-as-built
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.extraction-accounts-for-every-changed-file
+  target: motivation.principle.agents-interpret-everything
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.extraction-decisions-are-made-by-rule-and-kept-with-the-model
   target: motivation.outcome.every-mvp-project-has-an-as-built-model
   predicate: realizes
@@ -52687,6 +52776,38 @@
   layer: product
   category: structural
 - source: product.feature.change-planning-workflow
+  target: product.persona.developer
+  predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.changed-files-accounted-for
+  target: product.feature.extraction-to-a-changeset
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: product.feature.changed-files-accounted-for
+  target: product.softwarecapability.model-extraction
+  predicate: realizes
+  layer: product
+  category: structural
+- source: product.feature.changed-files-accounted-for
+  target: motivation.requirement.a-shortened-or-filtered-extraction-answer-says-what-it-left-out
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changed-files-accounted-for
+  target: motivation.requirement.extraction-accounts-for-every-changed-file
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changed-files-accounted-for
+  target: product.milestone.n-0-25-0-every-change-lands-intact
+  predicate: scheduled-for
+  layer: product
+  category: structural
+- source: product.feature.changed-files-accounted-for
   target: product.persona.developer
   predicate: serves
   layer: product
@@ -54659,6 +54780,11 @@
   layer: product
   category: structural
 - source: product.workflowstep.keep-the-model-as-built-agent-extracts-the-changes
+  target: product.feature.changed-files-accounted-for
+  predicate: uses
+  layer: product
+  category: structural
+- source: product.workflowstep.keep-the-model-as-built-agent-extracts-the-changes
   target: product.feature.extraction-to-a-changeset
   predicate: uses
   layer: product
@@ -55081,6 +55207,11 @@
 - source: product.workflowstep.verify-a-build-against-its-plan-agent-extracts-what-was-built
   target: product.workflowstep.verify-a-build-against-its-plan-compare-the-plan-with-the-build
   predicate: flows-to
+  layer: product
+  category: structural
+- source: product.workflowstep.verify-a-build-against-its-plan-agent-extracts-what-was-built
+  target: product.feature.changed-files-accounted-for
+  predicate: uses
   layer: product
   category: structural
 - source: product.workflowstep.verify-a-build-against-its-plan-agent-extracts-what-was-built
@@ -56978,6 +57109,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-since-runs-message-claims-only-what-it-read-2632-claims-the-code-it-read-and-names-what-it-didnt-a5821678
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-since-runs-message-claims-only-what-it-read-2632-claims-the-code-it-read-and-names-what-it-didnt-a5821678
+  target: product.feature.changed-files-accounted-for
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.a-since-runs-message-claims-only-what-it-read-2632-says-nothing-was-compared-when-no-symbol-of-the-350d524d
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-since-runs-message-claims-only-what-it-read-2632-says-nothing-was-compared-when-no-symbol-of-the-350d524d
+  target: product.feature.changed-files-accounted-for
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
 - source: testing.testcasesketch.a-staged-change-is-compared-with-the-base-through-what-it-was-staged-on-an-update-restaged-on-the-96a46fc7
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
@@ -57757,6 +57912,18 @@
   predicate: tests
   layer: testing
   targetLayer: application
+  category: structural
+- source: testing.testcasesketch.account-for-range-files-with-an-earlier-runs-account-keeps-the-earlier-runs-entry-for-a-file-this-1eba7c94
+  target: application.applicationfunction.account-for-range-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.account-for-range-files-with-an-earlier-runs-account-keeps-the-earlier-runs-entry-for-a-file-this-1eba7c94
+  target: product.feature.changed-files-accounted-for
+  predicate: tests
+  layer: testing
+  targetLayer: product
   category: structural
 - source: testing.testcasesketch.add-model-warnings-still-warns-about-every-element-with-no-source-reference-when-intent-layers-are-8668a023
   target: application.applicationfunction.add-model-warnings
@@ -75284,6 +75451,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-with-documentation-evidence-review-with-since-cards-a-decision-record-the-range-8df54891
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-with-tier-1-a-provider-that-fails-leaves-the-run-as-tier-0-with-every-card-5cd5af31
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
@@ -82346,6 +82519,36 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.every-changed-file-is-carded-or-named-with-a-reason
+  target: motivation.requirement.extraction-accounts-for-every-changed-file
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.every-changed-file-is-carded-or-named-with-a-reason
+  target: application.applicationfunction.account-for-range-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.every-changed-file-is-carded-or-named-with-a-reason
+  target: application.applicationfunction.range-coverage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.every-changed-file-is-carded-or-named-with-a-reason
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.every-changed-file-is-carded-or-named-with-a-reason
+  target: product.feature.changed-files-accounted-for
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
 - source: testing.testcasesketch.every-dr-mcp-tool-keeps-the-tool-contract-2460-answers-a-refusal-of-input-as-the-shared-error-shape-c6cdc5bf
   target: application.applicationcomponent.mcp-tool-registry
   predicate: tests
@@ -84727,6 +84930,42 @@
   predicate: tests
   layer: testing
   targetLayer: application
+  category: structural
+- source: testing.testcasesketch.files-that-changed-after-the-index-was-taken-2672-a-run-of-the-whole-codebase-says-so-as-well
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.files-that-changed-after-the-index-was-taken-2672-a-run-of-the-whole-codebase-says-so-as-well
+  target: product.feature.changed-files-accounted-for
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.files-that-changed-after-the-index-was-taken-2672-an-edited-file-whose-earlier-code-gave-cards-is-7829c6e0
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.files-that-changed-after-the-index-was-taken-2672-an-edited-file-whose-earlier-code-gave-cards-is-7829c6e0
+  target: product.feature.changed-files-accounted-for
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.files-that-changed-after-the-index-was-taken-2672-names-new-uncommitted-files-the-index-hasnt-seen-72a36a58
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.files-that-changed-after-the-index-was-taken-2672-names-new-uncommitted-files-the-index-hasnt-seen-72a36a58
+  target: product.feature.changed-files-accounted-for
+  predicate: tests
+  layer: testing
+  targetLayer: product
   category: structural
 - source: testing.testcasesketch.files-to-commit-1748-names-no-readme-or-report-file-even-when-they-are-on-disk
   target: application.applicationfunction.files-to-commit
@@ -96830,12 +97069,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.range-coverage-with-carried-files-lists-the-earlier-runs-files-with-no-graph-nodes-that-this-run-812c19cf
-  target: application.applicationfunction.range-coverage
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
 - source: testing.testcasesketch.ranking-points-1602-counts-a-card-whose-model-call-failed-in-the-escalate-band-and-out-of-the-auc
   target: application.applicationfunction.ranking-points
   predicate: tests
@@ -102980,6 +103213,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-account-of-the-range-in-narrower-and-long-runs-2632-a-narrower-pass-keeps-the-runs-account-of-bddec86b
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-account-of-the-range-in-narrower-and-long-runs-2632-a-narrower-pass-keeps-the-runs-account-of-bddec86b
+  target: product.feature.changed-files-accounted-for
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.the-account-of-the-range-in-narrower-and-long-runs-2632-a-shortened-list-names-the-call-that-lists-52ae6b13
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-account-of-the-range-in-narrower-and-long-runs-2632-a-shortened-list-names-the-call-that-lists-52ae6b13
+  target: product.feature.changed-files-accounted-for
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
 - source: testing.testcasesketch.the-analyzer-verify-report-codebase-verify-dr-analyzer-verify-json-markdown-and-text-each-say-how-0f3ec2ea
   target: application.applicationfunction.format-verify-json
   predicate: tests
@@ -103406,31 +103663,49 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-a-compact-answer-keeps-both-totals-whole-d341cfcb
+- source: testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-a-compact-answer-keeps-every-total-whole-8388c7df
+  target: application.applicationfunction.account-for-range-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-a-compact-answer-keeps-every-total-whole-8388c7df
   target: application.applicationfunction.compact-range-read
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-a-compact-answer-keeps-both-totals-whole-d341cfcb
+- source: testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-a-compact-answer-keeps-every-total-whole-8388c7df
   target: application.applicationfunction.range-coverage
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-does-not-report-a-file-the-graph-was-never-702da36b
+- source: testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-accounts-for-every-changed-and-deleted-file-7cabf437
+  target: application.applicationfunction.account-for-range-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-accounts-for-every-changed-and-deleted-file-7cabf437
   target: application.applicationfunction.range-coverage
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-is-absent-when-every-changed-file-gave-cards
-  target: application.applicationfunction.range-coverage
+- source: testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-accounts-for-every-changed-and-deleted-file-7cabf437
+  target: application.applicationfunction.range-read-counts
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-lists-code-the-graph-has-no-nodes-in-flags-46196b11
+- source: testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-names-no-file-as-not-read-when-every-changed-80f978dd
+  target: application.applicationfunction.account-for-range-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-names-no-file-as-not-read-when-every-changed-80f978dd
   target: application.applicationfunction.range-coverage
   predicate: tests
   layer: testing

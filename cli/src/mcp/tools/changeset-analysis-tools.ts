@@ -552,7 +552,7 @@ export const changesetBriefTool: McpToolDefinition<typeof briefInputSchema> = {
     "next pass to get what changed. Use it to pressure-test a plan and, at the start of a build, as its spec. When the " +
     "reviewer has given verdicts in the viewer, review lists them (keep / drop / ask per change sequence, with notes). " +
     "A plan that stages no change has nothing to show: the answer says so (emptyPlan) and names the check, codebase_extract with since=<the PR's base>, " +
-    "where 0 cards means the change adds nothing to the model. " +
+    "where 0 cards means the change adds nothing to the model that extraction can read (the files scope.notRead names are yours to read in the diff). " +
     "milestone (one or several) narrows the sections to the changed elements scheduled for it and what the plan has that realizes, serves or composes them.",
   inputSchema: briefInputSchema,
   handler: changesetBriefHandler,

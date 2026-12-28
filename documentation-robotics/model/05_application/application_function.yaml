@@ -200,6 +200,23 @@ application.applicationfunction.access-of:
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
     version: 1
+application.applicationfunction.account-for-range-files:
+  id: 169db857-8d78-40a8-b9af-53a87d5080eb
+  path: application.applicationfunction.account-for-range-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: accountForRangeFiles
+  description: "Every file a since range changed or deleted, once, with what became of it (#2632): carded, read with no open card, or not read and why (changed after the index was taken (#2672), graph nodes of no card kind, no graph nodes, left out by a narrower pass, vendored, not code), or deleted. A file a narrower or incremental pass did not read keeps what the earlier run of the range learned of it, its open cards counted now. Files not read come first, those with model elements sourced to them ahead."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/range-coverage.ts
+        symbol: accountForRangeFiles
+  metadata:
+    created_at: 2026-12-28T14:59:12.401Z
+    updated_at: 2026-12-28T14:59:12.401Z
+    version: 1
 application.applicationfunction.accuracy-of:
   id: e3c17923-baec-4a30-aa48-94c29ccbdff9
   path: application.applicationfunction.accuracy-of
@@ -8175,7 +8192,7 @@ application.applicationfunction.compact-range-read:
   type: applicationfunction
   layer_id: application
   name: compactRangeRead
-  description: 'The changed files a since run read no cards from, for a compact answer (#2520): every count whole, the first few files of each list (in noGraphNodes the files with model elements sourced to them come first), the rest counted; detail: "full" lists the first forty of each.'
+  description: 'The files a since run read and the changed files it read nothing from, for a compact answer (#2520, #2632): every count whole, the first few files of each list (the files with model elements sourced to them come first), and for a shortened list the call that gives the rest (list: "rangeFiles").'
   source_reference:
     provenance: extracted
     locations:
@@ -8183,8 +8200,8 @@ application.applicationfunction.compact-range-read:
         symbol: compactRangeRead
   metadata:
     created_at: 2026-12-23T16:02:14.739Z
-    updated_at: 2026-12-23T16:02:14.739Z
-    version: 1
+    updated_at: 2026-12-28T15:40:32.514Z
+    version: 2
 application.applicationfunction.compact-run:
   id: 144ba5fb-6f81-417c-8904-4390b6ec2623
   path: application.applicationfunction.compact-run
@@ -11512,7 +11529,7 @@ application.applicationfunction.detection-fallback-notice:
   type: applicationfunction
   layer_id: application
   name: detectionFallbackNotice
-  description: Says at the top of a since run's answer that detect_changes failed and git's changed lines stood in (#1991), why, and what to do next.
+  description: Says at the top of a since run's answer that detect_changes failed and git's changed lines stood in (#1991), why, and what to do next. When the index has not seen uncommitted edits, it says the run has not read them (#2672).
   source_reference:
     provenance: extracted
     locations:
@@ -11520,8 +11537,8 @@ application.applicationfunction.detection-fallback-notice:
         symbol: detectionFallbackNotice
   metadata:
     created_at: 2026-12-13T17:23:49.692Z
-    updated_at: 2026-12-13T17:23:49.692Z
-    version: 1
+    updated_at: 2026-12-28T15:40:32.575Z
+    version: 2
 application.applicationfunction.determine-edge-type:
   id: 0d5a5096-1019-4a22-b6f7-55a36d337bb0
   path: application.applicationfunction.determine-edge-type
@@ -28604,7 +28621,7 @@ application.applicationfunction.range-coverage:
   type: applicationfunction
   layer_id: application
   name: rangeCoverage
-  description: "For a since run: the changed files it read no cards from, as evidence for the agent. Code the graph has no nodes in (flagged when .cbmignore excludes it, and when model elements are sourced to it) and files that are not code. Counts are whole; a compact answer lists the first few files of each (#2520). Nothing is staged, hidden or counted missing for them."
+  description: "For a since run: the account of its range as the answer gives it (#2632). The files read, and every changed file the run read nothing from, by reason, as evidence for the agent: files that changed after the index was taken (#2672), code the graph has no nodes in (flagged when .cbmignore excludes it, and when model elements are sourced to it), files whose nodes are of no kind a card is made from, files that are not code, vendored files, and files a narrower pass left out. Counts are whole and add up to the range's files. Nothing is staged, hidden or counted missing for them."
   source_reference:
     provenance: manual
     locations:
@@ -28612,8 +28629,25 @@ application.applicationfunction.range-coverage:
         symbol: rangeCoverage
   metadata:
     created_at: 2026-12-21T20:10:02.068Z
-    updated_at: 2026-12-23T16:04:29.348Z
-    version: 2
+    updated_at: 2026-12-28T15:40:32.514Z
+    version: 3
+application.applicationfunction.range-read-counts:
+  id: b9f9922b-b6d7-4a0a-83d0-8c7461fd80d3
+  path: application.applicationfunction.range-read-counts
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rangeReadCounts
+  description: "How many changed files of a since range the run read, and how many it read nothing from (#2632): what its message is worked out from."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/range-coverage.ts
+        symbol: rangeReadCounts
+  metadata:
+    created_at: 2026-12-28T15:18:04.680Z
+    updated_at: 2026-12-28T15:18:04.680Z
+    version: 1
 application.applicationfunction.range-size:
   id: 8e4bfb52-4091-43a1-baab-78690b6380f2
   path: application.applicationfunction.range-size
@@ -35220,6 +35254,23 @@ application.applicationfunction.short-qualified-name:
     created_at: 2026-11-20T15:06:35.166Z
     updated_at: 2026-11-20T15:06:35.166Z
     version: 1
+application.applicationfunction.short-range-read:
+  id: bc0d55fe-e8dc-40f7-816f-a172f5acda1f
+  path: application.applicationfunction.short-range-read
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: shortRangeRead
+  description: "The files a since run read and did not read, at most a given number per list: totals whole, a shortened list with the call for the rest. Shared by the compact answer, the full answer and the size fold (#2632)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: shortRangeRead
+  metadata:
+    created_at: 2026-12-28T15:19:24.517Z
+    updated_at: 2026-12-28T15:19:24.517Z
+    version: 1
 application.applicationfunction.shorten-batch:
   id: aa2b56a2-941a-4da1-ba37-68f2079881d7
   path: application.applicationfunction.shorten-batch
@@ -35756,7 +35807,7 @@ application.applicationfunction.some-files:
   type: applicationfunction
   layer_id: application
   name: someFiles
-  description: A list of files as its total, the first few, the note that says what they are and the call that lists the rest, shared by the compact range read and the size folds (#2612).
+  description: "A list of files as its total, the first few up to a limit, the note that says what they are and the call that lists the rest: how shortRangeRead gives each list (#2612, #2632)."
   source_reference:
     provenance: extracted
     locations:
@@ -35764,8 +35815,8 @@ application.applicationfunction.some-files:
         symbol: someFiles
   metadata:
     created_at: 2026-12-26T16:11:33.595Z
-    updated_at: 2026-12-26T16:11:33.595Z
-    version: 1
+    updated_at: 2026-12-28T15:40:32.616Z
+    version: 2
 application.applicationfunction.sort-relationships:
   id: d7b1b10f-3cea-469b-934d-8aade4e15339
   path: application.applicationfunction.sort-relationships

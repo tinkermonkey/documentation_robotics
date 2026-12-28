@@ -258,7 +258,7 @@ describe("compact answers stay within their size budget (#2235, #2370, #2406)", 
       expect(total).toBeGreaterThanOrEqual(150);
       expect(notRead.notCode.files).toHaveLength(10);
       expect(notRead.notCode.filesNotListed).toBe(total - 10);
-      expect(notRead.notCode.more).toContain('detail: "full"');
+      expect(notRead.notCode.more).toContain('list: "rangeFiles"');
       const full = ok(
         await handler({
           since: "main",

@@ -7,7 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`codebase_extract`'s `scope` counts and names every file of a `since` range (#2632):** `scope.changedFiles` and `scope.deletedFiles` count every file the range changed or deleted (DR's own folders left out), where they counted only the files in extraction's scope. `scope.files` counts them by what became of them, `scope.read` names the files whose symbols were read, and `scope.notRead` has a list per reason: `staleIndex`, `noCardKinds`, `noGraphNodes`, `outsidePass`, `vendored`, `notCode`. A shortened list names the call for the rest, `list: "rangeFiles"`.
+
 ### Fixed
+
+- **`codebase_extract` with `since` accounts for every changed file, and claims nothing about code it did not read (#2632):** a changed file in scope only because an element names it (YAML tasks, defaults and templates in an Ansible repository) was in no list when it gave no card, and a run that read no symbol still said the model already says what the code says. Each file of the range is now carded, read, or named with the reason it was not, and the message of a run that read no symbol says nothing was compared with the model.
+
+- **`codebase_extract` says when it has not read a file that changed after the index was taken (#2672):** new or edited uncommitted files the index had not seen gave no card, and the run answered that nothing in the range is observable, with the reason only in `warning`. Such a file is now in `scope.notRead.staleIndex`, and `message` and the first step in `next` give the `codebase_index` call. `detectChangesFallback.next` no longer says nothing needs doing in that case.
 
 - **A `rootPath` that does not exist is refused by name, never read as the project above it (#2312):** an MCP call naming a folder that was gone (a removed worktree, a mistyped path) walked up and read, wrote or staged in the parent project. Every tool now refuses a `rootPath` that is not an existing absolute folder, before anything is read or written; an empty `rootPath` counts as none. A named folder is also not looked up outside the git checkout it is in (a nested clone without a model answers "No DR model"), and `Model.load` no longer walks up from a folder that is not there. A shared-process session whose working directory was removed is refused the same way instead of being served the default checkout, and `dr visualize --stop <missing folder>` no longer picks the parent project's viewer.
 

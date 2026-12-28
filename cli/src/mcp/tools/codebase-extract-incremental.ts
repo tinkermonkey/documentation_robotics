@@ -35,8 +35,6 @@ export interface IncrementalBasis {
   decided: Record<string, string[]>;
   /** The routes with no file of their own that the range's files reached ({@link routeReach}); absent when they couldn't be read. */
   routes?: string[];
-  /** Range files the run read and the code graph had no nodes in (notRead.noGraphNodes): carried for the files a later run doesn't read again. */
-  noGraphFiles?: string[];
 }
 
 /** The files an incremental run reads again, and the run it carries the other cards from. */
