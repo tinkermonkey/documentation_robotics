@@ -162,9 +162,8 @@ export function verifyScopeBlocks(scope: VerifyScope, fullCall: string): { range
       note:
         "An entry is in_range when a file it is declared in or sourced to changed (or was deleted) in the range: the file is the grain, so a file changed anywhere marks all its entries. " +
         (atBase
-          ? "difference_at_base, on in_graph_only, in_model_only and relationships.in_graph_only, says whether the same difference was there at the merge base, read from the base's files and model: absent (not there then), present (already there) or unknown (it can't be told; difference_at_base_why says why" +
-            (atBase.notRead ? ", and not_read why for all the rest" : "") +
-            "). Neither says whose it is to fix. Lists without it were not compared. Absent entries come first. "
+          ? "difference_at_base, on the drift lists only: whether the same difference was there at the merge base (absent, present or unknown), read from the base's files and model; absent comes first. " +
+            (atBase.notRead ? "not_read says why it could not be read. " : "")
           : "In-range entries come first. ") +
         "This is evidence, never a decision." +
         (scope.compact
