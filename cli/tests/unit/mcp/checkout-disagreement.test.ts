@@ -365,7 +365,8 @@ describe("in a repository with more than one worktree (#2701)", () => {
     const refused = await call("changeset_create", { name: "plan" });
     expect(refused.isError).toBe(true);
     expect(refused.text).toContain("git could not list the worktrees of");
-    expect(refused.text).toContain("not a git repository");
+    // Git's own error, passed on. Its wording differs between versions; its "fatal:" doesn't.
+    expect(refused.text).toContain("fatal:");
     expect((await call("model_stats")).json.note).toContain("Git could not list its repository's worktrees.");
     expect((await call("changeset_create", { name: "plan", rootPath: broken })).isError).toBe(false);
   });
