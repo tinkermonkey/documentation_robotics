@@ -47,9 +47,12 @@ interface StoredDecision {
 /** The conditions of a rule that a file and symbol alone can answer; a rule with any other needs the card. */
 const ANSWERABLE = new Set(["files", "file", "symbol", "name"]);
 
-/** Whether a rule covers the symbol as far as its file and name say: conditions only the card can answer are taken as met. */
-function mayCover(rule: CompiledRule): CompiledRule["matches"] {
-  const where = Object.fromEntries(Object.entries(rule.rule.where ?? {}).filter(([k]) => ANSWERABLE.has(k)));
+/**
+ * Whether a rule covers the symbol as far as its file and name say: conditions only the card can answer are taken as met, and so is one on
+ * the card's `symbol` when a bare name was asked for, which may be a member's.
+ */
+function mayCover(rule: CompiledRule, bareName: boolean): CompiledRule["matches"] {
+  const where = Object.fromEntries(Object.entries(rule.rule.where ?? {}).filter(([k]) => ANSWERABLE.has(k) && !(bareName && k === "symbol")));
   return Object.keys(where).length ? compileRule({ ...rule.rule, where }).matches : () => true;
 }
 
@@ -80,11 +83,11 @@ export async function recordedRejections(
   }
 
   let rules: CompiledRule[] = [];
-  let typed: Array<{ name: string; covers: CompiledRule["matches"] }> = [];
+  let typed: CompiledRule[] = [];
   try {
     const groups = (await loadProjectRules(projectRoot)).filter((r) => !!r.rule.where);
     rules = groups.filter((r) => r.decision.kind === "none" && Object.keys(r.rule.where!).every((k) => ANSWERABLE.has(k)));
-    typed = groups.filter((r) => r.decision.kind !== "none").map((r) => ({ name: r.rule.name, covers: mayCover(r) }));
+    typed = groups.filter((r) => r.decision.kind !== "none");
   } catch (error) {
     failed(`The project's ${PROJECT_RULES_FILE}`, error);
   }
@@ -108,7 +111,7 @@ export async function recordedRejections(
       const subject = { file, label: "", name: symbol.split(".").pop() ?? symbol, symbol };
       const rule = rules.find((r) => r.matches(subject));
       if (!rule) return undefined;
-      const rivals = typed.filter((r) => r.covers(subject)).map((r) => r.name);
+      const rivals = typed.filter((r) => mayCover(r, !symbol.includes("."))(subject)).map((r) => r.rule.name);
       return { file, symbol, reason: rule.rule.reason, rule: rule.rule.name, ...(rivals.length ? { rivals } : {}), how: "rule" };
     },
   };
@@ -124,7 +127,7 @@ export const rejectionStopped = (r: RecordedRejection): string => `a recorded re
 export function rejectionText(r: RecordedRejection): string {
   const why = `${r.reason ? ` ("${r.reason}")` : ""}${r.asked ? `; the plan names "${r.asked}" alone, so check that it means that member` : ""}`;
   const rivals = r.rivals?.length
-    ? `; ${r.rivals.map((name) => `'${name}'`).join(", ")} may give it a type: the rule that covers fewer cards decides it, and rules that cover the same cards leave it open`
+    ? `; ${r.rivals.map((name) => `'${name}'`).join(", ")} may give it a type: the rule that covers fewer cards decides it, rules that cover the same cards leave it open, and a rule stages only what the range changed`
     : "";
   if (r.rule) return `the extraction rule '${r.rule}' (documentation-robotics/${PROJECT_RULES_FILE}) says ${r.file}#${r.symbol} is not an element${why}${rivals}`;
   return `${r.file}#${r.symbol} was ${r.how === "unstaged" ? "unstaged" : "rejected"} as not an element${r.changeset ? ` by changeset '${r.changeset}'` : ""}${why}`;
@@ -132,7 +135,7 @@ export function rejectionText(r: RecordedRejection): string {
 
 /** The call, or the edit, that brings the card back. */
 export function rejectionRemedy(r: RecordedRejection): string {
-  if (r.rivals?.length) return "run codebase_extract on that file with preview: true, which says what each rule decided";
+  if (r.rivals?.length) return "model it with model_add (sourceFile and sourceSymbol), or change those rules so that only one covers it";
   return r.rule
     ? `remove or narrow that rule, and the next codebase_extract run shows its card`
     : `codebase_extract with clearRejected: [${JSON.stringify(`${r.file}#${r.symbol}`)}] forgets the rejection, and the next codebase_extract run with since shows its card`;

@@ -325,7 +325,20 @@ describe("a planned add whose card a recorded rejection stopped (#2684)", () => 
       const reason = out.byId.get(B)!.reason;
       expect(reason).toStartWith(rivals ? "a recorded rejection may have stopped its card" : "a recorded rejection stopped its card");
       expect(reason.includes("'typed' may give it a type")).toBe(!!rivals);
+      expect(reason).toContain(rivals ? "model it with model_add" : "remove or narrow that rule");
     }
+  });
+
+  it("counts a rule on a member's full name when the plan names the member alone", async () => {
+    const root = await repo();
+    await writeFile(
+      join(root, "documentation-robotics/extraction-rules.yaml"),
+      "version: 1\nrules:\n  - {name: wide, where: {files: \"gen/**\"}, as: none, reason: x}\n  - {name: typed, where: {symbol: '^Order\\.total$'}, as: application.applicationfunction, reason: x}\n"
+    );
+    const { rejectionOf } = await recordedRejections(root, []);
+    expect(rejectionOf("gen/b.ts", "Order.total")?.rivals).toEqual(["typed"]);
+    expect(rejectionOf("gen/b.ts", "total")?.rivals).toEqual(["typed"]);
+    expect(rejectionOf("gen/b.ts", "Order.other")?.rivals).toBeUndefined();
   });
 
   it("does not excuse code that is gone", async () => {
