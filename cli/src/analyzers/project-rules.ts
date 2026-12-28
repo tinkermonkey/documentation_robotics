@@ -425,13 +425,18 @@ function ruleDecides(rule: ProjectRule): string {
  * already holds under another name (the same where or relationship, as, attributes and
  * attributes) is not written again: `duplicateOf` names the one that holds it.
  */
-export async function saveProjectRule(projectRoot: string, rule: ProjectRule): Promise<{ replaced: boolean; file: string; duplicateOf?: string }> {
+export async function saveProjectRule(
+  projectRoot: string,
+  rule: ProjectRule,
+  /** Rules the same call goes on to replace: what they say now is no reason not to write this one. */
+  replacedNext: ReadonlySet<string> = new Set()
+): Promise<{ replaced: boolean; file: string; duplicateOf?: string }> {
   compileRule(rule);
   if (rule.as === "suggestion") {
     throw new Error(`rule '${rule.name}': as: suggestion is not kept. A suggestion changes with the code and the rules behind it, so a kept rule names the type you decided (as: layer.type, or none)`);
   }
   const existing = (await loadProjectRules(projectRoot)).map((c) => c.rule);
-  const same = existing.find((r) => r.name !== rule.name && ruleDecides(r) === ruleDecides(rule));
+  const same = existing.find((r) => r.name !== rule.name && !replacedNext.has(r.name) && ruleDecides(r) === ruleDecides(rule));
   const at = existing.findIndex((r) => r.name === rule.name);
   if (same && at < 0) return { replaced: false, file: projectRulesPath(projectRoot), duplicateOf: same.name };
   // The rule it replaces goes, whether this one takes its place or another already says the same.

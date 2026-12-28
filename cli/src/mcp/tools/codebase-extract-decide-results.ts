@@ -402,7 +402,7 @@ export function whatWasRecorded(decided: CompiledDecide, results: readonly Decid
   const listed = <T>(items: T[]) => ({ items: items.slice(0, RECORDED_SHOWN), ...(items.length > RECORDED_SHOWN ? { notListed: items.length - RECORDED_SHOWN } : {}) });
   const kept = rows.filter(({ r }) => r.kept);
   const local = rows.filter(({ r }) => r.status === "applied" && ((r.notElements ?? 0) > 0 || (r.relationships ?? 0) > 0));
-  const keptNone = kept.filter(({ r }) => r.as === "none").length;
+  const keptNone = kept.filter(({ r, rule }) => r.as === "none" && !heldAs.has(rule.name)).length;
   const keepsNone = local.filter(({ r }) => r.as === "none").length + cards.length;
   return {
     ...(local.length || cards.length

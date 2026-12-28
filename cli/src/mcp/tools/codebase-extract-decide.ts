@@ -341,7 +341,7 @@ export function compileDecide(
       }
       const before = out.byCard.get(matches[0].cardId);
       if (before) {
-        problem("invalid", `item ${before.index} of this call decides ${matches[0].symbol} too, and it was taken`, ["Send one item for a card"]);
+        problem("invalid", `item ${before.index} of this call names ${matches[0].symbol} too, and comes first`, ["Send one item for a card"]);
         return;
       }
       try {

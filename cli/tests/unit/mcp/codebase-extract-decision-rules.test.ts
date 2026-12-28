@@ -15,6 +15,7 @@ import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
 import { changesetActivateHandler, changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { codebaseExtractTool, createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
+import { loadProjectRules } from "../../../src/analyzers/project-rules.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
 import type { SpawnFn } from "../../../src/analyzers/index-job.js";
 import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
@@ -593,7 +594,7 @@ describe("codebase_extract: the rules hold at the edges (#2660)", () => {
       { where: { files: REPORT }, as: "none", reason: "x", name: "not-in-design" },
     ]);
     expect(run.decide.results.map((r: any) => r.status)).toEqual(["applied", "invalid", "invalid", "applied", "applied"]);
-    expect(run.decide.results[1].reason).toContain("item 0 of this call decides tally too");
+    expect(run.decide.results[1].reason).toContain("item 0 of this call names tally too");
   }, SLOW);
 
   it("says a kept rule stood aside when the item that would replace it is held or refused", async () => {
@@ -643,5 +644,30 @@ describe("codebase_extract: the rules hold at the edges (#2660)", () => {
     clearModelCache();
     expect((await decideAll([item], call, h)).decide.results[0]).toMatchObject({ status: "applied", id: `${FUNCTION}.planned-tally` });
     expect(await adds(first.changeset.id)).toContain(`${FUNCTION}.planned-tally`);
+  }, SLOW);
+
+  it("keeps every rule when one call swaps two kept rules", async () => {
+    await writeFile(RULES(), `version: 1\nrules:\n  - {name: a, where: {files: ${PLAN}}, as: none, reason: x}\n  - {name: b, where: {files: ${REPORT}}, as: none, reason: x}\n`);
+    const run = await decideAll([
+      { where: { files: REPORT }, as: "none", reason: "x", keep: true, name: "a" },
+      { where: { files: PLAN }, as: "none", reason: "x", keep: true, name: "b" },
+    ]);
+    expect(run.decide.keptRules.items.map((r: any) => [r.rule, r.covers.files])).toEqual([["a", REPORT], ["b", PLAN]]);
+    expect((await loadProjectRules(rootPath)).map((r) => [r.rule.name, r.rule.where?.files])).toEqual([["a", REPORT], ["b", PLAN]]);
+  }, SLOW);
+
+  it("stages a route as the element its item names, not as the one that names its handler", async () => {
+    const op = (name: string, path: string, more = {}) => ({ layer: "api", type: "operation", name, attributes: { http_method: "GET", http_path: path, operationId: name, summary: "x", tags: "x" }, ...more });
+    ok(await modelAddHandler({ rootPath, elements: [op("listOwners", "/owners", { sourceFile: "src/app/routes.ts", sourceSymbol: "listOwners", sourceProvenance: "extracted" })] } as any));
+    clearModelCache();
+    await planWith(op("ownersRoute", "/v2/owners"));
+    const p = project();
+    const handler = fn("src/app/routes.ts", "listOwners", 1);
+    p.nodes.push(handler, { label: "Route", name: "__route__GET__/owners", qualified_name: "__route__GET__/owners", file_path: "src/app/routes.ts", method: "GET" } as any);
+    p.edges.push({ type: "HANDLES", from: handler.qualified_name, to: "__route__GET__/owners" } as any);
+    const h = harness(p);
+    h.changes.value = inRange("src/app/routes.ts");
+    const run = await decideAll([{ card: "GET /owners", element: "api.operation.owners-route", reason: "x" }], { since: "main", changeset: "as-built", intent: "x", plan: "the-plan" }, h);
+    expect(run.decide.results[0]).toMatchObject({ status: "applied", id: "api.operation.owners-route", staged: 1 });
   }, SLOW);
 });

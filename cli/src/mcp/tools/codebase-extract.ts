@@ -6119,12 +6119,15 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               wrote = true;
             }
           };
+          const statusOf = (index: number) => decideResults.find((x) => x.index === index)?.status ?? "";
+          const toKeep = new Set(decided.rules.filter((d) => d.keep && !UNAPPLIED.has(statusOf(d.index))).map((d) => d.compiled.rule.name));
           for (const d of decided.rules) {
             const r = d.compiled.rule;
-            const status = decideResults.find((x) => x.index === d.index)?.status;
-            if (UNAPPLIED.has(status ?? "") || (!d.keep && status === "no-match")) continue;
+            const status = statusOf(d.index);
+            toKeep.delete(r.name);
+            if (UNAPPLIED.has(status) || (!d.keep && status === "no-match")) continue;
             if (d.keep) {
-              const saved = await saveProjectRule(projectRoot, { ...r, decided: { at: now, changeset: decidedIn } });
+              const saved = await saveProjectRule(projectRoot, { ...r, decided: { at: now, changeset: decidedIn } }, toKeep);
               if (saved.duplicateOf) {
                 heldAlready.set(r.name, saved.duplicateOf);
                 const result = decideResults.find((x) => x.index === d.index);
