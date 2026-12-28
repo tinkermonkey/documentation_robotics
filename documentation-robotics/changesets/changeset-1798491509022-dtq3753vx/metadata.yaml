@@ -1,0 +1,14 @@
+id: changeset-1798491509022-dtq3753vx
+name: extract-cf595f6..1df49e7
+description: "As-built record of #2641 (the release publishes the tested package), verifying plan 2641-release-publishes-the-tested-package."
+created: 2026-12-28T20:58:29.079Z
+modified: 2026-12-28T21:09:42.100Z
+status: recorded
+baseSnapshot: v2:sha256:e3184fca8bc5a146077d905b5d64606f578d6d7d29273997545e0fd0e5e057e9
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798491310303-4e4gew50a
+scope:
+  since: origin/main
+  codeCommit: 2b2c5f847e51a382b91c858e310272e6f0ba20c3
