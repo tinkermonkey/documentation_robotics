@@ -115,6 +115,21 @@ motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-d
     created_at: 2026-12-15T12:40:33.952Z
     updated_at: 2026-12-15T12:40:33.952Z
     version: 1
+motivation.requirement.a-landing-says-what-it-was-checked-against:
+  id: 78af9126-d419-48ff-b19e-484fe0faf980
+  path: motivation.requirement.a-landing-says-what-it-was-checked-against
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A landing says what it was checked against
+  description: "A plan never lands silently unchecked: the landing names the as-built record it was verified with, and warns when there is no verify on record, the last one failed, found nothing or can't be read, changes were staged since it, or the latest as-built record is behind the branch. It never refuses for it. An as-built record that names no plan is tied to the plan that lands, or named with the call that ties it."
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-12-28T14:58:58.771Z
+    updated_at: 2026-12-28T14:58:58.771Z
+    version: 1
 motivation.requirement.a-limit-never-hides-part-of-an-answer:
   id: fc5f8bf1-1a9d-45a8-b144-6b04526f0fda
   path: motivation.requirement.a-limit-never-hides-part-of-an-answer

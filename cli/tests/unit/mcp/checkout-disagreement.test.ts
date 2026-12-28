@@ -256,8 +256,9 @@ describe("what each tool says it writes (#2341)", () => {
 
   it("agrees with the tools DrBot may only read with, and tells the calls of a tool that does both apart", () => {
     const writes = (name: string, args: Record<string, unknown> = {}) => registeredTools().find((tool) => tool.name === name)!.writes(args as any);
-    // model_export is on DrBot's list and writes its file under .dr/ unless it is read a page at a time.
-    for (const name of DR_MCP_READ_TOOLS) expect({ name, writes: writes(name) }).toEqual({ name, writes: name === "model_export" });
+    // On DrBot's list, model_export writes its file under .dr/ unless it is read a page at a time, and
+    // changeset_verify notes the verify in the plan's folder (a read-only chat notes nothing).
+    for (const name of DR_MCP_READ_TOOLS) expect({ name, writes: writes(name) }).toEqual({ name, writes: ["model_export", "changeset_verify"].includes(name) });
     for (const name of BASE_MODEL_WRITE_TOOLS) expect({ name, writes: writes(name) }).toEqual({ name, writes: true });
 
     expect(writes("model_export", { format: "markdown", offset: 0 })).toBe(false);
@@ -266,6 +267,7 @@ describe("what each tool says it writes (#2341)", () => {
     expect([writes("model_delete", { id: "x" }), writes("model_delete", { id: "x", dryRun: true })]).toEqual([true, false]);
     expect([writes("changeset_adopt_unplanned"), writes("changeset_adopt_unplanned", { confirm: true })]).toEqual([false, true]);
     expect(writes("codebase_extract", { status: true, wait: 30 })).toBe(false);
+    expect([{ code: true }, "as-built", { base: true, extracted: true }, { base: true }].map((against) => writes("changeset_verify", { against }))).toEqual([true, true, true, false]);
     expect([writes("project_upgrade"), writes("project_upgrade", { apply: true })]).toEqual([false, true]);
     expect([writes("changeset_merge", { from: "x" }), writes("changeset_merge", { from: "x", stage: true })]).toEqual([false, true]);
     expect([writes("changeset_update", { name: "x" }), writes("changeset_update", { rebaseline: true }), writes("changeset_update", { rebaseline: "preview" })]).toEqual([true, true, false]);

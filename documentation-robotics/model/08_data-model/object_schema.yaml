@@ -19117,6 +19117,25 @@ data-model.objectschema.repair-attribute-collision-options:
     created_at: 2026-11-20T15:07:03.798Z
     updated_at: 2026-11-20T15:07:03.798Z
     version: 1
+data-model.objectschema.replaced-locations:
+  id: df739fbd-ee1e-4158-b698-ac0a35cf63cb
+  path: data-model.objectschema.replaced-locations
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ReplacedLocations
+  description: The locations adoption removed from a planned element because their file is gone, and the ones it carries now.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/source-reference-adoption.ts
+        symbol: ReplacedLocations
+  metadata:
+    created_at: 2026-12-28T15:03:03.725Z
+    updated_at: 2026-12-28T15:03:03.725Z
+    version: 1
 data-model.objectschema.report-data:
   id: cd8081e9-ee68-4df7-b6e8-8a59a3f5c598
   path: data-model.objectschema.report-data
@@ -21074,6 +21093,25 @@ data-model.objectschema.source-reference:
     created_at: 2026-11-20T15:06:23.133Z
     updated_at: 2026-11-20T15:06:23.133Z
     version: 1
+data-model.objectschema.source-reference-adoption-planned-reference:
+  id: 0486cdaf-e10f-46ab-b0ad-d0e1e29ccebe
+  path: data-model.objectschema.source-reference-adoption-planned-reference
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: source-reference-adoption PlannedReference
+  description: The source reference an element of the plan has once the plan lands, and the change that carries it.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/source-reference-adoption.ts
+        symbol: PlannedReference
+  metadata:
+    created_at: 2026-12-28T16:23:02.942Z
+    updated_at: 2026-12-28T16:23:02.942Z
+    version: 1
 data-model.objectschema.source-reference-gap:
   id: 0417c675-ceb7-47fa-b313-fc07ab9b7687
   path: data-model.objectschema.source-reference-gap
@@ -21818,6 +21856,25 @@ data-model.objectschema.stale-index-report:
   metadata:
     created_at: 2026-12-25T02:16:51.605Z
     updated_at: 2026-12-25T02:16:51.605Z
+    version: 1
+data-model.objectschema.stale-location:
+  id: 4824b016-3986-4902-b408-97bea53421c4
+  path: data-model.objectschema.stale-location
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: StaleLocation
+  description: A planned element's source location the current code does not hold, with why and a ready call that removes it.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/source-reference-adoption.ts
+        symbol: StaleLocation
+  metadata:
+    created_at: 2026-12-28T15:03:03.725Z
+    updated_at: 2026-12-28T15:03:03.725Z
     version: 1
 data-model.objectschema.start-central-server:
   id: ea92f709-ca7a-4f15-8d00-0efc1a240440
@@ -24786,7 +24843,7 @@ data-model.objectschema.verified-adoption-report:
   type: objectschema
   layer_id: data-model
   name: VerifiedAdoptionReport
-  description: "What adopting the references a verify report lists did. alreadyPresent names what needed no write: locations from references the element already named, and confirmed ids whose matched element has nothing to copy (with the reason). unknownIds holds only ids verify did not compare."
+  description: "What adopting the references a verify report lists did. alreadyPresent names what needed no write: locations from references the element already named, and confirmed ids whose matched element has nothing to copy (with the reason). unknownIds holds only ids verify did not compare. replaced lists the locations removed because their file is gone, and stale those the current code does not hold (#2440)."
   attributes:
     type: object
   source_reference:
@@ -24796,8 +24853,8 @@ data-model.objectschema.verified-adoption-report:
         symbol: VerifiedAdoptionReport
   metadata:
     created_at: 2026-11-20T15:04:41.103Z
-    updated_at: 2026-12-23T14:55:34.414Z
-    version: 2
+    updated_at: 2026-12-28T17:15:35.276Z
+    version: 3
 data-model.objectschema.verify-buckets:
   id: 98d1bd2b-cb9b-4da6-8d1f-79470f4c6377
   path: data-model.objectschema.verify-buckets
@@ -24945,6 +25002,25 @@ data-model.objectschema.verify-interpret:
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
     updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+data-model.objectschema.verify-note:
+  id: 2827a9da-c82f-42b6-9946-e719c35f7f87
+  path: data-model.objectschema.verify-note
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: VerifyNote
+  description: "The note a plan keeps of its last verify (last-verify.yaml in the plan's changeset folder, committed with it): what it was compared with, when and at which commit, a short hash of each element and link it judged, then the built, missing and unverifiable counts, or that it failed. A part of a plan carries the plan's note, named as the plan's."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/verify-note.ts
+        symbol: VerifyNote
+  metadata:
+    created_at: 2026-12-28T14:59:09.636Z
+    updated_at: 2026-12-28T14:59:09.636Z
     version: 1
 data-model.objectschema.verify-rejections:
   id: 747899c9-26c2-4735-b583-0fd9d0d35a46

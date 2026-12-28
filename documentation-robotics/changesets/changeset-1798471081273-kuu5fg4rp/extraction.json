@@ -1,0 +1,328 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798471081273-kuu5fg4rp",
+  "changesetName": "landing-says-what-it-was-checked-against-as-built",
+  "gitHead": "619086ceb5be1d0ac9ab393f9fb4469b19ec115f",
+  "since": "origin/main",
+  "base": "fa9c84f3b989cc68e7fa623154ad9aa296c7640f",
+  "layers": null,
+  "writtenAt": "2026-12-28T16:58:34.265Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.branch-changes",
+      "file": "cli/src/core/branch-changes.ts",
+      "symbol": "branchChanges",
+      "name": "Branch Changes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staging-area-manager-untied-records",
+      "file": "cli/src/core/staging-area.ts",
+      "symbol": "StagingAreaManager.untiedRecords",
+      "name": "StagingAreaManager untiedRecords",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.landing-verify-warnings",
+      "file": "cli/src/core/verify-note.ts",
+      "symbol": "landingVerifyWarnings",
+      "name": "landingVerifyWarnings",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.note-verify",
+      "file": "cli/src/core/verify-note.ts",
+      "symbol": "noteVerify",
+      "name": "Note Verify",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.verify-note",
+      "file": "cli/src/core/verify-note.ts",
+      "symbol": "VerifyNote",
+      "name": "VerifyNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-verify-and-commit-what-a-landing-was-checked-against-2432-a-verify-of-a-build-is-on-ec7cb2c1",
+      "file": "cli/tests/integration/changeset-verify-cli.test.ts",
+      "symbol": "dr changeset verify and commit: what a landing was checked against (#2432) > a verify of a build is on record, so commit says nothing",
+      "name": "dr changeset verify and commit: what a landing was checked against (#2432) > a verify of a build is on record, so commit says nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-verify-and-commit-what-a-landing-was-checked-against-2432-commit-says-a-plan-has-no-77b2fb05",
+      "file": "cli/tests/integration/changeset-verify-cli.test.ts",
+      "symbol": "dr changeset verify and commit: what a landing was checked against (#2432) > commit says a plan has no verify on record, and lands it",
+      "name": "dr changeset verify and commit: what a landing was checked against (#2432) > commit says a plan has no verify on record, and lands it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-kept-by-a-verify-made-after-the-plan-landed",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "an as-built record that names no plan (#2625) > is kept by a verify made after the plan landed",
+      "name": "an as-built record that names no plan (#2625) > is kept by a verify made after the plan landed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-left-alone-when-it-was-on-the-base-branch-before-this-fb8d2f93",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "an as-built record that names no plan (#2625) > is left alone when it was on the base branch before this one",
+      "name": "an as-built record that names no plan (#2625) > is left alone when it was on the base branch before this one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-named-with-the-call-that-ties-it-when-the-branch-has-c666e018",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "an as-built record that names no plan (#2625) > is named, with the call that ties it, when the branch has another plan; that verify ties it",
+      "name": "an as-built record that names no plan (#2625) > is named, with the call that ties it, when the branch has another plan; that verify ties it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-tied-to-the-plan-and-kept-with-it-when-the-branch-78003374",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "an as-built record that names no plan (#2625) > is tied to the plan and kept with it when the branch lands only that plan",
+      "name": "an as-built record that names no plan (#2625) > is tied to the plan and kept with it when the branch lands only that plan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-carries-the-plans-verify-to-a-part-of-it",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "landing a plan says what it was checked against (#2432) > carries the plan's verify to a part of it",
+      "name": "landing a plan says what it was checked against (#2432) > carries the plan's verify to a part of it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-names-the-as-built-record-a-verify-compared-it-da3da2a5",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "landing a plan says what it was checked against (#2432) > names the as-built record a verify compared it with",
+      "name": "landing a plan says what it was checked against (#2432) > names the as-built record a verify compared it with",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-nothing-when-the-branch-changes-no-code",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "landing a plan says what it was checked against (#2432) > says nothing when the branch changes no code",
+      "name": "landing a plan says what it was checked against (#2432) > says nothing when the branch changes no code",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-when-the-last-verify-failed",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "landing a plan says what it was checked against (#2432) > warns when the last verify failed",
+      "name": "landing a plan says what it was checked against (#2432) > warns when the last verify failed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-when-the-last-verify-found-none-of-what-f0123c3e",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "landing a plan says what it was checked against (#2432) > warns when the last verify found none of what the plan stages",
+      "name": "landing a plan says what it was checked against (#2432) > warns when the last verify found none of what the plan stages",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-and-still-lands-when-the-plan-has-no-5f733f42",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "landing a plan says what it was checked against (#2432) > warns, and still lands, when the plan has no verify on record",
+      "name": "landing a plan says what it was checked against (#2432) > warns, and still lands, when the plan has no verify on record",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.only-the-latest-as-built-record-is-judged-2572-does-not-warn-about-an-earlier-run-once-a-later-one-ba812bdf",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "only the latest as-built record is judged (#2572) > does not warn about an earlier run once a later one is at head",
+      "name": "only the latest as-built record is judged (#2572) > does not warn about an earlier run once a later one is at head",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-left-alone-by-a-verify-of-a-landed-plan-it-has-74694cbb",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "an as-built record that names no plan (#2625) > is left alone by a verify of a landed plan it has nothing to do with",
+      "name": "an as-built record that names no plan (#2625) > is left alone by a verify of a landed plan it has nothing to do with",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-not-tied-by-inference-to-a-plan-the-base-branch-2caf63f0",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "an as-built record that names no plan (#2625) > is not tied by inference to a plan the base branch already had",
+      "name": "an as-built record that names no plan (#2625) > is not tied by inference to a plan the base branch already had",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-not-tied-past-another-plan-whose-name-reads-like-a-4e3821a5",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "an as-built record that names no plan (#2625) > is not tied past another plan whose name reads like a landed part",
+      "name": "an as-built record that names no plan (#2625) > is not tied past another plan whose name reads like a landed part",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-counts-committed-code-on-the-base-branch-b8944568",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "landing a plan says what it was checked against (#2432) > counts committed code on the base branch itself as a change",
+      "name": "landing a plan says what it was checked against (#2432) > counts committed code on the base branch itself as a change",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-counts-nothing-built-as-nothing-found-whatever-54b2bf96",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "landing a plan says what it was checked against (#2432) > counts nothing built as nothing found, whatever the verify could not see",
+      "name": "landing a plan says what it was checked against (#2432) > counts nothing built as nothing found, whatever the verify could not see",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-does-not-count-a-model-below-the-code-root-as-51460775",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "landing a plan says what it was checked against (#2432) > does not count a model below the code root as code",
+      "name": "landing a plan says what it was checked against (#2432) > does not count a model below the code root as code",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-names-the-plan-not-the-part-in-the-calls-for-a-52ad3cbf",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "landing a plan says what it was checked against (#2432) > names the plan, not the part, in the calls for a part of an unverified plan",
+      "name": "landing a plan says what it was checked against (#2432) > names the plan, not the part, in the calls for a part of an unverified plan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-notes-a-verify-against-a-record-that-names-38a58d32",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "landing a plan says what it was checked against (#2432) > notes a verify against a record that names another plan",
+      "name": "landing a plan says what it was checked against (#2432) > notes a verify against a record that names another plan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-a-note-it-cant-read-is-unreadable-not-7b96d16f",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "landing a plan says what it was checked against (#2432) > says a note it can't read is unreadable, not missing",
+      "name": "landing a plan says what it was checked against (#2432) > says a note it can't read is unreadable, not missing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-when-changes-were-staged-after-the-last-f8b5e8b9",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "landing a plan says what it was checked against (#2432) > says when changes were staged after the last verify",
+      "name": "landing a plan says what it was checked against (#2432) > says when changes were staged after the last verify",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-writes-nothing-in-a-read-only-chat-and-says-so",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "landing a plan says what it was checked against (#2432) > writes nothing in a read-only chat, and says so",
+      "name": "landing a plan says what it was checked against (#2432) > writes nothing in a read-only chat, and says so",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-a-verifys-counts-hold-counts-a-planned-delete-the-code-still-has-as-missing-not-built",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "what a verify's counts hold > counts a planned delete the code still has as missing, not built",
+      "name": "what a verify's counts hold > counts a planned delete the code still has as missing, not built",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-a-verifys-counts-hold-counts-each-planned-item-once-and-a-deletion-not-done-as-missing",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "what a verify's counts hold > counts each planned item once, and a deletion not done as missing",
+      "name": "what a verify's counts hold > counts each planned item once, and a deletion not done as missing",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "api.operation.get-model-through-a-mapping::serves::application.applicationcomponent.visualization-server",
+    "application.applicationcomponent.staging-area-manager::assigned-to::application.applicationfunction.staging-area-manager-untied-records",
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.changeset-adopt-unplanned-handler",
+    "application.applicationfunction.find-project-root::realizes::application.applicationservice.changeset-commit-command",
+    "application.applicationfunction.landing-verify-warnings::depends-on::application.applicationfunction.staging-area-manager-purpose-of",
+    "application.applicationfunction.landing-verify-warnings::depends-on::application.applicationfunction.staging-area-manager-untied-records",
+    "application.applicationfunction.note-verify::depends-on::application.applicationfunction.chat-mode",
+    "application.applicationfunction.note-verify::depends-on::application.applicationfunction.get-error-message",
+    "application.applicationfunction.note-verify::depends-on::application.applicationfunction.staging-area-manager-declare-purpose",
+    "application.applicationfunction.note-verify::depends-on::application.applicationfunction.staging-area-manager-purpose-of",
+    "application.applicationfunction.note-verify::depends-on::application.applicationfunction.staging-area-manager-record-verifications-of",
+    "application.applicationfunction.note-verify::realizes::application.applicationservice.changeset-verify-command",
+    "application.applicationfunction.run-verify::depends-on::application.applicationfunction.note-verify",
+    "application.applicationfunction.staging-area-manager-untied-records::depends-on::application.applicationfunction.purpose-of",
+    "application.applicationfunction.staging-area-manager-untied-records::depends-on::application.applicationfunction.staged-changeset-storage-load",
+    "application.applicationfunction.verification-record-behind-warnings::depends-on::application.applicationfunction.read-extraction-summary",
+    "application.applicationfunction.verification-record-behind-warnings::depends-on::application.applicationfunction.staging-area-manager-load",
+    "application.applicationfunction.verification-record-behind-warnings::depends-on::application.applicationfunction.staging-area-manager-verifications-of",
+    "testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-kept-by-a-verify-made-after-the-plan-landed::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-left-alone-by-a-verify-of-a-landed-plan-it-has-74694cbb::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-named-with-the-call-that-ties-it-when-the-branch-has-c666e018::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-carries-the-plans-verify-to-a-part-of-it::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-counts-nothing-built-as-nothing-found-whatever-54b2bf96::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-does-not-count-a-model-below-the-code-root-as-51460775::tests::application.applicationfunction.branch-changes",
+    "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-names-the-as-built-record-a-verify-compared-it-da3da2a5::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-notes-a-verify-against-a-record-that-names-38a58d32::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-when-changes-were-staged-after-the-last-f8b5e8b9::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-when-the-last-verify-failed::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-when-the-last-verify-found-none-of-what-f0123c3e::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-writes-nothing-in-a-read-only-chat-and-says-so::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.what-a-verifys-counts-hold-counts-each-planned-item-once-and-a-deletion-not-done-as-missing::tests::application.applicationfunction.changeset-graph-relationships",
+    "testing.testcasesketch.what-a-verifys-counts-hold-counts-each-planned-item-once-and-a-deletion-not-done-as-missing::tests::data-model.objectschema.changeset-verify-verify-report"
+  ],
+  "suggestedDeletes": []
+}

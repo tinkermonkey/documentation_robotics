@@ -923,6 +923,28 @@ describe("changeset_verify and the source references extraction found (#1096)", 
     });
   }, 120_000);
 
+  it("sets the references the agent confirmed beside the copy of extraction's reference, in one call (#2335)", async () => {
+    const { asBuiltId } = await planAndExtract();
+    await writeFile(join(rootPath, "src", "util", "Extra.java"), "public class Extra {\n}\n");
+
+    const adopted = ok(
+      await changesetAdoptSourceReferencesHandler({
+        changeset: "add-helpers",
+        against: { changeset: asBuiltId },
+        references: [{ id: HELPERS, sourceFile: "src/util/Extra.java", sourceSymbol: "Extra" }],
+        rootPath,
+      })
+    );
+
+    expect(adopted.skipped).toBeUndefined();
+    const { manager: m } = await manager();
+    const plan = (await m.load("add-helpers"))!;
+    expect(stagedSourceReference(plan.changes.find((c) => c.type === "add")!.after as any)?.locations).toEqual([
+      { file: HELPERS_FILE, symbol: "Helpers" },
+      { file: "src/util/Extra.java", symbol: "Extra" },
+    ]);
+  }, 120_000);
+
   it("copies a probable match only once it is confirmed by id", async () => {
     // The plan names the component "help-ers": a different id from the as-built "helpers", so the
     // match is by name, probable, and may be another element.

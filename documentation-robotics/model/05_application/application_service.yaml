@@ -225,7 +225,7 @@ application.applicationservice.changeset-adopt-source-references-handler:
   type: applicationservice
   layer_id: application
   name: changesetAdoptSourceReferencesHandler
-  description: changeset_adopt_source_references. With only the plan and no references it says which of the plan's elements carry a source reference already (or lack one) instead of asking for against; plan is read as changeset.
+  description: changeset_adopt_source_references. With only the plan and no references it says which of the plan's elements carry a source reference already (or lack one), and which locations the current code does not hold, instead of asking for against; plan is read as changeset.
   attributes:
     serviceType: synchronous
   source_reference:
@@ -235,8 +235,8 @@ application.applicationservice.changeset-adopt-source-references-handler:
         symbol: changesetAdoptSourceReferencesHandler
   metadata:
     created_at: 2026-11-20T15:05:23.845Z
-    updated_at: 2026-11-20T15:05:23.845Z
-    version: 1
+    updated_at: 2026-12-28T17:15:35.276Z
+    version: 2
 application.applicationservice.changeset-adopt-unplanned-handler:
   id: a2e60327-4a05-4ce8-aa56-812b77a78e76
   path: application.applicationservice.changeset-adopt-unplanned-handler
@@ -263,7 +263,7 @@ application.applicationservice.changeset-apply-command:
   type: applicationservice
   layer_id: application
   name: changesetApplyCommand
-  description: Apply a changeset to the model
+  description: Apply a changeset to the model, warning first when the plan has no verify on record that checked the build
   attributes:
     serviceType: synchronous
   source_reference:
@@ -273,8 +273,8 @@ application.applicationservice.changeset-apply-command:
         symbol: changesetApplyCommand
   metadata:
     created_at: 2026-11-20T15:05:23.844Z
-    updated_at: 2026-11-20T15:05:23.844Z
-    version: 1
+    updated_at: 2026-12-28T16:59:34.974Z
+    version: 2
 application.applicationservice.changeset-brief-command:
   id: 656c17e7-247b-410c-aec4-4eb48c46eaef
   path: application.applicationservice.changeset-brief-command
@@ -327,7 +327,7 @@ application.applicationservice.changeset-commit-command:
   type: applicationservice
   layer_id: application
   name: changesetCommitCommand
-  description: Apply staged changes to the base model
+  description: Apply staged changes to the base model, warning first when the plan has no verify on record that checked the build
   attributes:
     serviceType: synchronous
   source_reference:
@@ -337,8 +337,8 @@ application.applicationservice.changeset-commit-command:
         symbol: changesetCommitCommand
   metadata:
     created_at: 2026-11-20T15:05:23.844Z
-    updated_at: 2026-11-20T15:05:23.844Z
-    version: 1
+    updated_at: 2026-12-28T16:59:34.974Z
+    version: 2
 application.applicationservice.changeset-commit-handler:
   id: 1bb79314-ed04-4de4-b9c7-f834fbe36ebc
   path: application.applicationservice.changeset-commit-handler
@@ -860,6 +860,7 @@ application.applicationservice.changeset-verify-command:
   type: applicationservice
   layer_id: application
   name: changesetVerifyCommand
+  description: "dr changeset verify: compares a plan with what was built and notes the verify on the plan."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -869,8 +870,8 @@ application.applicationservice.changeset-verify-command:
         symbol: changesetVerifyCommand
   metadata:
     created_at: 2026-11-20T15:04:48.805Z
-    updated_at: 2026-11-20T15:04:48.805Z
-    version: 1
+    updated_at: 2026-12-28T16:59:34.975Z
+    version: 2
 application.applicationservice.changeset-verify-handler:
   id: 098e668c-f250-4ccb-b8f0-0212e33f7efe
   path: application.applicationservice.changeset-verify-handler
@@ -878,7 +879,7 @@ application.applicationservice.changeset-verify-handler:
   type: applicationservice
   layer_id: application
   name: changesetVerifyHandler
-  description: "changeset_verify: compares a plan with what was built. With no against it uses the plan's only staged as-built record (codebase_extract's verification record) and says so in its notes; with several it refuses naming them, and with none it names the forms against takes."
+  description: "changeset_verify: compares a plan with what was built. With no against it uses the plan's only staged as-built record (codebase_extract's verification record) and says so in its notes; with several it refuses naming them, and with none it names the forms against takes. It notes the verify on the plan for its landing, and ties an as-built record that names no plan."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -888,8 +889,8 @@ application.applicationservice.changeset-verify-handler:
         symbol: changesetVerifyHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-12-22T22:03:53.020Z
-    version: 2
+    updated_at: 2026-12-28T16:59:34.975Z
+    version: 3
 application.applicationservice.chat-command:
   id: d58924f4-eb07-4679-9687-7b127f751b42
   path: application.applicationservice.chat-command

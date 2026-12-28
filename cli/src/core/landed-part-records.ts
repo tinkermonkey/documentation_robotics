@@ -52,6 +52,14 @@ export function hasRecordFile(part: LandedPart): boolean {
 }
 
 /**
+ * The plan's name when `name` reads as a landed part of it (landedPartName, and the older `-landed-N`),
+ * else null. A plan may be given such a name, so a caller also checks that the named plan is there.
+ */
+export function partParentName(name: string): string | null {
+  return /^(.+)-landed-(?:[0-9a-f]{8,16}(?:-\d+)?|\d+)$/.exec(name)?.[1] ?? null;
+}
+
+/**
  * The name of the changeset that lands a part of `planName`: `<plan>-landed-<hash>`, the hash of the
  * plan's id, the part's changes and a nonce. Different parts never pick the same name, and neither
  * do two branches that land exactly the same part: the nonce is the part's own, so after a merge the
