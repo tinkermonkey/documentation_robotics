@@ -3197,11 +3197,20 @@ export async function applyCallPaths(report: VerifyReport, plan: Plan, built: Bu
  *   an inferred result) leaves `missing` for `unverifiable`, with the line and the files;
  * - a planned `tests` link the build lacks, listed to check, says what the test's text shows, with the
  *   files: what the case refers to, or the factory whose result it calls. A link a sketch rename
- *   carried over is a probable match when the built side still holds it under the old id and the
- *   renamed case still refers to the target.
+ *   carried over is a probable match when the built side or the base model holds it under the old id
+ *   and the renamed case still refers to the target.
  * A link the code shows nothing of is left as it was. The summary and counts are worked out again.
  */
-export async function applyLinkEvidence(report: VerifyReport, plan: Plan, built: BuiltSide, root: string, find?: CallPathFinder): Promise<void> {
+export async function applyLinkEvidence(
+  report: VerifyReport,
+  plan: Plan,
+  built: BuiltSide,
+  root: string,
+  options: { callPaths?: CallPathFinder; baseRelationships?: () => Promise<BuiltRelationship[]> } = {}
+): Promise<void> {
+  const find = options.callPaths;
+  // Read once, and only for a link a rename carried over: an as-built record that deleted the old sketch took its link too.
+  let base: Promise<BuiltRelationship[]> | undefined;
   const absent = new Set(report.elements.missing.map((m) => m.planned));
   const { symbolOf, fileOf, builtId, typeOf } = linkEnds(report, plan, built);
   const accesses = report.relationships.missing.flatMap((entry) => {
@@ -3258,7 +3267,10 @@ export async function applyLinkEvidence(report: VerifyReport, plan: Plan, built:
     }
     if (reading.refersAt !== null) {
       const at = `${target!.symbol} (${test.file}:${reading.refersAt})`;
-      const held = old && built.relationships.find((r) => r.predicate === "tests" && r.source === builtId(old) && r.target === builtId(entry.planned.target));
+      const isOld = (r: BuiltRelationship) => r.predicate === "tests" && r.source === builtId(old!) && r.target === builtId(entry.planned.target);
+      const held = old
+        ? (built.relationships.find(isOld) ?? (await (base ??= options.baseRelationships?.() ?? Promise.resolve([]))).find(isOld))
+        : undefined;
       if (held) {
         carried.add(entry);
         report.relationships.matched.push({
@@ -3266,7 +3278,7 @@ export async function applyLinkEvidence(report: VerifyReport, plan: Plan, built:
           built: strip(held),
           op: "add",
           match: "probable",
-          reason: `carried over by the rename of ${old}: the built side holds the link under that id, and the renamed test case still refers to ${at}; confirm it in the test`,
+          reason: `carried over by the rename of ${old}: the link is held under that id, and the renamed test case still refers to ${at}; confirm it in the test`,
         });
       } else entry.reason += `.${rename} The test case refers to ${at}: read the test to confirm the link`;
       continue;
@@ -3736,7 +3748,10 @@ export async function verifyChangesetInModel(
     }
   }
   try {
-    await applyLinkEvidence(report, plan, built, model.codebaseRoot, options.callPaths);
+    await applyLinkEvidence(report, plan, built, model.codebaseRoot, {
+      callPaths: options.callPaths,
+      baseRelationships: async () => (await builtFromBase(model)).relationships,
+    });
   } catch (error) {
     // Evidence is optional: without it the links stay as they were listed, and the report says why.
     report.notes.push(`The code behind links the code graph can't settle was not read: ${error instanceof Error ? error.message : String(error)}`);

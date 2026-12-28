@@ -1390,8 +1390,8 @@ writes itself proves little: a copy of the plan matches by definition.
   with the line and the files (#2707). A planned `tests` link the build lacks is listed to check
   (`testsToCheck`, never missing) with the test and target files and what the test's text shows: that the
   case refers to the target, or calls what a factory returns (#2729). A link that a sketch rename carried
-  over is a probable match when the built side still holds it under the old id and the renamed case still
-  refers to the target (#2713). This is read with the TypeScript compiler, from TypeScript and JavaScript
+  over is a probable match when the built side or the base model holds it under the old id and the renamed
+  case still refers to the target (#2713). This is read with the TypeScript compiler, from TypeScript and JavaScript
   only. A function that names the shape, or holds none of it, leaves its link missing
   (`cli/src/core/link-evidence.ts`).
 - **Unverifiable.** When the as-built changeset came from extraction (`codebase_extract` has a record

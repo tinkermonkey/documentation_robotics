@@ -74,10 +74,10 @@ const builtOf = (elements: Sourced[], relationships: BuiltRelationship[] = []): 
   notes: [],
 });
 
-async function run(root: string, changes: Change[], built: BuiltSide, find?: CallPathFinder) {
+async function run(root: string, changes: Change[], built: BuiltSide, find?: CallPathFinder, base: BuiltRelationship[] = []) {
   const plan = planFromChangeset(changeset(changes));
   const report = verifyChangeset(plan, built);
-  await applyLinkEvidence(report, plan, built, root, find);
+  await applyLinkEvidence(report, plan, built, root, { callPaths: find, baseRelationships: async () => base });
   return report;
 }
 
@@ -259,27 +259,30 @@ describe("a tests link a sketch rename carried over (#2713)", () => {
   const test = (body: string) =>
     ['import { it, expect } from "bun:test";', 'import { planCoverage, unrelated } from "../src/triage.js";', 'describe("handler", () => {', `  it("new title", () => expect(${body}).toBe(1));`, "});"].join("\n");
 
-  async function verify(body: string, options: { held: boolean; renamed?: boolean } = { held: true }) {
+  async function verify(body: string, options: { held: "built" | "base" | "nowhere"; renamed?: boolean } = { held: "built" }) {
     const root = await project({ ...SOURCES, "tests/handler.test.ts": test(body) });
     const plan = [
       ...(options.renamed === false ? [] : [element("delete", OLD), rel("relationship-delete", OLD[0], "tests", COVERAGE[0])]),
       element("add", NEW),
       rel("relationship-add", NEW[0], "tests", COVERAGE[0]),
     ];
-    // The build added the new sketch without the old one's link; the old sketch and its link are still there, or not.
-    const built = builtOf(options.held ? [OLD, NEW, COVERAGE, UNRELATED] : [NEW, COVERAGE, UNRELATED], options.held ? [{ source: OLD[0], predicate: "tests", target: COVERAGE[0] }] : []);
-    return run(root, plan, built);
+    // The build added the new sketch without the old one's link; the old sketch and its link are still there,
+    // or gone from the build and held by the base model, or nowhere.
+    const link = { source: OLD[0], predicate: "tests", target: COVERAGE[0] };
+    const built = builtOf(options.held === "built" ? [OLD, NEW, COVERAGE, UNRELATED] : [NEW, COVERAGE, UNRELATED], options.held === "built" ? [link] : []);
+    return run(root, plan, built, undefined, options.held === "base" ? [link] : []);
   }
 
-  it("is a probable match when the built side holds it under the old id and the renamed case still refers to the target", async () => {
-    const report = await verify("planCoverage(1)");
-    expect(report.relationships.testsToCheck).toEqual([]);
-    expect(report.relationships.matched).toEqual([
-      expect.objectContaining({ built: { source: OLD[0], predicate: "tests", target: COVERAGE[0] }, match: "probable" }),
-    ]);
-    expect(report.relationships.matched[0].reason).toContain(`carried over by the rename of ${OLD[0]}`);
-    expect(report.summary.relationships).toMatchObject({ matched: 1, probable: 1 });
-    expect(report.summary.relationships.testsToCheck).toBeUndefined();
+  it("is a probable match when the link is held under the old id and the renamed case still refers to the target", async () => {
+    for (const held of ["built", "base"] as const) {
+      const report = await verify("planCoverage(1)", { held });
+      expect(report.relationships.testsToCheck).toEqual([]);
+      const carried = report.relationships.matched.filter((m) => m.op === "add");
+      expect(carried).toEqual([expect.objectContaining({ built: { source: OLD[0], predicate: "tests", target: COVERAGE[0] }, match: "probable" })]);
+      expect(carried[0].reason).toContain(`carried over by the rename of ${OLD[0]}`);
+      expect(report.summary.relationships).toMatchObject({ probable: 1 });
+      expect(report.summary.relationships.testsToCheck).toBeUndefined();
+    }
   });
 
   it("is listed to check when the renamed case no longer refers to the target", async () => {
@@ -288,14 +291,14 @@ describe("a tests link a sketch rename carried over (#2713)", () => {
     expect(report.relationships.testsToCheck![0].reason).toContain(`The rename of ${OLD[0]} carried this link over. The renamed case's text shows no reference to planCoverage`);
   });
 
-  it("is listed to check when no side holds the old link", async () => {
-    const report = await verify("planCoverage(1)", { held: false });
+  it("is listed to check when nothing holds the old link", async () => {
+    const report = await verify("planCoverage(1)", { held: "nowhere" });
     expect(report.relationships.matched.filter((m) => m.op === "add")).toEqual([]);
     expect(report.relationships.testsToCheck![0].reason).toContain("carried this link over. The test case refers to planCoverage (tests/handler.test.ts:4)");
   });
 
   it("is not taken for carried when the plan renames nothing", async () => {
-    const report = await verify("planCoverage(1)", { held: true, renamed: false });
+    const report = await verify("planCoverage(1)", { held: "built", renamed: false });
     expect(report.relationships.matched.filter((m) => m.op === "add")).toEqual([]);
     expect(report.relationships.testsToCheck![0].reason).not.toContain("rename");
   });

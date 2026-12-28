@@ -628,7 +628,7 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "not as still existing: extraction stages no relationship deletes. A link counts as missing only when the code graph could have shown it: an accesses link whose " +
     "function holds the data shape without ever naming it (an object literal, an inferred result) is unverifiable, with the line and the files. A planned tests " +
     "link the build lacks is listed to check (testsToCheck), saying what the test's text shows (it refers to the target, or calls what a factory returns), and one " +
-    "a sketch rename carried over is a probable match when the built side still holds it under the old id and the renamed test still refers to the target. A planned add whose card a recorded rejection (or a rule that says none) stopped is unverifiable, " +
+    "a sketch rename carried over is a probable match when the built side or the base model holds it under the old id and the renamed test still refers to the target. A planned add whose card a recorded rejection (or a rule that says none) stopped is unverifiable, " +
     "naming it, the changeset that recorded it and the clearRejected call. Description differences are notes on a match, not divergence: " +
     "don't edit the plan to match extracted text. By default the result is compact: the counts and confidence; missing, " +
     "divergent and probable matches one line each (confirm probable ones in the code); unverifiable items one line " +
