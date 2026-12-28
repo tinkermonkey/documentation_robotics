@@ -381,6 +381,21 @@ motivation.requirement.a-refused-landing-says-why:
     created_at: 2026-11-17T20:42:52.468Z
     updated_at: 2026-11-17T20:42:52.468Z
     version: 1
+motivation.requirement.a-release-publishes-the-package-its-gate-tested:
+  id: e3072320-0614-4ab5-98d1-c1ebada9d4b1
+  path: motivation.requirement.a-release-publishes-the-package-its-gate-tested
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A release publishes the package its gate tested
+  description: The CLI package on npm is the file the release gate packed, install-tested and ran the test suite beside, never a second build of the same commit. The release stops before publishing when the tag does not name the version in cli/package.json, or when the file's checksum differs from the one the gate recorded or none was recorded. The GitHub release attaches files from that same package (#2641).
+  attributes:
+    priority: high
+    requirementType: quality
+  metadata:
+    created_at: 2026-12-28T20:55:16.348Z
+    updated_at: 2026-12-28T20:55:16.348Z
+    version: 1
 motivation.requirement.a-released-model-is-on-the-releases-versions:
   id: e297d211-dbcd-4bbe-9bc1-00a7892928e5
   path: motivation.requirement.a-released-model-is-on-the-releases-versions

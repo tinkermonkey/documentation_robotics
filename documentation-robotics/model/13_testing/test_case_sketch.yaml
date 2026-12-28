@@ -71947,6 +71947,114 @@ testing.testcasesketch.relayout-sorts-2286-still-refuses-a-sort-whose-writer-wou
     created_at: 2026-12-15T17:55:02.937Z
     updated_at: 2026-12-15T17:55:02.937Z
     version: 1
+testing.testcasesketch.release-yml-the-cli-release-checks-the-checksum-before-it-publishes:
+  id: cf2ffb8f-c2b2-417e-a928-a0e5d6b535f3
+  path: testing.testcasesketch.release-yml-the-cli-release-checks-the-checksum-before-it-publishes
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "release.yml: the CLI release > checks the checksum before it publishes"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/release-workflow.test.ts
+        symbol: "release.yml: the CLI release > checks the checksum before it publishes"
+  metadata:
+    created_at: 2026-12-28T20:59:17.172Z
+    updated_at: 2026-12-28T20:59:17.172Z
+    version: 1
+testing.testcasesketch.release-yml-the-cli-release-passes-the-file-the-gate-recorded-and-unpacks-it-for-the-git-hub-release:
+  id: 00cfcb25-146b-4a32-b56e-4864610480be
+  path: testing.testcasesketch.release-yml-the-cli-release-passes-the-file-the-gate-recorded-and-unpacks-it-for-the-git-hub-release
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "release.yml: the CLI release > passes the file the gate recorded, and unpacks it for the GitHub release"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/release-workflow.test.ts
+        symbol: "release.yml: the CLI release > passes the file the gate recorded, and unpacks it for the GitHub release"
+  metadata:
+    created_at: 2026-12-28T20:59:17.173Z
+    updated_at: 2026-12-28T20:59:17.173Z
+    version: 1
+testing.testcasesketch.release-yml-the-cli-release-publishes-the-file-the-gate-uploaded-and-builds-nothing:
+  id: 6dcee15e-7848-4d4b-8170-3bb44cdee1ac
+  path: testing.testcasesketch.release-yml-the-cli-release-publishes-the-file-the-gate-uploaded-and-builds-nothing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "release.yml: the CLI release > publishes the file the gate uploaded, and builds nothing"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/release-workflow.test.ts
+        symbol: "release.yml: the CLI release > publishes the file the gate uploaded, and builds nothing"
+  metadata:
+    created_at: 2026-12-28T20:59:17.173Z
+    updated_at: 2026-12-28T20:59:17.173Z
+    version: 1
+testing.testcasesketch.release-yml-the-cli-release-stops-on-a-file-that-is-not-the-one-the-gate-recorded-or-with-nothing-56ce628d:
+  id: 12cabab5-55e2-4fdd-bdcc-7a68cf947f70
+  path: testing.testcasesketch.release-yml-the-cli-release-stops-on-a-file-that-is-not-the-one-the-gate-recorded-or-with-nothing-56ce628d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "release.yml: the CLI release > stops on a file that is not the one the gate recorded, or with nothing recorded"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/release-workflow.test.ts
+        symbol: "release.yml: the CLI release > stops on a file that is not the one the gate recorded, or with nothing recorded"
+  metadata:
+    created_at: 2026-12-28T20:59:17.173Z
+    updated_at: 2026-12-28T20:59:17.173Z
+    version: 1
+testing.testcasesketch.release-yml-the-cli-release-stops-the-gate-on-a-tag-that-doesnt-name-the-packages-version:
+  id: a93fbd6f-511b-4b85-8a3b-e2ccbdaa9d95
+  path: testing.testcasesketch.release-yml-the-cli-release-stops-the-gate-on-a-tag-that-doesnt-name-the-packages-version
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "release.yml: the CLI release > stops the gate on a tag that doesn't name the package's version"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/release-workflow.test.ts
+        symbol: "release.yml: the CLI release > stops the gate on a tag that doesn't name the package's version"
+  metadata:
+    created_at: 2026-12-28T20:59:17.173Z
+    updated_at: 2026-12-28T20:59:17.173Z
+    version: 1
+testing.testcasesketch.release-yml-the-cli-release-uploads-only-after-the-package-it-packed-was-installed-and-tested:
+  id: 28daed3c-9bbc-473b-aafd-0ff1f0efb5c4
+  path: testing.testcasesketch.release-yml-the-cli-release-uploads-only-after-the-package-it-packed-was-installed-and-tested
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "release.yml: the CLI release > uploads only after the package it packed was installed and tested"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/release-workflow.test.ts
+        symbol: "release.yml: the CLI release > uploads only after the package it packed was installed and tested"
+  metadata:
+    created_at: 2026-12-28T20:59:17.173Z
+    updated_at: 2026-12-28T20:59:17.173Z
+    version: 1
 testing.testcasesketch.remote-url-clones-from-git-hub-unless-dr-eval-clone-base-says-otherwise:
   id: 74995e61-8e51-4c29-b423-fe3a0f770332
   path: testing.testcasesketch.remote-url-clones-from-git-hub-unless-dr-eval-clone-base-says-otherwise
