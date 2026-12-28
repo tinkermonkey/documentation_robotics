@@ -171,7 +171,9 @@ function manifestCount(file: string, text: string, name: string): number | null 
   if (/package\.json$/i.test(file)) {
     try {
       const json = JSON.parse(text) as Record<string, Record<string, unknown> | undefined>;
-      return ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"].some((key) => name in (json[key] ?? {})) ? 1 : 0;
+      if (["dependencies", "devDependencies", "peerDependencies", "optionalDependencies", "engines"].some((key) => name in (json[key] ?? {}))) return 1;
+      // Anything else the file declares is named by its dotted path: `scripts.start`, `engines.node`.
+      return name.split(".").reduce<unknown>((at, key) => (at && typeof at === "object" ? (at as Record<string, unknown>)[key] : undefined), json) === undefined ? 0 : 1;
     } catch {
       return null;
     }
@@ -433,11 +435,13 @@ export async function readDifferenceAtBase(input: DifferenceAtBaseInput): Promis
   const hadIn = (file: string, identities: Array<(file: string) => Identity>): Read => {
     // A renamed file is read at the base under the name it had.
     const from = origins(file);
-    const base = atBase(file) === null && from.length === 1 ? atBase(from[0]) : atBase(file);
+    const renamed = atBase(file) === null && from.length === 1;
+    const base = atBase(renamed ? from[0] : file);
     if (base === undefined) return { why: UNREADABLE };
     const now = current(file);
     if (now === undefined) return { why: "the file can't be read" };
-    if (base !== null && base === now) return "yes";
+    // Not for a renamed file: with the same text, what its path gives (a file-routed route) is still new.
+    if (base !== null && !renamed && base === now) return "yes";
     if (base === null) return inRange(file) ? "no" : { why: UNTRACKED };
     for (const identity of identities) {
       const read = identity(file).had(base, now ?? "");

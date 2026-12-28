@@ -8,7 +8,7 @@ import { readDifferenceAtBase } from "../../../src/analyzers/difference-at-base.
 /** file → [at the base, now]. */
 const FILES: Record<string, [string | null, string]> = {
   "schema.sql": ["CREATE TABLE users (id int);\n-- create table later\n", "CREATE TABLE users (id int);\nCREATE TABLE IF NOT EXISTS public.later (id int);\n"],
-  "package.json": ['{"dependencies":{"kept":"1"}}', '{"dependencies":{"kept":"2","added":"1"}}'],
+  "package.json": ['{"dependencies":{"kept":"1"}}', '{"dependencies":{"kept":"2","added":"1"},"scripts":{"start":"node ."}}'],
   "openapi.yaml": ["paths:\n  /a:\n    get: {}\n", "paths:\n  /a:\n    get: {}\n    post: {}\n"],
   "compose.yml": ["services:\n  db:\n    image: postgres\n", "services:\n  db:\n    image: postgres\n  cache:\n    image: redis\n"],
   "store.ts": ["export class Store {\n  save() {}\n}\n", "export class Store {\n  save() {}\n  load() {}\n}\n"],
@@ -48,6 +48,8 @@ describe("whether an entry in the code only was there at the base", () => {
     ["a new method", { type: "data-store.accesspattern", files: ["store.ts"], symbol: "Store.load" }, "absent"],
     ["a decorated route", { http_method: "GET", http_path: "/old", source_file: "app.py", source_symbol: "old" }, "present"],
     ["a new decorated route", { http_method: "GET", http_path: "/new", source_file: "app.py", source_symbol: "new" }, "absent"],
+    ["a manifest's own entry", { type: "technology.systemsoftware", files: ["package.json"], symbol: "dependencies.kept" }, "present"],
+    ["a new manifest entry outside the dependencies", { type: "technology.systemsoftware", files: ["package.json"], symbol: "scripts.start" }, "absent"],
     ["a symbol of a new file", { type: "technology.systemsoftware", files: ["new.ts"], symbol: "fresh" }, "absent"],
     ["a name the reading can't find", { type: "technology.systemsoftware", files: ["store.ts"], symbol: "built-at-run-time" }, "unknown"],
   ];
@@ -145,4 +147,19 @@ describe("what it refuses to call absent or present", () => {
     const located = element("data-store.collection.t", "collection", [["s.sql", "gone"]]);
     expect(await markOf({ "s.sql": ["\n", "\n"] }, "in_model_only", { id: bare.id, type: "data-store.collection", files: ["s.sql"] }, { base: [bare], now: [located] })).toBe("absent");
   });
+});
+
+it("a renamed file with the same text does not make what its path gives present", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "dr-at-base-"));
+  const text = "export function GET() {}\n";
+  await writeFile(join(dir, "people.ts"), text);
+  const atBase = await readDifferenceAtBase({
+    changes: { base: "abc", changed: new Set(["people.ts"]), deleted: new Map([["users.ts", "people.ts"]]), fileAtBase: (f) => (f === "users.ts" ? text : null) },
+    codebaseRoot: dir,
+    projectRoot: dir,
+    elements: new Map(),
+    modelAtBase: async () => ({ elements: new Map(), relationships: new Map() }),
+  });
+  expect(atBase.mark("in_graph_only", { http_method: "GET", http_path: "/api/people", source_file: "people.ts", source_symbol: "GET" })?.difference_at_base).toBe("unknown");
+  await rm(dir, { recursive: true, force: true });
 });
