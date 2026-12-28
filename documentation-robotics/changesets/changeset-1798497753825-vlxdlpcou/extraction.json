@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798497753825-vlxdlpcou",
   "changesetName": "write-to-a-named-changeset-2249-as-built",
-  "gitHead": "717ceb275d1e902a69aadeb9a7f92373bb3ae860",
+  "gitHead": "34b8a7552450ad2d65adb0d7dd39e48cde002e0b",
   "since": "origin/main",
-  "base": "094aa920f45aae3e549827f28a6392876753de48",
+  "base": "3bba634d1f34de14a051c9b38f788089b9561238",
   "layers": null,
-  "writtenAt": "2026-12-28T23:12:18.142Z",
+  "writtenAt": "2026-12-28T23:28:02.112Z",
   "staged": [
     {
       "id": "application.applicationfunction.model-as-changeset",
@@ -247,6 +247,33 @@
       "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
       "symbol": "a write that names its changeset > verify's ready calls write to the plan whichever changeset is active, and name it only while it is staged",
       "name": "a write that names its changeset > verify's ready calls write to the plan whichever changeset is active, and name it only while it is staged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.closed-plan-note",
+      "file": "cli/src/mcp/tools/changeset-shared.ts",
+      "symbol": "closedPlanNote",
+      "name": "closedPlanNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-names-its-changeset-changeset-adopt-unplanned-writes-to-the-plan-named-by-id-not-to-an-0f0e1bca",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a write that names its changeset > changeset_adopt_unplanned writes to the plan named by id, not to an active one of the same name",
+      "name": "a write that names its changeset > changeset_adopt_unplanned writes to the plan named by id, not to an active one of the same name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-names-its-changeset-changeset-briefs-call-to-reopen-a-gap-names-the-plan-it-is-about",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a write that names its changeset > changeset_brief's call to reopen a gap names the plan it is about",
+      "name": "a write that names its changeset > changeset_brief's call to reopen a gap names the plan it is about",
       "origin": {
         "by": "agent"
       }
