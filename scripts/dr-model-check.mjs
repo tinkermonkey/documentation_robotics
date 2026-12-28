@@ -17,6 +17,8 @@
  * counts by the same rule, which lives in cli/src/core/drift-rule.ts and is imported from there as it is: Node (22.18 or later)
  * strips its types, so the check needs no install and no build. Nothing here runs the CLI, so it takes seconds.
  *
+ * It reads this repository, whose model is at its top: a project in a subfolder is project_status's to measure.
+ *
  * Any problem measuring (no stamp, commit not in the clone, git failure) is an infrastructure error: the
  * check warns and passes rather than blocking a PR on its own fault.
  */
@@ -234,7 +236,7 @@ export async function measureDrift(cwd, ref, head = ref, config = CONFIG) {
     // coverage is a credit: a problem reading it counts everything, as before
   }
   const { covered, reached, recordedNotInModel } = coverage;
-  const all = await withoutVersionBumps(read, parseDriftLog(git(cwd, driftLogArgs(baseline.commit, head, config.SOURCE_PATHS))));
+  const all = await withoutVersionBumps(read, parseDriftLog(git(cwd, driftLogArgs(baseline.commit, head, config.SOURCE_PATHS))), baseline.commit, head);
   const drifted = new Set(changed.filter((f) => !covered.has(f)));
   const commits = (await countDriftCommits(read, all, drifted, reached, baseline.commit)).length;
   return {
@@ -255,7 +257,7 @@ export function notInModelText(entries = [], limit = 10) {
   const byFile = new Map();
   for (const e of entries) byFile.set(e.file, [...(byFile.get(e.file) ?? []), e]);
   const line = ([file, of]) =>
-    `  ${file} (record "${of[0].record}" of "${of[0].plan}"): ${of.map((e) => `${e.id}${e.symbolNotFound ? " (its symbol was not found in the file)" : ""}`).join(", ")}`;
+    `  ${file} (record "${of[0].record}" of "${of[0].plan}"): ${of.map((e) => `${e.id}${e.symbolNotFound ? " (its symbol was not found in the file)" : e.historyNotRead ? " (git could not say whether the model had it)" : ""}`).join(", ")}`;
   return [
     `${entries.length} element(s) that landed plans' as-built records add are not in the model. Read each in the code: land the ones that are elements in a new plan. The rest stay listed until the next reconcile.`,
     ...[...byFile].slice(0, limit).map(line),

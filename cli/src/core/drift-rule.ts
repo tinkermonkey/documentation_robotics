@@ -47,9 +47,9 @@ export function driftBaseline(stamp: { code_commit?: string; read_commit?: strin
  *   `rangeOnly` when the record names no element on it (its elements are leads to check). Never hidden.
  * - Not credited (#2623): a file on which the plan's record adds an element that never reached the model, while the
  *   element's symbol is in the file. The file counts again; the commits the plan's landing reconciled stay out. The record
- *   is the evidence, so it reads the same for a record of any age. An element reached the model when the model has it, had
- *   it since the count's start (a later plan may have taken it out), or has another element for the same source location
- *   that the record doesn't add there too. Each is listed for the agent (RecordedNotInModel), also when its symbol is not found.
+ *   is the evidence, so it reads the same for a record of any age. An element reached the model when the model has it, when
+ *   a commit since the count's start took it out again (a merge that lost it did not decide that), or when the model has
+ *   another element for the same source location, new there since the count's start, that the record doesn't add there too. Each is listed for the agent (RecordedNotInModel), also when its symbol is not found.
  * - Version-only (#2624): a package.json or plugin.json change that only moves its `version` is not drift, neither the
  *   file nor the commit (versionOnlyChange).
  * - Commit count: a commit since the baseline counts when it changed at least one file drift still counts: one that
@@ -246,6 +246,8 @@ export interface RecordedNotInModel {
   record: string;
   /** The file's text no longer has the element's symbol by name: it is listed, and doesn't hold back the file's credit. */
   symbolNotFound?: true;
+  /** Git could not say whether the model had it since the count's start (a time limit): listed, and doesn't hold the credit back. */
+  historyNotRead?: true;
 }
 
 export interface RecordsCoverage {
@@ -265,8 +267,50 @@ function hasSymbol(text: string | undefined, symbol: string | undefined): boolea
   const plain = (value: string) => value.replace(/\\/g, "");
   const title = symbol.split(" > ").pop()!;
   if (/\s/.test(title)) return plain(text).includes(plain(title));
-  const name = title.split(".").pop()!.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&");
+  const name = escaped(title.split(".").pop()!);
   return name !== "" && new RegExp(`(?<![\\p{L}\\p{N}_$])${name}(?![\\p{L}\\p{N}_$])`, "u").test(text);
+}
+
+const escaped = (text: string) => text.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+
+/**
+ * What the model's history since `from` says of ids it lacks at `head`: the ones whose newest commit took them out. An id
+ * whose newest commit added it was lost in a merge, which shows no diff here. Undefined when git could not say.
+ */
+async function takenOut(git: DriftGit, ids: string[], options: { modelDir: string; from: string; head: string }): Promise<Set<string> | undefined> {
+  const entry = `^(${ids.map(escaped).join("|")}):`;
+  // --full-history: a side branch that left the model file as it found it is still where an element came and went.
+  const log = await git(["log", "-p", "-U0", "--format=%x1e%H", "--full-history", "--topo-order", `-G${entry}`, `${options.from}..${options.head}`, "--", options.modelDir]);
+  if (log === undefined) return undefined;
+  const wanted = new Set(ids);
+  const last = new Map<string, boolean>();
+  for (const commit of log.split("\x1e").slice(1)) {
+    const here = new Map<string, boolean>();
+    for (const [, sign, id] of commit.matchAll(/^([+-])([^\s:]+):/gm)) if (wanted.has(id)) here.set(id, sign === "+" || here.get(id) === true);
+    for (const [id, added] of here) if (!last.has(id)) last.set(id, added);
+  }
+  return new Set([...last].filter(([, added]) => !added).map(([id]) => id));
+}
+
+/** The entries of `ids` in the model at a commit, each as its lines of YAML. */
+async function entriesAt(git: DriftGit, ids: string[], commit: string, modelDir: string): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  if (ids.length === 0) return out;
+  const found = await git(["grep", "-h", "-F", "-A200", ...ids.flatMap((id) => ["-e", `${id}:`]), commit, "--", modelDir]);
+  const wanted = new Set(ids);
+  let id: string | undefined;
+  for (const line of (found ?? "").split("\n")) {
+    if (/^\S/.test(line)) id = wanted.has(line.trimEnd().slice(0, -1)) ? line.trimEnd().slice(0, -1) : undefined;
+    else if (id) out.set(id, `${out.get(id) ?? ""}${line}\n`);
+  }
+  return out;
+}
+
+/** Whether an entry's YAML names a source location: a `file:` that is it (or it below the project's folder), and the symbol. */
+function entryNames(entry: string, { file, symbol }: { file: string; symbol?: string }): boolean {
+  const plain = (text: string) => text.replace(/[\\"']/g, "");
+  const names = [...entry.matchAll(/^[ -]*file:[ \t]*(.+)$/gm)].some(([, value]) => file === plain(value).trim() || file.endsWith(`/${plain(value).trim()}`));
+  return names && (!symbol || plain(entry).includes(`symbol: ${plain(symbol)}`));
 }
 
 /** The elements landed records add that never reached the model (#2623), one entry per file each names. */
@@ -276,46 +320,54 @@ export async function elementsNotInModel(
   model: ModelIndex,
   options: { modelDir: string; from: string; head: string }
 ): Promise<RecordedNotInModel[]> {
-  const out = new Map<string, RecordedNotInModel>();
-  const texts = new Map<string, string | undefined>();
   const deleted = new Set(records.flatMap((record) => (record.landing ? record.deletes : [])));
-  /** Whether the model had the element at some time since the count's start: a commit added or removed its entry. */
-  const hadSince = async (id: string) => {
-    const log = await git(["log", "-1", "--format=%H", `-S${id}:`, `${options.from}..${options.head}`, "--", options.modelDir]);
-    return (log ?? "").trim() !== "";
-  };
+  // For each element the model lacks, the elements it has for the same code: this one renamed, or merged into it, unless
+  // the record adds both there (then only one landed).
+  const missing: Array<{ record: PlanRecord; element: RecordedElement; others: Array<{ id: string; at: RecordedElement["locations"][number] }> }> = [];
   for (const record of records) {
     if (!record.landing) continue; // landed before the count's start: the baseline accounts for it
     const recorded = indexModel(record.adds);
-    // Another element for the same code is this one renamed, or merged into it, unless the record adds both there: then only one landed.
-    const renamed = (element: RecordedElement) =>
-      element.locations.some(({ file, symbol }) => {
-        const key = sourceKey(file, symbol);
-        return [...(model.sources.get(key) ?? [])].some((id) => !recorded.sources.get(key)?.has(id));
-      });
     for (const element of record.adds) {
-      if (element.locations.length === 0 || model.ids.has(element.id) || deleted.has(element.id) || renamed(element)) continue;
-      if (await hadSince(element.id)) continue;
-      for (const { file, symbol } of element.locations) {
-        const key = JSON.stringify([record.name, file, element.id]);
-        if (out.has(key)) continue;
-        if (!texts.has(file)) texts.set(file, await git(["show", `${options.head}:${file}`]));
-        out.set(key, {
-          id: element.id,
-          file,
-          plan: record.plan,
-          record: record.name,
-          ...(hasSymbol(texts.get(file), symbol) ? {} : { symbolNotFound: true as const }),
-        });
-      }
+      if (element.locations.length === 0 || model.ids.has(element.id) || deleted.has(element.id)) continue;
+      const others = element.locations.flatMap((at) => {
+        const key = sourceKey(at.file, at.symbol);
+        return [...(model.sources.get(key) ?? [])].filter((id) => !recorded.sources.get(key)?.has(id)).map((id) => ({ id, at }));
+      });
+      missing.push({ record, element, others });
     }
   }
-  return [...out.values()];
+  if (missing.length === 0) return [];
+  // One the model already had for that code when the count started is not the new element under another name.
+  const before = await entriesAt(git, [...new Set(missing.flatMap((m) => m.others.map((o) => o.id)))], options.from, options.modelDir);
+  const left = missing.filter(({ others }) => !others.some(({ id, at }) => !entryNames(before.get(id) ?? "", at)));
+  if (left.length === 0) return [];
+  const out = await takenOut(git, [...new Set(left.map(({ element }) => element.id))], options);
+  const entries: RecordedNotInModel[] = [];
+  const texts = new Map<string, string | undefined>();
+  for (const { record, element } of left) {
+    if (out?.has(element.id)) continue;
+    const seen = new Set<string>();
+    for (const { file } of element.locations) {
+      if (seen.has(file)) continue;
+      seen.add(file);
+      if (!texts.has(file)) texts.set(file, await git(["show", `${options.head}:${file}`]));
+      const found = element.locations.some((l) => l.file === file && hasSymbol(texts.get(file), l.symbol));
+      entries.push({
+        id: element.id,
+        file,
+        plan: record.plan,
+        record: record.name,
+        ...(found ? {} : { symbolNotFound: true as const }),
+        ...(out ? {} : { historyNotRead: true as const }),
+      });
+    }
+  }
+  return entries;
 }
 
 /** The files that recorded elements keep from being credited: those whose text still has the element's symbol. */
 export function filesNotCredited(entries: Iterable<RecordedNotInModel>): Set<string> {
-  return new Set([...entries].filter((entry) => !entry.symbolNotFound).map((entry) => entry.file));
+  return new Set([...entries].filter((entry) => !entry.symbolNotFound && !entry.historyNotRead).map((entry) => entry.file));
 }
 
 /**
@@ -338,28 +390,50 @@ export async function coveredByRecords(
     const out = await git(["diff", "--name-only", "--no-renames", "-z", from, to, "--", ...paths]);
     return out === undefined ? undefined : new Set(out.split("\0").filter(Boolean));
   };
-  for (const record of records) {
+  // One order for both readers, whichever way each lists its records: they name the same plan for a file.
+  const ordered = [...records].sort((a, b) => (`${a.plan}\0${a.name}\0${a.codeCommit}` < `${b.plan}\0${b.name}\0${b.codeCommit}` ? -1 : 1));
+  const toCheck = (c: PlanCoverage) => Number(c.rangeOnly) * 2 + Number(c.changedAfterRead);
+  for (const record of ordered) {
     const { named, landing } = record;
     const range = landing ? await diff(`${landing}^`, landing) : undefined;
-    const candidates = wanted.filter((file) => !covered.has(file) && (named.has(file) || range?.has(file)));
+    const candidates = wanted.filter((file) => named.has(file) || range?.has(file));
     if (candidates.length === 0) continue;
     const sinceRead = await diff(record.codeCommit, options.head, candidates);
     const sinceLanding = landing ? await diff(landing, options.head, candidates) : undefined;
     for (const file of candidates) {
       const covers = held.has(file) ? undefined : planCovers(file, { named, range, sinceRead, sinceLanding });
-      if (covers) covered.set(file, { plan: record.plan, ...covers });
-      else if (landing) reached.set(file, [...(reached.get(file) ?? []), landing]);
+      const known = covered.get(file);
+      if (covers) {
+        // The plan that says most of the file: one that names it, read as it is now, before one whose landing brought it in.
+        const coverage = { plan: record.plan, ...covers };
+        if (!known || toCheck(coverage) < toCheck(known)) covered.set(file, coverage);
+      } else if (landing) reached.set(file, [...(reached.get(file) ?? []), landing]);
     }
   }
   for (const file of covered.keys()) reached.delete(file);
   return { covered, reached, recordedNotInModel };
 }
 
-/** The commits less what they only moved the version of (#2624): the manifest leaves the commit's files, and a commit with nothing else leaves the list. */
-export async function withoutVersionBumps(git: DriftGit, commits: DriftCommit[]): Promise<DriftCommit[]> {
+/**
+ * The commits less what they only moved the version of (#2624): the manifest leaves the commit's files, and a commit with
+ * nothing else leaves the list. One git call finds the changes whose every line names a version, and only those are read.
+ */
+export async function withoutVersionBumps(git: DriftGit, commits: DriftCommit[], from: string, head: string): Promise<DriftCommit[]> {
+  const manifests = [...new Set(commits.flatMap((commit) => commit.files))].filter(isVersionedManifest);
+  if (manifests.length === 0) return commits;
+  const log = await git(["-c", "core.quotePath=false", "log", "-p", "-U0", "--no-renames", "--no-prefix", "--format=%x1e%H", "--diff-merges=first-parent", `${from}..${head}`, "--", ...manifests]);
+  const likely = new Map<string, string[]>();
+  for (const chunk of (log ?? "").split("\x1e").slice(1)) {
+    const [head, ...diffs] = chunk.split(/^diff --git /m);
+    for (const diff of diffs) {
+      const file = /^\+\+\+ (.+?)\t?$/m.exec(diff)?.[1];
+      const lines = diff.slice(Math.max(diff.indexOf("\n@@"), 0)).match(/^[+-].*$/gm) ?? [];
+      if (file && lines.length > 0 && lines.every((line) => line.includes('"version"'))) likely.set(head.trim(), [...(likely.get(head.trim()) ?? []), file]);
+    }
+  }
   const out: DriftCommit[] = [];
   for (const commit of commits) {
-    const bumped = await versionOnlyFiles(git, `${commit.sha}^`, commit.sha, commit.files);
+    const bumped = await versionOnlyFiles(git, `${commit.sha}^`, commit.sha, likely.get(commit.sha) ?? []);
     const files = commit.files.filter((file) => !bumped.has(file));
     if (bumped.size === 0 || files.length > 0) out.push({ ...commit, files });
   }

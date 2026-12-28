@@ -21,6 +21,8 @@ import {
   planCovers,
   reconciledThrough,
   elementsNotInModel,
+  filesNotCredited,
+  withoutVersionBumps,
   indexModel,
   type DriftGit,
   type PlanRecord,
@@ -384,18 +386,21 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
     const record = (adds: PlanRecord["adds"], deletes: string[] = []): PlanRecord => ({
       name: "r", plan: "p", codeCommit: "c", landing: "l", named: new Set(), adds, deletes,
     });
-    /** A git whose files hold `texts`, and whose model history has `had`. */
-    const fake = (texts: Record<string, string>, had: string[] = []): DriftGit => async (args) =>
-      args[0] === "log" ? (had.some((id) => args.includes(`-S${id}:`)) ? "sha\n" : "") : texts[args[1].replace("HEAD:", "")];
+    /** A git whose files hold `texts`, and whose model was, at the count's start, `before` (YAML). */
+    const fake = (texts: Record<string, string>, before = ""): DriftGit => async (args) =>
+      args[0] === "log" ? "" : args[0] === "grep" ? before : texts[args[1].replace("HEAD:", "")];
     const options = { modelDir: "m", from: "f", head: "HEAD" };
-    const missing = async (records: PlanRecord[], model: PlanRecord["adds"], texts: Record<string, string>, had?: string[]) =>
-      (await elementsNotInModel(fake(texts, had), records, indexModel(model), options)).map((e) => (e.symbolNotFound ? `${e.id}?` : e.id));
+    const missing = async (records: PlanRecord[], model: PlanRecord["adds"], texts: Record<string, string>, before?: string) =>
+      (await elementsNotInModel(fake(texts, before), records, indexModel(model), options)).map((e) => (e.symbolNotFound ? `${e.id}?` : e.id));
 
-    it("takes one the model had since, or that a landed record deletes, as reached", async () => {
+    it("takes one a landed record deletes as reached, and doesn't hold a file back when git can't say", async () => {
       const adds = [element("a.b.gone", { file: "x.ts", symbol: "gone" })];
       const texts = { "x.ts": "function gone() {}" };
       expect(await missing([record(adds)], [], texts)).toEqual(["a.b.gone"]);
-      expect(await missing([record(adds)], [], texts, ["a.b.gone"])).toEqual([]);
+      const slow: DriftGit = async (args) => (args[0] === "log" ? undefined : fake(texts)(args));
+      const unread = await elementsNotInModel(slow, [record(adds)], indexModel([]), options);
+      expect(unread).toMatchObject([{ id: "a.b.gone", historyNotRead: true }]);
+      expect(filesNotCredited(unread).size).toBe(0);
       expect(await missing([record(adds), record([], ["a.b.gone"])], [], texts)).toEqual([]);
     });
 
@@ -405,6 +410,10 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
       const texts = { "x.ts": "function h() {}" };
       expect(await missing([record([operation, service])], [operation], texts)).toEqual(["a.service.h"]);
       expect(await missing([record([service])], [other], texts)).toEqual([]);
+      // one the model already had for that symbol is not the new element renamed; one that has moved there since is
+      const had = (file: string) => `a.service.other:\n  name: other\n  source_reference:\n    locations:\n      - file: ${file}\n        symbol: h\n`;
+      expect(await missing([record([service])], [other], texts, had("x.ts"))).toEqual(["a.service.h"]);
+      expect(await missing([record([service])], [other], texts, had("elsewhere.ts"))).toEqual([]);
       // two recorded copies landed as one element with both locations
       const copy = element("a.b.copy", { file: "y.ts", symbol: "h" });
       const merged = element(service.id, at, { file: "y.ts", symbol: "h" });
@@ -422,5 +431,84 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
       expect(await found("a > says it's v1.2 so.", "it('says it\\'s v1.2 so.')")).toBe(true);
       expect(await found("odd.", "anything")).toBe(false);
     });
+  });
+
+  it("lists an element a merge lost, and not one a commit took out of the model again (#2623)", async () => {
+    const mergeAs = (cwd: string, branch: string, resolve?: () => void) => {
+      const id = ["-c", "user.name=t", "-c", "user.email=t@t"];
+      spawnSync("git", [...id, "merge", "-q", "--no-ff", "--no-commit", branch], { cwd });
+      resolve?.();
+      git(cwd, "add", "-A");
+      git(cwd, ...id, "commit", "-qm", `merge ${branch}`);
+    };
+    const old = { name: "old", file: "cli/src/z.ts", symbol: "z" };
+    const added = { name: "added", file: "cli/src/a.ts", symbol: "a" };
+    for (const lost of [true, false]) {
+      const cwd = mkdtempSync(path.join(tmpdir(), "drift-lost-"));
+      git(cwd, "init", "-q", "-b", "main");
+      writeModel(cwd, [old]);
+      const base = commit(cwd, "cli/src/a.ts", "0");
+      git(cwd, "checkout", "-qb", "feat");
+      const built = commit(cwd, "cli/src/a.ts", "export function a() {}");
+      const dir = "documentation-robotics/changesets/changeset-record";
+      const after = { source_reference: { provenance: "extracted", locations: [{ file: added.file, symbol: added.symbol }] } };
+      mkdirSync(path.join(cwd, dir), { recursive: true });
+      writeFileSync(
+        path.join(cwd, dir, "changes.yaml"),
+        `- ${JSON.stringify({ type: "add", elementId: "application.applicationservice.added", layerName: "application", after, timestamp: "2026-12-01T00:00:00.000Z", sequenceNumber: 0 })}\n`
+      );
+      writeModel(cwd, [old, added]);
+      commit(
+        cwd,
+        `${dir}/metadata.yaml`,
+        "id: changeset-record\nname: as-built\ndescription: as built\ncreated: 2026-12-01T00:00:00.000Z\nmodified: 2026-12-01T00:00:00.000Z\n" +
+          "status: recorded\nbaseSnapshot: v2:sha256:00\norigin:\n  kind: extract\npurpose: verification\nverifies: the-plan\n" +
+          `scope:\n  since: origin/main\n  codeCommit: ${built}\nstats:\n  additions: 1\n  modifications: 0\n  deletions: 0\nlastSequence: 1\n`
+      );
+      if (lost) {
+        // main changes the model, and the branch's merge of main keeps main's side whole
+        git(cwd, "checkout", "-q", "main");
+        writeModel(cwd, [{ ...old, name: "newer" }]);
+        commit(cwd, "other.txt", "x");
+        git(cwd, "checkout", "-q", "feat");
+        mergeAs(cwd, "main", () => writeModel(cwd, [{ ...old, name: "newer" }]));
+      } else {
+        // the branch takes it out again, which leaves the model file as main has it
+        writeModel(cwd, [old]);
+        commit(cwd, "other.txt", "x");
+      }
+      git(cwd, "checkout", "-q", "main");
+      mergeAs(cwd, "feat");
+
+      const files = ["cli/src/a.ts"];
+      const project = await verifiedPlanCoverage(runGit, cwd, cwd, "", base, files, await index(cwd));
+      const script = await ci.planCoveredFiles(cwd, "HEAD", "HEAD", base, files);
+      expect(script.recordedNotInModel).toEqual(project.recordedNotInModel);
+      expect(project.recordedNotInModel.map((e) => e.id)).toEqual(lost ? ["application.applicationservice.added"] : []);
+      expect(project.covered.size).toBe(lost ? 0 : 1);
+    }
+  });
+
+  it("takes only the version bumps out of the commits, without reading every manifest change (#2624)", async () => {
+    const cwd = mkdtempSync(path.join(tmpdir(), "drift-bumps-"));
+    git(cwd, "init", "-q", "-b", "main");
+    const manifest = (version: string, dep: string) => `${JSON.stringify({ name: "x", version, dependencies: { d: dep } }, null, 2)}\n`;
+    const from = commit(cwd, "pkg/package.json", manifest("1.0.0", "1"));
+    const dependency = commit(cwd, "pkg/package.json", manifest("1.0.0", "2"));
+    const bump = commit(cwd, "pkg/package.json", manifest("1.1.0", "2"));
+    const both = commit(cwd, "pkg/package.json", manifest("1.2.0", "3"));
+    writeFileSync(path.join(cwd, "a.ts"), "1");
+    const mixed = commit(cwd, "pkg/package.json", manifest("1.3.0", "3"));
+    const shown: string[] = [];
+    const counting: DriftGit = async (args) => {
+      if (args[0] === "show") shown.push(args[1]);
+      const r = spawnSync("git", args, { cwd, encoding: "utf-8" });
+      return r.status === 0 ? r.stdout : undefined;
+    };
+    const commits = parseDriftLog(git(cwd, "log", "--format=%x1e%H", "--name-only", `${from}..HEAD`));
+    const kept = await withoutVersionBumps(counting, commits, from, "HEAD");
+    expect(kept.map((c) => [c.sha, c.files])).toEqual([[mixed, ["a.ts"]], [both, ["pkg/package.json"]], [dependency, ["pkg/package.json"]]]);
+    expect(kept.map((c) => c.sha)).not.toContain(bump);
+    expect(shown.length).toBe(4); // the two commits whose changed lines all name a version, before and after
   });
 });

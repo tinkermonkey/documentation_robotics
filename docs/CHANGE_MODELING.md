@@ -577,11 +577,12 @@ says how to ask for the other.
   check (the decision "what counts as reconciled", #2447; the CI check counts the same way). A plan
   gets no credit for a file on which its as-built record adds an element that never reached the
   model while the element's symbol is still in the file (#2623); the commits its landing reconciled
-  stay out of the count. An element reached the model when the model has it, had it since the
-  baseline, or has another element for the same file and symbol that the record doesn't add there too.
+  stay out of the count. An element reached the model when the model has it, when a commit since
+  the baseline took it out again (a merge that lost it did not), or when the model has another
+  element for the same file and symbol, new there since the baseline, that the record doesn't add there too.
   `recordedNotInModel` counts those elements and the files that count for them (`filesNotCredited`),
   and `list: "recordedNotInModel"` names each with its file, plan and record; `symbolNotFound` marks
-  one whose symbol the file's text no longer has, which is listed and holds nothing back. Read them
+  one whose symbol the file's text no longer has, which is listed and holds nothing back, as does one git could not trace in time (`historyNotRead`). Read them
   in the code and land the ones that are elements in a new plan; the rest stay listed until the next
   reconcile. Before a plan lands, `changeset_unstage` takes an element you decide against
   out of its as-built record. A `package.json` or `plugin.json` change that only moves `version` is

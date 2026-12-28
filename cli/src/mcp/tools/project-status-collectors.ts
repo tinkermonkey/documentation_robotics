@@ -1944,7 +1944,7 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
     // A file only the active changeset references is still drift: the count stays on the committed model (#2524).
     ...stagedOnly.filter((entry) => !verified.has(entry.file)).map((entry) => entry.file),
   ]);
-  const allCommits = await withoutVersionBumps(driftGit, parseDriftLog(countResult.stdout));
+  const allCommits = await withoutVersionBumps(driftGit, parseDriftLog(countResult.stdout), from, "HEAD");
   const countedCommits = await countDriftCommits(driftGit, allCommits, counted, reached, from);
   const commitsSince = countedCommits.length;
   const coveredCommits = allCommits.length - commitsSince;

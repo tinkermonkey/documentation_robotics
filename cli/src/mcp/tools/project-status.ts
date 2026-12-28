@@ -932,7 +932,9 @@ function codeDriftSentence(codeDrift: CodeDrift): string {
   // Committed changes are counted from the baseline; uncommitted edits sit on top of HEAD.
   const changed =
     committed > 0
-      ? `${files(committed)} changed ${since}, ${codeDrift.commitsSince} code commit${codeDrift.commitsSince === 1 ? "" : "s"} ago` +
+      ? `${files(committed)} changed ${since}` +
+        // Files a plan's landing reconciled but for a recorded element (#2623) count, their commits don't.
+        `${codeDrift.commitsSince > 0 ? `, ${codeDrift.commitsSince} code commit${codeDrift.commitsSince === 1 ? "" : "s"} ago` : ""}` +
         `${edited > 0 ? `, and ${edited} more ${have(edited)} uncommitted edits` : ""}`
       : `${files(edited)} ${have(edited)} uncommitted edits; none changed in a commit ${since}`;
   const gone = codeDrift.referencedFilesDeleted ?? 0;
