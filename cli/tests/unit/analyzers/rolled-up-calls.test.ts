@@ -91,12 +91,15 @@ describe("a call to a symbol no element names (#2019)", () => {
     const lines = end("p.tests.lines-fixture.lines", "tests/lines-fixture.ts");
     const append = end("p.builtins.list.append", "<python-builtins>");
     const r = plan([named(lines), named(lines), named(append), calls(MAIN, inspectClone)], model, elementOf, elements);
-    expect(r.unmodelledCalls.map((u) => [u.callee, u.calls, u.nameOnly])).toEqual([
+    expect(r.unmodelledCalls.map((u) => [u.callee, u.calls, u.nameOnlyCalls])).toEqual([
       ["cli.scripts.classify-eval.corpora.inspectClone", 1, undefined],
       ["tests.lines-fixture.lines", 2, 2],
     ]);
     // A name match from a file that imports the callee's is that callee.
-    expect(plan([named(lines, true)], model, elementOf, elements).unmodelledCalls[0].nameOnly).toBeUndefined();
+    expect(plan([named(lines, true)], model, elementOf, elements).unmodelledCalls[0].nameOnlyCalls).toBeUndefined();
+    // So is a call C#'s types resolved, which needs no import.
+    const typed = { ...named(lines), evidence: { strategy: "cs_static_typed", confidence: 0.95, candidates: 1 } };
+    expect(plan([typed], model, elementOf, elements).unmodelledCalls[0].nameOnlyCalls).toBeUndefined();
   });
 
   it("leaves out a call within one file, a test's call, and a call from code no element stands for", () => {

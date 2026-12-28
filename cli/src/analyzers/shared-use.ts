@@ -97,8 +97,7 @@ export function unconfirmedUseOf(
     files: named,
     usedBy: shortSymbols(facts.name_only_by, project),
     note:
-      `${named} other file${named === 1 ? " uses" : "s use"} this name, but the graph ties ${named === 1 ? "it" : "none of them"} to this definition ` +
-      `(no import of this file that the index resolved, no call resolved by type or import), so ${named === 1 ? "it isn't" : "they aren't"} counted as shared use. ` +
-      "They may be namesakes, or real uses the index can't tie (a language or layout whose imports it doesn't resolve): read them if it matters.",
+      `${named} other file${named === 1 ? " uses" : "s use"} this name with no import or resolved call tying ${named === 1 ? "it" : "them"} to this definition, ` +
+      "so not counted as shared use: namesakes, or uses the index can't tie. Read them if it matters.",
   };
 }

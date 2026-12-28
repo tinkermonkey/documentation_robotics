@@ -110,21 +110,43 @@ const PACKAGE_FILE: ReadonlyArray<RegExp> = [/\.go$/, /\.(java|kt|kts|scala)$/, 
 /** Languages whose imports name a package or namespace, which the analyzer resolves to one of its files, not always the definer. */
 const IMPORTS_A_PACKAGE = /\.(java|kt|kts|scala|cs)$/;
 
+/** JS and TS files, whose folder imports go through the folder's index file when it has one. */
+const JS_FILE = /\.[cm]?[jt]sx?$/i;
+/**
+ * The analyzer names a module by its path without the extension, so `Button.tsx` and `Button.css` are one to it and an
+ * import of the component can end at the stylesheet: such an import also reaches the code file of the same name.
+ */
+const ASSET_FILE = /\.(css|scss|sass|less|json|svg|md|html|ya?ml)$/i;
+const CODE_EXTENSIONS = [".ts", ".tsx", ".js", ".jsx", ".mts", ".mjs", ".cts", ".cjs"];
+
+function modulesAt(path: string): string[] {
+  return ASSET_FILE.test(path) ? [path, ...CODE_EXTENSIONS.map((x) => path.replace(ASSET_FILE, x))] : [path];
+}
+
 function directoryOf(file: string): string {
   return file.slice(0, Math.max(0, file.lastIndexOf("/")));
+}
+
+/** A file's package folder. A JVM source set is left out: `src/test/java/a` and `src/main/java/a` are one package. */
+function packageOf(file: string): string {
+  return directoryOf(file).replace(/(^|\/)src\/[^/]+\/(java|kotlin|scala)(?=\/|$)/, "$1src");
 }
 
 /**
  * The files each file's names can come from, read from the IMPORTS edges (`[importing file, imported
  * path]`, a path being a file or a folder): the file it imports, a file directly in a folder it
- * imports, what an index file or a folder's index passes on, and, in Go, C# and the JVM languages, a
- * file of its own package or of a package it imports a file of. A name another file uses without any
+ * imports (in JS and TS, one with no index file), what an index file or a folder's index passes on,
+ * and, in Go, C# and the JVM languages, a file of its own package or of a package it imports a file of.
+ * A name another file uses without any
  * of these may be another symbol's (#2430). Evidence only: an import the analyzer did not resolve
  * reads as no reach.
  */
 export function fileReach(imports: Iterable<readonly [from: string, to: string]>): FileReach {
   const imported = new Map<string, Set<string>>();
-  for (const [from, to] of imports) (imported.get(from) ?? imported.set(from, new Set()).get(from)!).add(to);
+  for (const [from, to] of imports) {
+    const targets = imported.get(from) ?? imported.set(from, new Set()).get(from)!;
+    for (const target of modulesAt(to)) targets.add(target);
+  }
   const indexOf = new Map<string, string[]>();
   for (const file of imported.keys()) {
     if (!INDEX_FILE.test(file)) continue;
@@ -133,15 +155,16 @@ export function fileReach(imports: Iterable<readonly [from: string, to: string]>
   }
   return (userFile, definerFile) => {
     if (userFile === definerFile) return true;
-    if (directoryOf(userFile) === directoryOf(definerFile) && PACKAGE_FILE.some((l) => l.test(userFile) && l.test(definerFile))) return true;
+    if (packageOf(userFile) === packageOf(definerFile) && PACKAGE_FILE.some((l) => l.test(userFile) && l.test(definerFile))) return true;
     const definerDir = directoryOf(definerFile);
     const queue = [...(imported.get(userFile) ?? [])];
     const seen = new Set(queue);
     // The queue grows as index files are followed; `seen` ends it.
     for (let i = 0; i < queue.length; i++) {
       const to = queue[i];
-      if (to === definerFile || to === definerDir) return true;
-      if (IMPORTS_A_PACKAGE.test(to) && IMPORTS_A_PACKAGE.test(definerFile) && directoryOf(to) === definerDir) return true;
+      if (to === definerFile) return true;
+      if (to === definerDir && !(JS_FILE.test(definerFile) && indexOf.has(to))) return true;
+      if (IMPORTS_A_PACKAGE.test(to) && IMPORTS_A_PACKAGE.test(definerFile) && packageOf(to) === packageOf(definerFile)) return true;
       const next = [...(INDEX_FILE.test(to) ? (imported.get(to) ?? []) : []), ...(indexOf.get(to) ?? [])];
       for (const t of next) {
         if (!seen.has(t)) {

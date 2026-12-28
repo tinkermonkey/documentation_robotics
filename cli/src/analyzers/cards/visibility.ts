@@ -34,7 +34,10 @@ export interface TriageFacts {
   visibility?: Visibility;
   /** Declared inside another function or method (a closure, a local helper). */
   nested?: true;
-  /** What encloses a nested function, innermost first, each as its card shows it (`name`, or `Class.method`). */
+  /**
+   * What a function is declared inside, innermost first, each as its card shows it (`name`, or `Class.method`): the functions
+   * and methods that nest it, and an exported JS/TS variable whose declaration holds it (`const Board = forwardRef(...)`).
+   */
   nestedIn?: string[];
 }
 
@@ -145,14 +148,18 @@ export function visibilityOf(card: FactsCard, fileText?: string | null): Visibil
   return undefined;
 }
 
+/** The labels of what nests a function, unless a caller names others. */
+const FUNCTION_LABELS: ReadonlySet<string> = new Set(["Function", "Method"]);
+
 /**
  * The cards declared inside another function or method of their file: a function whose lines lie
  * within another function's or method's lines. Each with the cards that enclose it, innermost first.
+ * `enclosers` are the labels that can hold one.
  */
-export function nestedCards<T extends FactsCard>(cards: readonly T[]): Map<T, T[]> {
+export function nestedCards<T extends FactsCard>(cards: readonly T[], enclosers: ReadonlySet<string> = FUNCTION_LABELS): Map<T, T[]> {
   const byFile = new Map<string, T[]>();
   for (const c of cards) {
-    if (!c.file_path || c.start_line === null || (c.label !== "Function" && c.label !== "Method")) continue;
+    if (!c.file_path || c.start_line === null || (c.label !== "Function" && !enclosers.has(c.label))) continue;
     (byFile.get(c.file_path) ?? byFile.set(c.file_path, []).get(c.file_path)!).push(c);
   }
   const nested = new Map<T, T[]>();
@@ -163,7 +170,7 @@ export function nestedCards<T extends FactsCard>(cards: readonly T[]): Map<T, T[
       const start = c.start_line!;
       const end = c.end_line ?? start;
       const around = list.filter((o) => {
-        if (o === c) return false;
+        if (o === c || !enclosers.has(o.label)) return false;
         const oStart = o.start_line!;
         const oEnd = o.end_line ?? oStart;
         return oStart <= start && oEnd >= end && (oStart < start || oEnd > end);
@@ -187,6 +194,8 @@ function shownAs(c: FactsCard): string {
  */
 export function cardFacts<T extends FactsCard>(cards: readonly T[], readFile?: (file: string) => string | null): Map<T, TriageFacts> {
   const nested = nestedCards(cards);
+  // A function held by a variable's declaration keeps its visibility, but is grouped with that variable (#2233).
+  const heldIn = nestedCards(cards, new Set([...FUNCTION_LABELS, "Variable"]));
   const texts = new Map<string, string | null>();
   const textOf = (file: string): string | null => {
     if (!readFile) return null;
@@ -201,9 +210,13 @@ export function cardFacts<T extends FactsCard>(cards: readonly T[], readFile?: (
       const text = textOf(c.file_path);
       if (text && exportedElsewhere(text, c.name)) visibility = "exported";
     }
-    const around = nested.get(c);
-    const facts: TriageFacts = { ...(visibility ? { visibility } : {}), ...(around ? { nested: true as const, nestedIn: around.map(shownAs) } : {}) };
-    if (facts.visibility || facts.nested) out.set(c, facts);
+    const around = heldIn.get(c);
+    const facts: TriageFacts = {
+      ...(visibility ? { visibility } : {}),
+      ...(nested.has(c) ? { nested: true as const } : {}),
+      ...(around ? { nestedIn: around.map(shownAs) } : {}),
+    };
+    if (facts.visibility || facts.nested || facts.nestedIn) out.set(c, facts);
   }
   return out;
 }

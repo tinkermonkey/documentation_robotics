@@ -87,6 +87,13 @@ describe("visibility read from the declaration", () => {
     const key = card("Function", "key", "src/a.ts", "      function key() {", 8, 10);
     expect(cardFacts([method, each, key]).get(key)?.nestedIn).toEqual(["each", "Repo.load"]);
   });
+
+  it("#2233: names the exported variable whose declaration holds a function, without calling it nested", () => {
+    const board = card("Variable", "Board", "src/Board.tsx", "export const Board = forwardRef((props, ref) => {", 1, 40);
+    const note = card("Function", "note", "src/Board.tsx", "  function note() {", 8, 10);
+    expect(cardFacts([board, note]).get(note)).toEqual({ visibility: "local", nestedIn: ["Board"] });
+    expect(nestedCards([board, note]).size).toBe(0);
+  });
 });
 
 function symbol(label: string, name: string, file: string, source: string, extra: Partial<ExtractedSymbol> = {}): ExtractedSymbol {

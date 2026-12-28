@@ -75,9 +75,9 @@ function holderOfNested(card: UndecidedCard, file: string, held: Held): string |
  * class (`owner`), or one whose source symbol is the card's enclosing symbol, or else the only
  * element whose primary source its file is; a nested function goes by what encloses it
  * ({@link holderOfNested}). A test: the only element whose primary source is the file its test file
- * is named after (`orders.test.ts` is of `orders.ts`). An element that cites a file only through a
- * secondary location holds none of its helpers or tests. Null when none, or when more than one fits:
- * it stays its own card.
+ * is named after (`orders.test.ts` is of `orders.ts`). An element that cites a file through a
+ * secondary location holds a helper of it only when that location names the helper's class or what
+ * encloses it, and never a test. Null when none, or when more than one fits: it stays its own card.
  */
 function holderOf(card: UndecidedCard, held: Held): string | null {
   const file = card.file ? normFile(card.file) : null;
@@ -89,7 +89,7 @@ function holderOf(card: UndecidedCard, held: Held): string | null {
   }
   if (!isHelper(card) || !file) return null;
   if (card.owner) return card.owner;
-  if (card.nested) return holderOfNested(card, file, held);
+  if (card.nested || card.nestedIn) return holderOfNested(card, file, held);
   const enclosing = namedBy(card.symbol, file, held.citing.get(file) ?? []);
   if (enclosing.length === 1) return enclosing[0].id;
   const here = held.sourced.get(file) ?? [];

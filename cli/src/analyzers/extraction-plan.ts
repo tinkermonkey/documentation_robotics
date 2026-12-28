@@ -20,7 +20,7 @@ import { normalizeName } from "../core/changeset-matching.js";
 import { CodeMatcher, cleanFile, elementLocations, normPath, parseRouteName, renamedTitleCandidates, routeKey, routeKeysWithPrefixes, routerPrefixReader, type CodeMatch, type RenameMap } from "../core/code-matcher.js";
 import type { SourceReference } from "../types/source-reference.js";
 import { MAX_ID_SLUG, deriveElementId, elementUnderEarlierId, toKebabCase } from "../utils/id-generator.js";
-import { callEdgeVerdict, SCOPE_RESOLVED } from "./call-evidence.js";
+import { callEdgeVerdict, resolvedToDefinition, SCOPE_RESOLVED } from "./call-evidence.js";
 import { changedInRange } from "./code-changes.js";
 import type { DocEvidence } from "./cards/docs.js";
 import { NOT_PROJECT_RECORD, planDecisionRecords, type RetiredDecision } from "./decision-records.js";
@@ -1093,7 +1093,8 @@ function cardOf(
     ...(s.facts.decorator_names.length ? { decorators: s.facts.decorator_names } : {}),
     ...(s.cluster ? { cluster: s.cluster } : {}),
     ...(s.triage?.visibility ? { visibility: s.triage.visibility } : {}),
-    ...(s.triage?.nested ? { nested: true as const, ...(s.triage.nestedIn ? { nestedIn: s.triage.nestedIn } : {}) } : {}),
+    ...(s.triage?.nested ? { nested: true as const } : {}),
+    ...(s.triage?.nestedIn ? { nestedIn: s.triage.nestedIn } : {}),
     ...(s.reach ? { reach: s.reach } : {}),
     candidates: [],
     reason,
@@ -2410,7 +2411,7 @@ export interface UnmodelledCall {
   /** How many calls the index has to it. */
   calls: number;
   /** How many of them the index matched by the callee's name alone, with no import of the callee's file that it resolved: they may reach a namesake (#2430). */
-  nameOnly?: number;
+  nameOnlyCalls?: number;
   /** The elements that call it (up to {@link MAX_UNMODELLED_CALLERS}). */
   callers: string[];
   /** How many elements call it. */
@@ -2758,7 +2759,7 @@ export function planRelationships(
     return undefined;
   };
   // Calls to code no element names and none contains: listed, never linked.
-  const unmodelled = new Map<string, { file: string; calls: number; nameOnly: number; callers: Set<string> }>();
+  const unmodelled = new Map<string, { file: string; calls: number; nameOnlyCalls: number; callers: Set<string> }>();
   const consider = (edge: ExtractedEdge, m: (typeof extraction.config.edgeMappings)[number], ra: Resolved, rb: Resolved, inferred: boolean) => {
     // The index sometimes resolves a call to a same-named symbol in another language (a TypeScript call landing on
     // a Python fixture): no call crosses languages, so it is no evidence (#1642).
@@ -2828,10 +2829,10 @@ export function planRelationships(
     if (file === edge.from.file || caller.layer === "testing" || weak(edge)) return;
     if (languageFamily(edge.from.file) && languageFamily(file) && languageFamily(edge.from.file) !== languageFamily(file)) return;
     if (layerSet && !layerSet.has(caller.layer)) return;
-    const seen = unmodelled.get(edge.to.qualifiedName) ?? unmodelled.set(edge.to.qualifiedName, { file, calls: 0, nameOnly: 0, callers: new Set() }).get(edge.to.qualifiedName)!;
+    const seen = unmodelled.get(edge.to.qualifiedName) ?? unmodelled.set(edge.to.qualifiedName, { file, calls: 0, nameOnlyCalls: 0, callers: new Set() }).get(edge.to.qualifiedName)!;
     seen.calls++;
     // Matched by the callee's name alone, from a file the imports don't tie to the callee's: it may be a namesake (#2430).
-    if (nameResolved(edge) && !edge.imported) seen.nameOnly++;
+    if (nameResolved(edge) && !edge.imported && !resolvedToDefinition(edge.evidence?.strategy ?? "")) seen.nameOnlyCalls++;
     seen.callers.add(ra.id);
   };
   for (const edge of extraction.edges) {
@@ -3071,12 +3072,12 @@ export function planRelationships(
       callee: shortQualifiedName(callee, project),
       file: u.file,
       calls: u.calls,
-      ...(u.nameOnly ? { nameOnly: u.nameOnly } : {}),
+      ...(u.nameOnlyCalls ? { nameOnlyCalls: u.nameOnlyCalls } : {}),
       callers: [...u.callers].sort().slice(0, MAX_UNMODELLED_CALLERS),
       callerCount: u.callers.size,
     }))
     // Callees only a name matches come last: the graph can't tell that they are called at all.
-    .sort((x, y) => Number(x.nameOnly === x.calls) - Number(y.nameOnly === y.calls) || y.calls - x.calls || x.callee.localeCompare(y.callee));
+    .sort((x, y) => Number(x.nameOnlyCalls === x.calls) - Number(y.nameOnlyCalls === y.calls) || y.calls - x.calls || x.callee.localeCompare(y.callee));
   return { relationships, alreadyPresent, weakCalls, weakCallPairs, unmodelledCalls, unwiredTests, sharedTestHelpers, inferredTests, ...(options.includePresent ? { present } : {}) };
 }
 

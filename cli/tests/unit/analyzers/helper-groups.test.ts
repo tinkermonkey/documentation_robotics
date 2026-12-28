@@ -86,6 +86,13 @@ describe("a function nested in another, and an element that only also cites the 
     expect(ids([nested("n", "note", "portLayout"), nested("s", "sameBus", "portLayout")], [whole])).toEqual([`group:${whole.id}`]);
   });
 
+  it("never groups a function held by a variable under another symbol's element", () => {
+    const held = card({ cardId: "n", symbol: "note", file: "scripts/metrics.mjs", visibility: "local", nestedIn: ["Board"] });
+    expect(ids([held, { ...held, cardId: "s", symbol: "sameBus" }], [routes])).toEqual(["n", "s"]);
+    const board: HeldElement = { id: "ux.librarycomponent.board", locations: [{ file: "scripts/metrics.mjs", symbol: "Board" }] };
+    expect(ids([held, { ...held, cardId: "s", symbol: "sameBus" }], [routes, board])).toEqual([`group:${board.id}`]);
+  });
+
   it("holds no helper or test under an element that cites the file only through a secondary location", () => {
     const state: HeldElement = { id: "ux.dataconfig.url-state", locations: [{ file: "web/urlState.ts", symbol: "urlState" }, { file: "web/viewerLogic.ts", symbol: "writeItem" }] };
     const cards = [

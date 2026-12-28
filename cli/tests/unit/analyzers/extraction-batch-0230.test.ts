@@ -108,7 +108,7 @@ describe("shared use on a card (#2362)", () => {
     const [card] = planElements(extraction([s]), model(), { ...options, alternativesOf: alt }).undecided;
     expect(card.sharedUse).toBeUndefined();
     expect(card.unconfirmedUse).toMatchObject({ files: 2, usedBy: [{ file: "src/PageA.tsx" }, { file: "src/PageB.tsx" }] });
-    expect(card.unconfirmedUse!.note).toContain("aren't counted as shared use");
+    expect(card.unconfirmedUse!.note).toContain("not counted as shared use");
     // A local function can't be named from another file without an import, so there is nothing to say.
     const local = { ...symbolCard("setup", "tests/one.test.ts", "Function", facts), triage: { visibility: "local" } };
     expect(planElements(extraction([local]), model(), options).undecided[0].unconfirmedUse).toBeUndefined();
