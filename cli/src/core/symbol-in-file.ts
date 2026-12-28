@@ -9,7 +9,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { testNamesIn, TITLE_SEPARATOR } from "../analyzers/cards/test-cases.js";
-import { docDeclarations, withoutComments } from "./build-evidence.js";
+import { docComments, withoutComments } from "./build-evidence.js";
 import { routeKey, testTitleFound } from "./code-matcher.js";
 import { findSymbolDeclaration, isCFamily } from "./symbol-declaration.js";
 
@@ -55,16 +55,32 @@ export function readSymbolInFile(root: string, file: string, symbol: string): Sy
   return read.state === "lacks" ? (declaredInDocComment(file, symbol, text) ?? read) : read;
 }
 
-/** A type, or a member of one, that a JavaScript file declares in a doc comment (`docDeclarations`). */
+/**
+ * A type, or a member of one, that a JavaScript file declares in a doc comment (`@typedef {Object} Order`,
+ * `@callback Done`), which TypeScript reads as a declaration: there the comment is the code. Read from the
+ * comment's text, since the parser drops the properties that follow another tag.
+ */
 function declaredInDocComment(file: string, symbol: string, text: string): SymbolInFile | null {
   if (!/\.[cm]?jsx?$/i.test(file) || !/@(?:typedef|callback)\b/.test(text)) return null;
   const parts = symbol.split(/[.#]/);
-  const member = parts[parts.length - 1];
-  const owner = parts.slice(0, -1).join(".");
-  // Asked by its full name, or without its namespace (`ns.Order` as `Order`).
-  const names = (declared: string, asked: string) => declared === asked || declared.endsWith(`.${asked}`);
-  const declared = docDeclarations(file, text).find((d) => names(d.name, symbol) || (!!owner && names(d.name, owner) && d.members.includes(member)));
-  return declared ? { state: "names", line: declared.line, declares: true } : null;
+  if (!parts.every((part) => IDENTIFIER.test(part))) return null;
+  const braces = "(?:\\{[\\s\\S]*?\\}\\s*)?";
+  // The type's name, which may hold dots (`ns.Order`), then the members asked for, each a property tag or a key of its `{{…}}`.
+  for (let split = parts.length; split > 0; split--) {
+    const name = escapeRegExp(parts.slice(0, split).join("."));
+    const type = new RegExp(`@(?:typedef|callback)\\s+${braces}(?:[\\w$]+[.~#])*${name}(?![\\w$.])`);
+    const members = parts
+      .slice(split)
+      .map(escapeRegExp)
+      .map((m) => new RegExp(`@prop(?:erty)?\\s+${braces}\\[?(?:[\\w$\\[\\]]+\\.)*${m}(?![\\w$])|[{,;]\\s*${m}\\??\\s*:`));
+    for (const comment of docComments(file, text)) {
+      const at = type.exec(comment.text);
+      if (at && members.every((member) => member.test(comment.text))) {
+        return { state: "names", line: comment.line + lineAt(comment.text, at.index) - 1, declares: true };
+      }
+    }
+  }
+  return null;
 }
 
 /** The symbol in `code`, the file's `text` as it is to be searched. */
