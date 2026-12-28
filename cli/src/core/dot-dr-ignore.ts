@@ -119,10 +119,14 @@ const GIT_ATTEMPTS = 3;
  * retried and then thrown: what git tracks under `.dr/` decides whether an ignore rule is safe to
  * write, so "git did not answer" must never be taken for "git tracks nothing".
  */
-function git(projectRoot: string, args: string[]): { status: number | null; stdout: string; stderr: string } | null {
+function git(
+  projectRoot: string,
+  args: string[],
+  input?: string
+): { status: number | null; stdout: string; stderr: string } | null {
   let failure: Error | undefined;
   for (let attempt = 0; attempt < GIT_ATTEMPTS; attempt++) {
-    const result = spawnSync("git", args, { cwd: projectRoot, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
+    const result = spawnSync("git", args, { cwd: projectRoot, stdio: "pipe", encoding: "utf-8", timeout: 10_000, input });
     if (!result.error) return { status: result.status, stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
     if ((result.error as NodeJS.ErrnoException).code === "ENOENT") return null;
     failure = result.error;
@@ -147,21 +151,31 @@ function gitSaysIgnored(projectRoot: string): boolean | null {
 
 /** The files git tracks under `.dr/`, relative to the project root. */
 function trackedUnderDotDr(projectRoot: string): string[] {
-  const result = git(projectRoot, ["ls-files", "--", ".dr"]);
+  // -z: without it git quotes a name holding a quote or a non-ASCII character
+  const result = git(projectRoot, ["ls-files", "-z", "--", ".dr"]);
   if (!result) return [];
   // Inside a work tree this always succeeds: a failure is not "nothing is tracked"
   if (result.status !== 0) {
     throw new Error(`git ls-files could not list what is tracked under .dr/: ${result.stderr.trim() || `exit ${result.status}`}`);
   }
-  return result.stdout
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
+  return result.stdout.split("\0").filter(Boolean);
 }
 
 /** The files git tracks under `.dr/`; none outside a git work tree (or with no git installed). */
 export function gitTrackedDotDrFiles(projectRoot: string): string[] {
   return inGitWorkTree(projectRoot) ? trackedUnderDotDr(projectRoot) : [];
+}
+
+/** Which of these untracked paths git ignores: `git status` never shows them. */
+export function gitIgnoredAmong(projectRoot: string, files: string[]): Set<string> {
+  if (files.length === 0) return new Set();
+  const result = git(projectRoot, ["check-ignore", "-z", "--stdin"], files.join("\0") + "\0");
+  // Exit 0: some are ignored; 1: none; anything else: an error.
+  if (!result || result.status === 1) return new Set();
+  if (result.status !== 0) {
+    throw new Error(`git check-ignore failed: ${result.stderr.trim() || `exit ${result.status}`}`);
+  }
+  return new Set(result.stdout.split("\0").filter(Boolean));
 }
 
 /** The path a `.gitignore` pattern names, without its negation, anchors or a trailing slash. */

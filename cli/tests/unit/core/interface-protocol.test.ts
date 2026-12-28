@@ -20,12 +20,14 @@ describe("migrateInterface", () => {
   });
 
   it("changes nothing on a plain HTTP interface with no interfaceType, and lists it for review (#2453)", () => {
-    for (const interfaceType of [undefined, null, ""]) {
-      const attributes = interfaceType === undefined ? { protocol: "HTTP" } : { protocol: "HTTP", interfaceType };
-      const migration = migrateInterface({ name: "x" }, attributes)!;
-      expect(migration.attributes).toEqual(attributes);
-      expect(migration.interfaceTypeForReview).toBe(true);
-      expect(migration.protocolChanged).toBeUndefined();
+    const migration = migrateInterface({ name: "x" }, { protocol: "HTTP" })!;
+    expect(migration).toEqual({ attributes: { protocol: "HTTP" }, interfaceTypeForReview: true });
+  });
+
+  it("removes an empty interfaceType from an interface left for review, which the schema would refuse", () => {
+    for (const interfaceType of [null, ""]) {
+      const migration = migrateInterface({ name: "x" }, { protocol: "HTTP", interfaceType })!;
+      expect(migration).toEqual({ attributes: { protocol: "HTTP" }, interfaceTypeForReview: true, emptyInterfaceTypeRemoved: true });
     }
   });
 
@@ -73,6 +75,12 @@ describe("migrateInterface", () => {
     });
     const once = attrsOf("x", { protocol: "REST", interfaceType: "api" })!;
     expect(attrsOf("x", once)).toBeNull();
+  });
+
+  it("writes nothing on a second run over an interface left for review", () => {
+    const once = attrsOf("x", { protocol: "HTTPS" })!;
+    const again = migrateInterface({ name: "x" }, once)!;
+    expect(again).toEqual({ attributes: once, interfaceTypeForReview: true });
   });
 
   it("changes nothing without a protocol, or for one that needs nothing", () => {

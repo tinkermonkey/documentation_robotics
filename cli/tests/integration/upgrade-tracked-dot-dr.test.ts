@@ -19,7 +19,8 @@ let tempDir: { path: string; cleanup: () => Promise<void> };
 
 const EXPECTED = {
   rewrites: [".dr/spec/base.json", ".dr/manifest.json", ".dr/README.md"],
-  removes: [".dr/spec/gone.json"],
+  // git quotes a name like the second one unless it is asked not to
+  removes: [".dr/spec/gone.json", ".dr/spec/é.json"],
   adds: [".dr/spec/product.json"],
 };
 
@@ -38,7 +39,7 @@ function git(...args: string[]): string {
 
 /** What git says changed under .dr/, in the plan's terms */
 function dotDrStatus() {
-  const lines = git("status", "--porcelain", "--untracked-files=all", "--", ".dr").split("\n").filter(Boolean);
+  const lines = git("-c", "core.quotePath=false", "status", "--porcelain", "--untracked-files=all", "--", ".dr").split("\n").filter(Boolean);
   const of = (code: string) => lines.filter((l) => l.startsWith(code)).map((l) => l.slice(3)).sort();
   return { rewrites: of(" M"), removes: of(" D"), adds: of("??") };
 }
@@ -94,6 +95,7 @@ beforeEach(async () => {
   await writeFile(join(tempDir.path, ".dr/manifest.json"), JSON.stringify({ specVersion: "0.8.4" }));
   await writeFile(join(tempDir.path, ".dr/spec/base.json"), "{}");
   await writeFile(join(tempDir.path, ".dr/spec/gone.json"), "{}");
+  await writeFile(join(tempDir.path, ".dr/spec/é.json"), "{}");
   git("init", "-q");
   git("add", "-A");
   git("commit", "-qm", "base");
@@ -134,6 +136,40 @@ describe("dr upgrade where git tracks .dr/ (#2445)", () => {
     expect(validate.exitCode).toBe(0);
   });
 
+  it("adds nothing under .dr/ for the changesets the upgrade stages", async () => {
+    const api = join(tempDir.path, "documentation-robotics/model/07_api");
+    await mkdir(api, { recursive: true });
+    const path = "api.operation.list-orders";
+    await writeFile(
+      join(api, "operation.yaml"),
+      yaml.stringify({
+        [path]: { id: crypto.randomUUID(), path, spec_node_id: "api.operation", type: "operation", layer_id: "api", name: "list-orders", attributes: {} },
+      })
+    );
+    const run = await runDr(["upgrade", "--yes"], { cwd: tempDir.path });
+    expect(run.exitCode).toBe(0);
+    expect(run.stdout).toContain("upgrade-fills-");
+    expect(dotDrStatus()).toEqual(sorted(EXPECTED));
+  });
+
+  it("lists no file as added that git ignores", async () => {
+    await writeFile(join(tempDir.path, ".gitignore"), ".dr/\n");
+    const preview = await runDr(["upgrade", "--dry-run", "--model-only"], { cwd: tempDir.path });
+    expect(planned(preview.stdout)).toEqual({ ...sorted(EXPECTED), adds: [] });
+  });
+
+  it("says so where it can't check what git tracks", async () => {
+    await writeFile(join(tempDir.path, ".git/index"), "not an index");
+    const preview = await runDr(["upgrade", "--dry-run", "--model-only"], { cwd: tempDir.path });
+    expect(preview.stdout).toContain("couldn't be checked");
+    expect(preview.stdout).not.toContain("Per-checkout, not committed");
+  });
+
+  it("says --dot-dr has no effect with --relayout-only", async () => {
+    const run = await runDr(["upgrade", "--dry-run", "--relayout-only", "--dot-dr", "untrack"], { cwd: tempDir.path });
+    expect(run.stdout).toContain("--dot-dr untrack has no effect with --relayout-only");
+  });
+
   it("says the reference is not committed where git tracks nothing under .dr/", async () => {
     git("rm", "-r", "-q", "--cached", ".dr");
     git("commit", "-qm", "untrack");
@@ -166,5 +202,10 @@ describe("project_upgrade where git tracks .dr/ (#2445)", () => {
     expect(applied.applicationInterfaces.count).toBe(2);
     expect(applied.applicationInterfaces.interfaces.map((i: any) => i.writes)).toEqual(["nothing", "protocol: REST -> HTTP"]);
     expect(applied.validation.errors ?? []).toHaveLength(0);
+
+    // Said too where there is nothing left to upgrade
+    const current = await upgrade({ apply: true, modelOnly: true, gitignore: "untrack" });
+    expect(current.status).toBe("up-to-date");
+    expect(current.warnings.join(" ")).toContain('gitignore: "untrack" was not applied');
   });
 });

@@ -938,6 +938,7 @@ function describeInterfaceChange(id: string, migration: InterfaceMigration): Int
     [
       ...(migration.protocolChanged ? [`protocol: ${migration.protocolChanged.from} -> ${migration.protocolChanged.to}`] : []),
       ...(migration.interfaceTypeSet ? [`interfaceType: ${migration.interfaceTypeSet}`] : []),
+      ...(migration.emptyInterfaceTypeRemoved ? ["empty interfaceType removed"] : []),
     ].join(", ") || "nothing";
   const check = [
     ...(migration.protocolReadFrom ? [`protocol read from words, not from the old value (${migration.protocolReadFrom})`] : []),
@@ -953,7 +954,7 @@ export function interfaceChangeLine(change: Pick<InterfaceChange, "id" | "writes
 
 /** Whether the migration writes the element, rather than only listing it for review. */
 function writesInterface(migration: InterfaceMigration): boolean {
-  return Boolean(migration.protocolChanged || migration.interfaceTypeSet);
+  return Boolean(migration.protocolChanged || migration.interfaceTypeSet || migration.emptyInterfaceTypeRemoved);
 }
 
 /** What the migration says it did, claiming only what each change wrote. */
@@ -968,7 +969,8 @@ export function summarizeInterfaceChanges(changes: InterfaceChange[], verb: "wro
     written === 0
       ? `no application interface ${verb === "wrote" ? "changed" : "to change"}`
       : `${written} application interface(s) ${verb === "wrote" ? "changed" : "to change"}: ${verb} interfaceType on ${typed}, ` +
-        `HTTP for REST or HTTPS on ${rewritten}, a protocol read from the name or description on ${read} (check those)`,
+        `HTTP for REST or HTTPS on ${rewritten}, a protocol read from the name or description on ${read}` +
+        (read > 0 ? " (check those)" : ""),
     ...(review > 0
       ? [
           `${review} left without an interfaceType for review, since HTTP, HTTPS and REST don't say it: read the code and ` +

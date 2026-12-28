@@ -72,6 +72,8 @@ export interface InterfaceMigration {
   interfaceTypeSet?: string;
   /** True when the old protocol was HTTP, HTTPS or REST and no interfaceType was set: left empty, for review. */
   interfaceTypeForReview?: boolean;
+  /** True when an interfaceType with an empty value was removed: the schema refuses an empty one. */
+  emptyInterfaceTypeRemoved?: boolean;
   /** The protocol the migration wrote, with what it replaced. */
   protocolChanged?: { from: string; to: string };
   /** Set when the protocol was read from the name or description instead of the old value: for a person to check. */
@@ -134,6 +136,10 @@ export function migrateInterface(element: InterfaceElementText, attributes: Reco
   // The old value decides: MCP read from the words of an HTTPS interface doesn't type it either
   if (unsetBefore && HTTP_SPELLINGS.has(key)) {
     result.interfaceTypeForReview = true;
+    if (attributes.interfaceType === "" || attributes.interfaceType === null) {
+      delete next.interfaceType;
+      result.emptyInterfaceTypeRemoved = true;
+    }
   } else if (unsetBefore) {
     const interfaceType = INTERFACE_TYPE_OF_PROTOCOL[finalProtocol.trim().toLowerCase()];
     if (interfaceType) {

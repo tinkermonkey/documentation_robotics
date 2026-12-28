@@ -858,6 +858,15 @@ describe("MigrationRegistry", () => {
       expect(after["application.applicationinterface.pages"].attributes).toEqual({ protocol: "HTTP", interfaceType: "user-interface" });
       expect(after["application.applicationinterface.mcp"].attributes).toEqual({ protocol: "MCP", interfaceType: "api" });
 
+      // A second run (after a later step failed, say) leaves the review-only ones as they are. The one
+      // whose protocol was read from words now says MCP, and is typed as any MCP interface is.
+      const again = await registry.applyMigrations(
+        new Model(root, new Manifest({ name: "m", version: "1.0.0", specVersion: "0.15.0" })),
+        { fromVersion: "0.15.0", toVersion: "0.16.0" }
+      );
+      const second = again.applied[0].changes?.details as typeof details;
+      expect(second.applicationInterfacesChanged.map(short)).toEqual(["house-mcp"]);
+      expect(second.applicationInterfaces.map((i) => short(i.id))).toEqual(["house-mcp", "orders-api", "ports", "site"]);
     });
 
     it("writes no file where interfaces are only listed for review (#2453)", async () => {

@@ -263,12 +263,17 @@ export async function upgradeCommand(given: UpgradeOptions = {}): Promise<void> 
       actions.push(...integration.actions);
     }
     const context: OutsideContext = {
-      outside: await scanOutsideModel(projectRoot, scan, { dotDr: options.dotDr }),
+      outside: await scanOutsideModel(projectRoot, scan, { dotDr: options.dotDr, modelOnly: options.modelOnly }),
       integrations: integration.plans,
       upToDate: integration.upToDate,
     };
     for (const error of context.outside.errors) {
       console.log(ansis.yellow(`⚠ ${error}`));
+    }
+    // Said here, so a run with nothing to do says it too
+    if (options.dotDr && (options.modelOnly || options.relayoutOnly)) {
+      const flag = options.relayoutOnly ? "--relayout-only" : "--model-only";
+      console.log(ansis.yellow(`⚠ --dot-dr ${options.dotDr} has no effect with ${flag}: .gitignore and git's index are left alone.`));
     }
 
     if (scan.model.state !== "found") {
@@ -641,13 +646,6 @@ function printOutsideModelPlan(context: OutsideContext, options: UpgradeOptions,
       const [description, ...files] = specReferenceLines(outside.specReference, { full: options.full });
       console.log(ansis.dim(`Spec reference: ${description}`));
       files.forEach((line) => console.log(ansis.dim(`    ${line}`)));
-    }
-    if (options.dotDr) {
-      console.log(
-        ansis.yellow(
-          `⚠ --dot-dr ${options.dotDr} has no effect with --model-only: .gitignore and git's index are left alone.`
-        )
-      );
     }
     if (lines.length > 0) {
       console.log(ansis.bold("Left alone (--model-only); dr upgrade without it would change:"));

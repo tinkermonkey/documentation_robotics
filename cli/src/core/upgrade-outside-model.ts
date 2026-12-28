@@ -79,20 +79,24 @@ function inProject(projectRoot: string, file: string): string {
  * only.
  *
  * @param options.dotDr - the user's choice for files git tracks under `.dr/`, when they gave one
+ * @param options.modelOnly - the run writes no ignore rule, so the choice changes nothing it adds
  */
 export async function scanOutsideModel(
   projectRoot: string,
   scan: UpgradeScan,
-  options: { dotDr?: DotDrTrackedChoice } = {}
+  options: { dotDr?: DotDrTrackedChoice; modelOnly?: boolean } = {}
 ): Promise<OutsideModel> {
   const outside: OutsideModel = { errors: [] };
 
   const spec = scan.actions.find((action) => action.type === "spec");
   if (spec) {
     let inGit: SpecReferenceWrites | null = null;
+    let unchecked = false;
     try {
-      inGit = await specReferenceWrites(projectRoot);
+      const ignoring = !options.modelOnly && options.dotDr !== undefined && options.dotDr !== "skip";
+      inGit = await specReferenceWrites(projectRoot, { ignoring });
     } catch (error) {
+      unchecked = true;
       outside.errors.push(`Could not check what git tracks under .dr/: ${getErrorMessage(error)}`);
     }
     outside.specReference = {
@@ -102,7 +106,9 @@ export async function scanOutsideModel(
         (inGit
           ? `git tracks ${inGit.tracked} file(s) under .dr/: the install rewrites ${inGit.rewrites.length} of them, ` +
             `removes ${inGit.removes.length}, and adds ${inGit.adds.length} file(s) git doesn't track.`
-          : "Per-checkout, not committed."),
+          : unchecked
+            ? "What git tracks under .dr/ couldn't be checked, so the files the install rewrites aren't named."
+            : "Per-checkout, not committed."),
       ...(inGit ? { inGit } : {}),
     };
   }
