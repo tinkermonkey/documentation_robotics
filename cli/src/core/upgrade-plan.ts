@@ -8,7 +8,12 @@
 
 import { getSpecReferencePath, getModelPath } from "../utils/project-paths.js";
 import { getCliBundledSpecVersion, getInstalledSpecVersion, getModelSpecVersion } from "../utils/spec-version.js";
-import { MigrationRegistry, migrateInterfaceProtocols, summarizeInterfaceChanges } from "./migration-registry.js";
+import {
+  MigrationRegistry,
+  interfaceChangeLine,
+  migrateInterfaceProtocols,
+  summarizeInterfaceChanges,
+} from "./migration-registry.js";
 import { Model } from "./model.js";
 import { applyCatalogMigrations, type CatalogMigrationResult } from "./catalog-migration.js";
 import { summarizeRetiredAttributeChanges } from "./attribute-migration.js";
@@ -309,8 +314,9 @@ async function planRelayout(projectRoot: string, scan: UpgradeScan, targetSpecVe
 }
 
 /**
- * The attribute values the 0.15.0 -> 0.16.0 step would write on each application interface, one
- * line each, so the review can catch a wrong one before it is written (#1596). A model that can't
+ * The attribute values the 0.15.0 -> 0.16.0 step would write on each application interface, and
+ * the interfaces it would leave for review, one line each, so the review can catch a wrong one
+ * before it is written (#1596). A model that can't
  * be read says so instead of leaving the step unexplained.
  */
 async function previewInterfaceWrites(projectRoot: string): Promise<string[]> {
@@ -319,7 +325,7 @@ async function previewInterfaceWrites(projectRoot: string): Promise<string[]> {
     if (changes.length === 0) return [];
     return [
       `Application interfaces: ${summarizeInterfaceChanges(changes, "would write")}`,
-      ...changes.map((c) => `  ${c.id}: ${c.writes}${c.check ? ` (check: ${c.check})` : ""}`),
+      ...changes.map((c) => `  ${interfaceChangeLine(c)}`),
     ];
   } catch (error) {
     return [`Could not preview the application interface changes: ${getErrorMessage(error)}`];

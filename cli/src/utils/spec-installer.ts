@@ -18,6 +18,12 @@ import { fileURLToPath } from "url";
 import { compareSpecVersions, getCliBundledSpecVersion } from "./spec-version.js";
 import fs from "fs/promises";
 import { existsSync } from "fs";
+import {
+  gitIgnoredAmong,
+  gitTrackedDotDrFiles,
+  isSymbolicLink,
+  type DotDrTrackedChoice,
+} from "../core/dot-dr-ignore.js";
 
 /**
  * Resolve the directory containing the CLI's bundled compiled spec files.
@@ -40,6 +46,10 @@ function getBundledSpecDir(): string {
 
   throw new Error("Cannot find bundled spec schemas. Run 'npm run build' first.");
 }
+
+/** The two files written beside .dr/spec/; both carry the time of the install */
+const REFERENCE_MANIFEST = "manifest.json";
+const REFERENCE_README = "README.md";
 
 /**
  * Install or update the .dr/ spec reference folder.
@@ -71,19 +81,15 @@ export async function installSpecReference(
   await fs.rm(specDestDir, { recursive: true, force: true });
   await ensureDir(specDestDir);
 
-  const specFiles = await fs.readdir(bundledDir);
-  await Promise.all(
-    specFiles
-      .filter((f) => f.endsWith(".json"))
-      .map((f) => fs.copyFile(join(bundledDir, f), join(specDestDir, f)))
-  );
+  const specFiles = await bundledSpecFiles();
+  await Promise.all(specFiles.map((f) => fs.copyFile(join(bundledDir, f), join(specDestDir, f))));
 
   // Write manifest.json
   const manifest = {
     specVersion: specVersion,
     installedAt: new Date().toISOString(),
   };
-  await writeFile(join(drPath, "manifest.json"), JSON.stringify(manifest, null, 2));
+  await writeFile(join(drPath, REFERENCE_MANIFEST), JSON.stringify(manifest, null, 2));
 
   // Write README.md
   const readme = `# Documentation Robotics - Spec Reference
@@ -115,7 +121,72 @@ current CLI version. Do not manually edit them.
 
 This directory should be git-ignored.
 `;
-  await writeFile(join(drPath, "README.md"), readme);
+  await writeFile(join(drPath, REFERENCE_README), readme);
+}
+
+/** The spec files installSpecReference copies into .dr/spec/ */
+async function bundledSpecFiles(): Promise<string[]> {
+  return (await fs.readdir(getBundledSpecDir())).filter((f) => f.endsWith(".json")).sort();
+}
+
+/**
+ * What installing the spec reference does to files as git sees them, in a repository that tracks
+ * files under .dr/ (#2445). Paths are from the project root.
+ */
+export interface SpecReferenceWrites {
+  /** How many files git tracks under .dr/ */
+  tracked: number;
+  /** Tracked files whose contents the install changes */
+  rewrites: string[];
+  /** Tracked files under .dr/spec/ that this dr doesn't carry: the install removes them */
+  removes: string[];
+  /** New files the install writes that git doesn't track or ignore */
+  adds: string[];
+}
+
+/** Whether two files hold the same bytes; false when either can't be read */
+async function sameBytes(a: string, b: string): Promise<boolean> {
+  try {
+    const [first, second] = await Promise.all([fs.readFile(a), fs.readFile(b)]);
+    return first.equals(second);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * What installSpecReference would do to the files git tracks under .dr/ and the untracked ones it
+ * would add; null when git tracks none there. Reads only. `dotDr`: the choice the same run applies
+ * to .gitignore, which decides what of the files added git shows.
+ */
+export async function specReferenceWrites(
+  projectRoot: string,
+  options: { dotDr?: DotDrTrackedChoice } = {}
+): Promise<SpecReferenceWrites | null> {
+  const tracked = gitTrackedDotDrFiles(projectRoot);
+  if (tracked.length === 0) return null;
+  const bundled = new Map((await bundledSpecFiles()).map((f) => [`.dr/spec/${f}`, join(getBundledSpecDir(), f)]));
+  // manifest.json and README.md carry the time of the install, so it always changes them
+  const written = [...bundled.keys(), `.dr/${REFERENCE_MANIFEST}`, `.dr/${REFERENCE_README}`];
+  const inGit = new Set(tracked);
+  // The install puts a folder where a linked .dr/spec was: the link goes, and every file is new
+  const linkedSpec = isSymbolicLink(join(projectRoot, ".dr", "spec"));
+  const rewrites: string[] = [];
+  const adds: string[] = [];
+  for (const file of written) {
+    const source = bundled.get(file);
+    const onDisk = join(projectRoot, file);
+    if (!inGit.has(file)) {
+      if ((linkedSpec && source !== undefined) || !existsSync(onDisk)) adds.push(file);
+    } else if (source === undefined || !(await sameBytes(onDisk, source))) {
+      rewrites.push(file);
+    }
+  }
+  const removes = tracked
+    .filter((f) => (linkedSpec && f === ".dr/spec") || (f.startsWith(".dr/spec/") && !bundled.has(f) && existsSync(join(projectRoot, f))))
+    .sort();
+  const ignored = await gitIgnoredAmong(projectRoot, adds, options.dotDr);
+  return { tracked: tracked.length, rewrites, removes, adds: adds.filter((f) => !ignored.has(f)) };
 }
 
 /**

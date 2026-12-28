@@ -1,0 +1,17 @@
+id: changeset-1798493914333-xg84jpjbo
+name: drift-entries-say-if-new
+description: |-
+  With `since`, `codebase_verify` says of each drift entry whether the same difference was there at the range's merge base (#2315): `difference_at_base` is `absent`, `present` or `unknown`.
+
+  **In scope:** entries only in the code, entries only in the model, links the code shows and the model lacks; counts per list and in total; the compact answer's selection and order.
+
+  **How:** reads the base's version of each file and the base's model. No second index.
+
+  **Done when:** an old route in a changed file reads `present` and a new one `absent`; code whose element the range removed or repointed reads `absent` where the base model names that code; `absent` and `present` are said only where the base's files and model show it, and every doubt reads `unknown`.
+created: 2026-12-28T21:38:34.404Z
+modified: 2026-12-28T23:24:58.273Z
+status: committed
+baseSnapshot: v2:sha256:59a575dfc1a5b93a0d3264cf91ed78ce77892b4f6ae8f8873f64e2cd9bfa51eb
+origin:
+  kind: plan
+purpose: plan

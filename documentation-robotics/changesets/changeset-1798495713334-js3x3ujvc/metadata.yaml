@@ -1,0 +1,14 @@
+id: changeset-1798495713334-js3x3ujvc
+name: extract-63ee4ce..1a18a21
+description: As-built record of the difference_at_base change (#2315), to verify the plan drift-entries-say-if-new
+created: 2026-12-28T22:08:33.404Z
+modified: 2026-12-28T23:25:01.273Z
+status: recorded
+baseSnapshot: v2:sha256:0cb232c5e544eaa7345028129252aa699ae31e61f99bb83e86a4917564b0b904
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798493914333-xg84jpjbo
+scope:
+  since: origin/main
+  codeCommit: c64b3b964ee7a787c3832b9594ab2255df93ecdc
