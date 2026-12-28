@@ -1,3 +1,33 @@
+/**
+ * Which project an MCP session serves when a tool call doesn't name one with `rootPath`
+ * (issue 1279, `docs/design/USER_LEVEL_DR.md` sections 7 and 9).
+ *
+ * Every MCP session has its own {@link McpSessionRoot}. In order of precedence:
+ * 1. DR_MCP_ROOT_PATH, set by a launcher that names the checkout (DrBot) and sent by the
+ *    `dr mcp` bridge to the central process as the session's pinned root.
+ * 2. The client's MCP roots: the folder the editor or agent session has open. The first root
+ *    inside a registered project's checkout wins; else the first root, which the project
+ *    registry then registers.
+ * 3. A fallback: the central process's default checkout, or the server's working directory.
+ *
+ * Nothing here changes the process's working directory: two sessions in two checkouts run in
+ * one process and never see each other's project. Tools read the session's root through
+ * {@link currentProjectRoot}, which finds the session the call runs in from an
+ * `AsyncLocalStorage` the tool dispatch sets ({@link runInMcpSession}). Code outside any session
+ * (direct handler calls in tests) gets the process default session.
+ */
+
+import { AsyncLocalStorage } from "node:async_hooks";
+import { existsSync, realpathSync } from "node:fs";
+import { stat } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { MAIN_CHECKOUT, type CheckoutRef, type ProjectListEntry, type ResolvedCheckout } from "../core/checkout-types.js";
+import { listWorktrees } from "../core/git-worktrees.js";
+import type { RegistrationPreview } from "../core/project-registry.js";
+import { findProjectRoot } from "../utils/project-paths.js";
+import { CLIError, ErrorCategory, getErrorMessage } from "../utils/errors.js";
+
 /** How many checkouts the no-model refusal names: a workspace folder can hold hundreds (#1906, #1925). */
 const MAX_CHECKOUTS_NAMED = 3;
 
@@ -215,36 +245,6 @@ export function describeCheckout(ref: CheckoutRef, branch: string | null | undef
     ? `the main worktree of ${ref.project}${on}`
     : `worktree ${ref.checkout} of ${ref.project}${on}`;
 }
-
-/**
- * Which project an MCP session serves when a tool call doesn't name one with `rootPath`
- * (issue 1279, `docs/design/USER_LEVEL_DR.md` sections 7 and 9).
- *
- * Every MCP session has its own {@link McpSessionRoot}. In order of precedence:
- * 1. DR_MCP_ROOT_PATH, set by a launcher that names the checkout (DrBot) and sent by the
- *    `dr mcp` bridge to the central process as the session's pinned root.
- * 2. The client's MCP roots: the folder the editor or agent session has open. The first root
- *    inside a registered project's checkout wins; else the first root, which the project
- *    registry then registers.
- * 3. A fallback: the central process's default checkout, or the server's working directory.
- *
- * Nothing here changes the process's working directory: two sessions in two checkouts run in
- * one process and never see each other's project. Tools read the session's root through
- * {@link currentProjectRoot}, which finds the session the call runs in from an
- * `AsyncLocalStorage` the tool dispatch sets ({@link runInMcpSession}). Code outside any session
- * (direct handler calls in tests) gets the process default session.
- */
-
-import { AsyncLocalStorage } from "node:async_hooks";
-import { existsSync, realpathSync } from "node:fs";
-import { stat } from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { MAIN_CHECKOUT, type CheckoutRef, type ProjectListEntry, type ResolvedCheckout } from "../core/checkout-types.js";
-import { listWorktrees } from "../core/git-worktrees.js";
-import type { RegistrationPreview } from "../core/project-registry.js";
-import { findProjectRoot } from "../utils/project-paths.js";
-import { CLIError, ErrorCategory, getErrorMessage } from "../utils/errors.js";
 
 export type ProjectRootSource = "env" | "client-roots" | "cwd";
 
