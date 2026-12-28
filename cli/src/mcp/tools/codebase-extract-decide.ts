@@ -131,7 +131,7 @@ export const decideItemSchema = strictItem("A decide[] item", {
   overrideTier0: z
     .boolean()
     .optional()
-    .describe("Ignored. Tier 0 only suggests (#1492), so an item always decides the cards it covers; ruleWarnings says how many suggestions it overrode."),
+    .describe("Ignored. Tier 0 only suggests (#1492), so a suggestion never stops an item; ruleWarnings says how many suggestions it overrode."),
   keep: z
     .boolean()
     .optional()
@@ -231,7 +231,7 @@ export function heldMessage(held: readonly number[], viewed: number, othersAppli
     `${viewed ? `The answers you read since this run listed ${viewed} card(s).` : "No answer of this run listed a card since it was made."} ` +
     "Each held item says how many it covers there and which symbols (offset and limit page them): read them, narrow the item, " +
     (othersApplied
-      ? "or send it again with confirm: true to apply it as sent. The call's other items applied: leave them out."
+      ? "or send it again with confirm: true to apply it as sent. Leave out the items that applied, and send with it, corrected, any item that was refused or left cards open (skipped, shared): sent alone, this one can take their cards."
       : "or call codebase_extract again with the same arguments and confirm: true to apply every item as sent.")
   );
 }
@@ -257,6 +257,8 @@ export interface CompiledDecide {
   >;
   /** Items that can't be applied as sent. */
   problems: DecideResult[];
+  /** The cards a refused or waiting card item names (by cardId): no group decides them. */
+  refusedCards: Set<string>;
 }
 
 /** What a card item resolves to: a card of the last run, or a symbol of this run. */
@@ -290,10 +292,15 @@ export function compileDecide(
   takenNames: ReadonlySet<string>,
   runCards: readonly CardRef[] = [],
   /** The elements an item may name, and the live tests a test sketch already stands for. */
-  targets: { find: (id: string) => DecisionTarget | null; separateTests: (target: DecisionTarget, card: CardRef) => string[] } = { find: () => null, separateTests: () => [] }
+  targets: { find: (id: string) => DecisionTarget | null; separateTests: (target: DecisionTarget, card: CardRef) => string[]; /** The live elements that already name a card's code. */ owners: (card: CardRef) => string[] } = {
+    find: () => null,
+    separateTests: () => [],
+    owners: () => [],
+  }
 ): CompiledDecide {
-  const out: CompiledDecide = { rules: [], byCard: new Map(), problems: [] };
+  const out: CompiledDecide = { rules: [], byCard: new Map(), problems: [], refusedCards: new Set() };
   const taken = new Set(takenNames);
+  const sentNames = new Map<string, number>();
   items.forEach((item, index) => {
     const problem = (status: string, reason: string, suggestions?: string[]) =>
       out.problems.push({ index, status, reason, ...(suggestions ? { suggestions } : {}), ...(item.name ? { rule: item.name } : {}), ...(item.as ? { as: item.as } : {}) });
@@ -319,6 +326,7 @@ export function compileDecide(
       const ref = item.card;
       const fromLast = cardsNamed(cards, ref);
       const matches = fromLast.length ? fromLast : cardsNamed(runCards, ref);
+      for (const m of matches) out.refusedCards.add(m.cardId);
       if (matches.length !== 1) {
         problem(
           matches.length ? "ambiguous" : "no-match",
@@ -343,6 +351,13 @@ export function compileDecide(
             problem("invalid", `card ${ref}: ${refused}`, target ? undefined : ["model_search finds an element's id; a card the plan names carries it as planned"]);
             return;
           }
+          const owners = targets.owners(matches[0]).filter((id) => id !== target!.id);
+          if (owners.length) {
+            problem("invalid", `card ${ref}: ${owners.join(", ")} already names ${matches[0].symbol}, so it is not staged as ${target!.id}`, [
+              `If it is ${target!.id}, take the location off ${owners[0]} with model_update (removeSourceLocation) and send the item again`,
+            ]);
+            return;
+          }
           const mates = [...out.byCard.values()].filter((d) => d.element?.id === target!.id && d.card.cardId !== matches[0].cardId).map((d) => ({ file: normFile(d.card.file)!, symbol: d.card.symbol }));
           const tests = targets.separateTests({ ...target!, locations: [...target!.locations, ...mates] }, matches[0]);
           if (tests.length) {
@@ -357,6 +372,7 @@ export function compileDecide(
         if (item.attributes && decision.kind === "none") throw new Error(`card ${ref}: ${attributesNeedTypeMessage(decision)}`);
         // name is the staged element's name: a card decided as not an element (or as its suggestion, which may be none) has no element to name when it is none.
         if (item.name && decision.kind === "none") throw new Error(`card ${ref}: name is the staged element's name, and as: none stages no element; leave name out`);
+        out.refusedCards.delete(matches[0].cardId);
         out.byCard.set(matches[0].cardId, {
           index,
           decision,
@@ -384,6 +400,15 @@ export function compileDecide(
       ...(item.relationship ? { relationship: item.relationship } : {}),
       as: item.as!,
     };
+    const sentBy = item.name !== undefined ? sentNames.get(item.name) : undefined;
+    if (sentBy !== undefined) {
+      problem("invalid", `item ${sentBy} of this call has the name '${item.name}' too: each rule needs its own`, ["Give it another name, or leave name out"]);
+      return;
+    }
+    if (item.name !== undefined && takenNames.has(item.name) && !item.keep) {
+      problem("invalid", `the rules file has a rule named '${item.name}'`, ["keep: true replaces that rule with this item; for this run only, give the item another name, or leave name out"]);
+      return;
+    }
     const name = item.name ?? ruleNameFor(base, taken);
     try {
       const compiled = compileRule({
@@ -393,6 +418,7 @@ export function compileDecide(
         ...(item.attributes !== undefined ? { attributes: item.attributes } : {}),
       });
       taken.add(name);
+      sentNames.set(name, index);
       out.rules.push({ index, compiled, keep: item.keep === true, ...(item.name ? { named: item.name } : {}) });
     } catch (error) {
       problem("invalid", error instanceof Error ? error.message : String(error));

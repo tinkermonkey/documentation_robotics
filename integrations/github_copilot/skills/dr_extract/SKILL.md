@@ -97,8 +97,9 @@ call it names, read those cards again, and send the decisions again. The call's 
   (with a reason) for code that is not an element. A decision on one `card` takes the element's
   `description`, and `element` when the card is one the plan or the model already has. `spec_type` shows a type's attributes and links, and
   `undecided.requiredAttributes` what each type a card names requires.
-- **When decisions overlap**, the one that names a card wins, then the one that covers fewer cards. The
-  cards two of them share in part stay open: decide each with `card`. Read each result's `skipped`: it
+- **When decisions overlap**, the one that names a card wins, then the one whose cards are all among
+  the other's. Where two disagree and only partly overlap, or cover the same cards, the shared cards stay open
+  (over a kept rule with the same cards, your item wins): decide each with `card`. Read each result's `skipped`: it
   lists the cards an item matched and did not decide, and why.
 - **Add what no card shows**: an entry point, a file-based route, a configuration file, a framework
   convention. There is no rule for how a framework is read; you read it

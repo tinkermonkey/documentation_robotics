@@ -57,7 +57,8 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
   (`app/users/[id]/page.tsx` names only itself; `where.files` takes a path, folder or glob). A typed
   item takes `attributes` for what its type requires
   and the code can't give. When several items cover a card, the one that names it (`card`) wins, then
-  the one that covers fewer cards; the cards two items share in part stay open. Each result's `skipped`
+  the one whose cards are all among the other's; where two disagree and only partly overlap, or cover the
+  same cards, the shared ones stay open (over a kept rule with the same cards, your item wins). Each result's `skipped`
   says which cards an item matched and did not decide, and why. For a card the plan has an element for,
   send `{card, element: "<planned id>", description}` instead of `as`, so the planned element is staged. Add `view` to the call to get the cards it leaves. A page of cards states a
   candidate list several cards share once, in `undecided.candidateLists`, and each such card names

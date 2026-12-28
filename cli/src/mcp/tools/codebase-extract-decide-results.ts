@@ -73,8 +73,8 @@ export function decisionNeedsAttention(r: DecideResult): boolean {
 
 /** What to do about the cards a decision skipped, by why it did. */
 const SKIP_NEXT: Record<Exclude<SkipReason, "waiting" | "held" | "untouched">, string> = {
-  "decided-by-name": "Decided by an item of this call that names the card. Nothing to do.",
-  "narrower-group": "A decision that covers fewer cards took them (by). To decide one otherwise, name it with card.",
+  "decided-by-name": "An item of this call names the card: its own result says what became of it.",
+  "narrower-group": "A narrower decision took them (by): one whose cards are all among this one's, or an item of the call over a kept rule with the same cards. To decide one otherwise, name it with card.",
   shared: "They stay open: the decisions in by cover them too, disagree with this one, and neither is narrower. Decide each with card, or narrow one of the items.",
   "same-decision": "Another decision that says the same took them (by). Nothing to do.",
   "label-default": "They stay open: their only suggestion is their label's default type, which a sweep takes only when it asks for it (where.suggestedBy: \"^label-default:\"). Read them and decide.",
@@ -127,6 +127,9 @@ function skippedByRule(outcome: DecideOutcome): (rule: string) => SkippedCards[]
     return [...groups.values()].sort((a, b) => Number(QUIET_SKIPS.has(a.reason)) - Number(QUIET_SKIPS.has(b.reason)) || b.count - a.count);
   };
 }
+
+/** The results of a rule item that did nothing: held for confirm, or refused for its attributes. */
+export const UNAPPLIED: ReadonlySet<string> = new Set(["held", "needs-attributes", "invalid-attributes"]);
 
 /** Each item's result, in the call's order, with the decisions that wait and the items held. Says on each rule report where its rule lives. */
 export function decideResultsOf(outcome: DecideOutcome) {
@@ -199,8 +202,10 @@ export function decideResultsOf(outcome: DecideOutcome) {
       });
       continue;
     }
-    // Nothing it covers could be staged: the type needs attributes the code can't give. Refused, in a preview and in the call alike (#2560).
-    if (!report && needs && !retired) {
+    // Nothing it covers could be staged: the type needs attributes the code can't give. Refused, in a preview and in the call alike
+    // (#2560), whatever it matched outside the range.
+    const did = (report?.notElements ?? 0) + (report?.staged ?? 0) + (report?.updated ?? 0) + (report?.relationships ?? 0);
+    if (!did && needs && !retired) {
       const sent = sentInvalidByRule.get(r.name) ?? [];
       decideResults.push({
         index: d.index,
@@ -210,6 +215,7 @@ export function decideResultsOf(outcome: DecideOutcome) {
         reason: sent.length ? `nothing it covers was staged: ${sent.join("; ")}` : "nothing it covers was staged: the type needs attributes the item doesn't give",
         warnings: [NEEDS(needs, r.as)],
         ...(skipped.length ? { skipped } : {}),
+        ...(report?.untouched ? { untouched: report.untouched } : {}),
         ...required(r.as),
         ...(d.keep ? { kept: false } : {}),
       });
@@ -344,12 +350,17 @@ export function decideResultsOf(outcome: DecideOutcome) {
   const savedByRule = new Map<string, RuleSaved>(fileRules.map((f) => [f.rule.name, "rules-file" as const]));
   for (const d of decided.rules) {
     const result = decideResults.find((x) => x.index === d.index && x.rule === d.compiled.rule.name);
-    const keeps = d.keep && result !== undefined;
+    // One held or refused is written nowhere and applied to nothing.
+    if (!result || UNAPPLIED.has(result.status)) continue;
+    const keeps = d.keep;
     const saved: RuleSaved = keeps ? (preview || heldForWarming ? "would-save" : "rules-file") : savedByRule.get(d.compiled.rule.name) ?? "this-run";
     savedByRule.set(d.compiled.rule.name, saved);
-    if (result && result.status !== "invalid") result.saved = saved;
+    result.saved = saved;
   }
-  for (const report of ruleReports) report.saved = savedByRule.get(report.rule) ?? "this-run";
+  for (const report of ruleReports) {
+    const saved = savedByRule.get(report.rule);
+    if (saved) report.saved = saved;
+  }
   return { decideResults, heldItems, waitingDecisions };
 }
 
@@ -367,16 +378,20 @@ export function whatWasRecorded(decided: CompiledDecide, results: readonly Decid
     return r ? [{ r, rule: compiled.rule }] : [];
   });
   const covers = ({ r, rule }: (typeof rows)[number]) => ({ index: r.index, rule: rule.name, covers: rule.where ?? rule.relationship });
+  const cards = [...decided.byCard.values()].flatMap(({ index, card }) => {
+    const r = resultAt.get(index);
+    return r?.status === "applied" && r.notElements ? [{ index, covers: { card: `${card.file ?? ""}#${card.symbol}` }, symbols: 1 }] : [];
+  });
   const listed = <T>(items: T[]) => ({ items: items.slice(0, RECORDED_SHOWN), ...(items.length > RECORDED_SHOWN ? { notListed: items.length - RECORDED_SHOWN } : {}) });
   const kept = rows.filter(({ r }) => r.status === "kept" || (r.status === "no-match" && r.kept));
   const local = rows.filter(({ r }) => r.status === "applied" && ((r.notElements ?? 0) > 0 || (r.relationships ?? 0) > 0));
   const keptNone = kept.filter(({ r }) => r.as === "none").length;
-  const keepsNone = local.filter(({ r }) => r.as === "none").length;
+  const keepsNone = local.filter(({ r }) => r.as === "none").length + cards.length;
   return {
-    ...(local.length
+    ...(local.length || cards.length
       ? {
           recorded: {
-            ...listed(local.map((x) => ({ ...covers(x), ...(x.r.notElements ? { symbols: x.r.notElements } : {}), ...(x.r.relationships ? { relationships: x.r.relationships } : {}) }))),
+            ...listed([...cards, ...local.map((x) => ({ ...covers(x), ...(x.r.notElements ? { symbols: x.r.notElements } : {}), ...(x.r.relationships ? { relationships: x.r.relationships } : {}) }))].sort((a, b) => a.index - b.index)),
             // Not notes, which a compact answer leaves out: what a decision leaves behind is said in every answer.
             lasts: "Each symbol or relationship these items decided against now is recorded for this worktree, and later runs here leave it out; code added later is not covered.",
             undo: "clearRejected with the file#symbol (or source::predicate::target) to clear, or true for all of them.",
@@ -409,6 +424,7 @@ export const DEFAULT_HELD_SYMBOLS = 50;
 export function heldSection(heldItems: ReadonlyMap<number, number>, viewed: number, page: { offset: number; limit: number }, othersApplied: boolean) {
   if (!heldItems.size) return {};
   const { offset, limit } = page;
+  const again = othersApplied ? "the same arguments, without the items that applied," : "the same arguments";
   const more = [...heldItems].flatMap(([index, total]) =>
     total > offset + limit
       ? [
@@ -417,8 +433,8 @@ export function heldSection(heldItems: ReadonlyMap<number, number>, viewed: numb
             total,
             // limit: 0 lists none: the call that lists them names a page size, so reading on always moves on (#2595).
             next: limit
-              ? `Call codebase_extract with the same arguments and offset: ${offset + limit} (limit: ${limit}) for the next held symbols of item ${index}.`
-              : `Call codebase_extract with the same arguments and offset: ${offset}, limit: ${DEFAULT_HELD_SYMBOLS} for the held symbols of item ${index}.`,
+              ? `Call codebase_extract with ${again} and offset: ${offset + limit} (limit: ${limit}) for the next held symbols of item ${index}.`
+              : `Call codebase_extract with ${again} and offset: ${offset}, limit: ${DEFAULT_HELD_SYMBOLS} for the held symbols of item ${index}.`,
           },
         ]
       : []
@@ -431,7 +447,7 @@ export function overrodeNoneNote(o: { by: string; cards: string[] } | undefined)
   if (!o?.cards.length) return null;
   const shown = o.cards.slice(0, 10).join(", ");
   return (
-    `${o.cards.length} card(s) the kept none rule '${o.by}' covers were decided by this item instead (a decision that names a card, or covers fewer cards, wins): ${shown}` +
+    `${o.cards.length} card(s) the kept none rule '${o.by}' covers were decided by this item instead (a decision that names a card wins, then the narrower group, and an item of the call over a kept rule with the same cards): ${shown}` +
     `${o.cards.length > 10 ? `, and ${o.cards.length - 10} more` : ""}. The rule still holds every other card it covers.`
   );
 }
@@ -444,4 +460,27 @@ export interface WaitingDecision {
   /** The cards (or links, or elements) of the item that wait; the item's others apply. */
   cards: string[];
   files: string[];
+}
+
+/** How many cards a kept-rule conflict names. */
+const CONFLICT_SHOWN = 5;
+
+/**
+ * The open cards the project's own rules leave open: two that disagree and only partly overlap, or cover the same cards (#2660). An item
+ * of the call has its own `skipped`; a conflict between kept rules alone has no result to be said on, so it is a warning of the run.
+ */
+export function keptRuleConflicts(applied: AppliedDecisions, decided: CompiledDecide, openCards: ReadonlySet<string>, symbols: readonly ExtractedSymbol[]): string[] {
+  const inCall = new Set(decided.rules.map((r) => r.compiled.rule.name));
+  const groups = new Map<string, { rules: string[]; cards: string[] }>();
+  for (const s of symbols) {
+    const between = applied.resolved.get(s.card.id)?.openBetween;
+    if (!between || !openCards.has(s.card.id) || between.some((r) => inCall.has(r))) continue;
+    const group = groups.get(between.join("\0")) ?? groups.set(between.join("\0"), { rules: between, cards: [] }).get(between.join("\0"))!;
+    group.cards.push(`${s.card.file_path ?? ""}#${sourceSymbolOf(s)}`);
+  }
+  return [...groups.values()].map(
+    ({ rules, cards }) =>
+      `${cards.length} card(s) stay open because kept rules disagree on them and none is narrower (${rules.map((r) => `'${r}'`).join(", ")}): ${cards.slice(0, CONFLICT_SHOWN).join(", ")}` +
+      `${cards.length > CONFLICT_SHOWN ? `, and ${cards.length - CONFLICT_SHOWN} more` : ""}. Decide each with card, or narrow a rule in ${PROJECT_RULES_FILE}.`
+  );
 }

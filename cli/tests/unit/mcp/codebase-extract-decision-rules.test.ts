@@ -466,3 +466,109 @@ describe("codebase_extract: a decision stays in the range of its as-built record
     expect(await notElements()).toEqual([]);
   }, SLOW);
 });
+
+describe("codebase_extract: the rules hold at the edges (#2660)", () => {
+  const RULES = () => join(rootPath, "documentation-robotics", "extraction-rules.yaml");
+  const decideAll = (decide: unknown[], more: Record<string, unknown> = {}, h = harness()) => handlerOf(h)({ confirm: true, verbose: true, rootPath, decide, ...more } as any).then(ok);
+
+  it("refuses a second item with a name the call used, and a kept rule's name without keep", async () => {
+    await writeFile(RULES(), `version: 1\nrules:\n  - {name: types, where: {files: ${PLAN}, label: Interface}, as: none, reason: x}\n`);
+    const run = await decideAll([
+      { where: { files: PLAN, visibility: "local" }, as: FUNCTION, reason: "x", name: "mine" },
+      { where: { files: REPORT }, as: "none", reason: "x", name: "mine" },
+      { where: { files: REPORT }, as: "none", reason: "x", name: "types" },
+    ]);
+    expect(run.decide.results.map((r: any) => r.status)).toEqual(["applied", "invalid", "invalid"]);
+    expect(run.decide.results[2].reason).toContain("rules file");
+    expect(await adds(run.changeset.id)).toHaveLength(2);
+    expect(await notElements()).toEqual([]);
+  }, SLOW);
+
+  it("lets a kept item replace the kept rule of its name in the same run", async () => {
+    await writeFile(RULES(), `version: 1\nrules:\n  - {name: types, where: {files: ${PLAN}, label: Interface}, as: none, reason: x}\n`);
+    const run = await decideAll([{ where: { files: PLAN, label: "Interface" }, as: SCHEMA, reason: "a schema", keep: true, name: "types" }]);
+    expect(run.decide.results[0]).toMatchObject({ status: "kept", staged: 1 });
+    expect(await adds(run.changeset.id)).toEqual([`${SCHEMA}.plan-options`]);
+    expect(await readFile(RULES(), "utf-8")).not.toContain("as: none");
+  }, SLOW);
+
+  it("stages no update for a held item", async () => {
+    const file = "tests/plan.test.ts";
+    await write(file, 'import { it } from "bun:test";\nit("adds one", () => {});\nit("removes one", () => {});\n');
+    ok(await modelAddHandler({ rootPath, layer: "data-model", type: "objectschema", name: "Report Row", attributes: { type: "object" }, sourceFile: "src/app/old.ts", sourceSymbol: "ReportRow", sourceProvenance: "extracted" } as any));
+    clearModelCache();
+    const h = harness();
+    h.sourceRoot = rootPath;
+    h.project.modules = [{ file, qualified_name: `${P}.tests.plan.test`, is_test: true }] as any;
+    h.changes.value = { ...inRange(REPORT, PLAN, file), deleted: new Map([["src/app/old.ts", REPORT]]) } as any;
+    const decide = [
+      { card: `${PLAN}#tally`, as: FUNCTION, reason: "x" },
+      { where: { files: ["tests/**", REPORT] }, as: "suggestion", reason: "x", name: "sweep" },
+    ];
+    const run = ok(await handlerOf(h)({ since: "main", changeset: "as-built", intent: "x", rootPath, decide } as any));
+    expect(run.held.items).toBe(1);
+    expect((await changesetOf(run.changeset.id)).changes.map((c) => c.elementId)).toEqual([`${FUNCTION}.tally`]);
+  }, SLOW);
+
+  it("refuses an element for a card another element names, and names that one", async () => {
+    for (const [name, symbol] of [["Reporting", "renderReport"], ["Padding", "pad"]]) {
+      ok(await modelAddHandler({ rootPath, layer: "application", type: "applicationfunction", name, sourceFile: REPORT, sourceSymbol: symbol, sourceProvenance: "extracted" } as any));
+    }
+    clearModelCache();
+    const run = await decideAll([{ card: `${REPORT}#pad`, element: `${FUNCTION}.reporting`, description: "Reporting text.", reason: "x" }], { intent: "x" });
+    expect(run.decide.results[0]).toMatchObject({ status: "invalid" });
+    expect(run.decide.results[0].reason).toContain(`${FUNCTION}.padding already names pad`);
+  }, SLOW);
+
+  it("compares groups on the cards as read, whatever a card item decides", async () => {
+    const groups = [
+      { where: { files: PLAN, suggestedBy: "." }, as: SCHEMA, reason: "wide", name: "wide" },
+      { where: { files: PLAN, label: "Function", visibility: "exported" }, as: "none", reason: "narrow", name: "narrow" },
+    ];
+    const run = await decideAll([...groups, { card: `${PLAN}#buildPlan`, as: FUNCTION, reason: "x" }], { preview: true });
+    expect(run.decide.results[1]).toMatchObject({ status: "would-apply", notElements: 1 });
+  }, SLOW);
+
+  it("leaves a card open when the item that names it is refused, whatever a group says", async () => {
+    await decideAll([
+      { card: `${PLAN}#buildPlan`, element: `${FUNCTION}.nowhere`, reason: "x" },
+      { card: `${PLAN}#applyPlan`, as: "application.nothing", reason: "x" },
+      { where: { files: PLAN }, as: "none", reason: "x" },
+    ]);
+    expect(await notElements()).toEqual([`${PLAN}#PlanOptions`, `${PLAN}#pluralize`, `${PLAN}#tally`]);
+  }, SLOW);
+
+  it("keeps no rule that lacks an attribute when it also matches code outside the range", async () => {
+    for (const preview of [true, false]) {
+      const h = harness();
+      h.changes.value = { ...inRange(PLAN), hunks: new Map([[PLAN, [[1, 3]]]]) } as any;
+      const run = await decideAll([{ where: { label: "Function", visibility: "exported" }, as: "ux.actioncomponent", reason: "x", keep: true, name: "buttons" }], { since: "main", changeset: "as-built", intent: "x", ...(preview ? { preview } : {}) }, h);
+      expect(run.decide.results[0]).toMatchObject({ status: "needs-attributes", kept: false, untouched: expect.any(Number) });
+      expect(run.decide.results[0].saved).toBeUndefined();
+      expect(run.rules?.savedByThisCall).toBeUndefined();
+    }
+    await expect(readFile(RULES(), "utf-8")).rejects.toThrow();
+  }, SLOW);
+
+  it("says which kept rules leave a card open", async () => {
+    await writeFile(RULES(), `version: 1\nrules:\n  - {name: file, where: {files: ${PLAN}}, as: none, reason: x}\n  - {name: types, where: {label: Interface}, as: ${SCHEMA}, reason: x}\n`);
+    const run = ok(await handlerOf()({ rootPath } as any));
+    const warning = run.ruleWarnings.find((w: string) => w.includes("disagree"));
+    expect(warning).toContain("'file', 'types'");
+    expect(warning).toContain(`${PLAN}#PlanOptions`);
+  }, SLOW);
+
+  it("lists a card decided as none in what was recorded", async () => {
+    const run = await decideAll([{ card: `${PLAN}#tally`, as: "none", reason: "a helper" }]);
+    expect(run.decide.recorded.items).toEqual([{ index: 0, covers: { card: `${PLAN}#tally` }, symbols: 1 }]);
+  }, SLOW);
+
+  it("says a cleared rejection was applied when every decide item is held", async () => {
+    const handler = handlerOf();
+    ok(await handler({ rootPath } as any));
+    ok(await handler({ rootPath, reject: [{ card: `${REPORT}#pad`, reason: "x" }] } as any));
+    const run = ok(await handler({ rootPath, clearRejected: [`${REPORT}#pad`], decide: [{ where: { files: "design/**" }, as: "none", reason: "x" }] } as any));
+    expect(run.held.message).not.toContain("Nothing was applied");
+    expect(await notElements()).toEqual([]);
+  }, SLOW);
+});

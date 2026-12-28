@@ -336,7 +336,7 @@ import {
   leftOutOfRange,
   ownersOfSymbols,
 } from "./codebase-extract-reject.js";
-import { DEFAULT_HELD_SYMBOLS, decideResultsOf, decisionNeedsAttention, heldSection, whatWasRecorded, type WaitingDecision } from "./codebase-extract-decide-results.js";
+import { DEFAULT_HELD_SYMBOLS, UNAPPLIED, decideResultsOf, decisionNeedsAttention, heldSection, keptRuleConflicts, whatWasRecorded, type WaitingDecision } from "./codebase-extract-decide-results.js";
 export { besideWarning } from "./codebase-extract-decide-results.js";
 import { decisionTarget, separateTests } from "./codebase-extract-target.js";
 import { applyDecisions, type AppliedDecisions } from "./codebase-extract-apply.js";
@@ -657,12 +657,11 @@ const inputSchema = {
     .optional()
     .describe(
       "Decide cards in bulk, by a stated rule: each item names where (files, file, label, visibility, nested, name, symbol, declaration, ownerType), " +
-        "or one card, or a relationship, and says as (a layer.type, none, or suggestion) with a reason. The run applies them ahead of the project's " +
-        "rules file: a typed item stages every card it covers as that type, named from the card as Tier 0 names them (in a since run, only " +
+        "or one card, or a relationship, and says as (a layer.type, none, or suggestion) with a reason. A typed item stages every card it covers as that type, named from the card as Tier 0 names them (in a since run, only " +
         "the symbols the range changed, with the item's attributes for what the type requires and the code can't give); none records them as not elements; " +
         "suggestion takes each covered card's own suggestion (its type, or none) as your decision, which is how you accept suggestions in bulk: pick them with " +
         "where.suggestedBy (the suggesting rule, a regular expression), suggestedAs (api.operation, none) and confidence, or by files, label and the other conditions (it can't be kept). " +
-        "Nothing is staged for a suggestion until an item or model_add decides it; ruleWarnings, at the top of the answer, says how many suggested elements a none item overrode. " +
+        "Nothing is staged for a suggestion until an item or model_add decides it; ruleWarnings, at the top of the answer, says how many suggested elements a none item overrode, and which cards kept rules disagree on. " +
         "where.name matches the bare name (_copy_grooves), where.symbol the card's symbol (Assembly._copy_grooves). " +
         "When several cover one card: an item that names the card wins; among groups, the one whose cards are a part of the other's wins, none or typed, sent or kept in the rules file, whatever the order. " +
         "Two that disagree and only partly overlap, or cover the same cards, leave the shared cards open (over a kept rule with the same cards, your item wins). " +
@@ -5343,7 +5342,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
 
         const descriptionsFile = path.join(extractDir(projectRoot), DESCRIPTIONS_FILE);
         const extractedDescriptions = (await readJson<Record<string, string>>(descriptionsFile)) ?? {};
-        // The call's decide items, as rules ahead of the project's file, and decisions on single cards.
+        // The call's decide items, as rules beside the project's, and decisions on single cards.
         // Cards a decide item may name: the last run's, else the waiting ones, else the last preview's at this commit.
         const lastPreview = decideItems.some((d) => d.card !== undefined) && !storedBefore?.cards && !pendingFor(name)?.cards
           ? await readJson<StoredCards>(path.join(extractDir(projectRoot), PREVIEW_FILE))
@@ -5364,12 +5363,14 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const targetPlanId = namedPlan?.id ?? (activeBefore && activeBefore !== changeset?.id ? activeBefore : storedBefore?.previousActive?.id);
         const targetPlanChangeset = targetPlanId && decideItems.some((d) => d.element !== undefined) ? await manager.load(targetPlanId) : null;
         const targetPlan = targetPlanChangeset?.status === "staged" ? await ChangesetGraph.build(model, targetPlanChangeset) : null;
+        const ownersBefore = ownersOfSymbols([before]);
         const decided = compileDecide(
           decideItems,
           storedBefore?.cards ?? pendingFor(name)?.cards ?? previewCards,
           new Set(fileRules.map((r) => r.rule.name)),
           runCards,
           {
+            owners: (card) => ownersBefore(decisionKey(normFile(card.file), card.symbol)),
             find: (id) => decisionTarget(id, before, targetPlan),
             separateTests: (target, card) => separateTests(target, card, extraction.symbols, (file, symbol) => fileHoldsSymbol(codebaseRoot, file, symbol)),
           }
@@ -5378,6 +5379,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         for (const [cardId, d] of [...decided.byCard]) {
           if (!hasChanged(d.card.file)) continue;
           decided.byCard.delete(cardId);
+          decided.refusedCards.add(cardId);
           waitingDecisions.push({ in: "decide", index: d.index, cards: [`${d.card.file}#${d.card.symbol}`], files: [normFile(d.card.file)!] });
           decided.problems.push({
             index: d.index,
@@ -5386,7 +5388,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             reason: `${d.card.symbol} waits: ${d.card.file} changed since the run it is a card of was read`,
           });
         }
-        const rules: CompiledRule[] = [...decided.rules.map((r) => r.compiled), ...fileRules];
+        // A kept item that has a kept rule's name replaces it: the old rule has no say in this run.
+        const replaced = new Set(decided.rules.map((r) => r.compiled.rule.name));
+        const rules: CompiledRule[] = [...decided.rules.map((r) => r.compiled), ...fileRules.filter((r) => !replaced.has(r.rule.name))];
         // A member's owner for ownerType: the element the model (or this changeset) has for its class.
         const ownerTypeOf = ownerTypeResolver(before, extraction.project);
         // With a range whose changed lines are known, a rule that names a type stages only what the range changed.
@@ -5866,7 +5870,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const heldAlready = new Set<string>();
 
         // A where item that covers more than the agent was shown waits for confirm, and only it (#1941, #2552). With nothing else to apply, the answer says just that.
-        const othersApplied = decideResults.some((r) => r.status === "applied" || r.status === "kept") || !!args.acceptLinks?.length || !!args.acceptDeletes?.length || rejectItems.length > problemAt.size;
+        const othersApplied = decideResults.some((r) => r.status === "applied" || r.status === "kept") || !!args.acceptLinks?.length || !!args.acceptDeletes?.length || rejectItems.length > problemAt.size || cleared + clearedRelationships > 0;
         const heldAnswer = heldSection(heldItems, shownIds.size, heldPage, othersApplied);
         if (heldItems.size && !othersApplied) {
           return jsonResult(
@@ -6118,7 +6122,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           for (const d of decided.rules) {
             const r = d.compiled.rule;
             const status = decideResults.find((x) => x.index === d.index)?.status;
-            if (status === "held" || status === "needs-attributes" || status === "invalid-attributes" || (!d.keep && status === "no-match")) continue;
+            if (UNAPPLIED.has(status ?? "") || (!d.keep && status === "no-match")) continue;
             if (d.keep) {
               const saved = await saveProjectRule(projectRoot, { ...r, decided: { at: now, changeset: decidedIn } });
               if (saved.duplicateOf) {
@@ -6151,7 +6155,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               wrote = true;
             }
           }
-          for (const d of decided.byCard.values()) if (d.decision.kind === "none") recordNone(cardRuleName(d.index), d.reason);
+          for (const d of decided.byCard.values()) recordNone(cardRuleName(d.index), d.reason);
           if (wrote) await writeDecisions(projectRoot, decisions);
         }
         // The files rejects that waited for this call's decide items: recorded now, or kept as rules.
@@ -6298,7 +6302,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             }
           : {};
         // What a rule did to Tier 0's suggestions, where the answer starts, never only as a nested count (#1424).
-        const warnings = ruleWarnings(ruleReports, preview || heldForWarming);
+        const warnings = [
+          ...ruleWarnings(ruleReports, preview || heldForWarming),
+          ...keptRuleConflicts(applied, decided, new Set(plan.undecided.map((c) => c.cardId)), extraction.symbols),
+        ];
         // detect_changes did not answer and git's changed lines stood in: said first, with what to do (#1991).
         const fallbackNotice = detection?.method === "git-hunks" ? detectionFallbackNotice(detection.fallback) : undefined;
         const helpersSection = (listLimit?: number) =>

@@ -1711,7 +1711,7 @@ describe("codebase_extract decide applies only what the agent meant (#2027)", ()
     const rowCard = view.undecided.items.find((c: any) => c.symbol === "ReportRow").cardId;
     const held = ok(await handler({ decide: [NOT_PRODUCT], reject: [{ card: rowCard, reason: "a row" }], rootPath }));
     expect(held.held.items).toBe(1);
-    expect(held.held.message).toContain("The call's other items applied: leave them out");
+    expect(held.held.message).toContain("Leave out the items that applied");
     expect(held.reject.counts).toMatchObject({ recorded: 1 });
     expect(await notElements()).toContain("src/app/report.ts#ReportRow");
     // The same decide with confirm: true, without the reject item, applies.

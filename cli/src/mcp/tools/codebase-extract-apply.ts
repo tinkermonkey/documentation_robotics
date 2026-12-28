@@ -32,13 +32,15 @@ export function applyDecisions(
   }
 ): AppliedDecisions {
   const { shown, isCard, ...context } = options;
-  const withCards = withCardDecisions(graph, decided.byCard);
+  // A card an item names is that item's, refused items included: no group takes what the agent meant to decide by name.
+  const named = new Set([...decided.byCard.keys(), ...decided.refusedCards]);
   const held = new Set<string>();
   const heldCovers = new Map<string, Set<string>>();
+  // The rules are matched on the cards as read, suggestions included: deciding a card by name does not change what a group covers.
   const apply = () =>
-    applyProjectRules(withCards, rules, {
+    applyProjectRules(graph, rules, {
       ...context,
-      decidedCards: new Set(decided.byCard.keys()),
+      decidedCards: named,
       cardRules: new Map([...decided.byCard].map(([id, d]) => [id, cardRuleName(d.index)] as const)),
       callRules: new Set(decided.rules.map((r) => r.compiled.rule.name)),
       held,
@@ -57,7 +59,7 @@ export function applyDecisions(
     const applied = apply();
     const covered = coveredBy(applied);
     const reaching = shown ? decided.rules.map((r) => r.compiled.rule).filter((r) => r.where && !held.has(r.name) && cardsBeyondView(covered.get(r.name) ?? [], shown).length) : [];
-    if (!reaching.length) return { ...applied, covered: new Map([...covered, ...heldCovers]), held };
+    if (!reaching.length) return { ...applied, extraction: withCardDecisions(applied.extraction, decided.byCard), covered: new Map([...covered, ...heldCovers]), held };
     for (const r of reaching) {
       held.add(r.name);
       heldCovers.set(r.name, covered.get(r.name)!);

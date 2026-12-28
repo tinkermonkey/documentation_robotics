@@ -225,10 +225,8 @@ describe("codebase_extract: a decision on a file that changed since the run wait
     commit("service");
     const answer = ok(await run({ changeset: "as-built", decide: both(first), reject: [{ card: cardOf(first, "Helpers").cardId, reason: "a utility" }] }, readsNothing()));
     expect(answer.staged.adds).toBe(1);
-    expect(answer.waiting.decisions).toEqual([
-      { in: "decide", index: 0, cards: [`${SERVICE_FILE}#OwnerService`], files: [SERVICE_FILE] },
-      { in: "decide", index: 2, cards: [`${SERVICE_FILE}#OwnerService`], files: [SERVICE_FILE] },
-    ]);
+    // The group covers the card too, and leaves it to the item that names it (#2660): only that one waits.
+    expect(answer.waiting.decisions).toEqual([{ in: "decide", index: 0, cards: [`${SERVICE_FILE}#OwnerService`], files: [SERVICE_FILE] }]);
     expect(answer.waiting.next).toContain('changeset: "as-built"');
     expect(answer.waiting.next).not.toContain("codebase_index");
     expect(cardOf(answer, "OwnerService")).toBeDefined();

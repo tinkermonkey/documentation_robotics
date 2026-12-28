@@ -9,7 +9,7 @@
  * (`relationship`: source, predicate, target; `as: none`) says a relationship extraction would
  * stage is not one.
  *
- * What wins, in order (src/analyzers/decision-rules.ts and docs/analyzers/CASCADE_DESIGN.md):
+ * What wins, in order (src/analyzers/decision-rules.ts and docs/CHANGE_MODELING.md):
  * 1. an element that already names the symbol: rules never touch it;
  * 2. a decision on that one card (codebase_extract `decide` or `reject` with `card`);
  * 3. among rules, the one whose cards are a strict subset of every rule that disagrees with it, whether
@@ -407,9 +407,9 @@ const FILE_HEADER =
   "# Extraction rules for this project, applied by codebase_extract before it makes cards.\n" +
   "# Each rule: name, where (files, file, label, visibility, nested, name, symbol, declaration, ownerType) or\n" +
   "# relationship (source, predicate, target), as (a layer.type, or none) and reason; attributes for a\n" +
-  "# typed rule. These are your own recorded decisions: Tier 0 and the node mapping only suggest, so a rule always decides.\n" +
-  "# When several rules cover a symbol, the one that covers fewer decides; where two that disagree only partly\n" +
-  "# overlap, the symbol stays an open card. Written by codebase_extract (decide with keep: true); edit by hand as you like.\n";
+  "# typed rule. These are your own recorded decisions: Tier 0 and the node mapping only suggest, and a suggestion never stops a rule.\n" +
+  "# When several rules cover a symbol, the one whose symbols are all among the other's decides; where two disagree and only\n" +
+  "# partly overlap, or cover the same symbols, the shared ones stay open cards. Written by codebase_extract (decide with keep: true); edit by hand as you like.\n";
 
 /** What a rule decides, without its name, reason or record: two rules alike here are the same rule. */
 function ruleDecides(rule: ProjectRule): string {
@@ -483,7 +483,7 @@ export interface ApplyRulesContext {
   decidedCards?: ReadonlySet<string>;
   /** Of those, the rule name each is planned under (`decide-card-<n>`), so the run can say which none rule a card decision overrode. */
   cardRules?: ReadonlyMap<string, string>;
-  /** The names of the call's own decide items (`where` items), as opposed to the project's file: in a since run they cover only what the range changed. */
+  /** The names of the call's own decide items (`where` items), as opposed to the project's file: in a since run they cover only what the range changed, and one wins over a kept rule with the same cards. */
   callRules?: ReadonlySet<string>;
   /** Rules held for the agent to confirm (#2660): a card one of them wins stays open, and no wider rule takes it. */
   held?: ReadonlySet<string>;
@@ -515,7 +515,7 @@ export interface AppliedRules {
    * the `layer.type` suggested.
    */
   overrode: Map<string, { decided: number; rejected: number; types?: Record<string, number> }>;
-  /** For each card several rules cover: which one won, or the ones that left it open, and the ones it beat. */
+  /** For each card a rule has a say on: which one won, or the ones that left it open, and the ones it beat. */
   resolved: Map<string, ResolvedDecision>;
   /** Every card a rule matched and did not decide, with why. */
   skips: Skip[];
@@ -604,17 +604,17 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
     const decision = resolved.get(id);
     const rejectedBy = (rule: CompiledRule): ExtractedSymbol => ({ ...s, tier0: { kind: "reject", rule: asRule(rule.rule.name), confidence: "high" } });
     if (context.waits?.(s)) {
-      // Its file changed since the run was read. A none rule the project keeps is standing whatever the file says now; an item of the
-      // call that would decide the symbol (or leave it open) waits for it to be read again.
-      const kept = keptNone(i);
+      // Its file changed since the run was read. A none rule the project keeps is standing whatever the file says now, where it is the
+      // rule that decides the symbol; an item of the call that would decide it (or leave it open) waits for it to be read again.
+      const standing = decision?.wonBy ? byName.get(decision.wonBy)! : undefined;
       const waits = decision?.wonBy ? [decision.wonBy] : [...(decision?.openBetween ?? []), ...(skipsOf.get(id) ?? []).filter((k) => k.reason === "nothing-to-take" || k.reason === "label-default").map((k) => k.rule)];
       for (const name of new Set(waits)) if (context.callRules?.has(name)) waiting.set(name, [...(waiting.get(name) ?? []), s]);
-      return kept ? rejectedBy(kept) : s;
+      return standing?.decision.kind === "none" && !inCall(standing) ? rejectedBy(standing) : s;
     }
     if (!decision) {
       // Nothing decides it. A rule that takes suggestions and found none to take still accepts what the code says about the element
       // the symbol already has (a suggested update).
-      const accepting = (skipsOf.get(id) ?? []).find((k) => k.reason === "nothing-to-take" || k.reason === "label-default");
+      const accepting = (skipsOf.get(id) ?? []).find((k) => (k.reason === "nothing-to-take" || k.reason === "label-default") && !context.held?.has(k.rule));
       return accepting ? { ...s, acceptedUpdate: asRule(accepting.rule) } : s;
     }
     if (!decision.wonBy || decision.held) return s;
