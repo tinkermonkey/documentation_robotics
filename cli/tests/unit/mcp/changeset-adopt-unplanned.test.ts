@@ -238,7 +238,7 @@ describe("changeset_adopt_unplanned (#2064)", () => {
     ).not.toContain("application.applicationfunction.other");
   });
 
-  it("takes a link to a base element the build also updated, and counts the updated one as left out", () => {
+  it("takes a link to a base element the build also updated", () => {
     const add = (name: string) => ({
       field: "element",
       tool: "model_add",
@@ -278,7 +278,64 @@ describe("changeset_adopt_unplanned (#2064)", () => {
     const picked = selectUnplanned(elements, [], {});
     expect(picked.elements).toHaveLength(1);
     expect(picked.relationships).toHaveLength(1);
-    expect(picked.leftOut.updated).toBe(1);
+  });
+
+  describe("the record's updates and link deletes (#2704)", () => {
+    const A = "application.applicationfunction.base-a";
+    const B = "application.applicationfunction.base-b";
+    const ok = async (name: string, args: Record<string, unknown>) => {
+      const result: any = await call(name, args);
+      expect(result.isError ?? false).toBe(false);
+      return JSON.parse(text(result));
+    };
+    const planElement = async (id: string) => JSON.stringify(await ok("model_show", { id }));
+
+    /** Two linked elements in the base; the plan rewords B; the build rewords A and B and removes the link. */
+    beforeEach(async () => {
+      await ok("changeset_deactivate", {});
+      await ok("model_add", { layer: "application", type: "applicationfunction", name: "base-a", description: "a" });
+      await ok("model_add", { layer: "application", type: "applicationfunction", name: "base-b", description: "b" });
+      await ok("relationship_add", { source: A, predicate: "flows-to", target: B });
+      await ok("changeset_activate", { changeset: "plan" });
+      await ok("model_update", { id: B, description: "b as planned" });
+      await ok("changeset_activate", { changeset: "built" });
+      await ok("model_update", { id: A, description: "a as built", sourceFile: "src/orders/a.ts", sourceSymbol: "listOrders", sourceProvenance: "extracted" });
+      await ok("model_update", { id: B, description: "b as built" });
+      await ok("relationship_delete", { source: A, predicate: "flows-to", target: B });
+    });
+
+    it("takes the updates, and names what it didn't take with the call that does", async () => {
+      const said = await ok("changeset_adopt_unplanned", { changeset: "plan", against: "built", confirm: true });
+      expect(said.updates).toEqual([{ id: A, fields: ["description", "source_reference"] }]);
+      expect(said.counts).toMatchObject({ updates: 1, relationshipDeletes: 0, notTaken: 2 });
+      expect(said.results.updates.counts.staged).toBeGreaterThan(0);
+      expect(await planElement(A)).toContain("a as built");
+      expect(await planElement(A)).toContain("src/orders/a.ts");
+      expect(await planElement(B)).toContain("b as planned");
+
+      // Each named call does what it says.
+      for (const { calls } of said.notTaken) {
+        for (const { tool, arguments: args } of calls) await ok(tool, args);
+      }
+      expect(await planElement(B)).toContain("b as built");
+      const staged = JSON.stringify(await ok("changeset_show", { changeset: "plan" }));
+      expect(staged).toContain("relationship-delete");
+    });
+
+    it("takes the link delete with deletes: true", async () => {
+      const said = await ok("changeset_adopt_unplanned", { changeset: "plan", against: "built", deletes: true, confirm: true });
+      expect(said.counts).toMatchObject({ updates: 1, relationshipDeletes: 1, notTaken: 1 });
+      expect(said.relationshipDeletes).toEqual([{ source: A, predicate: "flows-to", target: B }]);
+      expect(JSON.stringify(await ok("changeset_show", { changeset: "plan" }))).toContain("relationship-delete");
+      // Sent again, there is nothing left to take but what the plan says its own way.
+      const again = await ok("changeset_adopt_unplanned", { changeset: "plan", against: "built", deletes: true });
+      expect(again.counts).toMatchObject({ updates: 0, relationshipDeletes: 0, notTaken: 1 });
+    });
+
+    it("counts the updates a filter leaves out", async () => {
+      const said = await ok("changeset_adopt_unplanned", { changeset: "plan", against: "built", ids: ["application.applicationfunction.list-orders"] });
+      expect(said.counts).toMatchObject({ updates: 0, notTaken: 0, leftOut: { updated: 1 } });
+    });
   });
 
   it("says so when the filters pick nothing", async () => {

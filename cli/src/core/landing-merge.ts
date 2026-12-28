@@ -23,7 +23,7 @@
  * always did; so does one the base did not edit.
  */
 
-import { canonicalStagedSnapshot, readStagedSourceReference } from "./staged-source-reference.js";
+import { canonicalStagedSnapshot, readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 import type { Change, StagedChange } from "./changeset.js";
 
 /** A staged change, numbered or not: the plan's order is the sequence number when it has one, else the list's. */
@@ -172,6 +172,81 @@ export function mergeStagedUpdate(
   return result;
 }
 
+/** A field sent again on a staged update that conflicted with the base: now read as changed from the base's value. */
+export interface RebasedField {
+  field: string;
+  /** What the base has, which the value sent lands over. */
+  base: unknown;
+}
+
+/** The fields an update sends, as `rebaseRestated` asks about them. `attributes` sent whole restates every attribute. */
+export function restatedFields(sent: {
+  name?: boolean;
+  description?: boolean;
+  type?: boolean;
+  attributes?: "all" | readonly string[];
+  sourceReference?: boolean;
+}): (field: string) => boolean {
+  const own: Record<string, boolean | undefined> = {
+    name: sent.name,
+    description: sent.description,
+    type: sent.type,
+    spec_node_id: sent.type,
+    [SOURCE_REFERENCE]: sent.sourceReference,
+  };
+  return (field) =>
+    field.startsWith(ATTRIBUTE_PREFIX)
+      ? sent.attributes === "all" || (sent.attributes?.includes(field.slice(ATTRIBUTE_PREFIX.length)) ?? false)
+      : own[field] === true;
+}
+
+/** What an update that settled a conflict says, so the base's value it lands over is not replaced unread. */
+export function resolvedWarning(resolved: ReadonlyArray<RebasedField>): string {
+  return (
+    `The base had also changed ${resolved.map(({ field }) => `'${field}'`).join(", ")}: the value sent now lands over the base's ` +
+    "(resolvedConflicts has what the base holds)"
+  );
+}
+
+/**
+ * A staged update keeps the `before` it was first staged on, so a field both the plan and the base
+ * changed stays a conflict whatever value is sent for it later (#2711). Sending the field again is the
+ * answer to that conflict: the fields named by `restated` that conflict take the base's present value
+ * as their `before`, so the plan's value is the only change to them. Every other field keeps its
+ * `before`, so the plan's other changes still land and the base's other edits still stay.
+ *
+ * `after` is the element as the update now leaves it, `base` its `toJSON()` in the base now.
+ */
+export function rebaseRestated(
+  before: Record<string, unknown>,
+  after: Record<string, unknown>,
+  base: Record<string, unknown>,
+  restated: (field: string) => boolean
+): { before: Record<string, unknown>; rebased: RebasedField[] } {
+  const { conflicts } = mergeStagedUpdate(before, after, canonicalStagedSnapshot(after).data, base);
+  const baseFields = fieldsOf(base);
+  const rebased = conflicts.filter(restated).map((field) => ({ field, base: baseFields.get(field) ?? null }));
+  if (rebased.length === 0) return { before, rebased };
+
+  const next: Record<string, unknown> = { ...before };
+  const attributes: Record<string, unknown> = isPlainObject(before.attributes) ? { ...before.attributes } : {};
+  for (const { field } of rebased) {
+    if (field.startsWith(ATTRIBUTE_PREFIX)) {
+      const key = field.slice(ATTRIBUTE_PREFIX.length);
+      if (baseFields.has(field)) attributes[key] = baseFields.get(field);
+      else delete attributes[key];
+      next.attributes = attributes;
+    } else if (field === SOURCE_REFERENCE) {
+      setStagedSourceReference(next, readStagedSourceReference(base).value);
+    } else if (baseFields.has(field)) {
+      next[field] = baseFields.get(field);
+    } else {
+      delete next[field];
+    }
+  }
+  return { before: next, rebased };
+}
+
 /** One staged update that lands on an element the base edited. */
 export interface LandingMerge extends FieldMerge {
   elementId: string;
@@ -261,8 +336,10 @@ export function conflictMessage(conflicts: ReadonlyArray<LandingMerge>): string 
   return (
     `The base edited ${conflicts.length === 1 ? "an element" : `${conflicts.length} elements`} after the plan changed ` +
     `${conflicts.length === 1 ? "it" : "them"}, and both changed the same field:\n${lines.join("\n")}\n` +
-    "Nothing was landed. Read each element as the base has it now (model_show), then restage the plan's change to it " +
-    "(model_update) with the value that should stand; the fields only one side changed need nothing."
+    "Nothing was landed. Read each element as the base has it now (model_show with base: true), then send each named field again " +
+    "(model_update; dr update) with the value that should stand, the plan's own included: a field sent again is read as changed from the " +
+    "base's present value. The fields only one side changed need nothing. A field those calls can't set (accepted_gaps, references) " +
+    "needs changeset_unstage of the element's change, and the change made again."
   );
 }
 

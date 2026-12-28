@@ -83,7 +83,7 @@ import { StagedChangesetStorage } from "../../core/staged-changeset-storage.js";
 import { assertDependenciesInOrder, overlapsForLanding } from "./changeset-landing-check.js";
 import { alreadyLandedResult, changesMissingFromBase, filesToCommit, notInBaseResult, previewFilesToCommit } from "./changeset-landed.js";
 import { isExtractionChangeset } from "./codebase-extract.js";
-import { choosesPart, landPart, partFields, previewPart } from "./changeset-commit-part.js";
+import { choosesPart, landPart, partFields, previewPart, type PartArgs } from "./changeset-commit-part.js";
 import { mergeConflictRefusal } from "../../core/model-merge-conflicts.js";
 import { removeLandingsOf } from "../../core/landings.js";
 import { runGit } from "./codebase-shared.js";
@@ -345,7 +345,7 @@ function commitError(error: unknown, name: string): CLIError {
   if (error instanceof CLIError) return error;
   if (error instanceof LandingConflictError) {
     return new CLIError(`Changeset '${name}' was not committed. ${error.message}`, ErrorCategory.USER, [
-      `model_show on each element named above, then model_update to restage the plan's change to the conflicting fields on the base's value`,
+      `model_show with base: true on each element named above, then model_update the conflicting fields with the values that should stand`,
       `changeset_brief with changeset: "${name}" and sections: ["drift"] lists the conflicts and what else the base changed`,
     ]);
   }
@@ -627,6 +627,15 @@ const inputSchema = {
 
 export type ChangesetCommitArgs = z.infer<z.ZodObject<typeof inputSchema>>;
 
+/** Refuses the arguments that say something about a part's links, on a call that chooses no part: the whole plan would land. */
+function refusePartOnly(args: Pick<PartArgs, "crossing" | "leaveStaged">): void {
+  const given = args.crossing ? "crossing" : args.leaveStaged?.length ? "leaveStaged" : undefined;
+  if (!given) return;
+  throw refusal(`${given} is about the links of a part of the plan, and no part is chosen.`, [
+    `Choose the part with ids, milestone or withSourceReference, or leave ${given} out`,
+  ]);
+}
+
 /** The changeset names a call asks to land, in order, each once. */
 function requestedNames(args: { changeset?: string; changesets?: string[] }): string[] {
   const names = [...(args.changeset ? [args.changeset] : []), ...(args.changesets ?? [])];
@@ -870,11 +879,7 @@ export async function changesetCommitHandler(
         "Land the whole of several changesets with changesets, or one part at a time",
       ]);
     }
-    if (!part && args.crossing) {
-      throw refusal("crossing says what to do with links at the boundary of a part, and no part is chosen.", [
-        "Choose the part with ids, milestone or withSourceReference, or leave crossing out",
-      ]);
-    }
+    if (!part) refusePartOnly(args);
     const forceIgnored = args.force !== undefined;
     let forceWarned = false;
     await refuseWhileMergeConflicts(args.rootPath, names.join(", "));
@@ -949,7 +954,7 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
     "verification and upgrade records. Drift does not, with one exception: a drifted changeset lands, and the result says what the base " +
     "overlapped and what landing did about it (force is ignored). An update to an element the base edited after the plan was " +
     "staged lands only the fields the plan changed, on the base's edit; it is refused, naming the fields and writing nothing, only when " +
-    "the plan and the base both changed the same field (restage the plan's change to it on the base's). A changeset's dependsOn must have landed, or come " +
+    "the plan and the base both changed the same field (send that field again with model_update: it is then read as changed from the base's value). A changeset's dependsOn must have landed, or come " +
     "earlier in the same call: otherwise it is refused before anything lands. With several changesets the result also " +
     "says how they overlap each other (changeset_overlaps lists them all). The result gives each changeset's counts and " +
     "layers, the branch it landed on, and filesToCommit: the model files and the changeset folders to commit with " +
@@ -957,7 +962,8 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
     "still planned), choose the part with ids, milestone (a milestone's elements) and/or withSourceReference " +
     "(the elements tied to code): the part lands as its own committed changeset and stays out of the plan, which " +
     "stays staged with the rest. Staged links between the part and an element it does not take cross the boundary: " +
-    "the landing refuses and lists them unless crossing says \"include\" (far ends land too) or \"leave\" (links stay staged).",
+    "the landing refuses and lists them unless crossing says \"include\" (far ends land too) or \"leave\" (links stay staged). " +
+    "A link between elements the model will have lands with the part unless leaveStaged names it (check the preview's linksToBase).",
   inputSchema,
   writes: () => true,
   handler: changesetCommitHandler,
@@ -981,11 +987,7 @@ export async function changesetCommitPreviewHandler(
     const args = { ...rawArgs, changeset: await namedOrActiveChangeset(rawArgs.rootPath, rawArgs.changeset, "changeset_commit_preview") };
     await refuseWhileMergeConflicts(args.rootPath, args.changeset);
     if (choosesPart(args)) return previewPart(args);
-    if (args.crossing) {
-      throw refusal("crossing says what to do with links at the boundary of a part, and no part is chosen.", [
-        "Choose the part with ids, milestone or withSourceReference, or leave crossing out",
-      ]);
-    }
+    refusePartOnly(args);
     const prepared = await prepareLanding(args);
     if ("answer" in prepared) return jsonResult(prepared.answer);
     const { changeset, hash } = prepared.landing;
@@ -1033,7 +1035,8 @@ export const changesetCommitPreviewTool: McpToolDefinition<typeof previewInputSc
     "(when, its files, whether git has them): nothing to do. Its warnings are the landing's: no verify on record (or a last one that failed or found nothing, or changes staged since it), a latest as-built record that is behind, an as-built record that names no plan. stillWriting says when something writes into it now, " +
     "or another process staged into it moments ago. With ids, milestone or withSourceReference it previews landing that part " +
     "of the plan: what lands and what stays staged, and the staged links that cross the boundary (listed; the landing " +
-    "refuses them unless crossing is \"include\" or \"leave\"), checked as the part's own landing.",
+    "refuses them unless crossing is \"include\" or \"leave\"), checked as the part's own landing. linksToBase lists the links it takes to elements " +
+    "it doesn't land: check each against the code, and keep one that isn't built in leaveStaged.",
   inputSchema: previewInputSchema,
   writes: () => false,
   handler: changesetCommitPreviewHandler,

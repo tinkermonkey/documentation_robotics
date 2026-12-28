@@ -23,9 +23,11 @@
 
 import { z } from "zod";
 import type { Changeset } from "../../core/changeset.js";
-import { changesOfPart, planPartialLanding, type CrossingLink, type PartPlan, type PartSelection } from "../../core/partial-landing.js";
+import { changesOfPart, planPartialLanding, type CrossingLink, type PartLink, type PartPlan, type PartSelection } from "../../core/partial-landing.js";
 import { CLIError, getErrorMessage } from "../../utils/errors.js";
 import { jsonResult } from "./shared.js";
+import { strictItem } from "../strict-schema.js";
+import { countStagedChanges } from "../../core/changeset-summary.js";
 import { milestoneArgs, milestoneField } from "./changeset-shared.js";
 import { landOne, prepareLanding, refusal, summarizeLanding, type LandedChangeset } from "./changeset-commit.js";
 import { previewFilesToCommit } from "./changeset-landed.js";
@@ -57,6 +59,22 @@ export const partFields = {
         'each link lands with the part (one level; links from those to others stay staged). "leave": land the part and keep ' +
         "the crossing links staged in the plan."
     ),
+  leaveStaged: z
+    .array(
+      strictItem("A leaveStaged[] item", {
+        source: z.string().min(1),
+        predicate: z.string().min(1).optional().describe("Omit for every link between the two."),
+        target: z.string().min(1),
+        op: z.enum(["add", "delete"]).optional().describe("Omit for the staged add and removal both."),
+      })
+    )
+    .optional()
+    .describe(
+      "With a part chosen: staged links the part must not take, though both ends will be in the model, because what they " +
+        "describe isn't built yet. They stay staged in the plan. The preview's linksToBase lists the links the part takes " +
+        "to elements it doesn't land, in this form. A name that matches no staged link is refused. To land one later, name " +
+        "one of its ends in ids."
+    ),
 };
 
 export interface PartArgs {
@@ -66,6 +84,7 @@ export interface PartArgs {
   milestone?: string | string[];
   withSourceReference?: boolean;
   crossing?: "refuse" | "include" | "leave";
+  leaveStaged?: PartSelection["leaveStaged"];
   rootPath?: string;
 }
 
@@ -81,6 +100,7 @@ function selectionOf(args: PartArgs): PartSelection {
     ...(milestoneArgs(args.milestone).length > 0 ? { milestone: milestoneArgs(args.milestone) } : {}),
     ...(args.withSourceReference ? { withSourceReference: true } : {}),
     crossing: args.crossing ?? "refuse",
+    ...(args.leaveStaged?.length ? { leaveStaged: args.leaveStaged } : {}),
   };
 }
 
@@ -126,17 +146,28 @@ function includedBecause(plan: PartPlan) {
   });
 }
 
+/** A list of links, the first `limit` of them, with what is left of the count. */
+function linkList(links: PartLink[], limit = 50) {
+  return {
+    count: links.length,
+    links: links.slice(0, limit),
+    ...(links.length > limit ? { notListed: links.length - limit } : {}),
+  };
+}
+
 /** What the part is, counted: what lands, what stays, what crosses. */
 function partSection(plan: PartPlan, changeset: Changeset) {
   return {
     selection: plan.selection,
     crossingPolicy: plan.policy,
-    lands: { elements: plan.elements.length, relationships: plan.relationships, changes: plan.sequences.length },
+    lands: { elements: plan.elements.length, relationships: plan.relationships, changes: plan.changes },
     elements: plan.elements,
     ...(plan.included.length > 0 ? { includedForCrossingLinks: plan.included, includedBecause: includedBecause(plan) } : {}),
-    stays: { ...plan.remaining, of: changeset.changes.length },
+    stays: { ...plan.remaining, of: countStagedChanges(changeset.changes).total },
+    ...(plan.linksToBase.length > 0 ? { linksToBase: linkList(plan.linksToBase) } : {}),
+    ...(plan.leftStaged.length > 0 ? { leftStaged: linkList(plan.leftStaged) } : {}),
     ...(plan.crossing.length > 0 ? { crossing: crossingSection(plan) } : {}),
-    ...(plan.unknownIds.length > 0 ? { unknownIds: plan.unknownIds, unknownNote: "The plan changes none of these ids, so they are not part of it." } : {}),
+    ...(plan.unknownIds.length > 0 ? { unknownIds: plan.unknownIds, unknownNote: "The plan neither changes nor links any of these ids, so they are not part of it." } : {}),
   };
 }
 
@@ -182,7 +213,10 @@ export async function previewPart(args: PartArgs & { changeset: string }) {
       summary: message.replace(`"${part.name}"`, `part of "${changeset.name}"`),
       overlaps,
       filesToCommit: [...new Set([...(await previewFilesToCommit(rootPath, part, manager)), path.join("documentation-robotics", "changesets", changeset.id!)])].sort(),
-      next: "When the user asks to land it, call changeset_commit with the same ids, milestone or withSourceReference (and crossing).",
+      next:
+        (plan.linksToBase.length > 0
+          ? "Check partial.linksToBase against the code: each lands with the part, and one that isn't built yet goes in leaveStaged (preview again). "
+          : "") + "When the user asks to land it, call changeset_commit with the same ids, milestone or withSourceReference (and crossing and leaveStaged).",
     });
   } finally {
     await manager.discard(part.id!).catch((error) => console.error(`[mcp] could not discard the preview part '${part.name}': ${getErrorMessage(error)}`));
@@ -223,7 +257,7 @@ export async function landPart(args: PartArgs & { changeset: string; relayout?: 
     selection: plan.selection,
     elements: plan.elements,
     relationships: plan.relationships,
-    ...(plan.crossing.length > 0 ? { leftStaged: plan.crossing.length } : {}),
+    ...(plan.crossing.length + plan.leftStaged.length > 0 ? { leftStaged: plan.crossing.length + plan.leftStaged.length } : {}),
   };
   let trimmed = true;
   try {
@@ -243,6 +277,7 @@ export async function landPart(args: PartArgs & { changeset: string; relayout?: 
   }
   const left = await manager.load(changeset.id!);
   const rest = left ?? changeset;
+  const staged = countStagedChanges(rest.changes).total;
   return {
     ...landed,
     ...(warnings.length > 0 ? { warnings } : {}),
@@ -250,9 +285,9 @@ export async function landPart(args: PartArgs & { changeset: string; relayout?: 
       plan: { id: changeset.id, name: changeset.name, status: "staged" },
       part: partSection(plan, changeset),
       remaining: trimmed
-        ? { changes: rest.changes.length, landedParts: rest.landed?.length ?? 0 }
-        : { changes: rest.changes.length, note: "the plan was not trimmed (see warnings)" },
-      record: `Landed: changeset "${part.name}" (committed, in the manifest's history). Still planned: "${changeset.name}", staged, with ${rest.changes.length} change(s); its folder records the part in landed/.`,
+        ? { changes: staged, landedParts: rest.landed?.length ?? 0 }
+        : { changes: staged, note: "the plan was not trimmed (see warnings)" },
+      record: `Landed: changeset "${part.name}" (committed, in the manifest's history). Still planned: "${changeset.name}", staged, with ${staged} change(s); its folder records the part in landed/.`,
     },
     filesToCommit: [...new Set([...(landed.filesToCommit ?? []), path.join("documentation-robotics", "changesets", changeset.id!)])].sort(),
   } as LandedChangeset;

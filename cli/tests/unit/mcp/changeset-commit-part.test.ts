@@ -265,6 +265,74 @@ describe("landing part of a plan (#1388)", () => {
     expect(plan).toContain(`delete ${F1}`);
   });
 
+  /** The roadmap landed, and a plan whose new view links a service already in the base, one of them for later work. */
+  async function planLinkingTheBase(): Promise<void> {
+    expect(parse(await call("changeset_commit", { changeset: "roadmap" })).status).toBe("committed");
+    await changesetCreateHandler({ name: "p2", description: "A console that will use both exporters", rootPath });
+    await modelAddHandler({ layer: "application", type: "applicationservice", name: "console", attributes: { serviceType: "synchronous" }, rootPath });
+    await link("application.applicationservice.console", "depends-on", S1);
+    await link("application.applicationservice.console", "depends-on", S2);
+  }
+  const CONSOLE = "application.applicationservice.console";
+
+  it("lists the links a part takes to elements it does not land, and leaveStaged keeps one out (#2290)", async () => {
+    await planLinkingTheBase();
+    const first = parse(await call("changeset_commit_preview", { changeset: "p2", ids: [CONSOLE] }));
+    expect(first.partial.linksToBase).toEqual({
+      count: 2,
+      links: [
+        { op: "add", source: CONSOLE, predicate: "depends-on", target: S1 },
+        { op: "add", source: CONSOLE, predicate: "depends-on", target: S2 },
+      ],
+    });
+    expect(first.next).toContain("leaveStaged");
+
+    const held = { changeset: "p2", ids: [CONSOLE], leaveStaged: [first.partial.linksToBase.links[1]] };
+    const preview = parse(await call("changeset_commit_preview", held));
+    expect(preview.partial.lands.relationships).toBe(1);
+    expect(preview.partial.leftStaged.links).toEqual([{ op: "add", source: CONSOLE, predicate: "depends-on", target: S2 }]);
+    expect(preview.partial.stays).toMatchObject({ relationships: 1, changes: 1, of: 3 });
+
+    const landed = parse(await call("changeset_commit", held));
+    expect(landed.status).toBe("committed");
+    expect(landed.partOf.remaining.changes).toBe(1);
+    const relationships = await readFile(join(rootPath, "documentation-robotics", "model", "relationships.yaml"), "utf-8");
+    expect(relationships.match(/depends-on/g)).toHaveLength(1);
+
+    // Later, naming either end lands the link that was held.
+    const later = parse(await call("changeset_commit", { changeset: "p2", ids: [CONSOLE] }));
+    expect(later.partOf.part.lands).toEqual({ elements: 0, relationships: 1, changes: 1 });
+    expect(later.partOf.remaining.changes).toBe(0);
+  });
+
+  it("refuses a leaveStaged name that matches no staged link, naming the reverse one, and leaveStaged without a part (#2290)", async () => {
+    await planLinkingTheBase();
+    const reversed = await call("changeset_commit", { changeset: "p2", ids: [CONSOLE], leaveStaged: [{ source: S1, target: CONSOLE }] });
+    expect(reversed.isError).toBe(true);
+    expect(reversed.content[0].text).toContain(`the other way round: ${CONSOLE} --depends-on--> ${S1}`);
+
+    const whole = await call("changeset_commit", { changeset: "p2", leaveStaged: [{ source: CONSOLE, target: S1 }] });
+    expect(whole.isError).toBe(true);
+    expect(whole.content[0].text).toContain("no part is chosen");
+    expect((await show("p2")).status).toBe("staged");
+    expect(await baseText()).not.toContain("console");
+  });
+
+  it("counts an element the plan deletes and adds again once (#2697)", async () => {
+    expect(parse(await call("changeset_commit", { changeset: "roadmap" })).status).toBe("committed");
+    await changesetCreateHandler({ name: "p2", description: "Replace the exporter", rootPath });
+    await call("model_delete", { id: S1 });
+    await modelAddHandler({ layer: "application", type: "applicationservice", name: "csv-exporter", attributes: { serviceType: "asynchronous" }, rootPath });
+    await modelAddHandler({ layer: "product", type: "feature", name: "audit-log", attributes: { priority: "low", status: "planned" }, rootPath });
+    const shown = await show("p2");
+    expect(shown.totals.stagedEntries).toBeGreaterThan(shown.totals.total);
+
+    const { partial } = parse(await call("changeset_commit_preview", { changeset: "p2", ids: [S1], crossing: "leave" }));
+    expect(partial.lands.changes + partial.stays.changes).toBe(shown.totals.total);
+    expect(partial.stays.of).toBe(shown.totals.total);
+    expect(partial.lands.elements).toBe(1);
+  });
+
   it("refuses a part that names nothing the plan changes", async () => {
     const result = await call("changeset_commit", { changeset: "roadmap", ids: ["product.feature.nope"] });
     expect(result.isError).toBe(true);

@@ -1,0 +1,18 @@
+id: changeset-1798490019100-al9hwlfyu
+name: part-of-a-plan-lands-cleanly
+description: |-
+  Landing part of a plan, adopting what a build changed, and clearing a landing conflict each do what they say, and every command counts a change once (#2290, #2704, #2711, #2697).
+
+  **In scope:**
+  - A partial landing can keep a staged link staged (`leaveStaged`), and lists the links it takes to elements already in the base (#2290).
+  - `changeset_adopt_unplanned` takes the as-built record's updates and link deletes, or names each one it leaves, with the call (#2704).
+  - A field sent again after a base edit is read as changed from the base's present value, so the remedy a refused landing names works (#2711).
+  - `dr changeset` commands, the viewer API's `changes_count` and the partial-landing and compare-with-base answers count each element and link once (#2697).
+
+  **Done when:** each issue's case is covered by a test and behaves as above.
+created: 2026-12-28T20:33:39.163Z
+status: staged
+baseSnapshot: v2:sha256:222d4a8d7569befb7695743028f7ee97ca5dfb62a9e6565b86d3131da3d260bd
+origin:
+  kind: plan
+purpose: plan

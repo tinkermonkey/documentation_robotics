@@ -10,7 +10,9 @@
  *   caller refuses, brings the far end along (`include`, one level), or leaves such links in the
  *   plan (`leave`);
  * - a link whose ends will both be in the model once the part lands (or already are) lands with the
- *   part when it touches a chosen element.
+ *   part when it touches a chosen element, unless `leaveStaged` names it (#2290): what such a link
+ *   describes may not be built yet, so the part lists the ones it takes to elements it does not
+ *   land (`linksToBase`) for the caller to check.
  *
  * The landing itself (changeset_commit) writes the chosen changes into a new changeset, lands that
  * through the ordinary commit, and takes them out of the plan. See mcp/tools/changeset-commit.ts.
@@ -18,6 +20,7 @@
 
 import type { Changeset, StagedChange } from "./changeset.js";
 import { withSequenceNumbers } from "./changeset.js";
+import { countStagedChanges } from "./changeset-summary.js";
 import { ChangesetGraph } from "./changeset-graph.js";
 import type { Model } from "./model.js";
 import { milestoneScope, scopeViewOfGraph } from "./milestone-scope.js";
@@ -27,13 +30,31 @@ import { CLIError, ErrorCategory } from "../utils/errors.js";
 export type CrossingPolicy = "refuse" | "include" | "leave";
 
 export interface PartSelection {
-  /** Element ids whose staged changes land. */
+  /** Element ids whose staged changes land. An id only staged links name takes those links. */
   ids?: string[];
   /** A milestone (or several): its scope's changed elements, and the milestone elements the plan adds. */
   milestone?: string[];
   /** Every element the plan adds or updates that carries a source reference. */
   withSourceReference?: boolean;
   crossing?: CrossingPolicy;
+  /** Staged links the part does not take (#2290): they stay in the plan. */
+  leaveStaged?: LinkName[];
+}
+
+/** A staged link as `leaveStaged` names it: without `predicate` every one between the two ends, without `op` adds and removals both. */
+export interface LinkName {
+  source: string;
+  predicate?: string;
+  target: string;
+  op?: "add" | "delete";
+}
+
+/** A staged link, as the part reports it: the form `leaveStaged` takes back. */
+export interface PartLink {
+  op: "add" | "delete";
+  source: string;
+  predicate: string;
+  target: string;
 }
 
 /** A staged link between a chosen element and one the part does not take. */
@@ -59,13 +80,19 @@ export interface PartPlan {
   includedVia: CrossingLink[];
   /** Sequence numbers of the staged changes that land (elements' and links'). */
   sequences: number[];
-  /** Relationship changes that land. */
+  /** Links that land (adds and removals), each counted once. */
   relationships: number;
+  /** Elements and links that land, each counted once. */
+  changes: number;
+  /** The links that land with an end the part does not land: that end is in the model already. */
+  linksToBase: PartLink[];
+  /** The staged links `leaveStaged` kept out of the part. */
+  leftStaged: PartLink[];
   /** Links that cross the boundary (with include: the ones left after the far ends came along). */
   crossing: CrossingLink[];
-  /** What stays staged in the plan. */
+  /** What stays staged in the plan, each element and link counted once. */
   remaining: { changes: number; elements: number; relationships: number };
-  /** Ids given that the plan does not change: not part of it. */
+  /** Ids given that the plan neither changes nor links: not part of it. */
   unknownIds: string[];
   /** The policy that was applied. */
   policy: CrossingPolicy;
@@ -117,7 +144,12 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
     }
   }
 
+  const held = heldLinks(links, selection.leaveStaged ?? [], (id) => graph.resolve(id), changeset.name);
+  const open = links.filter((link) => !held.has(link));
+
   const chosen = new Set<string>();
+  // Ids the plan only links: the part takes their links, and no element change.
+  const linkedOnly = new Set<string>();
   const unknownIds: string[] = [];
   const how: string[] = [];
   if (selection.ids?.length) {
@@ -125,6 +157,7 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
     for (const given of selection.ids) {
       const id = graph.resolve(given);
       if (changedElements.has(id)) chosen.add(id);
+      else if (links.some((link) => link.source === id || link.target === id)) linkedOnly.add(id);
       else unknownIds.push(given);
     }
   }
@@ -147,7 +180,7 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
       "ids: the elements to land; milestone: a milestone's elements; withSourceReference: every element the plan ties to code",
     ]);
   }
-  if (chosen.size === 0) {
+  if (chosen.size === 0 && linkedOnly.size === 0) {
     throw new CLIError(
       `Nothing in the plan matches the part chosen (${how.join(", ")})`,
       ErrorCategory.USER,
@@ -160,11 +193,12 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
   }
 
   // The links that cross the boundary: one end chosen, the other a staged add that is not.
+  const inPart = (part: Set<string>, id: string) => part.has(id) || linkedOnly.has(id);
   const crossingOf = (part: Set<string>): CrossingLink[] => {
     const crossing: CrossingLink[] = [];
-    for (const link of links) {
-      const sourceIn = part.has(link.source);
-      const targetIn = part.has(link.target);
+    for (const link of open) {
+      const sourceIn = inPart(part, link.source);
+      const targetIn = inPart(part, link.target);
       if (sourceIn === targetIn) continue;
       const inside = sourceIn ? link.source : link.target;
       const outside = sourceIn ? link.target : link.source;
@@ -192,42 +226,114 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
   // What lands: every change to a chosen element, and each link that touches a chosen element and
   // whose other end is chosen, or in the base, or not staged-added (a link left on the boundary stays).
   const sequences: number[] = [];
-  let relationships = 0;
   for (const change of changes) {
     if (isRelationship(change)) continue;
     if (chosen.has(graph.resolve(change.elementId))) sequences.push(change.sequenceNumber);
   }
-  for (const link of links) {
-    const touches = chosen.has(link.source) || chosen.has(link.target);
+  // A link removal that belongs to the deletion of an element the part does not take stays with it.
+  const withDeletion = (id: string) => deleted.has(id) && !chosen.has(id);
+  const taken: LinkChange[] = [];
+  for (const link of open) {
+    const touches = inPart(chosen, link.source) || inPart(chosen, link.target);
     if (!touches) continue;
     const pending = (id: string) => added.has(id) && !chosen.has(id);
     if (pending(link.source) || pending(link.target)) continue;
-    // A link removal that belongs to the deletion of an element the part does not take stays with it.
-    const withDeletion = (id: string) => deleted.has(id) && !chosen.has(id);
     if (link.op === "relationship-delete" && (withDeletion(link.source) || withDeletion(link.target))) continue;
+    taken.push(link);
     sequences.push(link.change.sequenceNumber);
-    relationships++;
   }
   sequences.sort((a, b) => a - b);
 
+  // The removal of a link to an element the part deletes can't be left behind: the link would name nothing.
+  for (const link of held) {
+    const gone = [link.source, link.target].find((id) => deleted.has(id) && chosen.has(id));
+    if (link.op === "relationship-delete" && gone) {
+      throw new CLIError(
+        `leaveStaged names the removal of ${linkName(link)}, and the part deletes ${gone}: the link goes with the element`,
+        ErrorCategory.USER,
+        ["Take it out of leaveStaged, or take the deleted element out of the part"]
+      );
+    }
+  }
+  if (sequences.length === 0) {
+    throw new CLIError(`The part chosen (${how.join(", ")}) takes nothing: leaveStaged keeps every staged change it names`, ErrorCategory.USER, [
+      "Take a link out of leaveStaged, or choose more of the plan",
+    ]);
+  }
+
   const landing = new Set(sequences);
   const rest = changes.filter((c) => !landing.has(c.sequenceNumber));
+  const counted = (some: StagedChange[]) => countStagedChanges(some).total;
   return {
     selection: how.join(" and "),
     elements: [...chosen].sort(),
     included,
     includedVia,
     sequences,
-    relationships,
+    relationships: counted(taken.map((link) => link.change)),
+    changes: counted(changes.filter((c) => landing.has(c.sequenceNumber))),
+    linksToBase: partLinks(taken.filter((link) => !chosen.has(link.source) || !chosen.has(link.target))),
+    leftStaged: partLinks([...held]),
     crossing,
     remaining: {
-      changes: rest.length,
-      elements: rest.filter((c) => !isRelationship(c)).length,
-      relationships: rest.filter(isRelationship).length,
+      changes: counted(rest),
+      elements: counted(rest.filter((c) => !isRelationship(c))),
+      relationships: counted(rest.filter(isRelationship)),
     },
     unknownIds,
     policy,
   };
+}
+
+const linkName = (l: Pick<PartLink, "source" | "predicate" | "target">) => `${l.source} --${l.predicate}--> ${l.target}`;
+
+const linkOp = (link: LinkChange): PartLink["op"] => (link.op === "relationship-add" ? "add" : "delete");
+
+/** The links as the part reports them, each once. */
+function partLinks(links: LinkChange[]): PartLink[] {
+  const byName = new Map<string, PartLink>();
+  for (const link of links) {
+    const named = { op: linkOp(link), source: link.source, predicate: link.predicate, target: link.target };
+    byName.set(`${named.op} ${linkName(named)}`, named);
+  }
+  return [...byName.values()];
+}
+
+/**
+ * The staged links `names` keeps out of the part. A name that matches none is refused: a misspelled
+ * one would land the link it was meant to keep.
+ */
+function heldLinks(links: LinkChange[], names: LinkName[], resolve: (id: string) => string, plan: string): Set<LinkChange> {
+  const held = new Set<LinkChange>();
+  const unmatched: string[] = [];
+  for (const name of names) {
+    const source = resolve(name.source);
+    const target = resolve(name.target);
+    const named = (from: string, to: string) =>
+      links.filter(
+        (link) =>
+          link.source === from &&
+          link.target === to &&
+          (!name.predicate || link.predicate === name.predicate) &&
+          (!name.op || linkOp(link) === name.op)
+      );
+    const matched = named(source, target);
+    for (const link of matched) held.add(link);
+    if (matched.length > 0) continue;
+    const reversed = named(target, source);
+    unmatched.push(
+      `${name.source} --${name.predicate ?? "*"}--> ${name.target}${name.op ? ` (${name.op})` : ""}` +
+        (reversed.length > 0 ? ` (the plan stages it the other way round: ${linkName(reversed[0])})` : "")
+    );
+  }
+  if (unmatched.length > 0) {
+    throw new CLIError(
+      `leaveStaged names no staged link of "${plan}": ${unmatched.join("; ")}. Nothing was landed.`,
+      ErrorCategory.USER,
+      ['changeset_brief with sections ["relationshipChanges"] lists the links the plan stages']
+    );
+  }
+  return held;
 }
 
 /** The changes a plan's part takes, as they are staged (sequence numbers kept), for the changeset that lands them. */

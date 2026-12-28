@@ -812,13 +812,13 @@ export const ChangesetMetadataSchema = z.object({
   description: ChangesetDescriptionSchema.optional(),
   status: z.enum(['staged', 'committed', 'discarded', 'recorded'] as const),
   created: z.string(),
-  changes_count: z.number(),
+  changes_count: z.number().describe('Elements and links the changeset changes, each counted once'),
   origin: ChangesetOriginSchema.optional(),
   purpose: ChangesetPurposeSchema,
   verifies: z.string().optional().describe('For a verification record: the id of the plan changeset it verifies'),
   actions: ChangesetActionsSchema,
   drift: ChangesetDriftSummarySchema,
-  revision: z.number().int().optional().describe('The changeset\'s nextSequenceNumber'),
+  revision: z.number().int().optional().describe('The changeset\'s nextSequenceNumber: a review cursor, not a count of changes'),
   review: ChangesetReviewCountsSchema.optional(),
   stillWriting: z.string().optional().describe(
     'Staged changesets only: evidence that something is still writing into it (its lock held by a write, or another ' +
