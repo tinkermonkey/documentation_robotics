@@ -1,0 +1,19 @@
+id: changeset-1798495956755-j00nmn1fe
+name: write-to-a-named-changeset-2249
+description: |-
+  A write tool can name the changeset it stages into, so staging into a plan that is not the active one no longer takes two switches of the active changeset (#2249).
+
+  **In scope:** an optional `changeset` (id or name) on `model_add`, `model_update`, `model_delete`, `relationship_add`, `relationship_delete`, `gap_accept`, `gap_reopen` and the accepts of `codebase_tests`; the model as the named changeset leaves it, built for that one call; the lookup that refuses an unknown, ambiguous or closed changeset; the guidance that told agents to switch.
+
+  **Done when:**
+  - a named write lands in that changeset and the active one stays as it was, also when the call fails;
+  - it validates against, and answers from, the model as the named changeset leaves it;
+  - calls to different changesets at the same time don't mix;
+  - a call with no `changeset` behaves as before.
+created: 2026-12-28T22:12:36.825Z
+modified: 2026-12-28T23:36:47.723Z
+status: committed
+baseSnapshot: v2:sha256:0cb232c5e544eaa7345028129252aa699ae31e61f99bb83e86a4917564b0b904
+origin:
+  kind: plan
+purpose: plan

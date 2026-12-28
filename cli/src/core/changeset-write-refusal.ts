@@ -29,8 +29,8 @@ export const LANDED_PLAN_NEXT_STEP =
 
 /** What to do instead, for every refusal here. */
 const NEXT_STEPS = [
-  'To keep planning, create a changeset ("changeset_create"; dr changeset create), or activate another staged ' +
-    'one ("changeset_activate"), and send the write again',
+  'To keep planning, create a changeset ("changeset_create"; dr changeset create), or name another staged one in the ' +
+    'write (its "changeset" argument; dr changeset activate in a terminal), and send the write again',
   'To write the base model instead, deactivate ("changeset_deactivate"; dr changeset deactivate) and send the write again',
 ];
 

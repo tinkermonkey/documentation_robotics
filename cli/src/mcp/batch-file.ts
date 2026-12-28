@@ -221,12 +221,14 @@ export function locateJsonError(text: string): JsonErrorPosition | null {
  * @param file the `file` argument as sent
  * @param projectRoot the root of the project the call addresses; a relative `file` is read from it
  * @param lists the tool's list arguments (name → the same zod schema the inline argument has)
+ * @param changeset the changeset the call names, whose elements the file's ids may mean
  */
 export async function readBatchFile<Shape extends ZodRawShape>(
   tool: string,
   file: string,
   projectRoot: string,
-  lists: Shape
+  lists: Shape,
+  changeset?: string
 ): Promise<z.infer<z.ZodObject<Shape>>> {
   const root = path.resolve(projectRoot);
   const resolved = path.resolve(root, file);
@@ -354,7 +356,7 @@ export async function readBatchFile<Shape extends ZodRawShape>(
     );
   }
   // An id the file's author derived from a long name is read as the stored one, as in a call (#2248).
-  await acceptShortenedIdsInFile(checked.data, projectRoot);
+  await acceptShortenedIdsInFile(checked.data, projectRoot, changeset);
   return checked.data as z.infer<z.ZodObject<Shape>>;
 }
 

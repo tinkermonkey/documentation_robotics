@@ -2,10 +2,10 @@
  * Changeset-only mode on the MCP server.
  *
  * When `dr mcp` runs with DR_CHANGESET_ONLY=true (DrBot under `dr visualize --with-changesets`
- * starts it that way), an agent may change the model only by staging into an active changeset.
- * The tools below write the base model when no changeset is active, so the tool registry asks
+ * starts it that way), an agent may change the model only by staging into a changeset, active or named.
+ * The tools below write the base model when they name no changeset and none is active, so the tool registry asks
  * `changesetOnlyRefusal()` before running them and returns its refusal instead: the agent is told
- * to call changeset_create (or changeset_activate) and retry.
+ * to call changeset_create (or name a staged one) and retry.
  *
  * This check runs before the handler so a refused call never touches the cached in-memory model.
  * Any other base-model save still hits the core guard (core/changeset-only-guard.ts), whose
@@ -53,11 +53,11 @@ export function outsideChangesetError(toolName: string): CLIError {
 export function changesetOnlyError(toolName?: string): CLIError {
   const retry = toolName ? `Then call "${toolName}" again` : "Then retry the call";
   return new CLIError(
-    "This session can only change the model through a changeset, and no changeset is active.",
+    "This session can only change the model through a changeset, and no changeset is active or named in this call.",
     ErrorCategory.USER,
     [
       'Call "changeset_create" with a name for the change (it activates the new changeset), or ' +
-        '"changeset_activate" to resume one from "changeset_list"',
+        'pass a staged one from "changeset_list" as "changeset"',
       `${retry}: it will be staged in the changeset for the user to review and commit`,
     ],
     { operation: toolName ?? "save model", context: `${CHANGESET_ONLY_ENV}=${sessionEnv()[CHANGESET_ONLY_ENV] ?? "true"}` }
@@ -66,7 +66,7 @@ export function changesetOnlyError(toolName?: string): CLIError {
 
 /**
  * The refusal for this call, or null when it may run: always null outside changeset-only mode,
- * for tools that don't write the base model, and when a staged changeset is active. Tools that
+ * for tools that don't write the base model, when the call names a changeset, and when a staged one is active. Tools that
  * write outside any changeset (project_init, project_upgrade) are always refused in the mode.
  *
  * If the model or the active changeset can't be read, the check steps aside (null, logged) and
@@ -76,7 +76,9 @@ export async function changesetOnlyRefusal(
   toolName: string,
   rootPath: string | undefined,
   loadModel: (rootPath?: string) => Promise<Model>,
-  env: NodeJS.ProcessEnv = sessionEnv()
+  env: NodeJS.ProcessEnv = sessionEnv(),
+  /** The changeset the call names (#2249): the tool stages into it or refuses, never writing the base model. */
+  changeset?: string
 ): Promise<CLIError | null> {
   if (!isChangesetOnly(env)) {
     return null;
@@ -84,7 +86,7 @@ export async function changesetOnlyRefusal(
   if (OUTSIDE_CHANGESET_TOOLS.has(toolName)) {
     return outsideChangesetError(toolName);
   }
-  if (!BASE_MODEL_WRITE_TOOLS.has(toolName)) {
+  if (!BASE_MODEL_WRITE_TOOLS.has(toolName) || changeset !== undefined) {
     return null;
   }
   try {
