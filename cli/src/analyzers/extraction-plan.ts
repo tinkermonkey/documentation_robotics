@@ -355,7 +355,7 @@ export interface UndecidedCard {
   visibility?: Visibility;
   /** Declared inside another function or method. */
   nested?: true;
-  /** The functions and methods a nested one is declared inside, innermost first (#2233). */
+  /** What a function is declared inside, innermost first: functions, methods, or a variable's declaration, which does not make it `nested` (#2233). */
   nestedIn?: string[];
   /** For a member: the element its class is, when it has one. */
   owner?: string;

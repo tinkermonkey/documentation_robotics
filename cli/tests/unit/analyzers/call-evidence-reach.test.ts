@@ -58,6 +58,12 @@ describe("fileReach", () => {
     expect(reaches("py/use.py", "pkg/b.py")).toBe(true);
   });
 
+  it("goes only to the index of a folder whose index imports nothing", () => {
+    const reaches = fileReach([["src/page.ts", "src/utils"]], ["src/page.ts", "src/utils/index.ts", "src/utils/format.test.ts"]);
+    expect(reaches("src/page.ts", "src/utils/index.ts")).toBe(true);
+    expect(reaches("src/page.ts", "src/utils/format.test.ts")).toBe(false);
+  });
+
   it("takes a JVM package across source sets", () => {
     const reaches = fileReach([["app/src/test/java/com/b/OtherTest.java", "app/src/main/java/com/a/Pet.java"]]);
     expect(reaches("app/src/test/java/com/a/OwnerTest.java", "app/src/main/java/com/a/Owner.java")).toBe(true);

@@ -56,7 +56,8 @@ export async function buildFactsIndex(graph: CardGraph): Promise<FactsIndex> {
   // Who uses each symbol. A USAGE edge is the graph matching a name, so a use counts only when something ties it to that
   // definition (#2430): the file imports it or shares its package, or a call from the file into it was resolved through types or
   // imports. The rest is kept apart, as uses the graph can't tell from a namesake's.
-  const reaches = fileReach([...importers].flatMap(([to, froms]) => [...froms].map((from) => [from, to] as const)));
+  const files = (await graph.rows("MATCH (f:File) RETURN f.file_path")).map((r) => r[0]).filter((f): f is string => typeof f === "string");
+  const reaches = fileReach([...importers].flatMap(([to, froms]) => [...froms].map((from) => [from, to] as const)), files);
   // A JSX element (`<ImageTile/>`) is a CALLS edge in the graph, not a USAGE edge (#2425): a call from a JSX file into a symbol a JSX file defines is a use too.
   const JSX_FILE = /\.[jt]sx$/;
   type Use = { afile: string; b: string; bfile: string; a: string | null };

@@ -137,41 +137,49 @@ function packageOf(file: string): string {
  * path]`, a path being a file or a folder): the file it imports, a file directly in a folder it
  * imports (in JS and TS, one with no index file), what an index file or a folder's index passes on,
  * and, in Go, C# and the JVM languages, a file of its own package or of a package it imports a file of.
- * A name another file uses without any
- * of these may be another symbol's (#2430). Evidence only: an import the analyzer did not resolve
- * reads as no reach.
+ * A name another file uses without any of these may be another symbol's (#2430). Evidence only: an
+ * import the analyzer did not resolve reads as no reach. `files` are the graph's files: an index file
+ * that imports nothing still stands for its folder. It is asked once per edge, so what each imported
+ * path brings in is walked once and kept.
  */
-export function fileReach(imports: Iterable<readonly [from: string, to: string]>): FileReach {
+export function fileReach(imports: Iterable<readonly [from: string, to: string]>, files: Iterable<string> = []): FileReach {
   const imported = new Map<string, Set<string>>();
   for (const [from, to] of imports) {
     const targets = imported.get(from) ?? imported.set(from, new Set()).get(from)!;
     for (const target of modulesAt(to)) targets.add(target);
   }
-  const indexOf = new Map<string, string[]>();
-  for (const file of imported.keys()) {
-    if (!INDEX_FILE.test(file)) continue;
-    const dir = directoryOf(file);
-    (indexOf.get(dir) ?? indexOf.set(dir, []).get(dir)!).push(file);
+  const indexOf = new Map<string, Set<string>>();
+  for (const list of [files, imported.keys()]) {
+    for (const file of list) {
+      if (!INDEX_FILE.test(file)) continue;
+      const dir = directoryOf(file);
+      (indexOf.get(dir) ?? indexOf.set(dir, new Set()).get(dir)!).add(file);
+    }
   }
+  /** What importing one path brings in: the path, and what it passes on if it is an index file or a folder with one. */
+  const brought = new Map<string, { paths: Set<string>; packages: Set<string> }>();
+  const bringsIn = (target: string) => {
+    let found = brought.get(target);
+    if (found) return found;
+    const paths = new Set([target]);
+    // A set visits what is added while it is walked, and takes each path once: that ends index files that import each other.
+    for (const path of paths) {
+      if (INDEX_FILE.test(path)) for (const next of imported.get(path) ?? []) paths.add(next);
+      for (const next of indexOf.get(path) ?? []) paths.add(next);
+    }
+    found = { paths, packages: new Set([...paths].filter((p) => IMPORTS_A_PACKAGE.test(p)).map(packageOf)) };
+    brought.set(target, found);
+    return found;
+  };
   return (userFile, definerFile) => {
     if (userFile === definerFile) return true;
-    if (packageOf(userFile) === packageOf(definerFile) && PACKAGE_FILE.some((l) => l.test(userFile) && l.test(definerFile))) return true;
+    if (PACKAGE_FILE.some((l) => l.test(userFile) && l.test(definerFile)) && packageOf(userFile) === packageOf(definerFile)) return true;
     const definerDir = directoryOf(definerFile);
-    const queue = [...(imported.get(userFile) ?? [])];
-    const seen = new Set(queue);
-    // The queue grows as index files are followed; `seen` ends it.
-    for (let i = 0; i < queue.length; i++) {
-      const to = queue[i];
-      if (to === definerFile) return true;
-      if (to === definerDir && !(JS_FILE.test(definerFile) && indexOf.has(to))) return true;
-      if (IMPORTS_A_PACKAGE.test(to) && IMPORTS_A_PACKAGE.test(definerFile) && packageOf(to) === packageOf(definerFile)) return true;
-      const next = [...(INDEX_FILE.test(to) ? (imported.get(to) ?? []) : []), ...(indexOf.get(to) ?? [])];
-      for (const t of next) {
-        if (!seen.has(t)) {
-          seen.add(t);
-          queue.push(t);
-        }
-      }
+    const throughFolder = !(JS_FILE.test(definerFile) && indexOf.has(definerDir));
+    const definerPackage = IMPORTS_A_PACKAGE.test(definerFile) ? packageOf(definerFile) : null;
+    for (const to of imported.get(userFile) ?? []) {
+      const { paths, packages } = bringsIn(to);
+      if (paths.has(definerFile) || (throughFolder && paths.has(definerDir)) || (definerPackage !== null && packages.has(definerPackage))) return true;
     }
     return false;
   };

@@ -818,7 +818,8 @@ export async function collectExtraction(
     if (!list) importsOf.set(importKey(af, name), [bf]);
     else if (!list.includes(bf)) list.push(bf);
   }
-  const reaches = fileReach(imports);
+  const files = (await graph.rows("MATCH (f:File) RETURN f.file_path")).map((r) => r[0]).filter((f): f is string => typeof f === "string");
+  const reaches = fileReach(imports, files);
   for (const type of [...new Set(config.edgeMappings.map((m) => m.cbm_edge))]) {
     checkDeadline("reading edges");
     // A gated edge type also reads CBM's resolution evidence and the callee's importance.
