@@ -156,9 +156,9 @@ keeps the spec and grows the two workflows.
 
 ## Where it stands
 
-What's planned and where each piece stands is kept in House, in the Documentation Robotics
-project (its milestone "Change modeling in real use" carries the MVP below), and in this repo's
-GitHub milestones and issues. This page keeps the idea and the reasons.
+What's planned and where each piece stands is kept in this repo's
+[GitHub milestones](https://github.com/tinkermonkey/documentation_robotics/milestones) and issues.
+This page keeps the idea and the reasons.
 
 ## The MVP
 
