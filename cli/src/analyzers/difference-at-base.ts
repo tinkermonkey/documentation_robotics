@@ -495,13 +495,20 @@ export async function readDifferenceAtBase(input: DifferenceAtBaseInput): Promis
     return unsure ?? (had.includes("yes") ? "found" : "missing");
   };
 
-  /** A route none of its files writes out, and the range changed a quoted path holding its last part elsewhere: a constant, say. */
+  /**
+   * A route none of its files writes out, where the range changed a quoted path that the route's
+   * ends with elsewhere: a constant holding it, say.
+   */
   const writtenElsewhere = (s: Subject): boolean => {
     const route = s.route!;
     const written = s.files.some((file) => /\.(?:ya?ml|json)$/i.test(file) || routeInSource(cached, file, route.method, route.path).had(current(file) ?? "", current(file) ?? "") !== null);
     if (written) return false;
-    const literal = new RegExp(`(["'\`])[^"'\`\\n]*${escape(lastSegment(route.path))}[^"'\`\\n]*\\1`, "g");
-    const literals = (file: string, text: string | null | undefined) => (text ? (bare(cached, file, text).match(literal) ?? []).join("\n") : "");
+    const whole = shape(route.path);
+    const literals = (file: string, text: string | null | undefined): string =>
+      [...(text ? bare(cached, file, text).matchAll(/(["'`])(\/[^"'`\n]+)\1/g) : [])]
+        .map((m) => shape(m[2]))
+        .filter((part) => part !== "/" && whole.endsWith(part))
+        .join();
     return rangeFiles().some((file) => literals(file, atBase(file)) !== literals(file, current(file)));
   };
 

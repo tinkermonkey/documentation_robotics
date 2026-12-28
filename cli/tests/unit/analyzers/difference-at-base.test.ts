@@ -116,6 +116,12 @@ describe("what it refuses to call absent or present", () => {
     expect(await markOf({ [file]: [base, now] }, "in_graph_only", item)).toBe("unknown");
   });
 
+  it("a route whose path a changed file holds is not called present, though its own file is unchanged", async () => {
+    const source = "app.get(PATHS.users, list);\n";
+    const files: Record<string, [string, string]> = { "r.ts": [source, source], "paths.ts": ['export const PATHS = { users: "/users" };\n', 'export const PATHS = { users: "/people" };\n'] };
+    expect(await markOf(files, "in_graph_only", route("GET", "/people", "r.ts", "list"))).toBe("unknown");
+  });
+
   it("a test case named as a suite was is not called present", async () => {
     const base = 'describe("login", () => { it("x", () => {}); });\n';
     const marked = await markOf({ "m.test.ts": [base, `${base}it("login", () => {});\n`] }, "in_graph_only", code("m.test.ts", "login", "testing.testcasesketch"));
