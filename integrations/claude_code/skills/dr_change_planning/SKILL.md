@@ -388,7 +388,9 @@ Landing the as-built changeset is the human's call, after you have read the diff
 
 ## A change that only edits content
 
-A change that edits no code (a fixture, a sample project, data files) still has a plan. Run
+A change that edits no code (a fixture, a sample project, data files, an Ansible role) still has a plan. No card
+comes from such files, and that says nothing about whether the model matches them: `scope.notRead` names each one with the
+reason, `list: "rangeFiles"` has every file of the range, and their diffs are yours to read. Run
 `codebase_extract` with `since`: `contentChanges` lists the files it changed, by folder (its `total` counts the folders,
 its `files` the files in them), with the code and tests that name each folder, and `storeCandidates` offers the folders that code names as files it uses, each
 with a suggested FILE_STORE `database` and a `collection` per kind of file. These are evidence, not drift,

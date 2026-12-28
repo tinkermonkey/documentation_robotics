@@ -1713,7 +1713,9 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
       deleted: new Map([["documentation-robotics/changesets/y/changes.yaml", null]]),
     };
     const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
-    expect(result.scope).toMatchObject({ changedFiles: 2, deletedFiles: 0 });
+    // Every file of the range is counted but DR's own; the two that are neither source nor named by the model are not read (#2632).
+    expect(result.scope).toMatchObject({ changedFiles: 4, deletedFiles: 0, files: { read: 1, noGraphNodes: 1, notCode: 2 } });
+    expect(result.scope.notRead.notCode.files).toEqual(["package.json", "README.md"]);
   });
 
   it("bug 8: with since, a reference the file never had is reference-never-matched, not removed by the range", async () => {
@@ -2850,7 +2852,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     h.changes.value = { base: "abc1234def", changed: new Set(["src/empty.ts"]), deleted: new Map() };
     const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     expect(result.changeset).toBeNull();
-    expect(result.message).toContain("nothing in the range is observable to extraction or differs from the model");
+    expect(result.message).toContain("no symbol was read from the range's 1 changed file(s), so nothing was compared with the model");
     expect(result.message).toContain("'owner-page' is still active");
     const next = result.next.join(" ");
     expect(next).toContain("no as-built changeset was created");
@@ -6172,4 +6174,3 @@ describe("extendsReconcileRun: a since inside a reconcile's range extends it (#2
     expect(extendsReconcileRun(dir, { ...run, purpose: "verification" }, middle)).toBeUndefined();
   });
 });
-

@@ -13,11 +13,21 @@ Edits keep what they don't change.
 
 - **`model_update` takes `descriptionPatch` (#2442):** changing one sentence of a long description meant sending all of it again. `descriptionPatch` is a list of edits, each `{oldText, newText}` or `{append}`, applied in order to the description as the active changeset leaves it, alone or per item of `updates`. An `oldText` that is missing, or occurs more than once, refuses the whole update and writes nothing; an edit whose result is already there is not applied twice. It cannot be combined with `description`.
 
+### Changed
+
+- **`codebase_extract`'s `scope` counts and names every file of a `since` range (#2632):** `scope.changedFiles` and `scope.deletedFiles` count every file the range changed or deleted (DR's own folders left out), where they counted only the files in extraction's scope. `scope.files` counts them by what became of them, `scope.read` names the files whose symbols were read, and `scope.notRead` has a list per reason: `staleIndex`, `noCardKinds`, `noGraphNodes`, `outsidePass`, `vendored`, `notCode`. A shortened list names the call for the rest, `list: "rangeFiles"`.
+
 ### Fixed
 
 - **A rename undone in the same plan leaves no delete plus add (#2563):** renaming A to B and back staged a delete of A and an add of A, so the element got a new stored id and the review showed a removal. Renaming to an id the changeset deletes now restores that element (`restored: true`): the delete and the relationship deletes are unstaged, and only what really differs stays, as an update. (The other half of the issue, limiting `model_show` on a hub element, shipped in 0.24.0 as `maxConnections`.)
 
 - **`sourceFile` alone keeps the element's symbol (#2567):** `model_update` and `dr update` with only the file the element already references dropped its `sourceSymbol`. A file the element has now keeps its symbols; other files are still replaced. `sourceSymbol` alone is accepted when the element already holds that symbol, however many files it has, and the refusal among several files now names the locations and says how to add one (`addSourceLocation`).
+
+- **What an update removes stays removed in a changeset (#2442):** a cleared description, an attribute removed with `attributePatch: {key: null}` and cleared accepted gaps read as still there while the changeset was active, and a second edit of the element wrote them back, so they landed. The plan now reads, and lands, the element as the update left it.
+
+- **`codebase_extract` with `since` accounts for every changed file, and claims nothing about code it did not read (#2632):** a changed file in scope only because an element names it (YAML tasks, defaults and templates in an Ansible repository) was in no list when it gave no card, and a run that read no symbol still said the model already says what the code says. Each file of the range is now carded, read, or named with the reason it was not, and the message of a run that read no symbol says nothing was compared with the model.
+
+- **`codebase_extract` says when it has not read a file that changed after the index was taken (#2672):** new or edited uncommitted files the index had not seen gave no card, and the run answered that nothing in the range is observable, with the reason only in `warning`. Such a file is now in `scope.notRead.staleIndex`, and `message` and the first step in `next` give the `codebase_index` call. `detectChangesFallback.next` no longer says nothing needs doing in that case.
 
 ## [0.24.0] - 2026-12-26
 
