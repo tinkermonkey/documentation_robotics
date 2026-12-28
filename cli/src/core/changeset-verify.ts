@@ -66,6 +66,7 @@ import { testNamesIn, TITLE_SEPARATOR } from "../analyzers/cards/test-cases.js";
 import type { LineRanges } from "../analyzers/code-changes.js";
 import type { SymbolLines } from "../analyzers/call-path.js";
 import { classifyUnseenElements } from "./unverifiable-classification.js";
+import { recordedRejections } from "../analyzers/recorded-rejections.js";
 import { checkPlanAcceptedGaps, type AcceptedGapsCheck } from "./accepted-gaps-verify.js";
 import { acceptedGapLine, LIST_LIMIT as BRIEF_LIST_LIMIT, NON_CODE_LAYERS } from "./changeset-brief-compact.js";
 import { readFile } from "node:fs/promises";
@@ -130,6 +131,8 @@ export interface VerifyRelationship {
 
 export interface PlannedElementChange extends VerifyElement {
   op: "add" | "update" | "delete";
+  /** Source locations the plan's own updates take off the element (#2685): never offered back to it. */
+  removedLocations?: SourceLocation[];
   /** For updates: the fields the plan changes (`description`, `attributes.priority`, ...). */
   changedFields?: string[];
   /** For updates: each changed field's value before the plan, to tell a build that left it alone from one that changed it differently. */
@@ -396,6 +399,15 @@ export interface RelationshipDeletionNotDone {
   built: VerifyRelationship;
 }
 
+/** A planned relationship delete the built side can't show done or not done (#2400), with what there is to go on. */
+export interface RelationshipDeletionToCheck extends RelationshipDeletionNotDone {
+  reason: string;
+  /** The files to read for the link: the source end's, else the target's. */
+  files?: string[];
+  /** The calls that connect the ends in the code graph, when it found some. */
+  path?: string[];
+}
+
 export interface CategoryCounts {
   planned: number;
   /** Planned changes found in the build, divergent ones included (`divergent` is the subset that differs). */
@@ -413,6 +425,8 @@ export interface CategoryCounts {
   suggestedToCheck?: number;
   /** Relationships only: planned links with a call path between their ends but no direct link in the build (#1464), counted in none of the other categories. */
   callPathsToCheck?: number;
+  /** Relationships only: planned deletes of links the built side still has, for the agent to check (#2400), counted in none of the other categories. */
+  deletionsToCheck?: number;
   /**
    * Of `unverifiable`, the planned elements a code file may register by name: missing unless it
    * does. Present only when there are some; a note leads with them.
@@ -441,11 +455,17 @@ function moveUncomparedLinks(report: VerifyReport, plan: Plan): void {
   report.relationships.missing = report.relationships.missing.filter((m) => !uncompared.includes(m));
   for (const { planned } of uncompared) report.relationships.unverifiable.push({ planned, op: "add", reason: NO_BUILT_RELATIONSHIPS_REASON });
   report.noBuiltRelationships = uncompared.length;
-  report.summary.relationships = {
-    ...countCategories(plan.relationships.length, report.relationships),
-    ...(report.relationships.testsToCheck?.length ? { testsToCheck: report.relationships.testsToCheck.length } : {}),
-    ...(report.relationships.suggestedToCheck?.length ? { suggestedToCheck: report.relationships.suggestedToCheck.length } : {}),
-    ...(report.relationships.callPathsToCheck?.length ? { callPathsToCheck: report.relationships.callPathsToCheck.length } : {}),
+  report.summary.relationships = relationshipCounts(plan.relationships.length, report.relationships);
+}
+
+/** The relationship counts of a report: the categories, and each list of links left for the agent to check. */
+function relationshipCounts(planned: number, r: VerifyReport["relationships"]): CategoryCounts {
+  return {
+    ...countCategories(planned, r),
+    ...(r.testsToCheck?.length ? { testsToCheck: r.testsToCheck.length } : {}),
+    ...(r.suggestedToCheck?.length ? { suggestedToCheck: r.suggestedToCheck.length } : {}),
+    ...(r.callPathsToCheck?.length ? { callPathsToCheck: r.callPathsToCheck.length } : {}),
+    ...(r.deletionsToCheck?.length ? { deletionsToCheck: r.deletionsToCheck.length } : {}),
   };
 }
 
@@ -484,7 +504,7 @@ export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | 
       `the as-built side has no relationships at all, so ${report.noBuiltRelationships} planned link(s) between matched elements were never compared with the code (listed as unverifiable): read them in the code`
     );
   }
-  const toCheck = (r.testsToCheck ?? 0) + (r.suggestedToCheck ?? 0) + (e.suggestedToCheck ?? 0) + (r.callPathsToCheck ?? 0);
+  const toCheck = (r.testsToCheck ?? 0) + (r.suggestedToCheck ?? 0) + (e.suggestedToCheck ?? 0) + (r.callPathsToCheck ?? 0) + (r.deletionsToCheck ?? 0);
   if (toCheck > 0) because.push(`${toCheck} item(s) listed for the agent to check, counted in no other category`);
   return { level: low ? "low" : because.length > 0 ? "medium" : "high", because };
 }
@@ -827,6 +847,8 @@ export interface VerifyReport {
     suggestedToCheck?: MissingRelationship[];
     /** Planned links the build doesn't show directly whose ends the code graph connects through calls (#1464), each with the path. Absent when none. */
     callPathsToCheck?: CallPathRelationship[];
+    /** Planned deletes of links the built side still has: for the agent to check, not "not done" (#2400). Absent when none. */
+    deletionsToCheck?: RelationshipDeletionToCheck[];
   };
   /** Whether extraction's blind spots were taken into account, and where the as-built side came from. */
   extraction?: VerifyExtraction;
@@ -1010,6 +1032,7 @@ export const VERIFY_SECTIONS = [
   "testsToCheck",
   "suggestedToCheck",
   "callPathsToCheck",
+  "deletionsToCheck",
   "unplanned",
   "deletionsNotDone",
   "sourceReferences",
@@ -1145,6 +1168,12 @@ export const SUGGESTED_TO_CHECK_NOTE =
   "not missing, not 'not done', and not accepted away. Read the code. If the plan is right, accept the suggestion (codebase_extract acceptLinks or acceptDeletes, with the as-built changeset's own arguments); " +
   "if the code doesn't have it, the plan or the build is what to fix.";
 
+/** What checking a planned relationship delete means (#2400). */
+export const DELETIONS_TO_CHECK_NOTE =
+  "deletionsToCheck lists planned relationship deletes whose link the built side still has. Extraction stages no relationship deletes, so that is no evidence either way: " +
+  "not missing and not 'not done'. Read the files named: if the code no longer has the link, the delete is built and the plan's own delete lands it (nothing to stage in the as-built record); " +
+  "if the code still has it, the delete is not done.";
+
 /** What reading onChangedFiles means (#2175, #2605). */
 export const ON_CHANGED_FILES_NOTE =
   "Model elements sourced to a file the as-built range changed that neither the plan nor the as-built record touches: leads to read in the code, never drift and never missing. " +
@@ -1188,6 +1217,9 @@ export interface CompactVerifyReport extends VerifyHeader {
   /** Planned links whose ends the code graph connects through calls, with the path (callPathsToCheckNote says how to read it). Absent when none. */
   callPathsToCheck?: string[];
   callPathsToCheckNote?: string;
+  /** Planned relationship deletes of links the built side still has, for the agent to check (deletionsToCheckNote says how). Absent when none. */
+  deletionsToCheck?: string[];
+  deletionsToCheckNote?: string;
   unplanned: CompactUnplanned;
   sourceReferences?: CompactSourceReferences;
   extraction?: CompactExtraction;
@@ -1240,6 +1272,8 @@ export interface VerifySectionsReport extends VerifyHeader {
   suggestedToCheck?: { note: string; relationships: MissingRelationship[]; deletions: DeletionNotDone[] };
   /** Planned links with a call path between their ends (see CALL_PATHS_TO_CHECK_NOTE). */
   callPathsToCheck?: { note: string; relationships: CallPathRelationship[] };
+  /** Planned relationship deletes to check (see DELETIONS_TO_CHECK_NOTE). */
+  deletionsToCheck?: { note: string; relationships: RelationshipDeletionToCheck[] };
   unplanned?: Pair<UnplannedElement, UnplannedRelationship>;
   deletionsNotDone?: Pair<DeletionNotDone, RelationshipDeletionNotDone>;
   sourceReferences?: SourceReferenceGaps;
@@ -1452,6 +1486,7 @@ export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: Ve
     ...(r.testsToCheck ? { testsToCheck: r.testsToCheck.filter((m) => keepRel(m.planned)) } : {}),
     ...(r.suggestedToCheck ? { suggestedToCheck: r.suggestedToCheck.filter((m) => keepRel(m.planned)) } : {}),
     ...(r.callPathsToCheck ? { callPathsToCheck: r.callPathsToCheck.filter((m) => keepRel(m.planned)) } : {}),
+    ...(r.deletionsToCheck ? { deletionsToCheck: r.deletionsToCheck.filter((m) => keepRel(m.planned)) } : {}),
   };
   // Every planned change is in exactly one of these lists.
   const plannedIn = (s: { matched: unknown[]; divergent: unknown[]; missing: unknown[]; unverifiable: unknown[]; deletionsNotDone: unknown[] }) =>
@@ -1459,19 +1494,19 @@ export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: Ve
   // Planned changes the agent is left to check are in none of them (tests links, suggested links and deletions).
   const planned = {
     elements: plannedIn(elements) + (elements.deletionsToCheck?.length ?? 0),
-    relationships: plannedIn(relationships) + (relationships.testsToCheck?.length ?? 0) + (relationships.suggestedToCheck?.length ?? 0) + (relationships.callPathsToCheck?.length ?? 0),
+    relationships:
+      plannedIn(relationships) +
+      (relationships.testsToCheck?.length ?? 0) +
+      (relationships.suggestedToCheck?.length ?? 0) +
+      (relationships.callPathsToCheck?.length ?? 0) +
+      (relationships.deletionsToCheck?.length ?? 0),
   };
   const summary = {
     elements: {
       ...countCategories(planned.elements, elements),
       ...(elements.deletionsToCheck?.length ? { suggestedToCheck: elements.deletionsToCheck.length } : {}),
     },
-    relationships: {
-      ...countCategories(planned.relationships, relationships),
-      ...(relationships.testsToCheck?.length ? { testsToCheck: relationships.testsToCheck.length } : {}),
-      ...(relationships.suggestedToCheck?.length ? { suggestedToCheck: relationships.suggestedToCheck.length } : {}),
-      ...(relationships.callPathsToCheck?.length ? { callPathsToCheck: relationships.callPathsToCheck.length } : {}),
-    },
+    relationships: relationshipCounts(planned.relationships, relationships),
   };
   const registered = elements.unverifiable.filter((u) => u.registeredByName).length;
   if (registered > 0) summary.elements.missingUnlessRegisteredByName = registered;
@@ -1748,6 +1783,17 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
           callPathsToCheckNote: CALL_PATHS_TO_CHECK_NOTE,
         }
       : {}),
+    ...(report.relationships.deletionsToCheck?.length
+      ? {
+          deletionsToCheck: cappedList(
+            report.relationships.deletionsToCheck.map((m) => `delete ${relLine(m.planned)}: ${m.reason}`),
+            "deletionsToCheck",
+            counts,
+            pager
+          ),
+          deletionsToCheckNote: DELETIONS_TO_CHECK_NOTE,
+        }
+      : {}),
     unplanned,
     ...(sourceReferences ? { sourceReferences } : {}),
     ...(report.extraction ? { extraction: compactExtraction(report.extraction) } : {}),
@@ -1786,6 +1832,7 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
       : "") +
     (report.relationships.callPathsToCheck?.length ? 'sections: ["callPathsToCheck"] lists the planned links with a call path between their ends, with each path. ' : "") +
     (report.relationships.testsToCheck?.length ? 'sections: ["testsToCheck"] lists the planned tests links to check, with the note on what checking means. ' : "") +
+    (report.relationships.deletionsToCheck?.length ? 'sections: ["deletionsToCheck"] lists the planned relationship deletes to check, with the files to read. ' : "") +
     `Pass detail: "full" for the whole report, or sections: [...] for only some sections, in full (${VERIFY_SECTIONS.join(", ")}).`;
   return out;
 }
@@ -1881,6 +1928,15 @@ export function verifySections(
           relationships: pager.list(
             "callPathsToCheck",
             (r.callPathsToCheck ?? []).filter((m) => keepRel(m.planned))
+          ),
+        };
+        break;
+      case "deletionsToCheck":
+        out.deletionsToCheck = {
+          note: DELETIONS_TO_CHECK_NOTE,
+          relationships: pager.list(
+            "deletionsToCheck",
+            (r.deletionsToCheck ?? []).filter((m) => keepRel(m.planned))
           ),
         };
         break;
@@ -2003,6 +2059,8 @@ export function planFromChangeset(
   const notes: string[] = [];
   const elements = new Map<string, PlannedElementChange & { before?: VerifyElement }>();
   const relationships = new Map<string, PlannedRelationshipChange>();
+  /** By element id: the source locations an update took off it (#2685). */
+  const takenOff = new Map<string, SourceLocation[]>();
 
   const changes = [...(changeset.changes as StagedChange[])]
     .map((change, index) => ({ change, index }))
@@ -2039,6 +2097,11 @@ export function planFromChangeset(
         continue;
       }
       const record = toVerifyElement(change.after, change.layerName, id);
+      if (change.type === "update" && readStagedSourceReference(change.after).present) {
+        const kept = new Set(locationsOfReference(record.sourceReference).map(locationKey));
+        const gone = locationsOfReference(stagedSourceReference(change.before)).filter((l) => !kept.has(locationKey(l)));
+        if (gone.length > 0) takenOff.set(id, [...(takenOff.get(id) ?? []), ...gone]);
+      }
       // A snapshot that says nothing about the source reference keeps the element's, as landing it does (#2335).
       if (change.type === "update" && !readStagedSourceReference(change.after).present) {
         const kept = previous?.sourceReference ?? context.lookup?.(id)?.sourceReference;
@@ -2086,7 +2149,12 @@ export function planFromChangeset(
 
   return {
     label: changeset.name,
-    elements: [...elements.values()].map(({ before: _before, ...rest }) => rest),
+    elements: [...elements.values()].map(({ before: _before, ...rest }) => {
+      // A location a later change put back is not removed.
+      const last = new Set(locationsOfReference(rest.sourceReference).map(locationKey));
+      const removed = (takenOff.get(rest.id) ?? []).filter((l) => !last.has(locationKey(l)));
+      return removed.length > 0 && rest.op !== "delete" ? { ...rest, removedLocations: removed } : rest;
+    }),
     relationships: [...relationships.values()],
     notes,
   };
@@ -2752,7 +2820,22 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
         });
         continue;
       }
-      report.relationships.deletionsNotDone.push({ planned: plannedRef, built: strip(found) });
+      // A link the as-built record stages again is one extraction read in the code: the delete is not done. One the built side
+      // merely still has says nothing, since extraction stages no relationship deletes (#2400): for the agent to check.
+      if (built.changedRelationships?.some((r) => r.change === "added" && relKey(r) === relKey(found))) {
+        report.relationships.deletionsNotDone.push({ planned: plannedRef, built: strip(found) });
+      } else {
+        const files = [planned.source, planned.target].map((id) => [...new Set(sourceFiles(elementOf(id)))]).find((f) => f.length > 0);
+        (report.relationships.deletionsToCheck ??= []).push({
+          planned: plannedRef,
+          built: strip(found),
+          reason:
+            "the built side still has this link, which says nothing either way: extraction stages no relationship deletes" +
+            (options.suggested?.links.has(relKey(found)) ? ". Extraction also suggests the link, so it may still be in the code" : "") +
+            (files ? `. Read ${files.join(", ")}` : ". Neither end names a source file: read the code for the link"),
+          ...(files ? { files } : {}),
+        });
+      }
     } else {
       report.relationships.matched.push({ planned: plannedRef, built: strip(found), op: "add", ...matchInfoFor(planned) });
     }
@@ -2892,12 +2975,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     ...countCategories(plan.elements.length, report.elements),
     ...(report.elements.deletionsToCheck?.length ? { suggestedToCheck: report.elements.deletionsToCheck.length } : {}),
   };
-  report.summary.relationships = {
-    ...countCategories(plan.relationships.length, report.relationships),
-    ...(report.relationships.testsToCheck?.length ? { testsToCheck: report.relationships.testsToCheck.length } : {}),
-    ...(report.relationships.suggestedToCheck?.length ? { suggestedToCheck: report.relationships.suggestedToCheck.length } : {}),
-    ...(report.relationships.callPathsToCheck?.length ? { callPathsToCheck: report.relationships.callPathsToCheck.length } : {}),
-  };
+  report.summary.relationships = relationshipCounts(plan.relationships.length, report.relationships);
   // Unplanned items carry the calls that add them to the plan, for the agent to send if it agrees.
   const plannedIdOf = new Map([...elementMap].map(([plannedId, pairing]) => [pairing.built, plannedId]));
   /** The id the plan (or the base model) knows a built element by, if it is in either. */
@@ -3002,13 +3080,29 @@ export type CallPathFinder = (
  */
 export async function applyCallPaths(report: VerifyReport, plan: Plan, built: BuiltSide, find: CallPathFinder): Promise<number> {
   const missing = report.relationships.missing;
-  if (missing.length === 0) return 0;
+  const toDelete = report.relationships.deletionsToCheck ?? [];
+  if (missing.length === 0 && toDelete.length === 0) return 0;
   const builtById = new Map(built.elements.map((e) => [e.id, e]));
   const plannedById = new Map(plan.elements.map((e) => [e.id, e]));
   const matchedTo = new Map([...report.elements.matched, ...report.elements.divergent].map((m) => [m.planned, m.built]));
   const symbolOf = (id: string) => codeSymbolOf(builtById.get(matchedTo.get(id) ?? "") ?? builtById.get(id)) ?? codeSymbolOf(plannedById.get(id));
   // The file a module element is sourced to as a whole, with no symbol: its target is any symbol of the file (#2479).
   const fileOf = (id: string) => codeFileOf(builtById.get(matchedTo.get(id) ?? "") ?? builtById.get(id)) ?? codeFileOf(plannedById.get(id));
+  // A planned delete to check says whether calls still join its ends: evidence for the reader, in its reason.
+  const stillJoined = toDelete.flatMap((entry) => {
+    const from = symbolOf(entry.planned.source);
+    const to = symbolOf(entry.planned.target);
+    return from && to ? [{ entry, from, to }] : [];
+  });
+  if (stillJoined.length > 0) {
+    const paths = await find(stillJoined.map(({ from, to }) => ({ from, to })));
+    stillJoined.forEach(({ entry }, i) => {
+      const path = paths[i];
+      if (!path || path.length < 2) return;
+      entry.path = path;
+      entry.reason += `. The code graph still joins the ends through ${path.length - 1} call(s): ${path.join(" -> ")}`;
+    });
+  }
   const candidates: Array<{ entry: MissingRelationship; from: { file: string; symbol: string }; to: { file: string; symbol: string } | null; toModule: string | null }> = [];
   for (const entry of missing) {
     const from = symbolOf(entry.planned.source);
@@ -3077,12 +3171,7 @@ export async function applyCallPaths(report: VerifyReport, plan: Plan, built: Bu
       toFile,
     });
   }
-  report.summary.relationships = {
-    ...countCategories(plan.relationships.length, report.relationships),
-    ...(report.relationships.testsToCheck?.length ? { testsToCheck: report.relationships.testsToCheck.length } : {}),
-    ...(report.relationships.suggestedToCheck?.length ? { suggestedToCheck: report.relationships.suggestedToCheck.length } : {}),
-    callPathsToCheck: list.length,
-  };
+  report.summary.relationships = relationshipCounts(plan.relationships.length, report.relationships);
   return found.size;
 }
 
@@ -3281,10 +3370,13 @@ export async function verifyChangesetInModel(
   let unindexedFiles: string[] = [];
   if (observability) {
     const since = "changeset" in options.against ? options.against.changeset.scope?.since : undefined;
+    const rejections = await recordedRejections(model.rootPath, await new StagedChangesetStorage(model.rootPath).listMetadata());
+    notes.push(...rejections.errors);
     const unseen = await classifyUnseenElements(plan.elements, {
       codebaseRoot: model.codebaseRoot,
       since,
       builtIds: new Set(built.elements.map((e) => e.id)),
+      rejectionOf: rejections.rejectionOf,
     });
     unindexedFiles = unseen.unindexedFiles;
     if (unseen.note) notes.push(unseen.note);
@@ -3603,17 +3695,16 @@ export async function verifyChangesetInModel(
   return { plannedChangeset: { id: planned.id, name: planned.name }, ...report };
 }
 
+/** A reference's locations that name a file. */
+function locationsOfReference(reference: SourceReference | undefined): SourceLocation[] {
+  return (reference?.locations ?? []).filter((l) => typeof l?.file === "string" && l.file.length > 0);
+}
+
 /** A location's identity: its file (normalized) and symbol. */
 function locationKey(location: SourceLocation): string {
   return `${normalizeFile(location.file) ?? ""}#${location.symbol ?? ""}`;
 }
 
-/**
- * Matched plan elements (adds and updates, divergent ones too) whose as-built match has source
- * locations the plan's element lacks: a location counts as present when the plan has the same file
- * with the same symbol (or, for a location with no symbol, the same file). See
- * VerifyReport.sourceReferences.
- */
 /**
  * A reference with locations added. A location naming only a file gives way to one naming its symbol too,
  * rather than being kept beside it.
@@ -3627,6 +3718,12 @@ export function withLocations(reference: SourceReference, added: readonly Source
   return { ...structuredClone(reference), locations: [...kept.map(copy), ...added.filter((l) => !has(l)).map(copy)] };
 }
 
+/**
+ * Matched plan elements (adds and updates, divergent ones too) whose as-built match has source
+ * locations the plan's element lacks: a location counts as present when the plan has the same file
+ * with the same symbol (or, for a location with no symbol, the same file). See
+ * VerifyReport.sourceReferences. A location the plan's own update removes is not one it lacks (#2685).
+ */
 export function sourceReferenceGaps(plan: Plan, built: BuiltSide, report: VerifyReport): SourceReferenceGap[] {
   const plannedById = new Map(plan.elements.map((e) => [e.id, e]));
   const builtById = new Map(built.elements.map((e) => [e.id, e]));
@@ -3646,10 +3743,20 @@ export function sourceReferenceGaps(plan: Plan, built: BuiltSide, report: Verify
       plannedLocations.some(
         (p) => normalizeFile(p.file) === normalizeFile(location.file) && (!location.symbol || p.symbol === location.symbol)
       );
+    // What the plan's own update takes off the element is not missing from it (#2685): that location, and any in a file the
+    // update stops naming altogether (a whole-file reference and a symbol's there).
+    const removed = planned.removedLocations ?? [];
+    const planRemoves = (location: SourceLocation) => {
+      const inFile = (l: SourceLocation) => normalizeFile(l.file) === normalizeFile(location.file);
+      return (
+        removed.some((l) => locationKey(l) === locationKey(location)) ||
+        (!plannedLocations.some(inFile) && removed.some((l) => inFile(l) && (!l.symbol || !location.symbol)))
+      );
+    };
     const seen = new Set<string>();
     const missing = builtLocations.filter((l) => {
       const key = locationKey(l);
-      if (seen.has(key) || has(l)) return false;
+      if (seen.has(key) || has(l) || planRemoves(l)) return false;
       seen.add(key);
       return true;
     });

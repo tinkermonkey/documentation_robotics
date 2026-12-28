@@ -28,6 +28,7 @@ import type { CodeEvidenceReport } from "../../core/code-evidence.js";
 import type { Model } from "../../core/model.js";
 import { countsOfCodeEvidence, countsOfReport, noteVerify, type VerifyOutcome } from "../../core/verify-note.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
+import { readSymbolInFile } from "../../core/symbol-in-file.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { canonicalRoots, defaultCodebaseToolDeps, refreshIndexCall, requireFreshIndex, staleIndexNote, type CodebaseToolDeps } from "./codebase-shared.js";
 import { findCallPath, findSymbol } from "../../analyzers/call-path.js";
@@ -485,6 +486,7 @@ async function reportAgainstCode(args: ChangesetVerifyArgs, deps: CodebaseToolDe
     (graph) =>
       verifyAgainstCode(plan, {
         symbols: async (sites) => Promise.all(sites.map((site) => findSymbol(graph, site, { prefixesOf }))),
+        inFile: (site) => readSymbolInFile(codebaseRoot, site.file, site.symbol),
         testTitles: async (files) => {
           const read = await collectJsTestCases(graph, (qn) => cardId(graph.project, qn), { sourceRoot: codebaseRoot, files: new Set(files), edgeTypes: new Set() });
           return Object.fromEntries(read.filesRead.map((f) => [f, { cases: read.fileCases[f] ?? [], suites: read.fileSuites[f] ?? [] }]));
@@ -622,13 +624,15 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "re-exports, a service or operation the code may register by a name " +
     "string such as an MCP tool (text evidence: a note names it until you confirm " +
     "it), relationships no code edge maps to; counted in no other category, and never missing or drift: they are yours to check in the code; each with its reason), unplanned (built, not planned), divergent (matched but type, name or attributes differ, with both " +
-    "values), and planned deletions that still exist. Description differences are notes on a match, not divergence: " +
+    "values), and planned deletions that still exist. A planned relationship delete the built side still has is listed to check (deletionsToCheck, with the files to read), " +
+    "not as still existing: extraction stages no relationship deletes. A planned add whose card a recorded rejection (or a rule that says none) stopped is unverifiable, " +
+    "naming it, the changeset that recorded it and the clearRejected call. Description differences are notes on a match, not divergence: " +
     "don't edit the plan to match extracted text. By default the result is compact: the counts and confidence; missing, " +
     "divergent and probable matches one line each (confirm probable ones in the code); unverifiable items one line " +
     "per reason; unplanned changes counted per type; the warning (set when most of the as-built side was not staged " +
     "by extraction, from its own record); extraction's as-built share in counts; and sourceReferences. " +
     "sourceReferences.missing lists matched plan elements whose as-built match has a source file and symbol the plan " +
-    "lacks: changeset_adopt_source_references copies them onto the plan before it lands. sourceReferences.unreferenced " +
+    "lacks (a location the plan's own update removes is not one, so it is never offered back): changeset_adopt_source_references copies them onto the plan before it lands. sourceReferences.unreferenced " +
     "lists planned adds with no source reference and no as-built match, with the build's files that may hold their code " +
     "as candidates: confirm those the build has code for and pass them to changeset_adopt_source_references in " +
     "references. For more, pass sections: [...] for only some sections in full (unplanned " +
@@ -649,7 +653,8 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "With against: {code: true} there is nothing to compare with an as-built changeset: the plan is read against the code graph as it is now " +
     "(needs the code indexed; an index stale in some source files still answers: items whose symbols are in those files come back not checked, kind staleIndex, with the exact codebase_index call that refreshes it, and stale files the plan doesn't name are only named in staleIndex; only a missing index, or one stale as a whole, refuses), so a plan that already landed can be checked. The result is evidence, never a ruling: per planned element whether " +
     "its symbol is in the code (in its file, or elsewhere: it may have moved), per link whether the code calls from one end to the other " +
-    "(directly, or through other symbols, with the path); you read it and decide. A test sketch is looked up by its test file and title among the test cases read " +
+    "(directly, or through other symbols, with the path); you read it and decide. absent means the file was read and does not name the symbol (or is gone): a symbol the index " +
+    "does not hold while its file names it (a file-level constant, say) is not checked (notIndexed), and so is a link with such an end, never absent or none. A test sketch is looked up by its test file and title among the test cases read " +
     "from the file (found, or listed as not checked: a title it can't match is for you to check, never absent), and a link with a test sketch at an end is not checked. " +
     "The way to verify a change whose code codebase_extract can't read (Ansible, GitHub workflow files, other configuration): extraction stages no cards, so there is no as-built changeset; " +
     "pass against: {code: true} alone. Every item such a file holds comes back not checked, with toRead (the files to read, each with its elements) and noSourceFile: that is what the graph can't see, never drift or missing, " +

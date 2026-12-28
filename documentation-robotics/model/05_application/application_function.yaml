@@ -1336,7 +1336,7 @@ application.applicationfunction.apply-call-paths:
   type: applicationfunction
   layer_id: application
   name: applyCallPaths
-  description: "Moves a planned link the build has no direct link for, whose ends are matched to elements naming code, from missing to callPathsToCheck with the call path between them (#1464), and works the summary and counts out again. For a depends-on whose target element stands for a module (sourced to a whole file, or to one symbol of it), a call that reaches any other symbol of the target's file is listed too, with toFile and the other elements that name the reached symbol (#2479): never counted as built, and no other predicate is looked at past the named symbol. Evidence only; the agent reads the path."
+  description: "Moves a planned link the build has no direct link for, whose ends are matched to elements naming code, from missing to callPathsToCheck with the call path between them (#1464), and works the summary and counts out again. For a depends-on whose target element stands for a module (sourced to a whole file, or to one symbol of it), a call that reaches any other symbol of the target's file is listed too, with toFile and the other elements that name the reached symbol (#2479): never counted as built, and no other predicate is looked at past the named symbol. A planned relationship delete listed to check says in its reason which call path still joins its ends (#2400). Evidence only; the agent reads the path."
   source_reference:
     provenance: extracted
     locations:
@@ -1344,8 +1344,8 @@ application.applicationfunction.apply-call-paths:
         symbol: applyCallPaths
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-23T03:10:23.624Z
-    version: 3
+    updated_at: 2026-12-28T20:43:55.682Z
+    version: 4
 application.applicationfunction.apply-catalog-migrations:
   id: 79baa7a7-ce27-4073-8409-473694f1d2c8
   path: application.applicationfunction.apply-catalog-migrations
@@ -7118,7 +7118,7 @@ application.applicationfunction.classify-unseen-elements:
   type: applicationfunction
   layer_id: application
   name: classifyUnseenElements
-  description: "Classifies planned elements verify couldn't pair with a built one: code exists but unchanged in the range, delete with no source reference, file-backed data-store collection, file in a language the index doesn't read. Each becomes unverifiable with a reason, never missing."
+  description: "Classifies planned elements verify couldn't pair with a built one: a symbol a recorded rejection stopped the card of, code that exists already (unchanged only when the range left its file alone), a delete with no source reference, a file-backed collection, or a language the index does not read."
   source_reference:
     provenance: manual
     locations:
@@ -7126,8 +7126,8 @@ application.applicationfunction.classify-unseen-elements:
         symbol: classifyUnseenElements
   metadata:
     created_at: 2026-11-26T18:41:36.439Z
-    updated_at: 2026-11-26T18:41:36.439Z
-    version: 1
+    updated_at: 2026-12-28T20:43:55.654Z
+    version: 2
 application.applicationfunction.claude-code-agent-is-available:
   id: 4aab55b2-c397-4cf2-872e-1c5003e6df64
   path: application.applicationfunction.claude-code-agent-is-available
@@ -10495,6 +10495,23 @@ application.applicationfunction.declared-env-value:
     created_at: 2026-11-20T15:04:09.982Z
     updated_at: 2026-11-20T15:04:09.982Z
     version: 1
+application.applicationfunction.declared-symbol:
+  id: 03dd4049-26ca-4339-b78d-557c4fc706ba
+  path: application.applicationfunction.declared-symbol
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: declaredSymbol
+  description: The location of a planned element's own source reference (file and symbol) whose symbol the file's text names as a whole word outside comments, when one does.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/build-evidence.ts
+        symbol: declaredSymbol
+  metadata:
+    created_at: 2026-12-28T19:28:57.082Z
+    updated_at: 2026-12-28T19:28:57.082Z
+    version: 1
 application.applicationfunction.declared-targets:
   id: 67ad81f2-3845-469b-a481-6760c22843f7
   path: application.applicationfunction.declared-targets
@@ -10519,7 +10536,7 @@ application.applicationfunction.declares-symbol:
   type: applicationfunction
   layer_id: application
   name: declaresSymbol
-  description: "Whether text declares a symbol: after a declaration keyword, with a modifier, or as a method or function header whose parameters may run over several lines. Asks the shared detector, findSymbolDeclaration."
+  description: "Whether text declares a symbol: after a declaration keyword, with a modifier, as a method or function header whose parameters may run over several lines, or, for a C-family file, as a typed declaration or #define. Asks the shared detector, findSymbolDeclaration."
   source_reference:
     provenance: extracted
     locations:
@@ -10527,8 +10544,8 @@ application.applicationfunction.declares-symbol:
         symbol: declaresSymbol
   metadata:
     created_at: 2026-12-14T23:37:28.043Z
-    updated_at: 2026-12-14T23:37:28.043Z
-    version: 1
+    updated_at: 2026-12-28T20:43:55.676Z
+    version: 2
 application.applicationfunction.decode-session-env:
   id: cae32df0-376d-4ed9-b32d-f8e7b40c6f44
   path: application.applicationfunction.decode-session-env
@@ -15718,7 +15735,7 @@ application.applicationfunction.find-symbol-declaration:
   type: applicationfunction
   layer_id: application
   name: findSymbolDeclaration
-  description: The one detector for whether code declares a symbol (a keyword and the name, a modified member, a member whose parameter list runs over several lines), shared by descriptionOnly's declaredSymbol and the unverifiable classification's declaresSymbol.
+  description: "The one detector for whether code declares a symbol (a keyword and the name, a modified member, a member whose parameter list runs over several lines, and in a C-family file a typed declaration, a function definition or a #define), shared by descriptionOnly's declaredSymbol, the unverifiable classification's declaresSymbol and the read of a file for a symbol the code graph does not hold."
   source_reference:
     provenance: extracted
     locations:
@@ -15726,8 +15743,8 @@ application.applicationfunction.find-symbol-declaration:
         symbol: findSymbolDeclaration
   metadata:
     created_at: 2026-12-14T23:07:22.269Z
-    updated_at: 2026-12-14T23:07:22.269Z
-    version: 1
+    updated_at: 2026-12-28T20:43:55.676Z
+    version: 2
 application.applicationfunction.find-test-call:
   id: 98c53a19-2e3c-48da-9d13-2e74caab04e4
   path: application.applicationfunction.find-test-call
@@ -27325,7 +27342,7 @@ application.applicationfunction.plan-coverage:
   type: applicationfunction
   layer_id: application
   name: planCoverage
-  description: "In a verify run, lists each element the plan adds or updates that code can show: paired with the as-built side by the matcher changeset_verify uses (id, name, source file and symbol), or with the cards that could be it (in its files, named for it, or changed in the range with the planned type among their candidates). An updates-only plan still gets its list; an empty one says why."
+  description: "In a verify run, lists each element the plan adds or updates that code can show: paired with the as-built side by the matcher changeset_verify uses (id, name, source file and symbol), or with the cards that could be it (in its files, named for it, or changed in the range with the planned type among their candidates). An updates-only plan still gets its list; an empty one says why. A planned symbol whose card a recorded rejection or none rule stopped says so, with how to bring the card back (#2684)."
   source_reference:
     provenance: extracted
     locations:
@@ -27333,8 +27350,8 @@ application.applicationfunction.plan-coverage:
         symbol: planCoverage
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-12-21T18:09:49.971Z
-    version: 2
+    updated_at: 2026-12-28T20:43:55.682Z
+    version: 3
 application.applicationfunction.plan-covered-files:
   id: cbd8af61-5a4e-42d4-a7cc-a279e15addf2
   path: application.applicationfunction.plan-covered-files
@@ -27494,7 +27511,7 @@ application.applicationfunction.plan-from-changeset:
   type: applicationfunction
   layer_id: application
   name: planFromChangeset
-  description: The net changes of a changeset, replayed in sequence order. An update whose snapshot says nothing about the source reference keeps the element's, as landing it does (#2335).
+  description: The net changes of a changeset, replayed in sequence order. An update whose snapshot says nothing about the source reference keeps the element's, as landing it does (#2335). It keeps the source locations an update removes (removedLocations), so they are not offered back (#2685).
   source_reference:
     provenance: extracted
     locations:
@@ -27502,8 +27519,8 @@ application.applicationfunction.plan-from-changeset:
         symbol: planFromChangeset
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-12-28T17:15:35.245Z
-    version: 2
+    updated_at: 2026-12-28T20:43:55.682Z
+    version: 3
 application.applicationfunction.plan-from-model:
   id: 8dda2026-1dd9-408c-9705-55c511ac3922
   path: application.applicationfunction.plan-from-model
@@ -30275,6 +30292,23 @@ application.applicationfunction.read-status:
     created_at: 2026-11-20T15:04:45.124Z
     updated_at: 2026-11-20T15:04:45.124Z
     version: 1
+application.applicationfunction.read-symbol-in-file:
+  id: 488ba9ef-71f9-40c8-bce4-2f9ca0ef338d
+  path: application.applicationfunction.read-symbol-in-file
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readSymbolInFile
+  description: "Reads a source file for a symbol the code graph does not hold: the file names it (and whether it declares it, at which line), was read and lacks it, is gone, or could not be read. A comment is not a mention, except that in JavaScript and TypeScript, where the two are not told apart for sure, a name only in what reads as a comment is said to be so, not lacking. A route is looked for by its last fixed path segment, which it says is not necessarily that method's route. Only a read or gone file is evidence of absence."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/symbol-in-file.ts
+        symbol: readSymbolInFile
+  metadata:
+    created_at: 2026-12-28T18:11:01.216Z
+    updated_at: 2026-12-28T18:11:01.216Z
+    version: 1
 application.applicationfunction.read-tier1file:
   id: d0ca7edd-0f90-4a30-9194-0a5cbcc218bd
   path: application.applicationfunction.read-tier1file
@@ -30783,6 +30817,23 @@ application.applicationfunction.recorded-purpose:
   metadata:
     created_at: 2026-11-26T14:41:00.489Z
     updated_at: 2026-11-26T14:41:00.489Z
+application.applicationfunction.recorded-rejections:
+  id: 005951c9-0078-41c2-819c-247c891a3637
+  path: application.applicationfunction.recorded-rejections
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: recordedRejections
+  description: "What stops the card of a file's symbol: a recorded not-an-element decision (the changeset that recorded it, cleared with clearRejected) or a project rule that says none. Asked by changeset_verify and codebase_extract's planCoverage before either says a symbol has no card or is unchanged."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/recorded-rejections.ts
+        symbol: recordedRejections
+  metadata:
+    created_at: 2026-12-28T18:11:01.217Z
+    updated_at: 2026-12-28T18:11:01.217Z
+    version: 1
 application.applicationfunction.redacted-env:
   id: 909a10bf-d468-457c-b751-3b9255e98a92
   path: application.applicationfunction.redacted-env
@@ -31145,6 +31196,57 @@ application.applicationfunction.reject-routes-call-for:
   metadata:
     created_at: 2026-12-23T15:28:24.499Z
     updated_at: 2026-12-23T15:28:24.499Z
+    version: 1
+application.applicationfunction.rejection-remedy:
+  id: 559d1bb6-7304-44b0-aaa6-81461a39732b
+  path: application.applicationfunction.rejection-remedy
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rejectionRemedy
+  description: The call, or the edit, that brings the card back.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/recorded-rejections.ts
+        symbol: rejectionRemedy
+  metadata:
+    created_at: 2026-12-28T19:28:57.082Z
+    updated_at: 2026-12-28T19:28:57.082Z
+    version: 1
+application.applicationfunction.rejection-stopped:
+  id: c5578988-1961-4aab-9b53-fba38a26e994
+  path: application.applicationfunction.rejection-stopped
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rejectionStopped
+  description: "How sure an answer can be that a recorded rejection stopped a planned symbol's card: a decision matched only by a member's name may have stopped it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/recorded-rejections.ts
+        symbol: rejectionStopped
+  metadata:
+    created_at: 2026-12-28T19:41:59.136Z
+    updated_at: 2026-12-28T19:41:59.136Z
+    version: 1
+application.applicationfunction.rejection-text:
+  id: cf7c4c91-5566-4e31-9d21-5a8feb25d775
+  path: application.applicationfunction.rejection-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rejectionText
+  description: What stopped the card, as a clause.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/recorded-rejections.ts
+        symbol: rejectionText
+  metadata:
+    created_at: 2026-12-28T19:28:57.082Z
+    updated_at: 2026-12-28T19:28:57.082Z
     version: 1
 application.applicationfunction.rejections-applied:
   id: 50e99874-3424-4e27-9eaf-38944fc302d3
@@ -36701,7 +36803,7 @@ application.applicationfunction.source-reference-gaps:
   type: applicationfunction
   layer_id: application
   name: sourceReferenceGaps
-  description: Matched plan elements (adds and updates, divergent ones too) whose as-built match has source locations the plan's element lacks
+  description: Matched plan elements (adds and updates, divergent ones too) whose as-built match has source locations the plan's element lacks, leaving out the locations the plan's own update removes.
   source_reference:
     provenance: extracted
     locations:
@@ -36709,8 +36811,8 @@ application.applicationfunction.source-reference-gaps:
         symbol: sourceReferenceGaps
   metadata:
     created_at: 2026-11-20T15:07:43.623Z
-    updated_at: 2026-11-20T15:07:43.623Z
-    version: 1
+    updated_at: 2026-12-28T20:43:55.654Z
+    version: 2
 application.applicationfunction.source-symbol-of:
   id: 84d2a91d-b35d-43ce-92a3-d0083a44c60b
   path: application.applicationfunction.source-symbol-of
@@ -42255,7 +42357,7 @@ application.applicationfunction.verify-against-code:
   type: applicationfunction
   layer_id: application
   name: verifyAgainstCode
-  description: "Reads a plan against the code graph (changeset_verify against: {code: true}): looks up each planned element's symbol in its file, then by name elsewhere, and each link as a call path. An element or link with a symbol in a file the index holds stale (staleFiles) is not looked up and is listed not checked with kind staleIndex (#2597): a stale index is what the tool can't confirm, never missing."
+  description: "Reads a plan against the code graph (changeset_verify against: {code: true}): looks up each planned element's symbol in its file, then by name elsewhere, and each planned link's ends for a call path. A symbol the graph does not hold while its file names it is not checked (notIndexed), never absent, and so is a link with such an end; absent is for a file that was read and lacks it, or is gone."
   source_reference:
     provenance: extracted
     locations:
@@ -42263,8 +42365,8 @@ application.applicationfunction.verify-against-code:
         symbol: verifyAgainstCode
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-25T02:18:04.720Z
-    version: 2
+    updated_at: 2026-12-28T20:43:55.654Z
+    version: 3
 application.applicationfunction.verify-backup-integrity:
   id: c0109f7e-895e-47ff-a8f9-6ce6361f8ef7
   path: application.applicationfunction.verify-backup-integrity
@@ -42289,7 +42391,7 @@ application.applicationfunction.verify-changeset:
   type: applicationfunction
   layer_id: application
   name: verifyChangeset
-  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence and never a verdict. An unplanned element carries a ready takeBuilt (a model_add and a relationship_add per link to the plan or the model), and an unplanned delete a ready model_delete (#1979). A link the build added between an unplanned element and a known one is offered once, on the element's takeBuilt; the unplanned relationship says which element carries it (takeBuiltWith)."
+  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence. A planned relationship delete the built side still has is listed to check (deletionsToCheck), since extraction stages no relationship deletes; it is not done only when the as-built record stages the link again."
   source_reference:
     provenance: extracted
     locations:
@@ -42297,8 +42399,8 @@ application.applicationfunction.verify-changeset:
         symbol: verifyChangeset
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-12-23T12:19:26.687Z
-    version: 3
+    updated_at: 2026-12-28T20:43:55.654Z
+    version: 4
 application.applicationfunction.verify-changeset-in-model:
   id: 1f106bef-ac4c-4717-8a66-72a73a85d796
   path: application.applicationfunction.verify-changeset-in-model
@@ -43734,7 +43836,7 @@ application.applicationfunction.without-comments:
   type: applicationfunction
   layer_id: application
   name: withoutComments
-  description: 'The text with its comments blanked (same length, line breaks kept), so a name in a comment (`// see register("x")`, `/* name: "x" *\/`, `# name="x"`) is never read as code.'
+  description: 'The text with its comments blanked (same length, line breaks kept), so a name in a comment (`// see register("x")`, `/* name: "x" *\/`, `# name="x"`) is never read as code. A JavaScript regex literal is kept where what comes before it shows it is one, and so is a `/*` nothing closes.'
   source_reference:
     provenance: extracted
     locations:
@@ -43742,8 +43844,8 @@ application.applicationfunction.without-comments:
         symbol: withoutComments
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T20:43:55.694Z
+    version: 2
 application.applicationfunction.without-merge-rule-writes:
   id: 9c03238a-acf3-47de-9913-94497e9008ce
   path: application.applicationfunction.without-merge-rule-writes

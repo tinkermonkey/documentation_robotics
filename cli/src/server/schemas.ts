@@ -1080,6 +1080,7 @@ const VerificationCountsSchema = z.object({
   divergent: z.number().int(),
   unplanned: z.number().int(),
   deletionsNotDone: z.number().int(),
+  deletionsToCheck: z.number().int().optional().describe('Planned relationship deletes of links the built side still has, to check in the code'),
   unverifiable: z.number().int(),
 }).passthrough();
 
@@ -1120,6 +1121,8 @@ export const ChangesetVerificationSchema = z.object({
       change: z.enum(['added', 'deleted', 'present'] as const),
     }).passthrough()),
     deletionsNotDone: z.array(z.object({ planned: VerifyRelationshipSchema, built: VerifyRelationshipSchema }).passthrough()),
+    deletionsToCheck: z.array(z.object({ planned: VerifyRelationshipSchema, built: VerifyRelationshipSchema, reason: z.string() }).passthrough()).optional()
+      .describe('Planned relationship deletes of links the built side still has: not "not done", to check in the files named'),
   }),
   warning: z.string().optional().describe('Set when the comparison says little about the code'),
   notes: z.array(z.string()),

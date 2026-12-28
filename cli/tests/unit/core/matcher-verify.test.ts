@@ -11,6 +11,9 @@ import { matchPlannedElements } from "../../../src/core/changeset-matching.js";
 import { verifyChangeset } from "../../../src/core/changeset-verify.js";
 import type { BuiltSide, Plan, PlannedElementChange, VerifyElement } from "../../../src/core/changeset-verify.js";
 
+/** A fake graph's files say nothing of a symbol it lacks. */
+const lacks = () => ({ state: "lacks" as const });
+
 const ROUTE_FILE = "apps/worker/src/routes/generate.ts";
 
 /** A graph holding one route, served by a handler in ROUTE_FILE, registered from another file. */
@@ -66,6 +69,7 @@ const planned = (id: string, op: PlannedElementChange["op"], locations: Array<{ 
 function probe(present: string[], calls: Array<[string, string]> = []): CodeProbe {
   const has = new Set(present);
   return {
+    inFile: lacks,
     async symbols(sites) {
       return sites.map((s) => ({ exact: has.has(`${s.file}#${s.symbol}`) ? { ...s, line: 1 } : null, elsewhere: [] }));
     },
