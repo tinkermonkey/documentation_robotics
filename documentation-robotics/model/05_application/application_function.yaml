@@ -29894,6 +29894,23 @@ application.applicationfunction.read-declared-models:
     created_at: 2026-11-20T15:04:09.981Z
     updated_at: 2026-11-20T15:04:09.981Z
     version: 1
+application.applicationfunction.read-difference-at-base:
+  id: 305c014b-15e3-40ab-9f39-9bd1b7031c5c
+  path: application.applicationfunction.read-difference-at-base
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readDifferenceAtBase
+  description: "The comparison one codebase_verify call with since makes: whether the difference a drift entry reports (in_graph_only, in_model_only, relationships.in_graph_only) was there at the range's merge base: absent, present or unknown. Reads the base's files and model, never an index of the base; what those two readings can't settle it says is unknown."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/difference-at-base.ts
+        symbol: readDifferenceAtBase
+  metadata:
+    created_at: 2026-12-28T21:38:36.714Z
+    updated_at: 2026-12-28T22:12:17.013Z
+    version: 1
 application.applicationfunction.read-entries:
   id: d75f6caf-2049-4e7f-9d2a-51761f7023cb
   path: application.applicationfunction.read-entries
@@ -35341,7 +35358,7 @@ application.applicationfunction.scope-verify-list:
   type: applicationfunction
   layer_id: application
   name: scopeVerifyList
-  description: "Narrows one codebase_verify list by `files` (counting what it leaves out) and marks, orders and counts its entries by the range `since` changed (#2508, #2531); compact lists only the in-range entries and counts the rest. Decides nothing."
+  description: "Narrows one codebase_verify list by `files` (counting what it leaves out) and marks, orders and counts its entries by the range `since` changed (#2508, #2531): in_range by file, and on drift lists whether the difference was there at the merge base (#2315). Absent entries come first, then unknown, then present; compact lists the in-range, the absent and those unknown for a reason of their own, and counts the rest. Decides nothing."
   source_reference:
     provenance: extracted
     locations:
@@ -35349,8 +35366,8 @@ application.applicationfunction.scope-verify-list:
         symbol: VerifyScope.list
   metadata:
     created_at: 2026-12-23T16:58:58.902Z
-    updated_at: 2026-12-23T16:58:58.902Z
-    version: 1
+    updated_at: 2026-12-28T23:24:49.664Z
+    version: 2
 application.applicationfunction.scoped-replacements:
   id: be7fe071-2383-4d05-a4fd-34f9fec4a24a
   path: application.applicationfunction.scoped-replacements
@@ -42907,7 +42924,7 @@ application.applicationfunction.verify-scope-blocks:
   type: applicationfunction
   layer_id: application
   name: verifyScopeBlocks
-  description: "The `range` and `filter` blocks of a codebase_verify answer: the ref and its merge base, the changed files, and per list how many entries are in the range, outside it or left out by files, with the call that reads the rest."
+  description: "The `range` and `filter` blocks of a codebase_verify answer: the ref and its merge base, the changed files, and per list how many entries are in the range, how many drift entries were absent, present or unknown at the base, and how many are not listed, with the call that lists them."
   source_reference:
     provenance: manual
     locations:
@@ -42915,8 +42932,8 @@ application.applicationfunction.verify-scope-blocks:
         symbol: verifyScopeBlocks
   metadata:
     created_at: 2026-12-23T16:58:58.902Z
-    updated_at: 2026-12-23T16:58:58.902Z
-    version: 1
+    updated_at: 2026-12-28T23:24:49.664Z
+    version: 2
 application.applicationfunction.verify-scope-files-of-id:
   id: 85c14bdc-889a-4076-8d9c-bf00264b11b5
   path: application.applicationfunction.verify-scope-files-of-id
