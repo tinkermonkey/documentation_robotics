@@ -2,7 +2,8 @@ id: changeset-1798490741397-6ywo1nv6k
 name: part-of-a-plan-as-built
 description: As-built verification record for the plan part-of-a-plan-lands-cleanly.
 created: 2026-12-28T20:45:41.474Z
-status: staged
+modified: 2026-12-28T21:56:27.692Z
+status: recorded
 baseSnapshot: v2:sha256:222d4a8d7569befb7695743028f7ee97ca5dfb62a9e6565b86d3131da3d260bd
 origin:
   kind: extract

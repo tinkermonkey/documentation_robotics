@@ -25090,7 +25090,7 @@ data-model.objectschema.update-outcome:
   type: objectschema
   layer_id: data-model
   name: UpdateOutcome
-  description: "What one update did, as the single form returns it. When the changeset already updates the base element (or adds it), the update is folded into that staged change and the outcome carries foldedIntoUpdate: true (foldedIntoAdd: true for an add), so the plan names the element once (#2053). restored: true when a rename went to an id the changeset had deleted."
+  description: "What one update did, as the single form returns it. When the changeset already updates the base element (or adds it), the update is folded into that staged change and the outcome carries foldedIntoUpdate: true (foldedIntoAdd: true for an add), so the plan names the element once (#2053). restored: true when a rename went to an id the changeset had deleted. resolvedConflicts names the fields a restated value settles, with the base's value (#2711)."
   attributes:
     type: object
   source_reference:
@@ -25100,8 +25100,8 @@ data-model.objectschema.update-outcome:
         symbol: UpdateOutcome
   metadata:
     created_at: 2026-12-03T19:20:54.682Z
-    updated_at: 2026-12-28T17:25:52.365Z
-    version: 2
+    updated_at: 2026-12-28T21:56:18.896Z
+    version: 3
 data-model.objectschema.upgrade-action:
   id: 950ae787-bf69-4ab2-acc4-6b6423b649c3
   path: data-model.objectschema.upgrade-action

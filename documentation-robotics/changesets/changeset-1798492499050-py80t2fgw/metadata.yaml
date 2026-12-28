@@ -2,7 +2,8 @@ id: changeset-1798492499050-py80t2fgw
 name: part-of-a-plan-dr-check
 description: Independent check of the build of part-of-a-plan-lands-cleanly at the branch head, extracted since origin/main.
 created: 2026-12-28T21:14:59.110Z
-status: staged
+modified: 2026-12-28T21:56:27.708Z
+status: recorded
 baseSnapshot: v2:sha256:9f6335a4d2417982601bf5625fdb8129e4b4582bbcbd05fecf52a40880c1ad45
 origin:
   kind: extract

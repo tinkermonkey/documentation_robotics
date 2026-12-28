@@ -11,7 +11,8 @@ description: |-
 
   **Done when:** each issue's case is covered by a test and behaves as above.
 created: 2026-12-28T20:33:39.163Z
-status: staged
+modified: 2026-12-28T21:56:27.269Z
+status: committed
 baseSnapshot: v2:sha256:222d4a8d7569befb7695743028f7ee97ca5dfb62a9e6565b86d3131da3d260bd
 origin:
   kind: plan

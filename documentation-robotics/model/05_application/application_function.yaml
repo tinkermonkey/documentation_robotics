@@ -8452,7 +8452,7 @@ application.applicationfunction.compare-with-base:
   type: applicationfunction
   layer_id: application
   name: compareWithBase
-  description: "Compares each change of a committed changeset with the base model: an update is in the base only when each field it changed holds its `after` value (#2259), several updates to one element compare as one; returns what is missing and what it compared."
+  description: "Compares each change of a committed changeset with the base model: an update is in the base only when each field it changed holds its `after` value (#2259), several updates to one element compare as one; returns what is missing and what it compared, counting each element and link once (#2697)."
   source_reference:
     provenance: manual
     locations:
@@ -8460,8 +8460,8 @@ application.applicationfunction.compare-with-base:
         symbol: compareWithBase
   metadata:
     created_at: 2026-12-15T15:04:47.277Z
-    updated_at: 2026-12-15T15:04:47.277Z
-    version: 1
+    updated_at: 2026-12-28T21:56:18.896Z
+    version: 2
 application.applicationfunction.comparison-refusal:
   id: ba73524d-de29-40d6-bd97-cebd547295ec
   path: application.applicationfunction.comparison-refusal
@@ -8806,7 +8806,7 @@ application.applicationfunction.conflict-message:
   type: applicationfunction
   layer_id: application
   name: conflictMessage
-  description: "What a refused landing says: each element and the fields both sides changed, and how to settle it."
+  description: "What a refused landing says: each element and the fields both sides changed, and how to settle it, which is to send each named field again whole with the value that should stand; a patched description or an added source location does not settle one (#2711)."
   source_reference:
     provenance: extracted
     locations:
@@ -8814,8 +8814,8 @@ application.applicationfunction.conflict-message:
         symbol: conflictMessage
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-22T21:07:45.183Z
-    version: 1
+    updated_at: 2026-12-28T21:56:18.896Z
+    version: 2
 application.applicationfunction.conflicts-of-overlaps:
   id: cc660705-074a-44c6-8ee0-21b1997a91b1
   path: application.applicationfunction.conflicts-of-overlaps
@@ -18089,6 +18089,23 @@ application.applicationfunction.held-bundle:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.held-links:
+  id: b7ac610e-ff24-474b-bd5e-ad5d7f8999ad
+  path: application.applicationfunction.held-links
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: heldLinks
+  description: Resolves the staged links a partial landing is told to leave staged (source, predicate, target, direction as staged), and refuses a name that matches none, or a held link removal whose end the part deletes.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/partial-landing.ts
+        symbol: heldLinks
+  metadata:
+    created_at: 2026-12-28T20:47:44.251Z
+    updated_at: 2026-12-28T20:47:44.251Z
+    version: 1
 application.applicationfunction.held-message:
   id: 2ae5a796-3a59-4270-b762-9218720f1300
   path: application.applicationfunction.held-message
@@ -24427,7 +24444,7 @@ application.applicationfunction.mutation-handler-execute-update:
   type: applicationfunction
   layer_id: application
   name: MutationHandler executeUpdate
-  description: "Execute mutation for update operation: stage it (folding a repeat into the changeset's add or update of the element, and several updates of it an older version stacked into one, #2319), or with no changeset active write the base and stamp metadata.updated_at and version (#2238)."
+  description: "Execute mutation for update operation: stage it (folding a repeat into the changeset's add or update of the element, and several updates of it an older version stacked into one, #2319), reading a field sent again after a base edit as changed from the base's value (#2711), or with no changeset active write the base and stamp metadata.updated_at and version (#2238)."
   source_reference:
     provenance: extracted
     locations:
@@ -24435,8 +24452,8 @@ application.applicationfunction.mutation-handler-execute-update:
         symbol: MutationHandler.executeUpdate
   metadata:
     created_at: 2026-11-20T15:04:10.839Z
-    updated_at: 2026-12-28T19:39:21.237Z
-    version: 2
+    updated_at: 2026-12-28T21:56:18.859Z
+    version: 3
 application.applicationfunction.mutation-handler-set-element:
   id: f3a0d450-9d69-46cd-a8ec-28ce8f918684
   path: application.applicationfunction.mutation-handler-set-element
@@ -27778,7 +27795,7 @@ application.applicationfunction.plan-partial-landing:
   type: applicationfunction
   layer_id: application
   name: planPartialLanding
-  description: Chooses the part of a plan to land by ids, milestone or source reference, and finds the staged links that cross its boundary
+  description: Chooses the part of a plan to land by ids, milestone or source reference, and finds the staged links that cross its boundary. A staged link named in leaveStaged stays in the plan (#2290), and an id that only a staged link names chooses that link, so one left behind can land later. It also lists the links the part takes to elements already in the base, for the agent to check.
   source_reference:
     provenance: manual
     locations:
@@ -27786,8 +27803,8 @@ application.applicationfunction.plan-partial-landing:
         symbol: planPartialLanding
   metadata:
     created_at: 2026-11-28T13:32:18.000Z
-    updated_at: 2026-11-28T13:32:18.000Z
-    version: 1
+    updated_at: 2026-12-28T21:56:18.859Z
+    version: 2
 application.applicationfunction.plan-references-standing:
   id: 77bc3af9-3763-4321-b9ec-c622d974d684
   path: application.applicationfunction.plan-references-standing
@@ -28336,7 +28353,7 @@ application.applicationfunction.preview-part:
   type: applicationfunction
   layer_id: application
   name: previewPart
-  description: Previews landing a part of a plan, listing the links that cross the boundary
+  description: Previews landing a part of a plan, listing the links that cross the boundary and the links it takes to elements it does not land, which leaveStaged can keep in the plan (#2290).
   source_reference:
     provenance: manual
     locations:
@@ -28344,8 +28361,8 @@ application.applicationfunction.preview-part:
         symbol: previewPart
   metadata:
     created_at: 2026-11-28T13:32:18.000Z
-    updated_at: 2026-11-28T13:32:18.000Z
-    version: 1
+    updated_at: 2026-12-28T21:56:18.896Z
+    version: 2
 application.applicationfunction.price-per-asked-card:
   id: 832f21c8-0730-4665-95b7-65b4b4a12578
   path: application.applicationfunction.price-per-asked-card
@@ -30566,6 +30583,23 @@ application.applicationfunction.reason-pattern:
     created_at: 2026-11-20T16:55:07.340Z
     updated_at: 2026-11-20T16:55:07.340Z
     version: 1
+application.applicationfunction.rebase-restated:
+  id: 5fa1330f-c4a4-41ba-91a4-b82793039ee5
+  path: application.applicationfunction.rebase-restated
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rebaseRestated
+  description: A field a call sends again, that already stood in conflict before the call (the plan changed it and the base changed it differently), takes the base's present value as what the plan changed it from, so the value sent is the agent's decision against the base as it is now and the landing no longer refuses it, also when it is the value the plan first found (#2711). Fields the call does not send, fields only one side changed, and a field sent for the first time after the base changed it are left as they are, for the landing to refuse where they conflict.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: rebaseRestated
+  metadata:
+    created_at: 2026-12-28T20:33:49.018Z
+    updated_at: 2026-12-28T20:33:49.018Z
+    version: 1
 application.applicationfunction.rebaseline-changesets:
   id: 54e8fbcf-9286-409b-bf8e-7fb63481a8e2
   path: application.applicationfunction.rebaseline-changesets
@@ -30903,6 +30937,23 @@ application.applicationfunction.record-test-result:
   metadata:
     created_at: 2026-11-20T15:07:40.543Z
     updated_at: 2026-11-20T15:07:40.543Z
+    version: 1
+application.applicationfunction.record-updates:
+  id: 45d51def-35fa-46a7-8bd4-c1bea284c33d
+  path: application.applicationfunction.record-updates
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: recordUpdates
+  description: "What an as-built record's updates say a plan lacks: field by field against what each element was before, with the calls that give the plan those fields, so changeset_adopt_unplanned takes each or names it with its call (#2704)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/record-updates.ts
+        symbol: recordUpdates
+  metadata:
+    created_at: 2026-12-28T20:33:49.018Z
+    updated_at: 2026-12-28T20:33:59.925Z
     version: 1
 application.applicationfunction.recorded:
   id: a68c8029-aa5c-4695-9ee6-bc01fd4c7862
@@ -33559,6 +33610,23 @@ application.applicationfunction.restarts-itself-when-stale:
     created_at: 2026-11-25T17:18:22.817Z
     updated_at: 2026-11-25T17:18:22.817Z
     version: 1
+application.applicationfunction.restated-fields:
+  id: a1f7dce6-00c5-4b4c-a3ca-3b18b47b08dc
+  path: application.applicationfunction.restated-fields
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: restatedFields
+  description: Names the fields an element update sends (name, description, type, attributes, source reference), so a field both the plan and the base changed can be read as restated when it is sent again.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: restatedFields
+  metadata:
+    created_at: 2026-12-28T20:47:44.251Z
+    updated_at: 2026-12-28T20:47:44.251Z
+    version: 1
 application.applicationfunction.result-from-stream:
   id: 347dd8c2-a45b-4ff7-a09e-63af0900ab3e
   path: application.applicationfunction.result-from-stream
@@ -35318,7 +35386,7 @@ application.applicationfunction.select-unplanned:
   type: applicationfunction
   layer_id: application
   name: selectUnplanned
-  description: Chooses which of changeset_verify's unplanned elements and links to take into the plan under the agent's filters; a link goes with the elements taken.
+  description: Chooses which of changeset_verify's unplanned elements, links and deletes to take into the plan under the agent's filters; a link goes with the elements taken.
   source_reference:
     provenance: manual
     locations:
@@ -35326,8 +35394,8 @@ application.applicationfunction.select-unplanned:
         symbol: selectUnplanned
   metadata:
     created_at: 2026-12-21T18:31:46.186Z
-    updated_at: 2026-12-21T18:31:46.186Z
-    version: 1
+    updated_at: 2026-12-28T21:56:18.859Z
+    version: 2
 application.applicationfunction.select-viewers-to-stop:
   id: 6a4ded7f-2b22-4f65-bc50-54dbd737cb89
   path: application.applicationfunction.select-viewers-to-stop
@@ -42018,7 +42086,7 @@ application.applicationfunction.update-element:
   type: applicationfunction
   layer_id: application
   name: updateElement
-  description: "Validates and applies one update to the loaded model; throws a CLIError saying what is wrong. renameId: true with a name renames the id to the one the new name derives, with its relationships, in the same call; a hashed long id needs no copying (#2052). descriptionPatch is applied to the description the changeset leaves, and the result is written as a description update."
+  description: "Validates and applies one update to the loaded model; throws a CLIError saying what is wrong. renameId: true with a name renames the id to the one the new name derives, with its relationships, in the same call; a hashed long id needs no copying (#2052). descriptionPatch is applied to the description the changeset leaves, and the result is written as a description update. A field sent again whole that a staged update and the base both changed settles that landing conflict: the value sent lands over the base's (#2711)."
   source_reference:
     provenance: extracted
     locations:
@@ -42026,8 +42094,8 @@ application.applicationfunction.update-element:
         symbol: updateElement
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
-    updated_at: 2026-12-28T15:58:52.260Z
-    version: 2
+    updated_at: 2026-12-28T21:56:18.896Z
+    version: 3
 application.applicationfunction.update-entry:
   id: 3e9ded4c-6772-40be-818b-1b2c4e8ae9dd
   path: application.applicationfunction.update-entry
