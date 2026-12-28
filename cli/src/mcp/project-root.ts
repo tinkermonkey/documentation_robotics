@@ -41,10 +41,30 @@ export function noModelAtRootMessage(root: string, from: string, checkouts: read
       ? ` (${checkouts.length - shown.length} more are registered under it: project_status with list: "checkouts" pages them)`
       : "";
   const known = shown.length > 0 ? ` Nearest checkouts with a model: ${shown.join(", ")}${more}.` : "";
-  return (
-    `Pass rootPath with the checkout you are working in. ` +
-    `No DR model at ${root} (from ${from}): no documentation-robotics/model/manifest.yaml in it or above it.${known}`
-  );
+  const why = existsSync(root) ? "no documentation-robotics/model/manifest.yaml in it or above it." : "the folder does not exist.";
+  return `Pass rootPath with the checkout you are working in. No DR model at ${root} (from ${from}): ${why}${known}`;
+}
+
+/**
+ * Why a call's `rootPath` is refused, before anything is read or written, or undefined when it names a
+ * folder that is there (#2312). A path that is relative or gone would otherwise be resolved against the
+ * server's own folder or walked up into a parent project, and the call would act on a model the caller
+ * never named.
+ */
+export async function rootPathRefusal(rootPath: string | undefined): Promise<CLIError | undefined> {
+  if (rootPath === undefined) return undefined;
+  const fix = "Pass rootPath: the absolute path of the checkout you are working in (git worktree list shows a repository's checkouts)";
+  if (!path.isAbsolute(rootPath)) {
+    return new CLIError(`rootPath must be an absolute path: ${rootPath}. Nothing was read or written.`, ErrorCategory.USER, [fix]);
+  }
+  try {
+    if ((await stat(rootPath)).isDirectory()) return undefined;
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code !== "ENOENT" && code !== "ENOTDIR") throw error;
+    return new CLIError(`rootPath ${rootPath} does not exist. Nothing was read or written.`, ErrorCategory.NOT_FOUND, [fix]);
+  }
+  return new CLIError(`rootPath ${rootPath} is not a folder. Nothing was read or written.`, ErrorCategory.USER, [fix]);
 }
 
 /**
@@ -81,11 +101,13 @@ export function describeCheckout(ref: CheckoutRef, branch: string | null | undef
 
 import { AsyncLocalStorage } from "node:async_hooks";
 import { existsSync, realpathSync } from "node:fs";
+import { stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { MAIN_CHECKOUT, type CheckoutRef, type ProjectListEntry, type ResolvedCheckout } from "../core/checkout-types.js";
+import type { RegistrationPreview } from "../core/project-registry.js";
 import { findProjectRoot } from "../utils/project-paths.js";
-import { getErrorMessage } from "../utils/errors.js";
+import { CLIError, ErrorCategory, getErrorMessage } from "../utils/errors.js";
 
 export type ProjectRootSource = "env" | "client-roots" | "cwd";
 
@@ -113,6 +135,8 @@ export interface SessionCheckoutResolver {
   resolve(target: string, options: { register: boolean }): Promise<ResolvedCheckout | null>;
   /** The registered checkouts whose folder is the given one or inside it (paths); none when the registry can't list. */
   checkoutsUnder?(root: string): Promise<string[]>;
+  /** For a folder whose repository no project owns: a sentence with the command that registers it (#2457); else undefined. */
+  registrationNote?(target: string): Promise<string | undefined>;
 }
 
 /** A SessionCheckoutResolver over a project registry. */
@@ -120,8 +144,21 @@ export function registryCheckoutResolver(registry: {
   resolvePath(target: string): Promise<ResolvedCheckout | null>;
   resolveOrRegister(target: string): Promise<ResolvedCheckout>;
   listProjects?(): Promise<ProjectListEntry[]>;
+  reload?(): Promise<void>;
+  previewRegistration?(target: string): Promise<RegistrationPreview | null>;
 }): SessionCheckoutResolver {
+  // Another process may have registered a project since farm.yaml was read (#2457). A file that
+  // can't be read leaves the registry as it was.
+  const reread = () => registry.reload?.().catch(() => undefined);
   return {
+    async registrationNote(target) {
+      const preview = await registry.previewRegistration?.(target).catch(() => null);
+      if (!preview) return undefined;
+      return (
+        `No farm project owns the repository ${preview.repository}, so project, checkout and branch are null and ` +
+        `other checkouts' plans can't be seen. Register that repository (its worktrees come with it): ${preview.call}`
+      );
+    },
     async checkoutsUnder(root) {
       if (!registry.listProjects) return [];
       const top = realOrResolved(root);
@@ -144,7 +181,11 @@ export function registryCheckoutResolver(registry: {
     },
     async resolve(target, { register }) {
       try {
-        return register ? await registry.resolveOrRegister(target) : await registry.resolvePath(target);
+        if (register) return await registry.resolveOrRegister(target);
+        const found = await registry.resolvePath(target);
+        if (found) return found;
+        await reread();
+        return await registry.resolvePath(target);
       } catch {
         // Not in a git working tree, or its name is held by another repository: no checkout.
         return null;
@@ -333,7 +374,7 @@ export class McpSessionRoot {
    */
   private async checkoutOfCallerCwd(picked: PickedRoot | undefined): Promise<PickedRoot | undefined> {
     if (!picked || !this.resolver || !this.callerCwd) return picked;
-    if (await findProjectRoot(picked.root).catch(() => null)) return picked;
+    if (await findProjectRoot(picked.root, { withinCheckout: true }).catch(() => null)) return picked;
     const resolved = await this.resolver.resolve(this.callerCwd, { register: false }).catch(() => null);
     if (!resolved) return picked;
     // The project root holding the checkout's model, not the caller's subfolder of it.

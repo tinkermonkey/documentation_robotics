@@ -344,7 +344,7 @@ application.applicationcomponent.central-mcp-endpoint:
   type: applicationcomponent
   layer_id: application
   name: CentralMcpEndpoint
-  description: "The central process's /mcp endpoint: one MCP server per session over streamable HTTP, each session resolving its own checkout (pinned root, client roots, or the process's default checkout); counts open sessions and sweeps idle ones."
+  description: "The central process's /mcp endpoint: one MCP server per session over streamable HTTP, each session resolving its own checkout (pinned root, client roots, a bridge's working directory, or the process's default checkout); a working directory that is gone is served as it is, so its calls are refused by name. Counts open sessions and sweeps idle ones."
   attributes:
     type: internal
   source_reference:
@@ -354,8 +354,8 @@ application.applicationcomponent.central-mcp-endpoint:
         symbol: CentralMcpEndpoint
   metadata:
     created_at: 2026-11-24T21:43:21.601Z
-    updated_at: 2026-11-24T21:43:21.601Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.635Z
+    version: 2
 application.applicationcomponent.changeset-exporter:
   id: 53fe54ee-5c2a-43cb-a643-e6f23935f47f
   path: application.applicationcomponent.changeset-exporter

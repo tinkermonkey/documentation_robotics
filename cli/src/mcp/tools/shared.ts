@@ -365,7 +365,7 @@ export async function loadModel(rootPath?: string): Promise<Model> {
 export async function writeLockRoot(rootPath: string | undefined): Promise<string> {
   if (rootPath === undefined) await whenProjectRootSettled();
   const start = path.resolve(rootPath ?? currentProjectRoot().root);
-  return (await findProjectRoot(start)) ?? start;
+  return (await findProjectRoot(start, { withinCheckout: true })) ?? start;
 }
 
 /**

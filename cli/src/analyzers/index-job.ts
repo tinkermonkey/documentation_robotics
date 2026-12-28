@@ -81,6 +81,13 @@ export interface IndexJob {
    * state never changes the record's: a fill that stops, is cancelled or fails leaves the index done.
    */
   tier1?: Tier1Fill;
+  /**
+   * What starting a run did about the codebase's .cbmignore, when there was something to say
+   * (#2334): an automatic run has no result of its own to say it in.
+   */
+  ignoreFile?: Record<string, unknown>;
+  /** No caller has been told that DR wrote the file, so the next run's record keeps `ignoreFile`. */
+  ignoreFileUnsaid?: boolean;
 }
 
 function analyzersDir(projectRoot: string): string {
@@ -297,6 +304,8 @@ async function readRawIndexJob(projectRoot: string): Promise<IndexJob | null> {
       logPath: typeof parsed.logPath === "string" ? parsed.logPath : indexJobLogPath(projectRoot),
       result: parsed.result ?? null,
       ...(isFill(parsed.tier1) ? { tier1: parsed.tier1 } : {}),
+      ...(parsed.ignoreFile && typeof parsed.ignoreFile === "object" ? { ignoreFile: parsed.ignoreFile } : {}),
+      ...(parsed.ignoreFileUnsaid === true ? { ignoreFileUnsaid: true } : {}),
     };
   } catch {
     // A half-written or hand-edited record is treated as no record.
@@ -424,6 +433,20 @@ export function stopIndexJobProcess(pid: number, kill: (pid: number, signal: Nod
 }
 
 /**
+ * The .cbmignore fields of a new record (#2334): what this start did to the file, else that DR wrote
+ * it, when an automatic run did and no caller has been told. Only that it was written stays unsaid: a
+ * list of lines the developer's own file lacks, or an error, is its run's alone.
+ */
+function ignoreFileFields(
+  previous: IndexJob | null,
+  started: { ignoreFile?: Record<string, unknown>; unheard?: boolean } = { unheard: true }
+): Pick<IndexJob, "ignoreFile" | "ignoreFileUnsaid"> {
+  const file = started.ignoreFile ?? (previous?.ignoreFileUnsaid ? previous.ignoreFile : undefined);
+  if (!file) return {};
+  return { ignoreFile: file, ...(started.unheard && "added" in file ? { ignoreFileUnsaid: true } : {}) };
+}
+
+/**
  * Records a run that could not start (no analyzer installed, no git HEAD, ...) as a `failed` job,
  * so `project_status` (`indexing`) says why instead of the failure living only in a log line.
  * Nothing is written while a run is in flight: its record is the truth.
@@ -451,6 +474,7 @@ export async function recordIndexJobFailure(
       progress: { phase: "failed", updatedAt: now },
       logPath: indexJobLogPath(projectRoot),
       result: null,
+      ...ignoreFileFields(current),
     };
     writeIndexJobSync(projectRoot, job);
     return job;
@@ -485,6 +509,10 @@ export interface StartIndexJobOptions {
   replaceRunning?: boolean;
   /** False: no Tier-1 cache fill after this run's index (`codebase_index` with `tier1: false`). */
   tier1Fill?: boolean;
+  /** Kept on the run's record (`IndexJob.ignoreFile`). */
+  ignoreFile?: Record<string, unknown>;
+  /** No answer will carry this run's start (an automatic run). */
+  unheard?: boolean;
   /** Spawns the child (tests). Defaults to node's spawn. */
   spawn?: SpawnFn;
   /** Sends signals (tests). Defaults to `process.kill`. */
@@ -555,7 +583,13 @@ async function startIndexJobLocked(options: StartIndexJobOptions): Promise<Start
       progress: { phase: "done", updatedAt: now },
     };
   } else if (current?.state === "running") {
-    if (!options.replaceRunning) return { started: false, job: current };
+    if (!options.replaceRunning) {
+      // Written by this call while another run won the start: kept on that run's record.
+      if (!options.ignoreFile || current.ignoreFile) return { started: false, job: current };
+      const job = { ...current, ...ignoreFileFields(null, options) };
+      writeIndexJobSync(projectRoot, job);
+      return { started: false, job };
+    }
     // readIndexJob has just confirmed the pid is still this job's process.
     if (current.pid !== null) stopIndexJobProcess(current.pid, options.kill);
     const now = new Date().toISOString();
@@ -614,6 +648,7 @@ async function startIndexJobLocked(options: StartIndexJobOptions): Promise<Start
     progress: { phase: child.pid ? "starting" : "failed", updatedAt: startedAt },
     logPath,
     result: null,
+    ...ignoreFileFields(current, options),
   };
   // Written synchronously, right after the spawn: the child takes far longer to boot than this.
   writeIndexJobSync(projectRoot, job);

@@ -1046,7 +1046,7 @@ application.applicationservice.create-codebase-index-handler:
   type: applicationservice
   layer_id: application
   name: createCodebaseIndexHandler
-  description: "codebase_index. Its ignoreFile result says when it wrote DR's .cbmignore (hidden from git through the local exclude: nothing to commit) or, for a .cbmignore the developer tracks, which lines it lacks (missing) for the developer to add (#1300). An index that holds no code reads stale, and a run that could not read its counts fails (#1345)."
+  description: "codebase_index. Its ignoreFile result says when the run wrote DR's .cbmignore (hidden from git through the local exclude: nothing to commit) or, for a .cbmignore the developer tracks, which lines it lacks (missing) for the developer to add (#1300); a status call says it for the last run, an automatic one included (#2334). An index that holds no code reads stale, and a run that could not read its counts fails (#1345)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1056,8 +1056,8 @@ application.applicationservice.create-codebase-index-handler:
         symbol: createCodebaseIndexHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-11-20T15:05:59.974Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 2
 application.applicationservice.create-codebase-query-handler:
   id: 94f0d965-3bde-4c14-8a80-b44c86ed067e
   path: application.applicationservice.create-codebase-query-handler

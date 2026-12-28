@@ -213,7 +213,7 @@ async function statusContext(args: ProjectStatusArgs, options: StatusOptions): P
     resolvedBy = RESOLVED_BY[current.source];
   }
 
-  const projectRoot = await findProjectRoot(root);
+  const projectRoot = await findProjectRoot(root, { withinCheckout: true });
   const manifest = projectRoot ? path.join(projectRoot, "documentation-robotics", "model", "manifest.yaml") : null;
   const modelDir = manifest && (await fileExists(manifest)) ? path.dirname(manifest) : null;
 

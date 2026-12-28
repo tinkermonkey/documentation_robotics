@@ -2910,7 +2910,7 @@ export async function collectCheckout(ctx: StatusContext): Promise<CheckoutSecti
               ...(preview.name ? { name: preview.name } : {}),
               ...(preview.renamedFrom ? { renamedFrom: preview.renamedFrom } : {}),
               call: preview.call,
-              alsoRegisteredBy: `review_open with rootPath ${where} (it also starts the central DR process)`,
+              alsoRegisteredBy: `review_open with rootPath ${where}: it registers the repository ${preview.repository}, never a worktree as a project of its own, and also starts the central DR process`,
               ...(preview.nested ? { nested: { ...preview.nested, note: `Its repository sits ${nestedNote(preview.nested)}` } } : {}),
             },
           }
@@ -3025,6 +3025,8 @@ export type IndexingSection =
        * The failure is past; `codeIndex` says the index's state now.
        */
       supersededBy?: { indexedAt: string; indexedCommit: string };
+      /** What starting that run wrote to the codebase's .cbmignore, or the lines the developer's own lacks (#2334). */
+      ignoreFile?: Record<string, unknown>;
       note?: string;
     };
 
@@ -3051,6 +3053,7 @@ export async function collectIndexing(ctx: StatusContext): Promise<IndexingSecti
     ...(job.tier1
       ? { tier1: { state: job.tier1.state, cards: job.tier1.cards, costUsd: job.tier1.costUsd, ...(job.tier1.reason ? { reason: job.tier1.reason } : {}) } }
       : {}),
+    ...(job.ignoreFile ? { ignoreFile: job.ignoreFile } : {}),
     // The failure is past: supersededBy says so with the index that replaced it, and codeIndex says that index's state (#2517).
     ...(superseded ? { supersededBy: { indexedAt: meta.timestamp, indexedCommit: meta.git_head } } : {}),
   };
