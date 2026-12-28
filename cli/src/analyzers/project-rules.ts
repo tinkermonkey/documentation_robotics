@@ -432,14 +432,15 @@ export async function saveProjectRule(projectRoot: string, rule: ProjectRule): P
   }
   const existing = (await loadProjectRules(projectRoot)).map((c) => c.rule);
   const same = existing.find((r) => r.name !== rule.name && ruleDecides(r) === ruleDecides(rule));
-  if (same) return { replaced: false, file: projectRulesPath(projectRoot), duplicateOf: same.name };
   const at = existing.findIndex((r) => r.name === rule.name);
-  const rules = at >= 0 ? existing.map((r, i) => (i === at ? rule : r)) : [...existing, rule];
+  if (same && at < 0) return { replaced: false, file: projectRulesPath(projectRoot), duplicateOf: same.name };
+  // The rule it replaces goes, whether this one takes its place or another already says the same.
+  const rules = same ? existing.filter((_, i) => i !== at) : at >= 0 ? existing.map((r, i) => (i === at ? rule : r)) : [...existing, rule];
   const file = projectRulesPath(projectRoot);
   await mkdir(path.dirname(file), { recursive: true });
   const body: ProjectRulesFile = { version: 1, rules };
   await writeFile(file, `${FILE_HEADER}${stringifyDrYaml(body)}`, "utf-8");
-  return { replaced: at >= 0, file };
+  return { replaced: at >= 0, file, ...(same ? { duplicateOf: same.name } : {}) };
 }
 
 /** A name for a rule nobody named: what it decides and which symbols, short and stable. */

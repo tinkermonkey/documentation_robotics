@@ -1281,6 +1281,8 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   for (const s of symbols) {
     if (matchOf.has(s) || s.card.label === TEST_SUITE_LABEL) continue;
     const { card } = s;
+    // The agent named the element and the model has none under that id: it is staged as that one, not taken for one of a like name.
+    if (s.tier0?.kind === "decide" && isCardDecision(s.tier0) && s.tier0.element) continue;
     // A suggested type also finds an element of that type and id (matching reads the model, it stages nothing).
     const tier0 = s.tier0?.kind === "decide" ? s.tier0 : null;
     const file = card.file_path;

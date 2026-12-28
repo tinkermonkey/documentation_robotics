@@ -5609,7 +5609,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ]);
             const heldCards = new Set([...applied.held].flatMap((rule) => [...(applied.covered.get(rule) ?? [])]));
             const inFiles = filesReject(undecided, deferredFiles, changeset?.name ?? name, (c) =>
-              decided.byCard.has(c.cardId) || (c.rule && callRules.has(c.rule)) ? "decided" : rejectWaits(c) ? "waiting" : heldCards.has(c.cardId) ? "held" : c.planned ? "planned" : null,
+              decided.byCard.has(c.cardId) || decided.refusedCards.has(c.cardId) || (c.rule && callRules.has(c.rule)) ? "decided" : rejectWaits(c) ? "waiting" : heldCards.has(c.cardId) ? "held" : c.planned ? "planned" : null,
               (entry) => [...decided.byCard.values()].some((d) => d.card.cardId === entry || namesCode(d.card, entry)),
               (c) => !!rangeChanged && !c.changedInRange,
               elementCodeResolver
@@ -5867,10 +5867,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         });
         waitingDecisions.push(...decisionsThatWait);
         // Rules the file already held under another name: saved, but not by this call.
-        const heldAlready = new Set<string>();
+        const heldAlready = new Map<string, string>();
 
         // A where item that covers more than the agent was shown waits for confirm, and only it (#1941, #2552). With nothing else to apply, the answer says just that.
-        const othersApplied = decideResults.some((r) => r.status === "applied" || r.status === "kept") || !!args.acceptLinks?.length || !!args.acceptDeletes?.length || rejectItems.length > problemAt.size || cleared + clearedRelationships > 0;
+        const othersApplied = decideResults.some((r) => r.status === "applied" || r.kept) || !!args.acceptLinks?.length || !!args.acceptDeletes?.length || rejectItems.length > problemAt.size || cleared + clearedRelationships > 0;
         const heldAnswer = heldSection(heldItems, shownIds.size, heldPage, othersApplied);
         if (heldItems.size && !othersApplied) {
           return jsonResult(
@@ -6126,9 +6126,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             if (d.keep) {
               const saved = await saveProjectRule(projectRoot, { ...r, decided: { at: now, changeset: decidedIn } });
               if (saved.duplicateOf) {
-                heldAlready.add(r.name);
+                heldAlready.set(r.name, saved.duplicateOf);
                 const result = decideResults.find((x) => x.index === d.index);
-                if (result) result.notes = [...(result.notes ?? []), `The rules file already holds this rule as '${saved.duplicateOf}': not written again.`];
+                if (result) result.notes = [...(result.notes ?? []), `The rules file already holds this rule as '${saved.duplicateOf}': not written again${saved.replaced ? `, and '${r.name}' as it was is gone` : ""}.`];
               }
               // The records the kept rule now holds go: the rule decides those symbols on every checkout.
               for (const key of retiredByRule.get(r.name) ?? []) {
@@ -6230,7 +6230,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           },
           byKind,
         });
-        const savedByThisCall = ruleReports.filter((r) => r.saved === "rules-file" && !heldAlready.has(r.rule) && !fileRules.some((f) => f.rule.name === r.rule)).map((r) => r.rule);
+        const savedByThisCall = decided.rules.map((d) => d.compiled.rule.name).filter((rule, i) => decideResults.some((r) => r.index === decided.rules[i].index && r.saved === "rules-file") && !heldAlready.has(rule));
         const rulesSection = (listLimit?: number) =>
           fileRules.length || ruleReports.length
             ? {
@@ -6297,7 +6297,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                     writtenNeedsAttention: decisionNeedsAttention,
                   })
                 ),
-                ...(preview || heldForWarming ? {} : whatWasRecorded(decided, decideResults)),
+                ...(preview || heldForWarming ? {} : whatWasRecorded(decided, decideResults, heldAlready)),
               },
             }
           : {};

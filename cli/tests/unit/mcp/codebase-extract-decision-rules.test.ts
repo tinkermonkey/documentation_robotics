@@ -11,7 +11,8 @@ import { Model } from "../../../src/core/model.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
-import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
+import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
+import { changesetActivateHandler, changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { codebaseExtractTool, createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
@@ -570,5 +571,77 @@ describe("codebase_extract: the rules hold at the edges (#2660)", () => {
     const run = ok(await handler({ rootPath, clearRejected: [`${REPORT}#pad`], decide: [{ where: { files: "design/**" }, as: "none", reason: "x" }] } as any));
     expect(run.held.message).not.toContain("Nothing was applied");
     expect(await notElements()).toEqual([]);
+  }, SLOW);
+
+  it("leaves every card a refused item names open, whatever refused it, a files reject included", async () => {
+    const refused = [
+      { card: `${PLAN}#tally`, as: FUNCTION, keep: true, reason: "x" },
+      { card: `${PLAN}#pluralize`, reason: "x" },
+      { card: `${PLAN}#buildPlan`, where: { files: PLAN }, as: "none", reason: "x" },
+    ];
+    const run = await decideAll([...refused, { where: { files: PLAN, label: "Function" }, as: "none", reason: "x" }], { reject: [{ files: PLAN, reason: "x" }] });
+    expect(run.decide.results.slice(0, 3).map((r: any) => r.status)).toEqual(["invalid", "invalid", "invalid"]);
+    expect(await notElements()).toEqual([`${PLAN}#PlanOptions`, `${PLAN}#applyPlan`]);
+  }, SLOW);
+
+  it("refuses a second item for a card, a card item's own rule name, and lets a sent name go before a derived one", async () => {
+    const run = await decideAll([
+      { card: `${PLAN}#tally`, as: FUNCTION, reason: "x" },
+      { card: `${PLAN}#tally`, as: "none", reason: "x" },
+      { where: { files: REPORT }, as: "none", reason: "x", name: "decide-card-0" },
+      { where: { files: "design/**" }, as: "none", reason: "x" },
+      { where: { files: REPORT }, as: "none", reason: "x", name: "not-in-design" },
+    ]);
+    expect(run.decide.results.map((r: any) => r.status)).toEqual(["applied", "invalid", "invalid", "applied", "applied"]);
+    expect(run.decide.results[1].reason).toContain("item 0 of this call decides tally too");
+  }, SLOW);
+
+  it("says a kept rule stood aside when the item that would replace it is held or refused", async () => {
+    const file = `version: 1\nrules:\n  - {name: proto, where: {files: "design/**"}, as: none, reason: x}\n`;
+    await writeFile(RULES(), file);
+    const refused = await decideAll([{ where: { files: PLAN, label: "Function" }, as: "ux.actioncomponent", reason: "x", keep: true, name: "proto" }]);
+    expect(refused.decide.results[0].status).toBe("needs-attributes");
+    expect(refused.decide.results[0].warnings.join()).toContain("The kept rule 'proto' it would replace is unchanged");
+    expect(refused.rules.decided.items?.find((r: any) => r.rule === "proto")?.saved).toBeUndefined();
+    const handler = handlerOf();
+    const held = ok(await handler({ rootPath, decide: [{ where: { files: "src/**" }, as: "none", reason: "x", keep: true, name: "proto" }, { card: `${PLAN}#tally`, as: FUNCTION, reason: "x" }] } as any));
+    expect(held.decide.attention.find((r: any) => r.index === 0).warnings.join()).toContain("The kept rule 'proto' it would replace is unchanged");
+    expect(await readFile(RULES(), "utf-8")).toBe(file);
+  }, SLOW);
+
+  it("writes a kept item that matched nothing while another is held", async () => {
+    const handler = handlerOf();
+    ok(await handler({ rootPath } as any));
+    const run = ok(await handler({ rootPath, decide: [{ where: { files: "design/**" }, as: "none", reason: "x" }, { where: { files: "nowhere/**" }, as: "none", reason: "x", keep: true, name: "nowhere" }] } as any));
+    expect(run.held.items).toBe(1);
+    expect(run.decide.keptRules.items).toEqual([expect.objectContaining({ rule: "nowhere" })]);
+    expect(await readFile(RULES(), "utf-8")).toContain("nowhere");
+  }, SLOW);
+
+  it("replaces a kept rule when another already says the same: the old one goes, and the answer names the one that holds it", async () => {
+    await writeFile(RULES(), `version: 1\nrules:\n  - {name: a, where: {files: ${PLAN}}, as: none, reason: x}\n  - {name: b, where: {files: ${REPORT}}, as: none, reason: x}\n`);
+    const run = await decideAll([{ where: { files: REPORT }, as: "none", reason: "x", keep: true, name: "a" }]);
+    expect(run.decide.keptRules.items).toEqual([expect.objectContaining({ rule: "b" })]);
+    expect(run.rules.savedByThisCall).toBeUndefined();
+    const text = await readFile(RULES(), "utf-8");
+    expect(text).toContain("name: b");
+    expect(text).not.toContain("name: a");
+  }, SLOW);
+
+  it("stages the element a card item names, not one of a like name", async () => {
+    await planWith({ layer: "application", type: "applicationfunction", name: "Planned Tally", description: "Planned." });
+    const h = harness();
+    h.changes.value = inRange(PLAN);
+    const call = { since: "main", changeset: "as-built", intent: "x", plan: "the-plan" };
+    const first = await decideAll([{ card: `${PLAN}#tally`, as: FUNCTION, reason: "x" }], call, h);
+    const item = { card: `${PLAN}#tally`, element: `${FUNCTION}.planned-tally`, reason: "x" };
+    const refused = (await decideAll([item], call, h)).decide.results[0];
+    expect(refused.reason).toContain(`${FUNCTION}.tally already names tally`);
+    clearModelCache();
+    ok(await changesetActivateHandler({ rootPath, changeset: "as-built" } as any));
+    ok(await modelUpdateHandler({ rootPath, id: `${FUNCTION}.tally`, removeSourceLocation: { file: PLAN } } as any));
+    clearModelCache();
+    expect((await decideAll([item], call, h)).decide.results[0]).toMatchObject({ status: "applied", id: `${FUNCTION}.planned-tally` });
+    expect(await adds(first.changeset.id)).toContain(`${FUNCTION}.planned-tally`);
   }, SLOW);
 });

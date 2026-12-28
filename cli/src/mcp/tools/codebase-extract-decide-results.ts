@@ -6,6 +6,7 @@
 import { requiredAttributesFor } from "../../utils/required-attributes.js";
 import { type SkipReason } from "../../analyzers/decision-rules.js";
 import { type ExtractedSymbol } from "../../analyzers/cards/extract.js";
+import { suggestionFor } from "../../analyzers/suggestion.js";
 import { decisionKey, sameFileNote, sourceSymbolOf, type ElementPlan } from "../../analyzers/extraction-plan.js";
 import { PROJECT_RULES_FILE, type CompiledRule } from "../../analyzers/project-rules.js";
 import { normFile } from "../../analyzers/triage.js";
@@ -74,7 +75,7 @@ export function decisionNeedsAttention(r: DecideResult): boolean {
 /** What to do about the cards a decision skipped, by why it did. */
 const SKIP_NEXT: Record<Exclude<SkipReason, "waiting" | "held" | "untouched">, string> = {
   "decided-by-name": "An item of this call names the card: its own result says what became of it.",
-  "narrower-group": "A narrower decision took them (by): one whose cards are all among this one's, or an item of the call over a kept rule with the same cards. To decide one otherwise, name it with card.",
+  "narrower-group": "A narrower decision covers them (by): one whose cards are all among this one's, or an item of the call over a kept rule with the same cards. An item's own result says whether it decided them. To decide one otherwise, name it with card.",
   shared: "They stay open: the decisions in by cover them too, disagree with this one, and neither is narrower. Decide each with card, or narrow one of the items.",
   "same-decision": "Another decision that says the same took them (by). Nothing to do.",
   "label-default": "They stay open: their only suggestion is their label's default type, which a sweep takes only when it asks for it (where.suggestedBy: \"^label-default:\"). Read them and decide.",
@@ -150,6 +151,11 @@ export function decideResultsOf(outcome: DecideOutcome) {
     return Object.keys(attrs).length ? { requiredAttributes: attrs } : {};
   };
   const updatable = new Set(plan.suggestedUpdates.map((u) => decisionKey(u.symbol.card.file_path ?? null, sourceSymbolOf(u.symbol))));
+  const symbolAt = new Map(outcome.symbols.map((x) => [x.card.id, x] as const));
+  const inFile = new Set(fileRules.map((f) => f.rule.name));
+  /** A held or refused item that would replace a kept rule: that rule is not changed, and did not run beside it. */
+  const standsAside = (name: string) =>
+    inFile.has(name) ? [`The kept rule '${name}' it would replace is unchanged in ${PROJECT_RULES_FILE}, but decided nothing in this run: cards it holds show as open here, and are its again in the next run`] : [];
   for (const d of decided.rules) {
     const r = d.compiled.rule;
     const skipped = skippedOf(r.name);
@@ -174,6 +180,7 @@ export function decideResultsOf(outcome: DecideOutcome) {
         symbols: listed,
         symbolsPage: { total: symbols.length, offset: page.offset, returned: listed.length },
         ...(skipped.length ? { skipped } : {}),
+        ...(standsAside(r.name).length ? { warnings: standsAside(r.name) } : {}),
       });
       continue;
     }
@@ -213,7 +220,7 @@ export function decideResultsOf(outcome: DecideOutcome) {
         rule: r.name,
         as: r.as,
         reason: sent.length ? `nothing it covers was staged: ${sent.join("; ")}` : "nothing it covers was staged: the type needs attributes the item doesn't give",
-        warnings: [NEEDS(needs, r.as)],
+        warnings: [NEEDS(needs, r.as), ...standsAside(r.name)],
         ...(skipped.length ? { skipped } : {}),
         ...(report?.untouched ? { untouched: report.untouched } : {}),
         ...required(r.as),
@@ -299,6 +306,11 @@ export function decideResultsOf(outcome: DecideOutcome) {
       ...(d.keep && !preview ? { kept: true } : {}),
     });
   }
+  const takesSuggestion = (cardId: string) => {
+    const symbol = symbolAt.get(cardId);
+    const suggested = symbol && suggestionFor(symbol);
+    return !!suggested && suggested.as !== "narrow";
+  };
   const stillUndecided = new Map(plan.undecided.map((c) => [c.cardId, c.kind] as const));
   for (const d of decided.byCard.values()) {
     const got = plan.byRule.get(cardRuleName(d.index));
@@ -335,6 +347,8 @@ export function decideResultsOf(outcome: DecideOutcome) {
               : needs
               ? `${d.card.symbol} needs attributes the code can't give for that type: it is a needs-attributes card. Send the item again with attributes ` +
                 "(requiredAttributes says what the type requires and the values each takes)"
+              : d.decision.kind === "suggestion" && !takesSuggestion(d.card.cardId)
+              ? `${d.card.symbol} carries no single suggestion to take: decide it with a layer.type, or none`
               : stillUndecided.has(d.card.cardId)
               ? `${d.card.symbol} is still an undecided card (${stillUndecided.get(d.card.cardId)}) but this item did not decide it: the type is in a layer this run does not cover, or the range did not change it. ` +
                 "Run without layers (or with its layer), or leave since out, and send the item again"
@@ -351,7 +365,10 @@ export function decideResultsOf(outcome: DecideOutcome) {
   for (const d of decided.rules) {
     const result = decideResults.find((x) => x.index === d.index && x.rule === d.compiled.rule.name);
     // One held or refused is written nowhere and applied to nothing.
-    if (!result || UNAPPLIED.has(result.status)) continue;
+    if (!result || UNAPPLIED.has(result.status)) {
+      savedByRule.delete(d.compiled.rule.name);
+      continue;
+    }
     const keeps = d.keep;
     const saved: RuleSaved = keeps ? (preview || heldForWarming ? "would-save" : "rules-file") : savedByRule.get(d.compiled.rule.name) ?? "this-run";
     savedByRule.set(d.compiled.rule.name, saved);
@@ -371,7 +388,7 @@ const RECORDED_SHOWN = 10;
  * What the call's items leave behind for later runs, what each covers and how to undo it (#2305): a none item is recorded for this
  * worktree symbol by symbol, and a kept item is a rule in the project's file.
  */
-export function whatWasRecorded(decided: CompiledDecide, results: readonly DecideResult[]): Record<string, unknown> {
+export function whatWasRecorded(decided: CompiledDecide, results: readonly DecideResult[], /** The kept items whose rule the file held under another name. */ heldAs: ReadonlyMap<string, string> = new Map()): Record<string, unknown> {
   const resultAt = new Map(results.map((r) => [r.index, r] as const));
   const rows = decided.rules.flatMap(({ index, compiled }) => {
     const r = resultAt.get(index);
@@ -383,7 +400,7 @@ export function whatWasRecorded(decided: CompiledDecide, results: readonly Decid
     return r?.status === "applied" && r.notElements ? [{ index, covers: { card: `${card.file ?? ""}#${card.symbol}` }, symbols: 1 }] : [];
   });
   const listed = <T>(items: T[]) => ({ items: items.slice(0, RECORDED_SHOWN), ...(items.length > RECORDED_SHOWN ? { notListed: items.length - RECORDED_SHOWN } : {}) });
-  const kept = rows.filter(({ r }) => r.status === "kept" || (r.status === "no-match" && r.kept));
+  const kept = rows.filter(({ r }) => r.kept);
   const local = rows.filter(({ r }) => r.status === "applied" && ((r.notElements ?? 0) > 0 || (r.relationships ?? 0) > 0));
   const keptNone = kept.filter(({ r }) => r.as === "none").length;
   const keepsNone = local.filter(({ r }) => r.as === "none").length + cards.length;
@@ -402,14 +419,14 @@ export function whatWasRecorded(decided: CompiledDecide, results: readonly Decid
       ? {
           rulesFile:
             `${keepsNone} none item(s) were recorded as not elements for this worktree (not in git); ${PROJECT_RULES_FILE} was ${keptNone ? "written for the kept ones only" : "not changed"}. ` +
-            "keep: true on an item writes it to that file for every later run and checkout.",
+            "keep: true on a where or relationship item writes it to that file for every later run and checkout.",
         }
       : {}),
     ...(kept.length
       ? {
           keptRules: {
-            ...listed(kept.map(covers)),
-            lasts: `Written to documentation-robotics/${PROJECT_RULES_FILE}: each rule applies to every symbol it covers, in later runs and other checkouts, code added later included.`,
+            ...listed(kept.map((x) => ({ ...covers(x), rule: heldAs.get(x.rule.name) ?? x.rule.name }))),
+            lasts: `In documentation-robotics/${PROJECT_RULES_FILE}: each rule applies to every symbol it covers, in later runs and other checkouts, code added later included.`,
             undo: "Remove the rule from that file.",
           },
         }

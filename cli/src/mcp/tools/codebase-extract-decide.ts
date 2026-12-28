@@ -299,11 +299,16 @@ export function compileDecide(
   }
 ): CompiledDecide {
   const out: CompiledDecide = { rules: [], byCard: new Map(), problems: [], refusedCards: new Set() };
-  const taken = new Set(takenNames);
+  // Names sent are taken before any is derived, so an unnamed item never holds the name a later one gives.
+  const taken = new Set([...takenNames, ...items.flatMap((i) => (i.card === undefined && i.name !== undefined ? [i.name] : []))]);
   const sentNames = new Map<string, number>();
   items.forEach((item, index) => {
     const problem = (status: string, reason: string, suggestions?: string[]) =>
       out.problems.push({ index, status, reason, ...(suggestions ? { suggestions } : {}), ...(item.name ? { rule: item.name } : {}), ...(item.as ? { as: item.as } : {}) });
+    // Whatever is wrong with an item, the card it names is one the agent meant to decide by name.
+    const fromLast = item.card !== undefined ? cardsNamed(cards, item.card) : [];
+    const matches = fromLast.length || item.card === undefined ? fromLast : cardsNamed(runCards, item.card);
+    for (const m of matches) out.refusedCards.add(m.cardId);
     const named = (["where", "card", "relationship"] as const).filter((k) => item[k] !== undefined);
     if (named.length !== 1) {
       problem("invalid", `names ${named.length ? named.join(" and ") : "none of where, card and relationship"}: each item names exactly one of them`);
@@ -324,9 +329,6 @@ export function compileDecide(
         return;
       }
       const ref = item.card;
-      const fromLast = cardsNamed(cards, ref);
-      const matches = fromLast.length ? fromLast : cardsNamed(runCards, ref);
-      for (const m of matches) out.refusedCards.add(m.cardId);
       if (matches.length !== 1) {
         problem(
           matches.length ? "ambiguous" : "no-match",
@@ -335,6 +337,11 @@ export function compileDecide(
             : `'${ref}' is not a card of the last run (or the last preview, when no run has been made), nor a symbol this run read`,
           ["Pass the card's cardId, as the cards list it, or file#symbol with the card's file and symbol"]
         );
+        return;
+      }
+      const before = out.byCard.get(matches[0].cardId);
+      if (before) {
+        problem("invalid", `item ${before.index} of this call decides ${matches[0].symbol} too, and it was taken`, ["Send one item for a card"]);
         return;
       }
       try {
@@ -354,7 +361,7 @@ export function compileDecide(
           const owners = targets.owners(matches[0]).filter((id) => id !== target!.id);
           if (owners.length) {
             problem("invalid", `card ${ref}: ${owners.join(", ")} already names ${matches[0].symbol}, so it is not staged as ${target!.id}`, [
-              `If it is ${target!.id}, take the location off ${owners[0]} with model_update (removeSourceLocation) and send the item again`,
+              `If it is ${target!.id}, take the location off ${owners[0]} with model_update (removeSourceLocation; activate its changeset first when one staged it) and send the item again`,
             ]);
             return;
           }
@@ -400,6 +407,10 @@ export function compileDecide(
       ...(item.relationship ? { relationship: item.relationship } : {}),
       as: item.as!,
     };
+    if (item.name?.startsWith(CARD_DECISION_NAME_PREFIX)) {
+      problem("invalid", `names that start with '${CARD_DECISION_NAME_PREFIX}' are the card items' own`, ["Give it another name, or leave name out"]);
+      return;
+    }
     const sentBy = item.name !== undefined ? sentNames.get(item.name) : undefined;
     if (sentBy !== undefined) {
       problem("invalid", `item ${sentBy} of this call has the name '${item.name}' too: each rule needs its own`, ["Give it another name, or leave name out"]);
