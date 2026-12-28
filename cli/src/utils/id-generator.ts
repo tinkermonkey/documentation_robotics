@@ -421,6 +421,22 @@ export function existingElementsIn<T extends { id: string; name?: string }>(
 const indexOf = new WeakMap<object, { byId: Map<string, unknown>; byCompact: Map<string, unknown[]> }>();
 
 /**
+ * The id an element's name gives now, when that is not its id (#2382), else undefined. An id an
+ * earlier naming rule gave from the name doesn't count ({@link existingUnderEarlierId}), nor does a
+ * name that gives no id, or one that gives another element's id (a rename to it would be refused).
+ * `elements` is every element to look in.
+ */
+export function idTheNameGives(
+  element: { id: string; layer: string; type: string; name: string },
+  elements: ExistingElements
+): string | undefined {
+  const { id, slug } = deriveElementId(element.layer, element.type, element.name);
+  if (!slug || id === element.id || elements.byId(id)) return undefined;
+  const found = existingUnderEarlierId(element.layer, element.type, element.name, id, elements);
+  return found.existing === element.id ? undefined : id;
+}
+
+/**
  * The element among `elements` that `name` describes under an earlier rule's id
  * ({@link existingUnderEarlierId}). A caller that finds an element by the id a name derives
  * (extraction looking for a hand-modelled or planned element to attach code to) falls back to

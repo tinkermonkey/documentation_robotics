@@ -46,6 +46,8 @@ import { conflictsOfOverlaps, LandingConflictError, mergeSummary, type LandingMe
 import { AnnotationStore } from "../../core/annotation-store.js";
 import type { Changeset } from "../../core/changeset.js";
 import { countStagedChanges, type StagedCounts } from "../../core/changeset-summary.js";
+import { existingElementsIn, idTheNameGives } from "../../utils/id-generator.js";
+import { COMPOSE_FIX, uncomposedSketches } from "../../validators/model-warnings.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import {
   describeDrift,
@@ -435,21 +437,74 @@ async function emptyReconcileLine(target: LandingTarget): Promise<string | undef
   );
 }
 
+/** The elements a landing warning names before it says where the rest are. */
+const LANDING_NAMED = 5;
+
+/**
+ * What landing the changeset leaves behind in the model that nothing else would say (#2382, #2443):
+ * the elements it gives a name that no longer gives their id, and the test case sketches it adds that
+ * no coverage target composes. `plan` is the staged plan's name for a preview, where the fix goes into
+ * the plan itself; undefined for a landing, where it takes a new one. Never a refusal.
+ */
+async function landingPlanWarnings(target: LandingTarget, plan: string | undefined): Promise<string[]> {
+  const graph = await ChangesetGraph.build(target.model, target.changeset);
+  const existing = existingElementsIn([...graph.elements.values()].filter((e) => e.status !== "deleted"));
+  const changed = graph.changedElements();
+
+  const renamed = changed.flatMap((e) => {
+    if (e.status !== "added" && !(e.status === "updated" && e.before?.name !== e.name)) return [];
+    const gives = idTheNameGives(e, existing);
+    return gives ? [`${e.id} (named "${e.name}", which gives ${gives})`] : [];
+  });
+  const loose = uncomposedSketches(
+    changed.filter((e) => e.status === "added" && e.layer === "testing" && e.type === "testcasesketch"),
+    graph.relationships().filter((r) => r.status !== "deleted")
+  ).map((e) => e.id);
+
+  const where = plan === undefined ? "in a new plan (changeset_create): a landed plan is fixed" : `in plan "${plan}", before it lands`;
+  const named = (items: string[], kind: string) => {
+    const rest = items.length - LANDING_NAMED;
+    const listAll = `model_validate {${plan === undefined ? "" : `changeset: "${plan}", `}warnings: ["${kind}"]}`;
+    return items.slice(0, LANDING_NAMED).join("; ") + (rest > 0 ? `; and ${rest} more (${listAll} lists them)` : "");
+  };
+  const lands = plan === undefined ? "landed" : "would land";
+  return [
+    ...(renamed.length > 0
+      ? [
+          `${renamed.length} element(s) this ${lands} under an id their name doesn't give: ${named(renamed, "id-name-mismatch")}. ` +
+            `To rename one, with its relationships: model_update {id, name, renameId: true} ${where}. Leave the id if that was meant.`,
+        ]
+      : []),
+    ...(loose.length > 0
+      ? [
+          `${loose.length} test case sketch(es) this ${lands} are composed by no testing.testcoveragetarget: ${named(loose, "uncomposed-sketch")}. ` +
+            `Link each ${where}: ${COMPOSE_FIX}.`,
+        ]
+      : []),
+  ];
+}
+
 /**
  * What the person should know before landing: an as-built changeset landing while the plan is
- * staged (the plan should land instead), and evidence that something is still writing into it.
+ * staged (the plan should land instead), evidence that something is still writing into it, and what
+ * the landing leaves for them to link or rename ({@link landingPlanWarnings}).
  */
-async function landingWarnings(target: LandingTarget): Promise<string[]> {
+async function landingWarnings(target: LandingTarget, plan?: string): Promise<string[]> {
   const uncommitted = await uncommittedCodeWarning(target);
   const asBuiltFirst = await asBuiltFirstWarning(target.manager, target.rootPath, target.changeset);
   const stillWriting = await target.manager.writeActivityWarning(target.changeset);
   const recordsBehind = await verificationRecordBehindWarnings(target);
   const unverified = await landingVerifyWarnings({ ...target, codebaseRoot: target.model.codebaseRoot ?? target.rootPath });
+  // A check that can't run says so: it never stops a landing.
+  const leftBehind = await landingPlanWarnings(target, plan).catch((error) => [
+    `The changeset's element ids and test sketches could not be checked (${getErrorMessage(error)}); model_validate checks them.`,
+  ]);
   return [
     ...(uncommitted ? [uncommitted] : []),
     ...(asBuiltFirst ? [asBuiltFirst] : []),
     ...unverified,
     ...recordsBehind,
+    ...leftBehind,
     ...(stillWriting ? [stillWriting] : []),
   ];
 }
@@ -564,7 +619,12 @@ interface LandingSummary {
  * Checks the landing with a dry run, so the preview never promises a commit that would fail, and
  * builds the summary. Writes nothing.
  */
-export async function summarizeLanding(target: LandingTarget, toolName: string): Promise<LandingSummary> {
+export async function summarizeLanding(
+  target: LandingTarget,
+  toolName: string,
+  /** The staged plan the preview is of: not the changeset itself when that is a part made to check one. */
+  planName: string = target.changeset.name
+): Promise<LandingSummary> {
   const { model, manager, changeset, hash } = target;
   let preExistingErrors = 0;
   try {
@@ -574,7 +634,7 @@ export async function summarizeLanding(target: LandingTarget, toolName: string):
     throw commitError(error, changeset.name);
   }
   const drift = await describeDriftSafely(target, toolName);
-  const warnings = await landingWarnings(target);
+  const warnings = await landingWarnings(target, planName);
   const { total, named } = overlapSummary(drift, OVERLAPS_NAMED_PER_KIND);
   const landsOn = await landsOnSentence(target.rootPath);
   const emptyLine = await emptyReconcileLine(target);
@@ -958,7 +1018,7 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
     "earlier in the same call: otherwise it is refused before anything lands. With several changesets the result also " +
     "says how they overlap each other (changeset_overlaps lists them all). The result gives each changeset's counts and " +
     "layers, the branch it landed on, and filesToCommit: the model files and the changeset folders to commit with " +
-    "the code. changeset_commit_preview is the read-only dry run. A landing says what it was checked against: verifiedWith names what the plan's last verify compared it with, and a plan with no verify on record, whose last one failed or found none of it, or with changes staged since it, lands with a warning naming what to run (never a refusal; none when the branch changes no code). A plan whose latest verification record was read at another commit or base than the branch has now lands with a warning naming both (it holds nothing; extract again if you want the record current). An as-built record that names no plan is tied to the plan and kept with it when the branch added that plan and no other; otherwise a warning names it and the call that ties it. To land part of a plan (what is built, the rest " +
+    "the code. changeset_commit_preview is the read-only dry run. A landing says what it was checked against: verifiedWith names what the plan's last verify compared it with, and a plan with no verify on record, whose last one failed or found none of it, or with changes staged since it, lands with a warning naming what to run (never a refusal; none when the branch changes no code). A plan whose latest verification record was read at another commit or base than the branch has now lands with a warning naming both (it holds nothing; extract again if you want the record current). An as-built record that names no plan is tied to the plan and kept with it when the branch added that plan and no other; otherwise a warning names it and the call that ties it. It also warns, never refusing, about elements it gave a name that no longer gives their id (renameId: true renames one) and test case sketches it added that no coverage target composes (with the call that links them); changeset_commit_preview says both while the fix can still go into the plan. To land part of a plan (what is built, the rest " +
     "still planned), choose the part with ids, milestone (a milestone's elements) and/or withSourceReference " +
     "(the elements tied to code): the part lands as its own committed changeset and stays out of the plan, which " +
     "stays staged with the rest. Staged links between the part and an element it does not take cross the boundary: " +
@@ -1032,7 +1092,7 @@ export const changesetCommitPreviewTool: McpToolDefinition<typeof previewInputSc
     "what landing does about it; when a kind has many it names the first and says where the rest are), and the " +
     "files the landing would put in the commit. Drift does not stop a landing, except a field both the plan and the base changed (the preview is refused, naming it); an update to an element the base edited lands only the fields the plan changed. A read-only dry run: it returns no " +
     "token and changeset_commit needs none. A changeset already landed is answered with status 'already-landed' " +
-    "(when, its files, whether git has them): nothing to do. Its warnings are the landing's: no verify on record (or a last one that failed or found nothing, or changes staged since it), a latest as-built record that is behind, an as-built record that names no plan. stillWriting says when something writes into it now, " +
+    "(when, its files, whether git has them): nothing to do. Its warnings are the landing's: no verify on record (or a last one that failed or found nothing, or changes staged since it), a latest as-built record that is behind, an as-built record that names no plan; elements it gives a name that no longer gives their id, each with the rename that fixes it, and test case sketches it adds that no coverage target composes, with the call that links them (each a count and the first few, and how to read the rest). stillWriting says when something writes into it now, " +
     "or another process staged into it moments ago. With ids, milestone or withSourceReference it previews landing that part " +
     "of the plan: what lands and what stays staged, and the staged links that cross the boundary (listed; the landing " +
     "refuses them unless crossing is \"include\" or \"leave\"), checked as the part's own landing. linksToBase lists the links it takes to elements " +

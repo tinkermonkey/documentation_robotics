@@ -205,7 +205,7 @@ export async function previewPart(args: PartArgs & { changeset: string }) {
     }
     const target = await prepareLanding({ changeset: part.id!, rootPath: args.rootPath });
     if ("answer" in target) return jsonResult({ ...base, status: "nothing-to-commit", ...target.answer });
-    const { message, overlaps } = await summarizeLanding(target.landing, "changeset_commit_preview");
+    const { message, overlaps } = await summarizeLanding(target.landing, "changeset_commit_preview", changeset.name);
     return jsonResult({
       ...base,
       status: "ready-to-commit",

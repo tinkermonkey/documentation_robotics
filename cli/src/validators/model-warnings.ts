@@ -1,6 +1,7 @@
 /**
- * The warnings `dr validate` adds after the validation pipeline: orphaned elements, and elements
- * with no source reference. The Validator doesn't raise them, so a caller that wants the same
+ * The warnings `dr validate` adds after the validation pipeline: orphaned elements, elements with no
+ * source reference, elements whose name no longer gives their id (#2382) and test case sketches no
+ * coverage target composes (#2443). The Validator doesn't raise them, so a caller that wants the same
  * warning count as `dr validate` adds them with this.
  *
  * `model_validate` passes `exemptIntentLayers` (#1215): an element of an intent layer (motivation,
@@ -10,6 +11,7 @@
 
 import { INTENT_LAYERS } from "../core/layers.js";
 import type { Model } from "../core/model.js";
+import { existingElementsIn, idTheNameGives } from "../utils/id-generator.js";
 import { ValidationFormatter } from "./validation-formatter.js";
 import type { ValidationIssue, ValidationResult } from "./types.js";
 
@@ -35,11 +37,32 @@ export type WarningKind =
   | "no-source-reference"
   | "no-document-reference"
   | "no-description"
+  | "id-name-mismatch"
+  | "uncomposed-sketch"
   | "schema"
   | "semantic"
   | "reference"
   | "expected"
   | "other";
+
+/** The calls that answer the two warnings a landing gives too, so every door says the same one. */
+export const RENAME_FIX =
+  "model_update {id, name, renameId: true} renames it, with its relationships; leave the id if that was meant";
+export const COMPOSE_FIX =
+  'relationship_add {source: "testing.testcoveragetarget.<name>", predicate: "composes", target: "<sketch id>"} ' +
+  "(relationships: [...] for several; codebase_tests suggests a coverage target for each)";
+
+/** The test case sketches among `sketches` that no coverage target composes (#2443). */
+export function uncomposedSketches<T extends { id: string; uuid?: string }>(
+  sketches: readonly T[],
+  relationships: Iterable<{ source: string; predicate: string; target: string }>
+): T[] {
+  const composed = new Set<string>();
+  for (const { source, predicate, target } of relationships) {
+    if (predicate === "composes" && source.startsWith("testing.testcoveragetarget.")) composed.add(target);
+  }
+  return sketches.filter((s) => !composed.has(s.id) && !(s.uuid && composed.has(s.uuid)));
+}
 
 export function warningKind(issue: Pick<ValidationIssue, "category">): WarningKind {
   return issue.category ?? "other";
@@ -91,5 +114,32 @@ export function addModelWarnings(result: ValidationResult, model: Model, options
         });
       }
     }
+  }
+
+  const elements = [...model.layers].flatMap(([layer, l]) =>
+    l.listElements().map((e) => ({ id: e.path || e.id, uuid: e.id, layer, type: e.type, name: e.name }))
+  );
+  const existing = existingElementsIn(elements);
+  for (const { id, layer, type, name } of elements) {
+    const gives = idTheNameGives({ id, layer, type, name }, existing);
+    if (!gives) continue;
+    result.addWarning({
+      message: `Element '${id}' is named "${name}", which gives the id ${gives}`,
+      layer,
+      elementId: id,
+      category: "id-name-mismatch",
+      rename: { name, gives },
+      fixSuggestion: RENAME_FIX,
+    });
+  }
+  const sketches = elements.filter((e) => e.layer === "testing" && e.type === "testcasesketch");
+  for (const { id, layer } of uncomposedSketches(sketches, model.relationships.getAll())) {
+    result.addWarning({
+      message: `Element '${id}' is composed by no testing.testcoveragetarget`,
+      layer,
+      elementId: id,
+      category: "uncomposed-sketch",
+      fixSuggestion: COMPOSE_FIX,
+    });
   }
 }

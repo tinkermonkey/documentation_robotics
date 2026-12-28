@@ -373,6 +373,10 @@ A changeset is for a change to the model; a change to behavior only, which leave
    and the changeset's folder, with the code on the branch (`project_status` warns when a landed
    changeset's folder is untracked). A validation error refuses it, and so does a changeset-only
    (DrBot) session: there the user lands it in the viewer (`review_open`, then Apply on the changeset).
+   The preview, and the landing, also name elements the plan renames without moving the id, and test
+   case sketches it adds that no coverage target composes. Preview before landing and settle each in the
+   plan: `model_update` with `renameId: true` (or leave the id if you meant to), and `relationship_add`
+   with `composes` from a `testing.testcoveragetarget`. They are warnings and hold nothing.
    Part of a plan can land while the rest stays planned (what is built, say): choose it with `ids`, `milestone`
    or `withSourceReference` on `changeset_commit_preview` (it lists the staged links that cross the boundary;
    `crossing: "include"` brings their far ends, `"leave"` keeps those links staged). A link to an element that

@@ -315,6 +315,12 @@ supposed to confirm it, and git already shows everything that changed.
   (`changesets.untracked`) when a committed or recorded changeset's folder is untracked.
 - `changeset_commit_preview` is the read-only dry run: validation and the same summary (intent,
   counts, layers, drift, warnings) and `filesToCommit`, with nothing written and no token.
+- A landing names what it would leave unlinked or misnamed (#2382, #2443): the elements the
+  changeset renames without moving the id, and the test case sketches it adds that no
+  `testing.testcoveragetarget` composes, each a count, the first five and the call that fixes it.
+  `model_validate` and `dr validate` warn about every one in the model (`id-name-mismatch`,
+  `uncomposed-sketch`). An id an earlier naming rule gave does not count (`idTheNameGives`,
+  `cli/src/utils/id-generator.ts`). Warnings only: the agent or the user decides.
 - A landing says what it was checked against (#2432, `cli/src/core/verify-note.ts`).
   `changeset_verify` notes each verify of a staged plan in the plan's folder, `last-verify.yaml`:
   what it was compared with (`against`), when (`at`, and the code's `commit`), a hash of each element
