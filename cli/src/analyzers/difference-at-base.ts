@@ -97,6 +97,8 @@ interface Identity {
   found(text: string): Read;
   /** Did the file lose a copy of it, so it may have moved from there? */
   left(base: string, now: string): boolean;
+  /** Is any sign of it in the file different now: how a range that changed a route's registration shows. */
+  touched(base: string, now: string): boolean;
 }
 
 /** A text without its comments, for asking whether it mentions a word at all. */
@@ -109,10 +111,12 @@ const bare = (cached: Cached, file: string, text: string): string => {
 /**
  * An identity read by counting: how many times a text declares it, or null when the text can't be
  * read. A count of zero means "not there" only for a `parsed` form; otherwise the text must not
- * mention the word either, since it may have written the thing another way.
+ * mention the word either, since it may have written the thing another way. A symbol is mentioned
+ * as a whole identifier (`load` is not in `download`); a route's last segment as any part of one.
  */
-function counted(cached: Cached, file: string, word: string, count: (text: string) => number | null, parsed = false): Identity {
-  const none = (text: string): Read => (parsed || !bare(cached, file, text).toLowerCase().includes(word.toLowerCase()) ? "no" : { why: CHANGED_FORM });
+function counted(cached: Cached, file: string, word: string, count: (text: string) => number | null, { parsed = false, identifier = false } = {}): Identity {
+  const mention = new RegExp(identifier ? `(?<![\\w$])${escape(word)}(?![\\w$])` : escape(word), "i");
+  const none = (text: string): Read => (parsed || !mention.test(bare(cached, file, text)) ? "no" : { why: CHANGED_FORM });
   return {
     word,
     had(base, now) {
@@ -128,6 +132,7 @@ function counted(cached: Cached, file: string, word: string, count: (text: strin
       return n > 0 ? "yes" : none(text);
     },
     left: (base, now) => (count(base) ?? 0) > (count(now) ?? 0),
+    touched: (base, now) => count(base) !== count(now),
   };
 }
 
@@ -179,7 +184,10 @@ function manifestCount(file: string, text: string, name: string): number | null 
 /** A symbol in source, a table, a manifest's dependency or a name a YAML file declares. */
 function symbolIdentity(cached: Cached, file: string, symbol: string, type: string): Identity {
   const last = lastName(symbol);
-  if (DEPENDENCY_MANIFEST_FILE.test(file)) return counted(cached, file, last, (text) => manifestCount(file, text, symbol));
+  if (DEPENDENCY_MANIFEST_FILE.test(file)) {
+    const dependency = symbol.replace(/^(?:dev|peer|optional)?[dD]ependencies\./, "");
+    return counted(cached, file, dependency, (text) => manifestCount(file, text, dependency), { parsed: /package\.json$/i.test(file) });
+  }
   if (/\.sql$/i.test(file) && type.startsWith("data-store.")) {
     const create = new RegExp(`\\bcreate\\s+(?:(?:global|local|temp|temporary|unlogged)\\s+)*table\\s+(?:if\\s+not\\s+exists\\s+)?(?:["\`\\[]?\\w+["\`\\]]?\\.)?["\`\\[]?${escape(last)}(?![\\w$])`, "gi");
     return counted(cached, file, last, (text) => bare(cached, file, text).match(create)?.length ?? 0);
@@ -193,12 +201,13 @@ function symbolIdentity(cached: Cached, file: string, symbol: string, type: stri
   const [owner, name] = parts.length === 2 ? parts : [undefined, parts[0]];
   const count = (text: string, assignments: boolean): number => declarations(cached, file, owner ? bodyOf(cached, file, text, owner) : text, name, assignments);
   // Keys and assignments count only when nothing declares the name otherwise, chosen by the text that has it.
-  const reading = (having: string) => counted(cached, file, name, (text) => count(text, count(having, false) === 0));
+  const reading = (having: string) => counted(cached, file, name, (text) => count(text, count(having, false) === 0), { identifier: true });
   return {
     word: name,
     had: (base, now) => reading(now).had(base, now),
     found: (text) => reading(text).found(text),
     left: (base, now) => reading(base).left(base, now),
+    touched: (base, now) => reading(base).touched(base, now),
   };
 }
 
@@ -265,6 +274,12 @@ function routeInSource(cached: Cached, file: string, method: string, routePath: 
       return bare(cached, file, text).toLowerCase().includes(word.toLowerCase()) ? { why: CHANGED_FORM } : "no";
     },
     left: (base, now) => read(base).found.length > read(now).found.length,
+    touched(base, now) {
+      const was = read(base);
+      const is = read(now);
+      const lines = (r: typeof was) => r.found.map((f) => f.window).join("\n\n");
+      return lines(was) !== lines(is) || was.constant !== is.constant;
+    },
   };
 }
 
@@ -284,7 +299,7 @@ function routeInDescription(cached: Cached, file: string, method: string, routeP
         return null;
       }
     },
-    true
+    { parsed: true }
   );
 }
 
@@ -416,7 +431,9 @@ export async function readDifferenceAtBase(input: DifferenceAtBaseInput): Promis
 
   /** The code side for something the code has now: was it in this file at the base? */
   const hadIn = (file: string, identities: Array<(file: string) => Identity>): Read => {
-    const base = atBase(file);
+    // A renamed file is read at the base under the name it had.
+    const from = origins(file);
+    const base = atBase(file) === null && from.length === 1 ? atBase(from[0]) : atBase(file);
     if (base === undefined) return { why: UNREADABLE };
     const now = current(file);
     if (now === undefined) return { why: "the file can't be read" };
@@ -512,6 +529,17 @@ export async function readDifferenceAtBase(input: DifferenceAtBaseInput): Promis
     return rangeFiles().some((file) => literals(file, atBase(file)) !== literals(file, current(file)));
   };
 
+  /** Why a file the range changed leaves this route's registration in doubt: what it writes of the path differs. */
+  const registrationChanged = (route: Route): string | undefined => {
+    for (const file of rangeFiles()) {
+      const base = atBase(file);
+      if (base === undefined) return "a file the range changed can't be read at the base";
+      const now = current(file) ?? "";
+      if ((base ?? "") !== now && routeIdentity(cached, file, route).touched(base ?? "", now)) return `the range changed what ${file} writes of its route`;
+    }
+    return undefined;
+  };
+
   /** A router prefix on the way to this route was taken out of a file the range changed. */
   const prefixLost = (route: Route): boolean => {
     const segments = shape(route.path).split("/").filter(Boolean);
@@ -596,11 +624,12 @@ export async function readDifferenceAtBase(input: DifferenceAtBaseInput): Promis
     const wasRoute = routeOf(was, s);
     const places = [...(was ? elementLocations(was).map((l) => ({ ...l, route: wasRoute })) : []), ...locations.map((l) => ({ ...l, route }))];
     const reads = places.map((l) => placeAt(l.file, l.symbol, l.route, s.type));
-    // The range took away code the element names, or the registration of its route from a file it doesn't name.
+    // The range took away code the element names.
     if (reads.includes("removed")) return ABSENT;
+    // A route may be registered in a file the element doesn't name. A change there says nothing sure either way.
     if (route && places.length) {
-      const moved = movedFrom([], [(file) => routeIdentity(cached, file, wasRoute ?? route)]);
-      if (moved) return "from" in moved ? ABSENT : unknown(moved.why);
+      const changed = registrationChanged(wasRoute ?? route);
+      if (changed) return unknown(changed);
     }
     const unsure = reads.find((r) => typeof r === "object") as { why: string } | undefined;
     if (unsure) return unknown(unsure.why);
@@ -624,12 +653,10 @@ export async function readDifferenceAtBase(input: DifferenceAtBaseInput): Promis
     if (ends.some((end) => !end.locations.length)) return unknown("an end names no source file to compare");
     let why: string | undefined;
     for (const { element, locations } of ends) {
-      for (const { file, symbol } of locations) {
-        const s: Subject = { id: element!.id, type: `${element!.layer}.${element!.type}`, files: [file], ...(symbol ? { symbol } : {}) };
-        const read = hadIn(file, inCode(s));
-        if (read === "no") return ABSENT;
-        if (read !== "yes") why = read.why;
-      }
+      const reads = locations.map(({ file, symbol }) => hadIn(file, inCode({ id: element!.id, type: `${element!.layer}.${element!.type}`, files: [file], ...(symbol ? { symbol } : {}) })));
+      // An end is new only when none of its places was there: a place added beside old ones doesn't make the link new.
+      if (reads.every((r) => r === "no")) return ABSENT;
+      if (!reads.includes("yes")) why = (reads.find((r) => typeof r === "object") as { why: string } | undefined)?.why ?? CHANGED_FORM;
     }
     // Where the model change is what shows the link, the code alone can't say whether the base showed it.
     if (ends.some(({ element }) => model && changedInModel(baseById.get(element!.id)!))) why ??= "an end's model element changed in the range";

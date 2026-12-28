@@ -194,6 +194,17 @@ describe("codebase_verify since says whether a difference was there at the base 
     expect(marks(answer.buckets.in_model_only)).toEqual({ "GET /gone": "absent" });
   });
 
+  it("an old route in a renamed file is present", async () => {
+    await put("src/old.ts", serve("GET /a", "GET /b", "GET /c"));
+    await commitBase();
+    git("mv", "src/old.ts", "src/new.ts");
+    await put("src/new.ts", serve("GET /a", "GET /b", "GET /c", "GET /d"));
+
+    const answer = await verify(deps([route("GET", "/a", "src/new.ts"), route("GET", "/d", "src/new.ts")]));
+
+    expect(marks(answer.buckets.in_graph_only)).toEqual({ "GET /d": "absent", "GET /a": "present" });
+  });
+
   it("a route that moved from another file is unknown, naming the file", async () => {
     await put("src/old.ts", serve("GET /moved"));
     await put("src/new.ts", "// routes\n");
