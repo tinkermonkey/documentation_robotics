@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A staged edit reads back as written (#2248, #2319, #2323, #2343):**
+  - A name too long for an id is stored under a cut one, and every MCP tool now reads the untruncated id (`layer.type.whole-kebab-name`), in its arguments and in a batch file, as the stored id, with a note in `argumentNotes`. A `model_add` list also answers `shortenedIds`, each such name with its id.
+  - A changeset counts each element and link once: `changeset_show`, `changeset_list`, `changeset_commit` and `project_status` no longer count the updates an older version stacked on one element (`totals.entries`, and `entries` on a landing, say how many are staged). The next `model_update` of the element folds them into one.
+  - `changeset_show` and `dr changeset show --json` report the `revision` the other tools report; it was one higher.
+  - `model_add` with `after` or `before` no longer stages a `flows-to` that contradicts a neighbouring step's accepted gap: `inserted.flowsTo.skipped` names it, with the calls that would add it.
+
 - **`codebase_extract` with `since` accounts for every changed file, and claims nothing about code it did not read (#2632):** a changed file in scope only because an element names it (YAML tasks, defaults and templates in an Ansible repository) was in no list when it gave no card, and a run that read no symbol still said the model already says what the code says. Each file of the range is now carded, read, or named with the reason it was not, and the message of a run that read no symbol says nothing was compared with the model.
 
 - **`codebase_extract` says when it has not read a file that changed after the index was taken (#2672):** new or edited uncommitted files the index had not seen gave no card, and the run answered that nothing in the range is observable, with the reason only in `warning`. Such a file is now in `scope.notRead.staleIndex`, and `message` and the first step in `next` give the `codebase_index` call. `detectChangesFallback.next` no longer says nothing needs doing in that case.

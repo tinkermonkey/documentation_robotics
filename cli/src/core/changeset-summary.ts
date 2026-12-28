@@ -30,14 +30,54 @@ export interface ChangeSummaryEntry {
   origin?: string;
 }
 
+/**
+ * What a changeset changes, counted once each: one per element and per link, however many entries it
+ * has staged. A changeset staged by an older version can hold several updates of one element; the
+ * last one takes effect, so it is one update here (#2319).
+ */
+export interface StagedCounts {
+  /** Distinct elements and links, by what the plan does to each in the end. */
+  byOperation: Record<ChangeOperation, number>;
+  /** Distinct elements and links. */
+  total: number;
+  /** Staged entries: more than `total` only when one element or link has several. */
+  entries: number;
+}
+
 export interface ChangesetSummary {
   /**
-   * Staged changes by operation. `updatedElements` is the distinct elements the updates name: it is
-   * what changeset_brief counts as `elementsUpdated`, and it differs from `update` for a changeset
-   * that stacked several updates on one element before repeat updates were folded (#2053).
+   * Distinct elements and links by operation ({@link StagedCounts}). `entries` is there only when
+   * the changeset holds more staged entries than that. `updatedElements` equals `update`; it is what
+   * changeset_brief counts as `elementsUpdated`.
    */
-  totals: Record<ChangeOperation, number> & { total: number; updatedElements: number };
+  totals: Record<ChangeOperation, number> & { total: number; updatedElements: number; entries?: number };
   changes: ChangeSummaryEntry[];
+}
+
+/** What a change is about: its element, or its link's two ends and predicate. */
+function subjectOf(change: Change | StagedChange): string {
+  if (change.type !== "relationship-add" && change.type !== "relationship-delete") return `element ${change.elementId}`;
+  const triple = stagedRelationshipTriple(change as StagedChange);
+  return `link ${triple ? `${triple.source} ${triple.predicate} ${triple.target}` : change.elementId}`;
+}
+
+/**
+ * Counts `changes` once per element and per link. A subject's operation is what its entries come to
+ * in order: a delete when the last one deletes it, else an add when one of them adds it, else an update.
+ */
+export function countStagedChanges(changes: ReadonlyArray<Change | StagedChange>): StagedCounts {
+  const ordered = changes
+    .map((change, index) => ({ change, sequence: (change as StagedChange).sequenceNumber ?? index }))
+    .sort((a, b) => a.sequence - b.sequence);
+  const operations = new Map<string, ChangeOperation>();
+  for (const { change } of ordered) {
+    const key = subjectOf(change);
+    const earlier = operations.get(key);
+    operations.set(key, earlier === "add" && change.type === "update" ? "add" : change.type);
+  }
+  const byOperation = {} as Record<ChangeOperation, number>;
+  for (const operation of operations.values()) byOperation[operation] = (byOperation[operation] ?? 0) + 1;
+  return { byOperation, total: operations.size, entries: changes.length };
 }
 
 /** Snapshot keys that name the same field. The legacy camelCase key is reported as `source_reference`. */
@@ -161,22 +201,18 @@ export function changeLine(
 }
 
 export function summarizeChangeset(changes: ReadonlyArray<Change | StagedChange>): ChangesetSummary {
-  const totals = {
-    add: 0,
-    update: 0,
-    delete: 0,
-    "relationship-add": 0,
-    "relationship-delete": 0,
-    total: changes.length,
-    updatedElements: 0,
-  } as ChangesetSummary["totals"];
-  const updated = new Set<string>();
-  const entries = changes.map((change, index) => {
-    totals[change.type] = (totals[change.type] ?? 0) + 1;
-    if (change.type === "update") updated.add(change.elementId);
-    return summarizeChange(change, index);
-  });
-  totals.updatedElements = updated.size;
+  const counts = countStagedChanges(changes);
+  const byOperation = Object.assign(
+    { add: 0, update: 0, delete: 0, "relationship-add": 0, "relationship-delete": 0 },
+    counts.byOperation
+  );
+  const totals: ChangesetSummary["totals"] = {
+    ...byOperation,
+    total: counts.total,
+    updatedElements: byOperation.update,
+    ...(counts.entries > counts.total ? { entries: counts.entries } : {}),
+  };
+  const entries = changes.map((change, index) => summarizeChange(change, index));
   entries.sort((x, y) => x.sequence - y.sequence);
   return { totals, changes: entries };
 }

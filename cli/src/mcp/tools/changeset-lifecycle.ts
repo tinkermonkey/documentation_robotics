@@ -12,6 +12,7 @@
 
 import { z } from "zod";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { countStagedChanges } from "../../core/changeset-summary.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { resolveOrigin } from "../../core/changeset-review.js";
 import { emptyPlanNote, isPlanPurpose } from "../../core/empty-plan.js";
@@ -146,7 +147,7 @@ export async function changesetActivateHandler(args: ChangesetActivateArgs): Pro
       id: changeset.id,
       name: changeset.name,
       active: true,
-      changes: changeset.changes.length,
+      changes: countStagedChanges(changeset.changes).total,
       ...(previouslyActive && previouslyActive !== changeset.id ? { deactivated: previouslyActive } : {}),
     });
   });

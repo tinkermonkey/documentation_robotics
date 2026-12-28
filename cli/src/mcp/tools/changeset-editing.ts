@@ -16,6 +16,7 @@ import { z } from "zod";
 import { elementIdArgument, limitArgument } from "../argument-vocabulary.js";
 import { strictItem } from "../strict-schema.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { countStagedChanges } from "../../core/changeset-summary.js";
 import { DRIFT_LIST_LIMIT, type ChangesetDrift } from "../../core/changeset-base-index.js";
 import { ChangesetGraph, changesetRevision } from "../../core/changeset-graph.js";
 import { Model } from "../../core/model.js";
@@ -213,7 +214,7 @@ export async function changesetUpdateHandler(args: ChangesetUpdateArgs): Promise
       ...(changeset.name !== updated.name ? { previousName: changeset.name } : {}),
       description: updated.description ?? null,
       status: updated.status,
-      changes: updated.changes.length,
+      changes: countStagedChanges(updated.changes).total,
       ...(args.dependsOn !== undefined ? { dependsOn: updated.dependsOn ?? [] } : {}),
       ...(rebaselined ? { rebaselined } : {}),
     });
@@ -485,7 +486,7 @@ export async function changesetUnstageHandler(args: ChangesetUnstageArgs): Promi
       status: "unstaged",
       changeset: changeset.name,
       ...report,
-      remainingChanges: changes.length - removed.length,
+      remainingChanges: countStagedChanges(changes.filter((c) => !keys.has(c.elementId))).total,
       ...(notes.length > 0 || notListed ? { notes: [...notes, ...(notListed ? [notListed] : [])] } : {}),
     });
   });
@@ -590,7 +591,7 @@ async function unstageBatch(
     counts,
     results,
     unstagedChanges: removedCount,
-    remainingChanges: changes.length - removedCount,
+    remainingChanges: countStagedChanges(changes.filter((c) => !claimed.has(c.elementId))).total,
     ...(results.some((r) => r.status === "not-staged")
       ? { suggestions: ['Use "changeset_show" to list the staged changes'] }
       : {}),

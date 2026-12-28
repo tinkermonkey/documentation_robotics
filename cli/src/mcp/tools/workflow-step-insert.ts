@@ -7,6 +7,8 @@
  * - `after: A` puts the step right after A: it takes A's sequence + 1, A flows to it, and it flows
  *   to whatever A flowed to. `before: B` puts it right before B: it takes B's sequence, what flowed
  *   to B flows to it, and it flows to B. Both together name one hand-off, A flows-to B, to split.
+ * - A hand-off a neighbour's accepted gap says it doesn't have (and doesn't) is left out: the step is
+ *   placed all the same, and the answer gives the calls that would add it (#2343).
  * - The step joins the user workflow that composes its neighbour. That workflow's later steps are
  *   renumbered where their sequence would collide, and no further: a gap in the numbering ends
  *   the shift. With no workflow, the steps downstream along flows-to are renumbered the same way.
@@ -18,6 +20,7 @@
  * the hand-offs replaced, with nothing left to refuse.
  */
 
+import { findAcceptedGap, isFlaggedGap, type GapDirection } from "../../core/accepted-gaps.js";
 import type { StagedChange } from "../../core/changeset.js";
 import type { ChangesetGraph, GraphRelationship } from "../../core/changeset-graph.js";
 import { ChangesetGraph as Graph } from "../../core/changeset-graph.js";
@@ -47,8 +50,55 @@ export interface WorkflowStepInsertOutcome extends SingleAddOutcome {
     workflow?: string;
     /** Each later step whose sequence moved, from and to. */
     renumbered: Array<{ id: string; from: number; to: number }>;
-    flowsTo: { removed: string[]; added: string[] };
+    flowsTo: { removed: string[]; added: string[]; skipped?: SkippedHandOff[] };
   };
+}
+
+/** A hand-off the placement would add, left out because a neighbour's accepted gap says it has none. */
+export interface SkippedHandOff {
+  link: string;
+  /** The reason the gap was accepted for. */
+  reason: string;
+  /** The calls that would add it, for when the gap no longer holds. */
+  toAdd: string;
+}
+
+interface HandOff {
+  source: string;
+  target: string;
+}
+
+/**
+ * Splits the flows-to hand-offs a placement would add into those to stage and those that would
+ * contradict an existing step's accepted gap. A gap already contradicted (the step has a hand-off that
+ * way) and a flagged one (the link is missing and wanted) leave nothing out.
+ */
+function linksAgainstAcceptedGaps(
+  graph: ChangesetGraph,
+  links: HandOff[],
+  flows: GraphRelationship[],
+  newId: string
+): { kept: HandOff[]; skipped: SkippedHandOff[] } {
+  const kept: HandOff[] = [];
+  const skipped: SkippedHandOff[] = [];
+  for (const link of links) {
+    const direction: GapDirection = link.target === newId ? "outgoing" : "incoming";
+    const neighbour = direction === "outgoing" ? link.source : link.target;
+    const gap = findAcceptedGap(live(graph, neighbour)?.acceptedGaps, direction, "flows-to", `product.${STEP}`);
+    const end = direction === "outgoing" ? "source" : "target";
+    if (!gap || isFlaggedGap(gap) || flows.some((rel) => rel[end] === neighbour)) {
+      kept.push(link);
+      continue;
+    }
+    skipped.push({
+      link: `${link.source} -> ${link.target}`,
+      reason: gap.reason,
+      toAdd:
+        `gap_reopen with element ${neighbour}, direction ${direction}, predicate flows-to, otherType product.${STEP} ` +
+        `(in a changeset), then relationship_add with source ${link.source}, predicate flows-to, target ${link.target}`,
+    });
+  }
+  return { kept, skipped };
 }
 
 function live(graph: ChangesetGraph, id: string) {
@@ -152,11 +202,12 @@ export async function insertWorkflowStep(
     : after
       ? flows.filter((rel) => rel.source === after)
       : flows.filter((rel) => rel.target === before);
-  const added = after && before
+  const wanted = after && before
     ? [{ source: after, target: newId }, { source: newId, target: before }]
     : after
       ? [{ source: after, target: newId }, ...replaced.map((rel) => ({ source: newId, target: rel.target }))]
       : [...replaced.map((rel) => ({ source: rel.source, target: newId })), { source: newId, target: before! }];
+  const { kept: added, skipped } = linksAgainstAcceptedGaps(graph, wanted, flows, newId);
 
   // The workflow its neighbour belongs to, and the steps that may need renumbering.
   const anchor = (after ?? before)!;
@@ -279,6 +330,7 @@ export async function insertWorkflowStep(
       flowsTo: {
         removed: replaced.map((rel) => `${rel.source} -> ${rel.target}`),
         added: added.map((rel) => `${rel.source} -> ${rel.target}`),
+        ...(skipped.length > 0 ? { skipped } : {}),
       },
     },
   };

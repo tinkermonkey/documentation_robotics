@@ -8,8 +8,14 @@
 
 import type { Change, Changeset, StagedChange } from "./changeset.js";
 import type { StagingAreaManager } from "./staging-area.js";
-import { changeLine, summarizeChange, summarizeChangeset, type ChangeSummaryEntry } from "./changeset-summary.js";
-import { reviewForAgent, reviewRevision } from "./changeset-review.js";
+import {
+  changeLine,
+  countStagedChanges,
+  summarizeChange,
+  summarizeChangeset,
+} from "./changeset-summary.js";
+import { changesetRevision } from "./changeset-graph.js";
+import { reviewForAgent } from "./changeset-review.js";
 import { allowedActions } from "./changeset-purpose.js";
 import { elementFilter, unknownFilterNote } from "./element-filter.js";
 import { nextPageHint, pageOf } from "./paging.js";
@@ -26,13 +32,11 @@ function sourceFilesOf(change: Change | StagedChange): string[] {
 }
 
 /** Changes per operation, for each layer that has any, in the order layers first appear. */
-function countsByLayer(entries: ChangeSummaryEntry[]): Record<string, Record<string, number>> {
-  const byLayer: Record<string, Record<string, number>> = {};
-  for (const entry of entries) {
-    const layer = (byLayer[entry.layer] ??= {});
-    layer[entry.operation] = (layer[entry.operation] ?? 0) + 1;
-  }
-  return byLayer;
+/** Each layer's distinct elements and links by operation, counted as the totals are. */
+function countsByLayer(changes: ReadonlyArray<Change | StagedChange>): Record<string, Record<string, number>> {
+  const layers = new Map<string, Array<Change | StagedChange>>();
+  for (const change of changes) layers.set(change.layerName, [...(layers.get(change.layerName) ?? []), change]);
+  return Object.fromEntries([...layers].map(([layer, own]) => [layer, countStagedChanges(own).byOperation]));
 }
 
 /**
@@ -67,7 +71,8 @@ export async function changesetShowView(
   // What it is for (a verification record also names its plan and scope), and the moves it allows.
   const { purpose, verifies, scope } = await manager.purposeOf(changeset);
   const reviewFields = {
-    revision: reviewRevision(changeset),
+    // The revision every tool reports (changeset_brief, changeset_unstage): the last sequence number used.
+    revision: changesetRevision(changeset),
     ...(changeset.origin ? { origin: changeset.origin } : {}),
     purpose,
     ...(verifies ? { verifies } : {}),
@@ -95,7 +100,7 @@ export async function changesetShowView(
     .map((change, index) => ({ change, entry: summarizeChange(change, index) }))
     .sort((a, b) => a.entry.sequence - b.entry.sequence);
   const totals = summarizeChangeset(changes).totals;
-  const byLayer = countsByLayer(rows.map((r) => r.entry));
+  const byLayer = countsByLayer(changes);
 
   const filter = elementFilter({ layers: args.layers, types: args.types });
   const operations = args.operations?.length ? new Set<string>(args.operations) : undefined;
@@ -116,6 +121,12 @@ export async function changesetShowView(
 
   const { items, page } = pageOf(bySource, { limit: args.limit, offset: args.offset }, SHOW_LIMITS[detail]);
   const notes: string[] = [];
+  if (totals.entries !== undefined) {
+    notes.push(
+      `totals count each element and link once; changes lists the ${totals.entries} staged entries, more than that because ` +
+        "one has several (an older version stacked its updates): the last takes effect, and the next model_update of the element folds them."
+    );
+  }
   const unknown = unknownFilterNote(filter);
   if (unknown) notes.push(unknown);
   const next = nextPageHint("changeset_show", narrowed ? "matching changes" : "changes", page, { ...args });
