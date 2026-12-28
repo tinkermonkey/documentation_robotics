@@ -4877,6 +4877,132 @@ testing.testcasesketch.against-the-code-graph-carries-interpret-found-or-not:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-kept-by-a-verify-made-after-the-plan-landed:
+  id: 7dd46d2d-1962-4384-ad64-290e2cfde01a
+  path: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-kept-by-a-verify-made-after-the-plan-landed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an as-built record that names no plan (#2625) > is kept by a verify made after the plan landed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: an as-built record that names no plan (#2625) > is kept by a verify made after the plan landed
+  metadata:
+    created_at: 2026-12-28T15:21:34.973Z
+    updated_at: 2026-12-28T15:21:34.973Z
+    version: 1
+testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-left-alone-by-a-verify-of-a-landed-plan-it-has-74694cbb:
+  id: dedb6661-e313-4e92-8325-859613ee20f1
+  path: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-left-alone-by-a-verify-of-a-landed-plan-it-has-74694cbb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an as-built record that names no plan (#2625) > is left alone by a verify of a landed plan it has nothing to do with
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: an as-built record that names no plan (#2625) > is left alone by a verify of a landed plan it has nothing to do with
+  metadata:
+    created_at: 2026-12-28T16:27:52.841Z
+    updated_at: 2026-12-28T16:27:52.841Z
+    version: 1
+testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-left-alone-when-it-was-on-the-base-branch-before-this-fb8d2f93:
+  id: 56bc52d7-d86a-483b-b2b5-54a55c1a0f3d
+  path: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-left-alone-when-it-was-on-the-base-branch-before-this-fb8d2f93
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an as-built record that names no plan (#2625) > is left alone when it was on the base branch before this one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: an as-built record that names no plan (#2625) > is left alone when it was on the base branch before this one
+  metadata:
+    created_at: 2026-12-28T15:21:34.973Z
+    updated_at: 2026-12-28T15:21:34.973Z
+    version: 1
+testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-named-with-the-call-that-ties-it-when-the-branch-has-c666e018:
+  id: e5828004-1e08-4895-adaf-c96bba333f1b
+  path: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-named-with-the-call-that-ties-it-when-the-branch-has-c666e018
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an as-built record that names no plan (#2625) > is named, with the call that ties it, when the branch has another plan; that verify ties it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: an as-built record that names no plan (#2625) > is named, with the call that ties it, when the branch has another plan; that verify ties it
+  metadata:
+    created_at: 2026-12-28T15:21:34.973Z
+    updated_at: 2026-12-28T15:21:34.973Z
+    version: 1
+testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-not-tied-by-inference-to-a-plan-the-base-branch-2caf63f0:
+  id: 3683edaa-f002-4851-a17e-e0038b948691
+  path: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-not-tied-by-inference-to-a-plan-the-base-branch-2caf63f0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an as-built record that names no plan (#2625) > is not tied by inference to a plan the base branch already had
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: an as-built record that names no plan (#2625) > is not tied by inference to a plan the base branch already had
+  metadata:
+    created_at: 2026-12-28T16:27:52.841Z
+    updated_at: 2026-12-28T16:27:52.841Z
+    version: 1
+testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-not-tied-past-another-plan-whose-name-reads-like-a-4e3821a5:
+  id: d781e23e-2bce-488f-b751-797a3ea2442b
+  path: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-not-tied-past-another-plan-whose-name-reads-like-a-4e3821a5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an as-built record that names no plan (#2625) > is not tied past another plan whose name reads like a landed part
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: an as-built record that names no plan (#2625) > is not tied past another plan whose name reads like a landed part
+  metadata:
+    created_at: 2026-12-28T16:08:38.538Z
+    updated_at: 2026-12-28T16:08:38.538Z
+    version: 1
+testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-tied-to-the-plan-and-kept-with-it-when-the-branch-78003374:
+  id: 1a142c10-fc7e-47a1-aa92-400b6c9fd7e8
+  path: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-tied-to-the-plan-and-kept-with-it-when-the-branch-78003374
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an as-built record that names no plan (#2625) > is tied to the plan and kept with it when the branch lands only that plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: an as-built record that names no plan (#2625) > is tied to the plan and kept with it when the branch lands only that plan
+  metadata:
+    created_at: 2026-12-28T15:21:34.972Z
+    updated_at: 2026-12-28T15:21:34.972Z
+    version: 1
 testing.testcasesketch.an-element-claims-every-symbol-its-locations-name-2156-leaves-no-card-ambiguous-for-the-second-9600fbf2:
   id: 35fc170b-e374-459a-a532-221a52de7de3
   path: testing.testcasesketch.an-element-claims-every-symbol-its-locations-name-2156-leaves-no-card-ambiguous-for-the-second-9600fbf2
@@ -34862,6 +34988,42 @@ testing.testcasesketch.dr-changeset-verify-adopt-source-references-the-clis-chan
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.dr-changeset-verify-and-commit-what-a-landing-was-checked-against-2432-a-verify-of-a-build-is-on-ec7cb2c1:
+  id: e9f79b6b-5c65-4a51-8d54-ad2936432526
+  path: testing.testcasesketch.dr-changeset-verify-and-commit-what-a-landing-was-checked-against-2432-a-verify-of-a-build-is-on-ec7cb2c1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr changeset verify and commit: what a landing was checked against (#2432) > a verify of a build is on record, so commit says nothing"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-verify-cli.test.ts
+        symbol: "dr changeset verify and commit: what a landing was checked against (#2432) > a verify of a build is on record, so commit says nothing"
+  metadata:
+    created_at: 2026-12-28T15:21:34.973Z
+    updated_at: 2026-12-28T15:21:34.973Z
+    version: 1
+testing.testcasesketch.dr-changeset-verify-and-commit-what-a-landing-was-checked-against-2432-commit-says-a-plan-has-no-77b2fb05:
+  id: bc5ff4e4-c1c9-4491-8712-a1d2a7887bea
+  path: testing.testcasesketch.dr-changeset-verify-and-commit-what-a-landing-was-checked-against-2432-commit-says-a-plan-has-no-77b2fb05
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr changeset verify and commit: what a landing was checked against (#2432) > commit says a plan has no verify on record, and lands it"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-verify-cli.test.ts
+        symbol: "dr changeset verify and commit: what a landing was checked against (#2432) > commit says a plan has no verify on record, and lands it"
+  metadata:
+    created_at: 2026-12-28T15:21:34.973Z
+    updated_at: 2026-12-28T15:21:34.973Z
+    version: 1
 testing.testcasesketch.dr-changeset-verify-extracted-says-first-that-a-landed-plan-compared-with-the-base-is-compared-with-aaf5f42f:
   id: e1647fe3-afb3-4808-85dc-5b7d997464b8
   path: testing.testcasesketch.dr-changeset-verify-extracted-says-first-that-a-landed-plan-compared-with-the-base-is-compared-with-aaf5f42f
@@ -49347,6 +49509,258 @@ testing.testcasesketch.landing-a-changeset-while-writes-stage-into-it-1437-refus
     created_at: 2026-12-16T17:58:33.831Z
     updated_at: 2026-12-16T17:58:33.831Z
     version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-carries-the-plans-verify-to-a-part-of-it:
+  id: c5eb5660-7069-4f41-bbc7-78ee4edb0c17
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-carries-the-plans-verify-to-a-part-of-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > carries the plan's verify to a part of it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > carries the plan's verify to a part of it
+  metadata:
+    created_at: 2026-12-28T15:21:34.972Z
+    updated_at: 2026-12-28T15:21:34.972Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-counts-committed-code-on-the-base-branch-b8944568:
+  id: 453f4fb0-bc51-4c89-8e7a-717d9c2aefef
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-counts-committed-code-on-the-base-branch-b8944568
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > counts committed code on the base branch itself as a change
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > counts committed code on the base branch itself as a change
+  metadata:
+    created_at: 2026-12-28T16:08:38.538Z
+    updated_at: 2026-12-28T16:08:38.538Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-counts-nothing-built-as-nothing-found-whatever-54b2bf96:
+  id: 3db1823b-0a76-480b-a5d4-23d2c2a4642d
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-counts-nothing-built-as-nothing-found-whatever-54b2bf96
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > counts nothing built as nothing found, whatever the verify could not see
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > counts nothing built as nothing found, whatever the verify could not see
+  metadata:
+    created_at: 2026-12-28T16:08:38.537Z
+    updated_at: 2026-12-28T16:08:38.537Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-does-not-count-a-model-below-the-code-root-as-51460775:
+  id: b408afea-1b58-4a2a-a4e8-5b0a9b75ee0c
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-does-not-count-a-model-below-the-code-root-as-51460775
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > does not count a model below the code root as code
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > does not count a model below the code root as code
+  metadata:
+    created_at: 2026-12-28T16:08:38.538Z
+    updated_at: 2026-12-28T16:08:38.538Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-names-the-as-built-record-a-verify-compared-it-da3da2a5:
+  id: fa8429d5-6df4-48f1-8c64-7f51ff7b672f
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-names-the-as-built-record-a-verify-compared-it-da3da2a5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > names the as-built record a verify compared it with
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > names the as-built record a verify compared it with
+  metadata:
+    created_at: 2026-12-28T15:21:34.972Z
+    updated_at: 2026-12-28T15:21:34.972Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-names-the-plan-not-the-part-in-the-calls-for-a-52ad3cbf:
+  id: 8fd3f7e5-2c8d-4d0f-96ad-6eb98fcff4de
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-names-the-plan-not-the-part-in-the-calls-for-a-52ad3cbf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > names the plan, not the part, in the calls for a part of an unverified plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > names the plan, not the part, in the calls for a part of an unverified plan
+  metadata:
+    created_at: 2026-12-28T16:27:52.840Z
+    updated_at: 2026-12-28T16:27:52.840Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-notes-a-verify-against-a-record-that-names-38a58d32:
+  id: b00de11c-6c1e-418b-9426-dd30c29ea3c7
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-notes-a-verify-against-a-record-that-names-38a58d32
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > notes a verify against a record that names another plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > notes a verify against a record that names another plan
+  metadata:
+    created_at: 2026-12-28T16:08:38.537Z
+    updated_at: 2026-12-28T16:08:38.537Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-a-note-it-cant-read-is-unreadable-not-7b96d16f:
+  id: a5bd98cf-242a-42f6-8da1-2e66e098e5e1
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-a-note-it-cant-read-is-unreadable-not-7b96d16f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > says a note it can't read is unreadable, not missing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > says a note it can't read is unreadable, not missing
+  metadata:
+    created_at: 2026-12-28T16:08:38.537Z
+    updated_at: 2026-12-28T16:08:38.537Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-nothing-when-the-branch-changes-no-code:
+  id: 6f49b5f5-3ef1-4e07-a181-5a37dfa88ab3
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-nothing-when-the-branch-changes-no-code
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > says nothing when the branch changes no code
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > says nothing when the branch changes no code
+  metadata:
+    created_at: 2026-12-28T15:21:34.972Z
+    updated_at: 2026-12-28T15:21:34.972Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-when-changes-were-staged-after-the-last-f8b5e8b9:
+  id: 62372e4d-1d5a-469a-aea9-13694d692c74
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-when-changes-were-staged-after-the-last-f8b5e8b9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > says when changes were staged after the last verify
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > says when changes were staged after the last verify
+  metadata:
+    created_at: 2026-12-28T16:08:38.537Z
+    updated_at: 2026-12-28T16:08:38.537Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-and-still-lands-when-the-plan-has-no-5f733f42:
+  id: 1f165fd3-fcc2-454a-8996-324c242e0f33
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-and-still-lands-when-the-plan-has-no-5f733f42
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > warns, and still lands, when the plan has no verify on record
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > warns, and still lands, when the plan has no verify on record
+  metadata:
+    created_at: 2026-12-28T15:21:34.971Z
+    updated_at: 2026-12-28T15:21:34.971Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-when-the-last-verify-failed:
+  id: d4b29966-f4da-4d27-a324-57e6d0b9820e
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-when-the-last-verify-failed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > warns when the last verify failed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > warns when the last verify failed
+  metadata:
+    created_at: 2026-12-28T15:21:34.972Z
+    updated_at: 2026-12-28T15:21:34.972Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-when-the-last-verify-found-none-of-what-f0123c3e:
+  id: ed4036ce-2d68-4963-9f4b-56a26fc9cdb2
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-when-the-last-verify-found-none-of-what-f0123c3e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > warns when the last verify found none of what the plan stages
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > warns when the last verify found none of what the plan stages
+  metadata:
+    created_at: 2026-12-28T15:21:34.972Z
+    updated_at: 2026-12-28T15:21:34.972Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-writes-nothing-in-a-read-only-chat-and-says-so:
+  id: 2a7c3372-17d6-4df0-8f94-52466a87567d
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-writes-nothing-in-a-read-only-chat-and-says-so
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > writes nothing in a read-only chat, and says so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > writes nothing in a read-only chat, and says so
+  metadata:
+    created_at: 2026-12-28T16:08:38.537Z
+    updated_at: 2026-12-28T16:08:38.537Z
+    version: 1
 testing.testcasesketch.landing-merges-lands-an-update-that-records-no-before-whole-as-before:
   id: 7a1381d4-eeeb-46f4-ba95-7b3709a9ed81
   path: testing.testcasesketch.landing-merges-lands-an-update-that-records-no-before-whole-as-before
@@ -59016,6 +59430,24 @@ testing.testcasesketch.one-read-of-the-base-serves-the-drift-checks-of-several-c
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.only-the-latest-as-built-record-is-judged-2572-does-not-warn-about-an-earlier-run-once-a-later-one-ba812bdf:
+  id: 9b2ba420-9c95-47c9-b83e-556288951ff5
+  path: testing.testcasesketch.only-the-latest-as-built-record-is-judged-2572-does-not-warn-about-an-earlier-run-once-a-later-one-ba812bdf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: only the latest as-built record is judged (#2572) > does not warn about an earlier run once a later one is at head
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: only the latest as-built record is judged (#2572) > does not warn about an earlier run once a later one is at head
+  metadata:
+    created_at: 2026-12-28T15:21:34.972Z
+    updated_at: 2026-12-28T15:21:34.972Z
     version: 1
 testing.testcasesketch.operations-for-route-finds-a-route-under-a-router-prefix-the-handlers-file-declares:
   id: b3f86287-0238-4daa-95b1-0d99fe3e7573
@@ -91671,6 +92103,42 @@ testing.testcasesketch.what-a-session-without-the-dr-tools-is-told-the-plugin-re
   metadata:
     created_at: 2026-12-13T20:57:21.820Z
     updated_at: 2026-12-13T20:57:21.820Z
+    version: 1
+testing.testcasesketch.what-a-verifys-counts-hold-counts-a-planned-delete-the-code-still-has-as-missing-not-built:
+  id: a5ac7f68-1c8c-4bfe-9b6f-f2371ab7f475
+  path: testing.testcasesketch.what-a-verifys-counts-hold-counts-a-planned-delete-the-code-still-has-as-missing-not-built
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what a verify's counts hold > counts a planned delete the code still has as missing, not built
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: what a verify's counts hold > counts a planned delete the code still has as missing, not built
+  metadata:
+    created_at: 2026-12-28T16:27:52.841Z
+    updated_at: 2026-12-28T16:27:52.841Z
+    version: 1
+testing.testcasesketch.what-a-verifys-counts-hold-counts-each-planned-item-once-and-a-deletion-not-done-as-missing:
+  id: dc922aa8-aaf3-48d2-8b89-e6fbb966de52
+  path: testing.testcasesketch.what-a-verifys-counts-hold-counts-each-planned-item-once-and-a-deletion-not-done-as-missing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what a verify's counts hold > counts each planned item once, and a deletion not done as missing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: what a verify's counts hold > counts each planned item once, and a deletion not done as missing
+  metadata:
+    created_at: 2026-12-28T16:27:52.841Z
+    updated_at: 2026-12-28T16:27:52.841Z
     version: 1
 testing.testcasesketch.what-could-not-be-checked-is-said-never-left-to-read-as-no-overlap-without-a-base-index-the-02d79d7b:
   id: f957abe4-66d2-40e5-a85f-414caab0a4c3

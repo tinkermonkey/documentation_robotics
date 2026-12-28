@@ -2752,6 +2752,26 @@ paths:
                         remove:
                           type: string
                           description: "With missing: the call that drops the project from the farm"
+                        nested:
+                          type: object
+                          properties:
+                            project:
+                              type: string
+                            checkout:
+                              type: string
+                            path:
+                              type: string
+                            remove:
+                              type: string
+                          required:
+                            - project
+                            - checkout
+                            - path
+                            - remove
+                          description:
+                            "Set when the repository sits inside a checkout of another project:
+                            that project, checkout and folder, and the call that
+                            drops this entry"
                         checkouts:
                           type: array
                           items:
@@ -2849,6 +2869,26 @@ paths:
                   remove:
                     type: string
                     description: "With missing: the call that drops the project from the farm"
+                  nested:
+                    type: object
+                    properties:
+                      project:
+                        type: string
+                      checkout:
+                        type: string
+                      path:
+                        type: string
+                      remove:
+                        type: string
+                    required:
+                      - project
+                      - checkout
+                      - path
+                      - remove
+                    description:
+                      "Set when the repository sits inside a checkout of another project:
+                      that project, checkout and folder, and the call that drops
+                      this entry"
                   checkouts:
                     type: array
                     items:
@@ -5801,6 +5841,15 @@ paths:
                     description:
                       "Commit with a body only: relationships deleted with the deletes
                       named in deleteBlockedLinks"
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+                    description:
+                      "Commit only: what the plan was not checked against (no verify on
+                      record, a last one that failed or found nothing, changes
+                      staged since it) and as-built records that name no plan.
+                      Nothing here refuses the commit"
                 required:
                   - id
                   - name
@@ -6160,6 +6209,15 @@ paths:
                     description:
                       "Commit with a body only: relationships deleted with the deletes
                       named in deleteBlockedLinks"
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+                    description:
+                      "Commit only: what the plan was not checked against (no verify on
+                      record, a last one that failed or found nothing, changes
+                      staged since it) and as-built records that name no plan.
+                      Nothing here refuses the commit"
                 required:
                   - id
                   - name

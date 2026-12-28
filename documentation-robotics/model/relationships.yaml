@@ -6787,6 +6787,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.staging-area-manager
+  target: application.applicationfunction.staging-area-manager-untied-records
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staging-area-manager
   target: application.applicationfunction.staging-area-manager-update
   predicate: assigned-to
   layer: application
@@ -10707,6 +10712,11 @@
 - source: application.applicationfunction.block-of-run
   target: application.applicationfunction.run-notice
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.branch-changes
+  target: application.applicationservice.changeset-commit-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.branch-drift
@@ -15506,6 +15516,11 @@
   category: structural
 - source: application.applicationfunction.code-evidence-answer
   target: application.applicationfunction.fit-code-evidence
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.code-evidence-answer
+  target: application.applicationfunction.note-verify
   predicate: depends-on
   layer: application
   category: structural
@@ -26530,6 +26545,47 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.landing-verify-warnings
+  target: data-model.objectschema.verify-note
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.landing-verify-warnings
+  target: application.applicationfunction.branch-changes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-verify-warnings
+  target: application.applicationfunction.staging-area-manager-purpose-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-verify-warnings
+  target: application.applicationfunction.staging-area-manager-untied-records
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-verify-warnings
+  target: application.applicationservice.changeset-apply-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-verify-warnings
+  target: application.applicationservice.changeset-commit-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-verify-warnings
+  target: application.applicationservice.changeset-commit-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-verify-warnings
+  target: application.applicationservice.changeset-commit-preview-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.lands-empty
   target: data-model.objectschema.purpose-subject
   predicate: accesses
@@ -31064,6 +31120,37 @@
   category: structural
 - source: application.applicationfunction.not-relationship-items
   target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.note-verify
+  target: data-model.objectschema.verify-note
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.note-verify
+  target: application.applicationfunction.staging-area-manager-declare-purpose
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.note-verify
+  target: application.applicationfunction.staging-area-manager-purpose-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.note-verify
+  target: application.applicationfunction.staging-area-manager-record-verifications-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.note-verify
+  target: application.applicationservice.changeset-verify-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.note-verify
+  target: application.applicationservice.changeset-verify-handler
   predicate: realizes
   layer: application
   category: structural
@@ -39352,6 +39439,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.run-verify
+  target: application.applicationfunction.note-verify
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-verify
   target: application.applicationfunction.reload-model
   predicate: depends-on
   layer: application
@@ -43325,6 +43417,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-record-verifications-of
+  target: application.applicationfunction.staging-area-manager-untied-records
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-record-verifications-of
   target: application.applicationfunction.write-landed-note
   predicate: depends-on
   layer: application
@@ -43560,6 +43657,21 @@
   category: structural
 - source: application.applicationfunction.staging-area-manager-unstage-sequences
   target: application.applicationfunction.virtual-projection-engine-invalidate-on-unstage
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-untied-records
+  target: application.applicationfunction.branch-changes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-untied-records
+  target: application.applicationfunction.purpose-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-untied-records
+  target: application.applicationfunction.staged-changeset-storage-load
   predicate: depends-on
   layer: application
   category: structural
@@ -46653,7 +46765,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.verification-record-behind-warnings
-  target: application.applicationfunction.purpose-of
+  target: application.applicationfunction.read-extraction-summary
   predicate: depends-on
   layer: application
   category: structural
@@ -46663,7 +46775,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.verification-record-behind-warnings
-  target: application.applicationfunction.staging-area-manager-list
+  target: application.applicationfunction.staging-area-manager-verifications-of
   predicate: depends-on
   layer: application
   category: structural
@@ -52321,6 +52433,16 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.a-landing-says-what-it-was-checked-against
+  target: motivation.outcome.changesets-land-with-the-code
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-landing-says-what-it-was-checked-against
+  target: motivation.principle.base-model-is-as-built
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-limit-never-hides-part-of-an-answer
   target: motivation.outcome.pressure-testing-catches-what-prose-plans-miss
   predicate: realizes
@@ -52844,6 +52966,12 @@
   layer: product
   category: structural
 - source: product.feature.changeset-commit
+  target: motivation.requirement.a-landing-says-what-it-was-checked-against
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changeset-commit
   target: motivation.requirement.a-refused-landing-says-why
   predicate: satisfies
   layer: product
@@ -52975,6 +53103,12 @@
   target: product.softwarecapability.change-verification
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.changeset-verify
+  target: motivation.requirement.a-landing-says-what-it-was-checked-against
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.changeset-verify
   target: motivation.requirement.verification-says-what-it-could-not-check
@@ -58041,6 +58175,48 @@
   category: structural
 - source: testing.testcasesketch.against-the-code-graph-carries-interpret-found-or-not
   target: application.applicationfunction.verify-against-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-kept-by-a-verify-made-after-the-plan-landed
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-left-alone-by-a-verify-of-a-landed-plan-it-has-74694cbb
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-left-alone-when-it-was-on-the-base-branch-before-this-fb8d2f93
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-named-with-the-call-that-ties-it-when-the-branch-has-c666e018
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-not-tied-by-inference-to-a-plan-the-base-branch-2caf63f0
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-not-tied-past-another-plan-whose-name-reads-like-a-4e3821a5
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-tied-to-the-plan-and-kept-with-it-when-the-branch-78003374
+  target: application.applicationservice.changeset-commit-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -79723,6 +79899,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.dr-changeset-verify-and-commit-what-a-landing-was-checked-against-2432-a-verify-of-a-build-is-on-ec7cb2c1
+  target: application.applicationservice.changeset-commit-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-verify-and-commit-what-a-landing-was-checked-against-2432-commit-says-a-plan-has-no-77b2fb05
+  target: application.applicationservice.changeset-commit-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.dr-changeset-verify-extracted-says-first-that-a-landed-plan-compared-with-the-base-is-compared-with-aaf5f42f
   target: application.applicationservice.changeset-verify-command
   predicate: tests
@@ -87457,6 +87645,102 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-carries-the-plans-verify-to-a-part-of-it
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-counts-committed-code-on-the-base-branch-b8944568
+  target: application.applicationservice.changeset-commit-preview-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-counts-nothing-built-as-nothing-found-whatever-54b2bf96
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-counts-nothing-built-as-nothing-found-whatever-54b2bf96
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-does-not-count-a-model-below-the-code-root-as-51460775
+  target: application.applicationfunction.branch-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-names-the-as-built-record-a-verify-compared-it-da3da2a5
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-names-the-plan-not-the-part-in-the-calls-for-a-52ad3cbf
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-notes-a-verify-against-a-record-that-names-38a58d32
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-a-note-it-cant-read-is-unreadable-not-7b96d16f
+  target: application.applicationservice.changeset-commit-preview-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-nothing-when-the-branch-changes-no-code
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-when-changes-were-staged-after-the-last-f8b5e8b9
+  target: application.applicationservice.changeset-commit-preview-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-and-still-lands-when-the-plan-has-no-5f733f42
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-when-the-last-verify-failed
+  target: application.applicationservice.changeset-commit-preview-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-when-the-last-verify-failed
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-when-the-last-verify-found-none-of-what-f0123c3e
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-writes-nothing-in-a-read-only-chat-and-says-so
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.landing-merges-lands-an-update-that-records-no-before-whole-as-before
   target: application.applicationfunction.landing-conflicts
   predicate: tests
@@ -92889,6 +93173,12 @@
   category: structural
 - source: testing.testcasesketch.one-read-of-the-base-serves-the-drift-checks-of-several-changesets-gives-each-changeset-the-answer-c02158da
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.only-the-latest-as-built-record-is-judged-2572-does-not-warn-about-an-earlier-run-once-a-later-one-ba812bdf
+  target: application.applicationservice.changeset-commit-preview-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -110952,6 +111242,18 @@
   predicate: tests
   layer: testing
   targetLayer: product
+  category: structural
+- source: testing.testcasesketch.what-a-verifys-counts-hold-counts-a-planned-delete-the-code-still-has-as-missing-not-built
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-a-verifys-counts-hold-counts-each-planned-item-once-and-a-deletion-not-done-as-missing
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
   category: structural
 - source: testing.testcasesketch.what-could-not-be-checked-is-said-never-left-to-read-as-no-overlap-without-a-base-index-the-02d79d7b
   target: application.applicationcomponent.staging-area-manager
