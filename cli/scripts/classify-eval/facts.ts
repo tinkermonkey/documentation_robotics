@@ -10,7 +10,7 @@
  *   decorator_names  the same, reduced to the decorator's name ("GetMapping", "router.get")
  *   file_importers   distinct other files that import the card's file (reuse)
  *   methods          methods the symbol defines (DEFINES_METHOD), for classes
- *   usage_files      distinct other files that use the symbol (USAGE edges into it)
+ *   usage_files      distinct other files that use the symbol (USAGE edges an import or a resolved call ties to it)
  *
  * Cards stay as they were so the gold labels remain valid; the facts are a separate file the
  * Tier-0 rules (lib/tier0.ts) and the state renderer read when asked to. The facts are computed

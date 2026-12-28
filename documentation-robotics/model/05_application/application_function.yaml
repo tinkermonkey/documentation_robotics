@@ -3245,6 +3245,7 @@ application.applicationfunction.build-facts-index:
   type: applicationfunction
   layer_id: application
   name: buildFactsIndex
+  description: "Structural facts for Tier 0 and cards: decorators, importers, method counts, and the other files that use each symbol, split into those the graph ties to that definition (fileReach, or a type- or scope-resolved call) and those that match by name alone (#2430)."
   source_reference:
     provenance: extracted
     locations:
@@ -3252,8 +3253,8 @@ application.applicationfunction.build-facts-index:
         symbol: buildFactsIndex
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-11-20T15:06:35.166Z
-    version: 1
+    updated_at: 2026-12-28T20:04:10.351Z
+    version: 2
 application.applicationfunction.build-judge-prompt:
   id: 8f8a88d8-9a1d-4e1b-8438-4c8a68d1234e
   path: application.applicationfunction.build-judge-prompt
@@ -4005,7 +4006,7 @@ application.applicationfunction.card-facts:
   type: applicationfunction
   layer_id: application
   name: cardFacts
-  description: "Reads what a rule or a group needs to know about a card from its declaration: visibility (exported, local, public, private, protected), whether it is nested in another function, and the element its class or file already has."
+  description: "Reads what a rule or a group needs to know about a card from its declaration: visibility (exported, local, public, private, protected), whether it is nested in another function, and what it is declared inside."
   source_reference:
     provenance: extracted
     locations:
@@ -4013,8 +4014,8 @@ application.applicationfunction.card-facts:
         symbol: cardFacts
   metadata:
     created_at: 2026-11-20T16:56:25.763Z
-    updated_at: 2026-11-20T16:56:25.763Z
-    version: 1
+    updated_at: 2026-12-28T20:04:10.366Z
+    version: 2
 application.applicationfunction.card-id:
   id: 5e06cef0-c036-43e5-9ced-3d665eea0dc6
   path: application.applicationfunction.card-id
@@ -15016,6 +15017,23 @@ application.applicationfunction.file-lock-with-lock:
     created_at: 2026-11-20T15:08:14.665Z
     updated_at: 2026-11-20T15:08:14.665Z
     version: 1
+application.applicationfunction.file-reach:
+  id: 68e334e2-b59f-48c0-99fb-6def207a7502
+  path: application.applicationfunction.file-reach
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fileReach
+  description: "Whether the graph's imports tie a use in one file to a definition in another: the same file; the file imports it, directly, through index files, or by a folder (a JS or TS folder with an index passes on only what the index imports); the two share a Go, C# or JVM package (across JVM source sets); or, in C# and the JVM, the file imports another file of the definer's package. An import that ends at a stylesheet also reaches the code file of the same name. File-level evidence, used to leave out uses that only share a name (#2430)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/call-evidence.ts
+        symbol: fileReach
+  metadata:
+    created_at: 2026-12-28T18:21:41.765Z
+    updated_at: 2026-12-28T18:21:41.765Z
+    version: 1
 application.applicationfunction.files-argument:
   id: 403e9432-1b5f-4dcd-a637-ef46108e4eae
   path: application.applicationfunction.files-argument
@@ -15988,7 +16006,7 @@ application.applicationfunction.fold-helper-cards:
   type: applicationfunction
   layer_id: application
   name: foldHelperCards
-  description: 'In a since run (#1910), folds the cards of private helpers/methods and of tests of an element the model already holds into one card per element, "N helpers/tests of X changed" (kind: group), whose members are the full cards with their evidence. A reading aid: nothing is hidden, staged or decided, and each member is still opened, decided or rejected by its own cardId. A symbol that fits no element, or more than one, keeps its own card.'
+  description: 'In a since run (#1910), folds the cards of private helpers/methods and of tests of an element the model already holds into one card per element, "N helpers/tests of X changed" (kind: group), whose members are the full cards with their evidence. A function declared inside another function or inside an exported variable''s declaration goes only under the element of what encloses it (by its symbol, or the element the enclosing card names), else under the file''s whole-file element when the file has no other (#2233). The file fallbacks and tests count only an element''s primary source location: an element that cites a file through a secondary location takes a helper only when that location names the symbol or class enclosing it, and never a test. A reading aid: nothing is hidden, staged or decided, and each member is still opened, decided or rejected by its own cardId. A symbol that fits no element, or more than one, keeps its own card.'
   source_reference:
     provenance: manual
     locations:
@@ -15996,8 +16014,8 @@ application.applicationfunction.fold-helper-cards:
         symbol: foldHelperCards
   metadata:
     created_at: 2026-12-10T16:53:01.485Z
-    updated_at: 2026-12-10T16:53:01.485Z
-    version: 1
+    updated_at: 2026-12-28T20:04:10.350Z
+    version: 2
 application.applicationfunction.fold-into-snapshot:
   id: b9847a36-479e-4884-b36f-a9b2edf9d4b3
   path: application.applicationfunction.fold-into-snapshot
@@ -24715,7 +24733,7 @@ application.applicationfunction.nested-cards:
   type: applicationfunction
   layer_id: application
   name: nestedCards
-  description: "The cards declared inside another function or method of their file: a function whose lines lie within another function's or method's lines. Returned as a set of the cards themselves."
+  description: "The cards declared inside another function or method of their file: a function whose lines lie within another function's or method's lines. Returns each with what encloses it, innermost first, so its card can say what it is nested in. A caller can name other labels that hold a function, such as an exported variable's declaration."
   source_reference:
     provenance: extracted
     locations:
@@ -24723,8 +24741,8 @@ application.applicationfunction.nested-cards:
         symbol: nestedCards
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T20:04:10.350Z
+    version: 2
 application.applicationfunction.nested-note:
   id: 1d392954-dd76-4d0b-91c6-8b0c07e00392
   path: application.applicationfunction.nested-note
@@ -27674,7 +27692,7 @@ application.applicationfunction.plan-relationships:
   type: applicationfunction
   layer_id: application
   name: planRelationships
-  description: "The relationships the edge mapping gives the mapped CBM edges between two elements, at least one of them a symbol in scope. An edge onto a member (field or method) of a class the caller's file never refers to, resolved by name only (WRITES, USAGE, unique_name or suffix_match calls), is a name collision: it is listed in weakCallPairs for the agent to check, not staged. A symbol with no element of its own counts as the element of its class or module, or of an element sourced to its whole file, never as another function or class that shares the file; a call to a symbol no element names is listed in unmodelledCalls for the agent to decide, and a suggested link's evidence names each end it rolled up and to what."
+  description: "The relationships the edge mapping gives the mapped CBM edges between two elements, at least one of them a symbol in scope. An edge onto a member (field or method) of a class the caller's file never refers to, resolved by name only (WRITES, USAGE, unique_name or suffix_match calls), is a name collision: it is listed in weakCallPairs for the agent to check, not staged. A symbol with no element of its own counts as the element of its class or module, or of an element sourced to its whole file, never as another function or class that shares the file; a call to a symbol no element names is listed in unmodelledCalls for the agent to decide, with how many of the calls only a name matched and builtins left out, and a suggested link's evidence names each end it rolled up and to what."
   source_reference:
     provenance: extracted
     locations:
@@ -27682,8 +27700,8 @@ application.applicationfunction.plan-relationships:
         symbol: planRelationships
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-11-20T15:04:45.123Z
-    version: 1
+    updated_at: 2026-12-28T20:04:10.366Z
+    version: 2
 application.applicationfunction.plan-to-proposal-document:
   id: 5ac4bdb9-aee1-4f62-b4b9-0a65a9d26708
   path: application.applicationfunction.plan-to-proposal-document
@@ -33132,6 +33150,23 @@ application.applicationfunction.resolve-tier1mode:
   metadata:
     created_at: 2026-11-20T15:08:20.627Z
     updated_at: 2026-11-20T15:08:20.627Z
+    version: 1
+application.applicationfunction.resolved-to-definition:
+  id: 033c06e5-c603-40f2-bdf9-96d3b4861b92
+  path: application.applicationfunction.resolved-to-definition
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: resolvedToDefinition
+  description: Whether a call's resolution strategy says which definition it reaches (types, imports or scope), not only that a name matched (#2430).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/call-evidence.ts
+        symbol: resolvedToDefinition
+  metadata:
+    created_at: 2026-12-28T18:55:36.586Z
+    updated_at: 2026-12-28T18:55:36.586Z
     version: 1
 application.applicationfunction.response-parser-parse-element-recommendations:
   id: a79bb95d-fbcd-47cb-b485-92a56c18ff22
@@ -41273,6 +41308,23 @@ application.applicationfunction.uncommitted-version-bump:
   metadata:
     created_at: 2026-12-28T18:38:23.952Z
     updated_at: 2026-12-28T18:38:23.952Z
+    version: 1
+application.applicationfunction.unconfirmed-use-of:
+  id: fb447fa2-3aeb-4ff4-a048-6f20827f8835
+  path: application.applicationfunction.unconfirmed-use-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unconfirmedUseOf
+  description: "The card evidence for a symbol that would read as shared only if name matches counted (fewer than two files tied to this definition, two or more with the name-only ones): how many files are name-only, a sample of who, and why they don't count. It is not asked for a nested, local or private declaration. It says the graph can't tell; it decides nothing."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/shared-use.ts
+        symbol: unconfirmedUseOf
+  metadata:
+    created_at: 2026-12-28T18:21:41.766Z
+    updated_at: 2026-12-28T18:21:41.766Z
     version: 1
 application.applicationfunction.undecided-section:
   id: f28306df-6edc-4210-8522-72587d283edf

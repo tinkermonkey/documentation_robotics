@@ -69,10 +69,14 @@ export interface CardFacts {
   file_importers: number;
   /** Methods the symbol defines (DEFINES_METHOD), for classes. */
   methods: number;
-  /** Distinct other files that use the symbol (USAGE edges into it). */
+  /** Distinct other files that use the symbol: USAGE edges (and JSX calls) the graph ties to this definition (#2430). */
   usage_files: number;
-  /** The symbols (and their files) that use this one, from the same USAGE edges: first per file, at most {@link MAX_USED_BY}. Evidence of shared use (#2362). */
+  /** The symbols (and their files) that use this one, from the same edges: first per file, at most {@link MAX_USED_BY}. Evidence of shared use (#2362). */
   used_by?: Array<{ file: string; symbol: string }>;
+  /** Distinct other files that use the name with nothing tying them to this definition, so maybe a namesake's (#2430). */
+  name_only_files?: number;
+  /** A sample of them, as {@link used_by}. */
+  name_only_by?: Array<{ file: string; symbol: string }>;
 }
 
 /** How many using symbols a card's facts keep. */

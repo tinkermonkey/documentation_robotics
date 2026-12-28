@@ -24161,7 +24161,7 @@ data-model.objectschema.triage-facts:
   type: objectschema
   layer_id: data-model
   name: TriageFacts
-  description: "What is read from a card's declaration for project rules and triage groups: its visibility (exported, local, public, private, protected) and whether it is nested in another function."
+  description: "What is read from a card's declaration for project rules and triage groups: its visibility (exported, local, public, private, protected), whether it is nested in another function, and what it is declared inside (functions, methods or an exported variable)."
   attributes:
     type: object
   source_reference:
@@ -24171,8 +24171,8 @@ data-model.objectschema.triage-facts:
         symbol: TriageFacts
   metadata:
     created_at: 2026-11-20T18:20:29.385Z
-    updated_at: 2026-11-20T18:20:29.385Z
-    version: 1
+    updated_at: 2026-12-28T20:04:10.351Z
+    version: 2
 data-model.objectschema.triage-group:
   id: 6c061ce1-c95a-4834-8cf1-7e5da40f8ee0
   path: data-model.objectschema.triage-group
@@ -24381,6 +24381,25 @@ data-model.objectschema.unanchored-trace:
     created_at: 2026-11-20T15:07:38.103Z
     updated_at: 2026-11-20T15:07:38.103Z
     version: 1
+data-model.objectschema.unconfirmed-use:
+  id: e02d3b0d-96e8-4f47-9591-2c106765bed7
+  path: data-model.objectschema.unconfirmed-use
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: UnconfirmedUse
+  description: "A card's name-only uses: how many files, a sample of who, and why they don't count as shared use."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/shared-use.ts
+        symbol: UnconfirmedUse
+  metadata:
+    created_at: 2026-12-28T18:21:41.766Z
+    updated_at: 2026-12-28T18:21:41.766Z
+    version: 1
 data-model.objectschema.undecided-card:
   id: 3f6a3109-968e-4255-abb2-72f4cd256148
   path: data-model.objectschema.undecided-card
@@ -24460,7 +24479,7 @@ data-model.objectschema.unmodelled-call:
   type: objectschema
   layer_id: data-model
   name: UnmodelledCall
-  description: A call to code no element names (callee, file, how many calls, the elements that make them), listed for the agent to decide what to model instead of rolled up to an element that only shares the callee's file.
+  description: A call to code no element names (callee, file, how many calls, how many of them the index matched by name alone, the elements that make them), listed for the agent to decide what to model instead of rolled up to an element that only shares the callee's file.
   attributes:
     type: object
   source_reference:
@@ -24470,8 +24489,8 @@ data-model.objectschema.unmodelled-call:
         symbol: UnmodelledCall
   metadata:
     created_at: 2026-12-13T19:09:38.909Z
-    updated_at: 2026-12-13T19:09:38.909Z
-    version: 1
+    updated_at: 2026-12-28T20:04:10.351Z
+    version: 2
 data-model.objectschema.unplanned-element:
   id: d72961a7-744a-437c-8e61-b1c847d6c181
   path: data-model.objectschema.unplanned-element

@@ -934,6 +934,24 @@ testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-th
     created_at: 2026-12-24T12:51:34.799Z
     updated_at: 2026-12-24T12:51:34.799Z
     version: 1
+testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-2430-says-how-many-calls-only-a-name-matches-lists-those-51630fc0:
+  id: d7df50e9-dbac-44ab-8642-63c514d19aee
+  path: testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-2430-says-how-many-calls-only-a-name-matches-lists-those-51630fc0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a call to a symbol no element names (#2019) > #2430: says how many calls only a name matches, lists those callees last, and leaves builtins out"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/rolled-up-calls.test.ts
+        symbol: "a call to a symbol no element names (#2019) > #2430: says how many calls only a name matches, lists those callees last, and leaves builtins out"
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
 testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-counts-the-calls-and-the-elements-that-make-them:
   id: a4b680c9-c76a-42cd-bd0f-a09d22d28308
   path: testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-counts-the-calls-and-the-elements-that-make-them
@@ -1497,6 +1515,96 @@ testing.testcasesketch.a-fresh-clone-is-flagged-by-the-upgrade-scan-and-clears-o
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-goes-by-the-element-72fd1e40:
+  id: 58500f95-a3c5-45ef-a307-b659b10b87e1
+  path: testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-goes-by-the-element-72fd1e40
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a function nested in another, and an element that only also cites the file (#2233) > goes by the element the enclosing card names, and by a whole-file element when the file has no other
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/helper-groups.test.ts
+        symbol: a function nested in another, and an element that only also cites the file (#2233) > goes by the element the enclosing card names, and by a whole-file element when the file has no other
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
+testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-groups-it-under-the-67ecf1ee:
+  id: a6b4f383-0dc0-4228-882a-fef73de28d96
+  path: testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-groups-it-under-the-67ecf1ee
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a function nested in another, and an element that only also cites the file (#2233) > groups it under the element of the function that encloses it, the innermost one that has an element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/helper-groups.test.ts
+        symbol: a function nested in another, and an element that only also cites the file (#2233) > groups it under the element of the function that encloses it, the innermost one that has an element
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
+testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-holds-no-helper-or-59d514ab:
+  id: 05261e5a-b44e-4b49-a14c-09809dcb245a
+  path: testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-holds-no-helper-or-59d514ab
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a function nested in another, and an element that only also cites the file (#2233) > holds no helper or test under an element that cites the file only through a secondary location
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/helper-groups.test.ts
+        symbol: a function nested in another, and an element that only also cites the file (#2233) > holds no helper or test under an element that cites the file only through a secondary location
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
+testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-never-groups-a-4d5aa8d5:
+  id: 1d0a2ec5-a450-4a59-a155-57665406fa8b
+  path: testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-never-groups-a-4d5aa8d5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a function nested in another, and an element that only also cites the file (#2233) > never groups a nested function under the element of another symbol that shares the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/helper-groups.test.ts
+        symbol: a function nested in another, and an element that only also cites the file (#2233) > never groups a nested function under the element of another symbol that shares the file
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
+testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-never-groups-a-f8715a34:
+  id: 6e33b4cf-9b6b-4eb3-a611-d3976b993eff
+  path: testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-never-groups-a-f8715a34
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a function nested in another, and an element that only also cites the file (#2233) > never groups a function held by a variable under another symbol's element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/helper-groups.test.ts
+        symbol: a function nested in another, and an element that only also cites the file (#2233) > never groups a function held by a variable under another symbol's element
+  metadata:
+    created_at: 2026-12-28T19:30:13.621Z
+    updated_at: 2026-12-28T19:30:13.621Z
     version: 1
 testing.testcasesketch.a-handover-that-fails-is-tried-again-after-a-minute-2234-does-not-start-another-process-on-every-dcade946:
   id: c33231a1-d1f3-489a-b489-2ba9b2316947
@@ -39933,6 +40041,24 @@ testing.testcasesketch.edge-and-facts-indexes-2425-a-jsx-call-between-tsx-files-
     created_at: 2026-12-21T23:35:33.332Z
     updated_at: 2026-12-21T23:35:33.332Z
     version: 1
+testing.testcasesketch.edge-and-facts-indexes-2430-a-usage-edge-counts-as-use-only-when-an-import-or-a-resolved-call-ties-3b50f25b:
+  id: 58811d7e-b122-42d6-85aa-6fb23aa8be3a
+  path: testing.testcasesketch.edge-and-facts-indexes-2430-a-usage-edge-counts-as-use-only-when-an-import-or-a-resolved-call-ties-3b50f25b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "edge and facts indexes > #2430: a USAGE edge counts as use only when an import or a resolved call ties it to the definition"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cards.test.ts
+        symbol: "edge and facts indexes > #2430: a USAGE edge counts as use only when an import or a resolved call ties it to the definition"
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
 testing.testcasesketch.element-locations-2351-gives-a-location-in-a-renamed-file-at-the-new-path-with-where-it-came-from:
   id: 141eec45-ee84-4393-b9e3-08a147a40207
   path: testing.testcasesketch.element-locations-2351-gives-a-location-in-a-renamed-file-at-the-new-path-with-where-it-came-from
@@ -45627,6 +45753,150 @@ testing.testcasesketch.file-i-o-utilities-atomic-write-should-replace-the-file-r
   metadata:
     created_at: 2026-12-14T02:27:36.708Z
     updated_at: 2026-12-14T02:27:36.708Z
+    version: 1
+testing.testcasesketch.file-reach-2430-reaches-a-component-whose-import-ends-at-its-stylesheet-which-the-analyzer-names-8da68ca3:
+  id: d93b0c5c-9f02-4f40-b253-27945b2735a0
+  path: testing.testcasesketch.file-reach-2430-reaches-a-component-whose-import-ends-at-its-stylesheet-which-the-analyzer-names-8da68ca3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "fileReach > #2430: reaches a component whose import ends at its stylesheet, which the analyzer names alike"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: "fileReach > #2430: reaches a component whose import ends at its stylesheet, which the analyzer names alike"
+  metadata:
+    created_at: 2026-12-28T19:30:13.621Z
+    updated_at: 2026-12-28T19:30:13.621Z
+    version: 1
+testing.testcasesketch.file-reach-follows-an-imported-file-a-folder-and-what-index-files-pass-on-to-any-depth:
+  id: f75944d0-e131-451c-8d86-ecb6d9f591cc
+  path: testing.testcasesketch.file-reach-follows-an-imported-file-a-folder-and-what-index-files-pass-on-to-any-depth
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach > follows an imported file, a folder, and what index files pass on, to any depth
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach > follows an imported file, a folder, and what index files pass on, to any depth
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
+testing.testcasesketch.file-reach-goes-only-through-what-a-js-or-ts-folders-index-passes-on-so-a-test-file-in-the-folder-fc889cd0:
+  id: 2116b324-0dff-4b3f-8bfd-6de173f88111
+  path: testing.testcasesketch.file-reach-goes-only-through-what-a-js-or-ts-folders-index-passes-on-so-a-test-file-in-the-folder-fc889cd0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach > goes only through what a JS or TS folder's index passes on, so a test file in the folder is not reached
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach > goes only through what a JS or TS folder's index passes on, so a test file in the folder is not reached
+  metadata:
+    created_at: 2026-12-28T19:30:13.621Z
+    updated_at: 2026-12-28T19:30:13.621Z
+    version: 1
+testing.testcasesketch.file-reach-goes-only-to-the-index-of-a-folder-whose-index-imports-nothing:
+  id: c3c8e500-a5ad-4096-a762-b06727186416
+  path: testing.testcasesketch.file-reach-goes-only-to-the-index-of-a-folder-whose-index-imports-nothing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach > goes only to the index of a folder whose index imports nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach > goes only to the index of a folder whose index imports nothing
+  metadata:
+    created_at: 2026-12-28T19:30:13.621Z
+    updated_at: 2026-12-28T19:30:13.621Z
+    version: 1
+testing.testcasesketch.file-reach-stops-at-index-files-that-import-each-other:
+  id: 9f53f478-23d1-489d-aeff-2b379d8d300f
+  path: testing.testcasesketch.file-reach-stops-at-index-files-that-import-each-other
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach > stops at index files that import each other
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach > stops at index files that import each other
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
+testing.testcasesketch.file-reach-takes-a-call-as-resolved-only-when-types-imports-or-scope-resolved-it:
+  id: de6dd856-0e80-4aac-990b-96c915cfa19c
+  path: testing.testcasesketch.file-reach-takes-a-call-as-resolved-only-when-types-imports-or-scope-resolved-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach > takes a call as resolved only when types, imports or scope resolved it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach > takes a call as resolved only when types, imports or scope resolved it
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
+testing.testcasesketch.file-reach-takes-a-jvm-package-across-source-sets:
+  id: 2e564c23-12ad-43c5-8858-95bcc1cca3c1
+  path: testing.testcasesketch.file-reach-takes-a-jvm-package-across-source-sets
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach > takes a JVM package across source sets
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach > takes a JVM package across source sets
+  metadata:
+    created_at: 2026-12-28T19:30:13.621Z
+    updated_at: 2026-12-28T19:30:13.621Z
+    version: 1
+testing.testcasesketch.file-reach-ties-files-of-one-package-or-namespace-folder-in-go-c-and-the-jvm-and-an-import-of-ccddbea2:
+  id: beba9fe7-64db-435c-bbc8-fc30811eb3f6
+  path: testing.testcasesketch.file-reach-ties-files-of-one-package-or-namespace-folder-in-go-c-and-the-jvm-and-an-import-of-ccddbea2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach > ties files of one package or namespace folder in Go, C# and the JVM, and an import of another file of it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach > ties files of one package or namespace folder in Go, C# and the JVM, and an import of another file of it
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
     version: 1
 testing.testcasesketch.files-changed-between-1697-names-the-files-two-commits-differ-in-and-says-nothing-when-git-cant-49e14a61:
   id: b6dd8b1f-fcad-4b50-85a5-cfee14ec1a1e
@@ -75115,6 +75385,24 @@ testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-ev
     created_at: 2026-12-23T18:50:55.226Z
     updated_at: 2026-12-23T18:50:55.226Z
     version: 1
+testing.testcasesketch.shared-use-on-a-card-2362-2430-says-the-graph-cant-tell-and-claims-no-shared-use-when-other-files-e162fc50:
+  id: ec00cb85-8f2f-41ec-92aa-e14d3fd13930
+  path: testing.testcasesketch.shared-use-on-a-card-2362-2430-says-the-graph-cant-tell-and-claims-no-shared-use-when-other-files-e162fc50
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "shared use on a card (#2362) > #2430: says the graph can't tell, and claims no shared use, when other files only share the name"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/extraction-batch-0230.test.ts
+        symbol: "shared use on a card (#2362) > #2430: says the graph can't tell, and claims no shared use, when other files only share the name"
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
 testing.testcasesketch.shared-use-on-a-card-2362-is-not-claimed-for-a-function-declared-inside-another-the-other-files-295b8397:
   id: dc6ca055-954a-4cd6-bb42-cec904939878
   path: testing.testcasesketch.shared-use-on-a-card-2362-is-not-claimed-for-a-function-declared-inside-another-the-other-files-295b8397
@@ -89186,6 +89474,42 @@ testing.testcasesketch.viewer-url-url-encodes-names-so-a-name-cant-change-the-ro
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.visibility-read-from-the-declaration-2233-names-the-exported-variable-whose-declaration-holds-a-c51f935f:
+  id: f51c270a-55b3-4970-a9ab-2ec1b47aaa3f
+  path: testing.testcasesketch.visibility-read-from-the-declaration-2233-names-the-exported-variable-whose-declaration-holds-a-c51f935f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "visibility read from the declaration > #2233: names the exported variable whose declaration holds a function, without calling it nested"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: "visibility read from the declaration > #2233: names the exported variable whose declaration holds a function, without calling it nested"
+  metadata:
+    created_at: 2026-12-28T19:30:13.621Z
+    updated_at: 2026-12-28T19:30:13.621Z
+    version: 1
+testing.testcasesketch.visibility-read-from-the-declaration-2233-names-what-encloses-a-nested-function-innermost-first-a-e911486b:
+  id: 73abd91f-7492-4eac-aff2-0c55c7fc6d51
+  path: testing.testcasesketch.visibility-read-from-the-declaration-2233-names-what-encloses-a-nested-function-innermost-first-a-e911486b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "visibility read from the declaration > #2233: names what encloses a nested function, innermost first, a method with its class"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: "visibility read from the declaration > #2233: names what encloses a nested function, innermost first, a method with its class"
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
     version: 1
 testing.testcasesketch.visibility-read-from-the-declaration-finds-an-export-on-another-line-of-the-file:
   id: bbd9472f-cd9c-4541-b90a-5c29ca1b645b
