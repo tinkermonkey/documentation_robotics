@@ -154,9 +154,12 @@ describe("a symbol the code graph does not hold (#2371)", () => {
     expect(readSymbolInFile(root, "a.c", "gone_table")).toEqual({ state: "lacks" });
     // An owner the file has nowhere (`my-mod`) is not the part that is said.
     expect(readSymbolInFile(root, "member.ts", "my-mod.Order")).toEqual({ state: "names", line: 1, declares: false, inComment: "Order" });
-    // A route segment the code writes without a slash or quote before it is not said to be "only" in a comment.
-    await writeFile(join(root, "base.ts"), "app.get(`${base}orders`, h);\n// see GET /orders\n");
+    // A route segment the code writes right after an interpolation is that line's, not "only" a comment's.
+    await writeFile(join(root, "base.ts"), "// see GET /orders\napp.get(`${base}orders`, h);\n");
     expect(readSymbolInFile(root, "base.ts", "GET /orders")).toEqual({ state: "names", line: 2, declares: false, route: { segment: "orders" } });
+    // Another route or an identifier with the same word is not the segment.
+    await writeFile(join(root, "gone.ts"), '// app.get("/orders", h) was removed\napp.get("/orders-archive", db.orders.all);\n');
+    expect(readSymbolInFile(root, "gone.ts", "GET /orders")).toMatchObject({ line: 1, inComment: "orders" });
     const report = await verifyAgainstCode(planFromChangeset(changeset([addEl(A, "page.tsx", "LIMIT")])), probe(root, []));
     expect(report.summary.elements).toMatchObject({ absent: 0, notChecked: 1 });
     expect(report.elementsNotChecked[0].reason).toContain('names "LIMIT" only in what reads as a comment (line 2)');
