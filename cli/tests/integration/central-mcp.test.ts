@@ -203,6 +203,15 @@ describe("MCP on the central process", () => {
     expect(JSON.stringify(await call(main, "changeset_list"))).not.toContain("cwd-plan");
   }, 30_000);
 
+  it("refuses a session whose working directory is gone by name, never acting on the default checkout (#2312)", async () => {
+    const gone = path.join(alpha, ".claude", "worktrees", "removed");
+    const plain = await connect({ bridged: true, cwd: gone });
+    const result = await plain.client.callTool({ name: "changeset_create", arguments: { name: "stray" } });
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result.content)).toContain("the folder does not exist");
+    expect(JSON.stringify(await call(await connect({ roots: [alpha] }), "changeset_list"))).not.toContain("stray");
+  });
+
   it("keeps the default checkout for a bridge started in a folder no project owns (#1584)", async () => {
     const plain = await connect({ bridged: true, cwd: tmp });
     const info = await call(plain, "model_info");

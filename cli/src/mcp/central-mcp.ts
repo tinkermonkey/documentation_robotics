@@ -21,6 +21,7 @@
  */
 
 import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { isInitializeRequest, RootsListChangedNotificationSchema } from "@modelcontextprotocol/sdk/types.js";
@@ -240,10 +241,12 @@ export class CentralMcpEndpoint {
         return jsonRpcError(400, -32600, `Invalid ${MCP_CWD_HEADER} header`);
       }
     }
-    // The caller's folder is served only when the registry knows a checkout there; a session started in a
-    // folder no project owns keeps the process's default checkout, as before.
+    // The caller's folder is served when the registry knows a checkout there, and when it is gone (a
+    // removed worktree), so its calls are refused by name instead of acting on another project (#2312).
+    // A session started in a folder no project owns keeps the process's default checkout, as before.
     const cwdKnown = callerCwd && this.resolver ? await this.resolver.resolve(callerCwd, { register: false }).catch(() => null) : null;
-    const fallback = pinnedRoot ? undefined : cwdKnown ? callerCwd : await this.options.fallbackRoot?.().catch(() => undefined);
+    const serveCwd = callerCwd && (cwdKnown || !existsSync(callerCwd));
+    const fallback = pinnedRoot ? undefined : serveCwd ? callerCwd : await this.options.fallbackRoot?.().catch(() => undefined);
     const bridgeCli = readBridgeCli(request.headers);
     const session = new McpSession({
       resolver: this.resolver,

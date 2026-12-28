@@ -200,6 +200,23 @@ application.applicationfunction.access-of:
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
     version: 1
+application.applicationfunction.account-for-range-files:
+  id: 169db857-8d78-40a8-b9af-53a87d5080eb
+  path: application.applicationfunction.account-for-range-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: accountForRangeFiles
+  description: "Every file a since range changed or deleted, once, with what became of it (#2632): carded, read with no open card, or not read and why (changed after the index was taken (#2672), graph nodes of no card kind, no graph nodes, left out by a narrower pass, vendored, not code), or deleted. A file a narrower or incremental pass did not read keeps what the earlier run of the range learned of it, its open cards counted now. Files not read come first, those with model elements sourced to them ahead."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/range-coverage.ts
+        symbol: accountForRangeFiles
+  metadata:
+    created_at: 2026-12-28T14:59:12.401Z
+    updated_at: 2026-12-28T14:59:12.401Z
+    version: 1
 application.applicationfunction.accuracy-of:
   id: e3c17923-baec-4a30-aa48-94c29ccbdff9
   path: application.applicationfunction.accuracy-of
@@ -7752,7 +7769,7 @@ application.applicationfunction.collect-indexing:
   type: applicationfunction
   layer_id: application
   name: collectIndexing
-  description: "The last codebase_index run, from `.dr/analyzers/index-job.json`. When that run failed and a later index (one written by a path that keeps no job record) replaced the one it left, says so (`supersededBy`, `note`): the failure is past, and `codeIndex` is the index's state now (#2060)."
+  description: "The last codebase_index run, from `.dr/analyzers/index-job.json`, with what starting it did about .cbmignore (`ignoreFile`). When that run failed and a later index (one written by a path that keeps no job record) replaced the one it left, says so (`supersededBy`, `note`): the failure is past, and `codeIndex` is the index's state now (#2060)."
   source_reference:
     provenance: extracted
     locations:
@@ -7760,8 +7777,8 @@ application.applicationfunction.collect-indexing:
         symbol: collectIndexing
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-12-23T11:53:20.900Z
-    version: 2
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 3
 application.applicationfunction.collect-js-test-cases:
   id: 6219bd48-9a3c-4f1e-841a-0b6bb74fc9cd
   path: application.applicationfunction.collect-js-test-cases
@@ -7870,7 +7887,7 @@ application.applicationfunction.collect-sibling-plans:
   type: applicationfunction
   layer_id: application
   name: collectSiblingPlans
-  description: Lists staged plans in the project's other checkouts through the farm; says so when the farm can't tell.
+  description: Lists staged plans in the project's other checkouts through the farm; says so when the farm can't tell, with the command that registers the repository when no project owns it.
   source_reference:
     provenance: extracted
     locations:
@@ -7878,8 +7895,8 @@ application.applicationfunction.collect-sibling-plans:
         symbol: collectSiblingPlans
   metadata:
     created_at: 2026-11-26T14:32:37.975Z
-    updated_at: 2026-11-26T14:32:37.975Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 2
 application.applicationfunction.collect-spec:
   id: 1487380d-6500-4511-aa72-78d832c716ca
   path: application.applicationfunction.collect-spec
@@ -8175,7 +8192,7 @@ application.applicationfunction.compact-range-read:
   type: applicationfunction
   layer_id: application
   name: compactRangeRead
-  description: 'The changed files a since run read no cards from, for a compact answer (#2520): every count whole, the first few files of each list (in noGraphNodes the files with model elements sourced to them come first), the rest counted; detail: "full" lists the first forty of each.'
+  description: 'The files a since run read and the changed files it read nothing from, for a compact answer (#2520, #2632): every count whole, the first few files of each list (the files with model elements sourced to them come first), and for a shortened list the call that gives the rest (list: "rangeFiles").'
   source_reference:
     provenance: extracted
     locations:
@@ -8183,8 +8200,8 @@ application.applicationfunction.compact-range-read:
         symbol: compactRangeRead
   metadata:
     created_at: 2026-12-23T16:02:14.739Z
-    updated_at: 2026-12-23T16:02:14.739Z
-    version: 1
+    updated_at: 2026-12-28T15:40:32.514Z
+    version: 2
 application.applicationfunction.compact-run:
   id: 144ba5fb-6f81-417c-8904-4390b6ec2623
   path: application.applicationfunction.compact-run
@@ -11512,7 +11529,7 @@ application.applicationfunction.detection-fallback-notice:
   type: applicationfunction
   layer_id: application
   name: detectionFallbackNotice
-  description: Says at the top of a since run's answer that detect_changes failed and git's changed lines stood in (#1991), why, and what to do next.
+  description: Says at the top of a since run's answer that detect_changes failed and git's changed lines stood in (#1991), why, and what to do next. When the index has not seen uncommitted edits, it says the run has not read them (#2672).
   source_reference:
     provenance: extracted
     locations:
@@ -11520,8 +11537,8 @@ application.applicationfunction.detection-fallback-notice:
         symbol: detectionFallbackNotice
   metadata:
     created_at: 2026-12-13T17:23:49.692Z
-    updated_at: 2026-12-13T17:23:49.692Z
-    version: 1
+    updated_at: 2026-12-28T15:40:32.575Z
+    version: 2
 application.applicationfunction.determine-edge-type:
   id: 0d5a5096-1019-4a22-b6f7-55a36d337bb0
   path: application.applicationfunction.determine-edge-type
@@ -14244,7 +14261,7 @@ application.applicationfunction.farm-manifest-save:
   type: applicationfunction
   layer_id: application
   name: FarmManifest save
-  description: "Save the manifest to its farm.yaml. Refused for a file named in DR_PROTECTED_FARM_FILES (assertFarmFileWritable): the test preload protects the developer's real user farm that way (#1438)."
+  description: "Save the manifest to its farm.yaml, whole or not at all (through a symlinked farm.yaml to its file). Refused for a file named in DR_PROTECTED_FARM_FILES (assertFarmFileWritable): the test preload protects the developer's real user farm that way (#1438)."
   source_reference:
     provenance: extracted
     locations:
@@ -14252,8 +14269,8 @@ application.applicationfunction.farm-manifest-save:
         symbol: FarmManifest.save
   metadata:
     created_at: 2026-11-20T15:08:21.758Z
-    updated_at: 2026-11-20T15:08:21.758Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.635Z
+    version: 2
 application.applicationfunction.farm-manifest-to-json:
   id: d603f637-3ea1-4b81-9558-2c73af6895c6
   path: application.applicationfunction.farm-manifest-to-json
@@ -15342,7 +15359,7 @@ application.applicationfunction.find-project-root:
   type: applicationfunction
   layer_id: application
   name: findProjectRoot
-  description: Find the project root by searching for the documentation-robotics/ folder
+  description: Find the project root by searching upward for the documentation-robotics/ folder. For a folder a caller named (withinCheckout), a path that does not exist finds nothing and the search stops at the top of its git checkout.
   source_reference:
     provenance: extracted
     locations:
@@ -15350,8 +15367,8 @@ application.applicationfunction.find-project-root:
         symbol: findProjectRoot
   metadata:
     created_at: 2026-11-20T15:08:14.665Z
-    updated_at: 2026-11-20T15:08:14.665Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 2
 application.applicationfunction.find-relationships-by-endpoints:
   id: db0023c2-606f-4ac2-93b3-449c323aecf2
   path: application.applicationfunction.find-relationships-by-endpoints
@@ -20383,7 +20400,7 @@ application.applicationfunction.launch-index-run:
   type: applicationfunction
   layer_id: application
   name: launchIndexRun
-  description: "Starts the background index run (startIndexJob), with what goes with it: the .cbmignore check for codebase-memory-mcp and the snapshot of the uncommitted source files as the run starts, so a later check sees any change to them. codebase_index and indexFirst start their runs here."
+  description: "Starts the background index run (startIndexJob), with what goes with it: the .cbmignore check for codebase-memory-mcp, whose outcome is kept on the run's record, and the snapshot of the uncommitted source files as the run starts, so a later check sees any change to them. codebase_index and indexFirst start their runs here."
   source_reference:
     provenance: extracted
     locations:
@@ -20391,8 +20408,8 @@ application.applicationfunction.launch-index-run:
         symbol: launchIndexRun
   metadata:
     created_at: 2026-12-14T15:35:40.405Z
-    updated_at: 2026-12-14T15:35:40.405Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 2
 application.applicationfunction.launcher-serves-port:
   id: 5730ddc2-ad2d-4796-9959-68858a46da64
   path: application.applicationfunction.launcher-serves-port
@@ -21988,7 +22005,7 @@ application.applicationfunction.mcp-session-checkout-for:
   type: applicationfunction
   layer_id: application
   name: McpSession checkoutFor
-  description: "Which checkout a call used, and whether to say so: the one rootPath names (no warning), else the client's roots (a note), else the pinned root or working directory (a warning when it is another checkout than the session's working directory). A linked worktree of the project whose main worktree is the session's working directory is answered with a note naming it, never a warning to use main's path (#1998). Checkouts are named by what they are and their real branch (describeCheckout)."
+  description: "Which checkout a call used, and whether to say so: the one rootPath names (no warning), else the client's roots (a note), else the pinned root or working directory (a warning when it is another checkout than the session's working directory). A linked worktree of the project whose main worktree is the session's working directory is answered with a note naming it, never a warning to use main's path (#1998). Checkouts are named by what they are and their real branch (describeCheckout). Null when no farm project owns the folder (registrationNote then names the command)."
   source_reference:
     provenance: extracted
     locations:
@@ -21996,8 +22013,8 @@ application.applicationfunction.mcp-session-checkout-for:
         symbol: McpSession.checkoutFor
   metadata:
     created_at: 2026-11-24T21:43:21.601Z
-    updated_at: 2026-11-24T21:43:21.601Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.596Z
+    version: 2
 application.applicationfunction.mcp-session-client-initialized:
   id: 38b113c4-5bda-4096-9707-f696f274ca96
   path: application.applicationfunction.mcp-session-client-initialized
@@ -22022,7 +22039,7 @@ application.applicationfunction.mcp-session-named-checkout:
   type: applicationfunction
   layer_id: application
   name: McpSession namedCheckout
-  description: "The checkout a call reads: the one rootPath is in, else the session's root, with its branch read now. When the checkout can't be resolved the branch is left out (unknown), not null (detached)."
+  description: "The checkout a call reads: the one rootPath is in, else the session's root, looked up now (its repository may have been registered since the session started) with its branch. When a known checkout can't be resolved the branch is left out (unknown), not null (detached)."
   source_reference:
     provenance: extracted
     locations:
@@ -22030,7 +22047,24 @@ application.applicationfunction.mcp-session-named-checkout:
         symbol: McpSession.namedCheckout
   metadata:
     created_at: 2026-12-03T15:47:52.297Z
-    updated_at: 2026-12-03T15:47:52.297Z
+    updated_at: 2026-12-28T16:02:02.644Z
+    version: 2
+application.applicationfunction.mcp-session-registration-note:
+  id: 70b4eb0d-2d7f-459f-b9fa-a48afa2ba648
+  path: application.applicationfunction.mcp-session-registration-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: McpSession.registrationNote
+  description: "What a call whose checkout is null can do about it: the command that registers the folder's repository, when it is a git repository no farm project owns."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/mcp-session.ts
+        symbol: McpSession.registrationNote
+  metadata:
+    created_at: 2026-12-28T15:22:08.044Z
+    updated_at: 2026-12-28T15:22:08.044Z
     version: 1
 application.applicationfunction.mcp-session-root-checkouts-under:
   id: fc829920-f73d-4c54-ba7f-f6fe1cf37ee0
@@ -22141,7 +22175,7 @@ application.applicationfunction.mcp-tool-registry-register-all:
   type: applicationfunction
   layer_id: application
   name: McpToolRegistry registerAll
-  description: Registers every model tool onto the given MCP server instance.
+  description: Registers every model tool onto the given MCP server instance. Its dispatch refuses a call before the tool runs (the chat's limits, a bad input, a rootPath that is not an existing folder, changeset-only writes) and names the checkout on the result.
   source_reference:
     provenance: extracted
     locations:
@@ -22149,8 +22183,8 @@ application.applicationfunction.mcp-tool-registry-register-all:
         symbol: McpToolRegistry.registerAll
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-11-20T15:06:30.044Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 2
 application.applicationfunction.measure-drift:
   id: 1deab455-0e3b-44ad-a809-22af50a3d955
   path: application.applicationfunction.measure-drift
@@ -23004,7 +23038,7 @@ application.applicationfunction.model-load:
   type: applicationfunction
   layer_id: application
   name: Model load
-  description: Load a model from disk
+  description: Load a model from disk. A folder that does not exist is refused, never walked up from.
   source_reference:
     provenance: extracted
     locations:
@@ -23012,8 +23046,8 @@ application.applicationfunction.model-load:
         symbol: Model.load
   metadata:
     created_at: 2026-11-20T15:04:10.839Z
-    updated_at: 2026-11-20T15:04:10.839Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.635Z
+    version: 2
 application.applicationfunction.model-load-layer:
   id: d907f35a-1c21-4ce0-bfbe-ad7e8a67fe18
   path: application.applicationfunction.model-load-layer
@@ -24495,7 +24529,7 @@ application.applicationfunction.no-model-at-root-message:
   type: applicationfunction
   layer_id: application
   name: noModelAtRootMessage
-  description: "The refusal for a root with no model: leads with the fix (pass rootPath), then names the root and where it came from, then the few checkouts under it nearest the working directory (#1925)."
+  description: "The refusal for a root with no model: leads with the fix (pass rootPath), then names the root and where it came from (saying so when the folder does not exist), then the few checkouts under it nearest the working directory (#1925)."
   source_reference:
     provenance: manual
     locations:
@@ -24503,8 +24537,8 @@ application.applicationfunction.no-model-at-root-message:
         symbol: noModelAtRootMessage
   metadata:
     created_at: 2026-12-12T12:40:50.035Z
-    updated_at: 2026-12-12T12:40:50.035Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 2
 application.applicationfunction.no-record-hints:
   id: c14ae676-2db7-4ab6-b422-f4fdd911fa04
   path: application.applicationfunction.no-record-hints
@@ -25033,7 +25067,7 @@ application.applicationfunction.normalize-tool-arguments:
   type: applicationfunction
   layer_id: application
   name: normalizeToolArguments
-  description: "Reads a tool call's arguments before they are validated: a top-level null (and a null on a key of an item in a top-level list) is absent, a name the tool does not take is read as the argument it means when the tool or the argument vocabulary says so, and a note records each. A name that means something else on the tool is not read as an argument that looks like it: changeset_create's purpose is not its intent (#2510), so it is refused as an unknown argument that names intent and description."
+  description: "Reads a tool call's arguments before they are validated: a top-level null (and a null on a key of an item in a top-level list) and an empty rootPath are absent, a name the tool does not take is read as the argument it means when the tool or the argument vocabulary says so, and a note records each. A name that means something else on the tool is not read as an argument that looks like it: changeset_create's purpose is not its intent (#2510), so it is refused as an unknown argument that names intent and description."
   source_reference:
     provenance: extracted
     locations:
@@ -25041,8 +25075,8 @@ application.applicationfunction.normalize-tool-arguments:
         symbol: normalizeToolArguments
   metadata:
     created_at: 2026-12-13T15:34:03.780Z
-    updated_at: 2026-12-23T14:55:34.414Z
-    version: 2
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 3
 application.applicationfunction.normalize-trace-path:
   id: 73e80ae8-227c-4473-9bfa-81d84fa2d9e9
   path: application.applicationfunction.normalize-trace-path
@@ -28012,7 +28046,7 @@ application.applicationfunction.project-registry-reload:
   type: applicationfunction
   layer_id: application
   name: ProjectRegistry.reload
-  description: Re-read farm.yaml from disk (another process may have registered a project). When its text is what was read last time, nothing changes and the repositories already resolved are kept (#1436).
+  description: Re-read farm.yaml from disk (another process may have registered a project), in turn with registrations. When its text is what was read last time, nothing changes and the repositories already resolved are kept (#1436).
   source_reference:
     provenance: extracted
     locations:
@@ -28020,8 +28054,8 @@ application.applicationfunction.project-registry-reload:
         symbol: ProjectRegistry.reload
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.644Z
+    version: 2
 application.applicationfunction.project-registry-repository-of:
   id: adb10d69-c8d8-46d5-a0e3-c25d14ed89bb
   path: application.applicationfunction.project-registry-repository-of
@@ -28080,7 +28114,7 @@ application.applicationfunction.project-registry-resolve-path:
   type: applicationfunction
   layer_id: application
   name: ProjectRegistry.resolvePath
-  description: A path to the checkout whose folder contains it, and that checkout's project; null when no project owns it.
+  description: A path to the checkout whose folder contains it, and that checkout's project; null when no project owns it or the folder does not exist.
   source_reference:
     provenance: extracted
     locations:
@@ -28088,8 +28122,8 @@ application.applicationfunction.project-registry-resolve-path:
         symbol: ProjectRegistry.resolvePath
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 2
 application.applicationfunction.project-registry-resolve-ref:
   id: 3698293a-207e-4f52-9038-8bbb9cbecdeb
   path: application.applicationfunction.project-registry-resolve-ref
@@ -28587,7 +28621,7 @@ application.applicationfunction.range-coverage:
   type: applicationfunction
   layer_id: application
   name: rangeCoverage
-  description: "For a since run: the changed files it read no cards from, as evidence for the agent. Code the graph has no nodes in (flagged when .cbmignore excludes it, and when model elements are sourced to it) and files that are not code. Counts are whole; a compact answer lists the first few files of each (#2520). Nothing is staged, hidden or counted missing for them."
+  description: "For a since run: the account of its range as the answer gives it (#2632). The files read, and every changed file the run read nothing from, by reason, as evidence for the agent: files that changed after the index was taken (#2672), code the graph has no nodes in (flagged when .cbmignore excludes it, and when model elements are sourced to it), files whose nodes are of no kind a card is made from, files that are not code, vendored files, and files a narrower pass left out. Counts are whole and add up to the range's files. Nothing is staged, hidden or counted missing for them."
   source_reference:
     provenance: manual
     locations:
@@ -28595,8 +28629,25 @@ application.applicationfunction.range-coverage:
         symbol: rangeCoverage
   metadata:
     created_at: 2026-12-21T20:10:02.068Z
-    updated_at: 2026-12-23T16:04:29.348Z
-    version: 2
+    updated_at: 2026-12-28T15:40:32.514Z
+    version: 3
+application.applicationfunction.range-read-counts:
+  id: b9f9922b-b6d7-4a0a-83d0-8c7461fd80d3
+  path: application.applicationfunction.range-read-counts
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rangeReadCounts
+  description: "How many changed files of a since range the run read, and how many it read nothing from (#2632): what its message is worked out from."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/range-coverage.ts
+        symbol: rangeReadCounts
+  metadata:
+    created_at: 2026-12-28T15:18:04.680Z
+    updated_at: 2026-12-28T15:18:04.680Z
+    version: 1
 application.applicationfunction.range-size:
   id: 8e4bfb52-4091-43a1-baab-78690b6380f2
   path: application.applicationfunction.range-size
@@ -30281,7 +30332,7 @@ application.applicationfunction.register-project:
   type: applicationfunction
   layer_id: application
   name: registerProject
-  description: Adds a project to the farm in use through the one code path every interface uses. A path an MCP call or dr visualize names that no registered project owns is registered automatically (maintainer answer, 2026-11-21).
+  description: Adds a project to the farm in use through the one code path every interface uses. A path an MCP call or dr visualize names that no registered project owns is registered automatically (maintainer answer, 2026-11-21). Each registration takes its turn with the registry's other reads of farm.yaml and adds over what the file holds, so none drops another.
   source_reference:
     provenance: manual
     locations:
@@ -30289,8 +30340,8 @@ application.applicationfunction.register-project:
         symbol: ProjectRegistry.registerProject
   metadata:
     created_at: 2026-11-21T17:14:10.904Z
-    updated_at: 2026-11-21T17:14:10.904Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.635Z
+    version: 2
 application.applicationfunction.register-project-commands:
   id: c560b9a8-2203-4799-85e0-135246e26248
   path: application.applicationfunction.register-project-commands
@@ -30423,7 +30474,7 @@ application.applicationfunction.registry-checkout-resolver:
   type: applicationfunction
   layer_id: application
   name: registryCheckoutResolver
-  description: A SessionCheckoutResolver over a project registry.
+  description: A SessionCheckoutResolver over a project registry. A path no project owns is asked again after re-reading farm.yaml, so a project registered after the process started is found.
   source_reference:
     provenance: extracted
     locations:
@@ -30431,8 +30482,8 @@ application.applicationfunction.registry-checkout-resolver:
         symbol: registryCheckoutResolver
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.596Z
+    version: 2
 application.applicationfunction.registry-dir:
   id: b4f4f945-e355-4e0e-a7e1-3d95ce751d49
   path: application.applicationfunction.registry-dir
@@ -32861,6 +32912,23 @@ application.applicationfunction.rollback:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.root-path-refusal:
+  id: 9fa01f4d-eb5c-4349-ae6c-e8e88b2ab013
+  path: application.applicationfunction.root-path-refusal
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rootPathRefusal
+  description: "Why a call's rootPath is refused before anything runs: not absolute, not there, or not a folder."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: rootPathRefusal
+  metadata:
+    created_at: 2026-12-28T14:58:06.471Z
+    updated_at: 2026-12-28T14:58:06.471Z
+    version: 1
 application.applicationfunction.root-uris-to-paths:
   id: 0757f1ae-fa3d-449f-a096-896c17dd516a
   path: application.applicationfunction.root-uris-to-paths
@@ -35186,6 +35254,23 @@ application.applicationfunction.short-qualified-name:
     created_at: 2026-11-20T15:06:35.166Z
     updated_at: 2026-11-20T15:06:35.166Z
     version: 1
+application.applicationfunction.short-range-read:
+  id: bc0d55fe-e8dc-40f7-816f-a172f5acda1f
+  path: application.applicationfunction.short-range-read
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: shortRangeRead
+  description: "The files a since run read and did not read, at most a given number per list: totals whole, a shortened list with the call for the rest. Shared by the compact answer, the full answer and the size fold (#2632)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: shortRangeRead
+  metadata:
+    created_at: 2026-12-28T15:19:24.517Z
+    updated_at: 2026-12-28T15:19:24.517Z
+    version: 1
 application.applicationfunction.shorten-batch:
   id: aa2b56a2-941a-4da1-ba37-68f2079881d7
   path: application.applicationfunction.shorten-batch
@@ -35722,7 +35807,7 @@ application.applicationfunction.some-files:
   type: applicationfunction
   layer_id: application
   name: someFiles
-  description: A list of files as its total, the first few, the note that says what they are and the call that lists the rest, shared by the compact range read and the size folds (#2612).
+  description: "A list of files as its total, the first few up to a limit, the note that says what they are and the call that lists the rest: how shortRangeRead gives each list (#2612, #2632)."
   source_reference:
     provenance: extracted
     locations:
@@ -35730,8 +35815,8 @@ application.applicationfunction.some-files:
         symbol: someFiles
   metadata:
     created_at: 2026-12-26T16:11:33.595Z
-    updated_at: 2026-12-26T16:11:33.595Z
-    version: 1
+    updated_at: 2026-12-28T15:40:32.616Z
+    version: 2
 application.applicationfunction.sort-relationships:
   id: d7b1b10f-3cea-469b-934d-8aade4e15339
   path: application.applicationfunction.sort-relationships
@@ -38278,7 +38363,7 @@ application.applicationfunction.start-index-job:
   type: applicationfunction
   layer_id: application
   name: startIndexJob
-  description: Starts `dr analyzer index` for the project in a detached child process and returns at once.
+  description: Starts `dr analyzer index` for the project in a detached child process and returns at once. The run's record keeps what starting it did about .cbmignore, on to the next record when no caller was told.
   source_reference:
     provenance: extracted
     locations:
@@ -38286,8 +38371,8 @@ application.applicationfunction.start-index-job:
         symbol: startIndexJob
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-11-20T15:04:45.123Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.635Z
+    version: 2
 application.applicationfunction.start-only-flags:
   id: 5e6943c0-54eb-49b4-9240-1fbefab551ff
   path: application.applicationfunction.start-only-flags
@@ -42601,7 +42686,7 @@ application.applicationfunction.with-result-checkout:
   type: applicationfunction
   layer_id: application
   name: withResultCheckout
-  description: 'Names the checkout a call resolved to on its result: `project`, `checkout` and `branch` as the first fields of a JSON object result (unless the tool set them itself), else as a text item of their own; and under `_meta["dr/checkout"]` either way. Also carries the session''s `warning` when the call read another checkout than the session''s working directory, even when the tool names its checkout itself (#1584).'
+  description: 'Names the checkout a call resolved to on its result: `project`, `checkout` and `branch` as the first fields of a JSON object result (unless the tool names the farm project or checkout itself), else as a text item of their own; and under `_meta["dr/checkout"]` either way. Also carries the session''s `warning` when the call read another checkout than the session''s working directory, even when the tool names its checkout itself (#1584), and the `note` that names the registering command for an unregistered repository.'
   source_reference:
     provenance: extracted
     locations:
@@ -42609,8 +42694,8 @@ application.applicationfunction.with-result-checkout:
         symbol: withResultCheckout
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 2
 application.applicationfunction.with-running-code-checked:
   id: be94a817-bbc8-454b-97f7-ff9e5f38f6ce
   path: application.applicationfunction.with-running-code-checked
