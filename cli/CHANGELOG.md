@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **A landing says what it was checked against (#2432):** `changeset_verify` (and `dr changeset verify`) leaves a note on the staged plan it verified, `last-verify.yaml` in the plan's folder: what it was compared with and how much of the plan was built, missing or unverifiable, or why it failed. It is written for a verify against an as-built record, against the base with `extracted`, or against the code, and a repeat with the same result leaves it alone; commit it with the plan. `changeset_commit`, its preview and `dr changeset commit` / `apply` read it: a plan with no note, or one whose last verify failed or found nothing it planned, lands with a warning that names the calls (`codebase_extract` with `since` and `plan`, then `changeset_verify`). Nothing is refused, and a branch that changes no code (only the model, changesets and Markdown) is not warned. The landing's summary says what the last verify found, and its result carries it as `verifiedWith`. `changeset_verify` is therefore no longer read-only: it writes that note (and no element).
+
+### Fixed
+
+- **The warning that an as-built record is behind the branch reads the latest record only (#2572):** after a second extraction at head, a landing still warned about each earlier run. It now judges the plan's latest record, by when its extraction ran.
+
+- **An as-built record that names no plan is no longer left behind by the landing (#2625):** a record extracted with no plan active stayed staged, so it gave the model no drift credit and nothing said so. When the branch adds exactly one plan, landing it ties the record and marks it recorded with it; a `changeset_verify` against the record ties it too, when it finds something of the plan in it. When the branch has more than one plan, the landing names the record and the call that ties it.
+
 ## [0.24.0] - 2026-12-26
 
 One tool contract: the dr MCP tools take the same names for the same things (`changeset`, `id`, `base`, `detail`, `sections`, `limit`), every list answers (empty if need be), every hint or next step is a call its tool accepts, and every answer stays within a 15 KB compact budget, folding what is over to counts and the exact call that pages the rest. A contract test and a size-budget test hold every tool to this, and neither has exceptions left. A tool refuses only when it isn't ready or the input is wrong, and then in one error shape that says what to do; `codebase_verify`, `codebase_extract`, `changeset_verify` and `codebase_query` answer on an index that is stale in only some files, holding those files out as not checked. `project_status` and the drift check read the index, sibling plans and changesets as they are. **Upgrading:** `project_status` drops the deprecated `spec.cli` (read `spec.bundledSpec`, and `server.version` for the CLI's own); `project_status` and `model_trace` answer compact by default (pass `detail: "full"` or `sections` for more); `changeset_verify`'s `unreferencedChangedFiles` entries are objects (`{file, reading}`), not strings.

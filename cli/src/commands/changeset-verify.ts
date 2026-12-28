@@ -1,13 +1,15 @@
 /**
  * dr changeset verify — compare a planned changeset with what was built (another changeset, or the
  * base model). The same comparison as the `changeset_verify` MCP tool; see
- * `cli/src/core/changeset-verify.ts`. Read-only, unless `--adopt-source-references` asks it to copy
- * the source references it lists onto the plan, as the `changeset_adopt_source_references` MCP tool
- * does (see `cli/src/core/source-reference-adoption.ts`).
+ * `cli/src/core/changeset-verify.ts`. It changes no element, unless `--adopt-source-references` asks it
+ * to copy the source references it lists onto the plan, as the `changeset_adopt_source_references` MCP
+ * tool does (see `cli/src/core/source-reference-adoption.ts`). Like the tool, it notes a verify of a
+ * build on the plan (`cli/src/core/verify-note.ts`).
  */
 
 import ansis from "ansis";
 import { Model } from "../core/model.js";
+import { countsOfReport, noteVerify, type VerifyOutcome } from "../core/verify-note.js";
 import { StagingAreaManager } from "../core/staging-area.js";
 import {
   confidenceOf,
@@ -108,11 +110,20 @@ export async function changesetVerifyCommand(
     const plannedChangeset = await load(plannedName, "Planned");
     const asBuilt = options.against ? await load(options.against, "As-built") : undefined;
 
+    // As the MCP tool: a verify of a build is noted on the plan, which its landing reads (#2432).
+    const note = !options.adoptSourceReferences && (asBuilt || options.extracted)
+      ? (outcome: VerifyOutcome) =>
+          noteVerify({ manager, rootPath: model.rootPath, planned: plannedChangeset, ...(asBuilt ? { asBuilt } : {}), against: asBuilt?.name ?? "the base model", outcome })
+      : undefined;
     const report = await verifyChangesetInModel(model, {
       planned: plannedChangeset,
       against: asBuilt ? { changeset: asBuilt } : { base: true, extracted: options.extracted === true },
       matchBySource: options.matchBySource,
+    }).catch(async (error) => {
+      await note?.({ failed: getErrorMessage(error) });
+      throw error;
     });
+    if (note) report.notes.push(...(await note(countsOfReport(report.summary))));
 
     if (options.adoptSourceReferences) {
       const result = await adoptVerifiedSourceReferences(model, manager, {

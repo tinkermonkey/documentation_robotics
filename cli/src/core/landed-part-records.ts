@@ -51,6 +51,11 @@ export function hasRecordFile(part: LandedPart): boolean {
   return Array.isArray(part.changes);
 }
 
+/** Whether a changeset is a landed part of a plan, by its name (landedPartName, and the older `-landed-N`). */
+export function isLandedPartName(name: string): boolean {
+  return /-landed-([0-9a-f]{8,16}(-\d+)?|\d+)$/.test(name);
+}
+
 /**
  * The name of the changeset that lands a part of `planName`: `<plan>-landed-<hash>`, the hash of the
  * plan's id, the part's changes and a nonce. Different parts never pick the same name, and neither

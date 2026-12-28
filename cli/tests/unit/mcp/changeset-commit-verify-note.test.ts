@@ -1,0 +1,237 @@
+/**
+ * What a landing says it was checked against: the note changeset_verify leaves on a plan (#2432),
+ * the latest as-built record only (#2572), and the record that names no plan (#2625). Each model is
+ * in a git repository, since a landing reads what the branch changes.
+ */
+
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { spawnSync } from "node:child_process";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import yaml from "yaml";
+import { Model } from "../../../src/core/model.js";
+import { StagingAreaManager } from "../../../src/core/staging-area.js";
+import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import { changesetCreateHandler, changesetDeactivateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
+import { changesetCommitHandler, changesetCommitPreviewHandler } from "../../../src/mcp/tools/changeset-commit.js";
+import { changesetVerifyHandler } from "../../../src/mcp/tools/changeset-verify.js";
+import { clearModelCache } from "../../../src/mcp/tools/shared.js";
+
+const FUNCTION = "application.applicationfunction.export-orders";
+
+let rootPath: string;
+
+const git = (...args: string[]) => {
+  const run = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args], { cwd: rootPath, encoding: "utf-8" });
+  if (run.status !== 0) throw new Error(`git ${args.join(" ")}: ${run.stderr}`);
+  return run.stdout.trim();
+};
+const commitAll = (message: string) => {
+  git("add", "-A");
+  git("commit", "--quiet", "--allow-empty", "-m", message);
+};
+
+const parse = (result: any) => JSON.parse(result.content[0].text);
+const changesetDir = (id: string) => join(rootPath, "documentation-robotics", "changesets", id);
+const metadata = async (id: string) => yaml.parse(await readFile(join(changesetDir(id), "metadata.yaml"), "utf-8"));
+const noteText = (id: string) => readFile(join(changesetDir(id), "last-verify.yaml"), "utf-8");
+
+const manager = async () => {
+  const model = await Model.load(rootPath, { lazyLoad: false });
+  return new StagingAreaManager(model.rootPath, model);
+};
+
+/** A changeset staging one function; a record when `purpose` says so. */
+async function changeset(name: string, record?: { verifies?: string }, element = "export-orders"): Promise<string> {
+  await changesetCreateHandler({ name, description: name, rootPath });
+  await modelAddHandler({ layer: "application", type: "applicationfunction", name: element, rootPath });
+  await changesetDeactivateHandler({ rootPath });
+  const staging = await manager();
+  const id = (await staging.load(name))!.id!;
+  if (record) await staging.declarePurpose(id, { purpose: "verification", ...record, scope: { since: "main" } });
+  return id;
+}
+
+/** The code the branch builds: what makes a landing something to check. */
+async function writeCode(text = "export const exportOrders = 1;\n"): Promise<void> {
+  await mkdir(join(rootPath, "src"), { recursive: true });
+  await writeFile(join(rootPath, "src", "export.ts"), text);
+}
+
+const preview = async (name = "plan") => parse(await changesetCommitPreviewHandler({ changeset: name, rootPath }));
+const land = async (name = "plan") => parse(await changesetCommitHandler({ changeset: name, rootPath }));
+const verify = async (against: string, name = "plan") => parse(await changesetVerifyHandler({ changeset: name, against, rootPath }));
+const warnings = (result: any): string => (result.warnings ?? []).join("\n");
+
+beforeEach(async () => {
+  clearModelCache();
+  rootPath = join(tmpdir(), `dr-verify-note-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  await mkdir(rootPath, { recursive: true });
+  await Model.init(rootPath, { name: "Verify Note Test Model", version: "0.1.0" });
+  git("init", "--quiet", "--initial-branch=main");
+  commitAll("model");
+  git("checkout", "--quiet", "-b", "build");
+});
+
+afterEach(async () => {
+  clearModelCache();
+  await rm(rootPath, { recursive: true, force: true });
+});
+
+describe("landing a plan says what it was checked against (#2432)", () => {
+  it("warns, and still lands, when the plan has no verify on record", async () => {
+    await changeset("plan");
+    await writeCode();
+
+    const shown = await preview();
+    expect(shown.summary).toContain('"plan" has no verify on record');
+    expect(shown.summary).toContain('codebase_extract {"since":"main","plan":"plan"}');
+    expect(shown.summary).toContain('changeset_verify {"changeset":"plan"}');
+
+    const landed = await land();
+    expect(landed.status).toBe("committed");
+    expect(warnings(landed)).toContain("has no verify on record");
+    expect(landed.verifiedWith).toBeUndefined();
+  });
+
+  it("says nothing when the branch changes no code", async () => {
+    await changeset("plan");
+    await writeFile(join(rootPath, "README.md"), "notes\n");
+
+    const landed = await land();
+    expect(landed.status).toBe("committed");
+    expect(warnings(landed)).not.toContain("verify");
+  });
+
+  it("names the as-built record a verify compared it with", async () => {
+    const plan = await changeset("plan");
+    await changeset("as-built", { verifies: plan });
+    await writeCode();
+
+    await verify("as-built");
+    expect(yaml.parse(await noteText(plan))).toMatchObject({ version: 1, against: "as-built", built: 1, missing: 0 });
+
+    // The same result again leaves the file alone, so a repeated verify adds nothing to commit.
+    const first = await noteText(plan);
+    await verify("as-built");
+    expect(await noteText(plan)).toBe(first);
+
+    expect((await preview()).summary).toContain("Last verify: against as-built");
+    const landed = await land();
+    expect(landed.verifiedWith).toMatchObject({ against: "as-built", built: 1, missing: 0 });
+    expect(warnings(landed)).not.toContain("verify");
+  });
+
+  it("warns when the last verify found none of what the plan stages", async () => {
+    const plan = await changeset("plan");
+    await changeset("as-built", { verifies: plan }, "something-else");
+    await writeCode();
+
+    await verify("as-built");
+    const landed = await land();
+    expect(warnings(landed)).toContain("(against as-built");
+    expect(warnings(landed)).toContain("found none of what it plans");
+    expect(landed.verifiedWith).toBeUndefined();
+  });
+
+  it("warns when the last verify failed", async () => {
+    const plan = await changeset("plan");
+    await writeCode();
+    await writeFile(
+      join(changesetDir(plan), "last-verify.yaml"),
+      yaml.stringify({ version: 1, against: "as-built", at: "2026-01-02T00:00:00.000Z", failed: "the record could not be read" })
+    );
+
+    expect((await preview()).summary).toContain("failed: the record could not be read");
+  });
+
+  it("carries the plan's verify to a part of it", async () => {
+    const plan = await changeset("plan");
+    await changeset("as-built", { verifies: plan });
+    await writeCode();
+    await verify("as-built");
+
+    const landed = parse(await changesetCommitHandler({ changeset: "plan", ids: [FUNCTION], rootPath }));
+    expect(landed.status).toBe("committed");
+    expect(warnings(landed)).not.toContain("verify");
+  });
+});
+
+describe("only the latest as-built record is judged (#2572)", () => {
+  const summary = async (id: string, gitHead: string, writtenAt: string) =>
+    writeFile(
+      join(changesetDir(id), "extraction.json"),
+      JSON.stringify({ version: 1, changesetId: id, changesetName: id, gitHead, since: "main", layers: null, writtenAt, staged: [], updated: [], candidateDeletes: [], suggestedLinks: [], suggestedDeletes: [] })
+    );
+
+  it("does not warn about an earlier run once a later one is at head", async () => {
+    const plan = await changeset("plan");
+    await writeCode("export const first = 1;\n");
+    commitAll("first build");
+    const earlier = await changeset("as-built-earlier", { verifies: plan });
+    await summary(earlier, git("rev-parse", "HEAD"), "2026-01-01T00:00:00.000Z");
+    await writeCode("export const second = 2;\n");
+    commitAll("review fix");
+
+    expect((await preview()).summary).toContain('record "as-built-earlier"');
+
+    const later = await changeset("as-built-later", { verifies: plan });
+    await summary(later, git("rev-parse", "HEAD"), "2026-01-02T00:00:00.000Z");
+    expect((await preview()).summary).not.toContain("was read at");
+  });
+});
+
+describe("an as-built record that names no plan (#2625)", () => {
+  it("is tied to the plan and kept with it when the branch lands only that plan", async () => {
+    const plan = await changeset("plan");
+    const record = await changeset("as-built", {});
+    await writeCode();
+
+    const shown = await preview();
+    expect(shown.filesToCommit).toContain(join("documentation-robotics", "changesets", record));
+    expect(shown.summary).not.toContain("names no plan");
+
+    const landed = await land();
+    expect(landed.recordedAsBuilt.changesets).toEqual([record]);
+    expect(await metadata(record)).toMatchObject({ status: "recorded", purpose: "verification", verifies: plan });
+  });
+
+  it("is named, with the call that ties it, when the branch has another plan; that verify ties it", async () => {
+    const plan = await changeset("plan");
+    await changeset("other-plan", undefined, "import-orders");
+    const record = await changeset("as-built", {});
+    await writeCode();
+
+    expect((await preview()).summary).toContain('changeset_verify {"changeset":"plan","against":"as-built"}');
+    const answer = await verify("as-built");
+    expect(JSON.stringify(answer.notes)).toContain("now tied to");
+    expect(await metadata(record)).toMatchObject({ verifies: plan });
+
+    await land();
+    expect((await metadata(record)).status).toBe("recorded");
+  });
+
+  it("is kept by a verify made after the plan landed", async () => {
+    await changeset("plan");
+    await changeset("other-plan", undefined, "import-orders");
+    const record = await changeset("as-built", {});
+    await land();
+    expect((await metadata(record)).status).toBe("staged");
+
+    await verify("as-built");
+    expect((await metadata(record)).status).toBe("recorded");
+  });
+
+  it("is left alone when it was on the base branch before this one", async () => {
+    git("checkout", "--quiet", "main");
+    const record = await changeset("old-as-built", {});
+    commitAll("an old record");
+    git("checkout", "--quiet", "-b", "later");
+    await changeset("plan");
+
+    const landed = await land();
+    expect(warnings(landed)).not.toContain("old-as-built");
+    expect((await metadata(record)).status).toBe("staged");
+  });
+});

@@ -1,0 +1,51 @@
+/**
+ * What a branch changes: the files that differ between where it left its base branch and the working
+ * tree, untracked ones included. A landing reads it to tell which changesets the branch brings
+ * (#2625) and whether it changes any code at all (#2432).
+ */
+
+import { spawnSync } from "node:child_process";
+import { DR_OWN_DIRS } from "../analyzers/code-changes.js";
+import { baseRef } from "./reconciliation.js";
+
+/** git's output lines, or null when it failed. */
+function lines(dir: string, args: string[]): string[] | null {
+  try {
+    const r = spawnSync("git", ["-c", "core.quotePath=false", ...args], {
+      cwd: dir,
+      stdio: "pipe",
+      encoding: "utf-8",
+      timeout: 10_000,
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    return r.status === 0 ? r.stdout.split("\n").filter(Boolean) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The paths under `dir` (relative to it) that the branch changes, within `pathspecs`. Null when git
+ * can't say: not a repository, or no base branch to compare with.
+ */
+export function branchChanges(dir: string, pathspecs: readonly string[]): string[] | null {
+  const base = baseRef(dir);
+  if (!base) return null;
+  const start = lines(dir, ["merge-base", base, "HEAD"])?.[0];
+  if (!start) return null;
+  const changed = lines(dir, ["diff", "--name-only", "--no-renames", "--relative", start, "--", ...pathspecs]);
+  const untracked = lines(dir, ["ls-files", "--others", "--exclude-standard", "--", ...pathspecs]);
+  return changed && untracked ? [...changed, ...untracked] : null;
+}
+
+/** False only when git says the branch changes nothing but DR's own folders and documents. */
+export function branchMayChangeCode(codebaseRoot: string): boolean {
+  const changed = branchChanges(codebaseRoot, [".", ...DR_OWN_DIRS.map((d) => `:(exclude)${d}`), ":(exclude,glob)**/*.md"]);
+  return changed === null || changed.length > 0;
+}
+
+/** The ids of the changeset folders the branch adds or changes; null when git can't say. */
+export function branchChangesets(rootPath: string): Set<string> | null {
+  const changed = branchChanges(rootPath, ["documentation-robotics/changesets"]);
+  return changed && new Set(changed.map((file) => file.split("/")[2]).filter(Boolean));
+}
