@@ -629,7 +629,8 @@ names the commit that run read.
 - **What is read fresh on every call:** the rules file, the plan, the model and the recorded rejections.
 - **What waits.** A decision on a file whose content changed since the run (by a commit or an uncommitted
   edit, or by one made while the run was reading) is not applied: `waiting` names the item, its cards and files, and the call that reads them. The
-  call's other decisions apply. Code changed and changed back does not wait.
+  call's other decisions apply. Code changed and changed back does not wait. Name the changeset in the call: after
+  a commit, one that gives only `since` and `plan` is a run of the new commit.
 - **What the run did not read.** An element whose file the saved run does not hold is listed in `unjudged`:
   neither missing nor drift.
 - **When there is no run to use** (it was removed, or read by another version of DR or the analyzer), or another

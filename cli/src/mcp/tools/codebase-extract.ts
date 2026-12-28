@@ -5082,7 +5082,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const now = await readJson<StoredCards>(saved.record.file);
           // Another decision on the same run writes the record again and names the same run: nothing was read, so this one still stands.
           if (now?.run !== saved.record.run) {
-            throw new CLIError("Nothing was staged or recorded: another codebase_extract call replaced the run this one was planned from while it waited", ErrorCategory.USER, [
+            throw new CLIError("Nothing was staged or recorded: while this call waited, another codebase_extract call read the code again or moved these cards into their changeset", ErrorCategory.USER, [
               "Send the decision again: it is planned from the run as it is now. Read its cards first if that call read the code",
             ]);
           }
@@ -7618,7 +7618,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const earlier = await loadRun<ChangeDetection, RangeScans>(projectRoot, name);
           if ("missing" in earlier) return false;
           const since = await changedSinceSaved(earlier.run, codebaseRoot, head, deps);
-          return !("error" in since) && ![...since.changed].some((f) => !narrowing?.files.size || narrowing.files.has(f));
+          return !("error" in since) && ![...since.changed].some((f) => !narrowing?.files.size || fileMatches(f, [...narrowing.files]));
         };
         const earlierRun = narrowing && holdsRun && storedBefore?.gitHead === head ? storedBefore.run : undefined;
         let runName = saved?.name ?? (earlierRun && (await stillRead(earlierRun)) ? earlierRun : undefined);

@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798477337936-ye76wff2a",
   "changesetName": "as-built-2670-saved-run",
-  "gitHead": "03b438a26f9493fecc95838557ad296f04d0bb10",
+  "gitHead": "6e57dcfaec94703c001d52e8408fa54631b385d1",
   "since": "origin/main",
-  "base": "fa9c84f3b989cc68e7fa623154ad9aa296c7640f",
+  "base": "68bc9c0989240f6d0e964d36d742faa4484172ce",
   "layers": null,
-  "writtenAt": "2026-12-28T17:02:42.578Z",
+  "writtenAt": "2026-12-28T17:34:42.884Z",
   "staged": [
     {
       "id": "application.applicationfunction.changed-since-run",
@@ -70,6 +70,24 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "data-model.objectschema.unjudged-element",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "UnjudgedElement",
+      "name": "UnjudgedElement",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.prune-runs",
+      "file": "cli/src/mcp/tools/codebase-extract-run.ts",
+      "symbol": "pruneRuns",
+      "name": "pruneRuns",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
@@ -79,6 +97,7 @@
     "application.applicationfunction.changed-since-run::accesses::data-model.objectschema.saved-run",
     "application.applicationfunction.load-run::accesses::data-model.objectschema.saved-run",
     "application.applicationfunction.load-run::depends-on::application.applicationfunction.spec-version-get-cli-version",
+    "application.applicationfunction.plan-elements::accesses::data-model.objectschema.unjudged-element",
     "application.applicationfunction.save-run::accesses::data-model.objectschema.saved-run",
     "application.applicationfunction.saved-run-for::accesses::data-model.objectschema.codebase-extract-args",
     "application.applicationfunction.saved-run-for::accesses::data-model.objectschema.codebase-tool-deps",

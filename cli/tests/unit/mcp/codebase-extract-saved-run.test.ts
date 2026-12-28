@@ -425,11 +425,11 @@ describe("codebase_extract: every item of a call waits when its code changed (#2
     expect(reads).toHaveLength(1);
   }, SLOW);
 
-  it("applies a decision on an edited file a pass over it has read", async () => {
+  it.each([[SERVICE_FILE], [`${SERVICE_FILE.slice(0, SERVICE_FILE.lastIndexOf("/"))}/`], [SERVICE_FILE.replace("OwnerService", "*Service")]])("applies a decision on an edited file a pass over it has read: %s", async (files) => {
     await start();
     await changeService();
     await index();
-    const pass = ok(await run({ changeset: "as-built", files: [SERVICE_FILE] }));
+    const pass = ok(await run({ changeset: "as-built", files: [files] }));
     const answer = ok(await run({ changeset: "as-built", decide: [{ card: cardOf(pass, "OwnerService").cardId, ...service }] }));
     expect(answer.waiting).toBeUndefined();
     expect(answer.staged.adds).toBe(1);
@@ -451,7 +451,7 @@ describe("codebase_extract: every item of a call waits when its code changed (#2
     await inside;
     const deciding = run({ changeset: "as-built", decide: [{ card: cardOf(first, "OwnerController").cardId, as: "application.applicationinterface", reason: "a controller" }] }, readsNothing());
     ok(await reading);
-    expect(refused(await deciding).error).toContain("another codebase_extract call replaced the run");
+    expect(refused(await deciding).error).toContain("while this call waited, another codebase_extract call read the code again");
     const id = JSON.parse(JSON.stringify(ok(await run({ changeset: "as-built", page: 1 })))).changeset.id;
     expect((await record(`${id}.json`)).gitHead).toBe(git("rev-parse", "HEAD"));
   }, SLOW);
