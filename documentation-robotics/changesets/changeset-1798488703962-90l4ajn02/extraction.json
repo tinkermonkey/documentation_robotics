@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798488703962-90l4ajn02",
+  "changesetName": "writes-name-their-checkout-in-worktrees-2701-as-built",
+  "gitHead": "45891c5a995f80d2cc20e0dc0ed176fe09637f83",
+  "since": "origin/main",
+  "base": "a7dfb739fd4be3cd0c3a81d9ccead61be54f6ec0",
+  "layers": null,
+  "writtenAt": "2026-12-28T20:15:08.875Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.list-worktrees",
+      "file": "cli/src/core/git-worktrees.ts",
+      "symbol": "listWorktrees",
+      "name": "listWorktrees",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.worktree-record",
+      "file": "cli/src/core/git-worktrees.ts",
+      "symbol": "WorktreeRecord",
+      "name": "WorktreeRecord",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-answers-a-read-says-which-checkout-it-read-and-8e19cca3",
+      "file": "cli/tests/unit/mcp/checkout-disagreement.test.ts",
+      "symbol": "in a repository with more than one worktree (#2701) > answers a read, says which checkout it read, and starts no automatic index",
+      "name": "in a repository with more than one worktree (#2701) > answers a read, says which checkout it read, and starts no automatic index",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-counts-a-bare-repositorys-worktrees-not-the-1b653b74",
+      "file": "cli/tests/unit/mcp/checkout-disagreement.test.ts",
+      "symbol": "in a repository with more than one worktree (#2701) > counts a bare repository's worktrees, not the repository: one is one checkout, two are two",
+      "name": "in a repository with more than one worktree (#2701) > counts a bare repository's worktrees, not the repository: one is one checkout, two are two",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-is-one-checkout-when-every-linked-worktrees-folder-02a2303b",
+      "file": "cli/tests/unit/mcp/checkout-disagreement.test.ts",
+      "symbol": "in a repository with more than one worktree (#2701) > is one checkout when every linked worktree's folder is gone",
+      "name": "in a repository with more than one worktree (#2701) > is one checkout when every linked worktree's folder is gone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-lists-a-worktree-with-no-model-or-a-detached-one-83f40661",
+      "file": "cli/tests/unit/mcp/checkout-disagreement.test.ts",
+      "symbol": "in a repository with more than one worktree (#2701) > lists a worktree with no model or a detached one, and leaves out one whose folder is gone",
+      "name": "in a repository with more than one worktree (#2701) > lists a worktree with no model or a detached one, and leaves out one whose folder is gone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-names-a-bounded-number-of-worktrees-and-counts-the-89f2834a",
+      "file": "cli/tests/unit/mcp/checkout-disagreement.test.ts",
+      "symbol": "in a repository with more than one worktree (#2701) > names a bounded number of worktrees and counts the rest",
+      "name": "in a repository with more than one worktree (#2701) > names a bounded number of worktrees and counts the rest",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-never-refuses-a-pinned-session",
+      "file": "cli/tests/unit/mcp/checkout-disagreement.test.ts",
+      "symbol": "in a repository with more than one worktree (#2701) > never refuses a pinned session",
+      "name": "in a repository with more than one worktree (#2701) > never refuses a pinned session",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-a-write-with-no-root-path-though-the-1f34f602",
+      "file": "cli/tests/unit/mcp/checkout-disagreement.test.ts",
+      "symbol": "in a repository with more than one worktree (#2701) > refuses a write with no rootPath though the folders agree, lists the worktrees, and runs it where rootPath says",
+      "name": "in a repository with more than one worktree (#2701) > refuses a write with no rootPath though the folders agree, lists the worktrees, and runs it where rootPath says",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-when-git-cant-list-the-worktrees-saying-70a3e8d6",
+      "file": "cli/tests/unit/mcp/checkout-disagreement.test.ts",
+      "symbol": "in a repository with more than one worktree (#2701) > refuses when git can't list the worktrees, saying why, and runs with rootPath",
+      "name": "in a repository with more than one worktree (#2701) > refuses when git can't list the worktrees, saying why, and runs with rootPath",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-aee3ba73",
+      "file": "cli/tests/unit/mcp/checkout-disagreement.test.ts",
+      "symbol": "a call that writes and names no rootPath (#2341) > runs with no refusal and no note when the session's folders agree on a repository with one checkout",
+      "name": "a call that writes and names no rootPath (#2341) > runs with no refusal and no note when the session's folders agree on a repository with one checkout",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-fc01777c"
+  ],
+  "suggestedLinks": [
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-clients-roots-are-in-two-00982818::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-clients-roots-are-in-two-00982818::tests::application.applicationfunction.mcp-tool-registry-register-all",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-roots-name-the-main-worktree-and-7d6fe50a::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-roots-name-the-main-worktree-and-7d6fe50a::tests::application.applicationfunction.mcp-tool-registry-register-all",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-above-the-7fbaa7d1::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-above-the-7fbaa7d1::tests::application.applicationfunction.mcp-tool-registry-register-all",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-in-the-main-2cb23e5f::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-in-the-main-2cb23e5f::tests::application.applicationfunction.mcp-tool-registry-register-all",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-leaves-reads-answering-with-a-note-naming-the-027f379a::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-leaves-reads-answering-with-a-note-naming-the-027f379a::tests::application.applicationfunction.mcp-tool-registry-register-all",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-names-the-folder-that-holds-the-model-when-it-sits-cc9ca29f::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-names-the-folder-that-holds-the-model-when-it-sits-cc9ca29f::tests::application.applicationfunction.mcp-tool-registry-register-all",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-aee3ba73::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-aee3ba73::tests::application.applicationfunction.mcp-tool-registry-register-all",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-starts-no-automatic-index-from-a-read-when-the-3905a8eb::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-answers-a-read-says-which-checkout-it-read-and-8e19cca3::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-answers-a-read-says-which-checkout-it-read-and-8e19cca3::tests::application.applicationfunction.mcp-tool-registry-register-all",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-counts-a-bare-repositorys-worktrees-not-the-1b653b74::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-counts-a-bare-repositorys-worktrees-not-the-1b653b74::tests::application.applicationfunction.mcp-tool-registry-register-all",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-is-one-checkout-when-every-linked-worktrees-folder-02a2303b::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-is-one-checkout-when-every-linked-worktrees-folder-02a2303b::tests::application.applicationfunction.mcp-tool-registry-register-all",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-lists-a-worktree-with-no-model-or-a-detached-one-83f40661::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-lists-a-worktree-with-no-model-or-a-detached-one-83f40661::tests::application.applicationfunction.mcp-tool-registry-register-all",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-names-a-bounded-number-of-worktrees-and-counts-the-89f2834a::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-names-a-bounded-number-of-worktrees-and-counts-the-89f2834a::tests::application.applicationfunction.mcp-tool-registry-register-all",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-never-refuses-a-pinned-session::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-never-refuses-a-pinned-session::tests::application.applicationfunction.mcp-tool-registry-register-all",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-a-write-with-no-root-path-though-the-1f34f602::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-a-write-with-no-root-path-though-the-1f34f602::tests::application.applicationfunction.mcp-tool-registry-register-all",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-when-git-cant-list-the-worktrees-saying-70a3e8d6::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-when-git-cant-list-the-worktrees-saying-70a3e8d6::tests::application.applicationfunction.mcp-tool-registry-register-all"
+  ],
+  "suggestedDeletes": []
+}
