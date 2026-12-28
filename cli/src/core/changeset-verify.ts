@@ -1755,7 +1755,11 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
     ...(report.relationships.testsToCheck?.length
       ? {
           testsToCheck: cappedList(
-            report.relationships.testsToCheck.map((m) => `${relLine(m.planned)}: ${m.reason}`),
+            report.relationships.testsToCheck.map((m) => {
+              // The files to read, unless the reason already names them.
+              const unsaid = m.files?.filter((f) => !m.reason.includes(f)) ?? [];
+              return `${relLine(m.planned)}: ${m.reason}${unsaid.length ? ` (read ${unsaid.join(", ")})` : ""}`;
+            }),
             "testsToCheck",
             counts,
             pager
@@ -3194,7 +3198,8 @@ export async function applyCallPaths(report: VerifyReport, plan: Plan, built: Bu
  * Reads the code behind the planned links the code graph could not have shown, so that only a link it
  * could have shown counts as missing (#2707, #2713, #2729):
  * - an `accesses` link whose function holds the data shape without ever naming it (an object literal,
- *   an inferred result), or names it only inside a closure, leaves `missing` for `unverifiable`, with
+ *   an inferred result) leaves `missing` for `unverifiable`, as does an `accesses` or `depends-on` link whose
+ *   target it names only inside a closure, with
  *   the line and the files;
  * - a planned `tests` link the build lacks, listed to check, says what the test's text shows, with the
  *   files: what the case refers to, or the factory whose result it calls. A link a sketch rename
@@ -3209,14 +3214,26 @@ export async function applyLinkEvidence(
   root: string,
   options: { callPaths?: CallPathFinder; baseRelationships?: () => Promise<BuiltRelationship[]> } = {}
 ): Promise<void> {
+  /** A reading that fails is said once, and the links it would have settled stay listed as they were. */
+  const attempt = async <T>(what: string, run: () => Promise<T>, otherwise: T): Promise<T> => {
+    try {
+      return await run();
+    } catch (error) {
+      const note = `${what}: ${error instanceof Error ? error.message : String(error)}`;
+      if (!report.notes.includes(note)) report.notes.push(note);
+      return otherwise;
+    }
+  };
   const find = options.callPaths;
   // Read once, and only for a link a rename carried over: an as-built record that deleted the old sketch took its link too.
   let base: Promise<BuiltRelationship[]> | undefined;
+  const baseRelationships = () =>
+    (base ??= attempt("The base model was not read for the links a rename carried over", async () => (await options.baseRelationships?.()) ?? [], []));
   const absent = new Set(report.elements.missing.map((m) => m.planned));
   const { symbolOf, fileOf, builtId, typeOf } = linkEnds(report, plan, built);
   const accesses = report.relationships.missing.flatMap((entry) => {
     const { source, predicate, target } = entry.planned;
-    if (predicate !== "accesses" || absent.has(source) || absent.has(target)) return [];
+    if ((predicate !== "accesses" && predicate !== "depends-on") || absent.has(source) || absent.has(target)) return [];
     const from = symbolOf(source);
     const to = symbolOf(target);
     return from && to ? [{ entry, from, to }] : [];
@@ -3233,13 +3250,16 @@ export async function applyLinkEvidence(
   if (accesses.length === 0 && tests.length === 0) return;
   const reader = createLinkReader(root, [...accesses.flatMap((a) => [a.from.file, a.to.file]), ...tests.flatMap((t) => [t.test?.file, t.target?.file].filter((f): f is string => !!f))]);
 
+  // Applied together at the end, so a failure on the way leaves every link in one list.
   const unnamed = new Set<MissingRelationship>();
+  const listed: UnverifiableRelationship[] = [];
+  const matches: VerifyReport["relationships"]["matched"] = [];
   for (const { entry, from, to } of accesses) {
     const use = reader.unnamedUse(from, to);
     if (!use) continue;
     unnamed.add(entry);
     const files = [...new Set([from.file, to.file])];
-    report.relationships.unverifiable.push({
+    listed.push({
       planned: entry.planned,
       op: "add",
       reason:
@@ -3268,22 +3288,22 @@ export async function applyLinkEvidence(
       entry.reason += `.${rename} ${test.file} has no test case titled "${test.symbol}" (renamed, removed or titled at run time): read the file`;
       continue;
     }
+    const unsure = reading.exact ? "" : " (the title only matches as a pattern: check which case is meant)";
     if (reading.refersAt !== null) {
       const at = `${target!.symbol} (${test.file}:${reading.refersAt})`;
       const isOld = (r: BuiltRelationship) => r.predicate === "tests" && r.source === builtId(old!) && r.target === builtId(entry.planned.target);
-      const held = old
-        ? (built.relationships.find(isOld) ?? (await (base ??= options.baseRelationships?.() ?? Promise.resolve([]))).find(isOld))
-        : undefined;
+      // A case found only by a title pattern is not shown to be the one the link is about.
+      const held = old && reading.exact ? (built.relationships.find(isOld) ?? (await baseRelationships()).find(isOld)) : undefined;
       if (held) {
         carried.add(entry);
-        report.relationships.matched.push({
+        matches.push({
           planned: entry.planned,
           built: strip(held),
           op: "add",
           match: "probable",
           reason: `carried over by the rename of ${old}: the link is held under that id, and the renamed test case still refers to ${at}; confirm it in the test`,
         });
-      } else entry.reason += `.${rename} The test case refers to ${at}: read the test to confirm the link`;
+      } else entry.reason += `.${rename} The test case refers to ${at}${unsure}: read the test to confirm the link`;
       continue;
     }
     // A call to what a factory returns: the graph shows the call to the factory only.
@@ -3291,7 +3311,8 @@ export async function applyLinkEvidence(
     let factory = target ? reading.factories.find((f) => f.refersToTarget) : undefined;
     if (factory) why = `${factory.name} refers to ${target!.symbol}`;
     else if (target && find && reading.factories.length) {
-      const paths = await find(reading.factories.map((f) => ({ from: { file: f.file, symbol: f.name }, to: target })));
+      const asked = reading.factories.map((f) => ({ from: { file: f.file, symbol: f.name }, to: target }));
+      const paths = await attempt("The code graph was not asked for the calls behind a test's factory", () => find(asked), []);
       const at = paths.findIndex((path) => path && path.length > 1);
       if (at >= 0) {
         factory = reading.factories[at];
@@ -3303,13 +3324,15 @@ export async function applyLinkEvidence(
       if (factory) why = `${factory.name} is declared in ${target.file}, where ${target.symbol} is`;
     }
     if (factory) {
-      entry.reason += `.${rename} The test calls what ${factory.name} returns (${test.file}:${factory.line}), which the code graph does not follow, and ${why}: read the test for the call`;
+      entry.reason += `.${rename} The test calls what ${factory.name} returns (${test.file}:${factory.line}), which the code graph does not follow, and ${why}${unsure}: read the test for the call`;
     } else if (old) {
       entry.reason += `.${rename} The renamed case's text shows no reference to ${target?.symbol ?? entry.planned.target}: read it in ${test.file}`;
     }
   }
 
   if (unnamed.size === 0 && carried.size === 0) return;
+  report.relationships.unverifiable.push(...listed);
+  report.relationships.matched.push(...matches);
   report.relationships.missing = report.relationships.missing.filter((m) => !unnamed.has(m));
   if (carried.size) report.relationships.testsToCheck = report.relationships.testsToCheck!.filter((m) => !carried.has(m));
   report.summary.relationships = relationshipCounts(plan.relationships.length, report.relationships);
@@ -3735,9 +3758,6 @@ export async function verifyChangesetInModel(
     report.notes.push(`Not every file of the build was searched for the missing elements: ${unsearched}`);
   }
   if ("changeset" in options.against) {
-    // Said with the as-built share's warning below (an as-built changeset always has a share).
-    const thin = thinAsBuiltWarning(report, built, extraction.asBuilt);
-    if (thin) warning = warning ? `${warning} ${thin}` : thin;
     const handStaged = extraction.asBuilt ? handStagedNote(report, built, extraction.asBuilt) : undefined;
     if (handStaged) report.notes.push(handStaged);
     // An as-built side with no relationship at all has nothing to compare the plan's links between matched
@@ -3758,6 +3778,11 @@ export async function verifyChangesetInModel(
   } catch (error) {
     // Evidence is optional: without it the links stay as they were listed, and the report says why.
     report.notes.push(`The code behind links the code graph can't settle was not read: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  if ("changeset" in options.against) {
+    // Said with the as-built share's warning below (an as-built changeset always has a share).
+    const thin = thinAsBuiltWarning(report, built, extraction.asBuilt);
+    if (thin) warning = warning ? `${warning} ${thin}` : thin;
   }
   const share = extraction.asBuilt;
   if (share) {

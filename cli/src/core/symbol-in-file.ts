@@ -51,7 +51,20 @@ export function readSymbolInFile(root: string, file: string, symbol: string): Sy
     const code = (error as NodeJS.ErrnoException).code;
     return code === "ENOENT" || code === "ENOTDIR" ? { state: "gone" } : { state: "unread", why: `the file could not be read (${code ?? "unknown error"})` };
   }
-  return lookFor(file, symbol, COMMENTED_SOURCE.test(file) ? withoutComments(file, text) : text, text);
+  const read = lookFor(file, symbol, COMMENTED_SOURCE.test(file) ? withoutComments(file, text) : text, text);
+  return read.state === "lacks" ? (declaredInDocComment(file, symbol, text) ?? read) : read;
+}
+
+/**
+ * A type a JavaScript file declares in a doc comment (`@typedef {Object} Order`, `@callback Done`),
+ * which TypeScript reads as a declaration: there the comment is the code.
+ */
+function declaredInDocComment(file: string, symbol: string, text: string): SymbolInFile | null {
+  if (!/\.[cm]?jsx?$/i.test(file)) return null;
+  const parts = symbol.split(/[.#]/);
+  if (!parts.every((part) => IDENTIFIER.test(part) && wholeWord(part).test(text))) return null;
+  const tag = new RegExp(`@(?:typedef|callback)\\s+(?:\\{(?:(?!\\*/)[\\s\\S]){0,500}?\\}\\s+)?${escapeRegExp(parts[0])}(?![\\w$])`).exec(text);
+  return tag ? { state: "names", line: lineAt(text, tag.index), declares: true } : null;
 }
 
 /** The symbol in `code`, the file's `text` as it is to be searched. */

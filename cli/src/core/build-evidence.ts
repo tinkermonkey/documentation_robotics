@@ -220,6 +220,18 @@ function registrationUse(text: string, at: number, length: number): RegisteredBy
  * look like one are kept (#2718); elsewhere the text is scanned by character.
  */
 export function withoutComments(file: string, text: string): string {
+  const known = stripped.get(file);
+  if (known?.text === text) return known.code;
+  const code = blankComments(file, text);
+  if (stripped.size >= 32) stripped.delete(stripped.keys().next().value!);
+  stripped.set(file, { text, code });
+  return code;
+}
+
+/** The last files stripped: a verify looks for several symbols in one file, and parsing it costs far more than a scan. */
+const stripped = new Map<string, { text: string; code: string }>();
+
+function blankComments(file: string, text: string): string {
   const spans = /\.[cm]?[jt]sx?$/i.test(file) ? parsedCommentSpans(file, text) : scannedCommentSpans(file, text);
   let out = "";
   let at = 0;
@@ -238,19 +250,20 @@ function parsedCommentSpans(file: string, text: string): Array<[number, number]>
   const spans = new Map<number, number>();
   /** JSX text reads like trivia to the range functions: `<a>http://x</a>` holds no comment. */
   const jsxText: Array<[number, number]> = [];
-  const visit = (node: TS.Node): void => {
+  // A stack of our own: a long chain of `+` nests deeper than the call stack holds.
+  const nodes: TS.Node[] = [source];
+  for (let node = nodes.pop(); node; node = nodes.pop()) {
     if (node.kind === ts.SyntaxKind.JsxText) {
       jsxText.push([node.pos, node.end]);
-      return;
+      continue;
     }
     // A doc comment is found before the token it documents; a position inside it would read its `//` as another.
-    if (node.kind >= ts.SyntaxKind.FirstJSDocNode && node.kind <= ts.SyntaxKind.LastJSDocNode) return;
+    if (node.kind >= ts.SyntaxKind.FirstJSDocNode && node.kind <= ts.SyntaxKind.LastJSDocNode) continue;
     for (const range of [...(ts.getLeadingCommentRanges(text, node.pos) ?? []), ...(ts.getTrailingCommentRanges(text, node.end) ?? [])]) {
       spans.set(range.pos, range.end);
     }
-    node.getChildren(source).forEach(visit);
-  };
-  visit(source);
+    for (const child of node.getChildren(source)) nodes.push(child);
+  }
   return [...spans].filter(([start]) => !jsxText.some(([from, to]) => start >= from && start < to)).sort((a, b) => a[0] - b[0]);
 }
 

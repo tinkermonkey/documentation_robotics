@@ -175,6 +175,22 @@ describe("a symbol the code graph does not hold (#2371)", () => {
     expect(stripped.split("\n").map((l) => l.length)).toEqual(code.split("\n").map((l) => l.length));
   });
 
+  it("reads a type a JavaScript file declares in a doc comment as declared there", async () => {
+    const root = await mkdtemp(join(tmpdir(), "typedef-"));
+    await writeFile(join(root, "shapes.js"), "/** @typedef {{ a: { b: string } }} OrderShape */\n/** @callback Done */\n// OrderGone\n");
+    await writeFile(join(root, "shapes.ts"), "/** @typedef {Object} OrderShape */\n");
+    expect(readSymbolInFile(root, "shapes.js", "OrderShape")).toEqual({ state: "names", line: 1, declares: true });
+    expect(readSymbolInFile(root, "shapes.js", "Done")).toEqual({ state: "names", line: 2, declares: true });
+    expect(readSymbolInFile(root, "shapes.js", "OrderGone")).toEqual({ state: "lacks" });
+    expect(readSymbolInFile(root, "shapes.ts", "OrderShape")).toEqual({ state: "lacks" });
+    await rm(root, { recursive: true, force: true });
+  });
+
+  it("strips the comments of a file nested deeper than the call stack holds", () => {
+    const text = `const s = ${Array.from({ length: 30_000 }, () => "'a'").join(" + ")}; // gone\n`;
+    expect(withoutComments("deep.js", text)).toBe(text.replace("// gone", "       "));
+  });
+
   it("calls absent a name that is only in a comment, in JavaScript as in C", async () => {
     const root = await folder({
       "page.tsx": "export const P = () => <p>src/*.ts</p>;\nexport const LIMIT = 2;\n/** Doc. */\nexport const Z = 1;\n",

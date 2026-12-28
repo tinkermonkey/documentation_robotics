@@ -150,7 +150,7 @@ describe("an accesses link to a shape the function never names (#2707)", () => {
     expect(report.summary.relationships).toMatchObject({ planned: 3, missing: 0, unverifiable: 3 });
     const reasons = report.relationships.unverifiable.map((u) => u.reason);
     expect(reasons[0]).toContain("built holds Rejection without naming it (src/code.ts:");
-    expect(reasons[1]).toContain("inferred holds Read without naming it (src/code.ts:8, `read");
+    expect(reasons[1]).toContain("inferred holds Read without naming it (src/code.ts:8, `probe.inFile");
     expect(reasons[2]).toContain("pushed holds Deletion without naming it (src/code.ts:12,");
     expect(report.relationships.unverifiable[0].files).toEqual(["src/code.ts", "src/shapes.ts"]);
     expect(compactVerifyReport(report as never).unverifiable.join("\n")).toContain("read src/code.ts and src/shapes.ts to confirm it");
@@ -172,6 +172,102 @@ describe("an accesses link to a shape the function never names (#2707)", () => {
     ]);
     expect(report.relationships.missing).toHaveLength(5);
     expect(report.relationships.unverifiable).toEqual([]);
+  });
+
+  it("leaves a link missing when a union doesn't show which of its members the function holds", async () => {
+    const shapes = [
+      "export interface Created { kind: 'created'; at: number }",
+      "export interface Deleted { kind: 'deleted'; why: string }",
+      "export type Event = Created | Deleted;",
+    ].join("\n");
+    const code = [
+      'import type { Event } from "./shapes.js";',
+      "declare function emit(e: Event): void;",
+      "export function creates() {",
+      "  emit({ kind: 'created', at: 1 });",
+      "}",
+      // Takes the union and does nothing with it.
+      "export function ignores(e: Event) {",
+      "  return 1;",
+      "}",
+      "export function passesOn(e: Event) {",
+      "  emit(e);",
+      "}",
+      // Narrowed: here it holds the one member.
+      "export function narrows(e: Event) {",
+      "  return e.kind === 'deleted' ? String(e) : '';",
+      "}",
+    ].join("\n");
+    const root = await project({ "src/shapes.ts": shapes, "src/code.ts": code });
+    const elements = [fn("creates"), fn("ignores"), fn("passesOn"), fn("narrows"), shape("Created"), shape("Deleted")];
+    const links: Array<[string, string]> = [
+      ["creates", "Created"],
+      ["creates", "Deleted"],
+      ["ignores", "Deleted"],
+      ["passesOn", "Deleted"],
+      ["narrows", "Deleted"],
+    ];
+    const report = await run(
+      root,
+      [...elements.map((e) => element("add", e)), ...links.map(([f, s]) => rel("relationship-add", fn(f)[0], "accesses", shape(s)[0]))],
+      builtOf(elements)
+    );
+    expect(report.relationships.unverifiable.map((u) => `${u.planned.source.split(".").pop()} ${u.planned.target.split(".").pop()}`)).toEqual([
+      "creates created",
+      "narrows deleted",
+    ]);
+    expect(report.relationships.missing).toHaveLength(3);
+  });
+
+  it("lists a depends-on whose call is written inside a closure, and reads an overload's body", async () => {
+    const root = await project({
+      "src/util.ts": "export function parse(text: string) {\n  return text;\n}\nexport function other() {}\n",
+      "src/shapes.ts": SHAPES,
+      "src/code.ts": [
+        'import { parse } from "./util.js";',
+        'import type { Probe } from "./shapes.js";',
+        "export function reader() {",
+        "  const read = (text: string) => parse(text);",
+        "  return { read };",
+        "}",
+        "export function over(probe: Probe): string;",
+        "export function over(probe: Probe, twice: boolean): string;",
+        "export function over(probe: Probe) {",
+        "  return probe.inFile('a').state;",
+        "}",
+      ].join("\n"),
+    });
+    const util = (name: string): Sourced => [`application.applicationfunction.${name}`, "src/util.ts", name];
+    const elements = [fn("reader"), fn("over"), util("parse"), util("other"), shape("Read")];
+    const report = await run(
+      root,
+      [
+        ...elements.map((e) => element("add", e)),
+        rel("relationship-add", fn("reader")[0], "depends-on", util("parse")[0]),
+        rel("relationship-add", fn("reader")[0], "depends-on", util("other")[0]),
+        rel("relationship-add", fn("over")[0], "accesses", shape("Read")[0]),
+      ],
+      builtOf(elements)
+    );
+    expect(report.relationships.missing.map((m) => m.planned.target)).toEqual([util("other")[0]]);
+    expect(report.relationships.unverifiable[0].reason).toContain("reader names parse only inside read (src/code.ts:4)");
+    expect(report.relationships.unverifiable[1].reason).toContain("over holds Read without naming it (src/code.ts:10,");
+  });
+
+  it("follows a path alias a solution-style tsconfig keeps in the config it references", async () => {
+    const root = await project({
+      "tsconfig.json": JSON.stringify({ files: [], references: [{ path: "./tsconfig.app.json" }] }),
+      "tsconfig.app.json": JSON.stringify({ compilerOptions: { target: "ES2022", module: "ESNext", moduleResolution: "bundler", paths: { "@/*": ["./src/*"] } } }),
+      "src/shapes.ts": SHAPES,
+      "src/code.ts": 'import type { Probe } from "@/shapes";\nexport function inferred(probe: Probe) {\n  return probe.inFile("a");\n}\n',
+    });
+    const elements = [fn("inferred"), shape("Read")];
+    const report = await run(
+      root,
+      [...elements.map((e) => element("add", e)), rel("relationship-add", fn("inferred")[0], "accesses", shape("Read")[0])],
+      builtOf(elements)
+    );
+    expect(report.relationships.missing).toEqual([]);
   });
 
   it("leaves a link missing when the function or the shape can't be read", async () => {
@@ -262,6 +358,32 @@ describe("a tests link the build doesn't show", () => {
     expect(entry.files).toEqual(["tests/handler.test.ts", "src/deep.ts"]);
   });
 
+  it("keeps each link in one list when the call graph can't be asked, and says so", async () => {
+    const DEEP: Sourced = ["application.applicationfunction.deep", "src/deep.ts", "deep"];
+    const shape: Sourced = ["data-model.objectschema.read", "src/shapes.ts", "Read"];
+    const holder: Sourced = ["application.applicationfunction.holds", "src/holds.ts", "holds"];
+    const root = await project({
+      ...SOURCES,
+      "src/shapes.ts": "export type Read = { line: number };\n",
+      "src/holds.ts": 'import type { Read } from "./shapes.js";\ndeclare function read(): Read;\nexport function holds() {\n  return read();\n}\n',
+      "tests/handler.test.ts": TEST,
+    });
+    const test = sketch("case", "handler > runs through a helper");
+    const elements = [test, DEEP, holder, shape];
+    const report = await run(
+      root,
+      [...elements.map((e) => element("add", e)), rel("relationship-add", test[0], "tests", DEEP[0]), rel("relationship-add", holder[0], "accesses", shape[0])],
+      builtOf(elements),
+      async () => {
+        throw new Error("no index");
+      }
+    );
+    expect(report.notes).toContain("The code graph was not asked for the calls behind a test's factory: no index");
+    expect(report.summary.relationships).toMatchObject({ missing: 0, unverifiable: 1 });
+    expect(report.relationships.missing).toEqual([]);
+    expect(compactVerifyReport(report as never).testsToCheck![0]).toEndWith("(read tests/handler.test.ts, src/deep.ts)");
+  });
+
   it("says where a case refers to the target, and when the file has no such case", async () => {
     expect((await verify("handler > calls it directly", COVERAGE)).reason).toBe(
       "not found in the build. The test case refers to planCoverage (tests/handler.test.ts:12): read the test to confirm the link"
@@ -312,6 +434,27 @@ describe("a tests link a sketch rename carried over (#2713)", () => {
     const report = await verify("planCoverage(1)", { held: "nowhere" });
     expect(report.relationships.matched.filter((m) => m.op === "add")).toEqual([]);
     expect(report.relationships.testsToCheck![0].reason).toContain("carried this link over. The test case refers to planCoverage (tests/handler.test.ts:4)");
+  });
+
+  it("is listed, not matched, when the case is found only by a title pattern", async () => {
+    const root = await project({
+      ...SOURCES,
+      "tests/handler.test.ts": [
+        'import { it, expect } from "bun:test";',
+        'import { planCoverage } from "../src/triage.js";',
+        "it.each([1])(`%s`, (x) => expect(planCoverage(x)).toBe(1));",
+      ].join("\n"),
+    });
+    const named: Sourced = [NEW[0], "tests/handler.test.ts", "rejects bad input"];
+    const report = await run(
+      root,
+      [element("delete", OLD), rel("relationship-delete", OLD[0], "tests", COVERAGE[0]), element("add", named), rel("relationship-add", named[0], "tests", COVERAGE[0])],
+      builtOf([named, COVERAGE]),
+      undefined,
+      [{ source: OLD[0], predicate: "tests", target: COVERAGE[0] }]
+    );
+    expect(report.relationships.matched.filter((m) => m.op === "add")).toEqual([]);
+    expect(report.relationships.testsToCheck![0].reason).toContain("the title only matches as a pattern");
   });
 
   it("is not taken for carried when the plan renames nothing", async () => {

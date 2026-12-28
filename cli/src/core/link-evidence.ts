@@ -21,12 +21,12 @@ export interface CodeRef {
   symbol: string;
 }
 
-/** Where a function holds a data shape without the code graph seeing it use it. */
+/** Where a function uses a data shape or a function without the code graph seeing it. */
 export interface UnnamedUse {
   line: number;
   /** The expression that holds it, or the name that the closure reads. */
   expression: string;
-  /** The named function inside this one that names the shape, when only closures do. */
+  /** The named function inside this one that names it, when only closures do. */
   closure?: string;
 }
 
@@ -47,6 +47,8 @@ export type TestCaseReading =
   | { found: false }
   | {
       found: true;
+      /** False when the title only matches as a pattern (`it.each`, a template): which case is meant is not certain. */
+      exact: boolean;
       /** The first line of the test file where the case, or a helper of it in that file, refers to the target. */
       refersAt: number | null;
       factories: FactoryCall[];
@@ -54,11 +56,11 @@ export type TestCaseReading =
 
 export interface LinkReader {
   /**
-   * Where `fn`'s code holds the shape without naming it, or names it only inside a closure. Null when
-   * it names it itself (the graph could show that), holds none, or either can't be read as
-   * TypeScript or JavaScript.
+   * Where `fn`'s code holds the target shape without naming it, or names the target (a shape or a
+   * function) only inside a closure. Null when it names it itself (the graph could show that), uses
+   * none, or either can't be read as TypeScript or JavaScript.
    */
-  unnamedUse(fn: CodeRef, shape: CodeRef): UnnamedUse | null;
+  unnamedUse(fn: CodeRef, target: CodeRef): UnnamedUse | null;
   /** What the test case at `test` shows of `target`; null when the file can't be read as a test file. */
   testCase(test: CodeRef, target: CodeRef | null): TestCaseReading | null;
 }
@@ -93,12 +95,24 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     roots.set(config, [...(roots.get(config) ?? []), file]);
   }
 
+  const parseConfig = (config: string): TS.ParsedCommandLine | null => {
+    const read = ts.readConfigFile(config, ts.sys.readFile);
+    // Only the options are wanted: the files its `include` would list are not scanned for.
+    return read.error ? null : ts.parseJsonConfigFileContent(read.config, { ...ts.sys, readDirectory: () => [] }, path.dirname(config), undefined, config);
+  };
   const optionsOf = (config: string): TS.CompilerOptions => {
     let own: TS.CompilerOptions = { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.Preserve };
-    if (config) {
-      const read = ts.readConfigFile(config, ts.sys.readFile);
-      // Only the options are wanted: the files its `include` would list are not scanned for.
-      if (!read.error) own = ts.parseJsonConfigFileContent(read.config, { ...ts.sys, readDirectory: () => [] }, path.dirname(config)).options;
+    const parsed = config ? parseConfig(config) : null;
+    if (parsed) {
+      own = parsed.options;
+      // A solution-style config (Vite's default) keeps its options, path aliases among them, in the ones it references.
+      for (const reference of own.paths ? [] : (parsed.projectReferences ?? [])) {
+        const referenced = parseConfig(ts.resolveProjectReferencePath(reference))?.options;
+        if (referenced?.paths) {
+          own = { ...own, ...referenced };
+          break;
+        }
+      }
     }
     return { ...own, noEmit: true, skipLibCheck: true, allowJs: true, types: [] };
   };
@@ -121,7 +135,7 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     return name && (ts.isIdentifier(name) || ts.isStringLiteralLike(name) || ts.isPrivateIdentifier(name)) ? name.text : null;
   };
   /** Whether a declaration is the symbol, `run` or `Store.save`: its name, and the owner among what holds it. */
-  const declaresSymbol = (node: TS.Node, symbol: string): boolean => {
+  const isDeclarationOf = (node: TS.Node, symbol: string): boolean => {
     const parts = symbol.split(/[.#]/).filter(Boolean);
     const name = parts.pop();
     if (!name || nameOf(node) !== name) return false;
@@ -136,7 +150,7 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     while (level.length) {
       const next: TS.Node[] = [];
       for (const node of level) {
-        if (accept(node) && declaresSymbol(node, symbol)) return node;
+        if (accept(node) && isDeclarationOf(node, symbol)) return node;
         ts.forEachChild(node, (child) => void next.push(child));
       }
       level = next;
@@ -144,8 +158,8 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     return null;
   };
   const isCode = (node: TS.Node): node is TS.Declaration =>
-    ts.isFunctionDeclaration(node) ||
-    ts.isMethodDeclaration(node) ||
+    // An overload signature has no body: the declaration that has one is the code.
+    ((ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node)) && !!node.body) ||
     ts.isVariableDeclaration(node) ||
     ts.isPropertyAssignment(node) ||
     ts.isPropertyDeclaration(node) ||
@@ -163,28 +177,46 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     return symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
   };
 
-  const unnamedUse = (fn: CodeRef, shape: CodeRef): UnnamedUse | null => {
+  const unnamedUse = (fn: CodeRef, target: CodeRef): UnnamedUse | null => {
     const from = open(fn.file);
-    if (!from || !SCRIPT.test(shape.file)) return null;
+    if (!from || !SCRIPT.test(target.file)) return null;
     const { checker, program } = from;
-    // The shape as the function's own program has it: a file it imports, or one read beside it.
-    const to = program.getSourceFile(absolute(shape.file));
-    const declared = to && declarationOf(to, shape.symbol, isShape);
+    // The target as the function's own program has it: a file it imports, or one read beside it.
+    const to = program.getSourceFile(absolute(target.file));
+    const shape = to && declarationOf(to, target.symbol, isShape);
+    const declared = shape ?? (to && declarationOf(to, target.symbol, isCode));
     const code = declarationOf(from.source, fn.symbol, isCode);
-    if (!declared?.name || !code) return null;
-    const wanted = checker.getSymbolAtLocation(declared.name);
+    const declaredName = declared && ts.getNameOfDeclaration(declared);
+    if (!declaredName || !code) return null;
+    const wanted = checker.getSymbolAtLocation(declaredName);
     if (!wanted) return null;
 
     const holds = (type: TS.Type | undefined, depth = 0): boolean => {
       if (!type || depth > TYPE_DEPTH) return false;
       if (type.aliasSymbol === wanted || type.symbol === wanted) return true;
-      if (type.isUnionOrIntersection() && type.types.some((t) => holds(t, depth + 1))) return true;
+      // A value of a union is the shape only when every part of it is: `Created | Deleted` is not shown to be a `Deleted`.
+      if (type.isUnion()) {
+        const parts = type.types.filter((t) => !(t.flags & (ts.TypeFlags.Null | ts.TypeFlags.Undefined | ts.TypeFlags.Void)));
+        return parts.length > 0 && parts.every((t) => holds(t, depth + 1));
+      }
+      if (type.isIntersection() && type.types.some((t) => holds(t, depth + 1))) return true;
       const args = [...(type.aliasTypeArguments ?? [])];
       if (type.flags & ts.TypeFlags.Object && (type as TS.ObjectType).objectFlags & ts.ObjectFlags.Reference) {
         args.push(...checker.getTypeArguments(type as TS.TypeReference));
       }
       return args.some((t) => holds(t, depth + 1));
     };
+    /** A literal takes its type from where it goes: an object pushed onto a list of the shape. */
+    const goesToShape = (literal: TS.Expression): boolean => {
+      const context = checker.getContextualType(literal);
+      if (!context?.isUnion() || context.aliasSymbol === wanted || context.symbol === wanted) return holds(context);
+      // Of a union, only the members the literal fits: `{ kind: "created" }` is no `Deleted`.
+      const own = checker.getTypeAtLocation(literal);
+      return context.types.some((member) => holds(member) && checker.isTypeAssignableTo(own, member));
+    };
+    /** A parameter's or variable's own name declares it, and uses nothing. */
+    const isDeclaredName = (node: TS.Node) =>
+      (ts.isParameter(node.parent) || ts.isBindingElement(node.parent) || ts.isVariableDeclaration(node.parent)) && node.parent.name === node;
     let named = false;
     let use: UnnamedUse | null = null;
     let inClosure: UnnamedUse | null = null;
@@ -202,10 +234,9 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
         else inClosure ??= { line: lineOf(node), expression: node.text, closure };
         return;
       }
-      if (!use && ts.isExpression(node)) {
-        // A literal takes its type from where it goes: an object pushed onto a list of the shape.
+      if (shape && !use && ts.isExpression(node) && !isDeclaredName(node)) {
         const literal = ts.isObjectLiteralExpression(node) || ts.isStringLiteral(node) || ts.isArrayLiteralExpression(node);
-        if (holds(checker.getTypeAtLocation(node)) || (literal && holds(checker.getContextualType(node)))) {
+        if ((literal && goesToShape(node)) || (!ts.isObjectLiteralExpression(node) && holds(checker.getTypeAtLocation(node)))) {
           const text = node.getText().replace(/\s+/g, " ");
           use = { line: lineOf(node), expression: text.length > EXPRESSION_SHOWN ? `${text.slice(0, EXPRESSION_SHOWN)}…` : text };
         }
@@ -220,9 +251,10 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     const opened = open(test.file);
     if (!opened) return null;
     const { source, checker } = opened;
-    const cases = parseJsTestCalls(ts, source.fileName, source.text).filter(
-      (c) => c.kind === "case" && [c.title, [...c.suites, c.title].join(TITLE_SEPARATOR)].some((title) => title === test.symbol || testTitleMatches(test.symbol, title) !== null)
-    );
+    const all = parseJsTestCalls(ts, source.fileName, source.text).filter((c) => c.kind === "case");
+    const titles = (c: (typeof all)[number]) => [c.title, [...c.suites, c.title].join(TITLE_SEPARATOR)];
+    const written = all.filter((c) => titles(c).includes(test.symbol));
+    const cases = written.length ? written : all.filter((c) => titles(c).some((title) => testTitleMatches(test.symbol, title) !== null));
     if (cases.length === 0) return { found: false };
 
     const nodes: TS.Node[] = [];
@@ -240,9 +272,11 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     find(source);
 
     const inTarget = (declaration: TS.Declaration) =>
-      !!target && path.resolve(declaration.getSourceFile().fileName) === absolute(target.file) && declaresSymbol(declaration, target.symbol);
+      !!target && path.resolve(declaration.getSourceFile().fileName) === absolute(target.file) && isDeclarationOf(declaration, target.symbol);
+    // `typeof target` names it as a type, and calls nothing.
     const refersTo = (node: TS.Node): boolean =>
-      (ts.isIdentifier(node) && !!symbolAt(checker, node)?.declarations?.some(inTarget)) || !!ts.forEachChild(node, (child) => refersTo(child) || undefined);
+      !ts.isTypeQueryNode(node) &&
+      ((ts.isIdentifier(node) && !!symbolAt(checker, node)?.declarations?.some(inTarget)) || !!ts.forEachChild(node, (child) => refersTo(child) || undefined));
     /** The expression without what only wraps it: parentheses, `await`, `!`, `as`. */
     const bare = (node: TS.Expression): TS.Expression =>
       ts.isParenthesizedExpression(node) || ts.isAwaitExpression(node) || ts.isNonNullExpression(node) || ts.isAsExpression(node) ? bare(node.expression) : node;
@@ -264,6 +298,7 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     const factories: FactoryCall[] = [];
     const visited = new Set<TS.Node>(nodes);
     const follow = (node: TS.Node): void => {
+      if (ts.isTypeQueryNode(node)) return;
       if (ts.isIdentifier(node)) {
         for (const declaration of symbolAt(checker, node)?.declarations ?? []) {
           if (inTarget(declaration)) refersAt ??= lineOf(node);
@@ -296,7 +331,7 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
       ts.forEachChild(node, follow);
     };
     for (let i = 0; i < nodes.length; i++) follow(nodes[i]);
-    return { found: true, refersAt, factories };
+    return { found: true, exact: written.length > 0, refersAt, factories };
   };
 
   return { unnamedUse, testCase };

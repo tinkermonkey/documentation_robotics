@@ -1410,8 +1410,9 @@ writes itself proves little: a copy of the plan matches by definition.
   them by reading the code. The evidence is the file's text, not the code graph.
 - **A link is missing only when the code graph could have shown it.** The graph records a use of a type
   where the code names it, and a call where the code names the callee. An `accesses` link whose function
-  holds the data shape without ever naming it (an object literal, an inferred result), or names it only
-  inside a closure, which the graph gives the use to, is `unverifiable`, with the line and the files (#2707). A planned `tests` link the build lacks is listed to check
+  holds the data shape without ever naming it (an object literal, an inferred result) is `unverifiable`,
+  with the line and the files (#2707), and so is an `accesses` or `depends-on` link whose target the
+  function names only inside a closure, which the graph gives the use to. A planned `tests` link the build lacks is listed to check
   (`testsToCheck`, never missing) with the test and target files and what the test's text shows: that the
   case refers to the target, or calls what a factory returns (#2729). A link that a sketch rename carried
   over is a probable match when the built side or the base model holds it under the old id and the renamed
