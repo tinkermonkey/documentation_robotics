@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798490741397-6ywo1nv6k",
+  "changesetName": "part-of-a-plan-as-built",
+  "gitHead": "687742be750c0ea3979274d7f7cd3180d96e8802",
+  "since": "origin/main",
+  "base": "0fd894379a559bc9e0aca2ac730366fad3b79858",
+  "layers": null,
+  "writtenAt": "2026-12-28T20:47:22.980Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.rebase-restated",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "rebaseRestated",
+      "name": "rebaseRestated",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.restated-fields",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "restatedFields",
+      "name": "restatedFields",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.held-links",
+      "file": "cli/src/core/partial-landing.ts",
+      "symbol": "heldLinks",
+      "name": "heldLinks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.record-updates",
+      "file": "cli/src/core/record-updates.ts",
+      "symbol": "recordUpdates",
+      "name": "recordUpdates",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-show-and-the-changeset-read-commands-counts-an-element-with-several-staged-entries-ded91b2c",
+      "file": "cli/tests/integration/changeset-show-cli.test.ts",
+      "symbol": "dr changeset show and the changeset read commands > counts an element with several staged entries once in every command (#2697)",
+      "name": "dr changeset show and the changeset read commands > counts an element with several staged entries once in every command (#2697)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.record-updates-2704-names-a-gap-with-gap-accept-a-field-no-call-sets-with-changeset-show-and-an-3c5973b3",
+      "file": "cli/tests/unit/core/record-updates.test.ts",
+      "symbol": "recordUpdates (#2704) > names a gap with gap_accept, a field no call sets with changeset_show, and an element the plan deletes",
+      "name": "recordUpdates (#2704) > names a gap with gap_accept, a field no call sets with changeset_show, and an element the plan deletes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.record-updates-2704-sets-every-source-location-and-a-type-change-last",
+      "file": "cli/tests/unit/core/record-updates.test.ts",
+      "symbol": "recordUpdates (#2704) > sets every source location, and a type change last",
+      "name": "recordUpdates (#2704) > sets every source location, and a type change last",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.record-updates-2704-takes-nothing-the-plan-already-has-and-an-update-that-says-nothing-about-the-22f5bbc7",
+      "file": "cli/tests/unit/core/record-updates.test.ts",
+      "symbol": "recordUpdates (#2704) > takes nothing the plan already has, and an update that says nothing about the source keeps it",
+      "name": "recordUpdates (#2704) > takes nothing the plan already has, and an update that says nothing about the source keeps it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.record-updates-2704-takes-the-fields-the-records-updates-changed-together-the-later-value-standing",
+      "file": "cli/tests/unit/core/record-updates.test.ts",
+      "symbol": "recordUpdates (#2704) > takes the fields the record's updates changed together, the later value standing",
+      "name": "recordUpdates (#2704) > takes the fields the record's updates changed together, the later value standing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-adopt-unplanned-2064-the-records-updates-and-link-deletes-2704-counts-the-updates-a-e6387767",
+      "file": "cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts",
+      "symbol": "changeset_adopt_unplanned (#2064) > the record's updates and link deletes (#2704) > counts the updates a filter leaves out",
+      "name": "changeset_adopt_unplanned (#2064) > the record's updates and link deletes (#2704) > counts the updates a filter leaves out",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-adopt-unplanned-2064-the-records-updates-and-link-deletes-2704-takes-the-link-delete-with-7f1df9d4",
+      "file": "cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts",
+      "symbol": "changeset_adopt_unplanned (#2064) > the record's updates and link deletes (#2704) > takes the link delete with deletes: true",
+      "name": "changeset_adopt_unplanned (#2064) > the record's updates and link deletes (#2704) > takes the link delete with deletes: true",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-adopt-unplanned-2064-the-records-updates-and-link-deletes-2704-takes-the-updates-and-363069e7",
+      "file": "cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts",
+      "symbol": "changeset_adopt_unplanned (#2064) > the record's updates and link deletes (#2704) > takes the updates, and names what it didn't take with the call that does",
+      "name": "changeset_adopt_unplanned (#2064) > the record's updates and link deletes (#2704) > takes the updates, and names what it didn't take with the call that does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-part-of-a-plan-1388-counts-an-element-the-plan-deletes-and-adds-again-once-2697",
+      "file": "cli/tests/unit/mcp/changeset-commit-part.test.ts",
+      "symbol": "landing part of a plan (#1388) > counts an element the plan deletes and adds again once (#2697)",
+      "name": "landing part of a plan (#1388) > counts an element the plan deletes and adds again once (#2697)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-part-of-a-plan-1388-lists-the-links-a-part-takes-to-elements-it-does-not-land-and-leave-551d9065",
+      "file": "cli/tests/unit/mcp/changeset-commit-part.test.ts",
+      "symbol": "landing part of a plan (#1388) > lists the links a part takes to elements it does not land, and leaveStaged keeps one out (#2290)",
+      "name": "landing part of a plan (#1388) > lists the links a part takes to elements it does not land, and leaveStaged keeps one out (#2290)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-part-of-a-plan-1388-refuses-a-leave-staged-name-that-matches-no-staged-link-naming-the-33c03d65",
+      "file": "cli/tests/unit/mcp/changeset-commit-part.test.ts",
+      "symbol": "landing part of a plan (#1388) > refuses a leaveStaged name that matches no staged link, naming the reverse one, and leaveStaged without a part (#2290)",
+      "name": "landing part of a plan (#1388) > refuses a leaveStaged name that matches no staged link, naming the reverse one, and leaveStaged without a part (#2290)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-leaves-the-conflict-when-the-update-sends-5fd8c9ae",
+      "file": "cli/tests/unit/mcp/changeset-conflict-remedy.test.ts",
+      "symbol": "settling a field both the plan and the base changed (#2711) > leaves the conflict when the update sends other fields, or is refused",
+      "name": "settling a field both the plan and the base changed (#2711) > leaves the conflict when the update sends other fields, or is refused",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-takes-the-plans-own-value-sent-again-which-6fb4838c",
+      "file": "cli/tests/unit/mcp/changeset-conflict-remedy.test.ts",
+      "symbol": "settling a field both the plan and the base changed (#2711) > takes the plan's own value sent again, which changes nothing in the plan's view",
+      "name": "settling a field both the plan and the base changed (#2711) > takes the plan's own value sent again, which changes nothing in the plan's view",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-takes-the-value-model-update-sends-and-1c09cb99",
+      "file": "cli/tests/unit/mcp/changeset-conflict-remedy.test.ts",
+      "symbol": "settling a field both the plan and the base changed (#2711) > takes the value model_update sends, and keeps the plan's other changes and the base's",
+      "name": "settling a field both the plan and the base changed (#2711) > takes the value model_update sends, and keeps the plan's other changes and the base's",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-works-for-a-list-of-updates-too",
+      "file": "cli/tests/unit/mcp/changeset-conflict-remedy.test.ts",
+      "symbol": "settling a field both the plan and the base changed (#2711) > works for a list of updates too",
+      "name": "settling a field both the plan and the base changed (#2711) > works for a list of updates too",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.changeset-adopt-unplanned-2064-takes-a-link-to-a-base-element-the-build-also-updated-and-counts-the-e4838607"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.changeset-graph-build::realizes::application.applicationservice.changeset-adopt-unplanned-handler",
+    "application.applicationfunction.end-span::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.find-element-layer::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.find-project-root::realizes::application.applicationservice.changeset-commit-command",
+    "application.applicationfunction.held-links::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.json-result::realizes::application.applicationservice.changeset-adopt-unplanned-handler",
+    "application.applicationfunction.record-updates::accesses::data-model.objectschema.source-reference",
+    "application.applicationfunction.record-updates::accesses::data-model.objectschema.staged-change",
+    "application.applicationfunction.record-updates::realizes::application.applicationservice.changeset-adopt-unplanned-handler",
+    "application.applicationfunction.reload-model::realizes::application.applicationservice.changeset-adopt-unplanned-handler",
+    "application.applicationfunction.restated-fields::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.run-tool::realizes::application.applicationservice.changeset-adopt-unplanned-handler",
+    "application.applicationfunction.start-span::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.with-sequence-numbers::realizes::application.applicationservice.changeset-adopt-unplanned-handler",
+    "application.applicationservice.changeset-adopt-unplanned-handler::accesses::data-model.objectschema.relationship-delete-args",
+    "application.applicationservice.changeset-list-command::accesses::application.dataobject.layer",
+    "application.applicationservice.changeset-preview-command::accesses::application.dataobject.layer"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.changeset-adopt-unplanned-2064-takes-a-link-to-a-base-element-the-build-also-updated-and-counts-the-e4838607"
+  ]
+}

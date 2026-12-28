@@ -270,7 +270,7 @@ describe("a base change that overlaps a staged change warns, and the changeset s
       { id: FASTER, reason: "changed-in-base", merge: { plan: [], base: [], conflicts: ["description"] } },
     ]);
     expect(overlapping.elements[0].consequence).toContain("landing is refused");
-    expect(overlapping.elements[0].resolve).toContain("restage");
+    expect(overlapping.elements[0].resolve).toContain("again");
 
     const { model, manager } = await fresh();
     const refused = await manager.commit(model, id, { validate: false }).then(
