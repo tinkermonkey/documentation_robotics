@@ -233,6 +233,10 @@ npm run type-check
 npm run lint
 ```
 
+CI runs the unit tests and a smoke suite on every pull request. Run the integration tests locally.
+The unit suite's blocks are listed in `cli/scripts/test-blocks.mjs`: a new folder under
+`cli/tests/unit` goes in one of them.
+
 ## Commit Messages
 
 Follow [Conventional Commits](https://www.conventionalcommits.org/):

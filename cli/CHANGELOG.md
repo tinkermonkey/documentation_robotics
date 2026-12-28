@@ -31,6 +31,8 @@ Edits keep what they don't change.
 
 - **`codebase_extract`'s `scope` counts and names every file of a `since` range (#2632):** `scope.changedFiles` and `scope.deletedFiles` count every file the range changed or deleted (DR's own folders left out), where they counted only the files in extraction's scope. `scope.files` counts them by what became of them, `scope.read` names the files whose symbols were read, and `scope.notRead` has a list per reason: `staleIndex`, `noCardKinds`, `noGraphNodes`, `outsidePass`, `vendored`, `notCode`. A shortened list names the call for the rest, `list: "rangeFiles"`.
 
+- **Every pull request runs the whole unit suite (#2702):** CI ran only the smoke tests, so a pull request could merge green and leave a unit test failing on `main`. Each block of `npm run test:unit` now runs in a job of its own, on pull requests and pushes to `main`, and `Unit Tests` is green only when all of them are. The blocks are defined once, in `scripts/test-blocks.mjs`, and a test file under `tests/unit` that none of them runs now stops the run. 37 files that neither `test:unit` nor `npm test` ran (the ones directly in `tests/unit`, and `analysis/`, `generation/`, `generators/`, `reports/`, `spec/`) run again, in both and in the release gate; one of them still expected a relationship the spec had renamed.
+
 ### Fixed
 
 - **A release's version bump adds no drift (#2624):** a `package.json` or `plugin.json` change that only moves `version` was left out of the PR check but counted by `project_status` and by the drift count on main. One rule now serves all three, by file and by commit; `codeDrift.versionOnly` says which files it left out.

@@ -7,7 +7,99 @@ on:
     branches: [main]
   workflow_dispatch: # Manual trigger; also runs the comprehensive job
 
+# A newer push to a pull request replaces the run in progress; runs on main are never cancelled.
+concurrency:
+  group: cli-tests-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # The unit suite's blocks are defined in cli/scripts/test-blocks.mjs, which also fails here when a
+  # test file under cli/tests/unit belongs to none. Each block gets a job of its own below.
+  unit-blocks:
+    name: List Unit Test Blocks
+    runs-on: ubuntu-latest
+    outputs:
+      blocks: ${{ steps.list.outputs.blocks }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: List the blocks
+        id: list
+        working-directory: ./cli
+        run: |
+          blocks="$(node scripts/test-blocks.mjs list)"
+          echo "blocks=$blocks" >> "$GITHUB_OUTPUT"
+
+  unit-block:
+    name: Unit Tests (${{ matrix.block }})
+    needs: unit-blocks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false # every block reports, whatever the others do
+      matrix:
+        block: ${{ fromJSON(needs.unit-blocks.outputs.blocks) }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: |
+            package-lock.json
+            cli/package-lock.json
+
+      - name: Install root dependencies (build-spec test dependency)
+        run: npm ci
+
+      - name: Install dependencies
+        working-directory: ./cli
+        run: npm install
+
+      - name: Build CLI
+        working-directory: ./cli
+        run: npm run build:ci
+
+      - name: Install codebase-memory-mcp (analyzer test dependency)
+        # The version release.yml installs, and the one spec/analyzers/cbm/ is checked against
+        # (analyzer.json's known_minimum_version); move them together.
+        run: npm install -g codebase-memory-mcp@0.13.0
+
+      - name: Check the analyzer is found
+        # The analyzer tests pass without it too, taking their not-installed branches.
+        working-directory: ./cli
+        run: |
+          node dist/cli.js analyzer discover --json | tee /dev/stderr | jq -e '.installed_count > 0'
+
+      - name: Run the unit tests
+        working-directory: ./cli
+        run: npm run test:unit -- ${{ matrix.block }}
+
+  # One check that is green only when every block ran and passed, whatever the blocks are called.
+  unit-tests:
+    name: Unit Tests
+    needs: [unit-blocks, unit-block]
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check every block passed
+        env:
+          LISTING: ${{ needs.unit-blocks.result }}
+          BLOCKS: ${{ needs.unit-block.result }}
+        run: |
+          echo "listing the blocks: $LISTING; the block jobs: $BLOCKS"
+          test "$LISTING" = success && test "$BLOCKS" = success
+
   build-and-smoke:
     name: Build & Smoke Tests
     runs-on: ubuntu-latest
