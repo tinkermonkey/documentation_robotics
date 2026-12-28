@@ -3,8 +3,9 @@
  *
  * The graph records a use of a type where the code names it, and a call where the code names the
  * callee. A function that builds a data shape as an object literal, or holds one as an inferred
- * result, names nothing; nor does a test that calls what a factory returns. The compiler's type
- * checker sees both. What it finds is evidence for the agent to read, never a match by itself.
+ * result, names nothing, and a name inside a closure is recorded as the closure's use; a test that
+ * calls what a factory returns names no callee either. The compiler's type checker sees all three.
+ * What it finds is evidence for the agent to read, never a match by itself.
  */
 
 import { existsSync } from "node:fs";
@@ -20,10 +21,13 @@ export interface CodeRef {
   symbol: string;
 }
 
-/** Where a function holds a data shape it never names: the line, and the expression that holds it. */
+/** Where a function holds a data shape without the code graph seeing it use it. */
 export interface UnnamedUse {
   line: number;
+  /** The expression that holds it, or the name that the closure reads. */
   expression: string;
+  /** The named function inside this one that names the shape, when only closures do. */
+  closure?: string;
 }
 
 /** A call, in a test case or a helper it uses, of what another function returned. */
@@ -50,8 +54,9 @@ export type TestCaseReading =
 
 export interface LinkReader {
   /**
-   * Where `fn`'s code holds the shape without naming it. Null when it names it (the graph could
-   * show that), holds none, or either can't be read as TypeScript or JavaScript.
+   * Where `fn`'s code holds the shape without naming it, or names it only inside a closure. Null when
+   * it names it itself (the graph could show that), holds none, or either can't be read as
+   * TypeScript or JavaScript.
    */
   unnamedUse(fn: CodeRef, shape: CodeRef): UnnamedUse | null;
   /** What the test case at `test` shows of `target`; null when the file can't be read as a test file. */
@@ -182,10 +187,19 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     };
     let named = false;
     let use: UnnamedUse | null = null;
-    const visit = (node: TS.Node): void => {
+    let inClosure: UnnamedUse | null = null;
+    /** The name the graph knows a function inside `code` by: it gets the uses written in it. */
+    const closureName = (node: TS.Node): string | null => {
+      if (node === code || (ts.isVariableDeclaration(code) && node === code.initializer)) return null;
+      if (ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node)) return nameOf(node);
+      return (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) && ts.isVariableDeclaration(node.parent) ? nameOf(node.parent) : null;
+    };
+    const visit = (node: TS.Node, closure: string | null): void => {
       if (named) return;
+      closure = closureName(node) ?? closure;
       if (ts.isIdentifier(node) && symbolAt(checker, node) === wanted) {
-        named = true;
+        if (!closure) named = true;
+        else inClosure ??= { line: lineOf(node), expression: node.text, closure };
         return;
       }
       if (!use && ts.isExpression(node)) {
@@ -196,10 +210,10 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
           use = { line: lineOf(node), expression: text.length > EXPRESSION_SHOWN ? `${text.slice(0, EXPRESSION_SHOWN)}…` : text };
         }
       }
-      ts.forEachChild(node, visit);
+      ts.forEachChild(node, (child) => visit(child, closure));
     };
-    visit(code);
-    return named ? null : use;
+    visit(code, null);
+    return named ? null : (inClosure ?? use);
   };
 
   const testCase = (test: CodeRef, target: CodeRef | null): TestCaseReading | null => {

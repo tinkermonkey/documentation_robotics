@@ -3194,7 +3194,8 @@ export async function applyCallPaths(report: VerifyReport, plan: Plan, built: Bu
  * Reads the code behind the planned links the code graph could not have shown, so that only a link it
  * could have shown counts as missing (#2707, #2713, #2729):
  * - an `accesses` link whose function holds the data shape without ever naming it (an object literal,
- *   an inferred result) leaves `missing` for `unverifiable`, with the line and the files;
+ *   an inferred result), or names it only inside a closure, leaves `missing` for `unverifiable`, with
+ *   the line and the files;
  * - a planned `tests` link the build lacks, listed to check, says what the test's text shows, with the
  *   files: what the case refers to, or the factory whose result it calls. A link a sketch rename
  *   carried over is a probable match when the built side or the base model holds it under the old id
@@ -3242,8 +3243,10 @@ export async function applyLinkEvidence(
       planned: entry.planned,
       op: "add",
       reason:
-        `${from.symbol} holds a ${to.symbol} without naming it (${from.file}:${use.line}, \`${use.expression}\`), so the code graph has no edge ` +
-        `for this link whether or not it holds: read ${files.join(" and ")} to confirm it`,
+        (use.closure
+          ? `${from.symbol} names ${to.symbol} only inside ${use.closure} (${from.file}:${use.line}), and the code graph gives that use to ${use.closure}`
+          : `${from.symbol} holds ${to.symbol} without naming it (${from.file}:${use.line}, \`${use.expression}\`), so the code graph has no edge ` +
+            "for this link whether or not it holds") + `: read ${files.join(" and ")} to confirm it`,
       files,
     });
   }

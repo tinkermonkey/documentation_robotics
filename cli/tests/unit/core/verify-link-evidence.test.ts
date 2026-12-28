@@ -107,6 +107,16 @@ describe("an accesses link to a shape the function never names (#2707)", () => {
     "export function pushed(report: Report) {",
     "  (report.deletions ??= []).push({ planned: 'a', built: 'b' });",
     "}",
+    // Names the shape in closures only: the graph gives the use to the closure.
+    "export function closed(names: string[]) {",
+    "  const one = (asked: string): Rejection => ({ asked });",
+    "  return names.map(one);",
+    "}",
+    // Names it itself as well as in a closure.
+    "export function both(names: string[]): Rejection[] {",
+    "  const one = (asked: string): Rejection => ({ asked });",
+    "  return names.map(one);",
+    "}",
     // Names the shape: the graph could show it.
     "export function named(one: Rejection) {",
     "  return { asked: one.asked };",
@@ -139,21 +149,28 @@ describe("an accesses link to a shape the function never names (#2707)", () => {
     expect(report.relationships.missing).toEqual([]);
     expect(report.summary.relationships).toMatchObject({ planned: 3, missing: 0, unverifiable: 3 });
     const reasons = report.relationships.unverifiable.map((u) => u.reason);
-    expect(reasons[0]).toContain("built holds a Rejection without naming it (src/code.ts:");
-    expect(reasons[1]).toContain("inferred holds a Read without naming it (src/code.ts:8, `read");
-    expect(reasons[2]).toContain("pushed holds a Deletion without naming it (src/code.ts:12,");
+    expect(reasons[0]).toContain("built holds Rejection without naming it (src/code.ts:");
+    expect(reasons[1]).toContain("inferred holds Read without naming it (src/code.ts:8, `read");
+    expect(reasons[2]).toContain("pushed holds Deletion without naming it (src/code.ts:12,");
     expect(report.relationships.unverifiable[0].files).toEqual(["src/code.ts", "src/shapes.ts"]);
     expect(compactVerifyReport(report as never).unverifiable.join("\n")).toContain("read src/code.ts and src/shapes.ts to confirm it");
+  });
+
+  it("lists a link whose function names the shape only inside a closure", async () => {
+    const report = await verify([["closed", "Rejection"]]);
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable[0].reason).toContain("closed names Rejection only inside one (src/code.ts:");
   });
 
   it("leaves a link missing when the function names the shape, or holds none of it", async () => {
     const report = await verify([
       ["named", "Rejection"],
+      ["both", "Rejection"],
       ["absent", "Deletion"],
       ["absent", "Read"],
       ["passes", "Deletion"],
     ]);
-    expect(report.relationships.missing).toHaveLength(4);
+    expect(report.relationships.missing).toHaveLength(5);
     expect(report.relationships.unverifiable).toEqual([]);
   });
 

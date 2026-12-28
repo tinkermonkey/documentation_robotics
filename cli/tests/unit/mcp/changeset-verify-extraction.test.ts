@@ -1646,7 +1646,7 @@ describe("an accesses link to a shape the function never names, through the hand
 
     const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "plan-rejections", against: { changeset: "built-rejections" }, rootPath }));
     expect(report.relationships.missing).toEqual([]);
-    expect(report.relationships.unverifiable.map((u: any) => u.reason)).toEqual([expect.stringContaining("buildRejections holds a Rejection without naming it (src/code.ts:2,")]);
+    expect(report.relationships.unverifiable.map((u: any) => u.reason)).toEqual([expect.stringContaining("buildRejections holds Rejection without naming it (src/code.ts:2,")]);
     expect(report.notes.filter((n: string) => n.includes("was not read"))).toEqual([]);
   });
 });
