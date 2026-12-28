@@ -1,0 +1,13 @@
+id: changeset-1798486355659-ydxqlxdb3
+name: as-built-upgrades-rewrite-only-what-they-should
+description: "As-built record of the #2445 and #2453 build, to verify the plan against the code."
+created: 2026-12-28T19:32:35.837Z
+status: staged
+baseSnapshot: v2:sha256:9fdab9342b4a5b75fbdeeecce5899122ad25d4d009d91911405e35165834b437
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798484917504-a5pdtmo8c
+scope:
+  since: origin/main
+  codeCommit: 09165b8f8b8cb31626a31480b426a9100c6ed580
