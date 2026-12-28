@@ -3,10 +3,13 @@
  * (#2315). `since` alone marks an entry by its file, so an old entry in a changed file read as the
  * branch's own; this goes to the thing the entry names.
  *
- * It reads the base's version of the files and the base's model. The base is not indexed, so
- * `present` and `absent` are said only where those two readings settle it, and everything else is
- * `unknown`: a file the thing may have moved from, a form the reading can't follow, a base that
- * can't be read. It never guesses.
+ * It reads the base's version of the files and the base's model. The base is not indexed, so how it
+ * paired the two is never known. `absent` and `present` each need something the two readings show,
+ * and every doubt is `unknown`: a changed model element that may have covered the code, a form the
+ * reading can't follow, a file the thing may have moved from, a base that can't be read.
+ *
+ * Not seen: a change elsewhere that renames what an unchanged line means (a re-export switched), and
+ * a range that only reopened an accepted gap, cleared a rejection or removed an ignore rule.
  */
 
 import { readFileSync } from "node:fs";
@@ -58,6 +61,8 @@ const CHANGED_FORM = "the code there changed and can't be compared by reading it
 const UNREADABLE = "the base's file can't be read";
 const UNTRACKED = "the file isn't tracked by git";
 
+const lastName = (symbol: string): string => symbol.split(/[./]/).filter(Boolean).pop() ?? symbol;
+
 const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** What a file's text reads as, kept for one call: hundreds of entries ask about the same few files. */
@@ -88,29 +93,39 @@ interface Identity {
   word: string;
   /** It is in the code now. Did the base's text of the file have it? Null: this reading doesn't apply to the file. */
   had(base: string, now: string): Read | null;
-  /** It is not found in the code now. Did the base's text have it? */
-  lost(base: string, now: string): Read;
+  /** Does this text have it? `no` only when the text can't have had it. */
+  found(text: string): Read;
   /** Did the file lose a copy of it, so it may have moved from there? */
   left(base: string, now: string): boolean;
 }
 
-/** An identity read by counting: how many times a text declares it, or null when the text can't be read. */
-function counted(word: string, count: (text: string) => number | null): Identity {
+/** A text without its comments, for asking whether it mentions a word at all. */
+const bare = (cached: Cached, file: string, text: string): string => {
+  if (/\.sql$/i.test(file)) return text.replace(/--[^\n]*/g, "");
+  if (/\.(?:ya?ml|toml|txt)$|(?:^|\/)(?:Gemfile|Dockerfile)$/i.test(file)) return text.replace(/(^|\s)#[^\n]*/g, "$1");
+  return codeOf(cached, file, text);
+};
+
+/**
+ * An identity read by counting: how many times a text declares it, or null when the text can't be
+ * read. A count of zero means "not there" only for a `parsed` form; otherwise the text must not
+ * mention the word either, since it may have written the thing another way.
+ */
+function counted(cached: Cached, file: string, word: string, count: (text: string) => number | null, parsed = false): Identity {
+  const none = (text: string): Read => (parsed || !bare(cached, file, text).toLowerCase().includes(word.toLowerCase()) ? "no" : { why: CHANGED_FORM });
   return {
     word,
     had(base, now) {
       const n = count(now);
       const m = count(base);
       if (!n || m === null) return { why: CHANGED_FORM };
-      if (m === 0) return "no";
+      if (m === 0) return none(base);
       return m >= n ? "yes" : { why: "the file holds more of them than at the base" };
     },
-    lost(base, now) {
-      const n = count(now);
-      const m = count(base);
-      if (n === null || m === null) return { why: CHANGED_FORM };
-      if (m > 0 && n === 0) return "yes";
-      return m === 0 && !base.includes(word) ? "no" : { why: CHANGED_FORM };
+    found(text) {
+      const n = count(text);
+      if (n === null) return { why: CHANGED_FORM };
+      return n > 0 ? "yes" : none(text);
     },
     left: (base, now) => (count(base) ?? 0) > (count(now) ?? 0),
   };
@@ -132,39 +147,64 @@ function declarations(cached: Cached, file: string, text: string, name: string, 
   });
 }
 
+/** The lines indented under a declaration: a class's body, where its methods are declared. */
+function bodyOf(cached: Cached, file: string, text: string, owner: string): string {
+  return cached(`body|${path.extname(file)}|${owner}`, text, () => {
+    const code = codeOf(cached, file, text);
+    const at = findSymbolDeclaration(code, owner, { cFamily: isCFamily(file) });
+    if (at === null) return "";
+    const lines = code.slice(code.lastIndexOf("\n", at) + 1).split("\n");
+    const indent = (line: string) => line.length - line.trimStart().length;
+    const end = lines.findIndex((line, i) => i > 0 && !!line.trim() && indent(line) <= indent(lines[0]));
+    return lines.slice(1, end === -1 ? undefined : end).join("\n");
+  });
+}
+
+/** How many times a manifest declares a dependency; null when it is mentioned in a way this can't read. */
+function manifestCount(file: string, text: string, name: string): number | null {
+  if (!text) return 0;
+  if (/package\.json$/i.test(file)) {
+    try {
+      const json = JSON.parse(text) as Record<string, Record<string, unknown> | undefined>;
+      return ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"].some((key) => name in (json[key] ?? {})) ? 1 : 0;
+    } catch {
+      return null;
+    }
+  }
+  const declared = new RegExp(`^\\s*(?:(?:require|gem)\\s+)?["']?${escape(name)}["']?(?:\\[[^\\]]*\\])?\\s*(?:$|[=<>~!;:@"',]|v?\\d)`, "m");
+  if (declared.test(text.replace(/(^|\s)(?:#|\/\/)[^\n]*/g, "$1"))) return 1;
+  return manifestLists(file, text, name) === false ? 0 : null;
+}
+
 /** A symbol in source, a table, a manifest's dependency or a name a YAML file declares. */
 function symbolIdentity(cached: Cached, file: string, symbol: string, type: string): Identity {
-  const last = symbol.split(/[./]/).filter(Boolean).pop() ?? symbol;
-  if (DEPENDENCY_MANIFEST_FILE.test(file)) {
-    return counted(last, (text) => {
-      const listed = manifestLists(file, text, symbol);
-      return listed === null ? (text ? null : 0) : listed ? 1 : 0;
-    });
-  }
+  const last = lastName(symbol);
+  if (DEPENDENCY_MANIFEST_FILE.test(file)) return counted(cached, file, last, (text) => manifestCount(file, text, symbol));
   if (/\.sql$/i.test(file) && type.startsWith("data-store.")) {
     const create = new RegExp(`\\bcreate\\s+(?:(?:global|local|temp|temporary|unlogged)\\s+)*table\\s+(?:if\\s+not\\s+exists\\s+)?(?:["\`\\[]?\\w+["\`\\]]?\\.)?["\`\\[]?${escape(last)}(?![\\w$])`, "gi");
-    return counted(last, (text) => text.replace(/--[^\n]*/g, "").match(create)?.length ?? 0);
+    return counted(cached, file, last, (text) => bare(cached, file, text).match(create)?.length ?? 0);
   }
   if (/\.ya?ml$/i.test(file)) {
     const declared = new RegExp(`^\\s*(?:-\\s*)?(?:(?:name|image|container_name):\\s*["']?${escape(symbol)}["']?|["']?${escape(symbol)}["']?:)\\s*(?:#.*)?$`, "gm");
-    return counted(last, (text) => text.match(declared)?.length ?? 0);
+    return counted(cached, file, last, (text) => text.match(declared)?.length ?? 0);
   }
   const parts = symbol.split(".");
-  if (!parts.every((p) => /^[\w$]+$/.test(p)) || parts.length > 2) return counted(last, (text) => (text ? null : 0));
+  if (!parts.every((p) => /^[\w$]+$/.test(p)) || parts.length > 2) return counted(cached, file, last, (text) => (text ? null : 0));
   const [owner, name] = parts.length === 2 ? parts : [undefined, parts[0]];
-  const count = (text: string, assignments: boolean): number => (owner && !declarations(cached, file, text, owner, false) ? 0 : declarations(cached, file, text, name, assignments));
+  const count = (text: string, assignments: boolean): number => declarations(cached, file, owner ? bodyOf(cached, file, text, owner) : text, name, assignments);
   // Keys and assignments count only when nothing declares the name otherwise, chosen by the text that has it.
-  const reading = (having: string) => counted(name, (text) => count(text, count(having, false) === 0));
+  const reading = (having: string) => counted(cached, file, name, (text) => count(text, count(having, false) === 0));
   return {
     word: name,
     had: (base, now) => reading(now).had(base, now),
-    lost: (base, now) => reading(base).lost(base, now),
+    found: (text) => reading(text).found(text),
     left: (base, now) => reading(base).left(base, now),
   };
 }
 
 /** A route's path as written in code, every way of naming a parameter alike. */
 const shape = (p: string): string => routeKey(`GET ${p.replace(/\$\{[^}]*\}|<[^>]*>/g, "{}")}`)?.slice(4) ?? p;
+const lastSegment = (routePath: string): string => shape(routePath).split("/").filter((s) => s && s !== "{}").pop() ?? "/";
 
 const METHODS = ["get", "post", "put", "patch", "delete", "head", "options"];
 const namesMethod = (text: string, method: string): boolean => new RegExp(`\\b${escape(method)}(?:mapping)?\\b`, "i").test(text);
@@ -172,7 +212,7 @@ const namesMethod = (text: string, method: string): boolean => new RegExp(`\\b${
 /** A route read from a source file: the lines that quote its path, and the method they name. */
 function routeInSource(cached: Cached, file: string, method: string, routePath: string): Identity {
   const wanted = `${method.toUpperCase()} ${shape(routePath)}`;
-  const word = shape(routePath).split("/").filter((s) => s && s !== "{}").pop() ?? "/";
+  const word = lastSegment(routePath);
   const readLines = (text: string) => {
     const code = codeOf(cached, file, text);
     const prefixes = routerPrefixes(code);
@@ -192,29 +232,37 @@ function routeInSource(cached: Cached, file: string, method: string, routePath: 
         other: METHODS.some((m) => m !== method.toLowerCase() && namesMethod(rest, m)),
       });
     });
-    return { found, named: found.filter((f) => f.named).length, mentions: code.match(new RegExp(`\\b${escape(method)}\\b`, "gi"))?.length ?? 0 };
+    return {
+      found,
+      named: found.filter((f) => f.named).length,
+      mentions: code.match(new RegExp(`\\b${escape(method)}\\b`, "gi"))?.length ?? 0,
+      // Registered by a constant that carries the path's own word: `get(PATHS.users`.
+      constant: new RegExp(`\\b${escape(method)}\\s*\\(\\s*(?:[\\w$]+\\.)*${escape(word)}\\b`, "i").test(code),
+    };
   };
   const read = (text: string) => cached(`route|${path.extname(file)}|${wanted}`, text, () => readLines(text));
   return {
     word,
     had(base, now) {
       const is = read(now);
-      // The path isn't written in the file (a route named by where the file is): read the handler instead.
+      // The path isn't written in the file (a route built at run time, or named by where the file is).
       if (!is.found.length) return null;
       const was = read(base);
-      if (!was.found.length) return "no";
+      if (!was.found.length) return was.constant ? { why: CHANGED_FORM } : "no";
       if (is.named) {
         if (was.named >= is.named) return "yes";
-        return !was.named && was.found.some((f) => f.other) ? "no" : { why: CHANGED_FORM };
+        // A base line naming no method may be this route with its method on the next.
+        return !was.named && was.found.every((f) => f.other) ? "no" : { why: CHANGED_FORM };
       }
       // The method is on another line: the same only when the path's lines and the method's mentions are.
       const same = is.found.some((a) => was.found.some((b) => a.window === b.window)) && is.mentions <= was.mentions;
       return same ? "yes" : { why: CHANGED_FORM };
     },
-    lost(base, now) {
-      const was = read(base);
-      if (was.named && !read(now).named) return "yes";
-      return was.found.length ? { why: CHANGED_FORM } : "no";
+    found(text) {
+      const is = read(text);
+      if (is.named) return "yes";
+      if (is.found.length) return is.found.every((f) => f.other) ? "no" : { why: CHANGED_FORM };
+      return bare(cached, file, text).toLowerCase().includes(word.toLowerCase()) ? { why: CHANGED_FORM } : "no";
     },
     left: (base, now) => read(base).found.length > read(now).found.length,
   };
@@ -223,27 +271,39 @@ function routeInSource(cached: Cached, file: string, method: string, routePath: 
 /** A route an API description declares. */
 function routeInDescription(cached: Cached, file: string, method: string, routePath: string): Identity {
   const wanted = shape(routePath);
-  return counted(wanted.split("/").filter((s) => s && s !== "{}").pop() ?? "/", (text) => {
-    if (!text) return 0;
-    try {
-      const doc = cached(`description|${path.extname(file)}`, text, () => (/\.json$/i.test(file) ? JSON.parse(text) : parseYAML(text)) as { paths?: Record<string, Record<string, unknown>> } | null);
-      return Object.entries(doc?.paths ?? {}).filter(([p, ops]) => shape(p) === wanted && !!ops && method.toLowerCase() in ops).length;
-    } catch {
-      return null;
-    }
-  });
+  return counted(
+    cached,
+    file,
+    lastSegment(routePath),
+    (text) => {
+      if (!text) return 0;
+      try {
+        const doc = cached(`description|${path.extname(file)}`, text, () => (/\.json$/i.test(file) ? JSON.parse(text) : parseYAML(text)) as { paths?: Record<string, Record<string, unknown>> } | null);
+        return Object.entries(doc?.paths ?? {}).filter(([p, ops]) => shape(p) === wanted && !!ops && method.toLowerCase() in ops).length;
+      } catch {
+        return null;
+      }
+    },
+    true
+  );
 }
 
-const routeIdentity = (cached: Cached, file: string, route: { method: string; path: string }): Identity =>
+type Route = { method: string; path: string };
+
+const routeIdentity = (cached: Cached, file: string, route: Route): Identity =>
   (/\.(?:ya?ml|json)$/i.test(file) ? routeInDescription : routeInSource)(cached, file, route.method, route.path);
 
 const JS_FILE = /\.[cm]?[jt]sx?$/i;
 
-function testIdentity(cached: Cached, file: string, title: string): Identity {
-  return counted(title.split(TITLE_SEPARATOR).pop()!.replace(/ #\d+$/, ""), (text) => {
+function testIdentity(cached: Cached, file: string, title: string, type: string): Identity {
+  return counted(cached, file, title.split(TITLE_SEPARATOR).pop()!.replace(/ #\d+$/, ""), (text) => {
     if (!text) return 0;
-    const all = testCalls(cached, file, text).names;
-    return all.filter((t) => t === title).length || (all.some((t) => testTitleMatches(title, t) !== null) ? 1 : 0);
+    const { calls, names } = testCalls(cached, file, text);
+    // A test case is not a suite of the same name.
+    const all = type === "testing.testcasesketch" ? names.filter((_, i) => calls[i].kind === "case") : names;
+    const exact = all.filter((t) => t === title).length;
+    // A title that only matches loosely (a template, a suite's name) may or may not be this case.
+    return exact || (all.some((t) => testTitleMatches(title, t) !== null) ? null : 0);
   });
 }
 
@@ -309,18 +369,17 @@ export async function readDifferenceAtBase(input: DifferenceAtBaseInput): Promis
     if (!texts.has(file)) texts.set(file, changes.fileAtBase?.(file));
     return texts.get(file);
   };
-  const nowTexts = new Map<string, string | null>();
-  const current = (file: string): string | null => {
-    let text = nowTexts.get(file);
-    if (text === undefined) {
+  const nowTexts = new Map<string, string | null | undefined>();
+  /** The file's text now: null when there is no such file, undefined when it can't be read. */
+  const current = (file: string): string | null | undefined => {
+    if (!nowTexts.has(file)) {
       try {
-        text = readFileSync(path.join(codebaseRoot, file), "utf-8");
-      } catch {
-        text = null;
+        nowTexts.set(file, readFileSync(path.join(codebaseRoot, file), "utf-8"));
+      } catch (error) {
+        nowTexts.set(file, (error as NodeJS.ErrnoException).code === "ENOENT" ? null : undefined);
       }
-      nowTexts.set(file, text);
     }
-    return text;
+    return nowTexts.get(file);
   };
 
   let model: ModelSide | undefined;
@@ -335,6 +394,15 @@ export async function readDifferenceAtBase(input: DifferenceAtBaseInput): Promis
   }
   const baseElements = [...(model?.elements.values() ?? [])].map(matchable);
   const baseById = new Map(baseElements.map((e) => [e.id, e]));
+  const baseByFile = new Map<string, MatchableElement[]>();
+  for (const element of baseElements) {
+    for (const file of new Set(elementLocations(element).map((l) => l.file))) baseByFile.set(file, [...(baseByFile.get(file) ?? []), element]);
+  }
+  /** What a model element pairs with code by differs between the base and now (or it is gone). */
+  const changedInModel = (element: MatchableElement): boolean => {
+    const now = elements.get(element.id);
+    return !now || covers(now) !== covers(element);
+  };
 
   // A kept rule decides what code is listed as in the code only, so a changed rules file can change that list by itself.
   const rules = path.relative(codebaseRoot, path.join(projectRoot, "documentation-robotics", PROJECT_RULES_FILE)).split(path.sep).join("/");
@@ -344,12 +412,14 @@ export async function readDifferenceAtBase(input: DifferenceAtBaseInput): Promis
   /** The paths a file was renamed from in the range. */
   const origins = (file: string): string[] => [...changes.deleted].filter(([, to]) => to === file).map(([from]) => from);
   const inRange = (file: string): boolean => changes.changed.has(file) || changes.deleted.has(file);
+  const rangeFiles = (): string[] => [...changes.changed, ...changes.deleted.keys()];
 
   /** The code side for something the code has now: was it in this file at the base? */
   const hadIn = (file: string, identities: Array<(file: string) => Identity>): Read => {
     const base = atBase(file);
     if (base === undefined) return { why: UNREADABLE };
     const now = current(file);
+    if (now === undefined) return { why: "the file can't be read" };
     if (base !== null && base === now) return "yes";
     if (base === null) return inRange(file) ? "no" : { why: UNTRACKED };
     for (const identity of identities) {
@@ -360,48 +430,132 @@ export async function readDifferenceAtBase(input: DifferenceAtBaseInput): Promis
   };
 
   /** Something the base's files lack where it is now: a changed or deleted file it left is where it may have moved from. */
-  const movedFrom = (files: string[], identities: Array<(file: string) => Identity>): string | undefined =>
-    [...changes.changed, ...changes.deleted.keys()].find((other) => {
-      if (files.includes(other)) return false;
+  const movedFrom = (files: string[], identities: Array<(file: string) => Identity>): { from: string } | { why: string } | undefined => {
+    for (const other of rangeFiles()) {
+      if (files.includes(other)) continue;
       const base = atBase(other);
-      if (!base) return false;
-      return identities.some((make) => {
+      if (base === undefined) return { why: "a file the range changed can't be read at the base" };
+      if (base === null) continue;
+      const now = current(other) ?? "";
+      if (base === now) continue;
+      const left = identities.some((make) => {
         const identity = make(other);
-        return base.includes(identity.word) && identity.left(base, current(other) ?? "");
+        return base.includes(identity.word) && identity.left(base, now);
       });
-    });
-
-  /** What an entry in the code only names, read the surest way first. */
-  const inCode = (s: Subject): Array<(file: string) => Identity> => {
-    const symbol = s.symbol ?? s.name;
-    if (s.type.startsWith("testing.") && symbol) return [(file) => (JS_FILE.test(file) ? testIdentity(cached, file, symbol) : symbolIdentity(cached, file, symbol, s.type))];
-    return [
-      ...(s.route ? [(file: string) => routeIdentity(cached, file, s.route!)] : []),
-      ...(symbol && !routeKey(symbol) ? [(file: string) => symbolIdentity(cached, file, symbol, s.type)] : []),
-    ];
+      if (left) return { from: other };
+    }
+    return undefined;
   };
 
-  /** The base's elements that are gone now, or name something else than they did: what a range's model change can uncover. */
-  const changedElements = baseElements.filter((element) => {
-    const now = elements.get(element.id);
-    return !now || covers(now) !== covers(element);
-  });
+  /** What an entry in the code only names. A route is read as a route: a handler that was there says nothing about it. */
+  const inCode = (s: Subject): Array<(file: string) => Identity> => {
+    const symbol = s.symbol ?? s.name;
+    if (s.route) return [(file) => routeIdentity(cached, file, s.route!)];
+    if (!symbol || routeKey(symbol)) return [];
+    return [(file) => (s.type.startsWith("testing.") && JS_FILE.test(file) ? testIdentity(cached, file, symbol, s.type) : symbolIdentity(cached, file, symbol, s.type))];
+  };
 
-  /** Whether a base element that is gone or changed covered this code. */
+  const routeOf = (element: MatchableElement | undefined, s: Subject): Route | undefined => {
+    if (element?.type !== "operation") return undefined;
+    const { http_method: method, http_path: routePath } = element.attributes ?? {};
+    return method && routePath ? { method: String(method), path: String(routePath) } : s.route;
+  };
+
+  /**
+   * One place a model element points at: `removed` (the base's code had what it names and the code
+   * now lacks it), `found` (the base had it and it is still there), `missing` (the base can't have
+   * had it either), `same` (the file is unchanged, and what it holds can't be read), or why not.
+   */
+  const placeAt = (file: string, symbol: string | undefined, route: Route | undefined, type: string): "removed" | "found" | "missing" | "same" | { why: string } => {
+    const base = atBase(file);
+    if (base === undefined) return { why: UNREADABLE };
+    const now = current(file);
+    if (now === undefined) return { why: "the file can't be read" };
+    if (base === null) return inRange(file) || now === null ? "missing" : { why: UNTRACKED };
+    const byRoute = route && routeIdentity(cached, file, route);
+    const bySymbol = symbol && !routeKey(symbol) ? (type.startsWith("testing.") && JS_FILE.test(file) ? testIdentity(cached, file, symbol, type) : symbolIdentity(cached, file, symbol, type)) : undefined;
+    // A route's handler being there doesn't say the route was served.
+    if (byRoute && byRoute.found(base) === "no") return "missing";
+    const identities = [byRoute, bySymbol].filter((i): i is Identity => !!i);
+    if (!identities.length) return now === null ? "removed" : now === base ? "found" : { why: "it names a file and no symbol, and the file changed" };
+    const had = identities.map((i) => i.found(base));
+    if (now === base) return had.every((r) => r === "yes") ? "found" : had.every((r) => r === "no") ? "missing" : "same";
+    let unsure: { why: string } | undefined;
+    for (const [i, identity] of identities.entries()) {
+      const was = had[i];
+      if (was === "no") continue;
+      if (typeof was === "object") {
+        unsure = was;
+        continue;
+      }
+      const is = now === null ? "no" : identity.found(now);
+      if (is === "no") return "removed";
+      if (typeof is === "object") unsure = is;
+    }
+    return unsure ?? (had.includes("yes") ? "found" : "missing");
+  };
+
+  /** A route none of its files writes out, and the range changed a quoted path holding its last part elsewhere: a constant, say. */
+  const writtenElsewhere = (s: Subject): boolean => {
+    const route = s.route!;
+    const written = s.files.some((file) => /\.(?:ya?ml|json)$/i.test(file) || routeInSource(cached, file, route.method, route.path).had(current(file) ?? "", current(file) ?? "") !== null);
+    if (written) return false;
+    const literal = new RegExp(`(["'\`])[^"'\`\\n]*${escape(lastSegment(route.path))}[^"'\`\\n]*\\1`, "g");
+    const literals = (file: string, text: string | null | undefined) => (text ? (bare(cached, file, text).match(literal) ?? []).join("\n") : "");
+    return rangeFiles().some((file) => literals(file, atBase(file)) !== literals(file, current(file)));
+  };
+
+  /** A router prefix on the way to this route was taken out of a file the range changed. */
+  const prefixLost = (route: Route): boolean => {
+    const segments = shape(route.path).split("/").filter(Boolean);
+    const prefixes = segments.map((_, i) => segments.slice(0, i + 1).join("/")).filter((p) => !p.includes("{}"));
+    return rangeFiles().some((file) => {
+      const base = atBase(file);
+      if (!base) return false;
+      const now = current(file) ?? "";
+      return prefixes.some((prefix) => {
+        const literal = new RegExp(`(["'\`])/?${escape(prefix)}/?\\1`, "g");
+        return (bare(cached, file, base).match(literal)?.length ?? 0) > (bare(cached, file, now).match(literal)?.length ?? 0);
+      });
+    });
+  };
+
+  /**
+   * Whether the base's model may have covered this code: `yes` when an element that is gone or
+   * changed named it, why not when one may have, `no` when nothing suggests it.
+   */
   const covered = (s: Subject): Read => {
     const layer = s.type.split(".")[0];
-    const files = new Set([...s.files, ...s.files.flatMap(origins)]);
+    const files = [...new Set([...s.files, ...s.files.flatMap(origins)])];
     const key = s.route && routeKeyOf(s.route.method, s.route.path);
-    let unsure = false;
-    for (const element of changedElements) {
-      if (element.layer !== layer) continue;
-      const located = elementLocations(element).filter((l) => files.has(l.file));
-      const names = (symbol: string): boolean =>
-        symbol === s.symbol || symbol === s.name || (!!key && routeKey(symbol) === key) || (layer === "testing" && !!s.name && testTitleMatches(symbol, s.name) !== null);
-      if (element.id === s.id || (!!key && routeKeyOf(element.attributes?.http_method, element.attributes?.http_path) === key) || located.some((l) => !!l.symbol && names(l.symbol))) return "yes";
-      unsure ||= located.some((l) => !l.symbol);
+    const nearby = new Set(files.flatMap((file) => baseByFile.get(file) ?? []));
+    // A route served under a prefix is listed without it: an element whose path ends the same way may be it.
+    const suffixed = new Set<MatchableElement>();
+    if (s.route) {
+      const tail = shape(s.route.path);
+      for (const element of baseElements) {
+        const { http_method: method, http_path: routePath } = element.attributes ?? {};
+        if (String(method).toUpperCase() === s.route.method.toUpperCase() && typeof routePath === "string" && shape(routePath).endsWith(tail)) suffixed.add(element);
+      }
     }
-    return unsure ? { why: "a model element for this whole file changed in the range" } : "no";
+    let doubt: string | undefined;
+    for (const element of new Set([...nearby, ...suffixed])) {
+      if (element.layer !== layer) continue;
+      const located = elementLocations(element).filter((l) => files.includes(l.file));
+      // An element with a route of its own that doesn't end as this one does, or one naming another symbol, can't have covered it.
+      const could = s.route && element.attributes?.http_path ? suffixed.has(element) : !located.length || located.some((l) => !l.symbol || !!s.route || lastName(l.symbol) === lastName(s.symbol ?? s.name ?? ""));
+      if (changedInModel(element)) {
+        const names = (symbol: string): boolean =>
+          symbol === s.symbol || symbol === s.name || (!!key && routeKey(symbol) === key) || (layer === "testing" && !!s.name && testTitleMatches(symbol, s.name) !== null);
+        if (element.id === s.id || (!!key && routeKeyOf(element.attributes?.http_method, element.attributes?.http_path) === key) || located.some((l) => !!l.symbol && names(l.symbol))) return "yes";
+        if (could) doubt ??= "a model element that may have covered it changed in the range";
+      } else if (s.files.some(inRange)) {
+        const route = routeOf(element, s);
+        const lost = elementLocations(element).some((l) => placeAt(l.file, l.symbol, route, `${element.layer}.${element.type}`) === "removed") || (!!route && suffixed.has(element) && prefixLost(route));
+        if (lost) doubt ??= "a model element that may have covered it lost its code in the range";
+      }
+    }
+    return doubt ? { why: doubt } : "no";
   };
 
   const inGraphOnly = (s: Subject): AtBaseMark => {
@@ -411,56 +565,46 @@ export async function readDifferenceAtBase(input: DifferenceAtBaseInput): Promis
     if (!reads.includes("yes")) {
       const unsure = reads.find((r) => typeof r === "object");
       if (unsure) return unknown((unsure as { why: string }).why);
-      const from = movedFrom(s.files, identities);
-      return from ? unknown(`moved from ${from}?`) : ABSENT;
+      const moved = movedFrom(s.files, identities);
+      return moved ? unknown("from" in moved ? `moved from ${moved.from}?` : moved.why) : ABSENT;
     }
     if (rulesChanged) return unknown("the kept extraction rules changed in the range");
+    if (s.route && writtenElsewhere(s)) return unknown("its path is written in another file, which the range changed");
     if (!model) return unknown();
     const was = covered(s);
     return was === "yes" ? ABSENT : was === "no" ? PRESENT : unknown(was.why);
   };
 
-  /** The code side for something a model element points at and the code lacks now: did the base's code have it there? */
-  const lostFrom = (file: string, symbol: string | undefined, element: MatchableElement | undefined, s: Subject): Read => {
-    const base = atBase(file);
-    if (base === undefined) return { why: UNREADABLE };
-    const now = current(file);
-    if (base === now) return "no";
-    if (base === null) return inRange(file) ? "no" : { why: UNTRACKED };
-    const route =
-      s.type === "api.operation"
-        ? element?.attributes?.http_method && element.attributes.http_path
-          ? { method: String(element.attributes.http_method), path: String(element.attributes.http_path) }
-          : s.route
-        : undefined;
-    const identities = [
-      ...(route ? [routeIdentity(cached, file, route)] : []),
-      ...(symbol && !routeKey(symbol) ? [s.type.startsWith("testing.") && JS_FILE.test(file) ? testIdentity(cached, file, symbol) : symbolIdentity(cached, file, symbol, s.type)] : []),
-    ];
-    if (!identities.length) return now === null ? "yes" : { why: "it names a file and no symbol, and the file changed" };
-    const reads = identities.map((i) => i.lost(base, now ?? ""));
-    if (reads.includes("yes")) return "yes";
-    return reads.find((r) => typeof r === "object") ?? "no";
-  };
-
   const inModelOnly = (s: Subject): AtBaseMark => {
     const element = elements.get(s.id);
     const locations = element ? elementLocations(element) : s.files.map((file) => ({ file, symbol: s.symbol }));
+    let was: MatchableElement | undefined;
     if (model) {
-      const points = (e: MatchableElement, file: string, symbol: string | undefined): boolean => {
-        const files = [file, ...origins(file)];
-        return elementLocations(e).some((l) => files.includes(l.file) && l.symbol === symbol);
-      };
-      const was = baseById.get(s.id) ?? baseElements.find((e) => e.type === element?.type && locations.some((l) => points(e, l.file, l.symbol)));
-      // The element, or where it points, is new to the model: the base had no such difference.
-      if (!was || locations.some((l) => !points(was, l.file, l.symbol))) return ABSENT;
+      // A renamed element keeps its place: one of its type that is gone now, pointing where this one does.
+      was = baseById.get(s.id) ?? baseElements.find((e) => !elements.has(e.id) && e.type === element?.type && elementLocations(e).some((l) => locations.some((n) => n.file === l.file && n.symbol === l.symbol)));
+      if (!was) return ABSENT;
     }
-    if (!locations.length) return unknown(model ? "it names no source file to compare" : undefined);
-    const reads = locations.map((l) => lostFrom(l.file, l.symbol, element, s));
-    if (reads.includes("yes")) return ABSENT;
+    const subjectElement = element ?? was;
+    const route = routeOf(subjectElement, s);
+    const wasRoute = routeOf(was, s);
+    const places = [...(was ? elementLocations(was).map((l) => ({ ...l, route: wasRoute })) : []), ...locations.map((l) => ({ ...l, route }))];
+    const reads = places.map((l) => placeAt(l.file, l.symbol, l.route, s.type));
+    // The range took away code the element names, or the registration of its route from a file it doesn't name.
+    if (reads.includes("removed")) return ABSENT;
+    if (route && places.length) {
+      const moved = movedFrom([], [(file) => routeIdentity(cached, file, wasRoute ?? route)]);
+      if (moved) return "from" in moved ? ABSENT : unknown(moved.why);
+    }
     const unsure = reads.find((r) => typeof r === "object") as { why: string } | undefined;
     if (unsure) return unknown(unsure.why);
-    return model ? PRESENT : unknown();
+    if (!was) return unknown(model ? "it names no source file to compare" : undefined);
+    if (!elementLocations(was).length) {
+      // With nothing to point at it was not compared, except an operation, which is also paired by its route.
+      return !locations.length ? unknown("it names no source file to compare") : wasRoute ? unknown("it had no source location at the base") : ABSENT;
+    }
+    if (element && covers(element) !== covers(was) && reads.some((r) => r === "found" || r === "same")) return unknown("the range changed what the element points at");
+    if (wasRoute && prefixLost(wasRoute)) return unknown("a router prefix on its path was changed in the range");
+    return PRESENT;
   };
 
   /** A link the code shows and the model lacks. */
@@ -480,6 +624,8 @@ export async function readDifferenceAtBase(input: DifferenceAtBaseInput): Promis
         if (read !== "yes") why = read.why;
       }
     }
+    // Where the model change is what shows the link, the code alone can't say whether the base showed it.
+    if (ends.some(({ element }) => model && changedInModel(baseById.get(element!.id)!))) why ??= "an end's model element changed in the range";
     // The call is the source's code: the same file, or the same test case naming the target.
     const target = ends[1].locations.map((l) => l.symbol?.split(".").pop()).filter((n): n is string => !!n);
     const sameCall = ends[0].locations.every(({ file, symbol }) => {

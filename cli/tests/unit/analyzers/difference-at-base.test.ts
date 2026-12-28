@@ -73,3 +73,70 @@ describe("whether an entry in the code only was there at the base", () => {
     expect(atBase.mark("matched", { id: "x" })).toBeUndefined();
   });
 });
+
+describe("what it refuses to call absent or present", () => {
+  const element = (id: string, type: string, locations: Array<[string, string?]>, attributes: Record<string, unknown> = {}) => ({
+    id,
+    layer: id.split(".")[0],
+    type,
+    name: id,
+    attributes,
+    sourceReference: { locations: locations.map(([file, symbol]) => ({ file, ...(symbol ? { symbol } : {}) })) },
+  });
+  type Element = ReturnType<typeof element>;
+
+  const markOf = async (files: Record<string, [string | null, string]>, list: string, item: unknown, model: { base?: Element[]; now?: Element[] } = {}) => {
+    const dir = await mkdtemp(join(tmpdir(), "dr-at-base-"));
+    for (const [file, [, now]] of Object.entries(files)) await writeFile(join(dir, file), now);
+    const atBase = await readDifferenceAtBase({
+      changes: { base: "abc", changed: new Set(Object.keys(files).filter((f) => files[f][0] !== files[f][1])), deleted: new Map(), fileAtBase: (f) => files[f]?.[0] ?? null },
+      codebaseRoot: dir,
+      projectRoot: dir,
+      elements: new Map((model.now ?? []).map((e) => [e.id, e])),
+      modelAtBase: async () => ({
+        elements: new Map((model.base ?? []).map((e) => [e.id, { path: e.id, layer: e.layer, type: e.type, record: { name: e.name, attributes: e.attributes, source_reference: e.sourceReference } }])),
+        relationships: new Map(),
+      }),
+    });
+    const mark = atBase.mark(list, item)?.difference_at_base;
+    await rm(dir, { recursive: true, force: true });
+    return mark;
+  };
+  const route = (method: string, path: string, file: string, symbol: string) => ({ http_method: method, http_path: path, source_file: file, source_symbol: symbol });
+  const code = (file: string, symbol: string, type = "technology.systemsoftware") => ({ id: "x", type, files: [file], symbol });
+
+  it.each<[string, [string, string], Record<string, unknown>]>([
+    ["a dependency already named in a comment", ['dep = 1\n# added later\n', 'dep = 1\nadded = "1"\n'], code("Cargo.toml", "added")],
+    ["a method moved into a class from another", ["class Store {}\nclass Cache {\n  save() {}\n}\n", "class Store {\n  save() {}\n}\nclass Cache {}\n"], code("s.ts", "Store.save")],
+    ["a declaration written another way", ["exports.handler = () => 1;\n", "export function handler() {}\n"], code("h.ts", "handler")],
+    ["a route whose method moved onto its path's line", ['@app.route("/x", methods=["GET"])\n@app.route("/x",\n    methods=["DELETE"])\n', '@app.route("/x", methods=["GET"])\n@app.route("/x", methods=["DELETE"])\n'], route("DELETE", "/x", "a.py", "d")],
+    ["a new route on a handler that was there", ["function list() {}\n", "function list() {}\napp.post(USERS_PATH, list);\n"], route("POST", "/users", "r.ts", "list")],
+  ])("%s is unknown", async (_what, [base, now], item) => {
+    const file = (item.files as string[] | undefined)?.[0] ?? (item.source_file as string);
+    expect(await markOf({ [file]: [base, now] }, "in_graph_only", item)).toBe("unknown");
+  });
+
+  it("a test case named as a suite was is not called present", async () => {
+    const base = 'describe("login", () => { it("x", () => {}); });\n';
+    const marked = await markOf({ "m.test.ts": [base, `${base}it("login", () => {});\n`] }, "in_graph_only", code("m.test.ts", "login", "testing.testcasesketch"));
+    expect(marked).not.toBe("present");
+  });
+
+  it("a removed route the reading can't follow is not called present", async () => {
+    const op = element("api.operation.users", "operation", [["r.ts", "GET /api/users"]], { http_method: "GET", http_path: "/api/users" });
+    const item = { id: op.id, type: "operation", source_file: "r.ts", source_symbol: "GET /api/users" };
+    expect(await markOf({ "r.ts": ['router.get("/users", list);\n', "\n"] }, "in_model_only", item, { base: [op], now: [op] })).toBe("unknown");
+  });
+
+  it("a model change that leaves the code as it was is not called present", async () => {
+    const files: Record<string, [string, string]> = { "a.ts": ['app.get("/a", h);\n', 'app.get("/a", h);\n'] };
+    const at = (path: string) => element("api.operation.a", "operation", [["a.ts", "h"]], { http_method: "GET", http_path: path });
+    expect(await markOf(files, "in_model_only", { id: "api.operation.a", type: "operation", source_file: "a.ts" }, { base: [at("/a")], now: [at("/typo")] })).toBe("unknown");
+  });
+
+  it("an element that gains its first location is absent: it was not compared before", async () => {
+    const bare = element("data-store.collection.t", "collection", []);
+    const located = element("data-store.collection.t", "collection", [["s.sql", "gone"]]);
+    expect(await markOf({ "s.sql": ["\n", "\n"] }, "in_model_only", { id: bare.id, type: "data-store.collection", files: ["s.sql"] }, { base: [bare], now: [located] })).toBe("absent");
+  });
+});

@@ -12,7 +12,6 @@ import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { modelDeleteHandler } from "../../../src/mcp/tools/model-delete.js";
-import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
 import { createCodebaseVerifyHandler, VERIFY_SIZE_TARGET } from "../../../src/mcp/tools/codebase-verify.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
@@ -165,16 +164,14 @@ describe("codebase_verify since says whether a difference was there at the base 
     expect(marks(full.buckets.in_graph_only)).toEqual({ "GET /kept": "absent", "GET /old": "present" });
   });
 
-  it("a model element naming missing code: present when it did at the base, absent when the range removed the code or added the location", async () => {
+  it("a model element naming missing code: present when it did at the base, absent when the range removed the code or added the element", async () => {
     // One route the analyzer reads in the file, so what else the model sources there is compared.
-    await put("src/a.ts", serve("GET /served") + "export function removedHandler() {}\n");
+    await put("src/a.ts", serve("GET /served", "GET /removed") + "export function handler() {}\n");
     await operation("GET", "/dangling", "src/a.ts", "neverThere");
-    await operation("GET", "/removed", "src/a.ts", "removedHandler");
-    await operation("GET", "/repointed", "src/a.ts", "removedHandler");
+    await operation("GET", "/removed", "src/a.ts", "handler");
     await commitBase();
-    await put("src/a.ts", serve("GET /served") + "export function other() {}\n");
+    await put("src/a.ts", serve("GET /served") + "export function handler() {}\n");
     await operation("GET", "/added", "src/a.ts", "plannedOnly");
-    ok(await modelUpdateHandler({ id: "api.operation.get-repointed", addSourceLocation: { file: "src/a.ts", symbol: "alsoMissing" }, rootPath } as any));
     clearModelCache();
 
     const answer = await verify(deps([route("GET", "/served", "src/a.ts")]), { detail: "full" });
@@ -182,7 +179,6 @@ describe("codebase_verify since says whether a difference was there at the base 
     expect(marks(answer.buckets.in_model_only)).toEqual({
       "GET /dangling": "present",
       "GET /removed": "absent",
-      "GET /repointed": "absent",
       "GET /added": "absent",
     });
   });
