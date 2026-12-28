@@ -5,13 +5,14 @@ description: |-
 
   **In scope:**
   - `changeset_verify` keeps a note of each verify on the plan it verified; a verify against an as-built record that names no plan ties it.
-  - `changeset_commit` and its preview warn (never refuse) when the plan has no verify on record, its last one failed or found nothing, or the code moved since; a branch with no code change is not warned.
+  - `changeset_commit` and its preview warn, and never refuse, when the plan has no verify on record, its last one failed or found nothing of the plan, or changes were staged since; a branch with no code change is not warned.
   - Only the plan's latest as-built record is judged behind the branch head (#2572).
-  - Landing ties an as-built record with no `verifies` when the branch lands exactly one plan; otherwise it names the record and the call that ties it (#2625).
+  - Landing ties an as-built record with no `verifies` when the branch added the landed plan and no other; otherwise it names the record and the call that ties it (#2625).
 
-  **Done when:** the tests for those four fail without the change and pass with it, and the tool descriptions and skills say the same.
+  **Done when:** tests for these fail without the change and pass with it, and the tool descriptions and skills say the same.
 created: 2026-12-28T14:58:38.834Z
-status: staged
+modified: 2026-12-28T16:59:42.378Z
+status: committed
 baseSnapshot: v2:sha256:f2c0cafe5aed3680c35b50419368b8be208a62bdf551020c4c201d45eb407a92
 origin:
   kind: plan

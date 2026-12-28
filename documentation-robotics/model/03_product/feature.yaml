@@ -186,7 +186,7 @@ product.feature.changeset-commit:
   type: feature
   layer_id: product
   name: Changeset commit
-  description: "MCP: changeset_commit, an ordinary write tool that lands when the user asks in the conversation: no dialog, no token. It takes changesets: [...] and lands them in order, stopping at the first refusal, with one summary of each changeset's counts and any overlaps between them. It is refused in changeset-only mode (DrBot), for verification and upgrade records, and on a validation error. Drift does not refuse it: the result gives the true count of staged changes the base overlaps and what landing did about each kind. The result names the files to commit (model files and each changeset's folder) and the branch; project_status warns when a landed changeset's folder is untracked in git. Viewer: Apply. CLI: dr changeset commit."
+  description: "MCP: changeset_commit, an ordinary write tool that lands when the user asks in the conversation: no dialog, no token. It takes changesets: [...] and lands them in order, stopping at the first refusal, with one summary of each changeset's counts and any overlaps between them. It is refused in changeset-only mode (DrBot), for verification and upgrade records, and on a validation error. Drift does not refuse it: the result gives the true count of staged changes the base overlaps and what landing did about each kind. A plan with no verify on record, or whose last one failed or found nothing, lands with a warning naming what to run, as does a latest as-built record that is behind the branch. An as-built record that names no plan is tied when the branch lands exactly one plan. The result names the files to commit (model files and each changeset's folder) and the branch; project_status warns when a landed changeset's folder is untracked in git. Viewer: Apply. CLI: dr changeset commit."
   attributes:
     priority: critical
     status: delivered
@@ -197,8 +197,8 @@ product.feature.changeset-commit:
       - file: cli/src/core/staging-area.ts
   metadata:
     created_at: 2026-11-09T21:54:57.863Z
-    updated_at: 2026-11-09T21:54:57.863Z
-    version: 1
+    updated_at: 2026-12-28T16:59:34.955Z
+    version: 2
 product.feature.changeset-impact:
   id: a98cd774-cc48-480a-a395-8ea4e2a02a1b
   path: product.feature.changeset-impact
@@ -289,7 +289,7 @@ product.feature.changeset-verify:
   type: feature
   layer_id: product
   name: Changeset verify
-  description: "MCP: changeset_verify against an as-built changeset or the base, and changeset_adopt_source_references. CLI: dr changeset verify. It returns evidence and an interpret block, never a one-word verdict (#1579): matched, probable, missing, divergent, unverifiable and unplanned lists with counts, confidence saying how far the evidence goes, and notes. Against an as-built changeset (or the base with extracted: true), what extraction can't see is unverifiable with its reason, not missing; a call extraction gives to another function (one made in a closure or through an unmodelled helper) is still reported missing, or listed in callPathsToCheck when the code joins the ends through other calls (#1464). A missing element whose symbol a built element of the same type names in another file carries movedCandidates (#1531). A service or operation the build may register by a name string is counted in missingUnlessRegisteredByName, never a clean match while one is unconfirmed. Planned adds with no source reference come with candidate files, and adopt takes the references the agent confirmed. Every list is a page with its true total."
+  description: "MCP: changeset_verify against an as-built changeset or the base, and changeset_adopt_source_references. CLI: dr changeset verify. It returns evidence and an interpret block, never a one-word verdict (#1579): matched, probable, missing, divergent, unverifiable and unplanned lists with counts, confidence saying how far the evidence goes, and notes. Against an as-built changeset (or the base with extracted: true), what extraction can't see is unverifiable with its reason, not missing; a call extraction gives to another function (one made in a closure or through an unmodelled helper) is still reported missing, or listed in callPathsToCheck when the code joins the ends through other calls (#1464). A missing element whose symbol a built element of the same type names in another file carries movedCandidates (#1531). A service or operation the build may register by a name string is counted in missingUnlessRegisteredByName, never a clean match while one is unconfirmed. Planned adds with no source reference come with candidate files, and adopt takes the references the agent confirmed. Every list is a page with its true total. A verify of a staged plan is noted on the plan (last-verify.yaml), which its landing reads (#2432)."
   attributes:
     priority: high
     status: delivered
@@ -300,8 +300,8 @@ product.feature.changeset-verify:
       - file: cli/src/core/changeset-verify.ts
   metadata:
     created_at: 2026-11-09T21:54:57.790Z
-    updated_at: 2026-11-09T21:54:57.790Z
-    version: 1
+    updated_at: 2026-12-28T16:59:34.955Z
+    version: 2
 product.feature.code-graph-query:
   id: b719f321-8583-4866-be5b-ede159c93839
   path: product.feature.code-graph-query

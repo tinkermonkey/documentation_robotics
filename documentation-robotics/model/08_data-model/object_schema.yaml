@@ -24946,6 +24946,25 @@ data-model.objectschema.verify-interpret:
     created_at: 2026-12-01T21:03:01.111Z
     updated_at: 2026-12-01T21:03:01.111Z
     version: 1
+data-model.objectschema.verify-note:
+  id: 2827a9da-c82f-42b6-9946-e719c35f7f87
+  path: data-model.objectschema.verify-note
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: VerifyNote
+  description: "The note a plan keeps of its last verify (last-verify.yaml in the plan's changeset folder, committed with it): what it was compared with, when and at which commit, a short hash of each element and link it judged, then the built, missing and unverifiable counts, or that it failed. A part of a plan carries the plan's note, named as the plan's."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/verify-note.ts
+        symbol: VerifyNote
+  metadata:
+    created_at: 2026-12-28T14:59:09.636Z
+    updated_at: 2026-12-28T14:59:09.636Z
+    version: 1
 data-model.objectschema.verify-rejections:
   id: 747899c9-26c2-4735-b583-0fd9d0d35a46
   path: data-model.objectschema.verify-rejections

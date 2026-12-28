@@ -2,7 +2,8 @@ id: changeset-1798471081273-kuu5fg4rp
 name: landing-says-what-it-was-checked-against-as-built
 description: As-built record of the branch for the plan landing-says-what-it-was-checked-against
 created: 2026-12-28T15:18:01.381Z
-status: staged
+modified: 2026-12-28T16:59:43.972Z
+status: recorded
 baseSnapshot: v2:sha256:f2c0cafe5aed3680c35b50419368b8be208a62bdf551020c4c201d45eb407a92
 origin:
   kind: extract
