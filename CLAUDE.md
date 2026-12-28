@@ -120,11 +120,13 @@ See `cli/README.md` for complete setup and usage documentation.
 ### 2. When to Ask First
 
 - **ASK before proceeding:**
-  - Modifying layer specifications or schemas
-  - Breaking changes to CLI commands or public APIs
-  - Version bumps (use `/dr-release-prep` command for releases)
-  - Changes affecting backwards compatibility
+  - Modifying layer specifications or schemas (`spec/layers`, `spec/schemas`), unless the maintainer already accepted that change
+  - A breaking change to a command, MCP tool, file format or public API that no accepted issue asks for
+  - Publishing a release (pushing a `cli-v*` or `spec-v*` tag)
+  - Changing who a feature is for, or what the issue it comes from asks for
 - **PROCEED without asking:**
+  - A breaking change that an accepted issue needs (one in a milestone the maintainer set) while the CLI is 0.x, with its changelog entry, an upgrade step for existing models, and the reason in the PR (`## Decisions`: what was chosen, what was set aside, how to undo it)
+  - Version bumps for a release that was asked for (use `/dr-release-prep`)
   - Bug fixes in CLI implementation
   - Internal refactoring (no API changes)
   - Adding tests or improving documentation
@@ -255,7 +257,7 @@ Do NOT manually edit files in `spec/dist/` or `cli/src/schemas/bundled/` — the
 
 ### Modifying a Layer
 
-1. **ASK FIRST** - Layer changes affect spec
+1. **ASK FIRST**, unless the maintainer already accepted the change - Layer changes affect spec
 2. Update `spec/layers/{NN}-{layer}.layer.json`
 3. Update node schemas in `spec/schemas/nodes/{layer}/*.node.schema.json` if adding/changing types
 4. Update relationship schemas in `spec/schemas/relationships/{layer}/` if needed
