@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798493683949-m3gk16yjk",
   "changesetName": "as-built-unsettled-links",
-  "gitHead": "805ce1ee568e3be32b81b2dcbc98c701a11458fe",
+  "gitHead": "0e36d5e1eedd16e5e489f8feec4a026328127a7a",
   "since": "origin/main",
   "base": "52bd3bee14cbf435455af572cee2b5a30cf6dd45",
   "layers": null,
-  "writtenAt": "2026-12-28T21:47:19.910Z",
+  "writtenAt": "2026-12-28T22:22:57.191Z",
   "staged": [
     {
       "id": "application.applicationfunction.apply-link-evidence",
@@ -202,6 +202,87 @@
       "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
       "symbol": "an accesses link to a shape the function never names (#2707) > lists a link whose function names the shape only inside a closure",
       "name": "an accesses link to a shape the function never names (#2707) > lists a link whose function names the shape only inside a closure",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-not-matched-when-the-case-is-found-only-by-c9e084f7",
+      "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
+      "symbol": "a tests link a sketch rename carried over (#2713) > is listed, not matched, when the case is found only by a title pattern",
+      "name": "a tests link a sketch rename carried over (#2713) > is listed, not matched, when the case is found only by a title pattern",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-tests-link-the-build-doesnt-show-keeps-each-link-in-one-list-when-the-call-graph-cant-be-asked-1917e95f",
+      "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
+      "symbol": "a tests link the build doesn't show > keeps each link in one list when the call graph can't be asked, and says so",
+      "name": "a tests link the build doesn't show > keeps each link in one list when the call graph can't be asked, and says so",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-follows-a-path-alias-a-solution-style-a87e8d90",
+      "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
+      "symbol": "an accesses link to a shape the function never names (#2707) > follows a path alias a solution-style tsconfig keeps in the config it references",
+      "name": "an accesses link to a shape the function never names (#2707) > follows a path alias a solution-style tsconfig keeps in the config it references",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-holds-a-generic-results-argument-and-an-2348981a",
+      "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
+      "symbol": "an accesses link to a shape the function never names (#2707) > holds a generic result's argument and an optional enum",
+      "name": "an accesses link to a shape the function never names (#2707) > holds a generic result's argument and an optional enum",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-depends-on-missing-when-the-b467b591",
+      "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
+      "symbol": "an accesses link to a shape the function never names (#2707) > leaves a depends-on missing when the function only holds a value of the target, or declares it",
+      "name": "an accesses link to a shape the function never names (#2707) > leaves a depends-on missing when the function only holds a value of the target, or declares it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-a-union-doesnt-19f5fdd8",
+      "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
+      "symbol": "an accesses link to a shape the function never names (#2707) > leaves a link missing when a union doesn't show which of its members the function holds",
+      "name": "an accesses link to a shape the function never names (#2707) > leaves a link missing when a union doesn't show which of its members the function holds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-depends-on-whose-call-is-written-63c5af6c",
+      "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
+      "symbol": "an accesses link to a shape the function never names (#2707) > lists a depends-on whose call is written inside a closure, and reads an overload's body",
+      "name": "an accesses link to a shape the function never names (#2707) > lists a depends-on whose call is written inside a closure, and reads an overload's body",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-does-not-call-absent-a-type-a-java-script-file-declares-9aaf49b2",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a symbol the code graph does not hold (#2371) > does not call absent a type a JavaScript file declares in a doc comment",
+      "name": "a symbol the code graph does not hold (#2371) > does not call absent a type a JavaScript file declares in a doc comment",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-strips-the-comments-of-a-file-nested-deeper-than-the-3cf77d1b",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a symbol the code graph does not hold (#2371) > strips the comments of a file nested deeper than the call stack holds",
+      "name": "a symbol the code graph does not hold (#2371) > strips the comments of a file nested deeper than the call stack holds",
       "origin": {
         "by": "agent"
       }
