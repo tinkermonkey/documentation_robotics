@@ -1,0 +1,6 @@
+- {"sequence":9,"removedAt":14,"change":{"type":"relationship-add","elementId":"application.applicationfunction.read-symbol-in-file::accesses::data-model.objectschema.code-probe","layerName":"application","after":{"source":"application.applicationfunction.read-symbol-in-file","target":"data-model.objectschema.code-probe","predicate":"accesses","layer":"application","targetLayer":"data-model","category":"structural"},"timestamp":"2026-12-28T18:11:01.237Z"}}
+#
+- {"sequence":4,"removedAt":78,"change":{"type":"relationship-add","elementId":"application.applicationfunction.verify-against-code::depends-on::application.applicationfunction.read-symbol-in-file","layerName":"application","after":{"source":"application.applicationfunction.verify-against-code","target":"application.applicationfunction.read-symbol-in-file","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-28T18:11:01.237Z"}}
+#
+- {"sequence":77,"removedAt":78,"change":{"type":"relationship-add","elementId":"product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for","layerName":"product","after":{"source":"product.feature.extraction-to-a-changeset","target":"product.feature.changed-files-accounted-for","predicate":"depends-on","layer":"product","category":"structural"},"timestamp":"2026-12-28T18:56:03.734Z"}}
+#
