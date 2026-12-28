@@ -204,7 +204,7 @@ export function mergeConsequence(merge: FieldMerge): { consequence: string; reso
     consequence:
       `The base edited this element after the plan's change to it was staged, in other fields than the plan changed: landing merges them: ${mergeSummary(merge)}.`,
     resolve:
-      "Nothing, if the base's values should stay: the plan and the base changed different fields. Unstage the change if the base's edit makes it unnecessary." +
+      "Nothing: the plan and the base changed different fields. Unstage the change if the base's edit makes it unnecessary." +
       (merge.base.length > 0 ? ` ${keptHint([merge], "before")}` : ""),
   };
 }
