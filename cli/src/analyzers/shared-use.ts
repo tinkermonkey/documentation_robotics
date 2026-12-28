@@ -33,6 +33,12 @@ export interface SharedUse {
 /** A symbol used from at least this many other files is shared. */
 export const SHARED_USE_FILES = 2;
 
+/** Who uses a symbol, each symbol without the project prefix. */
+function shortSymbols(by: CardFacts["used_by"], project: string | undefined): Array<{ file: string; symbol: string }> {
+  const prefix = project ? `${project}.` : "";
+  return (by ?? []).map((u) => ({ file: u.file, symbol: prefix && u.symbol.startsWith(prefix) ? u.symbol.slice(prefix.length) : u.symbol }));
+}
+
 /** The spec's alternatives for each of these types (`layer.type`), read from {@link SpecCriteria}. */
 export function alternativesFrom(spec: SpecCriteria): (type: string) => TypeAlternative[] {
   const byId = new Map<string, Record<string, string>>();
@@ -51,8 +57,7 @@ export function sharedUseOf(
   project?: string
 ): SharedUse | undefined {
   if (facts.usage_files < SHARED_USE_FILES) return undefined;
-  const prefix = project ? `${project}.` : "";
-  const usedBy = (facts.used_by ?? []).map((u) => ({ file: u.file, symbol: prefix && u.symbol.startsWith(prefix) ? u.symbol.slice(prefix.length) : u.symbol }));
+  const usedBy = shortSymbols(facts.used_by, project);
   const alternatives: SharedUse["alternatives"] = [];
   for (const type of types.filter((t) => !t.endsWith(".*")).slice(0, 3)) {
     for (const alt of alternativesOf(type) ?? []) alternatives.push({ instead: type, type: alt.type, when: alt.when });
@@ -66,5 +71,34 @@ export function sharedUseOf(
       `Used from ${facts.usage_files} other files. Before modelling it as ${typeNames.length ? typeNames.join(" or ") : "one element"} that each of them composes (a whole composes a part; two wholes composing one part is a cardinality error), ` +
       "read the code: how does the spec model a part more than one whole uses? One whole may compose it and the others aggregate or use it, or a library element may be composed once and each user may place an instance that realizes it. " +
       "Read the alternatives' spec guidance with spec_type (or work the candidates through with the model-element-pressure-test skill), then decide. Nothing is staged for this.",
+  };
+}
+
+export interface UnconfirmedUse {
+  /** How many other files use the name with nothing tying them to this definition. */
+  files: number;
+  /** A sample of who, the first of each file. */
+  usedBy: Array<{ file: string; symbol: string }>;
+  /** Why they are not counted, and what to read. */
+  note: string;
+}
+
+/**
+ * For a symbol that would read as shared if its name matches counted: what the graph can't tell (#2430). Undefined when the
+ * tied uses already make it shared ({@link sharedUseOf} says so), or when all of them together would not. Evidence only.
+ */
+export function unconfirmedUseOf(
+  facts: Pick<CardFacts, "usage_files" | "name_only_files" | "name_only_by">,
+  project?: string
+): UnconfirmedUse | undefined {
+  const named = facts.name_only_files ?? 0;
+  if (!named || facts.usage_files >= SHARED_USE_FILES || facts.usage_files + named < SHARED_USE_FILES) return undefined;
+  return {
+    files: named,
+    usedBy: shortSymbols(facts.name_only_by, project),
+    note:
+      `${named} other file${named === 1 ? " uses" : "s use"} this name, but the graph ties ${named === 1 ? "it" : "none of them"} to this definition ` +
+      `(no import of this file that the index resolved, no call resolved by type or import), so ${named === 1 ? "it isn't" : "they aren't"} counted as shared use. ` +
+      "They may be namesakes, or real uses the index can't tie (a language or layout whose imports it doesn't resolve): read them if it matters.",
   };
 }

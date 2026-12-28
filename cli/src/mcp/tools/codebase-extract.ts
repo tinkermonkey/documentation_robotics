@@ -8003,7 +8003,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                       ...capped(planned.unmodelledCalls, fit.compact ? 0 : Math.min(fit.listLimit ?? 20, 20), "unmodelledCalls"),
                       note:
                         "Calls from an element's code to code no element names and no element contains (its class or module, or an element sourced at its whole file), so no link is suggested: " +
-                        "a function or class that only shares the callee's file is not what the call reaches. Read the callee: model it (model_add), or leave it out when it is a detail of its callers.",
+                        "a function or class that only shares the callee's file is not what the call reaches. nameOnly counts the calls the index matched by the name alone, with no import of the callee's file that it resolved: read the caller before you believe those (callees with only such calls sort last). Read the callee: model it (model_add), or leave it out when it is a detail of its callers.",
                     },
                   }
                 : {}),

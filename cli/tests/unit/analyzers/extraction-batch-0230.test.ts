@@ -101,6 +101,24 @@ describe("shared use on a card (#2362)", () => {
     expect(plain.undecided[0]?.sharedUse).toBeUndefined();
   });
 
+  it("#2430: says the graph can't tell, and claims no shared use, when other files only share the name", async () => {
+    const alt = alternativesFrom(await loadSpecCriteria());
+    const facts = { usage_files: 0, name_only_files: 2, name_only_by: usedBy };
+    const s = symbolCard("setup", "tests/one.test.ts", "Function", facts);
+    const [card] = planElements(extraction([s]), model(), { ...options, alternativesOf: alt }).undecided;
+    expect(card.sharedUse).toBeUndefined();
+    expect(card.unconfirmedUse).toMatchObject({ files: 2, usedBy: [{ file: "src/PageA.tsx" }, { file: "src/PageB.tsx" }] });
+    expect(card.unconfirmedUse!.note).toContain("aren't counted as shared use");
+    // A local function can't be named from another file without an import, so there is nothing to say.
+    const local = { ...symbolCard("setup", "tests/one.test.ts", "Function", facts), triage: { visibility: "local" } };
+    expect(planElements(extraction([local]), model(), options).undecided[0].unconfirmedUse).toBeUndefined();
+    // Where tied uses already make it shared, the card says that and no more.
+    const shared = symbolCard("setup", "src/dom.ts", "Function", { usage_files: 2, used_by: usedBy, name_only_files: 5 });
+    const [both] = planElements(extraction([shared]), model(), options).undecided;
+    expect(both.sharedUse?.files).toBe(2);
+    expect(both.unconfirmedUse).toBeUndefined();
+  });
+
   it("is not claimed for a function declared inside another: the other files' uses are the index matching a name (#2478)", async () => {
     const alt = alternativesFrom(await loadSpecCriteria());
     const s = { ...symbolCard("error", "src/vocab.ts", "Function", { usage_files: 240, used_by: usedBy }), triage: { nested: true } };

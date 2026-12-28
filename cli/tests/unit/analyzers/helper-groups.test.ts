@@ -62,6 +62,41 @@ describe("foldHelperCards (#1910)", () => {
   });
 });
 
+describe("a function nested in another, and an element that only also cites the file (#2233)", () => {
+  const routes: HeldElement = { id: "application.applicationfunction.route-checks", locations: [{ file: "scripts/metrics.mjs", symbol: "checkRoutes" }] };
+  const layout: HeldElement = { id: "application.applicationfunction.port-layout", locations: [{ file: "scripts/metrics.mjs", symbol: "portLayout" }] };
+  const nested = (cardId: string, symbol: string, ...nestedIn: string[]) =>
+    card({ cardId, symbol, file: "scripts/metrics.mjs", visibility: "local", nested: true, nestedIn });
+  const ids = (cards: UndecidedCard[], elements: HeldElement[]) => foldHelperCards(cards, elements).cards.map((c) => c.cardId);
+
+  it("never groups a nested function under the element of another symbol that shares the file", () => {
+    const cards = [nested("n", "note", "portLayout"), nested("s", "sameBus", "portLayout")];
+    expect(ids(cards, [routes])).toEqual(["n", "s"]);
+  });
+
+  it("groups it under the element of the function that encloses it, the innermost one that has an element", () => {
+    const cards = [nested("n", "note", "portLayout"), nested("s", "sameBus", "pick", "portLayout")];
+    expect(ids(cards, [routes, layout])).toEqual([`group:${layout.id}`]);
+  });
+
+  it("goes by the element the enclosing card names, and by a whole-file element when the file has no other", () => {
+    const outer = Object.assign(card({ cardId: "o", symbol: "portLayout", file: "scripts/metrics.mjs", visibility: "exported" }), { planned: "application.applicationfunction.planned-layout" });
+    expect(ids([outer, nested("n", "note", "portLayout"), nested("s", "sameBus", "portLayout")], [routes])).toEqual(["o", "group:application.applicationfunction.planned-layout"]);
+    const whole: HeldElement = { id: "application.applicationcomponent.metrics", locations: [{ file: "scripts/metrics.mjs" }] };
+    expect(ids([nested("n", "note", "portLayout"), nested("s", "sameBus", "portLayout")], [whole])).toEqual([`group:${whole.id}`]);
+  });
+
+  it("holds no helper or test under an element that cites the file only through a secondary location", () => {
+    const state: HeldElement = { id: "ux.dataconfig.url-state", locations: [{ file: "web/urlState.ts", symbol: "urlState" }, { file: "web/viewerLogic.ts", symbol: "writeItem" }] };
+    const cards = [
+      card({ cardId: "a", symbol: "storedSize", file: "web/viewerLogic.ts", visibility: "local" }),
+      card({ cardId: "b", symbol: "storedZoom", file: "web/viewerLogic.ts", visibility: "local" }),
+      card({ cardId: "t", symbol: "viewer > reads", label: "TestCase", file: "web/viewerLogic.test.ts" }),
+    ];
+    expect(ids(cards, [state])).toEqual(["a", "b", "t"]);
+  });
+});
+
 describe("foldedForReading", () => {
   const elements = [{ id: registry.id, status: "unchanged", sourceReference: { locations: registry.locations } }];
   const cards = [

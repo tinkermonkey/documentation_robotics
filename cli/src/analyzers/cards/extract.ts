@@ -10,7 +10,7 @@
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { bareCallee, type CallEvidence, type CallGate } from "../call-evidence.js";
+import { bareCallee, fileReach, type CallEvidence, type CallGate } from "../call-evidence.js";
 import type { Tier0Outcome, Tier0Rule } from "../tier0-rules.js";
 import type { AnalyzerEdgeMapping, AnalyzerNodeMapping } from "../types.js";
 import { parseRouteName } from "../../core/code-matcher.js";
@@ -269,6 +269,8 @@ export interface ExtractedEdge {
   to: EdgeEnd;
   /** For an edge type the call gate covers: what CBM recorded about how it resolved the call. */
   evidence?: CallEvidence;
+  /** The graph's imports tie the two files ({@link fileReach}): the caller's file imports the callee's, or they are one package. */
+  imported?: true;
 }
 
 export interface ExtractionGraph {
@@ -774,15 +776,18 @@ export async function collectExtraction(
   // For the call gate: the files each file imports each name from (one query for the project).
   const importsOf = new Map<string, string[]>();
   const importKey = (file: string, name: string) => `${file}\u0000${name}`;
-  if (config.edgeMappings.some((m) => gated.has(m.cbm_edge))) {
-    checkDeadline("reading imports");
-    for (const [af, name, bf] of await graph.rows("MATCH (a)-[r:IMPORTS]->(b) RETURN a.file_path, r.local_name, b.file_path")) {
-      if (typeof af !== "string" || typeof name !== "string" || typeof bf !== "string" || !af || !name || !bf) continue;
-      const list = importsOf.get(importKey(af, name));
-      if (!list) importsOf.set(importKey(af, name), [bf]);
-      else if (!list.includes(bf)) list.push(bf);
-    }
+  // And the files each file's names can come from, for every edge (#2430): the same read.
+  const imports: Array<[from: string, to: string]> = [];
+  checkDeadline("reading imports");
+  for (const [af, name, bf] of await graph.rows("MATCH (a)-[r:IMPORTS]->(b) RETURN a.file_path, r.local_name, b.file_path")) {
+    if (typeof af !== "string" || typeof bf !== "string" || !af || !bf) continue;
+    imports.push([af, bf]);
+    if (typeof name !== "string" || !name) continue;
+    const list = importsOf.get(importKey(af, name));
+    if (!list) importsOf.set(importKey(af, name), [bf]);
+    else if (!list.includes(bf)) list.push(bf);
   }
+  const reaches = fileReach(imports);
   for (const type of [...new Set(config.edgeMappings.map((m) => m.cbm_edge))]) {
     checkDeadline("reading edges");
     // A gated edge type also reads CBM's resolution evidence and the callee's importance.
@@ -805,9 +810,10 @@ export async function collectExtraction(
       const key = `${type}|${aq}|${bq}`;
       if (edgeSeen.has(key)) continue;
       edgeSeen.add(key);
+      const tie = from.file && to.file && reaches(from.file, to.file) ? { imported: true as const } : {};
       const conf = withEvidence ? cellNumber(confidence) : undefined;
       if (conf === undefined) {
-        edges.push({ type, from, to });
+        edges.push({ type, from, to, ...tie });
         continue;
       }
       const name = bareCallee(str(callee) ?? undefined);
@@ -821,7 +827,7 @@ export async function collectExtraction(
         calleeFile: to.file,
         importedFrom: name && from.file ? importsOf.get(importKey(from.file, name)) ?? [] : [],
       };
-      edges.push({ type, from, to, evidence });
+      edges.push({ type, from, to, evidence, ...tie });
     }
   }
 

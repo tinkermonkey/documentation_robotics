@@ -31,36 +31,69 @@ function isTest(card: UndecidedCard): boolean {
 }
 
 function isHelper(card: UndecidedCard): boolean {
-  return card.visibility === "private" || card.visibility === "local";
+  return card.visibility === "private" || card.visibility === "local" || !!card.nested;
 }
 
 function stemOf(file: string): string {
   return toKebabCase(path.posix.basename(file).replace(/\.[^.]+$/, ""));
 }
 
+/** The elements whose source reference names `symbol`, or a symbol it is a member of, in `file`. */
+function namedBy(symbol: string, file: string, elements: readonly HeldElement[]): HeldElement[] {
+  return elements.filter((e) =>
+    e.locations.some((l) => normFile(l.file) === file && l.symbol && (symbol === l.symbol || symbol.startsWith(`${l.symbol}.`) || symbol.startsWith(`${l.symbol}#`)))
+  );
+}
+
+/** What {@link holderOf} reads: the elements that cite a file anywhere, those whose primary source it is, and the run's cards. */
+interface Held {
+  citing: Map<string, HeldElement[]>;
+  sourced: Map<string, HeldElement[]>;
+  byStem: Map<string, Set<string>>;
+  cardAt: Map<string, UndecidedCard>;
+}
+
+/**
+ * The element of a function declared inside another (#2233): the one that names what encloses it, innermost first, or else the
+ * element the enclosing card itself names; failing both, the file's element, but only when it is the whole file's (no symbol).
+ * Never an element of some other symbol that shares the file.
+ */
+function holderOfNested(card: UndecidedCard, file: string, held: Held): string | null {
+  for (const encloser of card.nestedIn ?? []) {
+    const named = namedBy(encloser, file, held.citing.get(file) ?? []);
+    if (named.length) return named.length === 1 ? named[0].id : null;
+    const outer = held.cardAt.get(`${file}\n${encloser}`) as (UndecidedCard & { modelled?: string }) | undefined;
+    const theirs = outer?.modelled ?? outer?.planned ?? outer?.owner;
+    if (theirs) return theirs;
+  }
+  const here = held.sourced.get(file) ?? [];
+  return here.length === 1 && !here[0].locations.some((l) => normFile(l.file) === file && l.symbol) ? here[0].id : null;
+}
+
 /**
  * The element a card sits under, when the model holds one for it. A helper: the element of its
  * class (`owner`), or one whose source symbol is the card's enclosing symbol, or else the only
- * element sourced to its file. A test: the only element sourced to the file its test file is named
- * after (`orders.test.ts` is of `orders.ts`). Null when none, or when more than one fits: it stays
- * its own card.
+ * element whose primary source its file is; a nested function goes by what encloses it
+ * ({@link holderOfNested}). A test: the only element whose primary source is the file its test file
+ * is named after (`orders.test.ts` is of `orders.ts`). An element that cites a file only through a
+ * secondary location holds none of its helpers or tests. Null when none, or when more than one fits:
+ * it stays its own card.
  */
-function holderOf(card: UndecidedCard, byFile: Map<string, HeldElement[]>, byStem: Map<string, Set<string>>): string | null {
+function holderOf(card: UndecidedCard, held: Held): string | null {
   const file = card.file ? normFile(card.file) : null;
   if (isTest(card)) {
     const stem = file ? testedStem(file) : null;
-    const files = stem ? [...(byStem.get(toKebabCase(stem)) ?? [])] : [];
-    const held = new Set(files.flatMap((f) => (byFile.get(f) ?? []).map((e) => e.id)));
-    return held.size === 1 ? [...held][0] : null;
+    const files = stem ? [...(held.byStem.get(toKebabCase(stem)) ?? [])] : [];
+    const tested = new Set(files.flatMap((f) => (held.sourced.get(f) ?? []).map((e) => e.id)));
+    return tested.size === 1 ? [...tested][0] : null;
   }
   if (!isHelper(card) || !file) return null;
   if (card.owner) return card.owner;
-  const inFile = byFile.get(file) ?? [];
-  const enclosing = inFile.filter((e) =>
-    e.locations.some((l) => l.file === file && l.symbol && (card.symbol.startsWith(`${l.symbol}.`) || card.symbol.startsWith(`${l.symbol}#`)))
-  );
+  if (card.nested) return holderOfNested(card, file, held);
+  const enclosing = namedBy(card.symbol, file, held.citing.get(file) ?? []);
   if (enclosing.length === 1) return enclosing[0].id;
-  return inFile.length === 1 ? inFile[0].id : null;
+  const here = held.sourced.get(file) ?? [];
+  return here.length === 1 ? here[0].id : null;
 }
 
 export interface FoldedCards {
@@ -76,20 +109,24 @@ export interface FoldedCards {
  * element. Cards the model already names (`modelled`) are left as they are.
  */
 export function foldHelperCards(cards: UndecidedCard[], elements: Iterable<HeldElement>): FoldedCards {
-  const byFile = new Map<string, HeldElement[]>();
-  const byStem = new Map<string, Set<string>>();
+  const held: Held = { citing: new Map(), sourced: new Map(), byStem: new Map(), cardAt: new Map() };
+  const at = (map: Map<string, HeldElement[]>, file: string, e: HeldElement) => (map.get(file) ?? map.set(file, []).get(file)!).push(e);
   for (const e of elements) {
     for (const file of new Set(e.locations.map((l) => normFile(l.file)))) {
-      if (TEST_PATH.test(file)) continue;
-      (byFile.get(file) ?? byFile.set(file, []).get(file)!).push(e);
-      (byStem.get(stemOf(file)) ?? byStem.set(stemOf(file), new Set()).get(stemOf(file))!).add(file);
+      if (!TEST_PATH.test(file)) at(held.citing, file, e);
     }
+    // The first location is the element's primary source.
+    const primary = e.locations.length ? normFile(e.locations[0].file) : null;
+    if (!primary || TEST_PATH.test(primary)) continue;
+    at(held.sourced, primary, e);
+    (held.byStem.get(stemOf(primary)) ?? held.byStem.set(stemOf(primary), new Set()).get(stemOf(primary))!).add(primary);
   }
+  for (const card of cards) if (card.file) held.cardAt.set(`${normFile(card.file)}\n${card.symbol}`, card);
   const members = new Map<string, UndecidedCard[]>();
   const holderFor = new Map<string, string>();
   for (const card of cards) {
     if ((card as { modelled?: string }).modelled) continue;
-    const holder = holderOf(card, byFile, byStem);
+    const holder = holderOf(card, held);
     if (!holder) continue;
     holderFor.set(card.cardId, holder);
     (members.get(holder) ?? members.set(holder, []).get(holder)!).push(card);
@@ -100,16 +137,16 @@ export function foldHelperCards(cards: UndecidedCard[], elements: Iterable<HeldE
   let folded = 0;
   for (const card of cards) {
     const holder = holderFor.get(card.cardId);
-    const held = holder ? members.get(holder)! : [];
-    if (!holder || held.length < MIN_GROUP) {
+    const group = holder ? members.get(holder)! : [];
+    if (!holder || group.length < MIN_GROUP) {
       out.push(card);
       continue;
     }
     if (placed.has(holder)) continue;
     placed.add(holder);
     groups++;
-    folded += held.length;
-    out.push(groupCard(holder, held));
+    folded += group.length;
+    out.push(groupCard(holder, group));
   }
   return { cards: out, groups, folded };
 }

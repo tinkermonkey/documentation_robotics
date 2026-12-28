@@ -92,6 +92,68 @@ function importReaches(imported: string, calleeFile: string): boolean {
   return dir === "" || calleeFile.startsWith(`${dir}/`);
 }
 
+/** Resolved through types or imports: the analyzer says which definition, not only that a name matched. */
+export const SCOPE_RESOLVED = /^(lsp|import_map|same_module)/;
+
+/** Whether a call was resolved to its definition: {@link SCOPE_RESOLVED}, or C#'s typed resolutions (`cs_static_typed`). */
+export function resolvedToDefinition(strategy: string): boolean {
+  return SCOPE_RESOLVED.test(strategy) || /^cs_\w*typed(?!_unindexed)/.test(strategy);
+}
+
+/** Whether the code graph ties a use in `userFile` to a definition in `definerFile`. */
+export type FileReach = (userFile: string, definerFile: string) => boolean;
+
+/** Files that stand for their directory, and pass on what they import. */
+const INDEX_FILE = /(^|\/)(index\.[cm]?[jt]sx?|__init__\.py|mod\.rs)$/;
+/** Languages whose files of one package or namespace folder name each other with no import. */
+const PACKAGE_FILE: ReadonlyArray<RegExp> = [/\.go$/, /\.(java|kt|kts|scala)$/, /\.cs$/];
+/** Languages whose imports name a package or namespace, which the analyzer resolves to one of its files, not always the definer. */
+const IMPORTS_A_PACKAGE = /\.(java|kt|kts|scala|cs)$/;
+
+function directoryOf(file: string): string {
+  return file.slice(0, Math.max(0, file.lastIndexOf("/")));
+}
+
+/**
+ * The files each file's names can come from, read from the IMPORTS edges (`[importing file, imported
+ * path]`, a path being a file or a folder): the file it imports, a file directly in a folder it
+ * imports, what an index file or a folder's index passes on, and, in Go, C# and the JVM languages, a
+ * file of its own package or of a package it imports a file of. A name another file uses without any
+ * of these may be another symbol's (#2430). Evidence only: an import the analyzer did not resolve
+ * reads as no reach.
+ */
+export function fileReach(imports: Iterable<readonly [from: string, to: string]>): FileReach {
+  const imported = new Map<string, Set<string>>();
+  for (const [from, to] of imports) (imported.get(from) ?? imported.set(from, new Set()).get(from)!).add(to);
+  const indexOf = new Map<string, string[]>();
+  for (const file of imported.keys()) {
+    if (!INDEX_FILE.test(file)) continue;
+    const dir = directoryOf(file);
+    (indexOf.get(dir) ?? indexOf.set(dir, []).get(dir)!).push(file);
+  }
+  return (userFile, definerFile) => {
+    if (userFile === definerFile) return true;
+    if (directoryOf(userFile) === directoryOf(definerFile) && PACKAGE_FILE.some((l) => l.test(userFile) && l.test(definerFile))) return true;
+    const definerDir = directoryOf(definerFile);
+    const queue = [...(imported.get(userFile) ?? [])];
+    const seen = new Set(queue);
+    // The queue grows as index files are followed; `seen` ends it.
+    for (let i = 0; i < queue.length; i++) {
+      const to = queue[i];
+      if (to === definerFile || to === definerDir) return true;
+      if (IMPORTS_A_PACKAGE.test(to) && IMPORTS_A_PACKAGE.test(definerFile) && directoryOf(to) === definerDir) return true;
+      const next = [...(INDEX_FILE.test(to) ? (imported.get(to) ?? []) : []), ...(indexOf.get(to) ?? [])];
+      for (const t of next) {
+        if (!seen.has(t)) {
+          seen.add(t);
+          queue.push(t);
+        }
+      }
+    }
+    return false;
+  };
+}
+
 /** The bare name a callee expression imports by: `writeFile` for `writeFile`, none for `a.b`. */
 export function bareCallee(callee: string | undefined): string | null {
   return callee && /^[\w$]+$/.test(callee) ? callee : null;

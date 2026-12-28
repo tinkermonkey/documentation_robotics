@@ -20,7 +20,7 @@ import { normalizeName } from "../core/changeset-matching.js";
 import { CodeMatcher, cleanFile, elementLocations, normPath, parseRouteName, renamedTitleCandidates, routeKey, routeKeysWithPrefixes, routerPrefixReader, type CodeMatch, type RenameMap } from "../core/code-matcher.js";
 import type { SourceReference } from "../types/source-reference.js";
 import { MAX_ID_SLUG, deriveElementId, elementUnderEarlierId, toKebabCase } from "../utils/id-generator.js";
-import { callEdgeVerdict } from "./call-evidence.js";
+import { callEdgeVerdict, SCOPE_RESOLVED } from "./call-evidence.js";
 import { changedInRange } from "./code-changes.js";
 import type { DocEvidence } from "./cards/docs.js";
 import { NOT_PROJECT_RECORD, planDecisionRecords, type RetiredDecision } from "./decision-records.js";
@@ -42,7 +42,7 @@ import { TEST_PATH, describeRouteReach, type RouteReach } from "./cards/routes.j
 import type { ClusterEvidence } from "./cards/clusters.js";
 import type { Tier1Hint } from "./classifier/types.js";
 import type { Visibility } from "./cards/visibility.js";
-import { sharedUseOf, type SharedUse, type TypeAlternative } from "./shared-use.js";
+import { sharedUseOf, unconfirmedUseOf, type SharedUse, type TypeAlternative, type UnconfirmedUse } from "./shared-use.js";
 import { isProjectRule, projectRuleName } from "./project-rules.js";
 import { isAgentDecision, isCardDecision, suggestionFor, type Suggestion } from "./suggestion.js";
 
@@ -346,6 +346,8 @@ export interface UndecidedCard {
   visibility?: Visibility;
   /** Declared inside another function or method. */
   nested?: true;
+  /** The functions and methods a nested one is declared inside, innermost first (#2233). */
+  nestedIn?: string[];
   /** For a member: the element its class is, when it has one. */
   owner?: string;
   /** Elements of the card's type that name its symbol in a file the code no longer has it in: the symbol may have moved (#2260). */
@@ -356,6 +358,8 @@ export interface UndecidedCard {
   suiteModelledBy?: Array<{ id: string; symbols: string[] }>;
   /** The symbol is used from several files: who uses it, the spec's alternatives to the type, and the question of how the spec models a shared one (#2362). Evidence and a question, never a decision. */
   sharedUse?: SharedUse;
+  /** Other files use the symbol's name, and the graph can't tie them to this definition, so they are not shared use (#2430). */
+  unconfirmedUse?: UnconfirmedUse;
   /** Test sketches whose title is gone, that this test (no element names its title) may be renamed from (#2057): candidate deletes whose `renamedTo` names it. */
   renamedFrom?: Array<{ id: string; file: string; symbol: string; why: "near" | "only-unpaired" }>;
   /**
@@ -1072,7 +1076,7 @@ function cardOf(
     ...(s.facts.decorator_names.length ? { decorators: s.facts.decorator_names } : {}),
     ...(s.cluster ? { cluster: s.cluster } : {}),
     ...(s.triage?.visibility ? { visibility: s.triage.visibility } : {}),
-    ...(s.triage?.nested ? { nested: true as const } : {}),
+    ...(s.triage?.nested ? { nested: true as const, ...(s.triage.nestedIn ? { nestedIn: s.triage.nestedIn } : {}) } : {}),
     ...(s.reach ? { reach: s.reach } : {}),
     candidates: [],
     reason,
@@ -1639,8 +1643,12 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     const withSuite = named.length ? { ...withSame, suiteModelledBy: named } : withSame;
     const facts = factsByCard.get(card.cardId);
     // A function declared inside another can't be named from another file: the USAGE edges onto it are the index matching a name (#2478).
-    const shared = facts && !card.nested ? sharedUseOf(facts, cardTypes(card), options.alternativesOf ?? (() => undefined), project) : undefined;
-    return shared ? { ...withSuite, sharedUse: shared } : withSuite;
+    if (!facts || card.nested) return withSuite;
+    const shared = sharedUseOf(facts, cardTypes(card), options.alternativesOf ?? (() => undefined), project);
+    if (shared) return { ...withSuite, sharedUse: shared };
+    // Nor can another file name a local or private one without importing it, which would have counted above.
+    const unconfirmed = card.visibility === "local" || card.visibility === "private" ? undefined : unconfirmedUseOf(facts, project);
+    return unconfirmed ? { ...withSuite, unconfirmedUse: unconfirmed } : withSuite;
   });
 
   // Decision records: cards for the agent's motivation elements, and the retired ones.
@@ -2368,6 +2376,8 @@ export interface UnmodelledCall {
   file: string;
   /** How many calls the index has to it. */
   calls: number;
+  /** How many of them the index matched by the callee's name alone, with no import of the callee's file that it resolved: they may reach a namesake (#2430). */
+  nameOnly?: number;
   /** The elements that call it (up to {@link MAX_UNMODELLED_CALLERS}). */
   callers: string[];
   /** How many elements call it. */
@@ -2388,9 +2398,6 @@ export type WeakCallReason = "name-matched" | "member-of-unreferenced-class";
 export interface WeakCallPair extends PlannedRelationship {
   reason: WeakCallReason;
 }
-
-/** Resolution strategies that went through types, imports or the module's own scope, not a name. */
-const SCOPE_RESOLVED = /^(lsp|import_map|same_module)/;
 
 /**
  * The edge a `tests` link has when no call gave it: the test file is named after a source file
@@ -2718,7 +2725,7 @@ export function planRelationships(
     return undefined;
   };
   // Calls to code no element names and none contains: listed, never linked.
-  const unmodelled = new Map<string, { file: string; calls: number; callers: Set<string> }>();
+  const unmodelled = new Map<string, { file: string; calls: number; nameOnly: number; callers: Set<string> }>();
   const consider = (edge: ExtractedEdge, m: (typeof extraction.config.edgeMappings)[number], ra: Resolved, rb: Resolved, inferred: boolean) => {
     // The index sometimes resolves a call to a same-named symbol in another language (a TypeScript call landing on
     // a Python fixture): no call crosses languages, so it is no evidence (#1642).
@@ -2781,13 +2788,17 @@ export function planRelationships(
     const caller = elements.get(ra.id);
     const file = edge.to.file;
     if (fileJoined || !caller || !file || !CALL_LIKE_EDGES.has(edge.type) || parseRouteName(edge.to.name)) return;
+    // A builtin (`<python-builtins>`) is no code of the project to model.
+    if (file.startsWith("<")) return;
     // A call within one file is the file's own code, and a test's call is the test's business; a call
     // the index matched by name, or across languages, is not evidence of a call at all.
     if (file === edge.from.file || caller.layer === "testing" || weak(edge)) return;
     if (languageFamily(edge.from.file) && languageFamily(file) && languageFamily(edge.from.file) !== languageFamily(file)) return;
     if (layerSet && !layerSet.has(caller.layer)) return;
-    const seen = unmodelled.get(edge.to.qualifiedName) ?? unmodelled.set(edge.to.qualifiedName, { file, calls: 0, callers: new Set() }).get(edge.to.qualifiedName)!;
+    const seen = unmodelled.get(edge.to.qualifiedName) ?? unmodelled.set(edge.to.qualifiedName, { file, calls: 0, nameOnly: 0, callers: new Set() }).get(edge.to.qualifiedName)!;
     seen.calls++;
+    // Matched by the callee's name alone, from a file the imports don't tie to the callee's: it may be a namesake (#2430).
+    if (nameResolved(edge) && !edge.imported) seen.nameOnly++;
     seen.callers.add(ra.id);
   };
   for (const edge of extraction.edges) {
@@ -3027,10 +3038,12 @@ export function planRelationships(
       callee: shortQualifiedName(callee, project),
       file: u.file,
       calls: u.calls,
+      ...(u.nameOnly ? { nameOnly: u.nameOnly } : {}),
       callers: [...u.callers].sort().slice(0, MAX_UNMODELLED_CALLERS),
       callerCount: u.callers.size,
     }))
-    .sort((x, y) => y.calls - x.calls || x.callee.localeCompare(y.callee));
+    // Callees only a name matches come last: the graph can't tell that they are called at all.
+    .sort((x, y) => Number(x.nameOnly === x.calls) - Number(y.nameOnly === y.calls) || y.calls - x.calls || x.callee.localeCompare(y.callee));
   return { relationships, alreadyPresent, weakCalls, weakCallPairs, unmodelledCalls, unwiredTests, sharedTestHelpers, inferredTests, ...(options.includePresent ? { present } : {}) };
 }
 
