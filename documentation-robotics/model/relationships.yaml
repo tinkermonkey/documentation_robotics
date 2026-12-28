@@ -9510,6 +9510,71 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: data-model.objectschema.built-relationship
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: data-model.objectschema.built-side
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: data-model.objectschema.changeset-verify-verify-report
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: data-model.objectschema.factory-call
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: data-model.objectschema.link-reader
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: data-model.objectschema.missing-relationship
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: data-model.objectschema.plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: data-model.objectschema.unverifiable-relationship
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: data-model.schemadefinition.call-path-finder
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: application.applicationfunction.create-link-reader
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.apply-project-rules
   target: data-model.objectschema.applied-rules
   predicate: accesses
@@ -18933,6 +18998,40 @@
 - source: application.applicationfunction.create-export-manager
   target: application.applicationservice.model-export-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.create-link-reader
+  target: data-model.objectschema.factory-call
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.create-link-reader
+  target: data-model.objectschema.link-reader
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.create-link-reader
+  target: data-model.objectschema.test-case-reading
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.create-link-reader
+  target: data-model.objectschema.unnamed-use
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.create-link-reader
+  target: application.applicationfunction.parse-js-test-calls
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.create-link-reader
+  target: application.applicationfunction.test-title-matches
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.create-open-router-model
@@ -49287,6 +49386,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.apply-link-evidence
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
   target: application.applicationfunction.as-built-share
   predicate: depends-on
   layer: application
@@ -54523,6 +54627,11 @@
   category: structural
 - source: data-model.objectschema.stored-cards
   target: data-model.objectschema.saved-run
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.test-case-reading
+  target: data-model.objectschema.factory-call
   predicate: references
   layer: data-model
   category: structural
@@ -60830,7 +60939,19 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-does-not-call-absent-a-java-script-name-that-is-only-in-b17ea928
+- source: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-blanks-every-java-script-and-type-script-comment-and-b1d3abc9
+  target: application.applicationfunction.without-comments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-calls-absent-a-name-that-is-only-in-a-comment-in-java-98b945e7
+  target: application.applicationfunction.read-symbol-in-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-does-not-call-absent-a-type-a-java-script-file-declares-9aaf49b2
   target: application.applicationfunction.read-symbol-in-file
   predicate: tests
   layer: testing
@@ -60866,6 +60987,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-keeps-code-after-jsx-text-or-a-regex-literal-that-reads-67f91681
+  target: application.applicationfunction.without-comments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-leaves-a-link-from-or-to-it-not-checked-never-no-path
   target: application.applicationfunction.plan-from-changeset
   predicate: tests
@@ -60892,6 +61019,12 @@
   category: structural
 - source: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-still-reads-no-path-between-two-symbols-the-graph-holds
   target: application.applicationfunction.plan-from-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-strips-the-comments-of-a-file-nested-deeper-than-the-3cf77d1b
+  target: application.applicationfunction.without-comments
   predicate: tests
   layer: testing
   targetLayer: application
@@ -61108,6 +61241,66 @@
   category: structural
 - source: testing.testcasesketch.a-tests-call-into-code-no-element-stands-for-still-counts-as-a-test-of-the-element-that-owns-the-d9b45d72
   target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-a-probable-match-when-the-link-is-held-under-the-9fdf1391
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-not-matched-when-the-case-is-found-only-by-c9e084f7
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-to-check-when-nothing-holds-the-old-link
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-to-check-when-the-renamed-case-no-longer-b843ea46
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-not-taken-for-carried-when-the-plan-renames-aa7c76b6
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-finds-the-factorys-link-to-the-target-through-the-call-graph
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-keeps-each-link-in-one-list-when-the-call-graph-cant-be-asked-1917e95f
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-only-that-the-link-is-not-found-when-the-factory-has-6bd874c9
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-the-test-calls-what-a-factory-returns-through-a-helper-or-a-4fb5927f
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-where-a-case-refers-to-the-target-and-when-the-file-has-no-cdb7b7bf
+  target: application.applicationfunction.apply-link-evidence
   predicate: tests
   layer: testing
   targetLayer: application
@@ -61546,6 +61739,72 @@
   category: structural
 - source: testing.testcasesketch.against-the-code-graph-carries-interpret-found-or-not
   target: application.applicationfunction.verify-against-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-follows-a-path-alias-a-solution-style-a87e8d90
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-holds-a-generic-results-argument-and-an-2348981a
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-depends-on-missing-when-the-b467b591
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-a-union-doesnt-19f5fdd8
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-d41aaf96
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-e439b1aa
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-depends-on-whose-call-is-written-63c5af6c
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-builds-or-03a4843f
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-names-the-08cfb963
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-through-the-handler-2707-is-unverifiable-with-9a6d06ce
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-through-the-handler-2707-is-unverifiable-with-9a6d06ce
+  target: application.applicationservice.changeset-verify-handler
   predicate: tests
   layer: testing
   targetLayer: application

@@ -4847,23 +4847,59 @@ testing.testcasesketch.a-symbol-beside-an-element-of-its-type-in-one-file-2089-2
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
-testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-does-not-call-absent-a-java-script-name-that-is-only-in-b17ea928:
-  id: 676bac7e-6e8f-4376-9aba-bf0b7b3f6942
-  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-does-not-call-absent-a-java-script-name-that-is-only-in-b17ea928
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-blanks-every-java-script-and-type-script-comment-and-b1d3abc9:
+  id: cbc7e181-52ff-434d-aa5a-c9c9d199589f
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-blanks-every-java-script-and-type-script-comment-and-b1d3abc9
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a symbol the code graph does not hold (#2371) > does not call absent a JavaScript name that is only in what reads as a comment
+  name: a symbol the code graph does not hold (#2371) > blanks every JavaScript and TypeScript comment, and nothing else (#2718)
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/verify-unseen-code.test.ts
-        symbol: a symbol the code graph does not hold (#2371) > does not call absent a JavaScript name that is only in what reads as a comment
+        symbol: a symbol the code graph does not hold (#2371) > blanks every JavaScript and TypeScript comment, and nothing else (#2718)
+  metadata:
+    created_at: 2026-12-28T21:43:03.442Z
+    updated_at: 2026-12-28T21:43:03.442Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-calls-absent-a-name-that-is-only-in-a-comment-in-java-98b945e7:
+  id: e16c73b8-f4fb-47c5-8f81-62b333144371
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-calls-absent-a-name-that-is-only-in-a-comment-in-java-98b945e7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > calls absent a name that is only in a comment, in JavaScript as in C
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > calls absent a name that is only in a comment, in JavaScript as in C
   metadata:
     created_at: 2026-12-28T19:52:43.712Z
-    updated_at: 2026-12-28T19:52:43.712Z
+    updated_at: 2026-12-28T21:37:21.736Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-does-not-call-absent-a-type-a-java-script-file-declares-9aaf49b2:
+  id: d7b739af-4515-482d-936c-f76a029ae104
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-does-not-call-absent-a-type-a-java-script-file-declares-9aaf49b2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > does not call absent a type a JavaScript file declares in a doc comment
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > does not call absent a type a JavaScript file declares in a doc comment
+  metadata:
+    created_at: 2026-12-28T22:23:44.554Z
+    updated_at: 2026-12-28T22:23:44.554Z
     version: 1
 testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-does-not-take-a-routes-path-segment-for-the-route-which-73696c13:
   id: b50e4935-fef8-4b9e-8206-bee83479ab8a
@@ -4955,6 +4991,24 @@ testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-is-not-checked
     created_at: 2026-12-28T18:56:03.701Z
     updated_at: 2026-12-28T18:56:03.701Z
     version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-keeps-code-after-jsx-text-or-a-regex-literal-that-reads-67f91681:
+  id: 092fa389-ea14-4fc2-90a3-bf40e7e3d682
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-keeps-code-after-jsx-text-or-a-regex-literal-that-reads-67f91681
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > keeps code after JSX text or a regex literal that reads like a comment (#2718)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > keeps code after JSX text or a regex literal that reads like a comment (#2718)
+  metadata:
+    created_at: 2026-12-28T21:43:03.442Z
+    updated_at: 2026-12-28T21:43:03.442Z
+    version: 1
 testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-leaves-a-link-from-or-to-it-not-checked-never-no-path:
   id: d21d6916-f41c-4985-bdc4-695cb29de881
   path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-leaves-a-link-from-or-to-it-not-checked-never-no-path
@@ -5026,6 +5080,24 @@ testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-still-reads-no
   metadata:
     created_at: 2026-12-28T18:56:03.701Z
     updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-strips-the-comments-of-a-file-nested-deeper-than-the-3cf77d1b:
+  id: 329a4b16-4983-428e-9a5d-b660f873f08d
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-strips-the-comments-of-a-file-nested-deeper-than-the-3cf77d1b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > strips the comments of a file nested deeper than the call stack holds
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > strips the comments of a file nested deeper than the call stack holds
+  metadata:
+    created_at: 2026-12-28T22:23:44.554Z
+    updated_at: 2026-12-28T22:23:44.554Z
     version: 1
 testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-does-not-compare-a-card-that-has-63aeb4e7:
   id: ddbe4952-6be8-4831-a466-29f97254d034
@@ -5604,6 +5676,186 @@ testing.testcasesketch.a-tests-call-into-code-no-element-stands-for-still-counts
   metadata:
     created_at: 2026-12-13T19:46:04.790Z
     updated_at: 2026-12-13T19:46:04.790Z
+    version: 1
+testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-a-probable-match-when-the-link-is-held-under-the-9fdf1391:
+  id: 65be1a08-480f-4520-bd72-997165c34ffb
+  path: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-a-probable-match-when-the-link-is-held-under-the-9fdf1391
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a tests link a sketch rename carried over (#2713) > is a probable match when the link is held under the old id and the renamed case still refers to the target
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a tests link a sketch rename carried over (#2713) > is a probable match when the link is held under the old id and the renamed case still refers to the target
+  metadata:
+    created_at: 2026-12-28T21:43:03.442Z
+    updated_at: 2026-12-28T21:43:03.442Z
+    version: 1
+testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-not-matched-when-the-case-is-found-only-by-c9e084f7:
+  id: 2bbcc498-c032-4ddb-b72d-c5ef5c1814af
+  path: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-not-matched-when-the-case-is-found-only-by-c9e084f7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a tests link a sketch rename carried over (#2713) > is listed, not matched, when the case is found only by a title pattern
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a tests link a sketch rename carried over (#2713) > is listed, not matched, when the case is found only by a title pattern
+  metadata:
+    created_at: 2026-12-28T22:23:44.553Z
+    updated_at: 2026-12-28T22:23:44.553Z
+    version: 1
+testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-to-check-when-nothing-holds-the-old-link:
+  id: 6d74da8d-d85b-4e3f-b5c9-915ccaa08162
+  path: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-to-check-when-nothing-holds-the-old-link
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a tests link a sketch rename carried over (#2713) > is listed to check when nothing holds the old link
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a tests link a sketch rename carried over (#2713) > is listed to check when nothing holds the old link
+  metadata:
+    created_at: 2026-12-28T21:43:03.442Z
+    updated_at: 2026-12-28T21:43:03.442Z
+    version: 1
+testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-to-check-when-the-renamed-case-no-longer-b843ea46:
+  id: e7c42bd7-bb53-42fd-83a5-115d797542e7
+  path: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-to-check-when-the-renamed-case-no-longer-b843ea46
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a tests link a sketch rename carried over (#2713) > is listed to check when the renamed case no longer refers to the target
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a tests link a sketch rename carried over (#2713) > is listed to check when the renamed case no longer refers to the target
+  metadata:
+    created_at: 2026-12-28T21:43:03.441Z
+    updated_at: 2026-12-28T21:43:03.441Z
+    version: 1
+testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-not-taken-for-carried-when-the-plan-renames-aa7c76b6:
+  id: 922bd04e-1908-4665-a92e-ed808d9d5eed
+  path: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-not-taken-for-carried-when-the-plan-renames-aa7c76b6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a tests link a sketch rename carried over (#2713) > is not taken for carried when the plan renames nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a tests link a sketch rename carried over (#2713) > is not taken for carried when the plan renames nothing
+  metadata:
+    created_at: 2026-12-28T21:43:03.441Z
+    updated_at: 2026-12-28T21:43:03.441Z
+    version: 1
+testing.testcasesketch.a-tests-link-the-build-doesnt-show-finds-the-factorys-link-to-the-target-through-the-call-graph:
+  id: 3407077b-f922-4667-8257-3dff12f6601b
+  path: testing.testcasesketch.a-tests-link-the-build-doesnt-show-finds-the-factorys-link-to-the-target-through-the-call-graph
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a tests link the build doesn't show > finds the factory's link to the target through the call graph
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a tests link the build doesn't show > finds the factory's link to the target through the call graph
+  metadata:
+    created_at: 2026-12-28T21:43:03.441Z
+    updated_at: 2026-12-28T21:43:03.441Z
+    version: 1
+testing.testcasesketch.a-tests-link-the-build-doesnt-show-keeps-each-link-in-one-list-when-the-call-graph-cant-be-asked-1917e95f:
+  id: 6895fda3-325e-4989-af8f-6ef87bd6622d
+  path: testing.testcasesketch.a-tests-link-the-build-doesnt-show-keeps-each-link-in-one-list-when-the-call-graph-cant-be-asked-1917e95f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a tests link the build doesn't show > keeps each link in one list when the call graph can't be asked, and says so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a tests link the build doesn't show > keeps each link in one list when the call graph can't be asked, and says so
+  metadata:
+    created_at: 2026-12-28T22:23:44.553Z
+    updated_at: 2026-12-28T22:23:44.553Z
+    version: 1
+testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-only-that-the-link-is-not-found-when-the-factory-has-6bd874c9:
+  id: b0c82a19-4449-4f89-9580-d68a40c07899
+  path: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-only-that-the-link-is-not-found-when-the-factory-has-6bd874c9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a tests link the build doesn't show > says only that the link is not found when the factory has nothing to do with the target
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a tests link the build doesn't show > says only that the link is not found when the factory has nothing to do with the target
+  metadata:
+    created_at: 2026-12-28T21:43:03.441Z
+    updated_at: 2026-12-28T21:43:03.441Z
+    version: 1
+testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-the-test-calls-what-a-factory-returns-through-a-helper-or-a-4fb5927f:
+  id: 0ebfd9b1-e6e9-4226-bc9e-c3bc72b437cb
+  path: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-the-test-calls-what-a-factory-returns-through-a-helper-or-a-4fb5927f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a tests link the build doesn't show > says the test calls what a factory returns, through a helper or a hook, with the files (#2729)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a tests link the build doesn't show > says the test calls what a factory returns, through a helper or a hook, with the files (#2729)
+  metadata:
+    created_at: 2026-12-28T21:43:03.441Z
+    updated_at: 2026-12-28T21:43:03.441Z
+    version: 1
+testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-where-a-case-refers-to-the-target-and-when-the-file-has-no-cdb7b7bf:
+  id: 3abe9a63-d735-4073-9aff-a0188bfa88e3
+  path: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-where-a-case-refers-to-the-target-and-when-the-file-has-no-cdb7b7bf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a tests link the build doesn't show > says where a case refers to the target, and when the file has no such case
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a tests link the build doesn't show > says where a case refers to the target, and when the file has no such case
+  metadata:
+    created_at: 2026-12-28T21:43:03.441Z
+    updated_at: 2026-12-28T21:43:03.441Z
     version: 1
 testing.testcasesketch.a-thin-as-built-changeset-is-said-to-be-the-weak-part-1162-says-nothing-for-one-or-two:
   id: 32639df2-a97d-451e-8b7c-34c41a014829
@@ -6378,6 +6630,186 @@ testing.testcasesketch.against-the-code-graph-carries-interpret-found-or-not:
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-follows-a-path-alias-a-solution-style-a87e8d90:
+  id: e95263e0-5fb2-4624-b360-66ed2d6c3158
+  path: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-follows-a-path-alias-a-solution-style-a87e8d90
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an accesses link to a shape the function never names (#2707) > follows a path alias a solution-style tsconfig keeps in the config it references
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: an accesses link to a shape the function never names (#2707) > follows a path alias a solution-style tsconfig keeps in the config it references
+  metadata:
+    created_at: 2026-12-28T22:23:44.554Z
+    updated_at: 2026-12-28T22:23:44.554Z
+    version: 1
+testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-holds-a-generic-results-argument-and-an-2348981a:
+  id: 878bad2f-fe51-4357-a06b-a4eb00550f02
+  path: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-holds-a-generic-results-argument-and-an-2348981a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an accesses link to a shape the function never names (#2707) > holds a generic result's argument and an optional enum
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: an accesses link to a shape the function never names (#2707) > holds a generic result's argument and an optional enum
+  metadata:
+    created_at: 2026-12-28T22:23:44.554Z
+    updated_at: 2026-12-28T22:23:44.554Z
+    version: 1
+testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-depends-on-missing-when-the-b467b591:
+  id: 39866163-65f1-414a-81fd-c3c3618e1bf2
+  path: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-depends-on-missing-when-the-b467b591
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an accesses link to a shape the function never names (#2707) > leaves a depends-on missing when the function only holds a value of the target, or declares it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: an accesses link to a shape the function never names (#2707) > leaves a depends-on missing when the function only holds a value of the target, or declares it
+  metadata:
+    created_at: 2026-12-28T22:23:44.554Z
+    updated_at: 2026-12-28T22:23:44.554Z
+    version: 1
+testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-a-union-doesnt-19f5fdd8:
+  id: 324173f6-2c9f-4d2b-a3fb-9da8ae6dd8a1
+  path: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-a-union-doesnt-19f5fdd8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an accesses link to a shape the function never names (#2707) > leaves a link missing when a union doesn't show which of its members the function holds
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: an accesses link to a shape the function never names (#2707) > leaves a link missing when a union doesn't show which of its members the function holds
+  metadata:
+    created_at: 2026-12-28T22:23:44.554Z
+    updated_at: 2026-12-28T22:23:44.554Z
+    version: 1
+testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-d41aaf96:
+  id: be84e36e-8a2e-42fa-befd-0866be072409
+  path: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-d41aaf96
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an accesses link to a shape the function never names (#2707) > leaves a link missing when the function names the shape, or holds none of it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: an accesses link to a shape the function never names (#2707) > leaves a link missing when the function names the shape, or holds none of it
+  metadata:
+    created_at: 2026-12-28T21:43:03.441Z
+    updated_at: 2026-12-28T21:43:03.441Z
+    version: 1
+testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-e439b1aa:
+  id: d4cce271-5c19-4123-a267-ae81d1850396
+  path: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-e439b1aa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an accesses link to a shape the function never names (#2707) > leaves a link missing when the function or the shape can't be read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: an accesses link to a shape the function never names (#2707) > leaves a link missing when the function or the shape can't be read
+  metadata:
+    created_at: 2026-12-28T21:43:03.441Z
+    updated_at: 2026-12-28T21:43:03.441Z
+    version: 1
+testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-depends-on-whose-call-is-written-63c5af6c:
+  id: 2f509e44-745f-4b05-8c96-515d2cbc9305
+  path: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-depends-on-whose-call-is-written-63c5af6c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an accesses link to a shape the function never names (#2707) > lists a depends-on whose call is written inside a closure, and reads an overload's body
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: an accesses link to a shape the function never names (#2707) > lists a depends-on whose call is written inside a closure, and reads an overload's body
+  metadata:
+    created_at: 2026-12-28T22:23:44.554Z
+    updated_at: 2026-12-28T22:23:44.554Z
+    version: 1
+testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-builds-or-03a4843f:
+  id: b9a25b4a-c859-4370-b7d1-a2c0824df96c
+  path: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-builds-or-03a4843f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an accesses link to a shape the function never names (#2707) > lists a link whose function builds or takes the shape unnamed, with the line and the files
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: an accesses link to a shape the function never names (#2707) > lists a link whose function builds or takes the shape unnamed, with the line and the files
+  metadata:
+    created_at: 2026-12-28T21:43:03.442Z
+    updated_at: 2026-12-28T21:43:03.442Z
+    version: 1
+testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-names-the-08cfb963:
+  id: c60088bf-617e-49e3-b7ac-992f6ebdc6f3
+  path: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-names-the-08cfb963
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an accesses link to a shape the function never names (#2707) > lists a link whose function names the shape only inside a closure
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: an accesses link to a shape the function never names (#2707) > lists a link whose function names the shape only inside a closure
+  metadata:
+    created_at: 2026-12-28T21:43:03.442Z
+    updated_at: 2026-12-28T21:43:03.442Z
+    version: 1
+testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-through-the-handler-2707-is-unverifiable-with-9a6d06ce:
+  id: bd2319f7-4f27-494b-9d10-3e72fbfbccf9
+  path: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-through-the-handler-2707-is-unverifiable-with-9a6d06ce
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an accesses link to a shape the function never names, through the handler (#2707) > is unverifiable, with the line and the files read from the project, not missing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: an accesses link to a shape the function never names, through the handler (#2707) > is unverifiable, with the line and the files read from the project, not missing
+  metadata:
+    created_at: 2026-12-28T21:43:03.442Z
+    updated_at: 2026-12-28T21:43:03.442Z
     version: 1
 testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-kept-by-a-verify-made-after-the-plan-landed:
   id: 7dd46d2d-1962-4384-ad64-290e2cfde01a
