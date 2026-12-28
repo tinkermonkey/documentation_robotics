@@ -479,7 +479,8 @@ export async function updateElement(
       : undefined;
   // renameId: the id the new name derives (for the new type, when the type changes too), so a long
   // name's hashed id needs no copying from a warning (#2052).
-  const derivedId = args.renameId && args.name ? deriveElementId(layerName, changedType ?? element.type, args.name) : undefined;
+  // With no type change, the id keeps its own type segment: a stored short type must not reach it.
+  const derivedId = args.renameId && args.name ? deriveElementId(layerName, changedType ?? (currentId.split(".")[1] || element.type), args.name) : undefined;
   if (derivedId && !derivedId.slug) {
     throw new CLIError(`The name "${args.name}" derives no id`, ErrorCategory.USER, [
       "A name needs letters or digits to make an id; send newId to name the id yourself",
@@ -671,7 +672,7 @@ export async function updateElement(
 
   // A name changed and the id left as it was: it no longer matches (#1594).
   if (!rename && args.name && !restUnchanged) {
-    const derived = deriveElementId(layerName, element.type, args.name);
+    const derived = deriveElementId(layerName, (element.path || element.id).split(".")[1] || element.type, args.name);
     if (derived.slug && derived.id !== (element.path || element.id)) {
       warnings.push(`The id ${element.path || element.id} no longer matches the name: renameId: true (or newId: ${derived.id}) renames it, with its relationships`);
     }

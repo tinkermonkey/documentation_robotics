@@ -432,9 +432,11 @@ export function idTheNameGives(
 ): string | undefined {
   // A missing or non-string name is the validator's to report; a missing one loads as the element's id.
   if (typeof element.name !== "string" || element.name === element.id) return undefined;
-  const { id, slug } = deriveElementId(element.layer, element.type, element.name);
+  // The type segment the id has: a model may store a short type (`process` under `business.businessprocess.…`).
+  const type = element.id.split(".")[1] || element.type;
+  const { id, slug } = deriveElementId(element.layer, type, element.name);
   if (!slug || id === element.id || elements.byId(id)) return undefined;
-  const found = existingUnderEarlierId(element.layer, element.type, element.name, id, elements);
+  const found = existingUnderEarlierId(element.layer, type, element.name, id, elements);
   return found.existing === element.id ? undefined : id;
 }
 

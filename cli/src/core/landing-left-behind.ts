@@ -22,6 +22,8 @@ export interface LandingLeftBehindArgs {
   preview?: boolean;
   /** The plan `changeset` is a part of: it stays staged, with whatever the part leaves in it. */
   planOfPart?: Changeset;
+  /** The changesets the same call lands after this one. */
+  landingAfter?: readonly Changeset[];
 }
 
 /** The warnings, or one saying the check could not run. */
@@ -33,7 +35,7 @@ export async function landingLeftBehind(args: LandingLeftBehindArgs): Promise<st
   }
 }
 
-async function leftBehind({ model, changeset, preview, planOfPart }: LandingLeftBehindArgs): Promise<string[]> {
+async function leftBehind({ model, changeset, preview, planOfPart, landingAfter = [] }: LandingLeftBehindArgs): Promise<string[]> {
   const graph = await ChangesetGraph.build(model, changeset);
   const existing = existingElementsIn([...graph.elements.values()].filter((e) => e.status !== "deleted"));
   const changed = graph.changedElements();
@@ -43,8 +45,8 @@ async function leftBehind({ model, changeset, preview, planOfPart }: LandingLeft
     const gives = idTheNameGives(e, existing);
     return gives ? [`${e.id} (named "${e.name}", which gives ${gives})`] : [];
   });
-  // A part may leave a sketch's link staged in the plan: that sketch is not missing one.
-  const stagedLinks = (planOfPart?.changes ?? []).flatMap((c) => {
+  // A link staged in the plan a part leaves behind, or in a changeset this call lands next, is not missing.
+  const stagedLinks = [planOfPart, ...landingAfter].flatMap((other) => other?.changes ?? []).flatMap((c) => {
     const after = c.type === "relationship-add" ? (c.after as { source?: string; predicate?: string; target?: string } | undefined) : undefined;
     return after?.source && after.predicate && after.target ? [{ source: after.source, predicate: after.predicate, target: after.target }] : [];
   });

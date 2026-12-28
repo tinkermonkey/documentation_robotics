@@ -441,7 +441,7 @@ async function emptyReconcileLine(target: LandingTarget): Promise<string | undef
  * staged (the plan should land instead), evidence that something is still writing into it, and what
  * the landing leaves for them to link or rename ({@link landingLeftBehind}).
  */
-async function landingWarnings(target: LandingTarget, options: { preview?: boolean; planOfPart?: Changeset } = {}): Promise<string[]> {
+async function landingWarnings(target: LandingTarget, options: { preview?: boolean; planOfPart?: Changeset; landingAfter?: Changeset[] } = {}): Promise<string[]> {
   const uncommitted = await uncommittedCodeWarning(target);
   const asBuiltFirst = await asBuiltFirstWarning(target.manager, target.rootPath, target.changeset);
   const stillWriting = await target.manager.writeActivityWarning(target.changeset);
@@ -659,7 +659,7 @@ export async function landOne(
   name: string,
   rootArg: string | undefined,
   forceIgnored: boolean,
-  options: { relayout?: "with-landing"; reland?: boolean; planOfPart?: Changeset } = {}
+  options: { relayout?: "with-landing"; reland?: boolean; planOfPart?: Changeset; landingAfter?: Changeset[] } = {}
 ): Promise<LandedChangeset> {
   // A process whose installed CLI changed under it would land with the old code: refuse before the
   // person is asked anything (#1427). Only the landing is guarded: the preview writes nothing, so it
@@ -669,7 +669,7 @@ export async function landOne(
   if ("answer" in prepared) return prepared.answer as LandedChangeset;
   const target = prepared.landing;
   const { rootPath, changeset } = target;
-  const warnings = await landingWarnings(target, { planOfPart: options.planOfPart });
+  const warnings = await landingWarnings(target, { planOfPart: options.planOfPart, landingAfter: options.landingAfter });
   // A landing writes each layer file per entry, so it never re-lays out a whole file and is never
   // refused for one (#2118): relayout: "with-landing" is accepted and ignored.
 
@@ -899,14 +899,17 @@ export async function changesetCommitHandler(
     const preManager = new StagingAreaManager((await loadModel(args.rootPath)).rootPath);
     if (!part) await assertDependenciesInOrder(preManager, names);
     const overlapsBefore = names.length > 1 ? await overlapsForLanding(preManager, names) : undefined;
+    // Read before the first lands, so an earlier one isn't warned of a sketch a later one composes.
+    const named = names.length > 1 ? await Promise.all(names.map((name) => preManager.load(name))) : [];
 
     const landed: LandedChangeset[] = [];
     let stopped: { changeset: string; error: string; suggestions: string[] } | undefined;
-    for (const name of names) {
+    for (const [index, name] of names.entries()) {
+      const landingAfter = named.slice(index + 1).filter((c): c is Changeset => c !== null);
       try {
         const one = part
           ? await landPart({ ...args, changeset: name }, forceIgnored && !forceWarned)
-          : await landOne(name, args.rootPath, forceIgnored && !forceWarned, { relayout: args.relayout, reland: args.reland });
+          : await landOne(name, args.rootPath, forceIgnored && !forceWarned, { relayout: args.relayout, reland: args.reland, landingAfter });
         if (one.status === "committed") forceWarned = true;
         landed.push(one);
       } catch (error) {

@@ -9,7 +9,7 @@
  * not asked for one. Under `strict` it is asked for the document that states it instead.
  */
 
-import { findAcceptedGap, type AcceptedGap } from "../core/accepted-gaps.js";
+import { findAcceptedGap, isFlaggedGap, type AcceptedGap } from "../core/accepted-gaps.js";
 import { INTENT_LAYERS } from "../core/layers.js";
 import type { Model } from "../core/model.js";
 import { existingElementsIn, idTheNameGives } from "../utils/id-generator.js";
@@ -66,7 +66,12 @@ export function uncomposedSketches<T extends { id: string; acceptedGaps?: readon
   for (const { source, predicate, target } of relationships) {
     if (predicate === "composes" && source.startsWith("testing.testcoveragetarget.")) composed.add(target);
   }
-  return sketches.filter((s) => !composed.has(s.id) && !findAcceptedGap(s.acceptedGaps, "in", "composes", "testing.testcoveragetarget"));
+  return sketches.filter((s) => {
+    if (composed.has(s.id)) return false;
+    // A flagged gap says the link applies and is missing, so the sketch is still named.
+    const gap = findAcceptedGap(s.acceptedGaps, "in", "composes", "testing.testcoveragetarget");
+    return !gap || isFlaggedGap(gap);
+  });
 }
 
 export function warningKind(issue: Pick<ValidationIssue, "category">): WarningKind {
