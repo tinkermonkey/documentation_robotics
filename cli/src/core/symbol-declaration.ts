@@ -25,7 +25,20 @@ export interface DeclarationOptions {
    * a module-level assignment). Off, `foo = compute()` is not a declaration of `foo`.
    */
   assignments?: boolean;
+  /**
+   * Also count the C family's forms, which put a type where other languages put a keyword:
+   * `static const uint8_t name[]`, `int name(void) {`, `#define name` (#2371).
+   */
+  cFamily?: boolean;
 }
+
+/** Whether a file is C or C++ (or an Arduino sketch), by its extension. */
+export const isCFamily = (file: string): boolean => /\.(?:c|h|cc|cpp|cxx|hpp|hh|ino)$/i.test(file);
+
+/** A statement that starts like `type name` and declares nothing. */
+const C_STATEMENTS = "return|else|goto|delete|throw|case|sizeof|new|co_return|co_yield|co_await";
+/** A line's start up to a declared name: qualifiers, a type, then spaces, `*` or `&`. */
+const C_TYPE = `^[ \\t]*(?:(?:static|const|extern|volatile|inline|constexpr|register|unsigned|signed|struct|union|enum|typedef)\\s+)*(?!(?:${C_STATEMENTS})\\b)[A-Za-z_]\\w*(?:::\\w+)*(?:<[^;\\n>]*>)?[ \\t*&]+`;
 
 /**
  * The index of `name` in its first declaration in `code`, or null when `code` declares none. `name` is
@@ -49,6 +62,14 @@ export function findSymbolDeclaration(
     `^[ \\t]*${modifiers}*(${n})[ \\t]*(?:<[^>\\n]*>)?\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*\\)\\s*(?::[^;\\n]*)?\\{`,
     ...(options.assignments
       ? [`^[ \\t]*${modifiers}*(${n})[ \\t]*[:=](?!=)`]
+      : []),
+    ...(options.cFamily
+      ? [
+          // A variable or an array, then a function's definition, then a macro.
+          `${C_TYPE}(${n})[ \\t]*(?:\\[|=(?!=)|;)`,
+          `${C_TYPE}(${n})\\s*\\((?:[^()]|\\([^()]*\\))*\\)\\s*\\{`,
+          `^[ \\t]*#[ \\t]*define[ \\t]+(${n})(?![\\w$])`
+        ]
       : [])
   ];
   let first: number | null = null;

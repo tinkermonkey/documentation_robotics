@@ -10,6 +10,7 @@
 import type { UndecidedCard } from "./extraction-plan.js";
 import { visibilityMatches } from "./cards/visibility.js";
 import { filesMatcher } from "./project-rules.js";
+import { rejectionRemedy, rejectionText, type RejectionLookup } from "./recorded-rejections.js";
 
 // ---------------------------------------------------------------------------
 // Paging
@@ -364,7 +365,8 @@ export function planCoverage(
   planned: readonly PlannedElementRef[],
   paired: ReadonlyMap<string, { built: string; match: "exact" | "probable"; reason?: string }>,
   cards: readonly UndecidedCard[],
-  updates: UpdateCoverageInput = { staged: new Set(), suggested: new Set() }
+  updates: UpdateCoverageInput = { staged: new Set(), suggested: new Set() },
+  rejectionOf?: RejectionLookup
 ): PlanCoverageItem[] {
   const cardsByFile = new Map<string, UndecidedCard[]>();
   const cardsBySlug = new Map<string, UndecidedCard[]>();
@@ -403,11 +405,15 @@ export function planCoverage(
     const nameSlug = p.id.split(".").slice(2).join(".");
     const found = new Map<string, UndecidedCard>();
     let fileOnly: string | undefined;
+    /** Why a symbol the plan names has no card, when a recorded rejection is why (#2684). */
+    let stopped: string | undefined;
     for (const l of p.locations) {
       const inFile = cardsByFile.get(normFile(l.file)) ?? [];
       const hits = inFile.filter((c) => !l.symbol || c.symbol === l.symbol || c.symbol.endsWith(`.${l.symbol}`));
       // With a symbol on the location only that symbol's card; a file-only location offers the file's cards.
       for (const c of hits) found.set(c.cardId, c);
+      const rejection = !hits.length && l.symbol ? rejectionOf?.(l.file, l.symbol) : undefined;
+      if (rejection) stopped = `no card is ${l.file}#${l.symbol}: a recorded rejection stopped it (${rejectionText(rejection)}); if it is this element, ${rejectionRemedy(rejection)}`;
       // The plan names a symbol the code doesn't have under that name (a component built by a function, a props type): the
       // file's cards that could be this type are offered, for the agent to read, never paired (#2393).
       if (!hits.length && l.symbol) {
@@ -442,7 +448,7 @@ export function planCoverage(
         planned: p.id,
         type,
         status: "candidates",
-        ...(fileOnly ? { reason: fileOnly } : {}),
+        ...(stopped ?? fileOnly ? { reason: stopped ?? fileOnly } : {}),
         ...(narrowed
           ? {
               reason: `the plan gave this element no code: of the ${found.size} changed card(s) that may be ${type}, these share words with its name or description (sharedWords); the other ${found.size - alike.length} are among the run's undecided cards (view: {changed: true} lists them).`,
@@ -458,7 +464,7 @@ export function planCoverage(
           ...(narrowed && words.length ? { sharedWords: words } : {}),
         })),
       });
-    } else out.push({ planned: p.id, type, status: "none" });
+    } else out.push({ planned: p.id, type, status: "none", ...(stopped ? { reason: stopped } : {}) });
   }
   return out;
 }

@@ -12,6 +12,7 @@
 import type { Plan, PlannedElementChange, VerifyElement } from "./changeset-verify.js";
 import { elementLocations, renamedTitleCandidates, testTitleFound, testTitleMatches } from "./code-matcher.js";
 import type { ExtractionCoverage } from "./extraction-observability.js";
+import type { SymbolInFile } from "./symbol-in-file.js";
 import { codeEvidenceInterpret, type VerifyInterpret } from "./verify-interpret.js";
 
 export interface CodeSite {
@@ -30,6 +31,8 @@ export interface CodeSymbolHit {
 /** What the code graph can be asked. Implemented by the analyzer. */
 export interface CodeProbe {
   symbols(sites: CodeSite[]): Promise<CodeSymbolHit[]>;
+  /** What the site's file itself says, asked when the graph doesn't hold the symbol there (#2371): the graph has no node for every declaration. */
+  inFile(site: CodeSite): SymbolInFile;
   paths(pairs: Array<{ from: CodeSite; to: CodeSite }>): Promise<Array<string[] | null>>;
   /**
    * The titles of the test cases and suites in each of these files, for the files the analyzer read
@@ -45,16 +48,16 @@ export interface CodeProbe {
 }
 
 /** Why a planned element can't be looked up in the code graph: the reasons the compact answer groups the unchecked by (#2458). */
-export type ElementNotCheckedKind = "noSourceFile" | "noSymbol" | "configFile" | "testTitleMissing" | "testFileNotRead" | "staleIndex";
+export type ElementNotCheckedKind = "noSourceFile" | "noSymbol" | "notIndexed" | "fileNotRead" | "configFile" | "testTitleMissing" | "testFileNotRead" | "staleIndex";
 /** Why a planned link can't be looked up as a call path. */
-export type LinkNotCheckedKind = "testCase" | "noSymbolEnd" | "notACall" | "hook" | "staleIndex";
+export type LinkNotCheckedKind = "testCase" | "noSymbolEnd" | "notIndexed" | "notACall" | "hook" | "staleIndex";
 
 export interface CodeElementEvidence {
   planned: string;
   op: PlannedElementChange["op"];
   /** What was looked for. */
   site: CodeSite;
-  /** found: in its own file. elsewhere: not there, but the name is in other files. absent: nowhere found. */
+  /** found: in its own file. elsewhere: not there, but the name is in other files. absent: its file was read and does not name it (or is gone), and the graph has it nowhere. */
   found: "found" | "elsewhere" | "absent";
   line?: number | null;
   /** For elsewhere: the places with the same name. */
@@ -121,7 +124,9 @@ const STALE_FILES_SHOWN = 10;
 export const CODE_EVIDENCE_NOTE =
   "This is what the code shows for the plan, not a verdict: the plan is read against the code graph as it is now, so a plan that has " +
   "already landed can be checked. found: the symbol is in the code (a planned delete that is found is still there). elsewhere: it is " +
-  "not in its file, but the name is in the other files listed (it may have moved: check). absent: the graph has no such symbol. " +
+  "not in its file, but the name is in the other files listed (it may have moved: check). absent: its file was read and does not name " +
+  "the symbol (or is gone), and the graph has it nowhere else. The graph does not hold every declaration (a file-level constant, say): a symbol " +
+  "it lacks while the file names it is not checked (notIndexed), never absent, and neither is a link with such an end. " +
   "For a link, direct is a call from one end's symbol to the other's, throughCalls a path of calls between them (read it: an incidental " +
   "call is a path too), none no path found. The code graph sees calls, not intent: a link that is not about calls (a goal, an " +
   "ownership, a data flow) can read none and be right; one no code edge maps to (a JSX render) is listed as not checked instead. Read the code for any you are unsure of.";
@@ -184,6 +189,44 @@ const isHookSite = (s: CodeSite) => HOOK_SYMBOL.test(s.symbol.split(".").pop() ?
 export function staleItemsOf(report: Pick<CodeEvidenceReport, "elementsNotChecked" | "relationshipsNotChecked" | "staleIndex">): { items: number; refresh: string } | undefined {
   const items = report.elementsNotChecked.filter((n) => n.kind === "staleIndex").length + report.relationshipsNotChecked.filter((n) => n.kind === "staleIndex").length;
   return items > 0 && report.staleIndex ? { items, refresh: report.staleIndex.refresh } : undefined;
+}
+
+/** Why a symbol the graph lacks and its file names is not checked. */
+function notIndexedReason(site: CodeSite, read: SymbolInFile, elsewhere: string[]): string {
+  const at = read.state === "names" ? `${read.declares ? "declares" : "names"} it (line ${read.line})` : "names it";
+  return (
+    `the index holds no symbol "${site.symbol}" in ${site.file}, but the file ${at}: the graph does not record every declaration, so it is not absent. ` +
+    `Read the file to see whether it is there as the element says${elsewhere.length ? `; the graph has the name in ${elsewhere.join(", ")} too` : ""}`
+  );
+}
+
+/**
+ * Of these link ends, the ones the graph holds no symbol for while a file of theirs names it (or can't be read), each with why:
+ * a walk from or to such an end finds no path whatever the code does (#2371).
+ */
+async function unheldEnds(ids: string[], sitesOf: (id: string) => CodeSite[], probe: CodeProbe): Promise<Map<string, string>> {
+  const ends = [...new Set(ids)];
+  const sites = ends.flatMap((id) => sitesOf(id));
+  const hits = sites.length ? await probe.symbols(sites) : [];
+  const out = new Map<string, string>();
+  let at = 0;
+  for (const id of ends) {
+    const mine = sitesOf(id);
+    const answers = hits.slice(at, (at += mine.length));
+    if (answers.some((a) => a?.exact)) continue;
+    for (const site of mine) {
+      const read = probe.inFile(site);
+      if (read.state !== "names" && read.state !== "unread") continue;
+      out.set(
+        id,
+        read.state === "names"
+          ? `the index holds no symbol "${site.symbol}" in ${site.file} (${id}), though the file ${read.declares ? "declares" : "names"} it (line ${read.line})`
+          : `the index holds no symbol "${site.symbol}" in ${site.file} (${id}), and ${read.why}`
+      );
+      break;
+    }
+  }
+  return out;
 }
 
 /** Reads the plan against the code graph. Every location of an element is tried, not only the first (#2159), with its base's. */
@@ -286,12 +329,30 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
       const files = staleOfElement.get(element.id)!;
       report.elementsNotChecked.push({ planned: element.id, op: element.op, kind: "staleIndex", reason: `not found at its other locations; ${staleReason(files)}`, files });
       report.summary.elements.notChecked++;
-    } else if (hit && hit.elsewhere.length > 0) {
-      report.elements.push({ planned: element.id, op: element.op, site, found: "elsewhere", candidates: hit.elsewhere });
-      report.summary.elements.elsewhere++;
     } else {
-      report.elements.push({ planned: element.id, op: element.op, site, found: "absent" });
-      report.summary.elements.absent++;
+      // The graph holds it at none of its locations: what the files say decides what can be claimed.
+      const reads = mine.map((m) => ({ site: m.site, read: probe.inFile(m.site) }));
+      const named = reads.find((r) => r.read.state === "names" && r.read.declares) ?? (elsewhere.length ? undefined : reads.find((r) => r.read.state === "names"));
+      const unread = elsewhere.length ? undefined : reads.find((r) => r.read.state === "unread");
+      if (named) {
+        report.elementsNotChecked.push({ planned: element.id, op: element.op, kind: "notIndexed", reason: notIndexedReason(named.site, named.read, elsewhere), files: [named.site.file] });
+        report.summary.elements.notChecked++;
+      } else if (elsewhere.length) {
+        report.elements.push({ planned: element.id, op: element.op, site, found: "elsewhere", candidates: elsewhere });
+        report.summary.elements.elsewhere++;
+      } else if (unread && unread.read.state === "unread") {
+        report.elementsNotChecked.push({
+          planned: element.id,
+          op: element.op,
+          kind: "fileNotRead",
+          reason: `the index holds no symbol "${unread.site.symbol}" in ${unread.site.file}, and ${unread.read.why}, so whether it is there is not known: read the file`,
+          files: [unread.site.file],
+        });
+        report.summary.elements.notChecked++;
+      } else {
+        report.elements.push({ planned: element.id, op: element.op, site, found: "absent" });
+        report.summary.elements.absent++;
+      }
     }
   });
 
@@ -399,10 +460,13 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
   const again = pairs.map((p, i) => (firstTry[i]?.length === 2 ? [] : p.tries.slice(1)));
   const otherTries = again.some((t) => t.length) ? await probe.paths(again.flat()) : [];
   let next = 0;
-  pairs.forEach(({ rel, staleEnds }, i) => {
+  const walked = pairs.map((pair, i) => {
     // The shortest path any pair of the ends' locations gives.
     const found = [firstTry[i], ...otherTries.slice(next, (next += again[i].length))].filter((p): p is string[] => !!p && p.length > 1);
-    const path = found.sort((a, b) => a.length - b.length)[0] ?? null;
+    return { ...pair, path: found.sort((a, b) => a.length - b.length)[0] ?? null };
+  });
+  const unheld = await unheldEnds(walked.filter((w) => !w.path).flatMap(({ rel }) => [rel.source, rel.target]), sitesOf, probe);
+  walked.forEach(({ rel, staleEnds, path }) => {
     const planned = { source: rel.source, predicate: rel.predicate, target: rel.target, op: rel.op };
     const hookEnd = path ? [] : [rel.source, rel.target].filter((id) => sitesOf(id).some(isHookSite));
     if (path && path.length > 1) {
@@ -422,6 +486,15 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
         planned,
         kind: "staleIndex",
         reason: `no call path was found between the symbols in current files, but ${staleEnds.join(" and ")} ${staleEnds.length > 1 ? "have" : "has"} others in files the index holds stale (${[...new Set(staleEnds.flatMap(staleFilesOf))].join(", ")}): call ${stale!.refresh} to re-index and call changeset_verify again, or read the code for the call`,
+      });
+      report.summary.relationships.notChecked++;
+    } else if (unheld.has(rel.source) || unheld.has(rel.target)) {
+      // The walk had no such symbol to start from or to reach, so "no path" says nothing of the code.
+      const ends = [rel.source, rel.target].filter((id) => unheld.has(id));
+      report.relationshipsNotChecked.push({
+        planned,
+        kind: "notIndexed",
+        reason: `no call path could be looked up: ${ends.map((id) => unheld.get(id)).join("; ")}: read the code for the link`,
       });
       report.summary.relationships.notChecked++;
     } else {

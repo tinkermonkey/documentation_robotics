@@ -25,6 +25,12 @@ Edits keep what they don't change.
 
 ### Fixed
 
+- **`changeset_verify` says absent, not done, unchanged or missing only when the evidence shows it (#2371, #2400, #2684, #2685):** an answer agents and scripts read changes.
+  - Against the code, a symbol the index does not hold while its file names it (a C or TypeScript file-level constant, say) is not checked, kind `notIndexed` with the line, never `absent`; so is a link with such an end, which read "no path". `absent` now means the file was read and does not name the symbol, or is gone. Against an as-built record, a C or C++ typed declaration or macro is now found as text.
+  - A planned relationship delete the built side still has is listed to check, in a new `deletionsToCheck` list with the files to read, not under `deletionsNotDone`: extraction stages no relationship deletes, so the model still having the link says nothing about the code. It is not done only when the as-built record stages the link again.
+  - A planned add whose card a recorded rejection stopped names the rejection, the changeset that recorded it and the `clearRejected` call (`planCoverage` says it too). "Unchanged in the range" is said only when the range left the file alone; a symbol declared before in a file the range changed is `existed-before`.
+  - `sourceReferences` no longer offers back a location the plan's own update removes, so `changeset_adopt_source_references` can't restore it.
+
 - **A rename undone in the same plan leaves no delete plus add (#2563):** renaming A to B and back staged a delete of A and an add of A, so the element got a new stored id and the review showed a removal. Renaming to an id the changeset deletes now restores that element (`restored: true`): the delete and the relationship deletes are unstaged, and only what really differs stays, as an update. (The other half of the issue, limiting `model_show` on a hub element, shipped in 0.24.0 as `maxConnections`.)
 
 - **`sourceFile` alone keeps the element's symbol (#2567):** `model_update` and `dr update` with only the file the element already references dropped its `sourceSymbol`. A file the element has now keeps its symbols; other files are still replaced. `sourceSymbol` alone is accepted when the element already holds that symbol, however many files it has, and the refusal among several files now names the locations and says how to add one (`addSourceLocation`).

@@ -63,6 +63,7 @@
  */
 
 import { readDecisionsText, writeDecisionsText } from "../../core/extraction-decisions.js";
+import { recordedRejections } from "../../analyzers/recorded-rejections.js";
 import { writeExtractionSummary } from "../../core/extraction-summary.js";
 import { ignoreRecordBaseIndex } from "../../core/changeset-base-index.js";
 import { createHash } from "node:crypto";
@@ -7477,11 +7478,13 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           if (baseIndex?.index) matchPlan.baseElementIds = Object.keys(baseIndex.index.elements);
           const matching = matchPlannedElements(matchPlan, built);
           const rank = { candidates: 0, none: 1, staged: 2 } as const;
+          // A planned symbol with no card may be one a recorded rejection stopped, which the answer says (#2684).
+          const { rejectionOf } = await recordedRejections(projectRoot, await manager.listMetadata(), decisions.notElements);
           coverage = planCoverage(plannedRefs, matching.pairs, undecided, {
             // Updates this run stages, and ones an earlier call or model_update already staged (before holds them as updated).
             staged: new Set([...plan.updates.map((u) => u.id), ...plannedUpdates.filter((u) => before.elements.get(u.id)?.status === "updated").map((u) => u.id)]),
             suggested: new Set(plan.suggestedUpdates.map((u) => u.id)),
-          }).sort((a, b) => rank[a.status] - rank[b.status] || a.planned.localeCompare(b.planned));
+          }, rejectionOf).sort((a, b) => rank[a.status] - rank[b.status] || a.planned.localeCompare(b.planned));
         }
         const coverageCounts = {
           total: coverage.length,

@@ -26,7 +26,7 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { codeChangesSince, type LineRanges } from "../analyzers/code-changes.js";
 import type { SourceReference } from "../types/source-reference.js";
-import { findSymbolDeclaration } from "./symbol-declaration.js";
+import { findSymbolDeclaration, isCFamily } from "./symbol-declaration.js";
 
 /** A file of the build, with its text. */
 export interface BuildFile {
@@ -336,7 +336,7 @@ export function declaredSymbol(element: EvidenceElement, buildFiles: BuildFile[]
     // A qualified symbol needs its qualifier in the file too (`Order.cancel`: `Order`).
     if (parts.slice(0, -1).some((q) => !new RegExp(`(?<![\\w$])${q.replace(/[^\w$]/g, "")}(?![\\w$])`).test(text))) continue;
     // The same detector the unverifiable classification uses (core/symbol-declaration.ts); a member or assignment at the start of a line counts here too.
-    const at = findSymbolDeclaration(text, name, { assignments: true });
+    const at = findSymbolDeclaration(text, name, { assignments: true, cFamily: isCFamily(file) });
     if (at !== null) return { file, symbol, line: text.slice(0, at).split("\n").length };
   }
   return null;
