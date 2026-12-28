@@ -173,7 +173,9 @@ function manifestCount(file: string, text: string, name: string): number | null 
       const json = JSON.parse(text) as Record<string, Record<string, unknown> | undefined>;
       if (["dependencies", "devDependencies", "peerDependencies", "optionalDependencies", "engines"].some((key) => name in (json[key] ?? {}))) return 1;
       // Anything else the file declares is named by its dotted path: `scripts.start`, `engines.node`.
-      return name.split(".").reduce<unknown>((at, key) => (at && typeof at === "object" ? (at as Record<string, unknown>)[key] : undefined), json) === undefined ? 0 : 1;
+      const found = name.split(".").reduce<unknown>((at, key) => (at && typeof at === "object" ? (at as Record<string, unknown>)[key] : undefined), json);
+      // A bare name that is only a top-level key (a tool's own config block) may not be what the entry names.
+      return found === undefined ? 0 : name.includes(".") ? 1 : null;
     } catch {
       return null;
     }
