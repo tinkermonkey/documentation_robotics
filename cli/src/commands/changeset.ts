@@ -1111,12 +1111,12 @@ export async function changesetShowCommand(name: string | undefined, options: { 
     }
 
     // Every operation with changes, relationship ones included
-    const { total, entries, updatedElements: _updatedElements, ...byOperation } = summary.totals;
+    const { total, stagedEntries, updatedElements: _updatedElements, ...byOperation } = summary.totals;
     const counts = Object.entries(byOperation)
       .filter(([, count]) => count > 0)
       .map(([operation, count]) => `${operation} ${count}`)
       .join(", ");
-    const staged = entries === undefined ? "" : ` (${entries} staged entries)`;
+    const staged = stagedEntries === undefined ? "" : ` (${stagedEntries} staged entries)`;
     console.log(ansis.bold(`\nChanges (${total})`) + ansis.dim(`${counts ? `  ${counts}` : ""}${staged}\n`));
     for (const change of summary.changes) {
       console.log(`  ${changeLine(change)}`);

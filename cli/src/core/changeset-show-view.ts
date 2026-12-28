@@ -121,9 +121,9 @@ export async function changesetShowView(
 
   const { items, page } = pageOf(bySource, { limit: args.limit, offset: args.offset }, SHOW_LIMITS[detail]);
   const notes: string[] = [];
-  if (totals.entries !== undefined) {
+  if (totals.stagedEntries !== undefined) {
     notes.push(
-      `totals count each element and link once; changes lists the ${totals.entries} staged entries, more than that because ` +
+      `totals count each element and link once; changes lists the ${totals.stagedEntries} staged entries, more than that because ` +
         "one has several (an older version stacked its updates): the last takes effect, and the next model_update of the element folds them."
     );
   }

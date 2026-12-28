@@ -59,8 +59,10 @@ export interface SkippedHandOff {
   link: string;
   /** The reason the gap was accepted for. */
   reason: string;
-  /** The calls that would add it, for when the gap no longer holds. */
-  toAdd: string;
+  /** The calls that would add it, in order, for when the gap no longer holds. */
+  toAdd: Array<{ tool: "gap_reopen" | "relationship_add"; arguments: Record<string, string> }>;
+  /** What the first call needs, when no changeset is active: gap_reopen stages into one. */
+  note?: string;
 }
 
 interface HandOff {
@@ -77,7 +79,8 @@ function linksAgainstAcceptedGaps(
   graph: ChangesetGraph,
   links: HandOff[],
   flows: GraphRelationship[],
-  newId: string
+  newId: string,
+  staging: boolean
 ): { kept: HandOff[]; skipped: SkippedHandOff[] } {
   const kept: HandOff[] = [];
   const skipped: SkippedHandOff[] = [];
@@ -93,9 +96,11 @@ function linksAgainstAcceptedGaps(
     skipped.push({
       link: `${link.source} -> ${link.target}`,
       reason: gap.reason,
-      toAdd:
-        `gap_reopen with element ${neighbour}, direction ${direction}, predicate flows-to, otherType product.${STEP} ` +
-        `(in a changeset), then relationship_add with source ${link.source}, predicate flows-to, target ${link.target}`,
+      toAdd: [
+        { tool: "gap_reopen", arguments: { element: neighbour, direction, predicate: "flows-to", otherType: `product.${STEP}` } },
+        { tool: "relationship_add", arguments: { source: link.source, predicate: "flows-to", target: link.target } },
+      ],
+      ...(staging ? {} : { note: "gap_reopen stages into a changeset: changeset_create one before these calls" }),
     });
   }
   return { kept, skipped };
@@ -207,7 +212,7 @@ export async function insertWorkflowStep(
     : after
       ? [{ source: after, target: newId }, ...replaced.map((rel) => ({ source: newId, target: rel.target }))]
       : [...replaced.map((rel) => ({ source: rel.source, target: newId })), { source: newId, target: before! }];
-  const { kept: added, skipped } = linksAgainstAcceptedGaps(graph, wanted, flows, newId);
+  const { kept: added, skipped } = linksAgainstAcceptedGaps(graph, wanted, flows, newId, Boolean(active));
 
   // The workflow its neighbour belongs to, and the steps that may need renumbering.
   const anchor = (after ?? before)!;

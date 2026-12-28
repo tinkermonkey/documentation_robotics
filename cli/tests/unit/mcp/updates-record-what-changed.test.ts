@@ -155,7 +155,7 @@ describe("repeat updates to one base element are one staged update (#2053)", () 
     // One element is one update, however many entries an older version staged (#2319).
     expect(summary.totals.update).toBe(1);
     expect(summary.totals.updatedElements).toBe(1);
-    expect(summary.totals.entries).toBe(2);
+    expect(summary.totals.stagedEntries).toBe(2);
   });
 });
 

@@ -41,16 +41,16 @@ export interface StagedCounts {
   /** Distinct elements and links. */
   total: number;
   /** Staged entries: more than `total` only when one element or link has several. */
-  entries: number;
+  stagedEntries: number;
 }
 
 export interface ChangesetSummary {
   /**
-   * Distinct elements and links by operation ({@link StagedCounts}). `entries` is there only when
+   * Distinct elements and links by operation ({@link StagedCounts}). `stagedEntries` is there only when
    * the changeset holds more staged entries than that. `updatedElements` equals `update`; it is what
    * changeset_brief counts as `elementsUpdated`.
    */
-  totals: Record<ChangeOperation, number> & { total: number; updatedElements: number; entries?: number };
+  totals: Record<ChangeOperation, number> & { total: number; updatedElements: number; stagedEntries?: number };
   changes: ChangeSummaryEntry[];
 }
 
@@ -77,7 +77,7 @@ export function countStagedChanges(changes: ReadonlyArray<Change | StagedChange>
   }
   const byOperation = {} as Record<ChangeOperation, number>;
   for (const operation of operations.values()) byOperation[operation] = (byOperation[operation] ?? 0) + 1;
-  return { byOperation, total: operations.size, entries: changes.length };
+  return { byOperation, total: operations.size, stagedEntries: changes.length };
 }
 
 /** Snapshot keys that name the same field. The legacy camelCase key is reported as `source_reference`. */
@@ -210,7 +210,7 @@ export function summarizeChangeset(changes: ReadonlyArray<Change | StagedChange>
     ...byOperation,
     total: counts.total,
     updatedElements: byOperation.update,
-    ...(counts.entries > counts.total ? { entries: counts.entries } : {}),
+    ...(counts.stagedEntries > counts.total ? { stagedEntries: counts.stagedEntries } : {}),
   };
   const entries = changes.map((change, index) => summarizeChange(change, index));
   entries.sort((x, y) => x.sequence - y.sequence);

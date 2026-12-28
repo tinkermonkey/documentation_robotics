@@ -646,7 +646,7 @@ export async function changesetDiscardHandler(args: ChangesetDiscardArgs): Promi
     if (args.confirm !== true) {
       const waiting = await manager.dependentsOf(changeset.id!);
       throw new CLIError(
-        `Discarding '${changeset.name}' deletes its ${changeset.changes.length} staged change(s) permanently` +
+        `Discarding '${changeset.name}' deletes its ${countStagedChanges(changeset.changes).total} staged change(s) permanently` +
           (waiting.length > 0
             ? `, and ${waiting.map((d) => `'${d.name}'`).join(", ")} ${waiting.length === 1 ? "depends" : "depend"} on it (it would lose what this one stages)`
             : ""),
@@ -660,7 +660,7 @@ export async function changesetDiscardHandler(args: ChangesetDiscardArgs): Promi
     }
 
     const wasActive = (await manager.getActiveId()) === changeset.id;
-    const discardedChanges = changeset.changes.length;
+    const discardedChanges = countStagedChanges(changeset.changes).total;
     // Changesets that build on this one lose what it staged (#1292): said, not refused.
     const dependents = await manager.dependentsOf(changeset.id!);
     // Deletes the changeset's folder and clears the active marker if it named it.

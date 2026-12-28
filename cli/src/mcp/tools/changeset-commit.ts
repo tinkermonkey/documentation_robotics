@@ -308,8 +308,9 @@ export function landingSummaryText(
   annotations: Array<{ id: string; elementId: string }> = [],
   verified?: Awaited<ReturnType<typeof verifiedWith>>
 ): string {
-  const { byOperation, total, entries, layers } = summarizeChangeset(changeset);
-  const stacked = entries > total ? `; ${entries} staged entries, the last one of each element taking effect` : "";
+  const { byOperation, total, stagedEntries, layers } = summarizeChangeset(changeset);
+  const stacked =
+    stagedEntries > total ? `; ${stagedEntries} staged entries, the last one of each element taking effect` : "";
   const counts = Object.entries(byOperation)
     .map(([type, n]) => `${n} ${OPERATION_LABELS[type] ?? type}`)
     .join(", ");
@@ -707,7 +708,7 @@ export async function landOne(
   if (replaceError) {
     warnings.push(`The changeset landed, but its earlier landing records could not be removed (${replaceError}): remove them from documentation-robotics/model/landings/ by hand.`);
   }
-  const { byOperation, total, entries, layers } = summarizeChangeset(current);
+  const { byOperation, total, stagedEntries, layers } = summarizeChangeset(current);
   const verified = await verifiedWith(rootPath, changeset.id!);
   if (reloadError) {
     warnings.push(`The changeset landed, but the server's cached model could not be reloaded (${reloadError}); model_reload re-reads it.`);
@@ -741,7 +742,7 @@ export async function landOne(
     ...(verified ? { verifiedWith: verified } : {}),
     changes: total,
     // An older version stacked updates of one element: `committed` counts each entry it applied.
-    ...(entries > total ? { entries } : {}),
+    ...(stagedEntries > total ? { stagedEntries } : {}),
     byOperation,
     layers,
     committed: result.committed,

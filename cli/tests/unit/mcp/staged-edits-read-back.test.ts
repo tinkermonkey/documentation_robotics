@@ -83,9 +83,9 @@ describe("the untruncated id of a long name (#2248)", () => {
 
   it("is answered by model_add as requested name to stored id", async () => {
     const answer = await call("model_add", { elements: [fn(LONG_NAME), fn("short one")] });
-    expect(answer.shortenedIds).toEqual({ [LONG_NAME]: long.id });
-    // Sent again: nothing is written, and the map still says where the name is.
-    expect((await call("model_add", { elements: [fn(LONG_NAME)] })).shortenedIds).toEqual({ [LONG_NAME]: long.id });
+    expect(answer.shortenedIds).toEqual([{ name: LONG_NAME, id: long.id }]);
+    // Sent again: nothing is written, and the answer still says where the name is.
+    expect((await call("model_add", { elements: [fn(LONG_NAME)] })).shortenedIds).toEqual([{ name: LONG_NAME, id: long.id }]);
   });
 
   it("reaches the element in later calls, which say how it was read", async () => {
@@ -146,7 +146,7 @@ describe("one element is counted once (#2319)", () => {
         change("delete", "c", 7),
         change("relationship-add", "a::depends-on::b", 8),
       ])
-    ).toEqual({ byOperation: { add: 1, update: 1, delete: 1, "relationship-add": 1 }, total: 4, entries: 8 });
+    ).toEqual({ byOperation: { add: 1, update: 1, delete: 1, "relationship-add": 1 }, total: 4, stagedEntries: 8 });
   });
 
   /** A base element with two updates stacked, as an older version staged a second one. */
@@ -178,7 +178,7 @@ describe("one element is counted once (#2319)", () => {
     const shown = await call("changeset_show");
     expect(shown.totals.update).toBe(1);
     expect(shown.totals.total).toBe(1);
-    expect(shown.totals.entries).toBe(2);
+    expect(shown.totals.stagedEntries).toBe(2);
     expect(shown.byLayer.application).toEqual({ update: 1 });
     expect(shown.more).toContain("the last takes effect");
     const listed = Object.values((await call("changeset_list")).changesets as Record<string, any>);
@@ -201,7 +201,12 @@ describe("one element is counted once (#2319)", () => {
     const committed = await call("changeset_commit", { changeset: "stack" });
     expect(committed.changes).toBe(1);
     expect(committed.byOperation).toEqual({ update: 1 });
-    expect(committed.entries).toBe(2);
+    expect(committed.stagedEntries).toBe(2);
+  });
+
+  it("discards stacked updates as one change", async () => {
+    await stacked();
+    expect((await call("changeset_discard", { changeset: "stack", confirm: true })).discardedChanges).toBe(1);
   });
 });
 
@@ -243,8 +248,10 @@ describe("a step placed beside an accepted gap (#2343)", () => {
       link: `${S("two")} -> ${S("three")}`,
       reason: "the workflow ends here",
     });
-    expect(answer.inserted.flowsTo.skipped[0].toAdd).toContain("gap_reopen");
     expect(await flows()).toEqual([]);
+    // The calls it gives, made as given, add the link.
+    for (const { tool, arguments: given } of answer.inserted.flowsTo.skipped[0].toAdd) await call(tool, given);
+    expect(await flows()).toEqual([`${S("two")}::flows-to::${S("three")}`]);
   });
 
   it("leaves out the hand-off before a step nothing flows to on purpose", async () => {

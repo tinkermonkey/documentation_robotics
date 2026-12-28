@@ -799,15 +799,15 @@ async function addElementBatch(
         const { notes: _notes, ...rest } = result;
         return own.length > 0 ? { ...rest, notes: own } : rest;
       });
-  // The requested name → stored id of each long name the call added or found, so nothing has to be
-  // read back to link them (#2248).
+  // The requested name and stored id of each long name the call added or found, so nothing has to be
+  // read back to link them (#2248). A list, not a map by name: two types can share a name.
   const stored = results.filter((r) => longNamed.has(r.index) && r.status !== "invalid");
   const shortenedListed = report.verbose ? stored.length : Math.max(SHORTENED_IDS_LISTED, report.limit ?? 0);
   return {
     ...(active ? { changeset: active.name } : {}),
     ...(stored.length > 0
       ? {
-          shortenedIds: Object.fromEntries(stored.slice(0, shortenedListed).map((r) => [r.name, longNamed.get(r.index)!])),
+          shortenedIds: stored.slice(0, shortenedListed).map((r) => ({ name: r.name, id: longNamed.get(r.index)! })),
           ...(stored.length > shortenedListed ? { shortenedIdsNotListed: stored.length - shortenedListed } : {}),
         }
       : {}),
@@ -924,8 +924,8 @@ export const modelAddTool: McpToolDefinition<typeof inputSchema> = {
     "capital of a run that a lowercase letter follows ('HTTPServer' → http-server; a plural acronym such as 'URLs' stays whole); the same name " +
     "gives the same id in codebase_extract. A relationship may name an element by its id, by that id without " +
     "hyphens or by its name, when exactly one element matches; relationships.readByName says how each such " +
-    "reference was read. A name too long for an id is stored under a cut, hashed one: a list's shortenedIds maps each such name " +
-    "to its id, and every tool reads the untruncated id (layer.type.whole-kebab-name) as that one. A relationship naming an element this call refused, for another description or source reference than the one there, is reported, never linked to the element already there. For elements and for relationships, statuses are staged (or added with no changeset " +
+    "reference was read. A name too long for an id is stored under a cut, hashed one: a list's shortenedIds gives each such name " +
+    "with its id, and an id argument holding the untruncated id (layer.type.whole-kebab-name) is read as that one. A relationship naming an element this call refused, for another description or source reference than the one there, is reported, never linked to the element already there. For elements and for relationships, statuses are staged (or added with no changeset " +
     "active), unchanged (already there as sent), duplicate (repeated in the list), restored (relationships whose " +
     "deletion the changeset had staged) and invalid. " +
     BATCH_RESULT_DESCRIPTION +

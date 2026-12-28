@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798480522183-1ligrtew7",
+  "changesetName": "as-built-staged-edits",
+  "gitHead": "0d18fff3dc80af4cde7970072b411dfb101a3db6",
+  "since": "origin/main",
+  "base": "68bc9c0989240f6d0e964d36d742faa4484172ce",
+  "layers": null,
+  "writtenAt": "2026-12-28T17:56:59.180Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.count-staged-changes",
+      "file": "cli/src/core/changeset-summary.ts",
+      "symbol": "countStagedChanges",
+      "name": "countStagedChanges",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.collapse-stacked-updates",
+      "file": "cli/src/core/staged-changeset-storage.ts",
+      "symbol": "collapseStackedUpdates",
+      "name": "collapseStackedUpdates",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.accept-shortened-ids",
+      "file": "cli/src/mcp/shortened-ids.ts",
+      "symbol": "acceptShortenedIds",
+      "name": "acceptShortenedIds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.links-against-accepted-gaps",
+      "file": "cli/src/mcp/tools/workflow-step-insert.ts",
+      "symbol": "linksAgainstAcceptedGaps",
+      "name": "linksAgainstAcceptedGaps",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.shortened-element-id",
+      "file": "cli/src/utils/id-generator.ts",
+      "symbol": "shortenedElementId",
+      "name": "shortenedElementId",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.staged-counts",
+      "file": "cli/src/core/changeset-summary.ts",
+      "symbol": "StagedCounts",
+      "name": "StagedCounts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-step-placed-beside-an-accepted-gap-2343-leaves-out-the-hand-off-after-a-step-that-has-none-and-00ed4c2c",
+      "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
+      "symbol": "a step placed beside an accepted gap (#2343) > leaves out the hand-off after a step that has none, and says how to add it",
+      "name": "a step placed beside an accepted gap (#2343) > leaves out the hand-off after a step that has none, and says how to add it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-step-placed-beside-an-accepted-gap-2343-leaves-out-the-hand-off-before-a-step-nothing-flows-to-on-998ef84a",
+      "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
+      "symbol": "a step placed beside an accepted gap (#2343) > leaves out the hand-off before a step nothing flows to on purpose",
+      "name": "a step placed beside an accepted gap (#2343) > leaves out the hand-off before a step nothing flows to on purpose",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-step-placed-beside-an-accepted-gap-2343-stages-the-hand-off-when-the-gap-is-flagged-it-is-missing-64adbb13",
+      "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
+      "symbol": "a step placed beside an accepted gap (#2343) > stages the hand-off when the gap is flagged: it is missing and wanted",
+      "name": "a step placed beside an accepted gap (#2343) > stages the hand-off when the gap is flagged: it is missing and wanted",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-element-is-counted-once-2319-commits-stacked-updates-as-one-change",
+      "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
+      "symbol": "one element is counted once (#2319) > commits stacked updates as one change",
+      "name": "one element is counted once (#2319) > commits stacked updates as one change",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-element-is-counted-once-2319-counts-stacked-updates-once-and-says-how-many-entries-there-are",
+      "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
+      "symbol": "one element is counted once (#2319) > counts stacked updates once, and says how many entries there are",
+      "name": "one element is counted once (#2319) > counts stacked updates once, and says how many entries there are",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-element-is-counted-once-2319-counts-what-each-element-and-link-comes-to",
+      "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
+      "symbol": "one element is counted once (#2319) > counts what each element and link comes to",
+      "name": "one element is counted once (#2319) > counts what each element and link comes to",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-element-is-counted-once-2319-folds-stacked-updates-into-one-on-the-next-update",
+      "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
+      "symbol": "one element is counted once (#2319) > folds stacked updates into one on the next update",
+      "name": "one element is counted once (#2319) > folds stacked updates into one on the next update",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-revision-in-every-tool-2323-is-the-same-in-changeset-show-and-changeset-brief",
+      "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
+      "symbol": "one revision in every tool (#2323) > is the same in changeset_show and changeset_brief",
+      "name": "one revision in every tool (#2323) > is the same in changeset_show and changeset_brief",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-accepted-as-the-id-of-the-element-it-is-sent-with",
+      "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
+      "symbol": "the untruncated id of a long name (#2248) > is accepted as the id of the element it is sent with",
+      "name": "the untruncated id of a long name (#2248) > is accepted as the id of the element it is sent with",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-answered-by-model-add-as-requested-name-to-stored-id",
+      "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
+      "symbol": "the untruncated id of a long name (#2248) > is answered by model_add as requested name to stored id",
+      "name": "the untruncated id of a long name (#2248) > is answered by model_add as requested name to stored id",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-read-in-a-batch-file-too",
+      "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
+      "symbol": "the untruncated id of a long name (#2248) > is read in a batch file too",
+      "name": "the untruncated id of a long name (#2248) > is read in a batch file too",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-what-shortened-element-id-cuts-to-the-stored-id-and-d4b74550",
+      "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
+      "symbol": "the untruncated id of a long name (#2248) > is what shortenedElementId cuts to the stored id, and nothing else is",
+      "name": "the untruncated id of a long name (#2248) > is what shortenedElementId cuts to the stored id, and nothing else is",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-reaches-the-element-in-later-calls-which-say-how-it-was-read",
+      "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
+      "symbol": "the untruncated id of a long name (#2248) > reaches the element in later calls, which say how it was read",
+      "name": "the untruncated id of a long name (#2248) > reaches the element in later calls, which say how it was read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-stays-as-sent-when-nothing-holds-the-shortened-id",
+      "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
+      "symbol": "the untruncated id of a long name (#2248) > stays as sent when nothing holds the shortened id",
+      "name": "the untruncated id of a long name (#2248) > stays as sent when nothing holds the shortened id",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.end-span::realizes::application.applicationservice.changeset-show-command",
+    "application.applicationfunction.is-json::realizes::application.applicationservice.changeset-show-command",
+    "application.applicationfunction.start-span::realizes::application.applicationservice.changeset-show-command"
+  ],
+  "suggestedDeletes": []
+}
