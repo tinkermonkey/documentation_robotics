@@ -141,8 +141,8 @@ describe("codebase_verify since marks what the range touched (#2531)", () => {
     expect(answer.range.changedFiles).toBe(2);
     expect(answer.range.deletedFiles).toBe(1);
     expect(answer.range.detail).toBe("compact");
-    expect(answer.range.lists["testing.in_graph_only"]).toEqual({ in_range: 1, outside_range: 2 });
-    expect(answer.range.lists["testing.in_model_only"]).toEqual({ in_range: 1, outside_range: 1 });
+    expect(answer.range.lists["testing.in_graph_only"]).toMatchObject({ in_range: 1, outside_range: 2 });
+    expect(answer.range.lists["testing.in_model_only"]).toMatchObject({ in_range: 1, outside_range: 1 });
     expect(answer.range.note).toContain('detail":"full"');
     expect(answer.range.note).toContain("never a decision");
   });
@@ -163,16 +163,16 @@ describe("codebase_verify since marks what the range touched (#2531)", () => {
     expect(list.map((e: any) => e.name)).toEqual(["a-new", "c-new", "c-new-2"]);
     expect(list.map((e: any) => e.in_range)).toEqual([true, undefined, undefined]);
     expect(answer.range.detail).toBe("full");
-    expect(answer.range.note).toContain("follow the in-range ones");
+    expect(answer.range.note).toContain("Every entry is listed");
   });
 
   it("marks a link when either end is in a changed file, and a test-file row by its file", async () => {
     const answer = ok(await verify({ since: "origin/main" }));
     // fa (src/a.ts) is in the range; the second link's ends (src/c.ts, src/c2.ts) are not.
     expect(testing(answer).relationships.in_graph_only).toEqual([
-      { source: "application.applicationfunction.fa", predicate: "tests", target: "application.applicationfunction.fc", in_range: true },
+      { source: "application.applicationfunction.fa", predicate: "tests", target: "application.applicationfunction.fc", in_range: true, difference_at_base: "unknown" },
     ]);
-    expect(answer.range.lists["testing.relationships.in_graph_only"]).toEqual({ in_range: 1, outside_range: 1 });
+    expect(answer.range.lists["testing.relationships.in_graph_only"]).toMatchObject({ in_range: 1, outside_range: 1 });
     const rows = testing(answer).test_files.groups.map((r: any) => r.file);
     expect(rows).toContain("tests/a.test.ts");
     expect(rows).not.toContain("tests/c.test.ts");
@@ -180,14 +180,14 @@ describe("codebase_verify since marks what the range touched (#2531)", () => {
 
   it("summary: true keeps the counts per list and no entries", async () => {
     const answer = ok(await verify({ since: "origin/main", summary: true }));
-    expect(answer.range.lists["testing.in_graph_only"]).toEqual({ in_range: 1, outside_range: 2 });
+    expect(answer.range.lists["testing.in_graph_only"]).toMatchObject({ in_range: 1, outside_range: 2 });
     expect(testing(answer).buckets).toBeUndefined();
   });
 
   it("with a range that touches nothing, lists none and counts all", async () => {
     const answer = ok(await verify({ since: "origin/main" }, deps(testingLayer(), range({ changed: new Set(["docs/x.md"]), deleted: new Map() }))));
     expect(testing(answer).buckets.in_graph_only).toEqual([]);
-    expect(answer.range.lists["testing.in_graph_only"]).toEqual({ in_range: 0, outside_range: 3 });
+    expect(answer.range.lists["testing.in_graph_only"]).toMatchObject({ in_range: 0, outside_range: 3 });
   });
 
   it("refuses a since that is not a commit with what the range read said", async () => {
@@ -325,7 +325,7 @@ describe("VerifyScope", () => {
     s.list("empty", [], () => []);
     const blocks = verifyScopeBlocks(s, 'codebase_verify {"detail":"full"}');
     expect(Object.keys(blocks.range!.lists as object)).toEqual(["a"]);
-    expect(blocks.range!.note).toContain('The 1 entries outside the range are counted here, not listed: codebase_verify {"detail":"full"} lists them');
+    expect(blocks.range!.note).toContain('only counted: 1 entries, none of them in_range. codebase_verify {"detail":"full"} lists them');
     expect(blocks.filter).toBeUndefined();
   });
 });
@@ -347,7 +347,7 @@ describe("codebase_verify's compact since answer stays small on a layer of thous
     let answer = ok(first);
     // Every page is within the 15 KB compact budget (#2553); the in-range entries come first, and the call for the next page reads on.
     expect(bytes(first)).toBeLessThanOrEqual(VERIFY_SIZE_TARGET + 2_000);
-    expect(answer.range.lists["testing.in_graph_only"]).toEqual({ in_range: 5, outside_range: 2995 });
+    expect(answer.range.lists["testing.in_graph_only"]).toMatchObject({ in_range: 5, outside_range: 2995 });
     expect(answer.limitReduced).toBeUndefined();
     const seen: any[] = [...testing(answer).buckets.in_graph_only];
     while (seen.length < 5) {
@@ -417,7 +417,7 @@ describe("codebase_verify review fixes (#2545)", () => {
     const answer = ok(await verify({ since: "origin/main", summary: true }));
     expect(answer.more).toContain("range.lists");
     expect(answer.more).not.toContain("true length");
-    expect(answer.range.lists["testing.in_graph_only"]).toEqual({ in_range: 1, outside_range: 2 });
+    expect(answer.range.lists["testing.in_graph_only"]).toMatchObject({ in_range: 1, outside_range: 2 });
     expect(answer.page.totals["testing.in_graph_only"]).toBe(1);
     const plain = ok(await verify({ summary: true }));
     expect(plain.more).toContain("true length");
@@ -436,7 +436,7 @@ describe("codebase_verify review fixes (#2545)", () => {
     expect(answer.buckets.in_graph_only.map((e: any) => e.id)).toEqual(["g-in"]);
     expect(answer.buckets.ignored.map((e: any) => e.id)).toEqual(["src/a.ts#GET /x"]);
     expect(answer.buckets.not_checked[0].ids).toEqual(["application.applicationfunction.fa"]);
-    expect(answer.range.lists["api.matched"]).toEqual({ in_range: 1, outside_range: 1 });
+    expect(answer.range.lists["api.matched"]).toMatchObject({ in_range: 1, outside_range: 1 });
     const filtered = ok(await verify({ files: "src/c.ts" }, deps(testingLayer(), range(), buckets as any)));
     expect(filtered.buckets.matched.map((e: any) => e.id)).toEqual(["m-out"]);
     expect(filtered.buckets.ignored.map((e: any) => e.id)).toEqual(["src/c.ts#GET /y"]);

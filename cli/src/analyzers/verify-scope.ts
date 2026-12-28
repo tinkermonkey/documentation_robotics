@@ -9,12 +9,16 @@
  *   touch, and lists those first. The rest are counted apart and, in the compact form (the default
  *   with `since`), not listed: `detail: "full"` lists them after the in-range ones. A file is the
  *   grain: the entry's file changed somewhere in the range, which says nothing about its lines.
+ * - On the drift lists, `since` also marks whether the difference was there at the merge base
+ *   (difference-at-base.ts, #2315): the absent ones come first, and the compact form lists them,
+ *   in a changed file or not, with the unknown ones that have a reason of their own.
  *
  * Statuses, coverage and summary counts stay over everything: this scopes only which entries a list
  * holds and how they are ordered, and says how many it set apart in each list.
  */
 
 import { filesMatcher } from "./project-rules.js";
+import type { AtBase, DifferenceAtBase } from "./difference-at-base.js";
 
 /** What the call asked, with the range already read (analyzers/code-changes.ts codeChangesSince). */
 export interface VerifyScopeOptions {
@@ -26,6 +30,8 @@ export interface VerifyScopeOptions {
   compact: boolean;
   /** The files an element is sourced to, by id and by path: how a link's ends and a not-checked id are placed. */
   idFiles?: ReadonlyMap<string, readonly string[]>;
+  /** With a range: whether each drift entry's difference was there at its base. */
+  atBase?: DifferenceAtBase;
 }
 
 /** One list's counts under the scope. `whole` is its length before the scope; the others appear only when that part of the scope was asked. */
@@ -35,9 +41,16 @@ export interface ListScopeCount {
   left_out?: number;
   /** `since`: entries (after `files`) in files the range changed or deleted. */
   in_range?: number;
-  /** `since`: entries (after `files`) outside the range: listed after the in-range ones in the full form, counted only in the compact form. */
+  /** `since`: entries (after `files`) outside the range. */
   outside_range?: number;
+  /** `since`, compact: entries (after `files`) the form doesn't list. */
+  not_listed?: number;
+  /** `since`, a drift list: entries (after `files`) by whether the difference was there at the base. */
+  difference_at_base?: Record<AtBase, number>;
 }
+
+/** Absent first, then unknown, then present: what came with the range reads first. */
+const AT_BASE_ORDER: Record<AtBase, number> = { absent: 0, unknown: 1, present: 2 };
 
 export class VerifyScope {
   readonly patterns: readonly string[] | undefined;
@@ -88,13 +101,21 @@ export class VerifyScope {
     let result: T[];
     if (this.touched) {
       const touched = this.touched;
-      const inRange = kept.filter((k) => k.files.some((f) => touched.has(f)));
-      const outside = kept.filter((k) => !k.files.some((f) => touched.has(f)));
-      count.in_range = inRange.length;
-      count.outside_range = outside.length;
-      // A string (a not-checked id) can't carry the mark: it is first in its list, and counted.
-      const marked = inRange.map((k) => (typeof k.item === "object" && k.item !== null ? ({ ...k.item, in_range: true } as T) : k.item));
-      result = this.compact ? marked : [...marked, ...outside.map((k) => k.item)];
+      const bucket = name.slice(name.indexOf(".") + 1);
+      const rows = kept.map((k) => ({ item: k.item, inRange: k.files.some((f) => touched.has(f)), mark: this.options.atBase?.mark(bucket, k.item) }));
+      count.in_range = rows.filter((r) => r.inRange).length;
+      count.outside_range = rows.length - count.in_range;
+      if (rows.some((r) => r.mark)) {
+        count.difference_at_base = { absent: 0, unknown: 0, present: 0 };
+        for (const r of rows) if (r.mark) count.difference_at_base[r.mark.difference_at_base]++;
+      }
+      const order = (r: (typeof rows)[number]) => (r.mark ? AT_BASE_ORDER[r.mark.difference_at_base] * 2 : 0) + (r.inRange ? 0 : 1);
+      rows.sort((a, b) => order(a) - order(b));
+      // An entry can be new in a file the range left alone: the model changed. An unknown with a reason of its own is listed too.
+      const listed = this.compact ? rows.filter((r) => r.inRange || r.mark?.difference_at_base === "absent" || r.mark?.difference_at_base_why) : rows;
+      if (this.compact) count.not_listed = rows.length - listed.length;
+      // A string (a not-checked id) can't carry the marks: it is ordered and counted.
+      result = listed.map((r) => (typeof r.item === "object" && r.item !== null ? ({ ...r.item, ...(r.inRange ? { in_range: true } : {}), ...r.mark } as T) : r.item));
     } else {
       result = kept.map((k) => k.item);
     }
@@ -115,21 +136,40 @@ export function verifyScopeBlocks(scope: VerifyScope, fullCall: string): { range
   const { range } = scope.options;
   const out: { range?: Record<string, unknown>; filter?: Record<string, unknown> } = {};
   if (range) {
-    const lists = Object.fromEntries(used.map(([name, c]) => [name, { in_range: c.in_range ?? 0, outside_range: c.outside_range ?? 0 }]));
-    const outsideTotal = used.reduce((n, [, c]) => n + (c.outside_range ?? 0), 0);
+    const lists = Object.fromEntries(
+      used.map(([name, c]) => [
+        name,
+        {
+          in_range: c.in_range ?? 0,
+          outside_range: c.outside_range ?? 0,
+          ...(c.difference_at_base ? { difference_at_base: c.difference_at_base } : {}),
+          ...(c.not_listed ? { not_listed: c.not_listed } : {}),
+        },
+      ])
+    );
+    const notListed = used.reduce((n, [, c]) => n + (c.not_listed ?? 0), 0);
+    const atBase = scope.options.atBase;
+    const totals: Record<AtBase, number> = { absent: 0, unknown: 0, present: 0 };
+    for (const [, c] of used) for (const at of Object.keys(totals) as AtBase[]) totals[at] += c.difference_at_base?.[at] ?? 0;
     out.range = {
       since: range.since,
       base: short(range.base),
       changedFiles: range.changed.size,
       deletedFiles: range.deleted.size,
       detail: scope.compact ? "compact" : "full",
+      ...(atBase ? { difference_at_base: { ...totals, ...(atBase.notRead ? { not_read: atBase.notRead } : {}) } } : {}),
       lists,
       note:
-        "An entry is in_range when a file it is declared in or sourced to changed (or was deleted) in the range: the file is the grain, so a file changed anywhere marks all its entries, and an entry outside the range may still be drift. " +
-        "In-range entries come first. This is evidence for what the range touched, never a decision." +
+        "An entry is in_range when a file it is declared in or sourced to changed (or was deleted) in the range: the file is the grain, so a file changed anywhere marks all its entries. " +
+        (atBase
+          ? "difference_at_base, on in_graph_only, in_model_only and relationships.in_graph_only, says whether the same difference was there at the merge base, read from the base's files and model: absent (not there then), present (already there) or unknown (it can't be told; difference_at_base_why says why" +
+            (atBase.notRead ? ", and not_read why for all the rest" : "") +
+            "). Neither says whose it is to fix. Lists without it were not compared. Absent entries come first. "
+          : "In-range entries come first. ") +
+        "This is evidence, never a decision." +
         (scope.compact
-          ? ` The ${outsideTotal} entries outside the range are counted here, not listed: ${fullCall} lists them after the in-range ones. Statuses, coverage and summary are over everything.`
-          : " Entries outside the range follow the in-range ones, unmarked."),
+          ? ` Not listed here, only counted: ${notListed} entries, none of them in_range${atBase ? ", absent, or unknown for a reason of their own" : ""}. ${fullCall} lists them too. Statuses, coverage and summary are over everything.`
+          : " Every entry is listed."),
     };
   }
   if (scope.patterns) {

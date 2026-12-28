@@ -24,6 +24,7 @@ import { filesArgument, limitArgument, sectionsArgument, sinceArgument } from ".
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { splitVerifyLayers, VERIFIABLE_LAYERS } from "../../analyzers/active-analyzer.js";
 import { apiLayerReport } from "../../analyzers/verify-engine.js";
+import { readDifferenceAtBase } from "../../analyzers/difference-at-base.js";
 import { suggestionDriftFor } from "../../analyzers/suggestion-drift.js";
 import { parseRouteReference, routeReference } from "../../analyzers/extraction-plan.js";
 import { findApiClientCandidates } from "../../analyzers/cards/api-client-candidates.js";
@@ -42,7 +43,7 @@ import { COMPACT_ANSWER_BYTES, nextPageCall } from "../../core/paging.js";
 import { compactJson, detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { codeChangesSince, sinceWarning } from "../../analyzers/code-changes.js";
 import { VerifyScope, verifyScopeBlocks } from "../../analyzers/verify-scope.js";
-import { ChangesetGraph } from "../../core/changeset-graph.js";
+import { ChangesetGraph, type GraphElement } from "../../core/changeset-graph.js";
 import { Changeset } from "../../core/changeset.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { elementLocations } from "../../core/code-matcher.js";
@@ -136,7 +137,7 @@ const inputSchema = {
   ),
   since: sinceArgument(
     "A git ref (branch, tag or commit): marks (in_range: true) every entry, link and test-file row in a file the range since its merge base with HEAD changed or deleted (uncommitted edits included), " +
-      "lists those first and counts the rest per list under range, so a PR's drift is read in one call. The file is the grain: lines are not compared. Nothing is hidden or decided: statuses, coverage and summary stay over everything. " +
+      "lists those first and counts the rest per list under range, so a PR's drift is read in one call. The file is the grain of in_range. Drift entries (in_graph_only, in_model_only, relationships.in_graph_only) also say difference_at_base: whether the same difference was there at the merge base (absent, present or unknown), read from the base's files and model. Nothing is hidden or decided: statuses, coverage and summary stay over everything. " +
       "A local branch behind its upstream (a main not pulled) widens the range to earlier work: the answer's sinceWarning says so and names the upstream (origin/main) to pass."
   ),
   files: filesArgument(
@@ -144,7 +145,7 @@ const inputSchema = {
       "and filter counts what it left out per list. With since, the entries of these files in the range come first."
   ),
   detail: detailField().describe(
-    "With since: compact (the default) lists the in-range entries and counts the others (range.lists), full lists the others after them. It changes nothing without since. summary: true is the counts alone."
+    "With since: compact (the default) lists the in-range entries, the drift entries absent at the base (and those unknown for a reason of their own), and counts the others (range.lists); full lists them all. It changes nothing without since. summary: true is the counts alone."
   ),
   offset: z
     .number()
@@ -514,15 +515,20 @@ export function summaryOf(result: Record<string, any>): Record<string, unknown> 
  * The files each model element is sourced to, by its id and its path: how a link's two ends and a not-checked id are placed
  * in a file when `since` or `files` is asked (the entries of a list carry their own files).
  */
-async function elementFiles(model: Model): Promise<Map<string, string[]>> {
+async function viewElements(model: Model): Promise<Map<string, GraphElement>> {
   // The same view the analyzer compares: the active changeset's, so an element only the plan has is placed in its files too.
   const manager = new StagingAreaManager(model.rootPath, model);
   const active = await manager.getActive();
   const now = new Date().toISOString();
   const base = new Changeset({ id: "verify-base", name: "base model", created: now, modified: now, status: "committed", baseSnapshot: "", changes: [] });
   const graph = await ChangesetGraph.build(model, active ?? base);
+  return new Map([...graph.elements.values()].filter((e) => e.status !== "deleted").map((e) => [e.id, e]));
+}
+
+/** The files each element is sourced to, by id. */
+function elementFiles(elements: ReadonlyMap<string, GraphElement>): Map<string, string[]> {
   const files = new Map<string, string[]>();
-  for (const e of graph.elements.values()) {
+  for (const e of elements.values()) {
     const sourced = [...new Set(elementLocations(e).map((l) => l.file))];
     if (sourced.length === 0) continue;
     files.set(e.id, sourced);
@@ -681,13 +687,17 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
       const consumedCheck = consumedRead ? await consumedApisOf(model, (deps.codebaseFiles ?? readCodebaseFiles)(codebaseRoot)) : undefined;
       const include = sectionIncluder(args.sections);
       // `files` and `since` order and count the lists (analyzers/verify-scope.ts); links and not-checked ids are placed by their elements' files.
+      const elements = args.files !== undefined || changes ? await viewElements(model) : undefined;
+      // With `since`, each drift entry also says whether its difference was there at the base (analyzers/difference-at-base.ts).
+      const atBase = changes && elements ? await readDifferenceAtBase({ changes, codebaseRoot, projectRoot, elements, modelAtBase: deps.modelAtBase }) : undefined;
       const scope = new VerifyScope({
         ...(args.files !== undefined ? { files: args.files } : {}),
         ...(changes && args.since
           ? { range: { since: args.since, base: changes.base, changed: changes.changed, deleted: new Set([...changes.deleted.keys()]) } }
           : {}),
         compact: args.detail !== "full",
-        idFiles: args.files !== undefined || changes ? await elementFiles(model) : undefined,
+        idFiles: elements && elementFiles(elements),
+        ...(atBase ? { atBase } : {}),
       });
       const suggestionDrift = await suggestionDriftFor(projectRoot, analyzer, args.limit ? { limit: args.limit } : {});
       const apiVerified = verifiable.includes("api") && !failed.has("api");
@@ -913,7 +923,7 @@ export const codebaseVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "elements (system software sourced to a dependency manifest against what it lists); test cases and their tests " +
     "relationships against the testing layer. layers (default all of api, data-store, technology, testing) picks which. " +
     "Every answer carries `interpret`: what each list is, where it came from (a symbol a Tier 0 rule suggests is an element is under suggested_to_check, with suggested_by naming the rule: never a gap or drift), that the judgement is yours, and how to start. " +
-    "consumedApis (when present) counts where the model leaves an API the code calls unlinked: a client the model lacks, a client element that reaches no operation or external component, an operation of an API description the code holds that nothing reaches: leads, never drift. It carries the counts and the call that lists them; sections: [\"consumedApis\"] lists the findings grouped per element (named by dotted id), each with what to check, paged with limit and offset. It is read only when layers includes api (or sections names it). sections: [...] gives entries for only the lists named (the others stay counted in page.totals): one list at the limit you ask for. since (a git ref) and files (paths or globs) read one PR's drift in one call: since marks (in_range: true) the entries, links and test-file rows in files the range changed or deleted, lists them first and counts the rest per list under range (detail: compact, the default with since, lists only the in-range ones; full lists the others after them), and files narrows every list to matching files and counts what it left out under filter; statuses, coverage and summary stay over everything, and nothing is decided for you. A since that names a local branch behind its upstream says so in sinceWarning, with the since to pass. suggestionDrift compares what the cascade suggested for each symbol at the last two full `dr analyzer classify` runs (state: compared, with the symbols whose suggestion moved, new and gone, and basis: what differs besides the code), or not_checked with why: a lead to read in the code, never drift or a gap, and not_checked never means no drift. "+
+    "consumedApis (when present) counts where the model leaves an API the code calls unlinked: a client the model lacks, a client element that reaches no operation or external component, an operation of an API description the code holds that nothing reaches: leads, never drift. It carries the counts and the call that lists them; sections: [\"consumedApis\"] lists the findings grouped per element (named by dotted id), each with what to check, paged with limit and offset. It is read only when layers includes api (or sections names it). sections: [...] gives entries for only the lists named (the others stay counted in page.totals): one list at the limit you ask for. since (a git ref) and files (paths or globs) read one PR's drift in one call: since marks (in_range: true) the entries, links and test-file rows in files the range changed or deleted, and marks each drift entry (in_graph_only, in_model_only, relationships.in_graph_only) with difference_at_base: absent (the same difference was not there at the merge base), present (it was) or unknown (it can't be told: the entry or range says why). It counts both per list under range and lists absent entries first (detail: compact, the default with since, lists the in-range ones, the absent ones and the unknown ones with a reason of their own; full lists all). It reads the base's files and model, never an index of the base. files narrows every list to matching files and counts what it left out under filter; statuses, coverage and summary stay over everything, and nothing is decided for you. A since that names a local branch behind its upstream says so in sinceWarning, with the since to pass. suggestionDrift compares what the cascade suggested for each symbol at the last two full `dr analyzer classify` runs (state: compared, with the symbols whose suggestion moved, new and gone, and basis: what differs besides the code), or not_checked with why: a lead to read in the code, never drift or a gap, and not_checked never means no drift. "+
     "The comparison is evidence, not a verdict: you read the code behind what it lists, and what it can't see or confirm is yours to check, never counted as drift. " +
     "The top-level summary is the sum of the verified layers' own summaries (each layer's is under layers). The testing layer carries test_files: one row per test file with how many of its tests the model ties to a sketch and what is left to read there (sections: [\"test_files\"] lists the rows; the summary answer keeps their counts). With sections: [\"test_files\"] a row with suggested tests also carries call, the codebase_extract call that takes that file's suggestions as sketches: yours to send or not. " +
     "reject_call (with routes in the code only) is the codebase_extract reject call for the routes on the page, each named file#METHOD /path: write each reason, drop the routes you model, send it. A route in a test file is listed like any other: nothing leaves the list until you record it. " +
