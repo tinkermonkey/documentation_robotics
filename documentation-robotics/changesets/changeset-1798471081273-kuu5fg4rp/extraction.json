@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798471081273-kuu5fg4rp",
   "changesetName": "landing-says-what-it-was-checked-against-as-built",
-  "gitHead": "4a0296f0e43906be5122e3cd0bfa215dc2fb6f00",
+  "gitHead": "eff03eadf39467659310ab0fe58cb3c377c18217",
   "since": "origin/main",
-  "base": "dd115d8508b63ef3f37e14b09ef5c7e764a4b71f",
+  "base": "3e4e83a0a8ba1147d27ee1fc929cb0c7f82b90c2",
   "layers": null,
-  "writtenAt": "2026-12-28T15:19:52.734Z",
+  "writtenAt": "2026-12-28T15:51:50.002Z",
   "staged": [
     {
       "id": "application.applicationfunction.branch-changes",
@@ -190,25 +190,11 @@
     "application.applicationfunction.staging-area-manager-untied-records::depends-on::application.applicationfunction.purpose-of",
     "application.applicationfunction.staging-area-manager-untied-records::depends-on::application.applicationfunction.staged-changeset-storage-load",
     "application.applicationfunction.verification-record-behind-warnings::depends-on::application.applicationfunction.read-extraction-summary",
-    "testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-kept-by-a-verify-made-after-the-plan-landed::tests::application.applicationcomponent.staging-area-manager",
     "testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-kept-by-a-verify-made-after-the-plan-landed::tests::application.applicationservice.changeset-verify-handler",
-    "testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-left-alone-when-it-was-on-the-base-branch-before-this-fb8d2f93::tests::application.applicationcomponent.staging-area-manager",
-    "testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-named-with-the-call-that-ties-it-when-the-branch-has-c666e018::tests::application.applicationcomponent.staging-area-manager",
     "testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-named-with-the-call-that-ties-it-when-the-branch-has-c666e018::tests::application.applicationservice.changeset-verify-handler",
-    "testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-tied-to-the-plan-and-kept-with-it-when-the-branch-78003374::tests::application.applicationcomponent.staging-area-manager",
-    "testing.testcasesketch.dr-changeset-verify-and-commit-what-a-landing-was-checked-against-2432-a-verify-of-a-build-is-on-ec7cb2c1::tests::application.applicationcomponent.staging-area-manager",
-    "testing.testcasesketch.dr-changeset-verify-and-commit-what-a-landing-was-checked-against-2432-commit-says-a-plan-has-no-77b2fb05::tests::application.applicationcomponent.staging-area-manager",
-    "testing.testcasesketch.dr-changeset-verify-extracted-says-first-that-a-landed-plan-compared-with-the-base-is-compared-with-aaf5f42f::tests::application.applicationcomponent.staging-area-manager",
-    "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-carries-the-plans-verify-to-a-part-of-it::tests::application.applicationcomponent.staging-area-manager",
     "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-carries-the-plans-verify-to-a-part-of-it::tests::application.applicationservice.changeset-verify-handler",
-    "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-names-the-as-built-record-a-verify-compared-it-da3da2a5::tests::application.applicationcomponent.staging-area-manager",
     "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-names-the-as-built-record-a-verify-compared-it-da3da2a5::tests::application.applicationservice.changeset-verify-handler",
-    "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-nothing-when-the-branch-changes-no-code::tests::application.applicationcomponent.staging-area-manager",
-    "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-and-still-lands-when-the-plan-has-no-5f733f42::tests::application.applicationcomponent.staging-area-manager",
-    "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-when-the-last-verify-failed::tests::application.applicationcomponent.staging-area-manager",
-    "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-when-the-last-verify-found-none-of-what-f0123c3e::tests::application.applicationcomponent.staging-area-manager",
-    "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-when-the-last-verify-found-none-of-what-f0123c3e::tests::application.applicationservice.changeset-verify-handler",
-    "testing.testcasesketch.only-the-latest-as-built-record-is-judged-2572-does-not-warn-about-an-earlier-run-once-a-later-one-ba812bdf::tests::application.applicationcomponent.staging-area-manager"
+    "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-when-the-last-verify-found-none-of-what-f0123c3e::tests::application.applicationservice.changeset-verify-handler"
   ],
   "suggestedDeletes": []
 }

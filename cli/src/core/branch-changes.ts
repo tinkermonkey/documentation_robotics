@@ -6,7 +6,7 @@
 
 import { spawnSync } from "node:child_process";
 import { DR_OWN_DIRS } from "../analyzers/code-changes.js";
-import { baseRef } from "./reconciliation.js";
+import { baseRef, gitOut } from "./reconciliation.js";
 
 /** git's output lines, or null when it failed. */
 function lines(dir: string, args: string[]): string[] | null {
@@ -38,10 +38,17 @@ export function branchChanges(dir: string, pathspecs: readonly string[]): string
   return changed && untracked ? [...changed, ...untracked] : null;
 }
 
-/** False only when git says the branch changes nothing but DR's own folders and documents. */
+/**
+ * False only when git says a branch of its own changes nothing but DR's folders (wherever the model
+ * sits under the code) and documents. On the base branch itself, committed work can't be told from
+ * the base, so it may.
+ */
 export function branchMayChangeCode(codebaseRoot: string): boolean {
-  const changed = branchChanges(codebaseRoot, [".", ...DR_OWN_DIRS.map((d) => `:(exclude)${d}`), ":(exclude,glob)**/*.md"]);
-  return changed === null || changed.length > 0;
+  const changed = branchChanges(codebaseRoot, [".", ...DR_OWN_DIRS.map((d) => `:(exclude,glob)**/${d}/**`), ":(exclude,glob)**/*.md"]);
+  if (changed === null || changed.length > 0) return true;
+  const current = gitOut(codebaseRoot, ["symbolic-ref", "-q", "--short", "HEAD"]);
+  const base = baseRef(codebaseRoot);
+  return current !== null && (base === current || base === `origin/${current}`);
 }
 
 /** The ids of the changeset folders the branch adds or changes; null when git can't say. */

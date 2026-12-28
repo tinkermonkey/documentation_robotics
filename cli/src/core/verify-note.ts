@@ -1,22 +1,26 @@
 /**
- * What a plan was last checked against (#2432): every changeset_verify of a plan leaves a note in
- * the plan's changeset folder (`last-verify.yaml`, committed with the plan), and the landing reads
- * it. A verify is also what ties an as-built record that names no plan to the one it was compared
- * with (#2625).
+ * What a plan was last checked against (#2432): every changeset_verify of a plan's build leaves a
+ * note in the plan's changeset folder (`last-verify.yaml`, committed with the plan), and the landing
+ * reads it. A verify is also what ties an as-built record that names no plan to the one it was
+ * compared with (#2625).
  *
- * Nothing here holds a landing back: the warnings say what has not been checked and what to run.
+ * The note says what was judged (a hash of each staged element and link) and against which commit,
+ * so a plan that grew after its verify isn't read as verified. Nothing here holds a landing back:
+ * the warnings say what has not been checked and what to run.
  */
 
+import { createHash } from "node:crypto";
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import yaml from "yaml";
+import { chatMode } from "../coding-agents/chat-guard.js";
 import { atomicWrite } from "../utils/file-io.js";
 import { getErrorMessage } from "../utils/errors.js";
 import { branchMayChangeCode } from "./branch-changes.js";
 import type { Changeset } from "./changeset.js";
 import type { VerifyReport } from "./changeset-verify.js";
 import type { CodeEvidenceReport } from "./code-evidence.js";
-import { baseRef } from "./reconciliation.js";
+import { baseRef, gitOut } from "./reconciliation.js";
 import type { StagingAreaManager } from "./staging-area.js";
 
 export const VERIFY_NOTE_FILE = "last-verify.yaml";
@@ -30,14 +34,27 @@ export interface VerifyCounts {
   unverifiable: number;
 }
 
-export type VerifyOutcome = VerifyCounts | { failed: string };
+/** A verify's counts, or that it ran and failed. */
+export type VerifyOutcome = VerifyCounts | "failed";
+
+export interface VerifiedAgainst {
+  kind: "changeset" | "code" | "base";
+  /** The as-built changeset's id, when `kind` is "changeset". */
+  id?: string;
+  name: string;
+}
 
 export type VerifyNote = {
   version: 1;
-  /** What the plan was compared with: an as-built record's name, the code graph or the base model. */
-  against: string;
+  against: VerifiedAgainst;
   at: string;
-} & (VerifyCounts | { failed: string });
+  /** The code's HEAD when it was verified; absent outside git. */
+  commit?: string;
+  /** A short hash of each element and link the plan staged when it was verified (judgedKey). */
+  judged: string[];
+  /** The plan the verify was of, when the note was carried to a part of it. */
+  of?: string;
+} & (VerifyCounts | { failed: true });
 
 export function countsOfReport(summary: VerifyReport["summary"]): VerifyCounts {
   const { elements: e, relationships: r } = summary;
@@ -57,9 +74,24 @@ export function countsOfCodeEvidence(summary: CodeEvidenceReport["summary"]): Ve
   };
 }
 
-/** The verify ran and saw nothing of the plan: an empty as-built record, or one of another build. */
+/**
+ * What one staged element or link is judged as: its id alone, so an edit folded into it (a
+ * description, a source reference adopted after the verify) is not a new thing to verify.
+ */
+function judgedKey(elementId: string): string {
+  return createHash("sha256").update(elementId).digest("hex").slice(0, 10);
+}
+
+function judgedKeys(plan: Changeset): string[] {
+  return [...new Set(plan.changes.map((c) => judgedKey(c.elementId)))].sort();
+}
+
+/**
+ * The verify ran and found nothing of what it could see: an empty as-built record, or one of another
+ * build. What it can't see (a plan's requirement or goal is always unverifiable) doesn't count for it.
+ */
 function foundNothing(counts: VerifyCounts): boolean {
-  return counts.missing > 0 && counts.built === 0 && counts.unverifiable === 0;
+  return counts.missing > 0 && counts.built === 0;
 }
 
 function stagesSomeOf(record: Changeset, plan: Changeset): boolean {
@@ -71,13 +103,30 @@ function changesetDir(rootPath: string, changesetId: string): string {
   return path.join(rootPath, "documentation-robotics", "changesets", changesetId);
 }
 
-/** The plan's note, or null when it has none or it can't be read. */
-export async function readVerifyNote(rootPath: string, changesetId: string): Promise<VerifyNote | null> {
+function isNote(value: unknown): value is VerifyNote {
+  const note = value as Partial<Record<string, unknown>> | null;
+  if (!note || note.version !== 1 || typeof note.at !== "string" || !Array.isArray(note.judged)) return false;
+  const against = note.against as Partial<VerifiedAgainst> | undefined;
+  if (typeof against?.name !== "string") return false;
+  return note.failed === true || ["built", "missing", "unverifiable"].every((key) => typeof note[key] === "number");
+}
+
+/**
+ * The plan's note; null when it has none, "unreadable" when the file is there and this dr can't
+ * read it (merge conflict markers, or a later version's).
+ */
+export async function readVerifyNote(rootPath: string, changesetId: string): Promise<VerifyNote | "unreadable" | null> {
+  let text: string;
   try {
-    const note = yaml.parse(await readFile(path.join(changesetDir(rootPath, changesetId), VERIFY_NOTE_FILE), "utf-8"));
-    return note?.version === 1 && typeof note.against === "string" ? (note as VerifyNote) : null;
+    text = await readFile(path.join(changesetDir(rootPath, changesetId), VERIFY_NOTE_FILE), "utf-8");
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "ENOENT" ? null : "unreadable";
+  }
+  try {
+    const note: unknown = yaml.parse(text);
+    return isNote(note) ? note : "unreadable";
   } catch {
-    return null;
+    return "unreadable";
   }
 }
 
@@ -86,49 +135,65 @@ async function writeVerifyNote(rootPath: string, changesetId: string, note: Veri
   const dir = changesetDir(rootPath, changesetId);
   await access(path.join(dir, "metadata.yaml"));
   const last = await readVerifyNote(rootPath, changesetId);
-  if (last && JSON.stringify({ ...last, at: "" }) === JSON.stringify({ ...note, at: "" })) return;
+  if (last && last !== "unreadable" && JSON.stringify({ ...last, at: "" }) === JSON.stringify({ ...note, at: "" })) return;
   await atomicWrite(path.join(dir, VERIFY_NOTE_FILE), yaml.stringify(note));
 }
 
-/** A part lands as a changeset of its own (createPart): what its plan was checked against goes with it. */
-export async function copyVerifyNote(rootPath: string, fromId: string, toId: string): Promise<void> {
-  const note = await readVerifyNote(rootPath, fromId);
-  if (note) await writeVerifyNote(rootPath, toId, note);
+/** A part lands as a changeset of its own (createPart): what its plan was checked against goes with it, named as the plan's. */
+export async function copyVerifyNote(rootPath: string, plan: { id: string; name: string }, partId: string): Promise<void> {
+  const note = await readVerifyNote(rootPath, plan.id);
+  if (note && note !== "unreadable") await writeVerifyNote(rootPath, partId, { ...note, of: note.of ?? plan.name });
 }
 
 /**
  * Records a verify of `planned`, and returns what the verify's answer should say about it. A staged
  * plan gets the note. An as-built record that names no plan is tied to this one when something of the
  * plan is in it: the comparison matched it, or both stage the same element (a landed plan's record
- * compares as nothing, its elements being in the base). A plan that already landed takes its records
- * as kept ones. Never fails the verify: a note that can't be written is said instead.
+ * compares as nothing, its elements being in the base). A record that names another plan is still a
+ * check of this one. A plan that already landed takes its records as kept ones. A read-only chat
+ * writes nothing. Never fails the verify: a note that can't be written is said instead.
  */
 export async function noteVerify(args: {
   manager: StagingAreaManager;
   rootPath: string;
+  codebaseRoot: string;
   planned: Changeset;
-  /** The as-built changeset compared with; absent for the code graph or the base model. */
-  asBuilt?: Changeset;
-  against: string;
+  /** The as-built changeset compared with, or that the plan was read against the code graph or the base model. */
+  against: Changeset | "code" | "base";
   outcome: VerifyOutcome;
 }): Promise<string[]> {
-  const { manager, rootPath, planned, asBuilt, outcome } = args;
+  const { manager, rootPath, planned, against, outcome } = args;
   const notes: string[] = [];
   try {
     if (!["plan", "chat"].includes((await manager.purposeOf(planned)).purpose)) return notes;
+    const asBuilt = typeof against === "string" ? undefined : against;
     const record = asBuilt ? await manager.purposeOf(asBuilt) : undefined;
-    // Another plan's record, or another plan: not a check of this plan's build.
-    if (record && (["plan", "chat"].includes(record.purpose) || (record.verifies && record.verifies !== planned.id))) return notes;
+    if (record && ["plan", "chat"].includes(record.purpose)) {
+      return [`"${asBuilt!.name}" is a plan, not an as-built record, so this is not noted as a check of the build of "${planned.name}".`];
+    }
+    if (chatMode() === "read-safe") {
+      return [`This chat only reads, so the verify is not noted on "${planned.name}": verify it from a session that can write, before it lands.`];
+    }
 
     const untied = asBuilt?.status === "staged" && record?.purpose === "verification" && !record.verifies;
-    if (untied && !("failed" in outcome) && (outcome.built > 0 || stagesSomeOf(asBuilt, planned))) {
+    if (untied && outcome !== "failed" && (outcome.built > 0 || stagesSomeOf(asBuilt, planned))) {
       await manager.declarePurpose(asBuilt.id!, { ...record, verifies: planned.id! });
       notes.push(`The as-built record "${asBuilt.name}" named no plan: it is now tied to "${planned.name}".`);
     }
 
     if (planned.status === "staged") {
-      await writeVerifyNote(rootPath, planned.id!, { version: 1, against: args.against, at: new Date().toISOString(), ...outcome });
-    } else if (planned.status === "committed" && asBuilt) {
+      const commit = gitOut(args.codebaseRoot, ["rev-parse", "HEAD"]);
+      await writeVerifyNote(rootPath, planned.id!, {
+        version: 1,
+        against: asBuilt
+          ? { kind: "changeset", id: asBuilt.id!, name: asBuilt.name }
+          : { kind: against as "code" | "base", name: against === "code" ? "the code graph" : "the base model" },
+        at: new Date().toISOString(),
+        ...(commit ? { commit } : {}),
+        judged: judgedKeys(planned),
+        ...(outcome === "failed" ? { failed: true as const } : outcome),
+      });
+    } else if (planned.status === "committed" && asBuilt && outcome !== "failed") {
       // The plan landed first: its record is kept now, as the landing would have kept it.
       const kept = await manager.recordVerificationsOf(planned);
       if (kept.length > 0) notes.push(`"${planned.name}" has landed, so ${kept.length} as-built record(s) of it are now kept: commit their folders under documentation-robotics/changesets/.`);
@@ -140,9 +205,10 @@ export async function noteVerify(args: {
 }
 
 /**
- * The warnings for a plan about to land: no verify on record, or a last one that failed or found
- * nothing (#2432), and as-built records that name no plan and that the landing can't tie (#2625).
- * Nothing about verifying when the branch changes no code: there is no build to check.
+ * The warnings for a plan about to land: no verify on record, a last one that failed, found nothing
+ * or can't be read, or changes staged since it (#2432), and what becomes of as-built records that
+ * name no plan (#2625). Nothing about verifying when the branch changes no code: there is no build
+ * to check.
  */
 export async function landingVerifyWarnings(args: {
   manager: StagingAreaManager;
@@ -155,25 +221,32 @@ export async function landingVerifyWarnings(args: {
   const warnings: string[] = [];
 
   const untied = await manager.untiedRecords(changeset);
-  if (!untied.tie) {
-    for (const record of untied.records) {
-      warnings.push(
-        `Warning: the as-built record "${record.name}" names no plan and landing can't tell that it is this one's, so it stays staged ` +
-          `and gets no drift credit. If it is, tie it: changeset_verify ${JSON.stringify({ changeset: changeset.name, against: record.name })}.`
-      );
-    }
+  for (const record of untied.records) {
+    warnings.push(
+      untied.tie
+        ? `The as-built record "${record.name}" names no plan: landing ties it to "${changeset.name}", the only plan this branch lands.`
+        : `Warning: the as-built record "${record.name}" names no plan and landing can't tell that it is this one's, so it stays staged ` +
+            `and gets no drift credit. If it is, tie it: changeset_verify ${JSON.stringify({ changeset: changeset.name, against: record.name })}.`
+    );
   }
 
   if (changeset.changes.length === 0 || !branchMayChangeCode(codebaseRoot)) return warnings;
   const note = await readVerifyNote(rootPath, changeset.id!);
-  if (note && !("failed" in note) && !foundNothing(note)) return warnings;
+  const name = `"${changeset.name}"`;
+  let what: string | undefined;
+  if (!note) what = `${name} has no verify on record, so nothing says the build matches it.`;
+  else if (note === "unreadable") {
+    what = `${name} has a ${VERIFY_NOTE_FILE} this dr can't read (merge conflict markers, or written by a newer dr), so nothing says the build matches it.`;
+  } else {
+    const last = `the last verify of ${note.of ? `"${note.of}"` : name} (against ${note.against.name}, ${note.at.slice(0, 10)})`;
+    const judged = new Set(note.judged);
+    const since = judgedKeys(changeset).filter((key) => !judged.has(key)).length;
+    if ("failed" in note) what = `${last} failed.`;
+    else if (foundNothing(note)) what = `${last} found none of what it plans.`;
+    else if (since > 0) what = `${since} element(s) or link(s) were staged in ${name} after ${last}, so it did not check them.`;
+  }
+  if (!what) return warnings;
 
-  const last = note && `the last verify of "${changeset.name}" (against ${note.against}, ${note.at.slice(0, 10)})`;
-  const what = !note
-    ? `"${changeset.name}" has no verify on record, so nothing says the build matches it.`
-    : "failed" in note
-      ? `${last} failed: ${note.failed}.`
-      : `${last} found none of what it plans.`;
   const since = baseRef(codebaseRoot) ?? "<the base branch>";
   warnings.push(
     `Warning: ${what} Once the code is committed: codebase_extract ${JSON.stringify({ since, plan: changeset.name })}, then ` +
@@ -184,9 +257,12 @@ export async function landingVerifyWarnings(args: {
 }
 
 /** What a landed plan was checked against, for the landing's answer; undefined when there is nothing to name. */
-export async function verifiedWith(rootPath: string, changesetId: string): Promise<(VerifyCounts & { against: string; at: string }) | undefined> {
+export async function verifiedWith(
+  rootPath: string,
+  changesetId: string
+): Promise<(VerifyCounts & { against: string; at: string; of?: string }) | undefined> {
   const note = await readVerifyNote(rootPath, changesetId);
-  if (!note || "failed" in note || foundNothing(note)) return undefined;
-  const { version: _version, ...named } = note;
-  return named;
+  if (!note || note === "unreadable" || "failed" in note || foundNothing(note)) return undefined;
+  const { built, missing, unverifiable, at, of } = note;
+  return { against: note.against.name, at, built, missing, unverifiable, ...(of ? { of } : {}) };
 }

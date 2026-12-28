@@ -13,7 +13,7 @@ import { rm } from "fs/promises";
 import ansis from "ansis";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { resolveDependsOn, stagedDependentsOf, unlandedDependencies } from "./changeset-dependencies.js";
-import { isLandedPartName, landedPartName } from "./landed-part-records.js";
+import { landedPartName, partParentName } from "./landed-part-records.js";
 import { branchChangesets } from "./branch-changes.js";
 import { copyVerifyNote } from "./verify-note.js";
 import {
@@ -529,12 +529,12 @@ export class StagingAreaManager {
   async untiedRecords(plan: Changeset): Promise<{ tie: boolean; records: Array<{ id: string; name: string }> }> {
     const records: Array<{ id: string; name: string }> = [];
     const branch = branchChangesets(this.rootPath);
-    if (!branch || isLandedPartName(plan.name)) return { tie: false, records };
+    if (!branch || (await this.isPart(plan.name))) return { tie: false, records };
     let otherPlan = false;
     for (const id of branch) {
       if (id === plan.id) continue;
       const other = await this.storage.load(id).catch(() => null);
-      if (!other || other.status === "discarded" || isLandedPartName(other.name)) continue;
+      if (!other || other.status === "discarded" || (await this.isPart(other.name))) continue;
       const info = await purposeOf(this.rootPath, other);
       if (info.purpose === "verification") {
         if (other.status === "staged" && !info.verifies) records.push({ id, name: other.name });
@@ -543,6 +543,12 @@ export class StagingAreaManager {
       }
     }
     return { tie: !otherPlan, records };
+  }
+
+  /** Whether a changeset is a landed part: named as one, of a plan that is there (a plan may be named like a part). */
+  private async isPart(name: string): Promise<boolean> {
+    const parent = partParentName(name);
+    return parent !== null && (await this.load(parent).catch(() => null)) !== null;
   }
 
   /** The records a landing of `plan` ties to it: see untiedRecords. */
@@ -907,7 +913,7 @@ export class StagingAreaManager {
     part.updateModified();
     await this.storage.save(part);
     if (plan.id) {
-      await copyVerifyNote(this.rootPath, plan.id, part.id!).catch((error) =>
+      await copyVerifyNote(this.rootPath, { id: plan.id, name: plan.name }, part.id!).catch((error) =>
         console.warn(`Warning: could not copy the verify note of '${plan.name}' to '${name}': ${getErrorMessage(error)}`)
       );
     }

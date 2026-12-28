@@ -285,13 +285,13 @@ export async function verificationRecordBehindWarnings(target: {
 }): Promise<string[]> {
   const { rootPath, model, manager, changeset } = target;
   let latest: { id: string; name: string; readAt: string } | undefined;
-  for (const other of await manager.list()) {
-    if (other.id === changeset.id || other.status !== "staged" || !other.id) continue;
-    const { purpose, verifies } = await purposeOf(rootPath, other);
-    if (purpose !== "verification" || verifies !== changeset.id) continue;
+  // The plan's staged records, with the unnamed ones this landing ties to it.
+  for (const id of await manager.verificationsOf(changeset)) {
+    const other = await manager.load(id);
+    if (!other) continue;
     // When it was last extracted into, not when its changeset was made: a later run can reuse an earlier record.
-    const readAt = (await readExtractionSummary(rootPath, other.id))?.writtenAt ?? new Date(other.created).toISOString();
-    if (!latest || readAt > latest.readAt) latest = { id: other.id, name: other.name, readAt };
+    const readAt = (await readExtractionSummary(rootPath, id))?.writtenAt ?? new Date(other.created).toISOString();
+    if (!latest || readAt > latest.readAt) latest = { id, name: other.name, readAt };
   }
   if (!latest) return [];
   const behind = await extractionRecordBehind(rootPath, model.codebaseRoot, latest).catch(() => null);
@@ -950,7 +950,7 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
     "earlier in the same call: otherwise it is refused before anything lands. With several changesets the result also " +
     "says how they overlap each other (changeset_overlaps lists them all). The result gives each changeset's counts and " +
     "layers, the branch it landed on, and filesToCommit: the model files and the changeset folders to commit with " +
-    "the code. changeset_commit_preview is the read-only dry run. A landing says what it was checked against: verifiedWith names what the plan's last verify compared it with, and a plan with no verify on record, or whose last one failed or found none of it, lands with a warning naming what to run (never a refusal; none when the branch changes no code). A plan whose latest verification record was read at another commit or base than the branch has now lands with a warning naming both (it holds nothing; extract again if you want the record current). An as-built record that names no plan is tied to the plan and kept with it when the branch lands only that plan; otherwise a warning names it and the call that ties it. To land part of a plan (what is built, the rest " +
+    "the code. changeset_commit_preview is the read-only dry run. A landing says what it was checked against: verifiedWith names what the plan's last verify compared it with, and a plan with no verify on record, whose last one failed or found none of it, or with changes staged since it, lands with a warning naming what to run (never a refusal; none when the branch changes no code). A plan whose latest verification record was read at another commit or base than the branch has now lands with a warning naming both (it holds nothing; extract again if you want the record current). An as-built record that names no plan is tied to the plan and kept with it when the branch lands only that plan; otherwise a warning names it and the call that ties it. To land part of a plan (what is built, the rest " +
     "still planned), choose the part with ids, milestone (a milestone's elements) and/or withSourceReference " +
     "(the elements tied to code): the part lands as its own committed changeset and stays out of the plan, which " +
     "stays staged with the rest. Staged links between the part and an element it does not take cross the boundary: " +
@@ -1026,7 +1026,7 @@ export const changesetCommitPreviewTool: McpToolDefinition<typeof previewInputSc
     "what landing does about it; when a kind has many it names the first and says where the rest are), and the " +
     "files the landing would put in the commit. Drift does not stop a landing, except a field both the plan and the base changed (the preview is refused, naming it); an update to an element the base edited lands only the fields the plan changed. A read-only dry run: it returns no " +
     "token and changeset_commit needs none. A changeset already landed is answered with status 'already-landed' " +
-    "(when, its files, whether git has them): nothing to do. Its warnings are the landing's: no verify on record (or a last one that failed or found nothing), a latest as-built record that is behind, an as-built record that names no plan. stillWriting says when something writes into it now, " +
+    "(when, its files, whether git has them): nothing to do. Its warnings are the landing's: no verify on record (or a last one that failed or found nothing, or changes staged since it), a latest as-built record that is behind, an as-built record that names no plan. stillWriting says when something writes into it now, " +
     "or another process staged into it moments ago. With ids, milestone or withSourceReference it previews landing that part " +
     "of the plan: what lands and what stays staged, and the staged links that cross the boundary (listed; the landing " +
     "refuses them unless crossing is \"include\" or \"leave\"), checked as the part's own landing.",

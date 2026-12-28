@@ -313,14 +313,19 @@ supposed to confirm it, and git already shows everything that changed.
 - `changeset_commit_preview` is the read-only dry run: validation and the same summary (intent,
   counts, layers, drift, warnings) and `filesToCommit`, with nothing written and no token.
 - A landing says what it was checked against (#2432, `cli/src/core/verify-note.ts`).
-  `changeset_verify` notes each verify of a staged plan in the plan's folder, `last-verify.yaml`
-  (`against`, `at`, then `built`, `missing` and `unverifiable`, or `failed`): against an as-built
-  record, against the base with `extracted: true`, or against the code. A compare with the base as
-  it was before the build is not noted. A landing whose branch changes code, with no note, or one
-  that failed or found nothing it planned, warns and names the calls; it never refuses, and a branch
-  that changes only the model, changesets and Markdown is not warned. `verifiedWith` in the result is
-  the note a landing went through on. A part of a plan carries the plan's note. The warning that a
-  record was read before the branch's later commits judges the plan's latest record only.
+  `changeset_verify` notes each verify of a staged plan in the plan's folder, `last-verify.yaml`:
+  what it was compared with (`against`), when (`at`, and the code's `commit`), a hash of each element
+  and link it judged (`judged`), then `built`, `missing` and `unverifiable`, or `failed`. It is
+  written for a verify against an as-built record, against the base with `extracted: true`, or
+  against the code. A compare with the base as it was before the build, a compare with another plan
+  and a verify in a read-only chat are not noted. A landing whose branch changes code warns when the
+  plan has no note, when the last verify failed or found nothing of what it could see, when elements
+  or links were staged after it, or when the note can't be read, and names the calls. It never
+  refuses. A branch that changes only the model, changesets and Markdown is not warned; on the base
+  branch itself, or outside git, that can't be told, so it is. `verifiedWith` in the result is the
+  note a landing went through on, and the viewer's Apply carries the warnings in its response. A part
+  of a plan carries the plan's note, named as the plan's (`of`). The warning that a record was read
+  before the branch's later commits judges the plan's latest record only.
 - It refuses, and writes nothing, in changeset-only mode (DrBot), where no person is in the
   conversation (the viewer's Apply is the route there); for a verification record or an upgrade
   record, which are never landed; and on a validation error the changeset introduces.

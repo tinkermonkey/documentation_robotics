@@ -321,8 +321,9 @@ A changeset is for a change to the model; a change to behavior only, which leave
 
    _On record._ `changeset_verify` notes what it compared the plan with, and what it found, in the plan's
    folder (`last-verify.yaml`): commit that with the plan. The landing reads it. A plan with no verify on
-   record, or whose last one failed or found nothing it planned, still lands when the branch changes code,
-   with a warning that names these steps.
+   record, whose last one failed or found nothing it planned, or that had changes staged after it, still
+   lands when the branch changes code, with a warning that names these steps: verify again after you
+   stage more into the plan.
 
    _Report._ Tell the human what you checked against the diff (the files and changes you read, and how),
    what you added or corrected in the as-built record or the plan, and what you couldn't settle. After

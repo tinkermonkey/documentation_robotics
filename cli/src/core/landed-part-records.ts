@@ -51,9 +51,12 @@ export function hasRecordFile(part: LandedPart): boolean {
   return Array.isArray(part.changes);
 }
 
-/** Whether a changeset is a landed part of a plan, by its name (landedPartName, and the older `-landed-N`). */
-export function isLandedPartName(name: string): boolean {
-  return /-landed-([0-9a-f]{8,16}(-\d+)?|\d+)$/.test(name);
+/**
+ * The plan's name when `name` reads as a landed part of it (landedPartName, and the older `-landed-N`),
+ * else null. A plan may be given such a name, so a caller also checks that the named plan is there.
+ */
+export function partParentName(name: string): string | null {
+  return /^(.+)-landed-(?:[0-9a-f]{8,16}(?:-\d+)?|\d+)$/.exec(name)?.[1] ?? null;
 }
 
 /**

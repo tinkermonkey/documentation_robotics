@@ -111,16 +111,16 @@ export async function changesetVerifyCommand(
     const asBuilt = options.against ? await load(options.against, "As-built") : undefined;
 
     // As the MCP tool: a verify of a build is noted on the plan, which its landing reads (#2432).
-    const note = !options.adoptSourceReferences && (asBuilt || options.extracted)
+    const note = asBuilt || options.extracted
       ? (outcome: VerifyOutcome) =>
-          noteVerify({ manager, rootPath: model.rootPath, planned: plannedChangeset, ...(asBuilt ? { asBuilt } : {}), against: asBuilt?.name ?? "the base model", outcome })
+          noteVerify({ manager, rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, planned: plannedChangeset, against: asBuilt ?? "base", outcome })
       : undefined;
     const report = await verifyChangesetInModel(model, {
       planned: plannedChangeset,
       against: asBuilt ? { changeset: asBuilt } : { base: true, extracted: options.extracted === true },
       matchBySource: options.matchBySource,
     }).catch(async (error) => {
-      await note?.({ failed: getErrorMessage(error) });
+      await note?.("failed");
       throw error;
     });
     if (note) report.notes.push(...(await note(countsOfReport(report.summary))));

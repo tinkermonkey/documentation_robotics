@@ -13,10 +13,11 @@ import yaml from "yaml";
 import { Model } from "../../../src/core/model.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
-import { changesetCreateHandler, changesetDeactivateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
+import { changesetActivateHandler, changesetCreateHandler, changesetDeactivateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { changesetCommitHandler, changesetCommitPreviewHandler } from "../../../src/mcp/tools/changeset-commit.js";
 import { changesetVerifyHandler } from "../../../src/mcp/tools/changeset-verify.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
+import { branchMayChangeCode } from "../../../src/core/branch-changes.js";
 
 const FUNCTION = "application.applicationfunction.export-orders";
 
@@ -110,7 +111,7 @@ describe("landing a plan says what it was checked against (#2432)", () => {
     await writeCode();
 
     await verify("as-built");
-    expect(yaml.parse(await noteText(plan))).toMatchObject({ version: 1, against: "as-built", built: 1, missing: 0 });
+    expect(yaml.parse(await noteText(plan))).toMatchObject({ version: 1, against: { kind: "changeset", name: "as-built" }, built: 1, missing: 0 });
 
     // The same result again leaves the file alone, so a repeated verify adds nothing to commit.
     const first = await noteText(plan);
@@ -135,15 +136,99 @@ describe("landing a plan says what it was checked against (#2432)", () => {
     expect(landed.verifiedWith).toBeUndefined();
   });
 
+  // A plan's requirement or goal can't be seen in the code: it must not read as something found.
+  it("counts nothing built as nothing found, whatever the verify could not see", async () => {
+    await changeset("plan");
+    await changesetActivateHandler({ changeset: "plan", rootPath });
+    const added = await modelAddHandler({
+      layer: "motivation",
+      type: "requirement",
+      name: "orders-export",
+      attributes: { requirementType: "functional", priority: "medium" },
+      rootPath,
+    });
+    expect(added.isError).toBeFalsy();
+    await changesetDeactivateHandler({ rootPath });
+    await writeCode();
+
+    await changesetVerifyHandler({ changeset: "plan", against: { base: true, extracted: true }, rootPath });
+    const landed = await land();
+    expect(warnings(landed)).toContain("found none of what it plans");
+    expect(landed.verifiedWith).toBeUndefined();
+  });
+
   it("warns when the last verify failed", async () => {
     const plan = await changeset("plan");
     await writeCode();
-    await writeFile(
-      join(changesetDir(plan), "last-verify.yaml"),
-      yaml.stringify({ version: 1, against: "as-built", at: "2026-01-02T00:00:00.000Z", failed: "the record could not be read" })
-    );
+    // The project has no code index, so reading the plan against the code fails.
+    const failed = await changesetVerifyHandler({ changeset: "plan", against: { code: true }, rootPath });
+    expect(failed.isError).toBe(true);
+    expect(yaml.parse(await noteText(plan))).toMatchObject({ failed: true, against: { kind: "code" } });
 
-    expect((await preview()).summary).toContain("failed: the record could not be read");
+    expect((await preview()).summary).toMatch(/against the code graph, [0-9-]+\) failed/);
+  });
+
+  it("says when changes were staged after the last verify", async () => {
+    const plan = await changeset("plan");
+    await changeset("as-built", { verifies: plan });
+    await writeCode();
+    await verify("as-built");
+
+    await changesetActivateHandler({ changeset: "plan", rootPath });
+    await modelAddHandler({ layer: "application", type: "applicationfunction", name: "import-orders", rootPath });
+    await changesetDeactivateHandler({ rootPath });
+
+    expect((await preview()).summary).toContain("1 element(s) or link(s) were staged in");
+  });
+
+  it("notes a verify against a record that names another plan", async () => {
+    const first = await changeset("first");
+    const plan = await changeset("plan");
+    await changeset("as-built", { verifies: first });
+    await writeCode();
+
+    await verify("as-built");
+    expect(yaml.parse(await noteText(plan))).toMatchObject({ built: 1 });
+    expect(warnings(await preview())).not.toContain("no verify on record");
+  });
+
+  it("writes nothing in a read-only chat, and says so", async () => {
+    const plan = await changeset("plan");
+    const record = await changeset("as-built", {});
+    await writeCode();
+
+    process.env.DR_CHAT_MODE = "read-safe";
+    try {
+      const answer = await verify("as-built");
+      expect(JSON.stringify(answer.notes)).toContain("This chat only reads");
+    } finally {
+      delete process.env.DR_CHAT_MODE;
+    }
+    await expect(noteText(plan)).rejects.toThrow();
+    expect((await metadata(record)).verifies).toBeUndefined();
+  });
+
+  it("says a note it can't read is unreadable, not missing", async () => {
+    const plan = await changeset("plan");
+    await writeCode();
+    await writeFile(join(changesetDir(plan), "last-verify.yaml"), "<<<<<<< ours\nversion: 1\n=======\nversion: 2\n>>>>>>> theirs\n");
+
+    expect((await preview()).summary).toContain("this dr can't read");
+  });
+
+  it("counts committed code on the base branch itself as a change", async () => {
+    git("checkout", "--quiet", "main");
+    await writeCode();
+    commitAll("code on main");
+    await changeset("plan");
+
+    expect((await preview()).summary).toContain("has no verify on record");
+  });
+
+  it("does not count a model below the code root as code", async () => {
+    await mkdir(join(rootPath, "services", "orders", "documentation-robotics"), { recursive: true });
+    await writeFile(join(rootPath, "services", "orders", "documentation-robotics", "notes.yaml"), "a: 1\n");
+    expect(branchMayChangeCode(rootPath)).toBe(false);
   });
 
   it("carries the plan's verify to a part of it", async () => {
@@ -155,6 +240,8 @@ describe("landing a plan says what it was checked against (#2432)", () => {
     const landed = parse(await changesetCommitHandler({ changeset: "plan", ids: [FUNCTION], rootPath }));
     expect(landed.status).toBe("committed");
     expect(warnings(landed)).not.toContain("verify");
+    // The counts are the whole plan's, and say so.
+    expect(landed.verifiedWith).toMatchObject({ of: "plan" });
   });
 });
 
@@ -190,7 +277,7 @@ describe("an as-built record that names no plan (#2625)", () => {
 
     const shown = await preview();
     expect(shown.filesToCommit).toContain(join("documentation-robotics", "changesets", record));
-    expect(shown.summary).not.toContain("names no plan");
+    expect(shown.summary).toContain('"as-built" names no plan: landing ties it to "plan"');
 
     const landed = await land();
     expect(landed.recordedAsBuilt.changesets).toEqual([record]);
@@ -221,6 +308,17 @@ describe("an as-built record that names no plan (#2625)", () => {
 
     await verify("as-built");
     expect((await metadata(record)).status).toBe("recorded");
+  });
+
+  it("is not tied past another plan whose name reads like a landed part", async () => {
+    await changeset("plan");
+    await changeset("checkout-landed-2", undefined, "import-orders");
+    const record = await changeset("as-built", {});
+    await writeCode();
+
+    expect((await preview()).summary).toContain("names no plan and landing can't tell");
+    await land();
+    expect((await metadata(record)).status).toBe("staged");
   });
 
   it("is left alone when it was on the base branch before this one", async () => {
