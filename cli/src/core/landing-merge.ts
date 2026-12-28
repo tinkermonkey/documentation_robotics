@@ -211,21 +211,28 @@ export function resolvedWarning(resolved: ReadonlyArray<RebasedField>): string {
 /**
  * A staged update keeps the `before` it was first staged on, so a field both the plan and the base
  * changed stays a conflict whatever value is sent for it later (#2711). Sending the field again is the
- * answer to that conflict: the fields named by `restated` that conflict take the base's present value
- * as their `before`, so the plan's value is the only change to them. Every other field keeps its
- * `before`, so the plan's other changes still land and the base's other edits still stay.
+ * answer to that conflict: the fields named by `restated` that stood in conflict take the base's
+ * present value as their `before`, so the value sent is the only change to them, even when it is the
+ * one `before` had. Every other field keeps its `before`, so the plan's other changes still land and
+ * the base's other edits still stay. A field that wasn't in conflict yet is left to the landing to
+ * refuse: its value may have been written without seeing the base's.
  *
- * `after` is the element as the update now leaves it, `base` its `toJSON()` in the base now.
+ * `earlier` is what the staged update left before this call, `after` what it leaves now, `base` the
+ * element's `toJSON()` in the base now.
  */
 export function rebaseRestated(
   before: Record<string, unknown>,
+  earlier: Record<string, unknown>,
   after: Record<string, unknown>,
   base: Record<string, unknown>,
   restated: (field: string) => boolean
 ): { before: Record<string, unknown>; rebased: RebasedField[] } {
-  const { conflicts } = mergeStagedUpdate(before, after, canonicalStagedSnapshot(after).data, base);
+  const { conflicts } = mergeStagedUpdate(before, earlier, canonicalStagedSnapshot(earlier).data, base);
   const baseFields = fieldsOf(base);
-  const rebased = conflicts.filter(restated).map((field) => ({ field, base: baseFields.get(field) ?? null }));
+  const sent = fieldsOf(after);
+  const rebased = conflicts
+    .filter((field) => restated(field) && !sameField(baseFields.get(field), sent.get(field)))
+    .map((field) => ({ field, base: baseFields.get(field) ?? null }));
   if (rebased.length === 0) return { before, rebased };
 
   const next: Record<string, unknown> = { ...before };
@@ -339,7 +346,8 @@ export function conflictMessage(conflicts: ReadonlyArray<LandingMerge>): string 
     "Nothing was landed. Read each element as the base has it now (model_show with base: true), then send each named field again " +
     "whole (model_update; dr update) with the value that should stand, the plan's own included: a field sent again is read as changed from the " +
     "base's present value. Whole means description, not descriptionPatch, and for a source reference sourceFile or clearSourceReference " +
-    "(add further locations after). The fields only one side changed need nothing. A field those calls can't set (accepted_gaps, references) " +
+    "(add further locations after). sourceFile keeps the symbols and repository the plan has for that file: send clearSourceReference " +
+    "first to send the reference exactly. The fields only one side changed need nothing. A field those calls can't set (accepted_gaps, references) " +
     "needs changeset_unstage of the element's change, and the change made again."
   );
 }

@@ -258,13 +258,13 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
   // With crossing links under "refuse", the caller's refusal lists them: they say more than this would.
   if (sequences.length === 0 && !(policy === "refuse" && crossing.length > 0)) {
     const [why, ...remedies] =
-      held.size > 0
-        ? ["leaveStaged keeps every staged change it names", "Take a link out of leaveStaged, or choose more of the plan"]
-        : crossing.length > 0
-          ? [
-              "every staged link of the ids given reaches an element the plan adds that the part doesn't take",
-              'crossing: "include" lands the far ends with the part, or add them to ids',
-            ]
+      crossing.length > 0
+        ? [
+            "every staged link the part would take reaches an element the plan adds that it doesn't",
+            'crossing: "include" lands the far ends with the part, or add them to ids',
+          ]
+        : held.size > 0
+          ? ["leaveStaged keeps every staged change it names", "Take a link out of leaveStaged, or choose more of the plan"]
           : [
               "the staged links of the ids given go with an element the plan deletes and the part doesn't take",
               "Add the deleted element to ids",

@@ -146,19 +146,25 @@ export class MutationHandler {
     if (!changeset || changeset.status !== "staged") return [];
     const updates = this.stagedUpdatesToFoldInto(changeset, element);
     if (updates.length === 0) return [];
+    const earlier = updates[updates.length - 1].after!;
     const after = element.toJSON() as unknown as Record<string, unknown>;
-    keepCleared(updates[updates.length - 1].after!, after);
-    return (await this.rebase(updates[0].before!, after, restated)).rebased.map(({ field }) => field);
+    keepCleared(earlier, after);
+    return (await this.rebase(updates[0].before!, earlier, after, restated)).rebased.map(({ field }) => field);
   }
 
   /** `before` with the restated conflicting fields set to the base's (rebaseRestated). */
-  private async rebase(before: Record<string, unknown>, after: Record<string, unknown>, restated?: (field: string) => boolean) {
+  private async rebase(
+    before: Record<string, unknown>,
+    earlier: Record<string, unknown>,
+    after: Record<string, unknown>,
+    restated?: (field: string) => boolean
+  ) {
     const unchanged = { before, rebased: [] as RebasedField[] };
     if (!restated) return unchanged;
     const baseLayer = await this.context.model.getBaseLayer(this.context.layerName);
     const base = baseLayer?.getElement(this.context.elementId);
     if (!base) return unchanged;
-    return rebaseRestated(before, after, base.toJSON() as unknown as Record<string, unknown>, restated);
+    return rebaseRestated(before, earlier, after, base.toJSON() as unknown as Record<string, unknown>, restated);
   }
 
   /** Whether the last executeDelete took the changeset's own add of the element out instead of staging a delete (#2046). */
@@ -293,7 +299,7 @@ export class MutationHandler {
       const earlier = stacked.length === 1 ? stacked[0] : undefined;
       if (earlier) {
         keepCleared(earlier.after!, this.context.after);
-        const { before, rebased } = await this.rebase(earlier.before!, this.context.after, options.restated);
+        const { before, rebased } = await this.rebase(earlier.before!, earlier.after!, this.context.after, options.restated);
         await this.stagingManager.restage(activeChangeset.id, earlier.elementId, {
           type: "update",
           elementId: earlier.elementId,
@@ -318,7 +324,9 @@ export class MutationHandler {
       this.foldedIntoUpdate = stacked.length > 1;
       // Several updates stacked by an older version are one now: settle its conflicts in a second
       // write, after the first, so a failure between them leaves the conflict rather than a silent overwrite.
-      if (stacked.length > 1 && options.restated) await this.rebaseFolded(activeChangeset.id, stacked[0].elementId, options.restated);
+      if (stacked.length > 1 && options.restated) {
+        await this.rebaseFolded(activeChangeset.id, stacked[0].elementId, stacked[stacked.length - 1].after!, options.restated);
+      }
       return;
     }
 
@@ -326,12 +334,17 @@ export class MutationHandler {
     await this._executeBasePath(mutator);
   }
 
-  private async rebaseFolded(changesetId: string, elementId: string, restated: (field: string) => boolean): Promise<void> {
+  private async rebaseFolded(
+    changesetId: string,
+    elementId: string,
+    earlier: Record<string, unknown>,
+    restated: (field: string) => boolean
+  ): Promise<void> {
     const folded = (await this.stagingManager.load(changesetId))?.changes.find(
       (c) => c.type === "update" && c.elementId === elementId
     ) as StagedChange | undefined;
     if (!folded?.before || !folded.after) return;
-    const { before, rebased } = await this.rebase(folded.before, folded.after, restated);
+    const { before, rebased } = await this.rebase(folded.before, earlier, folded.after, restated);
     if (rebased.length === 0) return;
     const { sequenceNumber: _sequence, ...change } = folded;
     await this.stagingManager.restage(changesetId, elementId, { ...change, before, timestamp: new Date().toISOString() });

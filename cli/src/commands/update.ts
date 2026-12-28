@@ -475,7 +475,12 @@ export async function updateCommand(id: string, options: UpdateOptions): Promise
         description: options.description !== undefined,
         type: !!options.type,
         attributes: options.attributes ? "all" : Object.keys(attributePatch ?? {}),
-        sourceReference: !!(options.sourceFile || options.clearSourceReference),
+        // A reference with no file (inferred, generated) is its provenance, so that alone is the whole of it.
+        sourceReference: !!(
+          options.sourceFile ||
+          options.clearSourceReference ||
+          (options.sourceProvenance && !locationChange && !currentSource?.locations?.length)
+        ),
       }),
     });
     const resolved = handler.getRebasedFields();

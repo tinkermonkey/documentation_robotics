@@ -518,7 +518,12 @@ export async function updateElement(
     description: args.description !== undefined && !args.descriptionPatch,
     type: !!args.type,
     attributes: args.attributes ? "all" : Object.keys(attributePatch ?? {}),
-    sourceReference: !!(args.sourceFile || args.clearSourceReference),
+    // A reference with no file (inferred, generated) is its provenance, so that alone is the whole of it.
+    sourceReference: !!(
+      args.sourceFile ||
+      args.clearSourceReference ||
+      (args.sourceProvenance && !locationChange && !currentSource?.locations?.length)
+    ),
   });
   const settles = restUnchanged && (await mutationHandler.restatedConflicts(element, restated, options.writeTarget)).length > 0;
   if (restUnchanged && !rename && !settles) {

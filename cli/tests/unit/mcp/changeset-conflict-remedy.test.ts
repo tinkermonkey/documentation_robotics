@@ -117,6 +117,49 @@ describe("settling a field both the plan and the base changed (#2711)", () => {
     expect(await refusal()).toContain("'description'");
   });
 
+  it("settles on the value the plan first found, sent again", async () => {
+    await ok("model_update", { id: THING, description: "original" });
+    await ok("changeset_commit", { changeset: "plan" });
+    expect((await baseThing()).description).toBe("original");
+  });
+
+  it("does not settle a field on the first value sent for it, which may not have seen the base's", async () => {
+    const first = await ok("model_update", { id: THING, attributePatch: { priority: "medium" } });
+    expect(first.resolvedConflicts).toBeUndefined();
+    expect(await refusal()).toContain("'attributes.priority'");
+
+    const again = await ok("model_update", { id: THING, attributePatch: { priority: "medium" }, description: "plan text" });
+    expect(again.resolvedConflicts.map((r: any) => r.field).sort()).toEqual(["attributes.priority", "description"]);
+    await ok("changeset_commit", { changeset: "plan" });
+    expect((await baseThing()).attributes.priority).toBe("medium");
+  });
+
+  /** A plan's and the base's source reference, on an element that had none when the plan found it. */
+  async function addSourceOnBothSides(plan: Record<string, unknown>): Promise<void> {
+    await ok("model_update", { id: THING, ...plan });
+    await ok("changeset_deactivate");
+    await ok("changeset_create", { name: "moved", description: "The base gets a reference" });
+    await ok("model_update", { id: THING, sourceFile: "src/base.ts" });
+    await ok("changeset_commit", { changeset: "moved" });
+    await ok("changeset_activate", { changeset: "plan" });
+  }
+
+  it("settles on no source reference when the plan found none and clears its own", async () => {
+    await addSourceOnBothSides({ sourceFile: "src/plan.ts" });
+    const sent = await ok("model_update", { id: THING, clearSourceReference: true, description: "plan text" });
+    expect(sent.resolvedConflicts.map((r: any) => r.field).sort()).toEqual(["description", "source_reference"]);
+    await ok("changeset_commit", { changeset: "plan" });
+    expect((await baseThing()).getSourceReference()).toBeUndefined();
+  });
+
+  it("settles a reference with no file on its provenance sent again", async () => {
+    await addSourceOnBothSides({ sourceProvenance: "inferred" });
+    const sent = await ok("model_update", { id: THING, sourceProvenance: "inferred", description: "plan text" });
+    expect(sent.resolvedConflicts.map((r: any) => r.field).sort()).toEqual(["description", "source_reference"]);
+    await ok("changeset_commit", { changeset: "plan" });
+    expect((await baseThing()).getSourceReference()).toEqual({ provenance: "inferred" });
+  });
+
   /** Both sides also change the source reference: the base had src/seed.ts when the second plan began. */
   async function divergeSource(plan: Record<string, unknown>): Promise<void> {
     await ok("changeset_deactivate");
