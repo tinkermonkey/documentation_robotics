@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798486355659-ydxqlxdb3",
   "changesetName": "as-built-upgrades-rewrite-only-what-they-should",
-  "gitHead": "343bab0bff9679b40d94bdb7c216e0102b2ecde3",
+  "gitHead": "1f447d57a7799327d7bffedf46ac42879d182044",
   "since": "origin/main",
-  "base": "e98cd981f3e49e49e8c29cf4718b67b8110a2bc1",
+  "base": "63ee4ceb22fd2684fd8b03dcbf8db8053168a5b5",
   "layers": null,
-  "writtenAt": "2026-12-28T20:35:25.331Z",
+  "writtenAt": "2026-12-28T21:59:39.786Z",
   "staged": [
     {
       "id": "application.applicationfunction.print-interface-changes",

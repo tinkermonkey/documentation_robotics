@@ -811,7 +811,7 @@ product.feature.model-upgrade:
   type: feature
   layer_id: product
   name: Model upgrade
-  description: "MCP: project_upgrade, previews the migration unless apply is set (from a rehearsal on a copy: the model files it would write, the values it would derive, what it would leave empty). It reports each per-project integration installed (.claude/, .github/): whether an older dr installed it and what its upgrade would change (the edited files it would replace named), and for Claude Code which installed files the dr plugin also carries and which it doesn't; upgradeIntegrations with apply upgrades the ones an older dr installed, as dr upgrade does, even when the model is already current. CLI: dr upgrade, which also brings installed integration files up to date unless --model-only, and names its drop record by the dr changeset show call that reads it. Both name the active-changeset marker left in its old place (documentation-robotics/changesets/.active) in their plan (project_upgrade at the top level, legacyMarker, with a next line when it is the only thing pending), and remove it when applied: when the checkout has no marker in .dr/, the changeset it names becomes active only if it is still staged, else nothing is made active and the stale id is said. The preview's migration.kind is manifest-only when the migration changes nothing but the spec version in manifest.yaml, and says so plainly (#1435). relayout: true (dr upgrade --relayout) lays out model files an earlier dr wrote (long strings folded at 80 columns) in dr's layout, data unchanged, as a previewed step of its own, also on a model already on this spec; without it the result only counts them, so later landings carry only their own changes once it is run (#1439). A model file whose data does not change keeps its bytes, and documentation-robotics/ is listed in .prettierignore when the project uses prettier. Upgrading to spec 0.16.0 rewrites an application interface's protocol REST or HTTPS as HTTP, and sets interfaceType where the old value says it (api, or message-channel for AMQP), keeping one already set."
+  description: "MCP: project_upgrade, previews the migration unless apply is set (from a rehearsal on a copy: the model files it would write, the values it would derive, what it would leave empty). It reports each per-project integration installed (.claude/, .github/): whether an older dr installed it and what its upgrade would change (the edited files it would replace named), and for Claude Code which installed files the dr plugin also carries and which it doesn't; upgradeIntegrations with apply upgrades the ones an older dr installed, as dr upgrade does, even when the model is already current. CLI: dr upgrade, which also brings installed integration files up to date unless --model-only, and names its drop record by the dr changeset show call that reads it. Both name the active-changeset marker left in its old place (documentation-robotics/changesets/.active) in their plan (project_upgrade at the top level, legacyMarker, with a next line when it is the only thing pending), and remove it when applied: when the checkout has no marker in .dr/, the changeset it names becomes active only if it is still staged, else nothing is made active and the stale id is said. The preview's migration.kind is manifest-only when the migration changes nothing but the spec version in manifest.yaml, and says so plainly (#1435). relayout: true (dr upgrade --relayout) lays out model files an earlier dr wrote (long strings folded at 80 columns) in dr's layout, data unchanged, as a previewed step of its own, also on a model already on this spec; without it the result only counts them, so later landings carry only their own changes once it is run (#1439). A model file whose data does not change keeps its bytes, and documentation-robotics/ is listed in .prettierignore when the project uses prettier. Upgrading to spec 0.16.0 rewrites an application interface's protocol REST or HTTPS as HTTP, and sets interfaceType only where the old protocol says the kind of channel (api for MCP, gRPC and the other named protocols, message-channel for a broker's), keeping one already set; an HTTP, HTTPS or REST interface with none keeps none, and every interface changed or left for review is listed in the plan and the result (#2453)."
   attributes:
     priority: high
     status: delivered
@@ -822,8 +822,8 @@ product.feature.model-upgrade:
       - file: cli/src/commands/upgrade.ts
   metadata:
     created_at: 2026-11-09T21:54:58.555Z
-    updated_at: 2026-11-09T21:54:58.555Z
-    version: 1
+    updated_at: 2026-12-28T21:59:53.097Z
+    version: 2
 product.feature.model-validation:
   id: 31045ac1-665d-4e36-9e1d-f799c68b42b6
   path: product.feature.model-validation
@@ -1245,15 +1245,15 @@ product.feature.upgrade-plan-outside-the-model:
   type: feature
   layer_id: product
   name: Upgrade plan outside the model
-  description: "The upgrade plan and dry run list every file the run touches outside documentation-robotics/model/, by group: spec reference, each installed integration's files, layer reports, .gitignore and .prettierignore lines, git's index. The dry run rehearses the model step on a copy and names the model files it would write. --model-only (modelOnly) writes inside the model only (#2345): it leaves the reports, .gitattributes, the merge driver and every new changeset alone (the dropped relationships and the values left empty are listed instead of recorded), and the dry run, which runs the same options, lists what it leaves alone. Leftovers of older integration layouts (names an earlier dr installed) are listed and removed only when chosen. Long lists give their totals; --full (detail: full) lists all."
+  description: "The upgrade plan and dry run list every file the run touches outside documentation-robotics/model/, by group: spec reference, each installed integration's files, layer reports, .gitignore and .prettierignore lines, git's index. Where git tracks files under .dr/, the plan (dr upgrade, and project_upgrade's outsideModel.specReferenceInGit) names the tracked files the spec reference install rewrites or removes and the untracked ones it adds. The dry run rehearses the model step on a copy and names the model files it would write. --model-only (modelOnly) writes inside the model and the spec reference only (#2345): it leaves the reports, .gitattributes, the merge driver, .gitignore, git's index and every new changeset alone (the dropped relationships and the values left empty are listed instead of recorded), and the dry run, which runs the same options, lists what it leaves alone. Leftovers of older integration layouts (names an earlier dr installed) are listed and removed only when chosen. Long lists give their totals; --full (detail: full) lists all."
   attributes:
     priority: high
     status: delivered
     documentation: "cli/src/core/upgrade-outside-model.ts, upgrade-rehearsal.ts, cli/src/integrations/shipped-entries.ts. Issue #1165."
   metadata:
     created_at: 2026-11-20T18:10:01.969Z
-    updated_at: 2026-12-22T00:56:18.784Z
-    version: 2
+    updated_at: 2026-12-28T21:59:53.096Z
+    version: 3
 product.feature.verify-the-model-against-the-code:
   id: 0ad07fb2-890e-4594-83ed-35f12879c35f
   path: product.feature.verify-the-model-against-the-code

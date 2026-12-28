@@ -24603,6 +24603,34 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.git-ignored-among
+  target: data-model.objectschema.dot-dr-tracked-choice
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.git-ignored-among
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.git-ignored-among
+  target: motivation.requirement.an-upgrade-changes-only-what-it-says
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.git-tracked-dot-dr-files
+  target: application.applicationservice.upgrade-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.git-tracked-dot-dr-files
+  target: motivation.requirement.an-upgrade-changes-only-what-it-says
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.gold-cards
   target: application.applicationfunction.ranking-points
   predicate: depends-on
@@ -26225,6 +26253,17 @@
   category: structural
 - source: application.applicationfunction.intent-arg
   target: application.applicationservice.changeset-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.interface-change-line
+  target: data-model.objectschema.interface-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.interface-change-line
+  target: application.applicationservice.upgrade-command
   predicate: realizes
   layer: application
   category: structural
@@ -29701,6 +29740,18 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.migrate-interface
+  target: data-model.objectschema.interface-element-text
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.migrate-interface
+  target: data-model.objectschema.interface-migration
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.migrate-interface-protocols
   target: data-model.objectschema.interface-change
   predicate: accesses
@@ -32719,6 +32770,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.outside-model-lines
+  target: application.applicationfunction.spec-reference-lines
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.outside-model-lines
   target: application.applicationservice.upgrade-command
   predicate: realizes
   layer: application
@@ -32728,6 +32784,12 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.outside-model-report
+  target: data-model.objectschema.project-upgrade-args
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.outside-model-report
   target: data-model.objectschema.upgrade-scan
@@ -35096,6 +35158,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.preview-interface-writes
+  target: application.applicationfunction.interface-change-line
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.preview-interface-writes
   target: application.applicationfunction.migrate-interface-protocols
   predicate: depends-on
   layer: application
@@ -35149,6 +35216,28 @@
   target: application.applicationservice.changeset-commit-preview-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.print-interface-changes
+  target: data-model.objectschema.interface-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.print-interface-changes
+  target: application.applicationfunction.interface-change-line
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.print-interface-changes
+  target: application.applicationservice.upgrade-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.print-interface-changes
+  target: motivation.requirement.an-upgrade-changes-only-what-it-says
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.probe-affordable
   target: data-model.objectschema.ready-tier1
@@ -41327,6 +41416,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.scan-outside-model
+  target: data-model.objectschema.spec-reference-writes
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.scan-outside-model
   target: data-model.objectschema.upgrade-scan
   predicate: accesses
   layer: application
@@ -41359,6 +41454,11 @@
   category: structural
 - source: application.applicationfunction.scan-outside-model
   target: application.applicationfunction.model-merge-status
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.scan-outside-model
+  target: application.applicationfunction.spec-reference-writes
   predicate: depends-on
   layer: application
   category: structural
@@ -43236,6 +43336,23 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.spec-reference-lines
+  target: data-model.objectschema.outside-model
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.spec-reference-lines
+  target: application.applicationservice.upgrade-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.spec-reference-lines
+  target: motivation.requirement.an-upgrade-changes-only-what-it-says
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.spec-reference-notice
   target: data-model.objectschema.spec-reference-standing
   predicate: accesses
@@ -43282,6 +43399,44 @@
   target: application.applicationservice.validate-command
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.spec-reference-writes
+  target: data-model.objectschema.dot-dr-tracked-choice
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.spec-reference-writes
+  target: data-model.objectschema.spec-reference-writes
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.spec-reference-writes
+  target: application.applicationfunction.git-ignored-among
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.spec-reference-writes
+  target: application.applicationfunction.git-tracked-dot-dr-files
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.spec-reference-writes
+  target: application.applicationservice.project-upgrade-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.spec-reference-writes
+  target: application.applicationservice.upgrade-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.spec-reference-writes
+  target: motivation.requirement.an-upgrade-changes-only-what-it-says
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.spec-state-drop-node
   target: application.applicationfunction.spec-state-remove
@@ -84634,6 +84789,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.dr-upgrade-names-the-tracked-dr-files-before-writing-with-and-without-model-only
+  target: application.applicationservice.upgrade-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.dr-upgrade-relayout-only-sorts-the-models-files-without-the-spec-migration-2346-says-there-is-5ff58e8a
   target: application.applicationservice.upgrade-command
   predicate: tests
@@ -84642,6 +84803,36 @@
   category: structural
 - source: testing.testcasesketch.dr-upgrade-relayout-only-sorts-the-models-files-without-the-spec-migration-2346-writes-only-the-e72fd0bd
   target: application.applicationservice.upgrade-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-upgrade-says-the-reference-is-not-committed-where-git-tracks-nothing-under-dr
+  target: application.applicationservice.upgrade-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-does-not-take-a-repository-git-refuses-to-read-for-one-that-6f7de7f7
+  target: application.applicationfunction.git-tracked-dot-dr-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-leaves-out-of-the-adds-what-another-rule-ignores-under-keep-255311ff
+  target: application.applicationfunction.git-ignored-among
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-lists-what-git-will-show-after-the-dot-dr-choice
+  target: application.applicationfunction.git-ignored-among
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-names-what-git-will-show-where-dr-spec-is-a-symbolic-link-which-100df8ab
+  target: application.applicationfunction.spec-reference-writes
   predicate: tests
   layer: testing
   targetLayer: application
@@ -94756,12 +94947,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.migrate-interface-gives-every-http-interface-an-interface-type-marked-as-a-default-to-check
-  target: application.applicationfunction.migrate-interface
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
 - source: testing.testcasesketch.migrate-interface-keeps-an-interface-type-already-set-and-the-other-attributes-so-running-it-again-4260b199
   target: application.applicationfunction.migrate-interface
   predicate: tests
@@ -94774,7 +94959,7 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.migrate-interface-maps-an-http-family-interface-to-mcp-graph-ql-or-grpc-where-its-name-or-fb82cab3
+- source: testing.testcasesketch.migrate-interface-lists-a-plain-http-interface-with-no-interface-type-for-review
   target: application.applicationfunction.migrate-interface
   predicate: tests
   layer: testing
@@ -94786,26 +94971,56 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.migrate-interface-reads-mcp-graph-ql-or-grpc-from-the-words-and-types-neither
+  target: application.applicationfunction.migrate-interface
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.migrate-interface-removes-an-empty-interface-type-from-an-interface-left-for-review-which-the-2c5f3a8f
+  target: application.applicationfunction.migrate-interface
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.migrate-interface-sets-interface-type-from-the-protocols-that-say-it-keeping-the-protocol
   target: application.applicationfunction.migrate-interface
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.migrate-interface-writes-rest-as-http-and-calls-it-an-api
+- source: testing.testcasesketch.migrate-interface-writes-nothing-on-a-second-run-over-an-interface-left-for-review
   target: application.applicationfunction.migrate-interface
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.migration-registry-v0-15-0-v0-16-0-migration-application-interface-protocols-context-studio-2542e3b2
+- source: testing.testcasesketch.migrate-interface-writes-rest-and-https-as-http-and-leaves-interface-type-empty-for-review
+  target: application.applicationfunction.migrate-interface
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.migration-0-16-types-only-what-the-protocol-says-and-lists-the-rest-for-review
   target: application.applicationcomponent.migration-registry
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.migration-registry-v0-15-0-v0-16-0-migration-application-interface-protocols-context-studio-2542e3b2
+- source: testing.testcasesketch.migration-0-16-types-only-what-the-protocol-says-and-lists-the-rest-for-review
   target: application.applicationcomponent.model
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.migration-0-16-writes-no-file-where-interfaces-are-only-listed-for-review
+  target: application.applicationcomponent.migration-registry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.migration-0-16-writes-no-file-where-interfaces-are-only-listed-for-review
+  target: application.applicationfunction.migrate-interface-protocols
   predicate: tests
   layer: testing
   targetLayer: application
@@ -100931,6 +101146,12 @@
   targetLayer: product
   category: structural
 - source: testing.testcasesketch.project-upgrade-model-only-2345-previews-no-drop-record-changeset-and-an-apply-writes-no-changeset-0bdf0296
+  target: application.applicationservice.project-upgrade-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-upgrade-names-the-tracked-dr-files-in-the-preview-and-the-apply
   target: application.applicationservice.project-upgrade-handler
   predicate: tests
   layer: testing

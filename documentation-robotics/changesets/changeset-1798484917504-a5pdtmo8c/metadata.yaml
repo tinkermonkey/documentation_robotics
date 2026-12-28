@@ -9,7 +9,8 @@ description: |-
 
   **Done when:** the plan and the run agree with what git shows afterwards, the `--model-only` description says the same, and a migrated model with the empty type validates.
 created: 2026-12-28T19:08:37.571Z
-status: staged
+modified: 2026-12-28T22:00:00.607Z
+status: committed
 baseSnapshot: v2:sha256:9fdab9342b4a5b75fbdeeecce5899122ad25d4d009d91911405e35165834b437
 origin:
   kind: plan
