@@ -26,14 +26,11 @@ export const RECOMMENDED_INTERFACE_PROTOCOLS = [
 const PROTOCOL_REWRITES: Record<string, string> = { rest: "HTTP", https: "HTTP" };
 
 /**
- * The interfaceType a protocol value says. HTTP, HTTPS and REST are the channels of an API far more
- * often than of pages, so they get `api` as a default the migration reports for a person to check
- * (an HTTP controller that serves pages is `user-interface`).
+ * The interfaceType a protocol value says. HTTP, HTTPS and REST say none: an API, a served page and
+ * an in-process port have all been recorded with them (#2453), so the migration leaves the type
+ * empty and lists the interface for review.
  */
 const INTERFACE_TYPE_OF_PROTOCOL: Record<string, string> = {
-  rest: "api",
-  http: "api",
-  https: "api",
   grpc: "api",
   graphql: "api",
   soap: "api",
@@ -47,7 +44,10 @@ const INTERFACE_TYPE_OF_PROTOCOL: Record<string, string> = {
   nats: "message-channel",
 };
 
-/** Protocols that are only HTTP's spelling: where the name or description says more, the migration offers it. */
+/**
+ * Protocols that are only HTTP's spelling. They don't say the interfaceType, and where the name or
+ * description of one says more, the migration offers that protocol.
+ */
 const HTTP_SPELLINGS = new Set(["rest", "http", "https"]);
 
 /** What a name or description saying a protocol plainly looks like. */
@@ -70,8 +70,10 @@ export interface InterfaceMigration {
   attributes: Record<string, unknown>;
   /** The interfaceType the migration wrote. */
   interfaceTypeSet?: string;
-  /** True when interfaceTypeSet is a default for an HTTP-family protocol, for a person to check. */
-  interfaceTypeDefaulted?: boolean;
+  /** True when the old protocol was HTTP, HTTPS or REST and no interfaceType was set: left empty, for review. */
+  interfaceTypeForReview?: boolean;
+  /** True when an interfaceType with an empty value was removed: the schema refuses an empty one. */
+  emptyInterfaceTypeRemoved?: boolean;
   /** The protocol the migration wrote, with what it replaced. */
   protocolChanged?: { from: string; to: string };
   /** Set when the protocol was read from the name or description instead of the old value: for a person to check. */
@@ -91,12 +93,14 @@ function protocolNamedIn(text: string): string | null {
 }
 
 /**
- * An application interface as spec 0.16.0 has it. REST and HTTPS become HTTP and every interface
- * with a protocol gets an interfaceType (api for network protocols, message-channel for brokers; HTTP
- * ones are defaults, reported as such). Where a REST or HTTPS interface's name or description plainly
- * says MCP, GraphQL or gRPC (an explicit HTTP is never read from the words, #1888), the protocol is that one and the result says which words it read, so a
- * person can look: it is a suggestion the migration acts on, not a rule about how to read the name.
- * An interfaceType already set is kept, so running it again changes nothing. Null when nothing changes.
+ * An application interface as spec 0.16.0 has it. REST and HTTPS become HTTP, and a protocol that
+ * says the kind of channel sets interfaceType (api for the network protocols, message-channel for
+ * brokers). HTTP, HTTPS and REST don't say it, so an interface with one of those and no
+ * interfaceType keeps none and is flagged for review. Where a REST or HTTPS interface's name or
+ * description plainly says MCP, GraphQL or gRPC (an explicit HTTP is never read from the words,
+ * #1888), the protocol is that one and the result says which words it read, so a person can look: it
+ * is a suggestion the migration acts on, not a rule about how to read the name. An interfaceType
+ * already set is kept. Null when there is nothing to change or to review.
  */
 export function migrateInterface(element: InterfaceElementText, attributes: Record<string, unknown>): InterfaceMigration | null {
   const protocol = attributes.protocol;
@@ -129,11 +133,19 @@ export function migrateInterface(element: InterfaceElementText, attributes: Reco
     result.protocolChanged = { from: protocol, to: finalProtocol };
   }
 
-  const interfaceType = INTERFACE_TYPE_OF_PROTOCOL[finalProtocol.trim().toLowerCase()];
-  if (unsetBefore && interfaceType) {
-    next.interfaceType = interfaceType;
-    result.interfaceTypeSet = interfaceType;
-    if (HTTP_SPELLINGS.has(finalProtocol.trim().toLowerCase())) result.interfaceTypeDefaulted = true;
+  // The old value decides: MCP read from the words of an HTTPS interface doesn't type it either
+  if (unsetBefore && HTTP_SPELLINGS.has(key)) {
+    result.interfaceTypeForReview = true;
+    if (attributes.interfaceType === "" || attributes.interfaceType === null) {
+      delete next.interfaceType;
+      result.emptyInterfaceTypeRemoved = true;
+    }
+  } else if (unsetBefore) {
+    const interfaceType = INTERFACE_TYPE_OF_PROTOCOL[finalProtocol.trim().toLowerCase()];
+    if (interfaceType) {
+      next.interfaceType = interfaceType;
+      result.interfaceTypeSet = interfaceType;
+    }
   }
-  return result.protocolChanged || result.interfaceTypeSet ? result : null;
+  return result.protocolChanged || result.interfaceTypeSet || result.interfaceTypeForReview ? result : null;
 }

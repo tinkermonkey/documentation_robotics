@@ -40094,6 +40094,24 @@ testing.testcasesketch.dr-upgrade-model-only-writes-inside-the-model-only-2345-w
     created_at: 2026-12-22T00:55:45.446Z
     updated_at: 2026-12-22T00:55:45.446Z
     version: 1
+testing.testcasesketch.dr-upgrade-names-the-tracked-dr-files-before-writing-with-and-without-model-only:
+  id: 52dd919f-1b8b-466a-9ab8-bd491e22715f
+  path: testing.testcasesketch.dr-upgrade-names-the-tracked-dr-files-before-writing-with-and-without-model-only
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr upgrade names the tracked dr files before writing, with and without model-only
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-tracked-dot-dr.test.ts
+        symbol: dr upgrade where git tracks .dr/ (#2445) > names the files before writing, with and without --model-only, and git shows those
+  metadata:
+    created_at: 2026-12-28T19:33:32.687Z
+    updated_at: 2026-12-28T19:33:32.687Z
+    version: 1
 testing.testcasesketch.dr-upgrade-relayout-lays-out-an-earlier-drs-files-on-their-own-1439-counts-them-without-the-flag-3009e6af:
   id: 93faa480-0049-4c7b-bce1-e615e2c9d869
   path: testing.testcasesketch.dr-upgrade-relayout-lays-out-an-earlier-drs-files-on-their-own-1439-counts-them-without-the-flag-3009e6af
@@ -40147,6 +40165,168 @@ testing.testcasesketch.dr-upgrade-relayout-only-sorts-the-models-files-without-t
   metadata:
     created_at: 2026-12-22T00:55:45.447Z
     updated_at: 2026-12-22T00:55:45.447Z
+    version: 1
+testing.testcasesketch.dr-upgrade-says-the-reference-is-not-committed-where-git-tracks-nothing-under-dr:
+  id: f0ef37e4-b974-45d4-9761-32cc7abddd41
+  path: testing.testcasesketch.dr-upgrade-says-the-reference-is-not-committed-where-git-tracks-nothing-under-dr
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr upgrade says the reference is not committed where git tracks nothing under dr
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-tracked-dot-dr.test.ts
+        symbol: dr upgrade where git tracks .dr/ (#2445) > says the reference is not committed where git tracks nothing under .dr/
+  metadata:
+    created_at: 2026-12-28T19:33:32.687Z
+    updated_at: 2026-12-28T19:33:32.687Z
+    version: 1
+testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-adds-nothing-under-dr-for-the-changesets-the-upgrade-stages:
+  id: 1ba99986-30ba-415b-b9a6-0505b4a19e87
+  path: testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-adds-nothing-under-dr-for-the-changesets-the-upgrade-stages
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr upgrade where git tracks .dr/ (#2445) > adds nothing under .dr/ for the changesets the upgrade stages
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-tracked-dot-dr.test.ts
+        symbol: dr upgrade where git tracks .dr/ (#2445) > adds nothing under .dr/ for the changesets the upgrade stages
+  metadata:
+    created_at: 2026-12-28T20:10:39.827Z
+    updated_at: 2026-12-28T20:10:39.827Z
+    version: 1
+testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-does-not-take-a-repository-git-refuses-to-read-for-one-that-6f7de7f7:
+  id: 020ce125-3726-4af0-8ec5-95e0002f6f3c
+  path: testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-does-not-take-a-repository-git-refuses-to-read-for-one-that-6f7de7f7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr upgrade where git tracks .dr/ (#2445) > does not take a repository git refuses to read for one that tracks nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-tracked-dot-dr.test.ts
+        symbol: dr upgrade where git tracks .dr/ (#2445) > does not take a repository git refuses to read for one that tracks nothing
+  metadata:
+    created_at: 2026-12-28T20:35:30.538Z
+    updated_at: 2026-12-28T20:35:30.538Z
+    version: 1
+testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-leaves-out-of-the-adds-what-another-rule-ignores-under-keep-255311ff:
+  id: 46e7c305-2755-4fa6-b39a-6d4ee136cd27
+  path: testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-leaves-out-of-the-adds-what-another-rule-ignores-under-keep-255311ff
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr upgrade where git tracks .dr/ (#2445) > leaves out of the adds what another rule ignores under keep-tracked
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-tracked-dot-dr.test.ts
+        symbol: dr upgrade where git tracks .dr/ (#2445) > leaves out of the adds what another rule ignores under keep-tracked
+  metadata:
+    created_at: 2026-12-28T20:35:30.538Z
+    updated_at: 2026-12-28T20:35:30.538Z
+    version: 1
+testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-lists-no-file-as-added-that-git-ignores:
+  id: dfc6a106-6629-4071-a898-243b5c2a2b71
+  path: testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-lists-no-file-as-added-that-git-ignores
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr upgrade where git tracks .dr/ (#2445) > lists no file as added that git ignores
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-tracked-dot-dr.test.ts
+        symbol: dr upgrade where git tracks .dr/ (#2445) > lists no file as added that git ignores
+  metadata:
+    created_at: 2026-12-28T20:10:39.828Z
+    updated_at: 2026-12-28T20:10:39.828Z
+    version: 1
+testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-lists-what-git-will-show-after-the-dot-dr-choice:
+  id: 0b94656d-3547-4838-96cc-a8d3083e1f50
+  path: testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-lists-what-git-will-show-after-the-dot-dr-choice
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr upgrade where git tracks .dr/ (#2445) > lists what git will show after the --dot-dr choice
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-tracked-dot-dr.test.ts
+        symbol: dr upgrade where git tracks .dr/ (#2445) > lists what git will show after the --dot-dr choice
+  metadata:
+    created_at: 2026-12-28T20:35:30.538Z
+    updated_at: 2026-12-28T20:35:30.538Z
+    version: 1
+testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-names-what-git-will-show-where-dr-spec-is-a-symbolic-link-which-100df8ab:
+  id: ba8e0bd7-bd60-402c-9eb7-b8319f07b9b1
+  path: testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-names-what-git-will-show-where-dr-spec-is-a-symbolic-link-which-100df8ab
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr upgrade where git tracks .dr/ (#2445) > names what git will show where .dr/spec is a symbolic link, which the install replaces
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-tracked-dot-dr.test.ts
+        symbol: dr upgrade where git tracks .dr/ (#2445) > names what git will show where .dr/spec is a symbolic link, which the install replaces
+  metadata:
+    created_at: 2026-12-28T20:35:30.538Z
+    updated_at: 2026-12-28T20:35:30.538Z
+    version: 1
+testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-says-dot-dr-has-no-effect-with-relayout-only:
+  id: eeb907f9-6a9e-421d-866d-a68d698190fe
+  path: testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-says-dot-dr-has-no-effect-with-relayout-only
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr upgrade where git tracks .dr/ (#2445) > says --dot-dr has no effect with --relayout-only
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-tracked-dot-dr.test.ts
+        symbol: dr upgrade where git tracks .dr/ (#2445) > says --dot-dr has no effect with --relayout-only
+  metadata:
+    created_at: 2026-12-28T20:10:39.828Z
+    updated_at: 2026-12-28T20:10:39.828Z
+    version: 1
+testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-says-so-where-it-cant-check-what-git-tracks:
+  id: 0a93f50f-697a-4c60-a61c-dad46d631f8a
+  path: testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-says-so-where-it-cant-check-what-git-tracks
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr upgrade where git tracks .dr/ (#2445) > says so where it can't check what git tracks
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-tracked-dot-dr.test.ts
+        symbol: dr upgrade where git tracks .dr/ (#2445) > says so where it can't check what git tracks
+  metadata:
+    created_at: 2026-12-28T20:10:39.828Z
+    updated_at: 2026-12-28T20:10:39.828Z
     version: 1
 testing.testcasesketch.dr-validate-and-the-models-spec-version-1168-says-in-one-line-when-the-model-is-behind-and-how-to-04e8d3c3:
   id: 20463aef-840e-47a7-bb64-9541857e5025
@@ -57646,24 +57826,6 @@ testing.testcasesketch.migrate-interface-changes-nothing-without-a-protocol-or-f
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
-testing.testcasesketch.migrate-interface-gives-every-http-interface-an-interface-type-marked-as-a-default-to-check:
-  id: cbb390de-d352-4029-a229-3134eab287ed
-  path: testing.testcasesketch.migrate-interface-gives-every-http-interface-an-interface-type-marked-as-a-default-to-check
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: migrateInterface gives every HTTP interface an interfaceType, marked as a default to check
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/core/interface-protocol.test.ts
-        symbol: migrateInterface > writes HTTPS as HTTP and gives every HTTP interface an interfaceType, marked as a default to check
-  metadata:
-    created_at: 2026-12-03T17:55:47.736Z
-    updated_at: 2026-12-03T17:55:47.736Z
-    version: 1
 testing.testcasesketch.migrate-interface-keeps-an-interface-type-already-set-and-the-other-attributes-so-running-it-again-4260b199:
   id: 2559da56-7ea0-4b98-b3d5-8a6fde360417
   path: testing.testcasesketch.migrate-interface-keeps-an-interface-type-already-set-and-the-other-attributes-so-running-it-again-4260b199
@@ -57700,23 +57862,23 @@ testing.testcasesketch.migrate-interface-leaves-the-protocol-alone-where-the-wor
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
-testing.testcasesketch.migrate-interface-maps-an-http-family-interface-to-mcp-graph-ql-or-grpc-where-its-name-or-fb82cab3:
-  id: e0280bb0-e8e2-48ee-b782-de02e9cbe20f
-  path: testing.testcasesketch.migrate-interface-maps-an-http-family-interface-to-mcp-graph-ql-or-grpc-where-its-name-or-fb82cab3
+testing.testcasesketch.migrate-interface-lists-a-plain-http-interface-with-no-interface-type-for-review:
+  id: 3d2ab99b-845a-474c-b058-abc5a5e4db71
+  path: testing.testcasesketch.migrate-interface-lists-a-plain-http-interface-with-no-interface-type-for-review
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: migrateInterface maps an HTTP-family interface to MCP, GraphQL or gRPC where its name or description plainly says so, and says it read the words
+  name: migrateInterface lists a plain HTTP interface with no interfaceType for review
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/interface-protocol.test.ts
-        symbol: migrateInterface > maps an HTTP-family interface to MCP, GraphQL or gRPC where its name or description plainly says so, and says it read the words
+        symbol: migrateInterface > changes nothing on a plain HTTP interface with no interfaceType, and lists it for review (#2453)
   metadata:
-    created_at: 2026-12-03T17:55:47.735Z
-    updated_at: 2026-12-03T17:55:47.735Z
+    created_at: 2026-12-12T17:04:08.075Z
+    updated_at: 2026-12-28T19:33:26.641Z
     version: 1
 testing.testcasesketch.migrate-interface-never-overwrites-an-explicit-http-with-a-protocol-its-description-only-mentions-30820db6:
   id: b9e9c0b9-e222-429a-bca5-5728fc8e14f6
@@ -57736,6 +57898,42 @@ testing.testcasesketch.migrate-interface-never-overwrites-an-explicit-http-with-
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.migrate-interface-reads-mcp-graph-ql-or-grpc-from-the-words-and-types-neither:
+  id: 7548da2b-e9aa-4f24-99da-ae8e1acaecf5
+  path: testing.testcasesketch.migrate-interface-reads-mcp-graph-ql-or-grpc-from-the-words-and-types-neither
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: migrateInterface reads MCP, GraphQL or gRPC from the words and types neither
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/interface-protocol.test.ts
+        symbol: migrateInterface > maps a REST or HTTPS interface to MCP, GraphQL or gRPC where its name or description plainly says so, and types neither from the words
+  metadata:
+    created_at: 2026-12-03T17:55:47.735Z
+    updated_at: 2026-12-28T19:33:26.811Z
+    version: 1
+testing.testcasesketch.migrate-interface-removes-an-empty-interface-type-from-an-interface-left-for-review-which-the-2c5f3a8f:
+  id: 90d7a922-04a8-4d89-b62f-f4e107cf86a7
+  path: testing.testcasesketch.migrate-interface-removes-an-empty-interface-type-from-an-interface-left-for-review-which-the-2c5f3a8f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: migrateInterface > removes an empty interfaceType from an interface left for review, which the schema would refuse
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/interface-protocol.test.ts
+        symbol: migrateInterface > removes an empty interfaceType from an interface left for review, which the schema would refuse
+  metadata:
+    created_at: 2026-12-28T20:10:39.828Z
+    updated_at: 2026-12-28T20:10:39.828Z
+    version: 1
 testing.testcasesketch.migrate-interface-sets-interface-type-from-the-protocols-that-say-it-keeping-the-protocol:
   id: 19ab9bca-8edd-4998-a6ff-daa9b257b611
   path: testing.testcasesketch.migrate-interface-sets-interface-type-from-the-protocols-that-say-it-keeping-the-protocol
@@ -57754,23 +57952,77 @@ testing.testcasesketch.migrate-interface-sets-interface-type-from-the-protocols-
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
-testing.testcasesketch.migrate-interface-writes-rest-as-http-and-calls-it-an-api:
-  id: 60efe07d-964b-4b7d-8ee6-a1ffec31dfba
-  path: testing.testcasesketch.migrate-interface-writes-rest-as-http-and-calls-it-an-api
+testing.testcasesketch.migrate-interface-writes-nothing-on-a-second-run-over-an-interface-left-for-review:
+  id: a90393e2-8fd4-496b-8a03-ab1540946845
+  path: testing.testcasesketch.migrate-interface-writes-nothing-on-a-second-run-over-an-interface-left-for-review
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: migrateInterface > writes REST as HTTP and calls it an api
+  name: migrateInterface > writes nothing on a second run over an interface left for review
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/interface-protocol.test.ts
-        symbol: migrateInterface > writes REST as HTTP and calls it an api
+        symbol: migrateInterface > writes nothing on a second run over an interface left for review
+  metadata:
+    created_at: 2026-12-28T20:10:39.828Z
+    updated_at: 2026-12-28T20:10:39.828Z
+    version: 1
+testing.testcasesketch.migrate-interface-writes-rest-and-https-as-http-and-leaves-interface-type-empty-for-review:
+  id: 14db261d-ef12-4580-98ea-594eac605cc3
+  path: testing.testcasesketch.migrate-interface-writes-rest-and-https-as-http-and-leaves-interface-type-empty-for-review
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: migrateInterface writes REST and HTTPS as HTTP and leaves interfaceType empty for review
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/interface-protocol.test.ts
+        symbol: migrateInterface > writes REST and HTTPS as HTTP and leaves interfaceType empty, for review (#2453)
+  metadata:
+    created_at: 2026-12-03T17:55:47.736Z
+    updated_at: 2026-12-28T19:33:26.429Z
+    version: 1
+testing.testcasesketch.migration-0-16-types-only-what-the-protocol-says-and-lists-the-rest-for-review:
+  id: 6d881ce1-7f46-430a-b01d-c95448b6719e
+  path: testing.testcasesketch.migration-0-16-types-only-what-the-protocol-says-and-lists-the-rest-for-review
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Migration 0.16 types only what the protocol says and lists the rest for review
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/migration-registry.test.ts
+        symbol: "MigrationRegistry > v0.15.0 → v0.16.0 migration: application interface protocols (Context Studio 43f52ae5) > writes REST and HTTPS as HTTP, types only what the protocol says, and lists the rest for review (#2453)"
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
+    updated_at: 2026-12-28T19:33:26.963Z
+    version: 1
+testing.testcasesketch.migration-0-16-writes-no-file-where-interfaces-are-only-listed-for-review:
+  id: 26285da0-48f8-4e4e-bc3c-20bc0ec82e77
+  path: testing.testcasesketch.migration-0-16-writes-no-file-where-interfaces-are-only-listed-for-review
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Migration 0.16 writes no file where interfaces are only listed for review
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/migration-registry.test.ts
+        symbol: "MigrationRegistry > v0.15.0 → v0.16.0 migration: application interface protocols (Context Studio 43f52ae5) > writes no file where interfaces are only listed for review (#2453)"
+  metadata:
+    created_at: 2026-12-28T19:33:32.687Z
+    updated_at: 2026-12-28T19:33:32.687Z
     version: 1
 testing.testcasesketch.migration-kind-1435-project-upgrades-note-says-what-applying-writes-besides-the-manifest-the-19e03045:
   id: 25ae1248-f88f-4bdb-8149-fdf04d2766d8
@@ -57804,24 +58056,6 @@ testing.testcasesketch.migration-kind-1435-project-upgrades-preview-stays-manife
     locations:
       - file: cli/tests/unit/mcp/upgrade-kind-and-relayout.test.ts
         symbol: migration kind (#1435) > project_upgrade's preview stays manifest-only when a staged changeset is only re-baselined (#1646)
-  metadata:
-    created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
-    version: 1
-testing.testcasesketch.migration-registry-v0-15-0-v0-16-0-migration-application-interface-protocols-context-studio-2542e3b2:
-  id: 6d5156ea-0d95-434d-b3eb-a334e13f37de
-  path: testing.testcasesketch.migration-registry-v0-15-0-v0-16-0-migration-application-interface-protocols-context-studio-2542e3b2
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: "MigrationRegistry > v0.15.0 → v0.16.0 migration: application interface protocols (Context Studio 43f52ae5) > writes REST and HTTPS as HTTP, gives every interface an interfaceType, and runs again unchanged"
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/migration-registry.test.ts
-        symbol: "MigrationRegistry > v0.15.0 → v0.16.0 migration: application interface protocols (Context Studio 43f52ae5) > writes REST and HTTPS as HTTP, gives every interface an interfaceType, and runs again unchanged"
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
@@ -69215,6 +69449,24 @@ testing.testcasesketch.project-upgrade-model-only-2345-previews-no-drop-record-c
   metadata:
     created_at: 2026-12-22T01:23:42.018Z
     updated_at: 2026-12-22T01:23:42.018Z
+    version: 1
+testing.testcasesketch.project-upgrade-names-the-tracked-dr-files-in-the-preview-and-the-apply:
+  id: ee5c10b4-6f04-49b5-83d1-6717795a1b91
+  path: testing.testcasesketch.project-upgrade-names-the-tracked-dr-files-in-the-preview-and-the-apply
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_upgrade names the tracked dr files in the preview and the apply
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-tracked-dot-dr.test.ts
+        symbol: project_upgrade where git tracks .dr/ (#2445) > names the files in the preview and the apply, and git shows those
+  metadata:
+    created_at: 2026-12-28T19:33:32.687Z
+    updated_at: 2026-12-28T19:33:32.687Z
     version: 1
 testing.testcasesketch.project-upgrade-over-mcp-gives-a-model-already-at-the-current-spec-the-prettierignore-entry-the-bd5fc796:
   id: c0ceb8ad-d5eb-4828-a2b9-8bc2e4491494
