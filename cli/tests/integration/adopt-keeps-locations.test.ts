@@ -185,7 +185,7 @@ describe("a location the code no longer holds (#2440)", () => {
         planned: HELPERS,
         location: RENAMED,
         why: "the file does not hold the symbol",
-        call: { tool: "model_update", arguments: { id: HELPERS, removeSourceLocation: RENAMED } },
+        call: { tool: "model_update", arguments: { id: HELPERS, removeSourceLocation: RENAMED, changeset: expect.any(String) } },
       },
     ]);
     expect(result.counts).toMatchObject({ replaced: 1, stale: 1 });

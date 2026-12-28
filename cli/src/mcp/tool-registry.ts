@@ -42,7 +42,7 @@ import { z, type ZodRawShape } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { RequestId } from "@modelcontextprotocol/sdk/types.js";
 import { isTelemetryEnabled, startActiveSpan } from "../telemetry/index.js";
-import { acceptShortenedIds, collectingShortenedIdNotes } from "./shortened-ids.js";
+import { acceptShortenedIds, collectingCallNotes } from "./shortened-ids.js";
 import { ARGUMENT_NOTES, ARGUMENT_NOTES_KEY, argumentRefusal, normalizeToolArguments, unknownArgumentsMessage, type ArgumentRefusal } from "./strict-schema.js";
 import {
   annotationCreateTool,
@@ -91,7 +91,6 @@ import { projectListTool } from "./tools/index.js";
 import { codebaseExtractTool, tier1StatusTool } from "./tools/index.js";
 import { gapAcceptTool, gapReopenTool } from "./tools/index.js";
 import { errorResult, loadModel, rootPathSchema } from "./tools/shared.js";
-import { namedChangesetNote, writeChangesetSchema } from "./tools/changeset-shared.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 import { changesetOnlyRefusal } from "./changeset-only.js";
 import { CHAT_PROJECT_ROOT_ENV, chatToolRefusal } from "../coding-agents/chat-guard.js";
@@ -471,15 +470,13 @@ export class McpToolRegistry {
               if (!refusal && !disagreement && tool.name !== "codebase_index") void autoIndexIfMissing(rootPath);
               // The untruncated id of a name too long for an id is read as the stored one, in the
               // arguments here and in a batch file as it is read (#2248).
-              const idNotes = refusal ? [] : await acceptShortenedIds(args, rootPath);
+              const callNotes = refusal ? [] : await acceptShortenedIds(args, rootPath);
               const handled = refusal
                 ? errorResult(refusal)
-                : await collectingShortenedIdNotes(idNotes, () =>
+                : await collectingCallNotes(callNotes, () =>
                     withWritingTool(tool.name, () => tool.handler(args, { server: server.server, requestId: extra?.requestId, signal: extra?.signal }))
                   );
-              const named = (args as { changeset?: string }).changeset;
-              const namedNotes = !refusal && named && tool.inputSchema.changeset === writeChangesetSchema ? [namedChangesetNote(named)] : [];
-              const noted = withArgumentNotes(handled, [...argumentNotesOf(args), ...idNotes, ...namedNotes]);
+              const noted = withArgumentNotes(handled, [...argumentNotesOf(args), ...callNotes]);
               let result = noted;
               if (session) {
                 let ref = await session.checkoutFor(rootPath);

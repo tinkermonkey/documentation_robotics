@@ -318,8 +318,8 @@ describe("changeset_adopt_unplanned (#2064)", () => {
       for (const { calls } of said.notTaken) {
         for (const { tool, arguments: args } of calls) await ok(tool, args);
       }
-      expect(await planElement(B)).toContain("b as built");
-      const staged = JSON.stringify(await ok("changeset_show", { changeset: "plan" }));
+      const staged = JSON.stringify(await ok("changeset_show", { changeset: "plan", detail: "full" }));
+      expect(staged).toContain("b as built");
       expect(staged).toContain("relationship-delete");
     });
 

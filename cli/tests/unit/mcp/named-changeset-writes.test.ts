@@ -173,15 +173,43 @@ describe("a write that names its changeset", () => {
     expect(change!.after!.description).toBe("From the file");
   });
 
-  it("verify's and adopt's ready calls write to the plan whichever changeset is active", async () => {
+  it("verify's ready calls write to the plan whichever changeset is active, and name it only while it is staged", async () => {
+    await ok("model_add", { ...goal("both"), changeset: "other" });
     await ok("changeset_create", { name: "built", intent: "What was built" });
-    await ok("model_add", goal("unplanned"));
-    const report = await ok("changeset_verify", { changeset: "other", against: "built", detail: "full" });
-    const calls = report.elements.unplanned.flatMap((u: any) => u.takeBuilt);
-    expect(calls).toHaveLength(1);
+    await ok("model_add", { elements: [goal("unplanned"), { ...goal("both"), attributes: { priority: "low" } }] });
+    const takeBuilt = async (): Promise<any[]> => {
+      const { elements } = await ok("changeset_verify", { changeset: "other", against: "built", detail: "full" });
+      return [...elements.unplanned, ...elements.divergent].flatMap((item: any) => item.takeBuilt);
+    };
+    const calls = await takeBuilt();
+    expect(calls.map((c) => c.tool)).toEqual(["model_add", "model_update"]);
+
+    const plan = (await manager().load("other"))!;
+    const storage = new StagedChangesetStorage(rootPath);
+    plan.status = "committed";
+    await storage.save(plan);
+    for (const { arguments: args } of await takeBuilt()) expect(args).not.toHaveProperty("changeset");
+    plan.status = "staged";
+    await storage.save(plan);
+
+    const before = await activeState();
     for (const { tool, arguments: args } of calls) await ok(tool, args);
-    expect(await staged("other")).toEqual(["add motivation.goal.unplanned"]);
-    expect((await manager().getActive())!.name).toBe("built");
+    expect(await staged("other")).toEqual(["add motivation.goal.both", "add motivation.goal.unplanned"]);
+    expect((await manager().load("other"))!.changes[0].after!.attributes).toMatchObject({ priority: "low" });
+    expect(await activeState()).toBe(before);
+  });
+
+  it("changeset_adopt_unplanned's calls for an accepted gap write to the plan", async () => {
+    await ok("changeset_create", { name: "built", intent: "What was built" });
+    await ok("gap_accept", { element: BASE_FN, ...GAP, reason: "Internal" });
+    await ok("changeset_activate", { changeset: "active" });
+    const before = await activeState();
+    const { notTaken } = await ok("changeset_adopt_unplanned", { changeset: "other", against: "built" });
+    const calls = notTaken.flatMap((n: any) => n.calls);
+    expect(calls.map((c: any) => c.tool)).toEqual(["gap_accept"]);
+    for (const { tool, arguments: args } of calls) await ok(tool, args);
+    expect(await staged("other")).toEqual([`update ${BASE_FN}`]);
+    expect(await activeState()).toBe(before);
   });
 
   it("places a workflow step in the named changeset", async () => {
@@ -277,6 +305,7 @@ describe("a changeset a write can't go to", () => {
       const answer = await call(tool, { ...args, changeset });
       expect(answer.isError).toBe(true);
       for (const part of says) expect(answer.text).toContain(part);
+      expect(answer.text).not.toContain("This call named changeset");
     }
     expect([await activeState(), await staged("other")]).toEqual(before);
   }

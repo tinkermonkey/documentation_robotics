@@ -2,6 +2,7 @@
  * Helpers shared by the changeset-planning MCP tools.
  */
 
+import { addCallNote } from "../shortened-ids.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
@@ -284,7 +285,9 @@ export async function resolveWriteChangeset(manager: StagingAreaManager, named: 
 export async function loadModelFor(target: WriteTarget): Promise<Model> {
   const model = await loadModel(target.rootPath);
   if (target.changeset === undefined) return model;
-  return model.asChangeset(await resolveWriteChangeset(new StagingAreaManager(model.rootPath, model), target.changeset));
+  const changeset = await resolveWriteChangeset(new StagingAreaManager(model.rootPath, model), target.changeset);
+  addCallNote(namedChangesetNote(target.changeset));
+  return model.asChangeset(changeset);
 }
 
 /** `answer`, naming the changeset the call named when it says none (nothing was staged, or a dry run). */
@@ -294,17 +297,18 @@ export function withNamedChangeset<T extends { changeset?: unknown }>(model: Mod
 }
 
 /** The tools whose writes a ready call can send to a changeset that isn't the active one. */
-const STAGING_TOOLS = new Set(["model_add", "model_update", "model_delete", "relationship_add", "relationship_delete"]);
+const STAGING_TOOLS = new Set(["model_add", "model_update", "model_delete", "relationship_add", "relationship_delete", "gap_accept", "gap_reopen"]);
 
-/** Ready calls that write to `plan` whatever changeset is active when they are sent (#2249). */
-export function callsInto<C extends { tool: string; arguments: Record<string, unknown> }>(plan: { id?: string }, calls: C[]): C[] {
+/** Ready calls that write to `plan` whatever changeset is active when they are sent (#2249); as they are when the plan takes no more writes. */
+export function callsInto<C extends { tool: string; arguments: Record<string, unknown> }>(plan: { id?: string; status: string }, calls: C[]): C[] {
+  if (plan.status !== "staged") return calls;
   return calls.map((call) =>
     STAGING_TOOLS.has(call.tool) ? { ...call, arguments: { ...call.arguments, changeset: plan.id } } : call
   );
 }
 
 /** What a call that named its changeset is told: the calls its answer suggests may not repeat the name. */
-export function namedChangesetNote(named: string): string {
+function namedChangesetNote(named: string): string {
   return (
     `This call named changeset '${named}': pass changeset: '${named}' on any write it suggests, or that goes to the active changeset. ` +
     "To read what it stages, use changeset_show or model_trace with it; model_show and model_search read the active one."

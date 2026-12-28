@@ -431,7 +431,7 @@ export async function changesetAdoptUnplannedHandler(
       selection.relationshipDeletes.length +
       selection.deletes.length;
     const notTakenNext = notTaken.length
-      ? ` notTaken lists ${notTaken.length} more, each with the calls that take it into "${planned.name}".`
+      ? ` notTaken lists ${notTaken.length} more, each with the calls that take it${planned.status === "staged" ? ` into "${planned.name}"` : ""}.`
       : "";
     if (!args.confirm || total === 0) {
       return jsonResult(
