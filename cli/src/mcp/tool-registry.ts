@@ -463,7 +463,7 @@ export class McpToolRegistry {
               // writes, stages or indexes is refused and a read says which checkout it read.
               const disagreement = !unusable && rootPath === undefined ? await currentMcpSession().checkoutDisagreement() : undefined;
               const unnamed = disagreement && tool.writes(args) ? unnamedCheckoutRefusal(tool.name, disagreement) : undefined;
-              const refusal = unusable ?? unnamed ?? (await changesetOnlyRefusal(tool.name, rootPath, loadModel, env));
+              const refusal = unusable ?? unnamed ?? (await changesetOnlyRefusal(tool.name, rootPath, loadModel, env, (args as { changeset?: string }).changeset));
               // A checkout with a model and no code index (a new worktree) starts its index job,
               // without waiting for it (mcp/auto-index.ts). codebase_index does its own. Never in a
               // checkout the session can't be sure of: an index is a write (#2341).

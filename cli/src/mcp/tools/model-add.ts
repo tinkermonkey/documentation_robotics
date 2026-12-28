@@ -46,7 +46,8 @@ import { buildSourceReference, resolveSourceReferenceOptions } from "../../utils
 import { schemaLookupHint } from "../../utils/error-hints.js";
 import { SchemaValidator } from "../../validators/schema-validator.js";
 import { CLIError, ErrorCategory, findSimilar, formatValidOptions, getErrorMessage } from "../../utils/errors.js";
-import { jsonResult, loadModel, reloadModel, rootPathSchema, runTool, withProjectWriteLock, type McpToolDefinition } from "./shared.js";
+import { loadModelFor, writeChangesetSchema, type WriteTarget } from "./changeset-shared.js";
+import { jsonResult, reloadModel, rootPathSchema, runTool, withProjectWriteLock, type McpToolDefinition } from "./shared.js";
 import { applyRelationshipPlan, previewChangeset, relationshipBatchReport, relationshipItemSchema } from "./relationship-tools.js";
 import {
   BATCH_RESULT_DESCRIPTION,
@@ -151,6 +152,7 @@ const inputSchema = {
     .describe(`${BATCH_FILE_DESCRIPTION} The file is one JSON object: {"elements": [...], "relationships": [...]}.`),
   detail: batchDetailSchema,
   limit: limitSchema,
+  changeset: writeChangesetSchema,
   rootPath: rootPathSchema,
 };
 
@@ -326,7 +328,7 @@ export async function modelAddHandler(args: ModelAddArgs): Promise<CallToolResul
         );
       }
       if (args.file === undefined) {
-        return jsonResult(await addElementBatch(args.elements ?? [], args.relationships ?? [], args.rootPath, batchReportOptions(args)), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
+        return jsonResult(await addElementBatch(args.elements ?? [], args.relationships ?? [], args, batchReportOptions(args)), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
       }
       const inline = (["elements", "relationships"] as const).filter((field) => args[field] !== undefined);
       if (inline.length > 0) {
@@ -334,12 +336,12 @@ export async function modelAddHandler(args: ModelAddArgs): Promise<CallToolResul
           "Put every element and relationship in the file, or send them all inline",
         ]);
       }
-      const model = await loadModel(args.rootPath);
+      const model = await loadModelFor(args);
       const batch = await readBatchFile("model_add", args.file, model.rootPath, {
         elements: elementsSchema,
         relationships: relationshipsSchema,
       });
-      return jsonResult(await addElementBatch(batch.elements ?? [], batch.relationships ?? [], args.rootPath, batchReportOptions(args)), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
+      return jsonResult(await addElementBatch(batch.elements ?? [], batch.relationships ?? [], args, batchReportOptions(args)), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
     }
     if (!args.layer || !args.type || !args.name) {
       throw new CLIError("model_add needs layer, type and name, or an elements list", ErrorCategory.USER, [
@@ -351,14 +353,14 @@ export async function modelAddHandler(args: ModelAddArgs): Promise<CallToolResul
     const spec = { ...single, layer: args.layer, type: args.type, name: args.name } as ElementSpec;
     if (after !== undefined || before !== undefined) {
       const { insertWorkflowStep } = await import("./workflow-step-insert.js");
-      return jsonResult(await insertWorkflowStep(spec, { after, before }, args.rootPath));
+      return jsonResult(await insertWorkflowStep(spec, { after, before }, args));
     }
-    return addSingleElement(spec, args.rootPath);
+    return addSingleElement(spec, args);
   }));
 }
 
-async function addSingleElement(spec: ElementSpec, rootPath: string | undefined): Promise<CallToolResult> {
-  return jsonResult(await addOneElement(spec, rootPath));
+async function addSingleElement(spec: ElementSpec, where: WriteTarget): Promise<CallToolResult> {
+  return jsonResult(await addOneElement(spec, where));
 }
 
 /** What the single form of model_add did. */
@@ -374,8 +376,9 @@ export interface SingleAddOutcome {
 }
 
 /** Validates and adds one element; throws a CLIError saying what is wrong. */
-export async function addOneElement(spec: ElementSpec, rootPath: string | undefined): Promise<SingleAddOutcome> {
-  const model = await loadModel(rootPath);
+export async function addOneElement(spec: ElementSpec, where: WriteTarget): Promise<SingleAddOutcome> {
+  const model = await loadModelFor(where);
+  const named = where.changeset !== undefined;
   let prepared: PreparedElement;
   try {
     prepared = await prepareElement(spec, model.manifest);
@@ -418,20 +421,20 @@ export async function addOneElement(spec: ElementSpec, rootPath: string | undefi
     }
     const plan = await planHolding(model, elementPath);
     throw new CLIError(
-      `Element ${elementPath} already exists in ${layer} layer, with another ${differs.join(" and ")}${plan ? ` (the active plan '${plan}' holds it)` : ""}`,
+      `Element ${elementPath} already exists in ${layer} layer, with another ${differs.join(" and ")}${plan ? ` (the ${named ? "" : "active "}plan '${plan}' holds it)` : ""}`,
       ErrorCategory.USER,
       plan
-        ? [...planHoldsSuggestions(plan, elementPath), `Use "model_show" to view the existing element`]
+        ? [...planHoldsSuggestions(plan, elementPath, named), `Use "model_show" to view the existing element`]
         : [`Use "model_update" to change it`, `Use "model_show" to view the existing element`]
     );
   }
   if (taken) {
     const plan = await planHolding(model, elementPath);
     throw new CLIError(
-      `Element ${elementPath} already exists in ${layer} layer${otherNameNote(taken.name, spec.name)}${plan ? ` (the active plan '${plan}' holds it)` : ""}`,
+      `Element ${elementPath} already exists in ${layer} layer${otherNameNote(taken.name, spec.name)}${plan ? ` (the ${named ? "" : "active "}plan '${plan}' holds it)` : ""}`,
       ErrorCategory.USER,
       plan
-        ? [...planHoldsSuggestions(plan, elementPath), `Use "model_show" to view the existing element`]
+        ? [...planHoldsSuggestions(plan, elementPath, named), `Use "model_show" to view the existing element`]
         : [
             `Use "model_show" to view the existing element`,
             `Use "model_update" to modify it`,
@@ -461,18 +464,16 @@ export async function addOneElement(spec: ElementSpec, rootPath: string | undefi
     layerObj!.addElement(elem);
   });
 
-  const stagingManager = mutationHandler.getStagingManager();
-  const activeChangeset = await stagingManager.getActive();
-  const staged = !!(activeChangeset && activeChangeset.status === "staged");
-  if (staged && !layerKnown) {
-    // The cached model did not list this layer: reread it so every later tool call
-    // (relationship_add, model_show, model_update, ...) sees the layer and the element.
-    await reloadModel(rootPath);
+  const changeset = mutationHandler.stagedInto();
+  if (changeset && (!layerKnown || named)) {
+    // The cached model did not list this layer, or the write went through a named changeset's own view
+    // (which the active one may depend on): reread it so every later tool call sees the element.
+    await reloadModel(where.rootPath);
   }
 
   return {
-    status: staged ? "staged" : "added",
-    changeset: staged ? activeChangeset!.name : undefined,
+    status: changeset ? "staged" : "added",
+    changeset: changeset?.name,
     id: elementPath,
     layer,
     type: prepared.type,
@@ -483,11 +484,12 @@ export async function addOneElement(spec: ElementSpec, rootPath: string | undefi
 }
 
 /**
- * The name of the active plan when it holds a change to this element (it stages the add, or an update
+ * The name of the plan this write goes to when it holds a change to this element (it stages the add, or an update
  * of it): the refusal then says what to do with the staged element instead of only that it exists.
  */
 async function planHolding(model: Model, elementPath: string): Promise<string | undefined> {
-  const active = await new StagingAreaManager(model.rootPath, model).getActive();
+  const id = model.getActiveChangesetId();
+  const active = id ? await new StagingAreaManager(model.rootPath, model).load(id) : null;
   if (!active || active.status !== "staged") return undefined;
   const status = (await ChangesetGraph.build(model, active)).getElement(elementPath)?.status;
   return status === "added" || status === "updated" ? active.name : undefined;
@@ -497,9 +499,11 @@ async function planHolding(model: Model, elementPath: string): Promise<string | 
  * What to do instead when the plan already holds the element a model_add names: change it where it
  * is, or take it out of the plan and add it again, each with the call to make (#2076).
  */
-export function planHoldsSuggestions(plan: string, id: string): string[] {
+export function planHoldsSuggestions(plan: string, id: string, named = false): string[] {
+  // A write that named its changeset has to name it again: the plan is not the active one.
+  const into = named ? `, "changeset": "${plan}"` : "";
   return [
-    `The plan '${plan}' already stages ${id}. To change it where it is: model_update {"id": "${id}", ...the fields to change} (attributePatch changes only the attributes it names)`,
+    `The plan '${plan}' already stages ${id}. To change it where it is: model_update {"id": "${id}"${into}, ...the fields to change} (attributePatch changes only the attributes it names)`,
     `Or take it out of the plan and add it again: changeset_unstage {"changeset": "${plan}", "elementId": "${id}"} (it also drops the relationships staged to it; keepRelationships: true keeps them), then this model_add again`,
   ];
 }
@@ -581,10 +585,10 @@ function differencesFrom(
 async function addElementBatch(
   specs: ElementSpec[],
   relationships: z.infer<typeof relationshipItemSchema>[],
-  rootPath: string | undefined,
+  where: WriteTarget,
   report: { verbose?: boolean; limit?: number } = {}
 ) {
-  const model = await loadModel(rootPath);
+  const model = await loadModelFor(where);
   const manager = new StagingAreaManager(model.rootPath, model);
   const active = await manager.getWriteTarget();
   const changeset = active ?? previewChangeset();
@@ -779,7 +783,7 @@ async function addElementBatch(
     await applyRelationshipPlan(model, manager, null, plan, []);
   }
   if (prepared.length > 0 || plan.changes.length > 0 || plan.unstageKeys.length > 0) {
-    await reloadModel(rootPath);
+    await reloadModel(where.rootPath);
   }
 
   const written = ["staged", "added"] as const;

@@ -186,7 +186,7 @@ const OTHER_TOOLS_ARGUMENTS: Record<string, { keys: readonly string[]; hint: str
     keys: ["id", "ids", "elementId", "element", "updates", "changes", "attributes", "attributePatch", "type", "layer", "sourceFile", "sourceSymbol", "newId"],
     hint:
       "changeset_update edits the changeset itself (its name, intent, dependsOn, rebaseline), not a staged element: to change a staged element, " +
-      "changeset_activate the changeset, then model_update the element (it restages the change); changeset_unstage takes a change out",
+      "model_update the element with this changeset (it restages the change); changeset_unstage takes a change out",
   },
 };
 

@@ -37,7 +37,8 @@ import {
 } from "../../core/relationship-staging.js";
 import { addRelationship, deleteRelationshipHandler, findRelationshipsByEndpoints } from "../../commands/relationship.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
-import { jsonResult, loadModel, reloadModel, rootPathSchema, runTool, withProjectWriteLock, type McpToolDefinition } from "./shared.js";
+import { loadModelFor, writeChangesetSchema, type WriteTarget } from "./changeset-shared.js";
+import { jsonResult, reloadModel, rootPathSchema, runTool, withProjectWriteLock, type McpToolDefinition } from "./shared.js";
 import {
   BATCH_RESULT_DESCRIPTION,
   BATCH_RESULT_LINE_WIDTH,
@@ -81,6 +82,7 @@ const addInputSchema = {
   file: z.string().optional().describe(`${BATCH_FILE_DESCRIPTION} The file is one JSON object: {"relationships": [...]}.`),
   detail: batchDetailSchema,
   limit: limitSchema,
+  changeset: writeChangesetSchema,
   rootPath: rootPathSchema,
 };
 
@@ -103,11 +105,11 @@ export async function relationshipAddHandler(args: RelationshipAddArgs): Promise
       }
       let items = args.relationships;
       if (items === undefined) {
-        const model = await loadModel(args.rootPath);
+        const model = await loadModelFor(args);
         const batch = await readBatchFile("relationship_add", args.file!, model.rootPath, { relationships: relationshipsSchema });
         items = batch.relationships ?? [];
       }
-      return jsonResult(await addRelationshipBatch(items, args.rootPath, batchReportOptions(args)), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
+      return jsonResult(await addRelationshipBatch(items, args, batchReportOptions(args)), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
     }
     if (!args.source || !args.predicate || !args.target) {
       throw new CLIError(
@@ -119,7 +121,7 @@ export async function relationshipAddHandler(args: RelationshipAddArgs): Promise
         ]
       );
     }
-    return addSingleRelationship(args.source, args.predicate, args.target, args.properties, args.rootPath);
+    return addSingleRelationship(args.source, args.predicate, args.target, args.properties, args);
   }));
 }
 
@@ -128,9 +130,9 @@ async function addSingleRelationship(
   predicate: string,
   targetId: string,
   properties: Record<string, unknown> | undefined,
-  rootPath: string | undefined
+  where: WriteTarget
 ): Promise<CallToolResult> {
-  const model = await loadModel(rootPath);
+  const model = await loadModelFor(where);
   const manager = new StagingAreaManager(model.rootPath, model);
   const active = await manager.getWriteTarget();
   const graph = await ChangesetGraph.build(model, active ?? previewChangeset());
@@ -184,7 +186,7 @@ async function addSingleRelationship(
   // Model.load merges the active changeset's relationships into model.relationships, and other tools
   // (model_validate, model_export, model_delete's cascade) read that merged view: reload after any staging.
   if (outcome !== "duplicate") {
-    await reloadModel(rootPath);
+    await reloadModel(where.rootPath);
   }
   return jsonResult({ status: outcome, changeset: active.name, ...triple, ...read, ...warned() });
 }
@@ -228,10 +230,10 @@ export function relationshipBatchReport(
 /** relationship_add's batch form: check every item, then stage the valid ones in one write. */
 export async function addRelationshipBatch(
   items: RelationshipBatchItem[],
-  rootPath?: string,
+  where: WriteTarget = {},
   report: { verbose?: boolean; limit?: number } = {}
 ): Promise<RelationshipBatchSummary> {
-  const model = await loadModel(rootPath);
+  const model = await loadModelFor(where);
   const manager = new StagingAreaManager(model.rootPath, model);
   const active = await manager.getWriteTarget();
   const changeset = active ?? previewChangeset();
@@ -242,7 +244,7 @@ export async function addRelationshipBatch(
   });
   await applyRelationshipPlan(model, manager, active, plan, []);
   if (plan.changes.length > 0 || plan.unstageKeys.length > 0) {
-    await reloadModel(rootPath);
+    await reloadModel(where.rootPath);
   }
   return { ...(active ? { changeset: active.name } : {}), ...relationshipBatchReport(plan.results, report) };
 }
@@ -291,8 +293,8 @@ export function previewChangeset(): Changeset {
 export const relationshipAddTool: McpToolDefinition<typeof addInputSchema> = {
   name: "relationship_add",
   description:
-    "Add relationships, validated against the relationship catalog. Stages them in the active changeset when there " +
-    "is one (including between elements the changeset itself adds), else writes the model. Send one " +
+    "Add relationships, validated against the relationship catalog. Stages them in the changeset it names, else the active " +
+    "one (including between elements the changeset itself adds), else writes the model. Send one " +
     "(source/predicate/target) or many (relationships: [{source, predicate, target}, ...]); a list is staged in " +
     "one write, so use it when wiring several, and put a large one in a JSON file (file) instead of the call. " +
     "Name elements by their id, layer.type.kebab-name, where the name is split at camelCase ('GraphLayoutSnapshot' " +
@@ -337,6 +339,7 @@ const deleteInputSchema = {
   file: z.string().optional().describe(`${BATCH_FILE_DESCRIPTION} The file is one JSON object: {"relationships": [...]}.`),
   detail: batchDetailSchema,
   limit: limitSchema,
+  changeset: writeChangesetSchema,
   rootPath: rootPathSchema,
 };
 
@@ -362,11 +365,11 @@ export async function relationshipDeleteHandler(args: RelationshipDeleteArgs): P
       }
       let items = args.relationships;
       if (items === undefined) {
-        const model = await loadModel(args.rootPath);
+        const model = await loadModelFor(args);
         const batch = await readBatchFile("relationship_delete", args.file!, model.rootPath, { relationships: deleteItemsSchema });
         items = batch.relationships ?? [];
       }
-      return jsonResult(await deleteRelationshipBatch(items, args.rootPath, batchReportOptions(args)), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
+      return jsonResult(await deleteRelationshipBatch(items, args, batchReportOptions(args)), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
     }
     if (!args.source || !args.target) {
       throw new CLIError("relationship_delete needs source and target, or a relationships list", ErrorCategory.USER, [
@@ -376,7 +379,7 @@ export async function relationshipDeleteHandler(args: RelationshipDeleteArgs): P
     }
     const source = args.source;
     const target = args.target;
-    const model = await loadModel(args.rootPath);
+    const model = await loadModelFor(args);
     const manager = new StagingAreaManager(model.rootPath, model);
     const active = await manager.getWriteTarget();
 
@@ -426,10 +429,10 @@ interface RelationshipDeleteBatchResult extends BatchItemResult {
  */
 export async function deleteRelationshipBatch(
   items: DeleteItem[],
-  rootPath?: string,
+  where: WriteTarget = {},
   report: { verbose?: boolean; limit?: number } = {}
 ) {
-  const model = await loadModel(rootPath);
+  const model = await loadModelFor(where);
   const manager = new StagingAreaManager(model.rootPath, model);
   const active = await manager.getWriteTarget();
   const results: RelationshipDeleteBatchResult[] = [];
@@ -493,7 +496,7 @@ export async function deleteRelationshipBatch(
     // One write: the removals staged and this changeset's own adds unstaged together.
     if (toStage.length > 0 || toUnstage.length > 0) {
       await manager.stageMany(active.id!, toStage, [], [...new Set(toUnstage)]);
-      await reloadModel(rootPath);
+      await reloadModel(where.rootPath);
     }
   } else {
     const removedRows: Relationship[] = [];
@@ -519,7 +522,7 @@ export async function deleteRelationshipBatch(
       for (const rel of removedRows) model.relationships.delete(rel.source, rel.target, rel.predicate);
       await model.saveRelationships();
       await model.saveManifest();
-      await reloadModel(rootPath);
+      await reloadModel(where.rootPath);
     }
   }
 
@@ -532,7 +535,7 @@ export async function deleteRelationshipBatch(
 export const relationshipDeleteTool: McpToolDefinition<typeof deleteInputSchema> = {
   name: "relationship_delete",
   description:
-    "Remove relationships from source to target. In an active changeset, stages the removal, or unstages the " +
+    "Remove relationships from source to target. With a changeset active or named, stages the removal, or unstages the " +
     "relationship if this changeset added it; else writes the model. Send one (source/target, predicate?) or many " +
     "(relationships: [{source, target, predicate?}, ...], or file for a large list), removed in one write: use the " +
     "list when moving an element's links. In a list, statuses are staged, unstaged (only adds this changeset made " +

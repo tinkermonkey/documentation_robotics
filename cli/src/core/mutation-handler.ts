@@ -58,6 +58,7 @@ export class MutationHandler {
   private foldedIntoAdd = false;
   private foldedIntoUpdate = false;
   private unstagedAdd = false;
+  private target: Changeset | null = null;
 
   constructor(model: Model, elementId: string, layerName: string) {
     this.context = { model, elementId, layerName };
@@ -99,6 +100,11 @@ export class MutationHandler {
    */
   getStagingManager(): StagingAreaManager {
     return this.stagingManager;
+  }
+
+  /** The changeset the last mutation staged into; null when it wrote the base model, or before one runs. */
+  stagedInto(): Changeset | null {
+    return this.target;
   }
 
   /**
@@ -181,7 +187,7 @@ export class MutationHandler {
     this.context.before = undefined;
 
     // Check if we're in staging mode
-    const activeChangeset = await this.stagingManager.getWriteTarget();
+    const activeChangeset = (this.target = await this.stagingManager.getWriteTarget());
     if (activeChangeset && activeChangeset.status === "staged") {
       // Staging path: capture after state and stage
       this.context.after = element.toJSON() as unknown as Record<string, unknown>;
@@ -217,7 +223,7 @@ export class MutationHandler {
     this.context.after = { ...this.context.before };
 
     // Check if we're in staging mode
-    const activeChangeset = await this.stagingManager.getWriteTarget();
+    const activeChangeset = (this.target = await this.stagingManager.getWriteTarget());
     if (activeChangeset && activeChangeset.status === "staged") {
       // Staging path: apply mutations to after state, then stage
       await mutator(element, this.context.after);
@@ -294,7 +300,7 @@ export class MutationHandler {
     const identifiers = elementIdentifiers(element, this.context.elementId);
 
     // Check if we're in staging mode
-    const activeChangeset = await this.stagingManager.getWriteTarget();
+    const activeChangeset = (this.target = await this.stagingManager.getWriteTarget());
     if (activeChangeset && activeChangeset.status === "staged") {
       // An element this changeset itself adds was never in the model: deleting it takes the add
       // (and the relationship adds naming it) out of the changeset, in one write, instead of
@@ -378,7 +384,7 @@ export class MutationHandler {
     }
 
     // Check if we're in staging mode
-    const activeChangeset = await this.stagingManager.getWriteTarget();
+    const activeChangeset = (this.target = await this.stagingManager.getWriteTarget());
     if (activeChangeset && activeChangeset.status === "staged") {
       // Staging path: build after state and stage
       if (this.context.before === undefined && type !== "add") {

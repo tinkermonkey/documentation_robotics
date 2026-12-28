@@ -321,13 +321,13 @@ A changeset is for a change to the model; a change to behavior only, which leave
    of the element's resolves (`replaced`), and the rest it does not find or can't see (outside the codebase
    root, in a named repository; never removed) are listed under `stale` with why, each with a
    `model_update` call that removes it: read where the code is now, set that with `references`, then make the
-   call with the plan active. Its
+   call (it names the plan as `changeset`). Its
    `unreferenced` list names planned adds with no source reference and no as-built match, so nothing can
    copy one (a product feature extraction can't see, say), with `candidates`, the build's files that name
    it: for each one the build has code for, confirm the file in the code and pass
    `{id, sourceFile, sourceSymbol}` in `references` to `changeset_adopt_source_references`.
-   `changeset_activate` the plan again afterwards (the extract result's `previousActive`; not needed when
-   you passed `plan`).
+   The as-built is left active unless you passed `plan`: to edit the plan, name it as `changeset` on the
+   write (the extract result's `previousActive`), and `changeset_activate` it only to go on working in it.
 
    _Code the extractor can't read._ A change to Ansible, GitHub workflow files or other configuration
    gives `codebase_extract` no cards, so there is no as-built changeset to verify against or to adopt from.
@@ -438,14 +438,19 @@ Tools report odd input and carry on instead of failing. Read the report each tim
   content is refused, naming what differs (`model_update` changes it).
 - Once the changeset you were writing into is landed (by you, or by the user in the viewer), writes
   are refused, naming it, instead of going to the base model. To keep planning, `changeset_create`
-  (or `changeset_activate` another staged changeset: a landed one can't be reopened); to write the
+  (or name another staged one as `changeset` on the write: a landed one can't be reopened); to write the
   base model, `changeset_deactivate` first. A write that
   arrives while it is landing is refused the same way: send it again into the next changeset.
   `changeset_commit_preview` on a changeset that is already landed answers `already-landed`: there
   is nothing to do.
+- To write to a changeset that isn't the active one (a link the as-built record lacks, a fix to another
+  plan), pass its id or name as `changeset` to `model_add`, `model_update`, `model_delete`,
+  `relationship_add`, `relationship_delete`, `gap_accept`, `gap_reopen` or `codebase_tests`. The call
+  reads the model as that changeset leaves it and the active one stays as it was, so don't switch the
+  active changeset for it.
 - `changeset_unstage` reports `not-staged` when there was nothing to drop.
 - In a changeset-only session (DrBot with `--with-changesets`), a write with no active changeset is
-  refused. Call `changeset_create` or `changeset_activate` and retry.
+  refused. Call `changeset_create`, or name a staged one as `changeset`, and retry.
 - `changeset_commit` is refused on a validation error, for a verification or upgrade record, and in
   DrBot, which doesn't have it. Nothing is written; in DrBot the human lands it in the viewer
   (`review_open`, then Apply).

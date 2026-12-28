@@ -10,6 +10,8 @@ import { dirname, join } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { codebaseTestsHandler, codebaseTestsTool } from "../../../src/mcp/tools/codebase-tests.js";
+import { StagingAreaManager } from "../../../src/core/staging-area.js";
+import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 import { registeredToolNames } from "../../../src/mcp/tool-registry.js";
@@ -204,6 +206,20 @@ describe("codebase_tests", () => {
     const again = ok(await codebaseTestsHandler({ rootPath, acceptClusters: [{ keys: [cluster.key] }] }));
     expect(again.clusters.coverageTargetsAdded).toBe(0);
     expect(again.clusters.relationshipsStaged).toBe(0);
+  });
+
+  it("reads from and accepts into the changeset it names, leaving the active one alone (#2249)", async () => {
+    const manager = () => new StagingAreaManager(rootPath);
+    await changesetCreateHandler({ name: "other", rootPath });
+    await seed();
+    await changesetCreateHandler({ name: "active", rootPath });
+    expect(ok(await codebaseTestsHandler({ rootPath })).summary.clusters).toBe(0);
+    const accepted = ok(await codebaseTestsHandler({ rootPath, changeset: "other", acceptClusters: [{ keys: ["covers:application.applicationfunction.reach-relationships"] }], acceptLinks: [{ target: "application.applicationfunction.reach-relationships" }] }));
+    expect([accepted.clusters.accepted, accepted.links.accepted]).toEqual([1, 2]);
+    const added = (await manager().load("other"))!.changes.map((c) => c.elementId);
+    expect(added.some((id) => id.startsWith("testing.testcoveragetarget."))).toBe(true);
+    expect((await manager().getActive())!.name).toBe("active");
+    expect((await manager().getActive())!.changes).toHaveLength(0);
   });
 
   it("refuses an accept item that names nothing", async () => {

@@ -235,7 +235,7 @@ export interface ElementMatch {
 /**
  * A ready call that takes the built value for one divergence, for the agent to make once it has
  * judged that the build is right (#1325). Offered, never applied: verify stays read-only. The calls
- * stage into the active changeset, so activate the plan first.
+ * stage into the active changeset unless the plan is added to them as `changeset`.
  */
 export interface TakeBuiltCall {
   /** The divergent field, or `predicate` / `direction` for a relationship; `element` / `relationship` for the calls that take an unplanned item. */
@@ -1821,7 +1821,7 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
       : "") +
     (divergent.length > 0
       ? 'Each divergent item in sections: ["divergent"] carries takeBuilt: ready calls that take the built value. ' +
-        "Judge each first (the build may be what is wrong); they are offered, never applied, and stage into the active changeset (activate the plan). Description notes are never offered. "
+        "Judge each first (the build may be what is wrong); they are offered, never applied, and stage into the active changeset unless you add the plan to the call as changeset. Description notes are never offered. "
       : "") +
     (report.elements.unplanned.length + report.relationships.unplanned.length > 0
       ? 'Each unplanned item in sections: ["unplanned"] carries takeBuilt too: a ready model_add for an element the build added (with a relationship_add for each of its links to the plan or the model), a ready relationship_add for a link (once: a link to an element the build added is sent with that element, and its takeBuiltWith names it), and a ready model_delete for an element the build deleted that the plan does not (several can go in one ids list). Send the ones you agree belong in the plan; nothing is copied for you. '
