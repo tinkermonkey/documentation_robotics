@@ -5247,7 +5247,7 @@ data-model.objectschema.code-probe:
   type: objectschema
   layer_id: data-model
   name: CodeProbe
-  description: What the code graph can be asked. Implemented by the analyzer.
+  description: "What the code graph can be asked (symbols and call paths), and what a planned symbol's own file says of it (inFile, #2371). Implemented by the analyzer."
   attributes:
     type: object
   source_reference:
@@ -5257,8 +5257,8 @@ data-model.objectschema.code-probe:
         symbol: CodeProbe
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
+    updated_at: 2026-12-28T20:43:55.682Z
+    version: 2
 data-model.objectschema.code-site:
   id: 8b86509e-fb64-4138-8c01-aba8a79d2005
   path: data-model.objectschema.code-site
@@ -18226,6 +18226,44 @@ data-model.objectschema.recorded-not-in-model-section:
     created_at: 2026-12-28T18:38:23.953Z
     updated_at: 2026-12-28T18:38:23.953Z
     version: 1
+data-model.objectschema.recorded-rejection:
+  id: cd00b80d-9cd7-4194-8ba7-413258da3827
+  path: data-model.objectschema.recorded-rejection
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RecordedRejection
+  description: "One recorded reason a symbol has no card: the file and symbol, the reason, and the changeset that recorded the decision or the name of the rule."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/recorded-rejections.ts
+        symbol: RecordedRejection
+  metadata:
+    created_at: 2026-12-28T18:11:10.419Z
+    updated_at: 2026-12-28T18:11:10.419Z
+    version: 1
+data-model.objectschema.recorded-rejections:
+  id: b5d96f33-37b0-438b-8046-a138ee2297ba
+  path: data-model.objectschema.recorded-rejections
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RecordedRejections
+  description: "What the recorded-rejection lookup returns: rejectionOf, and errors for what could not be read."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/recorded-rejections.ts
+        symbol: RecordedRejections
+  metadata:
+    created_at: 2026-12-28T19:28:57.082Z
+    updated_at: 2026-12-28T19:28:57.082Z
+    version: 1
 data-model.objectschema.records-coverage:
   id: ef0d2597-d567-4842-8f56-489ea2d9c39f
   path: data-model.objectschema.records-coverage
@@ -18726,6 +18764,25 @@ data-model.objectschema.relationship-deletion-not-done:
   metadata:
     created_at: 2026-11-20T15:08:11.171Z
     updated_at: 2026-11-20T15:08:11.171Z
+    version: 1
+data-model.objectschema.relationship-deletion-to-check:
+  id: 0c6e9368-5b97-4d2c-9a04-eccf5c8e8f63
+  path: data-model.objectschema.relationship-deletion-to-check
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Relationship Deletion To Check
+  description: A planned relationship delete the built side can't show done or not done (#2400), with what there is to go on.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: RelationshipDeletionToCheck
+  metadata:
+    created_at: 2026-12-28T18:56:03.700Z
+    updated_at: 2026-12-28T18:56:03.700Z
     version: 1
 data-model.objectschema.relationship-example:
   id: c096eb2a-8089-4036-a84a-bbeaef9293c3

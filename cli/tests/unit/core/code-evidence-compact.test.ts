@@ -11,6 +11,9 @@ import type { Plan, PlannedElementChange } from "../../../src/core/changeset-ver
 import { compactJson } from "../../../src/mcp/tools/shared.js";
 import { fitCodeEvidence, VERIFY_RESULT_TARGET } from "../../../src/mcp/tools/changeset-verify.js";
 
+/** A fake graph's files say nothing of a symbol it lacks. */
+const lacks = () => ({ state: "lacks" as const });
+
 function planned(id: string, locations: Array<{ file: string; symbol?: string }> = []): PlannedElementChange {
   const [layer, type, ...rest] = id.split(".");
   return {
@@ -26,6 +29,7 @@ function planned(id: string, locations: Array<{ file: string; symbol?: string }>
 }
 
 const probe = (found: string[] = []): CodeProbe => ({
+  inFile: lacks,
   symbols: async (sites) =>
     sites.map((s) => (found.includes(`${s.file}#${s.symbol}`) ? { exact: { file: s.file, symbol: s.symbol, line: 3 }, elsewhere: [] } : { exact: null, elsewhere: [] })),
   paths: async (pairs) => pairs.map(() => null),

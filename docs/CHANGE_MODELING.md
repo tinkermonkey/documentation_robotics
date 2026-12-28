@@ -1026,7 +1026,9 @@ forms it takes ([#2588](https://github.com/tinkermonkey/documentation_robotics/i
 CBM edge, call sites and resolution confidence, and `acceptLinks` stages the ones the agent accepts
 (origin `{by: agent, suggestedBy: edge:<CBM edge>}`). `changeset_verify` lists a planned link or
 deletion that extraction suggested and nobody decided under `suggestedToCheck`, not as missing or
-not done. A planned link with no direct link in the build, whose two ends are matched and name code, is
+not done. Extraction stages no relationship deletes, so a planned relationship delete whose link the
+built side still has is listed under `deletionsToCheck`, with the files to read (and the call path, when
+the code graph still joins the ends), and is not counted as not done (#2400). A planned link with no direct link in the build, whose two ends are matched and name code, is
 looked up in the code graph too (when an analyzer has indexed the code): if a path of up to five calls
 joins the two symbols (through an inner closure, a private helper, a dynamic import or a method on an
 instance), the link is listed with the path under `callPathsToCheck`, not as missing and not as matched.
@@ -1038,6 +1040,11 @@ differs from the model, and the plan's elements are in the model now. `changeset
 per planned element, whether its symbol is in the code (in its file, or by name in other files, which it may
 have moved to), and per link, whether the code calls from one end's symbol to the other's, directly or
 through other symbols (with the path). A link that is not about calls can read "no path" and be right.
+
+`absent` is for code that was read: the symbol's file does not name it (or is gone) and the graph has it
+nowhere. The graph does not hold every declaration (a C or TypeScript file-level constant, for one), so
+a symbol it lacks while the file names it is not checked (`kind: notIndexed`, with the line), and so is a
+link with such an end, which no call path could have been looked up for (#2371).
 
 An index stale only in some source files still answers (#2597): an item whose symbols are in a stale file is listed
 not checked (`kind: staleIndex`, with the files), never absent or "no path", and stale files the plan doesn't name
@@ -1333,7 +1340,8 @@ writes itself proves little: a copy of the plan matches by definition.
 - A planned update is missing only when the build left its fields as they were before the plan; a
   field the build changed to something else is a divergence, with both values.
 - The report lists matched, missing, unverifiable, unplanned, divergent (with the differing fields,
-  both values, `null` where a side has none) and planned deletions that still exist, with counts in
+  both values, `null` where a side has none), planned deletions that still exist and planned relationship
+  deletes to check, with counts in
   `summary`. `summary.matched` counts divergent matches too; `divergent` is the subset.
 - **There is no one-word verdict; the evidence and `confidence` are what to read.** The report
   carries `confidence` (`high`, `medium` or `low`, with `because` naming what keeps it from high:
@@ -1370,9 +1378,13 @@ writes itself proves little: a copy of the plan matches by definition.
   be checked is listed in `descriptionOnly`: whether each element's source files changed in the
   range and whether the symbols it names are still in them; elements with no source file have
   nothing to check. Read each description against the code.
-- **Unverifiable: what the tools can't judge.** Beyond what extraction can't produce (next item), four cases go on the unverifiable list with a
-  reason, never missing or "deletions not done": a planned add whose source file declares its symbol
-  but the range didn't change it ("exists, unchanged in the range"); a planned delete of an element
+- **Unverifiable: what the tools can't judge.** Beyond what extraction can't produce (next item), these cases go on the unverifiable list with a
+  reason, never missing or "deletions not done": a planned add whose card a recorded rejection (an
+  unstage or `reject`, or a project rule that says `none`) stopped, named with the changeset that
+  recorded it and the `clearRejected` call (#2684); a planned add whose source file declares its symbol
+  and the range left that file alone ("exists, unchanged in the range"), or changed it but the symbol
+  was declared before ("exists from before the range": whether the range changed the symbol is not
+  known); a planned delete of an element
   with no source reference; a data-store collection that is not a table (a file); and an element
   sourced to files in a language the code index doesn't read (shell scripts). The files the index
   skipped are in `extraction.unindexedFiles` and a note: the agent extracts, models and verifies
@@ -1464,7 +1476,8 @@ writes itself proves little: a copy of the plan matches by definition.
   a source location (file and symbol) the plan's element doesn't: `plannedReference`, the `missing`
   locations, and `adopt`, the reference the plan would carry (the plan's, with the missing locations
   added, a plan location naming only a file the as-built names with a symbol replaced; or the
-  as-built's). Its `next` says how to copy them. `changeset_verify` itself changes no element (it
+  as-built's). A location the plan's own update takes off the element is not offered back (#2685).
+  Its `next` says how to copy them. `changeset_verify` itself changes no element (it
   only notes what it compared, see [Landing](#landing));
   `changeset_adopt_source_references`, with the same `planned` and `against`, compares them again
   and stages the copies into the plan in one write (`cli/src/core/source-reference-adoption.ts`): an

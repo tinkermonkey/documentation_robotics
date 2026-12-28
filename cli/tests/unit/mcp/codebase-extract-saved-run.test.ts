@@ -167,6 +167,17 @@ describe("codebase_extract: a decision is planned from the saved run (#2670)", (
     expect(cardOf(again, "Owner")).toBeUndefined();
   }, SLOW);
 
+  it("says in planCoverage when a recorded rejection stopped a planned symbol's card (#2684)", async () => {
+    ok(await changesetCreateHandler({ name: "the-plan", rootPath: root } as any));
+    ok(await modelAddHandler({ layer: "application", type: "applicationcomponent", name: "helpers", attributes: { type: "internal" }, sourceFile: HELPERS_FILE, sourceSymbol: "Helpers", sourceProvenance: "manual", rootPath: root } as any));
+    const args = { since: "base", plan: "the-plan", changeset: "as-built" };
+    const first = ok(await run(args));
+    ok(await run({ ...args, reject: [{ card: cardOf(first, "Helpers").cardId, reason: "a utility" }] }, readsNothing()));
+    const after = ok(await run(args));
+    expect(JSON.stringify(after.planCoverage)).toContain("a recorded rejection stopped it");
+    expect(after.planCoverage.rejectionsUnread).toBeUndefined();
+  }, SLOW);
+
   it("reads a plan changed since the run fresh", async () => {
     ok(await changesetCreateHandler({ name: "the-plan", rootPath: root } as any));
     const planned = (name: string, sourceFile: string) => modelAddHandler({ layer: "application", type: "applicationcomponent", name, attributes: { type: "internal" }, sourceFile, sourceSymbol: name, sourceProvenance: "manual", rootPath: root } as any);

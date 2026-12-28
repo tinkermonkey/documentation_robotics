@@ -320,6 +320,7 @@ export const modelDeleteTool: McpToolDefinition<typeof inputSchema> = {
     "active), would-delete with dryRun, unchanged (this changeset already deletes it), duplicate (an earlier id or " +
     "its cascade deleted it) and invalid (not found, or it has dependents). An element the active changeset itself " +
     "adds is not deleted: its add and the relationships it staged are unstaged, and the result says unstagedAdd. " +
+    "cascadedDeletes counts the dependent elements cascade deleted, not relationships: a deleted element's relationships go with it. " +
     BATCH_RESULT_DESCRIPTION,
   inputSchema,
   writes: (args) => args.dryRun !== true,

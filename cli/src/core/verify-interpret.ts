@@ -38,6 +38,7 @@ export interface ChangesetVerifyInterpretInput {
     testsToCheck?: Counted;
     suggestedToCheck?: Counted;
     callPathsToCheck?: Counted;
+    deletionsToCheck?: Counted;
   };
   /** Set when the plan changes only descriptions (#2228). */
   descriptionOnly?: unknown;
@@ -72,11 +73,12 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput):
     (report.relationships.testsToCheck?.length ?? 0) +
     (report.relationships.suggestedToCheck?.length ?? 0) +
     (report.elements.deletionsToCheck?.length ?? 0) +
-    (report.relationships.callPathsToCheck?.length ?? 0);
+    (report.relationships.callPathsToCheck?.length ?? 0) +
+    (report.relationships.deletionsToCheck?.length ?? 0);
   if (toCheck) {
     evidence.push({
-      what: "testsToCheck, suggestedToCheck, callPathsToCheck",
-      from: "links and deletions extraction suggested but nobody decided, planned tests links no code edge shows, and links the code graph joins only through other calls: not missing, not drift, yours to check in the code",
+      what: "testsToCheck, suggestedToCheck, callPathsToCheck, deletionsToCheck",
+      from: "links and deletions extraction suggested but nobody decided, planned tests links no code edge shows, links the code graph joins only through other calls, and planned relationship deletes of links the built side still has (extraction stages no relationship deletes): not missing, not drift, not 'not done', yours to check in the code",
       count: toCheck,
     });
   }
@@ -103,7 +105,7 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput):
     start: [
       "Read confidence.because first: it says what limits the evidence (a thin as-built side, extraction's blind spots, probable matches).",
       "Take missing, divergent and probable one line at a time and read the code behind each: is the planned thing built under another name, file or type (movedCandidates, candidates), or not built?",
-      "Check what the tools cannot see (unverifiable, testsToCheck, suggestedToCheck, callPathsToCheck) in the code. Never count it as missing or drift, and never accept it away without reading.",
+      "Check what the tools cannot see (unverifiable, testsToCheck, suggestedToCheck, callPathsToCheck, deletionsToCheck) in the code. Never count it as missing or drift, and never accept it away without reading.",
       "Verify means the as-built accounts for every change in the diff, settled by reading the code: say what you checked, corrected and could not settle. Edit the plan or the model only on what you read, activating the plan first.",
     ],
   };
@@ -140,8 +142,8 @@ export function codeEvidenceInterpret(report: CodeEvidenceInterpretInput): Verif
     unchecked > 0
       ? [
           looked === 0
-            ? `The code graph could look up none of this plan${report.toRead?.length ? " (configuration and other files it holds no symbols for)" : ""}, so every item is not checked: that is what the graph can't see, not drift and not missing. The verification is your reading.`
-            : "Some of this plan is in files the code graph holds no symbols for: those items are not checked, which is not drift and not missing.",
+            ? `The code graph could look up none of this plan${report.toRead?.length ? " (files or symbols the index does not hold)" : ""}, so every item is not checked: that is what the graph can't see, not drift and not missing. The verification is your reading.`
+            : "Some of this plan is in files or symbols the code graph does not hold: those items are not checked, which is not drift and not missing.",
           report.toRead?.length
             ? `Read each file in toRead (${report.toRead.length}) for its elements, one at a time (the compact answer counts them under notChecked.toRead; sections: ["toRead"] lists each with its elements): does the file say what the element says (the task, job, setting or step it names), and is each link between elements true in it? Say what you checked per element.`
             : "Read the files behind each not-checked element, one at a time: does the code say what the element says?",
@@ -165,7 +167,7 @@ export function codeEvidenceInterpret(report: CodeEvidenceInterpretInput): Verif
       },
       {
         what: "not checked",
-        from: "planned items the graph cannot be asked about, so they are neither found nor absent: no source file and symbol, a source file with no symbol (a workflow, Ansible or other configuration file), a source file the index holds stale (changed since it was indexed), a test sketch whose title is not among the test cases read from its file (a test case is not a graph node), and links with a test sketch at an end",
+        from: "planned items the graph cannot be asked about, so they are neither found nor absent: no source file and symbol, a symbol the index does not hold though its file names it (not every declaration is indexed), a source file with no symbol (a workflow, Ansible or other configuration file), a source file the index holds stale (changed since it was indexed), a test sketch whose title is not among the test cases read from its file (a test case is not a graph node), and links with a test sketch at an end",
         count: e.notChecked + r.notChecked,
       },
     ],

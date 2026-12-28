@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798483920836-x289rd7kf",
+  "changesetName": "asbuilt-unseen-code",
+  "gitHead": "51dcddba893c086e4fdea60a1790ecfb51e8f07b",
+  "since": "origin/main",
+  "base": "87a2304a99d1a1ed92955575fba7ccfd13c5c305",
+  "layers": null,
+  "writtenAt": "2026-12-28T18:54:18.634Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.recorded-rejection",
+      "file": "cli/src/analyzers/recorded-rejections.ts",
+      "symbol": "RecordedRejection",
+      "name": "Recorded Rejection",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.relationship-deletion-to-check",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "RelationshipDeletionToCheck",
+      "name": "Relationship Deletion To Check",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.schemadefinition.symbol-in-file",
+      "file": "cli/src/core/symbol-in-file.ts",
+      "symbol": "SymbolInFile",
+      "name": "Symbol In File",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.recorded-rejections",
+      "file": "cli/src/analyzers/recorded-rejections.ts",
+      "symbol": "recordedRejections",
+      "name": "Recorded Rejections",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.read-symbol-in-file",
+      "file": "cli/src/core/symbol-in-file.ts",
+      "symbol": "readSymbolInFile",
+      "name": "Read Symbol In File",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-location-the-plans-own-update-removes-2685-counts-a-location-a-later-update-put-back-as-the-plans-7e0500c4",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a location the plan's own update removes (#2685) > counts a location a later update put back as the plan's, not removed",
+      "name": "a location the plan's own update removes (#2685) > counts a location a later update put back as the plan's, not removed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-location-the-plans-own-update-removes-2685-is-not-offered-back",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a location the plan's own update removes (#2685) > is not offered back",
+      "name": "a location the plan's own update removes (#2685) > is not offered back",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-location-the-plans-own-update-removes-2685-leaves-the-other-locations-the-plan-lacks-on-offer",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a location the plan's own update removes (#2685) > leaves the other locations the plan lacks on offer",
+      "name": "a location the plan's own update removes (#2685) > leaves the other locations the plan lacks on offer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-does-not-excuse-code-that-is-gone",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a planned add whose card a recorded rejection stopped (#2684) > does not excuse code that is gone",
+      "name": "a planned add whose card a recorded rejection stopped (#2684) > does not excuse code that is gone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-finds-what-stopped-a-card-a-decision-by-da86a8b2",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a planned add whose card a recorded rejection stopped (#2684) > finds what stopped a card: a decision (by member name too) or a rule; not a dropped unstage",
+      "name": "a planned add whose card a recorded rejection stopped (#2684) > finds what stopped a card: a decision (by member name too) or a rule; not a dropped unstage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-is-what-plan-coverage-says-of-a-planned-473ecabc",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a planned add whose card a recorded rejection stopped (#2684) > is what planCoverage says of a planned symbol with no card",
+      "name": "a planned add whose card a recorded rejection stopped (#2684) > is what planCoverage says of a planned symbol with no card",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-names-the-rejection-the-changeset-and-14a2fc6f",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a planned add whose card a recorded rejection stopped (#2684) > names the rejection, the changeset and clearRejected, never 'unchanged in the range'",
+      "name": "a planned add whose card a recorded rejection stopped (#2684) > names the rejection, the changeset and clearRejected, never 'unchanged in the range'",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-says-unchanged-only-of-a-file-the-range-53dd4e63",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a planned add whose card a recorded rejection stopped (#2684) > says 'unchanged' only of a file the range left alone",
+      "name": "a planned add whose card a recorded rejection stopped (#2684) > says 'unchanged' only of a file the range left alone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-is-listed-to-check-with-the-file-to-f5bd7d17",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a planned relationship delete the built side still has (#2400) > is listed to check, with the file to read, and counted as neither missing nor not done",
+      "name": "a planned relationship delete the built side still has (#2400) > is listed to check, with the file to read, and counted as neither missing nor not done",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-is-not-done-when-the-as-built-record-8702b44a",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a planned relationship delete the built side still has (#2400) > is not done when the as-built record stages the link again",
+      "name": "a planned relationship delete the built side still has (#2400) > is not done when the as-built record stages the link again",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-says-so-when-the-code-graph-still-joins-dadbf269",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a planned relationship delete the built side still has (#2400) > says so when the code graph still joins the ends",
+      "name": "a planned relationship delete the built side still has (#2400) > says so when the code graph still joins the ends",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-is-elsewhere-when-the-file-only-mentions-it-and-the-d5a08f7f",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a symbol the code graph does not hold (#2371) > is elsewhere when the file only mentions it and the graph has the name in another file",
+      "name": "a symbol the code graph does not hold (#2371) > is elsewhere when the file only mentions it and the graph has the name in another file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-is-found-as-text-against-an-as-built-record-when-it-is-a-0b83bde6",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a symbol the code graph does not hold (#2371) > is found as text against an as-built record when it is a C declaration",
+      "name": "a symbol the code graph does not hold (#2371) > is found as text against an as-built record when it is a C declaration",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-is-not-checked-when-its-file-names-it-and-absent-only-3dfb23b7",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a symbol the code graph does not hold (#2371) > is not checked when its file names it, and absent only when the file was read and lacks it",
+      "name": "a symbol the code graph does not hold (#2371) > is not checked when its file names it, and absent only when the file was read and lacks it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-leaves-a-link-from-or-to-it-not-checked-never-no-path",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a symbol the code graph does not hold (#2371) > leaves a link from or to it not checked, never 'no path'",
+      "name": "a symbol the code graph does not hold (#2371) > leaves a link from or to it not checked, never 'no path'",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-reads-the-file-declares-names-lacks-or-gone-comments-3229ddff",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a symbol the code graph does not hold (#2371) > reads the file: declares, names, lacks or gone, comments aside",
+      "name": "a symbol the code graph does not hold (#2371) > reads the file: declares, names, lacks or gone, comments aside",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-still-reads-no-path-between-two-symbols-the-graph-holds",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a symbol the code graph does not hold (#2371) > still reads 'no path' between two symbols the graph holds",
+      "name": "a symbol the code graph does not hold (#2371) > still reads 'no path' between two symbols the graph holds",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "testing.testcasesketch.apply-call-paths-to-a-module-element-2479-asks-for-a-path-to-any-symbol-of-the-file-only-after-the-147d04c9::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.apply-call-paths-to-a-module-element-2479-finds-the-other-element-that-names-a-method-reached-by-caacf723::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.apply-call-paths-to-a-module-element-2479-keeps-a-path-to-the-targets-own-symbol-a-plain-call-path::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.apply-call-paths-to-a-module-element-2479-keeps-what-the-first-search-found-when-the-search-for-the-2cb7ce5d::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.apply-call-paths-to-a-module-element-2479-lists-a-link-whose-caller-reaches-another-export-of-the-1afe2d7f::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.apply-call-paths-to-a-module-element-2479-looks-past-the-named-symbol-only-for-a-depends-on-any-80f960fd::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.apply-call-paths-to-a-module-element-2479-names-the-other-element-that-names-the-symbol-reached-6b3d4dc4::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.apply-call-paths-to-a-module-element-2479-treats-an-element-sourced-to-a-whole-file-with-no-symbol-27142988::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-leaves-a-stale-file-the-plan-doesnt-name-e903c734::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-lists-the-plans-items-in-a-stale-file-as-70ebdbc4::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-looks-an-element-with-a-location-in-a-64d82ee2::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.verify-against-code-with-files-the-index-holds-stale-2597-reads-the-plan-as-before-when-no-file-is-d5d13838::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.verify-changeset-against-an-as-built-changeset-a-compact-answer-over-hundreds-of-unplanned-items-cb8dfd22::tests::application.applicationfunction.plan-from-changeset"
+  ],
+  "suggestedDeletes": []
+}
