@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798471193440-j3c6wcpmo",
+  "changesetName": "as-built-missing-folders-2312",
+  "gitHead": "ff085477f2488f662be0781174bcb1813a361ab2",
+  "since": "origin/main",
+  "base": "dd115d8508b63ef3f37e14b09ef5c7e764a4b71f",
+  "layers": null,
+  "writtenAt": "2026-12-28T15:19:59.685Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.mcp-session-registration-note",
+      "file": "cli/src/mcp/mcp-session.ts",
+      "symbol": "McpSession.registrationNote",
+      "name": "McpSession.registrationNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.root-path-refusal",
+      "file": "cli/src/mcp/project-root.ts",
+      "symbol": "rootPathRefusal",
+      "name": "rootPathRefusal",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-says-what-it-wrote-to-cbmignore-in-5ea40cbf",
+      "file": "cli/tests/unit/mcp/auto-index.test.ts",
+      "symbol": "automatic indexing of a checkout with no code index (#1982) > says what it wrote to .cbmignore, in codebase_index and project_status (#2334)",
+      "name": "automatic indexing of a checkout with no code index (#1982) > says what it wrote to .cbmignore, in codebase_index and project_status (#2334)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-in-no-registered-checkout-even-under-ones-folder",
+      "file": "cli/tests/unit/mcp/named-folder.test.ts",
+      "symbol": "a rootPath that is not a folder (#2312) > is in no registered checkout, even under one's folder",
+      "name": "a rootPath that is not a folder (#2312) > is in no registered checkout, even under one's folder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-not-looked-up-outside-its-own-git-checkout-though-a-folder-2e46cc39",
+      "file": "cli/tests/unit/mcp/named-folder.test.ts",
+      "symbol": "a rootPath that is not a folder (#2312) > is not looked up outside its own git checkout, though a folder of the same checkout is",
+      "name": "a rootPath that is not a folder (#2312) > is not looked up outside its own git checkout, though a folder of the same checkout is",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-refused-by-name-and-nothing-is-read-or-written-in-the-89fc24e3",
+      "file": "cli/tests/unit/mcp/named-folder.test.ts",
+      "symbol": "a rootPath that is not a folder (#2312) > is refused by name, and nothing is read or written in the project above it",
+      "name": "a rootPath that is not a folder (#2312) > is refused by name, and nothing is read or written in the project above it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-loads-no-model-from-above-a-folder-that-is-not-there",
+      "file": "cli/tests/unit/mcp/named-folder.test.ts",
+      "symbol": "a rootPath that is not a folder (#2312) > loads no model from above a folder that is not there",
+      "name": "a rootPath that is not a folder (#2312) > loads no model from above a folder that is not there",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-reads-an-empty-root-path-as-none",
+      "file": "cli/tests/unit/mcp/named-folder.test.ts",
+      "symbol": "a rootPath that is not a folder (#2312) > reads an empty rootPath as none",
+      "name": "a rootPath that is not a folder (#2312) > reads an empty rootPath as none",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-refuses-a-relative-path-and-a-file-and-takes-a-folder-or-no-179d1280",
+      "file": "cli/tests/unit/mcp/named-folder.test.ts",
+      "symbol": "a rootPath that is not a folder (#2312) > refuses a relative path and a file, and takes a folder or no rootPath",
+      "name": "a rootPath that is not a folder (#2312) > refuses a relative path and a file, and takes a folder or no rootPath",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-and-so-does-the-sibling-plan-check",
+      "file": "cli/tests/unit/mcp/named-folder.test.ts",
+      "symbol": "a worktree of a registered checkout (#2457) > and so does the sibling-plan check",
+      "name": "a worktree of a registered checkout (#2457) > and so does the sibling-plan check",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-in-an-unregistered-repository-the-answer-names-the-command-bcda45f1",
+      "file": "cli/tests/unit/mcp/named-folder.test.ts",
+      "symbol": "a worktree of a registered checkout (#2457) > in an unregistered repository, the answer names the command that registers the repository",
+      "name": "a worktree of a registered checkout (#2457) > in an unregistered repository, the answer names the command that registers the repository",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-with-its-project-checkout-and-branch-registered-37e17a63",
+      "file": "cli/tests/unit/mcp/named-folder.test.ts",
+      "symbol": "a worktree of a registered checkout (#2457) > is named with its project, checkout and branch, registered after the process started or not",
+      "name": "a worktree of a registered checkout (#2457) > is named with its project, checkout and branch, registered after the process started or not",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.mcp-session::assigned-to::application.applicationfunction.mcp-session-registration-note",
+    "application.applicationfunction.find-project-root::realizes::application.applicationservice.changeset-commit-command",
+    "application.applicationfunction.registry-checkout-resolver::accesses::data-model.objectschema.registration-preview",
+    "application.applicationfunction.root-path-refusal::accesses::data-model.schemadefinition.error-category",
+    "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-not-looked-up-outside-its-own-git-checkout-though-a-folder-2e46cc39::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-not-looked-up-outside-its-own-git-checkout-though-a-folder-2e46cc39::tests::application.applicationfunction.find-project-root",
+    "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-not-looked-up-outside-its-own-git-checkout-though-a-folder-2e46cc39::tests::application.applicationfunction.mcp-tool-registry-register-all",
+    "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-refused-by-name-and-nothing-is-read-or-written-in-the-89fc24e3::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-refused-by-name-and-nothing-is-read-or-written-in-the-89fc24e3::tests::application.applicationfunction.mcp-tool-registry-register-all",
+    "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-reads-an-empty-root-path-as-none::tests::application.applicationfunction.normalize-tool-arguments",
+    "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-refuses-a-relative-path-and-a-file-and-takes-a-folder-or-no-179d1280::tests::application.applicationfunction.root-path-refusal",
+    "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-and-so-does-the-sibling-plan-check::tests::application.applicationfunction.collect-sibling-plans",
+    "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-in-an-unregistered-repository-the-answer-names-the-command-bcda45f1::tests::application.applicationcomponent.mcp-session",
+    "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-in-an-unregistered-repository-the-answer-names-the-command-bcda45f1::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-in-an-unregistered-repository-the-answer-names-the-command-bcda45f1::tests::application.applicationfunction.mcp-tool-registry-register-all",
+    "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-in-an-unregistered-repository-the-answer-names-the-command-bcda45f1::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-with-its-project-checkout-and-branch-registered-37e17a63::tests::application.applicationcomponent.mcp-session",
+    "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-with-its-project-checkout-and-branch-registered-37e17a63::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-with-its-project-checkout-and-branch-registered-37e17a63::tests::application.applicationfunction.mcp-tool-registry-register-all",
+    "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-with-its-project-checkout-and-branch-registered-37e17a63::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-says-what-it-wrote-to-cbmignore-in-5ea40cbf::tests::application.applicationservice.create-codebase-index-handler"
+  ],
+  "suggestedDeletes": []
+}
