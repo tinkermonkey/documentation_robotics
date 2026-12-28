@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **A test file's row in `codebase_verify`'s testing layer carries one ready call for its suggested test cases (#2471):** hundreds of `suggested_to_check` entries came with no bulk path. Read with `sections: ["test_files"]`, a `test_files` row with any now has `call`, a `codebase_extract` `decide` call that takes that file's suggestions as test case sketches, as the agent's own decision. It is offered and never sent, and cards no answer has listed are held until `confirm: true`. `tests_to_check` has no call and no "checked" mark: the list stays until the model changes.
+- **A test file's row in `codebase_verify`'s testing layer carries one ready call for its suggested test cases (#2471):** hundreds of `suggested_to_check` entries came with no bulk path. Read with `sections: ["test_files"]`, a `test_files` row with any now has `call`, a `codebase_extract` `decide` call that takes that file's suggestions as test case sketches, as the agent's own decision. It is offered and never sent, and cards no answer has listed are held until `confirm: true`. Where `.dr-verify-ignore.yaml` covers other suggestions of the file, the call names the tests it takes. `tests_to_check` has no call and no "checked" mark: the list stays until the model changes.
 
 ## [0.24.0] - 2026-12-26
 

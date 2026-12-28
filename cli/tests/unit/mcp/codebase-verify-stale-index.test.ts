@@ -228,4 +228,19 @@ describe("holdStaleFiles", () => {
     expect(out.inferred_to_check_note).toBeUndefined();
     expect(out.summary.relationships.inferred_to_check_count).toBe(0);
   });
+
+  // Every model element compared, and the one stale entry in the code only: the held entry alone keeps the layer from in_step.
+  it.each(["api", "testing"])("reads partial for the %s layer when only a code entry is held out", (name) => {
+    const report = analyzerReport();
+    report.buckets = { matched: [op("a", ROUTE_A)], in_graph_only: [route("new-b", ROUTE_B)], in_model_only: [], ignored: [] };
+    report.summary = { matched_count: 1, gap_count: 1, drift_count: 0, ignored_count: 0, total_graph_entries: 2, total_model_entries: 1, elements_without_source_ref: 0 };
+    const testing = report.layers![1];
+    testing.buckets = { matched: [sketch("kept", TEST_A)], in_graph_only: [sketch("new", TEST_B)], in_model_only: [], not_indexed: [] };
+    testing.summary = { matched_count: 1, gap_count: 1, drift_count: 0, not_indexed_count: 0, elements_without_source_ref: 0, elements_not_checked: 0 };
+    testing.coverage = { ...testing.coverage, checked: 1, not_checked: 0 };
+    report.layers = [apiLayerReport(report), testing];
+    const out = holdStaleFiles(report, new Set([ROUTE_B, TEST_B])).report.layers!.find((l) => l.layer === name)!;
+    expect(out.status).toBe("partial");
+    expect(out.coverage.not_checked).toBe(0);
+  });
 });

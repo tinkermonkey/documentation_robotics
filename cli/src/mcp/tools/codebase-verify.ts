@@ -301,14 +301,22 @@ const compactRow = (r: TestFileRow): Partial<TestFileRow> => Object.fromEntries(
  * The one ready call for a test file with suggested test cases (#2471): codebase_extract takes that
  * file's suggestions as test case sketches, as the agent's decision. Offered on the file's row and
  * never sent. tests_to_check has no call and no "checked" mark: that list stays until the model changes.
+ * `only` names the tests the call may take, where the file has suggestions an ignore rule covers:
+ * codebase_extract doesn't read .dr-verify-ignore.yaml, so the file alone would take those too.
  */
-export function testFileCall(row: TestFileRow, rootPath?: string) {
+export function testFileCall(row: TestFileRow, rootPath?: string, only?: readonly string[]) {
   if (!row.suggested_to_check || row.file === NO_FILE) return undefined;
   return {
     tool: "codebase_extract",
     arguments: {
       layers: ["testing"],
-      decide: [{ where: { file: row.file, suggestedAs: "testing.testcasesketch" }, as: "suggestion", reason: "<why these are test cases to model>" }],
+      decide: [
+        {
+          where: { file: row.file, suggestedAs: "testing.testcasesketch", ...(only ? { name: `^(?:${only.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})$` } : {}) },
+          as: "suggestion",
+          reason: "<why these are test cases to model>",
+        },
+      ],
       ...(rootPath ? { rootPath } : {}),
     },
   };
@@ -431,11 +439,16 @@ export function pageLayerReport(
     : undefined;
   const fileRows = testFileTable(layer);
   const withCalls = include?.("test_files") === true;
+  // A file with suggestions an ignore rule covers: its call names the tests it takes.
+  const namesToTake = (file: string): string[] | undefined =>
+    layer.buckets.ignored?.some((e) => e.suggestion && e.files[0] === file)
+      ? (layer.buckets.suggested_to_check ?? []).filter((e) => e.files[0] === file).map((e) => e.name)
+      : undefined;
   const testFiles = fileRows
     ? {
         ...testFileSummary(fileRows),
         groups: pager.list("test_files", scope ? scope.list(`${layer.layer}.test_files`, fileRows, (r) => [r.file]) : fileRows).map((r) => {
-          const call = withCalls ? testFileCall(r, rootPath) : undefined;
+          const call = withCalls ? testFileCall(r, rootPath, namesToTake(r.file)) : undefined;
           return { ...compactRow(r), ...(call ? { call } : {}) };
         }),
         note: TEST_FILES_NOTE + (withCalls ? TEST_FILE_CALLS_NOTE : TEST_FILE_CALLS_ELSEWHERE),

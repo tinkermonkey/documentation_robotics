@@ -10,7 +10,8 @@ import { Model } from "../../../src/core/model.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
-import { testFileCall, type TestFileRow } from "../../../src/mcp/tools/codebase-verify.js";
+import { pageLayerReport, testFileCall, type TestFileRow } from "../../../src/mcp/tools/codebase-verify.js";
+import type { LayerVerifyEntry, LayerVerifyReport } from "../../../src/analyzers/types.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
 import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
@@ -106,5 +107,30 @@ describe("a test file's ready call (#2471)", () => {
     const adds = staged!.changes.filter((c) => c.type === "add" && !c.elementId.includes("::"));
     expect(adds.map((c) => (c.after as { name: string }).name).sort()).toEqual(["adds", "removes"]);
     for (const a of adds) expect(a.origin).toMatchObject({ by: "agent" });
+  }, SLOW);
+
+  it("takes only the listed tests where an ignore rule covers others of the file", async () => {
+    const entry = (name: string): LayerVerifyEntry => ({
+      id: `testing.testcasesketch.${name}`,
+      type: "testing.testcasesketch",
+      name,
+      files: [A],
+      symbol: name,
+      suggestion: { as: "testing.testcasesketch", rule: "js_test_case_call", source: "tier0", confidence: "high" },
+    });
+    const layer: LayerVerifyReport = {
+      layer: "testing",
+      status: "partial",
+      status_text: "",
+      checks: "",
+      buckets: { matched: [], in_graph_only: [], in_model_only: [], not_indexed: [], suggested_to_check: [entry("adds")], ignored: [{ ...entry("removes"), reason: "ignored" }] },
+      summary: { matched_count: 0, gap_count: 0, drift_count: 0, not_indexed_count: 0, elements_without_source_ref: 0, elements_not_checked: 0 },
+      coverage: { checked: 0, not_checked: 0, not_indexed: 0 },
+    } as unknown as LayerVerifyReport;
+    const paged = pageLayerReport(layer, {}, (name) => name === "test_files", undefined, rootPath).layer;
+    const call = paged.test_files!.groups.find((g) => g.file === A)!.call!;
+
+    const done = ok(await createCodebaseExtractHandler(deps)({ ...call.arguments, confirm: true }));
+    expect(done.staged.adds).toBe(1);
   }, SLOW);
 });
