@@ -62,6 +62,25 @@ describe("Staged Changeset Data Model", () => {
       expect(changeset.stats.deletions).toBe(1);
     });
 
+    it("counts each element once in stats, however many entries it has (#2697)", () => {
+      const changeset = new Changeset({
+        id: "test-002",
+        name: "twice",
+        created: new Date().toISOString(),
+        modified: new Date().toISOString(),
+        status: "staged",
+        baseSnapshot: "sha256:abc",
+        changes: [
+          { type: "delete", elementId: "elem-1", layerName: "api", before: {} },
+          { type: "add", elementId: "elem-1", layerName: "api", after: { name: "Again" } },
+          { type: "update", elementId: "elem-2", layerName: "api", before: {}, after: {} },
+          { type: "update", elementId: "elem-2", layerName: "api", before: {}, after: {} },
+        ],
+      });
+
+      expect(changeset.stats).toEqual({ additions: 1, modifications: 1, deletions: 0 });
+    });
+
     it("should support status transition methods", () => {
       const changeset = new Changeset({
         id: "test-001",

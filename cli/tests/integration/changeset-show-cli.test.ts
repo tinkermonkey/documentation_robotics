@@ -62,6 +62,30 @@ describe("dr changeset show and the changeset read commands", () => {
     return changeset.id!;
   }
 
+  it("counts an element with several staged entries once in every command (#2697)", async () => {
+    const id = await stagePlan("stacked", "ship-exports");
+    const manager = new StagingAreaManager(root, await Model.load(root, { lazyLoad: false }));
+    const goal = { elementId: "motivation.goal.ship-exports", layerName: "motivation" };
+    const snapshot = { ...(await manager.load(id))!.changes[0].after! };
+    await manager.stage(id, { type: "delete", ...goal, before: snapshot, timestamp: new Date().toISOString() });
+    await manager.stage(id, { type: "add", ...goal, after: snapshot, timestamp: new Date().toISOString() });
+    expect((await manager.load(id))!.changes).toHaveLength(3);
+
+    const listed = await runDr(["changeset", "list"], { cwd: root });
+    expect(listed.stdout).toContain("Changes: 1 |");
+    expect(listed.stdout).toContain("+1");
+    const staged = await runDr(["changeset", "staged", "stacked"], { cwd: root });
+    expect(staged.stdout).toContain("(1)");
+    expect(staged.stdout).toContain("(3 staged entries)");
+    const previewed = await runDr(["changeset", "preview", "stacked"], { cwd: root });
+    expect(previewed.stdout).toContain("+ 1 additions");
+    expect(previewed.stdout).not.toContain("deletions");
+
+    expect((await runDr(["changeset", "activate", "stacked"], { cwd: root })).exitCode).toBe(0);
+    const status = await runDr(["changeset", "status"], { cwd: root });
+    expect(status.stdout).toContain("Changes tracked: 1");
+  });
+
   it("shows a staged changeset that isn't active, by name or id, with its markdown description and each change", async () => {
     const id = await stagePlan("ship-exports", "ship-exports");
 

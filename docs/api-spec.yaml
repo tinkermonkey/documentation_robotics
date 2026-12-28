@@ -4245,6 +4245,7 @@ paths:
                           type: string
                         changes_count:
                           type: number
+                          description: Elements and links the changeset changes, each counted once
                         origin:
                           type: object
                           properties:
@@ -4316,7 +4317,9 @@ paths:
                           $ref: "#/components/schemas/ChangesetDriftSummary"
                         revision:
                           type: integer
-                          description: The changeset's nextSequenceNumber
+                          description:
+                            "The changeset's nextSequenceNumber: a review cursor, not a count
+                            of changes"
                         review:
                           type: object
                           properties:

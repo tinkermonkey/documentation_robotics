@@ -195,8 +195,9 @@ export function mergeConsequence(merge: FieldMerge): { consequence: string; reso
         `The base edited this element after the plan's change to it was staged, and both changed ${list(merge.conflicts)}: ` +
         "landing is refused until they agree, and writes nothing.",
       resolve:
-        `Read the element as the base has it now (model_show), then restage the plan's change to ${list(merge.conflicts)} ` +
-        "(model_update) with the value that should stand.",
+        `Read the element as the base has it now (model_show with base: true), then send ${list(merge.conflicts)} again (model_update) ` +
+        "with the value that should stand, the plan's own included: a field sent again whole (not descriptionPatch or a location added or removed; a source reference as sourceFile or " +
+        "clearSourceReference) is read as changed from the base's present value.",
     };
   }
   const lands = merge.plan.length > 0 ? `the plan's ${list(merge.plan)} land` : "the plan's change adds nothing the base lacks";
