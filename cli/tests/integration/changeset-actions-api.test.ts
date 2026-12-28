@@ -107,6 +107,8 @@ describe("changeset commit/discard API", () => {
       committed: 1,
       failed: 0,
       deactivated: true,
+      // A landing never refuses for it, and says what the plan was not checked against (#2432).
+      warnings: [expect.stringContaining('"review-test" has no verify on record')],
     });
     expect(body.deactivationError).toBeUndefined();
     expect(await inBaseModel(ELEMENT_ID)).toBe(true);

@@ -206,12 +206,12 @@ void runningCodeBaseline();
  * reads with it.
  */
 export async function watchRunningCode(
-  options: { read?: () => Promise<InstalledCli | null>; running?: string } = {}
+  options: { read?: () => Promise<InstalledCli | null>; running?: string; startedAt?: number } = {}
 ): Promise<RunningCodeWatch> {
   const read = options.read ?? (() => readInstalledCli());
   const running = options.running ?? getCliVersion();
   const baseline = options.read ? await options.read() : await runningCodeBaseline();
-  const driftAtStart = await runningCodeDrift({ installed: baseline, running });
+  const driftAtStart = await runningCodeDrift({ installed: baseline, running, startedAt: options.startedAt });
   return { baseline, driftAtStart, check: async () => installedChangedSince(baseline, await read(), running) };
 }
 

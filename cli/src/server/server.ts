@@ -25,6 +25,7 @@ import { buildLayerReport, LAYER_REPORT_DEFAULT_LIMIT, LAYER_REPORT_MAX_LIMIT } 
 import { Element } from "../core/element.js";
 import { Changeset as StagedChangeset } from "../core/changeset.js";
 import { StagingAreaManager } from "../core/staging-area.js";
+import { landingVerifyWarnings } from "../core/verify-note.js";
 import { getReportedCliVersion } from "../utils/spec-version.js";
 import { allowedActions, purposeOf, RecordLandingError } from "../core/changeset-purpose.js";
 import { LandingConflictError } from "../core/landing-merge.js";
@@ -3985,6 +3986,8 @@ export class VisualizationServer {
       drift?: { message: string; overlapping?: ChangesetDrift["overlapping"] };
       merged?: Array<{ element: string; landedFromPlan: string[]; keptFromBase: string[] }>;
     } = {};
+    // What the plan was not checked against (#2432), read before the landing moves its records; never a refusal.
+    let warnings: string[] = [];
     try {
       if (restoreOnFailure) {
         // A fresh model without the dropped changes (inside the try, so a failure puts them back).
@@ -3992,6 +3995,7 @@ export class VisualizationServer {
         manager = new StagingAreaManager(model.rootPath, model);
       }
       if (action === "commit") {
+        warnings = await landingVerifyWarnings({ manager, rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, changeset }).catch(() => []);
         // Only errors the changeset introduces block; the base model's own are counted.
         // Checked once for the whole commit: a CLI change partway through never half-lands it.
         const commit = await withRunningCodeChecked(() =>
@@ -4060,6 +4064,7 @@ export class VisualizationServer {
       status: updated?.status ?? (action === "commit" ? "committed" : "discarded"),
       ...result,
       ...(reviewResult ?? {}),
+      ...(warnings.length > 0 ? { warnings } : {}),
     });
   }
 
