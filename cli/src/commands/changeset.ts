@@ -7,6 +7,7 @@ import { Model } from "../core/model.js";
 import { StagingAreaManager } from "../core/staging-area.js";
 import { conflictMessage, conflictsOfOverlaps, mergeSummary } from "../core/landing-merge.js";
 import { landsEmpty } from "../core/reconciliation.js";
+import { landingVerifyWarnings } from "../core/verify-note.js";
 import { overlapKinds, type OverlapKind } from "../core/changeset-base-index.js";
 import type { Changeset } from "../core/changeset.js";
 import { VerificationRecordLandingError, allowedActions, type RecordLandingError } from "../core/changeset-purpose.js";
@@ -398,6 +399,16 @@ export async function landsOverOverlaps(
 }
 
 /**
+ * What a landing has not been checked against (core/verify-note.ts), as the MCP tool warns it: said
+ * before the landing, never a refusal.
+ */
+async function sayUnverified(manager: StagingAreaManager, model: Model, changeset: Changeset): Promise<string[]> {
+  const warnings = await landingVerifyWarnings({ manager, rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, changeset });
+  if (!isJson()) for (const warning of warnings) console.log(ansis.yellow(`⚠ ${warning}`));
+  return warnings;
+}
+
+/**
  * Apply a changeset to the model
  */
 export async function changesetApplyCommand(
@@ -480,6 +491,7 @@ export async function changesetApplyCommand(
       handleInfo("Not applied. Nothing was written.");
       return;
     }
+    const unverified = await sayUnverified(manager, model, changeset);
     const result = await manager.apply(model, changesetId, {
       validate: options?.validate,
     });
@@ -498,6 +510,7 @@ export async function changesetApplyCommand(
       committed: result.committed,
       failed: result.failed,
       validationPassed: result.validation.passed,
+      ...(unverified.length > 0 ? { warnings: unverified } : {}),
     };
     reportCommitValidation(result, applyDetails);
     reportDeactivation(result, applyDetails);
@@ -1949,6 +1962,8 @@ export async function changesetCommitCommand(
           console.log();
         }
 
+        const unverified = await sayUnverified(stagingManager, model, changeset);
+
         // Execute atomic commit with validation and rollback
         try {
           const result = await stagingManager.commit(model, activeChangesetId, {
@@ -1970,6 +1985,7 @@ export async function changesetCommitCommand(
             committedCount: result.committed,
             stagedChanges: changeCount,
             validationPassed: result.validation.passed,
+            ...(unverified.length > 0 ? { warnings: unverified } : {}),
           };
           reportCommitValidation(result, commitDetails);
           reportDeactivation(result, commitDetails);

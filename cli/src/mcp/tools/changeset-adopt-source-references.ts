@@ -1,10 +1,10 @@
 /**
  * changeset_adopt_source_references — copy the source references changeset_verify lists in
  * `sourceReferences.missing` onto the plan, staged into it in one write. A separate tool from
- * changeset_verify so that verify stays read-only (DrBot allows it in read-safe mode); this one
- * writes the plan, like the other changeset staging tools. `references` adds the locations the
- * agent confirmed in the code beside what an element already references, mostly for elements
- * extraction can't see (no as-built match exists to copy from).
+ * changeset_verify so that verify changes no element (DrBot allows it in read-safe mode, where it
+ * writes nothing); this one writes the plan, like the other changeset staging tools. `references` adds
+ * the locations the agent confirmed in the code beside what an element already references, mostly for
+ * elements extraction can't see (no as-built match exists to copy from).
  * See `cli/src/core/source-reference-adoption.ts` and docs/CHANGE_MODELING.md.
  */
 

@@ -76,3 +76,47 @@ describe("dr changeset verify --extracted", () => {
     expect(body.alreadyInBase.planCommitted).toBe(true);
   });
 });
+
+describe("dr changeset verify and commit: what a landing was checked against (#2432)", () => {
+  let workdir: Awaited<ReturnType<typeof createTestWorkdir>>;
+
+  beforeEach(async () => {
+    workdir = await createTestWorkdir();
+  });
+
+  afterEach(async () => {
+    await workdir.cleanup();
+  });
+
+  async function stageGoalPlan(): Promise<void> {
+    const manager = new StagingAreaManager(workdir.path, await Model.load(workdir.path, { lazyLoad: false }));
+    const plan = await manager.create("plan", "Ship exports.");
+    await manager.stage(plan.id!, {
+      type: "add",
+      elementId: "motivation.goal.ship-exports",
+      layerName: "motivation",
+      timestamp: new Date().toISOString(),
+      after: { id: randomUUID(), spec_node_id: "motivation.goal", type: "goal", layer_id: "motivation", name: "ship-exports", attributes: { priority: "high" } },
+    });
+  }
+
+  it("commit says a plan has no verify on record, and lands it", async () => {
+    await stageGoalPlan();
+    const landed = await runDr(["changeset", "commit", "plan"], { cwd: workdir.path });
+    expect(landed.exitCode).toBe(0);
+    expect(landed.stdout).toContain('"plan" has no verify on record');
+  });
+
+  it("a verify of a build is on record, so commit says nothing", async () => {
+    await stageGoalPlan();
+    const manager = new StagingAreaManager(workdir.path, await Model.load(workdir.path, { lazyLoad: false }));
+    // An as-built record holding the same goal: the plan's build.
+    const record = await manager.create("as-built", "What was built.", undefined, { purpose: "verification" });
+    await manager.stage(record.id!, (await manager.load("plan"))!.changes[0]);
+
+    expect((await runDr(["changeset", "verify", "plan", "--against", "as-built"], { cwd: workdir.path })).exitCode).toBe(0);
+    const landed = await runDr(["changeset", "commit", "plan"], { cwd: workdir.path });
+    expect(landed.exitCode).toBe(0);
+    expect(landed.stdout).not.toContain("verify on record");
+  });
+});
